@@ -10,7 +10,10 @@ export class ResultsScene extends Phaser.Scene {
     if (this.cameras?.main) enter(this, [], {});
     const bridge = bridgeOf(this);
     if (!bridge) return;
-    if (data?.again) { bridge.playAgain(); return; } // GAMEOVER-R5 quick restart from the Game Over overlay
+    // GAMEOVER-R5 quick restart from the Game Over overlay. Wait for CREATE: inside create() Phaser reports this scene as
+    // CREATING (not active), so the port would start the run from a stopped scene whose loader never finishes (white screen).
+    // Consume the flag: Phaser keeps the same data object when Results is started later with no data.
+    if (data?.again) { data.again = false; this.events.once(Phaser.Scenes.Events.CREATE, () => bridge.playAgain()); return; }
     const token = bridge.open('results');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { bridge.close(token); });
   }
