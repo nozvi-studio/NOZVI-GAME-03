@@ -1,6 +1,6 @@
 # STATUS - project memory
 
-**Updated:** 2026-11-25 **Milestone:** Rigby2D heroes (snake + cats). **Branch stack:** `version/v0.3` <- `feat/d4-art-direction-reskin` (now contains snake head/meta/death, Game Over GAMEOVER-R1..R5, cat rigs ANIM-CAT-R1..R6; unmerged, awaiting owner playtest). **Version branches:** `version/v0.3` (P3/P4a), `version/v0.2` (P2 exit).
+**Updated:** 2026-11-25 **Milestone:** Rigby2D heroes + jelly body. **Current version branch:** `version/v0.3.1` (created from `version/v0.3` at `3ad1a84`). `feat/d4-art-direction-reskin` (D4 + Mystic reskin, snake + cat rigs, Game Over, jelly body) merged into `version/v0.3` with owner approval 2026-11-25. **Older version branches:** `version/v0.3` (P3/P4a + D4), `version/v0.2` (P2 exit).
 
 ## Now (in progress)
 - [x] **Dead hero on DeathCard (`feat/snake-rigby-death`, from `feat/snake-rigby-meta`):** Rigby2D `dead` clip centered above the Run Over card, static portrait fallback (`ANIM-SNAKE-R13`). Unit tests + typecheck pass; visual Chrome QA pending (`npm install`).
@@ -34,6 +34,7 @@
 - `git checkout` / `git commit` / `npm install` require `BypassSandbox: true` on Windows due to `.git/` lock & npm cache permissions.
 
 ## Last session summary
+- 2026-11-25 (e): Fixed Game Over Play again white screen + Result restarting the run (GAMEOVER-R5), merged jelly body; owner approved -> `feat/d4-art-direction-reskin` merged --no-ff into `version/v0.3`; new task branches start from `version/v0.3.1`. Full-suite load timeouts (fuzz/core) recur: consider raising testTimeout. Windows intermittently refuses to write `.git/HEAD` on checkout (fix: `git symbolic-ref HEAD refs/heads/<branch>`).
 - 2026-11-25 (d): Jelly capsule body (BODY-JELLY-R1..R10) for all 5 skins implemented by agy on `feat/jelly-body` (from `feat/d4-art-direction-reskin`), verified by lead (typecheck, full suite; only load timeouts, all pass in isolation). Awaiting owner visual check before merge. Repo cleanup (tmp/qa 192 MB, .gitnexus 233 MB, 2 old worktrees, D3 dead flow/*Layout files) postponed by owner.
 - 2026-11-25 (c): Cat rigs `ginger` + `tuxedo` integrated (ANIM-CAT-R1..R6) on `feat/cat-rigby` by agy (Codex unavailable: `gpt-6-sol`/`gpt-6.1-sol` not supported on the ChatGPT account), verified + Loadout/Results hero generalized by lead, merged --no-ff into `feat/d4-art-direction-reskin`. `pup`/`capy` have no rig yet. Not yet seen in a browser (npm install pending).
 - 2026-11-25 (b): Game Over overlay GAMEOVER-R1..R5 (title + dark dim + centered hero + side-by-side "Play again" (mango-orange, quick restart) / "Continue" (ad placeholder, 5 s countdown -> "Result"); no auto-advance). Committed with ANIM-SNAKE-R8..R13 on `feat/snake-rigby-meta`, merged --no-ff into `feat/snake-rigby-head`. Full suite: only `fullTable` timed out (10 s) under load; passes alone. Next: 2 cat animations on `feat/snake-rigby-head` stack.
