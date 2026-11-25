@@ -117,6 +117,24 @@
         }
       }
     }
+    , "jellyBody": {
+      "minBeads": 7, "beadsPerCell": 1.75, "smoothCells": 0.24, "tangentStepCells": 0.12,
+      "baseRadiusFrac": 0.35, "outlinePadFrac": 0.086, "taperStartT": 0.58, "taperAmount": 0.7,
+      "baseStretchX": 1.15, "baseStretchY": 1.0, "bounceFreq": 8.5, "bouncePhase": 0.65, "bounceAmpX": 0.085, "bounceAmpY": 0.042,
+      "wagStartT": 0.72, "wagPhase": 2.1,
+      "gulpBaseDurSec": 0.36, "gulpPerCellSec": 0.032, "gulpMaxDurSec": 0.95, "gulpHalfWidth": 0.15,
+      "gulpBoostFrac": 0.128, "gulpExpireSec": 1.5, "gulpMaxActive": 8,
+      "tipPopDurSec": 0.28, "tipPopStartFrac": 0.111, "tipPopGrowFrac": 0.389, "tipPopLineFrac": 0.072, "tipStartT": 0.82,
+      "bellyScaleX": 0.68, "bellyScaleY": 0.56, "bellyAlpha": 0.4,
+      "markingMinRadiusFrac": 0.125, "stripeWidthFrac": 0.117, "stripeHeightScale": 0.84, "stripeAlpha": 0.72,
+      "spotOffsetScale": 0.28, "spotRxFrac": 0.111, "spotRyFrac": 0.078, "spotRotRad": 0.25, "spotAlpha": 0.65,
+      "spineDotMinFrac": 0.042, "spineDotScale": 0.23, "spineDotFreq": 4.5, "spineDotPhase": 8.0,
+      "spineDotMinAlpha": 0.35, "spineDotAmpAlpha": 0.55, "spineDotReducedAlpha": 0.55,
+      "manaSpeed": 0.9, "manaPeriod": 1.35, "manaHalfWidth": 0.14, "manaAlpha": 0.75, "manaScaleX": 0.85, "manaScaleY": 0.72,
+      "goldenGlowAlpha": 0.8, "goldenGlowScaleX": 0.95, "goldenGlowScaleY": 0.85,
+      "glossMinRadiusFrac": 0.117, "glossOffsetX": 0.1, "glossOffsetY": -0.42, "glossRx": 0.34, "glossRy": 0.17, "glossRotRad": -0.15, "glossAlpha": 0.44,
+      "capyGlowBaseFrac": 0.361, "capyGlowPulseFrac": 0.069, "capyGlowFreq": 5.0, "capyGlowPopFrac": 0.278
+    }
   },
   "juice": {
     "bursts": {

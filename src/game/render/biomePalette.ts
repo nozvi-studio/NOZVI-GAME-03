@@ -1,11 +1,11 @@
 import { SKIN_BODY, activeSkin, type SkinId } from '../art/skins';
 import { TOKENS, toInt } from '../uiTokens';
 
-// D3-R4 per-biome board look: frame, two-tone checker of one hue, outline set (biome 6 = light set). Pure: no Phaser.
+// D3-R4 / BODY-JELLY-R2 per-biome board look: frame, two-tone checker of one hue, outline set, and per-skin jelly snake palette. Pure: no Phaser.
 export interface BoardLook {
   biome: number; frame: number; groundA: number; groundB: number;
   outline: { snake: number; mango: number; rock: number; warn: number };
-  snake: { body: number; head: number; belly: number; stripe: number };
+  snake: { skin: SkinId; body: number; bodyB: number; head: number; belly: number; tip: number; pattern: number; stripe: number };
   edge: number; woodEdge: number; // hazard outlines (= outline.rock)
 }
 const STORM = 6;
@@ -21,15 +21,16 @@ export function contrastRatio(a: number, b: number): number {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-// MEC-011-R4 / Mystic Art Direction deep-rich 6-biome boards; luminous outlines keep >= 3.9:1 on all cells.
+// MEC-011-R4 / BODY-JELLY-R2 / Mystic Art Direction deep-rich 6-biome boards; luminous outlines keep >= 3:1 on all cells.
 export function boardLook(biome: number, skin: SkinId = activeSkin()): BoardLook {
   const n = Math.min(STORM, Math.max(1, Math.round(biome)));
   const d4run = TOKENS.d4run;
   const cells = d4run.cells[n - 1]!, frameHex = d4run.frame[n - 1]!;
-  const o = TOKENS.d3.outlineStorm, body = SKIN_BODY[skin], s = body ?? TOKENS.d3.snake;
-  const outline = { snake: toInt(body ? body.outlineStorm : o.snake), mango: toInt(o.mango), rock: toInt(o.rock), warn: toInt(o.warn) };
+  const o = TOKENS.d3.outlineStorm, s = SKIN_BODY[skin];
+  const outline = { snake: toInt(s.outlineStorm), mango: toInt(o.mango), rock: toInt(o.rock), warn: toInt(o.warn) };
   return { biome: n, frame: toInt(frameHex), groundA: toInt(cells[0]), groundB: toInt(cells[1]), outline,
-    snake: { body: toInt(s.body), head: toInt(s.head), belly: toInt(s.belly), stripe: toInt(s.stripe) }, edge: outline.rock, woodEdge: outline.rock };
+    snake: { skin, body: toInt(s.body), bodyB: toInt(s.bodyB), head: toInt(s.head), belly: toInt(s.belly), tip: toInt(s.tip), pattern: toInt(s.pattern), stripe: toInt(s.stripe) },
+    edge: outline.rock, woodEdge: outline.rock };
 }
 /** D3-R2 outline colour each hazard family draws with in a biome; every entry keeps >= 3:1 on both cells of all biomes. */
 export const HAZARD_EDGES: Record<'fence' | 'hedge' | 'mud' | 'ice' | 'stone' | 'coconut' | 'bomb' | 'npc' | 'spike' | 'gate' | 'shrink', (l: BoardLook) => number> = {

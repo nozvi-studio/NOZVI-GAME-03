@@ -41,6 +41,26 @@ export interface SkinRigOverride {
   eatProp?: Partial<RigEatPropBalance>;
 }
 
+/** BODY-JELLY-R1 D3 bouncy gummy body geometry, motion, gulp wave, and marking tuning. */
+export interface JellyBodyBalance {
+  minBeads: number; beadsPerCell: number; smoothCells: number; tangentStepCells: number;
+  baseRadiusFrac: number; outlinePadFrac: number; taperStartT: number; taperAmount: number;
+  baseStretchX: number; baseStretchY: number; bounceFreq: number; bouncePhase: number; bounceAmpX: number; bounceAmpY: number;
+  wagStartT: number; wagPhase: number;
+  gulpBaseDurSec: number; gulpPerCellSec: number; gulpMaxDurSec: number; gulpHalfWidth: number;
+  gulpBoostFrac: number; gulpExpireSec: number; gulpMaxActive: number;
+  tipPopDurSec: number; tipPopStartFrac: number; tipPopGrowFrac: number; tipPopLineFrac: number; tipStartT: number;
+  bellyScaleX: number; bellyScaleY: number; bellyAlpha: number;
+  markingMinRadiusFrac: number; stripeWidthFrac: number; stripeHeightScale: number; stripeAlpha: number;
+  spotOffsetScale: number; spotRxFrac: number; spotRyFrac: number; spotRotRad: number; spotAlpha: number;
+  spineDotMinFrac: number; spineDotScale: number; spineDotFreq: number; spineDotPhase: number;
+  spineDotMinAlpha: number; spineDotAmpAlpha: number; spineDotReducedAlpha: number;
+  manaSpeed: number; manaPeriod: number; manaHalfWidth: number; manaAlpha: number; manaScaleX: number; manaScaleY: number;
+  goldenGlowAlpha: number; goldenGlowScaleX: number; goldenGlowScaleY: number;
+  glossMinRadiusFrac: number; glossOffsetX: number; glossOffsetY: number; glossRx: number; glossRy: number; glossRotRad: number; glossAlpha: number;
+  capyGlowBaseFrac: number; capyGlowPulseFrac: number; capyGlowFreq: number; capyGlowPopFrac: number;
+}
+
 /** MOT-0 motion tokens (all tuned by feel; see docs/superpowers/specs/2026-11-10-motion-0-foundation-design.md section 4). */
 export interface MotionBalance {
   tapDownMs: number; tapUpMs: number; pressScale: number; releaseOvershoot: number; hoverScale: number; reducedPressAlpha: number;
@@ -134,6 +154,8 @@ export interface Balance {
       eatProp: RigEatPropBalance;
       skins: Record<'ginger' | 'tuxedo', SkinRigOverride>;
     };
+    /** BODY-JELLY-R1 D3 bouncy gummy capsule body parameters. */
+    jellyBody: JellyBodyBalance;
   };
   juice: {
     bursts: Record<'eat' | 'golden' | 'rot' | 'dust' | 'death', { count: number; speed: number; lifeMs: number }>;
@@ -322,6 +344,24 @@ const SPEC: Spec = {
       idleMs: 'int+', eatMs: 'int+', deadMs: 'int+', pokeMs: 'int+', celebrateMs: 'int+', deniedMs: 'int+',
       eatProp: RIG_EAT_PROP_SPEC,
       skins: recordOf(['ginger', 'tuxedo'], optionalFields(RIG_SKIN_OVERRIDE_SPEC)),
+    },
+    jellyBody: {
+      minBeads: 'int+', beadsPerCell: 'num+', smoothCells: 'num0', tangentStepCells: 'num+',
+      baseRadiusFrac: 'num+', outlinePadFrac: 'num+', taperStartT: 'prob', taperAmount: 'prob',
+      baseStretchX: 'num+', baseStretchY: 'num+', bounceFreq: 'num+', bouncePhase: 'num0', bounceAmpX: 'num0', bounceAmpY: 'num0',
+      wagStartT: 'prob', wagPhase: 'num0',
+      gulpBaseDurSec: 'num+', gulpPerCellSec: 'num0', gulpMaxDurSec: 'num+', gulpHalfWidth: 'prob',
+      gulpBoostFrac: 'num0', gulpExpireSec: 'num+', gulpMaxActive: 'int+',
+      tipPopDurSec: 'num+', tipPopStartFrac: 'num0', tipPopGrowFrac: 'num0', tipPopLineFrac: 'num+', tipStartT: 'prob',
+      bellyScaleX: 'num+', bellyScaleY: 'num+', bellyAlpha: 'prob',
+      markingMinRadiusFrac: 'num0', stripeWidthFrac: 'num+', stripeHeightScale: 'num+', stripeAlpha: 'prob',
+      spotOffsetScale: 'num0', spotRxFrac: 'num+', spotRyFrac: 'num+', spotRotRad: 'num', spotAlpha: 'prob',
+      spineDotMinFrac: 'num0', spineDotScale: 'num+', spineDotFreq: 'num+', spineDotPhase: 'num0',
+      spineDotMinAlpha: 'prob', spineDotAmpAlpha: 'prob', spineDotReducedAlpha: 'prob',
+      manaSpeed: 'num+', manaPeriod: 'num+', manaHalfWidth: 'prob', manaAlpha: 'prob', manaScaleX: 'num+', manaScaleY: 'num+',
+      goldenGlowAlpha: 'prob', goldenGlowScaleX: 'num+', goldenGlowScaleY: 'num+',
+      glossMinRadiusFrac: 'num0', glossOffsetX: 'num', glossOffsetY: 'num', glossRx: 'num+', glossRy: 'num+', glossRotRad: 'num', glossAlpha: 'prob',
+      capyGlowBaseFrac: 'num+', capyGlowPulseFrac: 'num0', capyGlowFreq: 'num+', capyGlowPopFrac: 'num0',
     },
   },
   juice: {

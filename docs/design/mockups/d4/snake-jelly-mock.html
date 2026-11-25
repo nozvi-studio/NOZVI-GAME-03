@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mango Snake — Stretchy Jelly Capsules (Snake Variants)</title>
+<style>
+  :root {
+    --bg-top: #0A4D53;
+    --bg-mid: #0E6E6E;
+    --bg-bottom: #083D42;
+    --ui-surface: #FFFFFF;
+    --ui-surface-soft: #E6F7F5;
+    --ui-shadow: #B8DCDA;
+    --ui-outline: #0A3E44;
+    --ui-text: #0D3B42;
+    --ui-muted: #4A7A7F;
+    --cta-bg: #58CC02;
+    --cta-shadow: #3E8E00;
+    --mango-bg: #FFD43B;
+    --mango-shadow: #C27800;
+    --mana-bg: #00E5FF;
+    --mana-shadow: #0086AD;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+    color: #fff;
+    padding: 20px 18px 40px;
+  }
+
+  header {
+    max-width: 1180px;
+    margin: 0 auto 16px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 900;
+    text-shadow: 0 3px 0 var(--ui-outline);
+  }
+  .subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #C5ECEA;
+    font-weight: 700;
+  }
+
+  .toolbar {
+    max-width: 1180px;
+    margin: 0 auto 20px;
+    background: rgba(8, 45, 50, 0.58);
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .group-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #9DD6D2;
+    font-weight: 800;
+    margin-right: 4px;
+  }
+
+  button {
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 13px;
+    border: 2px solid var(--ui-outline);
+    border-radius: 12px;
+    padding: 6px 11px;
+    cursor: pointer;
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    box-shadow: 0 3px 0 var(--ui-shadow);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  button:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--ui-shadow);
+  }
+  button.active {
+    background: var(--cta-bg);
+    color: #fff;
+    box-shadow: 0 3px 0 var(--cta-shadow);
+  }
+  button.action-mango {
+    background: var(--mango-bg);
+    color: #5C2D00;
+    box-shadow: 0 3px 0 var(--mango-shadow);
+  }
+  button.action-mana {
+    background: var(--mana-bg);
+    color: #053A47;
+    box-shadow: 0 3px 0 var(--mana-shadow);
+  }
+  button.action-mana.active {
+    background: #18D2F5;
+    color: #fff;
+    box-shadow: 0 3px 0 #007799;
+  }
+
+  .grid {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 18px;
+  }
+
+  .card {
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    border: 3px solid var(--ui-outline);
+    border-radius: 22px;
+    box-shadow: 0 6px 0 var(--ui-shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-head {
+    padding: 12px 15px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--ui-surface-soft);
+    border-bottom: 2px solid #CDE8E5;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 900;
+    margin: 0;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #E2E8F0;
+    color: #334155;
+    border: 2px solid var(--ui-outline);
+  }
+  .badge.rec { background: #58CC02; color: #fff; }
+
+  .stage {
+    padding: 12px;
+    background: #083D42;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  canvas {
+    width: 100%;
+    max-width: 432px;
+    height: auto;
+    border-radius: 14px;
+    display: block;
+    border: 4px solid #0B4649;
+  }
+
+  .card-body {
+    padding: 12px 15px 15px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ui-muted);
+    font-weight: 700;
+  }
+  .card-body strong { color: var(--ui-text); }
+  .tags {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: #EEF8F7;
+    color: #0E5A60;
+    border: 1.5px solid #B8DCDA;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Mango Snake — Stretchy Jelly Capsules (Snake Deep-Dive)</h1>
+  <p class="subtitle">4 refined variations of Direction D specifically tailored for the default Mango Snake skin across all 6 biomes &amp; body lengths.</p>
+</header>
+
+<div class="toolbar">
+  <div class="group" id="biomeGroup">
+    <span class="group-label">Biome</span>
+    <button data-biome="aqua" class="active">1. Aqua Marsh</button>
+    <button data-biome="berry">2. Berry Jelly</button>
+    <button data-biome="mint">3. Mint Frost</button>
+    <button data-biome="sunny">4. Sunny Pop</button>
+    <button data-biome="indigo">5. Indigo Plaza</button>
+    <button data-biome="cosmic">6. Cosmic Fruit</button>
+  </div>
+
+  <div class="group" id="lenGroup">
+    <span class="group-label">Length</span>
+    <button data-len="4">Short (4)</button>
+    <button data-len="9" class="active">Medium (9)</button>
+    <button data-len="16">Long (16)</button>
+  </div>
+
+  <div class="group">
+    <span class="group-label">Test Juice</span>
+    <button class="action-mango" id="btnEat">Eat Mango</button>
+    <button class="action-mango" id="btnGolden">Golden Mango</button>
+    <button class="action-mana" id="btnMana">Mana Ready: OFF</button>
+    <button id="btnReduced">Reduce Motion: OFF</button>
+    <button id="btnPause">Pause</button>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const SNAKE_PALETTE = {
+  bodyA: '#5468D4',
+  bodyB: '#6378E6',
+  head: '#7F95F0',
+  belly: '#A6B6F7',
+  ring: '#C3CEFA',
+  chevron: '#3446A8',
+  tip: '#B8C6FA',
+  outline: '#2B3A8F',
+  outlineStorm: '#C3CEFA'
+};
+
+const BIOMES = {
+  aqua:   { tileA: '#157F75', tileB: '#1B9387', border: '#0B4649', storm: false },
+  berry:  { tileA: '#5B217A', tileB: '#6B288F', border: '#240938', storm: false },
+  mint:   { tileA: '#16688A', tileB: '#1D7A9E', border: '#07273E', storm: false },
+  sunny:  { tileA: '#B85A1E', tileB: '#C96828', border: '#54210A', storm: false },
+  indigo: { tileA: '#312E81', tileB: '#3B3899', border: '#110E33', storm: false },
+  cosmic: { tileA: '#24144D', tileB: '#2E1A61', border: '#090418', storm: true }
+};
+
+const VARIANTS = [
+  {
+    id: 'd1',
+    title: 'D1. Classic Alternating Capsules',
+    badge: 'Cleanest',
+    badgeClass: '',
+    desc: '<strong>Subtle alternating tone per capsule</strong> with glossy top highlights and smooth 4-segment taper. Super clean at 5-inch mobile scale and never visually noisy.',
+    tags: ['Alternating beads', 'Glossy shine', 'Smooth taper']
+  },
+  {
+    id: 'd2',
+    title: 'D2. Reptile Chevron Capsules',
+    badge: 'Reptile Feel',
+    badgeClass: '',
+    desc: '<strong>Soft geometric chevron scales</strong> stamped inside each capsule pointing forward + bright periwinkle tapered tip. Immediately reads as a cute cartoon snake.',
+    tags: ['Chevron scales', 'Bright tip', 'Inertial flick']
+  },
+  {
+    id: 'd3',
+    title: 'D3. Bouncy Gummy + Full Gulp Wave',
+    badge: 'Recommended',
+    badgeClass: 'rec',
+    desc: '<strong>Traveling squash-and-stretch rhythm + chain-reaction Gulp Wave.</strong> Click <em>Eat Mango</em> / <em>Golden</em> / <em>Mana Ready</em>: each capsule swells in sequence down to a glowing tip pop.',
+    tags: ['Per-bead gulp', 'Squash wave', 'Mana bead sheen', 'Tip pop']
+  },
+  {
+    id: 'd4',
+    title: 'D4. Toy-Snake Ringed Tail',
+    badge: 'High Contrast',
+    badgeClass: '',
+    desc: '<strong>Bright periwinkle belly rings</strong> every 3rd capsule and two crisp accent rings near the tapered tip. Maximum readability on dark biomes like Indigo &amp; Cosmic.',
+    tags: ['Tail rings', 'Toy-like rhythm', 'High contrast']
+  }
+];
+
+let currentBiome = 'aqua';
+let bodyLen = 9;
+let manaReady = false;
+let reducedMotion = false;
+let paused = false;
+let simTime = 0;
+
+const gulps = [];
+
+const grid = document.getElementById('grid');
+const items = [];
+
+for (const v of VARIANTS) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="card-head">
+      <h2 class="card-title">${v.title}</h2>
+      <span class="badge ${v.badgeClass}">${v.badge}</span>
+    </div>
+    <div class="stage">
+      <canvas width="432" height="288" data-id="${v.id}"></canvas>
+    </div>
+    <div class="card-body">
+      <div>${v.desc}</div>
+      <div class="tags">${v.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+    </div>
+  `;
+  grid.appendChild(card);
+  const cv = card.querySelector('canvas');
+  items.push({ id: v.id, cv, ctx: cv.getContext('2d') });
+}
+
+// Toolbar wiring
+document.getElementById('biomeGroup').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-biome]');
+  if (!btn) return;
+  currentBiome = btn.dataset.biome;
+  document.querySelectorAll('#biomeGroup button').forEach(b => b.classList.toggle('active', b === btn));
+});
+
+document.getElementById('lenGroup').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-len]');
+  if (!btn) return;
+  bodyLen = Number(btn.dataset.len);
+  document.querySelectorAll('#lenGroup button').forEach(b => b.classList.toggle('active', b === btn));
+});
+
+document.getElementById('btnEat').addEventListener('click', () => {
+  gulps.push({ startTime: simTime, golden: false });
+});
+document.getElementById('btnGolden').addEventListener('click', () => {
+  gulps.push({ startTime: simTime, golden: true });
+});
+
+const btnMana = document.getElementById('btnMana');
+btnMana.addEventListener('click', () => {
+  manaReady = !manaReady;
+  btnMana.classList.toggle('active', manaReady);
+  btnMana.textContent = manaReady ? 'Mana Ready: ON' : 'Mana Ready: OFF';
+});
+
+const btnReduced = document.getElementById('btnReduced');
+btnReduced.addEventListener('click', () => {
+  reducedMotion = !reducedMotion;
+  btnReduced.classList.toggle('active', reducedMotion);
+  btnReduced.textContent = reducedMotion ? 'Reduce Motion: ON' : 'Reduce Motion: OFF';
+});
+
+const btnPause = document.getElementById('btnPause');
+btnPause.addEventListener('click', () => {
+  paused = !paused;
+  btnPause.classList.toggle('active', paused);
+  btnPause.textContent = paused ? 'Resume' : 'Pause';
+});
+
+// 12x8 grid, cell = 36px -> 432x288
+const CELL = 36;
+const COLS = 12;
+const ROWS = 8;
+
+const LOOP_CELLS = [
+  [1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1],[10,1],
+  [10,2],[10,3],[9,3],[8,3],[7,3],[7,2],[6,2],[5,2],[4,2],[4,3],
+  [4,4],[5,4],[6,4],[7,4],[8,4],[9,4],[10,4],[10,5],[10,6],
+  [9,6],[8,6],[7,6],[6,6],[5,6],[4,6],[3,6],[2,6],[1,6],
+  [1,5],[1,4],[1,3],[1,2]
+];
+
+function sampleTrack(distCells) {
+  const n = LOOP_CELLS.length;
+  const d = ((distCells % n) + n) % n;
+  const i0 = Math.floor(d);
+  const i1 = (i0 + 1) % n;
+  const f = d - i0;
+  const a = LOOP_CELLS[i0];
+  const b = LOOP_CELLS[i1];
+  return {
+    x: (a[0] + (b[0] - a[0]) * f + 0.5) * CELL,
+    y: (a[1] + (b[1] - a[1]) * f + 0.5) * CELL
+  };
+}
+
+function sampleSmooth(distCells) {
+  const p0 = sampleTrack(distCells - 0.24);
+  const p1 = sampleTrack(distCells);
+  const p2 = sampleTrack(distCells + 0.24);
+  return {
+    x: p0.x * 0.25 + p1.x * 0.5 + p2.x * 0.25,
+    y: p0.y * 0.25 + p1.y * 0.5 + p2.y * 0.25
+  };
+}
+
+function drawBoard(ctx, biome) {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? biome.tileA : biome.tileB;
+      ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+    }
+  }
+}
+
+function evalGulp(t, now) {
+  let boost = 0;
+  let goldenGlow = 0;
+  let tipPop = 0;
+  const dur = Math.min(0.95, 0.36 + bodyLen * 0.032);
+  for (const g of gulps) {
+    const age = now - g.startTime;
+    if (age >= 0 && age <= dur) {
+      const wavePos = age / dur;
+      const dist = Math.abs(t - wavePos);
+      if (dist < 0.15) {
+        const k = Math.cos((dist / 0.15) * Math.PI * 0.5);
+        boost = Math.max(boost, k * k * 4.8);
+        if (g.golden) goldenGlow = Math.max(goldenGlow, k * k);
+      }
+    }
+    const popAge = age - dur;
+    if (popAge >= 0 && popAge <= 0.28) {
+      tipPop = Math.max(tipPop, 1 - popAge / 0.28);
+    }
+  }
+  return { boost, goldenGlow, tipPop };
+}
+
+function drawSnakeHead(ctx, headPt, neckPt, outlineCol) {
+  const dx = headPt.x - neckPt.x;
+  const dy = headPt.y - neckPt.y;
+  const ang = Math.atan2(dy, dx);
+  const r = CELL * 0.48;
+
+  ctx.save();
+  ctx.translate(headPt.x, headPt.y);
+  ctx.rotate(ang);
+
+  // Cute forked tongue flick
+  if (!reducedMotion && Math.sin(simTime * 3.1) > 0.72) {
+    ctx.strokeStyle = '#E5484D';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(r - 2, 0);
+    ctx.lineTo(r + 8, 0);
+    ctx.lineTo(r + 12, -3.5);
+    ctx.moveTo(r + 8, 0);
+    ctx.lineTo(r + 12, 3.5);
+    ctx.stroke();
+  }
+
+  // Head outline
+  ctx.fillStyle = outlineCol;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, (r + 3) * 1.08, r + 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Head fill
+  ctx.fillStyle = SNAKE_PALETTE.head;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, r * 1.08, r, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Crown glossy highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.36)';
+  ctx.beginPath();
+  ctx.ellipse(-2, -6, 6.5, 3.4, -0.25, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Blush cheeks
+  ctx.fillStyle = 'rgba(255,143,163,0.65)';
+  ctx.beginPath();
+  ctx.ellipse(3, -10.5, 3.5, 2.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(3, 10.5, 3.5, 2.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Big Duolingo eyes
+  for (const s of [-1, 1]) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(5, s * 7.2, 4.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#17261B';
+    ctx.beginPath();
+    ctx.arc(6.6, s * 7.2, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(5.6, s * 7.2 - 1.2, 1.0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawVariant(item) {
+  const { id, ctx } = item;
+  const biome = BIOMES[currentBiome];
+  const outlineCol = biome.storm ? SNAKE_PALETTE.outlineStorm : SNAKE_PALETTE.outline;
+
+  drawBoard(ctx, biome);
+
+  const speed = 3.2;
+  const headDist = simTime * speed;
+  const baseR = CELL * 0.35;
+  const outlinePad = 3.1;
+
+  // ~1.7 capsules per cell so capsules overlap tightly and smoothly around corners
+  const beadCount = Math.max(7, Math.round(bodyLen * 1.75));
+  const beads = [];
+
+  for (let b = 0; b < beadCount; b++) {
+    const t = b / (beadCount - 1); // 0 = neck/head, 1 = tail tip
+    const d = headDist - t * bodyLen;
+    const p = sampleSmooth(d);
+    const ahead = sampleSmooth(d + 0.12);
+    const dx = ahead.x - p.x;
+    const dy = ahead.y - p.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ang = Math.atan2(dy, dx);
+
+    // Subtle inertial flick on last 28% of tail
+    let x = p.x;
+    let y = p.y;
+    if (!reducedMotion && t > 0.72) {
+      const k = (t - 0.72) / 0.28;
+      const nx = -dy / len, ny = dx / len;
+      const flickAmp = id === 'd3' ? 4.2 : 3.0;
+      const wag = Math.sin(simTime * 9.5 - k * 2.1) * k * k * flickAmp;
+      x += nx * wag;
+      y += ny * wag;
+    }
+
+    // Smooth taper across the last 42% down to a slim rounded tip (30% radius)
+    let r = baseR;
+    if (t > 0.58) {
+      const k = (t - 0.58) / 0.42;
+      r = baseR * (1 - 0.70 * k * k);
+    }
+
+    // Traveling bouncy squash wave (stronger in D3, gentle in others)
+    let stretchX = 1.15;
+    let stretchY = 1.0;
+    if (!reducedMotion) {
+      const amp = id === 'd3' ? 0.085 : 0.035;
+      const wave = Math.sin(simTime * 8.5 - b * 0.65);
+      stretchX += wave * amp;
+      stretchY -= wave * amp * 0.5;
+    }
+
+    // Gulp wave boost (active on all when triggered, most expressive on D3)
+    const { boost, goldenGlow, tipPop } = evalGulp(t, simTime);
+    if (boost > 0 && !reducedMotion) {
+      const mult = id === 'd3' ? 1.0 : 0.6;
+      r += boost * mult;
+    }
+
+    beads.push({ b, t, x, y, ang, r, stretchX, stretchY, goldenGlow, tipPop });
+  }
+
+  // 1. Unified outer outline pass (tail -> head so overlap is seamless)
+  ctx.fillStyle = outlineCol;
+  for (let i = beads.length - 1; i >= 0; i--) {
+    const bd = beads[i];
+    ctx.save();
+    ctx.translate(bd.x, bd.y);
+    ctx.rotate(bd.ang);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, (bd.r + outlinePad) * bd.stretchX, (bd.r + outlinePad) * bd.stretchY, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 2. Capsule fill + per-variant surface details (tail -> head)
+  const manaWave = (simTime * 0.9) % 1.35;
+
+  for (let i = beads.length - 1; i >= 0; i--) {
+    const bd = beads[i];
+    ctx.save();
+    ctx.translate(bd.x, bd.y);
+    ctx.rotate(bd.ang);
+
+    // Base capsule color
+    let fill = SNAKE_PALETTE.bodyA;
+    if (id === 'd1') {
+      fill = bd.b % 2 === 0 ? SNAKE_PALETTE.bodyA : SNAKE_PALETTE.bodyB;
+      if (bd.t > 0.84) fill = SNAKE_PALETTE.tip;
+    } else if (id === 'd2') {
+      fill = bd.t > 0.80 ? SNAKE_PALETTE.tip : SNAKE_PALETTE.bodyA;
+    } else if (id === 'd3') {
+      fill = bd.b % 2 === 0 ? SNAKE_PALETTE.bodyA : SNAKE_PALETTE.bodyB;
+      if (bd.t > 0.82) fill = SNAKE_PALETTE.tip;
+    } else if (id === 'd4') {
+      const nearTipRing = bd.b === beadCount - 2 || bd.b === beadCount - 4;
+      const bodyRing = bd.b > 1 && bd.b % 3 === 0 && bd.t < 0.78;
+      fill = (nearTipRing || bodyRing) ? SNAKE_PALETTE.ring : SNAKE_PALETTE.bodyA;
+    }
+
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, bd.r * bd.stretchX, bd.r * bd.stretchY, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft inner belly core
+    if (id !== 'd4' || fill === SNAKE_PALETTE.bodyA) {
+      ctx.fillStyle = SNAKE_PALETTE.belly;
+      ctx.globalAlpha = 0.42;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, bd.r * 0.68 * bd.stretchX, bd.r * 0.56 * bd.stretchY, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // D2: Clean geometric chevron scale pointing toward head (+X)
+    if (id === 'd2' && bd.b > 0 && bd.b % 2 === 1 && bd.t < 0.78 && bd.r > 5) {
+      ctx.strokeStyle = SNAKE_PALETTE.chevron;
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = 2.3;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-2.5, -bd.r * 0.46);
+      ctx.lineTo(2.8, 0);
+      ctx.lineTo(-2.5, bd.r * 0.46);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Mana Ready traveling cyan sheen (hopping bead by bead)
+    if (manaReady && !reducedMotion) {
+      const dist = Math.abs(bd.t - manaWave);
+      if (dist < 0.14) {
+        const k = 1 - dist / 0.14;
+        ctx.fillStyle = '#00E5FF';
+        ctx.globalAlpha = k * 0.75;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, bd.r * 0.85 * bd.stretchX, bd.r * 0.72 * bd.stretchY, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Golden Mango traveling gold glow
+    if (bd.goldenGlow > 0.05 && !reducedMotion) {
+      ctx.fillStyle = '#FFE66D';
+      ctx.globalAlpha = bd.goldenGlow * 0.8;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, bd.r * 0.95 * bd.stretchX, bd.r * 0.85 * bd.stretchY, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // Glossy Duolingo specular dot on top edge of every capsule
+    if (bd.r > 4.2) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.globalAlpha = 0.44;
+      ctx.beginPath();
+      ctx.ellipse(bd.r * 0.1, -bd.r * 0.42, bd.r * 0.34, bd.r * 0.17, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+  }
+
+  // 3. Tip pop ring when gulp reaches the end (D3)
+  const tip = beads[beads.length - 1];
+  if (id === 'd3' && tip.tipPop > 0.01 && !reducedMotion) {
+    ctx.save();
+    ctx.strokeStyle = '#FFE66D';
+    ctx.lineWidth = 2.6;
+    ctx.globalAlpha = tip.tipPop;
+    ctx.beginPath();
+    ctx.arc(tip.x, tip.y, 4 + (1 - tip.tipPop) * 14, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 4. Placeholder Snake head so head-to-body join is accurate
+  drawSnakeHead(ctx, beads[0], beads[1], outlineCol);
+}
+
+let lastAutoGulp = -2;
+let lastFrame = performance.now();
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastFrame) / 1000);
+  lastFrame = now;
+  if (!paused) {
+    simTime += dt;
+    if (simTime - lastAutoGulp > 3.6) {
+      gulps.push({ startTime: simTime, golden: false });
+      lastAutoGulp = simTime;
+    }
+    while (gulps.length && simTime - gulps[0].startTime > 1.5) gulps.shift();
+  }
+
+  for (const item of items) drawVariant(item);
+  requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
