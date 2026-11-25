@@ -1,6 +1,6 @@
 // P3-0-R1 D2 design tokens (UI-MOCKUPS §3, PaletteD2). Pure: no Phaser.
 export const TOKENS = {
-  surface: { cream: '#F8F2E8', card: '#FFFCF6', white: '#FFFFFF', stone: '#E3DCD2' },
+  surface: { marshDeep: '#083D42', card: '#FFFCF6', white: '#FFFFFF', stone: '#E3DCD2' },
   text: { primary: '#5A3B3B', soft: '#8A6A6A', slate: '#3F4D5E' },
   green: { face: '#79D391', deep: '#4A9A63', line: '#3E7A52' },
   accent: { orange: '#F4A157', orangeDeep: '#DB8238', butter: '#F8D468', gold: '#FFC845' },
@@ -41,7 +41,7 @@ export const TOKENS = {
       spike: { fill: '#707A85', warn: '#D1572F' },
       bomb: { body: '#161616', blast: '#D1352F', digit: '#FFFFFF', warn: '#7A7A7A' },
       shrink: { wall: '#3A1010', hatch: '#8A2020', arrow: '#D1352F' } }, text: '#173B63', white: '#FFFFFF',
-    stat: { level: '#D6336C', eaten: '#A86A10', biome: '#1F86D8' }, tip: '#48688A', // D3-R18 Results tile value colours and first-run tip ink
+    tip: '#48688A', // D3-R18 first-run tip ink
     logo: { mango: '#FFD93B', mangoLine: '#8A4500' },
     tone: {
       primary: { face: ['#8DF06A', '#3FC23D', '#2EA634'], line: '#17661F', lip: '#114F18', text: '#FFFFFF', outlined: true },
@@ -60,7 +60,7 @@ export const TOKENS = {
       pressedGloss: 0.5, radiusBig: 28, radiusPanel: 22, selectedRing: 4, selectedLift: 2, iconStroke: 2.6 },
     snake: { body: '#6F7DFF', head: '#7F8CFF', belly: '#CFD6FF', stripe: '#FFFFFF', blush: '#FF8FB1', tongue: '#FF5A7A', eye: '#1C1447' },
     outline: { snake: '#2B2F9E', mango: '#8A4500', rock: '#4A5563', warn: '#C81E1E' },
-    outlineStorm: { snake: '#7CF2D4', mango: '#FFF3C4', rock: '#D5DCE6', warn: '#FF9A9A' },
+    outlineStorm: { snake: '#7CF2D4', mango: '#FFF3C4', rock: '#E5EDF5', warn: '#FFD4D4' },
     skinFx: { spark: '#FFE36B', leaf: '#6FBF4A', leafEdge: '#2F7A2A' }, // MEC-011-R22/R23 rare skin particles
     biomes: [
       { bg: ['#7FD8FF', '#3FB2F2', '#1F86D8'], frame: '#1D6B2A', cells: ['#A6E25A', '#93D648'] },
@@ -72,6 +72,64 @@ export const TOKENS = {
     ],
   },
   danger: { text: '#B3261E', line: '#E0A39B' }, // UIFIX-R12/R14 soft red: short-of-energy cost, Quit run
+  d4: { bg: '#FAF9F5' }, // D4-P3-R3 mirrors --d4-bg in src/game/dom/styles/tokens.css
+  // Mystic Art Direction in-run Phaser tokens (6 deep-rich biomes, >= 3.9:1 contrast on 6x5x11 matrix).
+  d4run: {
+    bg: [
+      ['#0A4D53', '#083D42'], // Biome 1: Aqua Marsh
+      ['#3B1254', '#240938'], // Biome 2: Berry Jelly
+      ['#0B3B5B', '#07273E'], // Biome 3: Mint Frost
+      ['#6E2E10', '#4A1D08'], // Biome 4: Sunny Pop
+      ['#1E1B4B', '#110E33'], // Biome 5: Indigo Plaza
+      ['#13092B', '#090418'], // Biome 6: Cosmic Fruit (Storm)
+    ],
+    cells: [
+      ['#0F665E', '#14776E'], // Biome 1: Aqua Marsh checker
+      ['#4E1C6B', '#5B227C'], // Biome 2: Berry Jelly checker
+      ['#125875', '#186787'], // Biome 3: Mint Frost checker
+      ['#7E3B12', '#8E4417'], // Biome 4: Sunny Pop checker
+      ['#2B2873', '#343187'], // Biome 5: Indigo Plaza checker
+      ['#24144D', '#2E1A61'], // Biome 6: Cosmic Fruit checker (luminance <= 0.03)
+    ],
+    frame: ['#093F43', '#2F0D45', '#09324A', '#54210A', '#181540', '#120829'],
+    hud: {
+      surface: '#FFFFFF',
+      ink: '#0D3B42',
+      border: '#0A3E44',
+      lip: '#072C31',
+      innerLip: '#B8DCDA',
+      mango: '#FFD43B',
+      track: '#0A3E44',
+      trackBorder: '#FFFFFF',
+      labelLight: '#FFFFFF',
+      labelStorm: '#FFFFFF',
+    },
+    badge: {
+      ready: '#18D2F5',
+      short: '#D9F1F0',
+      text: '#0D3B42',
+    },
+    skill: {
+      slotA: '#18D2F5',
+      slotALip: '#0086AD',
+      slotB: '#B062FF',
+      slotBLip: '#6D28D9',
+      off: '#1F5359',
+      offLip: '#0D3439',
+      offIcon: '#9EC2C6',
+      byId: {
+        slowmo: { face: '#18D2F5', lip: '#0086AD', rim: '#085A78' },
+        tailSnip: { face: '#B062FF', lip: '#6D28D9', rim: '#4A148C' },
+        shield: { face: '#2E8BFF', lip: '#1455C0', rim: '#0B357A' },
+        mangoRain: { face: '#FF9F1C', lip: '#C25E00', rim: '#7A3800' },
+      },
+    },
+    energy: {
+      fill: '#00E5FF',
+      track: '#0A3E44',
+      trackBorder: '#FFFFFF',
+    },
+  },
 } as const;
 export type D3Tone = keyof typeof TOKENS.d3.tone;
 export const FONT_UI = 'Nunito, system-ui, sans-serif';

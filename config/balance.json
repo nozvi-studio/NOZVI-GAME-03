@@ -94,6 +94,47 @@
     "deadDroopMs": 300, "deadRotDeg": 12, "deadDropPx": 4, "headCellScale": 1.6,
     "tongueMs": 260, "tongueMinGapMs": 2500, "tongueMaxGapMs": 5000 }
     , "hud": { "rejectShakeMs": 200, "rejectShakeAmpPx": 6, "tipFactor": 2, "bannerQueueMax": 4 }
+    , "snakeRig": {
+      "designHeight": 200,
+      "metaHeadFrac": 0.84, "metaFeetFrac": 0.92,
+      "deathDimColor": 1317155, "deathDimAlpha": 0.8,
+      "idleMs": 2000, "eatMs": 740, "deadMs": 1350, "pokeMs": 500, "celebrateMs": 670, "deniedMs": 430,
+      "eatProp": {
+        "mouthOffsetY": 54, "mangoOffsetY": 28,
+        "mangoPullStartMs": 60, "mangoFadeStartMs": 100, "mangoEndMs": 140,
+        "mangoWidthFrac": 0.42, "mangoShrinkFrac": 0.72, "mangoRotStartRad": -0.12, "mangoRotSweepRad": 0.25,
+        "burstStartMs": 90, "burstEndMs": 380,
+        "burstWidthFrac": 0.62, "burstScaleMin": 0.45, "burstScaleGain": 0.85, "burstPeakFrac": 0.45
+      },
+      "skins": {
+        "ginger": {
+          "idleMs": 3200, "eatMs": 900, "deadMs": 1400, "pokeMs": 500, "celebrateMs": 670, "deniedMs": 520,
+          "eatProp": { "mouthOffsetY": 64, "mangoWidthFrac": 0.40, "burstWidthFrac": 0.60 }
+        },
+        "tuxedo": {
+          "idleMs": 4200, "eatMs": 1200, "deadMs": 1800, "pokeMs": 800, "celebrateMs": 1050, "deniedMs": 800,
+          "eatProp": { "mouthOffsetY": 56, "mangoWidthFrac": 0.40, "burstWidthFrac": 0.60 }
+        }
+      }
+    }
+    , "jellyBody": {
+      "minBeads": 7, "beadsPerCell": 1.75, "smoothCells": 0.24, "tangentStepCells": 0.12,
+      "baseRadiusFrac": 0.35, "outlinePadFrac": 0.086, "taperStartT": 0.58, "taperAmount": 0.7,
+      "baseStretchX": 1.15, "baseStretchY": 1.0, "bounceFreq": 8.5, "bouncePhase": 0.65, "bounceAmpX": 0.085, "bounceAmpY": 0.042,
+      "wagStartT": 0.72, "wagPhase": 2.1,
+      "gulpBaseDurSec": 0.36, "gulpPerCellSec": 0.032, "gulpMaxDurSec": 0.95, "gulpHalfWidth": 0.15,
+      "gulpBoostFrac": 0.128, "gulpExpireSec": 1.5, "gulpMaxActive": 8,
+      "tipPopDurSec": 0.28, "tipPopStartFrac": 0.111, "tipPopGrowFrac": 0.389, "tipPopLineFrac": 0.072, "tipStartT": 0.82,
+      "bellyScaleX": 0.68, "bellyScaleY": 0.56, "bellyAlpha": 0.4,
+      "markingMinRadiusFrac": 0.125, "stripeWidthFrac": 0.117, "stripeHeightScale": 0.84, "stripeAlpha": 0.72,
+      "spotOffsetScale": 0.28, "spotRxFrac": 0.111, "spotRyFrac": 0.078, "spotRotRad": 0.25, "spotAlpha": 0.65,
+      "spineDotMinFrac": 0.042, "spineDotScale": 0.23, "spineDotFreq": 4.5, "spineDotPhase": 8.0,
+      "spineDotMinAlpha": 0.35, "spineDotAmpAlpha": 0.55, "spineDotReducedAlpha": 0.55,
+      "manaSpeed": 0.9, "manaPeriod": 1.35, "manaHalfWidth": 0.14, "manaAlpha": 0.75, "manaScaleX": 0.85, "manaScaleY": 0.72,
+      "goldenGlowAlpha": 0.8, "goldenGlowScaleX": 0.95, "goldenGlowScaleY": 0.85,
+      "glossMinRadiusFrac": 0.117, "glossOffsetX": 0.1, "glossOffsetY": -0.42, "glossRx": 0.34, "glossRy": 0.17, "glossRotRad": -0.15, "glossAlpha": 0.44,
+      "capyGlowBaseFrac": 0.361, "capyGlowPulseFrac": 0.069, "capyGlowFreq": 5.0, "capyGlowPopFrac": 0.278
+    }
   },
   "juice": {
     "bursts": {
@@ -109,7 +150,7 @@
     "biome": { "sweepAlpha": 0.35, "sweepMs": 700 },
     "checkpoint": { "flagMs": 600 },
     "banner": { "inMs": 220, "slidePx": 24, "scaleFrom": 0.9 },
-    "death": { "shakePx": 6, "shakeMs": 400, "flashAlpha": 0.6, "flashMs": 600, "cardInMs": 300, "totalMs": 1400, "skipLockMs": 250 },
+    "death": { "shakePx": 6, "shakeMs": 400, "flashAlpha": 0.6, "flashMs": 600, "cardInMs": 300, "totalMs": 1400, "skipLockMs": 250, "continueMs": 5000 },
     "haptics": { "eatMs": 12, "orbMs": 8, "castMs": 20, "level": [15, 40, 15], "biomeMs": 30, "checkpointMs": 40, "deathMs": 90 },
     "reduced": { "flashAlphaMax": 0.2, "softMs": 400, "deathTotalMs": 1000 },
     "perf": { "maxParticles": 300, "maxFloats": 6, "maxSparks": 12 },

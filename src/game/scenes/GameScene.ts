@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import type { Balance, SimEvent, SimSnapshot, Step } from '../../core';
 import type { Session } from '../../session';
 import { CapyHead } from '../art/capyHead';
+import { SnakeRig } from '../art/snakeRig';
+import { isRiggedSkin, shouldUseSkinRig } from '../art/snakeRigModel';
 import { activeSkin, SKIN_EFFECTS } from '../art/skins';
 import { BOARD, cellPx } from '../layout';
 import { clockStep, createClock } from '../flow/clock';
@@ -22,7 +24,8 @@ import { drawMango } from '../render/mango';
 import { mangoGrow } from '../motion/curves';
 import { boardLook, type BoardLook } from '../render/biomePalette';
 import { currentPalette, reduceMotion, type Palette } from '../render/palette';
-import { drawSnake } from '../render/snake';
+import { drawSnake, type JellyDrawOptions } from '../render/snake';
+import { createJellyBodyState, resetJellyBodyState, triggerGulp, type JellyBodyState } from '../render/jellyBodyModel';
 import { drawSkillObjects, drawSkillOverlay } from '../render/skills';
 import { drawTiles, drawIceArrow } from '../render/tiles';
 import { drawMovers } from '../render/movers';
@@ -34,6 +37,7 @@ import { createSkinFx, skinFxEat, skinFxStep, skinFxTrail, type SkinFxState } fr
 import { enter, motionFor } from '../motion';
 import { HitBeats, telegraphEdges } from '../render/hitBeat';
 import { telegraphCtx, type TelegraphCtx } from '../render/telegraph';
+import { bridgeOf } from './phaserPort';
 
 export class GameScene extends Phaser.Scene {
   balance!: Balance;
@@ -56,11 +60,20 @@ export class GameScene extends Phaser.Scene {
   private layers!: Record<'ground' | 'skinFx' | 'terrain' | 'hazards' | 'mango' | 'skills' | 'snake' | 'overlay' | 'effects', Phaser.GameObjects.Graphics>;
   private effects!: Effects;
   private skinFx!: SkinFxState;
+  private jellyState: JellyBodyState = createJellyBodyState();
+  private jellyOpts!: JellyDrawOptions;
   private steer!: SteerFx; private readonly headPt = { x: 0, y: 0 }; private readonly tailPt = { x: 0, y: 0 };
   private capy!: CapyHead;
+  private snakeRig: SnakeRig | null = null;
+  private useSnakeRig = false;
   private bg?: Phaser.GameObjects.Image;
 
   constructor() { super('Game'); }
+
+  // ANIM-SNAKE-R1 idempotent preload guard if GameScene starts without BootScene preload.
+  preload(): void {
+    SnakeRig.preload(this);
+  }
 
   // GDD-13 scene owns presentation, frame time and input; core owns all rules.
   create(): void {
@@ -91,15 +104,18 @@ export class GameScene extends Phaser.Scene {
         ringMax: juice.events.ringMax, sparkleMax: juice.events.sparkleMax, overshoot: this.balance.motion.overshoot,
         sparkleRadius: juice.events.sparkleRadius, sparkleThickness: juice.events.sparkleThickness });
     this.skinFx = createSkinFx(juice.skinFx, SKIN_EFFECTS[activeSkin()], this.reduced); // MEC-011-R22..R25
+    this.jellyOpts = { state: this.jellyState, cfg: this.balance.ui.jellyBody, timeMs: 0, reduced: this.reduced, manaReady: false }; // BODY-JELLY-R10
     this.steer = new SteerFx(this, this.board, cellPx(this.balance), this.balance.motion.d3, this.balance.motion.overshoot, this.reduced);
     const onSteer = (d: { dx: Step; dy: Step }): void => this.steer.chevron(d.dx, d.dy, this.time.now); // D3-R25
     this.events.on('steer', onSteer);
     this.capy = new CapyHead(this, this.board, this.layers.snake, this.balance.ui.capy, cellPx(this.balance), this.reduced, this.time.now);
+    this.snakeRig = null; this.useSnakeRig = false;
+    this.syncHeadMode();
     this.flow = createFlow();
     // P1 scene flow: the session run already exists (Home/Loadout/Results); Game opens on the P0 countdown.
     this.apply(flowStart(this.flow, this.balance));
     const zone = this.add.zone(BOARD.x, BOARD.y, BOARD.size, BOARD.size).setOrigin(0).setInteractive();
-    bindKeyboard(this);
+    bindKeyboard(this, () => bridgeOf(this)?.overlays.isModalOpen() ?? false);
     bindSwipe(this, zone);
     const pause = (): void => { this.apply(flowPause(this.flow)); };
     const hidden = (): void => { pause(); this.session.hidden(); }; // MEC-008-R7 provisional carry
@@ -107,6 +123,7 @@ export class GameScene extends Phaser.Scene {
     this.game.events.on(Phaser.Core.Events.HIDDEN, hidden);
     const recolor = (): void => {
       this.palette = currentPalette(); this.reduced = reduceMotion(); this.effects.setReduced(this.reduced); this.steer.setReduced(this.reduced);
+      this.syncHeadMode();
       this.skinFx = createSkinFx(this.balance.juice.skinFx, SKIN_EFFECTS[activeSkin()], this.reduced); // MEC-011-R24
       this.lookStale = true; // texture rebuilt on the next draw
       drawBoardFrame(this.border.clear(), this.look, BOARD.size, cellPx(this.balance));
@@ -120,6 +137,7 @@ export class GameScene extends Phaser.Scene {
       this.events.off('steer', onSteer);
       this.effects.reset();
       this.beats.clear();
+      this.snakeRig?.destroy(); this.snakeRig = null; this.useSnakeRig = false;
       this.board.clearMask(true);
     });
     enter(this, [], {}); // MOT-2-R11 camera fade-in; the P0 countdown is untouched
@@ -130,9 +148,12 @@ export class GameScene extends Phaser.Scene {
     this.mangoBornAt = this.time.now;
     this.hadMango = false; this.sparkle = newSparkleClock(); // MOT-3-R11 the first mango of a run pops with a puff
     this.effects.reset();
+    resetJellyBodyState(this.jellyState); // BODY-JELLY-R10
     this.skinFx = createSkinFx(this.balance.juice.skinFx, SKIN_EFFECTS[activeSkin()], this.reduced);
     this.steer.reset();
+    this.syncHeadMode();
     this.capy.reset(this.time.now);
+    this.snakeRig?.reset();
     this.clock = createClock();
     this.tweens.killTweensOf(this.board);
     this.board.setPosition(BOARD.x, BOARD.y);
@@ -191,20 +212,21 @@ export class GameScene extends Phaser.Scene {
       this.events.emit('run-over', snapshot);
     }
     this.effects.update(dt);
-    this.draw(snapshot, time);
+    this.draw(snapshot, time, dt);
   }
 
   private handleEvents(events: SimEvent[], snapshot: SimSnapshot, time: number): void {
     for (const event of events) {
       switch (event.type) {
         case 'ate': {
-          this.capy.eat(this.time.now); this.mangoBornAt = this.time.now; this.effects.clearSparkles();
+          this.capy.eat(this.time.now); this.snakeRig?.play('eat'); this.mangoBornAt = this.time.now; this.effects.clearSparkles();
+          triggerGulp(this.jellyState, time, event.golden, this.balance.ui.jellyBody); // BODY-JELLY-R10
           const h = snapshot.snake[0];
           if (h) skinFxEat(this.skinFx, time, { x: h.x + 0.5, y: h.y + 0.5 }, Math.random); // MEC-011-R22 presentation RNG only
           break;
         }
         case 'rotted': this.mangoBornAt = this.time.now; this.effects.clearSparkles(); break;
-        case 'died': this.capy.die(this.time.now); break;
+        case 'died': this.capy.die(this.time.now); this.snakeRig?.play('dead'); break;
       }
     }
   }
@@ -251,7 +273,32 @@ export class GameScene extends Phaser.Scene {
     this.bg = screenBackground(this, biome, true);
   }
 
-  private draw(snapshot: SimSnapshot, time: number): void {
+  // ANIM-SNAKE-R7 / ANIM-CAT-R5 switch between Rigby2D head (snake/ginger/tuxedo) and CapyHead fallback based on WebGL, Reduce Motion, skin, and asset readiness.
+  private syncHeadMode(): void {
+    const skin = activeSkin();
+    const wantRig = shouldUseSkinRig({
+      isWebGL: SnakeRig.isWebGL(this),
+      reduced: this.reduced,
+      skin,
+      rigLoaded: SnakeRig.isLoaded(this, skin),
+    });
+    if (wantRig && this.snakeRig && this.snakeRig.skin !== skin) {
+      this.snakeRig.destroy();
+      this.snakeRig = null;
+    }
+    if (wantRig && !this.snakeRig && isRiggedSkin(skin)) {
+      try {
+        this.snakeRig = SnakeRig.create(this, this.board, this.layers.snake, this.balance.ui.snakeRig, this.balance.ui.capy.headCellScale, skin);
+      } catch {
+        this.snakeRig = null;
+      }
+    }
+    this.useSnakeRig = wantRig && this.snakeRig !== null;
+    this.snakeRig?.setVisible(this.useSnakeRig);
+    this.capy.setVisible(!this.useSnakeRig);
+  }
+
+  private draw(snapshot: SimSnapshot, time: number, dtMs: number): void {
     this.boardClip.setPosition(this.board.x, this.board.y);
     this.border.setPosition(this.board.x, this.board.y);
     if (this.lookStale || snapshot.biome !== this.look.biome) {
@@ -276,11 +323,20 @@ export class GameScene extends Phaser.Scene {
     const mo = this.balance.motion;
     drawMango(this.layers.mango, snapshot, cell, p, this.look, time, this.reduced, mangoGrow(time, this.mangoBornAt, mo.popInMs, mo.overshoot, mo.popFromScale));
     drawSkillObjects(this.layers.skills, snapshot, cell, p, this.look, this.balance, time);
+    this.jellyOpts.timeMs = time;
+    this.jellyOpts.reduced = this.reduced;
+    this.jellyOpts.manaReady = snapshot.skills.some(sk => sk.id !== null && sk.affordable && !sk.active);
     drawSnake(this.layers.snake, snapshot, cell, this.look, Math.max(this.effects.gulp, this.effects.pop), this.balance.ui.capy.headCellScale, false,
-      this.effects.turnBulge * (this.balance.juice.events.turnBodyBulge - 1));
+      this.effects.turnBulge * (this.balance.juice.events.turnBodyBulge - 1), this.jellyOpts);
     const blink = invulnAlpha(snapshot.invuln, time, this.reduced, this.balance.ui); // MEC-019-R7
-    this.layers.snake.setAlpha(blink); this.capy.setAlpha(blink);
-    this.capy.update(snapshot, time, cell, this.effects.turnDeg);
+    this.layers.snake.setAlpha(blink);
+    if (this.useSnakeRig && this.snakeRig) {
+      this.snakeRig.setAlpha(blink);
+      this.snakeRig.update(snapshot, dtMs, cell, this.effects.turnDeg, this.flow.status === 'paused');
+    } else {
+      this.capy.setAlpha(blink);
+      this.capy.update(snapshot, time, cell, this.effects.turnDeg);
+    }
     drawSkillOverlay(this.layers.overlay, snapshot, cell, BOARD.size);
     drawIceArrow(this.layers.overlay, snapshot, cell, this.look);
     this.effects.draw(this.layers.effects, p);

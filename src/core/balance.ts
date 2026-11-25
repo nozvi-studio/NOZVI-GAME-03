@@ -25,6 +25,42 @@ export interface MotionD3Balance {
   hintLoopMs: number; hintTravelPx: number; flashMs: number;
 }
 
+export interface RigEatPropBalance {
+  mouthOffsetY: number; mangoOffsetY: number;
+  mangoPullStartMs: number; mangoFadeStartMs: number; mangoEndMs: number;
+  mangoWidthFrac: number; mangoShrinkFrac: number; mangoRotStartRad: number; mangoRotSweepRad: number;
+  burstStartMs: number; burstEndMs: number;
+  burstWidthFrac: number; burstScaleMin: number; burstScaleGain: number; burstPeakFrac: number;
+}
+
+/** ANIM-CAT-R2 per-skin Rigby2D timing and eat-prop overrides. */
+export interface SkinRigOverride {
+  designHeight?: number;
+  metaHeadFrac?: number; metaFeetFrac?: number;
+  idleMs?: number; eatMs?: number; deadMs?: number; pokeMs?: number; celebrateMs?: number; deniedMs?: number;
+  eatProp?: Partial<RigEatPropBalance>;
+}
+
+/** BODY-JELLY-R1 D3 bouncy gummy body geometry, motion, gulp wave, and marking tuning. */
+export interface JellyBodyBalance {
+  minBeads: number; beadsPerCell: number; smoothCells: number; tangentStepCells: number;
+  baseRadiusFrac: number; outlinePadFrac: number; taperStartT: number; taperAmount: number;
+  baseStretchX: number; baseStretchY: number; bounceFreq: number; bouncePhase: number; bounceAmpX: number; bounceAmpY: number;
+  wagStartT: number; wagPhase: number;
+  gulpBaseDurSec: number; gulpPerCellSec: number; gulpMaxDurSec: number; gulpHalfWidth: number;
+  gulpBoostFrac: number; gulpExpireSec: number; gulpMaxActive: number;
+  tipPopDurSec: number; tipPopStartFrac: number; tipPopGrowFrac: number; tipPopLineFrac: number; tipStartT: number;
+  bellyScaleX: number; bellyScaleY: number; bellyAlpha: number;
+  markingMinRadiusFrac: number; stripeWidthFrac: number; stripeHeightScale: number; stripeAlpha: number;
+  spotOffsetScale: number; spotRxFrac: number; spotRyFrac: number; spotRotRad: number; spotAlpha: number;
+  spineDotMinFrac: number; spineDotScale: number; spineDotFreq: number; spineDotPhase: number;
+  spineDotMinAlpha: number; spineDotAmpAlpha: number; spineDotReducedAlpha: number;
+  manaSpeed: number; manaPeriod: number; manaHalfWidth: number; manaAlpha: number; manaScaleX: number; manaScaleY: number;
+  goldenGlowAlpha: number; goldenGlowScaleX: number; goldenGlowScaleY: number;
+  glossMinRadiusFrac: number; glossOffsetX: number; glossOffsetY: number; glossRx: number; glossRy: number; glossRotRad: number; glossAlpha: number;
+  capyGlowBaseFrac: number; capyGlowPulseFrac: number; capyGlowFreq: number; capyGlowPopFrac: number;
+}
+
 /** MOT-0 motion tokens (all tuned by feel; see docs/superpowers/specs/2026-11-10-motion-0-foundation-design.md section 4). */
 export interface MotionBalance {
   tapDownMs: number; tapUpMs: number; pressScale: number; releaseOvershoot: number; hoverScale: number; reducedPressAlpha: number;
@@ -108,6 +144,18 @@ export interface Balance {
       deadDroopMs: number; deadRotDeg: number; deadDropPx: number; headCellScale: number;
       tongueMs: number; tongueMinGapMs: number; tongueMaxGapMs: number };
     hud: { rejectShakeMs: number; rejectShakeAmpPx: number; tipFactor: number; bannerQueueMax: number };
+    /** ANIM-SNAKE-R1 / ANIM-CAT-R2 Rigby2D rigged-head timings, eat-prop sync, and per-skin overrides. */
+    snakeRig: {
+      designHeight: number;
+      metaHeadFrac: number; metaFeetFrac: number;
+      /** ANIM-SNAKE-R13 Phaser dim drawn under the live DeathCard hero (replaces the DOM frost). */
+      deathDimColor: number; deathDimAlpha: number;
+      idleMs: number; eatMs: number; deadMs: number; pokeMs: number; celebrateMs: number; deniedMs: number;
+      eatProp: RigEatPropBalance;
+      skins: Record<'ginger' | 'tuxedo', SkinRigOverride>;
+    };
+    /** BODY-JELLY-R1 D3 bouncy gummy capsule body parameters. */
+    jellyBody: JellyBodyBalance;
   };
   juice: {
     bursts: Record<'eat' | 'golden' | 'rot' | 'dust' | 'death', { count: number; speed: number; lifeMs: number }>;
@@ -118,7 +166,7 @@ export interface Balance {
     biome: { sweepAlpha: number; sweepMs: number };
     checkpoint: { flagMs: number };
     banner: { inMs: number; slidePx: number; scaleFrom: number };
-    death: { shakePx: number; shakeMs: number; flashAlpha: number; flashMs: number; cardInMs: number; totalMs: number; skipLockMs: number };
+    death: { shakePx: number; shakeMs: number; flashAlpha: number; flashMs: number; cardInMs: number; totalMs: number; skipLockMs: number; continueMs: number };
     haptics: { eatMs: number; orbMs: number; castMs: number; level: number[]; biomeMs: number; checkpointMs: number; deathMs: number };
     reduced: { flashAlphaMax: number; softMs: number; deathTotalMs: number };
     perf: { maxParticles: number; maxFloats: number; maxSparks: number };
@@ -145,7 +193,7 @@ const ROCK_KEYS: readonly RockShapeKey[] = ['single', 'lineH', 'lineV', 'corner'
 const FENCE_SHAPE_KEYS: readonly FenceShapeKey[] = ['L', 'T', 'Z', 'F', 'U', 'plus'];
 const FENCE_KINDS: readonly FenceKind[] = ['line', ...FENCE_SHAPE_KEYS];
 
-type Rule = 'int+' | 'int0' | 'num+' | 'prob' | 'pair' | 'pairs' | 'pairs0' | 'ints' | 'quad' | 'bool' | 'num0';
+type Rule = 'int+' | 'int0' | 'num+' | 'prob' | 'pair' | 'pairs' | 'pairs0' | 'ints' | 'quad' | 'bool' | 'num0' | 'num';
 type Check = Rule | Spec | ((v: unknown, path: string) => void);
 interface Spec { [key: string]: Check }
 
@@ -156,6 +204,7 @@ const isPair = (v: unknown): boolean => Array.isArray(v) && v.length === 2 && v.
 
 const RULES: Record<Rule, [(v: unknown) => boolean, string]> = {
   bool: [v => typeof v === 'boolean', 'must be a boolean'],
+  num: [v => typeof v === 'number' && Number.isFinite(v), 'must be a finite number'],
   num0: [v => typeof v === 'number' && Number.isFinite(v) && v >= 0, 'must be a non-negative finite number'],
   'int+': [v => isInt(v) && v > 0, 'must be a positive integer'],
   'int0': [v => isInt(v) && v >= 0, 'must be a non-negative integer'],
@@ -187,6 +236,33 @@ const groundTiles: Spec = { ...timed, tries: 'int+', maxActive: 'int+', mirrorCh
   },
 };
 
+const RIG_EAT_PROP_SPEC: Spec = {
+  mouthOffsetY: 'num0', mangoOffsetY: 'num0',
+  mangoPullStartMs: 'int0', mangoFadeStartMs: 'int0', mangoEndMs: 'int+',
+  mangoWidthFrac: 'prob', mangoShrinkFrac: 'prob', mangoRotStartRad: 'num', mangoRotSweepRad: 'num',
+  burstStartMs: 'int0', burstEndMs: 'int+',
+  burstWidthFrac: 'prob', burstScaleMin: 'num+', burstScaleGain: 'num0', burstPeakFrac: 'prob',
+};
+const RIG_SKIN_OVERRIDE_SPEC: Spec = {
+  designHeight: 'num+',
+  metaHeadFrac: 'prob', metaFeetFrac: 'prob',
+  idleMs: 'int+', eatMs: 'int+', deadMs: 'int+', pokeMs: 'int+', celebrateMs: 'int+', deniedMs: 'int+',
+};
+const optionalFields = (spec: Spec): Check => (v, path) => {
+  if (!isObj(v)) fail(path, 'must be an object');
+  for (const [k, val] of Object.entries(v)) {
+    if (k === 'eatProp') {
+      if (!isObj(val)) fail(`${path}.eatProp`, 'must be an object');
+      for (const [ek, ev] of Object.entries(val)) {
+        if (!Object.hasOwn(RIG_EAT_PROP_SPEC, ek)) fail(`${path}.eatProp.${ek}`, 'unknown field');
+        check(ev, RIG_EAT_PROP_SPEC[ek]!, `${path}.eatProp.${ek}`);
+      }
+      continue;
+    }
+    if (!Object.hasOwn(spec, k)) fail(`${path}.${k}`, 'unknown field');
+    check(val, spec[k]!, `${path}.${k}`);
+  }
+};
 const burst = { count: 'int0', speed: 'num+', lifeMs: 'int+' } as const;
 const SPEC: Spec = {
   board: { cols: 'int+', rows: 'int+' },
@@ -261,6 +337,32 @@ const SPEC: Spec = {
       deadDroopMs: 'int+', deadRotDeg: 'num0', deadDropPx: 'num0', headCellScale: 'num+',
       tongueMs: 'int+', tongueMinGapMs: 'int+', tongueMaxGapMs: 'int+' },
     hud: { rejectShakeMs: 'int+', rejectShakeAmpPx: 'num+', tipFactor: 'int+', bannerQueueMax: 'int+' },
+    snakeRig: {
+      designHeight: 'num+',
+      metaHeadFrac: 'prob', metaFeetFrac: 'prob',
+      deathDimColor: 'int0', deathDimAlpha: 'prob',
+      idleMs: 'int+', eatMs: 'int+', deadMs: 'int+', pokeMs: 'int+', celebrateMs: 'int+', deniedMs: 'int+',
+      eatProp: RIG_EAT_PROP_SPEC,
+      skins: recordOf(['ginger', 'tuxedo'], optionalFields(RIG_SKIN_OVERRIDE_SPEC)),
+    },
+    jellyBody: {
+      minBeads: 'int+', beadsPerCell: 'num+', smoothCells: 'num0', tangentStepCells: 'num+',
+      baseRadiusFrac: 'num+', outlinePadFrac: 'num+', taperStartT: 'prob', taperAmount: 'prob',
+      baseStretchX: 'num+', baseStretchY: 'num+', bounceFreq: 'num+', bouncePhase: 'num0', bounceAmpX: 'num0', bounceAmpY: 'num0',
+      wagStartT: 'prob', wagPhase: 'num0',
+      gulpBaseDurSec: 'num+', gulpPerCellSec: 'num0', gulpMaxDurSec: 'num+', gulpHalfWidth: 'prob',
+      gulpBoostFrac: 'num0', gulpExpireSec: 'num+', gulpMaxActive: 'int+',
+      tipPopDurSec: 'num+', tipPopStartFrac: 'num0', tipPopGrowFrac: 'num0', tipPopLineFrac: 'num+', tipStartT: 'prob',
+      bellyScaleX: 'num+', bellyScaleY: 'num+', bellyAlpha: 'prob',
+      markingMinRadiusFrac: 'num0', stripeWidthFrac: 'num+', stripeHeightScale: 'num+', stripeAlpha: 'prob',
+      spotOffsetScale: 'num0', spotRxFrac: 'num+', spotRyFrac: 'num+', spotRotRad: 'num', spotAlpha: 'prob',
+      spineDotMinFrac: 'num0', spineDotScale: 'num+', spineDotFreq: 'num+', spineDotPhase: 'num0',
+      spineDotMinAlpha: 'prob', spineDotAmpAlpha: 'prob', spineDotReducedAlpha: 'prob',
+      manaSpeed: 'num+', manaPeriod: 'num+', manaHalfWidth: 'prob', manaAlpha: 'prob', manaScaleX: 'num+', manaScaleY: 'num+',
+      goldenGlowAlpha: 'prob', goldenGlowScaleX: 'num+', goldenGlowScaleY: 'num+',
+      glossMinRadiusFrac: 'num0', glossOffsetX: 'num', glossOffsetY: 'num', glossRx: 'num+', glossRy: 'num+', glossRotRad: 'num', glossAlpha: 'prob',
+      capyGlowBaseFrac: 'num+', capyGlowPulseFrac: 'num0', capyGlowFreq: 'num+', capyGlowPopFrac: 'num0',
+    },
   },
   juice: {
     bursts: { eat: burst, golden: burst, rot: burst, dust: burst, death: burst },
@@ -269,7 +371,7 @@ const SPEC: Spec = {
     skill: { flashAlpha: 'prob', flashMs: 'int+', iconPopScale: 'num+', iconRingScale: 'num+', iconPopMs: 'int+', tintAlpha: 'prob', tintFadeMs: 'int+' },
     level: { glowAlpha: 'prob', glowMs: 'int+', popMs: 'int+' }, biome: { sweepAlpha: 'prob', sweepMs: 'int+' },
     checkpoint: { flagMs: 'int+' }, banner: { inMs: 'int+', slidePx: 'num0', scaleFrom: 'prob' },
-    death: { shakePx: 'num0', shakeMs: 'int0', flashAlpha: 'prob', flashMs: 'int+', cardInMs: 'int0', totalMs: 'int+', skipLockMs: 'int0' },
+    death: { shakePx: 'num0', shakeMs: 'int0', flashAlpha: 'prob', flashMs: 'int+', cardInMs: 'int0', totalMs: 'int+', skipLockMs: 'int0', continueMs: 'int+' },
     haptics: { eatMs: 'int+', orbMs: 'int+', castMs: 'int+', level: 'ints', biomeMs: 'int+', checkpointMs: 'int+', deathMs: 'int+' },
     reduced: { flashAlphaMax: 'prob', softMs: 'int+', deathTotalMs: 'int+' },
     perf: { maxParticles: 'int+', maxFloats: 'int+', maxSparks: 'int+' },
@@ -415,6 +517,21 @@ export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[]
   if (b.energy.orbBlinkMs >= b.energy.orbLifeMs) fail('energy.orbBlinkMs', 'must be < orbLifeMs');
   if (b.ui.capy.blinkMaxGapMs < b.ui.capy.blinkMinGapMs) fail('ui.capy.blinkMaxGapMs', 'must be >= blinkMinGapMs');
   if (b.ui.capy.tongueMaxGapMs < b.ui.capy.tongueMinGapMs) fail('ui.capy.tongueMaxGapMs', 'must be >= tongueMinGapMs');
+  // ANIM-SNAKE-R1 / ANIM-CAT-R2 Rigby2D eat-prop window ordering for base rig and per-skin overrides.
+  const checkEatPropWindow = (eatMs: number, ep: RigEatPropBalance, prefix: string): void => {
+    if (ep.mangoPullStartMs >= ep.mangoEndMs) fail(`${prefix}.mangoPullStartMs`, 'must be < mangoEndMs');
+    if (ep.mangoFadeStartMs >= ep.mangoEndMs) fail(`${prefix}.mangoFadeStartMs`, 'must be < mangoEndMs');
+    if (ep.mangoEndMs > eatMs) fail(`${prefix}.mangoEndMs`, 'must be <= eatMs');
+    if (ep.burstStartMs >= ep.burstEndMs) fail(`${prefix}.burstStartMs`, 'must be < burstEndMs');
+    if (ep.burstEndMs > eatMs) fail(`${prefix}.burstEndMs`, 'must be <= eatMs');
+    if (ep.burstPeakFrac <= 0 || ep.burstPeakFrac >= 1) fail(`${prefix}.burstPeakFrac`, 'must be in (0, 1)');
+  };
+  const sr = b.ui.snakeRig;
+  checkEatPropWindow(sr.eatMs, sr.eatProp, 'ui.snakeRig.eatProp');
+  for (const skin of ['ginger', 'tuxedo'] as const) {
+    const ov = sr.skins[skin];
+    checkEatPropWindow(ov.eatMs ?? sr.eatMs, { ...sr.eatProp, ...ov.eatProp }, `ui.snakeRig.skins.${skin}.eatProp`);
+  }
   // MOT-0 motion token cross-field rules (spec section 4).
   const mo = b.motion;
   if (mo.pressScale >= 1) fail('motion.pressScale', 'must be < 1');

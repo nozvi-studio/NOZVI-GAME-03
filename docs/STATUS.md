@@ -1,33 +1,42 @@
 # STATUS - project memory
 
-**Updated:** 2026-11-22 **Milestone:** M2 P3 + P4a on `version/v0.3`; P4a skins (MEC-011) merged into `version/v0.3` (owner eye-check pending); UI D3 U7 is next; P2 exit (`version/v0.2`) still waits on owner playtest. **Version branches:** `version/v0.3` (P3/P4a), `version/v0.2` (P2 exit).
+**Updated:** 2026-11-25 **Milestone:** Rigby2D heroes (snake + cats). **Branch stack:** `version/v0.3` <- `feat/d4-art-direction-reskin` (now contains snake head/meta/death, Game Over GAMEOVER-R1..R5, cat rigs ANIM-CAT-R1..R6; unmerged, awaiting owner playtest). **Version branches:** `version/v0.3` (P3/P4a), `version/v0.2` (P2 exit).
 
 ## Now (in progress)
-- [x] **P4a skins (MEC-011): merged into `version/v0.3`** (8 tasks + final review fixes, 1897 pass, typecheck clean). Spec `docs/specs/mechanics/MEC-011-skins.md`, plan `docs/superpowers/plans/2026-11-16-p4a-skins.md`, QA record in `PLAYTEST.md`, screenshots in `tmp/qa/p4a/`. Pending: owner browser eye-check (3 new heads at board size, idle bob + buy celebration, Rare eat sparkle + leaf trail, biome colours, provisional strings).
-- [ ] **UI D3 "Juicy" redesign:** U0..U6 merged into `version/v0.3`. **RESUME HERE (D3):** write U7 plan (audit + exit): Loadout back/go/title resize, Pause checkpoint chip drawn twice (U5 bug), Loadout boundary tests hm 641-700, HudScene banner wiring test, texture key budget audit (<= 120), U2 Task 5 sharpness spike (non-blocking).
-- [x] **Fixed terrain (MEC-019): merged into `version/v0.3`** (`fe3a67b`; spec `docs/specs/mechanics/MEC-019-terrain.md`, rulings FT-1..FT-8, BAND-R1 banner band). Pending: owner eye-check (`docs/design/terrain/board.html`, level-up change, Shield breach, provisional strings), 20-seed `npm run bot:report` vs no-terrain comparison before tuning, design §5 question (invuln on normal Shield hit).
-- [x] **P3 (0, 3b-1/2/3, 3a), UIFIX waves 1-3, Motion (MOT-0..4): merged into `version/v0.3`.** Pending **P3 exit (owner):** device pass (60 fps mid-range phone, 360x640 readability, juice/motion/D3 eye-check) + provisional string batch + merge `version/v0.3` into `dev`.
-- [ ] **P2 exit (`version/v0.2`):** waiting on owner normal-run playtest log (>= 30 runs, >= 10 reaching biome 4, no `?debug=1`) for 40% death-cause verdict (biome 4 coconut 100% bot deaths, biome 5 chicken 39.6%) + overnight full fuzz matrix.
-- [ ] **Owner notes 2026-11-17 (backlog, after P4a):** (1) redesign terrain template `b4s2` Avalanche Steps; (2) Home: remove "Start from level 1", 2-skill pick and "Start Energy", keep only PLAY (needs spec impact check); (3) better Shield visual effect; (4) bug: odd round dots under snake body during Invisibility.
+- [x] **Dead hero on DeathCard (`feat/snake-rigby-death`, from `feat/snake-rigby-meta`):** Rigby2D `dead` clip centered above the Run Over card, static portrait fallback (`ANIM-SNAKE-R13`). Unit tests + typecheck pass; visual Chrome QA pending (`npm install`).
+- [x] **Rigby2D snake head in gameplay (`feat/snake-rigby-head`, committed `9843631`):** animated head idle/eat/dead with static fallback (ANIM-SNAKE-R1..R7). Not merged into `feat/d4-art-direction-reskin` yet; `feat/snake-rigby-meta` builds on it.
+- [x] **Rigby2D Snake Hero on DOM Meta Screens (`feat/snake-rigby-meta`, uncommitted):**
+  - Added unzoomed `heroCam` overlay in `MetaBgScene` reusing `SnakeRig.createOverlay()` / `snakeRigModel` (`metaHeroPlacement`, `balance.ui.snakeRig.metaHeadFrac`/`metaFeetFrac`) aligned to DOM hero rects (`Home`, `Characters`, `Results` new best, `Loadout`) for the `snake` skin (`idle`, `poke`, `celebrate`, `denied`), driven via `MetaHeroPort` in `uiBridge`/`bridge`/`phaserPort` with zero Phaser imports in `src/game/dom/`.
+  - Hides only `.d4-hero[data-qa="hero-snake"] .d4-hero-img` when `#ui-root.d4-live-bg.d4-live-snake-hero` is active; falls back cleanly to DOM portrait on Reduce Motion, non-WebGL, or non-`snake` skins; sleeps automatically during `GameScene`.
+  - Verified `npm run typecheck` (0 errors) and full Vitest suite (`253 passed | 1 skipped`, `2035 passed`).
+- [ ] **Blocked on `vite build` & headless Chrome QA (`feat/snake-rigby-meta`):** `node_modules/.bin` and `node_modules/@rolldown/binding-win32-x64-msvc/package.json` are missing in the workspace (last modified externally at 23:52), blocking `vite build` / `vite` dev server until `npm install` is run by the owner.
+- [x] **Mystic Aqua Marsh Reskin + Animated `MetaBgScene` (`feat/d4-art-direction-reskin`):**
+  - Reskinned all 5 DOM meta screens (`Home`, `Settings`, `Characters`, `Results`, `Loadout`), in-game overlays (`Countdown`, `Pause`, `DeathCard`), and 6-biome Phaser gameplay board/HUD (`Aqua Marsh`, `Berry Jelly`, `Mint Frost`, `Sunny Pop`, `Indigo Plaza`, `Cosmic Fruit`).
+  - Integrated Rigby2D animated Aqua Marsh background (`MetaBgScene`, `BgLoop`, `coverFit`, vendored `src/game/vendor/rigby2d/rigby2d-phaser-0.5.1.mjs`, `public/bg/marsh-loop/`) running continuously across all 5 DOM meta screens, sleeping during `GameScene`, and falling back to static `aqua-marsh.webp` on Reduce Motion or non-WebGL (`META-BG-R1..R7`).
+  - Verified full Vitest suite, `tsc --noEmit`, `vite build`, and headless Chrome QA (`tmp/qa/meta-bg/`).
+- [ ] **Owner LAN/mobile playtest sign-off** before merging stacked D4 + Mystic branch into `version/v0.3`.
+- [ ] **P2 exit (`version/v0.2`):** waiting on owner normal-run playtest log (>= 30 runs, >= 10 reaching biome 4, no `?debug=1`) + overnight full fuzz (`npm run test:fuzz`).
 
 ## Next (ordered, max 5)
-1. UI D3 U7 (audit + exit) plan and execution on `version/v0.3`.
-2. Owner device/browser eye-check for P3 exit + P4a + fixed terrain; string batch review.
-3. P4b (MEC-009 marbles, MEC-010 marble machine) — **blocked** on owner choice of marble slot odds (mockups `2 / WHEEL 15% / SKIN 5% / 5 / 2` vs GDD §8.2 `10 / 25 / Mystery / 25 / 10`).
-4. P2 exit playtest verdict + overnight full fuzz (`npm run test:fuzz`) → merge `version/v0.2` and `version/v0.3` into `dev`.
-5. Owner notes 2026-11-17 backlog (`b4s2` redesign, Home simplification spec, Shield VFX, Invisibility dots bug).
+1. Owner playtest sign-off on full D4 + Mystic UI + animated `MetaBgScene` -> merge `feat/d4-art-direction-reskin` into `version/v0.3` with `--no-ff`.
+2. Reskin in-game hazard art (`rock` Spiky Puff, `fence` Blocky Jellies, `terrain` Pop-up Cubes, `bomb` Pop Bomb) per `docs/design/mango_snake_art_direction_style_tokens.md` §4.
+3. Optional D3 dead-code sweep (legacy Phaser menu widgets/tokens) after merge sign-off.
+4. P4b (MEC-009 marbles, MEC-010 marble machine) — **blocked** on owner choice of marble slot odds (mockups `2 / WHEEL 15% / SKIN 5% / 5 / 2` vs GDD §8.2 `10 / 25 / Mystery / 25 / 10`).
+5. P2 exit playtest verdict + overnight full fuzz -> merge `version/v0.2` and `version/v0.3` into `dev`.
 
 ## Blockers / open decisions
+- **D4 + Mystic merge gate:** awaiting owner LAN/mobile playtest sign-off.
 - **P4b blocker:** marble machine slot odds mismatch between mockups and GDD §8.2 (DECISIONS 2026-11-16).
-- **P4 return hook:** GDD §8.3 reason to come back (challenges + skins; "challenge" unspecced).
-- **Batched owner questions:** provisional strings (P3, MEC-019, MEC-011), P2b/P2c rulings, Shield normal-hit invulnerability, skill pills vs banner band position, ART-003 Q1.
+- **Batched owner questions:** provisional strings (P3, MEC-019, MEC-011), Shield normal-hit invulnerability, skill pills vs banner band position.
 
 ## Known issues / tech debt
-- Windows Vitest needs `--configLoader native --pool threads --maxWorkers 2` (`--maxWorkers 1` under load). Low host RAM: do not run Chrome QA and fuzz/bot together.
-- 4 skipped QA tests (reasons in files). Single ~1.3 MB JS chunk. Checkpoints reach L12 (use `?debug=1&level=N` for QA).
-- Pause draws checkpoint chip twice (U5 bug, queued for U7). Home debug "Export log" overlaps checkpoint chip.
+- Windows Vitest needs `--configLoader native --pool threads --maxWorkers 2` (`--maxWorkers 1` under load). Do not run Chrome QA and fuzz/bot together.
+- `git checkout` / `git commit` / `npm install` require `BypassSandbox: true` on Windows due to `.git/` lock & npm cache permissions.
 
 ## Last session summary
-- 2026-11-22: finished P4a skins (MEC-011) on `feat/p4a-skins`: Task 7 Rare skin eat sparkle + leaf trail (`skinFxModel`, `skinFx`, `balance.juice.skinFx`, `TOKENS.d3.skinFx`, wired in `GameScene` below terrain/hazards; headless QA `tmp/qa/p4a/fx-*.png`, 0 log errors) and Task 8 docs (`MEC-011-skins.md`, `ART-003`, `GDD`, `CODEMAP`, `README`, `UI-MOCKUPS`, `DECISIONS`, `PLAYTEST`, `STATUS`, `CHANGELOG`). Full suite 1897 pass, typecheck clean.
-- 2026-11-17: P4a Tasks 1-6 committed on `feat/p4a-skins` (rules, save v4 + session, 3 new skins on rig, run/Home colours, Characters view/layout/scene + Home entry).
-- 2026-11-16: `feat/fixed-terrain` and `docs/p4a-skins` merged into `version/v0.3`; P4a plan written; U6 merged into `version/v0.3`.
+- 2026-11-25 (d): Jelly capsule body (BODY-JELLY-R1..R10) for all 5 skins implemented by agy on `feat/jelly-body` (from `feat/d4-art-direction-reskin`), verified by lead (typecheck, full suite; only load timeouts, all pass in isolation). Awaiting owner visual check before merge. Repo cleanup (tmp/qa 192 MB, .gitnexus 233 MB, 2 old worktrees, D3 dead flow/*Layout files) postponed by owner.
+- 2026-11-25 (c): Cat rigs `ginger` + `tuxedo` integrated (ANIM-CAT-R1..R6) on `feat/cat-rigby` by agy (Codex unavailable: `gpt-6-sol`/`gpt-6.1-sol` not supported on the ChatGPT account), verified + Loadout/Results hero generalized by lead, merged --no-ff into `feat/d4-art-direction-reskin`. `pup`/`capy` have no rig yet. Not yet seen in a browser (npm install pending).
+- 2026-11-25 (b): Game Over overlay GAMEOVER-R1..R5 (title + dark dim + centered hero + side-by-side "Play again" (mango-orange, quick restart) / "Continue" (ad placeholder, 5 s countdown -> "Result"); no auto-advance). Committed with ANIM-SNAKE-R8..R13 on `feat/snake-rigby-meta`, merged --no-ff into `feat/snake-rigby-head`. Full suite: only `fullTable` timed out (10 s) under load; passes alone. Next: 2 cat animations on `feat/snake-rigby-head` stack.
+- 2026-11-25 (2): committed ANIM-SNAKE-R8..R12 (`c5c2208`) on `feat/snake-rigby-meta`; branched `feat/snake-rigby-death` and implemented ANIM-SNAKE-R13.
+- 2026-11-25: Status review only (no code). Confirmed branch stack above; `node_modules/.bin` still missing (owner `npm install` needed); GitNexus index refreshed. Untracked `docs/design/mystic/challenge/` is not yet documented.
+- 2026-11-24: Implemented Rigby2D snake head on DOM meta screens (`ANIM-SNAKE-R8..R12`) on `feat/snake-rigby-meta` (uncommitted): extended `snakeRigModel`/`SnakeRig` with `metaHeroPlacement` + `createOverlay`/`updateOverlay`, added unzoomed `heroCam` overlay in `MetaBgScene`, wired `MetaHeroPort` through `uiBridge`/`bridge`/`phaserPort`/`uiHost`/`main`, bound `Home`/`Characters`/`Results`/`Loadout`, updated `CODEMAP`/`CHANGELOG`/`DECISIONS`, and verified `tsc --noEmit` + full Vitest suite (2035 passed). `vite build` and headless Chrome QA are blocked on missing `node_modules/.bin` and `@rolldown/binding-win32-x64-msvc/package.json` (needs owner `npm install`).

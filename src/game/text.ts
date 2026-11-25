@@ -83,7 +83,7 @@ const KEYED: Readonly<Record<string, string>> = {
   'skill.reject.noTarget': 'Too short to snip',
   'tip.orb.first': 'Energy orb! Fuel for skills',
   'death.snipWall': CAUSE_TEXT.snipWall,
-  'death.title': 'RUN OVER',
+  'death.title': 'GAME OVER',
   'banner.new.coconut': 'Rolling coconuts! Watch the lanes', // OQ-B6 provisional
   'banner.new.gate': 'Gates open and close', // OQ-B6 provisional
   'banner.new.spike': 'Spikes pop up on the beat', // OQ-B6 provisional
@@ -124,6 +124,10 @@ const KEYED: Readonly<Record<string, string>> = {
   'skill.mangoRain.desc': '{min} to {max} extra mangoes over {s} s', // provisional
   'home.best': 'Best {n}', 'home.playBig': 'PLAY', 'home.loadoutOne': 'Pick 1 skill', 'home.loadoutTwo': 'Pick 2 skills', // D3-R11 provisional
   'home.startAt': 'Start at L{level}', 'home.startL1': 'Start from L1', 'home.startEnergy': 'Start energy {e}',
+  'home.bubble.ready': 'Ready for L{level}!', 'home.bubble.first': "Let's eat!",
+  'home.status.next': 'Next checkpoint at L{level}', 'home.status.nextClear': 'Next checkpoint: clear L{level}',
+  'home.status.startsAt': 'Starts at L{level}',
+  'home.settings': 'Settings',
   'settings.title': 'Settings', 'settings.on': 'On', 'settings.off': 'Off',
   'settings.sound': 'Sound', 'settings.sound.sub': 'Music and effects',
   'settings.haptics': 'Haptics', 'settings.haptics.sub': 'Buzz when you eat or crash',
@@ -135,6 +139,10 @@ const KEYED: Readonly<Record<string, string>> = {
   'results.youWin': 'YOU WIN!', // provisional
   'results.firstRunTip': 'Fill the bar with mangoes to level up. Each level brings new obstacles.',
   'results.nextRunAt': 'Next run starts at L{level}!', 'results.home': 'Home',
+  'results.d4.victory': 'VICTORY!', 'results.d4.newBest': 'NEW BEST!', 'results.d4.gameOver': 'GAME OVER',
+  'results.d4.newRecord': 'New record!', 'results.skills': 'Skills',
+  'countdown.go': 'GO!', 'death.tapContinue': 'Tap to continue',
+  'death.again': 'Play again', 'death.continue': 'Continue', 'death.results': 'Result', // GAMEOVER-R3..R5
   'logo.mango': 'MANGO', 'logo.snake': 'SNAKE', 'home.prev': '◀', 'home.next': '▶',
   'boot.loading': 'Loading… {n}%',
   // P3b-2 HUD and overlay strings (provisional, owner-question batch)
