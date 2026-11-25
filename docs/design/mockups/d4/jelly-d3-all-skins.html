@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mango Snake — D3 Bouncy Gummy (All 5 Skins)</title>
+<style>
+  :root {
+    --bg-top: #0A4D53;
+    --bg-mid: #0E6E6E;
+    --bg-bottom: #083D42;
+    --ui-surface: #FFFFFF;
+    --ui-surface-soft: #E6F7F5;
+    --ui-shadow: #B8DCDA;
+    --ui-outline: #0A3E44;
+    --ui-text: #0D3B42;
+    --ui-muted: #4A7A7F;
+    --cta-bg: #58CC02;
+    --cta-shadow: #3E8E00;
+    --mango-bg: #FFD43B;
+    --mango-shadow: #C27800;
+    --mana-bg: #00E5FF;
+    --mana-shadow: #0086AD;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+    color: #fff;
+    padding: 20px 18px 40px;
+  }
+
+  header {
+    max-width: 1260px;
+    margin: 0 auto 16px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 900;
+    text-shadow: 0 3px 0 var(--ui-outline);
+  }
+  .subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #C5ECEA;
+    font-weight: 700;
+  }
+
+  .toolbar {
+    max-width: 1260px;
+    margin: 0 auto 20px;
+    background: rgba(8, 45, 50, 0.58);
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .group-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #9DD6D2;
+    font-weight: 800;
+    margin-right: 4px;
+  }
+
+  button {
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 13px;
+    border: 2px solid var(--ui-outline);
+    border-radius: 12px;
+    padding: 6px 11px;
+    cursor: pointer;
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    box-shadow: 0 3px 0 var(--ui-shadow);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  button:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--ui-shadow);
+  }
+  button.active {
+    background: var(--cta-bg);
+    color: #fff;
+    box-shadow: 0 3px 0 var(--cta-shadow);
+  }
+  button.action-mango {
+    background: var(--mango-bg);
+    color: #5C2D00;
+    box-shadow: 0 3px 0 var(--mango-shadow);
+  }
+  button.action-mana {
+    background: var(--mana-bg);
+    color: #053A47;
+    box-shadow: 0 3px 0 var(--mana-shadow);
+  }
+  button.action-mana.active {
+    background: #18D2F5;
+    color: #fff;
+    box-shadow: 0 3px 0 #007799;
+  }
+
+  .grid {
+    max-width: 1260px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 18px;
+  }
+
+  .card {
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    border: 3px solid var(--ui-outline);
+    border-radius: 22px;
+    box-shadow: 0 6px 0 var(--ui-shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card.rare {
+    border-color: #FFD43B;
+    box-shadow: 0 6px 0 #C27800;
+  }
+
+  .card-head {
+    padding: 12px 15px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--ui-surface-soft);
+    border-bottom: 2px solid #CDE8E5;
+  }
+  .card.rare .card-head {
+    background: #FFF9DB;
+    border-bottom-color: #FFE066;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 900;
+    margin: 0;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #E2E8F0;
+    color: #334155;
+    border: 2px solid var(--ui-outline);
+  }
+  .badge.default { background: #DBEAFE; color: #1E3A8A; }
+  .badge.common { background: #E2E8F0; color: #334155; }
+  .badge.rare { background: #FFD43B; color: #5C2D00; }
+
+  .stage {
+    padding: 12px;
+    background: #083D42;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  canvas {
+    width: 100%;
+    max-width: 396px;
+    height: auto;
+    border-radius: 14px;
+    display: block;
+    border: 4px solid #0B4649;
+  }
+
+  .card-body {
+    padding: 12px 15px 15px;
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--ui-muted);
+    font-weight: 700;
+  }
+  .card-body strong { color: var(--ui-text); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>D3. Bouncy Gummy + Full Gulp Wave — All 5 Skins</h1>
+  <p class="subtitle">One unified procedural Stretchy Jelly Capsule renderer with per-skin bead identity, tip accents, and Capybara Rare Pop &amp; Glow.</p>
+</header>
+
+<div class="toolbar">
+  <div class="group" id="biomeGroup">
+    <span class="group-label">Biome</span>
+    <button data-biome="aqua" class="active">1. Aqua Marsh</button>
+    <button data-biome="berry">2. Berry Jelly</button>
+    <button data-biome="mint">3. Mint Frost</button>
+    <button data-biome="sunny">4. Sunny Pop</button>
+    <button data-biome="indigo">5. Indigo Plaza</button>
+    <button data-biome="cosmic">6. Cosmic Fruit</button>
+  </div>
+
+  <div class="group" id="lenGroup">
+    <span class="group-label">Length</span>
+    <button data-len="4">Short (4)</button>
+    <button data-len="9" class="active">Medium (9)</button>
+    <button data-len="15">Long (15)</button>
+  </div>
+
+  <div class="group">
+    <span class="group-label">Triggers</span>
+    <button class="action-mango" id="btnEat">Eat Mango</button>
+    <button class="action-mango" id="btnGolden">Golden Mango</button>
+    <button class="action-mana" id="btnMana">Mana Ready: OFF</button>
+    <button id="btnReduced">Reduce Motion: OFF</button>
+    <button id="btnPause">Pause</button>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const BIOMES = {
+  aqua:   { tileA: '#157F75', tileB: '#1B9387', border: '#0B4649', storm: false },
+  berry:  { tileA: '#5B217A', tileB: '#6B288F', border: '#240938', storm: false },
+  mint:   { tileA: '#16688A', tileB: '#1D7A9E', border: '#07273E', storm: false },
+  sunny:  { tileA: '#B85A1E', tileB: '#C96828', border: '#54210A', storm: false },
+  indigo: { tileA: '#312E81', tileB: '#3B3899', border: '#110E33', storm: false },
+  cosmic: { tileA: '#24144D', tileB: '#2E1A61', border: '#090418', storm: true }
+};
+
+const SKINS = [
+  {
+    id: 'snake',
+    name: 'Mango Snake',
+    rarity: 'Default',
+    rarityClass: 'default',
+    bodyA: '#5468D4',
+    bodyB: '#6378E6',
+    head: '#7F95F0',
+    belly: '#A6B6F7',
+    tip: '#C3CEFA',
+    pattern: '#3446A8',
+    outline: '#2B3A8F',
+    outlineStorm: '#C3CEFA',
+    desc: '<strong>Alternating cobalt-blue capsules</strong> with bright periwinkle tapered tip and clean bouncy rhythm.'
+  },
+  {
+    id: 'ginger',
+    name: 'Ginger Cat',
+    rarity: 'Common · 300',
+    rarityClass: 'common',
+    bodyA: '#F6A04D',
+    bodyB: '#F8AB5E',
+    head: '#FFB866',
+    belly: '#FFE2BF',
+    tip: '#FFF4E3',
+    pattern: '#C46818',
+    outline: '#7A3E12',
+    outlineStorm: '#FFE2BF',
+    desc: '<strong>Rounded amber tabby stripes</strong> across alternating capsules + soft cream-dipped tapered tip.'
+  },
+  {
+    id: 'tuxedo',
+    name: 'Tuxedo Cat',
+    rarity: 'Common · 300',
+    rarityClass: 'common',
+    bodyA: '#4A5266',
+    bodyB: '#535C73',
+    head: '#59627A',
+    belly: '#8B95AE',
+    tip: '#FFFFFF',
+    pattern: '#2F3647',
+    outline: '#1B1F2A',
+    outlineStorm: '#E8ECF5',
+    desc: '<strong>Glossy dark slate-navy capsules</strong> ending in crisp pure-white tuxedo tail-tip beads.'
+  },
+  {
+    id: 'pup',
+    name: 'Pup',
+    rarity: 'Common · 300',
+    rarityClass: 'common',
+    bodyA: '#E9C48F',
+    bodyB: '#F0CFA0',
+    head: '#F4D9AE',
+    belly: '#FFF3DC',
+    tip: '#A86D3E',
+    pattern: '#A86D3E',
+    outline: '#6B4423',
+    outlineStorm: '#FFF3DC',
+    desc: '<strong>Warm honey-cream capsules</strong> with playful asymmetric brown spots and a chocolate-dipped tip.'
+  },
+  {
+    id: 'capy',
+    name: 'Capybara',
+    rarity: 'Rare · 800',
+    rarityClass: 'rare',
+    rare: true,
+    bodyA: '#C79A6B',
+    bodyB: '#D4A879',
+    head: '#D9AE80',
+    belly: '#F1DCC0',
+    tip: '#F1DCC0',
+    pattern: '#FFE66D',
+    outline: '#4A2E1B',
+    outlineStorm: '#F1DCC0',
+    leaf: '#58CC02',
+    leafEdge: '#2E7D00',
+    desc: '<strong>Warm caramel-to-cream capsules</strong> with pulsing magic spine dots, soft glowing tip, and live trailing green leaves.'
+  }
+];
+
+let currentBiome = 'aqua';
+let bodyLen = 9;
+let manaReady = false;
+let reducedMotion = false;
+let paused = false;
+let simTime = 0;
+
+const gulps = [];
+const capyLeaves = [];
+
+const grid = document.getElementById('grid');
+const items = [];
+
+for (const skin of SKINS) {
+  const card = document.createElement('div');
+  card.className = 'card' + (skin.rare ? ' rare' : '');
+  card.innerHTML = `
+    <div class="card-head">
+      <h2 class="card-title">${skin.name}</h2>
+      <span class="badge ${skin.rarityClass}">${skin.rarity}</span>
+    </div>
+    <div class="stage">
+      <canvas width="396" height="252" data-id="${skin.id}"></canvas>
+    </div>
+    <div class="card-body">${skin.desc}</div>
+  `;
+  grid.appendChild(card);
+  const cv = card.querySelector('canvas');
+  items.push({ skin, cv, ctx: cv.getContext('2d') });
+}
+
+document.getElementById('biomeGroup').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-biome]');
+  if (!btn) return;
+  currentBiome = btn.dataset.biome;
+  document.querySelectorAll('#biomeGroup button').forEach(b => b.classList.toggle('active', b === btn));
+});
+
+document.getElementById('lenGroup').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-len]');
+  if (!btn) return;
+  bodyLen = Number(btn.dataset.len);
+  document.querySelectorAll('#lenGroup button').forEach(b => b.classList.toggle('active', b === btn));
+});
+
+document.getElementById('btnEat').addEventListener('click', () => gulps.push({ startTime: simTime, golden: false }));
+document.getElementById('btnGolden').addEventListener('click', () => gulps.push({ startTime: simTime, golden: true }));
+
+const btnMana = document.getElementById('btnMana');
+btnMana.addEventListener('click', () => {
+  manaReady = !manaReady;
+  btnMana.classList.toggle('active', manaReady);
+  btnMana.textContent = manaReady ? 'Mana Ready: ON' : 'Mana Ready: OFF';
+});
+
+const btnReduced = document.getElementById('btnReduced');
+btnReduced.addEventListener('click', () => {
+  reducedMotion = !reducedMotion;
+  btnReduced.classList.toggle('active', reducedMotion);
+  btnReduced.textContent = reducedMotion ? 'Reduce Motion: ON' : 'Reduce Motion: OFF';
+  if (reducedMotion) capyLeaves.length = 0;
+});
+
+const btnPause = document.getElementById('btnPause');
+btnPause.addEventListener('click', () => {
+  paused = !paused;
+  btnPause.classList.toggle('active', paused);
+  btnPause.textContent = paused ? 'Resume' : 'Pause';
+});
+
+const CELL = 36;
+const COLS = 11;
+const ROWS = 7;
+
+const LOOP_CELLS = [
+  [1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1],
+  [9,2],[9,3],[8,3],[7,3],[6,3],[6,2],[5,2],[4,2],[4,3],
+  [4,4],[5,4],[6,4],[7,4],[8,4],[9,4],[9,5],
+  [8,5],[7,5],[6,5],[5,5],[4,5],[3,5],[2,5],[1,5],
+  [1,4],[1,3],[1,2]
+];
+
+function sampleTrack(distCells) {
+  const n = LOOP_CELLS.length;
+  const d = ((distCells % n) + n) % n;
+  const i0 = Math.floor(d);
+  const i1 = (i0 + 1) % n;
+  const f = d - i0;
+  const a = LOOP_CELLS[i0];
+  const b = LOOP_CELLS[i1];
+  return {
+    x: (a[0] + (b[0] - a[0]) * f + 0.5) * CELL,
+    y: (a[1] + (b[1] - a[1]) * f + 0.5) * CELL
+  };
+}
+
+function sampleSmooth(distCells) {
+  const p0 = sampleTrack(distCells - 0.24);
+  const p1 = sampleTrack(distCells);
+  const p2 = sampleTrack(distCells + 0.24);
+  return {
+    x: p0.x * 0.25 + p1.x * 0.5 + p2.x * 0.25,
+    y: p0.y * 0.25 + p1.y * 0.5 + p2.y * 0.25
+  };
+}
+
+function drawBoard(ctx, biome) {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? biome.tileA : biome.tileB;
+      ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+    }
+  }
+}
+
+function evalGulp(t, now) {
+  let boost = 0;
+  let goldenGlow = 0;
+  let tipPop = 0;
+  const dur = Math.min(0.95, 0.36 + bodyLen * 0.032);
+  for (const g of gulps) {
+    const age = now - g.startTime;
+    if (age >= 0 && age <= dur) {
+      const wavePos = age / dur;
+      const dist = Math.abs(t - wavePos);
+      if (dist < 0.15) {
+        const k = Math.cos((dist / 0.15) * Math.PI * 0.5);
+        boost = Math.max(boost, k * k * 4.6);
+        if (g.golden) goldenGlow = Math.max(goldenGlow, k * k);
+      }
+    }
+    const popAge = age - dur;
+    if (popAge >= 0 && popAge <= 0.28) {
+      tipPop = Math.max(tipPop, 1 - popAge / 0.28);
+    }
+  }
+  return { boost, goldenGlow, tipPop };
+}
+
+function drawMiniHead(ctx, headPt, neckPt, skin, outlineCol) {
+  const ang = Math.atan2(headPt.y - neckPt.y, headPt.x - neckPt.x);
+  const r = CELL * 0.47;
+
+  ctx.save();
+  ctx.translate(headPt.x, headPt.y);
+  ctx.rotate(ang);
+
+  // Cute ears for cat/pup/capy
+  if (skin.id === 'ginger' || skin.id === 'tuxedo') {
+    for (const s of [-1, 1]) {
+      ctx.fillStyle = outlineCol;
+      ctx.beginPath();
+      ctx.moveTo(-6, s * 10);
+      ctx.lineTo(-14, s * 18);
+      ctx.lineTo(2, s * 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = skin.head;
+      ctx.beginPath();
+      ctx.moveTo(-5, s * 10.5);
+      ctx.lineTo(-11, s * 15.5);
+      ctx.lineTo(0, s * 13);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if (skin.id === 'capy' || skin.id === 'pup') {
+    for (const s of [-1, 1]) {
+      ctx.fillStyle = outlineCol;
+      ctx.beginPath();
+      ctx.arc(-5, s * 14, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = skin.id === 'pup' ? skin.pattern : skin.bodyA;
+      ctx.beginPath();
+      ctx.arc(-5, s * 14, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Head base
+  ctx.fillStyle = outlineCol;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, (r + 3) * 1.06, r + 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = skin.head;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, r * 1.06, r, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Gloss
+  ctx.fillStyle = 'rgba(255,255,255,0.34)';
+  ctx.beginPath();
+  ctx.ellipse(-2, -6, 6, 3, -0.25, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Eyes
+  for (const s of [-1, 1]) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(5, s * 6.8, 4.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#17261B';
+    ctx.beginPath();
+    ctx.arc(6.5, s * 6.8, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Capy signature sprout
+  if (skin.leaf) {
+    ctx.fillStyle = skin.leafEdge;
+    ctx.beginPath();
+    ctx.ellipse(-4, -15, 6.2, 3.8, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = skin.leaf;
+    ctx.beginPath();
+    ctx.ellipse(-4, -15, 4.4, 2.3, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawSkinD3(item, dt) {
+  const { skin, ctx } = item;
+  const biome = BIOMES[currentBiome];
+  const outlineCol = biome.storm ? skin.outlineStorm : skin.outline;
+
+  drawBoard(ctx, biome);
+
+  const speed = 3.2;
+  const headDist = simTime * speed;
+  const baseR = CELL * 0.35;
+  const outlinePad = 3.1;
+
+  const beadCount = Math.max(7, Math.round(bodyLen * 1.75));
+  const beads = [];
+
+  for (let b = 0; b < beadCount; b++) {
+    const t = b / (beadCount - 1);
+    const d = headDist - t * bodyLen;
+    const p = sampleSmooth(d);
+    const ahead = sampleSmooth(d + 0.12);
+    const dx = ahead.x - p.x;
+    const dy = ahead.y - p.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ang = Math.atan2(dy, dx);
+
+    let x = p.x;
+    let y = p.y;
+    if (!reducedMotion && t > 0.72) {
+      const k = (t - 0.72) / 0.28;
+      const nx = -dy / len, ny = dx / len;
+      const freq = skin.id === 'pup' ? 14.5 : (skin.id === 'capy' ? 7.0 : 9.5);
+      const amp = skin.id === 'pup' ? 5.0 : 4.0;
+      const wag = Math.sin(simTime * freq - k * 2.1) * k * k * amp;
+      x += nx * wag;
+      y += ny * wag;
+    }
+
+    let r = baseR;
+    if (t > 0.58) {
+      const k = (t - 0.58) / 0.42;
+      r = baseR * (1 - 0.70 * k * k);
+    }
+
+    let stretchX = 1.15;
+    let stretchY = 1.0;
+    if (!reducedMotion) {
+      const wave = Math.sin(simTime * 8.5 - b * 0.65);
+      stretchX += wave * 0.085;
+      stretchY -= wave * 0.042;
+    }
+
+    const { boost, goldenGlow, tipPop } = evalGulp(t, simTime);
+    if (boost > 0 && !reducedMotion) r += boost;
+
+    beads.push({ b, t, x, y, ang, r, stretchX, stretchY, goldenGlow, tipPop });
+  }
+
+  // Capybara Rare: trailing leaves behind tip + soft tip glow
+  const tip = beads[beads.length - 1];
+  if (skin.rare && !reducedMotion) {
+    if (!paused && Math.random() < dt * 7.5) {
+      capyLeaves.push({
+        x: tip.x + (Math.random() - 0.5) * 4,
+        y: tip.y + (Math.random() - 0.5) * 4,
+        vx: (Math.random() - 0.5) * 14,
+        vy: 8 + Math.random() * 10,
+        rot: Math.random() * Math.PI,
+        age: 0,
+        life: 0.75
+      });
+      if (capyLeaves.length > 10) capyLeaves.shift();
+    }
+    for (let i = capyLeaves.length - 1; i >= 0; i--) {
+      const lf = capyLeaves[i];
+      if (!paused) {
+        lf.age += dt;
+        lf.x += lf.vx * dt;
+        lf.y += lf.vy * dt;
+      }
+      if (lf.age >= lf.life) { capyLeaves.splice(i, 1); continue; }
+      const a = 1 - lf.age / lf.life;
+      ctx.save();
+      ctx.translate(lf.x, lf.y);
+      ctx.rotate(lf.rot + lf.age * 2);
+      ctx.globalAlpha = a * 0.92;
+      ctx.fillStyle = skin.leafEdge;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 5.6, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = skin.leaf;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 4.1, 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const glowR = 13 + Math.sin(simTime * 5) * 2.5 + tip.tipPop * 10;
+    const grad = ctx.createRadialGradient(tip.x, tip.y, 1, tip.x, tip.y, glowR);
+    grad.addColorStop(0, 'rgba(255, 230, 109, 0.8)');
+    grad.addColorStop(1, 'rgba(255, 230, 109, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(tip.x, tip.y, glowR, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 1. Unified outer outline pass
+  ctx.fillStyle = outlineCol;
+  for (let i = beads.length - 1; i >= 0; i--) {
+    const bd = beads[i];
+    ctx.save();
+    ctx.translate(bd.x, bd.y);
+    ctx.rotate(bd.ang);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, (bd.r + outlinePad) * bd.stretchX, (bd.r + outlinePad) * bd.stretchY, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 2. Per-skin capsule fills + surface details
+  const manaWave = (simTime * 0.9) % 1.35;
+
+  for (let i = beads.length - 1; i >= 0; i--) {
+    const bd = beads[i];
+    ctx.save();
+    ctx.translate(bd.x, bd.y);
+    ctx.rotate(bd.ang);
+
+    const isTip = bd.t > 0.82;
+    let fill = bd.b % 2 === 0 ? skin.bodyA : skin.bodyB;
+    if (isTip) fill = skin.tip;
+
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, bd.r * bd.stretchX, bd.r * bd.stretchY, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Inner soft belly
+    if (!isTip || skin.id !== 'tuxedo') {
+      ctx.fillStyle = skin.belly;
+      ctx.globalAlpha = 0.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, bd.r * 0.68 * bd.stretchX, bd.r * 0.56 * bd.stretchY, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // Per-skin surface markings
+    if (!isTip && bd.b > 0 && bd.r > 4.5) {
+      if (skin.id === 'ginger' && bd.b % 2 === 1) {
+        // Tabby stripe band
+        ctx.fillStyle = skin.pattern;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.roundRect(-2.1, -bd.r * 0.84, 4.2, bd.r * 1.68, 2.1);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      } else if (skin.id === 'pup' && bd.b % 3 === 1) {
+        // Asymmetric playful spot
+        ctx.fillStyle = skin.pattern;
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath();
+        ctx.ellipse(0, bd.r * 0.28 * (bd.b % 2 === 0 ? 1 : -1), 4.0, 2.8, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      } else if (skin.id === 'capy' && bd.b % 2 === 1) {
+        // Pulsing Pop & Glow spine dot
+        const p = reducedMotion ? 0.55 : 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(simTime * 4.5 - bd.t * 8));
+        ctx.fillStyle = skin.pattern;
+        ctx.globalAlpha = p;
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(1.5, bd.r * 0.23), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Mana Ready sheen
+    if (manaReady && !reducedMotion) {
+      const dist = Math.abs(bd.t - manaWave);
+      if (dist < 0.14) {
+        const k = 1 - dist / 0.14;
+        ctx.fillStyle = '#00E5FF';
+        ctx.globalAlpha = k * 0.75;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, bd.r * 0.85 * bd.stretchX, bd.r * 0.72 * bd.stretchY, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Golden Mango glow
+    if (bd.goldenGlow > 0.05 && !reducedMotion) {
+      ctx.fillStyle = '#FFE66D';
+      ctx.globalAlpha = bd.goldenGlow * 0.8;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, bd.r * 0.95 * bd.stretchX, bd.r * 0.85 * bd.stretchY, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // Glossy specular highlight
+    if (bd.r > 4.2) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.globalAlpha = 0.44;
+      ctx.beginPath();
+      ctx.ellipse(bd.r * 0.1, -bd.r * 0.42, bd.r * 0.34, bd.r * 0.17, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+  }
+
+  // 3. Tip pop ring on gulp arrival
+  if (tip.tipPop > 0.01 && !reducedMotion) {
+    ctx.save();
+    ctx.strokeStyle = skin.rare ? '#58CC02' : '#FFE66D';
+    ctx.lineWidth = 2.6;
+    ctx.globalAlpha = tip.tipPop;
+    ctx.beginPath();
+    ctx.arc(tip.x, tip.y, 4 + (1 - tip.tipPop) * 14, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 4. Placeholder head
+  drawMiniHead(ctx, beads[0], beads[1], skin, outlineCol);
+}
+
+let lastAutoGulp = -2;
+let lastFrame = performance.now();
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastFrame) / 1000);
+  lastFrame = now;
+  if (!paused) {
+    simTime += dt;
+    if (simTime - lastAutoGulp > 3.6) {
+      gulps.push({ startTime: simTime, golden: false });
+      lastAutoGulp = simTime;
+    }
+    while (gulps.length && simTime - gulps[0].startTime > 1.5) gulps.shift();
+  }
+
+  for (const item of items) drawSkinD3(item, dt);
+  requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

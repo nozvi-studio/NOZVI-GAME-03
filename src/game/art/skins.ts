@@ -50,13 +50,52 @@ export const SKIN_PALETTES: Record<SkinId, SkinPalette> = {
   },
 };
 
-// MEC-011-R4 in-run body colours per skin (null = the D3 snake tokens). `outlineStorm` is used on the dark storm biome.
-export const SKIN_BODY: Record<SkinId, { body: string; head: string; belly: string; stripe: string; outline: string; outlineStorm: string } | null> = {
-  snake: null,
-  ginger: { body: '#F6A04D', head: '#FFB866', belly: '#FFE2BF', stripe: '#FFFFFF', outline: '#7A3E12', outlineStorm: '#FFE2BF' },
-  pup: { body: '#E9C48F', head: '#F4D9AE', belly: '#FFF3DC', stripe: '#FFFFFF', outline: '#6B4423', outlineStorm: '#FFF3DC' },
-  tuxedo: { body: '#4A5266', head: '#59627A', belly: '#E8ECF5', stripe: '#FFFFFF', outline: '#1B1F2A', outlineStorm: '#E8ECF5' },
-  capy: { body: '#C79A6B', head: '#D6AB7C', belly: '#F1DCC0', stripe: '#FFFFFF', outline: '#4A2E1B', outlineStorm: '#F1DCC0' },
+export type SkinMarking = 'none' | 'tabby' | 'spots' | 'spineDots';
+
+export interface SkinBodySpec {
+  body: string;
+  bodyB: string;
+  head: string;
+  belly: string;
+  tip: string;
+  pattern: string;
+  stripe: string;
+  outline: string;
+  outlineStorm: string;
+  marking: SkinMarking;
+  wagFreq: number;
+  wagAmpFrac: number;
+  rare: boolean;
+  tipBelly: boolean;
+}
+
+// MEC-011-R4 / BODY-JELLY-R2 in-run D3 jelly body colours and per-skin traits (from jelly-d3-all-skins.html).
+export const SKIN_BODY: Record<SkinId, SkinBodySpec> = {
+  snake: {
+    body: '#5468D4', bodyB: '#6378E6', head: '#7F95F0', belly: '#A6B6F7', tip: '#C3CEFA',
+    pattern: '#3446A8', stripe: '#FFFFFF', outline: '#2B3A8F', outlineStorm: '#C3CEFA',
+    marking: 'none', wagFreq: 9.5, wagAmpFrac: 0.111, rare: false, tipBelly: true,
+  },
+  ginger: {
+    body: '#F6A04D', bodyB: '#F8AB5E', head: '#FFB866', belly: '#FFE2BF', tip: '#FFF4E3',
+    pattern: '#C46818', stripe: '#FFFFFF', outline: '#7A3E12', outlineStorm: '#FFE2BF',
+    marking: 'tabby', wagFreq: 9.5, wagAmpFrac: 0.111, rare: false, tipBelly: true,
+  },
+  pup: {
+    body: '#E9C48F', bodyB: '#F0CFA0', head: '#F4D9AE', belly: '#FFF3DC', tip: '#A86D3E',
+    pattern: '#A86D3E', stripe: '#FFFFFF', outline: '#6B4423', outlineStorm: '#FFF3DC',
+    marking: 'spots', wagFreq: 14.5, wagAmpFrac: 0.139, rare: false, tipBelly: true,
+  },
+  tuxedo: {
+    body: '#4A5266', bodyB: '#535C73', head: '#59627A', belly: '#8B95AE', tip: '#FFFFFF',
+    pattern: '#2F3647', stripe: '#FFFFFF', outline: '#1B1F2A', outlineStorm: '#E8ECF5',
+    marking: 'none', wagFreq: 9.5, wagAmpFrac: 0.111, rare: false, tipBelly: false,
+  },
+  capy: {
+    body: '#C79A6B', bodyB: '#D4A879', head: '#D9AE80', belly: '#F1DCC0', tip: '#F1DCC0',
+    pattern: '#FFE66D', stripe: '#FFFFFF', outline: '#4A2E1B', outlineStorm: '#F1DCC0',
+    marking: 'spineDots', wagFreq: 7.0, wagAmpFrac: 0.111, rare: true, tipBelly: true,
+  },
 };
 // MEC-011-R25 presentation effects per skin; Common skins have none.
 export const SKIN_EFFECTS: Record<SkinId, { eat: boolean; trail: boolean }> = {

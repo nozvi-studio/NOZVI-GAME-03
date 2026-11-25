@@ -24,7 +24,8 @@ import { drawMango } from '../render/mango';
 import { mangoGrow } from '../motion/curves';
 import { boardLook, type BoardLook } from '../render/biomePalette';
 import { currentPalette, reduceMotion, type Palette } from '../render/palette';
-import { drawSnake } from '../render/snake';
+import { drawSnake, type JellyDrawOptions } from '../render/snake';
+import { createJellyBodyState, resetJellyBodyState, triggerGulp, type JellyBodyState } from '../render/jellyBodyModel';
 import { drawSkillObjects, drawSkillOverlay } from '../render/skills';
 import { drawTiles, drawIceArrow } from '../render/tiles';
 import { drawMovers } from '../render/movers';
@@ -59,6 +60,8 @@ export class GameScene extends Phaser.Scene {
   private layers!: Record<'ground' | 'skinFx' | 'terrain' | 'hazards' | 'mango' | 'skills' | 'snake' | 'overlay' | 'effects', Phaser.GameObjects.Graphics>;
   private effects!: Effects;
   private skinFx!: SkinFxState;
+  private jellyState: JellyBodyState = createJellyBodyState();
+  private jellyOpts!: JellyDrawOptions;
   private steer!: SteerFx; private readonly headPt = { x: 0, y: 0 }; private readonly tailPt = { x: 0, y: 0 };
   private capy!: CapyHead;
   private snakeRig: SnakeRig | null = null;
@@ -101,6 +104,7 @@ export class GameScene extends Phaser.Scene {
         ringMax: juice.events.ringMax, sparkleMax: juice.events.sparkleMax, overshoot: this.balance.motion.overshoot,
         sparkleRadius: juice.events.sparkleRadius, sparkleThickness: juice.events.sparkleThickness });
     this.skinFx = createSkinFx(juice.skinFx, SKIN_EFFECTS[activeSkin()], this.reduced); // MEC-011-R22..R25
+    this.jellyOpts = { state: this.jellyState, cfg: this.balance.ui.jellyBody, timeMs: 0, reduced: this.reduced, manaReady: false }; // BODY-JELLY-R10
     this.steer = new SteerFx(this, this.board, cellPx(this.balance), this.balance.motion.d3, this.balance.motion.overshoot, this.reduced);
     const onSteer = (d: { dx: Step; dy: Step }): void => this.steer.chevron(d.dx, d.dy, this.time.now); // D3-R25
     this.events.on('steer', onSteer);
@@ -144,6 +148,7 @@ export class GameScene extends Phaser.Scene {
     this.mangoBornAt = this.time.now;
     this.hadMango = false; this.sparkle = newSparkleClock(); // MOT-3-R11 the first mango of a run pops with a puff
     this.effects.reset();
+    resetJellyBodyState(this.jellyState); // BODY-JELLY-R10
     this.skinFx = createSkinFx(this.balance.juice.skinFx, SKIN_EFFECTS[activeSkin()], this.reduced);
     this.steer.reset();
     this.syncHeadMode();
@@ -215,6 +220,7 @@ export class GameScene extends Phaser.Scene {
       switch (event.type) {
         case 'ate': {
           this.capy.eat(this.time.now); this.snakeRig?.play('eat'); this.mangoBornAt = this.time.now; this.effects.clearSparkles();
+          triggerGulp(this.jellyState, time, event.golden, this.balance.ui.jellyBody); // BODY-JELLY-R10
           const h = snapshot.snake[0];
           if (h) skinFxEat(this.skinFx, time, { x: h.x + 0.5, y: h.y + 0.5 }, Math.random); // MEC-011-R22 presentation RNG only
           break;
@@ -317,8 +323,11 @@ export class GameScene extends Phaser.Scene {
     const mo = this.balance.motion;
     drawMango(this.layers.mango, snapshot, cell, p, this.look, time, this.reduced, mangoGrow(time, this.mangoBornAt, mo.popInMs, mo.overshoot, mo.popFromScale));
     drawSkillObjects(this.layers.skills, snapshot, cell, p, this.look, this.balance, time);
+    this.jellyOpts.timeMs = time;
+    this.jellyOpts.reduced = this.reduced;
+    this.jellyOpts.manaReady = snapshot.skills.some(sk => sk.id !== null && sk.affordable && !sk.active);
     drawSnake(this.layers.snake, snapshot, cell, this.look, Math.max(this.effects.gulp, this.effects.pop), this.balance.ui.capy.headCellScale, false,
-      this.effects.turnBulge * (this.balance.juice.events.turnBodyBulge - 1));
+      this.effects.turnBulge * (this.balance.juice.events.turnBodyBulge - 1), this.jellyOpts);
     const blink = invulnAlpha(snapshot.invuln, time, this.reduced, this.balance.ui); // MEC-019-R7
     this.layers.snake.setAlpha(blink);
     if (this.useSnakeRig && this.snakeRig) {
