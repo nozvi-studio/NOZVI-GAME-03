@@ -8,7 +8,7 @@ import { createUiHost } from '../../src/game/dom/uiHost';
 import { t } from '../../src/game/text';
 import { loadBalance } from '../support/balance';
 
-vi.mock('phaser', () => ({ default: { Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } } } }));
+vi.mock('phaser', () => ({ default: { Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown', CREATE: 'create' } } } }));
 
 import { CharactersScene } from '../../src/game/scenes/CharactersScene';
 import { HomeScene } from '../../src/game/scenes/HomeScene';
@@ -70,6 +70,28 @@ describe('D4-P3-R3 HomeScene & CharactersScene thin shims', () => {
 
     host.dispose();
     root.remove();
+  });
+
+  it('GAMEOVER-R5 Results `again` restarts only after CREATE (scene RUNNING), never inside create(), and opens no Results screen', () => {
+    const playAgain = vi.fn(), open = vi.fn();
+    const results = Object.assign(new ResultsScene(), fakeScene({ playAgain, open, close: vi.fn() }));
+    results.create({ again: true });
+    expect(playAgain).not.toHaveBeenCalled(); // during create() Phaser reports the scene as not active -> beginRun would use a stopped scene
+    results.events.emit('create');
+    expect(playAgain).toHaveBeenCalledTimes(1);
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('GAMEOVER-R5 the `again` flag is consumed: a later Results start with no data (Phaser keeps the stale data object) opens Results', () => {
+    const playAgain = vi.fn(), open = vi.fn(() => Symbol('t'));
+    const results = Object.assign(new ResultsScene(), fakeScene({ playAgain, open, close: vi.fn() }));
+    const data = { again: true }; // Phaser Systems.start(undefined) leaves settings.data as this same object
+    results.create(data);
+    results.events.emit('create');
+    results.create(data);
+    results.events.emit('create');
+    expect(playAgain).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledWith('results');
   });
 
   it('D4-P4-R1/R2/R3 ResultsScene, SettingsScene and LoadoutScene shims open/close token-safely', () => {
