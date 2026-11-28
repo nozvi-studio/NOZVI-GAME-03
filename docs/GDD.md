@@ -3,7 +3,7 @@
 > Casual-game GDD. Sections marked **[REQUIRED]** must be filled (no `TBD`) before any gameplay code.
 > This GDD is intentionally longer than a typical casual GDD because it is the **master overview** from which per-phase specs (`docs/specs/mechanics/MEC-xxx.md`) and plans are generated with Superpowers. The GDD owns intent, scope and phases; exact rules and edge cases belong in MEC specs and win over this file once written.
 > Numbers below are **starting values**. They move to `config/balance.json` in Phase 0 and are tuned there; after that, the config is the source of truth and this file links to it.
-> **Version:** 0.2 · **Updated:** 2026-11-03 · **Owner:** Quốc Khánh Nguyễn
+> **Version:** 0.3 · **Updated:** 2026-11-28 (UI sections synced to the implemented D4 + Mystic UI) · **Owner:** Quốc Khánh Nguyễn
 >
 > **OPEN (owner)** = proposal waiting for the owner's decision; it blocks gameplay code for that section (AGENTS §5).
 > **ASSUMPTION** = the agent's interpretation of the owner's description; confirm or correct before the relevant phase starts.
@@ -54,22 +54,22 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 | MEC-005 | Wrap zones (edge segments the snake passes through) | Escape routes | — | — | Parked (not in the owner's 2026-11-03 design; see Parking lot) |
 
 ## 3. Controls & input [REQUIRED]
-- **Touch (primary):** swipe anywhere on the board to turn; optional on-screen D-pad (setting). Up to 3 buffered turns; no instant reverse.
-- **Skills:** 2 large skill buttons in the bottom corners (left = slot 1, right = slot 2), reachable with thumbs. Each shows its icon, energy cost and an "affordable" glow. A skill that is not affordable is greyed and gives a short "nope" shake + sound when tapped.
-- **Keyboard (desktop web):** arrows / WASD to steer; `J` / `K` (also `Q` / `E`) for skill slots 1 / 2; `P` / `Esc` pause.
-- **Launch to first input:** ≤ 5 s on a mid-range phone. Play → loadout (remembers last choice, 1 tap to confirm) → 3-2-1 countdown (1.5 s) → the snake waits for the first direction input (MEC-001-R2).
+- **Touch (primary):** swipe anywhere on the board to turn; optional on-screen D-pad (setting; sits between the skill buttons, which move outward). Up to 3 buffered turns; no instant reverse.
+- **Skills:** 2 round skill buttons in the bottom corners (left = slot 1, right = slot 2), reachable with thumbs. Each shows its icon and an energy-cost badge (cyan = affordable, grey = not). A skill that is not affordable gives a short "nope" shake + sound when tapped.
+- **Keyboard (desktop web):** arrows / WASD to steer; `J` / `K` (also `Q` / `E`) for skill slots 1 / 2; `P` / `Esc` / `Space` pause; `M` toggles sound; on Home, `Enter` / `Space` starts a run. The game auto-pauses when the window loses focus or the tab is hidden.
+- **Launch to first input:** ≤ 5 s on a mid-range phone. Home PLAY starts a run directly with the last saved loadout (no loadout step; the loadout is edited from Results, §10.3) → 3-2-1-GO countdown → the snake waits for the first direction input (MEC-001-R2).
 - **Accessibility:** reduced-motion setting disables shake and big flashes; warnings never rely on color alone (blink + icon + shape).
 
 ## 3b. First-time user experience (first 60 s) [REQUIRED]
-- **Second 0–5:** Home shows the snake (default skin) and one big Play button. First run skips the loadout screen (skills are locked).
+- **Second 0–5:** Home shows the animated hero (default skin) and one big PLAY button (owner ruling 2026-11-23: Home = PLAY only).
 - **Teaching steering:** Level 1 = rocks only, quota 4 mangoes; the first mango spawns within reach and never next to the head.
 - **First success:** first mango within ~5 s; level 1 cleared within ~30 s; the level-up shrink is shown with a "Fresh start!" banner.
-- **First failure and retry:** crash → shake + death line naming the cause → results screen (marbles earned) → "Play again" (1 tap). The first results screen points to the marble machine with an arrow.
+- **First failure and retry:** crash → shake + death line naming the cause → Game Over card → "Play again" (1 tap) or Results. The first Results screen shows a one-line tip ("Fill the bar with mangoes to level up…"). Pointing to the marble machine is deferred to P4b (no machine screen yet).
 - **Staged unlocks (first time only):** energy orbs appear from level 2 · first skill (Slow-mo) unlocks on reaching level 3 with a one-line tooltip · second slot + Tail Snip on reaching level 6 · Shield on level 11 · Mango Rain on level 16 · marble machine after the first run · checkpoint explained the first time it unlocks.
 
 ## 4. Win / lose & session [REQUIRED]
 - **Fail (death):** head hits the board edge, the snake's own body, or any solid obstacle (unless a skill prevents it, §6.3).
-- **After a death:** the run is over (results + marbles). The next run starts at the highest unlocked checkpoint by default, or at L1 by choice (MEC-008, §6.4).
+- **After a death:** a Game Over card appears over the board (hero portrait, "Play again", and a "Continue" button with a seconds countdown that turns into "Result" when it runs out; Continue is a placeholder for a future revive and does nothing yet). Input is locked briefly so a stray tap cannot skip it. Then the run is over (Results). The next run starts at the highest unlocked checkpoint by default, or at L1 by choice (MEC-008, §6.4).
 - **Run win:** clear level 30. The full clear shows a celebration and a big marble bonus.
 - **Target session length:** typical run 3–8 min; full 30-level clear ~12–18 min (owner confirmed 2026-11-07; measure in playtests).
 - **Restart cost:** ≤ 1 tap, ≤ 1 s (plus the 1.5 s countdown).
@@ -190,7 +190,8 @@ Starting values; they move to `config/balance.json` in P0 and are tuned there.
 ## 8. Progression & meta [P4]
 All meta currency is earned by playing. **No real-money purchases** (owner decision, 2026-11-03).
 ### 8.1 Run results (MEC-009)
-- Results screen: level reached, score, best score, death cause, marbles earned with a count-up animation, "Play again" and "Marble machine" buttons.
+- Results screen (implemented): title `GAME OVER` / `NEW BEST!` / `VICTORY!`, outcome bubble (death cause or "New record!"), best chip, stats SCORE · LEVEL · EATEN · BIOME, checkpoint lines ("Next run starts at L_!", "Energy saved", next-checkpoint chip), gold confetti on a new best. Footer: "Play again", "Home", and a "Skills" orb that opens Loadout (shown once a skill is unlocked). Top corners: Characters and Settings.
+- Planned for P4b: marbles earned with a count-up animation and a "Marble machine" button.
 - Marble formula in §7 (rewards progress and mangoes, not survival time, so stalling never pays).
 - Rough target: a level-8 run ≈ 30–40 marbles. Tune so a new player wins their **first skin within the first 2–3 runs**.
 
@@ -207,7 +208,7 @@ All meta currency is earned by playing. **No real-money purchases** (owner decis
 - **Skin = chibi head icon + body made of same-colored blocks** that grows like the snake (cheap to produce: one head drawing per skin + a color). First batch (owner 2026-11-16, P4a): Snake (default), Ginger Cat, Pup, Tuxedo Cat (Common), Capybara (Rare). Later batches: e.g. Duck, Frog, Panda, Fox, Pig, Axolotl, Hamster, Mango-cat.
 - Rarity shows in presentation, not power (skins never change gameplay): Common = head + color · Rare = + eat effect / trail particles · Epic = + animated head, custom death reaction and sound.
 - **Coins** buy any skin directly in the shop (Common 300, Rare 800, Epic 2000), so the player always has a deterministic path to the skin they want.
-- Equip from the Characters screen; the equipped skin is shown on Home. Buying a skin equips it at once, with no confirm dialog (MEC-011). Exact rules: `docs/specs/mechanics/MEC-011-skins.md`.
+- Equip from the Characters screen (implemented): preview hero with name + rarity chip and a perk line, coin pill, tile shelf "TAP TO PREVIEW · n/total OWNED" plus a "?" Soon tile; one action button by state: `Equipped` / `EQUIP` / `BUY n` (confetti + celebrate) / `Need n more` (denied reaction). Home's Characters button shows a red dot when an unowned skin is affordable. The equipped skin is shown on Home. Buying a skin equips it at once, with no confirm dialog (MEC-011). Exact rules: `docs/specs/mechanics/MEC-011-skins.md`.
 - **Reason to come back tomorrow:** **OPEN (owner)** — candidates: daily seeded run with a marble bonus, daily free marbles, endless mode after L30, new skin sets per season.
 
 ### 8.4 Save data (local)
@@ -220,6 +221,7 @@ Best level, best score, unlocked checkpoints, carried energy, marbles, coins, ow
 ## 10. Art, audio & UI direction [REQUIRED]
 ### 10.1 Style (owner decision, 2026-11-03: hybrid)
 - **UI, characters, marble machine:** chunky cartoon — thick dark outlines, saturated colors, glossy rounded buttons, big readable numbers, Nunito (UI) and Lilita One (titles), self-hosted (D2 mockups, owner 2026-11-07). This is where the "wow" is (marble machine, skins, results).
+- **Current implementation:** "D4 Duolingo Modern" tokens (`src/game/dom/styles/tokens.css`) with the **Mystic / Aqua Marsh** art direction (`mystic.css`) on Home, Settings, Characters, Loadout, Results and the Game Over card; style tokens in `docs/design/mango_snake_art_direction_style_tokens.md`.
 - **Game board:** flat and low-detail so play stays readable. Plain ground with a subtle checker, high-contrast obstacles with outlines, warnings use color + blink + icon.
 - **Biomes:** each biome has its own palette and ground tile (§5.1) — the cheapest way to show progress.
 - **Inspiration, not copying:** take the chunky-cartoon *feel* from reference screenshots, but design our own layout, icons and characters.
@@ -232,7 +234,20 @@ Best level, best score, unlocked checkpoints, carried energy, marbles, coins, ow
 - Short cheeky death lines per cause (text first; voice optional, parking lot).
 
 ### 10.3 Screens
-Boot → Home (Play from checkpoint · Play from L1 · Marble machine · Skins · Settings) → Loadout (pick 2 skills) → Game (HUD: level, biome, quota bar, energy bar, 2 skill buttons, pause, "next checkpoint at L__" hint) → Results → Marble machine → Home. Pause and countdown are overlays on the board.
+Implemented flow (D4 hybrid UI, DECISIONS 2026-11-23: meta screens and overlays are DOM, board and HUD are Phaser):
+
+    Boot (Loading… n%) → Home ─PLAY→ Game + HUD ─death→ Game Over card ─→ Results
+    Home → Characters | Settings          Results → Play again | Home | Characters | Settings | Skills → Loadout
+    Loadout → PLAY (saves loadout, starts run) | Back → Home
+    HUD pause → Pause overlay → Resume | Settings (sheet) | Quit run → Results
+
+- **Home:** wordmark, animated hero (tap = poke reaction), one big PLAY button (idle pulse), round Characters (crown) and Settings (gear) buttons top-right.
+- **Loadout:** "LOADOUT" title, SLOT 1 / SLOT 2 orbs, 2×2 skill cards (Slow-mo, Tail Snip, Shield, Mango Rain) with energy-cost pills; locked cards show a lock and `L{n}`; footer PLAY.
+- **Game HUD:** top bar = pause button (left), "Level n" pill (centre), score pill (right), mango quota bar below ("Max" at the cap); banner band between the top bar and the board (level, biome, unlock, challenge banners; active-skill pills "{skill} · n s left"). Bottom group = skill buttons in the corners, energy bar, steer hint ("Swipe to steer!"), and a chip showing the ramp ("Warming up n") or "Next checkpoint at L_".
+- **Overlays on the board:** countdown (3-2-1-GO, optional "Starting at L_" card), Pause ("Paused", "Level n · biome", checkpoint chip), Game Over card (§4).
+- **Settings** (full screen, or a sheet from Pause): Sound, Haptics, On-screen D-pad, Reduced motion (follows the OS until set); "Changes save automatically".
+- **Animated hero:** a persistent `MetaBgScene` draws the Aqua Marsh background loop and a Rigby2D rig aligned to the DOM hero slot; falls back to a static portrait on Reduced motion, non-WebGL, or unrigged skins. Reactions: idle, poke, celebrate, denied, hurt.
+- **Not built yet:** Marble machine screen (P4b, blocked on slot odds, §8.2); Continue/revive on the Game Over card.
 
 ### 10.4 Feedback & juice [REQUIRED for P3]
 | Event | Visual | Sound | Haptic |

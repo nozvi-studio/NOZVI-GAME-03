@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(gdd): sync §3, §3b, §4, §8.1, §8.3, §10.1 and §10.3 with the implemented D4 + Mystic UI (Home = PLAY only, Game Over card, Results/Loadout/Characters/Settings/HUD layout, keyboard map); marble machine marked as not built (P4b).
 - fix(ui): Game Over "Play again" no longer leaves a white screen (the restart ran inside `ResultsScene.create()`, while Phaser still reports the scene as not active, so the run started from a stopped scene) and "Result" no longer restarts the run (Phaser reuses the stale `{ again: true }` data object; the flag is now consumed) (GAMEOVER-R5).
 - feat(art): D3 "Bouncy Gummy" jelly capsule body for all 5 skins from the approved mockup `docs/design/mockups/d4/jelly-d3-all-skins.html`: squash/stretch bounce, per-skin tail wag and markings (ginger stripes, pup spots, capy spine dots + tip glow, tuxedo white tip), head-to-tail gulp wave on eat (golden glow, tip pop), mana-ready sheen; static under Reduce Motion; tuning in `balance.ui.jellyBody` (BODY-JELLY-R1..R10). Outlines stay luminous in every biome to keep the >= 3:1 contrast guard.
 - fix(ui): hide the Characters halo while a Rigby2D rig is live; the DOM halo painted a pale wash over the Phaser rig drawn below it (ANIM-CAT-R7).
