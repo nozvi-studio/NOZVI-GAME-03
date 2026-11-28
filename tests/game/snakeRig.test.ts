@@ -180,6 +180,9 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
       { key: 'rig/tuxedo', skeleton: 'rigs/tuxedo/tuxedo.json', atlas: 'rigs/tuxedo/tuxedo.atlas' },
       { key: 'rig/pup', skeleton: 'rigs/pup/pup.json', atlas: 'rigs/pup/pup.atlas' },
       { key: 'rig/capy', skeleton: 'rigs/capy/capy.json', atlas: 'rigs/capy/capy.atlas' },
+      // ANIM-HAZ-RIG-R1 board hazard rigs
+      { key: 'rig/rock', skeleton: 'rigs/rock/rock.json', atlas: 'rigs/rock/rock.atlas' },
+      { key: 'rig/fence', skeleton: 'rigs/fence/fence.json', atlas: 'rigs/fence/fence.atlas' },
     ]);
   });
 
