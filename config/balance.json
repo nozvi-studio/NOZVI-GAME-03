@@ -114,7 +114,9 @@
         "tuxedo": {
           "idleMs": 4200, "eatMs": 1200, "deadMs": 1800, "pokeMs": 800, "celebrateMs": 1050, "deniedMs": 800,
           "eatProp": { "mouthOffsetY": 56, "mangoWidthFrac": 0.40, "burstWidthFrac": 0.60 }
-        }
+        },
+        "pup": {"idleMs":3400,"eatMs":1000,"deadMs":1500,"pokeMs":720,"celebrateMs":900,"deniedMs":700,"eatProp":{"mangoOffsetY":30}},
+        "capy": {"idleMs":3800,"eatMs":1300,"deadMs":1600,"pokeMs":640,"celebrateMs":1000,"deniedMs":600}
       }
     }
     , "jellyBody": {

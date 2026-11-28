@@ -138,13 +138,15 @@ function makeGameHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readonly
 }
 
 describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
-  it('ANIM-SNAKE-R1 / ANIM-CAT-R4 preload queues all 3 rigs + mango + burst on WebGL and skips on Canvas', () => {
+  it('ANIM-SNAKE-R1 / ANIM-CAT-R4 preload queues all 5 rigs + mango + burst on WebGL and skips on Canvas', () => {
     const webgl = makeGameHarness({ webgl: true, rigLoaded: false });
     expect(SnakeRig.preload(webgl.game)).toBe(true);
     expect(webgl.loadCalls).toEqual([
       { kind: 'rigby', key: SNAKE_RIG_KEY, skeleton: 'rigs/snake/snake.json', atlas: 'rigs/snake/snake.atlas' },
       { kind: 'rigby', key: 'rig/ginger', skeleton: 'rigs/ginger/ginger.json', atlas: 'rigs/ginger/ginger.atlas' },
       { kind: 'rigby', key: 'rig/tuxedo', skeleton: 'rigs/tuxedo/tuxedo.json', atlas: 'rigs/tuxedo/tuxedo.atlas' },
+      { kind: 'rigby', key: 'rig/pup', skeleton: 'rigs/pup/pup.json', atlas: 'rigs/pup/pup.atlas' },
+      { kind: 'rigby', key: 'rig/capy', skeleton: 'rigs/capy/capy.json', atlas: 'rigs/capy/capy.atlas' },
       { kind: 'image', key: SNAKE_MANGO_KEY },
       { kind: 'image', key: SNAKE_BURST_KEY },
     ]);
@@ -154,7 +156,7 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     expect(canvas.loadCalls).toEqual([]);
   });
 
-  it('ANIM-CAT-R4 BootScene.preload queues all 3 rigged skins on WebGL', () => {
+  it('ANIM-CAT-R4 BootScene.preload queues all 5 rigged skins on WebGL', () => {
     const boot = new BootScene();
     const rigbyCalls: { key: string; skeleton: string; atlas: string }[] = [];
     const h = sceneHarness();
@@ -176,11 +178,13 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
       { key: 'rig/snake', skeleton: 'rigs/snake/snake.json', atlas: 'rigs/snake/snake.atlas' },
       { key: 'rig/ginger', skeleton: 'rigs/ginger/ginger.json', atlas: 'rigs/ginger/ginger.atlas' },
       { key: 'rig/tuxedo', skeleton: 'rigs/tuxedo/tuxedo.json', atlas: 'rigs/tuxedo/tuxedo.atlas' },
+      { key: 'rig/pup', skeleton: 'rigs/pup/pup.json', atlas: 'rigs/pup/pup.atlas' },
+      { key: 'rig/capy', skeleton: 'rigs/capy/capy.json', atlas: 'rigs/capy/capy.atlas' },
     ]);
   });
 
-  it('ANIM-CAT-R5 GameScene activates ginger and tuxedo rigs with per-skin durations and keeps pup/capy on CapyHead', () => {
-    for (const [skin, expectedEatMs, expectedDeadSec] of [['ginger', 900, 1.4], ['tuxedo', 1200, 1.8]] as const) {
+  it('ANIM-CAT-R5 GameScene ANIM-PUP-R3 ANIM-CAPY-R3 activates ginger, tuxedo, pup and capy rigs with per-skin durations', () => {
+    for (const [skin, expectedEatMs, expectedDeadSec] of [['ginger', 900, 1.4], ['tuxedo', 1200, 1.8], ['pup', 1000, 1.5], ['capy', 1300, 1.6]] as const) {
       const { game, h, rigObjs, balance } = makeGameHarness({ webgl: true, rigLoaded: true, reduced: false, skin });
       game.create();
       expect(rigObjs).toHaveLength(1);
@@ -205,10 +209,6 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
       expect(rig.state.tracks[0]?.time).toBeCloseTo(expectedDeadSec);
     }
 
-    const pup = makeGameHarness({ webgl: true, rigLoaded: true, skin: 'pup' });
-    pup.game.create();
-    expect(pup.rigObjs).toHaveLength(0);
-    expect(pup.h.find('capy-head').visible).toBe(true);
   });
 
   it('ANIM-SNAKE-R6/R7 GameScene activates SnakeRig for snake skin on WebGL, hides CapyHead, follows heading, and triggers eat/dead', () => {
@@ -250,13 +250,13 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     expect(rig.state.tracks[0]?.time).toBeCloseTo(1.35);
   });
 
-  it('ANIM-SNAKE-R7 falls back to CapyHead on non-WebGL, Reduce Motion, or non-snake skin, and toggles live on settings-closed', () => {
+  it('ANIM-SNAKE-R7 falls back to CapyHead on non-WebGL, Reduce Motion, or unloaded rig, and toggles live on settings-closed', () => {
     const nonWebgl = makeGameHarness({ webgl: false, rigLoaded: true, skin: 'snake' });
     nonWebgl.game.create();
     expect(nonWebgl.rigObjs).toHaveLength(0);
     expect(nonWebgl.h.find('capy-head').visible).toBe(true);
 
-    const otherSkin = makeGameHarness({ webgl: true, rigLoaded: true, skin: 'capy' });
+    const otherSkin = makeGameHarness({ webgl: true, rigLoaded: false, skin: 'capy' });
     otherSkin.game.create();
     expect(otherSkin.rigObjs).toHaveLength(0);
     expect(otherSkin.h.find('capy-head').visible).toBe(true);

@@ -6,8 +6,8 @@ export const SNAKE_RIG_ANIMS = ['idle', 'eat', 'dead', 'poke', 'celebrate', 'den
 export type SnakeRigAnim = (typeof SNAKE_RIG_ANIMS)[number];
 export type SnakeRigConfig = Balance['ui']['snakeRig'];
 
-/** ANIM-CAT-R1 skins backed by an animated Rigby2D head rig. */
-export const RIGGED_SKINS = ['snake', 'ginger', 'tuxedo'] as const;
+/** ANIM-CAT-R1 / ANIM-PUP-R1 / ANIM-CAPY-R1 skins backed by an animated Rigby2D head rig. */
+export const RIGGED_SKINS = ['snake', 'ginger', 'tuxedo', 'pup', 'capy'] as const;
 export type RiggedSkinId = (typeof RIGGED_SKINS)[number];
 
 export interface SkinRigEntry {
@@ -22,6 +22,8 @@ export const SKIN_RIG_REGISTRY: Record<RiggedSkinId, SkinRigEntry> = {
   snake: { skin: 'snake', key: 'rig/snake', skeleton: 'rigs/snake/snake.json', atlas: 'rigs/snake/snake.atlas' },
   ginger: { skin: 'ginger', key: 'rig/ginger', skeleton: 'rigs/ginger/ginger.json', atlas: 'rigs/ginger/ginger.atlas' },
   tuxedo: { skin: 'tuxedo', key: 'rig/tuxedo', skeleton: 'rigs/tuxedo/tuxedo.json', atlas: 'rigs/tuxedo/tuxedo.atlas' },
+  pup: { skin: 'pup', key: 'rig/pup', skeleton: 'rigs/pup/pup.json', atlas: 'rigs/pup/pup.atlas' },
+  capy: { skin: 'capy', key: 'rig/capy', skeleton: 'rigs/capy/capy.json', atlas: 'rigs/capy/capy.atlas' },
 };
 
 /** ANIM-CAT-R1 true when a skin has a registered Rigby2D rig. */
@@ -36,7 +38,7 @@ export function skinRigEntry(skin: SkinId): SkinRigEntry | null {
 
 /** ANIM-CAT-R2 resolve per-skin rig tuning by merging balance.ui.snakeRig defaults with optional skin overrides. */
 export function resolveSkinRigConfig(cfg: SnakeRigConfig, skin: SkinId): SnakeRigConfig {
-  if (skin === 'ginger' || skin === 'tuxedo') {
+  if (isRiggedSkin(skin) && skin !== 'snake') {
     const ov = cfg.skins?.[skin];
     if (ov) {
       return {

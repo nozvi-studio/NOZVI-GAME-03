@@ -86,7 +86,9 @@ body.d4-mystic-band {
  * keeping the clickable hero box and ground shadow intact. */
 #ui-root.d4-live-bg.d4-live-snake-hero .d4-hero[data-qa="hero-snake"] .d4-hero-img,
 #ui-root.d4-live-bg.d4-live-ginger-hero .d4-hero[data-qa="hero-ginger"] .d4-hero-img,
-#ui-root.d4-live-bg.d4-live-tuxedo-hero .d4-hero[data-qa="hero-tuxedo"] .d4-hero-img {
+#ui-root.d4-live-bg.d4-live-tuxedo-hero .d4-hero[data-qa="hero-tuxedo"] .d4-hero-img,
+#ui-root.d4-live-bg.d4-live-pup-hero .d4-hero[data-qa="hero-pup"] .d4-hero-img,
+#ui-root.d4-live-bg.d4-live-capy-hero .d4-hero[data-qa="hero-capy"] .d4-hero-img {
   opacity: 0;
 }
 
@@ -94,7 +96,9 @@ body.d4-mystic-band {
  * over the live rig (a webp portrait sits above it instead). Hide the halo while a rig is live. */
 #ui-root.d4-live-bg.d4-live-snake-hero .d4-chars-halo,
 #ui-root.d4-live-bg.d4-live-ginger-hero .d4-chars-halo,
-#ui-root.d4-live-bg.d4-live-tuxedo-hero .d4-chars-halo {
+#ui-root.d4-live-bg.d4-live-tuxedo-hero .d4-chars-halo,
+#ui-root.d4-live-bg.d4-live-pup-hero .d4-chars-halo,
+#ui-root.d4-live-bg.d4-live-capy-hero .d4-chars-halo {
   opacity: 0;
 }
 

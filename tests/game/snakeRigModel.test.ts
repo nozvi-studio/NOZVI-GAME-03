@@ -17,6 +17,7 @@ import {
   stepSnakeRig,
 } from '../../src/game/art/snakeRigModel';
 import { loadBalance } from '../support/balance';
+import type { SkinId } from '../../src/game/art/skins';
 
 const balance = loadBalance();
 const cfg = balance.ui.snakeRig;
@@ -174,14 +175,14 @@ describe('ANIM-SNAKE balance config and state machine', () => {
     expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'snake', rigLoaded: true })).toBe(true);
     expect(shouldUseSnakeRig({ isWebGL: false, reduced: false, skin: 'snake', rigLoaded: true })).toBe(false);
     expect(shouldUseSnakeRig({ isWebGL: true, reduced: true, skin: 'snake', rigLoaded: true })).toBe(false);
-    expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'capy', rigLoaded: true })).toBe(false);
-    expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'pup', rigLoaded: true })).toBe(false);
+    expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'capy', rigLoaded: true })).toBe(true);
+    expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'duck' as SkinId, rigLoaded: true })).toBe(false);
     expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'snake', rigLoaded: false })).toBe(false);
   });
 
-  it('ANIM-CAT-R1 registry lists snake, ginger, and tuxedo with rig/<skin> keys and rigs/<skin> URLs', () => {
-    expect(RIGGED_SKINS).toEqual(['snake', 'ginger', 'tuxedo']);
-    for (const skin of ['snake', 'ginger', 'tuxedo'] as const) {
+  it('ANIM-CAT-R1 ANIM-PUP-R1 ANIM-CAPY-R1 registry lists all five skins with rig/<skin> keys and rigs/<skin> URLs', () => {
+    expect(RIGGED_SKINS).toEqual(['snake', 'ginger', 'tuxedo', 'pup', 'capy']);
+    for (const skin of ['snake', 'ginger', 'tuxedo', 'pup', 'capy'] as const) {
       expect(isRiggedSkin(skin)).toBe(true);
       expect(SKIN_RIG_REGISTRY[skin]).toEqual({
         skin,
@@ -191,10 +192,17 @@ describe('ANIM-SNAKE balance config and state machine', () => {
       });
       expect(skinRigEntry(skin)).toEqual(SKIN_RIG_REGISTRY[skin]);
     }
-    expect(isRiggedSkin('pup')).toBe(false);
-    expect(isRiggedSkin('capy')).toBe(false);
-    expect(skinRigEntry('pup')).toBeNull();
-    expect(skinRigEntry('capy')).toBeNull();
+    expect(isRiggedSkin('duck' as SkinId)).toBe(false);
+    expect(skinRigEntry('duck' as SkinId)).toBeNull();
+  });
+
+  it('ANIM-PUP-R2 ANIM-CAPY-R2 pup and capy resolve their own clip durations from balance', () => {
+    const pup = resolveSkinRigConfig(cfg, 'pup');
+    expect(SNAKE_RIG_ANIMS.map(a => animDurationMs(a, pup))).toEqual([3400, 1000, 1500, 720, 900, 700]);
+    expect(pup.eatProp.mangoOffsetY).toBe(30);
+    const capy = resolveSkinRigConfig(cfg, 'capy');
+    expect(SNAKE_RIG_ANIMS.map(a => animDurationMs(a, capy))).toEqual([3800, 1300, 1600, 640, 1000, 600]);
+    expect(capy.eatProp.mouthOffsetY).toBe(cfg.eatProp.mouthOffsetY);
   });
 
   it('ANIM-CAT-R2 resolveSkinRigConfig merges per-skin durations and eatProp overrides from balance and validates overrides', () => {
@@ -236,7 +244,7 @@ describe('ANIM-SNAKE balance config and state machine', () => {
       expect(shouldUseSkinRig({ isWebGL: true, reduced: true, skin, rigLoaded: true })).toBe(false);
       expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin, rigLoaded: false })).toBe(false);
     }
-    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'pup', rigLoaded: true })).toBe(false);
-    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'capy', rigLoaded: true })).toBe(false);
+    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'duck' as SkinId, rigLoaded: true })).toBe(false);
+    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'capy', rigLoaded: true })).toBe(true);
   });
 });
