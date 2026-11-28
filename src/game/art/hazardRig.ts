@@ -1,0 +1,156 @@
+// ANIM-HAZ-RIG-R1..R7 Phaser layer that shows Rigby2D rock/fence rigs on the board from pure poses (hazardRigModel.ts).
+import Phaser from 'phaser';
+import type { Balance, Dir, SimSnapshot } from '../../core';
+import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
+import {
+  HAZARD_RIG_REGISTRY,
+  allocateLive,
+  breakPoses,
+  breakSide,
+  fixedTerrainPoses,
+  timedHazardPoses,
+  type ActiveBreak,
+  type FenceFace,
+  type HazardRigKind,
+  type HazardRigPose,
+} from './hazardRigModel';
+
+const RIGBY_CACHE_KEY = 'rigby2d';
+const KINDS: readonly HazardRigKind[] = ['rock', 'fence'];
+const LAYERED_FACE_SLOTS = new Set(['face_cheeks', 'face_eyes', 'face_pupils', 'face_blink_lines', 'face_brows', 'face_mouth']);
+
+interface RigbyLoader { rigby?: (key: string, skeletonUrl: string, atlasUrl: string) => void }
+interface RigbyFactory { rigby?: (x: number, y: number, key: string, anim: string, loop: boolean) => RigbyGameObject }
+interface Slot { rig: RigbyGameObject; kind: HazardRigKind; anim: string; used: boolean }
+type PoseSlots = { attachment?: (string | null)[]; color?: number[][]; slotAttachment?: (string | null)[]; slotColor?: { a: number }[]; slots?: { attachment: string | null; color?: { a: number } }[] };
+
+/** ANIM-HAZ-RIG-R6 fence face override applied after `state.apply` (ported from the animation-lab fence study). */
+function applyFence(rig: RigbyGameObject, face: FenceFace): void {
+  const skel = rig.skeleton as { slots?: { name: string }[] } | null;
+  const pose = rig.pose as PoseSlots | null;
+  if (!skel?.slots || !pose) return;
+  // Rigby2D 0.5.1 keeps per-slot `attachment[]` and `color[]` ([r, g, b, a]) arrays on the pose; older builds used slotAttachment/slots.
+  const get = (i: number): string | null => (pose.attachment ? pose.attachment[i] ?? null : pose.slotAttachment ? pose.slotAttachment[i] ?? null : pose.slots?.[i]?.attachment ?? null);
+  const set = (i: number, v: string | null): void => {
+    if (pose.attachment) pose.attachment[i] = v; else if (pose.slotAttachment) pose.slotAttachment[i] = v; else if (pose.slots?.[i]) pose.slots[i]!.attachment = v;
+  };
+  skel.slots.forEach((s, i) => {
+    if (s.name === 'face') {
+      const cur = get(i);
+      set(i, face === 'none' ? 'face_none' : face === 'puff' && cur === 'face_angry' ? 'face_angry_puff' : cur);
+    } else if (LAYERED_FACE_SLOTS.has(s.name)) {
+      if (face === 'none') set(i, null);
+      else if (face === 'puff' && s.name === 'face_cheeks') {
+        const arr = pose.color?.[i];
+        if (arr) arr[3] = 1;
+        const c = pose.slotColor?.[i] ?? pose.slots?.[i]?.color;
+        if (c) c.a = 1;
+      }
+    }
+  });
+}
+
+export class HazardRigLayer {
+  private readonly pool = new Map<string, Slot>();
+  private readonly spare: Slot[] = [];
+  private breaks: ActiveBreak[] = [];
+  private kindAt = new Map<string, HazardRigKind>();
+
+  static isWebGL(scene: Phaser.Scene): boolean {
+    return typeof Phaser.WEBGL === 'number' && scene.game?.renderer?.type === Phaser.WEBGL;
+  }
+
+  /** ANIM-HAZ-RIG-R1 true when both hazard rigs are cached. */
+  static isLoaded(scene: Phaser.Scene): boolean {
+    const cache = scene.cache?.custom?.[RIGBY_CACHE_KEY] as { get?: (k: string) => unknown } | undefined;
+    return KINDS.every(k => Boolean(cache?.get?.(HAZARD_RIG_REGISTRY[k].key)));
+  }
+
+  /** ANIM-HAZ-RIG-R1 queue the rock and fence rigs on WebGL. */
+  static preload(scene: Phaser.Scene): boolean {
+    if (!HazardRigLayer.isWebGL(scene)) return false;
+    const loader = scene.load as unknown as RigbyLoader | undefined;
+    if (typeof loader?.rigby !== 'function') return false;
+    const cache = scene.cache?.custom?.[RIGBY_CACHE_KEY] as { get?: (k: string) => unknown } | undefined;
+    for (const k of KINDS) {
+      const e = HAZARD_RIG_REGISTRY[k];
+      if (!cache?.get?.(e.key)) loader.rigby(e.key, e.skeleton, e.atlas);
+    }
+    return true;
+  }
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly board: Phaser.GameObjects.Container,
+    private readonly afterLayer: Phaser.GameObjects.GameObject,
+    private readonly balance: Balance,
+  ) {}
+
+  /** ANIM-HAZ-RIG-R4 start a break overlay when Shield breaks a rock/fence cell drawn by this layer last frame. */
+  onShieldBroke(x: number, y: number, dir: Dir, nowMs: number): void {
+    const kind = this.kindAt.get(`${x},${y}`);
+    if (kind) this.breaks.push({ kind, x, y, side: breakSide(dir), startMs: nowMs });
+  }
+
+  reset(): void {
+    this.breaks = [];
+    this.kindAt.clear();
+    for (const s of this.pool.values()) { s.rig.setVisible(false); this.spare.push(s); }
+    this.pool.clear();
+  }
+
+  /** Current poses (exposed for tests and QA). */
+  poses(snapshot: SimSnapshot): HazardRigPose[] {
+    const b = this.balance, now = snapshot.timeMs;
+    this.breaks = this.breaks.filter(k => now - k.startMs < b.ui.hazardRig[k.kind].breakMs);
+    const all = [...breakPoses(this.breaks, now, b), ...timedHazardPoses(snapshot.hazards, b), ...fixedTerrainPoses(snapshot.fixedTerrain.cells, b)];
+    return allocateLive(all, b.ui.hazardRig.maxLive, b);
+  }
+
+  /** ANIM-HAZ-RIG-R2/R7 place and pose every rig for this frame; poses are sim-time driven, so pause and Slow-mo hold. */
+  sync(snapshot: SimSnapshot, cell: number): void {
+    const poses = this.poses(snapshot), seen = new Set<string>(), scale = cell / this.balance.ui.hazardRig.designHeight;
+    this.kindAt.clear();
+    for (const p of poses) {
+      if (p.priority !== 0) this.kindAt.set(`${p.x},${p.y}`, p.kind);
+      seen.add(p.key);
+      const s = this.slotFor(p.key, p.kind);
+      if (!s) continue;
+      if (s.anim !== p.anim) { s.rig.play(p.anim, true, 0); s.rig.timeScale = 0; s.anim = p.anim; }
+      const tr = s.rig.state.tracks[0];
+      if (tr) tr.time = p.timeSec;
+      s.rig.state.apply(s.rig.skeleton, s.rig.pose);
+      if (p.face) applyFence(s.rig, p.face);
+      s.rig.setPosition((p.x + 0.5) * cell, (p.y + 1) * cell).setScale(scale).setAlpha(p.alpha).setVisible(true);
+    }
+    for (const [key, s] of this.pool) {
+      if (seen.has(key)) continue;
+      s.rig.setVisible(false);
+      this.pool.delete(key);
+      this.spare.push(s);
+    }
+  }
+
+  destroy(): void {
+    for (const s of [...this.pool.values(), ...this.spare]) s.rig.destroy();
+    this.pool.clear();
+    this.spare.length = 0;
+  }
+
+  private slotFor(key: string, kind: HazardRigKind): Slot | null {
+    const have = this.pool.get(key);
+    if (have) return have;
+    const i = this.spare.findIndex(s => s.kind === kind);
+    let s: Slot | undefined = i >= 0 ? this.spare.splice(i, 1)[0] : undefined;
+    if (!s) {
+      const factory = this.scene.add as unknown as RigbyFactory;
+      if (typeof factory?.rigby !== 'function') return null;
+      const rig = factory.rigby(0, 0, HAZARD_RIG_REGISTRY[kind].key, 'idle', true).setName(`hazard-rig-${kind}`);
+      rig.timeScale = 0;
+      this.board.addAt(rig as unknown as Phaser.GameObjects.GameObject, this.board.getIndex(this.afterLayer) + 1);
+      s = { rig, kind, anim: 'idle', used: true };
+    }
+    this.pool.set(key, s);
+    return s;
+  }
+}

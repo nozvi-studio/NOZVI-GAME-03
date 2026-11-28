@@ -3,6 +3,7 @@ import type { Balance, SimEvent, SimSnapshot, Step } from '../../core';
 import type { Session } from '../../session';
 import { CapyHead } from '../art/capyHead';
 import { SnakeRig } from '../art/snakeRig';
+import { HazardRigLayer } from '../art/hazardRig';
 import { isRiggedSkin, shouldUseSkinRig } from '../art/snakeRigModel';
 import { activeSkin, SKIN_EFFECTS } from '../art/skins';
 import { BOARD, cellPx } from '../layout';
@@ -66,6 +67,8 @@ export class GameScene extends Phaser.Scene {
   private capy!: CapyHead;
   private snakeRig: SnakeRig | null = null;
   private useSnakeRig = false;
+  private hazardRig: HazardRigLayer | null = null; // ANIM-HAZ-RIG-R1
+  private useHazardRig = false;
   private bg?: Phaser.GameObjects.Image;
 
   constructor() { super('Game'); }
@@ -73,6 +76,7 @@ export class GameScene extends Phaser.Scene {
   // ANIM-SNAKE-R1 idempotent preload guard if GameScene starts without BootScene preload.
   preload(): void {
     SnakeRig.preload(this);
+    HazardRigLayer.preload(this);
   }
 
   // GDD-13 scene owns presentation, frame time and input; core owns all rules.
@@ -110,6 +114,7 @@ export class GameScene extends Phaser.Scene {
     this.events.on('steer', onSteer);
     this.capy = new CapyHead(this, this.board, this.layers.snake, this.balance.ui.capy, cellPx(this.balance), this.reduced, this.time.now);
     this.snakeRig = null; this.useSnakeRig = false;
+    this.hazardRig = null; this.useHazardRig = false;
     this.syncHeadMode();
     this.flow = createFlow();
     // P1 scene flow: the session run already exists (Home/Loadout/Results); Game opens on the P0 countdown.
@@ -138,6 +143,7 @@ export class GameScene extends Phaser.Scene {
       this.effects.reset();
       this.beats.clear();
       this.snakeRig?.destroy(); this.snakeRig = null; this.useSnakeRig = false;
+      this.hazardRig?.destroy(); this.hazardRig = null; this.useHazardRig = false;
       this.board.clearMask(true);
     });
     enter(this, [], {}); // MOT-2-R11 camera fade-in; the P0 countdown is untouched
@@ -154,6 +160,7 @@ export class GameScene extends Phaser.Scene {
     this.syncHeadMode();
     this.capy.reset(this.time.now);
     this.snakeRig?.reset();
+    this.hazardRig?.reset();
     this.clock = createClock();
     this.tweens.killTweensOf(this.board);
     this.board.setPosition(BOARD.x, BOARD.y);
@@ -227,6 +234,7 @@ export class GameScene extends Phaser.Scene {
         }
         case 'rotted': this.mangoBornAt = this.time.now; this.effects.clearSparkles(); break;
         case 'died': this.capy.die(this.time.now); this.snakeRig?.play('dead'); break;
+        case 'shieldBroke': if (this.useHazardRig) this.hazardRig?.onShieldBroke(event.x, event.y, snapshot.dir, snapshot.timeMs); break; // ANIM-HAZ-RIG-R4
       }
     }
   }
@@ -296,6 +304,15 @@ export class GameScene extends Phaser.Scene {
     this.useSnakeRig = wantRig && this.snakeRig !== null;
     this.snakeRig?.setVisible(this.useSnakeRig);
     this.capy.setVisible(!this.useSnakeRig);
+    this.syncHazardRig();
+  }
+
+  // ANIM-HAZ-RIG-R1 Rigby2D rock/fence on WebGL with both rigs loaded and Reduce Motion off; otherwise procedural art.
+  private syncHazardRig(): void {
+    const want = HazardRigLayer.isWebGL(this) && !this.reduced && HazardRigLayer.isLoaded(this);
+    if (want && !this.hazardRig) this.hazardRig = new HazardRigLayer(this, this.board, this.layers.hazards, this.balance);
+    if (!want && this.hazardRig) { this.hazardRig.destroy(); this.hazardRig = null; }
+    this.useHazardRig = want && this.hazardRig !== null;
   }
 
   private draw(snapshot: SimSnapshot, time: number, dtMs: number): void {
@@ -314,8 +331,9 @@ export class GameScene extends Phaser.Scene {
     if (tail) { this.tailPt.x = tail.x + 0.5; this.tailPt.y = tail.y + 0.5; skinFxTrail(this.skinFx, time, this.tailPt, this.flow.status === 'playing', Math.random); } // MEC-011-R23 presentation RNG only
     drawSkinFx(this.layers.skinFx, skinFxStep(this.skinFx, time), time, cell); // MEC-011-R22/R23/R24
     drawTerrains(this.layers.terrain, snapshot.terrains, cell, this.look, this.balance, this.reduced, this.tel);
-    drawFixedTerrain(this.layers.hazards, snapshot.fixedTerrain, cell, this.look, this.balance, this.reduced, this.tel);
-    drawHazards(this.layers.hazards, snapshot.hazards, cell, this.look, this.balance, this.reduced, this.tel);
+    drawFixedTerrain(this.layers.hazards, snapshot.fixedTerrain, cell, this.look, this.balance, this.reduced, this.tel, this.useHazardRig);
+    drawHazards(this.layers.hazards, snapshot.hazards, cell, this.look, this.balance, this.reduced, this.tel, this.useHazardRig);
+    if (this.useHazardRig) this.hazardRig?.sync(snapshot, cell);
     drawCycles(this.layers.hazards, snapshot, cell, this.tel, this.reduced, this.look);
     drawMovers(this.layers.hazards, snapshot, cell, this.tel, this.reduced, this.look);
     drawBlasts(this.layers.hazards, snapshot, cell, this.tel, this.reduced, this.look);

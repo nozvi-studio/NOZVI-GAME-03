@@ -7,6 +7,8 @@ export type Pair = [number, number];
 export type RockShapeKey = 'single' | 'lineH' | 'lineV' | 'corner' | 'block';
 export type FenceShapeKey = 'L' | 'T' | 'Z' | 'F' | 'U' | 'plus';
 export type FenceKind = 'line' | FenceShapeKey;
+/** ANIM-HAZ-RIG-R2 Rigby2D clip lengths (ms) for one board hazard rig; landStartMs = first frame where the body is down (ANIM-HAZ-R11). */
+export interface HazardRigClips { warnMs: number; landStartMs: number; landMs: number; idleMs: number; crumbleMs: number; breakMs: number }
 export interface MazeLayout { segments: [number, number, number, number][]; exclude: Pair[] }
 
 /** MEC-003-R22 one slowdown tier, by the level just reached. */
@@ -154,6 +156,8 @@ export interface Balance {
       eatProp: RigEatPropBalance;
       skins: Record<'ginger' | 'tuxedo' | 'pup' | 'capy', SkinRigOverride>;
     };
+    /** ANIM-HAZ-RIG-R2..R7 Rigby2D rock/fence board hazards (ART-005 §11). */
+    hazardRig: { designHeight: number; maxLive: number; previewAlpha: number; fairAlphaMax: number; rock: HazardRigClips; fence: HazardRigClips };
     /** BODY-JELLY-R1 D3 bouncy gummy capsule body parameters. */
     jellyBody: JellyBodyBalance;
   };
@@ -345,6 +349,7 @@ const SPEC: Spec = {
       eatProp: RIG_EAT_PROP_SPEC,
       skins: recordOf(['ginger', 'tuxedo', 'pup', 'capy'], optionalFields(RIG_SKIN_OVERRIDE_SPEC)),
     },
+    hazardRig: { designHeight: 'num+', maxLive: 'int0', previewAlpha: 'prob', fairAlphaMax: 'prob', rock: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' }, fence: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' } },
     jellyBody: {
       minBeads: 'int+', beadsPerCell: 'num+', smoothCells: 'num0', tangentStepCells: 'num+',
       baseRadiusFrac: 'num+', outlinePadFrac: 'num+', taperStartT: 'prob', taperAmount: 'prob',
