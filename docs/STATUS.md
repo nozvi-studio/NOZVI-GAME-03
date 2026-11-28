@@ -3,6 +3,8 @@
 **Updated:** 2026-11-28 **Milestone:** Rigby2D heroes + jelly body. **Current version branch:** `version/v0.3.1` (created from `version/v0.3` at `3ad1a84`). `feat/d4-art-direction-reskin` (D4 + Mystic reskin, snake + cat rigs, Game Over, jelly body) merged into `version/v0.3` with owner approval 2026-11-25. **Older version branches:** `version/v0.3` (P3/P4a + D4), `version/v0.2` (P2 exit).
 
 ## Now (in progress)
+- [x] **Rigby2D pup + capy heads, refreshed ginger/tuxedo (2026-11-28, merged):** all 5 skins rigged (ANIM-PUP/CAPY-R1..R4). Owner eye-check on device pending.
+- [x] **Rigby2D rock + fence board hazards (2026-11-28, merged, owner option A):** ART-005 §11 / DECISIONS 2026-11-28. Headless QA: fixed-terrain rocks and blank fence cubes render. Not yet seen on screen: timed land/rise, crumble, Shield break_<side>, fence faces on timed fences, FPS with many rigs; owner device check pending.
 - [x] **Dead hero on DeathCard (`feat/snake-rigby-death`, from `feat/snake-rigby-meta`):** Rigby2D `dead` clip centered above the Run Over card, static portrait fallback (`ANIM-SNAKE-R13`). Unit tests + typecheck pass; visual Chrome QA pending (`npm install`).
 - [x] **Rigby2D snake head in gameplay (`feat/snake-rigby-head`, committed `9843631`):** animated head idle/eat/dead with static fallback (ANIM-SNAKE-R1..R7). Not merged into `feat/d4-art-direction-reskin` yet; `feat/snake-rigby-meta` builds on it.
 - [x] **Rigby2D Snake Hero on DOM Meta Screens (`feat/snake-rigby-meta`, uncommitted):**
@@ -19,7 +21,7 @@
 
 ## Next (ordered, max 5)
 1. Owner playtest sign-off on full D4 + Mystic UI + animated `MetaBgScene` -> merge `feat/d4-art-direction-reskin` into `version/v0.3` with `--no-ff`.
-2. Reskin in-game hazard art (`rock` Spiky Puff, `fence` Blocky Jellies, `terrain` Pop-up Cubes, `bomb` Pop Bomb) per `docs/design/mango_snake_art_direction_style_tokens.md` §4.
+2. Reskin remaining hazard art (`terrain` Pop-up Cubes, `bomb` Pop Bomb; spike/ice/coconut per ART-005); capy extra clips (sniffle, leaf_poke) per `docs/design/mango_snake_art_direction_style_tokens.md` §4.
 3. Optional D3 dead-code sweep (legacy Phaser menu widgets/tokens) after merge sign-off.
 4. P4b (MEC-009 marbles, MEC-010 marble machine) — **blocked** on owner choice of marble slot odds (mockups `2 / WHEEL 15% / SKIN 5% / 5 / 2` vs GDD §8.2 `10 / 25 / Mystery / 25 / 10`).
 5. P2 exit playtest verdict + overnight full fuzz -> merge `version/v0.2` and `version/v0.3` into `dev`.
@@ -34,6 +36,7 @@
 - `git checkout` / `git commit` / `npm install` require `BypassSandbox: true` on Windows due to `.git/` lock & npm cache permissions.
 
 ## Last session summary
+- 2026-11-28: imported animation-lab rigs (pup, capy, ginger, tuxedo, rock, fence). Codex unavailable (ChatGPT account rejects gpt-6.1-sol / gpt-6-sol), lead implemented directly.
 - 2026-11-28: GDD §3/§3b/§4/§8.1/§8.3/§10.1/§10.3 synced to the implemented D4 + Mystic UI (owner request); merged `docs/gdd-ui-sync` into `version/v0.3.1`.
 - 2026-11-25 (e): Fixed Game Over Play again white screen + Result restarting the run (GAMEOVER-R5), merged jelly body; owner approved -> `feat/d4-art-direction-reskin` merged --no-ff into `version/v0.3`; new task branches start from `version/v0.3.1`. Full-suite load timeouts (fuzz/core) recur: consider raising testTimeout. Windows intermittently refuses to write `.git/HEAD` on checkout (fix: `git symbolic-ref HEAD refs/heads/<branch>`).
 - 2026-11-25 (d): Jelly capsule body (BODY-JELLY-R1..R10) for all 5 skins implemented by agy on `feat/jelly-body` (from `feat/d4-art-direction-reskin`), verified by lead (typecheck, full suite; only load timeouts, all pass in isolation). Awaiting owner visual check before merge. Repo cleanup (tmp/qa 192 MB, .gitnexus 233 MB, 2 old worktrees, D3 dead flow/*Layout files) postponed by owner.
