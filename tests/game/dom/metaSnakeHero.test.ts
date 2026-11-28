@@ -144,17 +144,17 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     cleanGold();
     expect(setSlot).toHaveBeenLastCalledWith(null);
 
-    // Same new best with non-snake skin -> no hero mounted
+    // ANIM-CAPY-R4 same new best with capy -> capy hero mounted
     setActiveSkin('capy');
     setSlot.mockClear();
     const cleanCapy = resultsScreen(root, { bridge, debug: false, clock }) || (() => {});
-    expect(root.querySelector('.d4-results-hero-wrap')).toBeNull();
-    expect(setSlot).not.toHaveBeenCalled();
+    expect(root.querySelector('.d4-results-hero-wrap [data-qa="hero-capy"]')).not.toBeNull();
+    expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'capy' }));
     cleanCapy();
     root.remove();
   });
 
-  it('ANIM-SNAKE-R11 ANIM-CAT-R6 Loadout mounts the idle hero slot for rigged skins only (snake, ginger; not pup)', () => {
+  it('ANIM-SNAKE-R11 ANIM-CAT-R6 Loadout mounts the idle hero slot for rigged skins only (snake, ginger, pup; ANIM-PUP-R4)', () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
     const { metaHero, setSlot } = makeMetaHeroSpy();
@@ -177,8 +177,8 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     setActiveSkin('pup');
     setSlot.mockClear();
     const cleanPup = loadoutScreen(root, { bridge, debug: false, clock, params: { level: 5 } }) || (() => {});
-    expect(root.querySelector('.d4-loadout-hero-wrap')).toBeNull();
-    expect(setSlot).not.toHaveBeenCalled();
+    expect(root.querySelector('.d4-loadout-hero-wrap [data-qa="hero-pup"]')).not.toBeNull();
+    expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'pup' }));
     cleanPup();
     root.remove();
   });
@@ -271,7 +271,7 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     const css = await readRepoText('src/game/dom/styles/mystic.css');
     expect(css).toContain('#ui-root.d4-live-bg.d4-live-ginger-hero .d4-hero[data-qa="hero-ginger"] .d4-hero-img');
     expect(css).toContain('#ui-root.d4-live-bg.d4-live-tuxedo-hero .d4-hero[data-qa="hero-tuxedo"] .d4-hero-img');
-    expect(css).not.toContain('hero-pup');
-    expect(css).not.toContain('hero-capy');
+    expect(css).toContain('#ui-root.d4-live-bg.d4-live-pup-hero .d4-hero[data-qa="hero-pup"] .d4-hero-img');
+    expect(css).toContain('#ui-root.d4-live-bg.d4-live-capy-hero .d4-hero[data-qa="hero-capy"] .d4-hero-img');
   });
 });

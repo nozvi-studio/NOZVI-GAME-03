@@ -152,7 +152,7 @@ export interface Balance {
       deathDimColor: number; deathDimAlpha: number;
       idleMs: number; eatMs: number; deadMs: number; pokeMs: number; celebrateMs: number; deniedMs: number;
       eatProp: RigEatPropBalance;
-      skins: Record<'ginger' | 'tuxedo', SkinRigOverride>;
+      skins: Record<'ginger' | 'tuxedo' | 'pup' | 'capy', SkinRigOverride>;
     };
     /** BODY-JELLY-R1 D3 bouncy gummy capsule body parameters. */
     jellyBody: JellyBodyBalance;
@@ -343,7 +343,7 @@ const SPEC: Spec = {
       deathDimColor: 'int0', deathDimAlpha: 'prob',
       idleMs: 'int+', eatMs: 'int+', deadMs: 'int+', pokeMs: 'int+', celebrateMs: 'int+', deniedMs: 'int+',
       eatProp: RIG_EAT_PROP_SPEC,
-      skins: recordOf(['ginger', 'tuxedo'], optionalFields(RIG_SKIN_OVERRIDE_SPEC)),
+      skins: recordOf(['ginger', 'tuxedo', 'pup', 'capy'], optionalFields(RIG_SKIN_OVERRIDE_SPEC)),
     },
     jellyBody: {
       minBeads: 'int+', beadsPerCell: 'num+', smoothCells: 'num0', tangentStepCells: 'num+',
@@ -528,7 +528,7 @@ export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[]
   };
   const sr = b.ui.snakeRig;
   checkEatPropWindow(sr.eatMs, sr.eatProp, 'ui.snakeRig.eatProp');
-  for (const skin of ['ginger', 'tuxedo'] as const) {
+  for (const skin of ['ginger', 'tuxedo', 'pup', 'capy'] as const) {
     const ov = sr.skins[skin];
     checkEatPropWindow(ov.eatMs ?? sr.eatMs, { ...sr.eatProp, ...ov.eatProp }, `ui.snakeRig.skins.${skin}.eatProp`);
   }
