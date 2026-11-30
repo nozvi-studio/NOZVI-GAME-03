@@ -3,7 +3,7 @@
 - **Status:** Implemented (pending owner device check). Approved by owner 2026-11-30 (agy proposal, variant `g`). Top bar part is presentation only. Amendment HUD-SKILL-R1..R8 (skill row above the board, double-tap halves) is an owner-approved control change.
 - **Mockup (source of truth for look):** `docs/design/mockups/d4/hud-topbar-merge.html` (frames a–g + live level-up loop). Variant **g** ("LV 11" cap flush in the bar) is the chosen badge; variant b is rejected.
 - **Background:** `docs/design/hud-redesign-brief.md` (inventory, owner problems). Controls (swipe, skill buttons, D-pad setting) are **out of scope** (owner 2026-11-30: the `?pad=1` prototype did not improve the UI; controls are parked).
-- **Code today:** layout `src/game/hud/d3HudLayout.ts`, top bar `hud/HudTop.ts`, banner strip `hud/banners.ts` + `hud/BannerLayer.ts`, bottom group `hud/BottomGroup.ts`, skills `hud/SkillButtons.ts`, HUD model `hud/hudModel.ts`.
+- **Code today (historical, before this work; banners.ts, BannerLayer.ts, SkillButtons.ts were replaced, see CODEMAP):** layout `src/game/hud/d3HudLayout.ts`, top bar `hud/HudTop.ts`, banner strip `hud/banners.ts` + `hud/BannerLayer.ts`, bottom group `hud/BottomGroup.ts`, skills `hud/SkillButtons.ts`, HUD model `hud/hudModel.ts`.
 
 ## 1. Goal
 One top row `[Pause] [merged level/progress bar] [Score]`; the banner band and the bottom status chip are removed; the freed height makes the board 340 px on 360×640 too. At most one HUD place changes at a level-up.
@@ -45,8 +45,8 @@ Supersedes the bottom skill buttons + energy bar. DECISIONS 2026-11-30 "Skills m
 ## 3. Out of scope
 Swipe start zone, D-pad redesign, Pause/Countdown/Game Over overlays (except keeping the ramp and checkpoint info they already show), board contents.
 
-## 4. Docs to update with the implementation
-MEC-001 §length reset and MEC-003 §8 (`Fresh start!` banner → bar sequence), MEC-006/MEC-007 presentation notes (pills → ring, unlock bubble → NEW tag), GDD §10 HUD, `docs/design/hud-redesign-brief.md` status, CODEMAP if files are added/removed.
+## 4. Docs updated with the implementation
+Done 2026-11-30: MEC-001, MEC-003 §8, MEC-006/MEC-007/MEC-008 presentation notes, GDD §3/§3b/§10, hud-redesign-brief status, CODEMAP.
 
 ## 5. Verification
 Pure layout/model unit tests tagged `HUD-TOP-R<n>` (layout rects, bar state machine incl. eat-cancels, score abbreviation, message fit list); headless Chrome screenshots at 360×640 and 360×780 for: normal play, level-up frames, biome change, challenge, L30 Max, skill unlock, active skill, D-pad on.
