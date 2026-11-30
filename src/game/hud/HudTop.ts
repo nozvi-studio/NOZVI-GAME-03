@@ -3,6 +3,7 @@ import { FONT_TITLE, FONT_UI, TOKENS, toInt } from '../uiTokens';
 import { d3, ui } from '../ui/layout';
 import { bindPress } from '../scenes/ui';
 import { attachFeedback } from '../ui/feedback';
+import { quotaFlash, flashAlpha } from '../ui/barEdgeModel';
 import { hudIconKey } from './hudIcons';
 import { D3_RUN, D4_RUN, type D3HudLayout, type R } from './d3HudLayout';
 import { scoreLabel, type HudView } from './hudModel';
@@ -34,6 +35,7 @@ export class HudTop {
   private readonly pauseG: Phaser.GameObjects.Graphics;
   private readonly barG: Phaser.GameObjects.Graphics;
   private readonly fillG: Phaser.GameObjects.Graphics;
+  private readonly flashG: Phaser.GameObjects.Graphics;
   private readonly capG: Phaser.GameObjects.Graphics;
   private readonly cap: Phaser.GameObjects.Container;
   private readonly capLv: Phaser.GameObjects.Text;
@@ -59,6 +61,12 @@ export class HudTop {
   private mode: BarMode = { mode: 'progress' };
   private modeKey = '';
   private storm = false;
+  private flashAt = -1;
+  private cueKey = '';
+  private stopQuota: (() => void) | null = null;
+  private drawKey = '';
+  private bounce = false;
+  private readonly colours = new Map<Phaser.GameObjects.Text, string>();
 
   constructor(private readonly scene: Phaser.Scene, private l: D3HudLayout, onPause: () => void) {
     const d4run = TOKENS.d4run;
@@ -93,6 +101,7 @@ export class HudTop {
     const L = D3_RUN.levelBar;
     this.barG = scene.add.graphics();
     this.fillG = scene.add.graphics();
+    this.flashG = scene.add.graphics().setAlpha(0);
     this.capG = scene.add.graphics();
     this.capLv = scene.add.text(0, 0, 'LV', { fontFamily: FONT_UI, fontSize: `${d3(L.capLabelFont)}px`, fontStyle: '900', color: H.ink }).setOrigin(0.5);
     this.capNum = scene.add.text(0, 0, '', { fontFamily: FONT_TITLE, fontSize: `${d3(L.capFont)}px`, color: H.ink }).setOrigin(0.5).setName('level');
@@ -102,7 +111,7 @@ export class HudTop {
     this.labelIcon = scene.add.image(0, 0, hudIconKey('mango')).setDisplaySize(d3(L.mangoIcon), d3(L.mangoIcon));
     this.label = scene.add.text(0, 0, '', { fontFamily: FONT_UI, fontSize: `${d3(L.font)}px`, fontStyle: '900', color: '#FFFFFF' }).setOrigin(1, 0.5).setName('quota-label');
     this.msgIcon = scene.add.image(0, 0, hudIconKey('up')).setDisplaySize(d3(L.msgIcon), d3(L.msgIcon)).setVisible(false);
-    this.msgText = scene.add.text(0, 0, '', { fontFamily: FONT_TITLE, fontSize: `${d3(L.font)}px`, color: d4run.bar.goldInk }).setOrigin(0, 0.5).setName('bar-message').setVisible(false);
+    this.msgText = scene.add.text(0, 0, '', { fontFamily: FONT_TITLE, fontSize: `${d3(L.font)}px`, color: d4run.bar.goldInk }).setOrigin(0.5).setName('bar-message').setVisible(false);
 
     // Score: fixed rect (HUD-TOP-R4), no per-digit width.
     this.scorePill = scene.add.graphics();
@@ -129,6 +138,7 @@ export class HudTop {
     if (v.scoreValue !== this.scoreTarget) this.retargetScore(v.scoreValue);
     this.syncBars(v.quotaFill);
     this.drawBar();
+    this.syncCues(v);
     const pk = `${paused}|${pauseEnabled}`;
     if (pk === this.pauseKey) return;
     this.pauseKey = pk;
@@ -143,21 +153,24 @@ export class HudTop {
     const entered = key !== this.modeKey;
     this.modeKey = key;
     this.mode = bar;
-    if (entered && bar.mode === 'message' && bar.msg.tone === 'gold' && !reduceMotion()) {
-      this.msgText.setText(bar.msg.text);
-      this.motion.snap(this.msgText, this.cfg.releaseOvershoot, this.cfg.tapUpMs);
-    }
+    this.bounce = entered && bar.mode === 'message' && bar.msg.tone === 'gold' && !reduceMotion();
   }
 
   // HUD-TOP-R1..R6 merged level/progress bar: flush "LV n" cap, gold fill, scrim label with mango icon; or one bar message.
   private drawBar(): void {
     const v = this.view, mode = this.mode;
-    const L = D3_RUN.levelBar, r = this.l.levelBar, x = d3(r.x), y = d3(r.y), w = d3(r.w), h = d3(r.h), rad = h / 2;
+    const L = D3_RUN.levelBar, r = this.l.levelBar;
+    const key = [this.modeKey, mode.mode === 'drain' ? Math.round(mode.k * 1000) : '', v?.level, v?.challenge, v?.maxed, v?.quota.done, v?.quota.total,
+      this.storm, Math.round(this.quotaEase.v * 1000), r.x, r.y, r.w, r.h].join('|');
+    if (key === this.drawKey) return;
+    this.drawKey = key;
     const T = TOKENS.d4run, B = T.bar, msg = mode.mode === 'message' ? mode.msg : null;
+    const { x, y, w, h } = { x: d3(r.x), y: d3(r.y), w: d3(r.w), h: d3(r.h) }, rad = h / 2;
     const capW = msg ? 0 : d3(L.capW), trackX = x + capW, trackW = w - capW;
     const g = this.barG.clear();
     drawFlatPill(g, w, h, d3(D4_RUN.top.pillLip), d3(D4_RUN.top.border), toInt(T.hud.surface), toInt(T.hud.border), toInt(T.hud.lip), toInt(T.hud.innerLip));
     g.setPosition(x + w / 2, y + h / 2);
+    this.flashG.clear().fillStyle(toInt(TOKENS.d3.white), 1).fillRoundedRect(x + 2, y + 2, w - 4, h - 4, rad - 2);
     const shownFill = this.quotaEase.v;
     const f = this.fillG.clear();
     const rightCaps = { tl: 0, bl: 0, tr: rad - 2, br: rad - 2 };
@@ -176,31 +189,43 @@ export class HudTop {
       const c = this.capG.clear();
       c.fillStyle(toInt(gold ? B.capChallenge : T.hud.surface), 1).fillRoundedRect(x + 2, y + 2, capW - 2, h - 4, { tl: rad - 2, bl: rad - 2, tr: 0, br: 0 });
       const ink = gold ? B.goldInk : T.hud.ink, cx = x + capW / 2;
-      this.capLv.setColor(ink).setPosition(cx, y + h * 0.3);
-      this.capNum.setText(String(v?.level ?? '')).setColor(ink).setPosition(cx, y + h * 0.68);
+      this.setColour(this.capLv, ink).setPosition(cx, y + h * 0.3);
+      this.setColour(this.capNum.setText(String(v?.level ?? '')), ink).setPosition(cx, y + h * 0.68);
       this.capStar.setVisible(gold).setPosition(x + capW - d3(STAR_PX), y + d3(STAR_PX));
     }
     // right label: scrim pill + mango icon + "n/N" (white on scrim) or "MAX" (gold ink on gold)
     const showLabel = !msg && !!v, maxed = !!v?.maxed;
     this.label.setVisible(showLabel); this.labelIcon.setVisible(showLabel && !maxed); this.scrim.setVisible(showLabel && !maxed);
     if (showLabel && v) {
-      if (maxed) this.label.setText(v.quota.done.toUpperCase()).setOrigin(0.5).setColor(B.goldInk).setPosition(trackX + trackW / 2, y + h / 2);
+      if (maxed) {
+        this.setColour(this.label.setText(v.quota.done.toUpperCase()).setOrigin(0.5), B.goldInk).setPosition(trackX + trackW / 2, y + h / 2);
+        this.motion.rebase(this.label);
+      }
       else this.layoutLabel(`${v.quota.done}${v.quota.total}`, x + w, y + h / 2, this.storm ? T.hud.labelStorm : T.hud.labelLight);
     }
     // message: icon + text centred on the whole bar
     this.msgIcon.setVisible(!!msg); this.msgText.setVisible(!!msg);
     if (msg) {
       const ink = msg.tone === 'gold' ? B.goldInk : msg.tone === 'cyan' ? B.cyanInk : msg.tone === 'mint' ? B.mintInk : B.warnInk;
-      this.msgText.setText(msg.text).setColor(ink);
+      this.setColour(this.msgText.setText(msg.text), ink);
       this.msgIcon.setTexture(hudIconKey(msg.icon)).setDisplaySize(d3(L.msgIcon), d3(L.msgIcon)).setTint(toInt(ink));
       const total = d3(L.msgIcon) + d3(L.msgGap) + this.msgText.width, x0 = x + (w - total) / 2;
-      this.msgIcon.setPosition(x0 + d3(L.msgIcon) / 2, y + h / 2); this.msgText.setPosition(x0 + d3(L.msgIcon) + d3(L.msgGap), y + h / 2);
+      this.msgIcon.setPosition(x0 + d3(L.msgIcon) / 2, y + h / 2);
+      this.msgText.setPosition(x0 + d3(L.msgIcon) + d3(L.msgGap) + this.msgText.width / 2, y + h / 2);
+      for (const o of [this.msgIcon, this.msgText]) this.motion.rebase(o);
+      if (this.bounce) { this.bounce = false; this.motion.snap(this.msgText, this.cfg.releaseOvershoot, this.cfg.tapUpMs); }
     }
+  }
+
+  // setColor re-renders the text texture, so only call it when the colour changes.
+  private setColour(t: Phaser.GameObjects.Text, c: string): Phaser.GameObjects.Text {
+    if (this.colours.get(t) !== c) { this.colours.set(t, c); t.setColor(c); }
+    return t;
   }
 
   private layoutLabel(text: string, right: number, cy: number, colour: string): void {
     const L = D3_RUN.levelBar, pad = d3(L.scrimPadX), ic = d3(L.mangoIcon), inset = d3(SCRIM_INSET);
-    this.label.setText(text).setOrigin(1, 0.5).setColor(colour);
+    this.setColour(this.label.setText(text).setOrigin(1, 0.5), colour);
     const sw = this.label.width + ic + 2 * pad, sh = d3(L.scrimH), sx = right - inset - sw;
     this.scrim.clear().fillStyle(toInt(TOKENS.d4run.bar.scrim), 0.88).fillRoundedRect(sx, cy - sh / 2, sw, sh, sh / 2);
     const ix = sx + pad + ic / 2, lx = sx + sw - pad;
@@ -231,12 +256,29 @@ export class HudTop {
     this.motion.rebase(this.score);
   }
 
-  tick(_now: number): void { /* the standalone mango bar edge shimmer was removed with the merged bar */ }
+  // MOT-4-R8 quota flash: a white overlay on the bar fades over motion.d3.flashMs.
+  tick(now: number): void {
+    if (this.flashAt < 0) return;
+    const a = flashAlpha(now - this.flashAt, this.cfg.d3.flashMs);
+    this.flashG.setAlpha(a);
+    if (a === 0) this.flashAt = -1;
+  }
+
+  // MOT-4-R8 the mango icon pulses while one mango is left; re-armed after a bump.
+  private syncCues(v: HudView): void {
+    const key = String(v.quotaLast);
+    if (key === this.cueKey) return;
+    this.cueKey = key;
+    this.stopQuota?.();
+    this.stopQuota = null;
+    if (v.quotaLast) this.stopQuota = this.motion.pulse(this.labelIcon);
+  }
 
   private syncBars(quota: number): void {
     if (quota === this.quotaTarget) return;
     const prev = this.quotaTarget, jump = prev < 0 || quota < prev;
     this.quotaTarget = quota;
+    if (quotaFlash(prev, quota) && !reduceMotion()) { this.flashAt = this.scene.time.now; this.flashG.setAlpha(1); }
     if (!jump) this.bump('levelBar', this.cfg.releaseOvershoot, this.cfg.tapUpMs);
     this.motion.ease(this.quotaEase, quota, jump ? 0 : this.cfg.barEaseMs, () => { this.drawBar(); });
   }
@@ -254,7 +296,7 @@ export class HudTop {
 
   bump(target: 'score' | 'levelBar', scale: number, ms: number): void {
     const parts = target === 'score' ? [this.scoreIcon, this.score] : [this.labelIcon, this.label];
-    for (const o of parts) this.motion.snap(o, scale, ms);
+    for (const o of parts) this.motion.snap(o, scale, ms, target === 'score' ? undefined : () => { this.cueKey = ''; });
   }
 
   scoreText(): string { return this.score.text; }

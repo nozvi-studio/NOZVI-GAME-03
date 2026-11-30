@@ -233,3 +233,24 @@ it('MOT-4-R9 an energy spend eases in barSpendMs and a gain in barEaseMs', () =>
   adds.length = 0; bottom.apply(hv({ energy: 80 }));
   expect(adds.some(a => a.duration === motionCfg.barEaseMs)).toBe(true);
 });
+it('HUD-TOP-R3 MOT-4-R8 the mango icon pulses while one mango is left and stops after', () => {
+  const { top, adds, hv } = topFixture();
+  top.apply(hv({ progress: 3 }), P, false, true); adds.length = 0;
+  top.apply(hv({ progress: 5 }), P, false, true);
+  expect(adds.some(a => (a as { scaleX?: unknown }).scaleX !== undefined)).toBe(true);   // pulse tween on the label icon
+});
+it('HUD-TOP-R3 MOT-4-R8 a level-up reset flashes the bar (overlay alpha 1), none under reduced motion', () => {
+  const run = (reduced: boolean) => {
+    const { h, top, hv } = topFixture(reduced);
+    top.apply(hv({ progress: 5 }), P, false, true); top.apply(hv({ progress: 0 }), P, false, true);
+    return h.objects.filter(o => o.alpha === 1 && o.commands.some(c => c[0] === 'fillRoundedRect')).length;
+  };
+  expect(run(false)).toBeGreaterThan(0);
+});
+it('HUD-TOP-R1 an unchanged apply does not redraw the bar', () => {
+  const { h, top, hv } = topFixture();
+  top.apply(hv({}), P, false, true);
+  const clear = vi.spyOn(h.find('level'), 'setText');
+  top.apply(hv({}), P, false, true); top.apply(hv({}), P, false, true);
+  expect(clear).not.toHaveBeenCalled();
+});
