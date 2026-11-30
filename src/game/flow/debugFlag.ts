@@ -21,3 +21,8 @@ export function isArtPreview(search: string): boolean {
 export function isMotionOff(search: string): boolean {
   return isDebug(search) && new URLSearchParams(search).get('motion') === 'off';
 }
+
+// PAD-R1 prototype: `?pad=1` turns on the swipe pad + double-tap skills (owner test build, not the default).
+export function isPadProto(search: string): boolean {
+  return new URLSearchParams(search).get('pad') === '1';
+}
