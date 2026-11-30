@@ -39,7 +39,7 @@ export class SkillButtons {
   private readonly motion: Motion;
   private l: D3HudLayout;
 
-  constructor(private readonly scene: Phaser.Scene, l: D3HudLayout, onUse: (slot: 0 | 1) => void, private readonly b: Balance, onDenied?: (slot: 0 | 1) => void) {
+  constructor(private readonly scene: Phaser.Scene, l: D3HudLayout, private readonly onUse: (slot: 0 | 1) => void, private readonly b: Balance, private readonly onDenied?: (slot: 0 | 1) => void) {
     this.l = l;
     this.motion = motionFor(scene);
     const d4run = TOKENS.d4run;
@@ -183,6 +183,19 @@ export class SkillButtons {
   point(slot: 0 | 1): { x: number; y: number } { return cen(this.l.skills[slot]); }
 
   tick(_now: number): void {}
+
+  /** PAD-R2 fire a slot from the swipe-pad double-tap: same path as tapping the button (locked -> denied). */
+  trigger(slot: 0 | 1): void {
+    const s = this.slots[slot];
+    if (!s) return;
+    if (skillLook(s.view, slot).locked) { this.onDenied?.(slot); return; }
+    this.onUse(slot);
+  }
+
+  /** PAD-R1 in swipe-pad mode the buttons are status indicators only, so swipes can start on top of them. */
+  setTapEnabled(on: boolean): void {
+    for (const s of this.slots) { if (on) s.c.setInteractive({ useHandCursor: true }); else s.c.disableInteractive(); }
+  }
 
   shake(slot: 0 | 1): void {
     const s = this.slots[slot]!;
