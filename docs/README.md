@@ -7,6 +7,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 |---|---|---|---|
 | GDD | `docs/GDD.md` | Product intent, scope, milestones, mechanics index | Draft |
 | UI-MOCKUPS | `docs/design/UI-MOCKUPS.md` | D3 boards (`docs/design/mockups/d3/`: `boards.html`, `d3.css`, `png/`), rules for agents, board-to-code map; D2 mockups kept as history | Draft |
+| HUD-BRIEF | `docs/design/hud-redesign-brief.md` | In-run HUD inventory (outside the board), input model, clutter and swipe/skill problems, owner goals and research questions for a HUD redesign | Research brief (not approved) |
 | STATUS | `docs/STATUS.md` | Current state, next steps, blockers | — |
 | CODEMAP | `docs/CODEMAP.md` | Where code lives, module boundaries, entry points | — |
 | DEC | `docs/DECISIONS.md` | Technical/design trade-offs (ADR-lite) | — |
