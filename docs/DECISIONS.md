@@ -734,3 +734,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Context:** with the Rigby2D rigs on board, rock and fence showed both the rig `warn` clip (at 0.45 alpha) and the old MOT-4 ring/dash/"!" telegraph. The owner asked to drop the old warning because the rigs have their own appear sequence.
 - **Decision:** when the hazard rig layer is active, rock and fence (timed MEC-004 and fixed MEC-019) draw no procedural telegraph; the rig `warn` clip loops at `balance.ui.hazardRig.warnAlpha` (1). ANIM-HAZ-R4 (telegraphPulse rhythm) no longer applies to these two; the fallback path (Reduce Motion / non-WebGL / rig not loaded) keeps the procedural telegraph. Other hazards unchanged.
 - **Trade-off:** the rig warn clip loops at a fixed 1 s rhythm, so the "urgent last 300 ms" step of MOT-4 is lost for rock/fence; revisit after playtest if late landings feel unfair.
+
+## 2026-11-30 — Fixed terrain rock/fence idle animated, rig cap lifted for an FPS measurement (owner)
+- **Decision (owner, option 1):** MEC-019 fixed terrain `R`/`F` cells loop the rig `idle` clip (sim-time driven, per-cell phase) instead of a frozen frame; `balance.ui.hazardRig.maxLive` raised from 24 to 289 (17×17 board = no cap) so the owner can measure FPS on device. A `?debug=1` readout (`<fps> fps · <n> rigs`, top-left of the board) was added for that.
+- **Follow-up:** after the device measurement, either keep it, or restore a cap (the 24-cap path, `allocateLive`, is unchanged and freezes the lowest-priority idles).

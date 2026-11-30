@@ -5,6 +5,7 @@ import {
   allocateLive,
   breakPoses,
   breakSide,
+  cellPhaseMs,
   fenceFaces,
   fixedTerrainPoses,
   timedHazardPoses,
@@ -100,15 +101,18 @@ describe('ANIM-HAZ-RIG hazard rig model', () => {
     for (const f of frozen) expect(f.anim).toBe('idle');
   });
 
-  it('ANIM-HAZ-RIG-R6 fixed terrain warns with the rig clip, idles frozen and animates crumble', () => {
+  it('ANIM-HAZ-RIG-R6 fixed terrain warns, idles animated from sim time (owner 2026-11-30) and crumbles', () => {
     const cells = [
       { x: 1, y: 1, kind: 'R', state: 'solid', leftMs: 0 },
       { x: 2, y: 1, kind: 'F', state: 'crumble', leftMs: b.hazard.crumbleMs },
       { x: 3, y: 1, kind: 'F', state: 'warn', leftMs: 500 },
     ] as unknown as FixedTerrainCell[];
-    const poses = fixedTerrainPoses(cells, b);
+    const poses = fixedTerrainPoses(cells, b, 2500);
     expect(poses).toHaveLength(3);
-    expect(poses[0]).toMatchObject({ kind: 'rock', anim: 'idle', animated: false });
+    expect(poses[0]).toMatchObject({ kind: 'rock', anim: 'idle', animated: true, priority: 2 });
+    expect(poses[0]!.timeSec).toBeCloseTo(((2500 + cellPhaseMs(1, 1, cfg.rock.idleMs)) % cfg.rock.idleMs) / 1000);
+    const later = fixedTerrainPoses(cells, b, 2600);
+    expect(later[0]!.timeSec).not.toBeCloseTo(poses[0]!.timeSec);
     expect(poses[1]).toMatchObject({ kind: 'fence', anim: 'crumble', face: 'none', priority: 1 });
     expect(poses[1]!.alpha).toBeLessThanOrEqual(cfg.fairAlphaMax);
     expect(poses[2]).toMatchObject({ kind: 'fence', anim: 'warn', alpha: cfg.warnAlpha, priority: 1, animated: true });
