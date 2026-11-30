@@ -77,13 +77,12 @@ it('P3b1-R5 a warning rock also previews the rock faintly; a solid rock does not
   expect(solid.count('rotateCanvas')).toBe(1);
 });
 
-it('ANIM-HAZ-RIG-R1 rigged rock/fence keep only the MOT-4 warn telegraph; bodies and the preview rock are left to the rig layer', () => {
+it('ANIM-HAZ-RIG-R1 rigged rock/fence draw nothing procedural: the rig warn clip replaces the MOT-4 telegraph (owner 2026-11-30)', () => {
   const warn = gfx(), solid = gfx(), fence = gfx(), look = boardLook(1);
   drawHazards(warn.g, rockHazard('warn', [{ x: 3, y: 4, on: false, ageMs: 0 }]), 30, look, b, false, TEL, true);
   drawHazards(solid.g, rockHazard('solid'), 30, look, b, false, TEL, true);
   drawHazards(fence.g, fenceHazard([{ x: 1, y: 1 }, { x: 2, y: 1 }]), 30, look, b, false, TEL, true);
-  expect(warn.count('strokeRoundedRect')).toBe(1);
-  expect(warn.count('fillEllipse')).toBe(0);
+  expect(warn.calls).toHaveLength(0);
   expect(solid.calls).toHaveLength(0);
   expect(fence.calls).toHaveLength(0);
 });

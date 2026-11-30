@@ -107,10 +107,10 @@ export function drawTerrains(g: Graphics, terrains: SimSnapshot['terrains'], cel
 }
 
 // P3b1-R4 MEC-004 warnings, landing pop, expiry flicker and crumble stay cosmetic; art follows BiomeBoardsD2.
-// ANIM-HAZ-RIG-R1 `rigged`: rock/fence bodies come from the Rigby2D HazardRigLayer; only their MOT-4 warn telegraph is drawn here.
+// ANIM-HAZ-RIG-R1 `rigged`: rock/fence (warn included) come entirely from the Rigby2D HazardRigLayer (owner 2026-11-30).
 export function drawHazards(g: Graphics, hazards: SimSnapshot['hazards'], cell: number, look: BoardLook, b: Balance, reduced: boolean, tel: TelegraphCtx, rigged = false): void {
   for (const h of hazards) {
-    const viaRig = rigged && (h.type === 'rock' || h.type === 'fence');
+    if (rigged && (h.type === 'rock' || h.type === 'fence')) continue;
     const crumble = h.state === 'crumble';
     let alpha = 1, crumbleK = 1;
     if (crumble) { alpha = Math.max(0, 1 - h.t / b.hazard.crumbleMs); crumbleK = Math.max(0.15, alpha); }
@@ -119,11 +119,10 @@ export function drawHazards(g: Graphics, hazards: SimSnapshot['hazards'], cell: 
     for (const c of h.cells) {
       if (h.state === 'warn' || (h.state === 'solid' && !c.on)) {
         const ms = h.state === 'warn' ? h.t : h.warnMs;
-        if (h.type === 'rock' && !viaRig) drawRock(g, { x: (c.x + 0.5) * cell, y: (c.y + 0.5) * cell }, cell, look, ROCK.previewAlpha);
+        if (h.type === 'rock') drawRock(g, { x: (c.x + 0.5) * cell, y: (c.y + 0.5) * cell }, cell, look, ROCK.previewAlpha);
         drawWarn(g, c, cell, ms, h.warnMs, look, 'hazard', false, reduced, tel.cfg);
         continue;
       }
-      if (viaRig) continue;
       solid.push({ x: c.x, y: c.y, k: (crumble ? crumbleK : reduced ? 1 : Math.min(1, 0.6 + c.ageMs / 250)) * (crumble ? 1 : tel.beat(key)) });
     }
     if (h.type === 'rock') for (const c of solid) drawRock(g, { x: (c.x + 0.5) * cell, y: (c.y + 0.5) * cell }, cell * c.k, look, alpha, 'rock', crumble);

@@ -157,7 +157,7 @@ export interface Balance {
       skins: Record<'ginger' | 'tuxedo' | 'pup' | 'capy', SkinRigOverride>;
     };
     /** ANIM-HAZ-RIG-R2..R7 Rigby2D rock/fence board hazards (ART-005 §11). */
-    hazardRig: { designHeight: number; maxLive: number; previewAlpha: number; fairAlphaMax: number; rock: HazardRigClips; fence: HazardRigClips };
+    hazardRig: { designHeight: number; maxLive: number; warnAlpha: number; fairAlphaMax: number; rock: HazardRigClips; fence: HazardRigClips };
     /** BODY-JELLY-R1 D3 bouncy gummy capsule body parameters. */
     jellyBody: JellyBodyBalance;
   };
@@ -349,7 +349,7 @@ const SPEC: Spec = {
       eatProp: RIG_EAT_PROP_SPEC,
       skins: recordOf(['ginger', 'tuxedo', 'pup', 'capy'], optionalFields(RIG_SKIN_OVERRIDE_SPEC)),
     },
-    hazardRig: { designHeight: 'num+', maxLive: 'int0', previewAlpha: 'prob', fairAlphaMax: 'prob', rock: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' }, fence: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' } },
+    hazardRig: { designHeight: 'num+', maxLive: 'int0', warnAlpha: 'prob', fairAlphaMax: 'prob', rock: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' }, fence: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' } },
     jellyBody: {
       minBeads: 'int+', beadsPerCell: 'num+', smoothCells: 'num0', tangentStepCells: 'num+',
       baseRadiusFrac: 'num+', outlinePadFrac: 'num+', taperStartT: 'prob', taperAmount: 'prob',

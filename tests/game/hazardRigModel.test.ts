@@ -29,9 +29,9 @@ describe('ANIM-HAZ-RIG hazard rig model', () => {
     expect(timedHazardPoses([hz({ type: 'maze' })], b)).toEqual([]);
   });
 
-  it('ANIM-HAZ-RIG-R2 warn loops at preview alpha', () => {
+  it('ANIM-HAZ-RIG-R2 warn loops the rig warn clip at warnAlpha (it replaces the procedural telegraph)', () => {
     const [p] = timedHazardPoses([hz({ state: 'warn', t: 1500 })], b);
-    expect(p).toMatchObject({ kind: 'rock', x: 2, y: 3, anim: 'warn', alpha: cfg.previewAlpha, priority: 1 });
+    expect(p).toMatchObject({ kind: 'rock', x: 2, y: 3, anim: 'warn', alpha: cfg.warnAlpha, priority: 1 });
     expect(p!.timeSec).toBeCloseTo((1500 % cfg.rock.warnMs) / 1000);
   });
 
@@ -100,17 +100,19 @@ describe('ANIM-HAZ-RIG hazard rig model', () => {
     for (const f of frozen) expect(f.anim).toBe('idle');
   });
 
-  it('ANIM-HAZ-RIG-R6 fixed terrain idles frozen and animates only crumble', () => {
+  it('ANIM-HAZ-RIG-R6 fixed terrain warns with the rig clip, idles frozen and animates crumble', () => {
     const cells = [
       { x: 1, y: 1, kind: 'R', state: 'solid', leftMs: 0 },
       { x: 2, y: 1, kind: 'F', state: 'crumble', leftMs: b.hazard.crumbleMs },
       { x: 3, y: 1, kind: 'F', state: 'warn', leftMs: 500 },
     ] as unknown as FixedTerrainCell[];
     const poses = fixedTerrainPoses(cells, b);
-    expect(poses).toHaveLength(2);
+    expect(poses).toHaveLength(3);
     expect(poses[0]).toMatchObject({ kind: 'rock', anim: 'idle', animated: false });
     expect(poses[1]).toMatchObject({ kind: 'fence', anim: 'crumble', face: 'none', priority: 1 });
     expect(poses[1]!.alpha).toBeLessThanOrEqual(cfg.fairAlphaMax);
+    expect(poses[2]).toMatchObject({ kind: 'fence', anim: 'warn', alpha: cfg.warnAlpha, priority: 1, animated: true });
+    expect(poses[2]!.timeSec).toBeCloseTo(((b.fixedTerrain.warnMs - 500) % cfg.fence.warnMs) / 1000);
   });
 
   it('ANIM-HAZ-RIG-R6 fence faces: endpoints + every 3rd cell, max 3 faces, max 1 puffed', () => {

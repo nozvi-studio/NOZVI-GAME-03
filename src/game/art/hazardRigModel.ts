@@ -76,7 +76,7 @@ export function timedHazardPoses(hazards: readonly HazardView[], b: Balance): Ha
       if (h.state === 'crumble') { out.push(crumblePose(key, kind, c.x, c.y, h.t, b, face)); return; }
       if (h.state === 'warn' || !c.on) {
         const ms = h.state === 'warn' ? h.t : h.warnMs;
-        out.push({ key, kind, x: c.x, y: c.y, anim: 'warn', timeSec: (ms % kc.warnMs) / 1000, alpha: cfg.previewAlpha, priority: 1, face, animated: true });
+        out.push({ key, kind, x: c.x, y: c.y, anim: 'warn', timeSec: (ms % kc.warnMs) / 1000, alpha: cfg.warnAlpha, priority: 1, face, animated: true });
         return;
       }
       const landLeft = kc.landMs - kc.landStartMs;
@@ -90,12 +90,16 @@ export function timedHazardPoses(hazards: readonly HazardView[], b: Balance): Ha
   return out;
 }
 
-/** ANIM-HAZ-RIG-R6 MEC-019 fixed terrain: frozen idle frames, animated crumble only; warn cells keep the procedural telegraph. */
+/** ANIM-HAZ-RIG-R6 MEC-019 fixed terrain: rig warn clip, frozen idle frames, animated crumble. */
 export function fixedTerrainPoses(cells: readonly FixedTerrainCell[], b: Balance): HazardRigPose[] {
   const out: HazardRigPose[] = [];
   for (const c of cells) {
-    if (c.state === 'warn') continue;
     const kind: HazardRigKind = c.kind === 'R' ? 'rock' : 'fence', key = `f:${c.x},${c.y}`, face: FenceFace | null = kind === 'fence' ? 'none' : null;
+    if (c.state === 'warn') {
+      const ms = Math.max(0, b.fixedTerrain.warnMs - c.leftMs);
+      out.push({ key, kind, x: c.x, y: c.y, anim: 'warn', timeSec: (ms % b.ui.hazardRig[kind].warnMs) / 1000, alpha: b.ui.hazardRig.warnAlpha, priority: 1, face, animated: true });
+      continue;
+    }
     if (c.state === 'crumble') { out.push(crumblePose(key, kind, c.x, c.y, b.hazard.crumbleMs - c.leftMs, b, face)); continue; }
     const idleMs = b.ui.hazardRig[kind].idleMs;
     out.push({ key, kind, x: c.x, y: c.y, anim: 'idle', timeSec: cellPhaseMs(c.x, c.y, idleMs) / 1000, alpha: 1, priority: 2, face, animated: false });

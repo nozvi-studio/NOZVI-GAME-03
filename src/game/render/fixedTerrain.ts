@@ -8,13 +8,13 @@ import type { TelegraphCtx } from './telegraph';
 type Graphics = Phaser.GameObjects.Graphics;
 
 export function drawFixedTerrain(g: Graphics, view: SimSnapshot['fixedTerrain'], cell: number, look: BoardLook, b: Balance, reduced: boolean, tel: TelegraphCtx, rigged = false): void {
+  if (rigged) return; // ANIM-HAZ-RIG-R6 the Rigby2D HazardRigLayer draws every R/F cell, warn included
   const fences: { x: number; y: number; k: number }[] = [];
   for (const c of view.cells) {
     if (c.state === 'warn') {
       drawWarn(g, c, cell, b.fixedTerrain.warnMs - c.leftMs, b.fixedTerrain.warnMs, look, 'hazard', false, reduced, tel.cfg);
       continue;
     }
-    if (rigged) continue; // ANIM-HAZ-RIG-R6 bodies come from the Rigby2D HazardRigLayer
     const crumble = c.state === 'crumble', a = crumble ? Math.max(0, c.leftMs / b.hazard.crumbleMs) : 1;
     if (c.kind === 'R') drawRock(g, { x: (c.x + 0.5) * cell, y: (c.y + 0.5) * cell }, cell, look, a, 'rock', crumble);
     else if (crumble) drawFence(g, [{ x: c.x, y: c.y, k: Math.max(b.ui.terrainCrumbleMinScale, a) }], cell, look, a);

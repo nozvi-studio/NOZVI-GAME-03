@@ -272,9 +272,9 @@ See DECISIONS 2026-11-28. Rigs: `public/rigs/{rock,fence}/`. Requirements `ANIM-
 | ID | Requirement |
 |---|---|
 | **ANIM-HAZ-RIG-R1** | `rock` and `fence` timed hazards (MEC-004) render with Rigby2D on WebGL when the rig is loaded and Reduce Motion is off; otherwise the procedural art is drawn. Maze hedges and every other hazard are unchanged. |
-| **ANIM-HAZ-RIG-R2** | Pose = pure function of the hazard snapshot: `warn` loops at preview alpha under the procedural MOT-4 telegraph; a solid cell younger than the land window plays `land` (rock) / `rise` (fence) from `landStartMs`; then `idle` loops with a per-cell phase offset; `crumble` is time-scaled to `hazard.crumbleMs`. |
+| **ANIM-HAZ-RIG-R2** | Pose = pure function of the hazard snapshot: `warn` loops the rig warn clip (rock lock-on ring + dot, fence corner brackets) at `warnAlpha` and **replaces** the procedural MOT-4 telegraph for rock and fence, timed and fixed (owner 2026-11-30; ANIM-HAZ-R4 no longer applies to them); a solid cell younger than the land window plays `land` (rock) / `rise` (fence) from `landStartMs`; then `idle` loops with a per-cell phase offset; `crumble` is time-scaled to `hazard.crumbleMs`. |
 | **ANIM-HAZ-RIG-R3** | Visual fairness (R11): crumble alpha <= 0.70 from t = 0; break overlay alpha <= 0.70; the expiry flicker alpha is shared with the procedural art. |
 | **ANIM-HAZ-RIG-R4** | `shieldBroke` on a rock or fence cell (timed or fixed) plays a one-shot `break_<side>` overlay; side = the side the head came from (heading +x → `left`). |
 | **ANIM-HAZ-RIG-R5** | At most `balance.ui.hazardRig.maxLive` rigs animate; priority break > land/rise/crumble/warn > idle; the rest show a frozen idle frame. |
-| **ANIM-HAZ-RIG-R6** | Fixed terrain `R`/`F` cells use frozen idle frames and animate only crumble and break; `F` cubes are blank (Q3). Timed fence faces follow Q3 (endpoints + every 3rd cell, max 3 faces, max 1 puffed). |
+| **ANIM-HAZ-RIG-R6** | Fixed terrain `R`/`F` cells play the rig warn clip, use frozen idle frames, and animate crumble and break; `F` cubes are blank (Q3). Timed fence faces follow Q3 (endpoints + every 3rd cell, max 3 faces, max 1 puffed). |
 | **ANIM-HAZ-RIG-R7** | A rig stands with its feet on the cell's bottom edge, scaled `cellPx / designHeight` (200). |
