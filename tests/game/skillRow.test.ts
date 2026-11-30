@@ -2,7 +2,10 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import { perimeterPath } from '../../src/game/hud/gaugeGeometry';
 import { SkillRow } from '../../src/game/hud/SkillRow';
-import { d3HudLayout } from '../../src/game/hud/d3HudLayout';
+import { D3_RUN, d3HudLayout } from '../../src/game/hud/d3HudLayout';
+import { d3 } from '../../src/game/ui/layout';
+import { TOKENS, toInt } from '../../src/game/uiTokens';
+import { contrastRatio } from '../../src/game/render/biomePalette';
 import { skillRowView } from '../../src/game/hud/skillRowModel';
 import type { SkillState, SkillView } from '../../src/game/hud/hudModel';
 import { loadBalance } from '../support/balance';
@@ -75,4 +78,19 @@ it('HUD-TOP-R11 the active countdown strokes a perimeter path and the timer chip
   expect(h.find('skill-0-timer').text).toBe('3s'); expect(h.find('skill-0-timer').visible).toBe(true);
   expect(h.find('skill-0-cost').visible).toBe(false);
   expect(h.find('skill-0-ring').commands.some(c => c[0] === 'lineStyle')).toBe(true);
+});
+it('HUD-SKILL-R3 the cost chip stays inside the row (never over the board frame) and off-state cost text keeps >= 4.5:1 contrast', () => {
+  const { apply, h } = fixture();
+  const half = d3(D3_RUN.skillRow.tile) / 2;
+  for (const state of ['off', 'ready'] as const) {
+    apply(skill(state, state === 'off' ? 0.5 : 1));
+    const box = h.find('skill-0-chip').commands.find(c => c[0] === 'strokeRoundedRect')!;
+    const [, , py, , ph] = box as [string, number, number, number, number];
+    expect(py).toBeGreaterThanOrEqual(-half);
+    expect(py + ph).toBeLessThanOrEqual(half + 1e-6);   // the tile fills the row height, so its bottom is the row bottom
+    expect(h.find('skill-0-cost').y).toBeCloseTo(py + ph / 2);
+  }
+  expect(d3HudLayout(700, false).skillRow.h).toBe(D3_RUN.skillRow.tile);
+  const S = TOKENS.d4run.skill, white = toInt(TOKENS.d4run.hud.labelLight);
+  for (const behind of [S.off, S.offLip]) expect(contrastRatio(white, toInt(behind))).toBeGreaterThanOrEqual(4.5);
 });

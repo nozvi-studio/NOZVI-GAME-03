@@ -12,6 +12,7 @@ import { D3_RUN, D4_RUN, type D3HudLayout, type R } from './d3HudLayout';
 import type { SkillState } from './hudModel';
 import type { SkillRowView, SlotCell } from './skillRowModel';
 import type { Pt } from '../juice/types';
+import { t } from '../text';
 
 const K = D3_RUN.skillRow;
 // HUD-SKILL-R3 tile details from the approved mockup (hud-skillrow-top.html), 360-wide D3 px.
@@ -102,7 +103,7 @@ export class SkillRow {
 
   /** HUD-TOP-R10 static red NEW pill on the tile's top corner: top-right for slot 0, mirrored to top-left for slot 1 so it stays on canvas (mockup .side-right); only its visibility changes. */
   private buildTag(slot: 0 | 1): Phaser.GameObjects.Container {
-    const label = this.scene.add.text(0, 0, 'NEW', { fontFamily: FONT_UI, fontSize: `${d3(K.tagFont)}px`, fontStyle: '900', color: TOKENS.d3.white }).setOrigin(0.5);
+    const label = this.scene.add.text(0, 0, t('hud.skill.new'), { fontFamily: FONT_UI, fontSize: `${d3(K.tagFont)}px`, fontStyle: '900', color: TOKENS.d3.white }).setOrigin(0.5);
     const h = d3(K.tagH), w = label.width + 2 * d3(TILE.pillPadX), g = this.scene.add.graphics();
     g.fillStyle(toInt(TOKENS.d4run.bar.newTag), 1).fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);
     g.lineStyle(d3(TILE.pillStroke), toInt(TOKENS.d3.white), 1).strokeRoundedRect(-w / 2, -h / 2, w, h, h / 2);
@@ -220,12 +221,14 @@ export class SkillRow {
       s.ring.strokePath();
     }
 
-    // Cost chip (controller ruling 3: filled when affordable, hollow when short) or the active timer chip, straddling the bottom edge.
+    // Cost chip (controller ruling 3: filled when affordable, hollow when short) or the active timer chip, sitting on the tile's bottom edge
+    // inside the row (the tile fills the row height), so it never hangs over the board frame; the hollow chip's white text sits on the dark off face.
     const label = active ? s.timer : s.cost, other = active ? s.cost : s.timer;
+    const ph = d3(TILE.pillH), py = half - ph;
     other.setVisible(false);
-    label.setVisible(true).setText(active ? `${secs}s` : String(k.cost)).setPosition(0, half);
+    label.setVisible(true).setText(active ? `${secs}s` : String(k.cost)).setPosition(0, py + ph / 2);
     if (!active) label.setColor(lit ? d4run.badge.text : d4run.hud.labelLight);
-    const ph = d3(TILE.pillH), pw = label.width + 2 * d3(TILE.pillPadX), px = -pw / 2, py = half - ph / 2;
+    const pw = label.width + 2 * d3(TILE.pillPadX), px = -pw / 2;
     // active: dark timer pill, cyan border; ready: cyan fill, white border; off: outline only.
     const chipFill = active ? d4run.hud.lip : lit ? d4run.badge.ready : null;
     const chipStroke = active ? d4run.badge.ready : lit ? d4run.hud.surface : d4run.badge.short;

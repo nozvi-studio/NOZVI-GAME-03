@@ -9,7 +9,8 @@ import { SkillRow } from '../../src/game/hud/SkillRow';
 import { motionFor } from '../../src/game/motion';
 import { SlowmoTint } from '../../src/game/hud/SlowmoTint';
 import { skillRowView } from '../../src/game/hud/skillRowModel';
-import { d3HudLayout } from '../../src/game/hud/d3HudLayout';
+import { D3_RUN, d3HudLayout } from '../../src/game/hud/d3HudLayout';
+import { d3 } from '../../src/game/ui/layout';
 import { hudView, type HudSnap } from '../../src/game/hud/hudModel';
 import { t } from '../../src/game/text';
 import { loadBalance } from '../support/balance';
@@ -41,6 +42,20 @@ it('HUD-TOP-R2/R3 HudTop shows the LV cap number and n/N; HUD-TOP-R5 a message r
   h.find('pause-button').emit('pointerdown'); h.find('pause-button').emit('pointerup'); expect(pauses).toEqual([1]);
   top.apply(v, { mode: 'progress' }, false, false);
   expect(h.find('pause-button').alpha).toBeLessThan(1);
+});
+it('HUD-TOP-R5 a bar message wider than the bar lane shrinks its font, never below the 14 px design minimum, and only when it changes', () => {
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+  const h = sceneHarness(), top = new HudTop(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), () => {});
+  const v = hudView(snap(), b, t), msg = h.find('bar-message'), sizes: unknown[] = [];
+  msg.setFontSize = (s: unknown) => { sizes.push(s); return msg; };
+  const say = (text: string) => top.apply(v, { mode: 'message', msg: { text, icon: 'up', tone: 'gold' } }, false, true);
+  say('Level 12!'); say('Level 12!');
+  expect(sizes).toEqual([]); // fits: stays at the base font, no re-render
+  say('A message far too long for the bar lane'); say('A message far too long for the bar lane');
+  expect(sizes).toEqual([`${d3(D3_RUN.levelBar.msgMinFont)}px`]);
+  expect(D3_RUN.levelBar.msgMinFont).toBe(14);
+  say('Level 13!');
+  expect(sizes).toEqual([`${d3(D3_RUN.levelBar.msgMinFont)}px`, `${d3(D3_RUN.levelBar.font)}px`]);
 });
 it('HUD-SKILL-R3/R5 SkillRow: ready tile filled chip, off tile hollow chip, locked socket shows L6; tap fires or is denied', () => {
   const h = sceneHarness(); const used: number[] = [], denied: number[] = [];

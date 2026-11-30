@@ -50,7 +50,8 @@ export function bindSwipe(scene: GameScene, boardZone: Phaser.GameObjects.Zone, 
     if (!dir) return;
     scene.turn(...dir);
     anchor = point; lastTurnAt = now();
-    taps?.cancel(); // HUD-SKILL-R4 a swipe never completes a double-tap
+    // HUD-SKILL-R4 a swiping pointer is never a tap: drop its press and free the tap slot for another finger.
+    if (pointer.id === tapId) { taps?.cancel(); tapId = null; tapTouch = null; }
   };
   const clear = (): void => { if (pointerId !== null) scene.trailEnd(); anchor = null; pointerId = null; touchId = null; };
   const up = (pointer: Phaser.Input.Pointer): void => {

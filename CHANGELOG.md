@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(hud): final-review fixes — second-finger double-tap works while another finger steers, long bar messages shrink to >= 14 px, skill cost chip stays inside the row, NEW tag via a text key; docs drift fixed and HUD-TOP rulings recorded in DECISIONS.
 - docs: HUD-TOP headless QA record (PLAYTEST 2026-11-30) and STATUS.
 - docs: GDD §3/§10, MEC-001/003/006/007/008 and CODEMAP synced with HUD-TOP / HUD-SKILL; MOT-4-R12/R13 marked superseded.
 - feat(hud): merged top bar (LV cap + mango progress + bar messages, fixed score), skill row above the board with centre-out energy, double-tap left/right halves fire skills; banner band, status chip, skill pills, tooltip bubble and bottom skill buttons removed (HUD-TOP-R1..R13, HUD-SKILL-R1..R8).

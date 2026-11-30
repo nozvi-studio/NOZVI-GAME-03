@@ -4,7 +4,7 @@ import { createDoubleTap, type DoubleTapCfg } from '../../src/game/input/doubleT
 const cfg: DoubleTapCfg = { windowMs: 300, tapMaxMs: 220, tapMaxMovePx: 12, maxGapPx: 48, deadZonePx: 24 };
 const MID = 180;
 
-describe('HUD-SKILL-R4 double-tap halves (owner option d)', () => {
+describe('HUD-SKILL-R4 double-tap on the left / right half of the play area fires slot 1 / slot 2', () => {
   it('HUD-SKILL-R4 two quick taps on the left half fire slot 0, on the right half slot 1', () => {
     const d = createDoubleTap(cfg);
     d.down(50, 400, 0); expect(d.up(52, 401, 80, MID)).toBeNull();

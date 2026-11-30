@@ -1,21 +1,22 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type { GameScene } from '../../src/game/scenes/GameScene';
 import type Phaser from 'phaser';
-import { bindSwipe } from '../../src/game/input/swipe';
+import { bindSwipe, type SwipeOptions } from '../../src/game/input/swipe';
 import { loadBalance } from '../support/balance';
 import { DrawObject, sceneHarness, Signals } from '../support/scene';
 
 vi.mock('phaser', () => ({ default: { Scenes: { Events: { SHUTDOWN: 'shutdown' } } } }));
-afterEach(() => vi.unstubAllGlobals());
-function setup() {
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+function setup(opts: SwipeOptions = {}) {
   const h = sceneHarness(), browser = new Signals(), canvas = new Signals(), turns: number[][] = [];
   vi.stubGlobal('window', { addEventListener: browser.on.bind(browser), removeEventListener: browser.off.bind(browser) });
   const trailPoint = vi.fn(), trailEnd = vi.fn();
   const game = Object.assign(h.scene, { trailPoint, trailEnd, balance: loadBalance(), scale: { displayScale: { x: 1 } },
     turn: (x: number, y: number) => turns.push([x, y]),
-    game: { canvas: { addEventListener: canvas.on.bind(canvas), removeEventListener: canvas.off.bind(canvas) } } });
+    game: { canvas: { addEventListener: canvas.on.bind(canvas), removeEventListener: canvas.off.bind(canvas),
+      getBoundingClientRect: () => ({ left: 0, width: 400 }) } } });
   const board = new DrawObject();
-  bindSwipe(game as unknown as GameScene, board as unknown as Phaser.GameObjects.Zone);
+  bindSwipe(game as unknown as GameScene, board as unknown as Phaser.GameObjects.Zone, opts);
   return { ...h, browser, board, turns, trailPoint, trailEnd };
 }
 it('GDD-13 releasing a board swipe over a HUD button cannot leave mouse hover turning', () => {
@@ -54,4 +55,47 @@ it('D3-R25 moves without a board press report nothing', () => {
   const h = setup();
   h.scene.input.emit('pointermove', { id: 0, identifier: 0, x: 1, y: 2, event: { clientX: 100, clientY: 100 } });
   expect(h.trailPoint).not.toHaveBeenCalled();
+});
+
+// HUD-SKILL-R4 wiring: a held steering finger must not block a second finger's double-tap.
+function tapRig() {
+  let t = 0; vi.spyOn(performance, 'now').mockImplementation(() => t);
+  const fired: number[] = [], zone = new DrawObject();
+  const h = setup({ onDoubleTap: side => fired.push(side), tapZones: [zone as unknown as Phaser.GameObjects.Zone] });
+  const touch = (id: number, x: number, y = 300) => ({ id, identifier: id + 10,
+    event: { changedTouches: [{ identifier: id + 10, clientX: x, clientY: y }] } });
+  const at = (ms: number) => { t = ms; };
+  const tap = (id: number, x: number, ms: number) => {
+    at(ms); h.board.emit('pointerdown', touch(id, x)); at(ms + 50); h.scene.input.emit('pointerup', touch(id, x));
+  };
+  const steer = (x: number, ms: number) => { at(ms); h.scene.input.emit('pointermove', touch(1, x)); };
+  return { ...h, fired, zone, touch, at, tap, steer };
+}
+it('HUD-SKILL-R4 a second finger double-taps while the first finger holds and steers', () => {
+  const r = tapRig();
+  r.at(0); r.board.emit('pointerdown', r.touch(1, 300)); r.steer(340, 10);
+  r.tap(2, 100, 200); r.steer(380, 260); r.tap(2, 100, 380);
+  expect(r.turns).toEqual([[1, 0], [1, 0]]);
+  expect(r.fired).toEqual([0]);
+});
+it('HUD-SKILL-R4 the swiping finger never completes a double-tap, and a tap right after a turn is guarded', () => {
+  const r = tapRig();
+  r.tap(1, 300, 0); r.at(100); r.board.emit('pointerdown', r.touch(1, 300)); r.steer(340, 120);
+  r.at(150); r.scene.input.emit('pointerup', r.touch(1, 340));
+  expect(r.fired).toEqual([]);
+  r.at(1000); r.board.emit('pointerdown', r.touch(1, 300)); r.steer(340, 1010);
+  r.tap(2, 100, 1020); r.tap(2, 100, 1100); // second release at 1150 is within turnGuardMs of the 1010 turn
+  expect(r.turns).toEqual([[1, 0], [1, 0]]);
+  expect(r.fired).toEqual([]);
+});
+it('HUD-SKILL-R4 native mouseup / touchend complete a tap when the HUD swallows the Phaser release', () => {
+  const r = tapRig();
+  const mouse = { id: 0, identifier: 0, event: { clientX: 300, clientY: 300 } };
+  r.at(0); r.zone.emit('pointerdown', mouse); r.at(40); r.browser.emit('mouseup', { clientX: 300, clientY: 300 });
+  r.at(150); r.zone.emit('pointerdown', mouse); r.at(190); r.browser.emit('mouseup', { clientX: 300, clientY: 300 });
+  expect(r.fired).toEqual([1]);
+  const end = (x: number) => ({ type: 'touchend', changedTouches: [{ identifier: 12, clientX: x, clientY: 300 }] });
+  r.at(1000); r.board.emit('pointerdown', r.touch(2, 100)); r.at(1040); r.browser.emit('touchend', end(100));
+  r.at(1150); r.board.emit('pointerdown', r.touch(2, 100)); r.at(1190); r.browser.emit('touchend', end(100));
+  expect(r.fired).toEqual([1, 0]);
 });

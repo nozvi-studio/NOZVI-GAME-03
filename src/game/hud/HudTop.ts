@@ -67,6 +67,8 @@ export class HudTop {
   private drawKey = '';
   private bounce = false;
   private readonly colours = new Map<Phaser.GameObjects.Text, string>();
+  private msgFitKey = '';
+  private msgFont = d3(D3_RUN.levelBar.font);
 
   constructor(private readonly scene: Phaser.Scene, private l: D3HudLayout, onPause: () => void) {
     const d4run = TOKENS.d4run;
@@ -208,6 +210,7 @@ export class HudTop {
     if (msg) {
       const ink = msg.tone === 'gold' ? B.goldInk : msg.tone === 'cyan' ? B.cyanInk : msg.tone === 'mint' ? B.mintInk : B.warnInk;
       this.setColour(this.msgText.setText(msg.text), ink);
+      this.fitMessage(msg.text, w);
       this.msgIcon.setTexture(hudIconKey(msg.icon)).setDisplaySize(d3(L.msgIcon), d3(L.msgIcon)).setTint(toInt(ink));
       const total = d3(L.msgIcon) + d3(L.msgGap) + this.msgText.width, x0 = x + (w - total) / 2;
       this.msgIcon.setPosition(x0 + d3(L.msgIcon) / 2, y + h / 2);
@@ -215,6 +218,25 @@ export class HudTop {
       for (const o of [this.msgIcon, this.msgText]) this.motion.rebase(o);
       if (this.bounce) { this.bounce = false; this.motion.snap(this.msgText, this.cfg.releaseOvershoot, this.cfg.tapUpMs); }
     }
+  }
+
+  // HUD-TOP-R5 runtime fit: a message wider than the bar lane shrinks its font down to the 14 px design minimum (never an ellipsis).
+  // Keyed on text + bar width so the per-frame apply never re-renders the text.
+  private fitMessage(text: string, barW: number): void {
+    const key = `${text}|${barW}`;
+    if (key === this.msgFitKey) return;
+    this.msgFitKey = key;
+    const L = D3_RUN.levelBar, base = d3(L.font);
+    const lane = barW - 2 * d3(L.scrimPadX) - d3(L.msgIcon) - d3(L.msgGap);
+    this.setMsgFont(base);
+    const tw = this.msgText.width;
+    if (tw > lane) this.setMsgFont(Math.max(d3(L.msgMinFont), Math.floor(base * lane / tw)));
+  }
+
+  private setMsgFont(px: number): void {
+    if (px === this.msgFont) return;
+    this.msgFont = px;
+    this.msgText.setFontSize(`${px}px`);
   }
 
   // setColor re-renders the text texture, so only call it when the colour changes.

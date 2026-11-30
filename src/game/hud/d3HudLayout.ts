@@ -3,7 +3,7 @@ export const D3_RUN = {
   short: { h: 640, top: 0 }, tall: { h: 780, top: 70 },
   side: 10, boardSize: 340, boardGap: 8,
   pause: { x: 12, y: 12, d: 48 },
-  levelBar: { x: 68, y: 16, w: 188, h: 40, capW: 58, capLabelFont: 10, capFont: 22, font: 16, scrimH: 26, scrimPadX: 8, mangoIcon: 16, msgIcon: 20, msgGap: 6 },
+  levelBar: { x: 68, y: 16, w: 188, h: 40, capW: 58, capLabelFont: 10, capFont: 22, font: 16, scrimH: 26, scrimPadX: 8, mangoIcon: 16, msgIcon: 20, msgGap: 6, msgMinFont: 14 },
   score: { right: 12, y: 16, w: 84, h: 40, icon: 22, font: 17, padX: 12, gap: 6 },
   skillRow: { y: 68, h: 48, tile: 48, gap: 8, barH: 20, chipW: 44, chipH: 24, chipFont: 14, costFont: 12, icon: 30, ring: 4, radius: 12, tagH: 16, tagFont: 10 },
   bottom: { pad: 12, hintDy: 28 },
