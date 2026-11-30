@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mango Snake — In-Run HUD: Top Skill Row (Approved Layout)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+<!--
+  Mango Snake — Owner-Approved In-Run HUD Layout (2026-11-30).
+  Vertical order: Top bar (variant g) -> Skill Row (48 px) -> Board (340x340) -> Empty bottom.
+  Design px are 1:1 (phones are 360x640 and 360x780).
+  Palette, fonts, top bar (variant g), and board frame match docs/design/mockups/d4/hud-topbar-merge.html.
+  Skill states (dashed vs solid cost chip, ghost locked socket, perimeter countdown, NEW tag) match
+  docs/design/mockups/d4/hud-bottom-proposal-b.html.
+-->
+<style>
+  :root {
+    --ui-outline-dark: #0A3E44;
+    --ui-outline-deep: #072C31;
+    --ui-surface-shadow: #B8DCDA;
+    --ui-text-dark: #0D3B42;
+    --ui-text-muted: #2D5D63;
+
+    --gold-top: #FFE45E;
+    --gold-mid: #FFC800;
+    --gold-bot: #F59F00;
+    --gold-ink: #4A2500;
+
+    --cyan: #18E8FF;
+    --cyan-mid: #14B8E8;
+    --cyan-muted: #2EA9C6;
+    --cyan-lip: #0A7EA8;
+    --cyan-tint: #DDFBFF;
+
+    --new-bg: #C81E1E;
+    --bar-track: #0A343B;
+    --bar-scrim: rgba(7, 36, 42, 0.88);
+
+    --font-display: 'Lilita One', 'Nunito', sans-serif;
+    --font-ui: 'Nunito', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-ui);
+    color: #FFFFFF;
+    background: linear-gradient(180deg, #072E33 0%, #0A464C 48%, #06262B 100%);
+    padding: 24px 20px 64px;
+  }
+  code { font-size: 0.94em; color: #FFE45E; }
+
+  /* ---------- page chrome ---------- */
+  .page-header {
+    max-width: 1580px;
+    margin: 0 auto 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px 24px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+    padding-bottom: 16px;
+  }
+  .page-header h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 30px;
+    letter-spacing: 0.02em;
+    text-shadow: 0 3px 0 var(--ui-outline-deep);
+  }
+  .page-header p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #BCE8E5;
+    max-width: 920px;
+    line-height: 1.45;
+  }
+  .rm-toggle {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    user-select: none;
+  }
+  .rm-toggle input { width: 17px; height: 17px; cursor: pointer; }
+
+  .section { max-width: 1580px; margin: 0 auto 38px; }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+    margin-bottom: 14px;
+  }
+  .section-head h2 { margin: 0; font-size: 18px; font-weight: 900; color: #FFE45E; }
+  .section-head span { font-size: 13px; font-weight: 700; color: #A8DBD8; }
+
+  .frames-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 20px;
+    align-items: flex-start;
+  }
+  .frame-unit {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 360px;
+    flex: 0 0 360px;
+  }
+  .frame-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    background: rgba(6, 34, 38, 0.72);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+  }
+  .frame-label .tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--gold-mid);
+    color: var(--gold-ink);
+    font-size: 12px;
+    font-weight: 900;
+    margin-right: 7px;
+  }
+  .frame-label .tag.is-current { background: #CBD5E1; color: #1E293B; }
+  .frame-label .tag.is-alt { background: var(--cyan); color: var(--ui-outline-deep); }
+  .frame-label .tag.is-live { background: #58CC02; color: #0A2E00; }
+  .frame-label-title { font-size: 13px; font-weight: 900; display: flex; align-items: center; }
+  .frame-label-dim { font-size: 11px; font-weight: 800; color: #9EDAD6; white-space: nowrap; }
+  .frame-notes {
+    font-size: 12px;
+    line-height: 1.45;
+    font-weight: 700;
+    color: #C7EAE8;
+    background: rgba(6, 34, 38, 0.52);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .frame-notes strong { color: #FFE45E; }
+
+  /* ---------- phone stage (exact 360x640 or 360x780) ---------- */
+  .phone {
+    position: relative;
+    width: 360px;
+    height: 640px;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 0 0 3px #051F24, 0 14px 32px rgba(0, 0, 0, 0.45);
+    user-select: none;
+    background: #09364C;
+  }
+  .phone.h-780 { height: 780px; }
+  .phone.h-crop { height: 248px; }
+  .phone.biome-berry { background: #2A0B42; }
+  .phone-crop-fade {
+    position: absolute;
+    left: 0; right: 0; bottom: 0; height: 42px;
+    background: linear-gradient(180deg, rgba(9, 54, 76, 0) 0%, rgba(9, 54, 76, 0.96) 100%);
+    pointer-events: none;
+    z-index: 15;
+  }
+
+  /* ---------- top bar (approved variant g) ---------- */
+  .hud-pause {
+    position: absolute; left: 12px; width: 48px; height: 48px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 24%, #FFFFFF 0%, #FFFFFF 55%, #DFF5F4 100%);
+    border: 2.5px solid var(--ui-outline-dark);
+    box-shadow: inset 0 -4px 0 var(--ui-surface-shadow), 0 4px 0 rgba(5, 34, 38, 0.65);
+    display: flex; align-items: center; justify-content: center; gap: 5px; z-index: 6;
+  }
+  .hud-pause i { display: block; width: 6px; height: 19px; border-radius: 3px; background: var(--ui-text-dark); }
+
+  .alt-bar {
+    position: absolute; left: 68px; width: 190px; height: 40px; border-radius: 999px;
+    background: var(--bar-track); border: 2.5px solid #FFFFFF;
+    box-shadow: 0 4px 0 rgba(5, 34, 38, 0.65);
+    overflow: hidden; display: flex; align-items: stretch; z-index: 6;
+  }
+  .alt-bar.is-tip {
+    background: linear-gradient(180deg, #EBFBFF 0%, #DDFBFF 100%);
+    border-color: var(--cyan);
+    box-shadow: inset 0 -3px 0 #89E6FA, 0 4px 0 rgba(5, 34, 38, 0.65);
+    align-items: center; justify-content: center; padding: 0 8px;
+  }
+  .alt-bar-tip-txt {
+    font-size: 14px; font-weight: 900; color: var(--ui-outline-deep);
+    white-space: nowrap; letter-spacing: 0.01em; line-height: 1;
+  }
+  .alt-cap {
+    flex: 0 0 58px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #E6F7F5 100%);
+    border-right: 2.5px solid var(--ui-outline-dark);
+    display: flex; align-items: center; justify-content: center; gap: 2px; padding-left: 3px;
+  }
+  .alt-cap .k { font-size: 10px; font-weight: 900; color: var(--ui-text-muted); letter-spacing: 0.04em; margin-top: 2px; }
+  .alt-cap .v { font-family: var(--font-display); font-size: 18px; line-height: 1; color: var(--ui-text-dark); }
+  .alt-progress {
+    position: relative; flex: 1; display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 6px; overflow: hidden;
+  }
+  .merged-fill {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    background: linear-gradient(180deg, #FFE45E 0%, #FFC800 52%, #F59F00 100%);
+    border-radius: 0 999px 999px 0;
+  }
+  .quota-chip {
+    position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 4px;
+    height: 22px; padding: 0 8px 0 6px; border-radius: 999px;
+    background: var(--bar-scrim); color: #FFFFFF;
+    font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums;
+  }
+
+  .hud-score {
+    position: absolute; right: 12px; height: 40px; min-width: 82px; padding: 0 11px 0 9px;
+    border-radius: 999px; background: #FFFFFF; border: 2.5px solid var(--ui-outline-dark);
+    box-shadow: inset 0 -4px 0 var(--ui-surface-shadow), 0 4px 0 rgba(5, 34, 38, 0.65);
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    font-size: 16px; font-weight: 900; color: var(--ui-text-dark);
+    font-variant-numeric: tabular-nums; z-index: 6;
+  }
+
+  /* =========================================================
+     NEW SKILL ROW (ABOVE BOARD: 340x48, flat & compact)
+     Slot 1 (56x48) | Centre-out Energy Bar (220) | Slot 2 (56x48)
+     ========================================================= */
+  .skill-row {
+    position: absolute;
+    left: 10px;
+    width: 340px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 7;
+  }
+
+  /* Compact flat skill slot (56x48, tappable fallback) */
+  .sk-tile {
+    position: relative;
+    width: 56px;
+    height: 48px;
+    flex: 0 0 56px;
+    border-radius: 13px;
+    background: #143238;
+    border: 2px solid #2A565D;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 6px;
+    cursor: pointer;
+    transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 140ms ease;
+  }
+  .sk-tile .ico {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.46;
+    filter: grayscale(0.75);
+    transition: opacity 180ms ease, filter 180ms ease;
+  }
+  /* Cost chip straddling bottom edge */
+  .sk-cost {
+    position: absolute;
+    left: 50%;
+    bottom: -5px;
+    transform: translateX(-50%);
+    height: 19px;
+    min-width: 36px;
+    padding: 0 6px 0 4px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-size: 11.5px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    background: #082429;
+    color: #E6F7F5;
+    border: 1.5px dashed #7EB8BC;
+    z-index: 9;
+    transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+
+  /* Ready state: bright teal fill, solid cyan rim + halo, full-brightness icon, solid light cost chip */
+  .sk-tile.is-ready {
+    background: linear-gradient(180deg, #2B848C 0%, #175861 100%);
+    border: 2.5px solid var(--cyan);
+    box-shadow: 0 0 11px rgba(24, 232, 255, 0.45), 0 2px 0 rgba(4, 24, 28, 0.65);
+  }
+  .sk-tile.is-ready .ico { opacity: 1; filter: none; }
+  .sk-tile.is-ready .sk-cost {
+    background: var(--cyan-tint);
+    color: var(--ui-outline-deep);
+    border: 1.5px solid var(--cyan-lip);
+  }
+
+  /* Active state: perimeter countdown + 3s badge */
+  .sk-tile.is-active {
+    background: linear-gradient(180deg, #1E7E92 0%, #0F4A5A 100%);
+    border: 2px solid #0D3B42;
+    box-shadow: 0 0 12px rgba(24, 232, 255, 0.42);
+  }
+  .sk-tile.is-active .ico { opacity: 1; filter: none; }
+  .sk-timer {
+    position: absolute;
+    left: 50%;
+    bottom: -5px;
+    transform: translateX(-50%);
+    height: 20px;
+    min-width: 34px;
+    padding: 0 7px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #072C31;
+    border: 1.5px solid var(--cyan);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    z-index: 9;
+  }
+  .sk-cd {
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    pointer-events: none;
+    z-index: 8;
+    overflow: visible;
+  }
+  .sk-cd rect.prog { animation: cdDrain 3s linear infinite; }
+  @keyframes cdDrain { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 60; } }
+
+  /* NEW unlock state: gold rim + NEW pill tag (no speech bubble) */
+  .sk-tile.is-new {
+    border-color: var(--gold-top);
+    box-shadow: 0 0 0 2.5px rgba(255, 228, 94, 0.35), 0 0 14px rgba(255, 212, 59, 0.7);
+    animation: newPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes newPulse {
+    50% { box-shadow: 0 0 0 4px rgba(255, 228, 94, 0.16), 0 0 20px rgba(255, 212, 59, 0.9); }
+  }
+  .sk-newtag {
+    position: absolute;
+    top: -8px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--new-bg);
+    border: 1.5px solid #FFFFFF;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    box-shadow: 0 2px 0 rgba(5, 24, 28, 0.6);
+    z-index: 10;
+  }
+  .sk-tile.side-left .sk-newtag { right: -8px; }
+  .sk-tile.side-right .sk-newtag { left: -8px; }
+
+  /* Locked ghost socket */
+  .sk-tile.is-locked {
+    cursor: default;
+    background: rgba(255, 255, 255, 0.03);
+    border: 2px dashed rgba(184, 218, 220, 0.45);
+    padding-bottom: 0;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .sk-tile.is-locked .lk-txt {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #B8DADC;
+    line-height: 1;
+  }
+
+  /* Live feedback animations */
+  .sk-tile.is-flash { animation: fireFlash 320ms ease-out; }
+  @keyframes fireFlash {
+    0% { transform: scale(1.12); box-shadow: 0 0 0 4px #FFFFFF, 0 0 24px #18E8FF; }
+    100% { transform: scale(1); }
+  }
+  .sk-tile.is-nope { animation: nopeShake 320ms ease-in-out; }
+  @keyframes nopeShake {
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(3px); }
+  }
+
+  /* Centre-out energy bar assembly (220 px wide between the two 56 px slots) */
+  .ebar-wrap {
+    position: relative;
+    width: 220px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ebar-half {
+    position: relative;
+    flex: 1;
+    height: 16px;
+    background: var(--bar-track);
+    border: 1.5px solid rgba(180, 224, 228, 0.45);
+    overflow: hidden;
+    transition: border-color 180ms ease, opacity 180ms ease;
+  }
+  .ebar-half.left {
+    border-right: none;
+    border-radius: 999px 0 0 999px;
+    margin-right: -4px;
+  }
+  .ebar-half.right {
+    border-left: none;
+    border-radius: 0 999px 999px 0;
+    margin-left: -4px;
+  }
+  .ebar-half.is-ready {
+    border-color: var(--cyan);
+    box-shadow: 0 0 8px rgba(24, 232, 255, 0.35);
+  }
+  .ebar-half.is-dim {
+    opacity: 0.36;
+    border-style: dashed;
+  }
+  .ebar-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;
+  }
+  /* Left half fills from CENTRE outward to the LEFT */
+  .ebar-half.left .ebar-fill {
+    right: 0;
+    background: linear-gradient(270deg, #167E9E 0%, var(--cyan-muted) 100%);
+    border-radius: 999px 0 0 999px;
+  }
+  /* Right half fills from CENTRE outward to the RIGHT */
+  .ebar-half.right .ebar-fill {
+    left: 0;
+    background: linear-gradient(90deg, #167E9E 0%, var(--cyan-muted) 100%);
+    border-radius: 0 999px 999px 0;
+  }
+  /* Bright cyan fill when that half reaches 100% (ready) */
+  .ebar-half.left.is-ready .ebar-fill {
+    background: linear-gradient(270deg, var(--cyan-mid) 0%, #78F3FF 100%);
+  }
+  .ebar-half.right.is-ready .ebar-fill {
+    background: linear-gradient(90deg, var(--cyan-mid) 0%, #78F3FF 100%);
+  }
+  .ebar-fill::after {
+    content: '';
+    position: absolute;
+    left: 2px; right: 2px; top: 2px; height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.32);
+  }
+
+  /* Centre energy readout pill (shared 0..100 pool) */
+  .ebar-center {
+    position: relative;
+    z-index: 3;
+    flex: 0 0 48px;
+    height: 24px;
+    border-radius: 999px;
+    background: #072C31;
+    border: 1.5px solid #5AAEB6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .ebar-center.has-ready {
+    border-color: var(--cyan);
+    box-shadow: 0 0 8px rgba(24, 232, 255, 0.38);
+  }
+  .ebar-center.is-zero {
+    border-color: #356066;
+    color: #C8E6E8;
+  }
+
+  /* ---------- board ---------- */
+  .board {
+    position: absolute;
+    left: 10px;
+    width: 340px;
+    height: 340px;
+    border-radius: 14px;
+    border: 4px solid #083B4E;
+    box-shadow: 0 4px 0 rgba(5, 28, 34, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    --tile-a: #12617C;
+    --tile-b: #16708E;
+  }
+  .biome-berry .board { --tile-a: #4A196A; --tile-b: #57207A; border-color: #240938; }
+  .board-grid {
+    position: absolute; inset: 0; background-size: 40px 40px;
+    background-image:
+      linear-gradient(45deg, var(--tile-b) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--tile-b) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--tile-b) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--tile-b) 75%);
+    background-position: 0 0, 0 20px, 20px -20px, -20px 0;
+    background-color: var(--tile-a);
+  }
+  .snake-mock { position: absolute; left: 44%; top: 47%; display: flex; align-items: center; transform: translate(-50%, -50%); }
+  .snake-head { width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #A9B8FF 0%, #6D7EF5 70%, #4E5ED4 100%); border: 2px solid #232A70; position: relative; z-index: 3; }
+  .snake-seg { width: 19px; height: 19px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #99ACFF 0%, #6274EB 75%); border: 2px solid #2A3380; margin-left: -6px; }
+  .snake-seg.tail { width: 13px; height: 13px; }
+  .mango-mock { position: absolute; left: 68%; top: 66%; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE45E 0%, #FFA800 72%, #D96B00 100%); border: 2px solid #FFFFFF; box-shadow: 0 0 10px rgba(255, 200, 0, 0.55); }
+  .shield-fx { position: absolute; left: 44%; top: 47%; width: 70px; height: 70px; transform: translate(-58%, -50%); border-radius: 50%; border: 3px solid rgba(24, 232, 255, 0.75); box-shadow: 0 0 14px rgba(24, 232, 255, 0.45) inset; z-index: 2; }
+
+  /* ---------- TODAY's bottom group (Frame a comparison) ---------- */
+  .old-skill {
+    position: absolute; width: 78px; height: 78px; border-radius: 50%;
+    background: radial-gradient(circle at 42% 28%, #2E6E73 0%, #1C4F54 68%, #133B40 100%);
+    border: 3px solid rgba(10, 62, 68, 0.9);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.16), 0 4px 0 rgba(4, 24, 28, 0.72);
+    display: flex; align-items: center; justify-content: center; z-index: 4;
+  }
+  .old-skill.ready {
+    background: radial-gradient(circle at 42% 25%, #3B989E 0%, #1F6F75 68%, #144D54 100%);
+    border-color: var(--cyan);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 0 14px rgba(24, 232, 255, 0.45), 0 4px 0 rgba(4, 24, 28, 0.72);
+  }
+  .old-cost {
+    position: absolute; right: -4px; bottom: -6px; min-width: 34px; height: 24px; padding: 0 8px;
+    border-radius: 999px; background: #FFFFFF; border: 2px solid var(--ui-outline-dark);
+    color: var(--ui-text-dark); font-size: 13px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .old-cost.cyan { background: var(--cyan-tint); border-color: var(--cyan-lip); color: var(--ui-outline-deep); }
+  .old-energy { position: absolute; left: 112px; width: 136px; height: 22px; display: flex; align-items: center; gap: 6px; z-index: 4; }
+  .old-energy .t { flex: 1; height: 18px; border-radius: 999px; background: var(--bar-track); border: 2px solid #FFFFFF; overflow: hidden; }
+  .old-energy .f { height: 100%; background: linear-gradient(180deg, #5CEEFF 0%, #14B8E8 100%); }
+  .old-energy .n { width: 24px; font-size: 14px; font-weight: 900; }
+
+  /* ---------- First-input steer hint (empty bottom) ---------- */
+  .steer-hint {
+    position: absolute;
+    left: 0; right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .steer-hint-txt {
+    font-size: 15px;
+    font-weight: 900;
+    color: #FFFFFF;
+    text-shadow: 0 2px 0 rgba(5, 28, 34, 0.8);
+    letter-spacing: 0.01em;
+  }
+
+  /* ---------- D-pad keys (Frame k) ---------- */
+  .dkey {
+    position: absolute; width: 50px; height: 50px; border-radius: 14px;
+    background: linear-gradient(180deg, #F4FFFE 0%, #D8F1EF 100%);
+    border: 2.5px solid var(--ui-outline-dark);
+    box-shadow: inset 0 -3px 0 var(--ui-surface-shadow), 0 3px 0 rgba(5, 34, 38, 0.65);
+    display: flex; align-items: center; justify-content: center; z-index: 6;
+  }
+
+  /* ---------- annotations & overlays ---------- */
+  .anno {
+    position: absolute; z-index: 30; pointer-events: none;
+    font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px;
+    background: rgba(5, 22, 26, 0.92); border: 1px solid rgba(255, 228, 94, 0.85);
+    color: #FFE45E; white-space: nowrap;
+  }
+  .anno.cy { border-color: rgba(24, 232, 255, 0.85); color: #9BF3FF; }
+  .anno.rd { border-color: rgba(255, 120, 120, 0.9); color: #FFB4B4; }
+  .anno.gr { border-color: rgba(120, 230, 120, 0.9); color: #B9F5B0; }
+  .vdim {
+    position: absolute; z-index: 29; pointer-events: none;
+    border-left: 1.5px solid #FFE45E;
+  }
+  .vdim::before, .vdim::after {
+    content: ''; position: absolute; left: -5px; width: 9px; border-top: 1.5px solid #FFE45E;
+  }
+  .vdim::before { top: 0; } .vdim::after { bottom: 0; }
+  .vdim.cy { border-left-color: #18E8FF; }
+  .vdim.cy::before, .vdim.cy::after { border-top-color: #18E8FF; }
+
+  .zone-left {
+    position: absolute; left: 0; width: 180px; z-index: 22; pointer-events: none;
+    background: rgba(24, 232, 255, 0.13);
+    border-top: 2px dashed rgba(24, 232, 255, 0.85);
+    border-right: 1.5px dashed rgba(255, 255, 255, 0.75);
+  }
+  .zone-right {
+    position: absolute; left: 180px; width: 180px; z-index: 22; pointer-events: none;
+    background: rgba(255, 228, 94, 0.13);
+    border-top: 2px dashed rgba(255, 228, 94, 0.85);
+    border-left: 1.5px dashed rgba(255, 255, 255, 0.75);
+  }
+  .zone-excl {
+    position: absolute; z-index: 24; pointer-events: none;
+    background: repeating-linear-gradient(135deg, rgba(255, 100, 100, 0.24) 0 6px, rgba(255, 100, 100, 0.06) 6px 12px);
+    border: 1.5px dashed rgba(255, 130, 130, 0.9);
+    border-radius: 10px;
+  }
+  .zone-safe {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 34px; z-index: 22; pointer-events: none;
+    background: rgba(255, 255, 255, 0.08); border-top: 1.5px dashed rgba(255, 255, 255, 0.5);
+  }
+  .homebar {
+    position: absolute; left: 50%; bottom: 8px; width: 120px; height: 5px; margin-left: -60px;
+    border-radius: 3px; background: rgba(255, 255, 255, 0.5); z-index: 26;
+  }
+  .tap-ripple {
+    position: absolute; width: 42px; height: 42px; border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, 0.88); z-index: 25; pointer-events: none;
+  }
+  .tap-ripple.two { width: 58px; height: 58px; border-width: 2px; opacity: 0.55; }
+
+  /* ---------- live frame controls & ripple ---------- */
+  .live-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .live-btn {
+    flex: 1 1 108px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 2px solid var(--ui-outline-dark);
+    background: linear-gradient(180deg, #FFFFFF 0%, #E6F7F5 100%);
+    box-shadow: inset 0 -3px 0 var(--ui-surface-shadow), 0 3px 0 rgba(5, 34, 38, 0.6);
+    color: var(--ui-text-dark);
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .live-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(5, 34, 38, 0.6); }
+  .live-btn.is-orb {
+    background: linear-gradient(180deg, #DDFBFF 0%, #9EEFFF 100%);
+    border-color: var(--cyan-lip);
+    color: var(--ui-outline-deep);
+  }
+  .live-btn.is-reset {
+    flex: 0 0 auto;
+    background: rgba(6, 34, 38, 0.85);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: none;
+    color: #E6F7F5;
+  }
+  .live-log {
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFE45E;
+    background: rgba(6, 34, 38, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 9px;
+    padding: 6px 10px;
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+  }
+  .live-play-zones {
+    position: absolute;
+    left: 0; top: 124px; width: 360px; height: 516px;
+    display: flex;
+    z-index: 12;
+  }
+  .live-play-half {
+    flex: 1;
+    position: relative;
+    cursor: pointer;
+  }
+  .live-ripple {
+    position: absolute;
+    width: 64px; height: 64px;
+    margin: -32px 0 0 -32px;
+    border-radius: 50%;
+    border: 3px solid #18E8FF;
+    background: rgba(24, 232, 255, 0.22);
+    pointer-events: none;
+    animation: livePop 420ms ease-out forwards;
+  }
+  .live-ripple.is-fail {
+    border-color: #FF8C8C;
+    background: rgba(255, 100, 100, 0.18);
+  }
+  @keyframes livePop {
+    0% { transform: scale(0.35); opacity: 1; }
+    100% { transform: scale(1.45); opacity: 0; }
+  }
+
+  /* ---------- Reduce Motion ---------- */
+  body.rm .sk-tile.is-new,
+  body.rm .sk-cd rect.prog,
+  body.rm .sk-tile.is-nope,
+  body.rm .sk-tile.is-flash,
+  body.rm .live-ripple { animation: none !important; }
+  body.rm .ebar-fill,
+  body.rm .sk-tile,
+  body.rm .sk-cost { transition: none !important; }
+  body.rm .sk-tile.is-nope { outline: 2.5px solid #FFFFFF; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .sk-tile.is-new, .sk-cd rect.prog, .sk-tile.is-nope, .sk-tile.is-flash { animation: none !important; }
+    .ebar-fill, .sk-tile, .sk-cost { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div>
+    <h1>Mango Snake — Approved In-Run HUD: Top Skill Row</h1>
+    <p>Vertical order: <strong>Top bar</strong> (variant <code>g</code>) → <strong>Skill Row</strong> (48 px, flat &amp; compact, centre-out energy bar) → <strong>Board</strong> (340×340) → <strong>Empty bottom</strong> (swipe runway / first-input steer hint / D-pad when ON). Firing: double-tap LEFT or RIGHT half of the play area, tap skill icon (fallback), or J / K.</p>
+  </div>
+  <label class="rm-toggle"><input type="checkbox" id="rm" /> Reduce Motion</label>
+</header>
+
+<section class="section">
+  <div class="section-head"><h2>1. Comparison &amp; Core Sizes (a–c)</h2><span>1:1 design px · board stays 340×340 at both 360×640 and 360×780, moving down by 48 px.</span></div>
+  <div class="frames-row" id="row1"></div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>2. Energy &amp; Progression States (d–g)</h2><span>Shared 0..100 energy pool · each half displays energy / slot cost (capped at 100%).</span></div>
+  <div class="frames-row" id="row2"></div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>3. Active, Unlock, Zones &amp; D-pad (h–k)</h2><span>Perimeter countdown · NEW tag + top-bar tip · double-tap zones · D-pad in empty bottom.</span></div>
+  <div class="frames-row" id="row3"></div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>4. Live Interactive Prototype</h2><span>Test orb pickup, double-tap firing, unaffordable "nope" shake, icon tap fallback, and Reduce Motion.</span></div>
+  <div class="frames-row" id="row4"></div>
+</section>
+
+<script>
+/* ---------- SVG Icons ---------- */
+const I = {
+  bolt: (s = 12, c = '#18E8FF') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="${c}" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>`,
+  star: `<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#FFC800" stroke="#C87800" stroke-width="1.5" d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3 6.1 20.4l1.2-6.5-4.8-4.6 6.6-.9z"/></svg>`,
+  mango: `<svg width="13" height="13" viewBox="0 0 28 28"><ellipse cx="14" cy="16" rx="9" ry="10" fill="#FFA800"/><path d="M14 6c2-3 6-3 7-1-2 2-5 2-7 1z" fill="#58CC02"/></svg>`,
+  lock: (s = 17) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="#B8DADC" d="M7 10V8a5 5 0 0110 0v2h1a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2h1zm2 0h6V8a3 3 0 00-6 0v2z"/></svg>`,
+  slow: (s = 26) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32"><circle cx="16" cy="17" r="11" fill="#DDFBFF" stroke="#072C31" stroke-width="2"/><path d="M16 10v7l5 3" stroke="#072C31" stroke-width="2.6" fill="none" stroke-linecap="round"/><rect x="13" y="2" width="6" height="4" rx="1.5" fill="#DDFBFF" stroke="#072C31" stroke-width="1.6"/></svg>`,
+  snip: (s = 26) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32"><circle cx="9" cy="23" r="5" fill="none" stroke="#DDFBFF" stroke-width="3"/><circle cx="23" cy="23" r="5" fill="none" stroke="#DDFBFF" stroke-width="3"/><path d="M12 19L24 4M20 19L8 4" stroke="#DDFBFF" stroke-width="3" stroke-linecap="round"/></svg>`,
+  shield: (s = 26) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32"><path fill="#DDFBFF" stroke="#072C31" stroke-width="2" d="M16 3l10 4v8c0 6.5-4.3 11.4-10 14-5.7-2.6-10-7.5-10-14V7l10-4z"/></svg>`,
+  arrow: r => `<svg width="22" height="22" viewBox="0 0 24 24" style="transform:rotate(${r}deg)"><path fill="#0D3B42" d="M12 4l8 10h-5v6H9v-6H4z"/></svg>`,
+  hand: `<svg width="26" height="26" viewBox="0 0 28 28"><path fill="#FFFFFF" stroke="#072C31" stroke-width="2" d="M13 4a2.2 2.2 0 014.4 0v8.5l4.4 1.8a2.6 2.6 0 011.5 3.1l-1.3 5.5A4 4 0 0118.1 26h-6.4a4 4 0 01-3.4-1.9l-3.6-6a2 2 0 013.2-2.4L10 18V4a2.2 2.2 0 013 0z"/></svg>`
+};
+
+const SK = {
+  slow:   { ico: 'slow',   cost: 40, name: 'Slow-mo' },
+  snip:   { ico: 'snip',   cost: 30, name: 'Tail Snip' },
+  shield: { ico: 'shield', cost: 50, name: 'Shield' }
+};
+
+/* ---------- Geometry (design px) ---------- */
+const TOPOFF = h => (h === 780 ? 28 : 0);
+const SKILL_ROW_H = 48;
+const SKILL_ROW_Y = h => 68 + TOPOFF(h);        // 68 at 640, 96 at 780 (8 px clear of Pause)
+const BOARD_Y_OLD = h => 76 + TOPOFF(h);        // 76 at 640
+const BOARD_Y_NEW = h => BOARD_Y_OLD(h) + SKILL_ROW_H; // 124 at 640, 152 at 780 (moves down by 48 px)
+const BOARD_SIZE = 340;
+
+/* ---------- Components ---------- */
+function topBar(h, opt = {}) {
+  const t = TOPOFF(h);
+  const lv = opt.lv ?? 11;
+  const fill = opt.fill ?? 45;
+  const q = opt.q ?? '3/7';
+  const score = opt.score ?? 420;
+  const barInner = opt.tip
+    ? `<div class="alt-bar is-tip" style="top:${14 + t}px"><span class="alt-bar-tip-txt">${opt.tip}</span></div>`
+    : `<div class="alt-bar" style="top:${14 + t}px">
+         <div class="alt-cap"><span class="k">LV</span><span class="v">${lv}</span></div>
+         <div class="alt-progress"><div class="merged-fill" style="width:${fill}%"></div><div class="quota-chip">${I.mango}${q}</div></div>
+       </div>`;
+  return `<div class="hud-pause" style="top:${12 + t}px"><i></i><i></i></div>
+          ${barInner}
+          <div class="hud-score" style="top:${14 + t}px">${I.star}${score}</div>`;
+}
+
+function board(y, extra = '') {
+  return `<div class="board" style="top:${y}px">
+    <div class="board-grid"></div>${extra}
+    <div class="snake-mock"><div class="snake-head"></div><div class="snake-seg"></div><div class="snake-seg"></div><div class="snake-seg tail"></div></div>
+    <div class="mango-mock"></div>
+  </div>`;
+}
+
+function renderSlot(slot, energy, side, idAttr = '') {
+  const sideCls = side === 'left' ? 'side-left' : 'side-right';
+  if (slot.locked) {
+    return `<div class="sk-tile ${sideCls} is-locked" ${idAttr} title="Unlocks at ${slot.locked}">
+      ${I.lock(17)}<span class="lk-txt">${slot.locked}</span>
+    </div>`;
+  }
+  const sk = SK[slot.sk];
+  const ready = !slot.active && energy >= sk.cost;
+  const cls = ['sk-tile', sideCls, slot.active ? 'is-active' : (ready ? 'is-ready' : ''), slot.isNew ? 'is-new' : ''].filter(Boolean).join(' ');
+  const chip = slot.active
+    ? `<span class="sk-timer">${slot.active}s</span>`
+    : `<span class="sk-cost">${I.bolt(11, ready ? '#072C31' : '#18E8FF')}${sk.cost}</span>`;
+  const cd = slot.active
+    ? `<svg class="sk-cd" width="66" height="58"><rect x="2" y="2" width="62" height="54" rx="16" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="3.5"/>
+       <rect class="prog" x="2" y="2" width="62" height="54" rx="16" fill="none" stroke="#18E8FF" stroke-width="3.5" pathLength="100" stroke-dasharray="${slot.active * 20} 100" stroke-linecap="round"/></svg>`
+    : '';
+  const newTag = slot.isNew ? `<span class="sk-newtag">NEW</span>` : '';
+  return `<div class="${cls}" ${idAttr} data-side="${side}" data-ready="${ready ? 1 : 0}" title="${sk.name} · cost ${sk.cost}">
+    ${cd}<span class="ico">${I[sk.ico](26)}</span>${chip}${newTag}
+  </div>`;
+}
+
+function skillRow(h, slots, energy, opt = {}) {
+  if (opt.hidden) return '';
+  const y = SKILL_ROW_Y(h);
+  const sL = slots[0], sR = slots[1];
+  const lLocked = !!sL.locked, rLocked = !!sR.locked;
+  const lPct = lLocked ? 0 : Math.min(100, Math.round((energy / SK[sL.sk].cost) * 100));
+  const rPct = rLocked ? 0 : Math.min(100, Math.round((energy / SK[sR.sk].cost) * 100));
+  const lReady = !lLocked && !sL.active && energy >= SK[sL.sk].cost;
+  const rReady = !rLocked && !sR.active && energy >= SK[sR.sk].cost;
+  const cCls = 'ebar-center' + (lReady || rReady ? ' has-ready' : '') + (energy === 0 ? ' is-zero' : '');
+
+  return `<div class="skill-row" style="top:${y}px" ${opt.id ? `id="${opt.id}"` : ''}>
+    ${renderSlot(sL, energy, 'left', opt.id ? 'id="live-slot-l"' : '')}
+    <div class="ebar-wrap">
+      <div class="ebar-half left${lLocked ? ' is-dim' : ''}${lReady ? ' is-ready' : ''}" ${opt.id ? 'id="live-half-l"' : ''}>
+        <div class="ebar-fill" style="width:${lPct}%" ${opt.id ? 'id="live-fill-l"' : ''}></div>
+      </div>
+      <div class="${cCls}" ${opt.id ? 'id="live-center"' : ''}>${I.bolt(12, energy === 0 ? '#7EB8BC' : '#18E8FF')}<span ${opt.id ? 'id="live-enum"' : ''}>${energy}</span></div>
+      <div class="ebar-half right${rLocked ? ' is-dim' : ''}${rReady ? ' is-ready' : ''}" ${opt.id ? 'id="live-half-r"' : ''}>
+        <div class="ebar-fill" style="width:${rPct}%" ${opt.id ? 'id="live-fill-r"' : ''}></div>
+      </div>
+    </div>
+    ${renderSlot(sR, energy, 'right', opt.id ? 'id="live-slot-r"' : '')}
+  </div>`;
+}
+
+function dpad(y0) {
+  const dk = (cx, y, r) => `<div class="dkey" style="left:${cx - 25}px;top:${y}px">${I.arrow(r)}</div>`;
+  return dk(180, y0, 0) + dk(126, y0 + 46, -90) + dk(234, y0 + 46, 90) + dk(180, y0 + 92, 180);
+}
+
+function steerHint(y) {
+  return `<div class="steer-hint" style="top:${y}px">${I.hand}<span class="steer-hint-txt">Swipe to steer!</span></div>`;
+}
+
+function frame(o) {
+  const h = o.h || 640;
+  const hCls = h === 780 ? ' h-780' : (o.crop ? ' h-crop' : '');
+  return `<div class="frame-unit">
+    <div class="frame-label">
+      <span class="frame-label-title"><span class="tag ${o.tagCls || ''}">${o.tag}</span>${o.title}</span>
+      <span class="frame-label-dim">${o.dim}</span>
+    </div>
+    <div class="phone${hCls}${o.biome ? ' biome-' + o.biome : ''}" ${o.phoneId ? `id="${o.phoneId}"` : ''}>
+      ${o.body}
+      ${o.crop ? '<div class="phone-crop-fade"></div>' : '<div class="homebar"></div>'}
+    </div>
+    ${o.after || ''}
+    <div class="frame-notes">${o.notes}</div>
+  </div>`;
+}
+
+const SLOTS_STD = [{ sk: 'slow' }, { sk: 'snip' }];
+
+/* =========================================================
+   ROW 1: a (TODAY), b (NEW normal 360x640), c (NEW 360x780)
+   ========================================================= */
+const frameA = (() => {
+  const y = 456;
+  const body = topBar(640) + board(BOARD_Y_OLD(640))
+    + `<div class="old-skill" style="left:22px;top:${y}px">${I.slow(32)}<span class="old-cost">40</span></div>
+       <div class="old-energy" style="top:${y + 8}px">${I.bolt(18)}<div class="t"><div class="f" style="width:30%"></div></div><span class="n">30</span></div>
+       <div class="old-skill ready" style="right:22px;top:${y}px">${I.snip(32)}<span class="old-cost cyan">30</span></div>
+       <div class="anno rd" style="left:118px;top:426px">board y=76 · skills below</div>
+       <div class="anno rd" style="left:78px;top:542px">78 px circles in swipe thumb zone</div>`;
+  return frame({
+    tag: 'a', tagCls: 'is-current', title: 'TODAY (comparison)', dim: '360×640 · E 30', body,
+    notes: '<strong>Today:</strong> 78 px skill buttons and energy bar sit below the board (board <code>y=76</code>). Low swipes can accidentally tap a skill button.'
+  });
+})();
+
+const frameB = (() => {
+  const by = BOARD_Y_NEW(640); // 124
+  const body = topBar(640) + skillRow(640, SLOTS_STD, 30) + board(by)
+    + `<div class="vdim" style="left:352px;top:68px;height:48px"></div>
+       <div class="anno" style="right:14px;top:50px">skill row 48 px</div>
+       <div class="anno cy" style="left:16px;top:130px">board y=124 (340×340)</div>
+       <div class="anno" style="left:68px;top:108px">75% (30/40)</div>
+       <div class="anno cy" style="right:68px;top:108px">100% READY</div>
+       <div class="vdim cy" style="left:180px;top:464px;height:176px"></div>
+       <div class="anno cy" style="left:188px;top:540px">176 px free below board</div>`;
+  return frame({
+    tag: 'b', title: 'NEW · normal (one side ready)', dim: '360×640 · E 30', body,
+    notes: '<strong>Approved layout:</strong> Energy 30 fills outward from centre: left half <strong>75%</strong> (Slow-mo 40, grey + dashed chip), right half <strong>100%</strong> (Tail Snip 30, lit + solid cyan chip). Bottom is completely empty (176 px free).'
+  });
+})();
+
+const frameC = (() => {
+  const by = BOARD_Y_NEW(780); // 152
+  const body = topBar(780) + skillRow(780, SLOTS_STD, 30) + board(by)
+    + `<div class="vdim" style="left:352px;top:96px;height:48px"></div>
+       <div class="anno" style="right:14px;top:78px">skill row 48 px (y=96)</div>
+       <div class="anno cy" style="left:16px;top:158px">board y=152 (340×340)</div>
+       <div class="vdim cy" style="left:180px;top:492px;height:288px"></div>
+       <div class="anno cy" style="left:188px;top:610px">288 px free below board</div>
+       <div class="zone-safe"></div>
+       <div class="anno" style="right:12px;bottom:8px">34 px gesture strip</div>`;
+  return frame({
+    tag: 'c', h: 780, title: 'NEW · tall screen', dim: '360×780 · E 30', body,
+    notes: '<strong>360×780:</strong> Top offset <code>+28 px</code>; skill row <code>48 px</code> at <code>y=96</code>; board stays <strong>340×340</strong> at <code>y=152</code>. 288 px free below the board (254 px above the 34 px gesture strip).'
+  });
+})();
+
+document.getElementById('row1').innerHTML = frameA + frameB + frameC;
+
+/* =========================================================
+   ROW 2: d (E=0), e (E=100), f (one skill L3-L5), g (L1 & L2)
+   ========================================================= */
+const frameD = frame({
+  tag: 'd', title: 'Just used Tail Snip (E 0)', dim: '360×640 · E 0',
+  body: topBar(640, { lv: 11, fill: 57, q: '4/7', score: 450 }) + skillRow(640, SLOTS_STD, 0) + board(BOARD_Y_NEW(640)),
+  notes: 'After firing Tail Snip, energy drops to <strong>0</strong>. Both halves drain to 0%; both icons turn grey/dimmed with dashed cost chips (non-colour readiness cue). Nothing glows.'
+});
+
+const frameE = frame({
+  tag: 'e', title: 'Energy 100 · both ready', dim: '360×640 · E 100',
+  body: topBar(640, { lv: 11, fill: 71, q: '5/7', score: 520 }) + skillRow(640, SLOTS_STD, 100) + board(BOARD_Y_NEW(640)),
+  notes: 'Energy <strong>100</strong> (shared pool cap). Both halves reach 100% bright cyan; both icons light up with solid cyan rims, full-brightness icons, and solid light cost chips.'
+});
+
+const frameF = frame({
+  tag: 'f', title: 'One skill equipped (L3–L5)', dim: '360×640 · LV 4 · E 40',
+  body: topBar(640, { lv: 4, fill: 25, q: '1/4', score: 110 })
+    + skillRow(640, [{ sk: 'slow' }, { locked: 'L6' }], 40)
+    + board(BOARD_Y_NEW(640))
+    + steerHint(524)
+    + `<div class="anno cy" style="left:16px;top:474px">Double-tap EITHER side fires Slow-mo</div>`,
+  notes: '<strong>Layout stays fixed:</strong> Slot 1 (Slow-mo) fills and lights up; Slot 2 shows a faint locked socket (<code>L6</code>) and its bar half stays dim. Empty bottom shows the first-input <em>Swipe to steer!</em> hint when applicable.'
+});
+
+const frameG = (() => {
+  const g1 = `<div class="frame-unit">
+    <div class="frame-label">
+      <span class="frame-label-title"><span class="tag is-alt">g1</span>No skill · L1 (hidden)</span>
+      <span class="frame-label-dim">360×248 crop · LV 1</span>
+    </div>
+    <div class="phone h-crop">
+      ${topBar(640, { lv: 1, fill: 25, q: '1/4', score: 10 })}
+      ${skillRow(640, [{ locked: 'L3' }, { locked: 'L6' }], 0, { hidden: true })}
+      ${board(BOARD_Y_NEW(640))}
+      <div class="anno" style="left:92px;top:82px">L1: whole skill row hidden</div>
+      <div class="phone-crop-fade"></div>
+    </div>
+    <div class="frame-notes"><strong>L1 (no energy orbs yet):</strong> Whole skill row is hidden. Board stays at <code>y=124</code> so it never jumps on L1→L2 level-up.</div>
+  </div>`;
+
+  const g2 = `<div class="frame-unit">
+    <div class="frame-label">
+      <span class="frame-label-title"><span class="tag is-alt">g2</span>No skill · L2 (orbs exist)</span>
+      <span class="frame-label-dim">360×248 crop · LV 2 · E 15</span>
+    </div>
+    <div class="phone h-crop">
+      ${topBar(640, { lv: 2, fill: 50, q: '2/4', score: 45 })}
+      ${skillRow(640, [{ locked: 'L3' }, { locked: 'L6' }], 15)}
+      ${board(BOARD_Y_NEW(640))}
+      <div class="anno cy" style="left:72px;top:110px">bar shown · both halves dim · E 15</div>
+      <div class="phone-crop-fade"></div>
+    </div>
+    <div class="frame-notes"><strong>L2 (energy orbs appear):</strong> Bar + centre energy counter appear with two faint locked sockets (<code>L3</code>, <code>L6</code>).</div>
+  </div>`;
+
+  return `<div style="display:flex;flex-direction:column;gap:14px;width:360px;flex:0 0 360px;">${g1}${g2}</div>`;
+})();
+
+document.getElementById('row2').innerHTML = frameD + frameE + frameF + frameG;
+
+/* =========================================================
+   ROW 3: h (active), i (NEW + tip), j (zones), k (D-pad ON)
+   ========================================================= */
+const frameH = frame({
+  tag: 'h', title: 'Active skill countdown', dim: '360×640 · Shield 3s · E 12',
+  body: topBar(640, { lv: 12, fill: 50, q: '4/8', score: 610 })
+    + skillRow(640, [{ sk: 'slow' }, { sk: 'shield', active: 3 }], 12)
+    + board(BOARD_Y_NEW(640), '<div class="shield-fx"></div>'),
+  notes: '<strong>HUD-TOP-R11:</strong> Active Shield shows a perimeter cyan countdown stroke and a <strong>3s</strong> badge (14.2:1 contrast). Slow-mo shows remaining 12/40 (30%) fill, dimmed.'
+});
+
+const frameI = frame({
+  tag: 'i', title: 'NEW unlock + top-bar tip', dim: '360×640 · LV 6 · E 20', biome: 'berry',
+  body: topBar(640, { lv: 6, tip: 'Double-tap ◀ ▶ to use', score: 190 })
+    + skillRow(640, [{ sk: 'slow' }, { sk: 'snip', isNew: true }], 20)
+    + board(BOARD_Y_NEW(640)),
+  notes: '<strong>HUD-TOP-R10 + tip:</strong> Newly unlocked Tail Snip gets a gold rim + <strong>NEW</strong> tag (white on red, 5.9:1; no speech bubble). Top bar message slot shows <code>Double-tap ◀ ▶ to use</code> (14 px, 13.1:1).'
+});
+
+const frameJ = (() => {
+  const by = BOARD_Y_NEW(640);
+  const body = topBar(640) + skillRow(640, SLOTS_STD, 30) + board(by)
+    + `<div class="zone-excl" style="left:6px;top:8px;width:348px;height:56px"></div>
+       <div class="anno rd" style="left:74px;top:24px">EXCLUDED: Top bar (Pause / Bar / Score)</div>
+       <div class="zone-excl" style="left:8px;top:66px;width:344px;height:52px"></div>
+       <div class="anno rd" style="left:70px;top:84px">SINGLE-TAP FALLBACK (not double-tap)</div>
+       <div class="zone-left" style="top:${by}px;height:${640 - by}px"></div>
+       <div class="zone-right" style="top:${by}px;height:${640 - by}px"></div>
+       <div class="tap-ripple" style="left:69px;top:495px"></div>
+       <div class="tap-ripple two" style="left:61px;top:487px"></div>
+       <div class="tap-ripple" style="left:249px;top:495px"></div>
+       <div class="tap-ripple two" style="left:241px;top:487px"></div>
+       <div class="anno cy" style="left:16px;top:144px">DOUBLE-TAP LEFT</div>
+       <div class="anno cy" style="left:28px;top:164px">→ Slot 1 (Slow-mo)</div>
+       <div class="anno" style="right:14px;top:144px">DOUBLE-TAP RIGHT</div>
+       <div class="anno" style="right:16px;top:164px">→ Slot 2 (Tail Snip)</div>
+       <div class="anno gr" style="left:68px;top:568px">Board + empty bottom · ≤ 280 ms, move &lt; 12 px</div>
+       <div class="anno rd" style="left:80px;top:594px">D-pad keys also excluded when D-pad ON</div>`;
+  return frame({
+    tag: 'j', tagCls: 'is-alt', title: 'Double-tap zone overlay', dim: '360×640 · overlay', body,
+    notes: '<strong>Zones:</strong> Left half (<code>x 0..180</code>) and right half (<code>x 180..360</code>) of the play area (board + empty bottom, <code>y 124..640</code>) fire Slot 1 / Slot 2. Top bar, skill row, and D-pad keys are excluded.'
+  });
+})();
+
+const frameK = (() => {
+  const by = BOARD_Y_NEW(640); // 124; bottom = 464 (+4 lip = 468)
+  const dpY = 480;             // 480..622 (142 px tall; 12 px below lip, 18 px above bottom)
+  const body = topBar(640) + skillRow(640, SLOTS_STD, 30) + board(by) + dpad(dpY)
+    + `<div class="anno cy" style="left:82px;top:108px">Skill row unchanged above board</div>
+       <div class="anno" style="left:14px;top:486px">12 px clear</div>
+       <div class="anno" style="right:14px;top:594px">18 px clear</div>
+       <div class="anno rd" style="left:14px;top:594px">D-pad excluded</div>`;
+  return frame({
+    tag: 'k', title: 'D-pad setting ON', dim: '360×640 · E 30', body,
+    notes: '<strong>D-pad ON:</strong> Cross D-pad (50×50 keys, 142 px tall) sits cleanly in the empty bottom area (<code>y=480..622</code>). Skill row above the board does not change at all.'
+  });
+})();
+
+document.getElementById('row3').innerHTML = frameH + frameI + frameJ + frameK;
+
+/* =========================================================
+   ROW 4: LIVE INTERACTIVE FRAME
+   ========================================================= */
+const liveBody = topBar(640, { lv: 11, fill: 45, q: '3/7', score: 420 })
+  + skillRow(640, SLOTS_STD, 30, { id: 'live-skill-row' })
+  + board(BOARD_Y_NEW(640))
+  + `<div class="live-play-zones">
+       <div class="live-play-half" id="live-zone-l" title="Double-click to fire Slot 1 (Slow-mo)"></div>
+       <div class="live-play-half" id="live-zone-r" title="Double-click to fire Slot 2 (Tail Snip)"></div>
+     </div>
+     <div class="anno cy" style="left:58px;bottom:26px;opacity:0.85">Tip: tap icons or double-click left/right play area</div>`;
+
+const liveAfter = `<div class="live-controls">
+    <button class="live-btn is-orb" id="btn-orb">+15 energy</button>
+    <button class="live-btn" id="btn-dtl">Double-tap left</button>
+    <button class="live-btn" id="btn-dtr">Double-tap right</button>
+    <button class="live-btn is-reset" id="btn-rst">Reset</button>
+  </div>
+  <div class="live-log" id="live-log">Energy: 30/100 · Slow-mo (40): 75% · Tail Snip (30): READY</div>`;
+
+document.getElementById('row4').innerHTML = frame({
+  tag: 'LIVE', tagCls: 'is-live', title: 'Interactive skill row demo', dim: '360×640 · interactive',
+  phoneId: 'live-phone', body: liveBody, after: liveAfter,
+  notes: 'Use the buttons (or tap the skill icons / double-click the left or right play area). Toggle <strong>Reduce Motion</strong> in the header to test instant transitions and static feedback.'
+});
+
+/* ---------- Live interaction logic ---------- */
+let liveEnergy = 30;
+const liveLog = document.getElementById('live-log');
+
+function renderLive() {
+  const row = document.getElementById('live-skill-row');
+  const tmp = document.createElement('div');
+  tmp.innerHTML = skillRow(640, SLOTS_STD, liveEnergy, { id: 'live-skill-row' });
+  const fresh = tmp.firstElementChild;
+  // Preserve smooth width transitions by updating existing DOM nodes rather than replacing
+  const lPct = Math.min(100, Math.round((liveEnergy / 40) * 100));
+  const rPct = Math.min(100, Math.round((liveEnergy / 30) * 100));
+  const lReady = liveEnergy >= 40;
+  const rReady = liveEnergy >= 30;
+
+  document.getElementById('live-fill-l').style.width = lPct + '%';
+  document.getElementById('live-fill-r').style.width = rPct + '%';
+  document.getElementById('live-half-l').classList.toggle('is-ready', lReady);
+  document.getElementById('live-half-r').classList.toggle('is-ready', rReady);
+
+  const cEl = document.getElementById('live-center');
+  cEl.classList.toggle('has-ready', lReady || rReady);
+  cEl.classList.toggle('is-zero', liveEnergy === 0);
+  cEl.innerHTML = `${I.bolt(12, liveEnergy === 0 ? '#7EB8BC' : '#18E8FF')}<span id="live-enum">${liveEnergy}</span>`;
+
+  const sL = document.getElementById('live-slot-l');
+  const sR = document.getElementById('live-slot-r');
+  sL.classList.toggle('is-ready', lReady);
+  sR.classList.toggle('is-ready', rReady);
+  sL.querySelector('.sk-cost').innerHTML = `${I.bolt(11, lReady ? '#072C31' : '#18E8FF')}40`;
+  sR.querySelector('.sk-cost').innerHTML = `${I.bolt(11, rReady ? '#072C31' : '#18E8FF')}30`;
+}
+
+function spawnRipple(side, ok) {
+  if (document.body.classList.contains('rm')) return;
+  const zone = document.getElementById(side === 'left' ? 'live-zone-l' : 'live-zone-r');
+  const r = document.createElement('div');
+  r.className = 'live-ripple' + (ok ? '' : ' is-fail');
+  r.style.left = '50%';
+  r.style.top = '72%';
+  zone.appendChild(r);
+  setTimeout(() => r.remove(), 440);
+}
+
+function fireLive(side) {
+  const cost = side === 'left' ? 40 : 30;
+  const name = side === 'left' ? 'Slow-mo' : 'Tail Snip';
+  const tile = document.getElementById(side === 'left' ? 'live-slot-l' : 'live-slot-r');
+  if (liveEnergy >= cost) {
+    liveEnergy = Math.max(0, liveEnergy - cost);
+    renderLive();
+    tile.classList.remove('is-flash'); void tile.offsetWidth; tile.classList.add('is-flash');
+    setTimeout(() => tile.classList.remove('is-flash'), 360);
+    spawnRipple(side, true);
+    liveLog.textContent = `Fired ${name} (-${cost})! Energy now ${liveEnergy}/100.`;
+  } else {
+    tile.classList.remove('is-nope'); void tile.offsetWidth; tile.classList.add('is-nope');
+    setTimeout(() => tile.classList.remove('is-nope'), 360);
+    spawnRipple(side, false);
+    liveLog.textContent = `Nope! ${name} needs ${cost} energy (have ${liveEnergy}).`;
+  }
+}
+
+document.getElementById('btn-orb').addEventListener('click', () => {
+  const prev = liveEnergy;
+  liveEnergy = Math.min(100, liveEnergy + 15);
+  renderLive();
+  liveLog.textContent = `Orb +15 (${prev} → ${liveEnergy}/100) · Slow-mo ${Math.min(100, Math.round(liveEnergy / 40 * 100))}% · Tail Snip ${Math.min(100, Math.round(liveEnergy / 30 * 100))}%`;
+});
+document.getElementById('btn-dtl').addEventListener('click', () => fireLive('left'));
+document.getElementById('btn-dtr').addEventListener('click', () => fireLive('right'));
+document.getElementById('btn-rst').addEventListener('click', () => {
+  liveEnergy = 30;
+  renderLive();
+  liveLog.textContent = 'Reset to Energy: 30/100 · Slow-mo (40): 75% · Tail Snip (30): READY';
+});
+
+document.getElementById('live-slot-l').addEventListener('click', () => fireLive('left'));
+document.getElementById('live-slot-r').addEventListener('click', () => fireLive('right'));
+document.getElementById('live-zone-l').addEventListener('dblclick', () => fireLive('left'));
+document.getElementById('live-zone-r').addEventListener('dblclick', () => fireLive('right'));
+
+/* Static frames: tapping a grey skill icon also gives nope feedback */
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('.sk-tile');
+  if (!t || t.id === 'live-slot-l' || t.id === 'live-slot-r' || t.classList.contains('is-locked') || t.classList.contains('is-ready') || t.classList.contains('is-active')) return;
+  t.classList.remove('is-nope'); void t.offsetWidth; t.classList.add('is-nope');
+  setTimeout(() => t.classList.remove('is-nope'), 360);
+});
+
+/* Reduce Motion toggle */
+const rm = document.getElementById('rm');
+rm.addEventListener('change', () => document.body.classList.toggle('rm', rm.checked));
+if (location.hash === '#rm') { rm.checked = true; document.body.classList.add('rm'); }
+</script>
+</body>
+</html>
