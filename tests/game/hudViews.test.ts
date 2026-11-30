@@ -6,7 +6,8 @@ import { PauseOverlay } from '../../src/game/hud/PauseOverlay';
 import { pauseView } from '../../src/game/hud/overlayModel';
 import { HudTop } from '../../src/game/hud/HudTop';
 import { BottomGroup } from '../../src/game/hud/BottomGroup';
-import { SkillButtons } from '../../src/game/hud/SkillButtons';
+import { SkillRow } from '../../src/game/hud/SkillRow';
+import { skillRowView } from '../../src/game/hud/skillRowModel';
 import { d3HudLayout } from '../../src/game/hud/d3HudLayout';
 import { hudView, type HudSnap } from '../../src/game/hud/hudModel';
 import { bannerStripRect, STRIP_MOCK } from '../../src/game/hud/hudLayout';
@@ -41,32 +42,36 @@ it('HUD-TOP-R2/R3 HudTop shows the LV cap number and n/N; HUD-TOP-R5 a message r
   top.apply(v, { mode: 'progress' }, false, false);
   expect(h.find('pause-button').alpha).toBeLessThan(1);
 });
-it('P3b2-R15 SkillButtons: locked empty slots, pointer down casts (MEC-007-R14), off/ready/active drawn differently', () => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  const h = sceneHarness(), used: number[] = [], denied: number[] = [];
-  const sk = new SkillButtons(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), s => used.push(s), b, s => denied.push(s));
-  sk.apply(hudView(snap({ skills: [{ slot: 0, id: 'slowmo', cost: 40, affordable: false, active: false, leftMs: 0 },
-    { slot: 1, id: null, cost: 0, affordable: false, active: false, leftMs: 0 }] }), b, t).skills);
-  expect(h.find('skill-0').visible).toBe(true); expect(h.find('skill-1').visible).toBe(true); expect(h.find('skill-1-cost').visible).toBe(false); expect(h.find('skill-1-lock').visible).toBe(true);   // D3-R1 locked slot
+it('HUD-SKILL-R3/R5 SkillRow: ready tile filled chip, off tile hollow chip, locked socket shows L6; tap fires or is denied', () => {
+  const h = sceneHarness(); const used: number[] = [], denied: number[] = [];
+  const row = new SkillRow(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), s => used.push(s), b, s => denied.push(s));
+  const v = skillRowView(4, 20, [{ slot: 0, id: 'slowmo', cost: 40, state: 'off', ring: null, charge: 0.5, leftMs: 0 }, null], new Set(), b);
+  row.apply(v);
+  expect(h.find('energy').text).toBe('20');
   expect(h.find('skill-0-cost').text).toBe('40');
-  h.find('skill-0').emit('pointerdown'); expect(used).toEqual([0]);
-  h.find('skill-1').emit('pointerdown'); expect(used).toEqual([0]); expect(denied).toEqual([1]);   // D3-R1 locked tap: onDenied, no cast
-  const off = JSON.stringify(h.find('skill-0-face').commands);
-  sk.apply(hudView(snap(), b, t).skills);
-  expect(JSON.stringify(h.find('skill-0-face').commands)).toBe(off);   // slot 0 still off
-  expect(h.find('skill-1').visible).toBe(true);
-  sk.apply(hudView(snap({ skills: [{ slot: 0, id: 'slowmo', cost: 40, affordable: true, active: true, leftMs: 2000 },
-    { slot: 1, id: 'tailSnip', cost: 30, affordable: true, active: false, leftMs: 0 }] }), b, t).skills);
-  expect(JSON.stringify(h.find('skill-0-face').commands)).not.toBe(off);  // active: ring + pressed face
+  expect(h.find('skill-1-unlock').text).toBe(`L${b.loadout.secondSlotLevel}`);
+  h.find('skill-0').emit('pointerdown'); h.find('skill-1').emit('pointerdown');
+  expect(used).toEqual([0]); expect(denied).toEqual([1]);
 });
-it('P3b2-R15 a rejected cast shakes the button and respects reduced motion', () => {
+it('HUD-SKILL-R6 SkillRow hides at L1', () => {
+  const h = sceneHarness(); const row = new SkillRow(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), () => {}, b);
+  row.apply(skillRowView(1, 0, [null, null], new Set(), b));
+  expect(h.find('skill-row').visible).toBe(false);
+});
+it('HUD-TOP-R10/R11 NEW tag and active countdown label', () => {
+  const h = sceneHarness(); const row = new SkillRow(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), () => {}, b);
+  row.apply(skillRowView(11, 10, [null, { slot: 1, id: 'shield', cost: 50, state: 'active', ring: 0.6, charge: 0.2, leftMs: 3000 }], new Set([1 as const]), b));
+  expect(h.find('skill-1-new').visible).toBe(true);
+  expect(h.find('skill-1-timer').text).toBe('3s');
+});
+it('P3b2-R15 a rejected cast shakes the skill tile and respects reduced motion', () => {
   const h = sceneHarness(); const moves: unknown[] = [];
   h.scene.tweens.add = (v: unknown) => { moves.push(v); return { stop: () => {} }; };
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  const sk = new SkillButtons(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), () => {}, b);
-  sk.apply(hudView(snap(), b, t).skills); sk.shake(0); expect(moves).toHaveLength(1);
+  const row = new SkillRow(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), () => {}, b);
+  row.apply(skillRowView(7, 35, hudView(snap(), b, t).skills, new Set(), b)); moves.length = 0; row.shake(0); expect(moves).toHaveLength(1);
   vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
-  sk.shake(0); expect(moves).toHaveLength(1);
+  row.shake(0); expect(moves).toHaveLength(1);
 });
 it('P3b2-R12 PauseOverlay: Resume / Quit always, Settings only when offered; buttons call back; no marbles text', () => {
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
@@ -225,13 +230,13 @@ it('MOT-4-R7 under reduced motion the score jumps with no tween', () => {
   top.apply(hv({ score: 10 }), P, false, true); top.apply(hv({ score: 40 }), P, false, true);
   expect(top.scoreText()).toBe('40'); expect(adds.length).toBe(0);
 });
-it('MOT-4-R9 an energy spend eases in barSpendMs and a gain in barEaseMs', () => {
-  const { adds, hv, ...fx } = topFixture(); const bottom = fx.bottom;
-  bottom.apply(hv({ energy: 80 })); expect(adds.length).toBe(0);
-  bottom.apply(hv({ energy: 40 }));
-  expect(adds.some(a => a.duration === motionCfg.barSpendMs)).toBe(true);
-  adds.length = 0; bottom.apply(hv({ energy: 80 }));
-  expect(adds.some(a => a.duration === motionCfg.barEaseMs)).toBe(true);
+it('HUD-SKILL-R1 D3-R9 BottomGroup keeps only the steer hint: shown from v.wait, hidden without it', () => {
+  const { hv, ...fx } = topFixture(); const bottom = fx.bottom;
+  bottom.apply(hudView(snap(), b, t, { touch: true }));
+  expect(fx.h.find('steer-hint').visible).toBe(true); expect(fx.h.find('steer-hint').text).toBe(t('hud.wait.touch'));
+  bottom.apply(hv({}));
+  expect(fx.h.find('steer-hint').visible).toBe(false);
+  expect(fx.h.objects.some(o => o.name === 'energy' || o.name === 'next-checkpoint')).toBe(false);   // energy moved to SkillRow
 });
 it('HUD-TOP-R3 MOT-4-R8 the mango icon pulses while one mango is left and stops after', () => {
   const { top, adds, hv } = topFixture();

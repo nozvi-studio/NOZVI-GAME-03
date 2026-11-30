@@ -104,8 +104,8 @@ export const TOKENS = {
       labelLight: '#FFFFFF',
       labelStorm: '#FFFFFF',
     },
-    // HUD-TOP-R1..R6 merged level/progress bar colours (message tints and inks, scrim, challenge cap).
-    bar: { goldInk: '#4A2500', scrim: '#07242A', cyanTint: '#DDFBFF', cyanInk: '#072C31', mintTint: '#DFF7E8', mintInk: '#0B4A2A', warnTint: '#FFE6D9', warnInk: '#7A1E00', capChallenge: '#FFC800' },
+    // HUD-TOP-R1..R6 merged level/progress bar colours (message tints and inks, scrim, challenge cap); HUD-TOP-R10 NEW tag red.
+    bar: { goldInk: '#4A2500', scrim: '#07242A', cyanTint: '#DDFBFF', cyanInk: '#072C31', mintTint: '#DFF7E8', mintInk: '#0B4A2A', warnTint: '#FFE6D9', warnInk: '#7A1E00', capChallenge: '#FFC800', newTag: '#C81E1E' },
     badge: {
       ready: '#18D2F5',
       short: '#D9F1F0',
