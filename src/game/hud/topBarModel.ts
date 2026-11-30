@@ -3,7 +3,7 @@ import type { SimEvent } from '../../core';
 export type BarTone = 'gold' | 'cyan' | 'mint' | 'warn';
 export type BarIcon = 'up' | 'star' | 'biome' | 'flag' | 'warn' | 'bolt';
 export interface BarMsg { text: string; icon: BarIcon; tone: BarTone }
-export type BarStep = { kind: 'fill'; ms: number } | { kind: 'msg'; msg: BarMsg; ms: number } | { kind: 'drain'; ms: number };
+export type BarStep = { kind: 'fill'; ms: number } | { kind: 'msg'; msg: BarMsg; ms: number; sticky?: true } | { kind: 'drain'; ms: number };
 export interface TopBarState { steps: readonly BarStep[]; leftMs: number }
 export type BarMode = { mode: 'progress' } | { mode: 'full' } | { mode: 'message'; msg: BarMsg } | { mode: 'drain'; k: number };
 export const IDLE_BAR: TopBarState = { steps: [], leftMs: 0 };
@@ -30,6 +30,17 @@ export function barMode(s: TopBarState): BarMode {
   if (st.kind === 'fill') return { mode: 'full' };
   if (st.kind === 'msg') return { mode: 'message', msg: st.msg };
   return { mode: 'drain', k: Math.min(1, Math.max(0, 1 - s.leftMs / st.ms)) };
+}
+// HUD-TOP-R7 sticky steps are one-shot tips: a cancel keeps them (a running sticky tip keeps its time left).
+export const isSticky = (st: BarStep): boolean => st.kind === 'msg' && st.sticky === true;
+export function barCancel(s: TopBarState): TopBarState {
+  const keep = s.steps.filter(isSticky);
+  if (keep.length === 0) return IDLE_BAR;
+  return { steps: keep, leftMs: keep[0] === s.steps[0] ? s.leftMs : keep[0]!.ms };
+}
+// HUD-TOP-R6 a level-up replaces the queue; sticky tips that were waiting play after it.
+export function barReplace(s: TopBarState, steps: readonly BarStep[], max: number): TopBarState {
+  return barEnqueue(barEnqueue(IDLE_BAR, steps, max), s.steps.filter(isSticky), max);
 }
 // HUD-TOP-R7 an eat cancels the bar queue, except in the batch whose eat completed the level.
 export function eatCancelsBar(events: readonly SimEvent[]): boolean {

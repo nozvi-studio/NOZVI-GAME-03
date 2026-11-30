@@ -35,3 +35,12 @@ it('HUD-TOP-R8 messages carry an icon (never colour alone)', () => {
   expect(tipMsg('orb', t).icon).toBe('bolt');
   expect(skillNewMsg('shield', t)).toEqual({ text: 'Shield unlocked!', icon: 'star', tone: 'cyan' });
 });
+it('MEC-008 §8 HUD-TOP-R7 the first checkpoint adds a sticky "Energy carries over" tip right after the checkpoint message', () => {
+  const e = { type: 'levelUp', level: 10, biome: 3, challenge: true, biomeChanged: true, unlocked: 'fence', clearedLevelTimeMs: 1 } as const;
+  const steps = levelUpSteps(e, { shrunkTo: 5, newCheckpoint: 4, firstCheckpoint: true }, b, t);
+  const texts = steps.map(s => s.kind === 'msg' ? s.msg.text : s.kind);
+  expect(texts.indexOf('Energy carries over')).toBe(texts.indexOf('Next run: L4') + 1);
+  expect(steps.find(s => s.kind === 'msg' && s.msg.text === 'Energy carries over')).toMatchObject({ sticky: true, msg: { icon: 'flag', tone: 'mint' } });
+  expect(steps.length).toBeLessThanOrEqual(b.ui.topBar.queueMax); // the worst case fits the queue
+  expect(levelUpSteps(e, { shrunkTo: 5, newCheckpoint: 4 }, b, t).some(s => s.kind === 'msg' && s.sticky)).toBe(false);
+});

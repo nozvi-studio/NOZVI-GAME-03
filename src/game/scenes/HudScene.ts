@@ -10,7 +10,7 @@ import { SETTINGS_CLOSED } from '../flow/settingsView';
 import { SnakeRig } from '../art/snakeRig';
 import { isRiggedSkin, metaHeroPlacement, resolveSkinRigConfig, shouldUseSkinRig, type RiggedSkinId } from '../art/snakeRigModel';
 import { activeSkin } from '../art/skins';
-import { incomingMsg, levelUpSteps, msgStep, rejectMsg, runStartSteps, skillNewMsg, terrainMsg, tipMsg } from '../hud/barMessages';
+import { incomingMsg, levelUpSteps, msgStep, rejectMsg, runStartSteps, skillNewMsg, terrainMsg, tipMsg, tipStep } from '../hud/barMessages';
 import { CountdownOverlay } from '../hud/CountdownOverlay';
 import { HudTop } from '../hud/HudTop';
 import { BottomGroup } from '../hud/BottomGroup';
@@ -21,7 +21,7 @@ import { PauseOverlay } from '../hud/PauseOverlay';
 import { SkillRow } from '../hud/SkillRow';
 import { doubleTapSlot, newTagsAt, newTagsOnCast, newTagsOnUnlock, NO_NEW_TAGS, skillRowView, type NewTags, type SkillRowView } from '../hud/skillRowModel';
 import { SlowmoTint } from '../hud/SlowmoTint';
-import { barEnqueue, barMode, barTick, eatCancelsBar, IDLE_BAR, type BarMsg, type BarStep, type TopBarState } from '../hud/topBarModel';
+import { barCancel, barEnqueue, barMode, barReplace, barTick, eatCancelsBar, IDLE_BAR, type BarMsg, type BarStep, type TopBarState } from '../hud/topBarModel';
 import { createDpad, type DpadKeys, type DpadRect } from '../input/dpad';
 import { DeathCard } from '../juice/DeathCard';
 import { deathSeed } from '../juice/deathLine';
@@ -251,11 +251,13 @@ export class HudScene extends Phaser.Scene {
   private useSkill(slot: 0 | 1): void { if (acceptSkillInput(this.gameScene.flow.status)) this.session.useSkill(slot); } // MEC-007-R15
   /** HUD-SKILL-R4 a double-tap goes through the same gated paths as a tap (paused / countdown never cast). */
   private fireFromDoubleTap(slot: 0 | 1): void {
-    const cell = this.lastRow?.cells[slot];
+    if (!this.lastRow?.visible) return; // HUD-SKILL-R6 hidden row (L1): a double-tap is silent, no nope / shake
+    const cell = this.lastRow.cells[slot];
     if (!cell || cell.kind === 'locked') this.skillDenied(slot); else this.useSkill(slot);
   }
   private say(steps: readonly BarStep[]): void { this.bar = barEnqueue(this.bar, steps, this.balance.ui.topBar.queueMax); }
   private sayMsg(msg: BarMsg): void { this.say([msgStep(msg, this.balance)]); }
+  private sayTip(msg: BarMsg): void { this.say([tipStep(msg, this.balance)]); } // HUD-TOP-R7 sticky one-shot tip
 
   private onFlow(effect: FlowEffect): void {
     switch (effect.type) {
@@ -311,7 +313,7 @@ export class HudScene extends Phaser.Scene {
   // P1 HUD event mapping (MEC-003/006/007/008 §8) into top bar messages (HUD-TOP-R5..R8). Sounds, haptics and visuals come from the JuicePlayer (P3a).
   private onEvents(events: SimEvent[]): void {
     if (events.length === 0) return; // nothing happened this frame: no batch, no settings read, no refresh
-    if (eatCancelsBar(events)) this.bar = IDLE_BAR; // HUD-TOP-R7
+    if (eatCancelsBar(events)) this.bar = barCancel(this.bar); // HUD-TOP-R7 sticky tips survive
     const batch: JuiceInput[] = [];
     for (const e of events) { batch.push(e); switch (e.type) {
       case 'shrunk': this.shrunkTo = e.from > e.to ? e.to : null; break; // MEC-001-R4 chip only when the snake shrank
@@ -323,7 +325,7 @@ export class HudScene extends Phaser.Scene {
         if (e.family === 'fence' || e.family === 'maze' || e.family === 'terrain') this.sayMsg(incomingMsg(e.family, t));
         break;
       case 'orbSpawned':
-        if (!this.orbTipShown && this.bestLevelAtStart < 2) { this.orbTipShown = true; this.sayMsg(tipMsg('orb', t)); }
+        if (!this.orbTipShown && this.bestLevelAtStart < 2) { this.orbTipShown = true; this.sayTip(tipMsg('orb', t)); }
         break;
       case 'skillUsed': this.row.cast(e.slot); this.newTags = newTagsOnCast(this.newTags, e.slot); break; // D3-R23 burst; HUD-TOP-R10 a cast clears NEW
       case 'skillRejected': {
@@ -341,12 +343,12 @@ export class HudScene extends Phaser.Scene {
       case 'skillUnlocked': {
         const s = this.gameScene.snapshot();
         if (e.slot !== null && s) this.newTags = newTagsOnUnlock(this.newTags, e.slot, s.level);
-        this.sayMsg(e.slot === null ? tipMsg('skillNext', t) : skillNewMsg(e.skill, t));
-        if (e.slot !== null && !this.doubleTapTipShown) { this.doubleTapTipShown = true; this.sayMsg(tipMsg('doubleTap', t)); } // HUD-SKILL-R7
+        if (e.slot === null) this.sayTip(tipMsg('skillNext', t)); else this.sayMsg(skillNewMsg(e.skill, t));
+        if (e.slot !== null && !this.doubleTapTipShown) { this.doubleTapTipShown = true; this.sayTip(tipMsg('doubleTap', t)); } // HUD-SKILL-R7
         break;
       }
-      case 'slotUnlocked': this.sayMsg(tipMsg('slotNew', t)); break;
-      case 'mangoStolen': this.sayMsg(tipMsg('stolen', t)); break; // MEC-016 §8
+      case 'slotUnlocked': this.sayTip(tipMsg('slotNew', t)); break;
+      case 'mangoStolen': this.sayTip(tipMsg('stolen', t)); break; // MEC-016 §8
       default: break;
     } }
     this.juice.handleBatch(batch); // U4-4: one buzz per batch (the last haptic wins)
@@ -354,13 +356,13 @@ export class HudScene extends Phaser.Scene {
   }
   private onLevelUp(e: Extract<SimEvent, { type: 'levelUp' }>, batch: JuiceInput[]): void {
     const cps = this.session.save().unlockedCheckpoints;
-    let newCheckpoint: number | null = null;
-    if (cps.length > this.cpCount) { // MEC-008 §8 checkpoint bar message (it also covers the old first-unlock tip)
+    let newCheckpoint: number | null = null; const firstCheckpoint = this.cpCount === 0;
+    if (cps.length > this.cpCount) { // MEC-008 §8 checkpoint bar message, plus the sticky first-unlock tip
       newCheckpoint = Math.max(...cps);
       this.cpCount = cps.length;
       batch.push({ type: 'checkpointUnlocked', level: newCheckpoint }); // P3a-R6
     }
-    this.bar = IDLE_BAR; this.say(levelUpSteps(e, { shrunkTo: this.shrunkTo, newCheckpoint }, this.balance, t)); // HUD-TOP-R6
+    this.bar = barReplace(this.bar, levelUpSteps(e, { shrunkTo: this.shrunkTo, newCheckpoint, firstCheckpoint }, this.balance, t), this.balance.ui.topBar.queueMax); // HUD-TOP-R6
     this.shrunkTo = null;
     this.readHint();
   }
@@ -403,7 +405,7 @@ export class HudScene extends Phaser.Scene {
     this.top.apply(v, barMode(this.bar), status === 'paused', status !== 'ready' && status !== 'over', storm);
     this.bottom.apply(v, storm);
     this.lastRow = skillRowView(s.level, s.energy, v.skills, newTagsAt(this.newTags, s.level), this.balance);
-    this.row.apply(this.lastRow);
+    this.row.apply(this.lastRow, v.energy.fill);
     this.tint.set(s.slowmo !== null);
     this.debugNext?.c.setVisible(s.level < this.balance.level.maxLevel); this.debugKey?.c.setVisible(nextKeyLevel(s.level, this.balance) !== null);
     const heading = `${s.heading.x},${s.heading.y}`;

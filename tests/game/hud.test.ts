@@ -166,7 +166,7 @@ describe('P1 HUD flow, audio and session wiring', () => {
     const h = setup();
     (h.session.save().unlockedCheckpoints as number[]).push(4); // as if the session saved L4 on this levelUp
     h.game.events.emit('sim-events', [{ type: 'levelUp', level: 4, biome: 1, challenge: false, biomeChanged: false, clearedLevelTimeMs: 1 }]);
-    expect(h.tick(BAR.fillMs + 3 * BAR.msgMs + BAR.drainMs)).toEqual(['Level 4!', 'Next run: L4']);
+    expect(h.tick(BAR.fillMs + 4 * BAR.msgMs + BAR.drainMs)).toEqual(['Level 4!', 'Next run: L4', 'Energy carries over']); // MEC-008 §8 first-checkpoint tip
   });
   it('MEC-006 HUD-TOP-R8 HUD-SKILL-R7 §8 skill feedback: cast, reject (not empty), orb tip once, unlock and double-tap tips', () => {
     const h = setup();
@@ -188,6 +188,21 @@ describe('P1 HUD flow, audio and session wiring', () => {
     expect(h.tick(2 * BAR.msgMs)).toEqual(['Shield unlocked!']); // the double-tap tip shows once
     h.game.events.emit('sim-events', [{ type: 'skillUnlocked', skill: 'mangoRain', slot: null }]);
     expect(h.msg().text).toBe('New skill next run');
+  });
+  it('HUD-TOP-R7 a one-shot tip survives an eat-cancel; a plain message does not', () => {
+    const h = setup();
+    h.game.events.emit('sim-events', [{ type: 'hazardIncoming', family: 'fence' }, { type: 'orbSpawned', x: 1, y: 1 }]);
+    expect(h.msg().text).toBe('Fence incoming');
+    h.game.events.emit('sim-events', [{ type: 'ate', x: 1, y: 1, points: 1, golden: false }]);
+    expect(h.msg().visible).toBe(true); expect(h.msg().text).toBe('Orb = skill fuel!');
+    h.game.events.emit('sim-events', [{ type: 'ate', x: 1, y: 1, points: 1, golden: false }]);
+    expect(h.msg().text).toBe('Orb = skill fuel!'); // a running tip keeps playing
+  });
+  it('HUD-TOP-R6 R7 a level-up keeps a waiting tip and plays it after the level-up sequence', () => {
+    const h = setup();
+    h.game.events.emit('sim-events', [{ type: 'hazardIncoming', family: 'fence' }, { type: 'orbSpawned', x: 1, y: 1 }]);
+    h.game.events.emit('sim-events', [{ type: 'levelUp', level: 2, biome: 1, challenge: false, biomeChanged: false, clearedLevelTimeMs: 1 }]);
+    expect(h.tick(BAR.fillMs + 3 * BAR.msgMs + BAR.drainMs)).toEqual(['Level 2!', 'Orb = skill fuel!']);
   });
   it('HUD-SKILL-R7 no double-tap tip for a player who already unlocked a skill in an earlier run', () => {
     const h = setup({ bestLevel: 12 });
@@ -283,6 +298,13 @@ describe('P1 HUD flow, audio and session wiring', () => {
     const h = setup({ lastLoadout: ['slowmo', null], bestLevel: 3, carriedEnergy: 50 }); // 50 start energy >= Slow-mo cost 40
     h.play(); h.session.useSkill(0); h.hud.update(0);
     expect(h.find('skill-0-timer').text).toBe('4s'); expect(h.find('slowmo-tint').visible).toBe(true);
+  });
+  it('HUD-SKILL-R6 R4 a double-tap while the skill row is hidden (L1) is silent: no cast, no nope, no shake', () => {
+    const h = setup(); h.play(); h.hud.update(0);
+    expect(h.find('skill-row').visible).toBe(false);
+    const spy = vi.spyOn(h.session, 'useSkill'); sound.play.mockClear(); const moves = h.adds.length;
+    h.game.events.emit('skill-doubletap', 0); h.game.events.emit('skill-doubletap', 1);
+    expect(spy).not.toHaveBeenCalled(); expect(sound.play).not.toHaveBeenCalledWith('nope'); expect(h.adds.length).toBe(moves);
   });
   it('HUD-SKILL-R4 a double-tap fires the skill on that half only while playing; a locked half is denied', () => {
     const h = setup({ lastLoadout: ['slowmo', null], bestLevel: 3, carriedEnergy: 50 });

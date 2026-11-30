@@ -6,6 +6,7 @@ import { pauseView } from '../../src/game/hud/overlayModel';
 import { HudTop } from '../../src/game/hud/HudTop';
 import { BottomGroup } from '../../src/game/hud/BottomGroup';
 import { SkillRow } from '../../src/game/hud/SkillRow';
+import { motionFor } from '../../src/game/motion';
 import { SlowmoTint } from '../../src/game/hud/SlowmoTint';
 import { skillRowView } from '../../src/game/hud/skillRowModel';
 import { d3HudLayout } from '../../src/game/hud/d3HudLayout';
@@ -201,4 +202,19 @@ it('HUD-TOP-R1 an unchanged apply does not redraw the bar', () => {
   const clear = vi.spyOn(h.find('level'), 'setText');
   top.apply(hv({}), P, false, true); top.apply(hv({}), P, false, true);
   expect(clear).not.toHaveBeenCalled();
+});
+it('MOT-4-R10 SkillRow energy cue: the bolt pulses while low, pops once on reaching full (not on first paint), re-arms after a bump', () => {
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+  const h = sceneHarness(), row = new SkillRow(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), () => {}, b);
+  const m = motionFor(h.scene as unknown as Phaser.Scene), pulse = vi.spyOn(m, 'pulse'), pop = vi.spyOn(m, 'popIn');
+  const bolt = h.find('energy-bolt'), v = (e: number) => skillRowView(7, e, [null, null], new Set(), b), low = b.motion.energyLowFrac;
+  row.apply(v(100), 1); expect(pop).not.toHaveBeenCalled(); // first paint at full: quiet
+  row.apply(v(10), low); expect(pulse).toHaveBeenCalledWith(bolt);
+  row.apply(v(10), low); expect(pulse).toHaveBeenCalledTimes(1); // unchanged cue: no restart
+  row.apply(v(50), 0.5); row.apply(v(100), 1); expect(pop).toHaveBeenCalledTimes(1); expect(pop).toHaveBeenCalledWith(bolt);
+  row.apply(v(100), 1); expect(pop).toHaveBeenCalledTimes(1);
+  row.apply(v(10), low); expect(pulse).toHaveBeenCalledTimes(2);
+  const snap = vi.spyOn(m, 'snap').mockImplementation((_t, _p, _ms, done) => done?.());
+  row.bumpEnergy(1.2, 100); expect(snap).toHaveBeenCalled();
+  row.apply(v(10), low); expect(pulse).toHaveBeenCalledTimes(3); // the bump re-armed the low pulse
 });

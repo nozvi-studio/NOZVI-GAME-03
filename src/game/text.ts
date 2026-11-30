@@ -170,7 +170,7 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'bar.challenge.20': 'Avalanche!', 'bar.challenge.25': 'Pet chaos!', 'bar.challenge.30': 'Final storm!',
   'bar.incoming.fence': 'Fence incoming', 'bar.incoming.maze': 'Maze incoming', 'bar.incoming.terrain': 'Ground shaking!',
   'bar.tip.orb': 'Orb = skill fuel!', 'bar.tip.doubleTap': 'Double-tap = skill', 'bar.tip.slotNew': '2nd skill slot!',
-  'bar.tip.stolen': 'Bird stole a mango!', 'bar.tip.skillNext': 'New skill next run',
+  'bar.tip.stolen': 'Bird stole a mango!', 'bar.tip.skillNext': 'New skill next run', 'bar.tip.checkpoint': 'Energy carries over',
   'bar.skillNew': '{skill} unlocked!', 'bar.terrain': 'Map: {name}',
   'bar.reject.energy': 'Need {cost} energy', 'bar.reject.active': 'Already on!', 'bar.reject.noTarget': 'Too short to snip',
   'bar.new.rock': 'Rocks incoming', 'bar.new.rottenRock': 'Rotten = rock!', 'bar.new.fence': 'Fences ahead',

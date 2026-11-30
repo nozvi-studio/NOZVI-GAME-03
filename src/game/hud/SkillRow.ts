@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import type { Balance } from '../../core';
 import { motionFor, type Motion } from '../motion';
-import { easeMsFor, skillReadyEdge } from './hudMotion';
+import { easeMsFor, energyCue, skillReadyEdge, type EnergyCue } from './hudMotion';
 import { FONT_UI, TOKENS, toInt } from '../uiTokens';
 import { d3 } from '../ui/layout';
 import { drawIcon } from '../ui/icons';
@@ -54,6 +54,7 @@ export class SkillRow {
   private readonly energy: Phaser.GameObjects.Text;
   private readonly motion: Motion;
   private barKey = ''; private shownVisible: boolean | null = null;
+  private cueKey: EnergyCue | '' = ''; private stopBolt: (() => void) | null = null;
   private l: D3HudLayout;
 
   constructor(private readonly scene: Phaser.Scene, l: D3HudLayout, onUse: (slot: 0 | 1) => void, private readonly b: Balance, onDenied?: (slot: 0 | 1) => void) {
@@ -62,7 +63,7 @@ export class SkillRow {
     const d4run = TOKENS.d4run;
     this.bar = scene.add.graphics().setName('energy-bar');
     this.chipG = scene.add.graphics().setName('energy-chip');
-    this.bolt = scene.add.image(0, 0, hudIconKey('bolt')).setDisplaySize(d3(BAR.bolt), d3(BAR.bolt));
+    this.bolt = scene.add.image(0, 0, hudIconKey('bolt')).setDisplaySize(d3(BAR.bolt), d3(BAR.bolt)).setName('energy-bolt');
     this.energy = scene.add.text(0, 0, '', { fontFamily: FONT_UI, fontSize: `${d3(K.chipFont)}px`, fontStyle: '900', color: d4run.hud.labelLight })
       .setOrigin(0.5).setName('energy');
     const parts: Phaser.GameObjects.GameObject[] = [this.bar, this.chipG, this.bolt, this.energy];
@@ -121,13 +122,24 @@ export class SkillRow {
     this.placeChip();
   }
 
-  // HUD-SKILL-R1..R6 called every frame: only changed parts redraw (per-slot and bar draw keys).
-  apply(row: SkillRowView): void {
+  // HUD-SKILL-R1..R6 called every frame: only changed parts redraw (per-slot and bar draw keys). `energyFill` (energy / energyMax) drives the MOT-4-R10 cue.
+  apply(row: SkillRowView, energyFill?: number): void {
     if (row.visible !== this.shownVisible) { this.shownVisible = row.visible; this.root.setVisible(row.visible); }
     const text = String(row.energy);
     if (text !== this.energy.text) { this.energy.setText(text); this.placeChip(); }
+    if (energyFill !== undefined) this.syncCue(energyFill);
     for (const slot of [0, 1] as const) { this.syncHalf(slot, row.halves[slot]); this.draw(slot, row.cells[slot]); }
     this.drawBar();
+  }
+
+  /** MOT-4-R10 low energy: the chip bolt pulses; full: one bolt pop (not on first paint). Cues are additive, never the only signal. */
+  private syncCue(fill: number): void {
+    const cue = energyCue(fill, this.b.motion.energyLowFrac);
+    if (cue === this.cueKey) return;
+    const prev = this.cueKey; this.cueKey = cue;
+    this.stopBolt?.(); this.stopBolt = null;
+    if (cue === 'low') this.stopBolt = this.motion.pulse(this.bolt);
+    else if (cue === 'full' && prev !== '' && prev !== 'full') this.motion.popIn(this.bolt);
   }
 
   /** HUD-SKILL-R2 MOT-4-R9 each half eases to energy / cost (spends faster); the first paint and a null half jump. */
@@ -260,7 +272,7 @@ export class SkillRow {
   /** P3a juice adapter: centre of the energy chip (energyBar target). */
   energyPoint(): Pt { return cen(this.l.energy.chip); }
   /** P3a-R1/R2/R4 yoyo scale bump on the chip number and bolt (reduced motion is gated in the mapper / motion helper). */
-  bumpEnergy(scale: number, ms: number): void { for (const o of [this.bolt, this.energy]) this.motion.snap(o, scale, ms); }
+  bumpEnergy(scale: number, ms: number): void { for (const o of [this.bolt, this.energy]) this.motion.snap(o, scale, ms, () => { this.cueKey = ''; }); }   // re-arm the pulse cue a bump interrupted
 
   tick(_now: number): void {}
 
