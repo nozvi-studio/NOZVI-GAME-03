@@ -17,6 +17,7 @@ import { FRAME } from '../render/boardParts';
 import { buildBoardTexture, drawBoardFrame, drawBoardShadow } from '../render/board';
 import { Effects } from '../render/effects';
 import { SteerFx } from '../render/steerFx';
+import { inBoard } from '../render/steerFxModel';
 import { colorOf } from '../juice/colors';
 import type { BoardVisual, JuiceInput } from '../juice/types';
 import { isTurn, mangoSpawnInput, newSparkleClock, sparkleStep } from '../juice/derived';
@@ -128,11 +129,11 @@ export class GameScene extends Phaser.Scene {
     this.apply(flowStart(this.flow, this.balance));
     const zone = this.add.zone(BOARD.x, BOARD.y, BOARD.size, BOARD.size).setOrigin(0).setInteractive();
     bindKeyboard(this, () => bridgeOf(this)?.overlays.isModalOpen() ?? false);
-    // HUD-SKILL-R4 taps below the board feed the double-tap detector only (swipes still start on the board). HUD objects
-    // (Pause, skill tiles, D-pad keys) live in the Hud scene above and swallow their own taps (setGlobalTopOnly).
+    // HUD-SKILL-R4 empty area below the board starts swipes AND feeds the double-tap detector (owner-approved 2026-12-01).
+    // HUD objects (Pause, skill tiles, D-pad keys) live in the Hud scene above and swallow their own taps (setGlobalTopOnly).
     const below = BOARD.y + BOARD.size;
-    const tapZone = this.add.zone(0, below, WIDTH, HEIGHT - below).setOrigin(0).setInteractive().setName('tap-zone');
-    bindSwipe(this, zone, { tapZones: [tapZone], onDoubleTap: side => this.events.emit('skill-doubletap', side) });
+    const belowZone = this.add.zone(0, below, WIDTH, HEIGHT - below).setOrigin(0).setInteractive().setName('tap-zone');
+    bindSwipe(this, zone, { swipeZones: [belowZone], onDoubleTap: side => this.events.emit('skill-doubletap', side) });
     const pause = (): void => { this.apply(flowPause(this.flow)); };
     const hidden = (): void => { pause(); this.session.hidden(); }; // MEC-008-R7 provisional carry
     this.game.events.on(Phaser.Core.Events.BLUR, pause);
@@ -179,6 +180,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   trailPoint(x: number, y: number): void {
+    if (!inBoard(x, y, BOARD)) return; // HUD-SKILL-R4 never draw trail marks outside the board
     if (this.flow.status === 'playing' || this.flow.status === 'waiting' || this.flow.status === 'countdown') this.steer.point(x, y, this.time.now);
   }
 

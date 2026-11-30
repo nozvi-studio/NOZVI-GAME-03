@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type { GameScene } from '../../src/game/scenes/GameScene';
 import type Phaser from 'phaser';
 import { bindSwipe, type SwipeOptions } from '../../src/game/input/swipe';
+import { inBoard } from '../../src/game/render/steerFxModel';
 import { loadBalance } from '../support/balance';
 import { DrawObject, sceneHarness, Signals } from '../support/scene';
 
@@ -98,4 +99,38 @@ it('HUD-SKILL-R4 native mouseup / touchend complete a tap when the HUD swallows 
   r.at(1000); r.board.emit('pointerdown', r.touch(2, 100)); r.at(1040); r.browser.emit('touchend', end(100));
   r.at(1150); r.board.emit('pointerdown', r.touch(2, 100)); r.at(1190); r.browser.emit('touchend', end(100));
   expect(r.fired).toEqual([1, 0]);
+});
+it('HUD-SKILL-R4 swipes starting in the below-board zone steer the snake and never fire a double-tap, while stationary double-taps still fire', () => {
+  let t = 0; vi.spyOn(performance, 'now').mockImplementation(() => t);
+  const fired: number[] = [], below = new DrawObject();
+  const h = setup({ onDoubleTap: side => fired.push(side), swipeZones: [below as unknown as Phaser.GameObjects.Zone] });
+  const touch = (id: number, x: number, y: number) => ({ id, identifier: id + 20, x, y,
+    event: { changedTouches: [{ identifier: id + 20, clientX: x, clientY: y }] } });
+  // Swipe right starting below the board: turns right, no double-tap.
+  t = 0; below.emit('pointerdown', touch(1, 100, 600));
+  t = 20; h.scene.input.emit('pointermove', touch(1, 140, 600));
+  t = 40; h.scene.input.emit('pointerup', touch(1, 140, 600));
+  expect(h.turns).toEqual([[1, 0]]);
+  expect(fired).toEqual([]);
+  // Stationary double-tap on right half below the board: fires slot 1, no extra turn.
+  t = 500; below.emit('pointerdown', touch(2, 300, 600));
+  t = 540; h.scene.input.emit('pointerup', touch(2, 300, 600));
+  t = 640; below.emit('pointerdown', touch(2, 300, 600));
+  t = 680; h.scene.input.emit('pointerup', touch(2, 300, 600));
+  expect(h.turns).toEqual([[1, 0]]);
+  expect(fired).toEqual([1]);
+  // Shutdown detaches below-board listener too.
+  h.scene.events.emit('shutdown');
+  t = 1000; below.emit('pointerdown', touch(3, 100, 600));
+  t = 1020; h.scene.input.emit('pointermove', touch(3, 150, 600));
+  expect(h.turns).toEqual([[1, 0]]);
+});
+it('HUD-SKILL-R4 inBoard skips steer trail points outside the board rect', () => {
+  const b = { x: 15, y: 186, size: 510 };
+  expect(inBoard(100, 300, b)).toBe(true);
+  expect(inBoard(15, 186, b)).toBe(true);
+  expect(inBoard(525, 696, b)).toBe(true);
+  expect(inBoard(100, 750, b)).toBe(false); // below the board
+  expect(inBoard(100, 100, b)).toBe(false); // above the board
+  expect(inBoard(5, 300, b)).toBe(false);   // left of the board
 });

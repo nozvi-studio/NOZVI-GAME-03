@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { FONT_TITLE, FONT_UI, TOKENS, toInt } from '../uiTokens';
-import { d3, ui } from '../ui/layout';
+import { d3 } from '../ui/layout';
 import { bindPress } from '../scenes/ui';
 import { attachFeedback } from '../ui/feedback';
 import { quotaFlash, flashAlpha } from '../ui/barEdgeModel';
@@ -13,10 +13,10 @@ import type { Balance } from '../../core';
 import { motionFor, type Motion } from '../motion';
 import { reduceMotion } from '../render/palette';
 
-// Mockup px of the pause glyph (U5-R1 bigger glyph: bars at x -10..-3 and 3..10).
-const M = { pauseBarW: 7, pauseBarH: 22, pauseBarX: 10, pauseGap: 3, pauseRadius: 3, playHalf: 11, playBack: 8, playTip: 11, disabledAlpha: 0.4 } as const;
-// HUD-TOP-R3 star pip on the cap and the scrim inset from the bar end (mockup px).
-const STAR_PX = 12, SCRIM_INSET = 4;
+// Mockup px of the pause glyph (hud-topbar-merge.html: 6x19 bars with 5 px gap).
+const M = { pauseBarW: 6, pauseBarH: 19, pauseGap: 5, pauseRadius: 3, playHalf: 10, playBack: 7, playTip: 10, disabledAlpha: 0.4 } as const;
+// HUD-TOP-R3 challenge star pip diameter & inner star size (mockup px).
+const STAR_PIP_D = 16, STAR_PX = 10, CAP_GAP = 2, CAP_PAD_L = 3, SCRIM_GAP = 4, FILL_GLOSS_Y = 3, FILL_GLOSS_H = 7;
 const cen = (r: R): { x: number; y: number } => ({ x: d3(r.x + r.w / 2), y: d3(r.y + r.h / 2) });
 
 function drawFlatPill(g: Phaser.GameObjects.Graphics, w: number, h: number, lip: number, border: number, surface: number, borderColor: number, lipColor: number, innerLip: number): void {
@@ -24,7 +24,7 @@ function drawFlatPill(g: Phaser.GameObjects.Graphics, w: number, h: number, lip:
   g.clear();
   g.fillStyle(lipColor, 0.65).fillRoundedRect(-w / 2, -h / 2 + lip, w, h, r);
   g.fillStyle(innerLip, 1).fillRoundedRect(-w / 2, -h / 2, w, h, r);
-  g.fillStyle(surface, 1).fillRoundedRect(-w / 2, -h / 2, w, h - lip * 0.6, r);
+  g.fillStyle(surface, 1).fillRoundedRect(-w / 2, -h / 2, w, h - lip * 0.85, r);
   g.lineStyle(border, borderColor, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, r);
 }
 
@@ -37,9 +37,11 @@ export class HudTop {
   private readonly fillG: Phaser.GameObjects.Graphics;
   private readonly flashG: Phaser.GameObjects.Graphics;
   private readonly capG: Phaser.GameObjects.Graphics;
+  private readonly barRim: Phaser.GameObjects.Graphics;
   private readonly cap: Phaser.GameObjects.Container;
   private readonly capLv: Phaser.GameObjects.Text;
   private readonly capNum: Phaser.GameObjects.Text;
+  private readonly capPip: Phaser.GameObjects.Graphics;
   private readonly capStar: Phaser.GameObjects.Image;
   private readonly scrim: Phaser.GameObjects.Graphics;
   private readonly labelIcon: Phaser.GameObjects.Image;
@@ -103,19 +105,21 @@ export class HudTop {
     const L = D3_RUN.levelBar;
     this.barG = scene.add.graphics();
     this.fillG = scene.add.graphics();
-    this.flashG = scene.add.graphics().setAlpha(0);
     this.capG = scene.add.graphics();
-    this.capLv = scene.add.text(0, 0, 'LV', { fontFamily: FONT_UI, fontSize: `${d3(L.capLabelFont)}px`, fontStyle: '900', color: H.ink }).setOrigin(0.5);
+    this.barRim = scene.add.graphics();
+    this.flashG = scene.add.graphics().setAlpha(0);
+    this.capLv = scene.add.text(0, 0, 'LV', { fontFamily: FONT_UI, fontSize: `${d3(L.capLabelFont)}px`, fontStyle: '900', color: d4run.bar.capMuted }).setOrigin(0.5);
     this.capNum = scene.add.text(0, 0, '', { fontFamily: FONT_TITLE, fontSize: `${d3(L.capFont)}px`, color: H.ink }).setOrigin(0.5).setName('level');
+    this.capPip = scene.add.graphics();
     this.capStar = scene.add.image(0, 0, hudIconKey('star')).setDisplaySize(d3(STAR_PX), d3(STAR_PX));
-    this.cap = scene.add.container(0, 0, [this.capG, this.capLv, this.capNum, this.capStar]);
+    this.cap = scene.add.container(0, 0, [this.capLv, this.capNum, this.capPip, this.capStar]);
     this.scrim = scene.add.graphics();
     this.labelIcon = scene.add.image(0, 0, hudIconKey('mango')).setDisplaySize(d3(L.mangoIcon), d3(L.mangoIcon));
-    this.label = scene.add.text(0, 0, '', { fontFamily: FONT_UI, fontSize: `${d3(L.font)}px`, fontStyle: '900', color: '#FFFFFF' }).setOrigin(1, 0.5).setName('quota-label');
+    this.label = scene.add.text(0, 0, '', { fontFamily: FONT_UI, fontSize: `${d3(L.quotaFont)}px`, fontStyle: '900', color: '#FFFFFF' }).setOrigin(1, 0.5).setName('quota-label');
     this.msgIcon = scene.add.image(0, 0, hudIconKey('up')).setDisplaySize(d3(L.msgIcon), d3(L.msgIcon)).setVisible(false);
     this.msgText = scene.add.text(0, 0, '', { fontFamily: FONT_TITLE, fontSize: `${d3(L.font)}px`, color: d4run.bar.goldInk }).setOrigin(0.5).setName('bar-message').setVisible(false);
 
-    // Score: fixed rect (HUD-TOP-R4), no per-digit width.
+    // Score: fixed rect (HUD-TOP-R4), icon + value centred as a group inside the fixed pill.
     this.scorePill = scene.add.graphics();
     this.scoreIcon = scene.add.image(0, 0, hudIconKey('star')).setDisplaySize(d3(D3_RUN.score.icon), d3(D3_RUN.score.icon));
     this.score = scene.add.text(0, 0, '', { fontFamily: FONT_UI, fontSize: `${d3(D3_RUN.score.font)}px`, fontStyle: '900', color: H.ink }).setOrigin(0, 0.5).setName('score');
@@ -158,7 +162,7 @@ export class HudTop {
     this.bounce = entered && bar.mode === 'message' && bar.msg.tone === 'gold' && !reduceMotion();
   }
 
-  // HUD-TOP-R1..R6 merged level/progress bar: flush "LV n" cap, gold fill, scrim label with mango icon; or one bar message.
+  // HUD-TOP-R1..R6 merged level/progress bar: flush "LV n" cap, gold fill with gloss, crisp white rim, scrim label; or one bar message.
   private drawBar(): void {
     const v = this.view, mode = this.mode;
     const L = D3_RUN.levelBar, r = this.l.levelBar;
@@ -168,33 +172,71 @@ export class HudTop {
     this.drawKey = key;
     const T = TOKENS.d4run, B = T.bar, msg = mode.mode === 'message' ? mode.msg : null;
     const { x, y, w, h } = { x: d3(r.x), y: d3(r.y), w: d3(r.w), h: d3(r.h) }, rad = h / 2;
+    const bdr = d3(D4_RUN.top.border), lip = d3(D4_RUN.top.pillLip), halfBdr = bdr / 2;
     const capW = msg ? 0 : d3(L.capW), trackX = x + capW, trackW = w - capW;
+    const gold = !!v && (v.challenge || v.maxed);
+
+    // Drop shadow + dark capsule track (mockup .alt-bar).
     const g = this.barG.clear();
-    drawFlatPill(g, w, h, d3(D4_RUN.top.pillLip), d3(D4_RUN.top.border), toInt(T.hud.surface), toInt(T.hud.border), toInt(T.hud.lip), toInt(T.hud.innerLip));
-    g.setPosition(x + w / 2, y + h / 2);
-    this.flashG.clear().fillStyle(toInt(TOKENS.d3.white), 1).fillRoundedRect(x + 2, y + 2, w - 4, h - 4, rad - 2);
+    g.fillStyle(toInt(T.hud.lip), 0.65).fillRoundedRect(x, y + lip, w, h, rad);
+    g.fillStyle(toInt(B.track), 1).fillRoundedRect(x, y, w, h, rad);
+    this.flashG.clear().fillStyle(toInt(TOKENS.d3.white), 1).fillRoundedRect(x + halfBdr, y + halfBdr, w - bdr, h - bdr, rad - halfBdr);
+
     const shownFill = this.quotaEase.v;
     const f = this.fillG.clear();
-    const rightCaps = { tl: 0, bl: 0, tr: rad - 2, br: rad - 2 };
+    const inY = y + halfBdr, inH = h - bdr, inR = rad - halfBdr;
+    const rightCaps = { tl: 0, bl: 0, tr: inR, br: inR };
     if (msg) {
-      const tint = msg.tone === 'gold' ? T.hud.mango : msg.tone === 'cyan' ? B.cyanTint : msg.tone === 'mint' ? B.mintTint : B.warnTint;
-      f.fillStyle(toInt(tint), 1).fillRoundedRect(x + 2, y + 2, w - 4, h - 4, rad - 2);
+      const tint = msg.tone === 'gold' ? B.fillMid : msg.tone === 'cyan' ? B.cyanTint : msg.tone === 'mint' ? B.mintTint : B.warnTint;
+      const msgLip = msg.tone === 'gold' ? B.msgGoldLip : msg.tone === 'cyan' ? B.msgCyanLip : null;
+      if (msgLip) {
+        f.fillStyle(toInt(msgLip), 1).fillRoundedRect(x + halfBdr, inY, w - bdr, inH, inR);
+        f.fillStyle(toInt(tint), 1).fillRoundedRect(x + halfBdr, inY, w - bdr, inH - d3(3), inR);
+      } else {
+        f.fillStyle(toInt(tint), 1).fillRoundedRect(x + halfBdr, inY, w - bdr, inH, inR);
+      }
     } else {
       const k = mode.mode === 'full' ? 1 : mode.mode === 'drain' ? 1 - mode.k * (1 - shownFill) : shownFill;
-      f.fillStyle(toInt(T.hud.track), 1).fillRoundedRect(trackX, y + 2, trackW - 2, h - 4, rightCaps);
-      if (k > 0) f.fillStyle(toInt(T.hud.mango), 1).fillRoundedRect(trackX, y + 2, Math.max(d3(4), (trackW - 2) * k), h - 4, rightCaps);
+      if (k > 0) {
+        const fw = Math.max(d3(8), (trackW - halfBdr) * k);
+        f.fillStyle(toInt(B.fillBot), 1).fillRoundedRect(trackX, inY, fw, inH, rightCaps);
+        f.fillStyle(toInt(B.fillMid), 1).fillRoundedRect(trackX, inY, fw, inH * 0.72, { tl: 0, bl: 0, tr: inR, br: 0 });
+        const gw = fw - d3(10);
+        if (gw > d3(6)) f.fillStyle(toInt(TOKENS.d3.white), 0.38).fillRoundedRect(trackX + d3(4), inY + d3(FILL_GLOSS_Y), gw, d3(FILL_GLOSS_H), d3(FILL_GLOSS_H / 2));
+      }
     }
-    // cap: "LV" + number; gold with a star pip on challenge / max (ink stays dark: never white on gold)
-    const gold = !!v && (v.challenge || v.maxed);
+
+    // Left cap: flush horizontal "LV 11" (mockup .alt-cap); gold with star pip on challenge / max.
+    const c = this.capG.clear();
     this.cap.setVisible(!msg);
     if (!msg) {
-      const c = this.capG.clear();
-      c.fillStyle(toInt(gold ? B.capChallenge : T.hud.surface), 1).fillRoundedRect(x + 2, y + 2, capW - 2, h - 4, { tl: rad - 2, bl: rad - 2, tr: 0, br: 0 });
-      const ink = gold ? B.goldInk : T.hud.ink, cx = x + capW / 2;
-      this.setColour(this.capLv, ink).setPosition(cx, y + h * 0.3);
-      this.setColour(this.capNum.setText(String(v?.level ?? '')), ink).setPosition(cx, y + h * 0.68);
-      this.capStar.setVisible(gold).setPosition(x + capW - d3(STAR_PX), y + d3(STAR_PX));
+      const leftCaps = { tl: inR, bl: inR, tr: 0, br: 0 };
+      c.fillStyle(toInt(gold ? B.fillBot : B.capTint), 1).fillRoundedRect(x + halfBdr, inY, capW - halfBdr, inH, leftCaps);
+      c.fillStyle(toInt(gold ? B.fillMid : T.hud.surface), 1).fillRoundedRect(x + halfBdr, inY, capW - halfBdr, inH * 0.62, { tl: inR, bl: 0, tr: 0, br: 0 });
+      c.lineStyle(bdr, toInt(gold ? B.challengeOutline : B.capDivider), 1).lineBetween(trackX, inY, trackX, inY + inH);
+      const lvInk = gold ? B.goldInk : B.capMuted, numInk = gold ? B.goldInk : T.hud.ink;
+      this.setColour(this.capLv, lvInk);
+      this.setColour(this.capNum.setText(String(v?.level ?? '')), numInk);
+      const padL = d3(CAP_PAD_L), gap = d3(CAP_GAP), total = this.capLv.width + gap + this.capNum.width;
+      const cx = x + padL + (capW - padL) / 2, cy = y + h / 2;
+      this.capLv.setPosition(cx - total / 2 + this.capLv.width / 2, cy + d3(1.5));
+      this.capNum.setPosition(cx + total / 2 - this.capNum.width / 2, cy);
+      this.capPip.clear();
+      this.capStar.setVisible(gold);
+      if (gold) {
+        const px = trackX, py = y + d3(2), pr = d3(STAR_PIP_D / 2);
+        this.capPip.fillStyle(toInt(B.challengeOutline), 1).fillCircle(px, py, pr);
+        this.capPip.lineStyle(d3(1.5), toInt(B.fillTop), 1).strokeCircle(px, py, pr);
+        this.capStar.setPosition(px, py);
+      }
     }
+
+    // Crisp outer capsule border on top of track, fill, and cap (mockup 2.5 px solid #FFFFFF).
+    const rimColor = msg
+      ? (msg.tone === 'gold' ? B.msgGoldBorder : msg.tone === 'cyan' ? B.msgCyanBorder : B.border)
+      : (mode.mode === 'full' ? B.msgGoldBorder : gold ? B.challengeBorder : B.border);
+    this.barRim.clear().lineStyle(bdr, toInt(rimColor), 1).strokeRoundedRect(x + halfBdr, inY, w - bdr, inH, inR);
+
     // right label: scrim pill + mango icon + "n/N" (white on scrim) or "MAX" (gold ink on gold)
     const showLabel = !msg && !!v, maxed = !!v?.maxed;
     this.label.setVisible(showLabel); this.labelIcon.setVisible(showLabel && !maxed); this.scrim.setVisible(showLabel && !maxed);
@@ -246,11 +288,11 @@ export class HudTop {
   }
 
   private layoutLabel(text: string, right: number, cy: number, colour: string): void {
-    const L = D3_RUN.levelBar, pad = d3(L.scrimPadX), ic = d3(L.mangoIcon), inset = d3(SCRIM_INSET);
+    const L = D3_RUN.levelBar, padL = d3(L.scrimPadX - 2), padR = d3(L.scrimPadX), ic = d3(L.mangoIcon), gap = d3(SCRIM_GAP), inset = d3(L.scrimInset);
     this.setColour(this.label.setText(text).setOrigin(1, 0.5), colour);
-    const sw = this.label.width + ic + 2 * pad, sh = d3(L.scrimH), sx = right - inset - sw;
+    const sw = this.label.width + ic + gap + padL + padR, sh = d3(L.scrimH), sx = right - inset - sw;
     this.scrim.clear().fillStyle(toInt(TOKENS.d4run.bar.scrim), 0.88).fillRoundedRect(sx, cy - sh / 2, sw, sh, sh / 2);
-    const ix = sx + pad + ic / 2, lx = sx + sw - pad;
+    const ix = sx + padL + ic / 2, lx = sx + sw - padR;
     if (ix === this.labelIcon.x && lx === this.label.x && cy === this.label.y) return; // keep a running bump intact
     this.labelIcon.setPosition(ix, cy);
     this.label.setPosition(lx, cy);
@@ -260,20 +302,33 @@ export class HudTop {
   private retargetScore(target: number): void {
     const first = this.scoreTarget < 0, from = this.scoreEase.v;
     this.scoreTarget = target;
-    this.score.setText(scoreLabel(target));
+    this.setScoreText(scoreLabel(target));
     if (first || target <= from) { this.motion.ease(this.scoreEase, target, 0, () => {}); return; }
-    this.score.setText(scoreLabel(Math.round(from)));
-    this.motion.ease(this.scoreEase, target, this.cfg.hudTickMs, x => { this.score.setText(scoreLabel(Math.round(x))); });
+    this.setScoreText(scoreLabel(Math.round(from)));
+    this.motion.ease(this.scoreEase, target, this.cfg.hudTickMs, x => { this.setScoreText(scoreLabel(Math.round(x))); });
   }
 
-  // HUD-TOP-R4 fixed rect: pill, icon and left-aligned text never move with the digit count.
+  private setScoreText(txt: string): void {
+    if (this.score.text === txt) return;
+    this.score.setText(txt);
+    this.centerScoreContent();
+  }
+
+  // HUD-TOP-R4 fixed rect: pill width never changes; icon + digits stay centred as one group (mockup .hud-score).
   private layoutScore(): void {
-    const H = TOKENS.d4run.hud, S = D3_RUN.score, r = this.l.score;
+    const H = TOKENS.d4run.hud, r = this.l.score;
     const w = d3(r.w), h = d3(r.h), x = d3(r.x), cy = d3(r.y + r.h / 2);
     drawFlatPill(this.scorePill, w, h, d3(D4_RUN.top.pillLip), d3(D4_RUN.top.border), toInt(H.surface), toInt(H.border), toInt(H.lip), toInt(H.innerLip));
     this.scorePill.setPosition(x + w / 2, cy);
-    this.scoreIcon.setPosition(x + d3(S.padX) + d3(S.icon) / 2, cy);
-    this.score.setPosition(x + d3(S.padX) + d3(S.icon) + d3(S.gap), cy);
+    this.centerScoreContent();
+  }
+
+  private centerScoreContent(): void {
+    const S = D3_RUN.score, r = this.l.score;
+    const cx = d3(r.x + r.w / 2), cy = d3(r.y + r.h / 2);
+    const ic = d3(S.icon), gap = d3(S.gap), total = ic + gap + this.score.width, x0 = cx - total / 2;
+    this.scoreIcon.setPosition(x0 + ic / 2, cy);
+    this.score.setPosition(x0 + ic + gap, cy);
     this.motion.rebase(this.scoreIcon);
     this.motion.rebase(this.score);
   }
@@ -309,9 +364,9 @@ export class HudTop {
     const d4run = TOKENS.d4run;
     const g = this.pauseG.clear();
     g.fillStyle(toInt(d4run.hud.ink));
-    const hb = ui(M.pauseBarH) / 2;
-    if (paused) g.fillTriangle(-ui(M.playBack), -ui(M.playHalf), -ui(M.playBack), ui(M.playHalf), ui(M.playTip), 0);
-    else g.fillRoundedRect(-ui(M.pauseBarX), -hb, ui(M.pauseBarW), 2 * hb, ui(M.pauseRadius)).fillRoundedRect(ui(M.pauseGap), -hb, ui(M.pauseBarW), 2 * hb, ui(M.pauseRadius));
+    const bw = d3(M.pauseBarW), bh = d3(M.pauseBarH), gap = d3(M.pauseGap), br = d3(M.pauseRadius);
+    if (paused) g.fillTriangle(-d3(M.playBack), -d3(M.playHalf), -d3(M.playBack), d3(M.playHalf), d3(M.playTip), 0);
+    else g.fillRoundedRect(-gap / 2 - bw, -bh / 2, bw, bh, br).fillRoundedRect(gap / 2, -bh / 2, bw, bh, br);
   }
 
   point(target: 'score' | 'levelBar'): Pt { return this.pos[target]; }

@@ -1,11 +1,11 @@
 // HUD-TOP-R1/R13 + HUD-SKILL-R1/R8 in-run layout in D3 board px (360 wide). Pure, no Phaser.
 export const D3_RUN = {
-  short: { h: 640, top: 0 }, tall: { h: 780, top: 70 },
+  short: { h: 640, top: 0 }, tall: { h: 780, top: 28 },
   side: 10, boardSize: 340, boardGap: 8,
   pause: { x: 12, y: 12, d: 48 },
-  levelBar: { x: 68, y: 16, w: 188, h: 40, capW: 58, capLabelFont: 10, capFont: 22, font: 16, scrimH: 26, scrimPadX: 8, mangoIcon: 16, msgIcon: 20, msgGap: 6, msgMinFont: 14 },
-  score: { right: 12, y: 16, w: 84, h: 40, icon: 22, font: 17, padX: 12, gap: 6 },
-  skillRow: { y: 68, h: 48, tile: 48, gap: 8, barH: 20, chipW: 44, chipH: 24, chipFont: 14, costFont: 12, icon: 30, ring: 4, radius: 12, tagH: 16, tagFont: 10 },
+  levelBar: { x: 68, y: 14, w: 190, h: 40, capW: 58, capLabelFont: 10, capFont: 18, font: 16, quotaFont: 14, scrimH: 22, scrimPadX: 8, scrimInset: 6, mangoIcon: 13, msgIcon: 16, msgGap: 5, msgMinFont: 14 },
+  score: { right: 12, y: 14, w: 82, h: 40, icon: 18, font: 16, padX: 9, gap: 5 },
+  skillRow: { y: 68, h: 48, tileW: 56, tile: 48, gap: 4, barH: 16, chipW: 48, chipH: 24, chipFont: 13, costFont: 11.5, icon: 24, ring: 3.5, radius: 13, tagH: 18, tagFont: 10 },
   bottom: { pad: 12, hintDy: 28 },
   hint: { x: 100, w: 160, h: 20, font: 14, shadowY: 2 },
   dpad: { key: 50, dx: 54, upDy: 0, midDy: 46, downDy: 92, block: 142 },
@@ -15,7 +15,7 @@ export const D3_RUN = {
 // D4-P5-R1/R2 flat Duolingo Modern in-run metrics (360-wide board px).
 export const D4_RUN = {
   board: { radius: 14, lip: 4, stroke: 5 },
-  top: { pause: 48, pauseLip: 4, pillH: 40, pillLip: 4, pillFont: 20, pillPadX: 18, border: 2, bar: { h: 20, radius: 10 } },
+  top: { pause: 48, pauseLip: 4, pillH: 40, pillLip: 4, pillFont: 20, pillPadX: 18, border: 2.5, bar: { h: 20, radius: 10 } },
   skill: { lip: 4, badgeFont: 14, badgeBorder: 2 },
 } as const;
 
@@ -43,7 +43,7 @@ export function boardRect(hm: number): { x: number; y: number; size: number } {
 // HUD-TOP-R1/R13 + HUD-SKILL-R1 every in-run rect for a canvas `hm` board px tall, D-pad on or off.
 export function d3HudLayout(hm: number, dpad: boolean): D3HudLayout {
   const D = D3_RUN, T = topOff(hm), b = boardRect(hm), be = b.y + b.size, K = D.skillRow;
-  const rowY = T + K.y, barX = D.side + K.tile + K.gap, barW = W - 2 * barX;
+  const rowY = T + K.y, barX = D.side + K.tileW + K.gap, barW = W - 2 * barX;
   const P = D.dpad, top = hm - D.bottom.pad - P.block;
   const key = (cx: number, y: number): R => ({ x: cx - P.key / 2, y, w: P.key, h: P.key });
   return {
@@ -52,7 +52,7 @@ export function d3HudLayout(hm: number, dpad: boolean): D3HudLayout {
     levelBar: { x: D.levelBar.x, y: T + D.levelBar.y, w: D.levelBar.w, h: D.levelBar.h },
     score: { x: W - D.score.right - D.score.w, y: T + D.score.y, w: D.score.w, h: D.score.h },
     skillRow: { x: D.side, y: rowY, w: W - 2 * D.side, h: K.h },
-    skills: [{ x: D.side, y: rowY, w: K.tile, h: K.tile }, { x: W - D.side - K.tile, y: rowY, w: K.tile, h: K.tile }],
+    skills: [{ x: D.side, y: rowY, w: K.tileW, h: K.tile }, { x: W - D.side - K.tileW, y: rowY, w: K.tileW, h: K.tile }],
     energy: {
       bar: { x: barX, y: rowY + (K.h - K.barH) / 2, w: barW, h: K.barH },
       chip: { x: (W - K.chipW) / 2, y: rowY + (K.h - K.chipH) / 2, w: K.chipW, h: K.chipH },

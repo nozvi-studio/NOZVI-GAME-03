@@ -4,8 +4,12 @@ import type { GameScene } from '../scenes/GameScene';
 import { createDoubleTap } from './doubleTap';
 import { swipeDir, swipePoint, swipeThreshold } from './swipeMath';
 
-/** HUD-SKILL-R4 extra zones that only feed taps (never start a swipe) and the double-tap hook. */
-export interface SwipeOptions { tapZones?: readonly Phaser.GameObjects.Zone[]; onDoubleTap?: (side: 0 | 1) => void }
+/** HUD-SKILL-R4 extra zones: `swipeZones` start swipes and feed double-taps (e.g. below-board area); `tapZones` feed taps only. */
+export interface SwipeOptions {
+  swipeZones?: readonly Phaser.GameObjects.Zone[];
+  tapZones?: readonly Phaser.GameObjects.Zone[];
+  onDoubleTap?: (side: 0 | 1) => void;
+}
 type Pt = { x: number; y: number };
 
 // GDD-13 one board-started pointer drives chained swipes in CSS pixels; HUD-SKILL-R4 releases also feed the double-tap detector.
@@ -69,6 +73,7 @@ export function bindSwipe(scene: GameScene, boardZone: Phaser.GameObjects.Zone, 
   };
   const cancel = (): void => { tapUp(null); clear(); };
   boardZone.on('pointerdown', down);
+  for (const z of opts.swipeZones ?? []) z.on('pointerdown', down);
   for (const z of opts.tapZones ?? []) z.on('pointerdown', tapDown);
   scene.input.on('pointermove', move);
   scene.input.on('pointerup', up);
@@ -80,6 +85,7 @@ export function bindSwipe(scene: GameScene, boardZone: Phaser.GameObjects.Zone, 
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
     cancel();
     boardZone.off('pointerdown', down);
+    for (const z of opts.swipeZones ?? []) z.off('pointerdown', down);
     for (const z of opts.tapZones ?? []) z.off('pointerdown', tapDown);
     scene.input.off('pointermove', move);
     scene.input.off('pointerup', up);

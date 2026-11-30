@@ -770,3 +770,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
   - The run-start challenge line uses `bar.challenge.<level>`.
   - A bar message wider than the bar lane auto-shrinks its font down to a 14 px design minimum (never an ellipsis).
   - Double-tap tracks one tap pointer; a pointer that turns the snake gives up that slot, so a second finger can double-tap while the first holds and steers (two-thumb play).
+
+## 2026-12-01 - Swipes may start below the board (HUD-SKILL-R4 amendment)
+- Owner request after a device play: the empty area below the board must accept swipes. The below-board zone now starts swipes and still feeds the double-tap detector (a touch past the tap slop is a swipe, never a tap). HUD objects (Pause, skill tiles, D-pad keys) keep swallowing their own taps.
+- Steer trail points outside the board rect are skipped so swipes from below leave no marks over the HUD.
+- Same session: live HUD restyled to match the approved mockups (`hud-topbar-merge.html` variant g, `hud-skillrow-top.html`); layout and palette values in `d3HudLayout` / `uiTokens` (agy Neon medium).

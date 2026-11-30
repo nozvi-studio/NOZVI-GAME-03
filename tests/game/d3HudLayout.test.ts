@@ -11,29 +11,29 @@ const rects = (l: ReturnType<typeof d3HudLayout>): [string, R][] => {
   return out;
 };
 
-it('HUD-TOP-R1 top row: pause 48 at x12, level bar 188x40 from x68, fixed score pill 84 wide at the right edge', () => {
+it('HUD-TOP-R1 top row: pause 48 at x12, level bar 190x40 from x68, fixed score pill 82 wide at the right edge', () => {
   const l = d3HudLayout(640, false);
   expect(l.pause).toEqual({ x: 12, y: 12, w: 48, h: 48 });
-  expect(l.levelBar).toEqual({ x: 68, y: 16, w: 188, h: 40 });
-  expect(l.score).toEqual({ x: 264, y: 16, w: 84, h: 40 });
+  expect(l.levelBar).toEqual({ x: 68, y: 14, w: 190, h: 40 });
+  expect(l.score).toEqual({ x: 266, y: 14, w: 82, h: 40 });
 });
-it('HUD-SKILL-R1 skill row: 48 px tiles at the board edges, energy bar between them, centre chip', () => {
+it('HUD-SKILL-R1 skill row: 56x48 tiles at the board edges, energy bar between them, centre chip', () => {
   const l = d3HudLayout(640, false);
   expect(l.skillRow).toEqual({ x: 10, y: 68, w: 340, h: 48 });
-  expect(l.skills[0]).toEqual({ x: 10, y: 68, w: 48, h: 48 });
-  expect(l.skills[1]).toEqual({ x: 302, y: 68, w: 48, h: 48 });
-  expect(l.energy.bar).toEqual({ x: 66, y: 82, w: 228, h: 20 });
-  expect(l.energy.chip).toEqual({ x: 158, y: 80, w: 44, h: 24 });
+  expect(l.skills[0]).toEqual({ x: 10, y: 68, w: 56, h: 48 });
+  expect(l.skills[1]).toEqual({ x: 294, y: 68, w: 56, h: 48 });
+  expect(l.energy.bar).toEqual({ x: 70, y: 84, w: 220, h: 16 });
+  expect(l.energy.chip).toEqual({ x: 156, y: 80, w: 48, h: 24 });
 });
 it('HUD-TOP-R13 board is 340x340 under the skill row at 640 and 780, D-pad on and off', () => {
   expect(boardRect(640)).toEqual({ x: 10, y: 124, size: 340 });
-  expect(boardRect(780)).toEqual({ x: 10, y: 194, size: 340 });
+  expect(boardRect(780)).toEqual({ x: 10, y: 152, size: 340 });
   for (const hm of HM) for (const dpad of [false, true]) expect(d3HudLayout(hm, dpad).board.w).toBe(340);
 });
-it('HUD-SKILL-R8 on taller canvases the whole group moves down (top offset 0 at 640, 70 at 780)', () => {
+it('HUD-SKILL-R8 on taller canvases the whole group moves down (top offset 0 at 640, 28 at 780)', () => {
   expect(d3HudLayout(640, false).pause.y).toBe(12);
-  expect(d3HudLayout(780, false).pause.y).toBe(82);
-  expect(d3HudLayout(780, false).board.y - d3HudLayout(640, false).board.y).toBe(70);
+  expect(d3HudLayout(780, false).pause.y).toBe(40);
+  expect(d3HudLayout(780, false).board.y - d3HudLayout(640, false).board.y).toBe(28);
 });
 it('HUD-SKILL-R4 play area spans the full width from the board top to the canvas bottom', () => {
   for (const hm of HM) { const l = d3HudLayout(hm, false); expect(l.playArea).toEqual({ x: 0, y: l.board.y, w: 360, h: hm - l.board.y }); }
