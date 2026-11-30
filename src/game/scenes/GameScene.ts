@@ -128,7 +128,11 @@ export class GameScene extends Phaser.Scene {
     this.apply(flowStart(this.flow, this.balance));
     const zone = this.add.zone(BOARD.x, BOARD.y, BOARD.size, BOARD.size).setOrigin(0).setInteractive();
     bindKeyboard(this, () => bridgeOf(this)?.overlays.isModalOpen() ?? false);
-    bindSwipe(this, zone);
+    // HUD-SKILL-R4 taps below the board feed the double-tap detector only (swipes still start on the board). HUD objects
+    // (Pause, skill tiles, D-pad keys) live in the Hud scene above and swallow their own taps (setGlobalTopOnly).
+    const below = BOARD.y + BOARD.size;
+    const tapZone = this.add.zone(0, below, this.scale.width, this.scale.height - below).setOrigin(0).setInteractive().setName('tap-zone');
+    bindSwipe(this, zone, { tapZones: [tapZone], onDoubleTap: side => this.events.emit('skill-doubletap', side) });
     const pause = (): void => { this.apply(flowPause(this.flow)); };
     const hidden = (): void => { pause(); this.session.hidden(); }; // MEC-008-R7 provisional carry
     this.game.events.on(Phaser.Core.Events.BLUR, pause);
