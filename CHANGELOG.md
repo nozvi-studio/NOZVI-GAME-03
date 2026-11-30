@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(design): merged in-run top bar design (HUD-TOP-R1..R13, owner-approved) with agy mockup `docs/design/mockups/d4/hud-topbar-merge.html`; STATUS refreshed.
 - revert: removed the `?pad=1` swipe-pad/double-tap prototype and the HUD panel review doc (owner, 2026-11-30; HUD restructure paused). The HUD brief `docs/design/hud-redesign-brief.md` is kept.
 - docs(design): in-run HUD redesign research brief (`docs/design/hud-redesign-brief.md`).
 - feat(art): dying on a rock/fence plays its hit (`break_<side>`) animation first; the Game Over card waits `balance.ui.hazardRig.deathHoldMs` (1800 ms) longer (ANIM-HAZ-RIG-R8, owner 2026-11-30).

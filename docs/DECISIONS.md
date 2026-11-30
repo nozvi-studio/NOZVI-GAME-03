@@ -742,3 +742,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 ## 2026-11-30 — Rock/fence hit animation before the Game Over card (owner)
 - **Decision:** a death on a rock/fence rig cell plays that cell's `break_<side>` clip (the rigs' only hit clip) at full alpha, then the Game Over card appears `balance.ui.hazardRig.deathHoldMs` (1800 ms) later than usual (`JuicePlayer` `deathHoldMs` dep). Detection uses the rig cell actually hit (died reports the hit cell or the head before it), because fixed terrain dies with cause `terrain`. Wall/self/other deaths keep the old timing. ANIM-HAZ-RIG-R8.
 - **Note:** the hit rock/fence shatters and is hidden for the rest of that run (the run is over anyway).
+
+## 2026-11-30 — Merged in-run top bar, banner band and status chip removed (owner)
+- **Context:** in-run HUD clutter (`docs/design/hud-redesign-brief.md`). Owner idea: merge the Level pill and the mango quota bar into one bar next to Score, show level-up inside it, drop the flag chip. agy (Neon medium) built `docs/design/mockups/d4/hud-topbar-merge.html` and evaluated it; owner approved agy's proposal.
+- **Decision:** HUD-TOP-R1..R13 (`docs/superpowers/specs/2026-11-30-hud-topbar-merge-design.md`): variant g "LV n" cap; level-up/biome/challenge/checkpoint/incoming/tips become short bar messages; eating cancels a showing message (lead ruling: eat feedback first); skill unlock = NEW tag, active skill = countdown ring; fixed-width score pill with `12.4k`; board 340 px also at 640.
+- **Rejected:** variant b round badge with a bare number (could read as lives); keeping the 30 px banner band; changing controls in the same task (parked by owner, the `?pad=1` prototype did not improve the UI).
+- **Risk:** a level-up in a 190 px bar is less visible than the full-width banner; mitigated by a one-shot board-frame gold pulse + sound (HUD-TOP-R9). Long strings need new short copies (provisional, owner batch).
