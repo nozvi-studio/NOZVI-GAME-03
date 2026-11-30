@@ -93,6 +93,13 @@ describe('ANIM-HAZ-RIG hazard rig model', () => {
     expect(breakPoses(breaks, 1000 + cfg.rock.breakMs, b)).toEqual([]);
   });
 
+  it('ANIM-HAZ-RIG-R8 a death-hit break runs on the real clock at full alpha (the sim is frozen after death)', () => {
+    const breaks = [{ kind: 'fence' as const, x: 2, y: 2, side: 'up' as const, startMs: 500, clock: 'real' as const, alpha: 1 }];
+    const [p] = breakPoses(breaks, 99_999, b, 900);
+    expect(p).toMatchObject({ anim: 'break_up', alpha: 1, priority: 0 });
+    expect(p!.timeSec).toBeCloseTo(0.4);
+  });
+
   it('ANIM-HAZ-RIG-R5 only maxLive poses animate, by priority; the rest freeze', () => {
     const mk = (i: number, priority: 0 | 1 | 2): HazardRigPose => ({ key: `k${i}`, kind: 'rock', x: i, y: 0, anim: priority === 2 ? 'idle' : 'land', timeSec: 0.5, alpha: 1, priority, face: null, animated: true });
     const out = allocateLive([mk(0, 2), mk(1, 1), mk(2, 0), mk(3, 2)], 2);

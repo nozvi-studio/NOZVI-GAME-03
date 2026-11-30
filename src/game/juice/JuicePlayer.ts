@@ -21,6 +21,8 @@ export interface JuiceDeps {
   makeCard: () => DeathCardView;
   later: (ms: number, fn: () => void) => { remove(): void };
   onDone: (exit: DeathExit) => void;
+  /** ANIM-HAZ-RIG-R8 extra ms before the Game Over card so a hazard hit animation can play first (0 = none). */
+  deathHoldMs?: (cause: Parameters<typeof pickDeathLine>[0]) => number;
 }
 
 export class JuicePlayer {
@@ -67,7 +69,8 @@ export class JuicePlayer {
     this.dying = true;
     const tl = deathTimeline(this.d.balance, this.d.reduced());
     const line = pickDeathLine(cause, this.d.seed());
-    this.timers.push(this.d.later(tl.cardInMs, () => {
+    const hold = Math.max(0, this.d.deathHoldMs?.(cause) ?? 0);
+    this.timers.push(this.d.later(tl.cardInMs + hold, () => {
       this.card = this.d.makeCard(); this.card.show(line);
       this.timers.push(this.d.later(tl.skipLockMs, () => this.card?.armSkip(exit => this.finish(exit))));
     }));

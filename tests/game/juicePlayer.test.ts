@@ -49,6 +49,14 @@ describe('P3a player', () => {
     m.run(j.death.cardInMs); expect(m.log.card.length).toBe(1);
     m.advance(60_000); expect(m.log.done).toBe(0);
   });
+  it('ANIM-HAZ-RIG-R8 a rock/fence death holds the card for deathHoldMs so the hit animation plays first', () => {
+    const hold = (cause: string): number => (cause === 'rock' || cause === 'fence' ? 2000 : 0);
+    const m = make({ deathHoldMs: hold }); m.p.handle({ type: 'died', cause: 'rock', x: 1, y: 1 });
+    m.advance(j.death.cardInMs + 1999); expect(m.log.card).toHaveLength(0);
+    m.advance(j.death.cardInMs + 2000); expect(m.log.card).toHaveLength(1);
+    const w = make({ deathHoldMs: hold }); w.p.handle({ type: 'died', cause: 'wall', x: 0, y: 0 });
+    w.advance(j.death.cardInMs); expect(w.log.card).toHaveLength(1);
+  });
   it('P3a-R7 skip arms exactly at cardInMs + skipLockMs (normal and reduced)', () => {
     for (const reduced of [false, true]) {
       const m = make({}, reduced); m.p.handle({ type: 'died', cause: 'wall', x: 0, y: 0 });

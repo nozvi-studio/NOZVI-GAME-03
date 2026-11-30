@@ -29,7 +29,11 @@ export interface HazardRigPose {
   readonly animated: boolean;
 }
 
-export interface ActiveBreak { readonly kind: HazardRigKind; readonly x: number; readonly y: number; readonly side: BreakSide; readonly startMs: number }
+/** A one-shot break overlay. Shield breaks run on sim time; ANIM-HAZ-RIG-R8 death hits run on the real clock (the sim stops at death) at full alpha. */
+export interface ActiveBreak {
+  readonly kind: HazardRigKind; readonly x: number; readonly y: number; readonly side: BreakSide; readonly startMs: number;
+  readonly clock?: 'sim' | 'real'; readonly alpha?: number;
+}
 
 /** ANIM-HAZ-RIG-R2 deterministic per-cell idle phase so neighbours never move in lockstep. */
 export function cellPhaseMs(x: number, y: number, idleMs: number): number {
@@ -108,12 +112,12 @@ export function fixedTerrainPoses(cells: readonly FixedTerrainCell[], b: Balance
 }
 
 /** ANIM-HAZ-RIG-R4/R3 one-shot Shield break overlays; expired ones are dropped. */
-export function breakPoses(breaks: readonly ActiveBreak[], nowMs: number, b: Balance): HazardRigPose[] {
+export function breakPoses(breaks: readonly ActiveBreak[], nowMs: number, b: Balance, realNowMs = nowMs): HazardRigPose[] {
   const cfg = b.ui.hazardRig, out: HazardRigPose[] = [];
   for (const k of breaks) {
-    const t = nowMs - k.startMs, dur = cfg[k.kind].breakMs;
+    const t = (k.clock === 'real' ? realNowMs : nowMs) - k.startMs, dur = cfg[k.kind].breakMs;
     if (t < 0 || t >= dur) continue;
-    out.push({ key: `b:${k.x},${k.y}:${k.startMs}`, kind: k.kind, x: k.x, y: k.y, anim: `break_${k.side}`, timeSec: t / 1000, alpha: cfg.fairAlphaMax, priority: 0, face: k.kind === 'fence' ? 'angry' : null, animated: true });
+    out.push({ key: `b:${k.x},${k.y}:${k.startMs}`, kind: k.kind, x: k.x, y: k.y, anim: `break_${k.side}`, timeSec: t / 1000, alpha: k.alpha ?? cfg.fairAlphaMax, priority: 0, face: k.kind === 'fence' ? 'angry' : null, animated: true });
   }
   return out;
 }
