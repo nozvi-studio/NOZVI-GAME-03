@@ -1,16 +1,15 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
-import { BannerLayer } from '../../src/game/hud/BannerLayer';
 import { CountdownOverlay } from '../../src/game/hud/CountdownOverlay';
 import { PauseOverlay } from '../../src/game/hud/PauseOverlay';
 import { pauseView } from '../../src/game/hud/overlayModel';
 import { HudTop } from '../../src/game/hud/HudTop';
 import { BottomGroup } from '../../src/game/hud/BottomGroup';
 import { SkillRow } from '../../src/game/hud/SkillRow';
+import { SlowmoTint } from '../../src/game/hud/SlowmoTint';
 import { skillRowView } from '../../src/game/hud/skillRowModel';
 import { d3HudLayout } from '../../src/game/hud/d3HudLayout';
 import { hudView, type HudSnap } from '../../src/game/hud/hudModel';
-import { bannerStripRect, STRIP_MOCK } from '../../src/game/hud/hudLayout';
 import { t } from '../../src/game/text';
 import { loadBalance } from '../support/balance';
 import { DrawObject, sceneHarness } from '../support/scene';
@@ -123,66 +122,10 @@ it('P3b2-R13 CountdownOverlay shows the digit and the checkpoint card, hides bot
   c.tick(2, null); expect(h.find('countdown').text).toBe('2'); expect(h.find('countdown-card-title').visible).toBe(false);
   c.hide(); expect(h.find('countdown').visible).toBe(false);
 });
-it('P3b2-R10 BannerLayer shows queued cards one after another for ui.bannerMs, then clears', () => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  const h = sceneHarness(), layer = new BannerLayer(h.scene as unknown as Phaser.Scene, d3HudLayout(640, false), b);
-  layer.show([{ kind: 'levelUp', title: 'Level 8', subtitle: 'Fresh start!', chip: 'Your snake shrinks to 4 segments' },
-    { kind: 'biome', label: 'BIOME 3', name: 'Frozen Pond', tagline: 'Ice is slippery. Plan your turns.' }]);
-  expect(h.find('banner').visible).toBe(true); expect(h.last('banner-title')!.text).toBe('Level 8');
-  expect(h.delayed.at(-1)!.delay).toBe(b.ui.bannerMs);
-  h.flush();
-  expect(h.last('banner-title')!.text).toBe('Frozen Pond'); expect(h.last('banner-subtitle')!.text).toBe('Ice is slippery. Plan your turns.');
-  h.flush(); expect(h.find('banner').visible).toBe(false);
-});
-it('UIFIX-R1 BannerLayer draws every banner as one strip inside the board top edge, alpha ~0.85, pills sit below it', () => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  const h = sceneHarness(), layer = new BannerLayer(h.scene as unknown as Phaser.Scene, d3HudLayout(640, false), b);
-  const r = bannerStripRect();
-  layer.show([{ kind: 'levelUp', title: 'Level 8', subtitle: 'Fresh start!', chip: null }]);
-  // D3-R16 the strip is a light panel skin image of the strip rect size, centred on it.
-  const face = h.objects.find(o => o.name === `d3/panel/light/rest/${Math.ceil(r.w)}x${Math.ceil(r.h)}`);
-  expect(face).toBeTruthy(); expect(face!.x).toBe(r.x + r.w / 2); expect(face!.y).toBe(r.y + r.h / 2);
-  layer.setPills([{ slot: 0, skill: 'slowmo', text: 'Slow-mo · 3 s left' }]);
-  const pillRect = h.find('pill-0');
-  expect(pillRect.y).toBeGreaterThanOrEqual(r.y + r.h);
-});
-it('P3b2-R10 a new queue replaces the old one; hide() cancels pending cards', () => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  const h = sceneHarness(), layer = new BannerLayer(h.scene as unknown as Phaser.Scene, d3HudLayout(640, false), b);
-  layer.show([{ kind: 'hint', text: 'Fences unlocked' }, { kind: 'hint', text: 'Second' }]);
-  layer.show([{ kind: 'challenge', title: 'Challenge: Rock rain!' }]);
-  expect(h.last('banner-title')!.text).toBe('Challenge: Rock rain!');
-  layer.hide(); h.flush(); expect(h.find('banner').visible).toBe(false);
-});
-it('P3b2-R11 tips last tipFactor x bannerMs; pills and the slow-mo tint follow the skill state', () => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  const h = sceneHarness(), layer = new BannerLayer(h.scene as unknown as Phaser.Scene, d3HudLayout(640, false), b);
-  layer.tip('Need 40 energy'); expect(h.find('tip').text).toBe('Need 40 energy'); expect(h.find('tip').visible).toBe(true);
-  expect(h.delayed.at(-1)!.delay).toBe(b.ui.bannerMs * b.ui.hud.tipFactor);
-  h.flush(); expect(h.find('tip').visible).toBe(false);
-  layer.setPills([{ slot: 0, skill: 'slowmo', text: 'Slow-mo · 3 s left' }]);
-  expect(h.find('pill-0').text).toBe('Slow-mo · 3 s left'); expect(h.find('pill-0').visible).toBe(true);
-  layer.setPills([]); expect(h.find('pill-0').visible).toBe(false);
-  layer.setSlowmo(true); expect(h.find('slowmo-tint').visible).toBe(true); layer.setSlowmo(false); expect(h.find('slowmo-tint').visible).toBe(false);
-});
-it('P3b2-R10 BannerLayer.hide() also hides the tip and kills the pop tween; show() keeps a tip that was just raised', () => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  const h = sceneHarness(), killed: unknown[] = [], layer = new BannerLayer(h.scene as unknown as Phaser.Scene, d3HudLayout(640, false), b);
-  h.scene.tweens.killTweensOf = (v: unknown) => { killed.push(v); };
-  layer.tip('Need 40 energy'); layer.show([{ kind: 'hint', text: 'Fences unlocked' }]);
-  expect(h.find('tip').visible).toBe(true);
-  killed.length = 0; layer.hide();
-  expect(h.find('tip').visible).toBe(false); expect(h.find('banner').visible).toBe(false); expect(killed).toContain(h.find('banner'));
-});
-it('P3b2-R10 setPills redraws a slot only when its content changes (per-frame calls are cheap)', () => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  const h = sceneHarness(), layer = new BannerLayer(h.scene as unknown as Phaser.Scene, d3HudLayout(640, false), b);
-  const text = h.find('pill-0'), set = vi.spyOn(text, 'setText');
-  const pills = [{ slot: 0 as const, skill: 'slowmo' as const, text: 'Slow-mo · 3 s left' }];
-  layer.setPills(pills); layer.setPills([...pills]); layer.setPills([...pills]);
-  expect(set).toHaveBeenCalledTimes(1);
-  layer.setPills([{ ...pills[0]!, text: 'Slow-mo · 2 s left' }]); expect(set).toHaveBeenCalledTimes(2);
-  layer.setPills([]); expect(text.visible).toBe(false); layer.setPills(pills); expect(set).toHaveBeenCalledTimes(3);
+it('P3b2-R11 SlowmoTint follows the slow-mo state', () => {
+  const h = sceneHarness(), tint = new SlowmoTint(h.scene as unknown as Phaser.Scene);
+  expect(h.find('slowmo-tint').visible).toBe(false);
+  tint.set(true); expect(h.find('slowmo-tint').visible).toBe(true); tint.set(false); expect(h.find('slowmo-tint').visible).toBe(false);
 });
 it('P3b2-R15 HudTop redraws the pause icon only when paused or enabled changes', () => {
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });

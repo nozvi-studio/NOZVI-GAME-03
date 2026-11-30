@@ -3,7 +3,7 @@ import { BOARD, HEIGHT, WIDTH } from '../layout';
 import { TOKENS, toInt } from '../uiTokens';
 import { ui } from '../ui/layout';
 
-// SkillActiveD2 slow-mo tint metrics in mockup px (moved unchanged from BannerLayer).
+// SkillActiveD2 slow-mo tint metrics in mockup px (moved unchanged from the removed banner layer).
 const M = { tint: { radius: 20, ring: 4, ringAlpha: 0.8, inset: 2, ringInset: 6 } } as const;
 
 // P3b2-R11 slow-mo tint over the screen and board while Slow-mo is active; drawn once, only its visibility changes.

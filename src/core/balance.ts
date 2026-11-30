@@ -146,7 +146,7 @@ export interface Balance {
       eatOpenMs: number; eatChewMs: number; gulpScaleX: number; gulpScaleY: number;
       deadDroopMs: number; deadRotDeg: number; deadDropPx: number; headCellScale: number;
       tongueMs: number; tongueMinGapMs: number; tongueMaxGapMs: number };
-    hud: { rejectShakeMs: number; rejectShakeAmpPx: number; tipFactor: number; bannerQueueMax: number };
+    hud: { rejectShakeMs: number; rejectShakeAmpPx: number };
     /** HUD-TOP-R6 merged top bar timings. */
     topBar: { fillMs: number; msgMs: number; drainMs: number; queueMax: number };
     /** ANIM-SNAKE-R1 / ANIM-CAT-R2 Rigby2D rigged-head timings, eat-prop sync, and per-skin overrides. */
@@ -344,7 +344,7 @@ const SPEC: Spec = {
       eatOpenMs: 'int+', eatChewMs: 'int+', gulpScaleX: 'num+', gulpScaleY: 'num+',
       deadDroopMs: 'int+', deadRotDeg: 'num0', deadDropPx: 'num0', headCellScale: 'num+',
       tongueMs: 'int+', tongueMinGapMs: 'int+', tongueMaxGapMs: 'int+' },
-    hud: { rejectShakeMs: 'int+', rejectShakeAmpPx: 'num+', tipFactor: 'int+', bannerQueueMax: 'int+' },
+    hud: { rejectShakeMs: 'int+', rejectShakeAmpPx: 'num+' },
     topBar: { fillMs: 'int+', msgMs: 'int+', drainMs: 'int+', queueMax: 'int+' },
     snakeRig: {
       designHeight: 'num+',

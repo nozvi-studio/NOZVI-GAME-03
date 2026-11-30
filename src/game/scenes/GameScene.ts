@@ -7,7 +7,7 @@ import { HazardRigLayer } from '../art/hazardRig';
 import { isDebug } from '../flow/debugFlag';
 import { isRiggedSkin, shouldUseSkinRig } from '../art/snakeRigModel';
 import { activeSkin, SKIN_EFFECTS } from '../art/skins';
-import { BOARD, cellPx } from '../layout';
+import { BOARD, cellPx, HEIGHT, WIDTH } from '../layout';
 import { clockStep, createClock } from '../flow/clock';
 import { createFlow, flowKey, flowOver, flowPause, flowStart, flowTick, flowTurn, type FlowEffect, type FlowState } from '../flow/runFlow';
 import { bindKeyboard } from '../input/keyboard';
@@ -131,7 +131,7 @@ export class GameScene extends Phaser.Scene {
     // HUD-SKILL-R4 taps below the board feed the double-tap detector only (swipes still start on the board). HUD objects
     // (Pause, skill tiles, D-pad keys) live in the Hud scene above and swallow their own taps (setGlobalTopOnly).
     const below = BOARD.y + BOARD.size;
-    const tapZone = this.add.zone(0, below, this.scale.width, this.scale.height - below).setOrigin(0).setInteractive().setName('tap-zone');
+    const tapZone = this.add.zone(0, below, WIDTH, HEIGHT - below).setOrigin(0).setInteractive().setName('tap-zone');
     bindSwipe(this, zone, { tapZones: [tapZone], onDoubleTap: side => this.events.emit('skill-doubletap', side) });
     const pause = (): void => { this.apply(flowPause(this.flow)); };
     const hidden = (): void => { pause(); this.session.hidden(); }; // MEC-008-R7 provisional carry

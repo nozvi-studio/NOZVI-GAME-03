@@ -93,7 +93,7 @@
     "eatOpenMs": 80, "eatChewMs": 120, "gulpScaleX": 1.12, "gulpScaleY": 0.9,
     "deadDroopMs": 300, "deadRotDeg": 12, "deadDropPx": 4, "headCellScale": 1.6,
     "tongueMs": 260, "tongueMinGapMs": 2500, "tongueMaxGapMs": 5000 }
-    , "hud": { "rejectShakeMs": 200, "rejectShakeAmpPx": 6, "tipFactor": 2, "bannerQueueMax": 4 }
+    , "hud": { "rejectShakeMs": 200, "rejectShakeAmpPx": 6 }
     , "snakeRig": {
       "designHeight": 200,
       "metaHeadFrac": 0.84, "metaFeetFrac": 0.92,
