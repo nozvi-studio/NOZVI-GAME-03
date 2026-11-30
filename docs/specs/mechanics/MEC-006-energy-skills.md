@@ -10,7 +10,7 @@
 ## 2. Player-facing summary
 - From level 2, glowing energy orbs pop up on free cells; each lasts 8 s (blinks in its last 2 s). Eating one gives +15 energy and does not grow the snake.
 - A golden mango also gives +10 energy. The energy bar holds 100, never refills by itself and is kept from level to level.
-- Two skill buttons (slot 1 left, slot 2 right) fire the equipped skills if the bar has enough energy. Too little energy = "nope" shake.
+- Two skill tiles in the row above the board (slot 1 left, slot 2 right) fire the equipped skills if the bar has enough energy (tap a tile or double-tap the matching half of the play area, HUD-SKILL-R4). Too little energy = "nope" shake.
 - Slow-mo (40): the snake moves slower for 4 s, but the board's timers do not slow down.
 - Tail Snip (30): cuts off the back half of the snake; the cut part turns into a rock wall for 3 s.
 - Shield (50): for 5 s, the first obstacle you headbutt breaks and you survive, with a short "bonk" stop; no rubble is left (owner 2026-11-06). Mango Rain (80): 6–10 extra mangoes rain down over 6 s.
@@ -122,7 +122,7 @@ interface Sim { /* P0 API */ useSkill(slot: 0 | 1): void; }
 - Snip wall: rock tile with a tail-stripe mark. Slow-mo: blue board tint. Shield: outline ring on the head.
 - Text keys: `hud.energy`, `skill.slowmo.name`, `skill.tailSnip.name`, `skill.shield.name`, `skill.mangoRain.name`, `skill.reject.energy` ("Need {cost} energy"), `skill.reject.active` ("Already on!"), `skill.reject.noTarget` ("Too short to snip"), `tip.orb.first` ("Energy orb! Fuel for skills"), `death.snipWall`.
 - Sounds (synth): `orb` soft zap; `skillSlowmo`, `skillSnip`, `skillShield`, `skillRain` one cast tone each; `shieldBreak` crack; `nope` short low buzz. Haptics: orb 8 ms, cast 20 ms (GDD §10.4).
-- "Nope": on `skillRejected` with reason `active | energy | noTarget`, the tile shakes 200 ms and plays `nope`; reason `empty` gives no feedback (an empty slot shows only a faint locked socket, HUD-SKILL-R5). The orb tooltip shows once, on the first `orbSpawned` when the saved best level was < 2.
+- "Nope": on `skillRejected` with reason `active | energy | noTarget`, the tile shakes 200 ms and plays `nope`; reason `empty` gives no feedback (an empty slot shows only a faint locked socket, HUD-SKILL-R5). The orb tip (top-bar message `bar.tip.orb`, HUD-TOP-R8) shows once, on the first `orbSpawned` when the saved best level was < 2.
 
 ## 9. Tuning
 | Key | Value | Source |

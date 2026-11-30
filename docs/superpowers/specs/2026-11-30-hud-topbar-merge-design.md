@@ -39,7 +39,7 @@ Supersedes the bottom skill buttons + energy bar. DECISIONS 2026-11-30 "Skills m
 - **HUD-SKILL-R4 Firing.** Double-tap on the left / right half of the play area (board + area below the board; excluding Pause, the top rows and D-pad keys) fires slot 1 / slot 2. A touch that moves more than the tap slop (~12 px, balance config) is a swipe and never counts as a tap; double-tap window ~280 ms (balance config). Tapping a tile also fires (fallback). Keys J/Q, K/E unchanged. Rejected casts keep today's "nope" feedback on the tile. **GDD §3 control change, owner-approved.**
 - **HUD-SKILL-R5 One skill.** Layout fixed: the empty side shows a faint locked socket with its unlock level (`L6`); only the equipped half fills; double-tap on either side fires the single skill.
 - **HUD-SKILL-R6 No skill.** L1: the row is hidden but its space is kept (no board jump). From L2 (orbs exist): bar + two locked sockets.
-- **HUD-SKILL-R7 Teach.** First skill unlock: top-bar message `Double-tap ◀ ▶ to use` (HUD-TOP-R8) + NEW tag (HUD-TOP-R10). Active skill countdown ring (HUD-TOP-R11) is drawn around the tile.
+- **HUD-SKILL-R7 Teach.** First skill unlock: top-bar message `Double-tap = skill` (HUD-TOP-R8; provisional short text, Ruling 2 — fits the bar lane) + NEW tag (HUD-TOP-R10). Active skill countdown ring (HUD-TOP-R11) is drawn around the tile.
 - **HUD-SKILL-R8 Free space.** Lead ruling: on tall screens the free height is not all left below the board; the top-bar + skill-row + board group is shifted down so the board sits closer to the thumb (exact split = layout constant, checked on 640/780 screenshots).
 
 ## 3. Out of scope
