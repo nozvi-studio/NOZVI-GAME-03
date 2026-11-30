@@ -123,7 +123,6 @@
       , "rock": {"warnMs":1000,"landStartMs":167,"landMs":1470,"idleMs":3600,"crumbleMs":2200,"breakMs":1500}
       , "fence": {"warnMs":1000,"landStartMs":100,"landMs":900,"idleMs":4000,"crumbleMs":1600,"breakMs":1350}
     }
-    , "pad": {"windowMs":300,"tapMaxMs":200,"tapMaxMovePx":10,"maxGapPx":48,"deadZonePx":0,"turnGuardMs":150,"gapPx":8,"sidePx":12,"bottomPx":28,"alpha":0.1}
     , "jellyBody": {
       "minBeads": 7, "beadsPerCell": 1.75, "smoothCells": 0.24, "tangentStepCells": 0.12,
       "baseRadiusFrac": 0.35, "outlinePadFrac": 0.086, "taperStartT": 0.58, "taperAmount": 0.7,

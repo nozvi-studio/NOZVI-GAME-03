@@ -742,7 +742,3 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 ## 2026-11-30 — Rock/fence hit animation before the Game Over card (owner)
 - **Decision:** a death on a rock/fence rig cell plays that cell's `break_<side>` clip (the rigs' only hit clip) at full alpha, then the Game Over card appears `balance.ui.hazardRig.deathHoldMs` (1800 ms) later than usual (`JuicePlayer` `deathHoldMs` dep). Detection uses the rig cell actually hit (died reports the hit cell or the head before it), because fixed terrain dies with cause `terrain`. Wall/self/other deaths keep the old timing. ANIM-HAZ-RIG-R8.
 - **Note:** the hit rock/fence shatters and is hidden for the rest of that run (the run is over anyway).
-
-## 2026-11-30 — Skill double-tap by screen half + swipe pad prototype (owner)
-- **Decision (owner):** skills will fire by double-tap, left half of the screen = slot 1, right half = slot 2 (brief option d). A swipe-pad prototype is behind `?pad=1` (PAD-R1/R2, `src/game/input/doubleTap.ts`, `balance.ui.pad`); the default build is unchanged. A 4-role AI panel reviewed the HUD (`docs/design/hud-panel-review-2026-11-30.md`).
-- **Open (owner):** keep a tap fallback for skills (panel + accessibility advice); centre dead zone (UX 24 px vs ergonomics none; prototype 0); which streamlining items to adopt; GDD §3 controls and MEC-006/007 need updating once the owner approves the final controls.

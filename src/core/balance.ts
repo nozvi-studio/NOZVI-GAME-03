@@ -158,8 +158,6 @@ export interface Balance {
     };
     /** ANIM-HAZ-RIG-R2..R7 Rigby2D rock/fence board hazards (ART-005 §11). */
     hazardRig: { designHeight: number; maxLive: number; warnAlpha: number; fairAlphaMax: number; deathHoldMs: number; rock: HazardRigClips; fence: HazardRigClips };
-    /** PAD-R1/R2 swipe-pad + double-tap prototype (`?pad=1`). */
-    pad: { windowMs: number; tapMaxMs: number; tapMaxMovePx: number; maxGapPx: number; deadZonePx: number; turnGuardMs: number; gapPx: number; sidePx: number; bottomPx: number; alpha: number };
     /** BODY-JELLY-R1 D3 bouncy gummy capsule body parameters. */
     jellyBody: JellyBodyBalance;
   };
@@ -352,7 +350,6 @@ const SPEC: Spec = {
       skins: recordOf(['ginger', 'tuxedo', 'pup', 'capy'], optionalFields(RIG_SKIN_OVERRIDE_SPEC)),
     },
     hazardRig: { designHeight: 'num+', maxLive: 'int0', warnAlpha: 'prob', fairAlphaMax: 'prob', deathHoldMs: 'int0', rock: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' }, fence: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' } },
-    pad: { windowMs: 'int+', tapMaxMs: 'int+', tapMaxMovePx: 'num+', maxGapPx: 'num+', deadZonePx: 'num0', turnGuardMs: 'int0', gapPx: 'num0', sidePx: 'num0', bottomPx: 'num0', alpha: 'prob' },
     jellyBody: {
       minBeads: 'int+', beadsPerCell: 'num+', smoothCells: 'num0', tangentStepCells: 'num+',
       baseRadiusFrac: 'num+', outlinePadFrac: 'num+', taperStartT: 'prob', taperAmount: 'prob',

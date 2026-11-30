@@ -4,7 +4,7 @@ import type { Session } from '../../session';
 import { CapyHead } from '../art/capyHead';
 import { SnakeRig } from '../art/snakeRig';
 import { HazardRigLayer } from '../art/hazardRig';
-import { isDebug, isPadProto } from '../flow/debugFlag';
+import { isDebug } from '../flow/debugFlag';
 import { isRiggedSkin, shouldUseSkinRig } from '../art/snakeRigModel';
 import { activeSkin, SKIN_EFFECTS } from '../art/skins';
 import { BOARD, cellPx } from '../layout';
@@ -72,9 +72,7 @@ export class GameScene extends Phaser.Scene {
   private useHazardRig = false;
   private fpsText: Phaser.GameObjects.Text | null = null; // ?debug=1 only: FPS + live hazard rig count
   private fpsAt = 0;
-  private deathHit = false;
-  /** PAD-R1 `?pad=1` swipe-pad + double-tap prototype. */
-  readonly padMode = typeof window !== 'undefined' && isPadProto(window.location?.search ?? ''); // ANIM-HAZ-RIG-R8 the last death played a rock/fence hit animation
+  private deathHit = false; // ANIM-HAZ-RIG-R8 the last death played a rock/fence hit animation
   private bg?: Phaser.GameObjects.Image;
 
   constructor() { super('Game'); }
@@ -130,17 +128,7 @@ export class GameScene extends Phaser.Scene {
     this.apply(flowStart(this.flow, this.balance));
     const zone = this.add.zone(BOARD.x, BOARD.y, BOARD.size, BOARD.size).setOrigin(0).setInteractive();
     bindKeyboard(this, () => bridgeOf(this)?.overlays.isModalOpen() ?? false);
-    if (this.padMode) {
-      // PAD-R1 prototype: full-width swipe pad under the board (above the gesture bar); double-tap halves fire skills (PAD-R2).
-      const P = this.balance.ui.pad, top = BOARD.y + BOARD.size + P.gapPx, h = this.scale.height - top - P.bottomPx;
-      const padZone = this.add.zone(P.sidePx, top, this.scale.width - 2 * P.sidePx, h).setOrigin(0).setInteractive().setName('swipe-pad');
-      const g = this.add.graphics().setName('swipe-pad-visual').setDepth(-1);
-      const r = Math.min(24, h / 4);
-      g.fillStyle(0xffffff, P.alpha).fillRoundedRect(P.sidePx, top, this.scale.width - 2 * P.sidePx, h, r);
-      g.lineStyle(2, 0xffffff, P.alpha * 2.5).strokeRoundedRect(P.sidePx, top, this.scale.width - 2 * P.sidePx, h, r);
-      g.lineStyle(2, 0xffffff, P.alpha * 2).lineBetween(this.scale.width / 2, top + 12, this.scale.width / 2, top + h - 12);
-      bindSwipe(this, zone, { extraZones: [padZone], onDoubleTap: slot => this.events.emit('pad-skill', slot) });
-    } else bindSwipe(this, zone);
+    bindSwipe(this, zone);
     const pause = (): void => { this.apply(flowPause(this.flow)); };
     const hidden = (): void => { pause(); this.session.hidden(); }; // MEC-008-R7 provisional carry
     this.game.events.on(Phaser.Core.Events.BLUR, pause);

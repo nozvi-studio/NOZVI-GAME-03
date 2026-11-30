@@ -73,12 +73,6 @@ export class HudScene extends Phaser.Scene {
     this.top = new HudTop(this, d3l, () => this.gameScene.apply(flowTogglePause(this.gameScene.flow, this.balance)));
     this.bottom = new BottomGroup(this, d3l); this.bottom.setTouch(this.touch, reduceMotion());
     this.skills = new SkillButtons(this, d3l, slot => this.useSkill(slot), this.balance, slot => this.skillDenied(slot));
-    if (this.gameScene.padMode) { // PAD-R1/R2 prototype: buttons are indicators; double-tap halves fire them
-      this.skills.setTapEnabled(false);
-      const padSkill = (slot: 0 | 1): void => this.skills.trigger(slot);
-      this.gameScene.events.on('pad-skill', padSkill);
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.gameScene.events.off('pad-skill', padSkill));
-    }
     this.createDebugButtons(); // created before the banner layer and overlays so those sit above them
     this.dpadOn = save.settings.dpad;
     this.pad = createDpad(this, this.dpadKeys(), d => this.gameScene.turn(d.x, d.y)); // MEC-001-R2: a turn during the countdown counts
