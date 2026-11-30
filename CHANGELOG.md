@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(plan): HUD-TOP / HUD-SKILL implementation plan (`docs/superpowers/plans/2026-11-30-hud-topbar-skillrow.md`).
 - docs(design): skills move to a row above the board with a centre-out energy bar and double-tap halves (HUD-SKILL-R1..R8, owner-approved); mockup `docs/design/mockups/d4/hud-skillrow-top.html` (agy); superseded bottom proposals A (agy) / B (Claude) kept for reference.
 - docs(design): merged in-run top bar design (HUD-TOP-R1..R13, owner-approved) with agy mockup `docs/design/mockups/d4/hud-topbar-merge.html`; STATUS refreshed.
 - revert: removed the `?pad=1` swipe-pad/double-tap prototype and the HUD panel review doc (owner, 2026-11-30; HUD restructure paused). The HUD brief `docs/design/hud-redesign-brief.md` is kept.
