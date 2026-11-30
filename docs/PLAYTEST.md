@@ -5,6 +5,12 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1.
 
+## 2026-11-30 — HUD-TOP / HUD-SKILL headless QA record (lead; owner device check pending)
+- Branch `feat/hud-topbar-skillrow`. Captured with `tools/qa/shot.mjs` into `tmp/qa/hud-top/` at 360x640 and 360x780 (DPR 2), `?debug=1&level=10|11`, Enter to start, debug `+1` for a level-up.
+- Seen and OK: top row Pause | `LV n` cap + mango progress (`0/7` on a dark scrim) | fixed Score; challenge level gold cap with star; level-up "full" frame then `↑ Level 11!` gold message in the bar; skill row above the board with locked sockets, NEW tag + gold rim on a new slot, hollow cost chip at 0 energy, centre `⚡ 0` chip; board 340 px at both sizes, group shifted down 70 px at 780; empty bottom area with the steer hint only.
+- Open issues (minor, for owner eye-check): the first-input finger glyph swings into the "Swipe to steer!" text (pre-existing `hintPlacement` gap vs swing); the score digit is left-aligned in the fixed 84 px pill; the cost chip hangs below the tile and touches the board frame; an unaffordable skill icon on the 48 px tile is small and dim; at 780 the top bar sits 70 px lower (HUD-SKILL-R8 choice).
+- Not captured / not verified headless: double-tap firing a skill (needs a save with skills + energy; unit-tested in tests/game/doubleTap.test.ts and hud.test.ts), taps on D-pad keys / Pause not counting as double-taps, biome-change and checkpoint bar messages, L30 MAX, D-pad ON layout, browser console errors (shot.mjs has no console hook). The snake dies within ~1 s in these runs, so later bar messages were not reached.
+
 ## 2026-11-22 — P4a skins (MEC-011) headless QA record (owner eye-check pending)
 - Branch `feat/p4a-skins`. Full suite: 1897 passed (20 skipped, 12 todo), typecheck clean.
 - Captured with `tools/qa/shot.mjs` into `tmp/qa/p4a/`:
