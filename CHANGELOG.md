@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(art): rock and fence (timed and fixed terrain) now warn with the rig `warn` clip only; the procedural MOT-4 ring/dash/"!" telegraph is no longer drawn for them while the rig layer is active (`balance.ui.hazardRig.warnAlpha`, owner 2026-11-30).
 - feat(art): Rigby2D rock (Spiky Puff) and fence (Blocky Jellies) hazards on the board: warn preview under the MOT-4 telegraph, land/rise, phased idle, crumble time-scaled to `hazard.crumbleMs` (alpha <= 0.70), directional `break_<side>` on Shield; fixed terrain idles on frozen frames with blank fence cubes; live rigs capped by `balance.ui.hazardRig.maxLive`; ART-005 amended (§11, ANIM-HAZ-RIG-R1..R7).
 - feat(art): Pup and Capybara now use their Rigby2D animated heads (idle/eat/dead/poke/celebrate/denied) in gameplay and on meta screens; ginger and tuxedo rigs refreshed from the animation lab; per-skin timings in `balance.ui.snakeRig.skins` (ANIM-PUP-R1..R4, ANIM-CAPY-R1..R4).
 - docs(gdd): sync §3, §3b, §4, §8.1, §8.3, §10.1 and §10.3 with the implemented D4 + Mystic UI (Home = PLAY only, Game Over card, Results/Loadout/Characters/Settings/HUD layout, keyboard map); marble machine marked as not built (P4b).
