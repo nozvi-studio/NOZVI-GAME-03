@@ -119,7 +119,7 @@
         "capy": {"idleMs":3800,"eatMs":1300,"deadMs":1600,"pokeMs":640,"celebrateMs":1000,"deniedMs":600}
       }
     }
-    , "hazardRig": {"designHeight":200,"maxLive":24,"warnAlpha":1,"fairAlphaMax":0.7
+    , "hazardRig": {"designHeight":200,"maxLive":289,"warnAlpha":1,"fairAlphaMax":0.7
       , "rock": {"warnMs":1000,"landStartMs":167,"landMs":1470,"idleMs":3600,"crumbleMs":2200,"breakMs":1500}
       , "fence": {"warnMs":1000,"landStartMs":100,"landMs":900,"idleMs":4000,"crumbleMs":1600,"breakMs":1350}
     }

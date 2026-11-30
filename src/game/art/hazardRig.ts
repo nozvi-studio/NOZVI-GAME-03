@@ -92,6 +92,9 @@ export class HazardRigLayer {
     if (kind) this.breaks.push({ kind, x, y, side: breakSide(dir), startMs: nowMs });
   }
 
+  /** Number of rigs shown this frame (debug FPS readout). */
+  get liveCount(): number { return this.pool.size; }
+
   reset(): void {
     this.breaks = [];
     this.kindAt.clear();
@@ -103,7 +106,7 @@ export class HazardRigLayer {
   poses(snapshot: SimSnapshot): HazardRigPose[] {
     const b = this.balance, now = snapshot.timeMs;
     this.breaks = this.breaks.filter(k => now - k.startMs < b.ui.hazardRig[k.kind].breakMs);
-    const all = [...breakPoses(this.breaks, now, b), ...timedHazardPoses(snapshot.hazards, b), ...fixedTerrainPoses(snapshot.fixedTerrain.cells, b)];
+    const all = [...breakPoses(this.breaks, now, b), ...timedHazardPoses(snapshot.hazards, b), ...fixedTerrainPoses(snapshot.fixedTerrain.cells, b, now)];
     return allocateLive(all, b.ui.hazardRig.maxLive, b);
   }
 

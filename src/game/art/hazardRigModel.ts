@@ -90,8 +90,8 @@ export function timedHazardPoses(hazards: readonly HazardView[], b: Balance): Ha
   return out;
 }
 
-/** ANIM-HAZ-RIG-R6 MEC-019 fixed terrain: rig warn clip, frozen idle frames, animated crumble. */
-export function fixedTerrainPoses(cells: readonly FixedTerrainCell[], b: Balance): HazardRigPose[] {
+/** ANIM-HAZ-RIG-R6 MEC-019 fixed terrain: rig warn clip, idle looped from sim time `nowMs` with a per-cell phase (owner 2026-11-30), crumble. */
+export function fixedTerrainPoses(cells: readonly FixedTerrainCell[], b: Balance, nowMs: number): HazardRigPose[] {
   const out: HazardRigPose[] = [];
   for (const c of cells) {
     const kind: HazardRigKind = c.kind === 'R' ? 'rock' : 'fence', key = `f:${c.x},${c.y}`, face: FenceFace | null = kind === 'fence' ? 'none' : null;
@@ -102,7 +102,7 @@ export function fixedTerrainPoses(cells: readonly FixedTerrainCell[], b: Balance
     }
     if (c.state === 'crumble') { out.push(crumblePose(key, kind, c.x, c.y, b.hazard.crumbleMs - c.leftMs, b, face)); continue; }
     const idleMs = b.ui.hazardRig[kind].idleMs;
-    out.push({ key, kind, x: c.x, y: c.y, anim: 'idle', timeSec: cellPhaseMs(c.x, c.y, idleMs) / 1000, alpha: 1, priority: 2, face, animated: false });
+    out.push({ key, kind, x: c.x, y: c.y, anim: 'idle', timeSec: idleTimeSec(c.x, c.y, nowMs, idleMs), alpha: 1, priority: 2, face, animated: true });
   }
   return out;
 }

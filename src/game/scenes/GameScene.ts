@@ -4,6 +4,7 @@ import type { Session } from '../../session';
 import { CapyHead } from '../art/capyHead';
 import { SnakeRig } from '../art/snakeRig';
 import { HazardRigLayer } from '../art/hazardRig';
+import { isDebug } from '../flow/debugFlag';
 import { isRiggedSkin, shouldUseSkinRig } from '../art/snakeRigModel';
 import { activeSkin, SKIN_EFFECTS } from '../art/skins';
 import { BOARD, cellPx } from '../layout';
@@ -69,6 +70,8 @@ export class GameScene extends Phaser.Scene {
   private useSnakeRig = false;
   private hazardRig: HazardRigLayer | null = null; // ANIM-HAZ-RIG-R1
   private useHazardRig = false;
+  private fpsText: Phaser.GameObjects.Text | null = null; // ?debug=1 only: FPS + live hazard rig count
+  private fpsAt = 0;
   private bg?: Phaser.GameObjects.Image;
 
   constructor() { super('Game'); }
@@ -115,6 +118,9 @@ export class GameScene extends Phaser.Scene {
     this.capy = new CapyHead(this, this.board, this.layers.snake, this.balance.ui.capy, cellPx(this.balance), this.reduced, this.time.now);
     this.snakeRig = null; this.useSnakeRig = false;
     this.hazardRig = null; this.useHazardRig = false;
+    this.fpsText = typeof window !== 'undefined' && isDebug(window.location?.search ?? '')
+      ? this.add.text(BOARD.x + 4, BOARD.y + 4, '', { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff', backgroundColor: '#000000aa' }).setDepth(10000).setName('debug-fps')
+      : null;
     this.syncHeadMode();
     this.flow = createFlow();
     // P1 scene flow: the session run already exists (Home/Loadout/Results); Game opens on the P0 countdown.
@@ -213,6 +219,10 @@ export class GameScene extends Phaser.Scene {
     this.beats.play(telegraphEdges(this.prev, snapshot)); this.prev = snapshot;
     this.handleEvents(events, snapshot, time);
     this.derive(snapshot, events, dt);
+    if (this.fpsText && time - this.fpsAt >= 500) {
+      this.fpsAt = time;
+      this.fpsText.setText(`${Math.round(this.game.loop.actualFps)} fps · ${this.useHazardRig ? this.hazardRig?.liveCount ?? 0 : 0} rigs`);
+    }
     this.events.emit('sim-events', events);
     if (snapshot.status === 'over' && this.flow.status !== 'over') {
       flowOver(this.flow);
