@@ -1,6 +1,6 @@
 # In-run HUD: merged top bar (HUD-TOP) — design
 
-- **Status:** Approved by owner 2026-11-30 (agy proposal, variant `g`). Top bar part is presentation only. Amendment HUD-SKILL-R1..R8 (skill row above the board, double-tap halves) is an owner-approved control change.
+- **Status:** Implemented (pending owner device check). Approved by owner 2026-11-30 (agy proposal, variant `g`). Top bar part is presentation only. Amendment HUD-SKILL-R1..R8 (skill row above the board, double-tap halves) is an owner-approved control change.
 - **Mockup (source of truth for look):** `docs/design/mockups/d4/hud-topbar-merge.html` (frames a–g + live level-up loop). Variant **g** ("LV 11" cap flush in the bar) is the chosen badge; variant b is rejected.
 - **Background:** `docs/design/hud-redesign-brief.md` (inventory, owner problems). Controls (swipe, skill buttons, D-pad setting) are **out of scope** (owner 2026-11-30: the `?pad=1` prototype did not improve the UI; controls are parked).
 - **Code today:** layout `src/game/hud/d3HudLayout.ts`, top bar `hud/HudTop.ts`, banner strip `hud/banners.ts` + `hud/BannerLayer.ts`, bottom group `hud/BottomGroup.ts`, skills `hud/SkillButtons.ts`, HUD model `hud/hudModel.ts`.
@@ -35,7 +35,7 @@ One top row `[Pause] [merged level/progress bar] [Score]`; the banner band and t
 Supersedes the bottom skill buttons + energy bar. DECISIONS 2026-11-30 "Skills move above the board".
 - **HUD-SKILL-R1 Row.** Between the top bar and the board: slot 1 icon tile left, slot 2 right (48 px tiles, cost chip), energy bar between them with the energy number in a centre chip. Row height 48 px; the board moves down by the row (340×340 kept at 640 and 780). The bottom area holds only the steer hint and, if enabled, the D-pad.
 - **HUD-SKILL-R2 Centre-out energy.** The bar fills from the centre outward; each half = `min(1, energy / cost of that side's skill)`. Energy pool rule unchanged (MEC-006, max 100); the cap is display-only.
-- **HUD-SKILL-R3 Ready / not ready.** A full half lights its tile (bright icon, cyan rim, solid cost chip); otherwise dim icon, dashed cost chip, grey. Never colour alone.
+- **HUD-SKILL-R3 Ready / not ready.** A full half lights its tile (bright icon, cyan rim, solid cost chip); otherwise dim icon, hollow (outline) cost chip, grey. Never colour alone.
 - **HUD-SKILL-R4 Firing.** Double-tap on the left / right half of the play area (board + area below the board; excluding Pause, the top rows and D-pad keys) fires slot 1 / slot 2. A touch that moves more than the tap slop (~12 px, balance config) is a swipe and never counts as a tap; double-tap window ~280 ms (balance config). Tapping a tile also fires (fallback). Keys J/Q, K/E unchanged. Rejected casts keep today's "nope" feedback on the tile. **GDD §3 control change, owner-approved.**
 - **HUD-SKILL-R5 One skill.** Layout fixed: the empty side shows a faint locked socket with its unlock level (`L6`); only the equipped half fills; double-tap on either side fires the single skill.
 - **HUD-SKILL-R6 No skill.** L1: the row is hidden but its space is kept (no board jump). From L2 (orbs exist): bar + two locked sockets.

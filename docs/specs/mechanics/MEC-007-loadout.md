@@ -53,9 +53,9 @@
 ## 5. Edge cases
 1. First ever run (best level 1): no loadout screen; no skill buttons; `[null, null]`.
 2. Best level 3–5: one slot, Slow-mo is the only unlocked skill; the screen still shows (to teach it), with slot 1 = Slow-mo pre-filled; "Go!" is one tap.
-3. First run reaches level 3: `skillUnlocked {skill: 'slowmo', slot: 0}` mid-run; the left button appears and the tooltip shows.
+3. First run reaches level 3: `skillUnlocked {skill: 'slowmo', slot: 0}` mid-run; the left tile appears with a NEW tag and a bar message.
 4. Run with `[slowmo, null]` reaches level 6 for the first time: `slotUnlocked {slot: 1}`, then `skillUnlocked {skill: 'tailSnip', slot: 1}`.
-5. Run with `[slowmo, tailSnip]` reaches level 11 for the first time: `skillUnlocked {skill: 'shield', slot: null}`; the tooltip says it can be picked next run.
+5. Run with `[slowmo, tailSnip]` reaches level 11 for the first time: `skillUnlocked {skill: 'shield', slot: null}`; the bar message says it can be picked next run.
 6. A checkpoint start at L4 (best ≥ 10): no mid-run unlock until the run passes the saved best level.
 7. Saved `["shield", "shield"]` → `[shield, <first other unlocked>]`.
 8. Saved `["mangoRain", "slowmo"]` but best level is 12 (save edited or reset): Mango Rain is locked → step 2 gives `[null, slowmo]`, step 5 fills slot 1 → `[tailSnip, slowmo]` (the kept skill stays in its slot).
@@ -90,7 +90,7 @@ sanitizeLoadout(saved: unknown, bestLevel: number, table: UnlockTable): Loadout;
 ## 8. Feedback in P1 (greybox only)
 - New `LoadoutScene`: title, 1–2 slot boxes on top (active slot outlined), 2×2 grid of skill cards, big "Go!" button bottom, small "Back" top left. Flat greybox rectangles and text; no art.
 - Card states: picked (thick outline + slot number), unlocked (normal), locked (grey + lock glyph + "Reach L{n}"; not color only).
-- In-game buttons: left/right bottom corners, as MEC-006 §8.
+- In-game tiles: skill row above the board, as MEC-006 §8. A newly unlocked skill shows a NEW tag on its tile (slot 2: top-left of the tile, since top-right would leave the canvas) plus a bar message; the unlock tooltip bubble was removed (HUD-SKILL-R5, HUD-TOP-R10). Double-tap on a board half casts that slot (HUD-SKILL-R4).
 - Text keys: `loadout.title` ("Pick your skills"), `loadout.go` ("Go!"), `loadout.back`, `loadout.slot1`, `loadout.slot2`, `loadout.locked` ("Reach L{level}"), `banner.skillNew` ("New skill: {skill}"), `tip.skillUnlocked.next` ("{skill} unlocked! Pick it before your next run"), `tip.slotUnlocked` ("Second skill slot unlocked!").
 - Sounds: `uiTap` on card/slot tap, `uiGo` on confirm, `unlock` jingle on `skillUnlocked`.
 - P3b-3 restyle: see docs/superpowers/plans/2026-11-07-p3b-3-menus.md (copy and layout only; rules unchanged).

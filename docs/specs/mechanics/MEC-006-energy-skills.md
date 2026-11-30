@@ -118,11 +118,11 @@ interface Sim { /* P0 API */ useSkill(slot: 0 | 1): void; }
 
 ## 8. Feedback in P1 (greybox only)
 - Orb: cyan circle with outline; blinks (shape on/off, not color only) when `leftMs ≤ 2000`. Rain mango: normal mango shape with a small droplet mark; blinks the same way.
-- Energy bar in the HUD under the level bar, number `energy/100`. Skill buttons: icon letter + cost; glow when affordable; grey when not; ring of remaining time while active.
+- Energy is shown in the skill row (HUD-SKILL-R1..R3): a centre-out energy bar between the two tiles, split into halves, display-only cap. Tiles: icon + cost chip (filled when affordable, hollow when not); lit rim when ready; grey when not; remaining-time ring while active. Casting: tap a tile or double-tap a board half (HUD-SKILL-R4; `ui.doubleTap` {windowMs 280, tapMaxMs 200, tapMaxMovePx 12, maxGapPx 48, deadZonePx 0, turnGuardMs 150}). MOT-4-R10 low/full energy cue plays on the energy chip bolt.
 - Snip wall: rock tile with a tail-stripe mark. Slow-mo: blue board tint. Shield: outline ring on the head.
 - Text keys: `hud.energy`, `skill.slowmo.name`, `skill.tailSnip.name`, `skill.shield.name`, `skill.mangoRain.name`, `skill.reject.energy` ("Need {cost} energy"), `skill.reject.active` ("Already on!"), `skill.reject.noTarget` ("Too short to snip"), `tip.orb.first` ("Energy orb! Fuel for skills"), `death.snipWall`.
 - Sounds (synth): `orb` soft zap; `skillSlowmo`, `skillSnip`, `skillShield`, `skillRain` one cast tone each; `shieldBreak` crack; `nope` short low buzz. Haptics: orb 8 ms, cast 20 ms (GDD §10.4).
-- "Nope": on `skillRejected` with reason `active | energy | noTarget`, the button shakes 200 ms and plays `nope`; reason `empty` gives no feedback (no button is drawn for an empty slot). The orb tooltip shows once, on the first `orbSpawned` when the saved best level was < 2.
+- "Nope": on `skillRejected` with reason `active | energy | noTarget`, the tile shakes 200 ms and plays `nope`; reason `empty` gives no feedback (no button is drawn for an empty slot). The orb tooltip shows once, on the first `orbSpawned` when the saved best level was < 2.
 
 ## 9. Tuning
 | Key | Value | Source |
