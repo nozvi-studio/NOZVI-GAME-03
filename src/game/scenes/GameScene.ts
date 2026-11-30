@@ -72,6 +72,7 @@ export class GameScene extends Phaser.Scene {
   private useHazardRig = false;
   private fpsText: Phaser.GameObjects.Text | null = null; // ?debug=1 only: FPS + live hazard rig count
   private fpsAt = 0;
+  private deathHit = false; // ANIM-HAZ-RIG-R8 the last death played a rock/fence hit animation
   private bg?: Phaser.GameObjects.Image;
 
   constructor() { super('Game'); }
@@ -167,6 +168,7 @@ export class GameScene extends Phaser.Scene {
     this.capy.reset(this.time.now);
     this.snakeRig?.reset();
     this.hazardRig?.reset();
+    this.deathHit = false;
     this.clock = createClock();
     this.tweens.killTweensOf(this.board);
     this.board.setPosition(BOARD.x, BOARD.y);
@@ -243,7 +245,12 @@ export class GameScene extends Phaser.Scene {
           break;
         }
         case 'rotted': this.mangoBornAt = this.time.now; this.effects.clearSparkles(); break;
-        case 'died': this.capy.die(this.time.now); this.snakeRig?.play('dead'); break;
+        case 'died':
+          this.capy.die(this.time.now); this.snakeRig?.play('dead');
+          // ANIM-HAZ-RIG-R8 timed rock/fence die as 'rock'/'fence', fixed terrain as 'terrain'; the layer checks the hit cell really is a rig.
+          this.deathHit = this.useHazardRig && (event.cause === 'rock' || event.cause === 'fence' || event.cause === 'terrain')
+            && (this.hazardRig?.onDeathHit(event.x, event.y, snapshot.dir, this.time.now) ?? false);
+          break;
         case 'shieldBroke': if (this.useHazardRig) this.hazardRig?.onShieldBroke(event.x, event.y, snapshot.dir, snapshot.timeMs); break; // ANIM-HAZ-RIG-R4
       }
     }
@@ -318,6 +325,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   // ANIM-HAZ-RIG-R1 Rigby2D rock/fence on WebGL with both rigs loaded and Reduce Motion off; otherwise procedural art.
+  /** ANIM-HAZ-RIG-R8 Game Over card delay so the rock/fence hit animation plays first. */
+  hazardDeathHoldMs(): number {
+    return this.deathHit ? this.balance.ui.hazardRig.deathHoldMs : 0;
+  }
+
   private syncHazardRig(): void {
     const want = HazardRigLayer.isWebGL(this) && !this.reduced && HazardRigLayer.isLoaded(this);
     if (want && !this.hazardRig) this.hazardRig = new HazardRigLayer(this, this.board, this.layers.hazards, this.balance);
@@ -343,7 +355,7 @@ export class GameScene extends Phaser.Scene {
     drawTerrains(this.layers.terrain, snapshot.terrains, cell, this.look, this.balance, this.reduced, this.tel);
     drawFixedTerrain(this.layers.hazards, snapshot.fixedTerrain, cell, this.look, this.balance, this.reduced, this.tel, this.useHazardRig);
     drawHazards(this.layers.hazards, snapshot.hazards, cell, this.look, this.balance, this.reduced, this.tel, this.useHazardRig);
-    if (this.useHazardRig) this.hazardRig?.sync(snapshot, cell);
+    if (this.useHazardRig) this.hazardRig?.sync(snapshot, cell, this.time.now);
     drawCycles(this.layers.hazards, snapshot, cell, this.tel, this.reduced, this.look);
     drawMovers(this.layers.hazards, snapshot, cell, this.tel, this.reduced, this.look);
     drawBlasts(this.layers.hazards, snapshot, cell, this.tel, this.reduced, this.look);

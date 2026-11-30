@@ -738,3 +738,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 ## 2026-11-30 — Fixed terrain rock/fence idle animated, rig cap lifted for an FPS measurement (owner)
 - **Decision (owner, option 1):** MEC-019 fixed terrain `R`/`F` cells loop the rig `idle` clip (sim-time driven, per-cell phase) instead of a frozen frame; `balance.ui.hazardRig.maxLive` raised from 24 to 289 (17×17 board = no cap) so the owner can measure FPS on device. A `?debug=1` readout (`<fps> fps · <n> rigs`, top-left of the board) was added for that.
 - **Follow-up:** after the device measurement, either keep it, or restore a cap (the 24-cap path, `allocateLive`, is unchanged and freezes the lowest-priority idles).
+
+## 2026-11-30 — Rock/fence hit animation before the Game Over card (owner)
+- **Decision:** a death on a rock/fence rig cell plays that cell's `break_<side>` clip (the rigs' only hit clip) at full alpha, then the Game Over card appears `balance.ui.hazardRig.deathHoldMs` (1800 ms) later than usual (`JuicePlayer` `deathHoldMs` dep). Detection uses the rig cell actually hit (died reports the hit cell or the head before it), because fixed terrain dies with cause `terrain`. Wall/self/other deaths keep the old timing. ANIM-HAZ-RIG-R8.
+- **Note:** the hit rock/fence shatters and is hidden for the rest of that run (the run is over anyway).

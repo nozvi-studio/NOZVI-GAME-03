@@ -55,6 +55,8 @@ export class HazardRigLayer {
   private readonly spare: Slot[] = [];
   private breaks: ActiveBreak[] = [];
   private kindAt = new Map<string, HazardRigKind>();
+  private hidden = new Set<string>(); // ANIM-HAZ-RIG-R8 cells whose rig was replaced by a death-hit break
+  private realNow = 0;
 
   static isWebGL(scene: Phaser.Scene): boolean {
     return typeof Phaser.WEBGL === 'number' && scene.game?.renderer?.type === Phaser.WEBGL;
@@ -95,8 +97,21 @@ export class HazardRigLayer {
   /** Number of rigs shown this frame (debug FPS readout). */
   get liveCount(): number { return this.pool.size; }
 
+  /** ANIM-HAZ-RIG-R8 the snake died on a rock/fence: play its break clip on the real clock. `died` reports either the hit cell or the head before it. */
+  onDeathHit(x: number, y: number, dir: Dir, realNowMs: number): boolean {
+    for (const [cx, cy] of [[x, y], [x + dir.x, y + dir.y]] as const) {
+      const kind = this.kindAt.get(`${cx},${cy}`);
+      if (!kind) continue;
+      this.breaks.push({ kind, x: cx, y: cy, side: breakSide(dir), startMs: realNowMs, clock: 'real', alpha: 1 });
+      this.hidden.add(`${cx},${cy}`);
+      return true;
+    }
+    return false;
+  }
+
   reset(): void {
     this.breaks = [];
+    this.hidden.clear();
     this.kindAt.clear();
     for (const s of this.pool.values()) { s.rig.setVisible(false); this.spare.push(s); }
     this.pool.clear();
@@ -104,14 +119,16 @@ export class HazardRigLayer {
 
   /** Current poses (exposed for tests and QA). */
   poses(snapshot: SimSnapshot): HazardRigPose[] {
-    const b = this.balance, now = snapshot.timeMs;
-    this.breaks = this.breaks.filter(k => now - k.startMs < b.ui.hazardRig[k.kind].breakMs);
-    const all = [...breakPoses(this.breaks, now, b), ...timedHazardPoses(snapshot.hazards, b), ...fixedTerrainPoses(snapshot.fixedTerrain.cells, b, now)];
+    const b = this.balance, now = snapshot.timeMs, real = this.realNow;
+    this.breaks = this.breaks.filter(k => (k.clock === 'real' ? real : now) - k.startMs < b.ui.hazardRig[k.kind].breakMs);
+    const cells = [...timedHazardPoses(snapshot.hazards, b), ...fixedTerrainPoses(snapshot.fixedTerrain.cells, b, now)].filter(p => !this.hidden.has(`${p.x},${p.y}`));
+    const all = [...breakPoses(this.breaks, now, b, real), ...cells];
     return allocateLive(all, b.ui.hazardRig.maxLive, b);
   }
 
   /** ANIM-HAZ-RIG-R2/R7 place and pose every rig for this frame; poses are sim-time driven, so pause and Slow-mo hold. */
-  sync(snapshot: SimSnapshot, cell: number): void {
+  sync(snapshot: SimSnapshot, cell: number, realNowMs = this.realNow): void {
+    this.realNow = realNowMs;
     const poses = this.poses(snapshot), seen = new Set<string>(), scale = cell / this.balance.ui.hazardRig.designHeight;
     this.kindAt.clear();
     for (const p of poses) {
