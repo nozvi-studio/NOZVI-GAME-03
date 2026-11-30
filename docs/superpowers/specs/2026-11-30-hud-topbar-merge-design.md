@@ -1,6 +1,6 @@
 # In-run HUD: merged top bar (HUD-TOP) — design
 
-- **Status:** Approved by owner 2026-11-30 (agy proposal, variant `g`). Presentation only: no game rule, balance or control change.
+- **Status:** Approved by owner 2026-11-30 (agy proposal, variant `g`). Top bar part is presentation only. Amendment HUD-SKILL-R1..R8 (skill row above the board, double-tap halves) is an owner-approved control change.
 - **Mockup (source of truth for look):** `docs/design/mockups/d4/hud-topbar-merge.html` (frames a–g + live level-up loop). Variant **g** ("LV 11" cap flush in the bar) is the chosen badge; variant b is rejected.
 - **Background:** `docs/design/hud-redesign-brief.md` (inventory, owner problems). Controls (swipe, skill buttons, D-pad setting) are **out of scope** (owner 2026-11-30: the `?pad=1` prototype did not improve the UI; controls are parked).
 - **Code today:** layout `src/game/hud/d3HudLayout.ts`, top bar `hud/HudTop.ts`, banner strip `hud/banners.ts` + `hud/BannerLayer.ts`, bottom group `hud/BottomGroup.ts`, skills `hud/SkillButtons.ts`, HUD model `hud/hudModel.ts`.
@@ -29,10 +29,21 @@ One top row `[Pause] [merged level/progress bar] [Score]`; the banner band and t
 
 ### Removed / layout
 - **HUD-TOP-R12 Status chip removed.** The bottom chip (`Warming up N` / `Next checkpoint at L_`) is removed in both D-pad modes. Ramp info stays on the Countdown card; next checkpoint stays in Pause. The steer hint (`Swipe to steer!` + finger) is unchanged.
-- **HUD-TOP-R13 Layout.** The banner band and mango row are removed from `d3HudLayout`. The board is 340×340 on 360×640 and 360×780 (D-pad on or off). Skill buttons stay low in the thumb zone; the freed height is split so there is no large empty gap between the board and the skill row (exact numbers are layout constants, checked on screenshots at 640 and 780).
+- **HUD-TOP-R13 Layout.** The banner band and mango row are removed from `d3HudLayout`. The board is 340×340 on 360×640 and 360×780 (D-pad on or off). Skills and energy live in the skill row above the board (HUD-SKILL-R1, supersedes the bottom group); free height per HUD-SKILL-R8.
+
+### Skill row above the board (amendment, owner-approved 2026-11-30; mockup `docs/design/mockups/d4/hud-skillrow-top.html`)
+Supersedes the bottom skill buttons + energy bar. DECISIONS 2026-11-30 "Skills move above the board".
+- **HUD-SKILL-R1 Row.** Between the top bar and the board: slot 1 icon tile left, slot 2 right (48 px tiles, cost chip), energy bar between them with the energy number in a centre chip. Row height 48 px; the board moves down by the row (340×340 kept at 640 and 780). The bottom area holds only the steer hint and, if enabled, the D-pad.
+- **HUD-SKILL-R2 Centre-out energy.** The bar fills from the centre outward; each half = `min(1, energy / cost of that side's skill)`. Energy pool rule unchanged (MEC-006, max 100); the cap is display-only.
+- **HUD-SKILL-R3 Ready / not ready.** A full half lights its tile (bright icon, cyan rim, solid cost chip); otherwise dim icon, dashed cost chip, grey. Never colour alone.
+- **HUD-SKILL-R4 Firing.** Double-tap on the left / right half of the play area (board + area below the board; excluding Pause, the top rows and D-pad keys) fires slot 1 / slot 2. A touch that moves more than the tap slop (~12 px, balance config) is a swipe and never counts as a tap; double-tap window ~280 ms (balance config). Tapping a tile also fires (fallback). Keys J/Q, K/E unchanged. Rejected casts keep today's "nope" feedback on the tile. **GDD §3 control change, owner-approved.**
+- **HUD-SKILL-R5 One skill.** Layout fixed: the empty side shows a faint locked socket with its unlock level (`L6`); only the equipped half fills; double-tap on either side fires the single skill.
+- **HUD-SKILL-R6 No skill.** L1: the row is hidden but its space is kept (no board jump). From L2 (orbs exist): bar + two locked sockets.
+- **HUD-SKILL-R7 Teach.** First skill unlock: top-bar message `Double-tap ◀ ▶ to use` (HUD-TOP-R8) + NEW tag (HUD-TOP-R10). Active skill countdown ring (HUD-TOP-R11) is drawn around the tile.
+- **HUD-SKILL-R8 Free space.** Lead ruling: on tall screens the free height is not all left below the board; the top-bar + skill-row + board group is shifted down so the board sits closer to the thumb (exact split = layout constant, checked on 640/780 screenshots).
 
 ## 3. Out of scope
-Swipe zone, double-tap / gesture skills, D-pad redesign, Pause/Countdown/Game Over overlays (except keeping the ramp and checkpoint info they already show), board contents.
+Swipe start zone, D-pad redesign, Pause/Countdown/Game Over overlays (except keeping the ramp and checkpoint info they already show), board contents.
 
 ## 4. Docs to update with the implementation
 MEC-001 §length reset and MEC-003 §8 (`Fresh start!` banner → bar sequence), MEC-006/MEC-007 presentation notes (pills → ring, unlock bubble → NEW tag), GDD §10 HUD, `docs/design/hud-redesign-brief.md` status, CODEMAP if files are added/removed.
