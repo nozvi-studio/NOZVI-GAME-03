@@ -14,7 +14,11 @@ export function boardSize(b: Balance, level: number): BoardSize {
 /** GRID-R4 shift from 17-grid authored coordinates (b.board.cols) to the current grid; negative on small grids. Grids are square, so cols is used for both axes. */
 export const startOffset = (b: Balance, board: BoardSize): number => (board.cols - b.board.cols) / 2;
 
-/** State fields that hold no board cells or hold directions ({x,y} unit vectors): s.dir, s.queue (queued turns). */
+/**
+ * State fields that hold no board cells or hold directions ({x,y} unit vectors): s.dir, s.queue (queued turns).
+ * Any new Dir-valued state key must be added here AND to the skip set of the shiftState test (tests/core/boardShift.test.ts),
+ * otherwise a grow would add k to a direction.
+ */
 const SKIP = new Set(['dir', 'queue', 'rng', 'events', 'board']);
 
 /** GRID-R5 add k to every board {x,y} held in the state (walks the state so new families are covered automatically). */

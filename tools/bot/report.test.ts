@@ -1,4 +1,5 @@
 import { it } from 'vitest';
+import { boardSize } from '../../src/core/board';
 import { loadGameBalance } from '../../tests/support/balance';
 import { boardSizeVerdict, median, reachableFreeCells, type BoardSizeResult } from './boardSize';
 import { BOT, PERCENT } from './botConfig';
@@ -17,16 +18,15 @@ const clearRate = (rs: readonly LevelResult[], from: number, to: number) => {
 
 it.skipIf(import.meta.env.MODE !== 'bot')('MEC-004-R19 bot report L1-30', () => {
   const b = loadGameBalance(), results: LevelResult[] = [], samples = new Map<number, number[]>();
-  const boardCells = b.board.cols * b.board.rows;
   for (let l = BOT.levels.from; l <= BOT.levels.to; l++) for (let seed = 1; seed <= BOT.seeds; seed++) {
     const keep = (BOARD_LEVELS as readonly number[]).includes(l);
-    results.push(runLevel(b, l, seed, keep ? s => { (samples.get(l) ?? samples.set(l, []).get(l)!).push(reachableFreeCells(s, b)); } : undefined));
+    results.push(runLevel(b, l, seed, keep ? s => { (samples.get(l) ?? samples.set(l, []).get(l)!).push(reachableFreeCells(s)); } : undefined));
   }
   const { markdown, warnings } = formatReport(results);
   console.log(markdown); console.log(warnings.join('\n'));
   if (BOARD_LEVELS.some(l => !(samples.get(l)?.length))) { console.log('board-size: skipped, L25/L30 not in range'); return; }
   const res = (l: number): BoardSizeResult => {
-    const m = median(samples.get(l)!);
+    const m = median(samples.get(l)!), g = boardSize(b, l), boardCells = g.cols * g.rows; // GRID-R1 the level's own grid
     return { level: l, medianReachable: m, boardCells, share: m / boardCells, clearRate: clearRate(results, l, l) };
   };
   const r25 = res(25), r30 = res(30);

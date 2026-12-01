@@ -84,15 +84,22 @@ describe('P1 determinism', () => {
     const shipped = parseBalance(structuredClone(shippedJson));   // keeps board.sizeByBiome
     expect(shipped.board.sizeByBiome).toBeDefined();
     const cases: Array<[number, number | null]> = [[1, null], [6, null], [11, null], [16, null], [21, null], [26, null], [5, 6]];
+    const startSizes = new Set<number>();
     for (const [i, [level, skipTo]] of cases.entries()) {
       const seed = 31 + i, inputs = script(seed, T);
       const out = [1, 16, 1000].map(chunk => {
         const sim = detSim(shipped, seed, level);
-        if (skipTo !== null) sim.debugSkipTo(skipTo);   // biome boundary: the grid resizes
+        const cols = sim.snapshot().board.cols;
+        if (skipTo === null) startSizes.add(cols);
+        else {
+          expect(sim.debugSkipTo(skipTo), `L${level} -> L${skipTo}`).toBe(true);   // biome boundary: the grid resizes
+          expect(sim.snapshot().board.cols, `L${level} -> L${skipTo} grid`).not.toBe(cols);
+        }
         play(sim, inputs, 0, T, chunk);
         return stateJson(sim);
       });
       expect(new Set(out).size).toBe(1);
     }
+    expect(startSizes.size).toBeGreaterThan(1);   // the six start levels really ran on different grids
   });
 });

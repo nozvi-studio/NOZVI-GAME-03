@@ -26,6 +26,10 @@ describe('GRID-R1 board size per biome', () => {
   ])('GRID-R1 rejects sizeByBiome %j (%s)', sizes => {
     expect(() => parseBalance(withSizes(sizes))).toThrow(/sizeByBiome/);
   });
+  it('GRID-R1 GRID-R4 rejects sizeByBiome whose parity differs from board.cols (startOffset must be an integer)', () => {
+    const even = { ...raw, board: { ...raw.board, cols: 18, rows: 18, sizeByBiome: [11, 13, 13, 15, 15, 17] } };
+    expect(() => parseBalance(even)).toThrow(/sizeByBiome.*parity/);
+  });
 });
 
 describe('GRID-R4 start position per grid', () => {

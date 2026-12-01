@@ -433,13 +433,15 @@ export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[]
     for (const part of family.maxActiveKey.split('.')) value = isObj(value) && Object.hasOwn(value, part) ? value[part] : undefined;
     check(value, 'int+', family.maxActiveKey);
   }
-  // GRID-R1 optional grid per biome: one odd size 9..21 per biome, never shrinking.
+  // GRID-R1 optional grid per biome: one odd size 9..21 per biome, never shrinking, same parity as board.cols.
   const sizes = (json as { board?: { sizeByBiome?: unknown } }).board?.sizeByBiome;
   if (sizes !== undefined) {
     const biomes = Math.ceil(b.level.maxLevel / b.level.perBiome);
     const ok = Array.isArray(sizes) && sizes.length === biomes
       && sizes.every((n, i) => Number.isInteger(n) && n % 2 === 1 && n >= 9 && n <= 21 && (i === 0 || n >= (sizes[i - 1] as number)));
     if (!ok) fail('board.sizeByBiome', `must list ${biomes} odd sizes 9..21 that never shrink`);
+    // GRID-R4 startOffset = (size - board.cols) / 2 must be a whole number of cells
+    if ((sizes as number[]).some(n => (n - b.board.cols) % 2 !== 0)) fail('board.sizeByBiome', `parity must match board.cols (${b.board.cols})`);
     b.board.sizeByBiome = [...(sizes as number[])];
   }
   if (b.speed.minMs > b.speed.startMs) fail('speed.minMs', 'must be ≤ speed.startMs');

@@ -2,7 +2,10 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
-- docs: S1 grid per biome: MEC-003-R7.2, MEC-019-R9.1, GDD 5.1/7, CODEMAP, PLAYTEST QA record, DECISIONS, STATUS.
+- fix(game): S1 review: GameScene syncs look + grid before the frame's fx, so a biome-change frame spawns old-grid events (moved by k via `toGrid`) and derived new-grid fx (mango puff, golden sparkle, landedAt) at the right px; live skin fx shift by +k at a grow (`shiftSkinFx`) (GRID-R3, GRID-R6).
+- fix(core,bot): `parseBalance` rejects `board.sizeByBiome` with a parity different from `board.cols`; bot `reachableFreeCells` / board-size report read the level grid; grid guard also scans tools/bot (GRID-R1, GRID-R2, GRID-R4).
+- test: GRID-R7 smoke asserts the skip and the resize really happened; GRID-R2 terrain test checks no tile is cropped on any level grid in all four variants; comments on `SKIP` and `Effects.setCell`.
+- docs: S1 grid per biome: MEC-003-R7.2, MEC-019-R9.1, GDD §7 board row, CODEMAP, PLAYTEST QA record, DECISIONS, STATUS.
 - feat(game): board zooms out over ui.board.resizeMs when the grid grows, live effects rebased, single ground rebuild per biome change (GRID-R6)
 - feat(game): the board draws on the snapshot grid: `cellPx(cols)`, `GameScene.onGrid` rebuilds ground/frame/shadow/clip and sets the cell px of effects, steer chevron and capy head; juice visuals keep the grid their event was emitted on (`inputGrids`, sparks carry `cols`) (GRID-R3).
 - test: GRID-R7 determinism smoke across all six per-biome grids and a biome-boundary resize; unused fixedGrid17 helper removed.

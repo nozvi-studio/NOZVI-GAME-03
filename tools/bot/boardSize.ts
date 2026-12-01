@@ -1,4 +1,3 @@
-import type { Balance } from '../../src/core/balance';
 import { cellBfsWall } from '../../src/core/cells';
 import { reachable } from '../../src/core/grid';
 import type { SimState } from '../../src/core/types';
@@ -12,9 +11,9 @@ const MIDDLE_PAIR = 2;
 
 export interface BoardSizeResult { level: number; medianReachable: number; boardCells: number; share: number; clearRate: number }
 
-// MEC-004-R20 BFS-reachable cells from the head, excluding the head and walls.
-export function reachableFreeCells(s: SimState, b: Balance): number {
-  const reach = reachable(b.board.cols, b.board.rows, s.snake[0]!, (x, y) => cellBfsWall(s, x, y));
+// MEC-004-R20 BFS-reachable cells from the head, excluding the head and walls; GRID-R2 on the state's own grid.
+export function reachableFreeCells(s: SimState): number {
+  const reach = reachable(s.board.cols, s.board.rows, s.snake[0]!, (x, y) => cellBfsWall(s, x, y));
   return reach.size - 1;
 }
 
