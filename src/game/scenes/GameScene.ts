@@ -8,7 +8,7 @@ import { isDebug } from '../flow/debugFlag';
 import { isRiggedSkin, shouldUseSkinRig } from '../art/snakeRigModel';
 import { activeSkin, SKIN_EFFECTS } from '../art/skins';
 import { BOARD, cellPx } from '../layout';
-import { resizeView } from '../render/resizeView';
+import { resizeView, BoardPlacement } from '../render/resizeView';
 import { clockStep, createClock } from '../flow/clock';
 import { createFlow, flowKey, flowOver, flowPause, flowStart, flowTick, flowTurn, type FlowEffect, type FlowState } from '../flow/runFlow';
 import { bindKeyboard } from '../input/keyboard';
@@ -64,7 +64,8 @@ export class GameScene extends Phaser.Scene {
   private cols!: number;
   /** GRID-R6 running zoom tween and the board offset it contributes. */
   private zoomTween: Phaser.Tweens.Tween | null = null;
-  private zoomOff = 0;
+  private place = new BoardPlacement();
+  private shakeTween: Phaser.Tweens.TweenChain | null = null;
   private boardClip!: Phaser.GameObjects.Graphics;
   private layers!: Record<'ground' | 'skinFx' | 'terrain' | 'hazards' | 'mango' | 'skills' | 'snake' | 'overlay' | 'effects', Phaser.GameObjects.Graphics>;
   private effects!: Effects;
@@ -99,7 +100,7 @@ export class GameScene extends Phaser.Scene {
     this.prev = null; this.beats = new HitBeats(motionFor(this), this.balance.motion); this.tel = telegraphCtx(this.balance, key => this.beats.scale(key));
     this.look = boardLook(1);
     this.cols = this.snapshot()?.board.cols ?? this.balance.board.cols; // GRID-R3 first grid; draw() follows the snapshot after this
-    this.zoomTween = null; this.zoomOff = 0;
+    this.zoomTween = null; this.shakeTween = null; this.place = new BoardPlacement();
     const cell = cellPx(this.cols);
     this.setBackground(this.look.biome);
     this.border = this.add.graphics().setName('board-border').setPosition(BOARD.x, BOARD.y);
@@ -181,8 +182,8 @@ export class GameScene extends Phaser.Scene {
     this.deathHit = false;
     this.clock = createClock();
     this.tweens.killTweensOf(this.board);
-    this.zoomTween?.stop(); this.zoomTween = null; this.zoomOff = 0;
-    this.board.setScale(1).setPosition(BOARD.x, BOARD.y);
+    this.zoomTween?.stop(); this.zoomTween = null; this.shakeTween?.stop(); this.shakeTween = null; this.place = new BoardPlacement();
+    this.board.setScale(1); this.placeBoard();
   }
 
   trailPoint(x: number, y: number): void {
@@ -303,10 +304,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   private shake(px: number, ms: number): void {
-    this.tweens.killTweensOf(this.board);
-    const k = [-1, 0.83, -0.5, 0.33, 0], dur = ms / k.length;
-    this.tweens.chain({ targets: this.board, tweens: k.map((f, i) => ({
-      x: BOARD.x + f * px, y: BOARD.y + (i % 2 ? -1 : 1) * px / 3 * Math.abs(f), duration: dur })) });
+    // GRID-R6 shake writes only the shake part of the placement, so a running zoom composes with it
+    this.shakeTween?.stop();
+    const k = [-1, 0.83, -0.5, 0.33, 0], dur = ms / k.length, st = { x: this.place.shakeX, y: this.place.shakeY };
+    const apply = (): void => { this.place.shakeX = st.x; this.place.shakeY = st.y; this.placeBoard(); };
+    this.shakeTween = this.tweens.chain({ targets: st, tweens: k.map((f, i) => ({
+      x: f * px, y: (i % 2 ? -1 : 1) * px / 3 * Math.abs(f), duration: dur })), onUpdate: apply, onComplete: () => { st.x = 0; st.y = 0; apply(); this.shakeTween = null; } });
   }
 
   // D3-R9 R6 dim screen background per biome, below the board (depth -1000).
@@ -382,9 +385,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   private applyZoom(scale: number, offset: number): void {
-    this.board.x += offset - this.zoomOff; this.board.y += offset - this.zoomOff; this.zoomOff = offset;
-    this.board.setScale(scale);
+    this.place.zoom = offset; this.board.setScale(scale); this.placeBoard();
   }
+
+  private placeBoard(): void { this.board.setPosition(this.place.x(BOARD.x), this.place.y(BOARD.y)); }
 
   private drawClip(cell: number): void {
     this.boardClip.clear().fillStyle(0xffffff).fillRoundedRect(0, 0, BOARD.size, BOARD.size, cell * FRAME.groundRadius);
@@ -400,8 +404,8 @@ export class GameScene extends Phaser.Scene {
       buildBoardTexture(this, this.look, this.cols);
     }
     // the frame and clip stay on the board rect: only shake moves them, never the zoom offset
-    this.boardClip.setPosition(this.board.x - this.zoomOff, this.board.y - this.zoomOff);
-    this.border.setPosition(this.board.x - this.zoomOff, this.board.y - this.zoomOff);
+    this.boardClip.setPosition(this.place.clipX(BOARD.x), this.place.clipY(BOARD.y));
+    this.border.setPosition(this.place.clipX(BOARD.x), this.place.clipY(BOARD.y));
     const cell = cellPx(this.cols), p = this.palette;
     for (const layer of Object.values(this.layers)) layer.clear();
     drawTiles(this.layers.ground, snapshot.tiles, cell, this.tel, this.reduced, this.look);

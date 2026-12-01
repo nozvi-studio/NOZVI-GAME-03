@@ -4,3 +4,13 @@ export function resizeView(size: number, oldCols: number, newCols: number, t: nu
   const scale = 1 + (newCols / oldCols - 1) * (1 - k);
   return { scale, offset: k >= 1 ? 0 : (size / 2) * (1 - scale) };
 }
+
+/** GRID-R6 board position = base + zoom offset + shake offset; each tween writes only its own part so they compose. */
+export class BoardPlacement {
+  zoom = 0; shakeX = 0; shakeY = 0;
+  x(base: number): number { return base + this.zoom + this.shakeX; }
+  y(base: number): number { return base + this.zoom + this.shakeY; }
+  /** The board rect position for the clip and border (shake only, never the zoom offset). */
+  clipX(base: number): number { return base + this.shakeX; }
+  clipY(base: number): number { return base + this.shakeY; }
+}

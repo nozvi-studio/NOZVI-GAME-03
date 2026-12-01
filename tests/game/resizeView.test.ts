@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resizeView } from '../../src/game/render/resizeView';
+import { resizeView, BoardPlacement } from '../../src/game/render/resizeView';
 import { Effects, type EffectCaps } from '../../src/game/render/effects';
 import { DrawObject, sceneHarness } from '../support/scene';
 
@@ -26,5 +26,17 @@ describe('GRID-R6 zoom-out at a biome change', () => {
     expect(priv.rings[0].x).toBeCloseTo((5 + 0.5) * newCell);
     expect(priv.stars[0].x).toBeCloseTo((5 + 0.5) * newCell);
     expect(priv.particles[0].x).toBeCloseTo((5 + 0.5) * newCell);
+  });
+});
+
+describe('GRID-R6 shake and zoom compose', () => {
+  it('GRID-R6 a shake that overlaps the zoom still ends the board exactly on its rect', async () => {
+    
+    const p = new BoardPlacement(), base = 20;
+    p.zoom = -30; p.shakeX = 4; p.shakeY = -2; // mid-zoom with a shake running
+    expect(p.x(base)).toBe(base - 30 + 4);
+    expect(p.clipX(base)).toBe(base + 4); // clip stays on the board rect, shake only
+    p.shakeX = 0; p.shakeY = 0; p.zoom = 0; // both finished, in either order
+    expect([p.x(base), p.y(base), p.clipX(base), p.clipY(base)]).toEqual([base, base, base, base]);
   });
 });
