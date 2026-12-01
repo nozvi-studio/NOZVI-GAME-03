@@ -11,8 +11,13 @@ export const loadBalance = (patch?: (json: any) => void): Balance => {
   patch?.(copy);
   return parseBalance(copy);
 };
-/** MEC-019 shipped balance plus the shipped terrain templates. */
-export const loadGameBalance = (patch?: (json: any) => void): Balance => withTerrain(loadBalance(patch), structuredClone(terrainJson));
+/** BP-R2 shipped balance (grid per biome kept: blueprints are sized per biome) plus the shipped blueprints; the director is on unless a patch switches it off. */
+export const loadGameBalance = (patch?: (json: any) => void): Balance => {
+  const copy = structuredClone(json);
+  copy.director.enabled = true;   // BP-R8 legacy suites run with the random director; a patch may switch it off
+  patch?.(copy);
+  return withTerrain(parseBalance(copy), structuredClone(terrainJson));
+};
 
 // MEC-004-R17 / MEC-003-R15 isolate one family without changing its shipped weight.
 export function soloTable(b: Balance, family: FamilyKey): Balance {

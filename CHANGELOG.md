@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(core): biome blueprints drive the fixed terrain: start layout = every stage up to the level (BP-R4), a level up inside a biome only adds warn cells (BP-R5), a biome change crumbles every old cell (`clearTerrain`, `terrainChanged {cleared}`) before the grid grows and the new stage-1 cells warn (BP-R6); `config/terrain.json` in blueprint format with placeholder content converted from the segment-2 templates (`tools/blueprints/convert.mjs`); old segment/variant/template code and the `fixedTerrain.maxFraction/firstSegmentLevels/minFreeLanes` keys removed; `loadGameBalance` keeps the grid per biome; terrain tests migrated; picture board reads blueprints.
 - feat(core): biome blueprint module `src/core/blueprint.ts` (format parse, stage layout, design checks BP-R10..R14 + ice ring lead ruling) and `fixedTerrain.variants/maxFractionByBiome/maxRigs` balance keys; not wired into the sim yet (BP-R1..R3, BP-R10..R14).
 - feat(core): director switch `director.enabled`, off in the shipped balance (no random spawns, no family intro, no rotten rock); legacy test balance forces it on (BP-R8).
 - docs: S1 owner device check OK (PLAYTEST, STATUS); `feat/hud-topbar-skillrow` merged into the v0.4 line.

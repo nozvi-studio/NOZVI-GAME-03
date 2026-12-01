@@ -1,6 +1,6 @@
 import type { Balance } from './balance';
 import { boardSize, shiftAxisFields, shiftState } from './board';
-import { changeTerrain } from './hazards/fixedTerrain';
+import { changeTerrain, clearTerrain } from './hazards/fixedTerrain';
 import { biome, introducedAt, isChallenge, quota } from './level';
 import { rampOnLevelUp } from './ramp';
 import { applyMidRunUnlocks } from './skills';
@@ -22,8 +22,9 @@ export function startLevelUp(s: SimState, b: Balance, ctx: StepCtx): void {
   const unlocked = b.director.enabled ? introducedAt(b, s.level) : undefined; // BP-R8
   ctx.emit({ type: 'levelUp', level: s.level, biome: biome(b, s.level), challenge: isChallenge(b, s.level),
     biomeChanged: biome(b, s.level) !== oldBiome, ...(unlocked ? { unlocked } : {}), clearedLevelTimeMs: cleared });
+  if (biome(b, s.level) !== oldBiome) clearTerrain(s, b, ctx); // BP-R6 old biome's cells crumble before the grid grows
   growBoard(s, b, ctx);
-  changeTerrain(s, b, ctx); // MEC-019-R4 after levelUp, before rampEnded
+  changeTerrain(s, b, ctx); // BP-R5 / BP-R6 (MEC-019-R4) after levelUp, before rampEnded
   rampOnLevelUp(s, ctx);
   applyMidRunUnlocks(s, b, ctx);
 }

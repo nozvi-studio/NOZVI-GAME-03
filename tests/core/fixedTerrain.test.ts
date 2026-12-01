@@ -1,30 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import raw from '../../config/balance.json';
 import terrainJson from '../../config/terrain.json';
-import { breachCells, checkTemplate, diffLayout, layoutFor, parseTerrain, segmentOf, transform, variantFor, withTerrain } from '../../src/core/fixedTerrain';
-import { loadBalance, loadGameBalance } from '../support/balance';
+import { parseBalance } from '../../src/core/balance';
+import { blueprintLayout } from '../../src/core/blueprint';
+import { breachCells, diffLayout, withTerrain } from '../../src/core/fixedTerrain';
 
-const b = loadBalance();
+const b = parseBalance(structuredClone(raw)); // BP-R1 blueprints are sized per biome: shipped grid sizes
 
 describe('MEC-019 pure layout', () => {
-  it('MEC-019-R1 two segments per biome: 2 levels then 3', () => {
-    expect([1, 2, 3, 5, 6, 7, 8, 30].map(n => segmentOf(b, n))).toEqual([
-      { biome: 1, segment: 1, index: 0 }, { biome: 1, segment: 1, index: 0 }, { biome: 1, segment: 2, index: 1 },
-      { biome: 1, segment: 2, index: 1 }, { biome: 2, segment: 1, index: 2 }, { biome: 2, segment: 1, index: 2 },
-      { biome: 2, segment: 2, index: 3 }, { biome: 6, segment: 2, index: 11 }]);
-  });
-  it('MEC-019-R2 one variant per segment; the challenge level switches to another one', () => {
-    for (let seed = 1; seed <= 200; seed++) {
-      expect(variantFor(b, 1, seed)).toBe(variantFor(b, 2, seed));
-      expect(variantFor(b, 3, seed)).toBe(variantFor(b, 4, seed));
-      expect(variantFor(b, 5, seed)).not.toBe(variantFor(b, 4, seed));
-    }
-    expect(new Set(Array.from({ length: 200 }, (_, i) => variantFor(b, 1, i + 1))).size).toBe(4);
-  });
-  it('MEC-019-R2 transforms: original, mirror left-right, mirror top-bottom, rotate 180', () => {
-    const t = [{ x: 2, y: 3, kind: 'R' as const }];
-    expect([0, 1, 2, 3].map(v => transform(t, v as 0 | 1 | 2 | 3, 17, 17)[0])).toEqual([
-      { x: 2, y: 3, kind: 'R' }, { x: 14, y: 3, kind: 'R' }, { x: 2, y: 13, kind: 'R' }, { x: 14, y: 13, kind: 'R' }]);
-  });
   it('MEC-019-R4 diff keeps shared cells, crumbles old-only cells and warns new-only cells', () => {
     const cur = [{ x: 1, y: 1, tag: 'a' }, { x: 2, y: 1, tag: 'b' }];
     const d = diffLayout(cur, [{ x: 2, y: 1, kind: 'R' }, { x: 3, y: 1, kind: 'F' }]);
@@ -41,35 +24,27 @@ describe('MEC-019 pure layout', () => {
   });
 });
 
-describe('MEC-019 config/terrain.json', () => {
-  const set = parseTerrain(structuredClone(terrainJson), b);
-  it('MEC-019-R1 has one template for each of the 12 segments', () => {
-    expect(set.templates.map(t => `${t.biome}.${t.segment}`).sort()).toEqual(
-      [1, 2, 3, 4, 5, 6].flatMap(n => [`${n}.1`, `${n}.2`]));
+describe('BP-R1 / BP-R2 config/terrain.json', () => {
+  it('BP-R14 (MEC-019-R13) the first level is one short row of at most firstMaxCells tiles', () => {
+    const l = blueprintLayout(withTerrain(b, structuredClone(terrainJson)).terrainSet!, b, 1, 1);
+    expect(new Set(l.tiles.map(c => c.y)).size).toBe(1);
+    expect(l.tiles.length).toBeLessThanOrEqual(b.fixedTerrain.firstMaxCells);
   });
-  it.each(set.templates.map(t => [t.id, t] as const))('MEC-019-R10..R13/R15/R16 %s is fair in all four variants', (_id, t) => {
-    expect(checkTemplate(t, b)).toEqual([]);
+  it('BP-R2 rejects bad edits of the shipped file', () => {
+    const bad = (edit: (j: any) => void) => { const j = structuredClone(terrainJson) as any; edit(j); return () => withTerrain(b, j); };
+    const row = (j: any, y: number, x: number, cell: string) => { const r = j.blueprints[0].rows[y].split(' '); r[x] = cell; j.blueprints[0].rows[y] = r.join(' '); };
+    expect(bad(j => { j.blueprints.pop(); })).toThrow(/b6: missing blueprint/);
+    expect(bad(j => { j.blueprints[0].rows[0] = '.. ..'; })).toThrow(/11 cells/);
+    expect(bad(j => { row(j, 5, 6, 'R1'); })).toThrow(/BP-R12/);   // the cell ahead of the start head on the 11 grid
+    expect(bad(j => { row(j, 0, 4, 'R1'); })).toThrow(/BP-R13/);
+    expect(bad(j => { row(j, 4, 4, 'X1'); })).toThrow(/unknown kind/);
   });
-  it('MEC-019-R13 the first template is one short row', () => {
-    const t = set.templates.find(x => x.id === 'b1s1')!;
-    expect(new Set(t.tiles.map(c => c.y)).size).toBe(1);
-    expect(t.tiles.length).toBeLessThanOrEqual(b.fixedTerrain.firstMaxCells);
-  });
-  it('rejects bad files', () => {
-    const bad = (edit: (j: any) => void) => { const j = structuredClone(terrainJson) as any; edit(j); return () => parseTerrain(j, b); };
-    expect(bad(j => { j.templates.pop(); })).toThrow(/segment/);
-    expect(bad(j => { j.templates[0].rows[0] = '...'; })).toThrow(/17/);
-    expect(bad(j => { j.templates[0].rows[8] = '.....RRRR........'; })).toThrow(/R12/);
-    expect(bad(j => { j.templates[0].rows[0] = 'R................'; })).toThrow(/R15/);
-    expect(bad(j => { j.templates[0].rows[4] = '......RRxRR......'; })).toThrow(/character/);
-  });
-  it('withTerrain attaches the set; layoutFor returns the transformed tiles and the name', () => {
-    const g = loadGameBalance();
+  it('BP-R2 withTerrain attaches the blueprint set; the L1 layout has the stage-1 tiles and the biome name', () => {
     expect(b.terrainSet).toBeUndefined();
-    const seed = Array.from({ length: 500 }, (_, i) => i + 1).find(s => variantFor(g, 1, s) === 0)!;
-    const l = layoutFor(g.terrainSet!, g, 1, seed);
-    expect(l).toMatchObject({ templateId: 'b1s1', name: 'Orchard Row', variant: 0 });
-    expect(l.tiles.map(c => [c.x, c.y])).toEqual([[6, 5], [7, 5], [8, 5], [9, 5], [10, 5]]);
-    expect(withTerrain(b, structuredClone(terrainJson)).terrainSet!.templates).toHaveLength(12);
+    const g = withTerrain(b, structuredClone(terrainJson));
+    expect(g.terrainSet!.blueprints).toHaveLength(b.level.maxLevel / b.level.perBiome);
+    const l = blueprintLayout(g.terrainSet!, g, 1, 1);
+    expect(l).toMatchObject({ id: 'b1', name: 'Twin Stones' });
+    expect(l.tiles.map(c => [c.x, c.y])).toEqual([[3, 2], [4, 2], [5, 2], [6, 2]]);
   });
 });
