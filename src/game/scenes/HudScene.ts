@@ -30,7 +30,7 @@ import { JuicePlayer, type DeathCardView, type DeathExit } from '../juice/JuiceP
 import { ScreenFx } from '../juice/ScreenFx';
 import type { HudTarget, JuiceInput } from '../juice/types';
 import { acceptSkillInput, skillSlotForKey } from '../input/skillKeys';
-import { cellPx, WIDTH } from '../layout';
+import { WIDTH } from '../layout';
 import { enter, goTo } from '../motion';
 import { currentPalette, reduceMotion } from '../render/palette';
 import { runStartLines } from '../hudText';
@@ -81,11 +81,12 @@ export class HudScene extends Phaser.Scene {
       bump: (t: HudTarget, k: number, ms: number) => { if (t === 'energyBar') this.bottom.bump(t, k, ms); else this.top.bump(t, k, ms); }, plantFlag: (_level: number, ms: number) => this.bottom.plantFlag(ms) };
     this.juice = new JuicePlayer({ // P3a-R1..R9: sounds, haptics (through the gated buzz), board / screen visuals and the death sequence
       balance: this.balance, synth: { play: n => this.synth.play(n), buzz: p => this.buzz(p) }, board: this.gameScene,
-      screen: new ScreenFx(this, hud, id => colorOf(id, currentPalette()), cellPx(this.balance), this.balance.juice.perf, this.balance.juice.skill.iconRingScale),
+      screen: new ScreenFx(this, hud, id => colorOf(id, currentPalette()), this.balance.juice.perf, this.balance.juice.skill.iconRingScale),
       settings: () => this.session.save().settings, reduced: reduceMotion,
       headCell: () => { const s = this.gameScene.snapshot(); const h = s?.snake[0]; return h ? { x: h.x, y: h.y } : null; }, // MOT-3-R8
       seed: () => { const s = this.gameScene.snapshot(); return s ? deathSeed(s.score, s.level, s.timeMs) : 0; },
       deathHoldMs: () => this.gameScene.hazardDeathHoldMs(), // ANIM-HAZ-RIG-R8
+      grid: () => this.gameScene.snapshot()?.board ?? this.balance.board, // GRID-R3 current grid; JuicePlayer undoes a boardResized for older events
       makeCard: () => this.makeDeathCard(), later: (ms, fn) => this.time.delayedCall(ms, fn), onDone: exit => this.leave(exit) });
     this.count = new CountdownOverlay(this);
     this.pause = new PauseOverlay(this, {

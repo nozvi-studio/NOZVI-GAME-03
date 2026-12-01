@@ -54,6 +54,8 @@ export class Effects {
     private reduced: boolean, private caps: EffectCaps) {}
 
   setReduced(r: boolean): void { this.reduced = r; }
+  /** GRID-R3 cell px for new effects; live ones keep the px they were spawned at. */
+  setCell(px: number): void { this.cell = px; }
 
   snakePop(ms: number): void { this.pop = 1; this.popRate = 1 / ms; }
 

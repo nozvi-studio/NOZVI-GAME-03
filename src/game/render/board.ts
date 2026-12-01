@@ -1,5 +1,4 @@
 import type Phaser from 'phaser';
-import type { Balance } from '../../core';
 import { BOARD, cellPx } from '../layout';
 import type { BoardLook } from './biomePalette';
 import { mixInt } from './biomePalette';
@@ -53,8 +52,8 @@ export function groundRects(look: BoardLook, cols: number, rows: number, cell: n
   return out;
 }
 
-// P3b1-R3 cache the ground, rebuilding when the look (biome or theme) changes.
-export function buildBoardTexture(scene: Phaser.Scene, b: Balance, look: BoardLook): string {
+// P3b1-R3 cache the ground, rebuilding when the look (biome or theme) or the grid (GRID-R3, square) changes.
+export function buildBoardTexture(scene: Phaser.Scene, look: BoardLook, cols: number): string {
   let cache = scene.children.getByName('board-cache') as Phaser.GameObjects.RenderTexture | null;
   if (!cache) {
     if (scene.textures.exists('board')) scene.textures.remove('board');
@@ -62,7 +61,7 @@ export function buildBoardTexture(scene: Phaser.Scene, b: Balance, look: BoardLo
     cache.saveTexture('board');
   }
   const g = scene.add.graphics();
-  for (const r of groundRects(look, b.board.cols, b.board.rows, cellPx(b))) g.fillStyle(r.color, r.alpha).fillRect(r.x, r.y, r.w, r.h);
+  for (const r of groundRects(look, cols, cols, cellPx(cols))) g.fillStyle(r.color, r.alpha).fillRect(r.x, r.y, r.w, r.h);
   cache.clear().draw(g);
   g.destroy();
   return 'board';

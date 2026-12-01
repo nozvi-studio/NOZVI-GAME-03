@@ -24,7 +24,7 @@ function make() {
     tweens: { add: (v: never) => { tweens.push(v); } },
   };
   const fx = new ScreenFx(scene as never, { bump() {}, plantFlag() {}, point: () => ({ x: 0, y: 0 }), skillPoint: () => ({ x: 0, y: 0 }) } as never,
-    id => (id === 'danger' ? DANGER : 1), 20, { maxSparks: 5 }, b.juice.skill.iconRingScale);
+    id => (id === 'danger' ? DANGER : 1), { maxSparks: 5 }, b.juice.skill.iconRingScale);
   return { fx, made, images, tweens };
 }
 const death = { kind: 'deathFlash', alpha: b.juice.death.flashAlpha, ms: b.juice.death.flashMs, vignette: true } as const;

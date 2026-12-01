@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { Balance, SimEvent, SimSnapshot, Step } from '../../core';
+import type { Balance, BoardSize, SimEvent, SimSnapshot, Step } from '../../core';
 import type { Session } from '../../session';
 import { CapyHead } from '../art/capyHead';
 import { SnakeRig } from '../art/snakeRig';
@@ -58,6 +58,9 @@ export class GameScene extends Phaser.Scene {
   private sparkle = newSparkleClock();
   private board!: Phaser.GameObjects.Container;
   private border!: Phaser.GameObjects.Graphics;
+  private shadow!: Phaser.GameObjects.Graphics;
+  /** GRID-R3 grid the board is drawn on; changed only by onGrid(). */
+  private cols!: number;
   private boardClip!: Phaser.GameObjects.Graphics;
   private layers!: Record<'ground' | 'skinFx' | 'terrain' | 'hazards' | 'mango' | 'skills' | 'snake' | 'overlay' | 'effects', Phaser.GameObjects.Graphics>;
   private effects!: Effects;
@@ -91,32 +94,34 @@ export class GameScene extends Phaser.Scene {
     this.reduced = reduceMotion();
     this.prev = null; this.beats = new HitBeats(motionFor(this), this.balance.motion); this.tel = telegraphCtx(this.balance, key => this.beats.scale(key));
     this.look = boardLook(1);
+    this.cols = this.snapshot()?.board.cols ?? this.balance.board.cols; // GRID-R3 first grid; draw() follows the snapshot after this
+    const cell = cellPx(this.cols);
     this.setBackground(this.look.biome);
     this.border = this.add.graphics().setName('board-border').setPosition(BOARD.x, BOARD.y);
-    drawBoardFrame(this.border, this.look, BOARD.size, cellPx(this.balance));
-    const image = this.add.image(0, 0, buildBoardTexture(this, this.balance, this.look)).setOrigin(0);
-    const shadow = this.add.graphics();
-    drawBoardShadow(shadow, this.look, BOARD.size, cellPx(this.balance));
-    this.board = this.add.container(BOARD.x, BOARD.y, [image, shadow]).setName('board');
+    drawBoardFrame(this.border, this.look, BOARD.size, cell);
+    const image = this.add.image(0, 0, buildBoardTexture(this, this.look, this.cols)).setOrigin(0);
+    this.shadow = this.add.graphics();
+    drawBoardShadow(this.shadow, this.look, BOARD.size, cell);
+    this.board = this.add.container(BOARD.x, BOARD.y, [image, this.shadow]).setName('board');
     this.layers = {
       ground: this.add.graphics(), skinFx: this.add.graphics(), terrain: this.add.graphics(), hazards: this.add.graphics(), mango: this.add.graphics(),
       skills: this.add.graphics(), snake: this.add.graphics(), overlay: this.add.graphics(), effects: this.add.graphics(),
     };
     this.board.add(Object.values(this.layers));
     this.boardClip = this.add.graphics().setName('board-clip').setPosition(BOARD.x, BOARD.y).setVisible(false);
-    this.boardClip.fillStyle(0xffffff).fillRoundedRect(0, 0, BOARD.size, BOARD.size, cellPx(this.balance) * FRAME.groundRadius);
+    this.drawClip(cell);
     this.board.setMask(this.boardClip.createGeometryMask());
     const juice = this.balance.juice;
-    this.effects = new Effects(this, this.board, cellPx(this.balance), this.reduced,
+    this.effects = new Effects(this, this.board, cell, this.reduced,
       { maxParticles: juice.perf.maxParticles, maxFloats: juice.perf.maxFloats, gulpMs: juice.gulpMs,
         ringMax: juice.events.ringMax, sparkleMax: juice.events.sparkleMax, overshoot: this.balance.motion.overshoot,
         sparkleRadius: juice.events.sparkleRadius, sparkleThickness: juice.events.sparkleThickness });
     this.skinFx = createSkinFx(juice.skinFx, SKIN_EFFECTS[activeSkin()], this.reduced); // MEC-011-R22..R25
     this.jellyOpts = { state: this.jellyState, cfg: this.balance.ui.jellyBody, timeMs: 0, reduced: this.reduced, manaReady: false }; // BODY-JELLY-R10
-    this.steer = new SteerFx(this, this.board, cellPx(this.balance), this.balance.motion.d3, this.balance.motion.overshoot, this.reduced);
+    this.steer = new SteerFx(this, this.board, cell, this.balance.motion.d3, this.balance.motion.overshoot, this.reduced);
     const onSteer = (d: { dx: Step; dy: Step }): void => this.steer.chevron(d.dx, d.dy, this.time.now); // D3-R25
     this.events.on('steer', onSteer);
-    this.capy = new CapyHead(this, this.board, this.layers.snake, this.balance.ui.capy, cellPx(this.balance), this.reduced, this.time.now);
+    this.capy = new CapyHead(this, this.board, this.layers.snake, this.balance.ui.capy, cell, this.reduced, this.time.now);
     this.snakeRig = null; this.useSnakeRig = false;
     this.hazardRig = null; this.useHazardRig = false;
     this.fpsText = typeof window !== 'undefined' && isDebug(window.location?.search ?? '')
@@ -138,7 +143,7 @@ export class GameScene extends Phaser.Scene {
       this.syncHeadMode();
       this.skinFx = createSkinFx(this.balance.juice.skinFx, SKIN_EFFECTS[activeSkin()], this.reduced); // MEC-011-R24
       this.lookStale = true; // texture rebuilt on the next draw
-      drawBoardFrame(this.border.clear(), this.look, BOARD.size, cellPx(this.balance));
+      drawBoardFrame(this.border.clear(), this.look, BOARD.size, cellPx(this.cols));
       this.setBackground(this.look.biome);
     };
     this.game.events.on('settings-closed', recolor);
@@ -263,11 +268,17 @@ export class GameScene extends Phaser.Scene {
     if (spawn) { this.mangoBornAt = this.time.now; this.events.emit('derived-juice', spawn); }
     const e = this.balance.juice.events, live = !this.reduced && this.flow.status === 'playing';
     const pt = sparkleStep(this.sparkle, dt, e.sparkleEveryMs, live && s.mango?.golden === true, s.mango, e.sparkleRingRadius);
-    if (pt) this.playBoardFx([{ kind: 'sparkle', x: pt.x, y: pt.y, color: 'gold', lifeMs: e.sparkleLifeMs }]);
+    if (pt) this.playBoardFx([{ kind: 'sparkle', x: pt.x, y: pt.y, color: 'gold', lifeMs: e.sparkleLifeMs }], s.board);
   }
 
   // P3a-R1..R7 board-space juice arrives as plain visuals from the mapper (see juice/juiceMap.ts).
-  playBoardFx(list: readonly BoardVisual[]): void {
+  // GRID-R3 `grid` = the grid the cell coordinates are on: an 'ate' emitted before a boardResized spawns at the old-grid px.
+  playBoardFx(list: readonly BoardVisual[], grid?: BoardSize): void {
+    this.effects.setCell(cellPx(grid?.cols ?? this.cols));
+    try { this.playBoardList(list); } finally { this.effects.setCell(cellPx(this.cols)); }
+  }
+
+  private playBoardList(list: readonly BoardVisual[]): void {
     const p = this.palette;
     for (const v of list) switch (v.kind) {
       case 'burst': this.effects.burst(v.x, v.y, colorOf(v.color, p), v.count, v.speed, v.lifeMs); break;
@@ -337,16 +348,32 @@ export class GameScene extends Phaser.Scene {
     this.useHazardRig = want && this.hazardRig !== null;
   }
 
+  /** GRID-R3 the single place that reacts to a grid change: ground texture, frame, shadow, clip and the cell px of the board effects. */
+  private onGrid(cols: number): void {
+    this.cols = cols;
+    const cell = cellPx(cols);
+    buildBoardTexture(this, this.look, cols);
+    drawBoardFrame(this.border.clear(), this.look, BOARD.size, cell);
+    drawBoardShadow(this.shadow.clear(), this.look, BOARD.size, cell);
+    this.drawClip(cell);
+    this.effects.setCell(cell); this.steer.setCell(cell); this.capy.setCell(cell);
+  }
+
+  private drawClip(cell: number): void {
+    this.boardClip.clear().fillStyle(0xffffff).fillRoundedRect(0, 0, BOARD.size, BOARD.size, cell * FRAME.groundRadius);
+  }
+
   private draw(snapshot: SimSnapshot, time: number, dtMs: number): void {
     this.boardClip.setPosition(this.board.x, this.board.y);
     this.border.setPosition(this.board.x, this.board.y);
+    if (snapshot.board.cols !== this.cols) this.onGrid(snapshot.board.cols); // GRID-R3
     if (this.lookStale || snapshot.biome !== this.look.biome) {
       this.look = boardLook(snapshot.biome); this.lookStale = false;
-      drawBoardFrame(this.border.clear(), this.look, BOARD.size, cellPx(this.balance));
+      drawBoardFrame(this.border.clear(), this.look, BOARD.size, cellPx(this.cols));
       this.setBackground(this.look.biome);
-      buildBoardTexture(this, this.balance, this.look);
+      buildBoardTexture(this, this.look, this.cols);
     }
-    const cell = cellPx(this.balance), p = this.palette;
+    const cell = cellPx(this.cols), p = this.palette;
     for (const layer of Object.values(this.layers)) layer.clear();
     drawTiles(this.layers.ground, snapshot.tiles, cell, this.tel, this.reduced, this.look);
     const tail = snapshot.snake[snapshot.snake.length - 1];

@@ -1,5 +1,3 @@
-import type { Balance } from '../core';
-
 // GDD-13 shared portrait coordinates for the game and HUD scenes.
 export const WIDTH = 540;
 // D3-R7 logical canvas height bounds; the height is picked once at boot (src/game/viewport.ts).
@@ -10,4 +8,5 @@ export function setHeight(h: number): void { HEIGHT = h; }
 /** D3-R9 live binding (canvas px), set by initViewport from boardRect; read inside functions only (guard: tests/game/heightGuard.test.ts). */
 export let BOARD: { x: number; y: number; size: number } = { x: 36, y: 222, size: 468 };
 export function setBoard(b: { x: number; y: number; size: number }): void { BOARD = b; }
-export const cellPx = (b: Balance): number => BOARD.size / b.board.cols;
+/** GRID-R3 the board keeps its px size; one cell of a `cols`-wide grid. */
+export const cellPx = (cols: number): number => BOARD.size / cols;

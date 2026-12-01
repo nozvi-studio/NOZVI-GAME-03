@@ -69,7 +69,7 @@ it('GDD-13 gameplay and floating scores clip inside rounded board while the fram
   game.create();
   const content = h.find('board'), border = h.find('board-border'), clip = h.find('board-clip');
   expect(content).toBeDefined();
-  expect(clip.commands).toContainEqual(['fillRoundedRect', 0, 0, BOARD.size, BOARD.size, cellPx(loadBalance()) * FRAME.groundRadius]);
+  expect(clip.commands).toContainEqual(['fillRoundedRect', 0, 0, BOARD.size, BOARD.size, cellPx(loadBalance().board.cols) * FRAME.groundRadius]);
   // Phaser documents masking on root containers; the frame must stay separate.
   expect(content.mask).toBeDefined(); expect(border.mask).toBeUndefined();
   expect(content.list).not.toContain(border);

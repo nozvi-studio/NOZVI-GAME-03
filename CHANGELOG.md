@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(game): the board draws on the snapshot grid: `cellPx(cols)`, `GameScene.onGrid` rebuilds ground/frame/shadow/clip and sets the cell px of effects, steer chevron and capy head; juice visuals keep the grid their event was emitted on (`inputGrids`, sparks carry `cols`) (GRID-R3).
 - test: GRID-R7 determinism smoke across all six per-biome grids and a biome-boundary resize; unused fixedGrid17 helper removed.
 - feat(core): the grid grows at a biome change: `shiftState` / `shiftAxisFields` move every board coordinate by k and `boardResized` follows `levelUp` (GRID-R5, GRID-R7).
 - feat(core): fixed terrain centred and cropped onto the level grid; template fairness checks run per level grid; b1s1..b3s2 tiles moved toward the centre (GRID-R2, MEC-019).
