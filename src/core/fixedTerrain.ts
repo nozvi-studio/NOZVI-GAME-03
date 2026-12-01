@@ -1,5 +1,6 @@
 // src/core/fixedTerrain.ts - MEC-019 pure layout rules: segments, variants, transforms, diff, breach area, template checks.
 import type { Balance } from './balance';
+import { boardSize, startOffset } from './board';
 import { inBounds, key, reachable } from './grid';
 import { biome, familyRow, isChallenge } from './level';
 import type { Cell, Dir } from './types';
@@ -40,11 +41,19 @@ export function transform(tiles: readonly TerrainTile[], v: Variant, cols: numbe
   return tiles.map(c => ({ x: v & 1 ? cols - 1 - c.x : c.x, y: v & 2 ? rows - 1 - c.y : c.y, kind: c.kind }));
 }
 
+// GRID-R2 / MEC-019-R15 template tiles (authored on b.board) transformed, shifted onto the level grid and cropped off the outer ring.
+function placeTiles(tiles: readonly TerrainTile[], v: Variant, b: Balance, level: number): TerrainTile[] {
+  const n = boardSize(b, level).cols, o = startOffset(b, boardSize(b, level));
+  return transform(tiles, v, b.board.cols, b.board.rows).map(c => ({ x: c.x + o, y: c.y + o, kind: c.kind }))
+    .filter(c => c.x >= 1 && c.x <= n - 2 && c.y >= 1 && c.y <= n - 2);
+}
+
+// GRID-R2 layout of a level in that level's grid coordinates.
 export function layoutFor(set: TerrainSet, b: Balance, level: number, seed: number): TerrainLayout {
   const seg = segmentOf(b, level), t = set.templates.find(x => x.biome === seg.biome && x.segment === seg.segment);
   if (!t) throw new Error(`layoutFor: no terrain template for biome ${seg.biome} segment ${seg.segment}`);
   const variant = variantFor(b, level, seed);
-  return { templateId: t.id, name: t.name, variant, tiles: transform(t.tiles, variant, b.board.cols, b.board.rows) };
+  return { templateId: t.id, name: t.name, variant, tiles: placeTiles(t.tiles, variant, b, level) };
 }
 
 // MEC-019-R4 shared cells stay, old-only cells crumble, new-only cells warn.
@@ -64,29 +73,34 @@ export function breachCells(head: Cell, dir: Dir, w: number, len: number): Cell[
 const levelsOf = (b: Balance, t: TerrainTemplate): number[] =>
   Array.from({ length: b.level.maxLevel }, (_, i) => i + 1).filter(n => { const s = segmentOf(b, n); return s.biome === t.biome && s.segment === t.segment; });
 
-// MEC-019-R10..R13, R15, R16 fairness of one template in all four variants; an empty list means fair.
+// MEC-019-R10..R13, R15, R16 fairness of one template on each of its levels' grids in all four variants (GRID-R2); an empty list means fair.
 export function checkTemplate(t: TerrainTemplate, b: Balance): string[] {
-  const { cols, rows } = b.board, ft = b.fixedTerrain, out: string[] = [];
-  const max = Math.floor(cols * rows * ft.maxFraction);
-  if (t.tiles.length > max) out.push(`${t.id}: ${t.tiles.length} tiles > ${max} (R13)`);
-  if (t.biome === 1 && t.segment === 1 && t.tiles.length > ft.firstMaxCells) out.push(`${t.id}: more than ${ft.firstMaxCells} tiles (R13)`);
-  const needsLanes = levelsOf(b, t).some(n => (familyRow(b, n).weights.coconut ?? 0) > 0);
-  const start = b.snake.start.map(([x, y]) => ({ x, y })), [dx, dy] = b.snake.startDir, head = start[0]!;
-  const lane = [...start, ...Array.from({ length: ft.startAhead }, (_, i) => ({ x: head.x + dx * (i + 1), y: head.y + dy * (i + 1) }))];
-  for (const v of VARIANTS) {
-    const tiles = transform(t.tiles, v, cols, rows), wall = new Set(tiles.map(c => key(cols, c.x, c.y))), tag = `${t.id} v${v}`;
-    const free = (x: number, y: number) => inBounds(cols, rows, x, y) && !wall.has(key(cols, x, y));
-    if (tiles.some(c => c.x === 0 || c.y === 0 || c.x === cols - 1 || c.y === rows - 1)) out.push(`${tag}: tile on the outer ring (R15)`);
-    if (lane.some(c => !free(c.x, c.y))) { out.push(`${tag}: start cells or the cells ahead are blocked (R12)`); continue; }
-    if (reachable(cols, rows, head, (x, y) => wall.has(key(cols, x, y))).size !== cols * rows - wall.size) out.push(`${tag}: free cells are not one region (R10)`);
-    const inBlock = (x: number, y: number) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([ox, oy]) =>
-      free(x + ox!, y + oy!) && free(x + ox! + 1, y + oy!) && free(x + ox!, y + oy! + 1) && free(x + ox! + 1, y + oy! + 1));
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++)
-      if (free(x, y) && !inBlock(x, y)) out.push(`${tag}: cell ${x},${y} is in a corridor 1 cell wide (R11)`);
-    if (needsLanes) {
-      const freeRows = Array.from({ length: rows }, (_, y) => y).filter(y => !tiles.some(c => c.y === y)).length;
-      const freeCols = Array.from({ length: cols }, (_, x) => x).filter(x => !tiles.some(c => c.x === x)).length;
-      if (freeRows + freeCols < ft.minFreeLanes) out.push(`${tag}: only ${freeRows + freeCols} free lanes (R16)`);
+  const ft = b.fixedTerrain, out: string[] = [], levels = levelsOf(b, t);
+  const needsLanes = levels.some(n => (familyRow(b, n).weights.coconut ?? 0) > 0);
+  const { cols: ac, rows: ar } = b.board; // R15 authoring: the template itself keeps off its own outer ring
+  if (t.tiles.some(c => c.x === 0 || c.y === 0 || c.x === ac - 1 || c.y === ar - 1)) out.push(`${t.id}: tile on the outer ring (R15)`);
+  const sizes = [...new Set(levels.map(n => boardSize(b, n).cols))];
+  for (const size of sizes) {
+    const level = levels.find(n => boardSize(b, n).cols === size)!, cols = size, rows = size, o = startOffset(b, boardSize(b, level));
+    const start = b.snake.start.map(([x, y]) => ({ x: x! + o, y: y! + o })), [dx, dy] = b.snake.startDir, head = start[0]!;
+    const lane = [...start, ...Array.from({ length: ft.startAhead }, (_, i) => ({ x: head.x + dx * (i + 1), y: head.y + dy * (i + 1) }))];
+    const max = Math.floor(cols * rows * ft.maxFraction);
+    for (const v of VARIANTS) {
+      const tiles = placeTiles(t.tiles, v, b, level), wall = new Set(tiles.map(c => key(cols, c.x, c.y))), tag = `${t.id} v${v} g${size}`;
+      const free = (x: number, y: number) => inBounds(cols, rows, x, y) && !wall.has(key(cols, x, y));
+      if (tiles.length > max) out.push(`${tag}: ${tiles.length} tiles > ${max} (R13)`);
+      if (t.biome === 1 && t.segment === 1 && tiles.length > ft.firstMaxCells) out.push(`${tag}: more than ${ft.firstMaxCells} tiles (R13)`);
+      if (lane.some(c => !free(c.x, c.y))) { out.push(`${tag}: start cells or the cells ahead are blocked (R12)`); continue; }
+      if (reachable(cols, rows, head, (x, y) => wall.has(key(cols, x, y))).size !== cols * rows - wall.size) out.push(`${tag}: free cells are not one region (R10)`);
+      const inBlock = (x: number, y: number) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([ox, oy]) =>
+        free(x + ox!, y + oy!) && free(x + ox! + 1, y + oy!) && free(x + ox!, y + oy! + 1) && free(x + ox! + 1, y + oy! + 1));
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++)
+        if (free(x, y) && !inBlock(x, y)) out.push(`${tag}: cell ${x},${y} is in a corridor 1 cell wide (R11)`);
+      if (needsLanes) {
+        const freeRows = Array.from({ length: rows }, (_, y) => y).filter(y => !tiles.some(c => c.y === y)).length;
+        const freeCols = Array.from({ length: cols }, (_, x) => x).filter(x => !tiles.some(c => c.x === x)).length;
+        if (freeRows + freeCols < ft.minFreeLanes) out.push(`${tag}: only ${freeRows + freeCols} free lanes (R16)`);
+      }
     }
   }
   return out;

@@ -16,7 +16,7 @@ describe('MEC-019 fixedTerrain family', () => {
   it('MEC-019-R3 the start level terrain is solid before the first step', () => {
     const s = stateOf(quiet(1, seedFor(1, 0)));
     expect(s.families.fixedTerrain.templateId).toBe('b1s1');
-    expect(s.families.fixedTerrain.cells.map(c => [c.x, c.y, c.state])).toEqual([6, 7, 8, 9, 10].map(x => [x, 4, 'solid']));
+    expect(s.families.fixedTerrain.cells.map(c => [c.x, c.y, c.state])).toEqual([6, 7, 8, 9, 10].map(x => [x, 5, 'solid']));
     expect(stateOf(quiet(13, seedFor(13, 0))).families.fixedTerrain.templateId).toBe('b3s2');
   });
   it('a balance without a terrain set has no terrain', () => {
@@ -32,9 +32,9 @@ describe('MEC-019 fixedTerrain family', () => {
   });
   it('MEC-019-R8 terrain cells are solid, reserved and BFS walls; mangoes never spawn on them', () => {
     const s = stateOf(quiet(1, seedFor(1, 0)));
-    expect(familyAt(s, 6, 4, 'solidAt')).toBe('fixedTerrain');
-    expect(familyAt(s, 6, 4, 'bfsWallAt')).toBe('fixedTerrain');
-    expect(cellReserved(s, 6, 4)).toBe(true);
+    expect(familyAt(s, 6, 5, 'solidAt')).toBe('fixedTerrain');
+    expect(familyAt(s, 6, 5, 'bfsWallAt')).toBe('fixedTerrain');
+    expect(cellReserved(s, 6, 5)).toBe(true);
     for (let seed = 1; seed <= 60; seed++) {
       const t = stateOf(quiet(3, seed)), m = t.mango!;
       expect(t.families.fixedTerrain.cells.some(c => c.x === m.x && c.y === m.y)).toBe(false);

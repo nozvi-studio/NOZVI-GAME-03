@@ -69,7 +69,7 @@ describe('MEC-019 config/terrain.json', () => {
     const seed = Array.from({ length: 500 }, (_, i) => i + 1).find(s => variantFor(g, 1, s) === 0)!;
     const l = layoutFor(g.terrainSet!, g, 1, seed);
     expect(l).toMatchObject({ templateId: 'b1s1', name: 'Orchard Row', variant: 0 });
-    expect(l.tiles.map(c => [c.x, c.y])).toEqual([[6, 4], [7, 4], [8, 4], [9, 4], [10, 4]]);
+    expect(l.tiles.map(c => [c.x, c.y])).toEqual([[6, 5], [7, 5], [8, 5], [9, 5], [10, 5]]);
     expect(withTerrain(b, structuredClone(terrainJson)).terrainSet!.templates).toHaveLength(12);
   });
 });
