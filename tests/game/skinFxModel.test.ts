@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createSkinFx, skinFxEat, skinFxStep, skinFxTrail } from '../../src/game/render/skinFxModel';
+import { createSkinFx, shiftSkinFx, skinFxEat, skinFxStep, skinFxTrail } from '../../src/game/render/skinFxModel';
 import { loadBalance } from '../support/balance';
 
 const cfg = loadBalance().juice.skinFx, rnd = () => 0.5, at = { x: 3, y: 4 };
@@ -30,5 +30,12 @@ describe('MEC-011 rare skin effects', () => {
     const s = createSkinFx(cfg, { eat: false, trail: false }, false);
     skinFxEat(s, 0, at, rnd); skinFxTrail(s, 500, at, true, rnd);
     expect(skinFxStep(s, 500)).toHaveLength(0);
+  });
+  it('GRID-R6 a grow shifts every live spark and leaf by +k cells and leaves velocity, size and age alone', () => {
+    const s = createSkinFx(cfg, { eat: true, trail: true }, false);
+    skinFxEat(s, 0, at, rnd); skinFxTrail(s, 0, { x: 1.5, y: 2.5 }, true, rnd);
+    const before = structuredClone(s.live);
+    shiftSkinFx(s, 2);
+    expect(s.live).toEqual(before.map(p => ({ ...p, x: p.x + 2, y: p.y + 2 })));
   });
 });

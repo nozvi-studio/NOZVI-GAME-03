@@ -36,7 +36,8 @@ import { drawCycles } from '../render/cycles';
 import { drawBlasts } from '../render/blasts';
 import { drawShrink } from '../render/shrink';
 import { drawSkinFx } from '../render/skinFx';
-import { createSkinFx, skinFxEat, skinFxStep, skinFxTrail, type SkinFxState } from '../render/skinFxModel';
+import { createSkinFx, shiftSkinFx, skinFxEat, skinFxStep, skinFxTrail, type SkinFxState } from '../render/skinFxModel';
+import { toGrid } from '../juice/juiceMap';
 import { enter, motionFor } from '../motion';
 import { HitBeats, telegraphEdges } from '../render/hitBeat';
 import { telegraphCtx, type TelegraphCtx } from '../render/telegraph';
@@ -99,7 +100,7 @@ export class GameScene extends Phaser.Scene {
     this.reduced = reduceMotion();
     this.prev = null; this.beats = new HitBeats(motionFor(this), this.balance.motion); this.tel = telegraphCtx(this.balance, key => this.beats.scale(key));
     this.look = boardLook(1);
-    this.cols = this.snapshot()?.board.cols ?? this.balance.board.cols; // GRID-R3 first grid; draw() follows the snapshot after this
+    this.cols = this.snapshot()?.board.cols ?? this.balance.board.cols; // GRID-R3 first grid; syncBoard() follows the snapshot after this
     this.zoomTween = null; this.shakeTween = null; this.place = new BoardPlacement();
     const cell = cellPx(this.cols);
     this.setBackground(this.look.biome);
@@ -230,6 +231,7 @@ export class GameScene extends Phaser.Scene {
       events = this.session.frame(clockStep(this.clock, deltaMs, this.balance.flow.maxFrameDeltaMs));
     }
     const snapshot = this.snapshot()!;
+    this.syncBoard(snapshot); // GRID-R3 before any fx of this frame: effects spawned below are already on the snapshot grid
     this.beats.play(telegraphEdges(this.prev, snapshot)); this.prev = snapshot;
     this.handleEvents(events, snapshot, time);
     this.derive(snapshot, events, dt);
@@ -279,10 +281,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   // P3a-R1..R7 board-space juice arrives as plain visuals from the mapper (see juice/juiceMap.ts).
-  // GRID-R3 `grid` = the grid the cell coordinates are on: an 'ate' emitted before a boardResized spawns at the old-grid px.
+  // GRID-R3 `grid` = the grid the cell coordinates are on: an 'ate' emitted before a boardResized is moved by k onto the
+  // current grid (syncBoard already ran this frame), then spawns at the current cell px.
   playBoardFx(list: readonly BoardVisual[], grid?: BoardSize): void {
-    this.effects.setCell(cellPx(grid?.cols ?? this.cols));
-    try { this.playBoardList(list); } finally { this.effects.setCell(cellPx(this.cols)); }
+    this.playBoardList(toGrid(list, grid ? (this.cols - grid.cols) / 2 : 0));
   }
 
   private playBoardList(list: readonly BoardVisual[]): void {
@@ -360,7 +362,9 @@ export class GameScene extends Phaser.Scene {
   private onGrid(cols: number): void {
     const from = this.cols, cell = cellPx(cols);
     if (from !== undefined && from !== cols) {
-      this.effects.rebase(cellPx(from), cell, (cols - from) / 2); // GRID-R6 live effects ride the zoom with the board
+      const k = (cols - from) / 2;
+      this.effects.rebase(cellPx(from), cell, k); // GRID-R6 live effects (earlier frames only) ride the zoom with the board
+      shiftSkinFx(this.skinFx, k);                 // skin sparks / leaves are in cell units: +k keeps them on their board spot
       this.zoomBoard(from, cols);
     }
     this.cols = cols;
@@ -393,15 +397,18 @@ export class GameScene extends Phaser.Scene {
     this.boardClip.clear().fillStyle(0xffffff).fillRoundedRect(0, 0, BOARD.size, BOARD.size, cell * FRAME.groundRadius);
   }
 
-  private draw(snapshot: SimSnapshot, time: number, dtMs: number): void {
+  /** GRID-R3 + GRID-R6 follow the snapshot's look and grid; one rebuild with the new look when a biome change moves both. */
+  private syncBoard(snapshot: SimSnapshot): void {
     const lookChanged = this.lookStale || snapshot.biome !== this.look.biome;
     if (lookChanged) { this.look = boardLook(snapshot.biome); this.lookStale = false; this.setBackground(this.look.biome); }
-    // GRID-R3 + GRID-R6 one rebuild with the new look when a biome change moves the grid and the look together
     if (snapshot.board.cols !== this.cols) this.onGrid(snapshot.board.cols);
     else if (lookChanged) {
       drawBoardFrame(this.border.clear(), this.look, BOARD.size, cellPx(this.cols));
       buildBoardTexture(this, this.look, this.cols);
     }
+  }
+
+  private draw(snapshot: SimSnapshot, time: number, dtMs: number): void {
     // the frame and clip stay on the board rect: only shake moves them, never the zoom offset
     this.boardClip.setPosition(this.place.clipX(BOARD.x), this.place.clipY(BOARD.y));
     this.border.setPosition(this.place.clipX(BOARD.x), this.place.clipY(BOARD.y));

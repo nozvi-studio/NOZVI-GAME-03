@@ -50,6 +50,12 @@ export function inputGrids(list: readonly JuiceInput[], current: BoardSize): Boa
   return out;
 }
 
+/** GRID-R3 move the cell-positioned visuals of a cue by k cells (emit grid -> current grid, k = (current.cols - emit.cols) / 2). */
+export function toGrid(list: readonly BoardVisual[], k: number): readonly BoardVisual[] {
+  if (k === 0) return list;
+  return list.map(v => ('x' in v ? { ...v, x: v.x + k, y: v.y + k } : v));
+}
+
 // P3a-R1..R9 one event -> one cue; reduced motion and settings are applied here so they are unit-tested.
 export function mapJuice(ev: JuiceInput, ctx: JuiceCtx): JuiceCue {
   const j = ctx.balance.juice, r = ctx.reduced, cap = j.reduced.flashAlphaMax, soft = j.reduced.softMs, e = j.events;
