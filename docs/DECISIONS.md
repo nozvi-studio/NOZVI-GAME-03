@@ -775,3 +775,6 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Owner request after a device play: the empty area below the board must accept swipes. The below-board zone now starts swipes and still feeds the double-tap detector (a touch past the tap slop is a swipe, never a tap). HUD objects (Pause, skill tiles, D-pad keys) keep swallowing their own taps.
 - Steer trail points outside the board rect are skipped so swipes from below leave no marks over the HUD.
 - Same session: live HUD restyled to match the approved mockups (`hud-topbar-merge.html` variant g, `hud-skillrow-top.html`); layout and palette values in `d3HudLayout` / `uiTokens` (agy Neon medium).
+
+## 2026-12-01 - Fence cubes are never blank (ART-005 Q3 amendment)
+- Owner: blank fence cubes look like their backs. Non-angry cubes now use the rig's calm faces (`face_look_l`, `face_look_r`, `face_sigh`), picked by a cell hash so walls vary; Q3 angry/puff placement on timed walls is unchanged. The fence `idle`/`warn` clips key the `face` slot to alpha 0, so the renderer forces it opaque for calm faces.

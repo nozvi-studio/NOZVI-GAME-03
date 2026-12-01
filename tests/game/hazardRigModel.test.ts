@@ -6,6 +6,7 @@ import {
   breakPoses,
   breakSide,
   cellPhaseMs,
+  calmFenceFace,
   fenceFaces,
   fixedTerrainPoses,
   timedHazardPoses,
@@ -120,7 +121,7 @@ describe('ANIM-HAZ-RIG hazard rig model', () => {
     expect(poses[0]!.timeSec).toBeCloseTo(((2500 + cellPhaseMs(1, 1, cfg.rock.idleMs)) % cfg.rock.idleMs) / 1000);
     const later = fixedTerrainPoses(cells, b, 2600);
     expect(later[0]!.timeSec).not.toBeCloseTo(poses[0]!.timeSec);
-    expect(poses[1]).toMatchObject({ kind: 'fence', anim: 'crumble', face: 'none', priority: 1 });
+    expect(poses[1]).toMatchObject({ kind: 'fence', anim: 'crumble', face: calmFenceFace(2, 1), priority: 1 });
     expect(poses[1]!.alpha).toBeLessThanOrEqual(cfg.fairAlphaMax);
     expect(poses[2]).toMatchObject({ kind: 'fence', anim: 'warn', alpha: cfg.warnAlpha, priority: 1, animated: true });
     expect(poses[2]!.timeSec).toBeCloseTo(((b.fixedTerrain.warnMs - 500) % cfg.fence.warnMs) / 1000);
@@ -134,5 +135,19 @@ describe('ANIM-HAZ-RIG hazard rig model', () => {
     expect(nine.filter(f => f === 'puff')).toHaveLength(1);
     expect(nine[0]).not.toBe('none');
     expect(nine[8]).not.toBe('none');
+  });
+
+  it('ANIM-HAZ-RIG-R6 owner 2026-12-01: no fence cube is blank (blank cubes read as backs); calm faces vary per cell', () => {
+    const calm = ['look_l', 'look_r', 'sigh'];
+    const seen = new Set<string>();
+    for (let x = 0; x < 6; x++) for (let y = 0; y < 6; y++) { const f = calmFenceFace(x, y); expect(calm).toContain(f); seen.add(f); }
+    expect(seen.size).toBe(3);
+    expect(calmFenceFace(4, 2)).toBe(calmFenceFace(4, 2));
+    const fixed = fixedTerrainPoses([0, 1, 2, 3].map(x => ({ x, y: 5, kind: 'F', state: 'solid', leftMs: 0 })) as unknown as FixedTerrainCell[], b, 0);
+    for (const p of fixed) expect(p.face).toBe(calmFenceFace(p.x, p.y));
+    const cells = Array.from({ length: 9 }, (_, i) => ({ x: i, y: 4, on: true, ageMs: 99999 }));
+    const timed = timedHazardPoses([hz({ type: 'fence', cells } as Partial<HazardView>)], b);
+    expect(timed.some(p => p.face === 'none')).toBe(false);
+    expect(timed.filter(p => p.face === 'angry' || p.face === 'puff')).toHaveLength(3);
   });
 });

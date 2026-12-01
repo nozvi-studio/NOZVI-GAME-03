@@ -24,6 +24,8 @@ interface RigbyFactory { rigby?: (x: number, y: number, key: string, anim: strin
 interface Slot { rig: RigbyGameObject; kind: HazardRigKind; anim: string; used: boolean }
 type PoseSlots = { attachment?: (string | null)[]; color?: number[][]; slotAttachment?: (string | null)[]; slotColor?: { a: number }[]; slots?: { attachment: string | null; color?: { a: number } }[] };
 
+const isCalm = (f: FenceFace): boolean => f === 'look_l' || f === 'look_r' || f === 'sigh';
+
 /** ANIM-HAZ-RIG-R6 fence face override applied after `state.apply` (ported from the animation-lab fence study). */
 function applyFence(rig: RigbyGameObject, face: FenceFace): void {
   const skel = rig.skeleton as { slots?: { name: string }[] } | null;
@@ -34,18 +36,22 @@ function applyFence(rig: RigbyGameObject, face: FenceFace): void {
   const set = (i: number, v: string | null): void => {
     if (pose.attachment) pose.attachment[i] = v; else if (pose.slotAttachment) pose.slotAttachment[i] = v; else if (pose.slots?.[i]) pose.slots[i]!.attachment = v;
   };
+  const opaque = (i: number): void => {
+    const arr = pose.color?.[i];
+    if (arr) arr[3] = 1;
+    const c = pose.slotColor?.[i] ?? pose.slots?.[i]?.color;
+    if (c) c.a = 1;
+  };
   skel.slots.forEach((s, i) => {
     if (s.name === 'face') {
       const cur = get(i);
-      set(i, face === 'none' ? 'face_none' : face === 'puff' && cur === 'face_angry' ? 'face_angry_puff' : cur);
+      // idle/warn key the `face` slot to alpha 0, so a calm face must also be made opaque.
+      if (isCalm(face) && cur === null) opaque(i);
+      // ANIM-HAZ-RIG-R6 calm faces fill the clip's empty face slot (idle/warn); clip faces (rise/crumble/break) still win.
+      set(i, face === 'none' ? 'face_none' : face === 'puff' && cur === 'face_angry' ? 'face_angry_puff' : isCalm(face) && cur === null ? `face_${face}` : cur);
     } else if (LAYERED_FACE_SLOTS.has(s.name)) {
-      if (face === 'none') set(i, null);
-      else if (face === 'puff' && s.name === 'face_cheeks') {
-        const arr = pose.color?.[i];
-        if (arr) arr[3] = 1;
-        const c = pose.slotColor?.[i] ?? pose.slots?.[i]?.color;
-        if (c) c.a = 1;
-      }
+      if (face === 'none' || isCalm(face)) set(i, null);
+      else if (face === 'puff' && s.name === 'face_cheeks') opaque(i);
     }
   });
 }
