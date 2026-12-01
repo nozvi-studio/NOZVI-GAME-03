@@ -755,3 +755,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Gate:** this is a GDD §3 control change, approved by the owner 2026-11-30. Reusable: double-tap detection from the reverted `?pad=1` prototype (`6a54db4`).
 - **Rejected:** energy max = highest equipped cost (rule/balance change); single-skill full-width bar or centred icon (layout jumps at the second unlock).
 - **Risks:** double-tap is invisible (tip + tappable icons); readiness is now read at the top of the board (light-up + sound); two HUD rows on top must stay flat (~48 px).
+
+## 2026-12-01 - Authored biome blueprints replace random obstacles; grid grows per biome (owner)
+- **Context:** random obstacles pile up (11-13 families at once from L23), biomes lack identity, and FPS falls with obstacle/rig count on low-end phones (PLAYTEST 2026-12-01).
+- **Decision (owner, brainstorming 2026-12-01):** random director off by config (`director.enabled: false`, code kept); one blueprint per biome with fixed positions that adds pieces every level (stage 1-5) and clears at a biome change; rules unchanged (warn/solid/crumble/Shield/invulnerability); themes 1 rock rows, 2 fences, 3 ice+mud, 4 spike+coconut, 5 gate+bomb, 6 maze+shrink, rock as the sparse signature obstacle; NPC/bird/rotten rocks parked; grid 11/13/13/15/15/17 with the board kept at 340 px; blueprint format "one map per biome, cell = kind + stage", all in config.
+- **Process:** work split into S1 grid, S2 blueprint system, S3 biome 1-3 content, owner device playtest, S4 dynamic families at fixed positions, S5 biome 4-6 content, S6 rig pose cache; new version branch `version/v0.4` from `version/v0.3.1`. Spec: `docs/superpowers/specs/2026-12-01-biome-blueprints-design.md`.
