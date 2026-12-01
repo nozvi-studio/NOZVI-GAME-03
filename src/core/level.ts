@@ -15,6 +15,8 @@ export function smallHazardCap(b: Balance, n: number): number { // MEC-003-R4
   const d = b.director, base = Math.min(d.capMax, d.capBase + Math.floor(n / d.capPerLevels));
   return isChallenge(b, n) ? base + d.challengeCapBonus : base;
 }
+/** BP-R8 internal option overrides the balance switch. */
+export const directorOn = (b: Balance, internal?: { directorEnabled?: boolean }): boolean => internal?.directorEnabled ?? b.director.enabled;
 export const familyRow = (b: Balance, n: number): LevelRow => b.level.table.find(r => r.from <= n && n <= r.to)!; // MEC-003-R14
 export const enabledFamilies = (b: Balance, n: number): TableFamily[] => // MEC-003-R14
   TABLE_ORDER.filter(k => (familyRow(b, n).weights[k] ?? 0) > 0);

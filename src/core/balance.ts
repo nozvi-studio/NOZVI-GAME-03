@@ -125,6 +125,7 @@ export interface Balance {
   director: {
     firstSpawnMs: number; intervalBaseMs: number; intervalPerLevelMs: number; intervalMinMs: number;
     capBase: number; capPerLevels: number; capMax: number; challengeIntervalFactor: number; challengeCapBonus: number;
+    /** BP-R8 random director master switch (off in the shipped balance). */ enabled: boolean;
   };
   energy: { max: number; orbGain: number; goldenGain: number; orbSpawnIntervalMs: number; orbMax: number; orbLifeMs: number; orbBlinkMs: number; orbFromLevel: number };
   skills: {
@@ -320,7 +321,7 @@ const SPEC: Spec = {
   fixedTerrain: { warnMs: 'int+', maxFraction: 'prob', firstMaxCells: 'int+', startAhead: 'int+', firstSegmentLevels: 'int+', minFreeLanes: 'int0' },
   director: {
     firstSpawnMs: 'int+', intervalBaseMs: 'int+', intervalPerLevelMs: 'int0', intervalMinMs: 'int+', capBase: 'int0',
-    capPerLevels: 'int+', capMax: 'int+', challengeIntervalFactor: 'num+', challengeCapBonus: 'int0',
+    capPerLevels: 'int+', capMax: 'int+', challengeIntervalFactor: 'num+', challengeCapBonus: 'int0', enabled: 'bool',
   },
   energy: { max: 'int+', orbGain: 'int+', goldenGain: 'int+', orbSpawnIntervalMs: 'int+', orbMax: 'int+', orbLifeMs: 'int+', orbBlinkMs: 'int+', orbFromLevel: 'int+' },
   skills: {

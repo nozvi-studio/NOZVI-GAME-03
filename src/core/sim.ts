@@ -7,7 +7,7 @@ import type { InternalOptions } from './simInternal';
 import { stepHazards } from './hazards/registry';
 import { tileAt } from './hazards/queries';
 import { applyHeadHit } from './hazards/collision';
-import { biome, isChallenge, needFor, levelTickMs } from './level';
+import { biome, directorOn, isChallenge, needFor, levelTickMs } from './level';
 import { orbTick } from './energy';
 import { invulnTick } from './invuln';
 import { effectiveTick, SKILLS, skillTimers, slotCount, unlockedSkills, useSkill } from './skills';
@@ -74,7 +74,7 @@ function stepMs(s: SimState, b: Balance, rng: Rng, internal: InternalOptions): v
     hitHead: (f, x, y, kind, dir) => { if (!ignoreOutcomes) applyHeadHit(s, ctx, f, x, y, kind, dir); },
   };
   s.levelTimeMs += 1;
-  if (internal.directorEnabled !== false) {
+  if (directorOn(b, internal)) {
     updateDirector(s, b, rng, internal.observer ? { ...spawnCtx(s, b), observer: internal.observer } : undefined);
   }
   stepHazards(s, ctx);

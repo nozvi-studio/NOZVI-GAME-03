@@ -84,7 +84,7 @@
     "waveDelayMs": 260, "checkerSize": 4, "maxActive": 1
   },
   "fixedTerrain": { "warnMs": 2000, "maxFraction": 0.12, "firstMaxCells": 5, "startAhead": 4, "firstSegmentLevels": 2, "minFreeLanes": 8 },
-  "director": { "firstSpawnMs": 2500, "intervalBaseMs": 5000, "intervalPerLevelMs": 120, "intervalMinMs": 1600, "capBase": 2, "capPerLevels": 3, "capMax": 10, "challengeIntervalFactor": 0.8, "challengeCapBonus": 2 },
+  "director": { "firstSpawnMs": 2500, "intervalBaseMs": 5000, "intervalPerLevelMs": 120, "intervalMinMs": 1600, "capBase": 2, "capPerLevels": 3, "capMax": 10, "challengeIntervalFactor": 0.8, "challengeCapBonus": 2, "enabled": false },
   "flow": { "countdownMs": 1500, "countdownDigits": 3, "maxFrameDeltaMs": 100 },
   "ui": {
     "board": { "resizeMs": 400 },

@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(core): director switch `director.enabled`, off in the shipped balance (no random spawns, no family intro, no rotten rock); legacy test balance forces it on (BP-R8).
 - docs: S1 owner device check OK (PLAYTEST, STATUS); `feat/hud-topbar-skillrow` merged into the v0.4 line.
 - fix(game): S1 review: GameScene syncs look + grid before the frame's fx, so a biome-change frame spawns old-grid events (moved by k via `toGrid`) and derived new-grid fx (mango puff, golden sparkle, landedAt) at the right px; live skin fx shift by +k at a grow (`shiftSkinFx`) (GRID-R3, GRID-R6).
 - fix(core,bot): `parseBalance` rejects `board.sizeByBiome` with a parity different from `board.cols`; bot `reachableFreeCells` / board-size report read the level grid; grid guard also scans tools/bot (GRID-R1, GRID-R2, GRID-R4).

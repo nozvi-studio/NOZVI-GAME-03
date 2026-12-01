@@ -7,6 +7,7 @@ import { withTerrain } from '../../src/core/fixedTerrain';
 export const loadBalance = (patch?: (json: any) => void): Balance => {
   const copy = structuredClone(json);
   delete (copy.board as { sizeByBiome?: unknown }).sizeByBiome;   // GRID-R1 legacy tests assume a fixed 17 x 17 grid; a patch may set it back
+  copy.director.enabled = true;   // BP-R8 legacy suites run with the random director; a patch may switch it off
   patch?.(copy);
   return parseBalance(copy);
 };

@@ -19,7 +19,7 @@ export function startLevelUp(s: SimState, b: Balance, ctx: StepCtx): void {
   s.spawnInMs = b.director.firstSpawnMs; s.mazeCooldownMs = 0;
   startLevelUpSlow(s, b);
   ctx.emit({ type: 'shrunk', from, to: s.snake.length, removed });
-  const unlocked = introducedAt(b, s.level);
+  const unlocked = b.director.enabled ? introducedAt(b, s.level) : undefined; // BP-R8
   ctx.emit({ type: 'levelUp', level: s.level, biome: biome(b, s.level), challenge: isChallenge(b, s.level),
     biomeChanged: biome(b, s.level) !== oldBiome, ...(unlocked ? { unlocked } : {}), clearedLevelTimeMs: cleared });
   growBoard(s, b, ctx);
