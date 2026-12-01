@@ -1,5 +1,6 @@
 // src/core/index.ts — the only public entry of src/core
 export { parseBalance } from './balance';
+export { boardSize, type BoardSize } from './board';
 export type { Balance, JellyBodyBalance, MotionBalance, Pair, RockShapeKey, FenceShapeKey, FenceKind, MazeLayout } from './balance';
 export type * from './types';
 export { withTerrain, parseTerrain } from './fixedTerrain';

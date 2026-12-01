@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(core): `board.sizeByBiome` config (11/13/13/15/15/17) and `boardSize(b, level)` (GRID-R1).
 - docs: biome blueprints + grid-per-biome design (S1+S2, GRID-R1..R8, BP-R1..R14) and owner decisions 2026-12-01 in DECISIONS; docs map row.
 - docs(plan): HUD-TOP / HUD-SKILL implementation plan (`docs/superpowers/plans/2026-11-30-hud-topbar-skillrow.md`).
 - docs(design): skills move to a row above the board with a centre-out energy bar and double-tap halves (HUD-SKILL-R1..R8, owner-approved); mockup `docs/design/mockups/d4/hud-skillrow-top.html` (agy); superseded bottom proposals A (agy) / B (Claude) kept for reference.

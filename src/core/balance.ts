@@ -77,7 +77,7 @@ export interface MotionBalance {
 }
 
 export interface Balance {
-  board: { cols: number; rows: number };
+  board: { cols: number; rows: number; sizeByBiome?: number[] };
   snake: { start: Pair[]; startDir: Pair; maxQueuedTurns: number };
   speed: { startMs: number; minMs: number; msPerLevel: number };
   level: { maxLevel: number; perBiome: number; needBase: number; needStepLevels: number; table: LevelRow[] };
@@ -430,6 +430,15 @@ export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[]
     let value: unknown = b;
     for (const part of family.maxActiveKey.split('.')) value = isObj(value) && Object.hasOwn(value, part) ? value[part] : undefined;
     check(value, 'int+', family.maxActiveKey);
+  }
+  // GRID-R1 optional grid per biome: one odd size 9..21 per biome, never shrinking.
+  const sizes = (json as { board?: { sizeByBiome?: unknown } }).board?.sizeByBiome;
+  if (sizes !== undefined) {
+    const biomes = Math.ceil(b.level.maxLevel / b.level.perBiome);
+    const ok = Array.isArray(sizes) && sizes.length === biomes
+      && sizes.every((n, i) => Number.isInteger(n) && n % 2 === 1 && n >= 9 && n <= 21 && (i === 0 || n >= (sizes[i - 1] as number)));
+    if (!ok) fail('board.sizeByBiome', `must list ${biomes} odd sizes 9..21 that never shrink`);
+    b.board.sizeByBiome = [...(sizes as number[])];
   }
   if (b.speed.minMs > b.speed.startMs) fail('speed.minMs', 'must be ≤ speed.startMs');
   if (b.mango.rotMinMs > b.mango.rotBaseMs) fail('mango.rotMinMs', 'must be ≤ mango.rotBaseMs');
