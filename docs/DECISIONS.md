@@ -778,3 +778,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 
 ## 2026-12-01 - Fence cubes are never blank (ART-005 Q3 amendment)
 - Owner: blank fence cubes look like their backs. Non-angry cubes now use the rig's calm faces (`face_look_l`, `face_look_r`, `face_sigh`), picked by a cell hash so walls vary; Q3 angry/puff placement on timed walls is unchanged. The fence `idle`/`warn` clips key the `face` slot to alpha 0, so the renderer forces it opaque for calm faces.
+
+## 2026-12-01 - One batched Extern for board hazard rigs (PERF-RIG-R1..R4)
+- **Context:** FPS fell to <= 30 by level 5-6 on the owner's Redmi 12 (Helio G88, WebGL 1). A device CPU profile (adb + CDP) showed the main thread CPU-bound: Phaser `setAttribPointers` was the top function (18.9%), 88% of it from the pipeline clear/rebind Phaser runs around every `Extern`, i.e. once per Rigby2D rig per frame.
+- **Decision (owner picked option A, "optimise rigs first"):** hazard rigs are detached `RigbySkeleton`s (not on the display/update list; `HazardRigLayer.sync` already drives their pose) drawn by one `RigBatch` Extern in `src/game/art/rigBatch.ts`. Each rig's translate/rotate/scale/flip is applied to its vertices on the CPU so all rigs share one projection; rigs draw top row first. Local patch to the vendored `rigby2d-phaser-0.5.1.mjs`: `rigbyPhaser()` also returns `RigbySkeleton` and `internals` (`Renderer`, `drawSkeleton`, `atlasTextures`, `saveGl`, `restoreGl`); re-apply it if the runtime is upgraded.
+- **Result:** visuals identical (headless screenshots); Redmi 12 ~16 rigs 20-25 -> 45 fps, 22-25 rigs -> 32-40 fps. Snake-head and meta rigs stay single Externs (one each).
+- **Rejected for now:** baking rigs to sprite sheets (bigger win, changes the look; needs owner art approval), lowering `maxLive` (hides the problem). Next hotspot is per-frame `Graphics` re-tessellation (snake jelly body ~3000 commands, mango, HUD tiles: ~37% CPU).

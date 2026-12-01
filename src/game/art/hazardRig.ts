@@ -14,13 +14,13 @@ import {
   type HazardRigKind,
   type HazardRigPose,
 } from './hazardRigModel';
+import { createRigBatch, type RigBatch } from './rigBatch';
 
 const RIGBY_CACHE_KEY = 'rigby2d';
 const KINDS: readonly HazardRigKind[] = ['rock', 'fence'];
 const LAYERED_FACE_SLOTS = new Set(['face_cheeks', 'face_eyes', 'face_pupils', 'face_blink_lines', 'face_brows', 'face_mouth']);
 
 interface RigbyLoader { rigby?: (key: string, skeletonUrl: string, atlasUrl: string) => void }
-interface RigbyFactory { rigby?: (x: number, y: number, key: string, anim: string, loop: boolean) => RigbyGameObject }
 interface Slot { rig: RigbyGameObject; kind: HazardRigKind; anim: string; used: boolean }
 type PoseSlots = { attachment?: (string | null)[]; color?: number[][]; slotAttachment?: (string | null)[]; slotColor?: { a: number }[]; slots?: { attachment: string | null; color?: { a: number } }[] };
 
@@ -63,6 +63,7 @@ export class HazardRigLayer {
   private kindAt = new Map<string, HazardRigKind>();
   private hidden = new Set<string>(); // ANIM-HAZ-RIG-R8 cells whose rig was replaced by a death-hit break
   private realNow = 0;
+  private batch: RigBatch | null = null; // PERF-RIG-R1 one Extern draws every hazard rig
 
   static isWebGL(scene: Phaser.Scene): boolean {
     return typeof Phaser.WEBGL === 'number' && scene.game?.renderer?.type === Phaser.WEBGL;
@@ -158,9 +159,18 @@ export class HazardRigLayer {
   }
 
   destroy(): void {
-    for (const s of [...this.pool.values(), ...this.spare]) s.rig.destroy();
     this.pool.clear();
     this.spare.length = 0;
+    this.batch?.destroy(); // also destroys every rig it owns
+    this.batch = null;
+  }
+
+  /** PERF-RIG-R1 the shared batch, added to the board right above the procedural hazard layer on first use. */
+  private batchFor(): RigBatch {
+    if (this.batch) return this.batch;
+    const b = createRigBatch(this.scene).setName('hazard-rig-batch');
+    this.board.addAt(b, this.board.getIndex(this.afterLayer) + 1);
+    return (this.batch = b);
   }
 
   private slotFor(key: string, kind: HazardRigKind): Slot | null {
@@ -169,11 +179,9 @@ export class HazardRigLayer {
     const i = this.spare.findIndex(s => s.kind === kind);
     let s: Slot | undefined = i >= 0 ? this.spare.splice(i, 1)[0] : undefined;
     if (!s) {
-      const factory = this.scene.add as unknown as RigbyFactory;
-      if (typeof factory?.rigby !== 'function') return null;
-      const rig = factory.rigby(0, 0, HAZARD_RIG_REGISTRY[kind].key, 'idle', true).setName(`hazard-rig-${kind}`);
+      // PERF-RIG-R1 detached skeleton: not on the display/update list; `sync` poses it and the batch draws it.
+      const rig = this.batchFor().make(HAZARD_RIG_REGISTRY[kind].key, 'idle', true).setName(`hazard-rig-${kind}`);
       rig.timeScale = 0;
-      this.board.addAt(rig as unknown as Phaser.GameObjects.GameObject, this.board.getIndex(this.afterLayer) + 1);
       s = { rig, kind, anim: 'idle', used: true };
     }
     this.pool.set(key, s);
