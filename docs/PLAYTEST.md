@@ -5,6 +5,11 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1.
 
+## 2026-12-01 — Device FPS profile, Redmi 12 (Helio G88) before/after RigBatch (lead + owner)
+- Method: owner plays `?debug=1&level=6` over Wi-Fi; lead records a CDP CPU profile + trace over `adb forward tcp:9333 localabstract:chrome_devtools_remote` (WebGL 1, canvas 540x1102, DPR 2.75). JS heap flat at 61-65 MB (no leak); GPU ~20% busy; the main thread is the bottleneck.
+- Before (`feat/hud-topbar-skillrow` 7e56ef7): FPS 79 -> 18 as rigs grew; ~15 rigs gave 20-25 fps. CPU: rig cost ~35% (Phaser `setAttribPointers` 18.9%, 88% from the per-Extern pipeline rebind; Rigby2D pose ~13%), `Graphics` re-tessellation ~25% (snake layer 2956 commands/frame, mango 441, HUD tiles 100-300 each), GC 3%, game logic ~1%.
+- After (`perf/rig-batch`, PERF-RIG-R1..R4): 16 rigs 45 fps; 22-25 rigs 32-40 fps. `setAttribPointers` left the top 25. Now `Graphics`/earcut is ~37% and the next target.
+
 ## 2026-11-30 — HUD-TOP / HUD-SKILL headless QA record (lead; owner device check pending)
 - Branch `feat/hud-topbar-skillrow`. Captured with `tools/qa/shot.mjs` into `tmp/qa/hud-top/` at 360x640 and 360x780 (DPR 2), `?debug=1&level=10|11`, Enter to start, debug `+1` for a level-up.
 - Seen and OK: top row Pause | `LV n` cap + mango progress (`0/7` on a dark scrim) | fixed Score; challenge level gold cap with star; level-up "full" frame then `↑ Level 11!` gold message in the bar; skill row above the board with locked sockets, NEW tag + gold rim on a new slot, hollow cost chip at 0 energy, centre `⚡ 0` chip; board 340 px at both sizes, group shifted down 70 px at 780; empty bottom area with the steer hint only.

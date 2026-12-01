@@ -4019,9 +4019,17 @@ function fi(e = globalThis.Phaser) {
 			c = n, l();
 		}), i.binary(a, n), i.text(o, r), i;
 	}
+	// Mango Snake local patch (PERF-RIG-R1, DECISIONS 2026-12-01): expose renderer internals so one Extern can batch many skeletons.
 	return {
 		RigbyPlugin: o,
-		RigbySkeleton: n
+		RigbySkeleton: n,
+		internals: {
+			Renderer: ci,
+			drawSkeleton: $r,
+			atlasTextures: a,
+			saveGl: r,
+			restoreGl: i
+		}
 	};
 }
 //#endregion

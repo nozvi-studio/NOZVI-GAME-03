@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- perf(art): all board rock/fence Rigby2D rigs now draw through one `RigBatch` Extern (detached skeletons, one Phaser pipeline clear/rebind per frame instead of one per rig); visuals unchanged. Redmi 12 (Helio G88): ~16 rigs 20-25 -> 45 fps, 22-25 rigs ~18 -> 32-40 fps (PERF-RIG-R1..R4, PLAYTEST 2026-12-01).
 - fix(art): fence jelly cubes no longer look turned away: cubes without an angry face (all fixed-terrain `F` cubes and the middle cells of timed walls) now show a calm face (look left / look right / sigh) picked per cell, made opaque over the idle/warn clips that key the face slot to alpha 0 (ANIM-HAZ-RIG-R6, owner 2026-12-01).
 - fix(hud,input): align in-run top bar and skill row visuals with approved mockups (white-rimmed variant g bar with horizontal LV cap, gloss fill, centred score pill, 56x48 flat teal/cyan skill tiles with bolt cost chips, 16 px centre-out energy bar, +28 px tall-screen offset) and allow swipes to start in the empty area below the board while skipping off-board steer trail marks (HUD-TOP-R1..R13, HUD-SKILL-R1..R8).
 - fix(hud): final-review fixes — second-finger double-tap works while another finger steers, long bar messages shrink to >= 14 px, skill cost chip stays inside the row, NEW tag via a text key; docs drift fixed and HUD-TOP rulings recorded in DECISIONS.
