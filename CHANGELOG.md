@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(core): the grid grows at a biome change: `shiftState` / `shiftAxisFields` move every board coordinate by k and `boardResized` follows `levelUp` (GRID-R5, GRID-R7).
 - feat(core): fixed terrain centred and cropped onto the level grid; template fairness checks run per level grid; b1s1..b3s2 tiles moved toward the centre (GRID-R2, MEC-019).
 - feat(core): sim state owns the grid size; every rule reads `state.board` (GRID-R2, GRID-R4); `startOffset`, `boardResized` event type.
 - feat(core): `board.sizeByBiome` config (11/13/13/15/15/17) and `boardSize(b, level)` (GRID-R1).
