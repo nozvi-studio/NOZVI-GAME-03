@@ -63,7 +63,7 @@ export function spawnGroundPatch(
   const shape = transform(cfg.shapes[rng.pick(cfg.shapePool)]!, rng, cfg.mirrorChance);
   const w = Math.max(...shape.map(([x]) => x)) + 1, h = Math.max(...shape.map(([, y]) => y)) + 1;
   for (let attempt = 0; attempt < cfg.tries; attempt++) {
-    const ox = rng.int(b.board.cols - w + 1), oy = rng.int(b.board.rows - h + 1);
+    const ox = rng.int(s.board.cols - w + 1), oy = rng.int(s.board.rows - h + 1);
     const cells = shape.map(([x, y]) => ({ x: ox + x, y: oy + y })), exits = ring?.(cells);
     const opts: CandidateOpts = exits === undefined
       ? { nearDist: b.fairness.nearHeadDist, wallCells: [] }

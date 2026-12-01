@@ -1,4 +1,5 @@
 import type { Balance } from '../balance';
+import type { BoardSize } from '../board';
 import type { Cell, CoconutView, HazardFamily, SimState } from '../types';
 import { moverCell, moverDir, newMover, stepMover } from './blocks/mover';
 import { solidCauseAt } from './queries';
@@ -11,7 +12,7 @@ export function laneCandidates(s: SimState, b: Balance): Lane[] {
   const front = Array.from({ length: b.fairness.frontLaneCells }, (_, i) =>
     ({ x: head.x + s.dir.x * (i + 1), y: head.y + s.dir.y * (i + 1) }));
   for (const lane of ['row', 'col'] as const) {
-    const axis = lane === 'row' ? 'y' : 'x', size = lane === 'row' ? b.board.rows : b.board.cols;
+    const axis = lane === 'row' ? 'y' : 'x', size = lane === 'row' ? s.board.rows : s.board.cols;
     for (let index = 0; index < size; index++) {
       if (index === head[axis] || front.some(c => c[axis] === index)
         || s.families.coconut.rolls.some(r => r.mover.state !== 'done' && r.lane === lane && r.index === index)) continue;
@@ -21,8 +22,8 @@ export function laneCandidates(s: SimState, b: Balance): Lane[] {
   return lanes;
 }
 
-function laneCells(b: Balance, l: Lane): Cell[] {
-  const cells = Array.from({ length: l.lane === 'row' ? b.board.cols : b.board.rows }, (_, i) =>
+function laneCells(board: BoardSize, l: Lane): Cell[] {
+  const cells = Array.from({ length: l.lane === 'row' ? board.cols : board.rows }, (_, i) =>
     l.lane === 'row' ? { x: i, y: l.index } : { x: l.index, y: i });
   return l.from === 'start' ? cells : cells.reverse();
 }
@@ -47,7 +48,7 @@ export const coconut: HazardFamily = {
     const placementState: SimState = { ...s, mango: null, orbs: [], rainMangoes: [] };
     for (let attempt = 0; attempt < cfg.tries && lanes.length; attempt++) {
       const lane = lanes.splice(ctx.rng.int(lanes.length), 1)[0]!;
-      const cells = laneCells(ctx.balance, lane);
+      const cells = laneCells(s.board, lane);
       if (!ctx.candidateValid(placementState, cells, { nearDist: 0, exemptNearHead: true, wallCells: [] })) continue;
       st.rolls.push({ id: st.nextId++, lane: lane.lane, index: lane.index,
         mover: newMover(cells, cfg.warnMs, cfg.cellMs, false, 0) });

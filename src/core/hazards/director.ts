@@ -23,7 +23,7 @@ export function spawnCtx(s: SimState, b: Balance): SpawnCtx {
     balance: b, level: s.level, rng: rngFrom(s.rng),
     candidateValid: (state, cells, opts) => candidateValid(state, b, cells, opts),
     cellFree: (x, y, d = b.fairness.nearHeadDist) =>
-      inBounds(b.board.cols, b.board.rows, x, y) && !cellReserved(s, x, y)
+      inBounds(s.board.cols, s.board.rows, x, y) && !cellReserved(s, x, y)
       && !nearHead(s.snake[0]!, s.dir, x, y, d, b.fairness.frontLaneCells),
   };
 }

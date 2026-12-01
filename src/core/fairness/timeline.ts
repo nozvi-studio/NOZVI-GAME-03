@@ -13,7 +13,7 @@ export function buildTimeline(balance: Balance, state: SimState, steps: number):
   // MEC-012-R6 lead ruling: timeline sampling intentionally uses the initial head tile.
   const tickMs = effectiveTick(state, balance);
   const sim = restoreSim(balance, state, { directorEnabled: false, freezeSnake: true, ignoreOutcomes: true });
-  const s = stateOf(sim), { cols, rows } = balance.board;
+  const s = stateOf(sim), { cols, rows } = s.board;
   const tl: Timeline = { cols, rows, tickMs, steps, lethal: [], ice: [] };
   for (let k = 0; k <= steps; k++) {
     if (k > 0) sim.advance(tickMs);

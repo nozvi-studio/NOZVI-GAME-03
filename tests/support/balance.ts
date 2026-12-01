@@ -6,6 +6,7 @@ import terrainJson from '../../config/terrain.json';
 import { withTerrain } from '../../src/core/fixedTerrain';
 export const loadBalance = (patch?: (json: any) => void): Balance => {
   const copy = structuredClone(json);
+  delete (copy.board as { sizeByBiome?: unknown }).sizeByBiome;   // GRID-R1 legacy tests assume a fixed 17 x 17 grid; a patch may set it back
   patch?.(copy);
   return parseBalance(copy);
 };

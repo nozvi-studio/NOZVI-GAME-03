@@ -38,7 +38,7 @@ export const gate: HazardFamily = {
     const shape = transform(raw, ctx.rng, b.fence.mirrorChance);
     const w = Math.max(...shape.map(p => p[0])) + 1, h = Math.max(...shape.map(p => p[1])) + 1;
     for (let i = 0; i < g.tries; i++) {
-      const ox = ctx.rng.int(b.board.cols - w + 1), oy = ctx.rng.int(b.board.rows - h + 1);
+      const ox = ctx.rng.int(s.board.cols - w + 1), oy = ctx.rng.int(s.board.rows - h + 1);
       const cells = shape.map(([x, y]) => ({ x: ox + x, y: oy + y }));
       const fenceCells = cells.filter((_, index) => !gateIndices.has(index));
       if (!cells.every(c => ctx.cellFree(c.x, c.y)) ||

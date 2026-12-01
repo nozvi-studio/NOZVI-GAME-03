@@ -14,7 +14,7 @@ const rules: InstanceRules<TimedHazard> = {
     const shape = transform(kind === 'line' ? lineFence(b, ctx.level, rng) : f.shapes[kind], rng, f.mirrorChance);
     const w = Math.max(...shape.map(p => p[0])) + 1, h = Math.max(...shape.map(p => p[1])) + 1;
     for (let i = 0; i < f.tries; i++) {
-      const ox = rng.int(b.board.cols - w + 1), oy = rng.int(b.board.rows - h + 1);
+      const ox = rng.int(s.board.cols - w + 1), oy = rng.int(s.board.rows - h + 1);
       const cells = shape.map(([x, y]) => ({ x: ox + x, y: oy + y }));
       if (cells.every(c => ctx.cellFree(c.x, c.y)) && ctx.candidateValid(s, cells, { nearDist: b.fairness.nearHeadDist, wallCells: cells }))
         return makeTimed('fence', cells, f.warnMs, f.lifeMs + rng.next() * f.lifeRandMs, kind);

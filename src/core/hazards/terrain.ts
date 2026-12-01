@@ -25,7 +25,7 @@ const rules: InstanceRules<TerrainHazard> = {
   },
   // MEC-004-R10-R12 terrain reserves cells but adds no BFS walls.
   spawn(ctx, rng, s) {
-    const b = ctx.balance, tr = b.terrain, { cols, rows } = b.board;
+    const b = ctx.balance, tr = b.terrain, { cols, rows } = s.board;
     for (let i = 0; i < tr.tries; i++) {
       let cells: Raw[] = [];
       if (rng.chance(tr.waveChance)) {

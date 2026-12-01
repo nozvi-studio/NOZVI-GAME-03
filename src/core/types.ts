@@ -1,4 +1,5 @@
 // src/core/types.ts — public API types of the core (design §4, §4.1)
+import type { BoardSize } from './board';
 import type { Balance, FenceKind } from './balance';
 import type { Rng, RngState } from './rng';
 import type { CandidateOpts } from './hazards/placement';
@@ -78,6 +79,7 @@ export type SimEvent =
   | { type: 'ate'; x: number; y: number; golden: boolean; points: number; progressGain: number; source: 'mango' | 'rain' }
   | { type: 'mangoDeferred' }
   | { type: 'shrunk'; from: number; to: number; removed: Cell[] }
+  | { type: 'boardResized'; cols: number; rows: number; offset: number }
   | { type: 'levelUp'; level: number; biome: number; challenge: boolean; biomeChanged: boolean; unlocked?: IntroKey; clearedLevelTimeMs: number }
   | { type: 'terrainChanged'; templateId: string; name: string; variant: number; newTemplate: boolean }
   | { type: 'runWon'; score: number; timeMs: number }
@@ -94,6 +96,7 @@ export type SimEvent =
 /** All Sim state. Plain JSON data only: no closures, Map/Set or class instances. */
 export interface SimState {
   families: { rock: TimedHazard[]; fence: TimedHazard[]; maze: TimedHazard[]; terrain: TerrainHazard[]; rottenRock: RottenRock[]; snipWall: SnipWall[]; mud: { patches: TilePatch[]; nextId: number }; ice: { patches: TilePatch[]; nextId: number }; coconut: { rolls: { id: number; lane: 'row' | 'col'; index: number; mover: MoverState }[]; nextId: number }; gate: { gates: GateInstance[]; nextId: number }; spike: { groups: SpikeGroup[]; nextId: number }; npc: { npcs: { id: number; variant: 'cat' | 'chicken'; mover: MoverState }[]; nextId: number }; bird: { target: BirdTarget | null }; bomb: { bombs: BombInstance[]; nextId: number }; shrink: ShrinkState; fixedTerrain: FixedTerrainState };
+  board: BoardSize;            // GRID-R2 current grid; every rule reads it from here
   nextHazardSeq: number;
   snake: Cell[];               // head first
   dir: Dir;
@@ -172,6 +175,7 @@ export interface SpikeView {
 }
 
 export interface SimSnapshot {
+  board: BoardSize;
   families: { coconut: readonly CoconutView[]; gate: readonly GateView[]; spike: readonly SpikeView[]; npc: readonly NpcView[]; bird: BirdView | null; bomb: readonly BombView[]; shrink: ShrinkView | null };
   tiles: readonly { family: TileKind; id: number; state: 'warn' | 'active' | 'fade'; leftMs: number; cells: readonly { x: number; y: number; on: boolean }[]; ring?: readonly Cell[] }[];
   headTile: TileKind | null;

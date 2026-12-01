@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(core): sim state owns the grid size; every rule reads `state.board` (GRID-R2, GRID-R4); `startOffset`, `boardResized` event type.
 - feat(core): `board.sizeByBiome` config (11/13/13/15/15/17) and `boardSize(b, level)` (GRID-R1).
 - docs: biome blueprints + grid-per-biome design (S1+S2, GRID-R1..R8, BP-R1..R14) and owner decisions 2026-12-01 in DECISIONS; docs map row.
 - docs(plan): HUD-TOP / HUD-SKILL implementation plan (`docs/superpowers/plans/2026-11-30-hud-topbar-skillrow.md`).

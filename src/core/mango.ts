@@ -19,7 +19,7 @@ export const rotTimeMs = (b: Balance, eatenInLevel: number, golden: boolean): nu
 export const rotMsFor = rotTimeMs;
 
 const reachSet = (s: SimState, b: Balance): Set<number> =>
-  reachable(b.board.cols, b.board.rows, s.snake[0]!, (x, y) => cellBfsWall(s, x, y));
+  reachable(s.board.cols, s.board.rows, s.snake[0]!, (x, y) => cellBfsWall(s, x, y));
 const nearForMango = (s: SimState, b: Balance, x: number, y: number): boolean =>
   nearHead(s.snake[0]!, s.dir, x, y, b.mango.nearHeadDist, b.fairness.frontLaneCells);
 
@@ -31,10 +31,10 @@ export function placeMango(s: SimState, b: Balance, rng: Rng, exclude?: Cell, ex
   s.mango = null;
   const reach = reachSet(s, b);
   const good: Cell[] = [], any: Cell[] = [];
-  for (let y = 0; y < b.board.rows; y++) for (let x = 0; x < b.board.cols; x++) {
+  for (let y = 0; y < s.board.rows; y++) for (let x = 0; x < s.board.cols; x++) {
     if (cellReserved(s, x, y) || (exclude?.x === x && exclude.y === y) || extraReserved?.some(c => c.x === x && c.y === y)) continue;
     any.push({ x, y });
-    if (reach.has(key(b.board.cols, x, y)) && !nearForMango(s, b, x, y)) good.push({ x, y });
+    if (reach.has(key(s.board.cols, x, y)) && !nearForMango(s, b, x, y)) good.push({ x, y });
   }
   const pool = good.length ? good : any;
   if (!pool.length) {
@@ -53,7 +53,7 @@ export function placeMango(s: SimState, b: Balance, rng: Rng, exclude?: Cell, ex
 // MEC-002-R6 only enabled levels leave a fair temporary rotten rock before replacement.
 export function rotMango(s: SimState, b: Balance, rng: Rng): void {
   const m = s.mango as MangoState;
-  const fair = familyRow(b, s.level).rottenRocks && reachSet(s, b).has(key(b.board.cols, m.x, m.y)) && !nearForMango(s, b, m.x, m.y);
+  const fair = familyRow(b, s.level).rottenRocks && reachSet(s, b).has(key(s.board.cols, m.x, m.y)) && !nearForMango(s, b, m.x, m.y);
   if (fair) s.families.rottenRock.push({ family: 'rottenRock', x: m.x, y: m.y, state: 'solid', leftMs: b.mango.rottenRockLifeMs });
   s.events.push({ type: 'rotted', x: m.x, y: m.y, leftRock: fair });
   placeMango(s, b, rng); // MEC-001-R10 an empty mango slot never wins the run.

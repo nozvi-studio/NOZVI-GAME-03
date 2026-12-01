@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { boardSize } from '../../src/core/board';
+import { createSim } from '../../src/core';
 import { parseBalance } from '../../src/core/balance';
 import raw from '../../config/balance.json';
 
@@ -24,5 +25,16 @@ describe('GRID-R1 board size per biome', () => {
     [[13, 11, 13, 15, 15, 17], 'shrink'],
   ])('GRID-R1 rejects sizeByBiome %j (%s)', sizes => {
     expect(() => parseBalance(withSizes(sizes))).toThrow(/sizeByBiome/);
+  });
+});
+
+describe('GRID-R4 start position per grid', () => {
+  it('GRID-R4 a run on an 11 grid starts the snake at the same place relative to the centre', () => {
+    const b = parseBalance(raw);
+    const s = createSim(b, 1, { startLevel: 1 }).snapshot();
+    expect(s.board).toEqual({ cols: 11, rows: 11 });
+    expect(s.snake).toEqual([{ x: 5, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 5 }, { x: 2, y: 5 }]);
+    const s26 = createSim(b, 1, { startLevel: 26 }).snapshot();
+    expect(s26.snake[0]).toEqual({ x: 8, y: 8 });
   });
 });
