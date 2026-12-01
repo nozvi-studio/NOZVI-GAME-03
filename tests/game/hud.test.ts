@@ -9,8 +9,6 @@ import { HudScene } from '../../src/game/scenes/HudScene';
 import { bindKeyboard } from '../../src/game/input/keyboard';
 import { loadBalance } from '../support/balance';
 import { setDisplaySettings } from '../../src/game/render/palette';
-import { bannerStripRect } from '../../src/game/hud/hudLayout';
-import { BOARD } from '../../src/game/layout';
 import { sceneHarness, Signals, type DrawObject } from '../support/scene';
 
 vi.mock('phaser', () => ({ default: { Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } },
@@ -22,6 +20,7 @@ vi.mock('../../src/game/audio/synth', () => ({ createSynth: () => sound }));
 afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); setDisplaySettings(null); });
 
 const b = loadBalance();
+const FRAME_MS = 50, BAR = b.ui.topBar;
 const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins };
 const base = { bestScore: 5, settings: { sound: true }, bestLevel: 0, fullClear: false,
   unlockedCheckpoints: [] as number[], carriedEnergy: 0, lastLoadout: [null, null] };
@@ -59,7 +58,16 @@ function setup(saveData: object = {}, opts: { settings?: boolean; settingsActive
     isActive: (k: string) => k === 'Settings' && overlay.active } });
   hud.create();
   game.apply(flowStart(game.flow, b));
-  return { ...h, hud, game, store, session, browser, doc, document, started, stopped, launched, overlay,
+  let clock = 1000;
+  /** Advances HudScene.update in 50 ms frames for `ms`; returns the distinct bar messages seen (HUD-TOP-R5/R6). */
+  const tick = (ms: number): string[] => {
+    const out: string[] = [], seen = (): void => { const m = h.find('bar-message'); if (m.visible && out.at(-1) !== m.text) out.push(m.text); };
+    seen(); hud.update(clock);
+    for (let k = 0; k < ms; k += FRAME_MS) { clock += FRAME_MS; hud.update(clock); seen(); }
+    return out;
+  };
+  return { ...h, hud, game, store, session, browser, doc, document, started, stopped, launched, overlay, tick,
+    msg: () => h.find('bar-message'),
     click: (name: string) => { h.find(name).emit('pointerdown'); h.find(name).emit('pointerup'); },
     play: () => { game.apply(flowTick(game.flow, b, b.flow.countdownMs)); game.turn(0, -1); } }; // MEC-001-R2 first input starts
 }
@@ -116,88 +124,90 @@ describe('P1 HUD flow, audio and session wiring', () => {
     expect(load(h.store, rules).settings.sound).toBe(true); expect(sound.play).toHaveBeenCalledWith('eat');
     expect(h.objects.some(o => o.name === 'sound-button')).toBe(false);
   });
-  it('MEC-003 §8 level up banner queue: level, biome, new family (P3b2-R10)', () => {
+  it('HUD-TOP-R6 MEC-003 §8 a level up plays in the bar: fill, level, biome, new family, then drain back to progress', () => {
     const h = setup();
     h.game.events.emit('sim-events', [{ type: 'ate', x: 1, y: 1, points: 2, golden: true },
       { type: 'levelUp', level: 6, biome: 2, challenge: false, biomeChanged: true, unlocked: 'fence', clearedLevelTimeMs: 1 }]);
     expect(sound.play.mock.calls.map(c => c[0])).toEqual(['golden', 'biome']);
-    expect(h.find('banner').visible).toBe(true);
-    expect(h.last('banner-title').text).toBe('Level 6'); expect(h.last('banner-subtitle').text).toBe('Fresh start!');
-    h.flush(); expect(h.last('banner-title').text).toBe('Rice Paddy');
-    h.flush(); expect(h.last('banner-title').text).toBe('Fences unlocked');
-    h.flush(); expect(h.find('banner').visible).toBe(false);
+    expect(h.msg().visible).toBe(false); // HUD-TOP-R7 the eat that completed the level does not cancel it; the fill step comes first
+    expect(h.tick(BAR.fillMs + 3 * BAR.msgMs + BAR.drainMs)).toEqual(['Level 6!', 'Rice Paddy', 'Fences ahead']);
+    expect(h.msg().visible).toBe(false);
   });
-  it('MEC-001-R4 the shrink chip shows only when the same batch shrank the snake', () => {
+  it('HUD-TOP-R6 MEC-001-R4 the shrink message shows only when the same batch shrank the snake', () => {
     const h = setup();
     h.game.events.emit('sim-events', [{ type: 'shrunk', from: 9, to: b.snake.start.length },
       { type: 'levelUp', level: 2, biome: 1, challenge: false, biomeChanged: false, clearedLevelTimeMs: 1 }]);
-    expect(h.last('banner-subtitle').text).toBe(`Your snake shrinks to ${b.snake.start.length} segments`);
+    expect(h.tick(BAR.fillMs + 2 * BAR.msgMs + BAR.drainMs)).toEqual(['Level 2!', `Shrunk to ${b.snake.start.length}`]);
     h.game.events.emit('sim-events', [{ type: 'levelUp', level: 3, biome: 1, challenge: false, biomeChanged: false, clearedLevelTimeMs: 1 }]);
-    expect(h.last('banner-subtitle').text).toBe('Fresh start!');
+    expect(h.tick(BAR.fillMs + 2 * BAR.msgMs + BAR.drainMs)).toEqual(['Level 3!']);
   });
-  it('P3a-R8 banner enters with slide + scale normally and as a pure fade when reduced', () => {
-    const lv = [{ type: 'levelUp', level: 3, biome: 1, challenge: false, biomeChanged: false, clearedLevelTimeMs: 1 }];
-    const normal = setup(); normal.game.events.emit('sim-events', lv);
-    const n = normal.find('banner'); expect(n.scale).toBeCloseTo(b.juice.banner.scaleFrom, 2); expect(n.alpha).toBe(0);
-    setDisplaySettings({ ...defaultSettings(), reducedMotion: true });
-    const calm = setup(); calm.game.events.emit('sim-events', lv);
-    const c = calm.find('banner'); expect(c.scale).toBe(1); expect(c.alpha).toBe(0); expect(c.y).toBe(0);
+  it('HUD-TOP-R7 an eat cancels the bar queue', () => {
+    const h = setup();
+    h.game.events.emit('sim-events', [{ type: 'hazardIncoming', family: 'fence' }]);
+    expect(h.msg().visible).toBe(true); expect(h.msg().text).toBe('Fence incoming');
+    h.game.events.emit('sim-events', [{ type: 'ate', x: 1, y: 1, points: 1, golden: false }]);
+    expect(h.msg().visible).toBe(false);
   });
-  it('MEC-003 §8 challenge level up queues the challenge banner', () => {
+  it('HUD-TOP-R6 MEC-003 §8 a challenge level up adds the short challenge line', () => {
     const h = setup();
     h.game.events.emit('sim-events', [{ type: 'levelUp', level: 5, biome: 1, challenge: true, biomeChanged: false, clearedLevelTimeMs: 1 }]);
-    expect(h.last('banner-title').text).toBe('Level 5');
-    h.flush(); expect(h.last('banner-title').text).toBe('Challenge: Rock rain!');
+    expect(h.tick(BAR.fillMs + 3 * BAR.msgMs + BAR.drainMs)).toEqual(['Level 5!', 'Rock rain!']);
   });
-  it('UIFIX-R1 strips never scale: a long challenge title is clipped, not shrunk', () => {
-    const h = setup(); measureText(h, 400); // D3-R16 the title is Lilita: 28 characters at the board size measure about 400 px
-    h.game.events.emit('sim-events', [{ type: 'levelUp', level: 5, biome: 1, challenge: true, biomeChanged: false, clearedLevelTimeMs: 1 }]);
-    h.flush();
-    expect(h.last('banner-title').scale).toBe(1);
-    expect(h.last('banner-title').width * h.last('banner-title').scale).toBeLessThanOrEqual(bannerStripRect().w);
-  });
-  it('MEC-003 §8 a run that starts on a challenge level shows the challenge banner when the countdown ends', () => {
+  it('MEC-003 §8 HUD-TOP-R6 a run that starts on a challenge level shows the short challenge line when the countdown ends', () => {
     const h = setup({ bestLevel: 12, unlockedCheckpoints: [4, 5] }, { startLevel: 5 });
-    expect(h.find('banner').visible).toBe(false);
+    expect(h.msg().visible).toBe(false); // held during the countdown
     h.game.apply(flowTick(h.game.flow, b, b.flow.countdownMs));
-    expect(h.find('banner').visible).toBe(true); expect(h.last('banner-title').text).toBe('Challenge: Rock rain!');
-    h.flush(); h.game.turn(0, -1); h.click('pause-button'); h.click('overlay-action'); h.game.apply(flowTick(h.game.flow, b, b.flow.countdownMs));
-    expect(h.find('banner').visible).toBe(false); // a resume countdown does not repeat it
-    const l1 = setup(); l1.game.apply(flowTick(l1.game.flow, b, b.flow.countdownMs)); expect(l1.find('banner').visible).toBe(false);
+    expect(h.msg().visible).toBe(true); expect(h.msg().text).toBe('Rock rain!');
+    h.tick(BAR.msgMs); h.game.turn(0, -1); h.click('pause-button'); h.click('overlay-action'); h.game.apply(flowTick(h.game.flow, b, b.flow.countdownMs));
+    expect(h.msg().visible).toBe(false); // a resume countdown does not repeat it
+    const l1 = setup(); l1.game.apply(flowTick(l1.game.flow, b, b.flow.countdownMs)); expect(l1.msg().visible).toBe(false);
   });
-  it('MEC-008 §8 checkpoint banner and first-unlock tip when the save gains a checkpoint', () => {
+  it('MEC-008 §8 HUD-TOP-R6 a checkpoint message plays when the save gains a checkpoint', () => {
     const h = setup();
     (h.session.save().unlockedCheckpoints as number[]).push(4); // as if the session saved L4 on this levelUp
     h.game.events.emit('sim-events', [{ type: 'levelUp', level: 4, biome: 1, challenge: false, biomeChanged: false, clearedLevelTimeMs: 1 }]);
-    expect(h.find('tip').text).toBe('Checkpoints are permanent. Your saved energy comes with you.');
-    h.flush(); expect(h.last('banner-title').text).toBe('Next run starts at L4!');
+    expect(h.tick(BAR.fillMs + 4 * BAR.msgMs + BAR.drainMs)).toEqual(['Level 4!', 'Next run: L4', 'Energy carries over']); // MEC-008 §8 first-checkpoint tip
   });
-  it('UIFIX-R15 HUD chip updates to L15 after L10 is reached in a normal run', () => {
-    const h = setup();
-    h.play();
-    const chip = (): { text: string } => h.objects.filter(o => /^Next checkpoint/.test(o.text ?? '')).pop()!;   // D3-R9 chip text lives inside the butter chip
-    expect(chip().text).toBe('Next checkpoint at L10');
-    const up = (level: number): SimEvent => ({ type: 'levelUp', level, biome: 0, challenge: false, biomeChanged: false, clearedLevelTimeMs: 1 });
-    for (let lv = 2; lv <= 10; lv++) processEvents(h.session, [up(lv)]); // the session saves checkpoint 4 at L10
-    h.game.events.emit('sim-events', [up(10)]);
-    expect(chip().text).toBe('Next checkpoint at L15');
-  });
-  it('MEC-006 UIFIX-R2 §8 skill feedback: cast, reject (not empty), orb tip once, unlock tips', () => {
+  it('MEC-006 HUD-TOP-R8 HUD-SKILL-R7 §8 skill feedback: cast, reject (not empty), orb tip once, unlock and double-tap tips', () => {
     const h = setup();
     h.game.events.emit('sim-events', [{ type: 'orbSpawned', x: 1, y: 1 }, { type: 'orbEaten', x: 1, y: 1, gained: 15 }]);
-    expect(h.find('tip').text).toBe('Energy orb! Fuel for skills');
+    expect(h.msg().text).toBe('Orb = skill fuel!');
+    h.tick(BAR.msgMs);
     h.game.events.emit('sim-events', [{ type: 'skillUsed', slot: 0, skill: 'slowmo', level: 1, energyBefore: 50, energyAfter: 10 },
       { type: 'skillRejected', slot: 0, skill: null, reason: 'empty' }]);
     expect(sound.play.mock.calls.map(c => c[0])).toEqual(['orb', 'skillSlowmo']);
     expect(sound.buzz.mock.calls.map(c => c[0])).toEqual([8, 20]);
+    expect(h.msg().visible).toBe(false); // an empty-slot reject says nothing
     h.game.events.emit('sim-events', [{ type: 'skillRejected', slot: 0, skill: 'slowmo', reason: 'energy' }]);
-    expect(sound.play).toHaveBeenLastCalledWith('nope'); expect(h.find('tip').text).toBe('Need 40 energy');
-    expect(h.find('tip').y).toBeGreaterThanOrEqual(BOARD.y + BOARD.size); // UIFIX-R2 toast above the skill button, not over the board
+    expect(sound.play).toHaveBeenLastCalledWith('nope'); expect(h.msg().text).toBe('Need 40 energy');
+    h.tick(BAR.msgMs);
     h.game.events.emit('sim-events', [{ type: 'skillUnlocked', skill: 'slowmo', slot: 0 }]);
-    expect(h.find('tip').text).toBe('New skill: Slow-mo'); // tail points at the slot (Findings 5)
     expect(sound.play).toHaveBeenLastCalledWith('unlock');
-    h.game.events.emit('sim-events', [{ type: 'skillUnlocked', skill: 'shield', slot: null }]);
-    expect(h.find('tip').text).toBe('Shield unlocked! Pick it before your next run');
+    expect(h.tick(2 * BAR.msgMs)).toEqual(['Slow-mo unlocked!', 'Double-tap = skill']);
+    h.game.events.emit('sim-events', [{ type: 'skillUnlocked', skill: 'shield', slot: 1 }]);
+    expect(h.tick(2 * BAR.msgMs)).toEqual(['Shield unlocked!']); // the double-tap tip shows once
+    h.game.events.emit('sim-events', [{ type: 'skillUnlocked', skill: 'mangoRain', slot: null }]);
+    expect(h.msg().text).toBe('New skill next run');
+  });
+  it('HUD-TOP-R7 a one-shot tip survives an eat-cancel; a plain message does not', () => {
+    const h = setup();
+    h.game.events.emit('sim-events', [{ type: 'hazardIncoming', family: 'fence' }, { type: 'orbSpawned', x: 1, y: 1 }]);
+    expect(h.msg().text).toBe('Fence incoming');
+    h.game.events.emit('sim-events', [{ type: 'ate', x: 1, y: 1, points: 1, golden: false }]);
+    expect(h.msg().visible).toBe(true); expect(h.msg().text).toBe('Orb = skill fuel!');
+    h.game.events.emit('sim-events', [{ type: 'ate', x: 1, y: 1, points: 1, golden: false }]);
+    expect(h.msg().text).toBe('Orb = skill fuel!'); // a running tip keeps playing
+  });
+  it('HUD-TOP-R6 R7 a level-up keeps a waiting tip and plays it after the level-up sequence', () => {
+    const h = setup();
+    h.game.events.emit('sim-events', [{ type: 'hazardIncoming', family: 'fence' }, { type: 'orbSpawned', x: 1, y: 1 }]);
+    h.game.events.emit('sim-events', [{ type: 'levelUp', level: 2, biome: 1, challenge: false, biomeChanged: false, clearedLevelTimeMs: 1 }]);
+    expect(h.tick(BAR.fillMs + 3 * BAR.msgMs + BAR.drainMs)).toEqual(['Level 2!', 'Orb = skill fuel!']);
+  });
+  it('HUD-SKILL-R7 no double-tap tip for a player who already unlocked a skill in an earlier run', () => {
+    const h = setup({ bestLevel: 12 });
+    h.game.events.emit('sim-events', [{ type: 'skillUnlocked', skill: 'slowmo', slot: 0 }]);
+    expect(h.tick(2 * BAR.msgMs)).toEqual(['Slow-mo unlocked!']);
   });
   it('MEC-008-R11 the checkpoint hint is computed on create and level-up, not every frame', () => {
     const h = setup(), spy = vi.spyOn(h.session, 'homeModel');
@@ -218,7 +228,7 @@ describe('P1 HUD flow, audio and session wiring', () => {
     expect(spy.mock.calls).toEqual([[1], [0]]);
     h.hud.update(0);
     expect(h.find('skill-0').visible).toBe(true); expect(h.find('skill-1-lock').visible).toBe(true); expect(h.find('skill-1-cost').visible).toBe(false);   // D3-R1 locked, not hidden
-    expect(h.find('level').text).toBe('Level 1');
+    expect(h.find('level').text).toBe('1'); // HUD-TOP-R2 the LV cap shows the number
     h.session.frame(1); h.hud.update(0); expect(h.find('energy').text).toBe('10'); // slow-mo cast spent 40
   });
   it('P1 death shows the Game Over card and waits for a tap; hidden pauses; shutdown removes listeners', () => {
@@ -279,15 +289,33 @@ describe('P1 HUD flow, audio and session wiring', () => {
     h.scene.input.keyboard.emit('keydown', { code: 'KeyJ', repeat: false, preventDefault() {} });
     expect(spy).toHaveBeenCalledWith(0);
   });
-  it('P3b2-R18 a rejected cast shows the reject tip', () => {
+  it('P3b2-R18 HUD-TOP-R8 a rejected cast shows the reject message in the bar', () => {
     const h = setup({ lastLoadout: ['slowmo', null], bestLevel: 3, carriedEnergy: 0 });
     h.play(); h.game.events.emit('sim-events', [{ type: 'skillRejected', slot: 0, skill: 'slowmo', reason: 'energy' }]);
-    expect(h.find('tip').text).toBe('Need 40 energy'); expect(h.find('slowmo-tint').visible).toBe(false);
+    expect(h.msg().text).toBe('Need 40 energy'); expect(h.find('slowmo-tint').visible).toBe(false);
   });
-  it('P3b2-R18 an active skill shows its pill and the slow-mo tint', () => {
+  it('P3b2-R18 HUD-TOP-R11 an active skill shows its countdown on the tile and the slow-mo tint', () => {
     const h = setup({ lastLoadout: ['slowmo', null], bestLevel: 3, carriedEnergy: 50 }); // 50 start energy >= Slow-mo cost 40
     h.play(); h.session.useSkill(0); h.hud.update(0);
-    expect(h.find('pill-0').text).toBe('Slow-mo · 4 s left'); expect(h.find('slowmo-tint').visible).toBe(true);
+    expect(h.find('skill-0-timer').text).toBe('4s'); expect(h.find('slowmo-tint').visible).toBe(true);
+  });
+  it('HUD-SKILL-R6 R4 a double-tap while the skill row is hidden (L1) is silent: no cast, no nope, no shake', () => {
+    const h = setup(); h.play(); h.hud.update(0);
+    expect(h.find('skill-row').visible).toBe(false);
+    const spy = vi.spyOn(h.session, 'useSkill'); sound.play.mockClear(); const moves = h.adds.length;
+    h.game.events.emit('skill-doubletap', 0); h.game.events.emit('skill-doubletap', 1);
+    expect(spy).not.toHaveBeenCalled(); expect(sound.play).not.toHaveBeenCalledWith('nope'); expect(h.adds.length).toBe(moves);
+  });
+  it('HUD-SKILL-R4 a double-tap fires the skill on that half only while playing; a locked half is denied', () => {
+    const h = setup({ lastLoadout: ['slowmo', null], bestLevel: 3, carriedEnergy: 50 });
+    const spy = vi.spyOn(h.session, 'useSkill');
+    h.hud.update(0); h.game.events.emit('skill-doubletap', 0);
+    expect(spy).not.toHaveBeenCalled(); // countdown: gated like a tap
+    h.play(); h.hud.update(0);
+    h.game.events.emit('skill-doubletap', 1); // the only skill is in slot 0: the right half fires it too (HUD-SKILL-R5)
+    expect(spy.mock.calls).toEqual([[0]]);
+    h.hud.events.emit('shutdown'); h.game.events.emit('skill-doubletap', 0);
+    expect(spy).toHaveBeenCalledTimes(1); // listener removed on shutdown
   });
   it('P3b2-R13 countdown card shows on a fresh checkpoint start only', () => {
     const h = setup({ bestLevel: 12, unlockedCheckpoints: [4], lastLoadout: [null, null] }, { startLevel: 4 });

@@ -128,7 +128,7 @@ it('P3b2-R3 abandonedRuns lists started runs that never ended, ignoring debug ru
 it('MEC-003-R22 recordError appends an error record to the last run, survives reload and never counts as a death', () => {
   const store = memoryStore();
   flushLog(store, appendRecord(nextRun(emptyLog()).log, { type: 'run_start', t: 1, runId: 1, startLevel: 11, startEnergy: 100, loadout: ['shield', null], entry: 'home' }, 500));
-  expect(recordError(store, 'TypeError: x is null', 'at paint (SkillButtons.ts:98)\n'.repeat(200), 5, 500)).toBe(true);
+  expect(recordError(store, 'TypeError: x is null', 'at paint (SkillRow.ts:98)\n'.repeat(200), 5, 500)).toBe(true);
   const log = loadLog(store), last = log.entries[log.entries.length - 1]!;
   expect(last).toMatchObject({ type: 'error', runId: 1, t: 5, message: 'TypeError: x is null' });
   expect((last as { stack: string }).stack.length).toBeLessThanOrEqual(ERROR_STACK_MAX);

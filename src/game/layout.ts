@@ -6,7 +6,7 @@ export const VIEW = { minH: 960, maxH: 1200 } as const;
 export let HEIGHT: number = VIEW.minH;
 export function setHeight(h: number): void { HEIGHT = h; }
 /** D3-R9 live binding (canvas px), set by initViewport from boardRect; read inside functions only (guard: tests/game/heightGuard.test.ts). */
-export let BOARD: { x: number; y: number; size: number } = { x: 36, y: 222, size: 468 };
+export let BOARD: { x: number; y: number; size: number } = { x: 15, y: 186, size: 510 }; // HUD-TOP-R13 = d3(boardRect(640)) until initViewport runs
 export function setBoard(b: { x: number; y: number; size: number }): void { BOARD = b; }
 /** GRID-R3 the board keeps its px size; one cell of a `cols`-wide grid. */
 export const cellPx = (cols: number): number => BOARD.size / cols;

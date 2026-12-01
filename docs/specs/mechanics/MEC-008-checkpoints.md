@@ -75,7 +75,7 @@ Unlocked skills are **not** stored: they are derived from `bestLevel` by MEC-007
 
 ## 8. Feedback in P1 (greybox)
 - Home: buttons `home.playCheckpoint` "Play from checkpoint L{s}", `home.playL1` "Play from L1", `home.play` "Play"; stepper arrows; a small line `home.carry` "Start energy: {e}" when `carriedEnergy > 0`.
-- In run: `banner.checkpoint` "Next run starts at L{s}!" with `tip.checkpoint` "Checkpoints are permanent. Your saved energy comes with you." on the first unlock (skill unlock tooltips are MEC-007's); HUD `hud.nextCheckpoint` per R11; while `rampActive`, HUD shows `hud.ramp` "Warming up {n}".
+- In run: bar message "Next run: L{n}" (HUD-TOP-R6), followed on the first checkpoint by the short bar tip "Energy carries over" (sticky one-shot; skill unlock messages are MEC-007's); the next checkpoint level is shown in Pause (R11); the speed ramp (`rampActive`) is shown on the Countdown card only, not in a bottom chip.
 - Sounds: reuse P0 `level` for checkpoint unlock and skill unlock; `rampEnded` reuses `go`.
 - P3b-3 restyle: see docs/superpowers/plans/2026-11-07-p3b-3-menus.md (copy and layout only; rules unchanged).
 

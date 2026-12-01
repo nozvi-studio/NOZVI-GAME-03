@@ -1,10 +1,13 @@
 # STATUS - project memory
 
-**Updated:** 2026-11-30 **Milestone:** Rigby2D heroes/hazards done; next focus = in-run HUD redesign (design phase). **Current version branch:** `version/v0.3.1` (from `version/v0.3` at `3ad1a84`). **Older version branches:** `version/v0.3` (P3/P4a + D4 + Mystic + jelly body), `version/v0.2` (P2 exit pending).
+**Updated:** 2026-12-01 **Milestone:** Rigby2D heroes/hazards done; in-run HUD mockup parity + below-board swipe on `feat/hud-topbar-skillrow` (awaiting owner device check). **Current version branch:** `version/v0.3.1` (from `version/v0.3` at `3ad1a84`). **Older version branches:** `version/v0.3` (P3/P4a + D4 + Mystic + jelly body), `version/v0.2` (P2 exit pending).
 
 ## Now (in progress)
 - [ ] **S1 grid per biome (GRID-R1..R8): done on `feat/grid-per-biome`; pending owner device check (L1 / L26) and merge into `version/v0.4`.** Headless QA in PLAYTEST 2026-12-01. Next: S2 blueprint system.
-- [ ] **In-run HUD: merged top bar (HUD-TOP-R1..R13), design APPROVED 2026-11-30:** spec `docs/superpowers/specs/2026-11-30-hud-topbar-merge-design.md`, mockup `docs/design/mockups/d4/hud-topbar-merge.html` (agy Neon medium, variant g). Amendment HUD-SKILL-R1..R8 approved same day: skill row above the board, centre-out energy, double-tap halves (control change, owner OK); mockup `hud-skillrow-top.html`. Owner OK'd the skill-row mockup. Plan written: `docs/superpowers/plans/2026-11-30-hud-topbar-skillrow.md` (10 tasks, branch `feat/hud-topbar-skillrow`). Next: execute. agy quota exhausted until ~20:10 (2026-11-30). Lead = design coordinator (Notion skill `leading-multi-agent-work`). Controls (swipe/double-tap) parked by owner.
+- [x] **Rig FPS (2026-12-01, `perf/rig-batch` from `feat/hud-topbar-skillrow`):** device profile on the owner's Redmi 12 (PLAYTEST 2026-12-01); all hazard rigs now draw through one `RigBatch` Extern (PERF-RIG-R1..R4): 22-25 rigs ~18 -> 32-40 fps, look unchanged. Next perf target: per-frame `Graphics` re-tessellation (snake jelly body, mango, HUD tiles ~37% CPU). Merge back into `feat/hud-topbar-skillrow` after owner OK.
+- [x] **Fence calm faces (2026-12-01, on `feat/hud-topbar-skillrow`):** blank fence cubes read as backs; every non-angry cube now shows look-left / look-right / sigh (ART-005 Q3 amended). Owner device check pending.
+- [x] **HUD-TOP + HUD-SKILL mockup parity & below-board swipe on `feat/hud-topbar-skillrow` (2026-12-01, committed):** aligned `HudTop`, `SkillRow`, `d3HudLayout` and `uiTokens` to the approved mockups (`hud-topbar-merge.html` variant g + `hud-skillrow-top.html`), enabled below-board swipe start with off-board trail skip (`HUD-SKILL-R4`), updated spec/GDD/CHANGELOG/DECISIONS; headless screenshots verified; full suite + typecheck green. Next: owner device check, then `--no-ff` merge into `version/v0.3.1`.
+- [x] **In-run HUD: merged top bar (HUD-TOP-R1..R13), design APPROVED 2026-11-30:** spec `docs/superpowers/specs/2026-11-30-hud-topbar-merge-design.md`, mockup `docs/design/mockups/d4/hud-topbar-merge.html` (agy Neon medium, variant g). Amendment HUD-SKILL-R1..R8 approved same day: skill row above the board, centre-out energy, double-tap halves (control change, owner OK); mockup `hud-skillrow-top.html`. Owner OK'd the skill-row mockup. Plan `docs/superpowers/plans/2026-11-30-hud-topbar-skillrow.md` (10 tasks) is implemented on `feat/hud-topbar-skillrow`, final-review fixes applied; awaiting owner device check.
 - [x] **Swipe pad + double-tap prototype (`?pad=1`)** built then reverted on owner request (2026-11-30); HUD restructure paused pending the design discussion above.
 - [x] **Rigby2D rock/fence hazards (2026-11-28..30, merged):** warn clip only (no procedural telegraph), fixed terrain idles live, hit `break_<side>` plays before Game Over (`deathHoldMs` 1800 ms, ANIM-HAZ-RIG-R1..R8). Rig cap lifted to 289 for an owner FPS check; `?debug=1` shows `fps · rigs`.
 - [x] **Rigby2D heads for all 5 skins (merged):** snake, ginger, tuxedo, pup, capy in gameplay + meta screens.
@@ -12,7 +15,7 @@
 - [ ] **Untracked:** `docs/specs/art/ART-004-pup-animation-brief.md` (owner draft?) — not in `docs/README.md` yet.
 
 ## Next (ordered, max 5)
-1. HUD-TOP: execute plan `2026-11-30-hud-topbar-skillrow.md` → screenshots 640/780 → owner device check → merge.
+1. HUD-TOP: owner device check of `feat/hud-topbar-skillrow` (double-tap feel, readability) → `--no-ff` merge into `version/v0.3.1`; then the dead-code trim chore branch.
 2. Reskin remaining hazard art (pop-up cubes, bomb; spike/ice/coconut per ART-005); capy extra clips.
 3. Optional D3 dead-code sweep (legacy Phaser menu widgets/tokens).
 4. P4b (MEC-009 marbles, MEC-010 marble machine) — **blocked** on slot odds choice.
@@ -27,9 +30,9 @@
 - Windows Vitest needs `--configLoader native --pool threads --maxWorkers 2` (`--maxWorkers 1` under load); full-suite load timeouts (fuzz/core) recur, pass in isolation. Do not run Chrome QA and fuzz/bot together.
 - `git checkout` / `git commit` / `npm install` need `BypassSandbox: true` on Windows; checkout may fail to write `.git/HEAD` (fix: `git symbolic-ref HEAD refs/heads/<branch>`).
 - Codex unavailable on the ChatGPT account (rejects gpt-6.1-sol / gpt-6-sol); agy or lead implement.
-- Possible bug: chip shows `Next checkpoint at L10` at L11/L20 in `?debug=1&level=` runs (to verify).
 
 ## Last session summary
+- 2026-11-30 (c): HUD-TOP final whole-branch review fixes (second-finger double-tap while steering, bar message auto-shrink >= 14 px, cost chip inside the row, NEW text key, docs drift, DECISIONS rulings entry).
 - 2026-11-30 (b): STATUS refreshed; loaded Notion skill `leading-multi-agent-work`; owner proposed merging Level + mango bar; agy built mockup + evaluation; owner approved; spec HUD-TOP written (`docs/hud-topbar-merge` merged into `version/v0.3.1`).
 - 2026-11-30: rock/fence warn = rig clip only, fixed-terrain idle live, hit clip before Game Over (ANIM-HAZ-RIG-R8), debug FPS readout; HUD redesign brief written; `?pad=1` swipe-pad prototype merged then reverted (owner).
 - 2026-11-28: imported animation-lab rigs (pup, capy, ginger, tuxedo, rock, fence); GDD UI sections synced to D4 + Mystic UI.
