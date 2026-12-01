@@ -38,3 +38,11 @@ describe('GRID-R4 start position per grid', () => {
     expect(s26.snake[0]).toEqual({ x: 8, y: 8 });
   });
 });
+
+describe('GRID-R4 middle grid', () => {
+  it('GRID-R4 startLevel 7 gives a 13 grid and the 17-grid start shifted by -2', () => {
+    const b = parseBalance(raw), s = createSim(b, 1, { startLevel: 7 }).snapshot();
+    expect(s.board).toEqual({ cols: 13, rows: 13 });
+    expect(s.snake[0]).toEqual({ x: 6, y: 6 });
+  });
+});

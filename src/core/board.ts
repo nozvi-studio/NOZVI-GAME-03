@@ -10,5 +10,5 @@ export function boardSize(b: Balance, level: number): BoardSize {
   return n === undefined ? { cols: b.board.cols, rows: b.board.rows } : { cols: n, rows: n };
 }
 
-/** GRID-R4 shift from 17-grid authored coordinates (b.board.cols) to the current grid; negative on small grids. */
+/** GRID-R4 shift from 17-grid authored coordinates (b.board.cols) to the current grid; negative on small grids. Grids are square, so cols is used for both axes. */
 export const startOffset = (b: Balance, board: BoardSize): number => (board.cols - b.board.cols) / 2;
