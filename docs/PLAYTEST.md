@@ -5,6 +5,13 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1.
 
+## 2026-12-01 — S1 grid per biome (GRID-R1..R8) headless QA record
+- Branch `feat/grid-per-biome`. Captured with `tools/qa/shot.mjs` (360x640, DPR 2) into `tmp/qa/s1/` (not committed): `L1.png`, `L6.png`, `L11.png`, `L16.png`, `L21.png`, `L26.png`, transition L5 to L6 `V0.png` (just after), `V100.png`, `V250.png`, `V600.png`, `V3000.png`.
+- Seen: grids are 11, 13, 13, 15, 15, 17 cells square and fill the board frame in every shot; snake head is centred on the board; rigs (spikes, cubes, mangoes) scale to the cell size; nothing is drawn outside the frame. L6 mango on the top row sits under the FPS readout only.
+- Transition: `V0` was caught mid-zoom (cells between 11 and 13 per row, inside the frame, continuous); by `V100` it is already the 13 grid. The tween is shorter than the screenshot latency, so finer frames were not possible. The HUD "+1" button did not change the level at L5 in headless taps (level stayed 5, cause not investigated), so `debugSkipTo(6)` via the session handle was used.
+- FPS readout headless: 57-59 fps with 5-19 rigs. **Device FPS and rig count per grid (Redmi 12): pending owner device check** (`?debug=1&level=1` and `&level=26`).
+- Open issues: in-flight coconut roll at the L25 to L26 grow starts or stops one cell inside the edge (cosmetic; director goes off in S2); effects alive during a resize change size mid-life; a second grid change in the middle of the tween would jump (theoretical).
+
 ## 2026-11-22 — P4a skins (MEC-011) headless QA record (owner eye-check pending)
 - Branch `feat/p4a-skins`. Full suite: 1897 passed (20 skipped, 12 todo), typecheck clean.
 - Captured with `tools/qa/shot.mjs` into `tmp/qa/p4a/`:

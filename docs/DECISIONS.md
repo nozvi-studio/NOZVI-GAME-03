@@ -760,3 +760,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Context:** random obstacles pile up (11-13 families at once from L23), biomes lack identity, and FPS falls with obstacle/rig count on low-end phones (PLAYTEST 2026-12-01).
 - **Decision (owner, brainstorming 2026-12-01):** random director off by config (`director.enabled: false`, code kept); one blueprint per biome with fixed positions that adds pieces every level (stage 1-5) and clears at a biome change; rules unchanged (warn/solid/crumble/Shield/invulnerability); themes 1 rock rows, 2 fences, 3 ice+mud, 4 spike+coconut, 5 gate+bomb, 6 maze+shrink, rock as the sparse signature obstacle; NPC/bird/rotten rocks parked; grid 11/13/13/15/15/17 with the board kept at 340 px; blueprint format "one map per biome, cell = kind + stage", all in config.
 - **Process:** work split into S1 grid, S2 blueprint system, S3 biome 1-3 content, owner device playtest, S4 dynamic families at fixed positions, S5 biome 4-6 content, S6 rig pose cache; new version branch `version/v0.4` from `version/v0.3.1`. Spec: `docs/superpowers/specs/2026-12-01-biome-blueprints-design.md`.
+
+## 2026-12-01 - S1 grid per biome: implementation rulings that differ from the plan
+- `loadBalance` (tests/support/balance.ts) strips `board.sizeByBiome` by default so legacy suites keep the 17 x 17 board; grid tests opt in.
+- Juice events carry the grid they were emitted on (`inputGrids`) instead of a snapshot getter, so events from before a resize land on the old grid.
+- Templates b1s1..b3s2 had tiles moved toward the centre (commit 5fdbd71) so the centred crop keeps them and MEC-019 checks pass per grid.
+- `Effects.rebase` resizes live effects at a resize; effects alive during the 400 ms zoom change size mid-life (accepted).

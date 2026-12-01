@@ -173,7 +173,7 @@ Owner intent (clarified 2026-11-03): once a player has reached a milestone level
 Starting values; they move to `config/balance.json` in P0 and are tuned there.
 | Key | Value | Notes |
 |---|---|---|
-| Board | 17 × 17 | Revisit in P2 if biomes 5–6 feel cramped |
+| Board | 11 / 13 / 13 / 15 / 15 / 17 square by biome (grows at a biome change) | `board.sizeByBiome`; GRID-R1..R8 in `docs/superpowers/specs/2026-12-01-biome-blueprints-design.md` |
 | Levels / biomes | 30 / 6 × 5 | §5.1 |
 | Start length | 4 | Reset on level up |
 | Quota per level | `4 + floor((n−1)/3)` | 255 total |
