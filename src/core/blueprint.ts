@@ -1,0 +1,120 @@
+// src/core/blueprint.ts - BP-R1..R3, BP-R10..R14 biome blueprints: one map per biome, cell = kind + stage (the level inside the biome where it appears).
+import type { Balance } from './balance';
+import { boardSize, startOffset } from './board';
+import { inBounds, key, reachable } from './grid';
+import { biome } from './level';
+import type { Cell } from './types';
+
+export type BlueprintKind = 'R' | 'F' | 'I' | 'M';
+export interface BlueprintTile { x: number; y: number; kind: BlueprintKind; stage: number }
+export interface Blueprint { biome: number; name: string; size: number; tiles: BlueprintTile[] }
+export interface BlueprintSet { blueprints: Blueprint[] }
+export interface BlueprintLayout { id: string; name: string; tiles: { x: number; y: number; kind: BlueprintKind }[] }
+export type Mirror = 0 | 1 | 2 | 3;
+
+const FREE_CELL = '..';
+const CELL = /^(\S)(\d)$/;
+const KINDS: readonly string[] = ['R', 'F', 'I', 'M'];
+const MIRRORS: readonly Mirror[] = [0, 1, 2, 3];
+const NEIGHBOURS: readonly (readonly [number, number])[] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const BLOCK: readonly (readonly [number, number])[] = [[0, 0], [-1, 0], [0, -1], [-1, -1]];
+const isWallKind = (k: BlueprintKind): boolean => k === 'R' || k === 'F';
+
+/** BP-R3 position of a level inside its biome, 1..perBiome. */
+export const levelInBiome = (b: Balance, level: number): number => ((level - 1) % b.level.perBiome) + 1;
+const firstLevelOf = (b: Balance, bi: number): number => (bi - 1) * b.level.perBiome + 1;
+
+// BP-R3 (FT-3) a seed hash, independent of the sim RNG stream.
+function mix(seed: number, salt: number): number {
+  let h = (seed ^ Math.imul(salt + 1, 0x9e3779b1)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0;
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+/** BP-R3 one mirror per biome per run, picked from the run seed (used only when fixedTerrain.variants is true). */
+export const variantFor = (b: Balance, level: number, seed: number): Mirror => (mix(seed, biome(b, level)) % MIRRORS.length) as Mirror;
+
+// BP-R3 0 original, 1 mirror left-right, 2 mirror top-bottom, 3 both (rotate 180), on an n x n blueprint.
+const mirrorTile = <T extends { x: number; y: number }>(t: T, v: Mirror, n: number): T =>
+  ({ ...t, x: v & 1 ? n - 1 - t.x : t.x, y: v & 2 ? n - 1 - t.y : t.y });
+
+/** BP-R3 layout of a level: its biome's blueprint tiles with stage <= levelInBiome, mirrored when variants is on. */
+export function blueprintLayout(set: BlueprintSet, b: Balance, level: number, seed: number): BlueprintLayout {
+  const bi = biome(b, level), bp = set.blueprints.find(x => x.biome === bi);
+  if (!bp) throw new Error(`blueprintLayout: no blueprint for biome ${bi}`);
+  const stage = levelInBiome(b, level), v = b.fixedTerrain.variants ? variantFor(b, level, seed) : 0;
+  const tiles = bp.tiles.filter(t => t.stage <= stage).map(t => mirrorTile({ x: t.x, y: t.y, kind: t.kind }, v, bp.size));
+  return { id: `b${bi}`, name: bp.name, tiles };
+}
+
+/** BP-R10..R14 and the ice ring rule (BP-R7 lead ruling) on every level of the biome (and every mirror when variants is on); empty = fair. */
+export function checkBlueprint(bp: Blueprint, b: Balance): string[] {
+  const ft = b.fixedTerrain, n = bp.size, out: string[] = [];
+  const o = startOffset(b, { cols: n, rows: n }), [dx, dy] = b.snake.startDir;
+  const start: Cell[] = b.snake.start.map(([x, y]) => ({ x: x! + o, y: y! + o })), head = start[0]!;
+  const lane = [...start, ...Array.from({ length: ft.startAhead }, (_, i) => ({ x: head.x + dx! * (i + 1), y: head.y + dy! * (i + 1) }))];
+  const maxSolid = Math.floor(n * n * ft.maxFractionByBiome[bp.biome - 1]!);
+  for (let stage = 1; stage <= b.level.perBiome; stage++) for (const v of ft.variants ? MIRRORS : [0 as Mirror]) {
+    const tag = `b${bp.biome} L${stage}${v ? ' v' + v : ''}`, say = (m: string, rule: string) => out.push(`${tag}: ${m} (${rule})`);
+    const tiles = bp.tiles.filter(t => t.stage <= stage).map(t => mirrorTile(t, v, n));
+    const kindAt = new Map(tiles.map(t => [key(n, t.x, t.y), t.kind]));
+    const wall = (x: number, y: number) => { const k = kindAt.get(key(n, x, y)); return k !== undefined && isWallKind(k); };
+    const free = (x: number, y: number) => inBounds(n, n, x, y) && !wall(x, y);
+    const walls = tiles.filter(t => isWallKind(t.kind)).length;
+    // BP-R13 outer ring free
+    for (const t of tiles) if (t.x <= 0 || t.y <= 0 || t.x >= n - 1 || t.y >= n - 1) say(`tile ${t.x},${t.y} on the outer ring`, 'BP-R13');
+    // BP-R14 budgets
+    if (walls > maxSolid) say(`${walls} solid cells > ${maxSolid}`, 'BP-R14');
+    if (walls > ft.maxRigs) say(`${walls} rigged cells > ${ft.maxRigs}`, 'BP-R14');
+    if (bp.biome === 1 && stage === 1 && tiles.length > ft.firstMaxCells) say(`${tiles.length} tiles > ${ft.firstMaxCells}`, 'BP-R14');
+    // BP-R12 start cells and the cells ahead hold no tile of any kind
+    for (const c of lane) if (kindAt.has(key(n, c.x, c.y))) say(`start lane cell ${c.x},${c.y} holds a tile`, 'BP-R12');
+    // BP-R10 free cells (I/M count as free) form one region
+    if (free(head.x, head.y) && reachable(n, n, head, wall).size !== n * n - walls) say('free cells are not one region', 'BP-R10');
+    // BP-R11 every free cell lies in a fully free 2 x 2 block (MEC-019-R11)
+    const inBlock = (x: number, y: number) => BLOCK.some(([ox, oy]) =>
+      free(x + ox, y + oy) && free(x + ox + 1, y + oy) && free(x + ox, y + oy + 1) && free(x + ox + 1, y + oy + 1));
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (free(x, y) && !inBlock(x, y)) say(`cell ${x},${y} is in a corridor 1 cell wide`, 'BP-R11');
+    // BP-R7 lead ruling (MEC-012-R7 ring): every non-ice 4-neighbour of an ice cell is on the grid and not R/F
+    for (const t of tiles) if (t.kind === 'I') for (const [ox, oy] of NEIGHBOURS) {
+      const x = t.x + ox, y = t.y + oy; // key() of an off-grid cell aliases another cell, so bounds come first
+      if (!inBounds(n, n, x, y) || wall(x, y)) say(`ice cell ${t.x},${t.y} touches a solid or off-grid cell ${x},${y}`, 'BP-R7');
+    }
+  }
+  return out;
+}
+
+/** BP-R1 / BP-R2 validate config/terrain.json against the balance; throws once listing every problem. */
+export function parseBlueprints(json: unknown, b: Balance): BlueprintSet {
+  const list = (json as { blueprints?: unknown } | null)?.blueprints;
+  if (!Array.isArray(list)) throw new Error('terrain.json: blueprints must be an array');
+  const errors: string[] = [], biomes = Math.ceil(b.level.maxLevel / b.level.perBiome);
+  const parsed: { bp: Blueprint; ok: boolean }[] = [];
+  list.forEach((raw, i) => {
+    const r = raw as { biome?: unknown; name?: unknown; rows?: unknown } | null;
+    const bi = r?.biome, tag = Number.isInteger(bi) ? `b${bi as number}` : `blueprints[${i}]`, before = errors.length;
+    if (!Number.isInteger(bi) || (bi as number) < 1 || (bi as number) > biomes) { errors.push(`${tag}: biome must be an integer in 1..${biomes}`); return; }
+    if (parsed.some(p => p.bp.biome === bi)) { errors.push(`${tag}: duplicate blueprint`); return; }
+    if (typeof r!.name !== 'string' || !r!.name) errors.push(`${tag}: name must be a non-empty string`);
+    const size = boardSize(b, firstLevelOf(b, bi as number)).cols, rows = r!.rows, tiles: BlueprintTile[] = [];
+    if (!Array.isArray(rows) || rows.length !== size) errors.push(`${tag}: rows must have ${size} entries`);
+    else rows.forEach((row, y) => {
+      const cells = typeof row === 'string' ? row.split(' ') : [];
+      if (cells.length !== size) { errors.push(`${tag}: row ${y} must have ${size} cells separated by one space`); return; }
+      cells.forEach((c, x) => {
+        if (c === FREE_CELL) return;
+        const m = CELL.exec(c), where = `${tag} cell ${x},${y} '${c}'`;
+        if (!m) errors.push(`${where}: malformed (expected .. or kind + stage)`);
+        else if (!KINDS.includes(m[1]!)) errors.push(`${where}: unknown kind (R, F, I or M)`);
+        else if (Number(m[2]) < 1 || Number(m[2]) > b.level.perBiome) errors.push(`${where}: stage must be 1..${b.level.perBiome}`);
+        else tiles.push({ x, y, kind: m[1] as BlueprintKind, stage: Number(m[2]) });
+      });
+    });
+    parsed.push({ bp: { biome: bi as number, name: r!.name as string, size, tiles }, ok: errors.length === before });
+  });
+  for (let bi = 1; bi <= biomes; bi++) if (!parsed.some(p => p.bp.biome === bi)) errors.push(`b${bi}: missing blueprint`);
+  for (const p of parsed) if (p.ok) errors.push(...checkBlueprint(p.bp, b)); // design checks only on well-formed blueprints
+  if (errors.length) throw new Error('terrain.json: ' + errors.join('; '));
+  return { blueprints: parsed.map(p => p.bp) };
+}

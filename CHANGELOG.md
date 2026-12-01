@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(core): biome blueprint module `src/core/blueprint.ts` (format parse, stage layout, design checks BP-R10..R14 + ice ring lead ruling) and `fixedTerrain.variants/maxFractionByBiome/maxRigs` balance keys; not wired into the sim yet (BP-R1..R3, BP-R10..R14).
 - feat(core): director switch `director.enabled`, off in the shipped balance (no random spawns, no family intro, no rotten rock); legacy test balance forces it on (BP-R8).
 - docs: S1 owner device check OK (PLAYTEST, STATUS); `feat/hud-topbar-skillrow` merged into the v0.4 line.
 - fix(game): S1 review: GameScene syncs look + grid before the frame's fx, so a biome-change frame spawns old-grid events (moved by k via `toGrid`) and derived new-grid fx (mango puff, golden sparkle, landedAt) at the right px; live skin fx shift by +k at a grow (`shiftSkinFx`) (GRID-R3, GRID-R6).

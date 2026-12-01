@@ -119,7 +119,9 @@ export interface Balance {
     waveLenRand: number; waveWidth: number; waveDelayMs: number; checkerSize: number; maxActive: number;
 
   };
-  fixedTerrain: { warnMs: number; maxFraction: number; firstMaxCells: number; startAhead: number; firstSegmentLevels: number; minFreeLanes: number };
+  fixedTerrain: { warnMs: number; maxFraction: number; firstMaxCells: number; startAhead: number; firstSegmentLevels: number; minFreeLanes: number;
+    /** BP-R3 true = seed-picked mirror per biome; BP-R14 solid budget per biome (fraction of cells) and rigged-cell cap. */
+    variants: boolean; maxFractionByBiome: number[]; maxRigs: number };
   /** MEC-019 parsed templates; absent = no fixed terrain (attached by withTerrain). */
   terrainSet?: TerrainSet;
   director: {
@@ -318,7 +320,8 @@ const SPEC: Spec = {
     waveLenRand: 'int+', waveWidth: 'int+', waveDelayMs: 'int0', checkerSize: 'int+', maxActive: 'int+',
 
   },
-  fixedTerrain: { warnMs: 'int+', maxFraction: 'prob', firstMaxCells: 'int+', startAhead: 'int+', firstSegmentLevels: 'int+', minFreeLanes: 'int0' },
+  fixedTerrain: { warnMs: 'int+', maxFraction: 'prob', firstMaxCells: 'int+', startAhead: 'int+', firstSegmentLevels: 'int+', minFreeLanes: 'int0',
+    variants: 'bool', maxFractionByBiome: listOf('prob'), maxRigs: 'int+' },
   director: {
     firstSpawnMs: 'int+', intervalBaseMs: 'int+', intervalPerLevelMs: 'int0', intervalMinMs: 'int+', capBase: 'int0',
     capPerLevels: 'int+', capMax: 'int+', challengeIntervalFactor: 'num+', challengeCapBonus: 'int0', enabled: 'bool',
@@ -455,6 +458,9 @@ export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[]
   if (b.terrain.upMs + b.terrain.warnMs >= b.terrain.periodMs) fail('terrain.periodMs', 'must be > upMs + warnMs');
   if (b.skills.shield.terrainBreach.w % 2 === 0) fail('skills.shield.terrainBreach.w', 'must be odd');
   if (b.fixedTerrain.firstSegmentLevels >= b.level.perBiome) fail('fixedTerrain.firstSegmentLevels', 'must be < level.perBiome');
+  // BP-R14 one solid budget per biome
+  if (b.fixedTerrain.maxFractionByBiome.length !== Math.ceil(b.level.maxLevel / b.level.perBiome))
+    fail('fixedTerrain.maxFractionByBiome', 'must list one fraction per biome');
   if (b.fixedTerrain.warnMs < b.fairness.minWarnMs) fail('fixedTerrain.warnMs', 'must be >= fairness.minWarnMs');
   // MEC-004-R13 warning time uses the L1 base tick, independent of slow effects.
   const minWarnMs = Math.max(b.fairness.minWarnMs, b.fairness.minWarnTicks * b.speed.startMs);
