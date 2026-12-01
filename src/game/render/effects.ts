@@ -57,6 +57,12 @@ export class Effects {
   /** GRID-R3 cell px for new effects; live ones keep the px they were spawned at. */
   setCell(px: number): void { this.cell = px; }
 
+  /** GRID-R6 move live effects from old-grid px to new-grid px: p' = (p / oldCell + k) * newCell, k = grid shift in cells. */
+  rebase(oldCell: number, newCell: number, k: number): void {
+    const f = (p: number): number => (p / oldCell + k) * newCell;
+    for (const e of [...this.particles, ...this.floats, ...this.rings, ...this.stars]) { e.x = f(e.x); e.y = f(e.y); }
+  }
+
   snakePop(ms: number): void { this.pop = 1; this.popRate = 1 / ms; }
 
   glow(alpha: number, ms: number): void { this.levelFlash = alpha; this.levelFlashRate = alpha / ms; }

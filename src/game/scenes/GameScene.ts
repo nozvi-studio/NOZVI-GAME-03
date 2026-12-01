@@ -8,6 +8,7 @@ import { isDebug } from '../flow/debugFlag';
 import { isRiggedSkin, shouldUseSkinRig } from '../art/snakeRigModel';
 import { activeSkin, SKIN_EFFECTS } from '../art/skins';
 import { BOARD, cellPx } from '../layout';
+import { resizeView } from '../render/resizeView';
 import { clockStep, createClock } from '../flow/clock';
 import { createFlow, flowKey, flowOver, flowPause, flowStart, flowTick, flowTurn, type FlowEffect, type FlowState } from '../flow/runFlow';
 import { bindKeyboard } from '../input/keyboard';
@@ -61,6 +62,9 @@ export class GameScene extends Phaser.Scene {
   private shadow!: Phaser.GameObjects.Graphics;
   /** GRID-R3 grid the board is drawn on; changed only by onGrid(). */
   private cols!: number;
+  /** GRID-R6 running zoom tween and the board offset it contributes. */
+  private zoomTween: Phaser.Tweens.Tween | null = null;
+  private zoomOff = 0;
   private boardClip!: Phaser.GameObjects.Graphics;
   private layers!: Record<'ground' | 'skinFx' | 'terrain' | 'hazards' | 'mango' | 'skills' | 'snake' | 'overlay' | 'effects', Phaser.GameObjects.Graphics>;
   private effects!: Effects;
@@ -95,6 +99,7 @@ export class GameScene extends Phaser.Scene {
     this.prev = null; this.beats = new HitBeats(motionFor(this), this.balance.motion); this.tel = telegraphCtx(this.balance, key => this.beats.scale(key));
     this.look = boardLook(1);
     this.cols = this.snapshot()?.board.cols ?? this.balance.board.cols; // GRID-R3 first grid; draw() follows the snapshot after this
+    this.zoomTween = null; this.zoomOff = 0;
     const cell = cellPx(this.cols);
     this.setBackground(this.look.biome);
     this.border = this.add.graphics().setName('board-border').setPosition(BOARD.x, BOARD.y);
@@ -176,7 +181,8 @@ export class GameScene extends Phaser.Scene {
     this.deathHit = false;
     this.clock = createClock();
     this.tweens.killTweensOf(this.board);
-    this.board.setPosition(BOARD.x, BOARD.y);
+    this.zoomTween?.stop(); this.zoomTween = null; this.zoomOff = 0;
+    this.board.setScale(1).setPosition(BOARD.x, BOARD.y);
   }
 
   trailPoint(x: number, y: number): void {
@@ -350,8 +356,12 @@ export class GameScene extends Phaser.Scene {
 
   /** GRID-R3 the single place that reacts to a grid change: ground texture, frame, shadow, clip and the cell px of the board effects. */
   private onGrid(cols: number): void {
+    const from = this.cols, cell = cellPx(cols);
+    if (from !== undefined && from !== cols) {
+      this.effects.rebase(cellPx(from), cell, (cols - from) / 2); // GRID-R6 live effects ride the zoom with the board
+      this.zoomBoard(from, cols);
+    }
     this.cols = cols;
-    const cell = cellPx(cols);
     buildBoardTexture(this, this.look, cols);
     drawBoardFrame(this.border.clear(), this.look, BOARD.size, cell);
     drawBoardShadow(this.shadow.clear(), this.look, BOARD.size, cell);
@@ -359,20 +369,39 @@ export class GameScene extends Phaser.Scene {
     this.effects.setCell(cell); this.steer.setCell(cell); this.capy.setCell(cell);
   }
 
+  /** GRID-R6 tween the board container from the old cell size to the new one (the sim does not wait); Reduce Motion snaps. */
+  private zoomBoard(from: number, to: number): void {
+    this.zoomTween?.stop();
+    this.zoomTween = null;
+    if (this.reduced) { this.applyZoom(1, 0); return; }
+    const state = { t: 0 };
+    const set = (t: number): void => { const v = resizeView(BOARD.size, from, to, t); this.applyZoom(v.scale, v.offset); };
+    set(0);
+    this.zoomTween = this.tweens.add({ targets: state, t: 1, duration: this.balance.ui.board.resizeMs, ease: Phaser.Math.Easing.Cubic.Out,
+      onUpdate: () => set(state.t), onComplete: () => { set(1); this.zoomTween = null; } });
+  }
+
+  private applyZoom(scale: number, offset: number): void {
+    this.board.x += offset - this.zoomOff; this.board.y += offset - this.zoomOff; this.zoomOff = offset;
+    this.board.setScale(scale);
+  }
+
   private drawClip(cell: number): void {
     this.boardClip.clear().fillStyle(0xffffff).fillRoundedRect(0, 0, BOARD.size, BOARD.size, cell * FRAME.groundRadius);
   }
 
   private draw(snapshot: SimSnapshot, time: number, dtMs: number): void {
-    this.boardClip.setPosition(this.board.x, this.board.y);
-    this.border.setPosition(this.board.x, this.board.y);
-    if (snapshot.board.cols !== this.cols) this.onGrid(snapshot.board.cols); // GRID-R3
-    if (this.lookStale || snapshot.biome !== this.look.biome) {
-      this.look = boardLook(snapshot.biome); this.lookStale = false;
+    const lookChanged = this.lookStale || snapshot.biome !== this.look.biome;
+    if (lookChanged) { this.look = boardLook(snapshot.biome); this.lookStale = false; this.setBackground(this.look.biome); }
+    // GRID-R3 + GRID-R6 one rebuild with the new look when a biome change moves the grid and the look together
+    if (snapshot.board.cols !== this.cols) this.onGrid(snapshot.board.cols);
+    else if (lookChanged) {
       drawBoardFrame(this.border.clear(), this.look, BOARD.size, cellPx(this.cols));
-      this.setBackground(this.look.biome);
       buildBoardTexture(this, this.look, this.cols);
     }
+    // the frame and clip stay on the board rect: only shake moves them, never the zoom offset
+    this.boardClip.setPosition(this.board.x - this.zoomOff, this.board.y - this.zoomOff);
+    this.border.setPosition(this.board.x - this.zoomOff, this.board.y - this.zoomOff);
     const cell = cellPx(this.cols), p = this.palette;
     for (const layer of Object.values(this.layers)) layer.clear();
     drawTiles(this.layers.ground, snapshot.tiles, cell, this.tel, this.reduced, this.look);
