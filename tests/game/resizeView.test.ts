@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resizeView, BoardPlacement } from '../../src/game/render/resizeView';
+import { resizeView, BoardPlacement, shakeSteps } from '../../src/game/render/resizeView';
 import { Effects, type EffectCaps } from '../../src/game/render/effects';
 import { DrawObject, sceneHarness } from '../support/scene';
 
@@ -30,13 +30,19 @@ describe('GRID-R6 zoom-out at a biome change', () => {
 });
 
 describe('GRID-R6 shake and zoom compose', () => {
-  it('GRID-R6 a shake that overlaps the zoom still ends the board exactly on its rect', async () => {
-    
+  it('GRID-R6 a shake that overlaps the zoom still ends the board exactly on its rect', () => {
     const p = new BoardPlacement(), base = 20;
     p.zoom = -30; p.shakeX = 4; p.shakeY = -2; // mid-zoom with a shake running
     expect(p.x(base)).toBe(base - 30 + 4);
     expect(p.clipX(base)).toBe(base + 4); // clip stays on the board rect, shake only
     p.shakeX = 0; p.shakeY = 0; p.zoom = 0; // both finished, in either order
     expect([p.x(base), p.y(base), p.clipX(base), p.clipY(base)]).toEqual([base, base, base, base]);
+  });
+
+  it('GRID-R6 shake offsets reach the board through child onUpdate, as Phaser TweenChain fires only those', () => {
+    const p = new BoardPlacement(), st = { x: 0, y: 0 }, base = 20;
+    const steps = shakeSteps(6, 300, () => { p.shakeX = st.x; p.shakeY = st.y; });
+    const fakeChain = (tweens: typeof steps): void => { for (const t of tweens) { st.x = t.x; st.y = t.y; t.onUpdate(); if (t === tweens[1]) expect(p.x(base)).not.toBe(base); } };
+    fakeChain(steps);
   });
 });

@@ -8,7 +8,7 @@ import { isDebug } from '../flow/debugFlag';
 import { isRiggedSkin, shouldUseSkinRig } from '../art/snakeRigModel';
 import { activeSkin, SKIN_EFFECTS } from '../art/skins';
 import { BOARD, cellPx } from '../layout';
-import { resizeView, BoardPlacement } from '../render/resizeView';
+import { resizeView, BoardPlacement, shakeSteps } from '../render/resizeView';
 import { clockStep, createClock } from '../flow/clock';
 import { createFlow, flowKey, flowOver, flowPause, flowStart, flowTick, flowTurn, type FlowEffect, type FlowState } from '../flow/runFlow';
 import { bindKeyboard } from '../input/keyboard';
@@ -306,10 +306,9 @@ export class GameScene extends Phaser.Scene {
   private shake(px: number, ms: number): void {
     // GRID-R6 shake writes only the shake part of the placement, so a running zoom composes with it
     this.shakeTween?.stop();
-    const k = [-1, 0.83, -0.5, 0.33, 0], dur = ms / k.length, st = { x: this.place.shakeX, y: this.place.shakeY };
+    const st = { x: this.place.shakeX, y: this.place.shakeY };
     const apply = (): void => { this.place.shakeX = st.x; this.place.shakeY = st.y; this.placeBoard(); };
-    this.shakeTween = this.tweens.chain({ targets: st, tweens: k.map((f, i) => ({
-      x: f * px, y: (i % 2 ? -1 : 1) * px / 3 * Math.abs(f), duration: dur })), onUpdate: apply, onComplete: () => { st.x = 0; st.y = 0; apply(); this.shakeTween = null; } });
+    this.shakeTween = this.tweens.chain({ targets: st, tweens: shakeSteps(px, ms, apply), onComplete: () => { st.x = 0; st.y = 0; apply(); this.shakeTween = null; } });
   }
 
   // D3-R9 R6 dim screen background per biome, below the board (depth -1000).

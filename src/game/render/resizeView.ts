@@ -14,3 +14,9 @@ export class BoardPlacement {
   clipX(base: number): number { return base + this.shakeX; }
   clipY(base: number): number { return base + this.shakeY; }
 }
+
+/** GRID-R6 child tween configs of the shake; onUpdate sits on each child because Phaser's TweenChain never fires its own. */
+export function shakeSteps(px: number, ms: number, onUpdate: () => void): { x: number; y: number; duration: number; onUpdate: () => void }[] {
+  const k = [-1, 0.83, -0.5, 0.33, 0];
+  return k.map((f, i) => ({ x: f * px, y: (i % 2 ? -1 : 1) * px / 3 * Math.abs(f), duration: ms / k.length, onUpdate }));
+}
