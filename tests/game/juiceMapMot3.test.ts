@@ -39,7 +39,7 @@ describe('MOT-3-R7 skill unlocked', () => {
     const c = mapJuice(unlocked(0), on);
     expect(c.screen).toEqual([
       { kind: 'iconPop', slot: 0, color: 'slowmo', scale: j.skill.iconPopScale * e.unlockPopFactor, ms: j.skill.iconPopMs + e.unlockExtraMs },
-      { kind: 'sparks', from: { x: (b.board.cols - 1) / 2, y: (b.board.rows - 1) / 2 }, count: j.orb.sparkCount, ms: j.orb.sparkMs, staggerMs: j.orb.sparkStaggerMs, color: 'slowmo' }]);
+      { kind: 'sparks', from: { x: (b.board.cols - 1) / 2, y: (b.board.rows - 1) / 2 }, cols: b.board.cols, count: j.orb.sparkCount, ms: j.orb.sparkMs, staggerMs: j.orb.sparkStaggerMs, color: 'slowmo' }]);
     expect(c.sounds).toEqual(['unlock']); expect(c.board).toEqual([]);
   });
   it('slot null: sparks only', () => {

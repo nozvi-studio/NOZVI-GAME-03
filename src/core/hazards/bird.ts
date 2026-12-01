@@ -16,7 +16,7 @@ export function birdCanTarget(s: SimState, b: Balance): boolean {
   const m = s.mango;
   if (!m || m.golden || s.families.bird.target || m.leftMs <= b.bird.shadowMs) return false;
   const base = baseTickMs(s, b);
-  const cost = pathCost(b.board.cols, b.board.rows, s.snake[0]!, m, (x, y) => cellBfsWall(s, x, y),
+  const cost = pathCost(s.board.cols, s.board.rows, s.snake[0]!, m, (x, y) => cellBfsWall(s, x, y),
     (x, y) => scaleTick(base, NO_SLOW, tileAt(s, x, y) === 'mud' ? b.mud.tickFactor : 1));
   return cost !== null && cost + b.bird.marginMs <= b.bird.shadowMs;
 }

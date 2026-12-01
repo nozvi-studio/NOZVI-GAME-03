@@ -1,4 +1,4 @@
-import type { Balance, CauseKey, SimEvent, TimedKey } from '../../core';
+import type { Balance, BoardSize, CauseKey, SimEvent, TimedKey } from '../../core';
 import type { SfxName } from '../audio/synth';
 
 export type ColorId = 'food' | 'gold' | 'rock' | 'snake' | 'danger' | 'orb' | 'slowmo' | 'tailSnip' | 'shield' | 'mangoRain';
@@ -17,7 +17,8 @@ export type BoardVisual =
   | { kind: 'turnTilt'; dx: number; dy: number; deg: number; ms: number };
 export type HudTarget = 'score' | 'levelBar' | 'energyBar';
 export type ScreenVisual =
-  | { kind: 'sparks'; from: { x: number; y: number }; count: number; ms: number; staggerMs: number; color: ColorId }
+  /** GRID-R3 `cols` = the grid `from` is on (screen visuals play after the whole batch, maybe after a boardResized). */
+  | { kind: 'sparks'; from: { x: number; y: number }; cols: number; count: number; ms: number; staggerMs: number; color: ColorId }
   | { kind: 'barBump'; target: HudTarget; scale: number; ms: number }
   | { kind: 'iconPop'; slot: 0 | 1; color: ColorId; scale: number; ms: number }
   | { kind: 'flash'; color: ColorId; alpha: number; ms: number }
@@ -33,6 +34,8 @@ export interface JuiceCtx {
   shieldSlot?: 0 | 1 | null;
   /** MOT-3-R8 snake head in cell coords for a run-won burst; null/undefined = skip the head burst. */
   head?: Pt | null;
+  /** GRID-R3 grid the input's coordinates are on (inputGrids); undefined = balance.board. */
+  board?: BoardSize;
 }
 /** Derived inputs (not sim events): checkpoint save growth, hazard cells of a landing, a snake turn, a mango (re)spawn (MOT-3, see derived.ts). */
 export type JuiceInput = SimEvent

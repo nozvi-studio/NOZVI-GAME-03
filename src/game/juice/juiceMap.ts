@@ -1,4 +1,4 @@
-import type { Balance, SkillId } from '../../core';
+import type { Balance, BoardSize, SkillId } from '../../core';
 import type { SfxName } from '../audio/synth';
 import type { BoardVisual, ColorId, JuiceCtx, JuiceCue, JuiceInput, ScreenVisual } from './types';
 
@@ -31,11 +31,35 @@ export function dedupeBumps(list: readonly ScreenVisual[]): ScreenVisual[] {
   }
   return out;
 }
-const boardCentre = (b: Balance): { x: number; y: number } => ({ x: (b.board.cols - 1) / 2, y: (b.board.rows - 1) / 2 });
+const boardCentre = (g: BoardSize): { x: number; y: number } => ({ x: (g.cols - 1) / 2, y: (g.rows - 1) / 2 });
+
+/** Derived inputs read their cells from the current snapshot, so they are always on the current grid (see derived.ts). */
+const DERIVED: ReadonlySet<JuiceInput['type']> = new Set(['checkpointUnlocked', 'landedAt', 'turned', 'mangoSpawned']);
+/**
+ * GRID-R3 grid of each input of a batch: sim events emitted before a boardResized hold old-grid coordinates,
+ * so walk back from the current grid and undo each resize (old = new - 2 * offset).
+ */
+export function inputGrids(list: readonly JuiceInput[], current: BoardSize): BoardSize[] {
+  const out: BoardSize[] = new Array<BoardSize>(list.length);
+  let g = current;
+  for (let i = list.length - 1; i >= 0; i--) {
+    const ev = list[i]!;
+    out[i] = DERIVED.has(ev.type) ? current : g;
+    if (ev.type === 'boardResized') g = { cols: ev.cols - 2 * ev.offset, rows: ev.rows - 2 * ev.offset };
+  }
+  return out;
+}
+
+/** GRID-R3 move the cell-positioned visuals of a cue by k cells (emit grid -> current grid, k = (current.cols - emit.cols) / 2). */
+export function toGrid(list: readonly BoardVisual[], k: number): readonly BoardVisual[] {
+  if (k === 0) return list;
+  return list.map(v => ('x' in v ? { ...v, x: v.x + k, y: v.y + k } : v));
+}
 
 // P3a-R1..R9 one event -> one cue; reduced motion and settings are applied here so they are unit-tested.
 export function mapJuice(ev: JuiceInput, ctx: JuiceCtx): JuiceCue {
   const j = ctx.balance.juice, r = ctx.reduced, cap = j.reduced.flashAlphaMax, soft = j.reduced.softMs, e = j.events;
+  const grid = ctx.board ?? ctx.balance.board; // GRID-R3
   const cue: JuiceCue = { board: [], screen: [], sounds: [], haptic: null, death: null };
   const board = (v: BoardVisual): void => { cue.board.push(v); };
   const screen = (v: ScreenVisual): void => { cue.screen.push(v); };
@@ -50,7 +74,7 @@ export function mapJuice(ev: JuiceInput, ctx: JuiceCtx): JuiceCue {
       cue.sounds = [ev.golden ? 'golden' : 'eat']; cue.haptic = j.haptics.eatMs; break;
     case 'orbEaten': // P3a-R2
       if (!r) {
-        screen({ kind: 'sparks', from: { x: ev.x, y: ev.y }, count: j.orb.sparkCount, ms: j.orb.sparkMs, staggerMs: j.orb.sparkStaggerMs, color: 'orb' });
+        screen({ kind: 'sparks', from: { x: ev.x, y: ev.y }, cols: grid.cols, count: j.orb.sparkCount, ms: j.orb.sparkMs, staggerMs: j.orb.sparkStaggerMs, color: 'orb' });
         screen({ kind: 'barBump', target: 'energyBar', scale: j.orb.barBumpScale, ms: j.barBump.ms });
       }
       cue.sounds = ['orb']; cue.haptic = j.haptics.orbMs; break;
@@ -105,14 +129,14 @@ export function mapJuice(ev: JuiceInput, ctx: JuiceCtx): JuiceCue {
       const color = SKILL_COLOR[ev.skill];
       if (!r) {
         if (ev.slot !== null) screen({ kind: 'iconPop', slot: ev.slot, color, scale: j.skill.iconPopScale * e.unlockPopFactor, ms: j.skill.iconPopMs + e.unlockExtraMs });
-        screen({ kind: 'sparks', from: boardCentre(ctx.balance), count: j.orb.sparkCount, ms: j.orb.sparkMs, staggerMs: j.orb.sparkStaggerMs, color });
+        screen({ kind: 'sparks', from: boardCentre(grid), cols: grid.cols, count: j.orb.sparkCount, ms: j.orb.sparkMs, staggerMs: j.orb.sparkStaggerMs, color });
       }
       cue.sounds = ['unlock']; break;
     }
     case 'runWon': { // MOT-3-R8 plays once and must finish inside the run-over hold (validator: winGlowMs <= juice.death.totalMs)
       if (r) board({ kind: 'levelGlow', alpha: cap, ms: soft });
       else {
-        const { cols, rows } = ctx.balance.board, g = j.bursts.golden;
+        const { cols, rows } = grid, g = j.bursts.golden;
         board({ kind: 'levelGlow', alpha: j.level.glowAlpha, ms: e.winGlowMs });
         if (ctx.head) board({ kind: 'burst', x: ctx.head.x, y: ctx.head.y, color: 'gold', count: e.winBurstCount, speed: g.speed, lifeMs: g.lifeMs });
         for (const [x, y] of [[0, 0], [cols - 1, 0], [0, rows - 1], [cols - 1, rows - 1]] as const)

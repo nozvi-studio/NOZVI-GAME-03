@@ -11,7 +11,7 @@
 ## 2. Player-facing summary
 - Steer with swipes, D-pad or keys; up to 3 turns are buffered; no instant reverse (unchanged from P0).
 - Each mango makes the snake 1 segment longer.
-- When the level bar fills, the snake pops back to 4 segments, keeping its head where it is ("Fresh start!").
+- When the level bar fills, the snake pops back to 4 segments, keeping its head where it is (shown by the top bar sequence, HUD-TOP-R6).
 - Hitting the board edge, your own body or a solid obstacle ends the run.
 - Tail Snip (a skill) can cut the snake down, but never below 3 segments.
 
@@ -68,7 +68,7 @@ No save fields. Length is never persisted.
 - `createSim` options: none owned by MEC-001 (`SimOptions` is defined once, in MEC-003 §7).
 
 ## 8. Feedback in P1 (greybox)
-- Length reset: the dropped segments fade out over 250 ms (game layer, cosmetic) while the level-up banner shows `banner.freshStart` = "Fresh start!" under `banner.levelUp` (MEC-003 §8).
+- Length reset: the dropped segments fade out over 250 ms (game layer, cosmetic) while the top bar plays the level-up sequence (HUD-TOP-R6; MEC-003 §8). The "Fresh start!" banner was removed.
 - Sound: reuse P0 `level` arpeggio for the reset (no new sound).
 - `mangoDeferred` feedback: MEC-002 §8.
 

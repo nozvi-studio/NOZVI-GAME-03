@@ -77,7 +77,7 @@ export interface MotionBalance {
 }
 
 export interface Balance {
-  board: { cols: number; rows: number };
+  board: { cols: number; rows: number; sizeByBiome?: number[] };
   snake: { start: Pair[]; startDir: Pair; maxQueuedTurns: number };
   speed: { startMs: number; minMs: number; msPerLevel: number };
   level: { maxLevel: number; perBiome: number; needBase: number; needStepLevels: number; table: LevelRow[] };
@@ -139,13 +139,17 @@ export interface Balance {
   log: { maxEntries: number; sessionGapMs: number };
   flow: { countdownMs: number; countdownDigits: number; maxFrameDeltaMs: number };
   ui: {
+    board: { resizeMs: number };
     bannerMs: number; swipeMinPx: number; swipeBoardFactor: number; fontLoadTimeoutMs: number; minShrink: number;
+    /** HUD-SKILL-R4 double-tap halves (CSS px, ms). */ doubleTap: { windowMs: number; tapMaxMs: number; tapMaxMovePx: number; maxGapPx: number; deadZonePx: number; turnGuardMs: number };
     terrainFadeInMs: number; hazardFlickerMs: number; invulnBlinkMs: number; invulnLowAlpha: number; terrainCrumbleMinScale: number;
     capy: { breathPeriodMs: number; breathAmp: number; blinkMs: number; blinkMinGapMs: number; blinkMaxGapMs: number;
       eatOpenMs: number; eatChewMs: number; gulpScaleX: number; gulpScaleY: number;
       deadDroopMs: number; deadRotDeg: number; deadDropPx: number; headCellScale: number;
       tongueMs: number; tongueMinGapMs: number; tongueMaxGapMs: number };
-    hud: { rejectShakeMs: number; rejectShakeAmpPx: number; tipFactor: number; bannerQueueMax: number };
+    hud: { rejectShakeMs: number; rejectShakeAmpPx: number };
+    /** HUD-TOP-R6 merged top bar timings. */
+    topBar: { fillMs: number; msgMs: number; drainMs: number; queueMax: number };
     /** ANIM-SNAKE-R1 / ANIM-CAT-R2 Rigby2D rigged-head timings, eat-prop sync, and per-skin overrides. */
     snakeRig: {
       designHeight: number;
@@ -334,13 +338,16 @@ const SPEC: Spec = {
   log: { maxEntries: 'int+', sessionGapMs: 'int+' },
   flow: { countdownMs: 'int+', countdownDigits: 'int+', maxFrameDeltaMs: 'int+' },
   ui: {
+    board: { resizeMs: 'int+' },
+    doubleTap: { windowMs: 'int+', tapMaxMs: 'int+', tapMaxMovePx: 'num+', maxGapPx: 'num+', deadZonePx: 'num0', turnGuardMs: 'int0' },
     bannerMs: 'int+', swipeMinPx: 'num+', swipeBoardFactor: 'prob', fontLoadTimeoutMs: 'int+', minShrink: 'prob',
     terrainFadeInMs: 'int+', hazardFlickerMs: 'int+', invulnBlinkMs: 'int+', invulnLowAlpha: 'prob', terrainCrumbleMinScale: 'prob',
     capy: { breathPeriodMs: 'int+', breathAmp: 'prob', blinkMs: 'int+', blinkMinGapMs: 'int+', blinkMaxGapMs: 'int+',
       eatOpenMs: 'int+', eatChewMs: 'int+', gulpScaleX: 'num+', gulpScaleY: 'num+',
       deadDroopMs: 'int+', deadRotDeg: 'num0', deadDropPx: 'num0', headCellScale: 'num+',
       tongueMs: 'int+', tongueMinGapMs: 'int+', tongueMaxGapMs: 'int+' },
-    hud: { rejectShakeMs: 'int+', rejectShakeAmpPx: 'num+', tipFactor: 'int+', bannerQueueMax: 'int+' },
+    hud: { rejectShakeMs: 'int+', rejectShakeAmpPx: 'num+' },
+    topBar: { fillMs: 'int+', msgMs: 'int+', drainMs: 'int+', queueMax: 'int+' },
     snakeRig: {
       designHeight: 'num+',
       metaHeadFrac: 'prob', metaFeetFrac: 'prob',
@@ -430,6 +437,17 @@ export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[]
     let value: unknown = b;
     for (const part of family.maxActiveKey.split('.')) value = isObj(value) && Object.hasOwn(value, part) ? value[part] : undefined;
     check(value, 'int+', family.maxActiveKey);
+  }
+  // GRID-R1 optional grid per biome: one odd size 9..21 per biome, never shrinking, same parity as board.cols.
+  const sizes = (json as { board?: { sizeByBiome?: unknown } }).board?.sizeByBiome;
+  if (sizes !== undefined) {
+    const biomes = Math.ceil(b.level.maxLevel / b.level.perBiome);
+    const ok = Array.isArray(sizes) && sizes.length === biomes
+      && sizes.every((n, i) => Number.isInteger(n) && n % 2 === 1 && n >= 9 && n <= 21 && (i === 0 || n >= (sizes[i - 1] as number)));
+    if (!ok) fail('board.sizeByBiome', `must list ${biomes} odd sizes 9..21 that never shrink`);
+    // GRID-R4 startOffset = (size - board.cols) / 2 must be a whole number of cells
+    if ((sizes as number[]).some(n => (n - b.board.cols) % 2 !== 0)) fail('board.sizeByBiome', `parity must match board.cols (${b.board.cols})`);
+    b.board.sizeByBiome = [...(sizes as number[])];
   }
   if (b.speed.minMs > b.speed.startMs) fail('speed.minMs', 'must be ≤ speed.startMs');
   if (b.mango.rotMinMs > b.mango.rotBaseMs) fail('mango.rotMinMs', 'must be ≤ mango.rotBaseMs');

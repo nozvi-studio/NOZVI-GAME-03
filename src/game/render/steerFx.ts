@@ -14,12 +14,14 @@ export class SteerFx {
   private readonly buf: TrailPt[] = [];
   private chevAt = -1;
   private dir = { x: 0, y: 0 };
-  constructor(scene: Phaser.Scene, board: Phaser.GameObjects.Container, private readonly cell: number,
+  constructor(scene: Phaser.Scene, board: Phaser.GameObjects.Container, private cell: number,
     private readonly c: MotionD3Balance, private readonly overshoot: number, private reduced: boolean) {
     this.trail = scene.add.graphics().setName('steer-trail').setDepth(10);
     this.chev = scene.add.graphics().setName('steer-chevron');
     board.add(this.chev);
   }
+  /** GRID-R3 chevron size follows the current grid. */
+  setCell(px: number): void { this.cell = px; }
   setReduced(r: boolean): void { this.reduced = r; if (r) { this.buf.length = 0; this.trail.clear(); } }
   point(x: number, y: number, now: number): void { if (trailOn(this.reduced)) pushTrail(this.buf, { x, y, t: now }, this.c.trailMs); }
   endTrail(): void { /* points age out in update(); nothing to do */ }

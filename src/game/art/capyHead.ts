@@ -11,7 +11,7 @@ const rnd = (): number => Math.random(); // presentation-only blink timing, neve
 export class CapyHead {
   readonly image: Phaser.GameObjects.Image;
   private state: CapyAnimState;
-  private readonly base: number;
+  private base: number;
 
   constructor(scene: Phaser.Scene, board: Phaser.GameObjects.Container, afterLayer: Phaser.GameObjects.GameObject,
     private readonly cfg: CapyAnimConfig, cell: number, private readonly reduced: boolean, now: number) {
@@ -20,6 +20,9 @@ export class CapyHead {
     this.base = (cell * cfg.headCellScale) / CAPY_SIZES.board;
     this.state = createCapyAnim(now, cfg, rnd, activeSkin());
   }
+
+  /** GRID-R3 head scale follows the current grid. */
+  setCell(px: number): void { this.base = (px * this.cfg.headCellScale) / CAPY_SIZES.board; }
 
   setAlpha(a: number): void { this.image.setAlpha(a); } // MEC-019-R7 invulnerable blink; nothing else sets this image's alpha
   setVisible(v: boolean): void { this.image.setVisible(v); } // ANIM-SNAKE-R7 hidden when Rigby2D snake head is active

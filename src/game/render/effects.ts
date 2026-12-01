@@ -54,6 +54,18 @@ export class Effects {
     private reduced: boolean, private caps: EffectCaps) {}
 
   setReduced(r: boolean): void { this.reduced = r; }
+  /**
+   * GRID-R3 cell px used from now on: by new effects at spawn, and by the size terms read at draw time (ring radius/width,
+   * sparkle arm/thickness, float rise and stroke). Live effect positions are moved by rebase(); a particle keeps the radius
+   * and velocity it was spawned with.
+   */
+  setCell(px: number): void { this.cell = px; }
+
+  /** GRID-R6 move live effects from old-grid px to new-grid px: p' = (p / oldCell + k) * newCell, k = grid shift in cells. */
+  rebase(oldCell: number, newCell: number, k: number): void {
+    const f = (p: number): number => (p / oldCell + k) * newCell;
+    for (const e of [...this.particles, ...this.floats, ...this.rings, ...this.stars]) { e.x = f(e.x); e.y = f(e.y); }
+  }
 
   snakePop(ms: number): void { this.pop = 1; this.popRate = 1 / ms; }
 

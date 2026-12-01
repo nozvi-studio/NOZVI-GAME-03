@@ -25,7 +25,7 @@ export const spike: HazardFamily = {
     const shape = transform(cfg.shapes[ctx.rng.pick(cfg.shapePool)], ctx.rng);
     const w = Math.max(...shape.map(([x]) => x)) + 1, h = Math.max(...shape.map(([, y]) => y)) + 1;
     for (let i = 0; i < cfg.tries; i++) {
-      const ox = ctx.rng.int(b.board.cols - w + 1), oy = ctx.rng.int(b.board.rows - h + 1);
+      const ox = ctx.rng.int(s.board.cols - w + 1), oy = ctx.rng.int(s.board.rows - h + 1);
       const cells = shape.map(([x, y]) => ({ x: ox + x, y: oy + y }));
       if (!ctx.candidateValid(s, cells, { nearDist: b.fairness.nearHeadDist, wallCells: [] })) continue;
       groups(s).push({ id: s.families.spike.nextId++, t: 0, lifeMs: cfg.lifeMs + ctx.rng.next() * cfg.lifeRandMs,

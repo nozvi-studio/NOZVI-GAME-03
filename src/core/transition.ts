@@ -1,4 +1,5 @@
 import type { Balance } from './balance';
+import { boardSize, shiftAxisFields, shiftState } from './board';
 import { changeTerrain } from './hazards/fixedTerrain';
 import { biome, introducedAt, isChallenge, quota } from './level';
 import { rampOnLevelUp } from './ramp';
@@ -21,9 +22,21 @@ export function startLevelUp(s: SimState, b: Balance, ctx: StepCtx): void {
   const unlocked = introducedAt(b, s.level);
   ctx.emit({ type: 'levelUp', level: s.level, biome: biome(b, s.level), challenge: isChallenge(b, s.level),
     biomeChanged: biome(b, s.level) !== oldBiome, ...(unlocked ? { unlocked } : {}), clearedLevelTimeMs: cleared });
+  growBoard(s, b, ctx);
   changeTerrain(s, b, ctx); // MEC-019-R4 after levelUp, before rampEnded
   rampOnLevelUp(s, ctx);
   applyMidRunUnlocks(s, b, ctx);
+}
+
+// GRID-R5 a new biome may grow the grid: shift every coordinate by k, then the terrain diff runs on the new grid.
+function growBoard(s: SimState, b: Balance, ctx: StepCtx): void {
+  const next = boardSize(b, s.level);
+  if (next.cols === s.board.cols) return;
+  const k = (next.cols - s.board.cols) / 2;
+  shiftState(s, k);
+  shiftAxisFields(s, k);
+  s.board = next;
+  ctx.emit({ type: 'boardResized', cols: next.cols, rows: next.rows, offset: k });
 }
 
 // MEC-003-R5/R6 after any mango: the final clear wins; earlier clears start the level-up chain.

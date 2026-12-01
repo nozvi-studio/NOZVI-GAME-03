@@ -1,11 +1,12 @@
 // src/game/juice/JuicePlayer.ts - thin player: one mapJuice call per event, then plays the cue (P3a-R1..R9). No Phaser import.
-import type { Balance } from '../../core';
+import type { Balance, BoardSize } from '../../core';
 import type { Synth } from '../audio/synth';
 import { pickDeathLine } from './deathLine';
-import { dedupeBumps, deathTimeline, mapJuice } from './juiceMap';
+import { dedupeBumps, deathTimeline, inputGrids, mapJuice } from './juiceMap';
 import type { BoardVisual, JuiceInput, Pt, ScreenVisual } from './types';
 
-export interface BoardFxSink { playBoardFx(list: readonly BoardVisual[]): void }
+/** GRID-R3 `grid` = the grid the visuals' cell coordinates are on (undefined = the board's current grid). */
+export interface BoardFxSink { playBoardFx(list: readonly BoardVisual[], grid?: BoardSize): void }
 export interface ScreenSink { play(v: ScreenVisual): void }
 /** GAMEOVER-R5 'again' = quick restart, 'results' (default) = Results screen. */
 export type DeathExit = 'again' | 'results';
@@ -23,6 +24,8 @@ export interface JuiceDeps {
   onDone: (exit: DeathExit) => void;
   /** ANIM-HAZ-RIG-R8 extra ms before the Game Over card so a hazard hit animation can play first (0 = none). */
   deathHoldMs?: (cause: Parameters<typeof pickDeathLine>[0]) => number;
+  /** GRID-R3 current grid (the Game snapshot's board); undefined = balance.board. */
+  grid?: () => BoardSize;
 }
 
 export class JuicePlayer {
@@ -44,13 +47,15 @@ export class JuicePlayer {
     const s = this.d.settings(), reduced = this.d.reduced();
     let haptic: number | number[] | null = null, dying: Parameters<typeof pickDeathLine>[0] | null = null;
     const screens: ScreenVisual[] = [];
-    for (const ev of list) {
+    const grids = inputGrids(list, this.d.grid?.() ?? this.d.balance.board); // GRID-R3 old-grid events keep their grid
+    for (const [i, ev] of list.entries()) {
+      const board = grids[i]!;
       const head = ev.type === 'runWon' ? this.d.headCell?.() ?? null : null; // only a win needs the head
-      const cue = mapJuice(ev, { balance: this.d.balance, sound: s.sound, haptics: s.haptics, reduced, shieldSlot: this.shieldSlot, head });
+      const cue = mapJuice(ev, { balance: this.d.balance, sound: s.sound, haptics: s.haptics, reduced, shieldSlot: this.shieldSlot, head, board });
       if (ev.type === 'skillUsed' && ev.skill === 'shield') this.shieldSlot = ev.slot; // MOT-3-R6 remembered for the later break
       for (const n of cue.sounds) this.d.synth.play(n);
       if (cue.haptic !== null) haptic = cue.haptic;
-      if (cue.board.length) this.d.board.playBoardFx(cue.board);
+      if (cue.board.length) this.d.board.playBoardFx(cue.board, board);
       screens.push(...cue.screen);
       if (cue.death && !this.dying && dying === null) dying = cue.death.cause;
     }

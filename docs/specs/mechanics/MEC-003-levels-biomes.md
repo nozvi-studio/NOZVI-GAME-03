@@ -37,14 +37,15 @@ Save fields: none here (best level, checkpoints: MEC-008). Local run log: separa
 - **MEC-003-R5 Progress.** Eating adds progress (normal 1, golden 2; MEC-002). While `progress ≥ need` and level < 30: `progress −= need`, level += 1 (P0 overflow loop). At most one level up per step in practice (max overflow 1).
 - **MEC-003-R6 Run win.** When `progress ≥ need` at level 30: `levelsCleared = 30`, status `over`, outcome `{won: true}`, emit `runWon`. No length reset, no level up. This is the only run win (MEC-001-R10).
 ### Level up (all times in sim ms, t = 0 is the level-up step)
-- **MEC-003-R7 Sequence (no freeze).** Inside the eating step: eat resolves (MEC-001-R5) → length reset (MEC-001-R4) → `level += 1`, `levelsCleared += 1`, `progress` = overflow, `eatenInLevel = 0`, `levelTimeMs = 0` → director timer `director.firstSpawnMs`, maze cooldown 0 (R11) → slowdown starts (R22) → emit `shrunk`, `levelUp` → ramp end (MEC-008-R8) → unlocks (MEC-007-R12) → if the regular mango was eaten, MEC-002-R8(b) places the next one. The sim keeps stepping; the HUD shows "Level N" for `ui.bannerMs` as a non-blocking overlay. The tick accumulator is kept (not reset).
+- **MEC-003-R7 Sequence (no freeze).** Inside the eating step: eat resolves (MEC-001-R5) → length reset (MEC-001-R4) → `level += 1`, `levelsCleared += 1`, `progress` = overflow, `eatenInLevel = 0`, `levelTimeMs = 0` → director timer `director.firstSpawnMs`, maze cooldown 0 (R11) → slowdown starts (R22) → emit `shrunk`, `levelUp` → ramp end (MEC-008-R8) → unlocks (MEC-007-R12) → if the regular mango was eaten, MEC-002-R8(b) places the next one. The sim keeps stepping; the top bar plays the level-up sequence (HUD-TOP-R6, order as `levelUpSteps` in `src/game/hud/barMessages.ts`: fill, "Level N!", challenge, biome, shrink, checkpoint, first-checkpoint tip, hazard intro, drain) as non-blocking bar messages. The tick accumulator is kept (not reset).
 - **MEC-003-R7.1** retired (a warning maze keeps its own lifecycle).
+- **MEC-003-R7.2 Board size (GRID-R1, GRID-R5).** The grid is square and set by biome: `board.sizeByBiome` = 11, 13, 13, 15, 15, 17 (biomes 1-6); `board.cols/rows` (17) is the template size. At a biome change (L5 to L6, ...) after `levelUp`, `growBoard` shifts every board coordinate (snake, mango, hazards, terrain, lanes) by +k, where k is half the size difference, and emits `boardResized {cols, rows, offset}` before `terrainChanged`. Nothing is lost or moved relative to the others. The game zooms the board out over `ui.board.resizeMs` (400).
 - **MEC-003-R8 What stays.** Every hazard, rotten rock, terrain piece, snip wall keeps its state and ends by its own lifetime rules (MEC-002-R7, MEC-004, MEC-006-R22). Hazards of a family not enabled in the new level keep working until they end.
 - **MEC-003-R8b Fixed terrain.** Terrain segments follow the biome (segment 1 = the first 2 levels, segment 2 = the last 3, MEC-019-R1). At a level up the chain emits `levelUp`, then `terrainChanged` when the template or variant changes (MEC-019-R4), then `rampEnded`.
 - **MEC-003-R9 Nothing is frozen.** Mango rot and retry, director (except while a slowdown is active, R11), maze cooldown, `levelTimeMs`, orbs, skills and rain timers keep counting through a level up.
 - **MEC-003-R10 Input.** `turn()` and skill casts are accepted at all times; there is no `busy` rejection.
 - **MEC-003-R11 Level start.** At a level up the director timer is set to `director.firstSpawnMs` (2500) and the maze cooldown to 0; the director does not count while a slowdown (R22) is active, so the first spawn comes `firstSpawnMs` after the slowdown ends (counted at once for levels without a slowdown). At run start for `startLevel` the timer is `firstSpawnMs` and there is no slowdown.
-- **MEC-003-R12 Banner length.** The level-up banner lasts `ui.bannerMs` (value in §9). `level.transitionMs` was removed together with the level-up freeze, so there is no transition length guard.
+- **MEC-003-R12 Bar message length.** Level-up bar steps use `ui.topBar` {fillMs 450, msgMs 1000, drainMs 350, queueMax 10} (HUD-TOP-R5..R7); `ui.bannerMs` is no longer read by the HUD. `level.transitionMs` was removed together with the level-up freeze, so there is no transition length guard.
 - **MEC-003-R13 Empty mango slot.** While no mango is on the board (MEC-001-R10), the director does not spawn.
 ### Obstacle families per level (P1 = existing families only)
 - **MEC-003-R14 Family table.** `level.table` is an ordered list of rows `{from, to, weights, rockShapes, fenceShapes, rottenRocks}`. Rows cover 1…30 exactly once (validated). A family is enabled on level n iff it has a weight > 0 in `familyRow(n).weights`. The director (MEC-004) uses those weights instead of P0's unlock levels; `rock.shapePoolByLevel` and the P0 fence tiers are replaced by `rockShapes` / `fenceShapes`. Unknown family keys or shape names fail `parseBalance`. P2 adds families by adding weight keys, shape lists and family parameter groups (data), plus the family's code.
@@ -115,8 +116,8 @@ Save fields: none here (best level, checkpoints: MEC-008). Local run log: separa
 
 ## 8. Feedback in P1 (greybox)
 - `levelUp`: banner `banner.levelUp` "Level {n}" + `banner.freshStart`; if `biomeChanged`: `banner.biome.{1..6}` ("Mango Orchard" … "Storm Garden"); if `unlocked`: P0 family banner text key `banner.new.{family}` (adds `rottenRock`: "Rotten mangoes turn to rock!").
-- **Challenge banner and HUD marker (ON from P2c; OFF in P1, lead decision L9). Implemented in `src/game/hud/banners.ts` (`levelUpBanners`) and `src/game/hudText.ts` (`levelTitle`, star suffix) with strings in `text.ts`:** when `levelUp.challenge` is true the game layer shows `banner.challenge.{5,10,15,20,25,30}` = "Challenge: <name>!" with the names Rock rain, Fence field, Thin ice, Avalanche, Pet chaos, Final storm (OQ-C2, provisional wording). The HUD marker is a small star next to the level number for the whole challenge level (shape, not color only). The banner is also shown when a run starts on a challenge level.
-- HUD: "L{n} · Biome {b}" and the quota bar `progress/need`.
+- **Challenge banner and HUD marker (ON from P2c; OFF in P1, lead decision L9). Implemented as bar messages in `src/game/hud/barMessages.ts` (`levelUpSteps`, HUD-TOP-R6/R8) with strings in `text.ts`:** when `levelUp.challenge` is true the top bar shows `bar.challenge.{5,10,15,20,25,30}` = "Challenge: <name>!" with the names Rock rain, Fence field, Thin ice, Avalanche, Pet chaos, Final storm (OQ-C2, provisional wording). The HUD marker is a star on the bar for the whole challenge level (shape, not color only). The message is also shown when a run starts on a challenge level.
+- HUD: the merged top bar (HUD-TOP): "LV n" cap and mango progress `progress/need`; biome and challenge appear as bar messages, not as fixed labels.
 - Board: greybox ground tint per biome (6 flat colors in the game layer's palette, not config).
 - Sounds: reuse P0 `level` for level up and biome change; `runWon` reuses `level` played twice. No new assets.
 
@@ -125,7 +126,8 @@ Save fields: none here (best level, checkpoints: MEC-008). Local run log: separa
 |---|---|---|
 | `level.maxLevel` / `level.perBiome` | 30 / 5 (P0 key `maxLevel` kept, now 1-based last level) | GDD §5.1 |
 | `level.needBase` / `level.needStepLevels` | 4 / 3 | GDD §5.2 |
-| `ui.bannerMs` | 1800 | level-up banner length (R12); `level.transitionMs` was removed |
+| `ui.bannerMs` | 1800 | legacy, not read by the HUD (R12); `level.transitionMs` was removed |
+| `ui.topBar` | fillMs 450, msgMs 1000, drainMs 350, queueMax 10 | bar message timings (R12, HUD-TOP-R5) |
 | `levelUpSlowdown.tiers` | 6-15: x1.4 / 1000 ms; 16-30: x1.6 / 1500 ms | owner 2026-11-04 (R22) |
 | `level.table` | R15 rows | GDD §5.1/§5.4 + lead decisions L4–L6 |
 | `speed.startMs` / `speed.msPerLevel` / `speed.minMs` | 140 / 2 / 82 | GDD §5.2 (minMs = L30 value, safety clamp) |
@@ -150,7 +152,7 @@ Read, owned elsewhere: `mango.rottenRockLifeMs` (5000, MEC-002 §9); `fairness.*
 - `MEC-003-R5 overflow progress carries into the next level`
 - `MEC-003-R6 clearing L30 ends the run with won true and emits runWon without levelUp`
 - `MEC-003-R7 no freeze: the snake steps one level-2 tick after the level up`
-- `MEC-003-R7 balance has no level.transitionMs (no level-up freeze; banner uses ui.bannerMs)` (R12)
+- `MEC-003-R7 balance has no level.transitionMs (no level-up freeze; bar uses ui.topBar)` (R12)
 - `MEC-003-R8 obstacles survive a level up, also families not enabled in the new level, and keep their own lifetimes`
 - `MEC-003-R8 snip walls survive a level up and end by their own lifetime`
 - `MEC-003-R9 rot, director and levelTimeMs keep running after a level up`

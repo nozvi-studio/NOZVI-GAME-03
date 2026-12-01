@@ -15,10 +15,10 @@ export function addEnergy(s: SimState, b: Balance, amount: number): number {
 // MEC-006-R6 fair orb candidates are row-major, with no fallback.
 export function goodCells(s: SimState, b: Balance): Cell[] {
   const head = s.snake[0]!;
-  const reach = reachable(b.board.cols, b.board.rows, head, (x, y) => cellBfsWall(s, x, y));
+  const reach = reachable(s.board.cols, s.board.rows, head, (x, y) => cellBfsWall(s, x, y));
   const good: Cell[] = [];
-  for (let y = 0; y < b.board.rows; y++) for (let x = 0; x < b.board.cols; x++) {
-    if (!isReserved(s, x, y) && reach.has(key(b.board.cols, x, y))
+  for (let y = 0; y < s.board.rows; y++) for (let x = 0; x < s.board.cols; x++) {
+    if (!isReserved(s, x, y) && reach.has(key(s.board.cols, x, y))
       && !nearHead(head, s.dir, x, y, b.mango.nearHeadDist, b.fairness.frontLaneCells)) good.push({ x, y });
   }
   return good;

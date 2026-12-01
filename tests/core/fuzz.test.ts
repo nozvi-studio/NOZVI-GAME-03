@@ -4,6 +4,8 @@ import { fuzzSeed } from '../support/fuzz';
 import { loadBalance } from '../support/balance';
 import { detSim, p1FuzzSeed, play, script, START_LEVELS, stateJson } from '../support/p1fuzz';
 import { exportState } from '../../src/core/sim';
+import { parseBalance } from '../../src/core/balance';
+import shippedJson from '../../config/balance.json';
 
 const b = loadBalance();
 const SEEDS = import.meta.env.MODE === 'fuzz' ? 200 : 5;
@@ -77,5 +79,27 @@ describe('P1 determinism', () => {
       const run = () => { const sim = detSim(b, 99, level); play(sim, script(99, T), 0, T, 33); return stateJson(sim); };
       expect(run()).toBe(run());
     }
+  });
+  it('GRID-R7 seeded runs across all six grids keep the determinism contract', () => {
+    const shipped = parseBalance(structuredClone(shippedJson));   // keeps board.sizeByBiome
+    expect(shipped.board.sizeByBiome).toBeDefined();
+    const cases: Array<[number, number | null]> = [[1, null], [6, null], [11, null], [16, null], [21, null], [26, null], [5, 6]];
+    const startSizes = new Set<number>();
+    for (const [i, [level, skipTo]] of cases.entries()) {
+      const seed = 31 + i, inputs = script(seed, T);
+      const out = [1, 16, 1000].map(chunk => {
+        const sim = detSim(shipped, seed, level);
+        const cols = sim.snapshot().board.cols;
+        if (skipTo === null) startSizes.add(cols);
+        else {
+          expect(sim.debugSkipTo(skipTo), `L${level} -> L${skipTo}`).toBe(true);   // biome boundary: the grid resizes
+          expect(sim.snapshot().board.cols, `L${level} -> L${skipTo} grid`).not.toBe(cols);
+        }
+        play(sim, inputs, 0, T, chunk);
+        return stateJson(sim);
+      });
+      expect(new Set(out).size).toBe(1);
+    }
+    expect(startSizes.size).toBeGreaterThan(1);   // the six start levels really ran on different grids
   });
 });

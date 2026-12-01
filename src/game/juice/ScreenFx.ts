@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { BOARD, HEIGHT, WIDTH } from '../layout';
+import { BOARD, cellPx, HEIGHT, WIDTH } from '../layout';
 import { ui } from '../ui/layout';
 import type { ScreenSink } from './JuicePlayer';
 import type { ColorId, JuiceHud, ScreenVisual } from './types';
@@ -12,7 +12,7 @@ const VIGNETTE_KEY = 'juice-vignette';
 // P3a-R2/R3/R4/R6/R7 screen-space juice (HUD scene): sparks to the energy bar, bar bumps, icon pop, flash, flag plant, death vignette.
 export class ScreenFx implements ScreenSink {
   constructor(private readonly scene: Phaser.Scene, private readonly hud: JuiceHud, private readonly color: (id: ColorId) => number,
-    private readonly cell: number, private readonly caps: { maxSparks: number }, private readonly ringScale: number) {}
+    private readonly caps: { maxSparks: number }, private readonly ringScale: number) {}
 
   play(v: ScreenVisual): void {
     switch (v.kind) {
@@ -27,7 +27,8 @@ export class ScreenFx implements ScreenSink {
 
   private sparks(v: Extract<ScreenVisual, { kind: 'sparks' }>): void {
     const n = Math.min(v.count, this.caps.maxSparks), to = this.hud.point('energyBar');
-    const x = BOARD.x + (v.from.x + 0.5) * this.cell, y = BOARD.y + (v.from.y + 0.5) * this.cell;
+    const cell = cellPx(v.cols); // GRID-R3 the grid the sparks' source cell was on
+    const x = BOARD.x + (v.from.x + 0.5) * cell, y = BOARD.y + (v.from.y + 0.5) * cell;
     for (let i = 0; i < n; i++) {
       const dot = this.scene.add.circle(x, y, ui(M.spark), this.color(v.color)).setDepth(M.depth);
       this.scene.tweens.add({ targets: dot, x: to.x, y: to.y, duration: v.ms, delay: i * v.staggerMs, ease: 'Quad.easeIn', onComplete: () => dot.destroy() });

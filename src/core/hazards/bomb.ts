@@ -24,7 +24,7 @@ export function bombSnapshot(s: SimState): BombView[] {
 export const bomb: HazardFamily = {
   key: 'bomb', cause: 'bomb', capClass: 'small', maxActiveKey: 'bomb.maxActive', breakable: true,
   spawn(s, ctx) {
-    const b = ctx.balance, cfg = b.bomb, { cols, rows } = b.board;
+    const b = ctx.balance, cfg = b.bomb, { cols, rows } = s.board;
     if (bombs(s).length >= cfg.maxActive) return null;
     for (let i = 0; i < cfg.tries; i++) {
       const cell = { x: ctx.rng.int(cols), y: ctx.rng.int(rows) };

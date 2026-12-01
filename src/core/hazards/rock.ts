@@ -12,7 +12,7 @@ const rules: InstanceRules<TimedHazard> = {
     const b = ctx.balance, r = b.rock;
     const shape = r.shapes[rng.pick(rockPool(b, ctx.level))];       // picked once, before the tries (L429)
     for (let i = 0; i < r.tries; i++) {
-      const ox = rng.int(b.board.cols), oy = rng.int(b.board.rows);  // not clamped: off-board cells fail cellFree
+      const ox = rng.int(s.board.cols), oy = rng.int(s.board.rows);  // not clamped: off-board cells fail cellFree
       const cells = shape.map(([dx, dy]) => ({ x: ox + dx, y: oy + dy }));
       if (cells.every(c => ctx.cellFree(c.x, c.y)) && ctx.candidateValid(s, cells, { nearDist: b.fairness.nearHeadDist, wallCells: cells }))
         return makeTimed('rock', cells, r.warnMs, r.lifeMs + rng.next() * r.lifeRandMs);

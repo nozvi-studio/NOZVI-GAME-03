@@ -3,7 +3,9 @@ import type { Balance, Dir, FixedTerrainCell, HazardView } from '../../core';
 
 export type HazardRigKind = 'rock' | 'fence';
 export type BreakSide = 'left' | 'right' | 'up' | 'down';
-export type FenceFace = 'angry' | 'puff' | 'none';
+/** `none` = Q3 slot without an angry face; poses resolve it to a calm face (`look_l`/`look_r`/`sigh`), never a blank cube. */
+export type FenceFace = 'angry' | 'puff' | 'none' | CalmFenceFace;
+export type CalmFenceFace = 'look_l' | 'look_r' | 'sigh';
 export type HazardRigAnim = 'warn' | 'land' | 'rise' | 'idle' | 'crumble' | `break_${BreakSide}`;
 export type HazardRigConfig = Balance['ui']['hazardRig'];
 
@@ -55,6 +57,13 @@ export function fenceFaces(n: number): FenceFace[] {
   return out;
 }
 
+const CALM_FACES: readonly CalmFenceFace[] = ['look_l', 'look_r', 'sigh'];
+/** ANIM-HAZ-RIG-R6 owner 2026-12-01: a faceless cube reads as its back, so every non-angry fence cube gets a calm face picked per cell. */
+export function calmFenceFace(x: number, y: number): CalmFenceFace {
+  const h = (Math.imul(x + 3, 83492791) ^ Math.imul(y + 7, 2654435761)) >>> 0;
+  return CALM_FACES[h % CALM_FACES.length]!;
+}
+
 /** ANIM-HAZ-RIG-R4 the side the head came from: moving +x hits the cell's left side. */
 export function breakSide(dir: Dir): BreakSide {
   if (dir.x > 0) return 'left';
@@ -76,7 +85,7 @@ export function timedHazardPoses(hazards: readonly HazardView[], b: Balance): Ha
     const faces = kind === 'fence' ? fenceFaces(h.cells.length) : null;
     const flicker = h.state === 'solid' && h.lifeMs - h.t < b.ui.hazardFlickerMs ? 0.55 + 0.45 * Math.abs(Math.sin(h.t / 90)) : 1;
     h.cells.forEach((c, ci) => {
-      const key = `t${hi}:${c.x},${c.y}`, face = faces ? faces[ci]! : null;
+      const key = `t${hi}:${c.x},${c.y}`, q3 = faces ? faces[ci]! : null, face = q3 === 'none' ? calmFenceFace(c.x, c.y) : q3;
       if (h.state === 'crumble') { out.push(crumblePose(key, kind, c.x, c.y, h.t, b, face)); return; }
       if (h.state === 'warn' || !c.on) {
         const ms = h.state === 'warn' ? h.t : h.warnMs;
@@ -98,7 +107,7 @@ export function timedHazardPoses(hazards: readonly HazardView[], b: Balance): Ha
 export function fixedTerrainPoses(cells: readonly FixedTerrainCell[], b: Balance, nowMs: number): HazardRigPose[] {
   const out: HazardRigPose[] = [];
   for (const c of cells) {
-    const kind: HazardRigKind = c.kind === 'R' ? 'rock' : 'fence', key = `f:${c.x},${c.y}`, face: FenceFace | null = kind === 'fence' ? 'none' : null;
+    const kind: HazardRigKind = c.kind === 'R' ? 'rock' : 'fence', key = `f:${c.x},${c.y}`, face: FenceFace | null = kind === 'fence' ? calmFenceFace(c.x, c.y) : null;
     if (c.state === 'warn') {
       const ms = Math.max(0, b.fixedTerrain.warnMs - c.leftMs);
       out.push({ key, kind, x: c.x, y: c.y, anim: 'warn', timeSec: (ms % b.ui.hazardRig[kind].warnMs) / 1000, alpha: b.ui.hazardRig.warnAlpha, priority: 1, face, animated: true });

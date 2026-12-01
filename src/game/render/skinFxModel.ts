@@ -30,3 +30,7 @@ export function skinFxStep(s: SkinFxState, now: number): readonly Particle[] {
   s.live = s.live.filter(p => now - p.born <= p.life);
   return s.live;
 }
+// GRID-R6 a grow moves every board cell by +k; live particles (cell units) follow so they stay where they were on the board.
+export function shiftSkinFx(s: SkinFxState, k: number): void {
+  for (const p of s.live) { p.x += k; p.y += k; }
+}

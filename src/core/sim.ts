@@ -18,6 +18,7 @@ import { startLevelUp } from './transition';
 import { rngFrom, seedRng, type Rng } from './rng';
 import { queueTurn, stepSnake } from './snake';
 import type { Dir, HitCtx, Sim, SimSnapshot, SimState, SimOptions, Step, StepCtx } from './types';
+import { boardSize, startOffset } from './board';
 import { coconutSnapshot } from './hazards/coconut';
 import { spikeSnapshot } from './hazards/spike';
 import { gateSnapshot } from './hazards/gate';
@@ -46,9 +47,10 @@ export function initialState(b: Balance, seed: number, options: SimOptions = {})
     || (slotCount(b, bestLevel) === 1 && loadout[1] !== null)) {
     throw new RangeError('loadout must have two slots, unique unlocked skill ids or null, and an empty locked slot');
   }
-  const snake = b.snake.start.map(([x, y]) => ({ x, y }));
+  const board = boardSize(b, level), o = startOffset(b, board);   // GRID-R2/R4
+  const snake = b.snake.start.map(([x, y]) => ({ x: x + o, y: y + o }));
   const state: SimState = {
-    snake, dir: toDir(b.snake.startDir), queue: [],
+    board, snake, dir: toDir(b.snake.startDir), queue: [],
     headFrom: { ...snake[0]! }, tailFrom: { ...snake[snake.length - 1]! },
     acc: 0, tickMs: levelTickMs(b, 1), mango: null,
     families: { rock: [], fence: [], maze: [], terrain: [], rottenRock: [], snipWall: [], mud: { patches: [], nextId: 1 }, ice: { patches: [], nextId: 1 }, coconut: { rolls: [], nextId: 1 }, gate: { gates: [], nextId: 1 }, spike: { groups: [], nextId: 1 }, npc: { npcs: [], nextId: 1 }, bird: { target: null }, bomb: { bombs: [], nextId: 1 }, shrink: { active: null, cooldownMs: 0 }, fixedTerrain: { templateId: null, variant: 0, cells: [] } }, nextHazardSeq: 0,
@@ -100,6 +102,7 @@ function stepMs(s: SimState, b: Balance, rng: Rng, internal: InternalOptions): v
 function snapshotOf(s: SimState, b: Balance): SimSnapshot {
   // MEC-004-R17 projects only snapshot-owned data: per-ms fuzz must not clone pending events/internal state.
   return {
+    board: { ...s.board },
     families: { coconut: coconutSnapshot(s), gate: gateSnapshot(s, b), spike: spikeSnapshot(s, b), npc: npcSnapshot(s), bird: birdSnapshot(s, b), bomb: bombSnapshot(s), shrink: shrinkSnapshot(s, b) },
     // MEC-012-R2 snapshot-owned tile views retain the optional ice exit ring.
     tiles: (['mud', 'ice'] as const).flatMap(family => s.families[family].patches.map(p => ({ family, id: p.id, state: p.state,

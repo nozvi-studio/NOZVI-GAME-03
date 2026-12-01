@@ -1,5 +1,6 @@
 // src/core/hazards/shrink.ts — MEC-018 shrinking board: the outer ring warns, closes, then reopens.
 import type { Balance } from '../balance';
+import type { BoardSize } from '../board';
 import { nearHead } from '../grid';
 import { placeMango } from '../mango';
 import { rngFrom, type Rng } from '../rng';
@@ -15,22 +16,22 @@ export function ringCells(cols: number, rows: number): Cell[] {
     if (x === 0 || y === 0 || x === cols - 1 || y === rows - 1) out.push({ x, y });
   return out;
 }
-const onRing = (b: Balance, x: number, y: number) => x === 0 || y === 0 || x === b.board.cols - 1 || y === b.board.rows - 1;
+const onRing = (board: BoardSize, x: number, y: number) => x === 0 || y === 0 || x === board.cols - 1 || y === board.rows - 1;
 
 // MEC-018-R6/R7 clears the ring of orbs and rain mangoes and places a ring mango again, with the ring reserved.
 function displaceFromRing(s: SimState, b: Balance, rng: Rng, ring: readonly Cell[]): void {
   s.orbs = s.orbs.filter(o => {
-    if (!onRing(b, o.x, o.y)) return true;
+    if (!onRing(s.board, o.x, o.y)) return true;
     s.events.push({ type: 'orbExpired', x: o.x, y: o.y });
     return false;
   });
   s.rainMangoes = s.rainMangoes.filter(m => {
-    if (!onRing(b, m.x, m.y)) return true;
+    if (!onRing(s.board, m.x, m.y)) return true;
     s.events.push({ type: 'rainMangoExpired', x: m.x, y: m.y });
     return false;
   });
   const m = s.mango;
-  if (m && onRing(b, m.x, m.y)) {
+  if (m && onRing(s.board, m.x, m.y)) {
     const from = { x: m.x, y: m.y };
     placeMango(s, b, rng, undefined, ring);
     s.events.push({ type: 'mangoDisplaced', from, to: s.mango ? { x: s.mango.x, y: s.mango.y } : null });
@@ -54,8 +55,8 @@ export const shrink: HazardFamily = {
     const b = ctx.balance, st = s.families.shrink;
     if (st.active || st.cooldownMs > 0) return null;
     if (s.families.coconut.rolls.length) return null;
-    if (s.families.npc.npcs.some(n => n.mover.path.some(c => onRing(b, c.x, c.y)))) return null;
-    const ring = ringCells(b.board.cols, b.board.rows);
+    if (s.families.npc.npcs.some(n => n.mover.path.some(c => onRing(s.board, c.x, c.y)))) return null;
+    const ring = ringCells(s.board.cols, s.board.rows);
     // MEC-018-R1 the ring waits while any other family holds a ring cell (the director retries later).
     const others = FAMILIES.filter(f => f.key !== 'shrink');
     if (ring.some(c => reservedByFamilies(s, c.x, c.y, others))) return null;

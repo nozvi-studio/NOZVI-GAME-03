@@ -10,17 +10,18 @@ import { SETTINGS_CLOSED } from '../flow/settingsView';
 import { SnakeRig } from '../art/snakeRig';
 import { isRiggedSkin, metaHeroPlacement, resolveSkinRigConfig, shouldUseSkinRig, type RiggedSkinId } from '../art/snakeRigModel';
 import { activeSkin } from '../art/skins';
-import { BannerLayer } from '../hud/BannerLayer';
-import { levelUpBanners, skillPills, skillTip } from '../hud/banners';
+import { incomingMsg, levelUpSteps, msgStep, rejectMsg, runStartSteps, skillNewMsg, terrainMsg, tipMsg, tipStep } from '../hud/barMessages';
 import { CountdownOverlay } from '../hud/CountdownOverlay';
 import { HudTop } from '../hud/HudTop';
 import { BottomGroup } from '../hud/BottomGroup';
 import { d3HudLayout, debugRects } from '../hud/d3HudLayout';
-
 import { hudView } from '../hud/hudModel';
 import { countdownCard, pauseView } from '../hud/overlayModel';
 import { PauseOverlay } from '../hud/PauseOverlay';
-import { SkillButtons } from '../hud/SkillButtons';
+import { SkillRow } from '../hud/SkillRow';
+import { doubleTapSlot, newTagsAt, newTagsOnCast, newTagsOnUnlock, NO_NEW_TAGS, skillRowView, type NewTags, type SkillRowView } from '../hud/skillRowModel';
+import { SlowmoTint } from '../hud/SlowmoTint';
+import { barCancel, barEnqueue, barMode, barReplace, barTick, eatCancelsBar, IDLE_BAR, type BarMsg, type BarStep, type TopBarState } from '../hud/topBarModel';
 import { createDpad, type DpadKeys, type DpadRect } from '../input/dpad';
 import { DeathCard } from '../juice/DeathCard';
 import { deathSeed } from '../juice/deathLine';
@@ -30,13 +31,12 @@ import { JuicePlayer, type DeathCardView, type DeathExit } from '../juice/JuiceP
 import { ScreenFx } from '../juice/ScreenFx';
 import type { HudTarget, JuiceInput } from '../juice/types';
 import { acceptSkillInput, skillSlotForKey } from '../input/skillKeys';
-import { cellPx, WIDTH } from '../layout';
+import { WIDTH } from '../layout';
 import { enter, goTo } from '../motion';
 import { currentPalette, reduceMotion } from '../render/palette';
-import { runStartLines } from '../hudText';
 import { pillButton } from '../ui/widgets';
 import { d3, d3Height, d3m } from '../ui/layout';
-import { incomingBanner, t } from '../text';
+import { t } from '../text';
 import { MOTION } from '../dom/motionTokens';
 import type { UiBridge } from '../dom/uiBridge';
 import type { StageRect } from '../dom/stageSync';
@@ -51,7 +51,9 @@ const DEATH_HERO_DEPTH = 10_000;
 export class HudScene extends Phaser.Scene {
   private gameScene!: GameScene; private session!: Session; private balance!: Balance; private synth!: Synth;
   private bridge: UiBridge | null = null;
-  private top!: HudTop; private bottom!: BottomGroup; private skills!: SkillButtons; private pause!: PauseOverlay; private count!: CountdownOverlay; private banners!: BannerLayer;
+  private top!: HudTop; private bottom!: BottomGroup; private row!: SkillRow; private tint!: SlowmoTint; private pause!: PauseOverlay; private count!: CountdownOverlay;
+  private bar: TopBarState = IDLE_BAR; private newTags: NewTags = NO_NEW_TAGS; private lastRow: SkillRowView | null = null;
+  private doubleTapTipShown = false; private lastTime = 0;
   private pad!: ReturnType<typeof createDpad>; private dpadOn = false; private touch = false;
   private heading = ''; private hint: HudHint = null; private cpCount = 0; private bestLevelAtStart = 0; private orbTipShown = false; private leaving = false; private juice!: JuicePlayer;
   private haptics = true; private startBanner: string[] = []; private shrunkTo: number | null = null; private overTimer?: Phaser.Time.TimerEvent; private goTimer?: Phaser.Time.TimerEvent;
@@ -67,25 +69,32 @@ export class HudScene extends Phaser.Scene {
     const save = this.session.save(); // pad geometry always computed (dpadKeys); visibility follows settings.dpad
     this.cpCount = save.unlockedCheckpoints.length; this.bestLevelAtStart = save.bestLevel; this.readHint();
     this.touch = !!this.sys.game?.device?.input?.touch; this.orbTipShown = false; this.leaving = false; this.heading = ''; this.shrunkTo = null;
+    this.bar = IDLE_BAR; this.newTags = NO_NEW_TAGS; this.lastRow = null; this.lastTime = 0;
+    this.doubleTapTipShown = this.bestLevelAtStart >= this.balance.skills[this.balance.loadout.order[0]!].unlockLevel; // HUD-SKILL-R7 tip once per player
     this.synth = createSynth(); this.synth.unlock();
     this.input.setGlobalTopOnly(true);
     const d3l = d3HudLayout(d3Height(), save.settings.dpad);
     this.top = new HudTop(this, d3l, () => this.gameScene.apply(flowTogglePause(this.gameScene.flow, this.balance)));
     this.bottom = new BottomGroup(this, d3l); this.bottom.setTouch(this.touch, reduceMotion());
-    this.skills = new SkillButtons(this, d3l, slot => this.useSkill(slot), this.balance, slot => this.skillDenied(slot));
-    this.createDebugButtons(); // created before the banner layer and overlays so those sit above them
+    this.row = new SkillRow(this, d3l, slot => this.useSkill(slot), this.balance, slot => this.skillDenied(slot));
+    this.createDebugButtons(); // created before the tint and overlays so those sit above them
     this.dpadOn = save.settings.dpad;
     this.pad = createDpad(this, this.dpadKeys(), d => this.gameScene.turn(d.x, d.y)); // MEC-001-R2: a turn during the countdown counts
-    this.banners = new BannerLayer(this, d3l, this.balance);
-    const hud = { point: (t: HudTarget) => t === 'energyBar' ? this.bottom.point(t) : this.top.point(t), skillPoint: (s: 0 | 1) => this.skills.point(s),
-      bump: (t: HudTarget, k: number, ms: number) => { if (t === 'energyBar') this.bottom.bump(t, k, ms); else this.top.bump(t, k, ms); }, plantFlag: (_level: number, ms: number) => this.bottom.plantFlag(ms) };
+    this.tint = new SlowmoTint(this);
+    const dbl = (side: 0 | 1): void => { if (this.lastRow) this.fireFromDoubleTap(doubleTapSlot(side, this.lastRow)); }; // HUD-SKILL-R4
+    this.gameScene.events.on('skill-doubletap', dbl);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.gameScene.events.off('skill-doubletap', dbl));
+    const hud = { point: (t: HudTarget) => t === 'energyBar' ? this.row.energyPoint() : this.top.point(t), skillPoint: (s: 0 | 1) => this.row.point(s),
+      bump: (t: HudTarget, k: number, ms: number) => { if (t === 'energyBar') this.row.bumpEnergy(k, ms); else this.top.bump(t, k, ms); },
+      plantFlag: (_level: number, _ms: number) => {} }; // HUD-TOP-R12 no chip: the checkpoint is a bar message
     this.juice = new JuicePlayer({ // P3a-R1..R9: sounds, haptics (through the gated buzz), board / screen visuals and the death sequence
       balance: this.balance, synth: { play: n => this.synth.play(n), buzz: p => this.buzz(p) }, board: this.gameScene,
-      screen: new ScreenFx(this, hud, id => colorOf(id, currentPalette()), cellPx(this.balance), this.balance.juice.perf, this.balance.juice.skill.iconRingScale),
+      screen: new ScreenFx(this, hud, id => colorOf(id, currentPalette()), this.balance.juice.perf, this.balance.juice.skill.iconRingScale),
       settings: () => this.session.save().settings, reduced: reduceMotion,
       headCell: () => { const s = this.gameScene.snapshot(); const h = s?.snake[0]; return h ? { x: h.x, y: h.y } : null; }, // MOT-3-R8
       seed: () => { const s = this.gameScene.snapshot(); return s ? deathSeed(s.score, s.level, s.timeMs) : 0; },
       deathHoldMs: () => this.gameScene.hazardDeathHoldMs(), // ANIM-HAZ-RIG-R8
+      grid: () => this.gameScene.snapshot()?.board ?? this.balance.board, // GRID-R3 current grid; JuicePlayer undoes a boardResized for older events
       makeCard: () => this.makeDeathCard(), later: (ms, fn) => this.time.delayedCall(ms, fn), onDone: exit => this.leave(exit) });
     this.count = new CountdownOverlay(this);
     this.pause = new PauseOverlay(this, {
@@ -116,7 +125,7 @@ export class HudScene extends Phaser.Scene {
       this.gameScene.events.off('run-over', over); this.gameScene.events.off('toggle-sound', toggle);
       this.game.events.off(SETTINGS_CLOSED, reread);
       keys?.off('keydown', onKey); window.removeEventListener('blur', pause); document.removeEventListener('visibilitychange', hidden);
-      this.overTimer?.remove(); this.goTimer?.remove(); this.juice.destroy(); this.banners.hide(); this.clearDeathHero(); this.bridge?.overlays.hideAll();
+      this.overTimer?.remove(); this.goTimer?.remove(); this.juice.destroy(); this.bar = IDLE_BAR; this.clearDeathHero(); this.bridge?.overlays.hideAll();
     });
     this.refresh(); this.showRunStart();
     enter(this, [], {}); // MOT-2-R11 camera fade-in, same as Game; also re-arms goTo on this reused scene instance
@@ -128,7 +137,7 @@ export class HudScene extends Phaser.Scene {
     this.bottom.setTouch(this.touch, reduceMotion()); this.synth.setOn(s.sound); this.haptics = s.haptics; this.pad.setVisible(s.dpad);
     if (s.dpad !== this.dpadOn) { // D3-R9 R4: re-place the views, nothing is recreated
       this.dpadOn = s.dpad; const l = d3HudLayout(d3Height(), s.dpad);
-      this.skills.place(l); this.bottom.place(l); this.top.place(l);
+      this.row.place(l); this.bottom.place(l); this.top.place(l);
     }
   }
   private dpadKeys(): DpadKeys {
@@ -216,11 +225,11 @@ export class HudScene extends Phaser.Scene {
     };
   }
 
-  // MEC-003 §8 run-start banner (challenge level at run start). Hud is (re)launched once per run start, after Game emitted newRun.
-  // Held until the countdown's 'go' so the card does not sit under the digit and expire during the countdown.
-  private showRunStart(): void { this.startBanner = runStartLines(this.gameScene.snapshot() ?? { level: 0, challenge: false }, t); }
+  // MEC-003 §8 run-start challenge line (challenge level at run start) as a short bar message. Hud is (re)launched once per run start, after Game emitted newRun.
+  // Held until the countdown's 'go' so the message does not play under the digit and expire during the countdown.
+  private showRunStart(): void { const s = this.gameScene.snapshot(); this.startBanner = s?.challenge ? [t(`bar.challenge.${s.level}`)] : []; }
   private flushRunStart(): void {
-    if (this.startBanner.length) this.banners.enqueueAll(this.startBanner.map(title => ({ kind: 'challenge' as const, title })));
+    if (this.startBanner.length) this.say(runStartSteps(this.startBanner, this.balance));
     this.startBanner = [];
   }
 
@@ -239,12 +248,21 @@ export class HudScene extends Phaser.Scene {
     this.debugKey = btn(r.key, 'Key ▶', 'debug-key', true); this.debugNext = btn(r.next, '+1', 'debug-next', false); // debug only: bottom corners
   }
   /** D3-R1 tap on a locked slot: denied shake and the nope sound, no cast. */
-  private skillDenied(slot: 0 | 1): void { if (!acceptSkillInput(this.gameScene.flow.status)) return; this.skills.shake(slot); this.synth.play('nope'); }
+  private skillDenied(slot: 0 | 1): void { if (!acceptSkillInput(this.gameScene.flow.status)) return; this.row.shake(slot); this.synth.play('nope'); }
   private useSkill(slot: 0 | 1): void { if (acceptSkillInput(this.gameScene.flow.status)) this.session.useSkill(slot); } // MEC-007-R15
+  /** HUD-SKILL-R4 a double-tap goes through the same gated paths as a tap (paused / countdown never cast). */
+  private fireFromDoubleTap(slot: 0 | 1): void {
+    if (!this.lastRow?.visible) return; // HUD-SKILL-R6 hidden row (L1): a double-tap is silent, no nope / shake
+    const cell = this.lastRow.cells[slot];
+    if (!cell || cell.kind === 'locked') this.skillDenied(slot); else this.useSkill(slot);
+  }
+  private say(steps: readonly BarStep[]): void { this.bar = barEnqueue(this.bar, steps, this.balance.ui.topBar.queueMax); }
+  private sayMsg(msg: BarMsg): void { this.say([msgStep(msg, this.balance)]); }
+  private sayTip(msg: BarMsg): void { this.say([tipStep(msg, this.balance)]); } // HUD-TOP-R7 sticky one-shot tip
 
   private onFlow(effect: FlowEffect): void {
     switch (effect.type) {
-      case 'newRun': this.overTimer?.remove(); this.goTimer?.remove(); this.banners.hide(); this.synth.unlock(); this.showRunStart(); break; // MEC-003 §8
+      case 'newRun': this.overTimer?.remove(); this.goTimer?.remove(); this.bar = IDLE_BAR; this.synth.unlock(); this.showRunStart(); break; // MEC-003 §8
       case 'hideOverlay':
         this.goTimer?.remove();
         if (this.bridge) { this.bridge.overlays.hidePause(); this.bridge.overlays.countdown(null, null); }
@@ -293,27 +311,28 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
-  // P1 HUD event mapping (MEC-003/006/007/008 §8) with the P3b-2 banner/tip views. Sounds, haptics and visuals come from the JuicePlayer (P3a).
+  // P1 HUD event mapping (MEC-003/006/007/008 §8) into top bar messages (HUD-TOP-R5..R8). Sounds, haptics and visuals come from the JuicePlayer (P3a).
   private onEvents(events: SimEvent[]): void {
     if (events.length === 0) return; // nothing happened this frame: no batch, no settings read, no refresh
+    if (eatCancelsBar(events)) this.bar = barCancel(this.bar); // HUD-TOP-R7 sticky tips survive
     const batch: JuiceInput[] = [];
     for (const e of events) { batch.push(e); switch (e.type) {
       case 'shrunk': this.shrunkTo = e.from > e.to ? e.to : null; break; // MEC-001-R4 chip only when the snake shrank
       case 'levelUp': this.onLevelUp(e, batch); break;
       case 'terrainChanged': // MEC-019-R9, FT-8: name only when the template changes
-        if (e.newTemplate) this.banners.enqueue({ kind: 'hint', text: t('banner.terrain', { name: e.name }) });
+        if (e.newTemplate) this.sayMsg(terrainMsg(e.name, t));
         break;
       case 'hazardIncoming':
-        if (e.family === 'fence' || e.family === 'maze' || e.family === 'terrain') this.banners.enqueue({ kind: 'incoming', text: incomingBanner(e.family) });
+        if (e.family === 'fence' || e.family === 'maze' || e.family === 'terrain') this.sayMsg(incomingMsg(e.family, t));
         break;
       case 'orbSpawned':
-        if (!this.orbTipShown && this.bestLevelAtStart < 2) { this.orbTipShown = true; this.banners.tip(t('tip.orb.first')); }
+        if (!this.orbTipShown && this.bestLevelAtStart < 2) { this.orbTipShown = true; this.sayTip(tipMsg('orb', t)); }
         break;
-      case 'skillUsed': this.skills.cast(e.slot); break;   // D3-R23 tap burst on a successful cast
+      case 'skillUsed': this.row.cast(e.slot); this.newTags = newTagsOnCast(this.newTags, e.slot); break; // D3-R23 burst; HUD-TOP-R10 a cast clears NEW
       case 'skillRejected': {
         if (e.reason === 'empty') break;
-        this.skills.shake(e.slot);
-        this.banners.tip(t(`skill.reject.${e.reason}`, { cost: e.skill ? this.balance.skills[e.skill].cost : 0 }), e.slot);
+        this.row.shake(e.slot);
+        this.sayMsg(rejectMsg(e.reason, e.skill ? this.balance.skills[e.skill].cost : 0, t));
         break;
       }
       case 'landed': { // MOT-3-R9 the sim event has no coordinates: read the landed cells from the current snapshot
@@ -322,9 +341,15 @@ export class HudScene extends Phaser.Scene {
         if (cells.length) batch.push({ type: 'landedAt', hazardType: e.hazardType, cells });
         break;
       }
-      case 'skillUnlocked': { const tip = skillTip(e, t); this.banners.tip(tip.text, tip.slot); break; }
-      case 'slotUnlocked': this.banners.tip(t('tip.slotUnlocked')); break;
-      case 'mangoStolen': this.banners.tip(t('toast.mangoStolen')); break; // MEC-016 §8 toast
+      case 'skillUnlocked': {
+        const s = this.gameScene.snapshot();
+        if (e.slot !== null && s) this.newTags = newTagsOnUnlock(this.newTags, e.slot, s.level);
+        if (e.slot === null) this.sayTip(tipMsg('skillNext', t)); else this.sayMsg(skillNewMsg(e.skill, t));
+        if (e.slot !== null && !this.doubleTapTipShown) { this.doubleTapTipShown = true; this.sayTip(tipMsg('doubleTap', t)); } // HUD-SKILL-R7
+        break;
+      }
+      case 'slotUnlocked': this.sayTip(tipMsg('slotNew', t)); break;
+      case 'mangoStolen': this.sayTip(tipMsg('stolen', t)); break; // MEC-016 §8
       default: break;
     } }
     this.juice.handleBatch(batch); // U4-4: one buzz per batch (the last haptic wins)
@@ -332,14 +357,13 @@ export class HudScene extends Phaser.Scene {
   }
   private onLevelUp(e: Extract<SimEvent, { type: 'levelUp' }>, batch: JuiceInput[]): void {
     const cps = this.session.save().unlockedCheckpoints;
-    let newCheckpoint: number | null = null;
-    if (cps.length > this.cpCount) { // MEC-008 §8 checkpoint banner + first-unlock tip
+    let newCheckpoint: number | null = null; const firstCheckpoint = this.cpCount === 0;
+    if (cps.length > this.cpCount) { // MEC-008 §8 checkpoint bar message, plus the sticky first-unlock tip
       newCheckpoint = Math.max(...cps);
-      if (this.cpCount === 0) this.banners.tip(t('tip.checkpoint'));
       this.cpCount = cps.length;
       batch.push({ type: 'checkpointUnlocked', level: newCheckpoint }); // P3a-R6
     }
-    this.banners.show(levelUpBanners(e, { shrunkTo: this.shrunkTo, newCheckpoint }, this.balance, t));
+    this.bar = barReplace(this.bar, levelUpSteps(e, { shrunkTo: this.shrunkTo, newCheckpoint, firstCheckpoint }, this.balance, t), this.balance.ui.topBar.queueMax); // HUD-TOP-R6
     this.shrunkTo = null;
     this.readHint();
   }
@@ -349,7 +373,7 @@ export class HudScene extends Phaser.Scene {
   private onOver(s: SimSnapshot): void {
     if (this.leaving) return; // the Quit path already left
     this.goTimer?.remove();
-    this.banners.hide();
+    this.bar = IDLE_BAR;
     if (this.bridge) this.bridge.overlays.countdown(null, null);
     else this.count.hide();
     this.juice.runOver(s.outcome?.won ?? false); // P3a-R7 the death sequence was started by the `died` event; a win waits the same total
@@ -370,15 +394,20 @@ export class HudScene extends Phaser.Scene {
     this.session.setSound(on); this.synth.setOn(on); if (on) this.synth.play('eat');
   }
 
-  update(time: number): void { this.refresh(); this.bottom.tick(time); this.top.tick(time); this.skills.tick(time); }
+  update(time: number): void {
+    const dt = this.lastTime ? Math.min(time - this.lastTime, this.balance.flow.maxFrameDeltaMs) : 0; this.lastTime = time;
+    if (this.gameScene.flow.status !== 'paused') this.bar = barTick(this.bar, dt); // HUD-TOP-R6 the bar queue freezes while paused
+    this.refresh(); this.bottom.tick(time); this.top.tick(time); this.row.tick(time);
+  }
   private refresh(): void {
     const s = this.gameScene.snapshot(); if (!s) return;
-    const status = this.gameScene.flow.status, v = hudView(s, this.hint, this.balance, t, status === 'waiting' ? { touch: this.touch } : null);
+    const status = this.gameScene.flow.status, v = hudView(s, this.balance, t, status === 'waiting' ? { touch: this.touch } : null);
     const storm = s.biome === 6;
-    this.top.apply(v, status === 'paused', status !== 'ready' && status !== 'over', storm);
+    this.top.apply(v, barMode(this.bar), status === 'paused', status !== 'ready' && status !== 'over', storm);
     this.bottom.apply(v, storm);
-    this.skills.apply(v.skills);
-    this.banners.setPills(skillPills(s.skills, this.balance, t)); this.banners.setSlowmo(s.slowmo !== null);
+    this.lastRow = skillRowView(s.level, s.energy, v.skills, newTagsAt(this.newTags, s.level), this.balance);
+    this.row.apply(this.lastRow, v.energy.fill);
+    this.tint.set(s.slowmo !== null);
     this.debugNext?.c.setVisible(s.level < this.balance.level.maxLevel); this.debugKey?.c.setVisible(nextKeyLevel(s.level, this.balance) !== null);
     const heading = `${s.heading.x},${s.heading.y}`;
     if (heading !== this.heading) { this.pad.setHeading(s.heading); this.heading = heading; }

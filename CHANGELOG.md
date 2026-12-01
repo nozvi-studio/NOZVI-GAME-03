@@ -2,7 +2,26 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs: S1 owner device check OK (PLAYTEST, STATUS); `feat/hud-topbar-skillrow` merged into the v0.4 line.
+- fix(game): S1 review: GameScene syncs look + grid before the frame's fx, so a biome-change frame spawns old-grid events (moved by k via `toGrid`) and derived new-grid fx (mango puff, golden sparkle, landedAt) at the right px; live skin fx shift by +k at a grow (`shiftSkinFx`) (GRID-R3, GRID-R6).
+- fix(core,bot): `parseBalance` rejects `board.sizeByBiome` with a parity different from `board.cols`; bot `reachableFreeCells` / board-size report read the level grid; grid guard also scans tools/bot (GRID-R1, GRID-R2, GRID-R4).
+- test: GRID-R7 smoke asserts the skip and the resize really happened; GRID-R2 terrain test checks no tile is cropped on any level grid in all four variants; comments on `SKIP` and `Effects.setCell`.
+- docs: S1 grid per biome: MEC-003-R7.2, MEC-019-R9.1, GDD §7 board row, CODEMAP, PLAYTEST QA record, DECISIONS, STATUS.
+- feat(game): board zooms out over ui.board.resizeMs when the grid grows, live effects rebased, single ground rebuild per biome change (GRID-R6)
+- feat(game): the board draws on the snapshot grid: `cellPx(cols)`, `GameScene.onGrid` rebuilds ground/frame/shadow/clip and sets the cell px of effects, steer chevron and capy head; juice visuals keep the grid their event was emitted on (`inputGrids`, sparks carry `cols`) (GRID-R3).
+- test: GRID-R7 determinism smoke across all six per-biome grids and a biome-boundary resize; unused fixedGrid17 helper removed.
+- feat(core): the grid grows at a biome change: `shiftState` / `shiftAxisFields` move every board coordinate by k and `boardResized` follows `levelUp` (GRID-R5, GRID-R7).
+- feat(core): fixed terrain centred and cropped onto the level grid; template fairness checks run per level grid; b1s1..b3s2 tiles moved toward the centre (GRID-R2, MEC-019).
+- feat(core): sim state owns the grid size; every rule reads `state.board` (GRID-R2, GRID-R4); `startOffset`, `boardResized` event type.
+- feat(core): `board.sizeByBiome` config (11/13/13/15/15/17) and `boardSize(b, level)` (GRID-R1).
 - docs: biome blueprints + grid-per-biome design (S1+S2, GRID-R1..R8, BP-R1..R14) and owner decisions 2026-12-01 in DECISIONS; docs map row.
+- perf(art): all board rock/fence Rigby2D rigs now draw through one `RigBatch` Extern (detached skeletons, one Phaser pipeline clear/rebind per frame instead of one per rig); visuals unchanged. Redmi 12 (Helio G88): ~16 rigs 20-25 -> 45 fps, 22-25 rigs ~18 -> 32-40 fps (PERF-RIG-R1..R4, PLAYTEST 2026-12-01).
+- fix(art): fence jelly cubes no longer look turned away: cubes without an angry face (all fixed-terrain `F` cubes and the middle cells of timed walls) now show a calm face (look left / look right / sigh) picked per cell, made opaque over the idle/warn clips that key the face slot to alpha 0 (ANIM-HAZ-RIG-R6, owner 2026-12-01).
+- fix(hud,input): align in-run top bar and skill row visuals with approved mockups (white-rimmed variant g bar with horizontal LV cap, gloss fill, centred score pill, 56x48 flat teal/cyan skill tiles with bolt cost chips, 16 px centre-out energy bar, +28 px tall-screen offset) and allow swipes to start in the empty area below the board while skipping off-board steer trail marks (HUD-TOP-R1..R13, HUD-SKILL-R1..R8).
+- fix(hud): final-review fixes — second-finger double-tap works while another finger steers, long bar messages shrink to >= 14 px, skill cost chip stays inside the row, NEW tag via a text key; docs drift fixed and HUD-TOP rulings recorded in DECISIONS.
+- docs: HUD-TOP headless QA record (PLAYTEST 2026-11-30) and STATUS.
+- docs: GDD §3/§10, MEC-001/003/006/007/008 and CODEMAP synced with HUD-TOP / HUD-SKILL; MOT-4-R12/R13 marked superseded.
+- feat(hud): merged top bar (LV cap + mango progress + bar messages, fixed score), skill row above the board with centre-out energy, double-tap left/right halves fire skills; banner band, status chip, skill pills, tooltip bubble and bottom skill buttons removed (HUD-TOP-R1..R13, HUD-SKILL-R1..R8).
 - docs(plan): HUD-TOP / HUD-SKILL implementation plan (`docs/superpowers/plans/2026-11-30-hud-topbar-skillrow.md`).
 - docs(design): skills move to a row above the board with a centre-out energy bar and double-tap halves (HUD-SKILL-R1..R8, owner-approved); mockup `docs/design/mockups/d4/hud-skillrow-top.html` (agy); superseded bottom proposals A (agy) / B (Claude) kept for reference.
 - docs(design): merged in-run top bar design (HUD-TOP-R1..R13, owner-approved) with agy mockup `docs/design/mockups/d4/hud-topbar-merge.html`; STATUS refreshed.

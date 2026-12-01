@@ -1,6 +1,6 @@
 # In-run HUD redesign brief (research input)
 
-- **Status:** Research brief for an AI/designer, 2026-11-30. Not an approved spec: any change to controls (GDD §3 [REQUIRED]) or skill rules (MEC-006/MEC-007) needs owner approval before code.
+- **Status:** Superseded by `docs/superpowers/specs/2026-11-30-hud-topbar-merge-design.md` (implemented). Research brief for an AI/designer, 2026-11-30. Not an approved spec: any change to controls (GDD §3 [REQUIRED]) or skill rules (MEC-006/MEC-007) needs owner approval before code.
 - **Scope:** everything on the in-run screen **except the board contents** (snake, mangoes, hazards, tiles inside the 17×17 grid). The board frame and its position are in scope.
 - **Reference screenshots (360×640, headless):** `tmp/qa/busy/index.html` (level-ups, biome changes, challenge levels, busy late levels). Not committed; regenerate with `tools/qa/shot.mjs` (see `docs/PLAYTEST.md`).
 - **Code (for implementers, not needed for research):** layout table `src/game/hud/d3HudLayout.ts`, top bar `hud/HudTop.ts`, bottom group `hud/BottomGroup.ts`, skills `hud/SkillButtons.ts`, banners `hud/banners.ts` + `BannerLayer.ts`, swipe `src/game/input/swipe.ts`, overlays `src/game/dom/overlays/`.
