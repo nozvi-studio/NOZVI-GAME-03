@@ -31,7 +31,8 @@ describe('GRID-R2 rules on small grids', () => {
       for (let i = 0; i < 300; i++) {
         s.mango = null;
         placeMango(s, b, rng);
-        if (s.mango) { expect(s.mango.x).toBeLessThan(n); expect(s.mango.y).toBeLessThan(n); }
+        const m = s.mango as { x: number; y: number } | null;
+        if (m) { expect(m.x).toBeLessThan(n); expect(m.y).toBeLessThan(n); }
       }
     }
   });
