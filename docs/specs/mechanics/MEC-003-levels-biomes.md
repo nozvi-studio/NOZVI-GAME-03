@@ -44,7 +44,7 @@ Save fields: none here (best level, checkpoints: MEC-008). Local run log: separa
 - **MEC-003-R9 Nothing is frozen.** Mango rot and retry, director (except while a slowdown is active, R11), maze cooldown, `levelTimeMs`, orbs, skills and rain timers keep counting through a level up.
 - **MEC-003-R10 Input.** `turn()` and skill casts are accepted at all times; there is no `busy` rejection.
 - **MEC-003-R11 Level start.** At a level up the director timer is set to `director.firstSpawnMs` (2500) and the maze cooldown to 0; the director does not count while a slowdown (R22) is active, so the first spawn comes `firstSpawnMs` after the slowdown ends (counted at once for levels without a slowdown). At run start for `startLevel` the timer is `firstSpawnMs` and there is no slowdown.
-- **MEC-003-R12 Bar message length.** Level-up bar steps use `ui.topBar` {fillMs 450, msgMs 1000, drainMs 350, queueMax 10} (HUD-TOP-R5..R7); `ui.bannerMs` is no longer read by the HUD. `level.transitionMs` was removed together with the level-up freeze, so there is no transition length guard.
+- **MEC-003-R12 Bar message length.** Level-up bar steps use `ui.topBar` {fillMs 450, msgMs 1600, drainMs 350, queueMax 10} (HUD-TOP-R5..R7; msgMs raised from 1000 on owner request 2026-12-02); `ui.bannerMs` is no longer read by the HUD. `level.transitionMs` was removed together with the level-up freeze, so there is no transition length guard.
 - **MEC-003-R13 Empty mango slot.** While no mango is on the board (MEC-001-R10), the director does not spawn.
 ### Obstacle families per level (P1 = existing families only)
 - **MEC-003-R14 Family table.** `level.table` is an ordered list of rows `{from, to, weights, rockShapes, fenceShapes, rottenRocks}`. Rows cover 1…30 exactly once (validated). A family is enabled on level n iff it has a weight > 0 in `familyRow(n).weights`. The director (MEC-004) uses those weights instead of P0's unlock levels; `rock.shapePoolByLevel` and the P0 fence tiers are replaced by `rockShapes` / `fenceShapes`. Unknown family keys or shape names fail `parseBalance`. P2 adds families by adding weight keys, shape lists and family parameter groups (data), plus the family's code.
@@ -126,7 +126,7 @@ Save fields: none here (best level, checkpoints: MEC-008). Local run log: separa
 | `level.maxLevel` / `level.perBiome` | 30 / 5 (P0 key `maxLevel` kept, now 1-based last level) | GDD §5.1 |
 | `level.needBase` / `level.needStepLevels` | 4 / 3 | GDD §5.2 |
 | `ui.bannerMs` | 1800 | legacy, not read by the HUD (R12); `level.transitionMs` was removed |
-| `ui.topBar` | fillMs 450, msgMs 1000, drainMs 350, queueMax 10 | bar message timings (R12, HUD-TOP-R5) |
+| `ui.topBar` | fillMs 450, msgMs 1600, drainMs 350, queueMax 10 | bar message timings (R12, HUD-TOP-R5) |
 | `levelUpSlowdown.tiers` | 6-15: x1.4 / 1000 ms; 16-30: x1.6 / 1500 ms | owner 2026-11-04 (R22) |
 | `level.table` | R15 rows | GDD §5.1/§5.4 + lead decisions L4–L6 |
 | `speed.startMs` / `speed.msPerLevel` / `speed.minMs` | 140 / 2 / 82 | GDD §5.2 (minMs = L30 value, safety clamp) |
