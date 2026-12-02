@@ -755,3 +755,32 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Gate:** this is a GDD §3 control change, approved by the owner 2026-11-30. Reusable: double-tap detection from the reverted `?pad=1` prototype (`6a54db4`).
 - **Rejected:** energy max = highest equipped cost (rule/balance change); single-skill full-width bar or centred icon (layout jumps at the second unlock).
 - **Risks:** double-tap is invisible (tip + tappable icons); readiness is now read at the top of the board (light-up + sound); two HUD rows on top must stay flat (~48 px).
+
+## 2026-11-30 — HUD-TOP implementation rulings (lead)
+- **Context:** choices made while implementing HUD-TOP / HUD-SKILL (`feat/hud-topbar-skillrow`) and in the final whole-branch review; none changes an approved gameplay rule.
+- **Decisions:**
+  - Unaffordable cost chip is hollow (outline, no bright fill), not dashed; it sits on the tile's bottom edge inside the row (never over the board frame), white text on the dark off face (>= 4.5:1).
+  - Short first-unlock tip `Double-tap = skill` (provisional copy, fits the bar lane).
+  - One-shot tips are sticky: an eat-cancel or a level-up never drops them (HUD-TOP-R7).
+  - `ui.topBar.queueMax` = 10 bar steps.
+  - The slot-2 NEW tag is mirrored to the tile's top-left so it stays on canvas.
+  - Double-tap is silent (no fire, no feedback) while the skill row is hidden at L1.
+  - First-checkpoint tip `Energy carries over` (MEC-008 §8).
+  - MOT-4-R8 quota flash / last-mango pulse and MOT-4-R10 energy cues are kept on the new widgets.
+  - The run-start challenge line uses `bar.challenge.<level>`.
+  - A bar message wider than the bar lane auto-shrinks its font down to a 14 px design minimum (never an ellipsis).
+  - Double-tap tracks one tap pointer; a pointer that turns the snake gives up that slot, so a second finger can double-tap while the first holds and steers (two-thumb play).
+
+## 2026-12-01 - Swipes may start below the board (HUD-SKILL-R4 amendment)
+- Owner request after a device play: the empty area below the board must accept swipes. The below-board zone now starts swipes and still feeds the double-tap detector (a touch past the tap slop is a swipe, never a tap). HUD objects (Pause, skill tiles, D-pad keys) keep swallowing their own taps.
+- Steer trail points outside the board rect are skipped so swipes from below leave no marks over the HUD.
+- Same session: live HUD restyled to match the approved mockups (`hud-topbar-merge.html` variant g, `hud-skillrow-top.html`); layout and palette values in `d3HudLayout` / `uiTokens` (agy Neon medium).
+
+## 2026-12-01 - Fence cubes are never blank (ART-005 Q3 amendment)
+- Owner: blank fence cubes look like their backs. Non-angry cubes now use the rig's calm faces (`face_look_l`, `face_look_r`, `face_sigh`), picked by a cell hash so walls vary; Q3 angry/puff placement on timed walls is unchanged. The fence `idle`/`warn` clips key the `face` slot to alpha 0, so the renderer forces it opaque for calm faces.
+
+## 2026-12-01 - One batched Extern for board hazard rigs (PERF-RIG-R1..R4)
+- **Context:** FPS fell to <= 30 by level 5-6 on the owner's Redmi 12 (Helio G88, WebGL 1). A device CPU profile (adb + CDP) showed the main thread CPU-bound: Phaser `setAttribPointers` was the top function (18.9%), 88% of it from the pipeline clear/rebind Phaser runs around every `Extern`, i.e. once per Rigby2D rig per frame.
+- **Decision (owner picked option A, "optimise rigs first"):** hazard rigs are detached `RigbySkeleton`s (not on the display/update list; `HazardRigLayer.sync` already drives their pose) drawn by one `RigBatch` Extern in `src/game/art/rigBatch.ts`. Each rig's translate/rotate/scale/flip is applied to its vertices on the CPU so all rigs share one projection; rigs draw top row first. Local patch to the vendored `rigby2d-phaser-0.5.1.mjs`: `rigbyPhaser()` also returns `RigbySkeleton` and `internals` (`Renderer`, `drawSkeleton`, `atlasTextures`, `saveGl`, `restoreGl`); re-apply it if the runtime is upgraded.
+- **Result:** visuals identical (headless screenshots); Redmi 12 ~16 rigs 20-25 -> 45 fps, 22-25 rigs -> 32-40 fps. Snake-head and meta rigs stay single Externs (one each).
+- **Rejected for now:** baking rigs to sprite sheets (bigger win, changes the look; needs owner art approval), lowering `maxLive` (hides the problem). Next hotspot is per-frame `Graphics` re-tessellation (snake jelly body ~3000 commands, mango, HUD tiles: ~37% CPU).

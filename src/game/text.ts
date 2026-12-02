@@ -67,7 +67,7 @@ export const bestLine = (kind: 'start' | 'over', best: number, newBest = false, 
   kind === 'over' && newBest && score > 0 ? 'New best score!' : best > 0 ? `Best score ${best}` : '';
 
 // P1 keyed strings: MEC-003/006/007/008 §8 plus cause.* (MEC-003-R20 quit, clear).
-const KEYED: Readonly<Record<string, string>> = {
+export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'banner.levelUp': 'Level {n}', 'banner.terrain': 'Map: {name}', // MEC-019 provisional
   'banner.freshStart': 'Fresh start!',
   'banner.biome.1': 'Mango Orchard', 'banner.biome.2': 'Rice Paddy', 'banner.biome.3': 'Frozen Pond',
@@ -164,11 +164,25 @@ const KEYED: Readonly<Record<string, string>> = {
   'skin.capy.name': 'Capybara', 'skin.capy.perk': 'Sparkle bite · Leaf trail', // MEC-011 provisional
   'rarity.default': 'Default', 'rarity.common': 'Common', 'rarity.rare': '★ Rare', // MEC-011 provisional
   'skill.pill.timed': '{skill} · {s} s left', 'skill.pill.wall': '{skill} · rock wall for {s} s',
+  // HUD-TOP-R8 provisional: short top-bar messages (<= 20 chars worst case).
+  'bar.levelUp': 'Level {n}!', 'bar.shrinks': 'Shrunk to {n}', 'bar.checkpoint': 'Next run: L{level}',
+  'bar.challenge.5': 'Rock rain!', 'bar.challenge.10': 'Fence field!', 'bar.challenge.15': 'Thin ice!',
+  'bar.challenge.20': 'Avalanche!', 'bar.challenge.25': 'Pet chaos!', 'bar.challenge.30': 'Final storm!',
+  'bar.incoming.fence': 'Fence incoming', 'bar.incoming.maze': 'Maze incoming', 'bar.incoming.terrain': 'Ground shaking!',
+  'bar.tip.orb': 'Orb = skill fuel!', 'bar.tip.doubleTap': 'Double-tap = skill', 'bar.tip.slotNew': '2nd skill slot!',
+  'bar.tip.stolen': 'Bird stole a mango!', 'bar.tip.skillNext': 'New skill next run', 'bar.tip.checkpoint': 'Energy carries over',
+  'bar.skillNew': '{skill} unlocked!', 'bar.terrain': 'Map: {name}',
+  'bar.reject.energy': 'Need {cost} energy', 'bar.reject.active': 'Already on!', 'bar.reject.noTarget': 'Too short to snip',
+  'bar.new.rock': 'Rocks incoming', 'bar.new.rottenRock': 'Rotten = rock!', 'bar.new.fence': 'Fences ahead',
+  'bar.new.terrain': 'Rising ground', 'bar.new.maze': 'Hedge mazes', 'bar.new.mud': 'Mud slows you',
+  'bar.new.ice': 'Ice slides you', 'bar.new.coconut': 'Coconuts roll!', 'bar.new.gate': 'Gates open/close',
+  'bar.new.spike': 'Spikes pop up!', 'bar.new.npc': 'Pets on patrol', 'bar.new.bird': 'Bird wants mango!',
+  'bar.new.bomb': 'Bombs! Avoid +', 'bar.new.shrink': 'Board shrinks!',
 };
 
 /** Keyed text lookup with `{var}` substitution; an unknown key returns the key itself. */
 export function t(key: string, vars?: Record<string, string | number>): string {
-  const s = KEYED[key];
+  const s = TEXT_TABLE[key];
   if (s === undefined) return key;
   return vars ? s.replace(/\{(\w+)\}/g, (m, v: string) => (v in vars ? String(vars[v]) : m)) : s;
 }

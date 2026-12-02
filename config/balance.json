@@ -87,13 +87,13 @@
   "director": { "firstSpawnMs": 2500, "intervalBaseMs": 5000, "intervalPerLevelMs": 120, "intervalMinMs": 1600, "capBase": 2, "capPerLevels": 3, "capMax": 10, "challengeIntervalFactor": 0.8, "challengeCapBonus": 2 },
   "flow": { "countdownMs": 1500, "countdownDigits": 3, "maxFrameDeltaMs": 100 },
   "ui": {
-    "bannerMs": 1800, "swipeMinPx": 18, "swipeBoardFactor": 0.05, "fontLoadTimeoutMs": 2000, "minShrink": 0.85,
+    "bannerMs": 1800, "doubleTap": {"windowMs": 280, "tapMaxMs": 200, "tapMaxMovePx": 12, "maxGapPx": 48, "deadZonePx": 0, "turnGuardMs": 150}, "topBar": {"fillMs": 450, "msgMs": 1000, "drainMs": 350, "queueMax": 10}, "swipeMinPx": 18, "swipeBoardFactor": 0.05, "fontLoadTimeoutMs": 2000, "minShrink": 0.85,
     "terrainFadeInMs": 600, "hazardFlickerMs": 1500, "invulnBlinkMs": 120, "invulnLowAlpha": 0.45, "terrainCrumbleMinScale": 0.15
     , "capy": { "breathPeriodMs": 1600, "breathAmp": 0.03, "blinkMs": 120, "blinkMinGapMs": 2000, "blinkMaxGapMs": 4000,
     "eatOpenMs": 80, "eatChewMs": 120, "gulpScaleX": 1.12, "gulpScaleY": 0.9,
     "deadDroopMs": 300, "deadRotDeg": 12, "deadDropPx": 4, "headCellScale": 1.6,
     "tongueMs": 260, "tongueMinGapMs": 2500, "tongueMaxGapMs": 5000 }
-    , "hud": { "rejectShakeMs": 200, "rejectShakeAmpPx": 6, "tipFactor": 2, "bannerQueueMax": 4 }
+    , "hud": { "rejectShakeMs": 200, "rejectShakeAmpPx": 6 }
     , "snakeRig": {
       "designHeight": 200,
       "metaHeadFrac": 0.84, "metaFeetFrac": 0.92,
@@ -183,7 +183,7 @@
     "d3": { "burstMs": 220, "burstFromScale": 0.6, "burstToScale": 1.4, "burstSparks": 6, "burstSparkPx": 26, "burstSparkEndScale": 0.5,
       "burstMaxParticles": 24, "ringFadeMs": 120, "shakeMs": 240, "shakeCycles": 3, "shakePx": 6, "badgeFlashMs": 240,
       "sweepMs": 1100, "sweepEveryPulses": 2, "trailMs": 120, "trailPx": 6, "trailAlpha": 0.5, "chevronMs": 160, "edgePx": 4, "edgeAlpha": 0.6, "sweepBand": 0.18, "sweepAlpha": 0.45,
-      "hintLoopMs": 1400, "hintTravelPx": 44, "flashMs": 260 }
+      "hintLoopMs": 2200, "hintTravelPx": 60, "flashMs": 260 }
   },
   "energy": { "max": 100, "orbGain": 15, "goldenGain": 10, "orbSpawnIntervalMs": 6000, "orbMax": 2, "orbLifeMs": 8000, "orbBlinkMs": 2000, "orbFromLevel": 2 },
   "skills": {

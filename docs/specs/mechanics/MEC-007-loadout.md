@@ -7,11 +7,11 @@
 - Related: MEC-006 (skills, `useSkill`, rejection feedback), MEC-008 (best level, save v2 envelope, start level choice), MEC-003 (level-up events).
 
 ## 2. Player-facing summary
-- Before a run, the player picks which unlocked skills go into the 2 skill slots (slot 1 = left button, slot 2 = right button).
+- Before a run, the player picks which unlocked skills go into the 2 skill slots (slot 1 = left tile, slot 2 = right tile).
 - The screen remembers the last choice, so one tap on "Go!" starts the run.
 - New players skip the screen until their first skill unlocks (reaching level 3). Until level 6 is reached there is only one slot.
 - A skill unlocked during a run drops straight into an empty slot, so it can be tried at once.
-- In a run: tap the left/right button, or press `J`/`Q` (slot 1) and `K`/`E` (slot 2).
+- In a run: tap the left/right tile, double-tap the left/right half of the board, or press `J`/`Q` (slot 1) and `K`/`E` (slot 2).
 
 ## 3. State & data
 - Unlock table (balance): `skills.<id>.unlockLevel` — Slow-mo 3, Tail Snip 6, Shield 11, Mango Rain 16. Order of the table (`loadout.order`) = `slowmo, tailSnip, shield, mangoRain`.
@@ -46,23 +46,23 @@
 - MEC-007-R13: A mid-run unlock does not change `lastLoadout`; the next loadout screen picks the skill up through R4 step 5.
 
 **Firing**
-- MEC-007-R14: Input mapping (game layer): left skill button, `J` or `Q` → `sim.useSkill(0)`; right skill button, `K` or `E` → `sim.useSkill(1)`. Buttons react on pointer down. A button is drawn only for a non-null slot.
+- MEC-007-R14: Input mapping (game layer): left skill tile or left-half double-tap, `J` or `Q` → `sim.useSkill(0)`; right skill tile or right-half double-tap, `K` or `E` → `sim.useSkill(1)` (HUD-SKILL-R4). Tiles react on pointer down; double-tap is ignored while the skill row is hidden (L1). A tile is drawn only for a non-null slot; an empty slot shows a faint locked socket (HUD-SKILL-R5).
 - MEC-007-R15: Skill input is not forwarded during countdown, the waiting-for-first-input phase (MEC-001-R2), pause or after the run is over (no spend before the run starts). Keyboard auto-repeat is ignored (only the first `keydown`).
 - MEC-007-R16: Activation, costs and rejections are MEC-006 rules.
 
 ## 5. Edge cases
 1. First ever run (best level 1): no loadout screen; no skill buttons; `[null, null]`.
 2. Best level 3–5: one slot, Slow-mo is the only unlocked skill; the screen still shows (to teach it), with slot 1 = Slow-mo pre-filled; "Go!" is one tap.
-3. First run reaches level 3: `skillUnlocked {skill: 'slowmo', slot: 0}` mid-run; the left button appears and the tooltip shows.
+3. First run reaches level 3: `skillUnlocked {skill: 'slowmo', slot: 0}` mid-run; the left tile appears with a NEW tag and a bar message.
 4. Run with `[slowmo, null]` reaches level 6 for the first time: `slotUnlocked {slot: 1}`, then `skillUnlocked {skill: 'tailSnip', slot: 1}`.
-5. Run with `[slowmo, tailSnip]` reaches level 11 for the first time: `skillUnlocked {skill: 'shield', slot: null}`; the tooltip says it can be picked next run.
+5. Run with `[slowmo, tailSnip]` reaches level 11 for the first time: `skillUnlocked {skill: 'shield', slot: null}`; the bar message says it can be picked next run.
 6. A checkpoint start at L4 (best ≥ 10): no mid-run unlock until the run passes the saved best level.
 7. Saved `["shield", "shield"]` → `[shield, <first other unlocked>]`.
 8. Saved `["mangoRain", "slowmo"]` but best level is 12 (save edited or reset): Mango Rain is locked → step 2 gives `[null, slowmo]`, step 5 fills slot 1 → `[tailSnip, slowmo]` (the kept skill stays in its slot).
 9. Saved value from an older save without `lastLoadout`: MEC-008 migration sets `[null, null]`; R4 fills it.
 10. Saved id from a future version (unknown string): replaced by `null`, then filled.
 11. Only one slot, saved `[null, "tailSnip"]` while best level is 4: slot 2 dropped (index ≥ slotCount, Tail Snip also locked) → `[slowmo, null]`.
-12. `K`/`E` pressed with an empty slot 2: no button is drawn, so the game layer does not forward it (no event, no feedback).
+12. `K`/`E` pressed with an empty slot 2: only a faint locked socket is drawn (HUD-SKILL-R5), so the game layer does not forward it (no event, no feedback).
 13. Both keys pressed in the same frame: two `useSkill` calls in key-event order (MEC-006 edge case 19).
 
 ## 6. Interactions with other mechanics
@@ -90,7 +90,7 @@ sanitizeLoadout(saved: unknown, bestLevel: number, table: UnlockTable): Loadout;
 ## 8. Feedback in P1 (greybox only)
 - New `LoadoutScene`: title, 1–2 slot boxes on top (active slot outlined), 2×2 grid of skill cards, big "Go!" button bottom, small "Back" top left. Flat greybox rectangles and text; no art.
 - Card states: picked (thick outline + slot number), unlocked (normal), locked (grey + lock glyph + "Reach L{n}"; not color only).
-- In-game buttons: left/right bottom corners, as MEC-006 §8.
+- In-game tiles: skill row above the board, as MEC-006 §8. A newly unlocked skill shows a NEW tag on its tile (slot 2: top-left of the tile, since top-right would leave the canvas) plus a bar message; the unlock tooltip bubble was removed (HUD-SKILL-R5, HUD-TOP-R10). Double-tap on a board half casts that slot (HUD-SKILL-R4).
 - Text keys: `loadout.title` ("Pick your skills"), `loadout.go` ("Go!"), `loadout.back`, `loadout.slot1`, `loadout.slot2`, `loadout.locked` ("Reach L{level}"), `banner.skillNew` ("New skill: {skill}"), `tip.skillUnlocked.next` ("{skill} unlocked! Pick it before your next run"), `tip.slotUnlocked` ("Second skill slot unlocked!").
 - Sounds: `uiTap` on card/slot tap, `uiGo` on confirm, `unlock` jingle on `skillUnlocked`.
 - P3b-3 restyle: see docs/superpowers/plans/2026-11-07-p3b-3-menus.md (copy and layout only; rules unchanged).
@@ -136,7 +136,7 @@ sanitizeLoadout(saved: unknown, bestLevel: number, table: UnlockTable): Loadout;
 - `bestLevel` is added to createSim options (the core needs it for unlock checks and mid-run unlocks; it stays deterministic and pure).
 - createSim throws on an invalid loadout instead of fixing it (fixing belongs to meta; the core rejects programming errors).
 - Tap-slot-then-card editing with automatic swap (two taps per change, no drag; simple greybox).
-- Empty slot: no button, key press not forwarded, no "nope" (nothing to explain).
+- Empty slot: locked socket only (no tile), key press not forwarded, no "nope" (nothing to explain).
 - Skill input is not forwarded during countdown/pause (prevents accidental spends; turns keep the P0 countdown queue).
 **(b) Escalate to owner**
 - None.

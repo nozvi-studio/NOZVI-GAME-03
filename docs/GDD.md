@@ -54,8 +54,8 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 | MEC-005 | Wrap zones (edge segments the snake passes through) | Escape routes | — | — | Parked (not in the owner's 2026-11-03 design; see Parking lot) |
 
 ## 3. Controls & input [REQUIRED]
-- **Touch (primary):** swipe anywhere on the board to turn; optional on-screen D-pad (setting; sits between the skill buttons, which move outward). Up to 3 buffered turns; no instant reverse.
-- **Skills:** 2 round skill buttons in the bottom corners (left = slot 1, right = slot 2), reachable with thumbs. Each shows its icon and an energy-cost badge (cyan = affordable, grey = not). A skill that is not affordable gives a short "nope" shake + sound when tapped.
+- **Touch (primary):** swipe anywhere on the board or the empty area below it to turn (excluding HUD buttons and D-pad keys; HUD-SKILL-R4); optional on-screen D-pad (setting). Up to 3 buffered turns; no instant reverse.
+- **Skills:** 2 skill pods welded to a segmented centre-out energy conduit above the board (left = slot 1, right = slot 2). Cast by tapping a pod or by double-tapping the left/right half of the play area (the board + the area below it; HUD-SKILL-R4; ignored while the row is hidden at L1; same gating as a pod tap). Each pod shows its icon and an energy-cost pill (bright pale cyan = affordable, dark recessed teal = not). A skill that is not affordable gives a short "nope" shake + sound when tapped.
 - **Keyboard (desktop web):** arrows / WASD to steer; `J` / `K` (also `Q` / `E`) for skill slots 1 / 2; `P` / `Esc` / `Space` pause; `M` toggles sound; on Home, `Enter` / `Space` starts a run. The game auto-pauses when the window loses focus or the tab is hidden.
 - **Launch to first input:** ≤ 5 s on a mid-range phone. Home PLAY starts a run directly with the last saved loadout (no loadout step; the loadout is edited from Results, §10.3) → 3-2-1-GO countdown → the snake waits for the first direction input (MEC-001-R2).
 - **Accessibility:** reduced-motion setting disables shake and big flashes; warnings never rely on color alone (blink + icon + shape).
@@ -63,9 +63,9 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 ## 3b. First-time user experience (first 60 s) [REQUIRED]
 - **Second 0–5:** Home shows the animated hero (default skin) and one big PLAY button (owner ruling 2026-11-23: Home = PLAY only).
 - **Teaching steering:** Level 1 = rocks only, quota 4 mangoes; the first mango spawns within reach and never next to the head.
-- **First success:** first mango within ~5 s; level 1 cleared within ~30 s; the level-up shrink is shown with a "Fresh start!" banner.
+- **First success:** first mango within ~5 s; level 1 cleared within ~30 s; the level-up shrink is shown by the top bar sequence (fill, "Level N!", challenge, biome, shrink, checkpoint, first-checkpoint tip, hazard intro, drain; HUD-TOP-R6).
 - **First failure and retry:** crash → shake + death line naming the cause → Game Over card → "Play again" (1 tap) or Results. The first Results screen shows a one-line tip ("Fill the bar with mangoes to level up…"). Pointing to the marble machine is deferred to P4b (no machine screen yet).
-- **Staged unlocks (first time only):** energy orbs appear from level 2 · first skill (Slow-mo) unlocks on reaching level 3 with a one-line tooltip · second slot + Tail Snip on reaching level 6 · Shield on level 11 · Mango Rain on level 16 · marble machine after the first run · checkpoint explained the first time it unlocks.
+- **Staged unlocks (first time only):** energy orbs appear from level 2 · first skill (Slow-mo) unlocks on reaching level 3 with a bar message (`Double-tap = skill`) · second slot + Tail Snip on reaching level 6 · Shield on level 11 · Mango Rain on level 16 · marble machine after the first run · checkpoint explained the first time it unlocks.
 
 ## 4. Win / lose & session [REQUIRED]
 - **Fail (death):** head hits the board edge, the snake's own body, or any solid obstacle (unless a skill prevents it, §6.3).
@@ -98,7 +98,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 2. Nothing ever lands on or appears inside the snake, or in the 3 cells in front of the head.
 3. After any spawn, the head must still be able to reach the current mango (BFS reachability); otherwise the spawn is rejected.
 4. Moving obstacles telegraph their whole path (lane highlight) before moving.
-5. A new family is introduced alone (no other new family in the same level) with a one-line tooltip the first time.
+5. A new family is introduced alone (no other new family in the same level) with a bar message the first time.
 
 ### 5.4 Obstacle catalogue
 | Family | Behavior | Tests the player's… | Biome | Prototype? |
@@ -243,7 +243,7 @@ Implemented flow (D4 hybrid UI, DECISIONS 2026-11-23: meta screens and overlays 
 
 - **Home:** wordmark, animated hero (tap = poke reaction), one big PLAY button (idle pulse), round Characters (crown) and Settings (gear) buttons top-right.
 - **Loadout:** "LOADOUT" title, SLOT 1 / SLOT 2 orbs, 2×2 skill cards (Slow-mo, Tail Snip, Shield, Mango Rain) with energy-cost pills; locked cards show a lock and `L{n}`; footer PLAY.
-- **Game HUD:** top bar = pause button (left), "Level n" pill (centre), score pill (right), mango quota bar below ("Max" at the cap); banner band between the top bar and the board (level, biome, unlock, challenge banners; active-skill pills "{skill} · n s left"). Bottom group = skill buttons in the corners, energy bar, steer hint ("Swipe to steer!"), and a chip showing the ramp ("Warming up n") or "Next checkpoint at L_".
+- **Game HUD (HUD-TOP-R1..R13, HUD-SKILL-R1..R8):** one top row = pause button (left), merged level/progress bar (centre: "LV n" cap, mango progress, "Max" at the cap; it also plays the timed bar messages for level-up, biome, challenge, shrink, checkpoint, tips, hazard intros), fixed score (right). Below it the Direction A Unified Conduit Pill skill row (hidden at L1): two skill pods welded to a segmented centre-out energy conduit and anchored centre medallion, above the board (sizes: HUD-TOP-R13 and `d3HudLayout`). Bottom = Direction A stacked swipe-rail steer hint ("Swipe to steer!", static hand on Reduce Motion) only. There is no banner band, status chip, NEW tag, pills or tooltip; ramp info is on the Countdown card, next checkpoint in Pause.
 - **Overlays on the board:** countdown (3-2-1-GO, optional "Starting at L_" card), Pause ("Paused", "Level n · biome", checkpoint chip), Game Over card (§4).
 - **Settings** (full screen, or a sheet from Pause): Sound, Haptics, On-screen D-pad, Reduced motion (follows the OS until set); "Changes save automatically".
 - **Animated hero:** a persistent `MetaBgScene` draws the Aqua Marsh background loop and a Rigby2D rig aligned to the DOM hero slot; falls back to a static portrait on Reduced motion, non-WebGL, or unrigged skins. Reactions: idle, poke, celebrate, denied, hurt.

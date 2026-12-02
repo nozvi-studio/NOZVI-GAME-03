@@ -1,5 +1,5 @@
 # Docs map (read this instead of scanning docs/)
-Updated: 2026-11-22
+Updated: 2026-12-02
 
 ## 1. Document index
 Only files listed here exist. Status: Draft / Approved / Deprecated.
@@ -8,7 +8,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | GDD | `docs/GDD.md` | Product intent, scope, milestones, mechanics index | Draft |
 | UI-MOCKUPS | `docs/design/UI-MOCKUPS.md` | D3 boards (`docs/design/mockups/d3/`: `boards.html`, `d3.css`, `png/`), rules for agents, board-to-code map; D2 mockups kept as history | Draft |
 | HUD-BRIEF | `docs/design/hud-redesign-brief.md` | In-run HUD inventory (outside the board), input model, clutter and swipe/skill problems, owner goals and research questions for a HUD redesign | Research brief (not approved) |
-| HUD-TOP | `docs/superpowers/specs/2026-11-30-hud-topbar-merge-design.md`, mockup `docs/design/mockups/d4/hud-topbar-merge.html` | Merged in-run top bar (level + mango progress + bar messages), banner band and status chip removed, skill NEW tag / countdown ring, 340 px board (HUD-TOP-R1..R13); skill row above the board with centre-out energy + double-tap halves (HUD-SKILL-R1..R8, mockup `hud-skillrow-top.html`); superseded bottom proposals `hud-bottom-proposal-a.html` / `-b.html` | Approved |
+| HUD-TOP | `docs/superpowers/specs/2026-11-30-hud-topbar-merge-design.md`, mockup `docs/design/mockups/d4/hud-energy-steer.html#dir-a` (Direction A, current look; earlier `hud-topbar-merge.html`) | Merged in-run top bar (level + mango progress + bar messages), banner band and status chip removed, skill NEW tag / countdown ring, 340 px board (HUD-TOP-R1..R13); skill row above the board with centre-out energy + double-tap halves (HUD-SKILL-R1..R8, mockup `hud-skillrow-top.html`); superseded bottom proposals `hud-bottom-proposal-a.html` / `-b.html` | Approved |
 | HUD-TOP-PLAN | `docs/superpowers/plans/2026-11-30-hud-topbar-skillrow.md` | HUD-TOP + HUD-SKILL implementation plan: 10 tasks (layout, bar state machine, bar texts, skill row model, double-tap input, HudTop, SkillRow, HudScene wiring + deletions, docs, visual QA) | Draft |
 | STATUS | `docs/STATUS.md` | Current state, next steps, blockers | — |
 | CODEMAP | `docs/CODEMAP.md` | Where code lives, module boundaries, entry points | — |

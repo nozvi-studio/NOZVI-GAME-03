@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mango Snake — In-Run HUD: Energy Cluster &amp; Steer Hint Redesign (A / B / C)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-page-top: #06282C;
+    --bg-page-mid: #0A3E44;
+    --bg-page-bot: #051F24;
+
+    --marsh-top: #0A4D53;
+    --marsh-bot: #083D42;
+    --marsh-cell-a: #0F665E;
+    --marsh-cell-b: #14776E;
+    --marsh-frame: #093F43;
+
+    --ui-outline-dark: #0A3E44;
+    --ui-outline-deep: #072C31;
+    --ui-surface-shadow: #B8DCDA;
+    --ui-text-dark: #0D3B42;
+    --ui-text-muted: #2D5D63;
+
+    --gold-top: #FFE45E;
+    --gold-mid: #FFC800;
+    --gold-bot: #F59F00;
+    --gold-ink: #4A2500;
+
+    --cyan-bright: #18E8FF;
+    --cyan-mid: #14B8E8;
+    --cyan-lip: #0A7EA8;
+    --cyan-tint: #DDFBFF;
+    --cyan-deep: #072C31;
+
+    --purple-mid: #B062FF;
+    --purple-lip: #6D28D9;
+
+    --new-bg: #C81E1E;
+    --new-lip: #8C1111;
+
+    --bar-track: #0A343B;
+    --bar-scrim: rgba(7, 36, 42, 0.9);
+
+    --font-display: 'Lilita One', 'Nunito', sans-serif;
+    --font-ui: 'Nunito', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-ui);
+    color: #FFFFFF;
+    background: linear-gradient(180deg, var(--bg-page-top) 0%, var(--bg-page-mid) 50%, var(--bg-page-bot) 100%);
+    padding: 24px 20px 64px;
+  }
+
+  /* ---------- page chrome ---------- */
+  .page-header {
+    max-width: 1220px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px 24px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+    padding-bottom: 18px;
+  }
+  .page-header h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 30px;
+    letter-spacing: 0.02em;
+    text-shadow: 0 3px 0 var(--ui-outline-deep);
+  }
+  .page-header p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #BCE8E5;
+    max-width: 820px;
+    line-height: 1.45;
+  }
+  .header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .rule-pill {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(6, 34, 38, 0.72);
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    color: #DDFBFF;
+  }
+  .rule-pill strong { color: var(--gold-top); }
+  .rm-toggle {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    cursor: pointer;
+    user-select: none;
+  }
+  .rm-toggle input { width: 16px; height: 16px; cursor: pointer; }
+
+  /* ---------- direction sections ---------- */
+  .direction {
+    max-width: 1220px;
+    margin: 0 auto 42px;
+    background: rgba(5, 28, 32, 0.62);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 22px;
+    padding: 22px 22px 24px;
+  }
+  .dir-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.1);
+  }
+  .dir-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dir-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--ui-outline-deep);
+    background: var(--cyan-bright);
+    box-shadow: 0 3px 0 var(--cyan-lip);
+  }
+  .dir-badge.is-b { background: var(--gold-mid); color: var(--gold-ink); box-shadow: 0 3px 0 #C87800; }
+  .dir-badge.is-c { background: #C4B5FD; color: #2E1065; box-shadow: 0 3px 0 #6D28D9; }
+  .dir-head h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 900;
+    color: #FFFFFF;
+  }
+  .dir-head .dir-sub {
+    font-size: 14px;
+    font-weight: 700;
+    color: #A8DBD8;
+  }
+
+  .dir-grid {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 1120px) {
+    .dir-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- right column: state strip + critique ---------- */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .strip-box {
+    background: rgba(8, 45, 50, 0.55);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 14px 16px 16px;
+  }
+  .strip-title {
+    font-size: 13px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gold-top);
+    margin: 0 0 12px;
+  }
+  .state-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 340px);
+    gap: 14px 18px;
+  }
+  @media (max-width: 820px) {
+    .state-grid { grid-template-columns: 340px; }
+  }
+  .state-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .state-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    color: #BCE8E5;
+    padding: 0 2px;
+  }
+  .state-label span:last-child { color: #83BFC3; font-weight: 700; }
+  .state-stage {
+    position: relative;
+    width: 340px;
+    height: 62px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, var(--marsh-top) 0%, var(--marsh-bot) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+  }
+  .state-stage.is-hidden-l1 {
+    border-style: dashed;
+    border-color: rgba(188, 232, 229, 0.25);
+  }
+  .l1-ghost-note {
+    font-size: 12px;
+    font-weight: 800;
+    color: rgba(188, 232, 229, 0.55);
+    letter-spacing: 0.03em;
+  }
+
+  .critique-card {
+    background: rgba(6, 30, 34, 0.78);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 1.45;
+    font-weight: 700;
+    color: #D4F0EE;
+  }
+  .critique-card div strong {
+    color: var(--gold-top);
+    margin-right: 4px;
+  }
+
+  /* ---------- 360x640 phone stage ---------- */
+  .phone {
+    position: relative;
+    width: 360px;
+    height: 640px;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 0 0 3px #041A1E, 0 16px 36px rgba(0, 0, 0, 0.48);
+    user-select: none;
+    background: linear-gradient(180deg, var(--marsh-top) 0%, var(--marsh-bot) 100%);
+  }
+
+  /* ---------- approved top bar (variant g) ---------- */
+  .hud-pause {
+    position: absolute; left: 12px; top: 12px; width: 48px; height: 48px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 24%, #FFFFFF 0%, #FFFFFF 55%, #DFF5F4 100%);
+    border: 2.5px solid var(--ui-outline-dark);
+    box-shadow: inset 0 -4px 0 var(--ui-surface-shadow), 0 4px 0 rgba(5, 34, 38, 0.65);
+    display: flex; align-items: center; justify-content: center; gap: 5px; z-index: 6;
+  }
+  .hud-pause i { display: block; width: 6px; height: 19px; border-radius: 3px; background: var(--ui-text-dark); }
+
+  .alt-bar {
+    position: absolute; left: 68px; top: 14px; width: 190px; height: 40px; border-radius: 999px;
+    background: var(--bar-track); border: 2.5px solid #FFFFFF;
+    box-shadow: 0 4px 0 rgba(5, 34, 38, 0.65);
+    overflow: hidden; display: flex; align-items: stretch; z-index: 6;
+  }
+  .alt-cap {
+    flex: 0 0 58px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #E6F7F5 100%);
+    border-right: 2.5px solid var(--ui-outline-dark);
+    display: flex; align-items: center; justify-content: center; gap: 2px; padding-left: 3px;
+  }
+  .alt-cap .k { font-size: 10px; font-weight: 900; color: var(--ui-text-muted); letter-spacing: 0.04em; margin-top: 2px; }
+  .alt-cap .v { font-family: var(--font-display); font-size: 18px; line-height: 1; color: var(--ui-text-dark); }
+  .alt-progress {
+    position: relative; flex: 1; display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 6px; overflow: hidden;
+  }
+  .merged-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 42%;
+    background: linear-gradient(180deg, #FFE45E 0%, #FFC800 52%, #F59F00 100%);
+    border-radius: 0 999px 999px 0;
+  }
+  .quota-chip {
+    position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 4px;
+    height: 22px; padding: 0 8px 0 6px; border-radius: 999px;
+    background: var(--bar-scrim); color: #FFFFFF;
+    font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums;
+  }
+  .mini-mango {
+    width: 11px; height: 11px; border-radius: 55% 45% 55% 45%;
+    background: linear-gradient(180deg, #FFE45E 0%, #FF9F1C 100%);
+    border: 1.5px solid #8A4500;
+    display: inline-block;
+  }
+
+  .hud-score {
+    position: absolute; right: 12px; top: 14px; height: 40px; width: 82px; padding: 0 10px;
+    border-radius: 999px; background: #FFFFFF; border: 2.5px solid var(--ui-outline-dark);
+    box-shadow: inset 0 -4px 0 var(--ui-surface-shadow), 0 4px 0 rgba(5, 34, 38, 0.65);
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    font-size: 16px; font-weight: 900; color: var(--ui-text-dark);
+    font-variant-numeric: tabular-nums; z-index: 6;
+  }
+  .star-ico { color: #FFC800; font-size: 16px; line-height: 1; text-shadow: 0 1px 0 #C87800; }
+
+  /* ---------- skill row mount inside phone ---------- */
+  .phone-skill-slot {
+    position: absolute;
+    left: 10px;
+    top: 68px;
+    width: 340px;
+    height: 48px;
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ---------- board (340x340 Mystic Aqua Marsh) ---------- */
+  .board {
+    position: absolute;
+    left: 10px;
+    top: 124px;
+    width: 340px;
+    height: 340px;
+    border-radius: 14px;
+    border: 4px solid var(--marsh-frame);
+    box-shadow: 0 4px 0 rgba(4, 24, 28, 0.65);
+    overflow: hidden;
+    background-color: var(--marsh-cell-a);
+    background-image:
+      linear-gradient(45deg, var(--marsh-cell-b) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--marsh-cell-b) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--marsh-cell-b) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--marsh-cell-b) 75%);
+    background-size: 42.5px 42.5px;
+    background-position: 0 0, 0 21.25px, 21.25px -21.25px, -21.25px 0;
+  }
+  .board-snake {
+    position: absolute;
+    left: 106px;
+    top: 152px;
+    display: flex;
+    align-items: center;
+  }
+  .seg {
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #9FB1FF 0%, #6F7DFF 72%, #4B57D4 100%);
+    border: 2px solid #2B2F9E;
+    margin-right: -6px;
+  }
+  .seg.s1 { width: 16px; height: 16px; opacity: 0.85; }
+  .seg.s2 { width: 20px; height: 20px; }
+  .seg.s3 { width: 23px; height: 23px; }
+  .seg.s4 { width: 25px; height: 25px; }
+  .seg-head {
+    position: relative;
+    width: 32px;
+    height: 30px;
+    border-radius: 48% 52% 52% 48%;
+    background: radial-gradient(circle at 40% 30%, #B4C3FF 0%, #7F8CFF 68%, #5462E0 100%);
+    border: 2.5px solid #2B2F9E;
+    margin-left: -2px;
+  }
+  .seg-head::before, .seg-head::after {
+    content: '';
+    position: absolute;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #1C1447;
+    box-shadow: inset 1.5px 1.5px 0 #FFFFFF;
+  }
+  .seg-head::before { top: 5px; }
+  .seg-head::after { bottom: 5px; }
+  .board-mango {
+    position: absolute;
+    right: 46px;
+    top: 86px;
+    width: 24px;
+    height: 24px;
+    border-radius: 55% 45% 55% 45%;
+    background: radial-gradient(circle at 35% 30%, #FFF199 0%, #FFC800 50%, #F59F00 100%);
+    border: 2.5px solid #8A4500;
+    box-shadow: 0 0 0 3px rgba(255, 228, 94, 0.25);
+  }
+  .board-orb {
+    position: absolute;
+    left: 64px;
+    bottom: 70px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #18E8FF 52%, #0A7EA8 100%);
+    border: 2px solid #072C31;
+    box-shadow: 0 0 0 3px rgba(24, 232, 255, 0.28);
+  }
+  .board-rock {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: linear-gradient(180deg, #B48CFF 0%, #7A47E6 100%);
+    border: 2px solid #3B1F7A;
+  }
+
+  /* ---------- bottom steer zone inside phone ---------- */
+  .steer-zone {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 472px;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 18px;
+  }
+
+  /* =====================================================================
+     SHARED SKILL ICON STYLING
+     ===================================================================== */
+  .skill-img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+  }
+  .skill-img.is-dim {
+    opacity: 0.42;
+    filter: grayscale(0.55);
+  }
+  .bolt {
+    display: inline-block;
+    font-style: normal;
+    line-height: 1;
+  }
+
+  /* =====================================================================
+     DIRECTION A — "UNIFIED CONDUIT PILL"
+     One continuous sculpted chassis: flush skill pods + recessed segmented
+     conduit + anchored circular-pill energy core. Zero floating gaps.
+     ===================================================================== */
+  .clus-a {
+    position: relative;
+    width: 340px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  /* Continuous conduit rail connecting left pod -> core -> right pod */
+  .a-rail {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 14px;
+    height: 20px;
+    background: #07282D;
+    border-top: 2px solid #1C666E;
+    border-bottom: 2px solid #04191C;
+    box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.38);
+    display: flex;
+    align-items: stretch;
+    z-index: 1;
+  }
+  .a-half {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+  }
+  /* Subtle segment ticks so 0 energy still reads as an active gauge */
+  .a-half::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 22px,
+      rgba(255, 255, 255, 0.08) 22px,
+      rgba(255, 255, 255, 0.08) 24px
+    );
+    pointer-events: none;
+    z-index: 3;
+  }
+  .a-fill {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    background: linear-gradient(180deg, #7FF4FF 0%, #18E8FF 48%, #0EA5D6 100%);
+    z-index: 2;
+  }
+  .a-half.left .a-fill { right: 0; border-radius: 6px 0 0 6px; }
+  .a-half.right .a-fill { left: 0; border-radius: 0 6px 6px 0; }
+  .a-fill.is-dim {
+    background: linear-gradient(180deg, #4ABFD4 0%, #238FA8 100%);
+  }
+
+  /* Anchored Centre Energy Medallion */
+  .a-core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 62px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #0D4B54 0%, #072C31 100%);
+    border: 2.5px solid #2A7D86;
+    box-shadow: 0 3px 0 #04191C;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 14px;
+    font-weight: 900;
+    color: #DDFBFF;
+    font-variant-numeric: tabular-nums;
+    z-index: 4;
+  }
+  .a-core.is-charged {
+    border-color: var(--cyan-bright);
+    box-shadow: 0 3px 0 #05495C;
+  }
+  .a-core .bolt { color: var(--cyan-bright); font-size: 14px; }
+  .a-core.is-zero { color: #B8DCDA; border-color: #215E66; }
+  .a-core.is-zero .bolt { color: #6EC8D4; }
+
+  /* Skill Pods (58x48) */
+  .a-pod {
+    position: relative;
+    width: 58px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 2px 3px;
+    z-index: 3;
+  }
+  /* Locked socket: compact recessed hardware, not a big dashed box */
+  .a-pod.is-locked {
+    background: linear-gradient(180deg, #082F35 0%, #0C3B42 100%);
+    border: 2px solid #1E5A62;
+    box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.35);
+    justify-content: center;
+    gap: 1px;
+  }
+  .a-lock-ico { width: 15px; height: 15px; color: #83BFC3; }
+  .a-lock-lv {
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+    color: #BCE8E5;
+  }
+
+  /* Not affordable */
+  .a-pod.is-short {
+    background: linear-gradient(180deg, #103F46 0%, #0A2E34 100%);
+    border: 2px solid #2A6770;
+    box-shadow: 0 3px 0 #051D21;
+  }
+  .a-cost {
+    width: 48px;
+    height: 18px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .a-pod.is-short .a-cost {
+    background: #072429;
+    border: 1.5px solid #5D9AA1;
+    color: #DDFBFF;
+  }
+
+  /* Ready */
+  .a-pod.is-ready {
+    background: linear-gradient(180deg, #2799A8 0%, #146675 100%);
+    border: 2.5px solid var(--cyan-bright);
+    box-shadow: inset 0 -3px 0 rgba(7, 44, 49, 0.45), 0 3px 0 #053A4A;
+  }
+  .a-pod.is-ready .a-cost {
+    background: var(--cyan-tint);
+    border: 1.5px solid var(--cyan-lip);
+    color: var(--cyan-deep);
+  }
+
+  /* Active (countdown ring + 3s) */
+  .a-pod.is-active {
+    background: linear-gradient(180deg, #1F889B 0%, #0F5363 100%);
+    border: 2.5px solid #072C31;
+    box-shadow: 0 3px 0 #05262B;
+  }
+  .a-ring-svg {
+    position: absolute;
+    inset: -4px;
+    width: calc(100% + 8px);
+    height: calc(100% + 8px);
+    pointer-events: none;
+  }
+  .a-pod.is-active .a-cost {
+    background: #072C31;
+    border: 1.5px solid var(--gold-top);
+    color: var(--gold-top);
+  }
+  .bolt-svg {
+    width: 11px;
+    height: 14px;
+    display: inline-block;
+    flex: 0 0 auto;
+    color: var(--cyan-bright);
+  }
+  .a-core.is-zero .bolt-svg, .c-hub.is-zero .bolt-svg { color: #6EC8D4; }
+  .b-jewel .bolt-svg { color: #0A8DB8; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9em;
+    color: #98F7FF;
+  }
+
+  /* NEW tag (>= 4.5:1: #FFFFFF on #C81E1E = 5.8:1, 14px) */
+  .new-tag {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--new-bg);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+    padding: 2px 7px 3px;
+    border-radius: 999px;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 2px 0 var(--new-lip);
+    z-index: 10;
+    white-space: nowrap;
+  }
+
+  /* Steer Hint A: Stacked Motion Track (icon strictly above text) */
+  .hint-a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .hint-a-track {
+    position: relative;
+    width: 148px;
+    height: 36px;
+    border-radius: 999px;
+    background: rgba(6, 32, 37, 0.78);
+    border: 2px solid #1E646C;
+    box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+  }
+  .hint-a-chev {
+    font-size: 16px;
+    font-weight: 900;
+    color: #7CE8F5;
+    opacity: 0.7;
+  }
+  .hint-a-trail {
+    position: absolute;
+    left: 34px;
+    right: 34px;
+    top: 50%;
+    height: 4px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(24, 232, 255, 0.12) 0%, rgba(24, 232, 255, 0.65) 50%, rgba(24, 232, 255, 0.12) 100%);
+  }
+  .hint-a-hand {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30px;
+    height: 30px;
+    margin-left: -15px;
+    margin-top: -12px;
+    animation: swipeA 2.2s ease-in-out infinite;
+  }
+  @keyframes swipeA {
+    0%, 12% { transform: translateX(-34px) scale(1); opacity: 0.35; }
+    24% { transform: translateX(-34px) scale(0.92); opacity: 1; }
+    64% { transform: translateX(34px) scale(0.92); opacity: 1; }
+    80% { transform: translateX(34px) scale(1); opacity: 0.35; }
+    100% { transform: translateX(-34px) scale(1); opacity: 0.35; }
+  }
+  .hint-text {
+    font-size: 15px;
+    font-weight: 900;
+    color: #FFFFFF;
+    letter-spacing: 0.01em;
+    text-shadow: 0 2px 0 #052226;
+    line-height: 1.1;
+  }
+
+  /* =====================================================================
+     DIRECTION B — "TACTILE DECK & JEWEL CORE"
+     Matches the crisp white-rimmed top bar grammar: white-bordered capsule
+     meter, diamond/squircle jewel core, and docked-tray D4 skill buttons.
+     ===================================================================== */
+  .clus-b {
+    position: relative;
+    width: 340px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .b-pod {
+    position: relative;
+    width: 60px;
+    height: 48px;
+    border-radius: 14px;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    z-index: 3;
+  }
+  .b-pod-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  /* Locked */
+  .b-pod.is-locked .b-pod-inner {
+    background: #093238;
+    border: 2px solid #265D66;
+    justify-content: center;
+    gap: 2px;
+    box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.32);
+  }
+  .b-pod.is-locked .b-lock-lv {
+    font-size: 14px;
+    font-weight: 900;
+    color: #B8DCDA;
+    line-height: 1;
+  }
+
+  /* Short (recessed slate-teal) */
+  .b-pod.is-short .b-pod-inner {
+    background: #12434B;
+    border: 2px solid #3A7680;
+    box-shadow: 0 3px 0 #052024;
+  }
+  .b-top {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 2px;
+  }
+  .b-tray {
+    width: 100%;
+    height: 19px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .b-pod.is-short .b-tray {
+    background: #07262B;
+    border-top: 1.5px solid #2D6770;
+    color: #DDFBFF;
+  }
+
+  /* Ready (pops into D4 white-rimmed aqua button) */
+  .b-pod.is-ready .b-pod-inner {
+    background: linear-gradient(180deg, #32C5D9 0%, #148AA3 100%);
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 0 4px 0 #07323B;
+  }
+  .b-pod.is-ready .b-tray {
+    background: #FFFFFF;
+    border-top: 2px solid var(--ui-outline-dark);
+    color: var(--ui-text-dark);
+  }
+
+  /* Active */
+  .b-pod.is-active .b-pod-inner {
+    background: linear-gradient(180deg, #1EB8D4 0%, #0E6A80 100%);
+    border: 3px solid var(--gold-top);
+    box-shadow: 0 4px 0 #062A30;
+  }
+  .b-pod.is-active .b-tray {
+    background: var(--gold-mid);
+    border-top: 2px solid var(--gold-ink);
+    color: var(--gold-ink);
+  }
+
+  /* White-rimmed centre-out bar (sibling of top bar!) */
+  .b-meter-wrap {
+    position: relative;
+    flex: 1;
+    height: 22px;
+    display: flex;
+    align-items: center;
+  }
+  .b-bar {
+    position: relative;
+    width: 100%;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--bar-track);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 3px 0 rgba(5, 34, 38, 0.6);
+    overflow: hidden;
+    display: flex;
+  }
+  .b-bar.is-muted {
+    border-color: rgba(188, 232, 229, 0.45);
+  }
+  .b-half {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+  }
+  .b-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(180deg, #8CF5FF 0%, #18E8FF 52%, #0CA5D4 100%);
+  }
+  .b-half.left .b-fill { right: 0; }
+  .b-half.right .b-fill { left: 0; }
+  .b-fill.is-dim { background: linear-gradient(180deg, #52C5DA 0%, #248EA8 100%); }
+
+  /* Squircle Jewel Core */
+  .b-jewel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 58px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    border: 2.5px solid var(--ui-outline-dark);
+    box-shadow: inset 0 -3px 0 var(--ui-surface-shadow), 0 3px 0 rgba(5, 34, 38, 0.65);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--ui-text-dark);
+    font-variant-numeric: tabular-nums;
+    z-index: 4;
+  }
+  .b-jewel .bolt { color: #0A8DB8; font-size: 14px; font-family: var(--font-ui); font-weight: 900; }
+  .b-jewel.is-zero {
+    background: #DFF3F2;
+    color: #2D5D63;
+  }
+
+  /* Steer Hint B: Self-contained Inline Pill with dedicated icon box */
+  .hint-b-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px 8px 10px;
+    border-radius: 999px;
+    background: rgba(6, 33, 38, 0.85);
+    border: 2px solid #2A747D;
+    box-shadow: 0 4px 0 rgba(4, 22, 26, 0.6);
+  }
+  .hint-b-box {
+    position: relative;
+    width: 44px;
+    height: 32px;
+    border-radius: 999px;
+    background: #0A464E;
+    border: 1.5px solid #3AA8B8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .hint-b-arrows {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #7CE8F5;
+    opacity: 0.75;
+  }
+  .hint-b-hand {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    animation: swipeB 1.9s ease-in-out infinite;
+  }
+  @keyframes swipeB {
+    0%, 15% { transform: translateX(-7px) rotate(-8deg); }
+    50% { transform: translateX(7px) rotate(8deg); }
+    85%, 100% { transform: translateX(-7px) rotate(-8deg); }
+  }
+
+  /* =====================================================================
+     DIRECTION C — "TWIN-WING ARC GAUGE"
+     Compact orb/medallion skill nodes (collapse cleanly when locked!) +
+     tapered energy wings feeding from a taller central Energy Battery Hub.
+     ===================================================================== */
+  .clus-c {
+    position: relative;
+    width: 340px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .c-wings {
+    position: absolute;
+    left: 44px;
+    right: 44px;
+    top: 17px;
+    height: 14px;
+    display: flex;
+    align-items: stretch;
+    z-index: 1;
+  }
+  .c-wing {
+    position: relative;
+    flex: 1;
+    background: #06252A;
+    border-top: 2px solid #1C5B63;
+    border-bottom: 2px solid #04171A;
+    overflow: hidden;
+  }
+  .c-wing.left { border-radius: 8px 0 0 8px; }
+  .c-wing.right { border-radius: 0 8px 8px 0; }
+  .c-wfill {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    background: linear-gradient(180deg, #98F7FF 0%, #18E8FF 55%, #0D9EC9 100%);
+  }
+  .c-wing.left .c-wfill { right: 0; border-radius: 6px 0 0 6px; }
+  .c-wing.right .c-wfill { left: 0; border-radius: 0 6px 6px 0; }
+  .c-wfill.is-dim { background: linear-gradient(180deg, #49BCD0 0%, #207F99 100%); }
+
+  /* Central Energy Hub (taller battery capsule) */
+  .c-hub {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 66px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 17px;
+    background: linear-gradient(180deg, #105560 0%, #072D33 100%);
+    border: 2.5px solid var(--cyan-bright);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22), 0 3px 0 #041A1E;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+    z-index: 4;
+  }
+  .c-hub.is-zero {
+    border-color: #2B6D75;
+    color: #B8DCDA;
+    background: linear-gradient(180deg, #0B3C43 0%, #07282D 100%);
+  }
+  .c-hub .bolt { color: var(--cyan-bright); font-family: var(--font-ui); font-size: 14px; font-weight: 900; }
+  .c-hub.is-zero .bolt { color: #6AB8C2; }
+
+  /* Skill Medallions */
+  .c-slot-wrap {
+    position: relative;
+    width: 56px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+  }
+  /* Locked: collapses to calm 40px circular socket (no big empty box!) */
+  .c-med.is-locked {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #072B30;
+    border: 2px solid #1E5D66;
+    box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .c-med.is-locked span {
+    font-size: 14px;
+    font-weight: 900;
+    color: #A8DBD8;
+    line-height: 1;
+  }
+
+  /* Unlocked circular-squircle medallion (46x46) + crisp bottom cost pill */
+  .c-med.is-short,
+  .c-med.is-ready,
+  .c-med.is-active {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 8px;
+  }
+  .c-med.is-short {
+    background: linear-gradient(180deg, #11434B 0%, #0A2E34 100%);
+    border: 2.5px solid #2E6F78;
+    box-shadow: 0 3px 0 #041A1E;
+  }
+  .c-med.is-ready {
+    background: linear-gradient(180deg, #2DA8B8 0%, #136B7C 100%);
+    border: 3px solid var(--cyan-bright);
+    box-shadow: 0 0 0 2px #06282D, 0 3px 0 #042026;
+  }
+  .c-med.is-active {
+    background: linear-gradient(180deg, #2191A6 0%, #0E5466 100%);
+    border: 3px solid var(--gold-top);
+    box-shadow: 0 0 0 2px #06282D, 0 3px 0 #042026;
+  }
+  .c-pill {
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 38px;
+    height: 19px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .c-med.is-short .c-pill {
+    background: #072429;
+    border: 1.5px solid #63A3AA;
+    color: #DDFBFF;
+  }
+  .c-med.is-ready .c-pill {
+    background: var(--cyan-tint);
+    border: 1.5px solid var(--cyan-lip);
+    color: var(--cyan-deep);
+  }
+  .c-med.is-active .c-pill {
+    background: var(--gold-mid);
+    border: 1.5px solid var(--gold-ink);
+    color: var(--gold-ink);
+  }
+
+  /* Steer Hint C: Airy Gesture Arc + Tilted Finger Pointer above text */
+  .hint-c {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .hint-c-stage {
+    position: relative;
+    width: 140px;
+    height: 44px;
+  }
+  .hint-c-arc {
+    position: absolute;
+    inset: 0;
+    width: 140px;
+    height: 44px;
+  }
+  .hint-c-hand {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    width: 30px;
+    height: 30px;
+    margin-left: -15px;
+    animation: swipeC 2.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+  @keyframes swipeC {
+    0%, 10% { transform: translate(-34px, 4px) rotate(-18deg) scale(1); opacity: 0.35; }
+    22% { transform: translate(-30px, 2px) rotate(-14deg) scale(0.92); opacity: 1; }
+    50% { transform: translate(0px, -4px) rotate(0deg) scale(0.92); opacity: 1; }
+    74% { transform: translate(30px, 2px) rotate(14deg) scale(0.92); opacity: 1; }
+    88% { transform: translate(34px, 4px) rotate(18deg) scale(1); opacity: 0.35; }
+    100% { transform: translate(-34px, 4px) rotate(-18deg) scale(1); opacity: 0.35; }
+  }
+
+  /* ---------- Reduce Motion support ---------- */
+  body.reduce-motion .hint-a-hand,
+  body.reduce-motion .hint-b-hand,
+  body.reduce-motion .hint-c-hand {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hint-a-hand, .hint-b-hand, .hint-c-hand {
+      animation: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+  }
+
+  /* ---------- recommendation footer ---------- */
+  .rec-box {
+    max-width: 1220px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, rgba(14, 78, 86, 0.85) 0%, rgba(7, 42, 48, 0.92) 100%);
+    border: 2px solid var(--cyan-bright);
+    border-radius: 20px;
+    padding: 22px 24px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  }
+  .rec-box h2 {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 24px;
+    color: var(--gold-top);
+    letter-spacing: 0.02em;
+  }
+  .rec-box p {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.55;
+    color: #E6F7F5;
+  }
+  .rec-box p:last-child { margin-bottom: 0; }
+  .rec-box strong { color: #FFFFFF; }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div>
+    <h1>In-Run HUD: Energy Cluster &amp; Steer Hint Redesign</h1>
+    <p>
+      Three distinct Phaser-drawable directions in D4 "Mystic Aqua Marsh" style, solving the live-HUD issues:
+      dead empty energy bar at 0, oversized dashed locked boxes, floating centre chip, disconnected cluster, and the
+      white-blob finger overlapping "Swipe to steer!".
+    </p>
+  </div>
+  <div class="header-controls">
+    <span class="rule-pill"><strong>Row:</strong> 340×48 above board</span>
+    <span class="rule-pill"><strong>Min text:</strong> 14 px · ≥ 4.5:1</span>
+    <span class="rule-pill"><strong>Phaser-safe:</strong> simple shapes + webp</span>
+    <label class="rm-toggle">
+      <input type="checkbox" id="rmToggle" />
+      Reduce Motion
+    </label>
+  </div>
+</header>
+
+<!-- ===================================================================
+     DIRECTION A — UNIFIED CONDUIT PILL
+     =================================================================== -->
+<section class="direction" id="dir-a">
+  <div class="dir-head">
+    <div class="dir-title">
+      <span class="dir-badge">A</span>
+      <h2>Unified Conduit Pill + Stacked Motion Track</h2>
+    </div>
+    <span class="dir-sub">Cohesive single-unit chassis · segmented gauge · zero-overlap swipe rail</span>
+  </div>
+
+  <div class="dir-grid">
+    <!-- 360x640 Phone Frame -->
+    <div class="phone">
+      <div class="hud-pause"><i></i><i></i></div>
+      <div class="alt-bar">
+        <div class="alt-cap"><span class="k">LV</span><span class="v">11</span></div>
+        <div class="alt-progress">
+          <div class="merged-fill"></div>
+          <span class="quota-chip"><i class="mini-mango"></i>3/7</span>
+        </div>
+      </div>
+      <div class="hud-score"><span class="star-ico">★</span>120</div>
+
+      <div class="phone-skill-slot">
+        <div class="clus-a">
+          <div class="a-rail">
+            <div class="a-half left"><div class="a-fill is-dim" style="width:75%"></div></div>
+            <div class="a-half right"><div class="a-fill" style="width:100%"></div></div>
+          </div>
+          <div class="a-pod is-short">
+            <img class="skill-img is-dim" src="../../../../public/skills/slowmo.webp" alt="Slow-mo" />
+            <span class="a-cost">40</span>
+          </div>
+          <div class="a-core is-charged"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>30</div>
+          <div class="a-pod is-ready">
+            <img class="skill-img" src="../../../../public/skills/tailSnip.webp" alt="Tail Snip" />
+            <span class="a-cost">30</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="board">
+        <div class="board-rock" style="left:64px; top:64px;"></div>
+        <div class="board-rock" style="left:86px; top:64px;"></div>
+        <div class="board-rock" style="right:64px; bottom:86px;"></div>
+        <div class="board-mango"></div>
+        <div class="board-orb"></div>
+        <div class="board-snake">
+          <span class="seg s1"></span><span class="seg s2"></span><span class="seg s3"></span><span class="seg s4"></span>
+          <span class="seg-head"></span>
+        </div>
+      </div>
+
+      <div class="steer-zone">
+        <div class="hint-a">
+          <div class="hint-a-track">
+            <span class="hint-a-chev">‹</span>
+            <div class="hint-a-trail"></div>
+            <svg class="hint-a-hand" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <circle cx="15" cy="7" r="5" fill="#18E8FF" fill-opacity="0.32" />
+              <path d="M13 6.5C13 5.1 14.1 4 15.5 4C16.9 4 18 5.1 18 6.5V14.5L21.5 15.6C23.1 16.1 24 17.7 23.7 19.3L22.6 25.1C22.2 27 20.5 28.4 18.6 28.4H13.5C11.7 28.4 10.1 27.3 9.4 25.6L7.3 20.4C6.8 19.2 7.4 17.8 8.6 17.3C9.6 16.9 10.8 17.3 11.4 18.2L13 20.3V6.5Z" fill="#FFFFFF" stroke="#072C31" stroke-width="2.2" stroke-linejoin="round" />
+            </svg>
+            <span class="hint-a-chev">›</span>
+          </div>
+          <div class="hint-text">Swipe to steer!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: 7-State Cluster Strip + Critique -->
+    <div class="right-col">
+      <div class="strip-box">
+        <h3 class="strip-title">Cluster State Strip (1:1 · 340 px wide)</h3>
+        <div class="state-grid">
+          <div class="state-item">
+            <div class="state-label"><span>1. L1 Hidden</span><span>48 px height preserved</span></div>
+            <div class="state-stage is-hidden-l1"><span class="l1-ghost-note">Hidden at L1 (space reserved · no board jump)</span></div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>2. 0 Energy · Both Locked</span><span>L2–L3 orbs active</span></div>
+            <div class="state-stage">
+              <div class="clus-a">
+                <div class="a-rail"><div class="a-half left"></div><div class="a-half right"></div></div>
+                <div class="a-pod is-locked">
+                  <svg class="a-lock-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M5 7V5a3 3 0 1 1 6 0v2h1.5A1.5 1.5 0 0 1 14 8.5v5A1.5 1.5 0 0 1 12.5 15h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H5zm2 0h2V5a1 1 0 1 0-2 0v2z"/></svg>
+                  <span class="a-lock-lv">L4</span>
+                </div>
+                <div class="a-core is-zero"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>0</div>
+                <div class="a-pod is-locked">
+                  <svg class="a-lock-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M5 7V5a3 3 0 1 1 6 0v2h1.5A1.5 1.5 0 0 1 14 8.5v5A1.5 1.5 0 0 1 12.5 15h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H5zm2 0h2V5a1 1 0 1 0-2 0v2z"/></svg>
+                  <span class="a-lock-lv">L6</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>3. Charging</span><span>20 ⚡ (40 / 30)</span></div>
+            <div class="state-stage">
+              <div class="clus-a">
+                <div class="a-rail">
+                  <div class="a-half left"><div class="a-fill is-dim" style="width:50%"></div></div>
+                  <div class="a-half right"><div class="a-fill is-dim" style="width:67%"></div></div>
+                </div>
+                <div class="a-pod is-short">
+                  <img class="skill-img is-dim" src="../../../../public/skills/slowmo.webp" alt="" />
+                  <span class="a-cost">40</span>
+                </div>
+                <div class="a-core is-charged"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>20</div>
+                <div class="a-pod is-short">
+                  <img class="skill-img is-dim" src="../../../../public/skills/tailSnip.webp" alt="" />
+                  <span class="a-cost">30</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>4. Slot 1 Ready</span><span>30 ⚡ (30 / 40)</span></div>
+            <div class="state-stage">
+              <div class="clus-a">
+                <div class="a-rail">
+                  <div class="a-half left"><div class="a-fill" style="width:100%"></div></div>
+                  <div class="a-half right"><div class="a-fill is-dim" style="width:75%"></div></div>
+                </div>
+                <div class="a-pod is-ready">
+                  <img class="skill-img" src="../../../../public/skills/slowmo.webp" alt="" />
+                  <span class="a-cost">30</span>
+                </div>
+                <div class="a-core is-charged"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>30</div>
+                <div class="a-pod is-short">
+                  <img class="skill-img is-dim" src="../../../../public/skills/tailSnip.webp" alt="" />
+                  <span class="a-cost">40</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>5. Both Ready</span><span>45 ⚡ (40 / 30)</span></div>
+            <div class="state-stage">
+              <div class="clus-a">
+                <div class="a-rail">
+                  <div class="a-half left"><div class="a-fill" style="width:100%"></div></div>
+                  <div class="a-half right"><div class="a-fill" style="width:100%"></div></div>
+                </div>
+                <div class="a-pod is-ready">
+                  <img class="skill-img" src="../../../../public/skills/slowmo.webp" alt="" />
+                  <span class="a-cost">40</span>
+                </div>
+                <div class="a-core is-charged"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>45</div>
+                <div class="a-pod is-ready">
+                  <img class="skill-img" src="../../../../public/skills/tailSnip.webp" alt="" />
+                  <span class="a-cost">30</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>6. Slot 1 Active (3s)</span><span>Countdown ring + 3s</span></div>
+            <div class="state-stage">
+              <div class="clus-a">
+                <div class="a-rail">
+                  <div class="a-half left"><div class="a-fill is-dim" style="width:25%"></div></div>
+                  <div class="a-half right"><div class="a-fill is-dim" style="width:33%"></div></div>
+                </div>
+                <div class="a-pod is-active">
+                  <svg class="a-ring-svg" viewBox="0 0 66 56" fill="none">
+                    <rect x="2" y="2" width="62" height="52" rx="16" stroke="#18E8FF" stroke-width="3.5" stroke-dasharray="150 60" stroke-linecap="round" />
+                  </svg>
+                  <img class="skill-img" src="../../../../public/skills/slowmo.webp" alt="" />
+                  <span class="a-cost">3s</span>
+                </div>
+                <div class="a-core is-charged"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>10</div>
+                <div class="a-pod is-short">
+                  <img class="skill-img is-dim" src="../../../../public/skills/tailSnip.webp" alt="" />
+                  <span class="a-cost">30</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>7. NEW Tag (Unlock)</span><span>Slot 1 unlocked · Slot 2 locked</span></div>
+            <div class="state-stage">
+              <div class="clus-a">
+                <div class="a-rail">
+                  <div class="a-half left"><div class="a-fill" style="width:100%"></div></div>
+                  <div class="a-half right"></div>
+                </div>
+                <div class="a-pod is-ready">
+                  <span class="new-tag">NEW</span>
+                  <img class="skill-img" src="../../../../public/skills/slowmo.webp" alt="" />
+                  <span class="a-cost">30</span>
+                </div>
+                <div class="a-core is-charged"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>30</div>
+                <div class="a-pod is-locked">
+                  <svg class="a-lock-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M5 7V5a3 3 0 1 1 6 0v2h1.5A1.5 1.5 0 0 1 14 8.5v5A1.5 1.5 0 0 1 12.5 15h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H5zm2 0h2V5a1 1 0 1 0-2 0v2z"/></svg>
+                  <span class="a-lock-lv">L6</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="critique-card">
+        <div><strong>Idea:</strong> Weld the two skill pods, segmented energy conduit, and central energy medallion into one continuous hardware bar; stack a dedicated swipe-rail capsule cleanly above "Swipe to steer!".</div>
+        <div><strong>Pros:</strong> Eliminates all floating gaps so the row reads as a single instrument; segmented tick marks keep 0 energy alive; recessed locked sockets look intentional instead of wireframe; swipe rail makes the gesture unmistakable with zero text overlap.</div>
+        <div><strong>Cons:</strong> Slightly darker silhouette than the bright white top-bar pills; stacked steer hint uses ~66 px vertical height (still fits 360×640 cleanly, though slightly tighter when D-pad is off).</div>
+        <div><strong>Phaser cost:</strong> Low (~1.5 hrs) — 1 continuous <code>Graphics</code> rail with tick lines, 2 rounded-rect pods, 1 centre pill, 1 perimeter arc/path, and a pre-baked/vector hand texture tweened on X inside a rounded-rect track.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================
+     DIRECTION B — TACTILE DECK & JEWEL CORE
+     =================================================================== -->
+<section class="direction" id="dir-b">
+  <div class="dir-head">
+    <div class="dir-title">
+      <span class="dir-badge is-b">B</span>
+      <h2>Tactile Deck &amp; Jewel Core + Inline Gesture Pill</h2>
+    </div>
+    <span class="dir-sub">White-rimmed D4 sibling of top bar · docked cost trays · compact inline hint pill</span>
+  </div>
+
+  <div class="dir-grid">
+    <!-- 360x640 Phone Frame -->
+    <div class="phone">
+      <div class="hud-pause"><i></i><i></i></div>
+      <div class="alt-bar">
+        <div class="alt-cap"><span class="k">LV</span><span class="v">11</span></div>
+        <div class="alt-progress">
+          <div class="merged-fill"></div>
+          <span class="quota-chip"><i class="mini-mango"></i>3/7</span>
+        </div>
+      </div>
+      <div class="hud-score"><span class="star-ico">★</span>120</div>
+
+      <div class="phone-skill-slot">
+        <div class="clus-b">
+          <div class="b-pod is-short">
+            <div class="b-pod-inner">
+              <div class="b-top"><img class="skill-img is-dim" src="../../../../public/skills/slowmo.webp" alt="" /></div>
+              <div class="b-tray">40</div>
+            </div>
+          </div>
+          <div class="b-meter-wrap">
+            <div class="b-bar">
+              <div class="b-half left"><div class="b-fill is-dim" style="width:75%"></div></div>
+              <div class="b-half right"><div class="b-fill" style="width:100%"></div></div>
+            </div>
+            <div class="b-jewel"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>30</div>
+          </div>
+          <div class="b-pod is-ready">
+            <div class="b-pod-inner">
+              <div class="b-top"><img class="skill-img" src="../../../../public/skills/tailSnip.webp" alt="" /></div>
+              <div class="b-tray">30</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="board">
+        <div class="board-rock" style="left:64px; top:64px;"></div>
+        <div class="board-rock" style="left:86px; top:64px;"></div>
+        <div class="board-rock" style="right:64px; bottom:86px;"></div>
+        <div class="board-mango"></div>
+        <div class="board-orb"></div>
+        <div class="board-snake">
+          <span class="seg s1"></span><span class="seg s2"></span><span class="seg s3"></span><span class="seg s4"></span>
+          <span class="seg-head"></span>
+        </div>
+      </div>
+
+      <div class="steer-zone">
+        <div class="hint-b-pill">
+          <div class="hint-b-box">
+            <div class="hint-b-arrows"><span>‹</span><span>›</span></div>
+            <svg class="hint-b-hand" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M13 6.5C13 5.1 14.1 4 15.5 4C16.9 4 18 5.1 18 6.5V14.5L21.5 15.6C23.1 16.1 24 17.7 23.7 19.3L22.6 25.1C22.2 27 20.5 28.4 18.6 28.4H13.5C11.7 28.4 10.1 27.3 9.4 25.6L7.3 20.4C6.8 19.2 7.4 17.8 8.6 17.3C9.6 16.9 10.8 17.3 11.4 18.2L13 20.3V6.5Z" fill="#FFFFFF" stroke="#072C31" stroke-width="2.4" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <span class="hint-text">Swipe to steer!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="right-col">
+      <div class="strip-box">
+        <h3 class="strip-title">Cluster State Strip (1:1 · 340 px wide)</h3>
+        <div class="state-grid">
+          <div class="state-item">
+            <div class="state-label"><span>1. L1 Hidden</span><span>48 px height preserved</span></div>
+            <div class="state-stage is-hidden-l1"><span class="l1-ghost-note">Hidden at L1 (space reserved · no board jump)</span></div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>2. 0 Energy · Both Locked</span><span>L2–L3 orbs active</span></div>
+            <div class="state-stage">
+              <div class="clus-b">
+                <div class="b-pod is-locked"><div class="b-pod-inner">
+                  <svg class="a-lock-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M5 7V5a3 3 0 1 1 6 0v2h1.5A1.5 1.5 0 0 1 14 8.5v5A1.5 1.5 0 0 1 12.5 15h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H5zm2 0h2V5a1 1 0 1 0-2 0v2z"/></svg>
+                  <span class="b-lock-lv">L4</span>
+                </div></div>
+                <div class="b-meter-wrap">
+                  <div class="b-bar is-muted"><div class="b-half left"></div><div class="b-half right"></div></div>
+                  <div class="b-jewel is-zero"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>0</div>
+                </div>
+                <div class="b-pod is-locked"><div class="b-pod-inner">
+                  <svg class="a-lock-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M5 7V5a3 3 0 1 1 6 0v2h1.5A1.5 1.5 0 0 1 14 8.5v5A1.5 1.5 0 0 1 12.5 15h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H5zm2 0h2V5a1 1 0 1 0-2 0v2z"/></svg>
+                  <span class="b-lock-lv">L6</span>
+                </div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>3. Charging</span><span>20 ⚡ (40 / 30)</span></div>
+            <div class="state-stage">
+              <div class="clus-b">
+                <div class="b-pod is-short"><div class="b-pod-inner">
+                  <div class="b-top"><img class="skill-img is-dim" src="../../../../public/skills/slowmo.webp" alt="" /></div>
+                  <div class="b-tray">40</div>
+                </div></div>
+                <div class="b-meter-wrap">
+                  <div class="b-bar">
+                    <div class="b-half left"><div class="b-fill is-dim" style="width:50%"></div></div>
+                    <div class="b-half right"><div class="b-fill is-dim" style="width:67%"></div></div>
+                  </div>
+                  <div class="b-jewel"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>20</div>
+                </div>
+                <div class="b-pod is-short"><div class="b-pod-inner">
+                  <div class="b-top"><img class="skill-img is-dim" src="../../../../public/skills/tailSnip.webp" alt="" /></div>
+                  <div class="b-tray">30</div>
+                </div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>4. Slot 1 Ready</span><span>30 ⚡ (30 / 40)</span></div>
+            <div class="state-stage">
+              <div class="clus-b">
+                <div class="b-pod is-ready"><div class="b-pod-inner">
+                  <div class="b-top"><img class="skill-img" src="../../../../public/skills/slowmo.webp" alt="" /></div>
+                  <div class="b-tray">30</div>
+                </div></div>
+                <div class="b-meter-wrap">
+                  <div class="b-bar">
+                    <div class="b-half left"><div class="b-fill" style="width:100%"></div></div>
+                    <div class="b-half right"><div class="b-fill is-dim" style="width:75%"></div></div>
+                  </div>
+                  <div class="b-jewel"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>30</div>
+                </div>
+                <div class="b-pod is-short"><div class="b-pod-inner">
+                  <div class="b-top"><img class="skill-img is-dim" src="../../../../public/skills/tailSnip.webp" alt="" /></div>
+                  <div class="b-tray">40</div>
+                </div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>5. Both Ready</span><span>45 ⚡ (40 / 30)</span></div>
+            <div class="state-stage">
+              <div class="clus-b">
+                <div class="b-pod is-ready"><div class="b-pod-inner">
+                  <div class="b-top"><img class="skill-img" src="../../../../public/skills/slowmo.webp" alt="" /></div>
+                  <div class="b-tray">40</div>
+                </div></div>
+                <div class="b-meter-wrap">
+                  <div class="b-bar">
+                    <div class="b-half left"><div class="b-fill" style="width:100%"></div></div>
+                    <div class="b-half right"><div class="b-fill" style="width:100%"></div></div>
+                  </div>
+                  <div class="b-jewel"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>45</div>
+                </div>
+                <div class="b-pod is-ready"><div class="b-pod-inner">
+                  <div class="b-top"><img class="skill-img" src="../../../../public/skills/tailSnip.webp" alt="" /></div>
+                  <div class="b-tray">30</div>
+                </div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>6. Slot 1 Active (3s)</span><span>Gold countdown + 3s</span></div>
+            <div class="state-stage">
+              <div class="clus-b">
+                <div class="b-pod is-active">
+                  <svg class="a-ring-svg" viewBox="0 0 68 56" fill="none">
+                    <rect x="2" y="2" width="64" height="52" rx="16" stroke="#FFE45E" stroke-width="3.5" stroke-dasharray="152 62" stroke-linecap="round" />
+                  </svg>
+                  <div class="b-pod-inner">
+                    <div class="b-top"><img class="skill-img" src="../../../../public/skills/slowmo.webp" alt="" /></div>
+                    <div class="b-tray">3s</div>
+                  </div>
+                </div>
+                <div class="b-meter-wrap">
+                  <div class="b-bar">
+                    <div class="b-half left"><div class="b-fill is-dim" style="width:25%"></div></div>
+                    <div class="b-half right"><div class="b-fill is-dim" style="width:33%"></div></div>
+                  </div>
+                  <div class="b-jewel"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>10</div>
+                </div>
+                <div class="b-pod is-short"><div class="b-pod-inner">
+                  <div class="b-top"><img class="skill-img is-dim" src="../../../../public/skills/tailSnip.webp" alt="" /></div>
+                  <div class="b-tray">30</div>
+                </div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>7. NEW Tag (Unlock)</span><span>Slot 1 unlocked · Slot 2 locked</span></div>
+            <div class="state-stage">
+              <div class="clus-b">
+                <div class="b-pod is-ready">
+                  <span class="new-tag">NEW</span>
+                  <div class="b-pod-inner">
+                    <div class="b-top"><img class="skill-img" src="../../../../public/skills/slowmo.webp" alt="" /></div>
+                    <div class="b-tray">30</div>
+                  </div>
+                </div>
+                <div class="b-meter-wrap">
+                  <div class="b-bar">
+                    <div class="b-half left"><div class="b-fill" style="width:100%"></div></div>
+                    <div class="b-half right"></div>
+                  </div>
+                  <div class="b-jewel"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>30</div>
+                </div>
+                <div class="b-pod is-locked"><div class="b-pod-inner">
+                  <svg class="a-lock-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M5 7V5a3 3 0 1 1 6 0v2h1.5A1.5 1.5 0 0 1 14 8.5v5A1.5 1.5 0 0 1 12.5 15h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H5zm2 0h2V5a1 1 0 1 0-2 0v2z"/></svg>
+                  <span class="b-lock-lv">L6</span>
+                </div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="critique-card">
+        <div><strong>Idea:</strong> Mirror the exact white-rimmed tactile pill style of the top bar (white-bordered energy bar, raised white squircle core, docked cost trays inside each tile) paired with a compact inline steer-hint pill.</div>
+        <div><strong>Pros:</strong> Strongest visual family match with the top bar; huge ready-vs-short contrast (white-trimmed pop vs recessed slate); docked trays keep the 48 px height super clean; inline hint pill is compact and cannot overlap text.</div>
+        <div><strong>Cons:</strong> Bright white centre jewel + white ready tiles can slightly compete with the top bar's white Pause/Score pills for visual hierarchy; tiny 6 px gaps remain between bar and tiles.</div>
+        <div><strong>Phaser cost:</strong> Low (~1.5 hrs) — reuses the exact D4 pill-lip helper already in <code>HudTop.ts</code>; docked tray is a clipped bottom rect; inline hint pill is 2 rounded rects + 1 text + 1 hand sprite.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================
+     DIRECTION C — TWIN-WING ARC GAUGE
+     =================================================================== -->
+<section class="direction" id="dir-c">
+  <div class="dir-head">
+    <div class="dir-title">
+      <span class="dir-badge is-c">C</span>
+      <h2>Twin-Wing Arc Gauge + Airy Gesture Arc</h2>
+    </div>
+    <span class="dir-sub">Collapsed circular locked sockets · medallion ability orbs · curved swipe arc</span>
+  </div>
+
+  <div class="dir-grid">
+    <!-- 360x640 Phone Frame -->
+    <div class="phone">
+      <div class="hud-pause"><i></i><i></i></div>
+      <div class="alt-bar">
+        <div class="alt-cap"><span class="k">LV</span><span class="v">11</span></div>
+        <div class="alt-progress">
+          <div class="merged-fill"></div>
+          <span class="quota-chip"><i class="mini-mango"></i>3/7</span>
+        </div>
+      </div>
+      <div class="hud-score"><span class="star-ico">★</span>120</div>
+
+      <div class="phone-skill-slot">
+        <div class="clus-c">
+          <div class="c-wings">
+            <div class="c-wing left"><div class="c-wfill is-dim" style="width:75%"></div></div>
+            <div class="c-wing right"><div class="c-wfill" style="width:100%"></div></div>
+          </div>
+          <div class="c-slot-wrap">
+            <div class="c-med is-short">
+              <img class="skill-img is-dim" src="../../../../public/skills/slowmo.webp" alt="" />
+              <span class="c-pill">40</span>
+            </div>
+          </div>
+          <div class="c-hub"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>30</div>
+          <div class="c-slot-wrap">
+            <div class="c-med is-ready">
+              <img class="skill-img" src="../../../../public/skills/tailSnip.webp" alt="" />
+              <span class="c-pill">30</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="board">
+        <div class="board-rock" style="left:64px; top:64px;"></div>
+        <div class="board-rock" style="left:86px; top:64px;"></div>
+        <div class="board-rock" style="right:64px; bottom:86px;"></div>
+        <div class="board-mango"></div>
+        <div class="board-orb"></div>
+        <div class="board-snake">
+          <span class="seg s1"></span><span class="seg s2"></span><span class="seg s3"></span><span class="seg s4"></span>
+          <span class="seg-head"></span>
+        </div>
+      </div>
+
+      <div class="steer-zone">
+        <div class="hint-c">
+          <div class="hint-c-stage">
+            <svg class="hint-c-arc" viewBox="0 0 140 44" fill="none" aria-hidden="true">
+              <path d="M22 24 Q70 8 118 24" stroke="#18E8FF" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6" />
+              <path d="M26 17 L18 24 L27 28" stroke="#7CE8F5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M114 17 L122 24 L113 28" stroke="#7CE8F5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <svg class="hint-c-hand" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <circle cx="15.5" cy="6.5" r="4.5" fill="#18E8FF" fill-opacity="0.35" />
+              <path d="M13 6.5C13 5.1 14.1 4 15.5 4C16.9 4 18 5.1 18 6.5V14.5L21.5 15.6C23.1 16.1 24 17.7 23.7 19.3L22.6 25.1C22.2 27 20.5 28.4 18.6 28.4H13.5C11.7 28.4 10.1 27.3 9.4 25.6L7.3 20.4C6.8 19.2 7.4 17.8 8.6 17.3C9.6 16.9 10.8 17.3 11.4 18.2L13 20.3V6.5Z" fill="#FFFFFF" stroke="#072C31" stroke-width="2.2" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="hint-text">Swipe to steer!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="right-col">
+      <div class="strip-box">
+        <h3 class="strip-title">Cluster State Strip (1:1 · 340 px wide)</h3>
+        <div class="state-grid">
+          <div class="state-item">
+            <div class="state-label"><span>1. L1 Hidden</span><span>48 px height preserved</span></div>
+            <div class="state-stage is-hidden-l1"><span class="l1-ghost-note">Hidden at L1 (space reserved · no board jump)</span></div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>2. 0 Energy · Both Locked</span><span>Compact circular sockets</span></div>
+            <div class="state-stage">
+              <div class="clus-c">
+                <div class="c-wings"><div class="c-wing left"></div><div class="c-wing right"></div></div>
+                <div class="c-slot-wrap"><div class="c-med is-locked"><span>L4</span></div></div>
+                <div class="c-hub is-zero"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>0</div>
+                <div class="c-slot-wrap"><div class="c-med is-locked"><span>L6</span></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>3. Charging</span><span>20 ⚡ (40 / 30)</span></div>
+            <div class="state-stage">
+              <div class="clus-c">
+                <div class="c-wings">
+                  <div class="c-wing left"><div class="c-wfill is-dim" style="width:50%"></div></div>
+                  <div class="c-wing right"><div class="c-wfill is-dim" style="width:67%"></div></div>
+                </div>
+                <div class="c-slot-wrap"><div class="c-med is-short">
+                  <img class="skill-img is-dim" src="../../../../public/skills/slowmo.webp" alt="" />
+                  <span class="c-pill">40</span>
+                </div></div>
+                <div class="c-hub"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>20</div>
+                <div class="c-slot-wrap"><div class="c-med is-short">
+                  <img class="skill-img is-dim" src="../../../../public/skills/tailSnip.webp" alt="" />
+                  <span class="c-pill">30</span>
+                </div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>4. Slot 1 Ready</span><span>30 ⚡ (30 / 40)</span></div>
+            <div class="state-stage">
+              <div class="clus-c">
+                <div class="c-wings">
+                  <div class="c-wing left"><div class="c-wfill" style="width:100%"></div></div>
+                  <div class="c-wing right"><div class="c-wfill is-dim" style="width:75%"></div></div>
+                </div>
+                <div class="c-slot-wrap"><div class="c-med is-ready">
+                  <img class="skill-img" src="../../../../public/skills/slowmo.webp" alt="" />
+                  <span class="c-pill">30</span>
+                </div></div>
+                <div class="c-hub"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>30</div>
+                <div class="c-slot-wrap"><div class="c-med is-short">
+                  <img class="skill-img is-dim" src="../../../../public/skills/tailSnip.webp" alt="" />
+                  <span class="c-pill">40</span>
+                </div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>5. Both Ready</span><span>45 ⚡ (40 / 30)</span></div>
+            <div class="state-stage">
+              <div class="clus-c">
+                <div class="c-wings">
+                  <div class="c-wing left"><div class="c-wfill" style="width:100%"></div></div>
+                  <div class="c-wing right"><div class="c-wfill" style="width:100%"></div></div>
+                </div>
+                <div class="c-slot-wrap"><div class="c-med is-ready">
+                  <img class="skill-img" src="../../../../public/skills/slowmo.webp" alt="" />
+                  <span class="c-pill">40</span>
+                </div></div>
+                <div class="c-hub"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>45</div>
+                <div class="c-slot-wrap"><div class="c-med is-ready">
+                  <img class="skill-img" src="../../../../public/skills/tailSnip.webp" alt="" />
+                  <span class="c-pill">30</span>
+                </div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>6. Slot 1 Active (3s)</span><span>Circular arc + 3s</span></div>
+            <div class="state-stage">
+              <div class="clus-c">
+                <div class="c-wings">
+                  <div class="c-wing left"><div class="c-wfill is-dim" style="width:25%"></div></div>
+                  <div class="c-wing right"><div class="c-wfill is-dim" style="width:33%"></div></div>
+                </div>
+                <div class="c-slot-wrap"><div class="c-med is-active">
+                  <svg class="a-ring-svg" viewBox="0 0 56 56" fill="none">
+                    <circle cx="28" cy="28" r="26" stroke="#18E8FF" stroke-width="3.5" stroke-dasharray="110 60" stroke-linecap="round" transform="rotate(-90 28 28)" />
+                  </svg>
+                  <img class="skill-img" src="../../../../public/skills/slowmo.webp" alt="" />
+                  <span class="c-pill">3s</span>
+                </div></div>
+                <div class="c-hub"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>10</div>
+                <div class="c-slot-wrap"><div class="c-med is-short">
+                  <img class="skill-img is-dim" src="../../../../public/skills/tailSnip.webp" alt="" />
+                  <span class="c-pill">30</span>
+                </div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-item">
+            <div class="state-label"><span>7. NEW Tag (Unlock)</span><span>Slot 1 unlocked · Slot 2 locked</span></div>
+            <div class="state-stage">
+              <div class="clus-c">
+                <div class="c-wings">
+                  <div class="c-wing left"><div class="c-wfill" style="width:100%"></div></div>
+                  <div class="c-wing right"></div>
+                </div>
+                <div class="c-slot-wrap"><div class="c-med is-ready">
+                  <span class="new-tag">NEW</span>
+                  <img class="skill-img" src="../../../../public/skills/slowmo.webp" alt="" />
+                  <span class="c-pill">30</span>
+                </div></div>
+                <div class="c-hub"><svg class="bolt-svg" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><path d="M7.5 0.5L1 9h4.4L4.5 15.5 11 7H6.6L7.5 0.5z"/></svg>30</div>
+                <div class="c-slot-wrap"><div class="c-med is-locked"><span>L6</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="critique-card">
+        <div><strong>Idea:</strong> Replace blocky skill rectangles with circular ability medallions linked by twin energy wings to a central battery hub; locked slots shrink to calm 42 px rings, and the steer hint uses an airy dotted swipe arc above the text.</div>
+        <div><strong>Pros:</strong> Best early-game calm (locked state has zero chunky boxes); circular countdown ring is native <code>Graphics.arc()</code> in Phaser; airy gesture arc feels lightweight and modern without adding a heavy box below the board.</div>
+        <div><strong>Cons:</strong> Bottom cost pill (<code>c-pill</code>) overhangs 5 px below the 48 px row (needs 2–3 px tighter board gap check); circular tiles hold slightly less icon breathing room than rounded squares.</div>
+        <div><strong>Phaser cost:</strong> Lowest (~1 hr) — circles and <code>Graphics.arc()</code> are simpler than rounded-rect perimeter paths; dotted swipe arc + tilted hand sprite are trivial to draw and tween.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================
+     RECOMMENDATION
+     =================================================================== -->
+<section class="rec-box" id="recommendation">
+  <h2>Recommendation: Direction A ("Unified Conduit Pill") + C's Airy Gesture Arc</h2>
+  <p>
+    <strong>For the Energy Cluster, pick Direction A.</strong> It solves every complaint in one move: the continuous segmented conduit welds the left pod, centre energy core, and right pod into a single cohesive instrument with zero floating gaps, the subtle tick marks make 0 energy look like a ready gauge instead of a dead wire, and the recessed dark-teal locked sockets (<code>L4</code> / <code>L6</code>) feel calm and deliberate without competing with the bright white top bar (unlike Direction B's white jewel, which pulls attention away from Pause/Level/Score).
+  </p>
+  <p>
+    <strong>For the Steer Hint, pick Direction C's Airy Gesture Arc (or A's Track if you want stronger framing on busy biomes).</strong> Both place the recognizable gloved hand strictly <em>above</em> "Swipe to steer!" so overlap is impossible, and both animate smoothly with a single Phaser tween while degrading cleanly to a static centred pose under Reduce Motion. Direction C keeps the open play area below the board light and uncluttered, reinforcing that the player can swipe anywhere down there (HUD-SKILL-R4).
+  </p>
+</section>
+
+<script>
+  document.getElementById('rmToggle').addEventListener('change', (e) => {
+    document.body.classList.toggle('reduce-motion', e.target.checked);
+  });
+</script>
+</body>
+</html>

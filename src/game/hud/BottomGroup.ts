@@ -1,169 +1,107 @@
 import type Phaser from 'phaser';
 import { FONT_UI, TOKENS, toInt } from '../uiTokens';
-import { d3, d3m } from '../ui/layout';
-import { progressBar } from '../ui/widgets';
-import { butterChip } from '../ui/menuWidgets';
-import { D3_HOME } from '../ui/menuMetrics';
-import { hudIconKey } from './hudIcons';
-import { badgeRects, D3_RUN, hintPlacement, type D3HudLayout, type R } from './d3HudLayout';
+import { d3 } from '../ui/layout';
+import { D3_RUN, hintPlacement, type D3HudLayout } from './d3HudLayout';
 import type { HudView } from './hudModel';
-import type { HudTarget, Pt } from '../juice/types';
 import type { Balance } from '../../core';
-import { motionFor, type Motion } from '../motion';
 import { fingerPose, fingerShown } from './fingerHintModel';
-import { chipHasIcon, chipTransition, easeMsFor, energyCue } from './hudMotion';
+import { hudIconKey } from './hudIcons';
 
-const T = TOKENS.d3;
-// D3-R26 first-input finger glyph proportions (360-wide D3 px): tip radius, body size, gap left of the hint text, y offset, press scale.
-const FINGER = { tip: 7, bodyW: 12, bodyH: 18, gap: 18, dy: 6, pressScale: 0.88, outline: 2 } as const;
-const cen = (r: R): Pt => ({ x: d3(r.x + r.w / 2), y: d3(r.y + r.h / 2) });
+// Direction A "Stacked Motion Track" constants (hud-energy-steer.html #dir-a, 360-wide D3 px).
+const TRACK = {
+  border: 2, bgAlpha: 0.78, insetShadowH: 2, insetShadowAlpha: 0.3,
+  chevInset: 14, chevFont: 16, chevAlpha: 0.8,
+  trailInset: 34, trailH: 4, trailOuterAlpha: 0.2, trailCoreFrac: 0.55, trailCoreAlpha: 0.65,
+  handPressScale: 0.92, handDy: 3,
+} as const;
 
-// D3-R9 bottom group: energy bar, steer hint (R2) and checkpoint / ramp chip (R3). Static art is built once; apply() only sets text / crop / visibility.
+// D3-R9 + HUD-SKILL-R1 bottom group: Direction A stacked motion track (above) + steer-hint text (below); energy and skills live in SkillRow.
 export class BottomGroup {
-  private energyIcon: Phaser.GameObjects.Image; private energy: Phaser.GameObjects.Text; private bar: ReturnType<typeof progressBar>;
   private readonly hint: Phaser.GameObjects.Text;
-  private readonly chipBox: Phaser.GameObjects.Container; private chipBody: Phaser.GameObjects.Container | null = null;
-  private chipKey = ''; private chipKind: string | null = null;
-  private readonly motion: Motion; private readonly cfg: Balance['motion'];
-  private cueKey = ''; private stopBolt: (() => void) | null = null;
-  private energyTarget = -1; private energyShown = 0; private readonly energyEase = { v: 0 };
+  private readonly track: Phaser.GameObjects.Container;
+  private readonly trackG: Phaser.GameObjects.Graphics;
+  private readonly chevL: Phaser.GameObjects.Text;
+  private readonly chevR: Phaser.GameObjects.Text;
+  private readonly hand: Phaser.GameObjects.Image;
+  private readonly cfg: Balance['motion'];
   private last: HudView | null = null;
-  private pos: Pt = { x: 0, y: 0 };
-  private readonly finger: Phaser.GameObjects.Graphics; private touch = false; private reduced = false; private fingerOn = false;
-  private placedText = ''; private fingerX = 0; private fingerY = 0;
+  private touch = false; private reduced = false; private fingerOn = false;
   private stormKey: boolean | null = null;
 
   constructor(private readonly scene: Phaser.Scene, private l: D3HudLayout) {
-    const d4run = TOKENS.d4run;
-    const e = l.energy, ec = cen(e.icon), lc = cen(e.label), E = D3_RUN.energy, H = D3_RUN.hint;
-    this.energyIcon = scene.add.image(ec.x, ec.y, hudIconKey('bolt')).setDisplaySize(d3(e.icon.w), d3(e.icon.h));
-    this.bar = progressBar(scene, d3(e.bar.x), d3(e.bar.y), d3m(e.bar.w), d3m(e.bar.h), d4run.energy.fill, {
-      flat: { track: d4run.energy.track, fill: d4run.energy.fill, border: d4run.energy.trackBorder },
-    });
-    this.energy = scene.add.text(lc.x, lc.y, '', { fontFamily: FONT_UI, fontSize: `${d3(E.font)}px`, fontStyle: '900', color: d4run.hud.labelLight })
-      .setOrigin(0.5).setName('energy');
-    this.hint = scene.add.text(0, 0, '', { fontFamily: FONT_UI, fontSize: `${d3(H.font)}px`, fontStyle: '900', color: d4run.hud.labelLight })
-      .setOrigin(0.5).setName('steer-hint').setVisible(false);
-    this.chipBox = scene.add.container(0, 0).setVisible(false).setName('next-checkpoint');   // one animated target
-    this.motion = motionFor(scene); this.cfg = (scene.registry.get('balance') as Balance).motion;
-    this.finger = this.buildFinger();
-    this.pos = cen(e.bar);
+    const H = D3_RUN.hint, S = TOKENS.d4run.steer;
+    this.hint = scene.add.text(0, 0, '', { fontFamily: FONT_UI, fontSize: `${d3(H.font)}px`, fontStyle: '900', color: TOKENS.d4run.hud.labelLight })
+      .setOrigin(0.5).setShadow(0, d3(H.shadowY), S.textShadow, 0, false, true).setName('steer-hint').setVisible(false);
+    this.cfg = (scene.registry.get('balance') as Balance).motion;
+    this.trackG = scene.add.graphics().setName('steer-track');
+    const chevStyle = { fontFamily: FONT_UI, fontSize: `${d3(TRACK.chevFont)}px`, fontStyle: '900', color: S.chevron };
+    this.chevL = scene.add.text(0, 0, '‹', chevStyle).setOrigin(0.5).setAlpha(TRACK.chevAlpha);
+    this.chevR = scene.add.text(0, 0, '›', chevStyle).setOrigin(0.5).setAlpha(TRACK.chevAlpha);
+    this.hand = scene.add.image(0, 0, hudIconKey('hand')).setDisplaySize(d3(H.hand), d3(H.hand)).setName('first-input-finger');
+    this.track = scene.add.container(0, 0, [this.trackG, this.chevL, this.chevR, this.hand]).setName('steer-track-group').setVisible(false);
+    this.paintTrack();
     this.placeHint();
-    for (const o of [this.energyIcon, this.energy]) this.motion.rebase(o);
   }
 
-  /** D3-R9 R4: re-place everything on a new layout (D-pad toggled mid-run); nothing is recreated except the sized bar and the chip. */
+  /** D3-R9 R4: re-place the hint on a new layout (D-pad toggled mid-run). */
   place(l: D3HudLayout): void {
-    const d4run = TOKENS.d4run;
     this.l = l;
-    const e = l.energy, ec = cen(e.icon), lc = cen(e.label);
-    this.energyIcon.setPosition(ec.x, ec.y).setDisplaySize(d3(e.icon.w), d3(e.icon.h)); this.energy.setPosition(lc.x, lc.y);
-    this.bar.g.destroy(); this.bar = progressBar(this.scene, d3(e.bar.x), d3(e.bar.y), d3m(e.bar.w), d3m(e.bar.h), d4run.energy.fill, {
-      flat: { track: d4run.energy.track, fill: d4run.energy.fill, border: d4run.energy.trackBorder },
-    });
-    this.bar.set(this.energyShown, 1);
-    this.pos = cen(e.bar); this.placeHint();
-    for (const o of [this.energyIcon, this.energy]) this.motion.rebase(o);
-    this.chipKey = ''; if (this.last) this.drawChip(this.last.chip);
+    this.placeHint();
     this.syncHint(this.last);
   }
 
   apply(v: HudView, storm = false): void {
-    const d4run = TOKENS.d4run;
     this.last = v;
-    this.energy.setText(v.energy.text);
     if (this.stormKey !== storm) {
       this.stormKey = storm;
-      const col = storm ? d4run.hud.labelStorm : d4run.hud.labelLight;
-      this.energy.setColor(col);
-      this.hint.setColor(col);
+      this.hint.setColor(storm ? TOKENS.d4run.hud.labelStorm : TOKENS.d4run.hud.labelLight);
     }
-    if (v.energy.fill !== this.energyTarget) {
-      const first = this.energyTarget < 0, ms = first ? 0 : easeMsFor(this.energyTarget, v.energy.fill, this.cfg); this.energyTarget = v.energy.fill;
-      this.motion.ease(this.energyEase, v.energy.fill, ms, x => { this.energyShown = x; this.bar.set(x, 1); });
-    }
-    this.syncCue(v.energy.fill);
     this.syncHint(v);
-    this.drawChip(v.chip);
   }
 
-  /** MOT-4-R10 low energy: bolt pulses; full: one bolt pop. Cues are additive, never the only signal. */
-  private syncCue(fill: number): void {
-    const cue = energyCue(fill, this.cfg.energyLowFrac);
-    if (cue === this.cueKey) return;
-    const prev = this.cueKey; this.cueKey = cue;
-    this.stopBolt?.(); this.stopBolt = null;
-    if (cue === 'low') this.stopBolt = this.motion.pulse(this.energyIcon);
-    else if (cue === 'full' && prev !== '' && prev !== 'full') this.motion.popIn(this.energyIcon);
+  /** Direction A swipe-rail capsule: dark-teal pill, subtle inset top shadow, left/right chevrons, glowing cyan trail. */
+  private paintTrack(): void {
+    const H = D3_RUN.hint, S = TOKENS.d4run.steer;
+    const w = d3(H.trackW), h = d3(H.trackH), hw = w / 2, hh = h / 2, r = h / 2;
+    const g = this.trackG.clear();
+    g.fillStyle(toInt(S.trackBg), TRACK.bgAlpha).fillRoundedRect(-hw, -hh, w, h, r);
+    g.fillStyle(0x000000, TRACK.insetShadowAlpha).fillRoundedRect(-hw, -hh, w, d3(TRACK.insetShadowH + 2), { tl: r, tr: r, bl: 0, br: 0 });
+    g.lineStyle(d3(TRACK.border), toInt(S.trackBorder), 1).strokeRoundedRect(-hw, -hh, w, h, r);
+
+    const trailW = w - 2 * d3(TRACK.trailInset), trailH = d3(TRACK.trailH), coreW = trailW * TRACK.trailCoreFrac;
+    g.fillStyle(toInt(S.trail), TRACK.trailOuterAlpha).fillRoundedRect(-trailW / 2, -trailH / 2, trailW, trailH, trailH / 2);
+    g.fillStyle(toInt(S.trail), TRACK.trailCoreAlpha).fillRoundedRect(-coreW / 2, -trailH / 2, coreW, trailH, trailH / 2);
+
+    const cx = hw - d3(TRACK.chevInset);
+    this.chevL.setPosition(-cx, -d3(1));
+    this.chevR.setPosition(cx, -d3(1));
+    this.hand.setPosition(0, d3(TRACK.handDy));
   }
 
-  /** D3-R26 C4: the finger glyph is drawn once (white tip with ink outline over a rounded body), origin at the tip centre. */
-  private buildFinger(): Phaser.GameObjects.Graphics {
-    const F = FINGER, g = this.scene.add.graphics().setName('first-input-finger').setVisible(false);
-    g.fillStyle(toInt(T.white), 1).fillRoundedRect(-d3(F.bodyW) / 2, 0, d3(F.bodyW), d3(F.bodyH), d3(F.bodyW) / 2);
-    g.fillCircle(0, 0, d3(F.tip)).lineStyle(d3(F.outline), toInt(T.inkDeep), 1).strokeCircle(0, 0, d3(F.tip));
-    return g;
-  }
-  /** D3-R26 C3: touch only; reduced motion makes the glyph static. */
+  /** D3-R26 C3: touch only; reduced motion makes the hand static at centre. */
   setTouch(touch: boolean, reduced: boolean): void { this.touch = touch; this.reduced = reduced; this.syncHint(this.last); }
-  /** D3-R26 per-frame finger pose; early-outs while hidden. */
+
+  /** D3-R26 per-frame hand glide along the swipe rail; early-outs while hidden. */
   tick(now: number): void {
-    this.bar.edge(now);   // D3-R27 leading edge fade
     if (!this.fingerOn) return;
     const p = fingerPose(now, this.reduced, this.cfg.d3);
-    this.finger.setPosition(this.fingerX + d3(p.dx), this.fingerY).setAlpha(p.alpha).setScale(p.press ? FINGER.pressScale : 1);
+    const sz = d3(D3_RUN.hint.hand) * (p.press ? TRACK.handPressScale : 1);
+    this.hand.setPosition(d3(p.dx), d3(TRACK.handDy)).setAlpha(p.alpha).setDisplaySize(sz, sz);
   }
 
   private placeHint(): void {
-    const h = this.l.hint; if (!h) return;
-    this.placedText = this.hint.text;
-    const hintW = this.hint.width / d3(1);
-    const p = hintPlacement(this.l, hintW, FINGER, badgeRects(this.l), this.cfg.d3.hintTravelPx);
+    const p = hintPlacement(this.l);
     if (!p) return;
+    this.track.setPosition(d3(p.track.x + p.track.w / 2), d3(p.track.y + p.track.h / 2));
     this.hint.setPosition(d3(p.hint.cx), d3(p.hint.cy));
-    this.fingerX = d3(p.finger.x);
-    this.fingerY = d3(p.finger.y);
   }
-  /** D3-R9 R2/R3: the wait prompt is white text under the energy bar; no hint slot in D-pad mode, so it is hidden there. */
+
+  /** D3-R9 R2: the wait prompt is white text under the board; no hint slot in D-pad mode, so both track and text hide there. */
   private syncHint(v: HudView | null): void {
-    const show = !!this.l.hint && v?.chip?.kind === 'wait';
-    this.hint.setVisible(show); if (show) this.hint.setText(v!.chip!.text);
-    if (show && v!.chip!.text !== this.placedText) { this.placedText = v!.chip!.text; this.placeHint(); }
-    this.fingerOn = fingerShown(this.touch, !!this.l.hint, show); this.finger.setVisible(this.fingerOn);
-  }
-
-  /** D3-R9 R2/R3: butter chip for ramp / checkpoint only (wait is the hint text); rebuilt only when its text or place changes. */
-  private drawChip(chip: HudView['chip']): void {
-    const shown = chip && chip.kind !== 'wait' ? chip : null;
-    const kind = shown?.kind ?? null, tr = chipTransition(this.chipKind, kind); this.chipKind = kind;
-    if (shown === null) {
-      if (tr === 'out') this.motion.fadeOut(this.chipBox); else if (this.chipBox.alpha <= 0) this.chipBox.setVisible(false);
-      this.chipKey = ''; return;
-    }
-    const c = this.l.chip, text = c.short ? shown.short : shown.text, icon = chipHasIcon(shown.kind), key = `${shown.kind}|${text}|${c.short}`;
-    this.chipBox.setVisible(true);
-    if (key !== this.chipKey) {
-      this.chipKey = key; this.chipBody?.destroy();
-      const F = D3_RUN.chip.font, meas = this.scene.add.text(0, 0, text, { fontFamily: FONT_UI, fontStyle: '900', fontSize: `${d3(F)}px` });
-      const tw = meas.width / d3(1); meas.destroy();
-      const ic = icon ? F * D3_HOME.chipIconRatio + D3_HOME.chipIconGap : 0, w = D3_RUN.chip.padX * 2 + ic + tw;
-      const cx = c.right !== null ? 360 - c.right - w / 2 : c.cx, cy = c.y + c.h / 2;
-      this.chipBody = butterChip(this.scene, 0, 0, w, c.h, text, F, icon ? 'flag' : undefined);
-      this.chipBox.add(this.chipBody).setPosition(d3(cx), d3(cy)); this.motion.rebase(this.chipBox);
-    }
-    if (tr === 'in') { this.chipBox.setAlpha(1); this.motion.slideIn(this.chipBox, 'down'); }   // MOT-4-R13 fade + slide in
-    else if (tr === 'cross') { this.chipBox.setAlpha(0); this.motion.fadeIn(this.chipBox); }    // cross-fade over fadeMs
-  }
-
-  /** P3a juice adapter: centre of the energy bar. */
-  point(_target: Extract<HudTarget, 'energyBar'>): Pt { return this.pos; }
-  /** P3a-R1/R2/R4: yoyo scale bump on the energy icon and label (reduced motion is gated in the mapper). */
-  bump(_target: Extract<HudTarget, 'energyBar'>, scale: number, ms: number): void {
-    for (const o of [this.energyIcon, this.energy]) this.motion.snap(o, scale, ms, () => { this.cueKey = ''; });   // re-arm the pulse cue a bump interrupted
-  }
-  /** P3a-R6: the chip pops in from zero; ms 0 (reduced motion) is a no-op. */
-  plantFlag(ms: number): void {
-    if (ms <= 0) return;
-    this.motion.popIn(this.chipBox);
+    const wait = this.l.hint ? v?.wait ?? null : null, show = wait !== null;
+    if (this.hint.visible !== show) this.hint.setVisible(show);
+    if (show && wait !== this.hint.text) this.hint.setText(wait);
+    this.fingerOn = fingerShown(this.touch, !!this.l.hint, show);
+    if (this.track.visible !== this.fingerOn) this.track.setVisible(this.fingerOn);
   }
 }
