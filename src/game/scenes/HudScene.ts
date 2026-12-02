@@ -79,7 +79,10 @@ export class HudScene extends Phaser.Scene {
     this.row = new SkillRow(this, d3l, slot => this.useSkill(slot), this.balance, slot => this.skillDenied(slot));
     this.createDebugButtons(); // created before the tint and overlays so those sit above them
     this.dpadOn = save.settings.dpad;
-    this.pad = createDpad(this, this.dpadKeys(), d => this.gameScene.turn(d.x, d.y)); // MEC-001-R2: a turn during the countdown counts
+    this.pad = createDpad(this, this.dpadKeys(), (d, slide) => { // MEC-001-R2: a turn during the countdown counts
+      this.gameScene.turn(d.x, d.y);
+      if (slide) this.buzz(this.balance.juice.haptics.dpadSlideMs); // DPAD-R4 light tick per slide turn
+    });
     this.tint = new SlowmoTint(this);
     const dbl = (side: 0 | 1): void => { if (this.lastRow) this.fireFromDoubleTap(doubleTapSlot(side, this.lastRow)); }; // HUD-SKILL-R4
     this.gameScene.events.on('skill-doubletap', dbl);
