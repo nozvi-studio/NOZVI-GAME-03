@@ -26,7 +26,6 @@
 
 ## Blockers / open decisions
 - **P4b:** marble slot odds mockups `2 / WHEEL 15% / SKIN 5% / 5 / 2` vs GDD §8.2 `10 / 25 / Mystery / 25 / 10` (DECISIONS 2026-11-16).
-- **Owner to confirm (S2 ruling R3):** a Shield-broken blueprint cell returns (warn) at the next level up; alternative: stay broken until the biome ends.
 - **Batched owner questions:** provisional strings (P3, MEC-019, MEC-011), Shield normal-hit invulnerability.
 
 ## Known issues / tech debt
