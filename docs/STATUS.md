@@ -1,39 +1,39 @@
 # STATUS - project memory
 
-**Updated:** 2026-12-01 **Milestone:** Rigby2D heroes/hazards done; in-run HUD mockup parity + below-board swipe on `feat/hud-topbar-skillrow` (awaiting owner device check). **Current version branch:** `version/v0.3.1` (from `version/v0.3` at `3ad1a84`). **Older version branches:** `version/v0.3` (P3/P4a + D4 + Mystic + jelly body), `version/v0.2` (P2 exit pending).
+**Updated:** 2026-12-02 **Milestone:** v0.4 authored biomes — S1 grid per biome merged; S2 biome blueprints in progress (PAUSED by owner mid Task 3). **Current version branch:** `version/v0.4` (from `version/v0.3.1` `e06fede`; also carries `feat/hud-topbar-skillrow` = new HUD + rig batch). **Active task branch:** `feat/biome-blueprints` in worktree `.claude/worktrees/v04`. **Older:** `version/v0.3.1` (HUD branch not merged there yet), `version/v0.3`, `version/v0.2`.
 
 ## Now (in progress)
-- [x] **S1 grid per biome (GRID-R1..R8): merged into `version/v0.4` 2026-12-01 (owner device OK; branch also carries `feat/hud-topbar-skillrow`: new HUD + rig batch).** Headless QA in PLAYTEST 2026-12-01. Next: S2 blueprint system (spec BP-R1..R14). HUD Direction A WIP (main checkout, uncommitted) still to merge into v0.4 once committed.
-- [x] **Rig FPS (2026-12-01, `perf/rig-batch` from `feat/hud-topbar-skillrow`):** device profile on the owner's Redmi 12 (PLAYTEST 2026-12-01); all hazard rigs now draw through one `RigBatch` Extern (PERF-RIG-R1..R4): 22-25 rigs ~18 -> 32-40 fps, look unchanged. Next perf target: per-frame `Graphics` re-tessellation (snake jelly body, mango, HUD tiles ~37% CPU). Merge back into `feat/hud-topbar-skillrow` after owner OK.
-- [x] **Fence calm faces (2026-12-01, on `feat/hud-topbar-skillrow`):** blank fence cubes read as backs; every non-angry cube now shows look-left / look-right / sigh (ART-005 Q3 amended). Owner device check pending.
-- [x] **HUD-TOP + HUD-SKILL mockup parity & below-board swipe on `feat/hud-topbar-skillrow` (2026-12-01, committed):** aligned `HudTop`, `SkillRow`, `d3HudLayout` and `uiTokens` to the approved mockups (`hud-topbar-merge.html` variant g + `hud-skillrow-top.html`), enabled below-board swipe start with off-board trail skip (`HUD-SKILL-R4`), updated spec/GDD/CHANGELOG/DECISIONS; headless screenshots verified; full suite + typecheck green. Next: owner device check, then `--no-ff` merge into `version/v0.3.1`.
-- [x] **In-run HUD: merged top bar (HUD-TOP-R1..R13), design APPROVED 2026-11-30:** spec `docs/superpowers/specs/2026-11-30-hud-topbar-merge-design.md`, mockup `docs/design/mockups/d4/hud-topbar-merge.html` (agy Neon medium, variant g). Amendment HUD-SKILL-R1..R8 approved same day: skill row above the board, centre-out energy, double-tap halves (control change, owner OK); mockup `hud-skillrow-top.html`. Owner OK'd the skill-row mockup. Plan `docs/superpowers/plans/2026-11-30-hud-topbar-skillrow.md` (10 tasks) is implemented on `feat/hud-topbar-skillrow`, final-review fixes applied; awaiting owner device check.
-- [x] **Swipe pad + double-tap prototype (`?pad=1`)** built then reverted on owner request (2026-11-30); HUD restructure paused pending the design discussion above.
-- [x] **Rigby2D rock/fence hazards (2026-11-28..30, merged):** warn clip only (no procedural telegraph), fixed terrain idles live, hit `break_<side>` plays before Game Over (`deathHoldMs` 1800 ms, ANIM-HAZ-RIG-R1..R8). Rig cap lifted to 289 for an owner FPS check; `?debug=1` shows `fps · rigs`.
-- [x] **Rigby2D heads for all 5 skins (merged):** snake, ginger, tuxedo, pup, capy in gameplay + meta screens.
-- [ ] **Owner device checks pending:** pup/capy rigs, rock/fence clips on timed hazards, FPS with many rigs.
+- [ ] **S2 biome blueprints (BP-R1..R14), PAUSED 2026-12-02.** Plan `docs/superpowers/plans/2026-12-01-s2-biome-blueprints.md` (5 tasks); SDD ledger `.claude/worktrees/v04/.superpowers/sdd/2026-12-01-s2-biome-blueprints/progress.md` (git-ignored; read it to resume).
+  - Task 1 director switch (`director.enabled`, shipped false) — done, reviewed (`1085a56`).
+  - Task 2 blueprint format + design checks (`src/core/blueprint.ts`) — done, reviewed (`a4f000e`).
+  - Task 3 blueprints drive terrain + biome clear + placeholder content — implemented `69c1c3d`; review found director-on fuzz/bot crash (escape search was 17x17-only, ruling R4: search on the level grid). Fix is committed **unreviewed** as `4932e49` (wip). Bot/fuzz verification was stopped by the owner (ran ~50 min with bot + full fuzz in parallel).
+  - Resume: run `npx vitest run tests/core/fixedTerrainFuzz.test.ts --mode fuzz` and `tests/core/fairness/escape.test.ts` (one at a time), then scoped re-review of `69c1c3d..4932e49`, then Task 4 (ice/mud cells) and Task 5 (QA + docs), final review, owner device check, merge into `version/v0.4`.
+- [x] **S1 grid per biome (GRID-R1..R8): merged into `version/v0.4` 2026-12-01** (owner device OK). Spec `docs/superpowers/specs/2026-12-01-biome-blueprints-design.md` (approved; S1+S2).
+- [x] **Rig FPS (2026-12-01):** all hazard rigs draw through one `RigBatch` Extern (PERF-RIG-R1..R4); Redmi 12: 22-25 rigs ~18 -> 32-40 fps.
+- [ ] **HUD Direction A** (energy/steer, mockup `hud-energy-steer.html`) is uncommitted WIP in the main checkout on `feat/hud-topbar-skillrow`; once committed, merge that branch into `version/v0.3.1` and `version/v0.4`.
+- [ ] **Owner device checks pending:** pup/capy rigs, rock/fence clips on timed hazards.
 - [ ] **Untracked:** `docs/specs/art/ART-004-pup-animation-brief.md` (owner draft?) — not in `docs/README.md` yet.
 
 ## Next (ordered, max 5)
-1. HUD-TOP: owner device check of `feat/hud-topbar-skillrow` (double-tap feel, readability) → `--no-ff` merge into `version/v0.3.1`; then the dead-code trim chore branch.
-2. Reskin remaining hazard art (pop-up cubes, bomb; spike/ice/coconut per ART-005); capy extra clips.
-3. Optional D3 dead-code sweep (legacy Phaser menu widgets/tokens).
+1. Resume S2 (see above). Next session: use Sonnet for implementers/reviewers, Opus only for the final branch review; load the Notion skill `leading-multi-agent-work` first.
+2. S3: designed blueprints for biomes 1-3 (owner reviews on device). Then S4 dynamic families at fixed positions (spike, coconut, gate, bomb, maze, shrink), S5 biomes 4-6, S6 rig pose cache.
+3. Graphics re-tessellation perf (snake jelly body, HUD tiles ~37% CPU on Redmi 12).
 4. P4b (MEC-009 marbles, MEC-010 marble machine) — **blocked** on slot odds choice.
-5. P2 exit playtest verdict + overnight full fuzz → merge `version/v0.2` / `version/v0.3` into `dev`.
+5. P2 exit playtest verdict + overnight full fuzz → merge older version branches into `dev`.
 
 ## Blockers / open decisions
-- **HUD redesign:** owner approval needed for any input/control change (swipe zone, double-tap skills).
 - **P4b:** marble slot odds mockups `2 / WHEEL 15% / SKIN 5% / 5 / 2` vs GDD §8.2 `10 / 25 / Mystery / 25 / 10` (DECISIONS 2026-11-16).
-- **Batched owner questions:** provisional strings (P3, MEC-019, MEC-011), Shield normal-hit invulnerability, skill pills vs banner band position.
+- **Owner to confirm (S2 ruling R3):** a Shield-broken blueprint cell returns (warn) at the next level up; alternative: stay broken until the biome ends.
+- **Batched owner questions:** provisional strings (P3, MEC-019, MEC-011), Shield normal-hit invulnerability.
 
 ## Known issues / tech debt
-- Windows Vitest needs `--configLoader native --pool threads --maxWorkers 2` (`--maxWorkers 1` under load); full-suite load timeouts (fuzz/core) recur, pass in isolation. Do not run Chrome QA and fuzz/bot together.
+- Windows Vitest needs `--configLoader native --pool threads --maxWorkers 2`; full-suite load timeouts (fuzz/core) recur, pass in isolation. **Never run bot and fuzz (or Chrome QA) at the same time.**
 - `git checkout` / `git commit` / `npm install` need `BypassSandbox: true` on Windows; checkout may fail to write `.git/HEAD` (fix: `git symbolic-ref HEAD refs/heads/<branch>`).
-- Codex unavailable on the ChatGPT account (rejects gpt-6.1-sol / gpt-6-sol); agy or lead implement.
+- HUD debug "+1" tap does not level up in headless runs (pre-existing).
+- Stray file `D:\tmp_rv2.ts` from a subagent (owner to delete). Empty locked folders `.claude/worktrees/rig-batch`, `bp-spec` (delete after reboot).
+- Dev server for the owner's phone: `cd .claude/worktrees/v04 && npx vite --host --port 5181 --strictPort`.
 
 ## Last session summary
-- 2026-11-30 (c): HUD-TOP final whole-branch review fixes (second-finger double-tap while steering, bar message auto-shrink >= 14 px, cost chip inside the row, NEW text key, docs drift, DECISIONS rulings entry).
-- 2026-11-30 (b): STATUS refreshed; loaded Notion skill `leading-multi-agent-work`; owner proposed merging Level + mango bar; agy built mockup + evaluation; owner approved; spec HUD-TOP written (`docs/hud-topbar-merge` merged into `version/v0.3.1`).
-- 2026-11-30: rock/fence warn = rig clip only, fixed-terrain idle live, hit clip before Game Over (ANIM-HAZ-RIG-R8), debug FPS readout; HUD redesign brief written; `?pad=1` swipe-pad prototype merged then reverted (owner).
-- 2026-11-28: imported animation-lab rigs (pup, capy, ginger, tuxedo, rock, fence); GDD UI sections synced to D4 + Mystic UI.
-- 2026-11-25: Game Over Play again/Result fixes (GAMEOVER-R5); jelly body merged; `feat/d4-art-direction-reskin` merged --no-ff into `version/v0.3`.
+- 2026-12-01..02: device profile on Redmi 12 (adb + CDP) → rig batch (FPS fix, merged into the HUD branch); owner brainstorm → authored biome blueprints + grid per biome (spec approved); S1 executed with subagents (8 tasks + final review), HUD branch merged into the v0.4 line, S1 merged into `version/v0.4`; S2 Tasks 1-2 done, Task 3 paused in its fix round.
+- 2026-11-30 (c): HUD-TOP final whole-branch review fixes.
+- 2026-11-30 (b): loaded Notion skill `leading-multi-agent-work`; HUD-TOP spec written and approved.
