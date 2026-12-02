@@ -4,9 +4,8 @@ export const TOKENS = {
   text: { primary: '#5A3B3B', soft: '#8A6A6A', slate: '#3F4D5E' },
   green: { face: '#79D391', deep: '#4A9A63', line: '#3E7A52' },
   accent: { orange: '#F4A157', orangeDeep: '#DB8238', butter: '#F8D468', gold: '#FFC845' },
-  sky: { top: '#B3DEF3', bottom: '#9DD3EE', energy: '#3CC6DA' },
+  sky: { energy: '#3CC6DA' },
   snake: { body: '#6F93F5', belly: '#E4ECFF' },
-  shadow: { card: { y: 4, blur: 10, spread: -3, color: '#6E5046', alpha: 0.15 } },
   title: { strokePx: 9, shadowY: 6 },
   screen: { w: 390 },
   hud: {
@@ -14,12 +13,8 @@ export const TOKENS = {
     pauseScrimAlpha: 0.5, countScrimAlpha: 0.28,
     ring: '#3CC6DA', slowTint: '#8CC8F0', slowTintAlpha: 0.2, slowBoardAlpha: 0.22,
   },
-  menu: {
-    logoColors: ['#F79DBB', '#F8D468', '#8CC9F0', '#97DB9B', '#C6B0F5'],
-  },
   // D3-R1/R4 "Juicy" visual language (spec 2026-11-10-ui-d3-juicy-design.md §4). Mock px for shape numbers.
   d3: {
-    divider: '#C6DAEA', // D3-R19 Settings row divider
     results: { energyIcon: '#22B8E6', nextIcon: '#F5A400' }, // Results board colours of the bolt and the next-checkpoint flag
     bg: { stops: ['#7FD8FF', '#3FB2F2', '#1F86D8'], centerY: 0.38, rayAlpha: 0.13, dimRays: 0.5, rayDeg: 9,
       rayCenterY: 0.46, rx: 1.2, ry: 0.7, midStop: 0.45 },
@@ -56,7 +51,7 @@ export const TOKENS = {
       energy: { face: ['#8FF0FF', '#22B8E6', '#22B8E6'], line: '#0B5E7A', lip: '#0B5E7A', text: '#FFFFFF', outlined: true },
     },
     shape: { line: 3, lineBig: 4, lip: 4, lipSkill: 6, lipBig: 8, pressedLip: 1, glossTop: 0.55, glossBottom: 0.08, glossFrac: 0.36,
-      pressedGloss: 0.5, radiusBig: 28, radiusPanel: 22, selectedRing: 4, selectedLift: 2, iconStroke: 2.6 },
+      pressedGloss: 0.5, radiusBig: 28, radiusPanel: 22, iconStroke: 2.6 },
     snake: { body: '#6F7DFF', head: '#7F8CFF', belly: '#CFD6FF', stripe: '#FFFFFF', blush: '#FF8FB1', tongue: '#FF5A7A', eye: '#1C1447' },
     outline: { snake: '#2B2F9E', mango: '#8A4500', rock: '#4A5563', warn: '#C81E1E' },
     outlineStorm: { snake: '#7CF2D4', mango: '#FFF3C4', rock: '#E5EDF5', warn: '#FFD4D4' },

@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- chore: remove dead Phaser menu code left after the D4 DOM screens (8 flow modules, hero/ring specs, legacy widget and motion helpers, MENU metrics, unused tokens and their tests); no runtime change (DECISIONS 2026-12-02).
 - tune(hud): top-bar messages (skill unlocks, "incoming" hazard warnings, tips, level-up lines) stay up longer: `ui.topBar.msgMs` 1000 -> 1600 ms (owner 2026-12-02, MEC-003-R12).
 - feat(hud): implement owner-approved Direction A in-run HUD (`docs/design/mockups/d4/hud-energy-steer.html#dir-a`) — Unified Conduit Pill skill row (58×48 pods with `.webp` art, 20 px segmented centre-out conduit with visible 0-energy ticks, 62×30 anchored centre medallion, recessed locked sockets, countdown ring + gold `3s` timer), Stacked Motion Track steer hint above "Swipe to steer!" (Reduce Motion = static hand), Direction A top-bar polish (smooth gold fill gradient, crisp LV cap, pause/score inner lips), and complete removal of the skill unlock NEW tag (amends HUD-TOP-R10, HUD-TOP-R12, HUD-SKILL-R1..R7).
 - perf(art): all board rock/fence Rigby2D rigs now draw through one `RigBatch` Extern (detached skeletons, one Phaser pipeline clear/rebind per frame instead of one per rig); visuals unchanged. Redmi 12 (Helio G88): ~16 rigs 20-25 -> 45 fps, 22-25 rigs ~18 -> 32-40 fps (PERF-RIG-R1..R4, PLAYTEST 2026-12-01).

@@ -1,7 +1,6 @@
 // src/game/ui/skin/skinPaint.ts
 // D3-R5 Canvas2D painter for a SkinRecipe. The outline is the full shape in the line colour; the face is the same shape inset by the line width.
 import type { SkinRecipe } from './skinSpec';
-import type { RingRecipe } from './ringSpec';
 
 export interface Ctx2D {
   fillStyle: unknown;
@@ -39,8 +38,4 @@ export function paintSkin(ctx: Ctx2D, rc: SkinRecipe): void {
     shape(ctx, q.x, q.y, q.w, q.h, q.r, 0); ctx.fillStyle = gg; ctx.fill();
     ctx.restore();
   }
-}
-
-export function paintRing(ctx: Ctx2D, rc: RingRecipe): void {
-  ctx.clearRect(0, 0, rc.w, rc.h); shape(ctx, 0, 0, rc.w, rc.h, rc.r, 0); ctx.fillStyle = rc.color; ctx.fill();
 }

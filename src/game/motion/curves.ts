@@ -9,8 +9,6 @@ export const backOut = (t: number, s = 1.70158): number => { const x = clamp01(t
 export const staggerDelay = (index: number, stepMs: number, capMs: number): number => Math.min(capMs, Math.max(0, index) * stepMs);
 /** MOT-0-R5 integer count-up; exact `to` at t >= 1. */
 export const countUpValue = (from: number, to: number, t: number): number => t >= 1 ? to : Math.round(lerp(from, to, cubicOut(t)));
-/** MOT-0-R3 attention pulse scale: 1 +/- amp, one full period per periodMs. */
-export const pulseScale = (timeMs: number, periodMs: number, amp: number): number => 1 + amp * Math.sin(2 * Math.PI * timeMs / periodMs);
 /** MOT-3-R11 mango pop-in scale: `from` -> 1 with a back overshoot over `ms`; clamps before birth and after the end. */
 export const mangoGrow = (timeMs: number, bornAt: number, ms: number, s: number, from: number): number =>
   lerp(from, 1, backOut((timeMs - bornAt) / ms, s));

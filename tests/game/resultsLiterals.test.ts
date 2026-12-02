@@ -1,5 +1,4 @@
 import { expect, it } from 'vitest';
-import { MENU } from '../../src/game/ui/menuMetrics';
 import { TOKENS } from '../../src/game/uiTokens';
 
 // Vite raw import: no @types/node needed.
@@ -11,8 +10,7 @@ it('D3-R1 ResultsScene has no hex colour literal and no D2 token', () => {
 it('D3-R1 ResultsScene has no local numeric constants (metrics live in MENU.results)', () => {
   expect(src).not.toMatch(/^const [A-Z_]+ = \d+/m);
 });
-it('D3-R1 results metrics and colours exist', () => {
-  expect(MENU.results.nextChipClearW).toBe(84);
+it('D3-R1 results colours exist', () => {
   expect(TOKENS.d3.results.nextIcon).toBe('#F5A400');
   expect(TOKENS.d3.results.energyIcon).toBe(TOKENS.d3.tone.energy.face[1]);
 });

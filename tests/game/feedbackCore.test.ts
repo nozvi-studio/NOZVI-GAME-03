@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createMotion, type MotionTarget } from '../../src/game/motion/motionCore';
-import { createFeedback, runSlide } from '../../src/game/ui/feedbackCore';
+import { createFeedback } from '../../src/game/ui/feedbackCore';
 import { halfMotionCfg, type FeedbackKind } from '../../src/game/ui/feedbackModel';
 import { loadBalance } from '../support/balance';
 
@@ -85,13 +85,5 @@ describe('MOT-1 feedback core', () => {
   it('MOT-1-R7 destroy stops all feedback', () => {
     const { fb, adds } = make('pill'); fb.destroy(); fb.press(); fb.over(); fb.pop(); fb.reject();
     expect(adds.length).toBe(0);
-  });
-  it('MOT-1-R8 runSlide reports 0 first, advances by update deltas, ends at exactly 1 and then detaches', () => {
-    const ls: ((time: number, delta: number) => void)[] = [], ts: number[] = [];
-    const host = { events: { on: (_e: string, f: (a: number, b: number) => void) => { ls.push(f); }, off: (_e: string, f: (a: number, b: number) => void) => { ls.splice(ls.indexOf(f), 1); } } };
-    runSlide(host, 160, t => ts.push(t));
-    expect(ts).toEqual([0]); ls[0]!(0, 80); expect(ts[1]).toBe(0.5); ls[0]!(0, 200);
-    expect(ts[2]).toBe(1); expect(ls.length).toBe(0);
-    const cancel = runSlide(host, 160, () => {}); cancel(); expect(ls.length).toBe(0);
   });
 });
