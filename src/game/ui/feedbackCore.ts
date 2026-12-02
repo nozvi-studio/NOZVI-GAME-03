@@ -75,24 +75,3 @@ export function createFeedback(d: FeedbackDeps, visuals: readonly MotionTarget[]
     destroy() { dead = true; },
   };
 }
-
-export interface SlideHost {
-  events: { on(ev: string, fn: (time: number, delta: number) => void): unknown; off(ev: string, fn: (time: number, delta: number) => void): unknown };
-}
-/**
- * MOT-1-R8 update-driven 0..1 progress for the switch slide (the MOT-0 adapter has no progress tween).
- * Calls frame(0) at once, frame(t) per scene update, ends with exactly frame(1), then detaches. Returns a cancel function.
- */
-export function runSlide(host: SlideHost, ms: number, frame: (t: number) => void): () => void {
-  let elapsed = 0, done = false;
-  const stop = (): void => { if (done) return; done = true; host.events.off('update', step); };
-  const step = (_time: number, delta: number): void => {
-    elapsed += delta;
-    const t = Math.min(1, elapsed / ms);
-    frame(t);
-    if (t >= 1) stop();
-  };
-  host.events.on('update', step);
-  frame(0);
-  return stop;
-}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backOut, clamp01, countUpValue, cubicOut, lerp, mangoGrow, pulseScale, sineInOut, staggerDelay, turnTilt } from '../../src/game/motion/curves';
+import { backOut, clamp01, countUpValue, cubicOut, lerp, mangoGrow, sineInOut, staggerDelay, turnTilt } from '../../src/game/motion/curves';
 
 describe('MOT-0 curves', () => {
   it('MOT-0-R1 easings hit 0 at t=0 and 1 at t=1 and clamp outside', () => {
@@ -21,12 +21,6 @@ describe('MOT-0 curves', () => {
     for (let i = 1; i < v.length; i++) expect(v[i]!).toBeGreaterThanOrEqual(v[i - 1]!);
     expect(v.every(Number.isInteger)).toBe(true);
     expect(countUpValue(50, 10, 1)).toBe(10); expect(countUpValue(50, 10, 0)).toBe(50);
-  });
-  it('MOT-0-R3 pulseScale is 1 +/- amp with the exact period', () => {
-    expect(pulseScale(0, 900, 0.04)).toBeCloseTo(1, 10);
-    expect(pulseScale(225, 900, 0.04)).toBeCloseTo(1.04, 10);
-    expect(pulseScale(900, 900, 0.04)).toBeCloseTo(1, 10);
-    expect(lerp(2, 4, 0.5)).toBe(3); expect(clamp01(2)).toBe(1);
   });
 });
 

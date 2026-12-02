@@ -7,7 +7,7 @@ import { settingsScreen } from '../../src/game/dom/screens/settingsScreen';
 import type { LoopHooks } from '../../src/game/dom/uiBridge';
 import { createUiHost } from '../../src/game/dom/uiHost';
 import { SETTINGS_CLOSED } from '../../src/game/flow/settingsView';
-import { SettingsScene, slideFrom } from '../../src/game/scenes/SettingsScene';
+import { SettingsScene } from '../../src/game/scenes/SettingsScene';
 import { t } from '../../src/game/text';
 import { loadBalance } from '../support/balance';
 
@@ -50,9 +50,3 @@ it('P3b3-R7 / D4-P4-R2 a double Back tap on the overlay emits settings-closed an
   root.remove();
 });
 
-it('MOT-1-R8 slideFrom animates only switches whose value differs from the previous build', () => {
-  const prev = new Map<string, boolean>([['sound', true], ['haptics', false]]);
-  expect(slideFrom(prev, 'sound', true)).toBe(true);    // unchanged -> same start state (no slide)
-  expect(slideFrom(prev, 'haptics', true)).toBe(false); // changed -> starts from previous value
-  expect(slideFrom(prev, 'dpad', true)).toBe(true);     // first build -> no slide
-});

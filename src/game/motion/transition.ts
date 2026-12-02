@@ -3,12 +3,13 @@
 import type Phaser from 'phaser';
 import type { Balance } from '../../core';
 import { isMotionOff } from '../flow/debugFlag';
-import type { Dir, EntranceStep } from '../flow/entranceOrder';
 import { reduceMotion } from '../render/palette';
 import { TOKENS, toInt } from '../uiTokens';
 import type { Motion, MotionTarget } from './motionCore';
 import { motionFor } from './motion';
 
+export type Dir = 'left' | 'right' | 'up' | 'down';
+export interface EntranceStep { id: string; motion: 'pop' | 'slide' | 'fade'; from?: Dir | 'nav' }
 export type NavKind = 'forward' | 'back' | 'start' | 'quit';
 export interface TransitionPlan { fadeMs: number; slide: Dir | null; stagger: boolean; off: boolean }
 export interface GoHooks { before?(): void; after?(): void }
@@ -118,20 +119,4 @@ export function goTo(scene: Phaser.Scene, key: string, data: object | undefined,
 export function enter(scene: Phaser.Scene, steps: EntranceStep[], targets: EntranceTargets): number {
   const plan = transitionFor(scene).enter();
   return runEntrance(motionFor(scene), plan, steps, targets);
-}
-
-/**
- * MOT-2 (ruling 8) wrap the objects that `build()` adds to `parent` into one Container at `anchor`, children shifted by -anchor,
- * so popIn/slideIn act about the item's centre. Hit zones keep their names and final positions.
- */
-export function captureGroup(scene: Phaser.Scene, parent: Phaser.GameObjects.Container, anchor: { x: number; y: number }, build: () => void, name?: string): Phaser.GameObjects.Container {
-  const start = parent.length; build();
-  const kids = parent.list.slice(start) as unknown as (Phaser.GameObjects.GameObject & { x: number; y: number })[];
-  const group = scene.add.container(anchor.x, anchor.y);
-  parent.remove(kids);
-  for (const k of kids) { k.x -= anchor.x; k.y -= anchor.y; }
-  group.add(kids);
-  parent.add(group);
-  if (name) group.setName(name);
-  return group;
 }

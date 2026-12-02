@@ -2,6 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- chore: remove dead Phaser menu code left after the D4 DOM screens (8 flow modules, hero/ring specs, legacy widget and motion helpers, MENU metrics, unused tokens and their tests); no runtime change (DECISIONS 2026-12-02).
+- tune(hud): top-bar messages (skill unlocks, "incoming" hazard warnings, tips, level-up lines) stay up longer: `ui.topBar.msgMs` 1000 -> 1600 ms (owner 2026-12-02, MEC-003-R12).
 - docs: owner confirmed S2 ruling R3 (Shield-broken blueprint cells return at the next level up).
 fix(core): director override also drives rotten rocks and family intros (BP-R8); docs drift from the S2 final review.
 - fix(art): a fence that replaces a rock on the same cell at a biome change no longer reuses the pooled rock rig (`HazardRigLayer.slotFor` now recycles a wrong-kind rig; ANIM-HAZ-RIG-R6, found by agy QA on the live L5 -> L6 transition).

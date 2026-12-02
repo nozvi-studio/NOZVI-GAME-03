@@ -6,6 +6,7 @@
 - [x] **S2 biome blueprints (BP-R1..R14): merged into `version/v0.4` 2026-12-02** (owner device OK). Random director off (`director.enabled: false`); per-biome staged blueprints in `config/terrain.json` (placeholder content); ice/mud cells; Ruling R3 owner-confirmed (Shield-broken cells return at the next level up). Workers: Codex implement/review, agy Neon QA (found + verified the rig-pool kind fix), Opus final review. Follow-ups in DECISIONS: variant=0 and runtime ice ring when director/variants are turned on.
 - [x] **S1 grid per biome (GRID-R1..R8): merged into `version/v0.4` 2026-12-01** (owner device OK). Spec `docs/superpowers/specs/2026-12-01-biome-blueprints-design.md`.
 - [x] **HUD Direction A (2026-12-02):** merged `feat/hud-topbar-skillrow` into `version/v0.3.1` and `version/v0.4` (owner OK).
+- [x] **Bar message timing + dead-code trim (2026-12-02):** `ui.topBar.msgMs` 1000 -> 1600 ms (owner: messages too fast) and old Phaser menu code removed; merged via `version/v0.3.1` into `version/v0.4`. Follow-up: `hudText.runStartLines` is unused - check the MEC-003 §8 run-start challenge line still shows.
 - [x] **Rig FPS (2026-12-01):** all hazard rigs draw through one `RigBatch` Extern (PERF-RIG-R1..R4); Redmi 12: 22-25 rigs ~18 -> 32-40 fps.
 - [ ] **Owner device checks pending:** pup/capy rigs, rock/fence clips on timed hazards.
 - [ ] **Untracked:** `docs/specs/art/ART-004-pup-animation-brief.md`, `docs/design/image.png` in the main checkout (owner drafts?) — not in `docs/README.md` yet.
@@ -29,6 +30,7 @@
 - Dev server for the owner's phone (PowerShell 5.1 has no `&&`; two lines): `cd .claude\worktrees\v04` then `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-02 (b): bar messages 1000 -> 1600 ms; dead-code trim; `version/v0.3.1` merged into `version/v0.4`.
 - 2026-12-02: HUD Direction A committed and merged (v0.3.1 + v0.4); S2 resumed with workers (Codex: Task 3 re-review, Task 4, docs, review minors; agy Neon: QA found the rig-pool kind bug, re-check PASS; Opus final review READY); lead fixed the rig pool; owner device OK; S2 merged into `version/v0.4`; Ruling R3 confirmed.
 - 2026-12-01..02: device profile on Redmi 12 (adb + CDP) → rig batch (FPS fix, merged into the HUD branch); owner brainstorm → authored biome blueprints + grid per biome (spec approved); S1 executed with subagents (8 tasks + final review), HUD branch merged into the v0.4 line, S1 merged into `version/v0.4`; S2 Tasks 1-2 done, Task 3 paused in its fix round.
 - 2026-11-30 (c): HUD-TOP final whole-branch review fixes.

@@ -41,14 +41,6 @@ export function homeView(m: HomeModel, selected: number = m.defaultStart): HomeV
   };
 }
 
-/** @deprecated Retained only for frozen P1 QA suite compatibility. */
-export function stepCheckpoint(m: HomeModel, selected: number, dir: -1 | 1): number {
-  const list = sorted(m);
-  if (list.length === 0) return 1;
-  const i = Math.max(0, list.indexOf(selected));
-  return list[Math.min(list.length - 1, Math.max(0, i + dir))]!;
-}
-
 // D4-P3-R2 affordability dot on the Home Characters button (MEC-011).
 export function canAffordUnowned(m: SkinsModel): boolean {
   return m.skins.some(s => !s.owned && m.coins >= s.price);
