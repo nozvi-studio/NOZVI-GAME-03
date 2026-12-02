@@ -3,6 +3,7 @@
 **Updated:** 2026-12-02 **Milestone:** v0.4 authored biomes — S1 grid per biome + S2 biome blueprints merged into `version/v0.4` (owner device OK 2026-12-02); HUD Direction A merged into `version/v0.3.1` and `version/v0.4`. **Current version branch:** `version/v0.4` (worktree `.claude/worktrees/v04`). **Older:** `version/v0.3.1`, `version/v0.3`, `version/v0.2`.
 
 ## Now (in progress)
+- [x] **D-pad slide (DPAD-R1..R4, 2026-12-02):** bigger centred D-pad, slide between keys; owner device OK; merged into `version/v0.4`.
 - [x] **S2 biome blueprints (BP-R1..R14): merged into `version/v0.4` 2026-12-02** (owner device OK). Random director off (`director.enabled: false`); per-biome staged blueprints in `config/terrain.json` (placeholder content); ice/mud cells; Ruling R3 owner-confirmed (Shield-broken cells return at the next level up). Workers: Codex implement/review, agy Neon QA (found + verified the rig-pool kind fix), Opus final review. Follow-ups in DECISIONS: variant=0 and runtime ice ring when director/variants are turned on.
 - [x] **S1 grid per biome (GRID-R1..R8): merged into `version/v0.4` 2026-12-01** (owner device OK). Spec `docs/superpowers/specs/2026-12-01-biome-blueprints-design.md`.
 - [x] **HUD Direction A (2026-12-02):** merged `feat/hud-topbar-skillrow` into `version/v0.3.1` and `version/v0.4` (owner OK).
@@ -27,7 +28,7 @@
 - `git checkout` / `git commit` / `npm install` need `BypassSandbox: true` on Windows; checkout may fail to write `.git/HEAD` (fix: `git symbolic-ref HEAD refs/heads/<branch>`).
 - HUD debug "+1" tap does not level up in headless runs (pre-existing).
 - Stray file `D:\tmp_rv2.ts` from a subagent (owner to delete). Empty locked folders `.claude/worktrees/rig-batch`, `bp-spec` (delete after reboot).
-- Dev server for the owner's phone (PowerShell 5.1 has no `&&`; two lines): `cd .claude\worktrees\v04` then `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
+- Dev server for the owner's phone (the v04 worktree was removed 2026-12-02; `version/v0.4` is checked out in the main repo): `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
 - 2026-12-02 (b): bar messages 1000 -> 1600 ms; dead-code trim; `version/v0.3.1` merged into `version/v0.4`.
