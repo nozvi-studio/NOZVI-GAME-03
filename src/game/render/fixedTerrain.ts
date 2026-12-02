@@ -7,10 +7,12 @@ import type { TelegraphCtx } from './telegraph';
 
 type Graphics = Phaser.GameObjects.Graphics;
 
+// BP-R7 I/M cells draw through the ground tiles renderer in every state.
 export function drawFixedTerrain(g: Graphics, view: SimSnapshot['fixedTerrain'], cell: number, look: BoardLook, b: Balance, reduced: boolean, tel: TelegraphCtx, rigged = false): void {
   if (rigged) return; // ANIM-HAZ-RIG-R6 the Rigby2D HazardRigLayer draws every R/F cell, warn included
   const fences: { x: number; y: number; k: number }[] = [];
   for (const c of view.cells) {
+    if (c.kind === 'I' || c.kind === 'M') continue;
     if (c.state === 'warn') {
       drawWarn(g, c, cell, b.fixedTerrain.warnMs - c.leftMs, b.fixedTerrain.warnMs, look, 'hazard', false, reduced, tel.cfg);
       continue;

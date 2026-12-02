@@ -175,7 +175,9 @@ export class HazardRigLayer {
 
   private slotFor(key: string, kind: HazardRigKind): Slot | null {
     const have = this.pool.get(key);
-    if (have) return have;
+    if (have?.kind === kind) return have;
+    // ANIM-HAZ-RIG-R6 a cell key can change kind (rock -> fence at a biome change): recycle the wrong-kind rig.
+    if (have) { have.rig.setVisible(false); this.spare.push(have); this.pool.delete(key); }
     const i = this.spare.findIndex(s => s.kind === kind);
     let s: Slot | undefined = i >= 0 ? this.spare.splice(i, 1)[0] : undefined;
     if (!s) {

@@ -112,11 +112,29 @@ it('MEC-004-R18 timeline continues past a frozen-head hit at k=2 to an activatio
   } finally { __setFamiliesForTest(previous); }
 });
 
-it.each([[16, 17], [17, 16], [18, 18]])('MEC-004-R20 escape rejects unsupported board %i x %i', (cols, rows) => {
-  const b = loadBalance(j => { j.board = { cols, rows }; }), s = buildBoard({});
-  expect(() => escapeExists(b, s)).toThrow(/17.*17/);
+it.each([[16, 17], [17, 16], [11, 11]])('MEC-004-R20 search rejects a %i x %i timeline on the 17 x 17 level grid', (cols, rows) => {
+  const s = buildBoard({}), tl: Timeline = { cols, rows, tickMs: 100, steps: 0, lethal: [new Set()], ice: [new Set()] };
+  expect(() => searchTimeline(tl, s)).toThrow(/differs from the level grid 17 x 17/);
+});
+
+it.each([[0, 0], [-11, -11], [10.5, 10.5]])('MEC-004-R20 search rejects a non-positive or non-integer grid %d x %d', (cols, rows) => {
+  const s = buildBoard({}); s.board = { cols, rows };
   const tl: Timeline = { cols, rows, tickMs: 100, steps: 0, lethal: [new Set()], ice: [new Set()] };
-  expect(() => searchTimeline(tl, s)).toThrow(/17.*17/);
+  expect(() => searchTimeline(tl, s)).toThrow(/positive integer grid/);
+});
+
+it('MEC-004-R20 GRID-R2 escape search runs on an 11 x 11 level grid: open board escapes, a dead end at the 11-grid edge is trapped', () => {
+  const b = loadBalance(), small = { cols: 11, rows: 11 };
+  const open = buildBoard({ head: [5, 5], dir: [1, 0] }); open.board = { ...small };
+  expect(buildTimeline(b, open, 1)).toMatchObject(small);
+  expect(escapeExists(b, open)).toBe(true);
+  // a 1-wide corridor running right into the east edge of the 11 grid (x 10 is the last column)
+  const walls: [number, number][] = [];
+  for (let x = 8; x <= 10; x++) walls.push([x, 4], [x, 6]);
+  const trapped = () => buildBoard({ head: [8, 5], body: [[7, 5], [6, 5], [5, 5]], dir: [1, 0], walls });
+  const t11 = trapped(); t11.board = { ...small };
+  expect(escapeExists(b, t11)).toBe(false);
+  expect(escapeExists(b, trapped())).toBe(true); // the same corridor opens onto x 11.. on the 17 grid
 });
 
 it.each([[0, 0], [1, 1], [2, 0]])('MEC-004-R18 search rejects non-unit direction (%i,%i)', (x, y) => {

@@ -17,7 +17,7 @@ A level up should not stop the game. The snake keeps moving, the board keeps its
    The tick is multiplied by `curFactor = 1 + (factor - 1) * leftMs / easeMs`, which falls linearly to 1 in sim time. A level up during an active slowdown restarts it with the new tier.
 3. **Slow-mo:** effective multiplier = `max(slowmoActive ? skills.slowmo.tickFactor : 1, curFactor)`. No stacking. MEC-006-R17 is amended.
 4. **Speed ramp (MEC-008):** the multiplier applies to the base tick (`rampTick` or level tick), whichever MEC-008 gives.
-5. **Old temporary obstacles stay.** No level-up crumble. Each hazard, terrain piece, snip wall and rubble ends by its own lifetime rules. Rotten rocks keep their MEC-002-R7 lifetime (owner 2026-11-04). Hazards of a family disabled in the new level keep working until they end.
+5. **Old temporary obstacles stay.** This holds for random hazards when the director is on; blueprints follow BP-R5/R6 in the [biome blueprints spec](2026-12-01-biome-blueprints-design.md). No level-up crumble. Each hazard, terrain piece, snip wall and rubble ends by its own lifetime rules. Rotten rocks keep their MEC-002-R7 lifetime (owner 2026-11-04). Hazards of a family disabled in the new level keep working until they end.
 6. **Director:** on level up, the director switches to the new level's formulas. Its first-spawn timer (`firstSpawnMs`) starts when the slowdown ends, or immediately for levels with no slowdown.
 7. **Mango:** the current mango stays. New mangoes spawn by normal rules. The "reserved crumbling cells" rule is removed.
 8. **Skills:** can be cast at any time. The `busy` rejection during level up is removed.

@@ -104,9 +104,11 @@ export function timedHazardPoses(hazards: readonly HazardView[], b: Balance): Ha
 }
 
 /** ANIM-HAZ-RIG-R6 MEC-019 fixed terrain: rig warn clip, idle looped from sim time `nowMs` with a per-cell phase (owner 2026-11-30), crumble. */
+// BP-R7 only R/F cells produce rig poses; I/M use the tiles renderer.
 export function fixedTerrainPoses(cells: readonly FixedTerrainCell[], b: Balance, nowMs: number): HazardRigPose[] {
   const out: HazardRigPose[] = [];
   for (const c of cells) {
+    if (c.kind !== 'R' && c.kind !== 'F') continue;
     const kind: HazardRigKind = c.kind === 'R' ? 'rock' : 'fence', key = `f:${c.x},${c.y}`, face: FenceFace | null = kind === 'fence' ? calmFenceFace(c.x, c.y) : null;
     if (c.state === 'warn') {
       const ms = Math.max(0, b.fixedTerrain.warnMs - c.leftMs);

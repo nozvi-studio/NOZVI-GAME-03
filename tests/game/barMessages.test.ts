@@ -6,7 +6,7 @@ import { loadBalance } from '../support/balance';
 
 const b = loadBalance();
 const worst = { n: 30, level: 30, cost: 80, skill: 'Mango Rain', name: '' };
-const terrainNames: string[] = (terrain as { templates: { name: string }[] }).templates.map(x => x.name);
+const terrainNames: string[] = terrain.blueprints.map(x => x.name); // BP-R1 one name per biome blueprint
 
 it('HUD-TOP-R8 every bar string fits BAR_TEXT_MAX characters in the worst case, no ellipsis', () => {
   const keys = Object.keys(TEXT_TABLE).filter(k => k.startsWith('bar.'));

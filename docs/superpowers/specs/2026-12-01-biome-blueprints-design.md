@@ -1,6 +1,6 @@
 # Biome blueprints and growing grid — design (S1 + S2)
 
-- Status: **Draft — awaiting owner review** (decisions below were approved by the owner in chat on 2026-12-01).
+- Status: **Implemented (pending owner device check)** (decisions below were approved by the owner in chat on 2026-12-01).
 - Version branch: `version/v0.4` (from `version/v0.3.1` at `e06fede`).
 - Rule IDs: `GRID-R1..R8` (grid per biome, S1), `BP-R1..R14` (biome blueprints, S2).
 - Amends: GDD §5.1-§5.4, MEC-003 (board size, director off), MEC-004 (director switch), MEC-019 (templates become blueprints), level-up flow B item 5 (see §7). Related: MEC-001, MEC-002, MEC-006, MEC-012, MEC-018, ART-005 §11, PERF-RIG-R1..R4.
@@ -36,8 +36,8 @@
   .. .. R1 R1 R1 R1 .. .. .. .. ..
   .. .. .. .. .. .. R3 R3 R3 .. ..
   ```
-- **BP-R2 Parse.** `parseBlueprints(json, b)` (pure, `src/core/fixedTerrain.ts`) returns `{ blueprints: Blueprint[] }`, `Blueprint = { biome, name, size, tiles: {x, y, kind, stage}[] }`, attached as `balance.terrainSet` like today. It rejects: a missing or duplicate biome, a size different from GRID-R1, a bad row length, an unknown kind, a stage outside 1-5, and any BP-R10..R14 failure (message names biome, level and cell).
-- **BP-R3 Layout of a level.** `layoutFor(set, b, level)` = the tiles of `biome(level)`'s blueprint with `stage ≤ levelInBiome(level)` (`levelInBiome` = 1..5). No variants: MEC-019-R2 mirroring is off (`fixedTerrain.variants: false`; `true` restores the seed-picked mirror for every biome).
+- **BP-R2 Parse.** `parseBlueprints(json, b)` (pure, `src/core/blueprint.ts`) returns `{ blueprints: Blueprint[] }`, `Blueprint = { biome, name, size, tiles: {x, y, kind, stage}[] }`, attached as `balance.terrainSet` like today. It rejects: a missing or duplicate biome, a size different from GRID-R1, a bad row length, an unknown kind, a stage outside 1-5, and any BP-R10..R14 failure (message names biome, level and cell).
+- **BP-R3 Layout of a level.** `blueprintLayout(set, b, level, seed)` = the tiles of `biome(level)`'s blueprint with `stage ≤ levelInBiome(level)` (`levelInBiome` = 1..5). No variants: MEC-019-R2 mirroring is off (`fixedTerrain.variants: false`; `true` restores the seed-picked mirror for every biome).
 
 ### 4.2 Flow
 - **BP-R4 Start of a run.** As MEC-019-R3: the start level's layout is on the board, all cells `solid` (or active tiles for `I`/`M`), before the first step. A start in the middle of a biome therefore shows every earlier stage at once.
@@ -52,13 +52,13 @@
 - **BP-R11 No narrow corridor.** MEC-019-R11 for every level's layout (each free cell is in a fully free 2 x 2 block).
 - **BP-R12 Start area.** MEC-019-R12 for every level's layout (start cells + `fixedTerrain.startAhead` cells ahead are free and not `I`/`M`).
 - **BP-R13 Outer ring free.** MEC-019-R15 on each grid (no tile on the outer ring).
-- **BP-R14 Budgets.** Per level: solid cells ≤ `fixedTerrain.maxFractionByBiome[biome−1]` × cells (shipped `[0.12, 0.15, 0.15, 0.18, 0.18, 0.20]`, tunable); rigged cells (`R` + `F`) ≤ `fixedTerrain.maxRigs` (shipped 40, from the device profile). The first level of biome 1 keeps `fixedTerrain.firstMaxCells` (5).
+- **BP-R14 Budgets.** Per level: solid cells ≤ `fixedTerrain.maxFractionByBiome[biome−1]` × cells (shipped `[0.12, 0.15, 0.15, 0.18, 0.18, 0.20]`, tunable); rigged cells (`R` + `F`) ≤ `fixedTerrain.maxRigs` (shipped 40, from the device profile). The first level of biome 1 keeps `fixedTerrain.firstMaxCells` (5), counting every kind (R/F/I/M).
 
 ## 5. Content in S2
 S2 ships the format with **placeholder blueprints**: each biome's current segment-2 template, resized to the new grid and staged 1-5 by the lead, so every biome is playable and every check runs. The designed blueprints for biomes 1-3 are S3 (owner reviews them on device); biomes 4-6 are S5.
 
 ## 6. Testing
-- Unit (core): `boardSize`, `levelInBiome`, `parseBlueprints` errors (one test per rejection), `layoutFor` stage filter, BP-R5 diff has no crumble inside a biome, BP-R6 clear + resize order, GRID-R5 coordinate shift of every state field (property test over random states), BP-R8 director off = no spawns over long seeded runs, director on = today's snapshots (existing determinism hashes unchanged).
+- Unit (core): `boardSize`, `levelInBiome`, `parseBlueprints` errors (one test per rejection), `blueprintLayout` stage filter, BP-R5 diff has no crumble inside a biome, BP-R6 clear + resize order, GRID-R5 coordinate shift of every state field (property test over random states), BP-R8 director off = no spawns over long seeded runs, director on = today's snapshots (existing determinism hashes unchanged).
 - Content guard: one test iterates levels 1-30 and asserts BP-R10..R14 (names the failing level and cell).
 - Existing suites: fuzz/bot runs with `director.enabled` true and false; `tests/core/fixedTerrain*.test.ts` move to the new API.
 - Game layer: cell px from the snapshot, rig scale per grid, resize tween (Reduce Motion snap); headless screenshots of L1, L6, L11, L16, L21, L26 (one per grid size).

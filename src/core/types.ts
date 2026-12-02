@@ -8,7 +8,10 @@ import type { MoverState } from './hazards/blocks/mover';
 import type { SpikeGroup } from './hazards/spike';
 import type { GateInstance } from './hazards/gate';
 import type { BombInstance } from './hazards/bomb';
-import type { TerrainKind, Variant } from './fixedTerrain';
+import type { BlueprintKind, Mirror } from './blueprint';
+
+// BP-R7 fixed terrain includes blueprint ground tiles as well as rock and fence.
+export type TerrainKind = BlueprintKind;
 
 export type Step = -1 | 0 | 1;
 export interface Dir { x: Step; y: Step }
@@ -48,7 +51,7 @@ export interface RottenRock { family: 'rottenRock'; x: number; y: number; state:
 export interface SnipWall { family: 'snipWall'; cells: Cell[]; state: 'solid' | 'crumble'; leftMs: number }
 /** MEC-019 one fixed terrain cell; leftMs counts the warn or crumble time down (0 while solid or waiting). */
 export interface FixedTerrainCell { x: number; y: number; kind: TerrainKind; state: 'warn' | 'solid' | 'crumble'; leftMs: number }
-export interface FixedTerrainState { templateId: string | null; variant: Variant; cells: FixedTerrainCell[] }
+export interface FixedTerrainState { templateId: string | null; variant: Mirror; cells: FixedTerrainCell[] }
 export type HazardInstance = TimedHazard | TerrainHazard | RottenRock | SnipWall;
 export interface RainState { castId: number; leftMs: number; elapsedMs: number; drops: number; dropped: number }
 export interface RainMango { x: number; y: number; ageMs: number; castId: number }
@@ -81,7 +84,7 @@ export type SimEvent =
   | { type: 'shrunk'; from: number; to: number; removed: Cell[] }
   | { type: 'boardResized'; cols: number; rows: number; offset: number }
   | { type: 'levelUp'; level: number; biome: number; challenge: boolean; biomeChanged: boolean; unlocked?: IntroKey; clearedLevelTimeMs: number }
-  | { type: 'terrainChanged'; templateId: string; name: string; variant: number; newTemplate: boolean }
+  | { type: 'terrainChanged'; templateId: string; name: string; variant: number; newTemplate: boolean; cleared?: boolean }
   | { type: 'runWon'; score: number; timeMs: number }
   | { type: 'landed'; hazardType: TimedKey }
   | { type: 'dust'; x: number; y: number }
@@ -249,6 +252,7 @@ export interface SpawnCtx {
 /** Per-call view for one 1 ms update; never stored in SimState. */
 export interface StepCtx {
   readonly balance: Balance;
+  readonly directorEnabled?: boolean;
   snakeOn(x: number, y: number): boolean;
   emit(e: SimEvent): void;
 }

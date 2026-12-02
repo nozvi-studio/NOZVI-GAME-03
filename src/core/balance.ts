@@ -1,7 +1,7 @@
 // src/core/balance.ts — Balance type + parseBalance (design §6). GDD-7
 import type { HazardFamily, LevelRow } from './types';
 import { DEFAULT_FAMILIES } from './hazards/registry';
-import type { TerrainSet } from './fixedTerrain';
+import type { BlueprintSet } from './blueprint';
 
 export type Pair = [number, number];
 export type RockShapeKey = 'single' | 'lineH' | 'lineV' | 'corner' | 'block';
@@ -119,12 +119,15 @@ export interface Balance {
     waveLenRand: number; waveWidth: number; waveDelayMs: number; checkerSize: number; maxActive: number;
 
   };
-  fixedTerrain: { warnMs: number; maxFraction: number; firstMaxCells: number; startAhead: number; firstSegmentLevels: number; minFreeLanes: number };
-  /** MEC-019 parsed templates; absent = no fixed terrain (attached by withTerrain). */
-  terrainSet?: TerrainSet;
+  fixedTerrain: { warnMs: number; firstMaxCells: number; startAhead: number;
+    /** BP-R3 true = seed-picked mirror per biome; BP-R14 solid budget per biome (fraction of cells) and rigged-cell cap. */
+    variants: boolean; maxFractionByBiome: number[]; maxRigs: number };
+  /** BP-R2 parsed biome blueprints; absent = no fixed terrain (attached by withTerrain). */
+  terrainSet?: BlueprintSet;
   director: {
     firstSpawnMs: number; intervalBaseMs: number; intervalPerLevelMs: number; intervalMinMs: number;
     capBase: number; capPerLevels: number; capMax: number; challengeIntervalFactor: number; challengeCapBonus: number;
+    /** BP-R8 random director master switch (off in the shipped balance). */ enabled: boolean;
   };
   energy: { max: number; orbGain: number; goldenGain: number; orbSpawnIntervalMs: number; orbMax: number; orbLifeMs: number; orbBlinkMs: number; orbFromLevel: number };
   skills: {
@@ -317,10 +320,11 @@ const SPEC: Spec = {
     waveLenRand: 'int+', waveWidth: 'int+', waveDelayMs: 'int0', checkerSize: 'int+', maxActive: 'int+',
 
   },
-  fixedTerrain: { warnMs: 'int+', maxFraction: 'prob', firstMaxCells: 'int+', startAhead: 'int+', firstSegmentLevels: 'int+', minFreeLanes: 'int0' },
+  fixedTerrain: { warnMs: 'int+', firstMaxCells: 'int+', startAhead: 'int+',
+    variants: 'bool', maxFractionByBiome: listOf('prob'), maxRigs: 'int+' },
   director: {
     firstSpawnMs: 'int+', intervalBaseMs: 'int+', intervalPerLevelMs: 'int0', intervalMinMs: 'int+', capBase: 'int0',
-    capPerLevels: 'int+', capMax: 'int+', challengeIntervalFactor: 'num+', challengeCapBonus: 'int0',
+    capPerLevels: 'int+', capMax: 'int+', challengeIntervalFactor: 'num+', challengeCapBonus: 'int0', enabled: 'bool',
   },
   energy: { max: 'int+', orbGain: 'int+', goldenGain: 'int+', orbSpawnIntervalMs: 'int+', orbMax: 'int+', orbLifeMs: 'int+', orbBlinkMs: 'int+', orbFromLevel: 'int+' },
   skills: {
@@ -453,7 +457,9 @@ export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[]
   if (b.mango.rotMinMs > b.mango.rotBaseMs) fail('mango.rotMinMs', 'must be ≤ mango.rotBaseMs');
   if (b.terrain.upMs + b.terrain.warnMs >= b.terrain.periodMs) fail('terrain.periodMs', 'must be > upMs + warnMs');
   if (b.skills.shield.terrainBreach.w % 2 === 0) fail('skills.shield.terrainBreach.w', 'must be odd');
-  if (b.fixedTerrain.firstSegmentLevels >= b.level.perBiome) fail('fixedTerrain.firstSegmentLevels', 'must be < level.perBiome');
+  // BP-R14 one solid budget per biome
+  if (b.fixedTerrain.maxFractionByBiome.length !== Math.ceil(b.level.maxLevel / b.level.perBiome))
+    fail('fixedTerrain.maxFractionByBiome', 'must list one fraction per biome');
   if (b.fixedTerrain.warnMs < b.fairness.minWarnMs) fail('fixedTerrain.warnMs', 'must be >= fairness.minWarnMs');
   // MEC-004-R13 warning time uses the L1 base tick, independent of slow effects.
   const minWarnMs = Math.max(b.fairness.minWarnMs, b.fairness.minWarnTicks * b.speed.startMs);

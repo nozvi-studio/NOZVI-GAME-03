@@ -22,6 +22,12 @@ function hz(over: Partial<HazardView>): HazardView {
 }
 
 describe('ANIM-HAZ-RIG hazard rig model', () => {
+  it('BP-R7 ANIM-HAZ-RIG fixedTerrainPoses ignores I/M cells', () => {
+    const cells = (['I', 'M'] as const).flatMap(kind => (['warn', 'solid', 'crumble'] as const)
+      .map((state, x) => ({ x, y: 2, kind, state, leftMs: 100 })));
+    expect(fixedTerrainPoses(cells, b, 2500)).toEqual([]);
+  });
+
   it('ANIM-HAZ-RIG-R1 registry maps rock and fence to rig/<kind> assets', () => {
     expect(HAZARD_RIG_REGISTRY.rock).toEqual({ kind: 'rock', key: 'rig/rock', skeleton: 'rigs/rock/rock.json', atlas: 'rigs/rock/rock.atlas' });
     expect(HAZARD_RIG_REGISTRY.fence.key).toBe('rig/fence');

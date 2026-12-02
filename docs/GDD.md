@@ -90,8 +90,8 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 - **Quota:** mangoes needed to clear level *n* (1-based) = `4 + floor((n − 1) / 3)` → L1 = 4, L30 = 13; 255 mangoes for a full clear.
 - **Speed:** tick = `140 ms − 2 ms × (n − 1)` → L1 = 140 ms, L30 = 82 ms. (Replaces the prototype's 10-level curve whose minimum was never reached.)
 - **Length reset on level up (owner decision A):** when the bar fills, the snake shrinks to its start length (4 segments) keeping head position and direction; growth restarts from there. Golden mangoes still grow +1.
-- **Level up (no freeze):** the snake keeps moving and existing obstacles stay until they end by their own lifetime; from the higher levels a short slowdown eases back to the new speed (owner 2026-11-04). Exact rules → MEC-003-R7..R9 and R22.
-- **Director:** spawn interval `max(1.6 s, 5 s − 0.12 s × n)`; small-hazard cap `min(10, 2 + floor(n / 3))`. Challenge levels: interval × 0.8, cap +2.
+- **Level up (no freeze):** the snake keeps moving and random hazards keep their own lifetimes when the director is on; blueprints follow BP-R5/R6; from the higher levels a short slowdown eases back to the new speed (owner 2026-11-04). Exact rules → MEC-003-R7..R9 and R22.
+- **Obstacles:** authored biome blueprints build up and clear per biome; the random director ships off (`director.enabled: false`). When enabled: spawn interval `max(1.6 s, 5 s − 0.12 s × n)`; small-hazard cap `min(10, 2 + floor(n / 3))`; challenge interval × 0.8, cap +2. Exact placement and switch rules: [BP-R1..R14](superpowers/specs/2026-12-01-biome-blueprints-design.md).
 
 ### 5.3 Fairness rules (apply to every obstacle family, MEC-004)
 1. Every obstacle shows a warning (color + blink + icon) before it becomes solid; warn time ≥ 0.9 s and ≥ 4 ticks at the base tick (`speed.startMs`; owner 2026-11-04 — slow effects such as mud or Slow-mo only add margin).
@@ -101,6 +101,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 5. A new family is introduced alone (no other new family in the same level) with a bar message the first time.
 
 ### 5.4 Obstacle catalogue
+The catalogue retains director-on behavior. With the director off, S2 uses only blueprint R/F/I/M; dynamic families at fixed positions follow in S4. See [BP-R7/R8](superpowers/specs/2026-12-01-biome-blueprints-design.md).
 | Family | Behavior | Tests the player's… | Biome | Prototype? |
 |---|---|---|---|---|
 | Pebbles & rocks | Warn → land → solid → crumble after a while | Pathing | 1+ | Yes |
@@ -118,7 +119,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 | Hedge mazes | Large maze grows from warned cells | Pathing under pressure | 6 | Yes |
 | Shrinking board | Border closes in by one ring for a few seconds, then reopens | Space pressure | 6 | No |
 
-Fixed terrain (all biomes): each biome has two hand-drawn rock and fence maps that stay fixed for 2-3 levels and change with a warn and crumble at a level up; see `docs/specs/mechanics/MEC-019-terrain.md`.
+Fixed terrain (all biomes): one staged blueprint per biome, with placeholder content in S2; see [MEC-019](specs/mechanics/MEC-019-terrain.md) and [BP-R1..R14](superpowers/specs/2026-12-01-biome-blueprints-design.md).
 
 **Never use:** reversed controls, wind that pushes the snake, fog that hides the board, unwarned instant hazards. They take control away and make deaths feel unfair.
 
@@ -297,6 +298,7 @@ Big phases; each phase gets **one spec set + one plan** (Superpowers `brainstorm
 - The current `prototype/mango-snake-hard.html` remains as a reference until P0 reaches parity, then it is frozen.
 
 ## Parking lot (ideas not in scope)
+- Random director families, patrol NPCs (cat/chicken), mango-thief bird and rotten-mango rocks are parked while `director.enabled` is false (BP-R8); dynamic blueprint placement is S4.
 - **Owner wants (2026-11-07), after core gameplay + UI are done:** leaderboard and play streak (daily streak) as the reason to come back (§8). Not scheduled; needs brainstorming + a GDD change when picked up.
 - Wrap zones (MEC-005), teleport portals, one-way arrow tiles, rival AI snake competing for mangoes, fake mango with a learnable tell, banana peel, lawnmower sweep.
 - Endless mode after L30, daily seeded run, online leaderboard, seasonal skin sets, voiced death lines, Vietnamese localization.

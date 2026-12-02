@@ -7,7 +7,7 @@ import type { InternalOptions } from './simInternal';
 import { stepHazards } from './hazards/registry';
 import { tileAt } from './hazards/queries';
 import { applyHeadHit } from './hazards/collision';
-import { biome, isChallenge, needFor, levelTickMs } from './level';
+import { biome, directorOn, isChallenge, needFor, levelTickMs } from './level';
 import { orbTick } from './energy';
 import { invulnTick } from './invuln';
 import { effectiveTick, SKILLS, skillTimers, slotCount, unlockedSkills, useSkill } from './skills';
@@ -70,11 +70,11 @@ export function initialState(b: Balance, seed: number, options: SimOptions = {})
 function stepMs(s: SimState, b: Balance, rng: Rng, internal: InternalOptions): void {
   s.timeMs += 1;
   const ignoreOutcomes = internal.freezeSnake && internal.ignoreOutcomes;
-  const ctx: StepCtx & HitCtx = { balance: b, snakeOn: (x, y) => snakeOn(s, x, y), emit: e => { s.events.push(e); },
+  const ctx: StepCtx & HitCtx = { balance: b, directorEnabled: directorOn(b, internal), snakeOn: (x, y) => snakeOn(s, x, y), emit: e => { s.events.push(e); },
     hitHead: (f, x, y, kind, dir) => { if (!ignoreOutcomes) applyHeadHit(s, ctx, f, x, y, kind, dir); },
   };
   s.levelTimeMs += 1;
-  if (internal.directorEnabled !== false) {
+  if (directorOn(b, internal)) {
     updateDirector(s, b, rng, internal.observer ? { ...spawnCtx(s, b), observer: internal.observer } : undefined);
   }
   stepHazards(s, ctx);
@@ -95,20 +95,25 @@ function stepMs(s: SimState, b: Balance, rng: Rng, internal: InternalOptions): v
   s.acc += 1;
   if (s.acc >= s.tickMs) {
     s.acc -= s.tickMs;
-    if (!internal.freezeSnake) stepSnake(s, b, rng);
+    if (!internal.freezeSnake) stepSnake(s, b, rng, directorOn(b, internal));
   }
 }
 
+// BP-R7 blueprint ground tiles append patch views with negative ids to the MEC-012 tiles.
 function snapshotOf(s: SimState, b: Balance): SimSnapshot {
   // MEC-004-R17 projects only snapshot-owned data: per-ms fuzz must not clone pending events/internal state.
   return {
     board: { ...s.board },
     families: { coconut: coconutSnapshot(s), gate: gateSnapshot(s, b), spike: spikeSnapshot(s, b), npc: npcSnapshot(s), bird: birdSnapshot(s, b), bomb: bombSnapshot(s), shrink: shrinkSnapshot(s, b) },
     // MEC-012-R2 snapshot-owned tile views retain the optional ice exit ring.
-    tiles: (['mud', 'ice'] as const).flatMap(family => s.families[family].patches.map(p => ({ family, id: p.id, state: p.state,
+    tiles: [...(['mud', 'ice'] as const).flatMap(family => s.families[family].patches.map(p => ({ family, id: p.id, state: p.state,
       leftMs: Math.max(0, (p.state === 'warn' ? p.warnMs : p.state === 'active' ? p.lifeMs : b.hazard.crumbleMs) - p.t),
       cells: p.cells.map(c => ({ ...c })), ...(p.ring ? { ring: p.ring.map(c => ({ ...c })) } : {}),
-    }))), headTile: tileAt(s, s.snake[0]!.x, s.snake[0]!.y),
+    }))), ...s.families.fixedTerrain.cells.flatMap((c, index) => c.kind === 'I' || c.kind === 'M' ? [{
+      family: c.kind === 'I' ? 'ice' as const : 'mud' as const, id: -(index + 1),
+      state: c.state === 'solid' ? 'active' as const : c.state === 'crumble' ? 'fade' as const : 'warn' as const,
+      leftMs: c.leftMs, cells: [{ x: c.x, y: c.y, on: c.state === 'solid' }],
+    }] : [])], headTile: tileAt(s, s.snake[0]!.x, s.snake[0]!.y),
     skills: s.loadout.map((id, slot) => ({ slot: slot as 0 | 1, id, cost: id === null ? 0 : b.skills[id].cost,
       affordable: id !== null && s.energy >= b.skills[id].cost,
       active: id !== null && SKILLS[id].active(s), leftMs: id === null ? 0 : SKILLS[id].leftMs(s) })),
@@ -160,7 +165,7 @@ function wrap(b: Balance, s: SimState, internal: InternalOptions = {}): Sim {
     debugSkipTo: level => { // MEC-003-R21 one normal level-up chain into `level`; intermediate levels are not replayed
       if (s.status !== 'playing' || !Number.isInteger(level) || level <= s.level || level > b.level.maxLevel) return false;
       s.level = level - 1; s.progress = needFor(b, s.level);
-      startLevelUp(s, b, { balance: b, snakeOn: (x, y) => snakeOn(s, x, y), emit: e => { s.events.push(e); } });
+      startLevelUp(s, b, { balance: b, directorEnabled: directorOn(b, internal), snakeOn: (x, y) => snakeOn(s, x, y), emit: e => { s.events.push(e); } });
       return true;
     },
     clone: () => restoreSim(b, s, internal),

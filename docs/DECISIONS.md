@@ -794,3 +794,13 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Decision (owner picked option A, "optimise rigs first"):** hazard rigs are detached `RigbySkeleton`s (not on the display/update list; `HazardRigLayer.sync` already drives their pose) drawn by one `RigBatch` Extern in `src/game/art/rigBatch.ts`. Each rig's translate/rotate/scale/flip is applied to its vertices on the CPU so all rigs share one projection; rigs draw top row first. Local patch to the vendored `rigby2d-phaser-0.5.1.mjs`: `rigbyPhaser()` also returns `RigbySkeleton` and `internals` (`Renderer`, `drawSkeleton`, `atlasTextures`, `saveGl`, `restoreGl`); re-apply it if the runtime is upgraded.
 - **Result:** visuals identical (headless screenshots); Redmi 12 ~16 rigs 20-25 -> 45 fps, 22-25 rigs -> 32-40 fps. Snake-head and meta rigs stay single Externs (one each).
 - **Rejected for now:** baking rigs to sprite sheets (bigger win, changes the look; needs owner art approval), lowering `maxLive` (hides the problem). Next hotspot is per-frame `Graphics` re-tessellation (snake jelly body ~3000 commands, mango, HUD tiles: ~37% CPU).
+
+## 2026-12-02 - S2 biome blueprints lead rulings
+- Source: [BP-R1..R14](superpowers/specs/2026-12-01-biome-blueprints-design.md); shipped S2 Tasks 1-4.
+- Ice ring design check: MEC-012-R7 is checked on every staged blueprint layout. Ice is a runtime BFS wall but free for BP-R10 connectivity; mud never is a wall.
+- Test fixture `loadBalance` forces the director on for legacy suites (a patch can override it) and keeps their fixed grid. `loadGameBalance` also defaults the director on, but preserves per-biome grids and attaches blueprints.
+- Placeholder content was converted from old templates by `tools/blueprints/convert.mjs`, with hand edits; the converter expects the old schema and is not re-runnable against shipped config. Designed content comes in S3 (biomes 1-3), then S5 (4-6).
+- Ruling R4: escape search is generalised to the level grid (cols x rows), with matching timeline dimensions, instead of a fixed 17 x 17.
+- Ruling R3 (owner-confirmed 2026-12-02): Shield-broken blueprint cells return as warnings at the next level up, because every in-biome level up compares the live layout against the staged blueprint (MEC-019-R4, BP-R5).
+- `FixedTerrainState.variant` / `terrainChanged.variant` stay 0 because `fixedTerrain.variants` ships false; wire the mirror through when variants is enabled.
+- Blueprint ice exit ring is a design-time check only; with the director off nothing can fill it; if the director is turned on, reserve the 4-neighbours of active `I` cells at runtime first.

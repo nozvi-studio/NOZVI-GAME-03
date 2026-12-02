@@ -2,6 +2,15 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs: owner confirmed S2 ruling R3 (Shield-broken blueprint cells return at the next level up).
+fix(core): director override also drives rotten rocks and family intros (BP-R8); docs drift from the S2 final review.
+- fix(art): a fence that replaces a rock on the same cell at a biome change no longer reuses the pooled rock rig (`HazardRigLayer.slotFor` now recycles a wrong-kind rig; ANIM-HAZ-RIG-R6, found by agy QA on the live L5 -> L6 transition).
+- docs: S2 biome blueprints specs, decisions, code map.
+- feat(core,game): ice (`I`) and mud (`M`) blueprint cells as permanent ground tiles: MEC-012 slide / double tick, never solid, kept by Shield breaches, ice is a BFS wall and mud is not, drawn by the tiles renderer (snapshot ids < 0), no rigs; biome 3 placeholder gets one ice strip and one mud patch (BP-R7).
+- docs: STATUS for the paused S2 (Task 3 fix round 1 pending verification).
+- feat(core): biome blueprints drive the fixed terrain: start layout = every stage up to the level (BP-R4), a level up inside a biome only adds warn cells (BP-R5), a biome change crumbles every old cell (`clearTerrain`, `terrainChanged {cleared}`) before the grid grows and the new stage-1 cells warn (BP-R6); `config/terrain.json` in blueprint format with placeholder content converted from the segment-2 templates (`tools/blueprints/convert.mjs`); old segment/variant/template code and the `fixedTerrain.maxFraction/firstSegmentLevels/minFreeLanes` keys removed; `loadGameBalance` keeps the grid per biome; terrain tests migrated; picture board reads blueprints.
+- feat(core): biome blueprint module `src/core/blueprint.ts` (format parse, stage layout, design checks BP-R10..R14 + ice ring lead ruling) and `fixedTerrain.variants/maxFractionByBiome/maxRigs` balance keys; not wired into the sim yet (BP-R1..R3, BP-R10..R14).
+- feat(core): director switch `director.enabled`, off in the shipped balance (no random spawns, no family intro, no rotten rock); legacy test balance forces it on (BP-R8).
 - docs: S1 owner device check OK (PLAYTEST, STATUS); `feat/hud-topbar-skillrow` merged into the v0.4 line.
 - fix(game): S1 review: GameScene syncs look + grid before the frame's fx, so a biome-change frame spawns old-grid events (moved by k via `toGrid`) and derived new-grid fx (mango puff, golden sparkle, landedAt) at the right px; live skin fx shift by +k at a grow (`shiftSkinFx`) (GRID-R3, GRID-R6).
 - fix(core,bot): `parseBalance` rejects `board.sizeByBiome` with a parity different from `board.cols`; bot `reachableFreeCells` / board-size report read the level grid; grid guard also scans tools/bot (GRID-R1, GRID-R2, GRID-R4).
