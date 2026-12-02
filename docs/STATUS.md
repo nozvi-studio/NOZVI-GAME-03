@@ -1,9 +1,11 @@
 # STATUS - project memory
 
-**Updated:** 2026-12-02 **Milestone:** HUD Direction A committed on `feat/hud-topbar-skillrow` (awaiting owner device check). Active S2 biome-blueprints work lives on `version/v0.4` (read STATUS on `feat/biome-blueprints`). **Current version branch:** `version/v0.3.1` (from `version/v0.3` at `3ad1a84`). **Older version branches:** `version/v0.3` (P3/P4a + D4 + Mystic + jelly body), `version/v0.2` (P2 exit pending).
+**Updated:** 2026-12-02 **Milestone:** HUD Direction A merged into `version/v0.3.1` (owner OK on v0.3); bar messages slowed; dead-code trim merged. Active S2 biome-blueprints work lives on `version/v0.4` (read STATUS on `feat/biome-blueprints`). **Current version branch:** `version/v0.3.1` (from `version/v0.3` at `3ad1a84`). **Older version branches:** `version/v0.3` (P3/P4a + D4 + Mystic + jelly body), `version/v0.2` (P2 exit pending).
 
 ## Now (in progress)
-- [x] **HUD Direction A (2026-12-02, committed on `feat/hud-topbar-skillrow`):** Unified Conduit Pill skill row, Stacked Motion Track steer hint, NEW tag removed (mockup `hud-energy-steer.html#dir-a`); full suite + typecheck green. Next: owner device check, then merge into `version/v0.3.1` and `version/v0.4`.
+- [x] **Bar message timing (2026-12-02, merged):** owner: skill / "incoming" messages read fine but go by too fast; `ui.topBar.msgMs` 1000 -> 1600 ms (MEC-003-R12). Owner to confirm the feel on device.
+- [x] **Dead-code trim (2026-12-02, merged `chore/dead-code-trim`):** old Phaser menu layouts/entrances/widgets, ring + hero specs, MENU metrics, dead tokens removed (DECISIONS 2026-12-02). Left for later: legacy text helpers in `text.ts`; `hudText.runStartLines` unused - check whether the MEC-003 §8 run-start challenge line is still shown.
+- [x] **HUD Direction A (2026-12-02, merged into `version/v0.3.1`):** Unified Conduit Pill skill row, Stacked Motion Track steer hint, NEW tag removed (mockup `hud-energy-steer.html#dir-a`). Owner OK on v0.3. Still to merge into `version/v0.4`.
 - [x] **Rig FPS (2026-12-01, `perf/rig-batch` from `feat/hud-topbar-skillrow`):** device profile on the owner's Redmi 12 (PLAYTEST 2026-12-01); all hazard rigs now draw through one `RigBatch` Extern (PERF-RIG-R1..R4): 22-25 rigs ~18 -> 32-40 fps, look unchanged. Next perf target: per-frame `Graphics` re-tessellation (snake jelly body, mango, HUD tiles ~37% CPU). Merge back into `feat/hud-topbar-skillrow` after owner OK.
 - [x] **Fence calm faces (2026-12-01, on `feat/hud-topbar-skillrow`):** blank fence cubes read as backs; every non-angry cube now shows look-left / look-right / sigh (ART-005 Q3 amended). Owner device check pending.
 - [x] **HUD-TOP + HUD-SKILL mockup parity & below-board swipe on `feat/hud-topbar-skillrow` (2026-12-01, committed):** aligned `HudTop`, `SkillRow`, `d3HudLayout` and `uiTokens` to the approved mockups (`hud-topbar-merge.html` variant g + `hud-skillrow-top.html`), enabled below-board swipe start with off-board trail skip (`HUD-SKILL-R4`), updated spec/GDD/CHANGELOG/DECISIONS; headless screenshots verified; full suite + typecheck green. Next: owner device check, then `--no-ff` merge into `version/v0.3.1`.
@@ -15,9 +17,9 @@
 - [ ] **Untracked:** `docs/specs/art/ART-004-pup-animation-brief.md` (owner draft?) — not in `docs/README.md` yet.
 
 ## Next (ordered, max 5)
-1. HUD-TOP: owner device check of `feat/hud-topbar-skillrow` (double-tap feel, readability) → `--no-ff` merge into `version/v0.3.1`; then the dead-code trim chore branch.
-2. Reskin remaining hazard art (pop-up cubes, bomb; spike/ice/coconut per ART-005); capy extra clips.
-3. Optional D3 dead-code sweep (legacy Phaser menu widgets/tokens).
+1. Merge `version/v0.3.1` (HUD Direction A, bar timing, trim) into `version/v0.4`.
+2. Reskin remaining hazard art (pop-up cubes, bomb; spike/ice/coconut per ART-005); capy extra clips — owner will request.
+3. Perf: per-frame `Graphics` re-tessellation (jelly body, mango, HUD tiles).
 4. P4b (MEC-009 marbles, MEC-010 marble machine) — **blocked** on slot odds choice.
 5. P2 exit playtest verdict + overnight full fuzz → merge `version/v0.2` / `version/v0.3` into `dev`.
 
@@ -32,6 +34,7 @@
 - Codex unavailable on the ChatGPT account (rejects gpt-6.1-sol / gpt-6-sol); agy or lead implement.
 
 ## Last session summary
+- 2026-12-02: bar messages 1000 -> 1600 ms; dead-code trim (esbuild reachability + export scan); owner: P4b and P2 exit not yet, hazard reskin later.
 - 2026-11-30 (c): HUD-TOP final whole-branch review fixes (second-finger double-tap while steering, bar message auto-shrink >= 14 px, cost chip inside the row, NEW text key, docs drift, DECISIONS rulings entry).
 - 2026-11-30 (b): STATUS refreshed; loaded Notion skill `leading-multi-agent-work`; owner proposed merging Level + mango bar; agy built mockup + evaluation; owner approved; spec HUD-TOP written (`docs/hud-topbar-merge` merged into `version/v0.3.1`).
 - 2026-11-30: rock/fence warn = rig clip only, fixed-terrain idle live, hit clip before Game Over (ANIM-HAZ-RIG-R8), debug FPS readout; HUD redesign brief written; `?pad=1` swipe-pad prototype merged then reverted (owner).
