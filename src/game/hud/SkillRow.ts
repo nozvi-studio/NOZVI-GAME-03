@@ -6,35 +6,27 @@ import { FONT_UI, TOKENS, toInt } from '../uiTokens';
 import { d3 } from '../ui/layout';
 import { drawIcon } from '../ui/icons';
 import { denied, tapBurst } from '../ui/touchFx';
-import { hudIconKey } from './hudIcons';
+import { hudIconKey, skillArtKey } from './hudIcons';
 import { perimeterPath } from './gaugeGeometry';
 import { D3_RUN, type D3HudLayout, type R } from './d3HudLayout';
 import type { SkillState } from './hudModel';
 import type { SkillRowView, SlotCell } from './skillRowModel';
 import type { Pt } from '../juice/types';
-import { t } from '../text';
 
 const K = D3_RUN.skillRow;
-// HUD-SKILL-R3 tile details from the approved mockup (hud-skillrow-top.html), 360-wide D3 px.
-const TILE = {
-  rimOff: 2, rimReady: 2.5, halo: 5, offIconAlpha: 0.46, lockedFillAlpha: 0.04, lockedAlpha: 0.45,
-  lockIcon: 16, lockDy: -6, unlockDy: 10, iconDy: -6, pressDy: 2,
-  pillH: 18, pillMinW: 36, pillPadX: 5, pillStroke: 1.5, costBolt: 10, costBoltGap: 2,
-  ringSteps: 64, dashSteps: 48, dashOn: 2, dashPeriod: 4,
+// HUD-SKILL-R3 Direction A "Unified Conduit Pill" pod details (hud-energy-steer.html #dir-a, 360-wide D3 px).
+const POD = {
+  rimOff: 2, rimReady: 2.5, shadowDy: 3, insetShadowH: 3, offIconAlpha: 0.45,
+  lockIcon: 15, lockDy: -7, unlockDy: 9, iconDy: -9, pressDy: 2,
+  pillW: 48, pillH: 18, pillInsetBot: 3, pillStroke: 1.5,
+  ringSteps: 64,
 } as const;
-// HUD-SKILL-R2 centre-out energy bar details (D3 px).
-const BAR = { border: 1.5, borderAlpha: 0.45, dimAlpha: 0.36, glossY: 2, glossH: 3.5, bolt: 12, boltGap: 2 } as const;
+// HUD-SKILL-R2 Direction A continuous segmented conduit rail & anchored centre medallion (360-wide D3 px).
+const CONDUIT = {
+  border: 2, insetShadowH: 3, fillPadY: 2, fillRadius: 6, tickStep: 24, tickW: 2, tickAlpha: 0.08,
+  coreBorder: 2.5, coreShadowDy: 3, boltW: 11, boltH: 14, boltGap: 3,
+} as const;
 const cen = (r: R): Pt => ({ x: d3(r.x + r.w / 2), y: d3(r.y + r.h / 2) });
-
-function strokeDashedRect(g: Phaser.GameObjects.Graphics, cx: number, cy: number, w: number, h: number, r: number, width: number, color: number, alpha: number): void {
-  const pts = perimeterPath(w, h, r, 1, TILE.dashSteps);
-  g.lineStyle(width, color, alpha);
-  for (let i = 0; i < pts.length - 1; i++) {
-    if (i % TILE.dashPeriod >= TILE.dashOn) continue;
-    const a = pts[i]!, b = pts[i + 1]!;
-    g.lineBetween(cx + a.x, cy + a.y, cx + b.x, cy + b.y);
-  }
-}
 
 interface Slot {
   c: Phaser.GameObjects.Container;
@@ -45,10 +37,8 @@ interface Slot {
   lock: Phaser.GameObjects.Graphics;
   unlock: Phaser.GameObjects.Text;
   chip: Phaser.GameObjects.Graphics;
-  costBolt: Phaser.GameObjects.Image;
   cost: Phaser.GameObjects.Text;
   timer: Phaser.GameObjects.Text;
-  tag: Phaser.GameObjects.Container;
   key: string;
   down: boolean;
   state: SkillState | null;
@@ -57,7 +47,7 @@ interface Slot {
 }
 interface Half { target: number | null; shown: number; ease: { v: number } }
 
-// HUD-SKILL-R1..R7 + HUD-TOP-R10/R11 skill row above the board: two 56x48 flat tiles and a centre-out energy bar with the shared energy chip.
+// HUD-SKILL-R1..R7 + HUD-TOP-R10/R11 Direction A Unified Conduit Pill: two 58x48 skill pods welded to a segmented centre-out conduit rail and anchored 62x30 energy medallion.
 export class SkillRow {
   private readonly root: Phaser.GameObjects.Container;
   private readonly slots: Slot[] = [];
@@ -77,10 +67,10 @@ export class SkillRow {
     const d4run = TOKENS.d4run;
     this.bar = scene.add.graphics().setName('energy-bar');
     this.chipG = scene.add.graphics().setName('energy-chip');
-    this.bolt = scene.add.image(0, 0, hudIconKey('bolt')).setDisplaySize(d3(BAR.bolt), d3(BAR.bolt)).setName('energy-bolt');
-    this.energy = scene.add.text(0, 0, '', { fontFamily: FONT_UI, fontSize: `${d3(K.chipFont)}px`, fontStyle: '900', color: d4run.hud.labelLight })
+    this.bolt = scene.add.image(0, 0, hudIconKey('bolt')).setDisplaySize(d3(CONDUIT.boltW), d3(CONDUIT.boltH)).setName('energy-bolt');
+    this.energy = scene.add.text(0, 0, '', { fontFamily: FONT_UI, fontSize: `${d3(K.chipFont)}px`, fontStyle: '900', color: d4run.energy.coreText })
       .setOrigin(0.5).setName('energy');
-    const parts: Phaser.GameObjects.GameObject[] = [this.bar, this.chipG, this.bolt, this.energy];
+    const slotContainers: Phaser.GameObjects.Container[] = [];
     for (const slot of [0, 1] as const) {
       const text = (name: string, font: number, color: string): Phaser.GameObjects.Text =>
         scene.add.text(0, 0, '', { fontFamily: FONT_UI, fontSize: `${d3(font)}px`, fontStyle: '900', color }).setOrigin(0.5).setName(name).setVisible(false);
@@ -88,16 +78,14 @@ export class SkillRow {
       const ring = scene.add.graphics().setName(`skill-${slot}-ring`);
       const icon = scene.add.image(0, 0, hudIconKey('slowmo', 'on')).setDisplaySize(d3(K.icon), d3(K.icon)).setVisible(false);
       const lock = scene.add.graphics().setName(`skill-${slot}-lock`).setVisible(false);
-      const unlock = text(`skill-${slot}-unlock`, K.costFont, d4run.skill.lockedBorder);
+      const unlock = text(`skill-${slot}-unlock`, K.costFont, d4run.skill.lockedText);
       const chip = scene.add.graphics().setName(`skill-${slot}-chip`);
-      const costBolt = scene.add.image(0, 0, hudIconKey('bolt')).setDisplaySize(d3(TILE.costBolt), d3(TILE.costBolt)).setVisible(false);
-      const cost = text(`skill-${slot}-cost`, K.costFont, d4run.badge.text);
-      const timer = text(`skill-${slot}-timer`, K.costFont, d4run.hud.labelLight);
-      const tag = this.buildTag(slot);
-      const vis = scene.add.container(0, 0, [body, ring, icon, lock, unlock, chip, costBolt, cost, timer, tag]).setName(`skill-${slot}-visual`);
+      const cost = text(`skill-${slot}-cost`, K.costFont, d4run.skill.costOffText);
+      const timer = text(`skill-${slot}-timer`, K.costFont, d4run.skill.timerGold);
+      const vis = scene.add.container(0, 0, [body, ring, icon, lock, unlock, chip, cost, timer]).setName(`skill-${slot}-visual`);
       const p = cen(l.skills[slot]);
       const c = scene.add.container(p.x, p.y, [vis]).setName(`skill-${slot}`).setSize(d3(K.tileW), d3(K.tile)).setInteractive({ useHandCursor: true });
-      const s: Slot = { c, vis, body, ring, icon, lock, unlock, chip, costBolt, cost, timer, tag, key: '', down: false, state: null, cell: null, dip: { v: 1 } };
+      const s: Slot = { c, vis, body, ring, icon, lock, unlock, chip, cost, timer, key: '', down: false, state: null, cell: null, dip: { v: 1 } };
       c.on('pointerdown', (_p: unknown, _x: number, _y: number, e?: Phaser.Types.Input.EventData) => {
         e?.stopPropagation();
         s.down = true;
@@ -109,20 +97,11 @@ export class SkillRow {
       c.on('pointerup', up);
       c.on('pointerout', up);
       this.slots.push(s);
-      parts.push(c);
+      slotContainers.push(c);
     }
-    this.root = scene.add.container(0, 0, parts).setName('skill-row');
-    this.placeChip(0, false);
-  }
-
-  /** HUD-TOP-R10 static red NEW pill on the tile's top corner: top-right for slot 0, mirrored to top-left for slot 1 so it stays on canvas (mockup .side-right); only its visibility changes. */
-  private buildTag(slot: 0 | 1): Phaser.GameObjects.Container {
-    const label = this.scene.add.text(0, 0, t('hud.skill.new'), { fontFamily: FONT_UI, fontSize: `${d3(K.tagFont)}px`, fontStyle: '900', color: TOKENS.d3.white }).setOrigin(0.5);
-    const h = d3(K.tagH), w = label.width + 2 * d3(TILE.pillPadX + 1), g = this.scene.add.graphics();
-    g.fillStyle(toInt(TOKENS.d4run.bar.newTag), 1).fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);
-    g.lineStyle(d3(TILE.pillStroke), toInt(TOKENS.d3.white), 1).strokeRoundedRect(-w / 2, -h / 2, w, h, h / 2);
-    const hw = d3(K.tileW) / 2, hh = d3(K.tile) / 2;
-    return this.scene.add.container(slot === 0 ? hw : -hw, -hh, [g, label]).setName(`skill-${slot}-new`).setVisible(false);
+    // Z-order (Direction A): conduit rail (z1) -> skill pods (z3) -> anchored centre medallion (z4).
+    this.root = scene.add.container(0, 0, [this.bar, ...slotContainers, this.chipG, this.bolt, this.energy]).setName('skill-row');
+    this.placeChip(0);
   }
 
   place(l: D3HudLayout): void {
@@ -134,7 +113,7 @@ export class SkillRow {
     }
     this.barKey = ''; this.chipKey = '';
     this.drawBar();
-    this.placeChip(Number(this.energy.text) || 0, this.hasReady());
+    this.placeChip(Number(this.energy.text) || 0);
   }
 
   // HUD-SKILL-R1..R6 called every frame: only changed parts redraw (per-slot and bar draw keys). `energyFill` (energy / energyMax) drives the MOT-4-R10 cue.
@@ -143,11 +122,7 @@ export class SkillRow {
     if (energyFill !== undefined) this.syncCue(energyFill);
     for (const slot of [0, 1] as const) { this.syncHalf(slot, row.halves[slot]); this.draw(slot, row.cells[slot]); }
     this.drawBar();
-    this.placeChip(row.energy, this.hasReady());
-  }
-
-  private hasReady(): boolean {
-    return this.slots.some(s => s.cell?.kind === 'skill' && s.cell.view.state === 'ready');
+    this.placeChip(row.energy);
   }
 
   /** MOT-4-R10 low energy: the chip bolt pulses; full: one bolt pop (not on first paint). Cues are additive, never the only signal. */
@@ -193,147 +168,151 @@ export class SkillRow {
     const k = cell.kind === 'skill' ? cell.view : null;
     const secs = k && k.state === 'active' ? Math.ceil(k.leftMs / 1000) : 0;
     const key = k
-      ? `${k.id}|${k.state}|${k.cost}|${k.state === 'active' ? `${(k.ring ?? 1).toFixed(2)}|${secs}` : ''}|${cell.kind === 'skill' && cell.isNew ? 1 : 0}|${s.down ? 1 : 0}`
+      ? `${k.id}|${k.state}|${k.cost}|${k.state === 'active' ? `${(k.ring ?? 1).toFixed(2)}|${secs}` : ''}|${s.down ? 1 : 0}`
       : `locked|${cell.kind === 'locked' ? cell.unlockLevel : ''}`;
     if (key === s.key) return;
     s.key = key;
 
-    const d4run = TOKENS.d4run, S = d4run.skill, dw = d3(K.tileW), dh = d3(K.tile), hw = dw / 2, hh = dh / 2, rad = d3(K.radius);
+    const S = TOKENS.d4run.skill, dw = d3(K.tileW), dh = d3(K.tile), hw = dw / 2, hh = dh / 2, rad = d3(K.radius);
     s.body.clear(); s.ring.clear(); s.chip.clear(); s.lock.clear();
-    s.tag.setVisible(cell.kind === 'skill' && cell.isNew);
 
     if (!k) {
-      // HUD-SKILL-R5 locked ghost socket: faint fill, dashed border, lock icon and unlock level (mockup .sk-tile.is-locked).
+      // HUD-SKILL-R5 Direction A recessed locked socket: solid dark teal gradient, 2px border, inset top shadow, padlock + unlock level.
       const unlockLevel = cell.kind === 'locked' ? cell.unlockLevel : null;
-      s.body.fillStyle(toInt(TOKENS.d3.white), TILE.lockedFillAlpha).fillRoundedRect(-hw, -hh, dw, dh, rad);
-      strokeDashedRect(s.body, 0, 0, dw, dh, rad, d3(TILE.rimOff), toInt(S.lockedBorder), TILE.lockedAlpha);
-      s.icon.setVisible(false); s.costBolt.setVisible(false); s.cost.setVisible(false); s.timer.setVisible(false);
-      s.lock.setVisible(true).setPosition(0, unlockLevel === null ? 0 : d3(TILE.lockDy));
-      drawIcon(s.lock, 'lock', d3(TILE.lockIcon), toInt(S.lockedBorder));
+      s.body.fillStyle(toInt(S.lockedBot), 1).fillRoundedRect(-hw, -hh, dw, dh, rad);
+      s.body.fillStyle(toInt(S.lockedTop), 1).fillRoundedRect(-hw, -hh, dw, dh * 0.52, { tl: rad, tr: rad, bl: 0, br: 0 });
+      s.body.fillStyle(0x000000, 0.35).fillRoundedRect(-hw, -hh, dw, d3(POD.insetShadowH + 1), { tl: rad, tr: rad, bl: 0, br: 0 });
+      s.body.lineStyle(d3(POD.rimOff), toInt(S.lockedBorder), 1).strokeRoundedRect(-hw, -hh, dw, dh, rad);
+      s.icon.setVisible(false); s.cost.setVisible(false); s.timer.setVisible(false);
+      s.lock.setVisible(true).setPosition(0, unlockLevel === null ? 0 : d3(POD.lockDy));
+      drawIcon(s.lock, 'lock', d3(POD.lockIcon), toInt(S.lockedIcon));
       s.unlock.setVisible(unlockLevel !== null);
-      if (unlockLevel !== null) s.unlock.setText(`L${unlockLevel}`).setPosition(0, d3(TILE.unlockDy));
+      if (unlockLevel !== null) s.unlock.setText(`L${unlockLevel}`).setPosition(0, d3(POD.unlockDy));
       return;
     }
 
-    // HUD-SKILL-R3 flat compact 56x48 tile (mockup .sk-tile): off dark teal, ready bright teal + cyan rim/glow, active deep teal, NEW gold rim.
+    // HUD-SKILL-R3 Direction A 58x48 pod: recessed dark teal (short), bright teal + cyan rim (ready), deep teal + countdown ring (active).
     const active = k.state === 'active', ready = k.state === 'ready', lit = ready || active;
-    const isNew = cell.kind === 'skill' && cell.isNew;
-    const dy = s.down ? d3(TILE.pressDy) : 0;
-    if (isNew) {
-      s.body.lineStyle(d3(TILE.halo), toInt(d4run.bar.fillTop), 0.32).strokeRoundedRect(-hw - d3(1.5), -hh - d3(1.5) + dy, dw + d3(3), dh + d3(3), rad + d3(1.5));
-    } else if (ready) {
-      s.body.lineStyle(d3(TILE.halo), toInt(S.tileReadyBorder), 0.28).strokeRoundedRect(-hw - d3(1.5), -hh - d3(1.5) + dy, dw + d3(3), dh + d3(3), rad + d3(1.5));
-    } else if (active) {
-      s.body.lineStyle(d3(TILE.halo), toInt(S.tileReadyBorder), 0.24).strokeRoundedRect(-hw - d3(1.5), -hh - d3(1.5) + dy, dw + d3(3), dh + d3(3), rad + d3(1.5));
-    }
-    if (ready) {
-      s.body.fillStyle(toInt(S.tileReadyBot), 1).fillRoundedRect(-hw, -hh + dy, dw, dh, rad);
-      s.body.fillStyle(toInt(S.tileReadyTop), 1).fillRoundedRect(-hw, -hh + dy, dw, dh * 0.55, { tl: rad, tr: rad, bl: 0, br: 0 });
-    } else if (active) {
-      s.body.fillStyle(toInt(S.tileActiveBot), 1).fillRoundedRect(-hw, -hh + dy, dw, dh, rad);
-      s.body.fillStyle(toInt(S.tileActiveTop), 1).fillRoundedRect(-hw, -hh + dy, dw, dh * 0.55, { tl: rad, tr: rad, bl: 0, br: 0 });
-    } else {
-      s.body.fillStyle(toInt(S.tileOff), 1).fillRoundedRect(-hw, -hh + dy, dw, dh, rad);
-    }
-    const rimColor = isNew ? d4run.bar.fillTop : ready ? S.tileReadyBorder : active ? S.tileActiveBorder : S.tileOffBorder;
-    const rimW = d3(ready || isNew ? TILE.rimReady : TILE.rimOff);
-    s.body.lineStyle(rimW, toInt(rimColor), 1).strokeRoundedRect(-hw, -hh + dy, dw, dh, rad);
+    const dy = s.down ? d3(POD.pressDy) : 0;
+    const shadowCol = ready ? S.tileReadyShadow : active ? S.tileActiveShadow : S.tileOffShadow;
+    const topCol = ready ? S.tileReadyTop : active ? S.tileActiveTop : S.tileOffTop;
+    const botCol = ready ? S.tileReadyBot : active ? S.tileActiveBot : S.tileOffBot;
+    const rimCol = ready ? S.tileReadyBorder : active ? S.tileActiveBorder : S.tileOffBorder;
+    const rimW = d3(ready || active ? POD.rimReady : POD.rimOff);
 
-    // Clean vector skill icon (mockup .ico), shifted up slightly above the bottom cost chip.
-    s.icon.setVisible(true).setTexture(hudIconKey(k.id, 'on')).setDisplaySize(d3(K.icon), d3(K.icon))
-      .setTint(toInt(S.iconLight)).setAlpha(lit ? 1 : TILE.offIconAlpha).setPosition(0, d3(TILE.iconDy) + dy);
+    s.body.fillStyle(toInt(shadowCol), 1).fillRoundedRect(-hw, -hh + d3(POD.shadowDy), dw, dh, rad);
+    s.body.fillStyle(toInt(botCol), 1).fillRoundedRect(-hw, -hh + dy, dw, dh, rad);
+    s.body.fillStyle(toInt(topCol), 1).fillRoundedRect(-hw, -hh + dy, dw, dh * 0.55, { tl: rad, tr: rad, bl: 0, br: 0 });
+    if (ready) {
+      s.body.fillStyle(toInt(TOKENS.d4run.hud.lip), 0.45).fillRoundedRect(-hw, hh - d3(POD.insetShadowH) + dy, dw, d3(POD.insetShadowH), { tl: 0, tr: 0, bl: rad, br: rad });
+    }
+    s.body.lineStyle(rimW, toInt(rimCol), 1).strokeRoundedRect(-hw, -hh + dy, dw, dh, rad);
+
+    // Skill icon: preloaded .webp art when available, dimmed when short of energy.
+    const artKey = skillArtKey(k.id);
+    const tex = this.scene.textures?.exists?.(artKey) ? artKey : hudIconKey(k.id, 'on');
+    s.icon.setVisible(true).setTexture(tex).setDisplaySize(d3(K.icon), d3(K.icon))
+      .setAlpha(lit ? 1 : POD.offIconAlpha).setPosition(0, d3(POD.iconDy) + dy);
+    if (lit) s.icon.clearTint(); else s.icon.setTint(toInt(S.iconDimTint));
     s.lock.setVisible(false); s.unlock.setVisible(false);
 
     if (active) {
-      // HUD-TOP-R11 perimeter countdown track + cyan progress stroke clockwise from top-centre.
-      const rw = d3(K.tileW + 2 * K.ring), rh = d3(K.tile + 2 * K.ring), rr = d3(K.radius + K.ring);
-      const trackPts = perimeterPath(rw, rh, rr, 1, TILE.ringSteps);
+      // HUD-TOP-R11 perimeter countdown track + cyan progress stroke clockwise from top-centre (Direction A 66x56 rx16).
+      const rw = d3(K.tileW + 8), rh = d3(K.tile + 8), rr = d3(K.radius + 2);
+      const trackPts = perimeterPath(rw, rh, rr, 1, POD.ringSteps);
       s.ring.lineStyle(d3(K.ring), toInt(TOKENS.d3.white), 0.18).beginPath().moveTo(trackPts[0]!.x, trackPts[0]!.y + dy);
       for (const p of trackPts.slice(1)) s.ring.lineTo(p.x, p.y + dy);
       s.ring.strokePath();
-      const pts = perimeterPath(rw, rh, rr, k.ring ?? 1, TILE.ringSteps);
+      const pts = perimeterPath(rw, rh, rr, k.ring ?? 1, POD.ringSteps);
       s.ring.lineStyle(d3(K.ring), toInt(S.tileReadyBorder), 1).beginPath().moveTo(pts[0]!.x, pts[0]!.y + dy);
       for (const p of pts.slice(1)) s.ring.lineTo(p.x, p.y + dy);
       s.ring.strokePath();
     }
 
-    // Cost chip (bolt + cost; ready: solid pale cyan fill, off: hollow dashed outline) or active timer chip, seated on the tile bottom edge inside the row.
+    // Cost / timer pill (48x18 full pill seated inside the bottom of the pod, 3px padding; Direction A .a-cost).
     const label = active ? s.timer : s.cost, other = active ? s.cost : s.timer;
-    const ph = d3(TILE.pillH), py = hh - ph, cy = py + ph / 2;
+    const pw = d3(POD.pillW), ph = d3(POD.pillH), px = -pw / 2, py = hh - d3(POD.pillInsetBot) - ph + dy, cy = py + ph / 2;
     other.setVisible(false);
-    label.setVisible(true).setText(active ? `${secs}s` : String(k.cost));
-    if (!active) label.setColor(ready ? S.costReadyText : S.costOffText);
-    const boltW = d3(TILE.costBolt), boltGap = d3(TILE.costBoltGap);
-    const contentW = active ? label.width : boltW + boltGap + label.width;
-    const pw = Math.max(d3(TILE.pillMinW), contentW + 2 * d3(TILE.pillPadX)), px = -pw / 2;
+    label.setVisible(true).setText(active ? `${secs}s` : String(k.cost)).setPosition(0, cy);
     if (active) {
-      s.costBolt.setVisible(false);
-      label.setPosition(0, cy);
+      label.setColor(S.timerGold);
       s.chip.fillStyle(toInt(S.timerBg), 1).fillRoundedRect(px, py, pw, ph, ph / 2);
-      s.chip.lineStyle(d3(TILE.pillStroke), toInt(S.tileReadyBorder), 1).strokeRoundedRect(px, py, pw, ph, ph / 2);
+      s.chip.lineStyle(d3(POD.pillStroke), toInt(S.timerGold), 1).strokeRoundedRect(px, py, pw, ph, ph / 2);
     } else if (ready) {
-      const x0 = -contentW / 2;
-      s.costBolt.setVisible(true).setTint(toInt(S.costReadyText)).setPosition(x0 + boltW / 2, cy);
-      label.setPosition(x0 + boltW + boltGap + label.width / 2, cy);
+      label.setColor(S.costReadyText);
       s.chip.fillStyle(toInt(S.costReadyBg), 1).fillRoundedRect(px, py, pw, ph, ph / 2);
-      s.chip.lineStyle(d3(TILE.pillStroke), toInt(S.costReadyBorder), 1).strokeRoundedRect(px, py, pw, ph, ph / 2);
+      s.chip.lineStyle(d3(POD.pillStroke), toInt(S.costReadyBorder), 1).strokeRoundedRect(px, py, pw, ph, ph / 2);
     } else {
-      const x0 = -contentW / 2;
-      s.costBolt.setVisible(true).setTint(toInt(S.tileReadyBorder)).setPosition(x0 + boltW / 2, cy);
-      label.setPosition(x0 + boltW + boltGap + label.width / 2, cy);
-      // Hollow outline (HUD-SKILL-R3) with dashed overlay matching mockup .sk-cost.
-      s.chip.lineStyle(d3(TILE.pillStroke), toInt(S.costOffBorder), 0.18).strokeRoundedRect(px, py, pw, ph, ph / 2);
-      strokeDashedRect(s.chip, 0, cy, pw, ph, ph / 2, d3(TILE.pillStroke), toInt(S.costOffBorder), 1);
+      label.setColor(S.costOffText);
+      s.chip.fillStyle(toInt(S.costOffBg), 1).fillRoundedRect(px, py, pw, ph, ph / 2);
+      s.chip.lineStyle(d3(POD.pillStroke), toInt(S.costOffBorder), 1).strokeRoundedRect(px, py, pw, ph, ph / 2);
     }
   }
 
-  /** HUD-SKILL-R2 centre-out bar: muted teal fill while charging, bright cyan fill + cyan border when a half reaches 100% (mockup .ebar-half). */
+  /** HUD-SKILL-R2 Direction A continuous segmented conduit rail tucked behind the pods; tick marks remain visible at 0 energy. */
   private drawBar(): void {
     const q = (h: Half): string => (h.target === null ? 'n' : `${h.shown.toFixed(3)}:${h.target >= 1 ? 1 : 0}`);
     const key = `${q(this.halves[0])}|${q(this.halves[1])}`;
     if (key === this.barKey) return;
     this.barKey = key;
     const e = TOKENS.d4run.energy, bar = this.l.energy.bar, chip = this.l.energy.chip, g = this.bar.clear();
-    const hl = (bar.w - chip.w) / 2, mid = chip.x + chip.w / 2, y = d3(bar.y), h = d3(bar.h), r = h / 2, bw = d3(BAR.border);
+    const tuck = K.railTuck, rx = d3(bar.x - tuck), rw = d3(bar.w + 2 * tuck), ry = d3(bar.y), rh = d3(bar.h);
+    const bdr = d3(CONDUIT.border), mid = chip.x + chip.w / 2, visibleHalf = (bar.w - chip.w) / 2;
+
+    // Continuous dark conduit chassis with top highlight border, bottom shadow border, and inset top shade.
+    g.fillStyle(toInt(e.railBg), 1).fillRect(rx, ry, rw, rh);
+    g.fillStyle(0x000000, 0.38).fillRect(rx, ry, rw, d3(CONDUIT.insetShadowH));
+    g.lineStyle(bdr, toInt(e.railTopBorder), 1).lineBetween(rx, ry + bdr / 2, rx + rw, ry + bdr / 2);
+    g.lineStyle(bdr, toInt(e.railBotBorder), 1).lineBetween(rx, ry + rh - bdr / 2, rx + rw, ry + rh - bdr / 2);
+
+    // Centre-out fills for each equipped half.
+    const fy = ry + d3(CONDUIT.fillPadY), fh = rh - 2 * d3(CONDUIT.fillPadY), fr = d3(CONDUIT.fillRadius);
     for (const side of [0, 1] as const) {
       const half = this.halves[side], on = half.target !== null, k = on ? Math.min(1, Math.max(0, half.shown)) : 0;
+      if (!on || k <= 0) continue;
       const ready = half.target !== null && half.target >= 1 && k >= 0.999;
-      const x0 = side === 0 ? bar.x : mid, w = mid - bar.x;
-      const caps = side === 0 ? { tl: r, bl: r, tr: 0, br: 0 } : { tl: 0, bl: 0, tr: r, br: r };
-      g.fillStyle(toInt(e.trackDark), on ? 1 : BAR.dimAlpha).fillRoundedRect(d3(x0), y, d3(w), h, caps);
-      if (on && k > 0) {
-        const reach = hl * k + chip.w / 2;
-        const fx = side === 0 ? mid - reach : mid, fy = y + bw, fh = h - 2 * bw;
-        const fCaps = side === 0 ? { tl: fh / 2, bl: fh / 2, tr: 0, br: 0 } : { tl: 0, bl: 0, tr: fh / 2, br: fh / 2 };
-        const fw = Math.max(fh / 2, d3(reach) - bw), fxPx = side === 0 ? d3(fx) + bw : d3(fx);
-        g.fillStyle(toInt(ready ? e.fillReady : e.fillDim), 1).fillRoundedRect(fxPx, fy, fw, fh, fCaps);
-        if (ready) g.fillStyle(toInt(e.fillReadyHi), 0.45).fillRoundedRect(fxPx, fy, fw, fh * 0.5, fCaps);
-        const gw = fw - d3(4);
-        if (gw > d3(4)) g.fillStyle(toInt(TOKENS.d3.white), ready ? 0.36 : 0.24).fillRoundedRect(fxPx + d3(2), fy + d3(BAR.glossY), gw, d3(BAR.glossH), d3(BAR.glossH / 2));
+      const reach = chip.w / 2 + visibleHalf * k;
+      const fw = d3(reach), fx = side === 0 ? d3(mid - reach) : d3(mid);
+      const caps = side === 0 ? { tl: fr, bl: fr, tr: 0, br: 0 } : { tl: 0, bl: 0, tr: fr, br: fr };
+      if (ready) {
+        g.fillStyle(toInt(e.fillReadyBot), 1).fillRoundedRect(fx, fy, fw, fh, caps);
+        g.fillStyle(toInt(e.fillReady), 1).fillRoundedRect(fx, fy, fw, fh * 0.65, caps);
+        g.fillStyle(toInt(e.fillReadyTop), 1).fillRoundedRect(fx, fy, fw, fh * 0.28, caps);
+      } else {
+        g.fillStyle(toInt(e.fillDimBot), 1).fillRoundedRect(fx, fy, fw, fh, caps);
+        g.fillStyle(toInt(e.fillDimTop), 1).fillRoundedRect(fx, fy, fw, fh * 0.5, caps);
       }
-      const bCol = ready ? e.fillReady : e.trackBorderSoft;
-      const bAlpha = ready ? 1 : on ? BAR.borderAlpha : BAR.dimAlpha;
-      g.lineStyle(bw, toInt(bCol), bAlpha).strokeRoundedRect(d3(x0), y, d3(w), h, caps);
+    }
+
+    // Subtle vertical segment ticks across the entire conduit so 0 energy still reads as a live gauge.
+    const tickW = d3(CONDUIT.tickW), step = d3(CONDUIT.tickStep), tickTop = ry + bdr, tickH = rh - 2 * bdr;
+    g.fillStyle(toInt(TOKENS.d3.white), CONDUIT.tickAlpha);
+    for (let tx = rx + step; tx < rx + rw - tickW; tx += step) {
+      g.fillRect(tx, tickTop, tickW, tickH);
     }
   }
 
-  /** HUD-SKILL-R2 dark centre chip: bolt + energy number, state-tinted border (mockup .ebar-center); redrawn only on state/value change. */
-  private placeChip(energy: number, anyReady: boolean): void {
-    const key = `${energy}|${anyReady ? 1 : 0}`;
+  /** HUD-SKILL-R2 Direction A anchored centre energy medallion (62x30 pill): bolt + energy number, charged cyan or zero slate border. */
+  private placeChip(energy: number): void {
+    const key = String(energy);
     if (key === this.chipKey) return;
     this.chipKey = key;
-    const e = TOKENS.d4run.energy, c = this.l.energy.chip, p = cen(c), h = d3(c.h), w = d3(c.w), zero = energy === 0;
+    const e = TOKENS.d4run.energy, c = this.l.energy.chip, p = cen(c), h = d3(c.h), w = d3(c.w), r = h / 2, zero = energy === 0;
     const text = String(energy);
     if (text !== this.energy.text) this.energy.setText(text);
-    this.energy.setColor(zero ? e.chipTextZero : TOKENS.d4run.hud.labelLight);
+    this.energy.setColor(zero ? e.coreTextZero : e.coreText);
     this.bolt.setTint(toInt(zero ? e.boltZero : e.fillReady));
-    const bCol = anyReady ? e.chipBorderReady : zero ? e.chipBorderZero : e.chipBorder;
+    const bCol = zero ? e.coreBorderZero : e.coreBorderCharged;
+    const sCol = zero ? e.coreShadow : e.coreChargedShadow;
+    const x0 = p.x - w / 2, y0 = p.y - h / 2;
     this.chipG.clear()
-      .fillStyle(toInt(e.chipBg), 1).fillRoundedRect(p.x - w / 2, p.y - h / 2, w, h, h / 2)
-      .lineStyle(d3(BAR.border), toInt(bCol), 1).strokeRoundedRect(p.x - w / 2, p.y - h / 2, w, h, h / 2);
-    const bolt = d3(BAR.bolt), gap = d3(BAR.boltGap), total = bolt + gap + this.energy.width, left = p.x - total / 2;
-    this.bolt.setPosition(left + bolt / 2, p.y);
-    this.energy.setPosition(left + bolt + gap + this.energy.width / 2, p.y);
+      .fillStyle(toInt(sCol), 1).fillRoundedRect(x0, y0 + d3(CONDUIT.coreShadowDy), w, h, r)
+      .fillStyle(toInt(e.coreBot), 1).fillRoundedRect(x0, y0, w, h, r)
+      .fillStyle(toInt(e.coreTop), 1).fillRoundedRect(x0, y0, w, h * 0.55, { tl: r, tr: r, bl: 0, br: 0 })
+      .lineStyle(d3(CONDUIT.coreBorder), toInt(bCol), 1).strokeRoundedRect(x0, y0, w, h, r);
+    const boltW = d3(CONDUIT.boltW), gap = d3(CONDUIT.boltGap), total = boltW + gap + this.energy.width, left = p.x - total / 2;
+    this.bolt.setPosition(left + boltW / 2, p.y);
+    this.energy.setPosition(left + boltW + gap + this.energy.width / 2, p.y);
     this.motion.rebase(this.bolt); this.motion.rebase(this.energy);
   }
 

@@ -57,10 +57,10 @@ it('HUD-TOP-R5 a bar message wider than the bar lane shrinks its font, never bel
   say('Level 13!');
   expect(sizes).toEqual([`${d3(D3_RUN.levelBar.msgMinFont)}px`, `${d3(D3_RUN.levelBar.font)}px`]);
 });
-it('HUD-SKILL-R3/R5 SkillRow: ready tile filled chip, off tile hollow chip, locked socket shows L6; tap fires or is denied', () => {
+it('HUD-SKILL-R3/R5 SkillRow: ready tile filled chip, off tile recessed chip, locked socket shows L6; tap fires or is denied', () => {
   const h = sceneHarness(); const used: number[] = [], denied: number[] = [];
   const row = new SkillRow(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), s => used.push(s), b, s => denied.push(s));
-  const v = skillRowView(4, 20, [{ slot: 0, id: 'slowmo', cost: 40, state: 'off', ring: null, charge: 0.5, leftMs: 0 }, null], new Set(), b);
+  const v = skillRowView(4, 20, [{ slot: 0, id: 'slowmo', cost: 40, state: 'off', ring: null, charge: 0.5, leftMs: 0 }, null], b);
   row.apply(v);
   expect(h.find('energy').text).toBe('20');
   expect(h.find('skill-0-cost').text).toBe('40');
@@ -70,13 +70,13 @@ it('HUD-SKILL-R3/R5 SkillRow: ready tile filled chip, off tile hollow chip, lock
 });
 it('HUD-SKILL-R6 SkillRow hides at L1', () => {
   const h = sceneHarness(); const row = new SkillRow(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), () => {}, b);
-  row.apply(skillRowView(1, 0, [null, null], new Set(), b));
+  row.apply(skillRowView(1, 0, [null, null], b));
   expect(h.find('skill-row').visible).toBe(false);
 });
-it('HUD-TOP-R10/R11 NEW tag and active countdown label', () => {
+it('HUD-TOP-R10/R11 no NEW tag on unlock; active skill shows countdown label', () => {
   const h = sceneHarness(); const row = new SkillRow(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), () => {}, b);
-  row.apply(skillRowView(11, 10, [null, { slot: 1, id: 'shield', cost: 50, state: 'active', ring: 0.6, charge: 0.2, leftMs: 3000 }], new Set([1 as const]), b));
-  expect(h.find('skill-1-new').visible).toBe(true);
+  row.apply(skillRowView(11, 10, [null, { slot: 1, id: 'shield', cost: 50, state: 'active', ring: 0.6, charge: 0.2, leftMs: 3000 }], b));
+  expect(h.objects.some(o => o.name.endsWith('-new'))).toBe(false);
   expect(h.find('skill-1-timer').text).toBe('3s');
 });
 it('P3b2-R15 a rejected cast shakes the skill tile and respects reduced motion', () => {
@@ -84,7 +84,7 @@ it('P3b2-R15 a rejected cast shakes the skill tile and respects reduced motion',
   h.scene.tweens.add = (v: unknown) => { moves.push(v); return { stop: () => {} }; };
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
   const row = new SkillRow(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), () => {}, b);
-  row.apply(skillRowView(7, 35, hudView(snap(), b, t).skills, new Set(), b)); moves.length = 0; row.shake(0); expect(moves).toHaveLength(1);
+  row.apply(skillRowView(7, 35, hudView(snap(), b, t).skills, b)); moves.length = 0; row.shake(0); expect(moves).toHaveLength(1);
   vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
   row.shake(0); expect(moves).toHaveLength(1);
 });
@@ -222,7 +222,7 @@ it('MOT-4-R10 SkillRow energy cue: the bolt pulses while low, pops once on reach
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
   const h = sceneHarness(), row = new SkillRow(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), () => {}, b);
   const m = motionFor(h.scene as unknown as Phaser.Scene), pulse = vi.spyOn(m, 'pulse'), pop = vi.spyOn(m, 'popIn');
-  const bolt = h.find('energy-bolt'), v = (e: number) => skillRowView(7, e, [null, null], new Set(), b), low = b.motion.energyLowFrac;
+  const bolt = h.find('energy-bolt'), v = (e: number) => skillRowView(7, e, [null, null], b), low = b.motion.energyLowFrac;
   row.apply(v(100), 1); expect(pop).not.toHaveBeenCalled(); // first paint at full: quiet
   row.apply(v(10), low); expect(pulse).toHaveBeenCalledWith(bolt);
   row.apply(v(10), low); expect(pulse).toHaveBeenCalledTimes(1); // unchanged cue: no restart

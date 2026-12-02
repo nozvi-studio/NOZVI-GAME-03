@@ -17,7 +17,7 @@ afterEach(() => vi.unstubAllGlobals());
 const b = loadBalance();
 const COST = 40, LEVEL = 11;
 const skill = (state: SkillState, charge: number): SkillView => ({ slot: 0, id: 'slowmo', cost: COST, state, ring: null, charge, leftMs: 0 });
-const view = (k: SkillView) => skillRowView(LEVEL, Math.round(k.charge * COST), [k, null], new Set(), b);
+const view = (k: SkillView) => skillRowView(LEVEL, Math.round(k.charge * COST), [k, null], b);
 const fixture = (reduced = false) => {
   vi.stubGlobal('window', { matchMedia: () => ({ matches: reduced }) });
   const h = sceneHarness();
@@ -34,15 +34,15 @@ it('HUD-TOP-R11 perimeterPath starts at top-centre, runs clockwise, frac 1 close
   expect(perimeterPath(48, 48, 12, 0, 64)).toEqual([{ x: 0, y: -24 }]);
 });
 
-it('MOT-4-R11 off -> ready pops the tile (scale to releaseOvershoot over tapUpMs) and fills its cost chip', () => {
+it('MOT-4-R11 HUD-SKILL-R3 off -> ready pops the tile (scale to releaseOvershoot over tapUpMs) and switches cost pill styling', () => {
   const { adds, apply, h } = fixture();
   apply(skill('off', 0.5));
-  const hollow = JSON.stringify(h.find('skill-0-chip').commands);
-  expect(h.find('skill-0-chip').commands.some(c => c[0] === 'fillRoundedRect')).toBe(false);   // HUD-SKILL-R3 hollow when short
+  const offCmds = JSON.stringify(h.find('skill-0-chip').commands);
+  expect(h.find('skill-0-chip').commands.some(c => c[0] === 'fillStyle' && c[1] === toInt(TOKENS.d4run.skill.costOffBg))).toBe(true);
   apply(skill('ready', 1));
   expect(adds.some(a => a.scaleX === b.motion.releaseOvershoot)).toBe(true);
-  expect(h.find('skill-0-chip').commands.some(c => c[0] === 'fillRoundedRect')).toBe(true);    // filled when affordable
-  expect(JSON.stringify(h.find('skill-0-chip').commands)).not.toBe(hollow);
+  expect(h.find('skill-0-chip').commands.some(c => c[0] === 'fillStyle' && c[1] === toInt(TOKENS.d4run.skill.costReadyBg))).toBe(true);
+  expect(JSON.stringify(h.find('skill-0-chip').commands)).not.toBe(offCmds);
 });
 it('MOT-4-R11 ready -> off dips alpha for readyDipMs with no scale change', () => {
   const { adds, apply } = fixture();
@@ -74,12 +74,12 @@ it('HUD-SKILL-R2 an unchanged per-frame apply redraws nothing and sets no text',
 });
 it('HUD-TOP-R11 the active countdown strokes a perimeter path and the timer chip replaces the cost', () => {
   const { row, h } = fixture();
-  row.apply(skillRowView(LEVEL, 10, [{ ...skill('active', 0.25), ring: 0.5, leftMs: 2100 }, null], new Set(), b));
+  row.apply(skillRowView(LEVEL, 10, [{ ...skill('active', 0.25), ring: 0.5, leftMs: 2100 }, null], b));
   expect(h.find('skill-0-timer').text).toBe('3s'); expect(h.find('skill-0-timer').visible).toBe(true);
   expect(h.find('skill-0-cost').visible).toBe(false);
   expect(h.find('skill-0-ring').commands.some(c => c[0] === 'lineStyle')).toBe(true);
 });
-it('HUD-SKILL-R3 the cost chip stays inside the row (never over the board frame) and off-state cost text keeps >= 4.5:1 contrast', () => {
+it('HUD-SKILL-R3 the cost chip stays inside the row and both short and ready cost pills keep >= 4.5:1 contrast', () => {
   const { apply, h } = fixture();
   const half = d3(D3_RUN.skillRow.tile) / 2;
   for (const state of ['off', 'ready'] as const) {
@@ -87,10 +87,18 @@ it('HUD-SKILL-R3 the cost chip stays inside the row (never over the board frame)
     const box = h.find('skill-0-chip').commands.find(c => c[0] === 'strokeRoundedRect')!;
     const [, , py, , ph] = box as [string, number, number, number, number];
     expect(py).toBeGreaterThanOrEqual(-half);
-    expect(py + ph).toBeLessThanOrEqual(half + 1e-6);   // the tile fills the row height, so its bottom is the row bottom
+    expect(py + ph).toBeLessThanOrEqual(half + 1e-6);
     expect(h.find('skill-0-cost').y).toBeCloseTo(py + ph / 2);
   }
   expect(d3HudLayout(700, false).skillRow.h).toBe(D3_RUN.skillRow.tile);
-  const S = TOKENS.d4run.skill, white = toInt(TOKENS.d4run.hud.labelLight);
-  for (const behind of [S.off, S.offLip]) expect(contrastRatio(white, toInt(behind))).toBeGreaterThanOrEqual(4.5);
+  const S = TOKENS.d4run.skill;
+  expect(contrastRatio(toInt(S.costOffText), toInt(S.costOffBg))).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio(toInt(S.costReadyText), toInt(S.costReadyBg))).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio(toInt(S.timerGold), toInt(S.timerBg))).toBeGreaterThanOrEqual(4.5);
+});
+it('HUD-SKILL-R2 Direction A conduit draws visible tick segments even at 0 energy with locked sockets', () => {
+  const { row, h } = fixture();
+  row.apply(skillRowView(2, 0, [null, null], b));
+  const fillRects = h.find('energy-bar').commands.filter(c => c[0] === 'fillRect');
+  expect(fillRects.length).toBeGreaterThan(4);
 });

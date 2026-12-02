@@ -5,26 +5,41 @@ import { D3_RUN, hintPlacement, type D3HudLayout } from './d3HudLayout';
 import type { HudView } from './hudModel';
 import type { Balance } from '../../core';
 import { fingerPose, fingerShown } from './fingerHintModel';
+import { hudIconKey } from './hudIcons';
 
-const T = TOKENS.d3;
-// D3-R26 first-input finger glyph proportions (360-wide D3 px): tip radius, body size, gap left of the hint text, y offset, press scale.
-const FINGER = { tip: 7, bodyW: 12, bodyH: 18, gap: 18, dy: 6, pressScale: 0.88, outline: 2 } as const;
+// Direction A "Stacked Motion Track" constants (hud-energy-steer.html #dir-a, 360-wide D3 px).
+const TRACK = {
+  border: 2, bgAlpha: 0.78, insetShadowH: 2, insetShadowAlpha: 0.3,
+  chevInset: 14, chevFont: 16, chevAlpha: 0.8,
+  trailInset: 34, trailH: 4, trailOuterAlpha: 0.2, trailCoreFrac: 0.55, trailCoreAlpha: 0.65,
+  handPressScale: 0.92, handDy: 3,
+} as const;
 
-// D3-R9 + HUD-SKILL-R1 bottom group: only the steer hint (R2) and the first-input finger; energy and skills live in SkillRow.
+// D3-R9 + HUD-SKILL-R1 bottom group: Direction A stacked motion track (above) + steer-hint text (below); energy and skills live in SkillRow.
 export class BottomGroup {
   private readonly hint: Phaser.GameObjects.Text;
+  private readonly track: Phaser.GameObjects.Container;
+  private readonly trackG: Phaser.GameObjects.Graphics;
+  private readonly chevL: Phaser.GameObjects.Text;
+  private readonly chevR: Phaser.GameObjects.Text;
+  private readonly hand: Phaser.GameObjects.Image;
   private readonly cfg: Balance['motion'];
   private last: HudView | null = null;
-  private readonly finger: Phaser.GameObjects.Graphics; private touch = false; private reduced = false; private fingerOn = false;
-  private placedText = ''; private fingerX = 0; private fingerY = 0;
+  private touch = false; private reduced = false; private fingerOn = false;
   private stormKey: boolean | null = null;
 
   constructor(private readonly scene: Phaser.Scene, private l: D3HudLayout) {
-    const H = D3_RUN.hint;
+    const H = D3_RUN.hint, S = TOKENS.d4run.steer;
     this.hint = scene.add.text(0, 0, '', { fontFamily: FONT_UI, fontSize: `${d3(H.font)}px`, fontStyle: '900', color: TOKENS.d4run.hud.labelLight })
-      .setOrigin(0.5).setName('steer-hint').setVisible(false);
+      .setOrigin(0.5).setShadow(0, d3(H.shadowY), S.textShadow, 0, false, true).setName('steer-hint').setVisible(false);
     this.cfg = (scene.registry.get('balance') as Balance).motion;
-    this.finger = this.buildFinger();
+    this.trackG = scene.add.graphics().setName('steer-track');
+    const chevStyle = { fontFamily: FONT_UI, fontSize: `${d3(TRACK.chevFont)}px`, fontStyle: '900', color: S.chevron };
+    this.chevL = scene.add.text(0, 0, '‹', chevStyle).setOrigin(0.5).setAlpha(TRACK.chevAlpha);
+    this.chevR = scene.add.text(0, 0, '›', chevStyle).setOrigin(0.5).setAlpha(TRACK.chevAlpha);
+    this.hand = scene.add.image(0, 0, hudIconKey('hand')).setDisplaySize(d3(H.hand), d3(H.hand)).setName('first-input-finger');
+    this.track = scene.add.container(0, 0, [this.trackG, this.chevL, this.chevR, this.hand]).setName('steer-track-group').setVisible(false);
+    this.paintTrack();
     this.placeHint();
   }
 
@@ -44,38 +59,49 @@ export class BottomGroup {
     this.syncHint(v);
   }
 
-  /** D3-R26 C4: the finger glyph is drawn once (white tip with ink outline over a rounded body), origin at the tip centre. */
-  private buildFinger(): Phaser.GameObjects.Graphics {
-    const F = FINGER, g = this.scene.add.graphics().setName('first-input-finger').setVisible(false);
-    g.fillStyle(toInt(T.white), 1).fillRoundedRect(-d3(F.bodyW) / 2, 0, d3(F.bodyW), d3(F.bodyH), d3(F.bodyW) / 2);
-    g.fillCircle(0, 0, d3(F.tip)).lineStyle(d3(F.outline), toInt(T.inkDeep), 1).strokeCircle(0, 0, d3(F.tip));
-    return g;
+  /** Direction A swipe-rail capsule: dark-teal pill, subtle inset top shadow, left/right chevrons, glowing cyan trail. */
+  private paintTrack(): void {
+    const H = D3_RUN.hint, S = TOKENS.d4run.steer;
+    const w = d3(H.trackW), h = d3(H.trackH), hw = w / 2, hh = h / 2, r = h / 2;
+    const g = this.trackG.clear();
+    g.fillStyle(toInt(S.trackBg), TRACK.bgAlpha).fillRoundedRect(-hw, -hh, w, h, r);
+    g.fillStyle(0x000000, TRACK.insetShadowAlpha).fillRoundedRect(-hw, -hh, w, d3(TRACK.insetShadowH + 2), { tl: r, tr: r, bl: 0, br: 0 });
+    g.lineStyle(d3(TRACK.border), toInt(S.trackBorder), 1).strokeRoundedRect(-hw, -hh, w, h, r);
+
+    const trailW = w - 2 * d3(TRACK.trailInset), trailH = d3(TRACK.trailH), coreW = trailW * TRACK.trailCoreFrac;
+    g.fillStyle(toInt(S.trail), TRACK.trailOuterAlpha).fillRoundedRect(-trailW / 2, -trailH / 2, trailW, trailH, trailH / 2);
+    g.fillStyle(toInt(S.trail), TRACK.trailCoreAlpha).fillRoundedRect(-coreW / 2, -trailH / 2, coreW, trailH, trailH / 2);
+
+    const cx = hw - d3(TRACK.chevInset);
+    this.chevL.setPosition(-cx, -d3(1));
+    this.chevR.setPosition(cx, -d3(1));
+    this.hand.setPosition(0, d3(TRACK.handDy));
   }
-  /** D3-R26 C3: touch only; reduced motion makes the glyph static. */
+
+  /** D3-R26 C3: touch only; reduced motion makes the hand static at centre. */
   setTouch(touch: boolean, reduced: boolean): void { this.touch = touch; this.reduced = reduced; this.syncHint(this.last); }
-  /** D3-R26 per-frame finger pose; early-outs while hidden. */
+
+  /** D3-R26 per-frame hand glide along the swipe rail; early-outs while hidden. */
   tick(now: number): void {
     if (!this.fingerOn) return;
     const p = fingerPose(now, this.reduced, this.cfg.d3);
-    this.finger.setPosition(this.fingerX + d3(p.dx), this.fingerY).setAlpha(p.alpha).setScale(p.press ? FINGER.pressScale : 1);
+    const sz = d3(D3_RUN.hint.hand) * (p.press ? TRACK.handPressScale : 1);
+    this.hand.setPosition(d3(p.dx), d3(TRACK.handDy)).setAlpha(p.alpha).setDisplaySize(sz, sz);
   }
 
   private placeHint(): void {
-    const h = this.l.hint; if (!h) return;
-    this.placedText = this.hint.text;
-    const hintW = this.hint.width / d3(1);
-    const p = hintPlacement(this.l, hintW, FINGER, [], this.cfg.d3.hintTravelPx);
+    const p = hintPlacement(this.l);
     if (!p) return;
+    this.track.setPosition(d3(p.track.x + p.track.w / 2), d3(p.track.y + p.track.h / 2));
     this.hint.setPosition(d3(p.hint.cx), d3(p.hint.cy));
-    this.fingerX = d3(p.finger.x);
-    this.fingerY = d3(p.finger.y);
   }
-  /** D3-R9 R2: the wait prompt is white text under the board; no hint slot in D-pad mode, so it is hidden there. */
+
+  /** D3-R9 R2: the wait prompt is white text under the board; no hint slot in D-pad mode, so both track and text hide there. */
   private syncHint(v: HudView | null): void {
     const wait = this.l.hint ? v?.wait ?? null : null, show = wait !== null;
     if (this.hint.visible !== show) this.hint.setVisible(show);
     if (show && wait !== this.hint.text) this.hint.setText(wait);
-    if (show && wait !== this.placedText) this.placeHint();
-    this.fingerOn = fingerShown(this.touch, !!this.l.hint, show); this.finger.setVisible(this.fingerOn);
+    this.fingerOn = fingerShown(this.touch, !!this.l.hint, show);
+    if (this.track.visible !== this.fingerOn) this.track.setVisible(this.fingerOn);
   }
 }
