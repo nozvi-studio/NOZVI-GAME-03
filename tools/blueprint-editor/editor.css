@@ -35,3 +35,5 @@ main { display: grid; grid-template-columns: 210px auto minmax(260px, 1fr); gap:
 #issues li.ok { border-left-color: #1d8a4e; cursor: default; }
 #issues .other { color: #555; }
 code { background: #fff; padding: 1px 4px; border-radius: 4px; }
+.how { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; }
+button.ghost:disabled { opacity: .45; cursor: not-allowed; }

@@ -42,6 +42,13 @@ function apply(at: Pos, erase = false): void {
   edit(place(grid(), cells, tool.kind, stage));
 }
 
+/** BPE-R9 reset the shown biome: back to the saved file (revert) or to an empty grid (clear). */
+function resetBiome(clearAll: boolean): void {
+  const saved = list.find(r => r.biome === biomeNo)!, n = saved.rows.length;
+  if (clearAll) edit(gridFromRows([], n));
+  else { grids.set(biomeNo, gridFromRows(saved.rows, n)); names.set(biomeNo, saved.name); dirty.delete(biomeNo); saveDrafts(); status = ''; render(); }
+}
+
 async function save(): Promise<void> {
   const body = { blueprints: list.map(r => ({ biome: r.biome, name: names.get(r.biome)!, rows: rowsFromGrid(grids.get(r.biome)!) })) };
   try {
@@ -72,8 +79,13 @@ function renderTop(allOk: boolean): void {
   saveBtn.onclick = () => { void save(); };
   const gameLevel = firstLevel(biomeNo) + level - 1, path = `/?debug=1&level=${gameLevel}`;
   const play = el('button', 'ghost', `Play L${gameLevel}`); play.onclick = () => window.open(path, '_blank');
+  const revert = el('button', 'ghost', 'Revert biome'); revert.title = 'Drop unsaved changes of this biome (back to config/terrain.json)';
+  revert.disabled = !dirty.has(biomeNo);
+  revert.onclick = () => { if (confirm(`Drop unsaved changes of biome ${biomeNo}?`)) resetBiome(false); };
+  const clear = el('button', 'ghost', 'Clear biome'); clear.title = 'Remove every tile of this biome';
+  clear.onclick = () => { if (confirm(`Remove every tile of biome ${biomeNo}?`)) resetBiome(true); };
   const st2 = el('span', statusErr ? 'err' : '', status); st2.id = 'status';
-  top.append(pick, name, st, lv, saveBtn, play, st2);
+  top.append(pick, name, st, lv, saveBtn, revert, clear, play, st2);
   if (lan.length) { const phone = el('span', '', 'Phone: '); phone.append(el('code', '', `http://${lan[0]}:${location.port}${path}`)); top.append(phone); }
 }
 
@@ -86,6 +98,9 @@ function mini(cells: Offsets, kind: BlueprintKind): HTMLElement {
 
 function renderPalette(): void {
   const p = $('palette'); p.replaceChildren();
+  const how = el('div', 'how');
+  how.innerHTML = '<b>How to</b><br>1. Pick a piece below<br>2. Pick <b>Place stage</b> (top)<br>3. <b>Left-click</b> the grid to place<br><b>Right-click</b> a cell to remove it<br><b>R</b> rotate, <b>1-5</b> stage, <b>E</b> eraser';
+  p.append(how);
   for (const kind of ['R', 'F', 'I', 'M'] as const) {
     p.append(el('h3', '', KIND_NAME[kind]));
     for (const s of STAMPS.filter(x => x.kind === kind)) {
