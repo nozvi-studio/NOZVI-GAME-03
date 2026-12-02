@@ -1,7 +1,7 @@
 // src/core/hazards/fixedTerrain.ts - MEC-019 fixed terrain family: live cells of the current template.
 import type { Balance } from '../balance';
-import { blueprintLayout, type BlueprintLayout } from '../blueprint';
-import { breachCells, diffLayout, type TerrainKind } from '../fixedTerrain';
+import { blueprintLayout } from '../blueprint';
+import { breachCells, diffLayout } from '../fixedTerrain';
 import { placeMango } from '../mango';
 import { rngFrom } from '../rng';
 import type { FixedTerrainCell, HazardFamily, SimSnapshot, SimState, StepCtx } from '../types';
@@ -11,21 +11,16 @@ import { FAMILIES } from './registry';
 const at = (s: SimState, x: number, y: number): FixedTerrainCell | undefined =>
   s.families.fixedTerrain.cells.find(c => c.x === x && c.y === y);
 
-// BP-R7 I/M cells get their own behaviour in Task 4; the shipped S2 blueprints hold only R/F (content guard).
-function asTerrainKind(k: BlueprintLayout['tiles'][number]['kind']): TerrainKind {
-  if (k === 'R' || k === 'F') return k;
-  throw new Error(`BP-R7 blueprint kind ${k} is not supported by the fixed terrain family yet`);
-}
-
 const mangoOn = (s: SimState, x: number, y: number): boolean =>
   (!!s.mango && s.mango.x === x && s.mango.y === y) || s.rainMangoes.some(m => m.x === x && m.y === y);
 
 // BP-R4 (MEC-019-R3) the start level's layout (every stage up to it) is solid before the first step, also for a checkpoint start.
+// BP-R7 all blueprint kinds share the terrain lifecycle.
 export function applyStartTerrain(s: SimState, b: Balance): void {
   if (!b.terrainSet) return;
   const l = blueprintLayout(b.terrainSet, b, s.level, s.terrainSeed);
   s.families.fixedTerrain = { templateId: l.id, variant: 0,
-    cells: l.tiles.map(c => ({ ...c, kind: asTerrainKind(c.kind), state: 'solid' as const, leftMs: 0 })) };
+    cells: l.tiles.map(c => ({ ...c, state: 'solid' as const, leftMs: 0 })) };
 }
 
 // MEC-019-R9 presentation view; the name comes from the biome blueprint in the balance.
@@ -34,7 +29,7 @@ export function fixedTerrainSnapshot(s: SimState, b: Balance): SimSnapshot['fixe
   return { name: b.terrainSet?.blueprints.find(x => `b${x.biome}` === st.templateId)?.name ?? null, cells: st.cells.map(c => ({ ...c })) };
 }
 
-// MEC-019-R5/R8 solid cells kill (cause terrain); every non-crumbling cell is a BFS wall; every cell is reserved.
+// BP-R7 only R/F kill; ice is a BFS wall until crumble, mud never is; every cell is reserved.
 export const fixedTerrain: HazardFamily = {
   key: 'fixedTerrain', cause: 'terrain', capClass: 'none', maxActiveKey: null, breakable: true,
   spawn: () => null,
@@ -55,8 +50,12 @@ export const fixedTerrain: HazardFamily = {
   // Intentional no-op: a Shield hit on fixed terrain goes through the breach branch in resolveHeadCell (MEC-019-R6), never the generic branch; onBreak exists only because the registry requires it on every breakable family (MEC-006-R24).
   onBreak() { /* no-op */ },
   snapshot: s => structuredClone(s.families.fixedTerrain),
-  solidAt: (s, x, y) => at(s, x, y)?.state === 'solid',
-  bfsWallAt: (s, x, y) => { const c = at(s, x, y); return !!c && c.state !== 'crumble'; },
+  solidAt: (s, x, y) => { const c = at(s, x, y); return c?.state === 'solid' && (c.kind === 'R' || c.kind === 'F'); },
+  bfsWallAt: (s, x, y) => { const c = at(s, x, y); return !!c && c.state !== 'crumble' && c.kind !== 'M'; },
+  tileAt: (s, x, y) => {
+    const c = at(s, x, y);
+    return c?.state === 'solid' ? c.kind === 'I' ? 'ice' : c.kind === 'M' ? 'mud' : null : null;
+  },
   reservedAt: (s, x, y) => !!at(s, x, y),
   count: s => s.families.fixedTerrain.cells.length,
 };
@@ -71,6 +70,7 @@ export function clearTerrain(s: SimState, b: Balance, ctx: StepCtx): void {
 }
 
 // BP-R5 / MEC-019-R4 called from the level-up chain: diff the live cells against the new level's layout (stages only add inside a biome).
+// BP-R7 I/M additions warn through the same lifecycle as R/F.
 export function changeTerrain(s: SimState, b: Balance, ctx: StepCtx): void {
   if (!b.terrainSet) return;
   const st = s.families.fixedTerrain, next = blueprintLayout(b.terrainSet, b, s.level, s.terrainSeed);
@@ -79,7 +79,7 @@ export function changeTerrain(s: SimState, b: Balance, ctx: StepCtx): void {
   const fading = st.cells.filter(c => c.state === 'crumble' && !next.tiles.some(n => n.x === c.x && n.y === c.y));
   st.cells = [...d.keep, ...fading,
     ...d.crumble.map(c => ({ ...c, state: 'crumble' as const, leftMs: b.hazard.crumbleMs })),
-    ...d.warn.map(c => ({ ...c, kind: asTerrainKind(c.kind), state: 'warn' as const, leftMs: b.fixedTerrain.warnMs }))];
+    ...d.warn.map(c => ({ ...c, state: 'warn' as const, leftMs: b.fixedTerrain.warnMs }))];
   const fresh = (x: number, y: number) => d.warn.some(c => c.x === x && c.y === y);
   // FT-7 pickups on new cells: orbs and rain mangoes expire, the regular mango is placed again.
   s.orbs = s.orbs.filter(o => { if (!fresh(o.x, o.y)) return true; ctx.emit({ type: 'orbExpired', x: o.x, y: o.y }); return false; });
@@ -95,10 +95,11 @@ export function changeTerrain(s: SimState, b: Balance, ctx: StepCtx): void {
 }
 
 // MEC-019-R6 Shield on terrain: consume the Shield, break the terrain cells in the area ahead, start invulnerability; no bonk pause.
+// BP-R7 Shield breaches leave I/M cells intact and exclude them from the broken-cell event.
 export function breachTerrain(s: SimState, ctx: StepCtx, x: number, y: number): void {
   const sh = ctx.balance.skills.shield, st = s.families.fixedTerrain;
   const area = breachCells(s.snake[0]!, s.dir, sh.terrainBreach.w, sh.terrainBreach.len);
-  const hit = (c: { x: number; y: number }) => area.some(a => a.x === c.x && a.y === c.y);
+  const hit = (c: FixedTerrainCell) => (c.kind === 'R' || c.kind === 'F') && area.some(a => a.x === c.x && a.y === c.y);
   const broken = st.cells.filter(c => c.state !== 'crumble' && hit(c)).map(c => ({ x: c.x, y: c.y }));
   st.cells = st.cells.filter(c => c.state === 'crumble' || !hit(c));
   s.shield = null;

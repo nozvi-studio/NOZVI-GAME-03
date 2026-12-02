@@ -21,6 +21,14 @@ describe('MEC-019-R7 invulnerable blink', () => {
 });
 
 describe('MEC-019-R9 drawFixedTerrain', () => {
+  it('BP-R7 skips I/M cells in every state', () => {
+    const p = gfx();
+    const cells = (['I', 'M'] as const).flatMap(kind => (['warn', 'solid', 'crumble'] as const)
+      .map((state, x) => ({ x, y: 2, kind, state, leftMs: 100 })));
+    drawFixedTerrain(p.g, { name: 'Tiles', cells }, 30, boardLook(3), loadBalance(), false, TEL);
+    expect(p.calls).toEqual([]);
+  });
+
   const b = loadBalance(), look = boardLook(2);
   const view = (cells: SimSnapshot['fixedTerrain']['cells']): SimSnapshot['fixedTerrain'] => ({ name: 'Test', cells });
   it('draws rock, fence, warn ring and crumble without throwing', () => {

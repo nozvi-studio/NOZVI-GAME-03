@@ -102,12 +102,14 @@ describe('BP-R6 biome change', () => {
   });
 });
 
-describe('BP-R7 kinds not wired yet', () => {
-  it('BP-R7 an I or M blueprint cell throws in the fixed terrain family until ice/mud cells are supported (Task 4)', () => {
+describe('BP-R7 blueprint ground tiles', () => {
+  it.each(['I', 'M'] as const)('BP-R7 a %s blueprint cell starts as a permanent ground tile', kind => {
     const j = structuredClone(terrain) as { blueprints: { rows: string[] }[] }, r = j.blueprints[0]!.rows[8]!.split(' ');
-    r[2] = 'I1'; j.blueprints[0]!.rows[8] = r.join(' ');
-    const withIce = withTerrain(parseBalance(structuredClone(raw)), j);
-    expect(() => createSimInternal(withIce, SEED, { startLevel: 1 }, { directorEnabled: false })).toThrow(/BP-R7 blueprint kind I/);
+    r[2] = `${kind}1`; j.blueprints[0]!.rows[8] = r.join(' ');
+    const withTiles = withTerrain(parseBalance(structuredClone(raw)), j);
+    const sim = createSimInternal(withTiles, SEED, { startLevel: 1 }, { directorEnabled: false });
+    expect(sim.snapshot().tiles).toContainEqual({ family: kind === 'I' ? 'ice' : 'mud', id: -5,
+      state: 'active', leftMs: 0, cells: [{ x: 2, y: 8, on: true }] });
   });
 });
 

@@ -99,16 +99,21 @@ function stepMs(s: SimState, b: Balance, rng: Rng, internal: InternalOptions): v
   }
 }
 
+// BP-R7 blueprint ground tiles append patch views with negative ids to the MEC-012 tiles.
 function snapshotOf(s: SimState, b: Balance): SimSnapshot {
   // MEC-004-R17 projects only snapshot-owned data: per-ms fuzz must not clone pending events/internal state.
   return {
     board: { ...s.board },
     families: { coconut: coconutSnapshot(s), gate: gateSnapshot(s, b), spike: spikeSnapshot(s, b), npc: npcSnapshot(s), bird: birdSnapshot(s, b), bomb: bombSnapshot(s), shrink: shrinkSnapshot(s, b) },
     // MEC-012-R2 snapshot-owned tile views retain the optional ice exit ring.
-    tiles: (['mud', 'ice'] as const).flatMap(family => s.families[family].patches.map(p => ({ family, id: p.id, state: p.state,
+    tiles: [...(['mud', 'ice'] as const).flatMap(family => s.families[family].patches.map(p => ({ family, id: p.id, state: p.state,
       leftMs: Math.max(0, (p.state === 'warn' ? p.warnMs : p.state === 'active' ? p.lifeMs : b.hazard.crumbleMs) - p.t),
       cells: p.cells.map(c => ({ ...c })), ...(p.ring ? { ring: p.ring.map(c => ({ ...c })) } : {}),
-    }))), headTile: tileAt(s, s.snake[0]!.x, s.snake[0]!.y),
+    }))), ...s.families.fixedTerrain.cells.flatMap((c, index) => c.kind === 'I' || c.kind === 'M' ? [{
+      family: c.kind === 'I' ? 'ice' as const : 'mud' as const, id: -(index + 1),
+      state: c.state === 'solid' ? 'active' as const : c.state === 'crumble' ? 'fade' as const : 'warn' as const,
+      leftMs: c.leftMs, cells: [{ x: c.x, y: c.y, on: c.state === 'solid' }],
+    }] : [])], headTile: tileAt(s, s.snake[0]!.x, s.snake[0]!.y),
     skills: s.loadout.map((id, slot) => ({ slot: slot as 0 | 1, id, cost: id === null ? 0 : b.skills[id].cost,
       affordable: id !== null && s.energy >= b.skills[id].cost,
       active: id !== null && SKILLS[id].active(s), leftMs: id === null ? 0 : SKILLS[id].leftMs(s) })),

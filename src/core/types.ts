@@ -8,8 +8,10 @@ import type { MoverState } from './hazards/blocks/mover';
 import type { SpikeGroup } from './hazards/spike';
 import type { GateInstance } from './hazards/gate';
 import type { BombInstance } from './hazards/bomb';
-import type { Mirror } from './blueprint';
-import type { TerrainKind } from './fixedTerrain';
+import type { BlueprintKind, Mirror } from './blueprint';
+
+// BP-R7 fixed terrain includes blueprint ground tiles as well as rock and fence.
+export type TerrainKind = BlueprintKind;
 
 export type Step = -1 | 0 | 1;
 export interface Dir { x: Step; y: Step }
