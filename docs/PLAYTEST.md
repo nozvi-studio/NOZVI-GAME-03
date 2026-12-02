@@ -5,6 +5,12 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1.
 
+## 2026-12-02 — S2 biome blueprints (BP-R1..R14) headless QA record (agy Neon, lead-verified)
+- Branch `feat/biome-blueprints`. `tools/qa/shot.mjs` at 360x780 (DPR 2), `?debug=1&level=N`, into `tmp/qa/s2/` (not committed): `L1`..`L6`, `L11`, `L12`, `L13`, transition L5 -> L6 via `debugSkipTo(6)` at +100 / +600 / +2500 ms; full notes in `tmp/qa/s2/report.md`.
+- Seen: biome 1 (11x11) only adds cells L1 -> L5 (4 -> 4 -> 9 -> 9 -> 9 rocks); L6 (13x13) starts clean with 9 fence rigs; biome 3 mud (L12) and ice (L13) draw as flat ground tiles and do not count as rigs; no HUD overlap or off-board cells; 50-58 fps headless.
+- **Found and fixed:** on the live L5 -> L6 transition, 5 new fences drew as rock rigs on cells that held a biome-1 rock the frame before (`HazardRigLayer.slotFor` reused a pooled rig by cell key, ignoring kind). After the fix, all 9 cells show fence warn art and fence rigs at +100 / +600 / +2500 ms (`fix-L5-to-L6-*.png`, lead looked at +2500 ms).
+- Terrain fuzz (`fixedTerrainFuzz`, director-on, per-biome grids) 14/14 in 220 s; escape tests 20/20. Owner device check pending.
+
 ## 2026-12-01 — S1 grid per biome (GRID-R1..R8) headless QA record
 - Branch `feat/grid-per-biome`. Captured with `tools/qa/shot.mjs` (360x640, DPR 2) into `tmp/qa/s1/` (not committed): `L1.png`, `L6.png`, `L11.png`, `L16.png`, `L21.png`, `L26.png`, transition L5 to L6 `V0.png` (just after), `V100.png`, `V250.png`, `V600.png`, `V3000.png`.
 - Seen: grids are 11, 13, 13, 15, 15, 17 cells square and fill the board frame in every shot; snake head is centred on the board; rigs (spikes, cubes, mangoes) scale to the cell size; nothing is drawn outside the frame. L6 mango on the top row sits under the FPS readout only.

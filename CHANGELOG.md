@@ -2,6 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(art): a fence that replaces a rock on the same cell at a biome change no longer reuses the pooled rock rig (`HazardRigLayer.slotFor` now recycles a wrong-kind rig; ANIM-HAZ-RIG-R6, found by agy QA on the live L5 -> L6 transition).
+- docs: S2 biome blueprints specs, decisions, code map.
 - feat(core,game): ice (`I`) and mud (`M`) blueprint cells as permanent ground tiles: MEC-012 slide / double tick, never solid, kept by Shield breaches, ice is a BFS wall and mud is not, drawn by the tiles renderer (snapshot ids < 0), no rigs; biome 3 placeholder gets one ice strip and one mud patch (BP-R7).
 - docs: STATUS for the paused S2 (Task 3 fix round 1 pending verification).
 - feat(core): biome blueprints drive the fixed terrain: start layout = every stage up to the level (BP-R4), a level up inside a biome only adds warn cells (BP-R5), a biome change crumbles every old cell (`clearTerrain`, `terrainChanged {cleared}`) before the grid grows and the new stage-1 cells warn (BP-R6); `config/terrain.json` in blueprint format with placeholder content converted from the segment-2 templates (`tools/blueprints/convert.mjs`); old segment/variant/template code and the `fixedTerrain.maxFraction/firstSegmentLevels/minFreeLanes` keys removed; `loadGameBalance` keeps the grid per biome; terrain tests migrated; picture board reads blueprints.
