@@ -12,7 +12,10 @@ const at = (s: SimState, x: number, y: number): FixedTerrainCell | undefined =>
   s.families.fixedTerrain.cells.find(c => c.x === x && c.y === y);
 
 // BP-R7 I/M cells get their own behaviour in Task 4; the shipped S2 blueprints hold only R/F (content guard).
-const asTerrainKind = (k: BlueprintLayout['tiles'][number]['kind']): TerrainKind => k as TerrainKind;
+function asTerrainKind(k: BlueprintLayout['tiles'][number]['kind']): TerrainKind {
+  if (k === 'R' || k === 'F') return k;
+  throw new Error(`BP-R7 blueprint kind ${k} is not supported by the fixed terrain family yet`);
+}
 
 const mangoOn = (s: SimState, x: number, y: number): boolean =>
   (!!s.mango && s.mango.x === x && s.mango.y === y) || s.rainMangoes.some(m => m.x === x && m.y === y);

@@ -102,6 +102,15 @@ describe('BP-R6 biome change', () => {
   });
 });
 
+describe('BP-R7 kinds not wired yet', () => {
+  it('BP-R7 an I or M blueprint cell throws in the fixed terrain family until ice/mud cells are supported (Task 4)', () => {
+    const j = structuredClone(terrain) as { blueprints: { rows: string[] }[] }, r = j.blueprints[0]!.rows[8]!.split(' ');
+    r[2] = 'I1'; j.blueprints[0]!.rows[8] = r.join(' ');
+    const withIce = withTerrain(parseBalance(structuredClone(raw)), j);
+    expect(() => createSimInternal(withIce, SEED, { startLevel: 1 }, { directorEnabled: false })).toThrow(/BP-R7 blueprint kind I/);
+  });
+});
+
 describe('BP-R9 reserved cells', () => {
   it('BP-R9 mango and orbs never land on a blueprint cell (any state) over 500 placements on L4', () => {
     const sim = frozen(4), s = stateOf(sim), states = ['solid', 'warn', 'crumble'] as const;
