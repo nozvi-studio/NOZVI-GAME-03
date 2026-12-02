@@ -42,6 +42,12 @@ Supersedes the bottom skill buttons + energy bar. DECISIONS 2026-11-30 "Skills m
 - **HUD-SKILL-R7 Teach.** First skill unlock: top-bar message `Double-tap = skill` (HUD-TOP-R8; provisional short text, Ruling 2 — fits the bar lane). No NEW tag (HUD-TOP-R10). Active skill countdown ring (HUD-TOP-R11) is drawn around the pod.
 - **HUD-SKILL-R8 Free space.** Lead ruling: on tall screens the free height is not all left below the board; the top-bar + skill-row + board group is shifted down so the board sits closer to the thumb (exact split = layout constant, checked on 640/780 screenshots).
 
+### D-pad size, position and slide (amendment, owner-approved 2026-12-02)
+- **DPAD-R1 Position.** The D-pad cross is centred vertically in the space between the board (+ `boardGap`) and the bottom pad; it is no longer pinned to the canvas bottom.
+- **DPAD-R2 Size.** Key size = clamp(floor(free height / 2.84), 50, 68) board px (arm offsets 1.08 / 0.92 of the key; chevrons scale with the key). The board size never depends on the D-pad.
+- **DPAD-R3 One zone.** One hit zone covers the whole cross (gaps included). A press turns toward the key under the finger (dominant axis from the cross centre); no turn inside the centre dead zone (0.35 of a key). Pointers that start in the zone never start a swipe or count as a double-tap tap (Phaser top-only input).
+- **DPAD-R4 Slide.** While the finger is held, moving into another key's sector turns once per sector change; the pressed key follows the finger; each slide turn gives a light haptic tick (`juice.haptics.dpadSlideMs`, gated by the Haptics setting).
+
 ## 3. Out of scope
 D-pad redesign, Pause/Countdown/Game Over overlays (except keeping the ramp and checkpoint info they already show), board contents. (Swipe start below the board was added by owner approval 2026-12-01 under HUD-SKILL-R4.)
 

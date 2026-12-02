@@ -4,7 +4,7 @@ import { parseBalance } from '../../src/core/balance';
 const mutate = (fn: (j: any) => void): unknown => { const j = structuredClone(json) as any; fn(j); return j; };
 it('P3a-R7 balance.juice parses with the GDD §10.4 haptics and a <= 1.5 s death sequence', () => {
   const j = parseBalance(structuredClone(json)).juice;
-  expect(j.haptics).toEqual({ eatMs: 12, orbMs: 8, castMs: 20, level: [15, 40, 15], biomeMs: 30, checkpointMs: 40, deathMs: 90 });
+  expect(j.haptics).toEqual({ eatMs: 12, orbMs: 8, castMs: 20, level: [15, 40, 15], biomeMs: 30, checkpointMs: 40, deathMs: 90, dpadSlideMs: 6 }); // DPAD-R4 slide tick
   expect(j.death.totalMs).toBeLessThanOrEqual(1500);
   expect(j.reduced.deathTotalMs).toBeLessThanOrEqual(1500);
   expect(j.death.cardInMs).toBeLessThan(j.death.totalMs);

@@ -8,7 +8,8 @@ export const D3_RUN = {
   skillRow: { y: 68, h: 48, tileW: 58, tile: 48, railTuck: 10, barH: 20, chipW: 62, chipH: 30, chipFont: 14, costFont: 14, icon: 24, ring: 3.5, radius: 14 },
   bottom: { pad: 12 },
   hint: { x: 100, w: 160, h: 20, font: 15, shadowY: 2, trackW: 148, trackH: 36, trackGap: 10, hand: 28 },
-  dpad: { key: 50, dx: 54, upDy: 0, midDy: 46, downDy: 92, block: 142 },
+  // DPAD-R1/R2 key size scales with the space under the board (minKey..maxKey); dx / midDy are fractions of the key; block = reserved minimum height; dead = dead-zone radius / key.
+  dpad: { minKey: 50, maxKey: 68, dx: 1.08, midDy: 0.92, block: 142, dead: 0.35 },
   debug: { nextW: 52, keyW: 64, h: 24, side: 10, bottom: 4 },
 } as const;
 
@@ -44,8 +45,11 @@ export function boardRect(hm: number): { x: number; y: number; size: number } {
 export function d3HudLayout(hm: number, dpad: boolean): D3HudLayout {
   const D = D3_RUN, T = topOff(hm), b = boardRect(hm), be = b.y + b.size, K = D.skillRow;
   const rowY = T + K.y, barX = D.side + K.tileW, barW = W - 2 * barX;
-  const P = D.dpad, top = hm - D.bottom.pad - P.block;
-  const key = (cx: number, y: number): R => ({ x: cx - P.key / 2, y, w: P.key, h: P.key });
+  // DPAD-R1/R2 the cross is centred in the space between the board and the bottom pad; keys grow with that space.
+  const P = D.dpad, padTop = be + D.boardGap, avail = hm - D.bottom.pad - padTop;
+  const k = Math.max(P.minKey, Math.min(P.maxKey, Math.floor(avail / (1 + 2 * P.midDy)))), mid = k * P.midDy, dx = k * P.dx;
+  const top = padTop + Math.max(0, (avail - (k + 2 * mid)) / 2);
+  const key = (cx: number, y: number): R => ({ x: cx - k / 2, y, w: k, h: k });
   const H = D.hint, totalHintH = H.trackH + H.trackGap + H.h;
   const zoneTop = be + D.boardGap, zoneBot = hm - D.debug.bottom - D.debug.h - D.bottom.pad;
   const trackY = Math.round(zoneTop + (zoneBot - zoneTop - totalHintH) / 2);
@@ -63,7 +67,7 @@ export function d3HudLayout(hm: number, dpad: boolean): D3HudLayout {
     playArea: { x: 0, y: b.y, w: W, h: hm - b.y },
     hintTrack: dpad ? null : { x: (W - H.trackW) / 2, y: trackY, w: H.trackW, h: H.trackH },
     hint: dpad ? null : { x: H.x, y: trackY + H.trackH + H.trackGap, w: H.w, h: H.h },
-    dpad: dpad ? { up: key(W / 2, top + P.upDy), left: key(W / 2 - P.dx, top + P.midDy), right: key(W / 2 + P.dx, top + P.midDy), down: key(W / 2, top + P.downDy) } : null,
+    dpad: dpad ? { up: key(W / 2, top), left: key(W / 2 - dx, top + mid), right: key(W / 2 + dx, top + mid), down: key(W / 2, top + 2 * mid) } : null,
   };
 }
 

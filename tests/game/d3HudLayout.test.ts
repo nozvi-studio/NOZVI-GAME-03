@@ -50,8 +50,9 @@ it('HUD-TOP-R12 steer hint stacks the swipe track strictly above the hint text u
   const d = d3HudLayout(640, true);
   expect(d.hint).toBeNull();
   expect(d.hintTrack).toBeNull();
-  expect(d.dpad!.up.x + 25).toBe(180); expect(d.dpad!.left.x + 25).toBe(126); expect(d.dpad!.right.x + 25).toBe(234);
-  expect(d.dpad!.down.y + 50).toBe(640 - 12);
+  const k = d.dpad!.up.w; // DPAD-R1/R2: centred cross, keys sized by the free space, inside the bottom pad
+  expect(d.dpad!.up.x + k / 2).toBe(180); expect(180 - (d.dpad!.left.x + k / 2)).toBeCloseTo(d.dpad!.right.x + k / 2 - 180);
+  expect(d.dpad!.down.y + k).toBeLessThanOrEqual(640 - 12);
 });
 it('HUD-TOP-R13 every rect is inside the canvas and nothing overlaps, D-pad on and off', () => {
   for (const hm of HM) for (const dpad of [false, true]) {
