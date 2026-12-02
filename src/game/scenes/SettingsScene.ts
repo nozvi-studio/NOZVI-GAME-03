@@ -3,9 +3,6 @@ import type { SettingsEntry } from '../flow/settingsView';
 import { enter } from '../motion';
 import { bridgeOf } from './phaserPort';
 
-/** MOT-1-R8 start state of a switch on rebuild: the previous value when known, else the current one (no slide). */
-export const slideFrom = (prev: ReadonlyMap<string, boolean>, id: string, on: boolean): boolean => prev.get(id) ?? on;
-
 // D4-P4-R2 thin shim: the DOM screen owns Settings (both full screen and overlay fallback).
 export class SettingsScene extends Phaser.Scene {
   private entry: SettingsEntry = {};

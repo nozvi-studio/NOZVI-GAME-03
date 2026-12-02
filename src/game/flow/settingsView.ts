@@ -25,8 +25,6 @@ export function settingsView(s: Settings, d: DisplayPrefs): SettingsView {
 export function togglePatch(s: Settings, d: DisplayPrefs, id: SettingsToggle): Partial<Settings> {
   return id === 'reducedMotion' ? { reducedMotion: !d.reducedMotion } : { [id]: !s[id] } as Partial<Settings>;
 }
-/** U6-R7 alpha of the ON track image at slide progress p (the OFF image is drawn at 1 - alpha). */
-export const trackAlpha = (fromOn: boolean, on: boolean, p: number): number => fromOn === on ? (on ? 1 : 0) : on ? p : 1 - p;
 
 // P3b3-R7 Back from Home starts the caller scene; as an overlay over a paused run it just closes.
 export function settingsExit(e: SettingsEntry): SettingsExit {

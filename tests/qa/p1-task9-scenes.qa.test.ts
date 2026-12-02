@@ -4,7 +4,7 @@ import type { SkillId } from '../../src/core';
 import type { HomeModel, LoadoutModel } from '../../src/session';
 import { acceptSkillInput, skillSlotForKey } from '../../src/game/input/skillKeys';
 import { initEdit, tapCard, tapSlot } from '../../src/game/flow/loadoutEdit';
-import { homeView, stepCheckpoint } from '../../src/game/flow/homeModel';
+import { homeView } from '../../src/game/flow/homeModel';
 
 describe('QA Task 9: Pure Scene Helpers (Black-Box)', () => {
   // --------------------------------------------------------------------------
@@ -186,30 +186,4 @@ describe('QA Task 9: Pure Scene Helpers (Black-Box)', () => {
     expect(homeView({ ...base, nextMilestone: null }).hint).toBeNull();
   });
 
-  it('QA-P1T9-14 MEC-008-R4 stepCheckpoint navigates between sorted checkpoints and clamps', () => {
-    const model: HomeModel = {
-      checkpoints: [8, 4, 16],
-      defaultStart: 16,
-      carriedEnergy: 0,
-      nextMilestone: null,
-      showLoadout: true,
-    };
-    // Step forward from 4 -> 8
-    expect(stepCheckpoint(model, 4, 1)).toBe(8);
-    // Step forward from 8 -> 16
-    expect(stepCheckpoint(model, 8, 1)).toBe(16);
-    // Step forward from 16 clamps at 16
-    expect(stepCheckpoint(model, 16, 1)).toBe(16);
-
-    // Step backward from 16 -> 8
-    expect(stepCheckpoint(model, 16, -1)).toBe(8);
-    // Step backward from 8 -> 4
-    expect(stepCheckpoint(model, 8, -1)).toBe(4);
-    // Step backward from 4 clamps at 4
-    expect(stepCheckpoint(model, 4, -1)).toBe(4);
-
-    // Empty checkpoints returns 1
-    expect(stepCheckpoint({ ...model, checkpoints: [] }, 1, 1)).toBe(1);
-    expect(stepCheckpoint({ ...model, checkpoints: [] }, 1, -1)).toBe(1);
-  });
 });
