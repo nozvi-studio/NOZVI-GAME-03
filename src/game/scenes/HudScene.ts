@@ -19,7 +19,7 @@ import { hudView } from '../hud/hudModel';
 import { countdownCard, pauseView } from '../hud/overlayModel';
 import { PauseOverlay } from '../hud/PauseOverlay';
 import { SkillRow } from '../hud/SkillRow';
-import { doubleTapSlot, newTagsAt, newTagsOnCast, newTagsOnUnlock, NO_NEW_TAGS, skillRowView, type NewTags, type SkillRowView } from '../hud/skillRowModel';
+import { doubleTapSlot, skillRowView, type SkillRowView } from '../hud/skillRowModel';
 import { SlowmoTint } from '../hud/SlowmoTint';
 import { barCancel, barEnqueue, barMode, barReplace, barTick, eatCancelsBar, IDLE_BAR, type BarMsg, type BarStep, type TopBarState } from '../hud/topBarModel';
 import { createDpad, type DpadKeys, type DpadRect } from '../input/dpad';
@@ -52,7 +52,7 @@ export class HudScene extends Phaser.Scene {
   private gameScene!: GameScene; private session!: Session; private balance!: Balance; private synth!: Synth;
   private bridge: UiBridge | null = null;
   private top!: HudTop; private bottom!: BottomGroup; private row!: SkillRow; private tint!: SlowmoTint; private pause!: PauseOverlay; private count!: CountdownOverlay;
-  private bar: TopBarState = IDLE_BAR; private newTags: NewTags = NO_NEW_TAGS; private lastRow: SkillRowView | null = null;
+  private bar: TopBarState = IDLE_BAR; private lastRow: SkillRowView | null = null;
   private doubleTapTipShown = false; private lastTime = 0;
   private pad!: ReturnType<typeof createDpad>; private dpadOn = false; private touch = false;
   private heading = ''; private hint: HudHint = null; private cpCount = 0; private bestLevelAtStart = 0; private orbTipShown = false; private leaving = false; private juice!: JuicePlayer;
@@ -69,7 +69,7 @@ export class HudScene extends Phaser.Scene {
     const save = this.session.save(); // pad geometry always computed (dpadKeys); visibility follows settings.dpad
     this.cpCount = save.unlockedCheckpoints.length; this.bestLevelAtStart = save.bestLevel; this.readHint();
     this.touch = !!this.sys.game?.device?.input?.touch; this.orbTipShown = false; this.leaving = false; this.heading = ''; this.shrunkTo = null;
-    this.bar = IDLE_BAR; this.newTags = NO_NEW_TAGS; this.lastRow = null; this.lastTime = 0;
+    this.bar = IDLE_BAR; this.lastRow = null; this.lastTime = 0;
     this.doubleTapTipShown = this.bestLevelAtStart >= this.balance.skills[this.balance.loadout.order[0]!].unlockLevel; // HUD-SKILL-R7 tip once per player
     this.synth = createSynth(); this.synth.unlock();
     this.input.setGlobalTopOnly(true);
@@ -327,7 +327,7 @@ export class HudScene extends Phaser.Scene {
       case 'orbSpawned':
         if (!this.orbTipShown && this.bestLevelAtStart < 2) { this.orbTipShown = true; this.sayTip(tipMsg('orb', t)); }
         break;
-      case 'skillUsed': this.row.cast(e.slot); this.newTags = newTagsOnCast(this.newTags, e.slot); break; // D3-R23 burst; HUD-TOP-R10 a cast clears NEW
+      case 'skillUsed': this.row.cast(e.slot); break; // D3-R23 burst
       case 'skillRejected': {
         if (e.reason === 'empty') break;
         this.row.shake(e.slot);
@@ -341,8 +341,6 @@ export class HudScene extends Phaser.Scene {
         break;
       }
       case 'skillUnlocked': {
-        const s = this.gameScene.snapshot();
-        if (e.slot !== null && s) this.newTags = newTagsOnUnlock(this.newTags, e.slot, s.level);
         if (e.slot === null) this.sayTip(tipMsg('skillNext', t)); else this.sayMsg(skillNewMsg(e.skill, t));
         if (e.slot !== null && !this.doubleTapTipShown) { this.doubleTapTipShown = true; this.sayTip(tipMsg('doubleTap', t)); } // HUD-SKILL-R7
         break;
@@ -404,7 +402,7 @@ export class HudScene extends Phaser.Scene {
     const storm = s.biome === 6;
     this.top.apply(v, barMode(this.bar), status === 'paused', status !== 'ready' && status !== 'over', storm);
     this.bottom.apply(v, storm);
-    this.lastRow = skillRowView(s.level, s.energy, v.skills, newTagsAt(this.newTags, s.level), this.balance);
+    this.lastRow = skillRowView(s.level, s.energy, v.skills, this.balance);
     this.row.apply(this.lastRow, v.energy.fill);
     this.tint.set(s.slowmo !== null);
     this.debugNext?.c.setVisible(s.level < this.balance.level.maxLevel); this.debugKey?.c.setVisible(nextKeyLevel(s.level, this.balance) !== null);

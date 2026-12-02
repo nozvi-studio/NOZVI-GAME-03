@@ -21,19 +21,17 @@ describe('D4-P5-R1 / R2 flat in-run HUD & board frame rules', () => {
     expect(allHud).not.toMatch(/'ribbon'/);
   });
 
-  it('D4-P5-R2 top bar, energy and semantic badge tokens match Mystic palette with >= 3:1 badge text contrast', () => {
-    const { hud, badge, energy } = TOKENS.d4run;
+  it('D4-P5-R2 top bar, energy and semantic cost-pill tokens match Mystic palette with >= 4.5:1 contrast', () => {
+    const { hud, skill, energy } = TOKENS.d4run;
     expect(hud.surface).toBe('#FFFFFF');
     expect(hud.mango).toBe('#FFD43B');
     expect(hud.track).toBe('#0A3E44');
     expect(energy.fill).toBe('#00E5FF');
     expect(energy.track).toBe('#0A3E44');
-    expect(badge.ready).toBe('#18D2F5');
-    expect(badge.short).toBe('#D9F1F0');
-    expect(badge.ready).not.toBe(TOKENS.danger.text);
-    expect(badge.short).not.toBe(TOKENS.danger.text);
-    expect(contrastRatio(toInt(badge.text), toInt(badge.ready))).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio(toInt(badge.text), toInt(badge.short))).toBeGreaterThanOrEqual(3);
+    expect(skill.costReadyBg).not.toBe(TOKENS.danger.text);
+    expect(skill.costOffBg).not.toBe(TOKENS.danger.text);
+    expect(contrastRatio(toInt(skill.costReadyText), toInt(skill.costReadyBg))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(toInt(skill.costOffText), toInt(skill.costOffBg))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('D4-P5-R2 HUD-SKILL-R3 SkillRow tiles have a 4px lip, no danger tone and no glossBand', () => {

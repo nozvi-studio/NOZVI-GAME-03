@@ -16,7 +16,7 @@ import { reduceMotion } from '../render/palette';
 // Mockup px of the pause glyph (hud-topbar-merge.html: 6x19 bars with 5 px gap).
 const M = { pauseBarW: 6, pauseBarH: 19, pauseGap: 5, pauseRadius: 3, playHalf: 10, playBack: 7, playTip: 10, disabledAlpha: 0.4 } as const;
 // HUD-TOP-R3 challenge star pip diameter & inner star size (mockup px).
-const STAR_PIP_D = 16, STAR_PX = 10, CAP_GAP = 2, CAP_PAD_L = 3, SCRIM_GAP = 4, FILL_GLOSS_Y = 3, FILL_GLOSS_H = 7;
+const STAR_PIP_D = 16, STAR_PX = 10, CAP_GAP = 2, CAP_PAD_L = 3, SCRIM_GAP = 4;
 const cen = (r: R): { x: number; y: number } => ({ x: d3(r.x + r.w / 2), y: d3(r.y + r.h / 2) });
 
 function drawFlatPill(g: Phaser.GameObjects.Graphics, w: number, h: number, lip: number, border: number, surface: number, borderColor: number, lipColor: number, innerLip: number): void {
@@ -85,7 +85,7 @@ export class HudTop {
       this.pauseBg.clear();
       this.pauseBg.fillStyle(lipC, 0.65).fillCircle(0, plip, pr);
       this.pauseBg.fillStyle(inLip, 1).fillCircle(0, dy, pr);
-      this.pauseBg.fillStyle(surf, 1).fillCircle(0, dy - plip * 0.35, pr * 0.92);
+      this.pauseBg.fillStyle(surf, 1).fillRoundedRect(-pr, dy - pr, pd, pd - plip * 0.85, pr);
       this.pauseBg.lineStyle(bdrPx, bdr, 1).strokeCircle(0, dy, pr);
     };
     paintPauseBg(false);
@@ -198,11 +198,12 @@ export class HudTop {
     } else {
       const k = mode.mode === 'full' ? 1 : mode.mode === 'drain' ? 1 - mode.k * (1 - shownFill) : shownFill;
       if (k > 0) {
-        const fw = Math.max(d3(8), (trackW - halfBdr) * k);
+        const fw = Math.max(d3(10), (trackW - halfBdr) * k);
+        const midH = Math.max(d3(4), inH - d3(4));
+        const midR = Math.min(inR, midH / 2);
         f.fillStyle(toInt(B.fillBot), 1).fillRoundedRect(trackX, inY, fw, inH, rightCaps);
-        f.fillStyle(toInt(B.fillMid), 1).fillRoundedRect(trackX, inY, fw, inH * 0.72, { tl: 0, bl: 0, tr: inR, br: 0 });
-        const gw = fw - d3(10);
-        if (gw > d3(6)) f.fillStyle(toInt(TOKENS.d3.white), 0.38).fillRoundedRect(trackX + d3(4), inY + d3(FILL_GLOSS_Y), gw, d3(FILL_GLOSS_H), d3(FILL_GLOSS_H / 2));
+        f.fillStyle(toInt(B.fillMid), 1).fillRoundedRect(trackX, inY, fw, midH, { tl: 0, bl: 0, tr: midR, br: midR });
+        f.fillStyle(toInt(B.fillTop), 1).fillRoundedRect(trackX, inY, fw, inR, { tl: 0, bl: 0, tr: inR, br: 0 });
       }
     }
 
@@ -211,8 +212,16 @@ export class HudTop {
     this.cap.setVisible(!msg);
     if (!msg) {
       const leftCaps = { tl: inR, bl: inR, tr: 0, br: 0 };
-      c.fillStyle(toInt(gold ? B.fillBot : B.capTint), 1).fillRoundedRect(x + halfBdr, inY, capW - halfBdr, inH, leftCaps);
-      c.fillStyle(toInt(gold ? B.fillMid : T.hud.surface), 1).fillRoundedRect(x + halfBdr, inY, capW - halfBdr, inH * 0.62, { tl: inR, bl: 0, tr: 0, br: 0 });
+      if (gold) {
+        const midH = Math.max(d3(4), inH - d3(4));
+        const midR = Math.min(inR, midH / 2);
+        c.fillStyle(toInt(B.fillBot), 1).fillRoundedRect(x + halfBdr, inY, capW - halfBdr, inH, leftCaps);
+        c.fillStyle(toInt(B.fillMid), 1).fillRoundedRect(x + halfBdr, inY, capW - halfBdr, midH, { tl: midR, bl: midR, tr: 0, br: 0 });
+        c.fillStyle(toInt(B.fillTop), 1).fillRoundedRect(x + halfBdr, inY, capW - halfBdr, inR, { tl: inR, bl: 0, tr: 0, br: 0 });
+      } else {
+        c.fillStyle(toInt(B.capTint), 1).fillRoundedRect(x + halfBdr, inY, capW - halfBdr, inH, leftCaps);
+        c.fillStyle(toInt(T.hud.surface), 1).fillRoundedRect(x + halfBdr, inY, capW - halfBdr, inR, { tl: inR, bl: 0, tr: 0, br: 0 });
+      }
       c.lineStyle(bdr, toInt(gold ? B.challengeOutline : B.capDivider), 1).lineBetween(trackX, inY, trackX, inY + inH);
       const lvInk = gold ? B.goldInk : B.capMuted, numInk = gold ? B.goldInk : T.hud.ink;
       this.setColour(this.capLv, lvInk);
@@ -291,7 +300,7 @@ export class HudTop {
     const L = D3_RUN.levelBar, padL = d3(L.scrimPadX - 2), padR = d3(L.scrimPadX), ic = d3(L.mangoIcon), gap = d3(SCRIM_GAP), inset = d3(L.scrimInset);
     this.setColour(this.label.setText(text).setOrigin(1, 0.5), colour);
     const sw = this.label.width + ic + gap + padL + padR, sh = d3(L.scrimH), sx = right - inset - sw;
-    this.scrim.clear().fillStyle(toInt(TOKENS.d4run.bar.scrim), 0.88).fillRoundedRect(sx, cy - sh / 2, sw, sh, sh / 2);
+    this.scrim.clear().fillStyle(toInt(TOKENS.d4run.bar.scrim), 0.9).fillRoundedRect(sx, cy - sh / 2, sw, sh, sh / 2);
     const ix = sx + padL + ic / 2, lx = sx + sw - padR;
     if (ix === this.labelIcon.x && lx === this.label.x && cy === this.label.y) return; // keep a running bump intact
     this.labelIcon.setPosition(ix, cy);
@@ -325,7 +334,7 @@ export class HudTop {
 
   private centerScoreContent(): void {
     const S = D3_RUN.score, r = this.l.score;
-    const cx = d3(r.x + r.w / 2), cy = d3(r.y + r.h / 2);
+    const cx = d3(r.x + r.w / 2), cy = d3(r.y + r.h / 2) - d3(1);
     const ic = d3(S.icon), gap = d3(S.gap), total = ic + gap + this.score.width, x0 = cx - total / 2;
     this.scoreIcon.setPosition(x0 + ic / 2, cy);
     this.score.setPosition(x0 + ic + gap, cy);

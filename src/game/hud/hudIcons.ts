@@ -4,12 +4,12 @@ import { TOKENS } from '../uiTokens';
 
 // P3b2-R14 HUD glyphs as SVG textures (path data from GameD2 / SkillActiveD2 / BannersD2 / PauseD2, 24x24 viewBox).
 // Separate from ui/icons.ts (P3b-3 menu glyphs drawn with Graphics): HUD icons need per-tone textures and mockup-exact shapes.
-export type IconName = 'slowmo' | 'tailSnip' | 'shield' | 'mangoRain' | 'flag' | 'bolt' | 'star' | 'settings' | 'shrink' | 'biome' | 'mango' | 'up' | 'warn';
+export type IconName = 'slowmo' | 'tailSnip' | 'shield' | 'mangoRain' | 'flag' | 'bolt' | 'star' | 'settings' | 'shrink' | 'biome' | 'mango' | 'up' | 'warn' | 'hand';
 export type IconTone = 'ink' | 'soft' | 'off' | 'active' | 'on';
 const TONE: Record<IconTone, string> = { ink: TOKENS.text.primary, soft: TOKENS.text.soft, off: TOKENS.hud.skillOffIcon, active: TOKENS.hud.skillActiveIcon, on: TOKENS.d3.white };
 export const ICON_TONES: Record<IconName, readonly IconTone[]> = {
   slowmo: ['ink', 'off', 'active', 'on'], tailSnip: ['ink', 'off', 'active', 'on'], shield: ['ink', 'off', 'active', 'on'], mangoRain: ['ink', 'off', 'active', 'on'],
-  flag: ['ink', 'soft'], bolt: ['ink'], star: ['ink'], settings: ['ink'], shrink: ['ink'], biome: ['ink'], mango: ['ink'], up: ['ink'], warn: ['ink'],
+  flag: ['ink', 'soft'], bolt: ['ink'], star: ['ink'], settings: ['ink'], shrink: ['ink'], biome: ['ink'], mango: ['ink'], up: ['ink'], warn: ['ink'], hand: ['ink'],
 };
 const line = (c: string, body: string): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${TOKENS.d3.shape.iconStroke}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
@@ -30,6 +30,7 @@ export function hudIconSvg(n: IconName, tone: IconTone = 'ink'): string {
     case 'up': return fill(TOKENS.d3.tone.primary.line, '<path d="M12 3l8 9h-5v9H9v-9H4z"/>');
     case 'warn': return fill(TOKENS.d3.tone.skillB.line, '<path d="M12 2.5L22.5 21h-21z"/><path fill="#FFFFFF" d="M11 9h2v6h-2zM11 16.5h2v2h-2z"/>');
     case 'mango': return fill(TOKENS.d3.board.mango.body, `<ellipse cx="12" cy="14" rx="7.5" ry="8"/><path fill="${TOKENS.d3.board.mango.leaf}" d="M12 6c0-2 2-3.5 4-3.5-.2 2-1.8 3.5-4 3.5z"/>`);
+    case 'hand': return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none"><circle cx="15" cy="7" r="5" fill="${TOKENS.d4run.steer.trail}" fill-opacity="0.32"/><path d="M13 6.5C13 5.1 14.1 4 15.5 4C16.9 4 18 5.1 18 6.5V14.5L21.5 15.6C23.1 16.1 24 17.7 23.7 19.3L22.6 25.1C22.2 27 20.5 28.4 18.6 28.4H13.5C11.7 28.4 10.1 27.3 9.4 25.6L7.3 20.4C6.8 19.2 7.4 17.8 8.6 17.3C9.6 16.9 10.8 17.3 11.4 18.2L13 20.3V6.5Z" fill="#FFFFFF" stroke="${TOKENS.d4run.hud.lip}" stroke-width="${TOKENS.d3.shape.iconStroke}" stroke-linejoin="round"/></svg>`;
   }
 }
 export const hudIconKey = (n: IconName, tone: IconTone = 'ink'): string => `hud-icon-${n}-${tone}`;

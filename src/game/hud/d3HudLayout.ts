@@ -3,11 +3,11 @@ export const D3_RUN = {
   short: { h: 640, top: 0 }, tall: { h: 780, top: 28 },
   side: 10, boardSize: 340, boardGap: 8,
   pause: { x: 12, y: 12, d: 48 },
-  levelBar: { x: 68, y: 14, w: 190, h: 40, capW: 58, capLabelFont: 10, capFont: 18, font: 16, quotaFont: 14, scrimH: 22, scrimPadX: 8, scrimInset: 6, mangoIcon: 13, msgIcon: 16, msgGap: 5, msgMinFont: 14 },
-  score: { right: 12, y: 14, w: 82, h: 40, icon: 18, font: 16, padX: 9, gap: 5 },
-  skillRow: { y: 68, h: 48, tileW: 56, tile: 48, gap: 4, barH: 16, chipW: 48, chipH: 24, chipFont: 13, costFont: 11.5, icon: 24, ring: 3.5, radius: 13, tagH: 18, tagFont: 10 },
-  bottom: { pad: 12, hintDy: 28 },
-  hint: { x: 100, w: 160, h: 20, font: 14, shadowY: 2 },
+  levelBar: { x: 68, y: 14, w: 190, h: 40, capW: 58, capLabelFont: 10, capFont: 18, font: 16, quotaFont: 14, scrimH: 22, scrimPadX: 8, scrimInset: 6, mangoIcon: 12, msgIcon: 16, msgGap: 5, msgMinFont: 14 },
+  score: { right: 12, y: 14, w: 82, h: 40, icon: 18, font: 18, padX: 9, gap: 4 },
+  skillRow: { y: 68, h: 48, tileW: 58, tile: 48, railTuck: 10, barH: 20, chipW: 62, chipH: 30, chipFont: 14, costFont: 14, icon: 24, ring: 3.5, radius: 14 },
+  bottom: { pad: 12 },
+  hint: { x: 100, w: 160, h: 20, font: 15, shadowY: 2, trackW: 148, trackH: 36, trackGap: 10, hand: 28 },
   dpad: { key: 50, dx: 54, upDy: 0, midDy: 46, downDy: 92, block: 142 },
   debug: { nextW: 52, keyW: 64, h: 24, side: 10, bottom: 4 },
 } as const;
@@ -23,7 +23,7 @@ export interface R { x: number; y: number; w: number; h: number }
 export interface D3HudLayout {
   board: R; pause: R; levelBar: R; score: R;
   skillRow: R; skills: readonly [R, R]; energy: { bar: R; chip: R };
-  playArea: R; hint: R | null;
+  playArea: R; hintTrack: R | null; hint: R | null;
   dpad: { up: R; left: R; right: R; down: R } | null;
 }
 const W = 360;
@@ -43,9 +43,12 @@ export function boardRect(hm: number): { x: number; y: number; size: number } {
 // HUD-TOP-R1/R13 + HUD-SKILL-R1 every in-run rect for a canvas `hm` board px tall, D-pad on or off.
 export function d3HudLayout(hm: number, dpad: boolean): D3HudLayout {
   const D = D3_RUN, T = topOff(hm), b = boardRect(hm), be = b.y + b.size, K = D.skillRow;
-  const rowY = T + K.y, barX = D.side + K.tileW + K.gap, barW = W - 2 * barX;
+  const rowY = T + K.y, barX = D.side + K.tileW, barW = W - 2 * barX;
   const P = D.dpad, top = hm - D.bottom.pad - P.block;
   const key = (cx: number, y: number): R => ({ x: cx - P.key / 2, y, w: P.key, h: P.key });
+  const H = D.hint, totalHintH = H.trackH + H.trackGap + H.h;
+  const zoneTop = be + D.boardGap, zoneBot = hm - D.debug.bottom - D.debug.h - D.bottom.pad;
+  const trackY = Math.round(zoneTop + (zoneBot - zoneTop - totalHintH) / 2);
   return {
     board: { x: b.x, y: b.y, w: b.size, h: b.size },
     pause: { x: D.pause.x, y: T + D.pause.y, w: D.pause.d, h: D.pause.d },
@@ -58,32 +61,21 @@ export function d3HudLayout(hm: number, dpad: boolean): D3HudLayout {
       chip: { x: (W - K.chipW) / 2, y: rowY + (K.h - K.chipH) / 2, w: K.chipW, h: K.chipH },
     },
     playArea: { x: 0, y: b.y, w: W, h: hm - b.y },
-    hint: dpad ? null : { x: D.hint.x, y: be + D.bottom.hintDy, w: D.hint.w, h: D.hint.h },
+    hintTrack: dpad ? null : { x: (W - H.trackW) / 2, y: trackY, w: H.trackW, h: H.trackH },
+    hint: dpad ? null : { x: H.x, y: trackY + H.trackH + H.trackGap, w: H.w, h: H.h },
     dpad: dpad ? { up: key(W / 2, top + P.upDy), left: key(W / 2 - P.dx, top + P.midDy), right: key(W / 2 + P.dx, top + P.midDy), down: key(W / 2, top + P.downDy) } : null,
   };
 }
 
-const overlaps = (a: R, b: R, pad = 2): boolean =>
-  a.x - pad < b.x + b.w && a.x + a.w + pad > b.x && a.y - pad < b.y + b.h && a.y + a.h + pad > b.y;
-
-// D4-P5-R2 first-input finger + hint placement that never enters a skill button or its cost badge.
+// D4-P5-R2 / HUD-TOP-R12 Direction A stacked motion track: swipe rail strictly above the steer-hint text, zero overlap.
 export function hintPlacement(
   l: D3HudLayout,
-  hintW: number,
-  finger: { tip: number; bodyW: number; bodyH: number; gap: number; dy: number },
-  badges: readonly R[],
-  swingDx = 12,
-): { hint: { cx: number; cy: number }; finger: { x: number; y: number } } | null {
-  if (!l.hint) return null;
-  const cx = l.hint.x + l.hint.w / 2, cy = l.hint.y + l.hint.h / 2;
-  const obstacles: R[] = [l.skills[0], l.skills[1], ...badges];
-  const halfW = Math.max(finger.tip, finger.bodyW / 2) + Math.abs(swingDx);
-  const clear = (fx: number, fy: number): boolean => {
-    const box: R = { x: fx - halfW, y: fy - finger.tip, w: halfW * 2, h: finger.tip + Math.max(finger.tip, finger.bodyH) };
-    return obstacles.every(o => !overlaps(box, o));
+): { track: R; hint: { cx: number; cy: number }; hand: { x: number; y: number } } | null {
+  if (!l.hint || !l.hintTrack) return null;
+  const t = l.hintTrack;
+  return {
+    track: t,
+    hint: { cx: l.hint.x + l.hint.w / 2, cy: l.hint.y + l.hint.h / 2 },
+    hand: { x: t.x + t.w / 2, y: t.y + t.h / 2 + 2 },
   };
-  const leftX = cx - finger.gap - hintW / 2, rightX = cx + finger.gap + hintW / 2, sideY = cy + finger.dy;
-  if (clear(leftX, sideY)) return { hint: { cx, cy }, finger: { x: leftX, y: sideY } };
-  if (clear(rightX, sideY)) return { hint: { cx, cy }, finger: { x: rightX, y: sideY } };
-  return { hint: { cx, cy }, finger: { x: cx, y: cy - finger.bodyH - 2 } };
 }

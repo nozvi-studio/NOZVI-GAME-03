@@ -6,6 +6,7 @@ const overlap = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y 
 const rects = (l: ReturnType<typeof d3HudLayout>): [string, R][] => {
   const out: [string, R][] = [['board', l.board], ['pause', l.pause], ['levelBar', l.levelBar], ['score', l.score],
     ['skillA', l.skills[0]], ['skillB', l.skills[1]], ['energyBar', l.energy.bar]];
+  if (l.hintTrack) out.push(['hintTrack', l.hintTrack]);
   if (l.hint) out.push(['hint', l.hint]);
   if (l.dpad) for (const k of ['up', 'left', 'right', 'down'] as const) out.push([k, l.dpad[k]]);
   return out;
@@ -17,13 +18,13 @@ it('HUD-TOP-R1 top row: pause 48 at x12, level bar 190x40 from x68, fixed score 
   expect(l.levelBar).toEqual({ x: 68, y: 14, w: 190, h: 40 });
   expect(l.score).toEqual({ x: 266, y: 14, w: 82, h: 40 });
 });
-it('HUD-SKILL-R1 skill row: 56x48 tiles at the board edges, energy bar between them, centre chip', () => {
+it('HUD-SKILL-R1 skill row: Direction A 58x48 pods at the board edges, 20px conduit bar between them, 62x30 centre medallion', () => {
   const l = d3HudLayout(640, false);
   expect(l.skillRow).toEqual({ x: 10, y: 68, w: 340, h: 48 });
-  expect(l.skills[0]).toEqual({ x: 10, y: 68, w: 56, h: 48 });
-  expect(l.skills[1]).toEqual({ x: 294, y: 68, w: 56, h: 48 });
-  expect(l.energy.bar).toEqual({ x: 70, y: 84, w: 220, h: 16 });
-  expect(l.energy.chip).toEqual({ x: 156, y: 80, w: 48, h: 24 });
+  expect(l.skills[0]).toEqual({ x: 10, y: 68, w: 58, h: 48 });
+  expect(l.skills[1]).toEqual({ x: 292, y: 68, w: 58, h: 48 });
+  expect(l.energy.bar).toEqual({ x: 68, y: 82, w: 224, h: 20 });
+  expect(l.energy.chip).toEqual({ x: 149, y: 77, w: 62, h: 30 });
 });
 it('HUD-TOP-R13 board is 340x340 under the skill row at 640 and 780, D-pad on and off', () => {
   expect(boardRect(640)).toEqual({ x: 10, y: 124, size: 340 });
@@ -38,11 +39,17 @@ it('HUD-SKILL-R8 on taller canvases the whole group moves down (top offset 0 at 
 it('HUD-SKILL-R4 play area spans the full width from the board top to the canvas bottom', () => {
   for (const hm of HM) { const l = d3HudLayout(hm, false); expect(l.playArea).toEqual({ x: 0, y: l.board.y, w: 360, h: hm - l.board.y }); }
 });
-it('HUD-TOP-R12 steer hint sits under the board; D-pad mode has no hint and keys centred at the bottom', () => {
+it('HUD-TOP-R12 steer hint stacks the swipe track strictly above the hint text under the board; D-pad mode hides both', () => {
   const l = d3HudLayout(640, false);
-  expect(l.hint).toEqual({ x: 100, y: l.board.y + 340 + 28, w: 160, h: 20 });
+  expect(l.hintTrack).not.toBeNull();
+  expect(l.hint).not.toBeNull();
+  expect(l.hintTrack!.y).toBeGreaterThanOrEqual(l.board.y + 340 + 8);
+  expect(l.hintTrack!.y + l.hintTrack!.h + 10).toBe(l.hint!.y);
+  expect(l.hintTrack!.w).toBe(148);
+  expect(l.hintTrack!.h).toBe(36);
   const d = d3HudLayout(640, true);
   expect(d.hint).toBeNull();
+  expect(d.hintTrack).toBeNull();
   expect(d.dpad!.up.x + 25).toBe(180); expect(d.dpad!.left.x + 25).toBe(126); expect(d.dpad!.right.x + 25).toBe(234);
   expect(d.dpad!.down.y + 50).toBe(640 - 12);
 });
