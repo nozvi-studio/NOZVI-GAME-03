@@ -13,6 +13,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | BLUEPRINTS | `docs/superpowers/specs/2026-12-01-biome-blueprints-design.md` | Grid per biome (11..17, GRID-R1..R8) and authored biome blueprints that build up L1-L5 and clear per biome, random director off by config (BP-R1..R14); sub-projects S1..S6 | Approved/Implemented |
 | S1-PLAN | `docs/superpowers/plans/2026-12-01-s1-grid-per-biome.md` | S1 grid-per-biome implementation plan: 8 tasks (config, state grid + call sites, terrain crop, biome-change shift, fuzz harness, game layer cell px, zoom-out, real verification + docs) | Draft |
 | S2-PLAN | `docs/superpowers/plans/2026-12-01-s2-biome-blueprints.md` | S2 biome blueprints plan: 5 tasks (director switch, blueprint format + checks, blueprints drive terrain + biome clear + placeholder content, ice/mud cells, verification + docs) | Draft |
+| BPE | `docs/superpowers/specs/2026-12-02-blueprint-editor-design.md` | Dev-only blueprint editor for S3: stamp palette, stage/level preview, live BP checks, save to `config/terrain.json`, play link (BPE-R1..R9) | Approved |
 | STATUS | `docs/STATUS.md` | Current state, next steps, blockers | — |
 | CODEMAP | `docs/CODEMAP.md` | Where code lives, module boundaries, entry points | — |
 | DEC | `docs/DECISIONS.md` | Technical/design trade-offs (ADR-lite) | — |
