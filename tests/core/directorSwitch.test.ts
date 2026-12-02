@@ -14,6 +14,20 @@ const hazardCount = (sim: ReturnType<typeof createSim>) => {
 };
 
 describe('BP-R8 director switch', () => {
+  it('BP-R8 the internal directorEnabled override also enables rotten rocks and family intros', () => {
+    const sim = createSimInternal(shipped, 1, { startLevel: 5 }, { directorEnabled: true, freezeSnake: true });
+    sim.drainEvents();
+    expect(sim.debugSkipTo(6)).toBe(true);
+    const up = sim.drainEvents().find(e => e.type === 'levelUp');
+    expect(up && 'unlocked' in up ? up.unlocked : undefined).toBeDefined();
+    expect(sim.debugSkipTo(12)).toBe(true);
+    const s = stateOf(sim);
+    s.mango = { x: 1, y: 1, golden: false, leftMs: 1, totalMs: 1 };
+    sim.drainEvents();
+    sim.advance(1);
+    expect(sim.drainEvents()).toContainEqual({ type: 'rotted', x: 1, y: 1, leftRock: true });
+    expect(s.families.rottenRock).toHaveLength(1);
+  });
   it('BP-R8 shipped balance has the director off', () => { expect(shipped.director.enabled).toBe(false); });
   it('BP-R8 director off: no random spawns over a long run on L23 (all families enabled)', () => {
     const sim = createSimInternal(withDirector(false), 3, { startLevel: 23 }, { freezeSnake: true, ignoreOutcomes: true });

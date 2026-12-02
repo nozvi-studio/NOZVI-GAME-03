@@ -2,7 +2,7 @@
 import type { Balance } from './balance';
 import { cellBfsWall, cellReserved } from './cells';
 import { key, nearHead, reachable } from './grid';
-import { familyRow } from './level';
+import { directorOn, familyRow } from './level';
 import { rngFrom, type Rng } from './rng';
 import type { Cell, MangoState, SimState, StepCtx } from './types';
 import { addEnergy } from './energy';
@@ -50,22 +50,22 @@ export function placeMango(s: SimState, b: Balance, rng: Rng, exclude?: Cell, ex
   return true;
 }
 
-// MEC-002-R6 only enabled levels leave a fair temporary rotten rock before replacement.
-export function rotMango(s: SimState, b: Balance, rng: Rng): void {
+// BP-R8 the resolved director flag gates rotten rocks. MEC-002-R6 only enabled levels leave a fair temporary rotten rock before replacement.
+export function rotMango(s: SimState, b: Balance, rng: Rng, directorEnabled = directorOn(b)): void {
   const m = s.mango as MangoState;
-  const fair = b.director.enabled && familyRow(b, s.level).rottenRocks && reachSet(s, b).has(key(s.board.cols, m.x, m.y)) && !nearForMango(s, b, m.x, m.y);
+  const fair = directorEnabled && familyRow(b, s.level).rottenRocks && reachSet(s, b).has(key(s.board.cols, m.x, m.y)) && !nearForMango(s, b, m.x, m.y);
   if (fair) s.families.rottenRock.push({ family: 'rottenRock', x: m.x, y: m.y, state: 'solid', leftMs: b.mango.rottenRockLifeMs });
   s.events.push({ type: 'rotted', x: m.x, y: m.y, leftRock: fair });
   placeMango(s, b, rng); // MEC-001-R10 an empty mango slot never wins the run.
 }
 
 // MEC-002-R6/R9 step 9 runs before snake movement, and only during playing time.
-export function mangoTick(s: SimState, b: Balance, _ctx: StepCtx): void {
+export function mangoTick(s: SimState, b: Balance, ctx: StepCtx): void {
   if (!s.mango) {
     s.retryMs += 1;
     if (s.retryMs >= b.mango.placeRetryMs) { s.retryMs = 0; placeMango(s, b, rngFrom(s.rng)); }
     return;
   }
   s.mango.leftMs -= 1;
-  if (s.mango.leftMs <= 0) rotMango(s, b, rngFrom(s.rng));
+  if (s.mango.leftMs <= 0) rotMango(s, b, rngFrom(s.rng), directorOn(b, ctx));
 }

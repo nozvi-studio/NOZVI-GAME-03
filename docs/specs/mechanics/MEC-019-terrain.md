@@ -31,10 +31,10 @@ Code: pure layout in `src/core/fixedTerrain.ts`, family in `src/core/hazards/fix
 - **MEC-019-R7 Invulnerable.** For `skills.shield.invulnMs` (2000) the snake passes through every obstacle, hazard and its own body; the board edge and a closed shrinking ring (MEC-018) still kill. Update-time hits (areas, movers) do not kill. The timer is a plain countdown in the sim state: it runs in sim time, persists across a level up and is not reset by it. If the time is over while the head is on a solid cell, a hit area or a body cell, invulnerability lasts until the head is on a free cell, then `invulnEnded`. The snake blinks (`ui.invulnBlinkMs` 120, low alpha `ui.invulnLowAlpha` 0.45). Shield on a normal hazard is unchanged (MEC-006-R26..R28) and starts no invulnerability.
 - **MEC-019-R8 Other systems.** Terrain cells are `reserved` in every state: the director never places a hazard, ground tile or mover path, and no mango, orb or rain mango is placed, on a terrain cell (including a warn cell). Tail Snip and Mango Rain are unchanged. Terrain survives MEC-003-R8 level ups only through R4. The family is `capClass: 'none'` (no cap, never offered by the director).
 - **MEC-019-R9.1 Grid per biome (GRID-R2).** Blueprints are authored directly at their biome grid size; per-level checks follow BP-R10..R14.
-- **MEC-019-R9 Look.** Terrain uses the biome's rock and fence art; a warn cell uses the warning look and crumble reuses the rock crumble. Each template has a display name shown on the banner `Map: <name>` when the template changes (R18).
+- **MEC-019-R9 Look.** Terrain uses the biome's rock and fence art; a warn cell uses the warning look and crumble reuses the rock crumble. Each biome blueprint has a display name shown on the banner `Map: <name>` at a biome change; stage additions do not show it (R18 superseded by BP-R5/R6).
 - **MEC-019-R10 Connected.** For every level layout (BP-R10), all free cells form one connected region; I/M count as free for this design check.
 - **MEC-019-R11 No narrow corridor (FT-6).** Every free cell belongs to a fully free 2 x 2 block: corridors are at least 2 wide and have no 1-wide dead end.
-- **MEC-019-R12 Start area.** The snake start cells and the `fixedTerrain.startAhead` (4) cells ahead of the head are free.
+- **MEC-019-R12 Start area.** The snake start cells and the `fixedTerrain.startAhead` (4) cells ahead of the head are free and hold no `I`/`M` either (BP-R12).
 - **MEC-019-R13 Size.** Superseded by BP-R1..R14 in the [biome blueprints spec](../../superpowers/specs/2026-12-01-biome-blueprints-design.md).
 - **MEC-019-R14 Fuzz.** Bot fuzz: no single death cause above 40% per biome (P2 exit rule); `terrain` deaths are reported per template (`tools/bot`). The verdict is in `docs/PLAYTEST.md`.
 - **MEC-019-R15 No tile on the outer ring (FT-4).** No template tile lies on the outer ring (`x` or `y` at the current grid edge, BP-R13), so the shrinking ring (MEC-018-R1) is never blocked by fixed terrain; the design's "ring waits at a terrain cell" case cannot happen.
@@ -64,7 +64,7 @@ Code: pure layout in `src/core/fixedTerrain.ts`, family in `src/core/hazards/fix
 ## 8. Feedback (greybox)
 - Provisional strings (owner review): `banner.terrain` "Map: {name}"; `CAUSE_TEXT.terrain` "You ran into the terrain."; two death lines "The map does not move. You did." and "That wall was on the map.".
 - Invulnerable: the head blinks between full alpha and `ui.invulnLowAlpha` every `ui.invulnBlinkMs`.
-- Picture board of all templates and variants: `docs/design/terrain/board.html` (built by `tools/terrain/board.mjs`).
+- Picture board of all biome blueprints: `docs/design/terrain/board.html` (built by `tools/terrain/board.mjs`).
 
 ## 9. Tuning
 | Key | Value |

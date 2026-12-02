@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+fix(core): director override also drives rotten rocks and family intros (BP-R8); docs drift from the S2 final review.
 - fix(art): a fence that replaces a rock on the same cell at a biome change no longer reuses the pooled rock rig (`HazardRigLayer.slotFor` now recycles a wrong-kind rig; ANIM-HAZ-RIG-R6, found by agy QA on the live L5 -> L6 transition).
 - docs: S2 biome blueprints specs, decisions, code map.
 - feat(core,game): ice (`I`) and mud (`M`) blueprint cells as permanent ground tiles: MEC-012 slide / double tick, never solid, kept by Shield breaches, ice is a BFS wall and mud is not, drawn by the tiles renderer (snapshot ids < 0), no rigs; biome 3 placeholder gets one ice strip and one mud patch (BP-R7).

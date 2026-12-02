@@ -252,6 +252,7 @@ export interface SpawnCtx {
 /** Per-call view for one 1 ms update; never stored in SimState. */
 export interface StepCtx {
   readonly balance: Balance;
+  readonly directorEnabled?: boolean;
   snakeOn(x: number, y: number): boolean;
   emit(e: SimEvent): void;
 }

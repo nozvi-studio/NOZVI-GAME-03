@@ -25,8 +25,8 @@ export function queueTurn(s: SimState, b: Balance, dx: Step, dy: Step): boolean 
 }
 
 // MEC-001 one step: take a queued turn; cause order wall → self → solid cell (Shield, MEC-006-R25); move; eat
-export function stepSnake(s: SimState, b: Balance, rng: Rng): void {
-  const ctx: StepCtx = { balance: b, snakeOn: (x, y) => s.snake.some(c => c.x === x && c.y === y), emit: e => { s.events.push(e); } };
+export function stepSnake(s: SimState, b: Balance, rng: Rng, directorEnabled = b.director.enabled): void {
+  const ctx: StepCtx = { balance: b, directorEnabled, snakeOn: (x, y) => s.snake.some(c => c.x === x && c.y === y), emit: e => { s.events.push(e); } };
   const head = s.snake[0]!;
   const context = deathContext(s, head);
   // MEC-012-R9 keep queued turns while the step starts on active ice, including through level up.
@@ -52,7 +52,7 @@ export function stepSnake(s: SimState, b: Balance, rng: Rng): void {
   s.headFrom = { ...head };
   s.tailFrom = { ...s.snake[s.snake.length - 1]! };
   s.snake.unshift({ x: nx, y: ny });
-  if (eating) eat(s, b, rng);
+  if (eating) eat(s, b, rng, directorEnabled);
   else if (s.rainMangoes.some(r => r.x === nx && r.y === ny)) eatRain(s, b, ctx, nx, ny);   // MEC-006-R32
   else {
     s.snake.pop();
@@ -61,8 +61,8 @@ export function stepSnake(s: SimState, b: Balance, rng: Rng): void {
 }
 
 // MEC-002-R3/R8 count regular mangoes before level reset and replacement.
-function eat(s: SimState, b: Balance, rng: Rng): void {
-  const ctx = { balance: b, snakeOn: (x: number, y: number) => s.snake.some(c => c.x === x && c.y === y),
+function eat(s: SimState, b: Balance, rng: Rng, directorEnabled = b.director.enabled): void {
+  const ctx = { balance: b, directorEnabled, snakeOn: (x: number, y: number) => s.snake.some(c => c.x === x && c.y === y),
     emit: (e: SimState['events'][number]) => { s.events.push(e); } };
   const m = s.mango as MangoState;
   const points = m.golden ? b.mango.points.golden : b.mango.points.normal;

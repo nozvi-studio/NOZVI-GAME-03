@@ -802,3 +802,5 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Placeholder content was converted from old templates by `tools/blueprints/convert.mjs`, with hand edits; the converter expects the old schema and is not re-runnable against shipped config. Designed content comes in S3 (biomes 1-3), then S5 (4-6).
 - Ruling R4: escape search is generalised to the level grid (cols x rows), with matching timeline dimensions, instead of a fixed 17 x 17.
 - Ruling R3 (owner to confirm): Shield-broken blueprint cells return as warnings at the next level up, because every in-biome level up compares the live layout against the staged blueprint (MEC-019-R4, BP-R5).
+- `FixedTerrainState.variant` / `terrainChanged.variant` stay 0 because `fixedTerrain.variants` ships false; wire the mirror through when variants is enabled.
+- Blueprint ice exit ring is a design-time check only; with the director off nothing can fill it; if the director is turned on, reserve the 4-neighbours of active `I` cells at runtime first.

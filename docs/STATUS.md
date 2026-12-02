@@ -1,6 +1,6 @@
 # STATUS - project memory
 
-**Updated:** 2026-12-02 **Milestone:** v0.4 authored biomes — S1 grid per biome merged; S2 biome blueprints Tasks 1-4 done, Task 5 (QA + docs) in progress. **Current version branch:** `version/v0.4` (from `version/v0.3.1` `e06fede`; also carries `feat/hud-topbar-skillrow` = new HUD + rig batch). **Active task branch:** `feat/biome-blueprints` in worktree `.claude/worktrees/v04`. **Older:** `version/v0.3.1` (HUD branch not merged there yet), `version/v0.3`, `version/v0.2`.
+**Updated:** 2026-12-02 **Milestone:** v0.4 authored biomes — S1 merged; S2 biome blueprints complete on `feat/biome-blueprints`, awaiting owner device check. **Current version branch:** `version/v0.4` (from `version/v0.3.1` `e06fede`; also carries `feat/hud-topbar-skillrow` = new HUD + rig batch). **Active task branch:** `feat/biome-blueprints` in worktree `.claude/worktrees/v04`. **Older:** `version/v0.3.1` (HUD branch not merged there yet), `version/v0.3`, `version/v0.2`.
 
 ## Now (in progress)
 - [ ] **S2 biome blueprints (BP-R1..R14), resumed 2026-12-02 (Codex implements/reviews, agy Neon QA).** Plan `docs/superpowers/plans/2026-12-01-s2-biome-blueprints.md` (5 tasks); SDD ledger `.claude/worktrees/v04/.superpowers/sdd/2026-12-01-s2-biome-blueprints/progress.md` (git-ignored; read it to resume).
@@ -8,8 +8,9 @@
   - Task 2 blueprint format + design checks (`src/core/blueprint.ts`) — done, reviewed (`a4f000e`).
   - Task 3 — done (`69c1c3d` + escape-search fix `4932e49`): Codex scoped re-review CLEAN; terrain fuzz 14/14 (220 s) and escape 20/20 pass.
   - Task 4 ice/mud cells (BP-R7) — done by Codex, verified, committed `d6c8b0e` (full suite 2180 pass + typecheck).
-  - Task 5 — docs written by Codex (uncommitted: MEC-019/003/004, GDD, CODEMAP, README, DECISIONS, CHANGELOG). agy QA (`tmp/qa/s2/report.md`): L1-L5 build-up, L6 clean start, L12/L13 ice/mud tiles PASS; **FAIL** live L5 -> L6: 5 new fences drawn as rocks. Root cause: `HazardRigLayer.slotFor` reused a pooled rig by cell key ignoring kind. Fix in `src/game/art/hazardRig.ts` + `tests/game/hazardRigLayer.test.ts` (uncommitted; rig tests + typecheck pass).
-  - Resume: agy re-capture of L5 -> L6 (was killed by the low-memory reaper, nothing captured), PLAYTEST entry, full `npm test` + typecheck, commit fix + docs, final branch review (Opus), owner device check, merge into `version/v0.4`.
+  - Task 5 — done: docs (`04eb330`), agy QA PASS after the rig-pool fix `b25e6ed` (live L5 -> L6 drew 5 fences as rocks; PLAYTEST 2026-12-02).
+  - Final branch review (Opus): READY TO MERGE; minors fixed (BP-R8 override reaches rotten rocks/intros, docs drift); variant=0 and runtime ice ring recorded in DECISIONS as director/variants-on follow-ups. Full suite 2182 pass + typecheck.
+  - **Next: owner device check** (`cd .claude/worktrees/v04 && npx vite --host --port 5181 --strictPort`, `?debug=1&level=1`, `level=6`, `level=13`), then `--no-ff` merge into `version/v0.4`.
 - [x] **S1 grid per biome (GRID-R1..R8): merged into `version/v0.4` 2026-12-01** (owner device OK). Spec `docs/superpowers/specs/2026-12-01-biome-blueprints-design.md` (approved; S1+S2).
 - [x] **Rig FPS (2026-12-01):** all hazard rigs draw through one `RigBatch` Extern (PERF-RIG-R1..R4); Redmi 12: 22-25 rigs ~18 -> 32-40 fps.
 - [ ] **HUD Direction A** (energy/steer, mockup `hud-energy-steer.html`) is committed on `feat/hud-topbar-skillrow` (`9b63216`, 2026-12-02, full suite green); after the owner device check, merge that branch into `version/v0.3.1` and `version/v0.4`.
@@ -36,6 +37,7 @@
 - Dev server for the owner's phone: `cd .claude/worktrees/v04 && npx vite --host --port 5181 --strictPort`.
 
 ## Last session summary
+- 2026-12-02: S2 final-review minor fixes: BP-R8 internal director override now reaches rotten rocks and family intros; regression observed failing first, then requested directorSwitch/blueprintFlow tests (14) and typecheck passed. CODEMAP/MEC-019/lead rulings/changelog drift corrected.
 - 2026-12-01..02: device profile on Redmi 12 (adb + CDP) → rig batch (FPS fix, merged into the HUD branch); owner brainstorm → authored biome blueprints + grid per biome (spec approved); S1 executed with subagents (8 tasks + final review), HUD branch merged into the v0.4 line, S1 merged into `version/v0.4`; S2 Tasks 1-2 done, Task 3 paused in its fix round.
 - 2026-11-30 (c): HUD-TOP final whole-branch review fixes.
 - 2026-11-30 (b): loaded Notion skill `leading-multi-agent-work`; HUD-TOP spec written and approved.

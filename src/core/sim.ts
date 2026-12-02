@@ -70,7 +70,7 @@ export function initialState(b: Balance, seed: number, options: SimOptions = {})
 function stepMs(s: SimState, b: Balance, rng: Rng, internal: InternalOptions): void {
   s.timeMs += 1;
   const ignoreOutcomes = internal.freezeSnake && internal.ignoreOutcomes;
-  const ctx: StepCtx & HitCtx = { balance: b, snakeOn: (x, y) => snakeOn(s, x, y), emit: e => { s.events.push(e); },
+  const ctx: StepCtx & HitCtx = { balance: b, directorEnabled: directorOn(b, internal), snakeOn: (x, y) => snakeOn(s, x, y), emit: e => { s.events.push(e); },
     hitHead: (f, x, y, kind, dir) => { if (!ignoreOutcomes) applyHeadHit(s, ctx, f, x, y, kind, dir); },
   };
   s.levelTimeMs += 1;
@@ -95,7 +95,7 @@ function stepMs(s: SimState, b: Balance, rng: Rng, internal: InternalOptions): v
   s.acc += 1;
   if (s.acc >= s.tickMs) {
     s.acc -= s.tickMs;
-    if (!internal.freezeSnake) stepSnake(s, b, rng);
+    if (!internal.freezeSnake) stepSnake(s, b, rng, directorOn(b, internal));
   }
 }
 
@@ -165,7 +165,7 @@ function wrap(b: Balance, s: SimState, internal: InternalOptions = {}): Sim {
     debugSkipTo: level => { // MEC-003-R21 one normal level-up chain into `level`; intermediate levels are not replayed
       if (s.status !== 'playing' || !Number.isInteger(level) || level <= s.level || level > b.level.maxLevel) return false;
       s.level = level - 1; s.progress = needFor(b, s.level);
-      startLevelUp(s, b, { balance: b, snakeOn: (x, y) => snakeOn(s, x, y), emit: e => { s.events.push(e); } });
+      startLevelUp(s, b, { balance: b, directorEnabled: directorOn(b, internal), snakeOn: (x, y) => snakeOn(s, x, y), emit: e => { s.events.push(e); } });
       return true;
     },
     clone: () => restoreSim(b, s, internal),
