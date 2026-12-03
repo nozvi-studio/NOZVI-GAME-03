@@ -15,7 +15,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | S2-PLAN | `docs/superpowers/plans/2026-12-01-s2-biome-blueprints.md` | S2 biome blueprints plan: 5 tasks (director switch, blueprint format + checks, blueprints drive terrain + biome clear + placeholder content, ice/mud cells, verification + docs) | Draft |
 | BP-STYLE | `docs/design/blueprint-style.md` | Owner's blueprint design language learned from biomes 1-3 (symmetry, 3-cell pieces, grow not scatter, breather stages, margins, density); guide for drafting biomes 4-6 | Draft (learned 2026-12-03) |
 | BPE | `docs/superpowers/specs/2026-12-02-blueprint-editor-design.md` | Dev-only blueprint editor for S3: stamp palette, stage/level preview, live BP checks, save to `config/terrain.json`, play link (BPE-R1..R9) | Approved |
-| LAB-RIGS | `docs/superpowers/specs/2026-12-03-lab-rigs-port-design.md` | Port of the animation-lab pickup (mango/golden/orb), ice, mud and coconut rigs over a generic batched `BoardRigLayer` (RIG-BOARD-R1..R7, ANIM-PICKUP-R1..R5, ANIM-TILE-R1..R6, ANIM-COCO-R1..R4); 3 slices | Draft |
+| LAB-RIGS | `docs/superpowers/specs/2026-12-03-lab-rigs-port-design.md` | Port of the animation-lab pickup (mango/golden/orb), ice, mud and coconut rigs over a generic batched `BoardRigLayer` (RIG-BOARD-R1..R12, ANIM-PICKUP-R1..R6, ANIM-TILE-R1..R7; ANIM-COCO deferred to S4 pending owner Q2); device gate per slice | Draft v2 |
 | STATUS | `docs/STATUS.md` | Current state, next steps, blockers | — |
 | CODEMAP | `docs/CODEMAP.md` | Where code lives, module boundaries, entry points | — |
 | DEC | `docs/DECISIONS.md` | Technical/design trade-offs (ADR-lite) | — |
