@@ -1,7 +1,7 @@
 // BP-R4..R6, BP-R9 blueprints drive the fixed terrain: start, level up inside a biome, biome change, reserved cells.
 import { describe, expect, it } from 'vitest';
 import raw from '../../config/balance.json';
-import terrain from '../../config/terrain.json';
+import terrain from '../fixtures/terrain.fixture.json';
 import { parseBalance, withTerrain } from '../../src/core';
 import { levelInBiome } from '../../src/core/blueprint';
 import { boardSize } from '../../src/core/board';

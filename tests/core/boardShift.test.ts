@@ -10,7 +10,7 @@ import { spawnCtx } from '../../src/core/hazards/director';
 import { withTerrain } from '../../src/core/fixedTerrain';
 import type { SimState } from '../../src/core/types';
 import raw from '../../config/balance.json';
-import terrainJson from '../../config/terrain.json';
+import terrainJson from '../fixtures/terrain.fixture.json';
 
 const b = parseBalance(raw);
 const bTerrain = withTerrain(b, structuredClone(terrainJson));

@@ -2,7 +2,7 @@
 import json from '../../config/balance.json';
 import { parseBalance, type Balance } from '../../src/core/balance';
 import type { FamilyKey } from '../../src/core/types';
-import terrainJson from '../../config/terrain.json';
+import terrainJson from '../fixtures/terrain.fixture.json';
 import { withTerrain } from '../../src/core/fixedTerrain';
 export const loadBalance = (patch?: (json: any) => void): Balance => {
   const copy = structuredClone(json);
