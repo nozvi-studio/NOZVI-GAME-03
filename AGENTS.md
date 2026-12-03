@@ -1,5 +1,5 @@
 # AGENTS.md — rules for AI agents
-Ruleset version: 0.3.3
+Ruleset version: 0.3.4
 
 Read this whole file first. Then read `docs/STATUS.md` and `docs/README.md` (docs map + routing). Read other docs only as the routing table says. Do not rely on chat memory.
 
@@ -38,6 +38,17 @@ Rules: one source of truth per rule or number; the GDD links to specs instead of
 The repo is indexed by GitNexus (local index in `.gitnexus/`, git-excluded; MCP tools `mcp__gitnexus__*` or CLI `node .gitnexus/run.cjs`).
 1. **Task start:** run `node .gitnexus/run.cjs status`; if stale, run analyze (below) and wait. Before editing a symbol, use GitNexus (`query` / `context` / `impact`) to locate code and check blast radius instead of scanning files.
 1b. **GitNexus before any other search tool (owner 2026-12-03):** to find where code lives or how far a change reaches, query GitNexus first. Use grep/glob, search subagents, web search or other outside tools only for what GitNexus cannot answer (docs, config, plain text, outside libraries) or when it returns nothing; say so in one line. Brief workers (Codex, agy, subagents) with the same rule.
+1c. **GitNexus at every step (owner 2026-12-03).** Skip only for docs/config-only tasks; then say so in one line.
+
+| Step | Must use | Evidence |
+|---|---|---|
+| Brainstorm / design | `query` by concept to find the related code | Spec lists the affected modules |
+| Plan | `impact` on every symbol the plan changes | Plan has a "Blast radius" section: callers / flows hit and risk level |
+| Brief a worker | Put the `context` / `impact` results into the brief | Brief lists the symbols and files |
+| Edit code | `context` before editing; `impact` when a signature or exported behaviour changes | — |
+| Debug | `query` / `trace` along the failing flow before reading files | — |
+| Before commit / merge | `detect_changes`: compare the real change scope with the plan | One line in the verify report |
+| Review | Reviewer runs `impact` on the diff | In the review report |
 2. **Task end (after commit/merge):** refresh the index **in the background** (do not block on it): `node .gitnexus/run.cjs analyze --index-only --workers 2`.
 3. Always pass `--index-only`: GitNexus must not inject text into AGENTS.md / CLAUDE.md or install skills into `.claude/`. Do not commit `.gitnexus/`.
 4. If GitNexus is missing (`Cannot find module`), run `npx gitnexus analyze --index-only` (or `gitnexus analyze --index-only` if installed globally).
