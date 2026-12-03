@@ -9,6 +9,7 @@ import { drawRigBatch, type BatchRig, type BatchDeps } from '../../src/game/art/
 /** Fake Rigby internals: each skeleton emits one triangle at skeleton-space points (0,0), (10,0), (0,10) (y up). */
 function fakeDeps() {
   const calls: string[] = [];
+  const skips: unknown[] = [];
   const emitted: { pos: number[]; light: number[] }[] = [];
   const rt = {
     attributes: [0, 1, 2, 3],
@@ -22,6 +23,7 @@ function fakeDeps() {
   const deps: BatchDeps = {
     renderer: rt,
     drawSkeleton: (skel, _pose, _tex, emit, opts) => {
+      if (opts?.skip !== undefined) skips.push(opts.skip);
       const tint = opts?.tint ?? [1, 1, 1, 1];
       emit('tex', 'normal', [0, 0, 10, 0, 0, 10], [0, 0, 1, 0, 0, 1], [0, 1, 2], [tint[0]!, tint[1]!, tint[2]!, tint[3]!], null);
       calls.push(`skel:${String(skel)}`);
@@ -30,7 +32,7 @@ function fakeDeps() {
     saveGl: () => { calls.push('save'); return 'state'; },
     restoreGl: () => { calls.push('restore'); },
   };
-  return { deps, rt, calls, emitted };
+  return { deps, rt, calls, emitted, skips };
 }
 
 const rig = (name: string, over: Partial<BatchRig> = {}): BatchRig => ({
@@ -102,5 +104,35 @@ describe('rigBatch drawRigBatch', () => {
     const { deps, calls } = fakeDeps();
     expect(drawRigBatch(deps, [rig('a', { visible: false })], IDENTITY, 540, 960, 1, true)).toBe(0);
     expect(calls).toEqual([]);
+  });
+});
+
+describe('RIG-BOARD-R3/R5 passes', () => {
+  it('RIG-BOARD-R3 draws all pass-0 entries before any pass-1 entry, then by row', () => {
+    const { deps, calls } = fakeDeps();
+    const a = rig('a', { y: 50, passes: [{ pass: 0, skip: null }, { pass: 1, skip: null }] });
+    const b = rig('b', { y: 10, passes: [{ pass: 0, skip: null }, { pass: 1, skip: null }] });
+    drawRigBatch(deps, [a, b], { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, 100, 100, 1, false);
+    expect(calls.filter(c => c.startsWith('skel:'))).toEqual(['skel:b', 'skel:a', 'skel:b', 'skel:a']);
+  });
+  it('RIG-BOARD-R5 passes the pass skip filter to drawSkeleton', () => {
+    const { deps, skips } = fakeDeps();
+    const under = (s: number): boolean => s !== 0;
+    drawRigBatch(deps, [rig('m', { passes: [{ pass: 0, skip: under }] })], { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, 100, 100, 1, false);
+    expect(skips).toEqual([under]);
+  });
+  it('RIG-BOARD-R4 groups by atlas inside a row only when group is set; rock/fence order is unchanged', () => {
+    const { deps, calls } = fakeDeps();
+    const m = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+    drawRigBatch(deps, [rig('orb1', { x: 0, group: 'orb' }), rig('mango', { x: 10, group: 'mango' }), rig('orb2', { x: 20, group: 'orb' })], m, 100, 100, 1, false);
+    expect(calls.filter(c => c.startsWith('skel:'))).toEqual(['skel:mango', 'skel:orb1', 'skel:orb2']);
+    calls.length = 0;
+    drawRigBatch(deps, [rig('r2', { x: 20 }), rig('r1', { x: 0 })], m, 100, 100, 1, false);
+    expect(calls.filter(c => c.startsWith('skel:'))).toEqual(['skel:r1', 'skel:r2']);
+  });
+  it('RIG-BOARD-R3 returns the number of drawn entries (rig x pass)', () => {
+    const { deps } = fakeDeps();
+    const n = drawRigBatch(deps, [rig('m', { passes: [{ pass: 0, skip: null }, { pass: 1, skip: null }] })], { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, 100, 100, 1, false);
+    expect(n).toBe(2);
   });
 });
