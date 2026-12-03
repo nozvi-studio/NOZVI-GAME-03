@@ -2,6 +2,9 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(terrain): owner-designed blueprints for biomes 1-3 (Twin Stones, Field Corner, Ice Channel) from the blueprint editor replace the placeholders; biomes 4-6 keep placeholders (S3).
+- test: rule tests read a frozen `tests/fixtures/terrain.fixture.json` (old placeholder set) instead of `config/terrain.json`, so editing maps in the editor no longer breaks them; `blueprintContent` still checks the shipped maps.
+- docs: `docs/design/blueprint-style.md`, the owner's blueprint design language learned from biomes 1-3.
 - feat(terrain): blueprint checks relaxed (owner 2026-12-03): BP-R11 rejects only traps (1-wide dead ends, pockets behind a 1-wide gate with no 2 x 2 room), so 1-wide passages and 1-cell edge gaps are allowed; BP-R12 start lane is checked only on run-start levels (L1, L4, L6, L8, L10, L12), and other starts skip lane tiles; the editor shows the lane only there.
 - feat(tools): dev-only blueprint editor at `/tools/blueprint-editor/` (stamp palette with rotate, single cell and eraser, place stage + show level preview, start lane tint, live BP-R7/R10..R14 checks with red cells, save to `config/terrain.json` only when every biome passes, Play link + phone URL, unsaved drafts restore); core `checkBlueprintIssues` / `startLane` (BPE-R1..R9).
 - feat(input): on-screen D-pad is centred under the board, keys grow with the free space (50..68 px, chevrons scale) and one zone lets the finger slide between keys to turn (one turn per key change, light haptic tick); the zone also blocks swipes/double-taps (DPAD-R1..R4, owner 2026-12-02).

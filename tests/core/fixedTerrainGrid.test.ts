@@ -4,7 +4,7 @@ import { parseBalance, withTerrain } from '../../src/core';
 import { blueprintLayout } from '../../src/core/blueprint';
 import { boardSize } from '../../src/core/board';
 import raw from '../../config/balance.json';
-import terrain from '../../config/terrain.json';
+import terrain from '../fixtures/terrain.fixture.json';
 
 const b = withTerrain(parseBalance(structuredClone(raw)), structuredClone(terrain));
 const withVariants = withTerrain(parseBalance({ ...structuredClone(raw), fixedTerrain: { ...raw.fixedTerrain, variants: true } }), structuredClone(terrain));

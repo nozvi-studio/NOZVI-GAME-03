@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import raw from '../../config/balance.json';
-import terrainJson from '../../config/terrain.json';
+import terrainJson from '../fixtures/terrain.fixture.json';
 import { parseBalance } from '../../src/core/balance';
 import { blueprintLayout } from '../../src/core/blueprint';
 import { breachCells, diffLayout, withTerrain } from '../../src/core/fixedTerrain';
