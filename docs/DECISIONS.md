@@ -811,3 +811,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 
 ## 2026-12-02 - D-pad slide between keys (DPAD-R1..R4)
 - Owner: D-pad keys too small and pinned too low; proposed sliding the finger from key to key. Approved design: cross centred in the space under the board, keys 50..68 board px by free height (short 640 screens keep about the old size so the board never shrinks), one hit zone with a dominant-axis sector and a 0.35-key dead zone; a turn fires only when the sector changes. Swipe/double-tap blocking relies on Phaser's default global top-only input (the HUD zone sits above the Game scene's below-board swipe zone).
+
+## 2026-12-03 - Blueprint checks: traps only, start lane on run-start levels (owner)
+- **BP-R11 / MEC-019-R11:** the lead ruling FT-6 ("every free cell in a free 2 x 2 block") was stricter than the approved TER-R11 (no 1-wide dead end): it banned open 1-wide passages and any piece one cell from the edge. Owner picked option B: reject only 1-wide dead ends (peeled cells with at most one free neighbour) and pockets cut off by one narrow gate cell that contain no free 2 x 2 block. FT-6 is superseded.
+- **BP-R12 / MEC-019-R12:** runs start only on level 1 and the checkpoint starts (`checkpoints.milestones[].start`: 4, 6, 8, 10, 12), so the start lane is checked only there. As a safety net `applyStartTerrain` skips lane tiles on any start (debug / editor Play), and they come back through the normal BP-R5 warn path. BP-R10 now seeds its region check from the first free cell instead of the snake head.

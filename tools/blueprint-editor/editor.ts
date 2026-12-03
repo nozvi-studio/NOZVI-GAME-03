@@ -11,6 +11,7 @@ const DRAFT_KEY = 'bpe.drafts.v1';
 
 const b = parseBalance(structuredClone(balanceJson));
 const perBiome = b.level.perBiome;
+const runStarts = new Set([1, ...b.checkpoints.milestones.map(m => m.start)]); // BP-R12 (owner 2026-12-03)
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e;
@@ -73,7 +74,7 @@ function renderTop(allOk: boolean): void {
   input.onchange = () => { if (input.value.trim()) { names.set(biomeNo, input.value.trim()); dirty.add(biomeNo); saveDrafts(); render(); } };
   name.append(input);
   const st = el('label', '', 'Place stage'); st.append(segment([1, 2, 3, 4, 5].slice(0, perBiome), stage, v => { stage = v; render(); }, v => String(v)));
-  const lv = el('label', '', 'Show level'); lv.append(segment([1, 2, 3, 4, 5].slice(0, perBiome), level, v => { level = v; render(); }, v => `L${firstLevel(biomeNo) + v - 1}`));
+  const lv = el('label', '', 'Show level'); lv.append(segment([1, 2, 3, 4, 5].slice(0, perBiome), level, v => { level = v; render(); }, v => `L${firstLevel(biomeNo) + v - 1}${runStarts.has(firstLevel(biomeNo) + v - 1) ? ' ★' : ''}`));
   const saveBtn = el('button', 'primary', dirty.size ? `Save (${dirty.size} changed)` : 'Save');
   saveBtn.disabled = !allOk || !dirty.size; saveBtn.title = allOk ? '' : 'Fix every check first (a broken terrain.json stops the game)';
   saveBtn.onclick = () => { void save(); };
@@ -123,7 +124,7 @@ function renderPalette(): void {
 function renderGrid(issues: BlueprintIssue[]): void {
   const g = grid(), n = g.size, box = $('grid'); box.replaceChildren();
   box.style.gridTemplateColumns = `repeat(${n}, var(--cell))`;
-  const lane = new Set(startLane(b, n).map(c => `${c.x},${c.y}`));
+  const lane = new Set(runStarts.has(firstLevel(biomeNo) + level - 1) ? startLane(b, n).map(c => `${c.x},${c.y}`) : []);
   const bad = new Set(issues.filter(i => i.level === level).flatMap(i => i.cells.map(c => `${c.x},${c.y}`)));
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const c = g.cells[y * n + x], k = `${x},${y}`, cls = ['c'];
@@ -179,7 +180,7 @@ function render(): void {
   renderTop(issues.length === 0 && others.length === 0);
   renderPalette(); renderGrid(issues); renderIssues(issues, others);
   $('hint').textContent = 'Click: place the stamp with the current stage. Right-click: erase a cell. R: rotate. 1-5: stage. E: eraser. '
-    + 'Yellow = snake start lane (keep free). Faint tiles appear at a later level; outlined tiles are new at the shown level.';
+    + 'Yellow = snake start lane, shown only on run-start levels (L1 and checkpoint starts L' + [...runStarts].filter(l => l > 1).join(', L') + '); keep it free there. Faint tiles appear at a later level; outlined tiles are new at the shown level.';
 }
 
 function rotateTool(): void { if (tool.type === 'stamp') { tool = { ...tool, cells: rotate(tool.cells) }; render(); } }

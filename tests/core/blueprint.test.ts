@@ -119,13 +119,26 @@ describe('BP-R10..R14 design checks', () => {
     const soft = Object.fromEntries(Object.entries(ring).map(([k, c], i) => [k, (i % 2 ? 'I' : 'M') + c[1]]));
     expect(checkBlueprint(blueprint(6, soft), b).filter(m => m.includes('BP-R10'))).toEqual([]);
   });
-  it('BP-R11 rejects a 1-wide corridor', () => {
-    const out = checkBlueprint(blueprint(6, { ...at(5, 2, 'R1'), ...at(5, 4, 'R1') }), b);
-    expect(out).toContainEqual(expect.stringMatching(/^b6 L1: cell 5,3 .*\(BP-R11\)$/));
-    expect(out.filter(m => m.includes('BP-R10'))).toEqual([]);
+  it('BP-R11 (owner 2026-12-03, option B) a 1-wide passage open at both ends and a 1-cell gap to the board edge are allowed', () => {
+    expect(checkBlueprint(blueprint(6, { ...at(5, 2, 'R1'), ...at(5, 4, 'R1') }), b).filter(m => m.includes('BP-R11'))).toEqual([]);
+    expect(checkBlueprint(blueprint(6, { ...at(1, 5, 'R1'), ...at(1, 6, 'R1'), ...at(1, 7, 'R1') }), b).filter(m => m.includes('BP-R11'))).toEqual([]);
   });
-  it.each(['R', 'F', 'I', 'M'])('BP-R12 rejects a start lane cell that is %s', kind => {
-    expect(checkBlueprint(blueprint(6, at(12, 8, kind + '3')), b)).toContainEqual(expect.stringMatching(/^b6 L3: .*\(BP-R12\)$/));
+  it('BP-R11 rejects a 1-wide dead end and a pocket behind a 1-wide gate with no 2 x 2 room to turn', () => {
+    // dead end: 8,8 is closed on three sides
+    const spur = checkBlueprintIssues(blueprint(6, { ...at(7, 8, 'R1'), ...at(9, 8, 'R1'), ...at(8, 9, 'R1') }), b).filter(i => i.rule === 'BP-R11');
+    expect(spur.some(i => i.level === 1 && i.cells.some(c => c.x === 8 && c.y === 8))).toBe(true);
+    // pocket 4,10..5,10 (2 x 1) behind the gate 4,9: walls around it
+    const walls = ['3,9', '5,9', '3,10', '6,10', '3,11', '4,11', '5,11', '6,9', '6,11'];
+    const pocket = checkBlueprintIssues(blueprint(6, Object.fromEntries(walls.map(k => [k, 'R2']))), b).filter(i => i.rule === 'BP-R11');
+    expect(pocket.some(i => i.level === 2 && i.cells.some(c => c.x === 5 && c.y === 10))).toBe(true);
+    // the same pocket made 2 x 2 (room to turn) is allowed
+    const room = ['3,9', '5,9', '6,9', '3,10', '6,10', '3,11', '6,11', '3,12', '4,12', '5,12', '6,12'];
+    expect(checkBlueprintIssues(blueprint(6, Object.fromEntries(room.map(k => [k, 'R2']))), b).filter(i => i.rule === 'BP-R11')).toEqual([]);
+  });
+  it.each(['R', 'F', 'I', 'M'])('BP-R12 (owner 2026-12-03) rejects a start lane cell that is %s only on run-start levels (1 + checkpoint starts)', kind => {
+    expect(checkBlueprint(blueprint(6, at(12, 8, kind + '3')), b).filter(m => m.includes('BP-R12'))).toEqual([]); // L28 is never a run start
+    expect(checkBlueprint(blueprint(2, at(9, 6, kind + '1')), b)).toContainEqual(expect.stringMatching(/^b2 L1: .*\(BP-R12\)$/)); // L6 = checkpoint start
+    expect(checkBlueprint(blueprint(1, at(2, 5, kind + '2')), b).filter(m => m.includes('BP-R12')).map(m => m.slice(0, 5))).toEqual(['b1 L4']); // L2, L3, L5 skip
     // on the 11 grid the lane is shifted by startOffset (-3): head 5,5, body to 2,5, ahead to 9,5
     expect(checkBlueprint(blueprint(1, at(2, 5, kind + '1')), b)).toContainEqual(expect.stringMatching(/^b1 L1: .*\(BP-R12\)$/));
     expect(checkBlueprint(blueprint(1, at(10 - 1, 5, kind + '1')), b)).toContainEqual(expect.stringMatching(/\(BP-R12\)$/));
@@ -157,23 +170,21 @@ describe('BP-R10..R14 design checks', () => {
   it('BP-R10..R14 checks run on each mirror when variants is on, tagged v1..v3', () => {
     const bv = balance(j => { j.fixedTerrain.variants = true; });
     // a tile at 4,8 is free of the start lane (x 5..12) as drawn, but its left-right mirror 12,8 sits on the cells ahead
-    const out = checkBlueprint(blueprint(6, at(4, 8, 'R1')), bv);
-    expect(out).toContainEqual(expect.stringMatching(/^b6 L1 v1: .*\(BP-R12\)$/));
-    expect(out.some(m => m.startsWith('b6 L1: '))).toBe(false);
+    const out = checkBlueprint(blueprint(1, at(1, 5, 'R1')), bv); // 1,5 is off the 11-grid lane (x 2..9), its left-right mirror 9,5 is on it
+    expect(out).toContainEqual(expect.stringMatching(/^b1 L1 v1: .*\(BP-R12\)$/));
+    expect(out.some(m => m.startsWith('b1 L1: '))).toBe(false);
   });
 });
 
 describe('BPE-R6 structured check issues for the blueprint editor', () => {
   it('BPE-R6 an outer-ring tile and a 1-wide corridor carry level, rule and cells; checkBlueprint formats the same issues', () => {
-    const n = sizeOf(1), mid = Math.floor(n / 2);
-    const wall: Record<string, string> = {};
-    for (let x = 1; x < n - 1; x++) if (x !== mid) Object.assign(wall, at(x, 3, 'R2'), at(x, 5, 'R2'));
+    const wall: Record<string, string> = { ...at(7, 2, 'R2'), ...at(9, 2, 'R2'), ...at(8, 3, 'R2') }; // 8,2 is a 1-wide dead end
     const issues = checkBlueprintIssues(blueprint(1, { ...wall, ...at(0, 0, 'R1') }), b);
     const ring = issues.find(i => i.rule === 'BP-R13' && i.level === 1)!;
     expect(ring.cells).toEqual([{ x: 0, y: 0 }]);
     const corridor = issues.filter(i => i.rule === 'BP-R11' && i.level === 2);
     expect(corridor.length).toBeGreaterThan(0);
-    expect(corridor.some(i => i.cells.some(c => c.x === mid && c.y === 4))).toBe(true);
+    expect(corridor.some(i => i.cells.some(c => c.x === 8 && c.y === 2))).toBe(true);
     expect(issues.every(i => i.level >= 1 && i.level <= b.level.perBiome)).toBe(true);
     expect(checkBlueprint(blueprint(1, { ...wall, ...at(0, 0, 'R1') }), b))
       .toEqual(issues.map(i => `b1 L${i.level}${i.variant ? ' v' + i.variant : ''}: ${i.text} (${i.rule})`));

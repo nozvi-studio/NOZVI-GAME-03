@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(terrain): blueprint checks relaxed (owner 2026-12-03): BP-R11 rejects only traps (1-wide dead ends, pockets behind a 1-wide gate with no 2 x 2 room), so 1-wide passages and 1-cell edge gaps are allowed; BP-R12 start lane is checked only on run-start levels (L1, L4, L6, L8, L10, L12), and other starts skip lane tiles; the editor shows the lane only there.
 - feat(tools): dev-only blueprint editor at `/tools/blueprint-editor/` (stamp palette with rotate, single cell and eraser, place stage + show level preview, start lane tint, live BP-R7/R10..R14 checks with red cells, save to `config/terrain.json` only when every biome passes, Play link + phone URL, unsaved drafts restore); core `checkBlueprintIssues` / `startLane` (BPE-R1..R9).
 - feat(input): on-screen D-pad is centred under the board, keys grow with the free space (50..68 px, chevrons scale) and one zone lets the finger slide between keys to turn (one turn per key change, light haptic tick); the zone also blocks swipes/double-taps (DPAD-R1..R4, owner 2026-12-02).
 - chore: remove dead Phaser menu code left after the D4 DOM screens (8 flow modules, hero/ring specs, legacy widget and motion helpers, MENU metrics, unused tokens and their tests); no runtime change (DECISIONS 2026-12-02).

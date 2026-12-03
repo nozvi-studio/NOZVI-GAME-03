@@ -1,6 +1,7 @@
 // src/core/hazards/fixedTerrain.ts - MEC-019 fixed terrain family: live cells of the current template.
 import type { Balance } from '../balance';
-import { blueprintLayout } from '../blueprint';
+import { blueprintLayout, startLane } from '../blueprint';
+import { boardSize } from '../board';
 import { breachCells, diffLayout } from '../fixedTerrain';
 import { placeMango } from '../mango';
 import { rngFrom } from '../rng';
@@ -19,8 +20,11 @@ const mangoOn = (s: SimState, x: number, y: number): boolean =>
 export function applyStartTerrain(s: SimState, b: Balance): void {
   if (!b.terrainSet) return;
   const l = blueprintLayout(b.terrainSet, b, s.level, s.terrainSeed);
+  // BP-R12 (owner 2026-12-03) the lane is only checked on run-start levels; a start anywhere else (debug, editor Play) skips lane tiles,
+  // which then arrive later through the normal warn path (BP-R5).
+  const lane = new Set(startLane(b, boardSize(b, s.level).cols).map(c => `${c.x},${c.y}`));
   s.families.fixedTerrain = { templateId: l.id, variant: 0,
-    cells: l.tiles.map(c => ({ ...c, state: 'solid' as const, leftMs: 0 })) };
+    cells: l.tiles.filter(c => !lane.has(`${c.x},${c.y}`)).map(c => ({ ...c, state: 'solid' as const, leftMs: 0 })) };
 }
 
 // MEC-019-R9 presentation view; the name comes from the biome blueprint in the balance.
