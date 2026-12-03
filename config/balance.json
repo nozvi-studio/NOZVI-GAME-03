@@ -124,6 +124,9 @@
       , "rock": {"warnMs":1000,"landStartMs":167,"landMs":1470,"idleMs":3600,"crumbleMs":2200,"breakMs":1500}
       , "fence": {"warnMs":1000,"landStartMs":100,"landMs":900,"idleMs":4000,"crumbleMs":1600,"breakMs":1350}
     }
+    , "boardRig": {"maxLive":32,"maxApply":32,"cellUnits":{"mango":200,"golden":200,"orb":200}}
+    , "pickupRig": {"appearMs":400,"idleMs":{"mango":2400,"golden":2400,"orb":2000},"urgentLoopMs":600,
+      "urgentLeft":0.3,"orbBlinkLeft":0.25,"mixInMs":150,"mixOutMs":120,"expireMs":450,"expireMixMs":200}
     , "jellyBody": {
       "minBeads": 7, "beadsPerCell": 1.75, "smoothCells": 0.24, "tangentStepCells": 0.12,
       "baseRadiusFrac": 0.35, "outlinePadFrac": 0.086, "taperStartT": 0.58, "taperAmount": 0.7,
