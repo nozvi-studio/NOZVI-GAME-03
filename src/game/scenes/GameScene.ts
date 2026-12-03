@@ -4,6 +4,7 @@ import type { Session } from '../../session';
 import { CapyHead } from '../art/capyHead';
 import { SnakeRig } from '../art/snakeRig';
 import { HazardRigLayer } from '../art/hazardRig';
+import { BoardRigLayer, PICKUP_KINDS } from '../art/boardRig';
 import { isDebug } from '../flow/debugFlag';
 import { isRiggedSkin, shouldUseSkinRig } from '../art/snakeRigModel';
 import { activeSkin, SKIN_EFFECTS } from '../art/skins';
@@ -80,7 +81,8 @@ export class GameScene extends Phaser.Scene {
   private useSnakeRig = false;
   private hazardRig: HazardRigLayer | null = null; // ANIM-HAZ-RIG-R1
   private useHazardRig = false;
-  private fpsText: Phaser.GameObjects.Text | null = null; // ?debug=1 only: FPS + live hazard rig count
+  private boardRig: BoardRigLayer | null = null;
+  private fpsText: Phaser.GameObjects.Text | null = null; // RIG-BOARD-R12 Debug-only FPS and rig counts.
   private fpsAt = 0;
   private deathHit = false; // ANIM-HAZ-RIG-R8 the last death played a rock/fence hit animation
   private bg?: Phaser.GameObjects.Image;
@@ -91,6 +93,7 @@ export class GameScene extends Phaser.Scene {
   preload(): void {
     SnakeRig.preload(this);
     HazardRigLayer.preload(this);
+    BoardRigLayer.preload(this, PICKUP_KINDS); // RIG-BOARD-R10
   }
 
   // GDD-13 scene owns presentation, frame time and input; core owns all rules.
@@ -168,6 +171,7 @@ export class GameScene extends Phaser.Scene {
       this.beats.clear();
       this.snakeRig?.destroy(); this.snakeRig = null; this.useSnakeRig = false;
       this.hazardRig?.destroy(); this.hazardRig = null; this.useHazardRig = false;
+      this.boardRig?.destroy(); this.boardRig = null; // RIG-BOARD-R9
       this.board.clearMask(true);
     });
     enter(this, [], {}); // MOT-2-R11 camera fade-in; the P0 countdown is untouched
@@ -185,6 +189,7 @@ export class GameScene extends Phaser.Scene {
     this.capy.reset(this.time.now);
     this.snakeRig?.reset();
     this.hazardRig?.reset();
+    this.boardRig?.reset(); // RIG-BOARD-R9
     this.deathHit = false;
     this.clock = createClock();
     this.tweens.killTweensOf(this.board);
@@ -243,7 +248,9 @@ export class GameScene extends Phaser.Scene {
     this.derive(snapshot, events, dt);
     if (this.fpsText && time - this.fpsAt >= 500) {
       this.fpsAt = time;
-      this.fpsText.setText(`${Math.round(this.game.loop.actualFps)} fps · ${this.useHazardRig ? this.hazardRig?.liveCount ?? 0 : 0} rigs`);
+      const fps = Math.round(this.game.loop.actualFps);
+      const hazardLive = this.useHazardRig ? this.hazardRig?.liveCount ?? 0 : 0;
+      this.fpsText.setText(`${fps} fps · ${hazardLive} rigs · ${this.boardRig?.liveCount ?? 0}/${this.boardRig?.fallbackCount ?? 0} board`);
     }
     this.events.emit('sim-events', events);
     if (snapshot.status === 'over' && this.flow.status !== 'over') {
@@ -255,6 +262,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private handleEvents(events: SimEvent[], snapshot: SimSnapshot, time: number): void {
+    this.boardRig?.onEvents(events, snapshot); // RIG-BOARD-R9
     for (const event of events) {
       switch (event.type) {
         case 'ate': {
@@ -349,6 +357,7 @@ export class GameScene extends Phaser.Scene {
     this.snakeRig?.setVisible(this.useSnakeRig);
     this.capy.setVisible(!this.useSnakeRig);
     this.syncHazardRig();
+    this.syncBoardRig();
   }
 
   // ANIM-HAZ-RIG-R1 Rigby2D rock/fence on WebGL with both rigs loaded and Reduce Motion off; otherwise procedural art.
@@ -362,6 +371,16 @@ export class GameScene extends Phaser.Scene {
     if (want && !this.hazardRig) this.hazardRig = new HazardRigLayer(this, this.board, this.layers.hazards, this.balance);
     if (!want && this.hazardRig) { this.hazardRig.destroy(); this.hazardRig = null; }
     this.useHazardRig = want && this.hazardRig !== null;
+  }
+
+  // RIG-BOARD-R4 RIG-BOARD-R8 Insert pickups above the skill layer and recreate the layer after Reduce Motion.
+  private syncBoardRig(): void {
+    const want = BoardRigLayer.isWebGL(this) && !this.reduced;
+    if (want && !this.boardRig) {
+      const kinds = BoardRigLayer.loadedKinds(this, PICKUP_KINDS);
+      this.boardRig = new BoardRigLayer(this, this.board, { items: this.layers.skills }, this.balance, kinds);
+    }
+    if (!want && this.boardRig) { this.boardRig.destroy(); this.boardRig = null; }
   }
 
   /** GRID-R3 the single place that reacts to a grid change: ground texture, frame, shadow, clip and the cell px of the board effects. */
@@ -432,9 +451,11 @@ export class GameScene extends Phaser.Scene {
     drawMovers(this.layers.hazards, snapshot, cell, this.tel, this.reduced, this.look);
     drawBlasts(this.layers.hazards, snapshot, cell, this.tel, this.reduced, this.look);
     drawShrink(this.layers.hazards, snapshot, cell, time, this.tel, this.reduced, this.look);
+    // RIG-BOARD-R6 ANIM-PICKUP-R2 ANIM-PICKUP-R5 Sync pickup poses before drawing fallbacks while keeping the existing juice.
+    this.boardRig?.sync(snapshot, cell);
     const mo = this.balance.motion;
-    drawMango(this.layers.mango, snapshot, cell, p, this.look, time, this.reduced, mangoGrow(time, this.mangoBornAt, mo.popInMs, mo.overshoot, mo.popFromScale));
-    drawSkillObjects(this.layers.skills, snapshot, cell, p, this.look, this.balance, time);
+    drawMango(this.layers.mango, snapshot, cell, p, this.look, time, this.reduced, mangoGrow(time, this.mangoBornAt, mo.popInMs, mo.overshoot, mo.popFromScale), this.boardRig?.rigged);
+    drawSkillObjects(this.layers.skills, snapshot, cell, p, this.look, this.balance, time, this.boardRig?.rigged);
     this.jellyOpts.timeMs = time;
     this.jellyOpts.reduced = this.reduced;
     this.jellyOpts.manaReady = snapshot.skills.some(sk => sk.id !== null && sk.affordable && !sk.active);

@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(rig): animation-lab mango, golden, rain mango and orb rigs over a batched BoardRigLayer; ripeness arc only on the procedural fallback (RIG-BOARD, ANIM-PICKUP).
 - docs(spec): lab rigs port design (pickups, ice, mud, coconut over a generic batched `BoardRigLayer`; RIG-BOARD, ANIM-PICKUP, ANIM-TILE, ANIM-COCO); v2 after independent Codex + agy reviews; approved by the owner (ripeness arc dropped on the rig path, coconut with S4).
 - docs(agents): ruleset 0.3.4 - GitNexus use per step (design query, plan Blast radius via impact, worker briefs, context before edits, debug trace, detect_changes before commit/merge, impact in review) with evidence (AGENTS §2c-1c; owner 2026-12-03).
 - docs(agents): ruleset 0.3.3 - GitNexus first before grep/glob, search subagents or outside tools when locating code or its blast radius (AGENTS §2b, §2c-1b; owner 2026-12-03).

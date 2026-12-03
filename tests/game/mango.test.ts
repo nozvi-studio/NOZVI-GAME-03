@@ -7,6 +7,7 @@ import { DEFAULT_LOOK } from '../../src/game/render/biomePalette';
 import { PART } from '../../src/game/render/boardParts';
 import { LIGHT } from '../../src/game/render/palette';
 import { loadBalance } from '../support/balance';
+import { gfx } from '../support/gfx';
 
 // Records the rendering command boundary without loading an engine or browser.
 function graphicsProbe(): { graphics: Phaser.GameObjects.Graphics; scales: number[][] } {
@@ -86,5 +87,36 @@ describe('P3b1-R8 mango art', () => {
     };
     expect(bodyFill(true)).toBe(LIGHT.gold);
     expect(bodyFill(false)).toBe(PART.mango.body);
+  });
+});
+
+describe('ANIM-PICKUP-R6 procedural mango fallback', () => {
+  const pickupSnapshot = (golden: boolean) => {
+    const snapshot = createSim(loadBalance(), 1).snapshot();
+    return {
+      ...snapshot,
+      mango: { ...snapshot.mango!, x: 3, y: 4, golden },
+      rottenRocks: [{ x: 1, y: 2, state: 'solid' as const, leftMs: 1000 }],
+    };
+  };
+
+  it.each([
+    { golden: false, key: 'pk:mango:3,4' },
+    { golden: true, key: 'pk:golden:3,4' },
+  ])('ANIM-PICKUP-R6 RIG-BOARD-R7 $key draws only the rotten rock when rigged', ({ golden, key }) => {
+    const snapshot = pickupSnapshot(golden), rigged = gfx(), rockOnly = gfx();
+    drawMango(rockOnly.g, { ...snapshot, mango: null }, 30, LIGHT, DEFAULT_LOOK, 0, true, 1);
+    drawMango(rigged.g, snapshot, 30, LIGHT, DEFAULT_LOOK, 0, true, 1, new Set([key]));
+
+    expect(rockOnly.calls.some(([method, x, y]) => method === 'fillEllipse' && x === 45 && y === 75)).toBe(true);
+    expect(rigged.count('arc')).toBe(0);
+    expect(rigged.calls).toEqual(rockOnly.calls);
+  });
+
+  it('ANIM-PICKUP-R6 the procedural mango still draws its ripeness arc', () => {
+    const { g, calls } = gfx();
+    drawMango(g, pickupSnapshot(false), 30, LIGHT, DEFAULT_LOOK, 0, true, 1);
+
+    expect(calls.filter(([method]) => method === 'arc').map(call => call.slice(1, 3))).toEqual([[105, 135]]);
   });
 });

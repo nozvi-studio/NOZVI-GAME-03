@@ -15,6 +15,9 @@ export const BOARD_RIG_REGISTRY: Record<BoardRigKind, { key: string; skeleton: s
   orb: { key: 'rig/orb', skeleton: 'rigs/orb/orb.json', atlas: 'rigs/orb/orb.atlas' },
 };
 
+// RIG-BOARD-R10 Slice 1 ships the pickup rigs.
+export const PICKUP_KINDS: readonly BoardRigKind[] = ['mango', 'golden', 'orb'];
+
 const RIGBY_CACHE_KEY = 'rigby2d';
 interface RigbyLoader { rigby?: (key: string, skeletonUrl: string, atlasUrl: string) => void }
 interface Slot {
