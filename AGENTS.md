@@ -1,5 +1,5 @@
 # AGENTS.md — rules for AI agents
-Ruleset version: 0.3.2
+Ruleset version: 0.3.3
 
 Read this whole file first. Then read `docs/STATUS.md` and `docs/README.md` (docs map + routing). Read other docs only as the routing table says. Do not rely on chat memory.
 
@@ -26,9 +26,9 @@ Rules: one source of truth per rule or number; the GDD links to specs instead of
 
 ## 2b. Context budget (do not scan the project)
 1. **Never** read all of `src/` or `docs/`, and never open files just to "get familiar". Start from `docs/README.md` (routing) and `docs/CODEMAP.md` (where code lives).
-2. Locate before reading: search by requirement ID (`MEC-001`), symbol or file name with grep/glob; then open only the matching files. Read only the relevant section of long docs (by heading).
+2. Locate before reading: **GitNexus first** (§2c) for code; then grep/glob by requirement ID (`MEC-001`), symbol or file name for what the graph does not cover (docs, config, plain text); then open only the matching files. Read only the relevant section of long docs (by heading).
 3. Soft budget: before writing a plan, open about 8 files. You may read more when the task needs it; state the reason in one line. If you keep needing more, the task is too big or the maps are stale: say so and propose splitting the task or fixing the map.
-4. For broad searches ("where is X used?"), delegate to a search subagent if available and keep only its conclusion. Subagents are read-only or work in a separate git worktree; only the main agent merges.
+4. For broad searches ("where is X used?"), ask GitNexus first (`query` / `context` / `impact`); delegate to a search subagent only if the graph cannot answer, and keep only its conclusion. Subagents are read-only or work in a separate git worktree; only the main agent merges.
 5. Skip generated, vendored and binary paths listed in CODEMAP "Do not read".
 6. **Keep the maps true:** adding/moving/removing a module or entry point → update `docs/CODEMAP.md`; adding/renaming/deprecating a doc → update `docs/README.md`. Same PR. A stale map is a bug.
 7. Keep memory small: STATUS.md ≤ 60 lines; CHANGELOG: read only `[Unreleased]`; DECISIONS: grep by topic, do not read top to bottom; PLAYTEST: latest entry only.
@@ -37,6 +37,7 @@ Rules: one source of truth per rule or number; the GDD links to specs instead of
 ## 2c. GitNexus code graph (owner 2026-11-04)
 The repo is indexed by GitNexus (local index in `.gitnexus/`, git-excluded; MCP tools `mcp__gitnexus__*` or CLI `node .gitnexus/run.cjs`).
 1. **Task start:** run `node .gitnexus/run.cjs status`; if stale, run analyze (below) and wait. Before editing a symbol, use GitNexus (`query` / `context` / `impact`) to locate code and check blast radius instead of scanning files.
+1b. **GitNexus before any other search tool (owner 2026-12-03):** to find where code lives or how far a change reaches, query GitNexus first. Use grep/glob, search subagents, web search or other outside tools only for what GitNexus cannot answer (docs, config, plain text, outside libraries) or when it returns nothing; say so in one line. Brief workers (Codex, agy, subagents) with the same rule.
 2. **Task end (after commit/merge):** refresh the index **in the background** (do not block on it): `node .gitnexus/run.cjs analyze --index-only --workers 2`.
 3. Always pass `--index-only`: GitNexus must not inject text into AGENTS.md / CLAUDE.md or install skills into `.claude/`. Do not commit `.gitnexus/`.
 4. If GitNexus is missing (`Cannot find module`), run `npx gitnexus analyze --index-only` (or `gitnexus analyze --index-only` if installed globally).
