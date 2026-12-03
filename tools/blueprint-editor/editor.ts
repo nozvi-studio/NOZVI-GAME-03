@@ -125,22 +125,39 @@ function renderGrid(issues: BlueprintIssue[]): void {
   box.style.gridTemplateColumns = `repeat(${n}, var(--cell))`;
   const lane = new Set(startLane(b, n).map(c => `${c.x},${c.y}`));
   const bad = new Set(issues.filter(i => i.level === level).flatMap(i => i.cells.map(c => `${c.x},${c.y}`)));
-  const ghost = hover ? toolCells(hover) : [], ghostOk = hover && tool.type !== 'erase' ? canPlace(g, ghost) : true;
-  const ghostSet = new Set(ghost.map(c => `${c.x},${c.y}`));
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const c = g.cells[y * n + x], k = `${x},${y}`, cls = ['c'];
     if (x === 0 || y === 0 || x === n - 1 || y === n - 1) cls.push('ring');
     else if (lane.has(k)) cls.push('lane');
     if (c) { cls.push(`k-${c.kind}`); if (c.stage > level) cls.push('future'); if (c.stage === level) cls.push('newest'); }
     if (bad.has(k)) cls.push('bad');
-    if (ghostSet.has(k)) cls.push(ghostOk ? 'ghost' : 'ghost-bad');
     const cell = el('div', cls.join(' '), c ? `${c.kind}${c.stage}` : '');
-    cell.onmouseenter = () => { hover = { x, y }; renderGrid(issuesOf(biomeNo)); };
-    cell.onclick = () => apply({ x, y });
-    cell.oncontextmenu = e => { e.preventDefault(); apply({ x, y }, true); };
+    cell.dataset.x = String(x); cell.dataset.y = String(y);
     box.append(cell);
   }
-  box.onmouseleave = () => { hover = null; renderGrid(issuesOf(biomeNo)); };
+  paintGhost();
+}
+
+// BPE-R4 the ghost only toggles classes on the existing cells: rebuilding the grid under the pointer would swallow clicks.
+function paintGhost(): void {
+  const g = grid(), box = $('grid');
+  const ghost = hover ? toolCells(hover) : [], ok = !hover || tool.type === 'erase' || canPlace(g, ghost);
+  const set = new Set(ghost.map(c => `${c.x},${c.y}`));
+  for (const cell of Array.from(box.children) as HTMLElement[]) {
+    const on = set.has(`${cell.dataset.x},${cell.dataset.y}`);
+    cell.classList.toggle('ghost', on && ok); cell.classList.toggle('ghost-bad', on && !ok);
+  }
+}
+const cellOf = (e: MouseEvent): Pos | null => {
+  const t = (e.target as HTMLElement).closest<HTMLElement>('.c');
+  return t?.dataset.x ? { x: Number(t.dataset.x), y: Number(t.dataset.y) } : null;
+};
+function bindGrid(): void {
+  const box = $('grid');
+  box.addEventListener('mousemove', e => { const p = cellOf(e); if (p && (p.x !== hover?.x || p.y !== hover?.y)) { hover = p; paintGhost(); } });
+  box.addEventListener('mouseleave', () => { hover = null; paintGhost(); });
+  box.addEventListener('mousedown', e => { const p = cellOf(e); if (!p || (e.button !== 0 && e.button !== 2)) return; e.preventDefault(); apply(p, e.button === 2); });
+  box.addEventListener('contextmenu', e => e.preventDefault());
 }
 
 function renderIssues(issues: BlueprintIssue[], others: number[]): void {
@@ -188,6 +205,6 @@ async function boot(): Promise<void> {
     } else localStorage.removeItem(DRAFT_KEY);
   } catch { /* storage blocked or bad draft */ }
   try { lan = await (await fetch('/__lan')).json() as string[]; } catch { lan = []; }
-  render();
+  bindGrid(); render();
 }
 void boot();
