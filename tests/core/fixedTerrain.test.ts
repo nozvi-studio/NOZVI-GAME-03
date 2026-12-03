@@ -4,6 +4,8 @@ import terrainJson from '../../config/terrain.json';
 import { parseBalance } from '../../src/core/balance';
 import { blueprintLayout } from '../../src/core/blueprint';
 import { breachCells, diffLayout, withTerrain } from '../../src/core/fixedTerrain';
+import { startLane } from '../../src/core/blueprint';
+import { createSim } from '../../src/core/sim';
 
 const b = parseBalance(structuredClone(raw)); // BP-R1 blueprints are sized per biome: shipped grid sizes
 
@@ -46,5 +48,16 @@ describe('BP-R1 / BP-R2 config/terrain.json', () => {
     const l = blueprintLayout(g.terrainSet!, g, 1, 1);
     expect(l).toMatchObject({ id: 'b1', name: 'Twin Stones' });
     expect(l.tiles.map(c => [c.x, c.y])).toEqual([[3, 2], [4, 2], [5, 2], [6, 2]]);
+  });
+});
+
+describe('BP-R12 / BP-R4 start safety', () => {
+  it('BP-R4 (owner 2026-12-03) a run started on a non-checkpoint level never places terrain on the start lane', () => {
+    const j = structuredClone(terrainJson) as any;
+    const r = j.blueprints[0].rows[5].split(' '); r[6] = 'R5'; j.blueprints[0].rows[5] = r.join(' '); // ahead of the head, appears at L5 (tiles stay, so L4 must not have it)
+    const bt = withTerrain(b, j);                       // allowed: L5 is never a run start
+    const lane = startLane(bt, 11);
+    const cells = createSim(bt, 1, { startLevel: 5 }).snapshot().fixedTerrain.cells;
+    expect(cells.some(c => lane.some(l => l.x === c.x && l.y === c.y))).toBe(false);
   });
 });

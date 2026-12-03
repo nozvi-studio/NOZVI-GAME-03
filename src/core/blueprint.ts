@@ -20,6 +20,49 @@ const NEIGHBOURS: readonly (readonly [number, number])[] = [[1, 0], [-1, 0], [0,
 const BLOCK: readonly (readonly [number, number])[] = [[0, 0], [-1, 0], [0, -1], [-1, -1]];
 const isWallKind = (k: BlueprintKind): boolean => k === 'R' || k === 'F';
 
+/**
+ * BP-R11 (owner 2026-12-03, option B) traps only: a 1-wide dead end, or a pocket that hangs off one narrow gate cell
+ * and has no fully free 2 x 2 block to turn in. 1-wide passages open at both ends are allowed.
+ */
+function trapIssues(free: (x: number, y: number) => boolean, cells: readonly Cell[]): { text: string; cells: Cell[] }[] {
+  const out: { text: string; cells: Cell[] }[] = [], seen = new Set<string>();
+  const id = (c: Cell): string => `${c.x},${c.y}`;
+  const nbrs = (c: Cell, ok: (x: number, y: number) => boolean): Cell[] =>
+    NEIGHBOURS.map(([ox, oy]) => ({ x: c.x + ox, y: c.y + oy })).filter(p => ok(p.x, p.y));
+  // dead ends: peel free cells with at most one free neighbour, again and again
+  const alive = new Set(cells.map(id)), isAlive = (x: number, y: number) => alive.has(`${x},${y}`);
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const c of cells) if (alive.has(id(c)) && nbrs(c, isAlive).length <= 1 && alive.size > 1) { alive.delete(id(c)); changed = true; }
+  }
+  const dead = cells.filter(c => !alive.has(id(c)));
+  if (dead.length) { out.push({ text: `dead end 1 cell wide at ${dead.map(id).join(' ')}`, cells: dead }); dead.forEach(c => seen.add(id(c))); }
+  // pockets: remove one narrow gate (not inside a free 2 x 2 block); a cut-off part with no free 2 x 2 block is a trap
+  const roomy = (x: number, y: number, ok: (x: number, y: number) => boolean) => BLOCK.some(([ox, oy]) =>
+    ok(x + ox, y + oy) && ok(x + ox + 1, y + oy) && ok(x + ox, y + oy + 1) && ok(x + ox + 1, y + oy + 1));
+  for (const g of cells) {
+    if (!alive.has(id(g)) || roomy(g.x, g.y, free)) continue;
+    const open = (x: number, y: number) => isAlive(x, y) && !(x === g.x && y === g.y);
+    const done = new Set<string>(), parts: Cell[][] = [];
+    for (const start of nbrs(g, open)) {
+      if (done.has(id(start))) continue;
+      const part: Cell[] = [start]; done.add(id(start));
+      for (let i = 0; i < part.length; i++) for (const p of nbrs(part[i]!, open)) if (!done.has(id(p))) { done.add(id(p)); part.push(p); }
+      parts.push(part);
+    }
+    parts.sort((a, c) => c.length - a.length);
+    for (const part of parts.slice(1)) { // parts[0] is the main region
+      const inPart = new Set(part.map(id)), member = (x: number, y: number) => inPart.has(`${x},${y}`);
+      if (part.some(c => roomy(c.x, c.y, member))) continue; // room to turn
+      const fresh = part.filter(c => !seen.has(id(c)));
+      if (!fresh.length) continue;
+      [g, ...part].forEach(c => seen.add(id(c)));
+      out.push({ text: `pocket behind the 1-wide gate ${id(g)} has no 2 x 2 room to turn`, cells: [g, ...part] });
+    }
+  }
+  return out;
+}
+
 /** BP-R3 position of a level inside its biome, 1..perBiome. */
 export const levelInBiome = (b: Balance, level: number): number => ((level - 1) % b.level.perBiome) + 1;
 const firstLevelOf = (b: Balance, bi: number): number => (bi - 1) * b.level.perBiome + 1;
@@ -66,7 +109,9 @@ export function startLane(b: Balance, n: number): Cell[] {
 /** BPE-R6 the BP-R7 / BP-R10..R14 checks as structured issues (checkBlueprint formats them as strings). */
 export function checkBlueprintIssues(bp: Blueprint, b: Balance): BlueprintIssue[] {
   const ft = b.fixedTerrain, n = bp.size, out: BlueprintIssue[] = [];
-  const lane = startLane(b, n), head = lane[0]!;
+  const lane = startLane(b, n);
+  // BP-R12 (owner 2026-12-03) the start lane must be free only on levels where a run can start: level 1 and the checkpoint starts.
+  const runStarts = new Set([1, ...b.checkpoints.milestones.map(m => m.start)]);
   const maxSolid = Math.floor(n * n * ft.maxFractionByBiome[bp.biome - 1]!);
   for (let stage = 1; stage <= b.level.perBiome; stage++) for (const v of ft.variants ? MIRRORS : [0 as Mirror]) {
     const say = (m: string, rule: string, cells: { x: number; y: number }[] = []) => out.push({ level: stage, variant: v, rule, cells, text: m });
@@ -81,14 +126,14 @@ export function checkBlueprintIssues(bp: Blueprint, b: Balance): BlueprintIssue[
     if (walls > maxSolid) say(`${walls} solid cells > ${maxSolid}`, 'BP-R14');
     if (walls > ft.maxRigs) say(`${walls} rigged cells > ${ft.maxRigs}`, 'BP-R14');
     if (bp.biome === 1 && stage === 1 && tiles.length > ft.firstMaxCells) say(`${tiles.length} tiles > ${ft.firstMaxCells}`, 'BP-R14');
-    // BP-R12 start cells and the cells ahead hold no tile of any kind
-    for (const c of lane) if (kindAt.has(key(n, c.x, c.y))) say(`start lane cell ${c.x},${c.y} holds a tile`, 'BP-R12', [c]);
+    // BP-R12 start cells and the cells ahead hold no tile of any kind (run-start levels only)
+    if (runStarts.has(firstLevelOf(b, bp.biome) + stage - 1))
+      for (const c of lane) if (kindAt.has(key(n, c.x, c.y))) say(`start lane cell ${c.x},${c.y} holds a tile`, 'BP-R12', [c]);
     // BP-R10 free cells (I/M count as free) form one region
-    if (free(head.x, head.y) && reachable(n, n, head, wall).size !== n * n - walls) say('free cells are not one region', 'BP-R10');
-    // BP-R11 every free cell lies in a fully free 2 x 2 block (MEC-019-R11)
-    const inBlock = (x: number, y: number) => BLOCK.some(([ox, oy]) =>
-      free(x + ox, y + oy) && free(x + ox + 1, y + oy) && free(x + ox, y + oy + 1) && free(x + ox + 1, y + oy + 1));
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (free(x, y) && !inBlock(x, y)) say(`cell ${x},${y} is in a corridor 1 cell wide`, 'BP-R11', [{ x, y }]);
+    const freeList: Cell[] = [];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (free(x, y)) freeList.push({ x, y });
+    if (freeList.length && reachable(n, n, freeList[0]!, wall).size !== freeList.length) say('free cells are not one region', 'BP-R10');
+    for (const t of trapIssues(free, freeList)) say(t.text, 'BP-R11', t.cells);
     // BP-R7 lead ruling (MEC-012-R7 ring): every non-ice 4-neighbour of an ice cell is on the grid and not R/F
     for (const t of tiles) if (t.kind === 'I') for (const [ox, oy] of NEIGHBOURS) {
       const x = t.x + ox, y = t.y + oy; // key() of an off-grid cell aliases another cell, so bounds come first

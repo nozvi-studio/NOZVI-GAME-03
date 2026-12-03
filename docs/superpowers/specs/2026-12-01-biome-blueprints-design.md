@@ -49,8 +49,8 @@
 
 ### 4.3 Design checks (run by `parseBlueprints` and by tests for every level 1-30)
 - **BP-R10 Connected.** For every level's layout, all free cells (non-`R`/`F`; `I`/`M` count as free) form one region (MEC-019-R10).
-- **BP-R11 No narrow corridor.** MEC-019-R11 for every level's layout (each free cell is in a fully free 2 x 2 block).
-- **BP-R12 Start area.** MEC-019-R12 for every level's layout (start cells + `fixedTerrain.startAhead` cells ahead are free and not `I`/`M`).
+- **BP-R11 No trap.** MEC-019-R11 for every level's layout (amended 2026-12-03: only 1-wide dead ends and pockets behind a 1-wide gate with no free 2 x 2 block are rejected).
+- **BP-R12 Start area.** MEC-019-R12 on run-start levels only (level 1 + checkpoint starts; amended 2026-12-03): start cells + `fixedTerrain.startAhead` cells ahead are free and not `I`/`M`; other starts skip lane tiles.
 - **BP-R13 Outer ring free.** MEC-019-R15 on each grid (no tile on the outer ring).
 - **BP-R14 Budgets.** Per level: solid cells ≤ `fixedTerrain.maxFractionByBiome[biome−1]` × cells (shipped `[0.12, 0.15, 0.15, 0.18, 0.18, 0.20]`, tunable); rigged cells (`R` + `F`) ≤ `fixedTerrain.maxRigs` (shipped 40, from the device profile). The first level of biome 1 keeps `fixedTerrain.firstMaxCells` (5), counting every kind (R/F/I/M).
 
