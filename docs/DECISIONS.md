@@ -820,3 +820,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Context:** the owner now edits `config/terrain.json` in the blueprint editor; 20 rule tests hard-coded placeholder cell positions and broke on every map edit.
 - **Decision:** mechanic/rule tests (and `tests/support/balance.ts`) read `tests/fixtures/terrain.fixture.json`, a frozen copy of the pre-S3 placeholder set. Only `tests/core/blueprintContent.test.ts` (BP-R3, BP-R10..R14), the editor tests and bar-message names read the shipped file.
 - **Consequence:** map edits only need the content checks to pass; rule tests stay stable. A rule change that needs new tile shapes edits the fixture, not the shipped maps.
+
+## 2026-12-03 - Lab rigs port (pickups, ice, mud) over a batched BoardRigLayer
+- **Context:** the owner wants the animation-lab mango/golden/orb, ice, mud and coconut rigs in the game without losing the PERF-RIG FPS win. Spec `docs/superpowers/specs/2026-12-03-lab-rigs-port-design.md`, reviewed independently by Codex and agy.
+- **Decision:** a generic `BoardRigLayer` (pure poses, detached skeletons, one `RigBatch` per depth layer); variants by per-instance slot masks, never `setSkin` (Rigby2D shares one skeleton per key); one mud skeleton drawn in two passes via `drawSkeleton` `skip`; all tracks on sim seconds; render keys `(family, x, y)`. Owner: the mango ripeness arc is dropped on the rig path (the `urgent` shiver is the rot cue; fallback keeps the arc); coconut is ported with S4.
+- **Consequence:** slices 1 (pickups) and 2 (ice + mud) need no core rule change; each passes a matched baseline/candidate Redmi 12 capture (p95 frame time ≤ 1.10 × baseline, zero fallbacks) before merge. P4b marble machine stays parked.

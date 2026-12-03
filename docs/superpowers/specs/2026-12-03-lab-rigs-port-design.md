@@ -1,6 +1,6 @@
 # Lab rigs port: pickups, ice, mud, coconut (design)
 
-- Status: **Draft v2 — awaiting owner review** (direction approved in chat 2026-12-03: port like rock/fence, batched for FPS). v2 folds in two independent reviews (Codex gpt-6.2-sol, agy gemini-4-neon-medium; decision record in §8).
+- Status: **Approved** (owner 2026-12-03: direction "port like rock/fence, batched for FPS"; Q1 drop the ripeness arc; Q2 coconut with S4). v2 folds in two independent reviews (Codex gpt-6.2-sol, agy gemini-4-neon-medium; decision record in §11).
 - Source: `rigby-animal-kit/animation-lab` (`RIG-HANDOFF.md`, `docs/character-states/{pickups,mud,ice,coconut}.md`, studies `src/studies/{pickupsRig,mudRig,iceRig,coconutRig}/{model,study}.ts`).
 - Rigs (lab json sha256 prefix, 2026-12-03): `mango` `351e13de3640`, `golden` `fc2aebc9b3d2`, `orb` `e596c29806f3`, `mud` `c65958e4ce85`, `ice` `8a2f08ee35b4`, `coconut` `5e6a8f4fe1c0`, `coconut_lane` `5fbe4a52bc31`. The owner asked on 2026-12-03 to port ice and coconut (lab status "awaiting approval"); that request is the sign-off for these exact exports, recorded in RIG-HANDOFF when each slice ships.
 - Parked meanwhile: P4b marble machine (MEC-009/010).
@@ -37,7 +37,7 @@ Same pipeline as rock/fence: **pure pose models** (no Phaser) compute, per frame
 - **R3 Urgency.** One urgency clock per item, anchored at the sim time it crossed 30 % life: track 2 `urgent` (0.60 s loop, time = seconds since the anchor) with alpha ramp-in 0.15 s; orb adds track 3 `urgent_blink` from 25 %, same clock, own ramp-in start.
 - **R4 Removal matrix (event-driven, in event order).** `rotted` → expire ghost: track 0 `expire` (0.45 s) mixed from idle over 0.20 s, tracks 2/3 ramp out over 0.12 s from their current weight and phase. `orbExpired`, `rainMangoExpired` → same expire ghost. `ate`, `orbEaten`, rain eaten, `mangoStolen`, `mangoDisplaced`, run win, terrain eviction → removed at once, no ghost. If `rotted.leftRock` is true the rotten rock (procedural, unchanged) is drawn from its first solid frame; the ghost plays above it and does not hide it.
 - **R5 Eat art.** The lab's eat burst (sheet column 3) is out of scope; the current eat juice stays.
-- **R6 Rot cue — owner decision pending (§7 Q1).** Default in this draft: the procedural ripeness arc around the regular mango is **kept** and drawn under the rig.
+- **R6 Rot cue (owner 2026-12-03, Q1).** On the rig path the procedural ripeness arc is **not drawn**: the rig's `urgent` shiver in the last 30 % is the rot cue (matches the approved "no beads" lab look). The fallback path (RIG-BOARD-R8) keeps today's arc, since it has no shiver.
 
 ## 5. Ground tiles (ANIM-TILE)
 
@@ -49,14 +49,14 @@ Same pipeline as rock/fence: **pure pose models** (no Phaser) compute, per frame
 - **R6 Ice wind.** While `headTile === 'ice'`, the contiguous active ice cells from the head forward along `snapshot.dir` (stop at the first non-ice cell) play track 2 `wind_<dir>` with `localT = ((t − laneCoord × 0.20) mod 0.60 + 0.60) mod 0.60`, `laneCoord` the signed board coordinate along the direction (`x`, `−x`, `y`, `−y`); ramp-in 0.12 s with 0.035 s stagger per cell forward; cells behind the head ramp out 0.15 s; all ramp out 0.15 s when the head leaves ice, keeping their direction and phase. On the rig path the wind **replaces** the procedural ice arrow (the owner asked for the wind signal in the lab); the arrow stays in fallback.
 - **R7 Ice gust.** When a turn is **accepted** by the session while `headTile === 'ice'` and it is a real turn (`isTurn(snapshot.dir, dx, dy)`), the head cell plays track 3 `wind_gust_<snapshot.dir>` (0.30 s); a new gust restarts the clip. No core change.
 
-## 6. Coconut (ANIM-COCO) — scope decision pending (§7 Q2)
+## 6. Coconut (ANIM-COCO) — deferred to S4 (owner 2026-12-03, Q2)
 
-Default in this draft: **deferred to S4**, which first places coconuts on the board. Today nothing can show them (director off, no blueprint kind), and the core removes a blocked ball without a terminal cue, so a correct `shatter` needs a new core event (roll id, direction, impact cell, time). When S4 starts, this section is rewritten with: lane `coconut_lane` rotated per direction, `warn` with `localT = ((t − k × 0.50/N) mod 0.50 + 0.50) mod 0.50`, `warn_end` when the ball enters the cell; ball `enter_<dir>` → `roll_<dir>` with new visual-only interpolation `path index + t / cellMs` clamped at the ends; `shatter_<dir>` from the new core event; `bonk_<dir>` from `shieldBroke` with family `coconut`; lethal head hit holds the ball on its cell under the death sequence.
+**Deferred to S4**, which first places coconuts on the board. Today nothing can show them (director off, no blueprint kind), and the core removes a blocked ball without a terminal cue, so a correct `shatter` needs a new core event (roll id, direction, impact cell, time). When S4 starts, this section is rewritten with: lane `coconut_lane` rotated per direction, `warn` with `localT = ((t − k × 0.50/N) mod 0.50 + 0.50) mod 0.50`, `warn_end` when the ball enters the cell; ball `enter_<dir>` → `roll_<dir>` with new visual-only interpolation `path index + t / cellMs` clamped at the ends; `shatter_<dir>` from the new core event; `bonk_<dir>` from `shieldBroke` with family `coconut`; lethal head hit holds the ball on its cell under the death sequence.
 
-## 7. Owner questions
+## 7. Owner decisions (2026-12-03)
 
-- **Q1 Mango rot cue.** Keep the procedural ripeness arc (exact time left, today's cue) under the rig, or drop it so the rig's shiver in the last 30 % is the only cue (closer to the approved "no beads" lab look)? *Recommendation: keep the arc*, it is gameplay information the rig does not carry.
-- **Q2 Coconut timing.** Port the coconut with S4 (recommended: no visible gain now, needs a core event and a QA fixture), or now with a debug-only board fixture?
+- **Q1 Mango rot cue:** drop the ripeness arc on the rig path (lead had recommended keeping it; owner chose the lab look). ANIM-PICKUP-R6.
+- **Q2 Coconut:** port together with S4. §6.
 
 ## 8. Verification
 
@@ -71,7 +71,7 @@ Default in this draft: **deferred to S4**, which first places coconuts on the bo
 
 1. **Slice 1:** RIG-BOARD-R1..R12 + ANIM-PICKUP (after the probe in §8).
 2. **Slice 2:** ANIM-TILE (ice + mud).
-3. **Slice 3 (with S4, if Q2 = defer):** ANIM-COCO.
+3. **Slice 3 (with S4):** ANIM-COCO.
 Each slice: own plan, task branch from `version/v0.4`, device gate, owner device check, `--no-ff` merge.
 
 ## 10. Blast radius (GitNexus; refined by `impact` in each plan)
@@ -83,6 +83,6 @@ Each slice: own plan, task branch from `version/v0.4`, device gate, owner device
 - **Question:** is the v1 design implementable and safe for FPS?
 - **Inputs:** two independent read-only reviews (Codex 23 findings, agy 20), each verified by the lead against the code before adoption.
 - **Adopted:** indexed tracks with loop and manual mix (both); slot masks instead of `setSkin` (both, confirmed: one shared skeleton per key); stable `(family, x, y)` keys and render-side activation edges (both, confirmed: blueprint `id = -(index+1)`); sim-second clock with Slow-mo stated correctly (both, confirmed in `GameScene.update`); per-kind cell units 148/200 (agy, confirmed in lab studies); one mud skeleton drawn in two passes with `skip` (agy, confirmed in the runtime); exact layer anchors (both); event-driven removal matrix (both); lifecycle rules (both); per-key fallback and atomic admission (both); matched baseline/candidate device gate with a regression tolerance (Codex); per-slice preload and real tuning sources (both); a tile probe before the API locks (Codex).
-- **Escalated to owner:** Q1 ripeness arc, Q2 coconut timing.
+- **Escalated to owner:** Q1 ripeness arc (owner: drop it), Q2 coconut timing (owner: with S4).
 - **Not adopted:** none rejected outright; the S6 pose cache stays out unless the device gate shows a bottleneck.
 - **Open risks:** ice idle CPU at 15+ cells on the Redmi 12 (the probe measures it); texture flush cost when ice and mud interleave.
