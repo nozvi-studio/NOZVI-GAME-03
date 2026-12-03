@@ -50,36 +50,49 @@ export function blueprintLayout(set: BlueprintSet, b: Balance, level: number, se
 
 /** BP-R10..R14 and the ice ring rule (BP-R7 lead ruling) on every level of the biome (and every mirror when variants is on); empty = fair. */
 export function checkBlueprint(bp: Blueprint, b: Balance): string[] {
-  const ft = b.fixedTerrain, n = bp.size, out: string[] = [];
+  return checkBlueprintIssues(bp, b).map(i => `b${bp.biome} L${i.level}${i.variant ? ' v' + i.variant : ''}: ${i.text} (${i.rule})`);
+}
+
+/** BPE-R6 one design-check failure: the level inside the biome, the rule, the cells it names (may be empty) and the text. */
+export interface BlueprintIssue { level: number; variant: Mirror; rule: string; cells: { x: number; y: number }[]; text: string }
+
+/** BP-R12 / BPE-R5 the snake start cells and the `startAhead` cells ahead of the head on an n x n grid. */
+export function startLane(b: Balance, n: number): Cell[] {
   const o = startOffset(b, { cols: n, rows: n }), [dx, dy] = b.snake.startDir;
   const start: Cell[] = b.snake.start.map(([x, y]) => ({ x: x! + o, y: y! + o })), head = start[0]!;
-  const lane = [...start, ...Array.from({ length: ft.startAhead }, (_, i) => ({ x: head.x + dx! * (i + 1), y: head.y + dy! * (i + 1) }))];
+  return [...start, ...Array.from({ length: b.fixedTerrain.startAhead }, (_, i) => ({ x: head.x + dx! * (i + 1), y: head.y + dy! * (i + 1) }))];
+}
+
+/** BPE-R6 the BP-R7 / BP-R10..R14 checks as structured issues (checkBlueprint formats them as strings). */
+export function checkBlueprintIssues(bp: Blueprint, b: Balance): BlueprintIssue[] {
+  const ft = b.fixedTerrain, n = bp.size, out: BlueprintIssue[] = [];
+  const lane = startLane(b, n), head = lane[0]!;
   const maxSolid = Math.floor(n * n * ft.maxFractionByBiome[bp.biome - 1]!);
   for (let stage = 1; stage <= b.level.perBiome; stage++) for (const v of ft.variants ? MIRRORS : [0 as Mirror]) {
-    const tag = `b${bp.biome} L${stage}${v ? ' v' + v : ''}`, say = (m: string, rule: string) => out.push(`${tag}: ${m} (${rule})`);
+    const say = (m: string, rule: string, cells: { x: number; y: number }[] = []) => out.push({ level: stage, variant: v, rule, cells, text: m });
     const tiles = bp.tiles.filter(t => t.stage <= stage).map(t => mirrorTile(t, v, n));
     const kindAt = new Map(tiles.map(t => [key(n, t.x, t.y), t.kind]));
     const wall = (x: number, y: number) => { const k = kindAt.get(key(n, x, y)); return k !== undefined && isWallKind(k); };
     const free = (x: number, y: number) => inBounds(n, n, x, y) && !wall(x, y);
     const walls = tiles.filter(t => isWallKind(t.kind)).length;
     // BP-R13 outer ring free
-    for (const t of tiles) if (t.x <= 0 || t.y <= 0 || t.x >= n - 1 || t.y >= n - 1) say(`tile ${t.x},${t.y} on the outer ring`, 'BP-R13');
+    for (const t of tiles) if (t.x <= 0 || t.y <= 0 || t.x >= n - 1 || t.y >= n - 1) say(`tile ${t.x},${t.y} on the outer ring`, 'BP-R13', [{ x: t.x, y: t.y }]);
     // BP-R14 budgets
     if (walls > maxSolid) say(`${walls} solid cells > ${maxSolid}`, 'BP-R14');
     if (walls > ft.maxRigs) say(`${walls} rigged cells > ${ft.maxRigs}`, 'BP-R14');
     if (bp.biome === 1 && stage === 1 && tiles.length > ft.firstMaxCells) say(`${tiles.length} tiles > ${ft.firstMaxCells}`, 'BP-R14');
     // BP-R12 start cells and the cells ahead hold no tile of any kind
-    for (const c of lane) if (kindAt.has(key(n, c.x, c.y))) say(`start lane cell ${c.x},${c.y} holds a tile`, 'BP-R12');
+    for (const c of lane) if (kindAt.has(key(n, c.x, c.y))) say(`start lane cell ${c.x},${c.y} holds a tile`, 'BP-R12', [c]);
     // BP-R10 free cells (I/M count as free) form one region
     if (free(head.x, head.y) && reachable(n, n, head, wall).size !== n * n - walls) say('free cells are not one region', 'BP-R10');
     // BP-R11 every free cell lies in a fully free 2 x 2 block (MEC-019-R11)
     const inBlock = (x: number, y: number) => BLOCK.some(([ox, oy]) =>
       free(x + ox, y + oy) && free(x + ox + 1, y + oy) && free(x + ox, y + oy + 1) && free(x + ox + 1, y + oy + 1));
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (free(x, y) && !inBlock(x, y)) say(`cell ${x},${y} is in a corridor 1 cell wide`, 'BP-R11');
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (free(x, y) && !inBlock(x, y)) say(`cell ${x},${y} is in a corridor 1 cell wide`, 'BP-R11', [{ x, y }]);
     // BP-R7 lead ruling (MEC-012-R7 ring): every non-ice 4-neighbour of an ice cell is on the grid and not R/F
     for (const t of tiles) if (t.kind === 'I') for (const [ox, oy] of NEIGHBOURS) {
       const x = t.x + ox, y = t.y + oy; // key() of an off-grid cell aliases another cell, so bounds come first
-      if (!inBounds(n, n, x, y) || wall(x, y)) say(`ice cell ${t.x},${t.y} touches a solid or off-grid cell ${x},${y}`, 'BP-R7');
+      if (!inBounds(n, n, x, y) || wall(x, y)) say(`ice cell ${t.x},${t.y} touches a solid or off-grid cell ${x},${y}`, 'BP-R7', [{ x: t.x, y: t.y }]);
     }
   }
   return out;

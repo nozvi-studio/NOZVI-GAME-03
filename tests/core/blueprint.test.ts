@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import json from '../../config/balance.json';
-import { blueprintLayout, checkBlueprint, levelInBiome, parseBlueprints, variantFor, type Blueprint, type BlueprintKind } from '../../src/core/blueprint';
+import { blueprintLayout, checkBlueprint, checkBlueprintIssues, levelInBiome, startLane, parseBlueprints, variantFor, type Blueprint, type BlueprintKind } from '../../src/core/blueprint';
 import { boardSize } from '../../src/core/board';
 import { loadBalance } from '../support/balance';
 
@@ -160,5 +160,27 @@ describe('BP-R10..R14 design checks', () => {
     const out = checkBlueprint(blueprint(6, at(4, 8, 'R1')), bv);
     expect(out).toContainEqual(expect.stringMatching(/^b6 L1 v1: .*\(BP-R12\)$/));
     expect(out.some(m => m.startsWith('b6 L1: '))).toBe(false);
+  });
+});
+
+describe('BPE-R6 structured check issues for the blueprint editor', () => {
+  it('BPE-R6 an outer-ring tile and a 1-wide corridor carry level, rule and cells; checkBlueprint formats the same issues', () => {
+    const n = sizeOf(1), mid = Math.floor(n / 2);
+    const wall: Record<string, string> = {};
+    for (let x = 1; x < n - 1; x++) if (x !== mid) Object.assign(wall, at(x, 3, 'R2'), at(x, 5, 'R2'));
+    const issues = checkBlueprintIssues(blueprint(1, { ...wall, ...at(0, 0, 'R1') }), b);
+    const ring = issues.find(i => i.rule === 'BP-R13' && i.level === 1)!;
+    expect(ring.cells).toEqual([{ x: 0, y: 0 }]);
+    const corridor = issues.filter(i => i.rule === 'BP-R11' && i.level === 2);
+    expect(corridor.length).toBeGreaterThan(0);
+    expect(corridor.some(i => i.cells.some(c => c.x === mid && c.y === 4))).toBe(true);
+    expect(issues.every(i => i.level >= 1 && i.level <= b.level.perBiome)).toBe(true);
+    expect(checkBlueprint(blueprint(1, { ...wall, ...at(0, 0, 'R1') }), b))
+      .toEqual(issues.map(i => `b1 L${i.level}${i.variant ? ' v' + i.variant : ''}: ${i.text} (${i.rule})`));
+  });
+  it('BPE-R5 startLane lists the snake start cells and the cells ahead', () => {
+    const lane = startLane(b, sizeOf(1));
+    expect(lane.length).toBe(b.snake.start.length + b.fixedTerrain.startAhead);
+    expect(checkBlueprintIssues(blueprint(1, at(lane[0]!.x, lane[0]!.y, 'M1')), b).some(i => i.rule === 'BP-R12')).toBe(true);
   });
 });

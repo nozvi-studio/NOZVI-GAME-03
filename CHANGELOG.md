@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(tools): dev-only blueprint editor at `/tools/blueprint-editor/` (stamp palette with rotate, single cell and eraser, place stage + show level preview, start lane tint, live BP-R7/R10..R14 checks with red cells, save to `config/terrain.json` only when every biome passes, Play link + phone URL, unsaved drafts restore); core `checkBlueprintIssues` / `startLane` (BPE-R1..R9).
 - feat(input): on-screen D-pad is centred under the board, keys grow with the free space (50..68 px, chevrons scale) and one zone lets the finger slide between keys to turn (one turn per key change, light haptic tick); the zone also blocks swipes/double-taps (DPAD-R1..R4, owner 2026-12-02).
 - chore: remove dead Phaser menu code left after the D4 DOM screens (8 flow modules, hero/ring specs, legacy widget and motion helpers, MENU metrics, unused tokens and their tests); no runtime change (DECISIONS 2026-12-02).
 - tune(hud): top-bar messages (skill unlocks, "incoming" hazard warnings, tips, level-up lines) stay up longer: `ui.topBar.msgMs` 1000 -> 1600 ms (owner 2026-12-02, MEC-003-R12).
