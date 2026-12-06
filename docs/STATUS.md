@@ -3,6 +3,7 @@
 **Updated:** 2026-12-03 **Milestone:** v0.4 authored biomes — S1 grid per biome + S2 biome blueprints merged into `version/v0.4` (owner device OK 2026-12-02); HUD Direction A merged into `version/v0.3.1` and `version/v0.4`. **Current version branch:** `version/v0.4` (worktree `.claude/worktrees/v04`). **Older:** `version/v0.3.1`, `version/v0.3`, `version/v0.2`.
 
 ## Now (in progress)
+- [ ] **Lab rigs port (2026-12-03):** spec `docs/superpowers/specs/2026-12-03-lab-rigs-port-design.md` approved (independent Codex + agy reviews folded in; owner: ripeness arc dropped on the rig path, coconut with S4). Slice 1 plan `docs/superpowers/plans/2026-12-03-lab-rigs-slice1-pickups.md` on branch `feat/lab-rigs-pickups` (not started). Start with Task 0 (Redmi tile probe, needs the phone on adb).
 - [x] **S3 biomes 1-3 (2026-12-03):** owner designed Twin Stones / Field Corner / Ice Channel in the blueprint editor; shipped in `config/terrain.json` (biome 4 placeholder restored, owner OK). Style learned in `docs/design/blueprint-style.md`. Rule tests now use `tests/fixtures/terrain.fixture.json`. Blueprint editor (BPE-R1..R9) and relaxed BP-R11/R12 checks merged earlier the same day.
 - [x] **D-pad slide (DPAD-R1..R4, 2026-12-02):** bigger centred D-pad, slide between keys; owner device OK; merged into `version/v0.4`.
 - [x] **S2 biome blueprints (BP-R1..R14): merged into `version/v0.4` 2026-12-02** (owner device OK). Random director off (`director.enabled: false`); per-biome staged blueprints in `config/terrain.json` (placeholder content); ice/mud cells; Ruling R3 owner-confirmed (Shield-broken cells return at the next level up). Workers: Codex implement/review, agy Neon QA (found + verified the rig-pool kind fix), Opus final review. Follow-ups in DECISIONS: variant=0 and runtime ice ring when director/variants are turned on.
@@ -14,10 +15,10 @@
 - [ ] **Untracked:** `docs/specs/art/ART-004-pup-animation-brief.md`, `docs/design/image.png` in the main checkout (owner drafts?) — not in `docs/README.md` yet.
 
 ## Next (ordered, max 5)
-1. S3: owner device check of biomes 1-3; biomes 4-6 drafts in the owner's style (owner edits in the editor). Then S4 dynamic families at fixed positions (spike, coconut, gate, bomb, maze, shrink), S5 biomes 4-6, S6 rig pose cache.
-2. Graphics re-tessellation perf (snake jelly body, mango, HUD tiles ~37% CPU on Redmi 12).
-3. Reskin remaining hazard art (pop-up cubes, bomb; spike/ice/coconut per ART-005); capy extra clips.
-4. P4b (MEC-009 marbles, MEC-010 marble machine) — **blocked** on slot odds choice.
+1. Lab rigs slice 1 (pickups) → slice 2 (ice + mud); coconut with S4.
+2. S3: owner device check of biomes 1-3; biomes 4-6 drafts in the owner's style (owner edits in the editor). Then S4 dynamic families at fixed positions (spike, coconut, gate, bomb, maze, shrink), S5 biomes 4-6, S6 rig pose cache.
+3. Graphics re-tessellation perf (snake jelly body, mango, HUD tiles ~37% CPU on Redmi 12).
+4. P4b (MEC-009 marbles, MEC-010 marble machine) — **parked by the owner 2026-12-03** (also blocked on slot odds).
 5. P2 exit playtest verdict + overnight full fuzz → merge older version branches into `dev`.
 
 ## Blockers / open decisions
@@ -32,6 +33,7 @@
 - Dev server for the owner's phone (the v04 worktree was removed 2026-12-02; `version/v0.4` is checked out in the main repo): `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-03 (b): owner parked P4b; lab rigs port brainstormed → spec, reviewed independently by Codex + agy (Notion skills leading-multi-agent-work / delegate-workers), v2 approved and merged; slice 1 plan written.
 - 2026-12-03: owner's biomes 1-3 shipped from the blueprint editor; rule tests moved to a frozen terrain fixture; owner style guide written.
 - 2026-12-02 (b): bar messages 1000 -> 1600 ms; dead-code trim; `version/v0.3.1` merged into `version/v0.4`.
 - 2026-12-02: HUD Direction A committed and merged (v0.3.1 + v0.4); S2 resumed with workers (Codex: Task 3 re-review, Task 4, docs, review minors; agy Neon: QA found the rig-pool kind bug, re-check PASS; Opus final review READY); lead fixed the rig pool; owner device OK; S2 merged into `version/v0.4`; Ruling R3 confirmed.

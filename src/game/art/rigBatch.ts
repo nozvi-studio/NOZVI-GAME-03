@@ -1,18 +1,29 @@
 // PERF-RIG-R1..R4 one Phaser Extern draws every board hazard rig in a single Rigby2D batch, so Phaser clears/rebinds its pipeline once per frame instead of once per rig.
 import Phaser from 'phaser';
 import { rigbyPhaser } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
-import type { RigbyBatchRenderer, RigbyEmit, RigbyGameObject, RigbyInternals, RigbyPhaserExports } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
+import type { RigbyBatchRenderer, RigbyEmit, RigbyGameObject, RigbyPhaserExports } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
+
+export interface BatchPass { pass: number; skip: ((slot: number) => boolean) | null }
 
 /** The fields of a Rigby2D skeleton object the batch reads (RigbySkeleton is a Phaser GameObject). */
 export interface BatchRig {
   x: number; y: number; scaleX: number; scaleY: number; rotation: number; alpha: number;
   visible: boolean; flipX: boolean; flipY: boolean; skeleton: unknown; pose: unknown;
+  /** RIG-BOARD-R3/R5 draw passes; absent = one pass 0 without a skip filter. */
+  passes?: readonly BatchPass[];
+  /** RIG-BOARD-R4 atlas group: entries of one row are grouped by it to avoid texture flushes. */
+  group?: string;
 }
+
+type DrawSkeleton = (
+  skel: unknown, pose: unknown, tex: unknown, emit: RigbyEmit,
+  opts: { tint: number[]; skip?: ((slot: number, att: unknown) => boolean) | null },
+) => void;
 
 /** Renderer pieces the batch needs; real ones come from the vendored runtime, tests pass fakes. */
 export interface BatchDeps {
   renderer: Pick<RigbyBatchRenderer, 'attributes' | 'beginMatrix' | 'use' | 'emit' | 'end'>;
-  drawSkeleton: RigbyInternals['drawSkeleton'];
+  drawSkeleton: DrawSkeleton;
   textures: (rig: BatchRig) => unknown;
   saveGl: () => unknown;
   restoreGl: (saved: unknown) => void;
@@ -20,25 +31,35 @@ export interface BatchDeps {
 
 interface Affine { a: number; b: number; c: number; d: number; e: number; f: number }
 
-const order: BatchRig[] = [];
+interface Entry { r: BatchRig; pass: number; skip: ((slot: number) => boolean) | null }
+
+const entries: Entry[] = [];
+const ONE_PASS: readonly BatchPass[] = [{ pass: 0, skip: null }];
 const scratch: number[] = [];
 const tint = [1, 1, 1, 1];
-const byRow = (p: BatchRig, q: BatchRig): number => p.y - q.y || p.x - q.x;
+const byEntry = (p: Entry, q: Entry): number =>
+  p.pass - q.pass || p.r.y - q.r.y || (p.r.group ?? '').localeCompare(q.r.group ?? '') || p.r.x - q.r.x;
 
 /**
  * PERF-RIG-R1..R4 draw `rigs` with one beginMatrix/end pair. `m` is the batch object's calc matrix (camera x parents),
  * each rig's own translate/rotate/scale (Phaser applyITRS) and flip are applied to its vertices on the CPU.
- * Returns the number of rigs drawn.
+ * RIG-BOARD-R3..R5 orders draw entries by pass, row, atlas group and column and applies each pass's slot filter.
+ * Returns the number of rig-pass entries drawn.
  */
 export function drawRigBatch(deps: BatchDeps, rigs: readonly BatchRig[], m: Affine, width: number, height: number, cameraAlpha: number, saveState: boolean): number {
-  order.length = 0;
-  for (const r of rigs) if (r.visible && r.alpha > 0) order.push(r);
-  if (order.length === 0) return 0;
-  order.sort(byRow); // PERF-RIG-R4 lower rows overlap upper rows
+  entries.length = 0;
+  for (const r of rigs) {
+    if (r.visible && r.alpha > 0) {
+      for (const { pass, skip } of r.passes ?? ONE_PASS) entries.push({ r, pass, skip });
+    }
+  }
+  if (entries.length === 0) return 0;
+  entries.sort(byEntry); // PERF-RIG-R4 lower rows overlap upper rows
   const rt = deps.renderer;
   const saved = saveState ? deps.saveGl() : null;
   rt.beginMatrix([2 * m.a / width, -2 * m.b / height, 0, 2 * m.c / width, -2 * m.d / height, 0, 2 * m.e / width - 1, 1 - 2 * m.f / height, 1]);
-  for (const r of order) {
+  for (const entry of entries) {
+    const { r, skip } = entry;
     const cos = Math.cos(r.rotation), sin = Math.sin(r.rotation);
     const h = r.flipX ? -1 : 1, g = r.flipY ? -1 : 1;
     // applyITRS: a = cos*sx, b = sin*sx, c = -sin*sy, d = cos*sy; skeleton y is up, so the y input is negated.
@@ -55,11 +76,11 @@ export function drawRigBatch(deps: BatchDeps, rigs: readonly BatchRig[], m: Affi
       rt.emit(scratch, uvs, tris, light, dark);
     };
     tint[3] = r.alpha * cameraAlpha; // PERF-RIG-R3
-    deps.drawSkeleton(r.skeleton, r.pose, deps.textures(r), emit, { tint });
+    deps.drawSkeleton(r.skeleton, r.pose, deps.textures(r), emit, { tint, skip });
   }
   rt.end();
   if (saveState) deps.restoreGl(saved);
-  return order.length;
+  return entries.length;
 }
 
 let runtime: RigbyPhaserExports | null = null;
@@ -71,7 +92,7 @@ type GlRenderer = Phaser.Renderer.WebGL.WebGLRenderer & { rigby2d?: RigbyBatchRe
 /** PERF-RIG-R1 a single Extern that owns detached Rigby2D skeletons and draws them all in one batch. */
 export interface RigBatch extends Phaser.GameObjects.Extern {
   readonly rigs: RigbyGameObject[];
-  /** Rigs drawn last frame (debug readout). */
+  /** Rig-pass entries drawn last frame (debug readout). */
   drawn: number;
   /** Create a skeleton that is not on the display or update list: only this batch draws it, and the owner drives its pose. */
   make(key: string, anim: string, loop: boolean): RigbyGameObject;
@@ -102,7 +123,7 @@ const defineRigBatch = (): new (scene: Phaser.Scene) => RigBatch => class extend
     const scene = this.scene;
     const deps: BatchDeps = {
       renderer: rt,
-      drawSkeleton: I.drawSkeleton,
+      drawSkeleton: I.drawSkeleton as unknown as DrawSkeleton,
       textures: r => {
         const data = (r as unknown as { data_: RigData }).data_;
         return (data.textures ??= I.atlasTextures(rt, data, scene));

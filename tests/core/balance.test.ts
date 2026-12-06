@@ -191,3 +191,11 @@ it('P3b2-R5 balance.ui.hud validates', () => {
   const bad = structuredClone(json) as any; bad.ui.hud.rejectShakeMs = 0;
   expect(() => parseBalance(bad)).toThrow(/ui.hud.rejectShakeMs/);
 });
+
+it('RIG-BOARD-R11 ui.boardRig and ui.pickupRig are declared and validated', () => {
+  const b = loadBalance();
+  expect(b.ui.boardRig).toEqual({ maxLive: 32, maxApply: 32, cellUnits: { mango: 200, golden: 200, orb: 200 } });
+  expect(b.ui.pickupRig).toEqual({ appearMs: 400, idleMs: { mango: 2400, golden: 2400, orb: 2000 }, urgentLoopMs: 600,
+    urgentLeft: 0.3, orbBlinkLeft: 0.25, mixInMs: 150, mixOutMs: 120, expireMs: 450, expireMixMs: 200 });
+  expect(() => parseBalance(mutate(j => { j.ui.pickupRig.urgentLeft = 2; }))).toThrow(/ui\.pickupRig\.urgentLeft/);
+});

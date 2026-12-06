@@ -17,12 +17,13 @@ function iconPoints(cell: number): IconPoints {
   return cached;
 }
 
-// MEC-002 prototype mango, leaf, ripeness arc and persistent rotten rocks.
-export function drawMango(g: Phaser.GameObjects.Graphics, s: SimSnapshot, cell: number, p: Palette, look: BoardLook, time: number, reduced: boolean, grow: number): void {
+// MEC-002 ANIM-PICKUP-R6 RIG-BOARD-R7 Keep rotten rocks and draw the mango and its arc only on the procedural path.
+export function drawMango(g: Phaser.GameObjects.Graphics, s: SimSnapshot, cell: number, p: Palette, look: BoardLook, time: number, reduced: boolean, grow: number, rigged?: ReadonlySet<string>): void {
   // MEC-002 crumbling rotten rocks fade (greybox).
   for (const r of s.rottenRocks) drawRock(g, { x: (r.x + 0.5) * cell, y: (r.y + 0.5) * cell }, cell, look, 1, 'rock', r.state === 'crumble');
   const food = s.mango;
   if (!food) return;
+  if (rigged?.has(`pk:${food.golden ? 'golden' : 'mango'}:${food.x},${food.y}`)) return;
   const scale = reduced ? 1 : grow; // MOT-3-R11 the scene computes `grow` with mangoGrow (balance.motion popInMs/popFromScale/overshoot)
   const bob = reduced ? 0 : Math.sin(time / 260) * cell * 0.04;
   const x = (food.x + 0.5) * cell, y = (food.y + 0.5) * cell;

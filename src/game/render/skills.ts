@@ -10,8 +10,8 @@ const BLINK_HALF_PERIOD_MS = 200;
 const blinkOff = (leftMs: number, windowMs: number, time: number): boolean =>
   leftMs <= windowMs && Math.floor(time / BLINK_HALF_PERIOD_MS) % 2 === 1;
 
-// MEC-006 §8 orbs, rain mangoes, snip walls (greybox shapes, blink = shape on/off).
-export function drawSkillObjects(g: Graphics, s: SimSnapshot, cell: number, p: Palette, look: BoardLook, b: Balance, time: number): void {
+// MEC-006 RIG-BOARD-R7 Keep snip walls and draw blinking orbs and rain mangoes where no rig draws.
+export function drawSkillObjects(g: Graphics, s: SimSnapshot, cell: number, p: Palette, look: BoardLook, b: Balance, time: number, rigged?: ReadonlySet<string>): void {
   const c = (x: number): number => (x + 0.5) * cell;
   for (const w of s.snipWall) {
     const crumble = w.state === 'crumble';
@@ -19,11 +19,13 @@ export function drawSkillObjects(g: Graphics, s: SimSnapshot, cell: number, p: P
     g.fillStyle(P1_COLORS.snipStripe, crumble ? 0.45 : 1).fillRect(c(w.x) - cell * 0.3, c(w.y) - cell * 0.06, cell * 0.6, cell * 0.12);
   }
   for (const o of s.orbs) {
+    if (rigged?.has(`pk:orb:${o.x},${o.y}`)) continue;
     if (blinkOff(o.leftMs, b.energy.orbBlinkMs, time)) continue;
     g.fillStyle(P1_COLORS.orb).fillCircle(c(o.x), c(o.y), cell * 0.3);
     g.lineStyle(Math.max(2, cell * 0.06), P1_COLORS.orbLine).strokeCircle(c(o.x), c(o.y), cell * 0.3);
   }
   for (const m of s.rainMangoes) {
+    if (rigged?.has(`pk:mango:${m.x},${m.y}`)) continue;
     if (blinkOff(m.leftMs, b.skills.mangoRain.mangoBlinkMs, time)) continue;
     g.fillStyle(p.food).fillEllipse(c(m.x), c(m.y), cell * 0.6, cell * 0.68);
     g.fillStyle(P1_COLORS.droplet).fillCircle(c(m.x) + cell * 0.18, c(m.y) - cell * 0.22, cell * 0.1);

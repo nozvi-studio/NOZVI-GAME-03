@@ -5,6 +5,12 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1.
 
+## 2026-12-03 — Lab rigs slice 1 (pickup rigs) Redmi 12 device gate (lead, adb + CDP)
+- Method: production builds served over `adb reverse`, Chrome 158 on the Redmi 12 (USB powered, battery saver off, CPU 54.7 °C, no throttling), in-page bot (flood-fill, avoids food so the level stays), frame deltas from `requestAnimationFrame`; Mango Rain: save on the test origin set to Mango Rain + 50 carried energy, bot eats 2 orbs, casts, frames counted while ≥ 4 rain mangoes are on the board.
+- **L15 biome 3 full blueprint (24 rock/fence rigs), 60 s:** baseline `version/v0.4` p50 55.6 / p95 55.8 ms, 18.4 fps; slice 1 p50 55.6 / p95 55.8 ms, 19.0 fps, 2 pickup rigs, 0 fallback, no console errors. **Pass.**
+- **L16 Mango Rain:** baseline p50 44.4 / p95 44.6 ms, 24.7 fps (max 10 rain mangoes); slice 1 p50 44.5 / p95 44.7 ms, 22.8 fps, avg 7.8 pickup rigs, 0 fallback (max 7 rain mangoes). p95 +0.2 % ≤ 10 %: **pass**; mean fps −8 % noted (p99 55.7 vs 100.2 ms; different bot runs).
+- **Task 0 tile probe (throwaway, not merged), L15:** + 15 ice + 20 mud skeletons applied every frame p95 78.0 ms (+40 %), 13.9 fps; same with the pose applied once p95 66.9 ms (+20 %), 15.1 fps → ~0.3 ms/skeleton apply + ~0.3 ms/skeleton draw. Slice 2 (ice + mud) needs a redesign before it can pass; L15 itself runs at ~18 fps today.
+
 ## 2026-12-02 — S2 biome blueprints (BP-R1..R14) headless QA record (agy Neon, lead-verified)
 - Branch `feat/biome-blueprints`. `tools/qa/shot.mjs` at 360x780 (DPR 2), `?debug=1&level=N`, into `tmp/qa/s2/` (not committed): `L1`..`L6`, `L11`, `L12`, `L13`, transition L5 -> L6 via `debugSkipTo(6)` at +100 / +600 / +2500 ms; full notes in `tmp/qa/s2/report.md`.
 - Seen: biome 1 (11x11) only adds cells L1 -> L5 (4 -> 4 -> 9 -> 9 -> 9 rocks); L6 (13x13) starts clean with 9 fence rigs; biome 3 mud (L12) and ice (L13) draw as flat ground tiles and do not count as rigs; no HUD overlap or off-board cells; 50-58 fps headless.

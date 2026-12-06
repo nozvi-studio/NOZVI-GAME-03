@@ -165,6 +165,12 @@ export interface Balance {
     };
     /** ANIM-HAZ-RIG-R2..R7 Rigby2D rock/fence board hazards (ART-005 §11). */
     hazardRig: { designHeight: number; maxLive: number; warnAlpha: number; fairAlphaMax: number; deathHoldMs: number; rock: HazardRigClips; fence: HazardRigClips };
+    /** RIG-BOARD-R11 Board and pickup rig tuning. */
+    boardRig: { maxLive: number; maxApply: number; cellUnits: { mango: number; golden: number; orb: number } };
+    pickupRig: {
+      appearMs: number; idleMs: { mango: number; golden: number; orb: number }; urgentLoopMs: number;
+      urgentLeft: number; orbBlinkLeft: number; mixInMs: number; mixOutMs: number; expireMs: number; expireMixMs: number;
+    };
     /** BODY-JELLY-R1 D3 bouncy gummy capsule body parameters. */
     jellyBody: JellyBodyBalance;
   };
@@ -361,6 +367,12 @@ const SPEC: Spec = {
       skins: recordOf(['ginger', 'tuxedo', 'pup', 'capy'], optionalFields(RIG_SKIN_OVERRIDE_SPEC)),
     },
     hazardRig: { designHeight: 'num+', maxLive: 'int0', warnAlpha: 'prob', fairAlphaMax: 'prob', deathHoldMs: 'int0', rock: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' }, fence: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' } },
+    // RIG-BOARD-R11 Validate board budgets and pickup animation tuning.
+    boardRig: { maxLive: 'int+', maxApply: 'int+', cellUnits: { mango: 'num+', golden: 'num+', orb: 'num+' } },
+    pickupRig: {
+      appearMs: 'int+', idleMs: { mango: 'int+', golden: 'int+', orb: 'int+' }, urgentLoopMs: 'int+',
+      urgentLeft: 'prob', orbBlinkLeft: 'prob', mixInMs: 'int+', mixOutMs: 'int+', expireMs: 'int+', expireMixMs: 'int+',
+    },
     jellyBody: {
       minBeads: 'int+', beadsPerCell: 'num+', smoothCells: 'num0', tangentStepCells: 'num+',
       baseRadiusFrac: 'num+', outlinePadFrac: 'num+', taperStartT: 'prob', taperAmount: 'prob',
