@@ -145,8 +145,7 @@ export class BoardRigLayer {
       return [pose];
     });
     this.ghosts = ghosts;
-    const ghostKeys = new Set(ghostPoses.map(pose => pose.key));
-    const poses = items.filter(item => !ghostKeys.has(item.key)).map(item => livePickupPose(item, this.balance));
+    const poses = items.map(item => livePickupPose(item, this.balance));
     poses.push(...ghostPoses);
 
     const { maxLive, maxApply, cellUnits } = this.balance.ui.boardRig;

@@ -19,6 +19,8 @@ export interface PickupGhost extends PickupItem {
 
 const EXPIRE_HOLD_SEC = 0.05; // Hold the clip's empty final frame per Task 4.
 const keyOf = (kind: PickupKind, x: number, y: number): string => `pk:${kind}:${x},${y}`;
+// ANIM-PICKUP-R4 ghosts get their own key so a pickup respawned on the same cell keeps its live rig.
+const GHOST_PREFIX = 'ghost:';
 
 // ANIM-PICKUP-R1 Map each snapshot pickup to its own age and lifetime.
 export function pickupItems(s: SimSnapshot, b: Balance): PickupItem[] {
@@ -106,6 +108,7 @@ export function ghostsFromEvents(prev: readonly PickupItem[], events: readonly S
   for (const event of events) {
     if (event.type === 'boardResized') {
       items = shiftItems(items, event.offset);
+      ghosts.splice(0, ghosts.length, ...shiftItems(ghosts, event.offset)); // RIG-BOARD-R9 in event order
       continue;
     }
     if (event.type !== 'rotted' && event.type !== 'orbExpired' && event.type !== 'rainMangoExpired') continue;
@@ -115,7 +118,7 @@ export function ghostsFromEvents(prev: readonly PickupItem[], events: readonly S
 
     const kinds: readonly PickupKind[] = EXPIRY_KINDS[event.type];
     const hit = items.find(item => item.x === x && item.y === y && kinds.includes(item.kind));
-    if (hit) ghosts.push({ ...hit, startMs: nowMs });
+    if (hit) ghosts.push({ ...hit, key: GHOST_PREFIX + hit.key, startMs: nowMs });
   }
   return { ghosts, prev: items };
 }

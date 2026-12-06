@@ -2,6 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(rig): expire ghosts get their own key (`ghost:<key>`), so a pickup respawned on the same cell keeps its live rig instead of vanishing for ~0.5 s; ghosts made before a `boardResized` in the same event batch are shifted too; spec clarifies the 0.05 s ghost hold and that the debug fallback count is budget-only (agy QA of slice 1, ANIM-PICKUP-R4, RIG-BOARD-R9/R12).
+- test(qa): agy black-box QA for lab rigs slice 1 (29 cases, ANIM-PICKUP-R1..R6, RIG-BOARD-R7..R12).
 - feat(terrain): lead drafts for biomes 4-6 in the owner's blueprint style replace the placeholders (Avalanche Steps: rock staircases + mud strip; Backyard Pens: four fence pens + centre rock bar; Final Garden: broken fence ring, ice cross, outer rock bars); owner adds two rock posts to Field Corner stage 5; style guide updated (S3/S5).
 - feat(rig): animation-lab mango, golden, rain mango and orb rigs over a batched BoardRigLayer; ripeness arc only on the procedural fallback (RIG-BOARD, ANIM-PICKUP).
 - docs(spec): lab rigs port design (pickups, ice, mud, coconut over a generic batched `BoardRigLayer`; RIG-BOARD, ANIM-PICKUP, ANIM-TILE, ANIM-COCO); v2 after independent Codex + agy reviews; approved by the owner (ripeness arc dropped on the rig path, coconut with S4).

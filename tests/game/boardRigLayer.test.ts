@@ -102,16 +102,13 @@ describe('RIG-BOARD-R2 track application', () => {
   it('RIG-BOARD-R2 ANIM-PICKUP-R4 expire mixes from idle: previous kept until mixDur, then dropped', () => {
     const { layer } = setup();
     layer.sync(snap({ mango: mango(7900), timeMs: 9900 }), cell);
-    const { state } = made[0]!;
-    const idle = state.tracks[0]!;
-    // The shipped runtime stores the clip index in animation.
-    Object.assign(idle, { name: 'idle', animation: 0 });
     layer.onEvents([rotted], snap());
     layer.sync(snap({ timeMs: 10_100 }), cell);
 
+    // ANIM-PICKUP-R4 the ghost has its own key, so it gets its own rig (the live mango rig is spared).
+    const { state } = made.find(rig => rig.visible)!;
     const expire = state.tracks[0];
-    expect(expire).toMatchObject({ animation: 'expire', previous: { name: 'idle' } });
-    expect(expire?.previous).toBe(idle);
+    expect(expire).toMatchObject({ animation: 'expire', previous: { animation: 'idle' } });
     expect(expire?.previous?.time).toBeCloseTo(0.4);
     expect(expire?.mixTime).toBeCloseTo(0.1);
 
@@ -239,11 +236,23 @@ describe('RIG-BOARD-R9 lifecycle', () => {
     layer.onEvents([rotted, { type: 'boardResized', cols: 13, rows: 13, offset: 1 }], snap());
     layer.sync(resized, cell);
 
-    expect(layer.rigged).toEqual(new Set(['pk:mango:4,5']));
+    expect(layer.rigged).toEqual(new Set(['ghost:pk:mango:4,5']));
     const visible = made.filter(rig => rig.visible);
     expect(visible).toHaveLength(1);
     expect(visible[0]).toMatchObject({ x: 90, y: 110 });
     expect(visible[0]?.state.tracks[0]?.animation).toBe('expire');
+  });
+});
+
+describe('ANIM-PICKUP-R4 ghost and respawn on one cell', () => {
+  it('ANIM-PICKUP-R4 a new mango spawned on the cell of an expire ghost is rigged next to the ghost', () => {
+    const { layer } = setup();
+    layer.sync(snap({ mango: mango(7900) }), cell);
+    layer.onEvents([rotted], snap());
+    layer.sync(snap({ timeMs: 10_100, mango: mango(0) }), cell);
+
+    expect(layer.rigged).toEqual(new Set(['ghost:pk:mango:3,4', 'pk:mango:3,4']));
+    expect(made.filter(rig => rig.visible)).toHaveLength(2);
   });
 });
 
