@@ -1,42 +1,37 @@
 # STATUS - project memory
 
-**Updated:** 2026-12-03 **Milestone:** v0.4 authored biomes — S1 grid per biome + S2 biome blueprints merged into `version/v0.4` (owner device OK 2026-12-02); HUD Direction A merged into `version/v0.3.1` and `version/v0.4`. **Current version branch:** `version/v0.4` (worktree `.claude/worktrees/v04`). **Older:** `version/v0.3.1`, `version/v0.3`, `version/v0.2`.
+**Updated:** 2026-12-06 **Milestone:** v0.4 authored biomes + lab rigs. **Current version branch:** `version/v0.4` (main checkout). **Older:** `version/v0.3.1`, `version/v0.3`, `version/v0.2`.
 
 ## Now (in progress)
-- [ ] **Lab rigs port (2026-12-03):** spec `docs/superpowers/specs/2026-12-03-lab-rigs-port-design.md` approved (independent Codex + agy reviews folded in; owner: ripeness arc dropped on the rig path, coconut with S4). Slice 1 plan `docs/superpowers/plans/2026-12-03-lab-rigs-slice1-pickups.md` on branch `feat/lab-rigs-pickups` (not started). Start with Task 0 (Redmi tile probe, needs the phone on adb).
-- [x] **S3 biomes 1-3 (2026-12-03):** owner designed Twin Stones / Field Corner / Ice Channel in the blueprint editor; shipped in `config/terrain.json` (biome 4 placeholder restored, owner OK). Style learned in `docs/design/blueprint-style.md`. Rule tests now use `tests/fixtures/terrain.fixture.json`. Blueprint editor (BPE-R1..R9) and relaxed BP-R11/R12 checks merged earlier the same day.
-- [x] **D-pad slide (DPAD-R1..R4, 2026-12-02):** bigger centred D-pad, slide between keys; owner device OK; merged into `version/v0.4`.
-- [x] **S2 biome blueprints (BP-R1..R14): merged into `version/v0.4` 2026-12-02** (owner device OK). Random director off (`director.enabled: false`); per-biome staged blueprints in `config/terrain.json` (placeholder content); ice/mud cells; Ruling R3 owner-confirmed (Shield-broken cells return at the next level up). Workers: Codex implement/review, agy Neon QA (found + verified the rig-pool kind fix), Opus final review. Follow-ups in DECISIONS: variant=0 and runtime ice ring when director/variants are turned on.
-- [x] **S1 grid per biome (GRID-R1..R8): merged into `version/v0.4` 2026-12-01** (owner device OK). Spec `docs/superpowers/specs/2026-12-01-biome-blueprints-design.md`.
-- [x] **HUD Direction A (2026-12-02):** merged `feat/hud-topbar-skillrow` into `version/v0.3.1` and `version/v0.4` (owner OK).
-- [x] **Bar message timing + dead-code trim (2026-12-02):** `ui.topBar.msgMs` 1000 -> 1600 ms (owner: messages too fast) and old Phaser menu code removed; merged via `version/v0.3.1` into `version/v0.4`. Follow-up: `hudText.runStartLines` is unused - check the MEC-003 §8 run-start challenge line still shows.
-- [x] **Rig FPS (2026-12-01):** all hazard rigs draw through one `RigBatch` Extern (PERF-RIG-R1..R4); Redmi 12: 22-25 rigs ~18 -> 32-40 fps.
-- [ ] **Owner device checks pending:** pup/capy rigs, rock/fence clips on timed hazards.
-- [ ] **Untracked:** `docs/specs/art/ART-004-pup-animation-brief.md`, `docs/design/image.png` in the main checkout (owner drafts?) — not in `docs/README.md` yet.
+- [ ] **Lab rigs slice 2 — baked ice + mud tiles** (branch `feat/lab-rigs-tiles`, worktree `.claude/worktrees/s2`, not merged). Approach chosen 2026-12-06 after independent Codex + agy proposals (spec §5b ANIM-TILE-R8..R10, decision record §12): clips baked once into a DynamicTexture atlas, played as Blitter bobs from the pure `tileRigModel.ts`, zero live tile skeletons. Done: C1 bake + `RigBatch` capture projection, C2 pure model (+ agy review fixes), C3 `TileRigLayer` + GameScene wiring, capture-viewport fix. Headless smoke found the atlas at 71.4 MB > 16 MB budget → plan deviation D1 / card C5 (per-clip frame size, idle-only overlays, `bakePx` 60) with Codex. **Left:** C5 verify → headless smoke (bake ≤ 16 MB, `tiles > 0`, upright frames) → agy QA → Redmi 12 device gate (phone not on adb today) → owner device check → Opus final review → merge.
+- [ ] **Owner device checks pending:** lab rigs slice 1 pickups (merged 2026-12-06), biomes 4-6 drafts, pup/capy rigs, rock/fence clips on timed hazards.
+- [x] **Lab rigs slice 1 — pickups merged into `version/v0.4` 2026-12-06** (owner OK to merge). Redmi 12 gate pass (PLAYTEST 2026-12-03). agy black-box QA after merge: 25/29 → 2 real bugs fixed (expire ghost now has its own key `ghost:<key>`; in-batch `boardResized` shift), 2 test errors corrected with spec clarifications; 29/29.
+- [x] **Biomes 4-6 drafts (S3/S5) merged 2026-12-06:** Avalanche Steps (rock staircases + mud strip, 24 rigs), Backyard Pens (fence pens + centre rock bar, 27), Final Garden (broken fence ring, ice cross, outer rock bars, 32); BP checks pass; style guide table. Owner's biome 2 S5 rock posts committed.
+- [ ] **Untracked (owner drafts?):** `docs/specs/art/ART-004-pup-animation-brief.md`, `docs/design/image.png`, `docs/design/logo-studio-game.{jpg,svg}` — not in `docs/README.md`; ask before committing.
 
 ## Next (ordered, max 5)
-1. Lab rigs slice 1 (pickups) → slice 2 (ice + mud); coconut with S4.
-2. S3: owner device check of biomes 1-3; biomes 4-6 drafts in the owner's style (owner edits in the editor). Then S4 dynamic families at fixed positions (spike, coconut, gate, bomb, maze, shrink), S5 biomes 4-6, S6 rig pose cache.
+1. Finish slice 2 (above); then coconut rigs with S4.
+2. S4 dynamic families at fixed positions (spike, coconut, gate, bomb, maze, shrink); owner edits biomes 4-6 in the editor if wanted; S6 rig pose cache (biome 6 has 32 rigs).
 3. Graphics re-tessellation perf (snake jelly body, mango, HUD tiles ~37% CPU on Redmi 12).
-4. P4b (MEC-009 marbles, MEC-010 marble machine) — **parked by the owner 2026-12-03** (also blocked on slot odds).
+4. P4b (MEC-009 marbles, MEC-010 marble machine) — parked by the owner 2026-12-03 (also blocked on slot odds).
 5. P2 exit playtest verdict + overnight full fuzz → merge older version branches into `dev`.
 
 ## Blockers / open decisions
+- **Device gate for slice 2** needs the Redmi 12 on USB (adb: `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`).
 - **P4b:** marble slot odds mockups `2 / WHEEL 15% / SKIN 5% / 5 / 2` vs GDD §8.2 `10 / 25 / Mystery / 25 / 10` (DECISIONS 2026-11-16).
 - **Batched owner questions:** provisional strings (P3, MEC-019, MEC-011), Shield normal-hit invulnerability.
 
 ## Known issues / tech debt
-- Windows Vitest needs `--configLoader native --pool threads --maxWorkers 2`; full-suite load timeouts (fuzz/core) recur, pass in isolation. **Never run bot and fuzz (or Chrome QA) at the same time.**
+- Windows Vitest needs `--configLoader native --pool threads --maxWorkers 2`; `tests/core/fairness/fullTable.test.ts` times out under full-suite load, passes alone. **Never run bot and fuzz (or Chrome QA) at the same time.**
 - `git checkout` / `git commit` / `npm install` need `BypassSandbox: true` on Windows; checkout may fail to write `.git/HEAD` (fix: `git symbolic-ref HEAD refs/heads/<branch>`).
-- HUD debug "+1" tap does not level up in headless runs (pre-existing).
-- Stray file `D:\tmp_rv2.ts` from a subagent (owner to delete). Empty locked folders `.claude/worktrees/rig-batch`, `bp-spec` (delete after reboot).
-- Dev server for the owner's phone (the v04 worktree was removed 2026-12-02; `version/v0.4` is checked out in the main repo): `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
+- Claude in Chrome extension was not connected 2026-12-06; headless smoke runs via a Node CDP script (Chrome `--headless=new --use-angle=swiftshader`), PLAY via `[data-qa=home-play]`, scene key `Game`.
+- Phaser 3.90 Extern rendering resets `gl.viewport` (`pipelines.rebind`); any capture into a DynamicTexture must restore it per draw.
+- Stray file `D:\tmp_rv2.ts` (owner to delete). Empty locked folders `.claude/worktrees/rig-batch`, `bp-spec`; leftover worktrees `p2c`, `agent-adb059…` to check and clean (remove the node_modules junction first).
+- Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
-- 2026-12-03 (b): owner parked P4b; lab rigs port brainstormed → spec, reviewed independently by Codex + agy (Notion skills leading-multi-agent-work / delegate-workers), v2 approved and merged; slice 1 plan written.
+- 2026-12-06: Notion skills `leading-multi-agent-work` + `developing-with-workers` loaded. Slice 1 merged; agy QA → ghost-key fixes merged. Biomes 4-6 drafted and merged. Slice 2: Codex + agy independent proposals → baked-atlas design (spec §5b, plan `docs/superpowers/plans/2026-12-06-lab-rigs-slice2-tiles.md`); C1 Codex, C2 Sonnet subagent (parallel worktrees), agy review (7 findings, 6 fixed, 1 moot), C3 Codex; smoke found the atlas budget overrun → C5.
+- 2026-12-03 (c): lab rigs slice 1 Tasks 0-7 implemented; tile probe and device gate recorded in PLAYTEST.
+- 2026-12-03 (b): owner parked P4b; lab rigs spec reviewed by Codex + agy, approved; slice 1 plan written.
 - 2026-12-03: owner's biomes 1-3 shipped from the blueprint editor; rule tests moved to a frozen terrain fixture; owner style guide written.
-- 2026-12-02 (b): bar messages 1000 -> 1600 ms; dead-code trim; `version/v0.3.1` merged into `version/v0.4`.
-- 2026-12-02: HUD Direction A committed and merged (v0.3.1 + v0.4); S2 resumed with workers (Codex: Task 3 re-review, Task 4, docs, review minors; agy Neon: QA found the rig-pool kind bug, re-check PASS; Opus final review READY); lead fixed the rig pool; owner device OK; S2 merged into `version/v0.4`; Ruling R3 confirmed.
-- 2026-12-01..02: device profile on Redmi 12 (adb + CDP) → rig batch (FPS fix, merged into the HUD branch); owner brainstorm → authored biome blueprints + grid per biome (spec approved); S1 executed with subagents (8 tasks + final review), HUD branch merged into the v0.4 line, S1 merged into `version/v0.4`; S2 Tasks 1-2 done, Task 3 paused in its fix round.
-- 2026-11-30 (c): HUD-TOP final whole-branch review fixes.
-- 2026-11-30 (b): loaded Notion skill `leading-multi-agent-work`; HUD-TOP spec written and approved.
+- 2026-12-02: HUD Direction A, S2 biome blueprints, D-pad slide merged into `version/v0.4`.
