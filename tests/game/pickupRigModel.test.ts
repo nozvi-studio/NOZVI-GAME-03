@@ -57,7 +57,7 @@ describe('ANIM-PICKUP-R4 removal matrix', () => {
   it('ANIM-PICKUP-R4 rotted and orbExpired leave expire ghosts', () => {
     const ev: SimEvent[] = [{ type: 'rotted', x: 3, y: 4, leftRock: false }, { type: 'orbExpired', x: 1, y: 1 }];
     const { ghosts } = ghostsFromEvents(prevItems, ev, snap({}), 10_000);
-    expect(ghosts.map(g => g.key)).toEqual(['pk:mango:3,4', 'pk:orb:1,1']);
+    expect(ghosts.map(g => g.key)).toEqual(['ghost:pk:mango:3,4', 'ghost:pk:orb:1,1']);
   });
   it('ANIM-PICKUP-R4 eaten, stolen or displaced items leave no ghost', () => {
     const ev: SimEvent[] = [{ type: 'mangoStolen', x: 3, y: 4 }, { type: 'orbEaten', x: 1, y: 1, gained: 1 }];
@@ -70,7 +70,7 @@ describe('ANIM-PICKUP-R4 removal matrix', () => {
   it('ANIM-PICKUP-R4 boardResized before an expiry shifts the remembered cell', () => {
     const ev: SimEvent[] = [{ type: 'boardResized', cols: 13, rows: 13, offset: 1 }, { type: 'rotted', x: 4, y: 5, leftRock: false }];
     const { ghosts } = ghostsFromEvents(prevItems, ev, snap({}), 10_000);
-    expect(ghosts[0]).toMatchObject({ x: 4, y: 5, key: 'pk:mango:4,5' });
+    expect(ghosts[0]).toMatchObject({ x: 4, y: 5, key: 'ghost:pk:mango:4,5' });
   });
   it('ANIM-PICKUP-R4 ghost: expire mixed from idle over 0.2 s, urgent ramps out over 0.12 s, gone after expire', () => {
     const { ghosts } = ghostsFromEvents(prevItems, [{ type: 'rotted', x: 3, y: 4, leftRock: true }], snap({}), 10_000);
@@ -80,5 +80,17 @@ describe('ANIM-PICKUP-R4 removal matrix', () => {
     expect(track(p, 2)!.alpha).toBeLessThan(1);
     expect(track(ghostPose(ghosts[0]!, 10_130, b)!, 2)).toBeUndefined();
     expect(ghostPose(ghosts[0]!, 10_600, b)).toBeNull();
+  });
+  it('ANIM-PICKUP-R4 an expire ghost key never collides with a new live pickup on the same cell', () => {
+    const { ghosts } = ghostsFromEvents(prevItems, [{ type: 'rotted', x: 3, y: 4, leftRock: false }], snap({}), 10_000);
+    const live = pickupItems(snap({ mango: mango(0) }), b)[0]!;
+    expect(live).toMatchObject({ x: 3, y: 4 });
+    expect(ghosts[0]!.key).not.toBe(live.key);
+  });
+  it('RIG-BOARD-R9 ANIM-PICKUP-R4 a ghost made before a boardResized in the same batch is shifted too', () => {
+    const ev: SimEvent[] = [{ type: 'rotted', x: 3, y: 4, leftRock: false }, { type: 'boardResized', cols: 13, rows: 13, offset: 1 }];
+    const { ghosts } = ghostsFromEvents(prevItems, ev, snap({}), 10_000);
+    expect(ghosts[0]).toMatchObject({ x: 4, y: 5 });
+    expect(ghosts[0]!.key.endsWith(':4,5')).toBe(true);
   });
 });
