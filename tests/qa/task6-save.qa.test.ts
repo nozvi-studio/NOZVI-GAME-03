@@ -33,7 +33,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
       fullClear: false,
       unlockedCheckpoints: [],
       carriedEnergy: 0,
-      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake',
+      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     });
   });
 
@@ -76,7 +76,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
       fullClear: false,
       unlockedCheckpoints: [4, 6],
       carriedEnergy: 25,
-      lastLoadout: ['slowmo', 'tailSnip'], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake',
+      lastLoadout: ['slowmo', 'tailSnip'], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     };
     const ok = save(store, data);
     expect(ok).toBe(true);
@@ -93,7 +93,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     };
     save(store, data);
     expect(SAVE_KEY).toBe('mango-snake.save');
-    expect(SAVE_VERSION).toBe(4);
+    expect(SAVE_VERSION).toBe(5);
     const raw = store.get(SAVE_KEY);
     expect(raw).not.toBeNull();
     const parsed = JSON.parse(raw!);
@@ -267,7 +267,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
       fullClear: false,
       carriedEnergy: 50,
       unlockedCheckpoints: [4, 10],
-      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake',
+      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     });
   });
 

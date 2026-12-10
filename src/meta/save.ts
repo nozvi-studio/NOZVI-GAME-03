@@ -4,7 +4,7 @@ import type { Settings } from './settings';
 import { defaultSkinState, sanitizeSkins, type SkinsConfig } from './skins';
 
 export const SAVE_KEY = 'mango-snake.save';
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 /** P0 save callers can still write the original fields during the staged P1 rollout. */
 export interface SaveData { bestScore: number; settings: Settings }
 export interface SaveDataV2 extends SaveData {
@@ -15,13 +15,15 @@ export interface SaveDataV2 extends SaveData {
   lastLoadout: readonly [string | null, string | null];
   /** MEC-011-R5 */
   coins: number; ownedSkins: string[]; equippedSkin: string;
+  /** MEC-010-R14 */
+  marbles: number; pity: number;
 }
 export interface SaveRules { skillIds: readonly string[]; maxLevel: number; carryMax: number; skins: SkinsConfig }
 export type Migration = (data: unknown) => unknown;
 
-// MEC-008-R12 each call owns its nested default values.
+// MEC-008-R12 / MEC-010-R14 each call owns its nested defaults, including zero marbles and pity.
 export const defaultSave = (): SaveDataV2 => ({ bestScore: 0, settings: defaultSettings(),
-  bestLevel: 0, fullClear: false, unlockedCheckpoints: [], carriedEnergy: 0, lastLoadout: [null, null], ...defaultSkinState() });
+  bestLevel: 0, fullClear: false, unlockedCheckpoints: [], carriedEnergy: 0, lastLoadout: [null, null], ...defaultSkinState(), marbles: 0, pity: 0 });
 
 function object(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -32,6 +34,7 @@ export const MIGRATIONS: Record<number, Migration> = {
   1: d => object(d) ? { ...defaultSave(), bestScore: d.bestScore, settings: d.settings } : null,
   2: d => object(d) ? { ...d, settings: validSettings(d.settings) } : null,
   3: d => object(d) ? { ...d, ...defaultSkinState() } : null, // MEC-011-R11
+  4: d => object(d) ? { ...d, marbles: 0, pity: 0 } : null, // MEC-010-R14
 };
 
 function bounded(value: unknown, max: number): number {
@@ -54,6 +57,8 @@ function validated(data: Record<string, unknown>, rules?: SaveRules): SaveDataV2
   if (Array.isArray(slots) && slots.length === 2 && slots.every(id => id === null || typeof id === 'string' && rules.skillIds.includes(id)))
     out.lastLoadout = [slots[0], slots[1]];
   Object.assign(out, sanitizeSkins(data, rules.skins)); // MEC-011-R12
+  out.marbles = bounded(data.marbles, Number.MAX_SAFE_INTEGER); // MEC-010-R14 whole numbers, never negative
+  out.pity = bounded(data.pity, Number.MAX_SAFE_INTEGER);
   return out;
 }
 

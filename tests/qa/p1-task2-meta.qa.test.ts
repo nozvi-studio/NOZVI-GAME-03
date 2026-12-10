@@ -77,7 +77,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
       fullClear: false,
       unlockedCheckpoints: [],
       carriedEnergy: 0,
-      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake',
+      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     });
   });
 
@@ -91,7 +91,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
       fullClear: false,
       unlockedCheckpoints: [],
       carriedEnergy: 0,
-      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake',
+      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     });
   });
 
@@ -117,7 +117,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
       fullClear: false,
       unlockedCheckpoints: [],
       carriedEnergy: 0,
-      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake',
+      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     });
   });
 
@@ -253,7 +253,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
       fullClear: false,
       unlockedCheckpoints: [4, 6],
       carriedEnergy: 20,
-      lastLoadout: ['slowmo', 'tailSnip'], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake',
+      lastLoadout: ['slowmo', 'tailSnip'], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     };
     expect(save(store, saveState)).toBe(true);
 
