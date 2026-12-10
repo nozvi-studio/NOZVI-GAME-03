@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest';
+import { loadBalance } from '../support/balance';
+
+describe('MEC-010 marbleMachine balance', () => {
+  it('MEC-010-R15 ships GDD 8.2 odds: 10/25/Mystery/25/10, weights out of 1000, pity 40', () => {
+    const m = loadBalance().marbleMachine;
+    expect(m.slots.map(s => s.kind)).toEqual(['coins', 'coins', 'mystery', 'coins', 'coins']);
+    expect(m.slots.map(s => s.amount)).toEqual([10, 25, 0, 25, 10]);
+    expect(m.slots.map(s => s.weight)).toEqual([300, 175, 50, 175, 300]);
+    expect(m.weightTotal).toBe(1000); expect(m.pityLimit).toBe(40); expect(m.shotCost).toBe(1);
+  });
+  it('MEC-010-R15 rejects a slot list that is not 5 long', () => {
+    expect(() => loadBalance(j => { j.marbleMachine.slots.pop(); })).toThrow(/marbleMachine\.slots/);
+  });
+  it('MEC-010-R15 rejects zero or two Mystery slots', () => {
+    expect(() => loadBalance(j => { j.marbleMachine.slots[2].kind = 'coins'; })).toThrow(/exactly one mystery/);
+    expect(() => loadBalance(j => { j.marbleMachine.slots[0].kind = 'mystery'; })).toThrow(/exactly one mystery/);
+  });
+  it('MEC-010-R15 rejects weights that do not add up to weightTotal', () => {
+    expect(() => loadBalance(j => { j.marbleMachine.slots[0].weight = 299; })).toThrow(/weightTotal/);
+  });
+  it('MEC-010-R15 rejects an unknown slot kind and a zero rarity total', () => {
+    expect(() => loadBalance(j => { j.marbleMachine.slots[0].kind = 'wheel'; })).toThrow(/coins|mystery/);
+    expect(() => loadBalance(j => { j.marbleMachine.rarityWeights = { common: 0, rare: 0 }; })).toThrow(/rarityWeights/);
+  });
+});

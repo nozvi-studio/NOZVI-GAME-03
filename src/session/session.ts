@@ -1,11 +1,12 @@
 // Pure session: wires save, sim and run log (P1-D1). Imports only the core and meta public entries.
-import { createSim, unlockedSkills, slotCount, unlockTable } from '../core/index';
+import { createSim, unlockedSkills, slotCount, unlockTable, rngFrom, seedRng } from '../core/index';
 import type { Balance, CauseKey, Loadout, Sim, SimEvent, SimSnapshot, SkillId, TileKind } from '../core/index';
 import {
   load, save as writeSave, validSettings, applyLevelReached, applyRunWon, carryEnergy, nextMilestone, sanitizeLoadout,
   loadLog, nextRun, appendRecord, flushLog, buySkin as buy, equipSkin as equip, addCoins, skinPrice, skinRarity,
+  rollShot, oddsTable, rarityOdds,
 } from '../meta/index';
-import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinRarity, SkinState } from '../meta/index';
+import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinRarity, SkinState, MarbleState, OddsRow, ShotResult } from '../meta/index';
 
 export interface SessionDeps { balance: Balance; store: KeyValueStore; newSeed(): number; now(): number }
 export interface HomeModel {
@@ -13,6 +14,8 @@ export interface HomeModel {
   nextMilestone: { reach: number; requiresClear: boolean } | null; showLoadout: boolean;
 }
 export interface SkinsModel { coins: number; equipped: string; skins: { id: string; rarity: SkinRarity; price: number; owned: boolean }[] }
+export interface MarbleModel { marbles: number; coins: number; equipped: string; odds: OddsRow[]; rarityOdds: { common: number; rare: number }; pityLimit: number }
+export type SessionShot = ShotResult & { seed: number };
 export interface LoadoutModel { unlocked: SkillId[]; slotCount: 1 | 2; selection: Loadout }
 export interface RunSummary {
   won: boolean; cause: CauseKey | 'clear' | 'quit'; level: number; startLevel: number;
@@ -31,6 +34,11 @@ export interface Session {
   equipSkin(id: string): boolean;
   /** MEC-011-R10 debug only: the caller checks `?debug=1`. */
   debugAddCoins(): void;
+  marbleModel(): MarbleModel;
+  /** MM-R13 saves before returning; seed drove the roll and supplies the S3 physics seed. */
+  shoot(): SessionShot;
+  /** MEC-010-R13 adds balance.marbleMachine.debugMarbles; the caller checks `?debug=1`. */
+  debugAddMarbles(): void;
   startRun(startLevel: number, entry?: 'home' | 'results', debug?: boolean): void;
   lastStartLevel(): number | null;
   frame(ms: number): SimEvent[];
@@ -80,6 +88,7 @@ export function createSession(deps: SessionDeps): Session {
   let lastDebug = false;
 
   const skinState = (): SkinState => ({ coins: data.coins, ownedSkins: data.ownedSkins, equippedSkin: data.equippedSkin });
+  const marbleState = (): MarbleState => ({ ...skinState(), marbles: data.marbles, pity: data.pity });
   const persist = (d: SaveDataV2) => { data = d; writeSave(deps.store, data); };
   const record = (rec: RecordBody) => {
     if (!run) return;
@@ -171,6 +180,15 @@ export function createSession(deps: SessionDeps): Session {
       return r.ok;
     },
     debugAddCoins() { persist({ ...data, ...addCoins(skinState(), b.skins.debugGrant) }); }, // MEC-011-R10
+    marbleModel: () => ({ marbles: data.marbles, coins: data.coins, equipped: data.equippedSkin, odds: oddsTable(b.marbleMachine),
+      rarityOdds: rarityOdds(b.marbleMachine), pityLimit: b.marbleMachine.pityLimit }),
+    shoot() { // MEC-010-R13 / MM-R13 the result is saved before the caller animates it
+      const seed = deps.newSeed();
+      const r = rollShot(marbleState(), b.marbleMachine, b.skins, rngFrom(seedRng(seed)));
+      if (r.ok) persist({ ...data, coins: r.state.coins, ownedSkins: r.state.ownedSkins, marbles: r.state.marbles, pity: r.state.pity });
+      return { ...r, seed };
+    },
+    debugAddMarbles() { persist({ ...data, marbles: data.marbles + b.marbleMachine.debugMarbles }); }, // MEC-010-R13
     confirmLoadout(l) { persist({ ...data, lastLoadout: [l[0], l[1]] }); }, // MEC-007-R9
     startRun(startLevel, entry = 'home', debug = false) { // MEC-008-R5, MEC-007-R10, MEC-003-R21 debug start
       const dbg = debug || (entry === 'results' && lastDebug && startLevel === lastStart);
