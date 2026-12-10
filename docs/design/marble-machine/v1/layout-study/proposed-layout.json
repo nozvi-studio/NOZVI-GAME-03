@@ -1,0 +1,320 @@
+{
+  "targetWindow": {
+    "canvasSize": [
+      1019,
+      1544
+    ],
+    "bbox": {
+      "x": 168,
+      "y": 238,
+      "w": 660,
+      "h": 848
+    },
+    "boardCenterX": 498
+  },
+  "designNotes": [
+    "Central funnel bars removed; only mango and coconut bumpers retained.",
+    "Peg radius scaled from 7 px to 12 px (0.0364 W, matching ref inner metallic 0.0332 W + half stroke).",
+    "Bumper radius scaled from 44 px to 56 px (0.1697 W, matching ref 0.1729 W) and lowered from v=0.333 to v=0.406 (y=582).",
+    "Marble diameter 30 px (r=15 px, 0.0455 W, 1.25x peg D) matches ref ratios (0.0442 W, 1.25x inner peg D) and clears the 34.5-41.2 px painted lane (+2.25 px min/side); 28 px (r=14 px, 1.17x peg D) is a safe fallback with +3.25 px min/side.",
+    "25 pegs: reproduces all 22 reference peg positions scaled to our window plus 3 light central pegs at v=0.745 and v=0.820 where the central bars were removed, preserving the band-6 (0.60-0.70) density peak."
+  ],
+  "pegRadius_px": 12.0,
+  "pegRadius_norm": 0.0182,
+  "bumperRadius_px": 56.0,
+  "bumperRadius_norm": 0.0848,
+  "marbleDiameter_px": 30.0,
+  "marbleRadius_px": 15.0,
+  "marbleDiameter_norm": 0.0455,
+  "marbleToPegRatio": 1.25,
+  "marbleDiameterFallback_px": 28.0,
+  "pegCount": 25,
+  "pegs": [
+    {
+      "row": 1,
+      "px": [
+        498,
+        344
+      ],
+      "u": 0.5,
+      "v": 0.125
+    },
+    {
+      "row": 2,
+      "px": [
+        388,
+        393
+      ],
+      "u": 0.3333,
+      "v": 0.1828
+    },
+    {
+      "row": 2,
+      "px": [
+        608,
+        393
+      ],
+      "u": 0.6667,
+      "v": 0.1828
+    },
+    {
+      "row": 3,
+      "px": [
+        302,
+        468
+      ],
+      "u": 0.203,
+      "v": 0.2712
+    },
+    {
+      "row": 3,
+      "px": [
+        498,
+        468
+      ],
+      "u": 0.5,
+      "v": 0.2712
+    },
+    {
+      "row": 3,
+      "px": [
+        694,
+        468
+      ],
+      "u": 0.797,
+      "v": 0.2712
+    },
+    {
+      "row": 4,
+      "px": [
+        412,
+        518
+      ],
+      "u": 0.3697,
+      "v": 0.3302
+    },
+    {
+      "row": 4,
+      "px": [
+        584,
+        518
+      ],
+      "u": 0.6303,
+      "v": 0.3302
+    },
+    {
+      "row": 5,
+      "px": [
+        498,
+        592
+      ],
+      "u": 0.5,
+      "v": 0.4175
+    },
+    {
+      "row": 6,
+      "px": [
+        423,
+        681
+      ],
+      "u": 0.3864,
+      "v": 0.5224
+    },
+    {
+      "row": 6,
+      "px": [
+        573,
+        681
+      ],
+      "u": 0.6136,
+      "v": 0.5224
+    },
+    {
+      "row": 7,
+      "px": [
+        257,
+        730
+      ],
+      "u": 0.1348,
+      "v": 0.5802
+    },
+    {
+      "row": 7,
+      "px": [
+        739,
+        730
+      ],
+      "u": 0.8652,
+      "v": 0.5802
+    },
+    {
+      "row": 8,
+      "px": [
+        376,
+        772
+      ],
+      "u": 0.3152,
+      "v": 0.6297
+    },
+    {
+      "row": 8,
+      "px": [
+        498,
+        772
+      ],
+      "u": 0.5,
+      "v": 0.6297
+    },
+    {
+      "row": 8,
+      "px": [
+        620,
+        772
+      ],
+      "u": 0.6848,
+      "v": 0.6297
+    },
+    {
+      "row": 9,
+      "px": [
+        302,
+        827
+      ],
+      "u": 0.203,
+      "v": 0.6946
+    },
+    {
+      "row": 9,
+      "px": [
+        694,
+        827
+      ],
+      "u": 0.797,
+      "v": 0.6946
+    },
+    {
+      "row": 10,
+      "px": [
+        422,
+        870
+      ],
+      "u": 0.3848,
+      "v": 0.7453
+    },
+    {
+      "row": 10,
+      "px": [
+        574,
+        870
+      ],
+      "u": 0.6152,
+      "v": 0.7453
+    },
+    {
+      "row": 11,
+      "px": [
+        257,
+        899
+      ],
+      "u": 0.1348,
+      "v": 0.7795
+    },
+    {
+      "row": 11,
+      "px": [
+        739,
+        899
+      ],
+      "u": 0.8652,
+      "v": 0.7795
+    },
+    {
+      "row": 12,
+      "px": [
+        498,
+        933
+      ],
+      "u": 0.5,
+      "v": 0.8196
+    },
+    {
+      "row": 13,
+      "px": [
+        302,
+        979
+      ],
+      "u": 0.203,
+      "v": 0.8738
+    },
+    {
+      "row": 13,
+      "px": [
+        694,
+        979
+      ],
+      "u": 0.797,
+      "v": 0.8738
+    }
+  ],
+  "bumpers": [
+    {
+      "kind": "mango",
+      "px": [
+        296,
+        582
+      ],
+      "u": 0.1939,
+      "v": 0.4057,
+      "r_px": 56.0,
+      "r_norm": 0.0848
+    },
+    {
+      "kind": "coconut",
+      "px": [
+        700,
+        582
+      ],
+      "u": 0.8061,
+      "v": 0.4057,
+      "r_px": 56.0,
+      "r_norm": 0.0848
+    }
+  ],
+  "bars": [],
+  "launchRecommendation": {
+    "entryPoint_px": [
+      725,
+      355
+    ],
+    "entryPoint_uv": [
+      0.8439,
+      0.138
+    ],
+    "angleRange_deg_canvas": [
+      -170,
+      -145
+    ],
+    "angleRangeNote": "Canvas coords (+x right, +y down): -180 deg is due left, -145 deg is 35 deg above due left. Replaces current +100.5..+160.5 deg (downward-left) cone so the marble arcs over Row 1 (498, 344) and covers u=0.15..0.85 like the reference arch entry.",
+    "speedRange_pxPerStep_at_g1_4": [
+      14,
+      24
+    ]
+  },
+  "verification": {
+    "minPegToWallClearEdge_px": 76.0,
+    "minPegToPegClearGap_px": 60.9,
+    "minBumperToPegClearGap_px": 46.2,
+    "verticalDensityBands_10pct": [
+      0,
+      3,
+      3,
+      2,
+      1,
+      4,
+      5,
+      4,
+      3,
+      0
+    ]
+  }
+}

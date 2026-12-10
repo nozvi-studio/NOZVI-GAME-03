@@ -1,7 +1,6 @@
 import { MARBLE_LAYOUT as layout } from '../../src/game/marble/marbleLayout';
 import { simulateShot, type PrizeSlot, type ShotResult } from '../../src/game/marble/marbleSim';
-import lane from '../../docs/design/marble-machine/v1/cut2/lane-path.json';
-import { BUMPER_FLASH_MS, LANE_RUN_MS, frameAtTime, laneRunPosition, recentBumperHits } from './model';
+import { BUMPER_FLASH_MS, LANE_RUN_MS, frameAtTime, laneRunPosition, recentBumperHits, marbleAboveFrame } from './model';
 
 // MEC-010: this standalone Vite entry is never imported by the production game.
 const canvas = document.querySelector<HTMLCanvasElement>('#board')!;
@@ -31,7 +30,7 @@ const urls = {
 };
 type Art = Record<keyof typeof urls, HTMLImageElement>;
 let art: Art;
-const path = lane.centerline.map(([x, y]) => [x, y] as const);
+const path = layout.lane;
 const windowPath = new Path2D();
 layout.window.outline.forEach(([x, y], i) => { if (i) windowPath.lineTo(x, y); else windowPath.moveTo(x, y); });
 windowPath.closePath();
@@ -62,21 +61,13 @@ function draw() {
     const image = bumper.kind === 'mango' ? (hit ? art.mangoHit : art.mangoIdle) : (hit ? art.coconutHit : art.coconutIdle);
     sprite(image, bumper.center[0], bumper.center[1], bumper.radius * 2);
   });
-  // Draw the very same rectangles as physics, rather than a second approximation.
-  ctx.fillStyle = '#ddd3fb';
-  for (const segment of layout.bars.segments) {
-    ctx.save();
-    ctx.translate(...segment.center); ctx.rotate(segment.angle);
-    ctx.fillRect(-segment.length / 2, -segment.thickness / 2, segment.length, segment.thickness);
-    ctx.restore();
-  }
   ctx.restore();
   let marble: { x: number; y: number } | null = null;
   if (shot) {
     if (replayMs < 0) marble = laneRunPosition(path, elapsed);
     else marble = frameAtTime(shot.frames, replayMs, layout.simulation.timestepMs)?.position ?? null;
   }
-  if (marble) sprite(art.marble, marble.x, marble.y, layout.marble.radius * 2);
+  if (marble && !marbleAboveFrame(marble.y, layout.pocketTopY)) sprite(art.marble, marble.x, marble.y, layout.marble.radius * 2);
   const sparks = [art.spark1, art.spark2, art.spark3, art.spark4];
   for (const event of activeHits) {
     const bumper = layout.bumpers[event.id];
@@ -85,8 +76,9 @@ function draw() {
     const contact = shot!.frames[event.frame];
     sprite(spark, contact.x, contact.y, bumper.radius);
   }
-  // Frame last: the arch/star naturally occludes the inferred end of the lane.
+  // The frame occludes the lane and playfield; pocket marbles stay visible above it.
   ctx.drawImage(art.frame, 0, 0, canvas.width, canvas.height);
+  if (marble && marbleAboveFrame(marble.y, layout.pocketTopY)) sprite(art.marble, marble.x, marble.y, layout.marble.radius * 2);
   if (shot) {
     const playedHits = shot.hits.filter(event => event.kind === 'bumper' && event.frame * layout.simulation.timestepMs <= replayMs);
     const counts = layout.bumpers.map((_, id) => playedHits.filter(event => event.id === id).length);

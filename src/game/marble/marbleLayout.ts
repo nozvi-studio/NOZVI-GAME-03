@@ -4,22 +4,6 @@
  */
 export type LayoutPoint = readonly [x: number, y: number];
 export interface LayoutRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
-export interface LayoutArc {
-  readonly center: LayoutPoint;
-  readonly radius: number;
-  /** Radians in canvas coordinates (positive y points down). */
-  readonly startAngle: number;
-  readonly endAngle: number;
-  readonly thickness: number;
-  readonly segments: number;
-}
-export interface BarSegment {
-  readonly center: LayoutPoint;
-  readonly length: number;
-  readonly thickness: number;
-  readonly angle: number;
-}
-
 export const CANVAS_SIZE = { width: 1019, height: 1544 } as const;
 export const WINDOW_BBOX: LayoutRect = { x: 168, y: 238, w: 660, h: 848 };
 // Offline Pillow + numpy: RGB/alpha >240; trace white boundary pixels, then closed-contour RDP 0.8 px.
@@ -54,9 +38,10 @@ export const POCKET_RECTS: readonly LayoutRect[] = [
 ];
 export const DIVIDER_XS: readonly number[] = [294, 431, 574, 709];
 export const POCKET_TOP_Y = 1086;
-export const GATE_MOUTH: LayoutPoint = [733, 349];
-export const GATE_DIRECTION: LayoutPoint = [-0.64985, 0.76006];
+export const GATE_MOUTH: LayoutPoint = [725, 355];
 export const MARBLE_RADIUS = 14;
+// MEC-010: measured lane through index 34; re-authored hidden exit joins the launch mouth.
+// cut2/lane-path.json ends at +130.53 degrees; this inferred tail ends at -157.52 degrees.
 export const LANE_CENTRELINE: readonly LayoutPoint[] = [
   [899.25, 1098.0], [899.2, 1075.12], [898.89, 1052.24], [898.66, 1029.36],
   [898.53, 1006.47], [898.53, 983.59], [898.37, 960.71], [898.12, 937.83],
@@ -66,57 +51,45 @@ export const LANE_CENTRELINE: readonly LayoutPoint[] = [
   [896.73, 640.36], [896.74, 617.48], [896.77, 594.6], [896.73, 571.71],
   [896.49, 548.83], [895.54, 525.97], [892.8, 503.26], [888.2, 480.85],
   [882.37, 458.73], [874.92, 437.1], [866.24, 415.93], [856.23, 395.36],
-  [844.35, 375.81], [831.18, 357.12], [816.0, 340.0], [803.69, 326.3],
-  [789.83, 314.25], [772.49, 311.01], [757.47, 321.49], [744.97, 335.0],
-  [733.0, 349.0],
+  [844.35, 375.81], [831.18, 357.12], [816.0, 340.0], [800, 344],
+  [784, 354], [768, 365], [754, 367], GATE_MOUTH,
 ];
 export const BOARD_CENTER_X = WINDOW_BBOX.x + WINDOW_BBOX.w / 2;
-// MEC-010: a top-heavy hex/diamond field, thinning below the paired bumpers.
-// Mirror about x=498; peg edges retain >=50 px polygon clearance.
+// MEC-010: owner-approved open diamond field, exactly mirrored about x=498.
 export const PEG_POSITIONS: readonly LayoutPoint[] = [
-  [498, 335],
-  [350, 400], [424, 400], [498, 400], [572, 400], [646, 400],
-  [333, 465], [399, 465], [465, 465], [531, 465], [597, 465], [663, 465],
-  [424, 540], [498, 540], [572, 540],
-  [293, 610], [375, 610], [457, 610], [539, 610], [621, 610], [703, 610],
-  [334, 682], [416, 682], [498, 682], [580, 682], [662, 682],
-  [290, 860], [706, 860],
-  [365, 950], [631, 950],
+  [498, 344],
+  [388, 393],
+  [608, 393],
+  [302, 468],
+  [498, 468],
+  [694, 468],
+  [412, 518],
+  [584, 518],
+  [498, 592],
+  [423, 681],
+  [573, 681],
+  [257, 730],
+  [739, 730],
+  [376, 772],
+  [498, 772],
+  [620, 772],
+  [302, 827],
+  [694, 827],
+  [422, 870],
+  [574, 870],
+  [257, 899],
+  [739, 899],
+  [498, 933],
+  [302, 979],
+  [694, 979],
 ];
 export const BUMPERS = [
-  { kind: 'mango', center: [300, 520], radius: 44, restitution: 1.1 },
-  { kind: 'coconut', center: [696, 520], radius: 44, restitution: 1.1 },
+  { kind: 'mango', center: [296, 582], radius: 56, restitution: 1.1 },
+  { kind: 'coconut', center: [700, 582], radius: 56, restitution: 1.1 },
 ] as const;
-// Upper convex shoulders: ~119 px long, ~45 px clear gap after thickness.
-// Lower smile: 170 px chord. Keep the sides open for all five natural outcomes.
-export const DEFLECTOR_ARCS: readonly LayoutArc[] = [
-  { center: [498, 900], radius: 170, startAngle: -140 * Math.PI / 180,
-    endAngle: -100 * Math.PI / 180, thickness: 14, segments: 12 },
-  { center: [498, 900], radius: 170, startAngle: -80 * Math.PI / 180,
-    endAngle: -40 * Math.PI / 180, thickness: 14, segments: 12 },
-  { center: [498, 700], radius: 170, startAngle: Math.PI / 3,
-    endAngle: 2 * Math.PI / 3, thickness: 14, segments: 16 },
-];
-
-// MEC-010: tessellate each circular arc into overlapping short static rectangles.
-export function barSegments(arc: LayoutArc): BarSegment[] {
-  return Array.from({ length: arc.segments }, (_, index) => {
-    const angleA = arc.startAngle + (arc.endAngle - arc.startAngle) * index / arc.segments;
-    const angleB = arc.startAngle + (arc.endAngle - arc.startAngle) * (index + 1) / arc.segments;
-    const a = [arc.center[0] + arc.radius * Math.cos(angleA), arc.center[1] + arc.radius * Math.sin(angleA)];
-    const b = [arc.center[0] + arc.radius * Math.cos(angleB), arc.center[1] + arc.radius * Math.sin(angleB)];
-    return {
-      center: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
-      // Tangent overlap covers the tiny outside corner of adjacent rectangles.
-      length: Math.hypot(b[0] - a[0], b[1] - a[1]) + arc.thickness * Math.tan(Math.abs(angleB - angleA) / 2),
-      angle: Math.atan2(b[1] - a[1], b[0] - a[0]), thickness: arc.thickness,
-    };
-  });
-}
-export const BAR_SEGMENTS: readonly BarSegment[] = DEFLECTOR_ARCS.flatMap(barSegments);
-// Matter velocity units: pixels per 1/60 s; rotate the measured gate vector by this jitter.
-// The full cone remains downward-left (base angle ~130.53 degrees).
-export const LAUNCH_JITTER = { speedMin: 8, speedMax: 24, angleMin: -30, angleMax: 30 } as const;
+// Absolute canvas angles: -180 degrees is due left; negative y points up.
+// Matter velocity units are pixels per 1/60 s.
+export const LAUNCH_RANGE = { speedMin: 14, speedMax: 24, angleMin: -170, angleMax: -145 } as const;
 
 export const MARBLE_LAYOUT = {
   canvas: CANVAS_SIZE,
@@ -127,11 +100,10 @@ export const MARBLE_LAYOUT = {
   slots: { count: POCKET_RECTS.length, dividerWidth: 8 },
   walls: { thickness: 16, restitution: 0.65 },
   marble: { radius: MARBLE_RADIUS, restitution: 0.65, friction: 0, frictionAir: 0.001, frictionStatic: 0 },
-  pegs: { positions: PEG_POSITIONS, radius: 7, wallMargin: 50, restitution: 0.8 },
+  pegs: { positions: PEG_POSITIONS, radius: 12, wallMargin: MARBLE_RADIUS * 2, restitution: 0.8 },
   bumpers: BUMPERS,
-  bars: { arcs: DEFLECTOR_ARCS, segments: BAR_SEGMENTS, restitution: 0.8 },
   lane: LANE_CENTRELINE,
-  launch: { mouth: GATE_MOUTH, direction: GATE_DIRECTION, gateClearance: MARBLE_RADIUS * 2, ...LAUNCH_JITTER },
+  launch: { mouth: GATE_MOUTH, gateClearance: MARBLE_RADIUS * 2, ...LAUNCH_RANGE },
   simulation: { timestepMs: 1000 / 60, maxSteps: 360, maxTries: 200, gravity: 1.4, stallSpeed: 0.15, stallSteps: 60,
     broadphaseBandHeight: 64 },
 } as const;

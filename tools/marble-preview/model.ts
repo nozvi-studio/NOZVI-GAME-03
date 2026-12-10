@@ -8,6 +8,10 @@ export const BUMPER_FLASH_MS = 120;
 // MEC-010: distance-based lane replay with quadratic ease-out, independent of DOM/physics.
 export function laneRunPosition(path: readonly LayoutPoint[], elapsedMs: number, durationMs = LANE_RUN_MS): Point | null {
   if (!path.length) return null;
+  if (elapsedMs >= durationMs) {
+    const [x, y] = path[path.length - 1];
+    return { x, y };
+  }
   const lengths = path.map((point, i) => i ? Math.hypot(point[0] - path[i - 1][0], point[1] - path[i - 1][1]) : 0);
   const total = lengths.reduce((sum, length) => sum + length, 0);
   const t = Math.max(0, Math.min(1, elapsedMs / durationMs));
@@ -37,4 +41,9 @@ export function frameAtTime(frames: readonly Point[], elapsedMs: number, timeste
 export function recentBumperHits(hits: readonly Hit[], elapsedMs: number, timestepMs: number, durationMs = BUMPER_FLASH_MS): Hit[] {
   return hits.filter(hit => hit.kind === 'bumper' && elapsedMs >= hit.frame * timestepMs
     && elapsedMs - hit.frame * timestepMs < durationMs);
+}
+
+// MEC-010: reveal pocket replays over the frame as soon as their center reaches its top line.
+export function marbleAboveFrame(marbleY: number, pocketTopY: number): boolean {
+  return marbleY >= pocketTopY;
 }

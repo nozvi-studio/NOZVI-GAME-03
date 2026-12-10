@@ -33,47 +33,50 @@ function edgeDistance(point: LayoutPoint): number {
 }
 
 describe('MEC-010 headless passive marble spike', () => {
-  it('MEC-010 keeps all obstacle disks inside the window and the gate on or inside its boundary', () => {
-    for (const point of MARBLE_LAYOUT.pegs.positions) {
+  it('MEC-010 contains the 25 mirrored pegs and paired bumpers with marble-sized clearances', () => {
+    const diameter = 2 * MARBLE_LAYOUT.marble.radius;
+    const pegs = MARBLE_LAYOUT.pegs;
+    expect(MARBLE_LAYOUT.marble.radius).toBe(14);
+    expect(pegs.radius).toBe(12);
+    expect(pegs.positions).toHaveLength(25);
+    for (const [i, point] of pegs.positions.entries()) {
       expect(inside(point)).toBe(true);
-      expect(edgeDistance(point) - MARBLE_LAYOUT.pegs.radius).toBeGreaterThanOrEqual(50);
-      expect(MARBLE_LAYOUT.pegs.positions).toContainEqual([2 * 498 - point[0], point[1]]);
+      expect(edgeDistance(point) - pegs.radius).toBeGreaterThanOrEqual(diameter);
+      expect(pegs.positions).toContainEqual([2 * 498 - point[0], point[1]]);
+      for (const other of pegs.positions.slice(i + 1)) {
+        expect(Math.hypot(point[0] - other[0], point[1] - other[1]) - 2 * pegs.radius)
+          .toBeGreaterThanOrEqual(1.5 * diameter);
+      }
     }
-    expect(MARBLE_LAYOUT.pegs.positions.length).toBeGreaterThanOrEqual(28);
-    expect(MARBLE_LAYOUT.pegs.positions.length).toBeLessThanOrEqual(32);
+    expect(MARBLE_LAYOUT.bumpers.map(bumper => bumper.kind)).toEqual(['mango', 'coconut']);
+    expect(MARBLE_LAYOUT.bumpers.map(bumper => bumper.center)).toEqual([[296, 582], [700, 582]]);
     for (const bumper of MARBLE_LAYOUT.bumpers) {
+      expect(bumper.radius).toBe(56);
       expect(inside(bumper.center)).toBe(true);
-      expect(edgeDistance(bumper.center)).toBeGreaterThanOrEqual(bumper.radius);
-      for (const point of MARBLE_LAYOUT.pegs.positions) {
-        expect(Math.hypot(point[0] - bumper.center[0], point[1] - bumper.center[1]))
-          .toBeGreaterThan(bumper.radius + MARBLE_LAYOUT.pegs.radius);
+      expect(edgeDistance(bumper.center) - bumper.radius).toBeGreaterThanOrEqual(diameter);
+      for (const point of pegs.positions) {
+        expect(Math.hypot(point[0] - bumper.center[0], point[1] - bumper.center[1]) - bumper.radius - pegs.radius)
+          .toBeGreaterThanOrEqual(1.2 * diameter);
       }
     }
     // Black mask pixel between the arch shoulder and the gate lip: preserve the concavity.
     expect(inside([725, 329])).toBe(false);
-    expect(inside(MARBLE_LAYOUT.launch.mouth) || edgeDistance(MARBLE_LAYOUT.launch.mouth) < 1e-6).toBe(true);
+    expect(inside(MARBLE_LAYOUT.launch.mouth)).toBe(true);
+    expect(edgeDistance(MARBLE_LAYOUT.launch.mouth)).toBeGreaterThanOrEqual(MARBLE_LAYOUT.marble.radius);
   });
 
-  it('MEC-010 keeps the gate mouth and every complete curved bar segment inside the window', () => {
-    expect(inside(MARBLE_LAYOUT.launch.mouth)).toBe(true);
-    expect(MARBLE_LAYOUT.bars.arcs).toHaveLength(3);
-    for (const arc of MARBLE_LAYOUT.bars.arcs) expect(arc.segments).toBeGreaterThanOrEqual(10);
-    for (const segment of MARBLE_LAYOUT.bars.segments) {
-      // Check corners and perimeter samples independently of the arc tessellator.
-      for (let i = 0; i <= 10; i++) {
-        for (const side of [-1, 1]) {
-          for (const [u, v] of [
-            [(i / 10 - 0.5) * segment.length, side * segment.thickness / 2],
-            [side * segment.length / 2, (i / 10 - 0.5) * segment.thickness],
-          ]) {
-            const point: LayoutPoint = [
-              segment.center[0] + u * Math.cos(segment.angle) - v * Math.sin(segment.angle),
-              segment.center[1] + u * Math.sin(segment.angle) + v * Math.cos(segment.angle),
-            ];
-            expect(inside(point)).toBe(true);
-          }
-        }
-      }
+  it('MEC-010 launches from the approved entry within the upward-left angle and speed ranges', () => {
+    expect(MARBLE_LAYOUT.launch.mouth).toEqual([725, 355]);
+    expect(MARBLE_LAYOUT.launch.speedMin).toBe(14);
+    expect(MARBLE_LAYOUT.launch.speedMax).toBe(24);
+    for (let seed = 0; seed < 30; seed++) {
+      const { frames } = simulateShot(0, seed, { maxSteps: 2, maxTries: 1 });
+      const dx = frames[1].x - frames[0].x;
+      // Remove the first gravity increment to recover the initial launch angle.
+      const dy = frames[1].y - frames[0].y - MARBLE_LAYOUT.simulation.gravity * (1000 / 60) ** 2 * 0.001;
+      const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+      expect(angle).toBeGreaterThanOrEqual(-170);
+      expect(angle).toBeLessThanOrEqual(-145);
     }
   });
 
@@ -95,7 +98,7 @@ describe('MEC-010 headless passive marble spike', () => {
         expect(result.tries).toBeLessThanOrEqual(200);
         expect(result.frames.length).toBeGreaterThan(1);
         expect(result.frames.length).toBeLessThanOrEqual(360);
-        expect(result.frames[0]).toEqual({ x: 733, y: 349 });
+        expect(result.frames[0]).toEqual({ x: 725, y: 355 });
         const last = result.frames[result.frames.length - 1];
         const pocket = MARBLE_LAYOUT.pockets[slot];
         expect(last.y).toBeGreaterThanOrEqual(pocket.y + MARBLE_LAYOUT.marble.radius);
@@ -106,7 +109,7 @@ describe('MEC-010 headless passive marble spike', () => {
         for (const hit of result.hits) {
           expect(hit.frame).toBeGreaterThanOrEqual(1);
           expect(hit.frame).toBeLessThan(result.frames.length);
-          expect(['peg', 'bumper', 'wall', 'bar']).toContain(hit.kind);
+          expect(['peg', 'bumper', 'wall']).toContain(hit.kind);
         }
       }
       expect(results.some(result => result.hits.length > 0)).toBe(true);

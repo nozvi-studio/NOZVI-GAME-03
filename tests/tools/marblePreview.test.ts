@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { frameAtTime, laneRunPosition, recentBumperHits } from '../../tools/marble-preview/model';
+import { frameAtTime, laneRunPosition, recentBumperHits, marbleAboveFrame } from '../../tools/marble-preview/model';
+import measuredLane from '../../docs/design/marble-machine/v1/cut2/lane-path.json';
 import { MARBLE_LAYOUT } from '../../src/game/marble/marbleLayout';
 
 describe('MEC-010 marble preview replay model', () => {
@@ -16,6 +17,17 @@ describe('MEC-010 marble preview replay model', () => {
     });
   });
 
+  it('MEC-010 preserves the painted lane and joins the inferred tail to the launch cone', () => {
+    const path = MARBLE_LAYOUT.lane;
+    // cut2/geometry.json marks index 34 as the beginning of the hidden, inferred exit.
+    expect(path.slice(0, 35)).toEqual(measuredLane.centerline.slice(0, 35));
+    const a = path[path.length - 2], b = path[path.length - 1];
+    expect(b).toEqual(MARBLE_LAYOUT.launch.mouth);
+    const tangent = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+    expect(tangent).toBeGreaterThanOrEqual(MARBLE_LAYOUT.launch.angleMin);
+    expect(tangent).toBeLessThanOrEqual(MARBLE_LAYOUT.launch.angleMax);
+  });
+
   it('MEC-010 interpolates replay frames and holds the landed frame without overrunning', () => {
     const frames = [{ x: 10, y: 20 }, { x: 30, y: 60 }, { x: 50, y: 80 }];
     expect(frameAtTime(frames, -10, 20)).toEqual({ index: 0, position: frames[0], done: false });
@@ -23,6 +35,17 @@ describe('MEC-010 marble preview replay model', () => {
     expect(frameAtTime(frames, 40, 20)).toEqual({ index: 2, position: frames[2], done: true });
     expect(frameAtTime(frames, 900, 20)).toEqual({ index: 2, position: frames[2], done: true });
     expect(frameAtTime([], 0, 20)).toBeNull();
+  });
+
+  it('MEC-010 draws the marble above the frame at and below the pocket top only', () => {
+    const top = MARBLE_LAYOUT.pocketTopY;
+    expect(marbleAboveFrame(top - 0.01, top)).toBe(false);
+    expect(marbleAboveFrame(top, top)).toBe(true);
+    expect(marbleAboveFrame(top + 0.01, top)).toBe(true);
+    expect(marbleAboveFrame(1200, top)).toBe(true);
+    expect(marbleAboveFrame(349, top)).toBe(false);
+    expect(marbleAboveFrame(500, 500)).toBe(true);
+    expect(marbleAboveFrame(500, 501)).toBe(false);
   });
 
   it('MEC-010 flashes only bumper events in the last 120 ms of replay time', () => {

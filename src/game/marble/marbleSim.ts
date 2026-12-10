@@ -28,7 +28,7 @@ const Matter = MatterModule as Pick<typeof import('matter'), 'Bodies' | 'Body' |
 export type PrizeSlot = 0 | 1 | 2 | 3 | 4;
 type Point = { x: number; y: number };
 // Bumper ids are indices into MARBLE_LAYOUT.bumpers, shared with replay renderers.
-export type Hit = { frame: number; kind: 'peg' | 'bumper' | 'wall' | 'bar'; id: number };
+export type Hit = { frame: number; kind: 'peg' | 'bumper' | 'wall'; id: number };
 export interface ShotResult {
   ok: boolean;
   frames: Point[];
@@ -98,10 +98,6 @@ function buildWorld() {
     add(Matter.Bodies.circle(bumper.center[0], bumper.center[1], bumper.radius,
       { isStatic: true, restitution: bumper.restitution }), 'bumper', index);
   }
-  for (const segment of layout.bars.segments) {
-    add(Matter.Bodies.rectangle(...segment.center, segment.length, segment.thickness,
-      { isStatic: true, angle: segment.angle, restitution: layout.bars.restitution }), 'bar');
-  }
   for (const [x, y] of layout.pegs.positions) {
     add(Matter.Bodies.circle(x, y, layout.pegs.radius,
       { isStatic: true, restitution: layout.pegs.restitution }), 'peg');
@@ -130,8 +126,7 @@ function runTrial(engine: PhysicsEngine, world: ReturnType<typeof buildWorld>, r
   const marble = Matter.Bodies.circle(...layout.launch.mouth, layout.marble.radius, layout.marble);
   Matter.Composite.add(engine.world, marble);
   const speed = layout.launch.speedMin + random() * (layout.launch.speedMax - layout.launch.speedMin);
-  const angle = Math.atan2(layout.launch.direction[1], layout.launch.direction[0])
-    + (layout.launch.angleMin + random() * (layout.launch.angleMax - layout.launch.angleMin)) * Math.PI / 180;
+  const angle = (layout.launch.angleMin + random() * (layout.launch.angleMax - layout.launch.angleMin)) * Math.PI / 180;
   Matter.Body.setVelocity(marble, { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed });
   const frames: Point[] = [{ x: marble.position.x, y: marble.position.y }];
   const hits: Hit[] = [];
