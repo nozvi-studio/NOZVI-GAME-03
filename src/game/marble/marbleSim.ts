@@ -27,7 +27,8 @@ const Matter = MatterModule as Pick<typeof import('matter'), 'Bodies' | 'Body' |
 
 export type PrizeSlot = 0 | 1 | 2 | 3 | 4;
 type Point = { x: number; y: number };
-type Hit = { frame: number; kind: 'peg' | 'bumper' | 'wall'; id: number };
+// Bumper ids are indices into MARBLE_LAYOUT.bumpers, shared with replay renderers.
+export type Hit = { frame: number; kind: 'peg' | 'bumper' | 'wall' | 'bar'; id: number };
 export interface ShotResult {
   ok: boolean;
   frames: Point[];
@@ -52,9 +53,9 @@ function buildWorld() {
   const bodies: MatterJS.BodyType[] = [];
   const obstacles = new Map<MatterJS.BodyType, Omit<Hit, 'frame'>>();
   let id = 0;
-  const add = (body: MatterJS.BodyType, kind: Hit['kind']) => {
+  const add = (body: MatterJS.BodyType, kind: Hit['kind'], obstacleId = id++) => {
     bodies.push(body);
-    obstacles.set(body, { kind, id: id++ });
+    obstacles.set(body, { kind, id: obstacleId });
   };
   const wall = (a: LayoutPoint, b: LayoutPoint, outward = false) => {
     const dx = b[0] - a[0], dy = b[1] - a[1];
@@ -93,16 +94,36 @@ function buildWorld() {
       layout.slots.dividerWidth, bottom - layout.pocketTopY,
       { isStatic: true, restitution: layout.walls.restitution }), 'wall');
   }
-  for (const bumper of layout.bumpers) {
+  for (const [index, bumper] of layout.bumpers.entries()) {
     add(Matter.Bodies.circle(bumper.center[0], bumper.center[1], bumper.radius,
-      { isStatic: true, restitution: bumper.restitution }), 'bumper');
+      { isStatic: true, restitution: bumper.restitution }), 'bumper', index);
+  }
+  for (const segment of layout.bars.segments) {
+    add(Matter.Bodies.rectangle(...segment.center, segment.length, segment.thickness,
+      { isStatic: true, angle: segment.angle, restitution: layout.bars.restitution }), 'bar');
   }
   for (const [x, y] of layout.pegs.positions) {
     add(Matter.Bodies.circle(x, y, layout.pegs.radius,
       { isStatic: true, restitution: layout.pegs.restitution }), 'peg');
   }
-  return { bodies, obstacles };
+  // MEC-010: index static AABBs once; each step only scans intersecting horizontal bands.
+  const bands = new Map<number, MatterJS.BodyType[]>();
+  const order = new Map(bodies.map((body, index) => [body, index]));
+  for (const body of bodies) {
+    const first = Math.floor(body.bounds.min.y / layout.simulation.broadphaseBandHeight);
+    const last = Math.floor(body.bounds.max.y / layout.simulation.broadphaseBandHeight);
+    for (let band = first; band <= last; band++) {
+      const entries = bands.get(band) ?? [];
+      entries.push(body);
+      bands.set(band, entries);
+    }
+  }
+  return { bodies, obstacles, bands, order };
 }
+
+// MEC-010: immutable static geometry can be reused across synchronous shots.
+// Trials clear engine pairs and static contact counters before returning.
+let staticWorld: ReturnType<typeof buildWorld> | undefined;
 
 function runTrial(engine: PhysicsEngine, world: ReturnType<typeof buildWorld>, random: () => number, maxSteps: number): Omit<ShotResult, 'ok' | 'tries'> {
   const layout = MARBLE_LAYOUT;
@@ -129,12 +150,17 @@ function runTrial(engine: PhysicsEngine, world: ReturnType<typeof buildWorld>, r
   const beforeSolve = () => {
     candidates.length = 0;
     const a = marble.bounds;
-    for (const body of world.bodies) {
-      const b = body.bounds;
-      if (a.min.x <= b.max.x && a.max.x >= b.min.x && a.min.y <= b.max.y && a.max.y >= b.min.y) {
-        candidates.push(body);
+    const firstBand = Math.floor(a.min.y / layout.simulation.broadphaseBandHeight);
+    const lastBand = Math.floor(a.max.y / layout.simulation.broadphaseBandHeight);
+    for (let band = firstBand; band <= lastBand; band++) {
+      for (const body of world.bands.get(band) ?? []) {
+        const b = body.bounds;
+        if (a.min.x <= b.max.x && a.max.x >= b.min.x && a.min.y <= b.max.y && a.max.y >= b.min.y
+          && !candidates.includes(body)) candidates.push(body);
       }
     }
+    // Preserve the original static order even when the marble spans multiple bands.
+    candidates.sort((a, b) => world.order.get(a)! - world.order.get(b)!);
     candidates.push(marble);
     engine.detector.bodies = candidates;
   };
@@ -177,7 +203,7 @@ export function simulateShot(targetSlot: PrizeSlot, seed: number, opts: ShotOpti
   const random = mulberry32(seed);
   const engine = Matter.Engine.create({ enableSleeping: false });
   engine.gravity.y = MARBLE_LAYOUT.simulation.gravity;
-  const world = buildWorld();
+  const world = staticWorld ??= buildWorld();
   let result: ShotResult;
   for (let tries = 1; ; tries++) {
     const trial = runTrial(engine, world, random, maxSteps);

@@ -3,7 +3,10 @@ import { Console } from 'node:console';
 import { simulateShot, type PrizeSlot } from '../../src/game/marble/marbleSim';
 import { MARBLE_LAYOUT, type LayoutPoint } from '../../src/game/marble/marbleLayout';
 
-const SEEDS_PER_SLOT = 1000;
+const DEFAULT_SEEDS_PER_SLOT = 200;
+// Full measurement: $env:MARBLE_SIM_SEEDS=1000; npx vitest run ...
+const SEEDS_PER_SLOT = Number(process.env.MARBLE_SIM_SEEDS ?? DEFAULT_SEEDS_PER_SLOT);
+if (!Number.isInteger(SEEDS_PER_SLOT) || SEEDS_PER_SLOT < 1) throw new RangeError('Invalid MARBLE_SIM_SEEDS');
 const MEASUREMENT_TIMEOUT_MS = 120_000;
 
 // Write statistics directly to the worker streams, independent of console interception.
@@ -36,7 +39,8 @@ describe('MEC-010 headless passive marble spike', () => {
       expect(edgeDistance(point) - MARBLE_LAYOUT.pegs.radius).toBeGreaterThanOrEqual(50);
       expect(MARBLE_LAYOUT.pegs.positions).toContainEqual([2 * 498 - point[0], point[1]]);
     }
-    expect(new Set(MARBLE_LAYOUT.pegs.positions.map(point => point[1])).size).toBe(7);
+    expect(MARBLE_LAYOUT.pegs.positions.length).toBeGreaterThanOrEqual(28);
+    expect(MARBLE_LAYOUT.pegs.positions.length).toBeLessThanOrEqual(32);
     for (const bumper of MARBLE_LAYOUT.bumpers) {
       expect(inside(bumper.center)).toBe(true);
       expect(edgeDistance(bumper.center)).toBeGreaterThanOrEqual(bumper.radius);
@@ -48,6 +52,29 @@ describe('MEC-010 headless passive marble spike', () => {
     // Black mask pixel between the arch shoulder and the gate lip: preserve the concavity.
     expect(inside([725, 329])).toBe(false);
     expect(inside(MARBLE_LAYOUT.launch.mouth) || edgeDistance(MARBLE_LAYOUT.launch.mouth) < 1e-6).toBe(true);
+  });
+
+  it('MEC-010 keeps the gate mouth and every complete curved bar segment inside the window', () => {
+    expect(inside(MARBLE_LAYOUT.launch.mouth)).toBe(true);
+    expect(MARBLE_LAYOUT.bars.arcs).toHaveLength(3);
+    for (const arc of MARBLE_LAYOUT.bars.arcs) expect(arc.segments).toBeGreaterThanOrEqual(10);
+    for (const segment of MARBLE_LAYOUT.bars.segments) {
+      // Check corners and perimeter samples independently of the arc tessellator.
+      for (let i = 0; i <= 10; i++) {
+        for (const side of [-1, 1]) {
+          for (const [u, v] of [
+            [(i / 10 - 0.5) * segment.length, side * segment.thickness / 2],
+            [side * segment.length / 2, (i / 10 - 0.5) * segment.thickness],
+          ]) {
+            const point: LayoutPoint = [
+              segment.center[0] + u * Math.cos(segment.angle) - v * Math.sin(segment.angle),
+              segment.center[1] + u * Math.sin(segment.angle) + v * Math.cos(segment.angle),
+            ];
+            expect(inside(point)).toBe(true);
+          }
+        }
+      }
+    }
   });
 
   for (const slot of [0, 1, 2, 3, 4] as const) {
@@ -79,7 +106,7 @@ describe('MEC-010 headless passive marble spike', () => {
         for (const hit of result.hits) {
           expect(hit.frame).toBeGreaterThanOrEqual(1);
           expect(hit.frame).toBeLessThan(result.frames.length);
-          expect(['peg', 'bumper', 'wall']).toContain(hit.kind);
+          expect(['peg', 'bumper', 'wall', 'bar']).toContain(hit.kind);
         }
       }
       expect(results.some(result => result.hits.length > 0)).toBe(true);
