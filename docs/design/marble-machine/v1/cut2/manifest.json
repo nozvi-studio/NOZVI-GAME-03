@@ -1,0 +1,10 @@
+{
+  "files": [
+    "frame-top2.png",
+    "window-mask.png",
+    "geometry.json",
+    "lane-path.json",
+    "preview-cut2.html",
+    "manifest.json"
+  ]
+}
