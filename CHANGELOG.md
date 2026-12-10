@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(marble): headless marble simulation `simulateShot` on the approved cabinet geometry (25 pegs r12, mango/coconut bumpers r56 measured from the reference, no central funnel; 5000/5000 shots land in the chosen slot, p95 <= 30 tries), dev preview page `tools/marble-preview/` and the layout study (MEC-010-R20/R23).
 - feat(marble): marble machine S1 - `marbleMachine` balance block, pure `rollShot` (odds, pity, Mystery skin or duplicate coins), save v5 (`marbles`, `pity`), session `marbleModel`/`shoot`/`debugAddMarbles` (MEC-010-R10..R15); headless sim re-based on the approved cabinet geometry (5000/5000 shots land in the chosen slot).
 - docs(marble): decision record for the marble machine (outcome first, simulate then replay, spring plunger + lane launch) and v1 art layers (cabinet, backdrop, sprites, cut layers) under `docs/design/marble-machine/v1/` (MEC-010 pending).
 - fix(rig): expire ghosts get their own key (`ghost:<key>`), so a pickup respawned on the same cell keeps its live rig instead of vanishing for ~0.5 s; ghosts made before a `boardResized` in the same event batch are shifted too; spec clarifies the 0.05 s ghost hold and that the debug fallback count is budget-only (agy QA of slice 1, ANIM-PICKUP-R4, RIG-BOARD-R9/R12).

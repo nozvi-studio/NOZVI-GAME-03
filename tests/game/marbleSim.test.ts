@@ -1,0 +1,154 @@
+import { describe, expect, it } from 'vitest';
+import { Console } from 'node:console';
+import { simulateShot, type PrizeSlot } from '../../src/game/marble/marbleSim';
+import { MARBLE_LAYOUT, type LayoutPoint } from '../../src/game/marble/marbleLayout';
+
+const DEFAULT_SEEDS_PER_SLOT = 200;
+// Full measurement: $env:MARBLE_SIM_SEEDS=1000; npx vitest run ...
+const SEEDS_PER_SLOT = Number(process.env.MARBLE_SIM_SEEDS ?? DEFAULT_SEEDS_PER_SLOT);
+if (!Number.isInteger(SEEDS_PER_SLOT) || SEEDS_PER_SLOT < 1) throw new RangeError('Invalid MARBLE_SIM_SEEDS');
+const MEASUREMENT_TIMEOUT_MS = 120_000;
+
+// Write statistics directly to the worker streams, independent of console interception.
+const statsConsole = new Console(process.stdout, process.stderr);
+
+// Independent ray crossing and point-to-edge distances also check whole obstacle disks.
+function inside(point: LayoutPoint): boolean {
+  const [x, y] = point;
+  const polygon = MARBLE_LAYOUT.window.outline;
+  let contained = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [ax, ay] = polygon[i], [bx, by] = polygon[j];
+    if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) contained = !contained;
+  }
+  return contained;
+}
+function edgeDistance(point: LayoutPoint): number {
+  return Math.min(...MARBLE_LAYOUT.window.outline.map((a, i, polygon) => {
+    const b = polygon[(i + 1) % polygon.length];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(point[0] - a[0] - t * dx, point[1] - a[1] - t * dy);
+  }));
+}
+
+describe('MEC-010 headless passive marble spike', () => {
+  it('MEC-010 contains the 25 mirrored pegs and paired bumpers with marble-sized clearances', () => {
+    const diameter = 2 * MARBLE_LAYOUT.marble.radius;
+    const pegs = MARBLE_LAYOUT.pegs;
+    expect(MARBLE_LAYOUT.marble.radius).toBe(14);
+    expect(pegs.radius).toBe(12);
+    expect(pegs.positions).toHaveLength(25);
+    for (const [i, point] of pegs.positions.entries()) {
+      expect(inside(point)).toBe(true);
+      expect(edgeDistance(point) - pegs.radius).toBeGreaterThanOrEqual(diameter);
+      expect(pegs.positions).toContainEqual([2 * 498 - point[0], point[1]]);
+      for (const other of pegs.positions.slice(i + 1)) {
+        expect(Math.hypot(point[0] - other[0], point[1] - other[1]) - 2 * pegs.radius)
+          .toBeGreaterThanOrEqual(1.5 * diameter);
+      }
+    }
+    expect(MARBLE_LAYOUT.bumpers.map(bumper => bumper.kind)).toEqual(['mango', 'coconut']);
+    expect(MARBLE_LAYOUT.bumpers.map(bumper => bumper.center)).toEqual([[296, 582], [700, 582]]);
+    for (const bumper of MARBLE_LAYOUT.bumpers) {
+      expect(bumper.radius).toBe(56);
+      expect(inside(bumper.center)).toBe(true);
+      expect(edgeDistance(bumper.center) - bumper.radius).toBeGreaterThanOrEqual(diameter);
+      for (const point of pegs.positions) {
+        expect(Math.hypot(point[0] - bumper.center[0], point[1] - bumper.center[1]) - bumper.radius - pegs.radius)
+          .toBeGreaterThanOrEqual(1.2 * diameter);
+      }
+    }
+    // Black mask pixel between the arch shoulder and the gate lip: preserve the concavity.
+    expect(inside([725, 329])).toBe(false);
+    expect(inside(MARBLE_LAYOUT.launch.mouth)).toBe(true);
+    expect(edgeDistance(MARBLE_LAYOUT.launch.mouth)).toBeGreaterThanOrEqual(MARBLE_LAYOUT.marble.radius);
+  });
+
+  it('MEC-010 launches from the approved entry within the upward-left angle and speed ranges', () => {
+    expect(MARBLE_LAYOUT.launch.mouth).toEqual([725, 355]);
+    expect(MARBLE_LAYOUT.launch.speedMin).toBe(14);
+    expect(MARBLE_LAYOUT.launch.speedMax).toBe(24);
+    for (let seed = 0; seed < 30; seed++) {
+      const { frames } = simulateShot(0, seed, { maxSteps: 2, maxTries: 1 });
+      const dx = frames[1].x - frames[0].x;
+      // Remove the first gravity increment to recover the initial launch angle.
+      const dy = frames[1].y - frames[0].y - MARBLE_LAYOUT.simulation.gravity * (1000 / 60) ** 2 * 0.001;
+      const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+      expect(angle).toBeGreaterThanOrEqual(-170);
+      expect(angle).toBeLessThanOrEqual(-145);
+    }
+  });
+
+  for (const slot of [0, 1, 2, 3, 4] as const) {
+    it(`MEC-010 reaches slot ${slot} for ${SEEDS_PER_SLOT} seeds within the caps`, () => {
+      const started = performance.now();
+      const results = Array.from({ length: SEEDS_PER_SLOT }, (_, seed) => simulateShot(slot, seed));
+      const tries = results.map(result => result.tries).sort((a, b) => a - b);
+      const mean = tries.reduce((sum, value) => sum + value, 0) / tries.length;
+      const p95 = tries[Math.ceil(tries.length * 0.95) - 1];
+      const success = results.filter(r => r.ok).length;
+      statsConsole.log(`MEC-010 slot=${slot} success=${success}/${SEEDS_PER_SLOT} (${(success / SEEDS_PER_SLOT * 100).toFixed(2)}%) mean=${mean.toFixed(3)} p95=${p95} max=${tries[tries.length - 1]} elapsed=${((performance.now() - started) / 1000).toFixed(3)}s`);
+      expect(success).toBe(SEEDS_PER_SLOT);
+      expect(p95).toBeLessThanOrEqual(200);
+      for (const result of results) {
+        expect(result.ok).toBe(true);
+        expect(result.landedSlot).toBe(slot);
+        expect(result.tries).toBeGreaterThanOrEqual(1);
+        expect(result.tries).toBeLessThanOrEqual(200);
+        expect(result.frames.length).toBeGreaterThan(1);
+        expect(result.frames.length).toBeLessThanOrEqual(360);
+        expect(result.frames[0]).toEqual({ x: 725, y: 355 });
+        const last = result.frames[result.frames.length - 1];
+        const pocket = MARBLE_LAYOUT.pockets[slot];
+        expect(last.y).toBeGreaterThanOrEqual(pocket.y + MARBLE_LAYOUT.marble.radius);
+        expect(last.y).toBeLessThanOrEqual(pocket.y + pocket.h - MARBLE_LAYOUT.marble.radius);
+        expect(last.x).toBeGreaterThanOrEqual(pocket.x + MARBLE_LAYOUT.marble.radius);
+        expect(last.x).toBeLessThanOrEqual(pocket.x + pocket.w - MARBLE_LAYOUT.marble.radius);
+        expect(result.frames.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))).toBe(true);
+        for (const hit of result.hits) {
+          expect(hit.frame).toBeGreaterThanOrEqual(1);
+          expect(hit.frame).toBeLessThan(result.frames.length);
+          expect(['peg', 'bumper', 'wall']).toContain(hit.kind);
+        }
+      }
+      expect(results.some(result => result.hits.length > 0)).toBe(true);
+    }, MEASUREMENT_TIMEOUT_MS);
+  }
+
+  it('MEC-010 repeats identical frames and collision events independently of prior shots', () => {
+    const first = simulateShot(0, 123456789);
+    simulateShot(4, 987654321);
+    expect(simulateShot(0, 123456789)).toEqual(first);
+    expect(first.ok).toBe(true);
+  });
+
+  it('MEC-010 target only selects the accepted trial, never steers a trial', () => {
+    const trials = ([0, 1, 2, 3, 4] as PrizeSlot[]).map(slot => simulateShot(slot, 42, { maxTries: 1 }));
+    for (const result of trials) {
+      expect(result.frames).toEqual(trials[0].frames);
+      expect(result.hits).toEqual(trials[0].hits);
+      expect(result.landedSlot).toBe(trials[0].landedSlot);
+      expect(result.tries).toBe(1);
+    }
+    expect(trials.filter(result => result.ok)).toHaveLength(trials[0].landedSlot === null ? 0 : 1);
+  });
+
+  it('MEC-010 lower step budget returns a bounded unsuccessful replay', () => {
+    const result = simulateShot(0, 42, { maxSteps: 2, maxTries: 1 });
+    expect(result).toMatchObject({ ok: false, landedSlot: null, tries: 1 });
+    expect(result.frames).toHaveLength(2);
+    expect(MARBLE_LAYOUT.simulation.maxSteps).toBe(360);
+  });
+
+  it('MEC-010 rejects invalid inputs and options that would bypass the caps', () => {
+    expect(() => simulateShot(5 as PrizeSlot, 0)).toThrow(RangeError);
+    expect(() => simulateShot(0, NaN)).toThrow(RangeError);
+    for (const maxTries of [0, -1, 1.5, 201, Infinity]) {
+      expect(() => simulateShot(0, 0, { maxTries })).toThrow(RangeError);
+    }
+    for (const maxSteps of [0, -1, 1.5, 361, Infinity]) {
+      expect(() => simulateShot(0, 0, { maxSteps })).toThrow(RangeError);
+    }
+  });
+});

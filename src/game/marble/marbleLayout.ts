@@ -1,0 +1,109 @@
+/** MEC-010 / MM-R23, R30: cabinet-space geometry shared by simulation and replay.
+ * Measurements: docs/design/marble-machine/v1/cut2/{geometry,lane-path}.json.
+ * The lane is outside the window; headless physics starts at its gate mouth.
+ */
+export type LayoutPoint = readonly [x: number, y: number];
+export interface LayoutRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
+export const CANVAS_SIZE = { width: 1019, height: 1544 } as const;
+export const WINDOW_BBOX: LayoutRect = { x: 168, y: 238, w: 660, h: 848 };
+// Offline Pillow + numpy: RGB/alpha >240; trace white boundary pixels, then closed-contour RDP 0.8 px.
+// 74 contour vertices, including the gate notch and rounded lower corners; clockwise in y-up.
+export const WINDOW_OUTLINE: readonly LayoutPoint[] = [
+  [475, 239], [474, 240], [433, 245], [428, 247],
+  [416, 249], [396, 256], [374, 265], [344, 280],
+  [325, 292], [309, 304], [275, 333], [255, 354],
+  [238, 375], [212, 413], [197, 441], [188, 462],
+  [181, 483], [178, 500], [176, 505], [174, 523],
+  [173, 524], [173, 531], [172, 532], [172, 539],
+  [170, 547], [169, 573], [168, 574], [169, 575],
+  [169, 1071], [168, 1072], [170, 1073], [171, 1076],
+  [175, 1080], [184, 1085], [811, 1085], [819, 1081],
+  [825, 1075], [825, 1073], [827, 1072], [827, 568],
+  [826, 567], [826, 541], [824, 535], [821, 509],
+  [819, 504], [819, 499], [814, 479], [809, 464],
+  [789, 422], [780, 407], [771, 394], [746, 365],
+  [740, 355], [740, 353], [744, 349], [754, 333],
+  [753, 329], [750, 326], [743, 325], [730, 333],
+  [725, 333], [724, 334], [712, 333], [706, 329],
+  [698, 316], [690, 308], [662, 287], [643, 276],
+  [641, 276], [622, 266], [579, 249], [558, 244],
+  [530, 241], [522, 239],
+];
+export const POCKET_RECTS: readonly LayoutRect[] = [
+  {x: 158, y: 1112, w: 120, h: 122},
+  {x: 311, y: 1112, w: 103, h: 122},
+  {x: 448, y: 1112, w: 111, h: 122},
+  {x: 591, y: 1112, w: 104, h: 122},
+  {x: 725, y: 1112, w: 117, h: 122},
+];
+export const DIVIDER_XS: readonly number[] = [294, 431, 574, 709];
+export const POCKET_TOP_Y = 1086;
+export const GATE_MOUTH: LayoutPoint = [725, 355];
+export const MARBLE_RADIUS = 14;
+// MEC-010: measured lane through index 34; re-authored hidden exit joins the launch mouth.
+// cut2/lane-path.json ends at +130.53 degrees; this inferred tail ends at -157.52 degrees.
+export const LANE_CENTRELINE: readonly LayoutPoint[] = [
+  [899.25, 1098.0], [899.2, 1075.12], [898.89, 1052.24], [898.66, 1029.36],
+  [898.53, 1006.47], [898.53, 983.59], [898.37, 960.71], [898.12, 937.83],
+  [897.92, 914.95], [897.74, 892.07], [897.6, 869.18], [897.49, 846.3],
+  [897.42, 823.42], [897.37, 800.54], [897.33, 777.66], [897.27, 754.77],
+  [897.17, 731.89], [897.05, 709.01], [896.91, 686.13], [896.8, 663.24],
+  [896.73, 640.36], [896.74, 617.48], [896.77, 594.6], [896.73, 571.71],
+  [896.49, 548.83], [895.54, 525.97], [892.8, 503.26], [888.2, 480.85],
+  [882.37, 458.73], [874.92, 437.1], [866.24, 415.93], [856.23, 395.36],
+  [844.35, 375.81], [831.18, 357.12], [816.0, 340.0], [800, 344],
+  [784, 354], [768, 365], [754, 367], GATE_MOUTH,
+];
+export const BOARD_CENTER_X = WINDOW_BBOX.x + WINDOW_BBOX.w / 2;
+// MEC-010: owner-approved open diamond field, exactly mirrored about x=498.
+export const PEG_POSITIONS: readonly LayoutPoint[] = [
+  [498, 344],
+  [388, 393],
+  [608, 393],
+  [302, 468],
+  [498, 468],
+  [694, 468],
+  [412, 518],
+  [584, 518],
+  [498, 592],
+  [423, 681],
+  [573, 681],
+  [257, 730],
+  [739, 730],
+  [376, 772],
+  [498, 772],
+  [620, 772],
+  [302, 827],
+  [694, 827],
+  [422, 870],
+  [574, 870],
+  [257, 899],
+  [739, 899],
+  [498, 933],
+  [302, 979],
+  [694, 979],
+];
+export const BUMPERS = [
+  { kind: 'mango', center: [296, 582], radius: 56, restitution: 1.1 },
+  { kind: 'coconut', center: [700, 582], radius: 56, restitution: 1.1 },
+] as const;
+// Absolute canvas angles: -180 degrees is due left; negative y points up.
+// Matter velocity units are pixels per 1/60 s.
+export const LAUNCH_RANGE = { speedMin: 14, speedMax: 24, angleMin: -170, angleMax: -145 } as const;
+
+export const MARBLE_LAYOUT = {
+  canvas: CANVAS_SIZE,
+  window: { bbox: WINDOW_BBOX, outline: WINDOW_OUTLINE },
+  pockets: POCKET_RECTS,
+  dividerXs: DIVIDER_XS,
+  pocketTopY: POCKET_TOP_Y,
+  slots: { count: POCKET_RECTS.length, dividerWidth: 8 },
+  walls: { thickness: 16, restitution: 0.65 },
+  marble: { radius: MARBLE_RADIUS, restitution: 0.65, friction: 0, frictionAir: 0.001, frictionStatic: 0 },
+  pegs: { positions: PEG_POSITIONS, radius: 12, wallMargin: MARBLE_RADIUS * 2, restitution: 0.8 },
+  bumpers: BUMPERS,
+  lane: LANE_CENTRELINE,
+  launch: { mouth: GATE_MOUTH, gateClearance: MARBLE_RADIUS * 2, ...LAUNCH_RANGE },
+  simulation: { timestepMs: 1000 / 60, maxSteps: 360, maxTries: 200, gravity: 1.4, stallSpeed: 0.15, stallSteps: 60,
+    broadphaseBandHeight: 64 },
+} as const;
