@@ -833,3 +833,10 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Assets:** cabinet frame from Codex (`docs/design/marble-machine/v1/codex/`), backdrop and sprites from agy where better; layers cut to `v1/cut/`. D4 flat style for UI chrome; the cabinet may be richer (GDD §10).
 - **Open (owner):** slot odds (GDD `10/25/Mystery/25/10` chosen 2026-12-10; mockup odds and the WHEEL slot are out of P4b scope until decided); Mystery when every skin of the rolled rarity is owned.
 - **Risk to verify first (spike):** every one of the 5 slots must be reachable by simulation within the caps with the authored peg layout; otherwise adjust the layout or fall back to steering.
+
+## 2026-12-10 - Marble machine S1: rarity set, pity reset, save v5, duplicate coins (owner)
+- **Rarity:** MEC-011 has only default / common / rare skins, so the Mystery slot rolls common 70 / rare 25 (the GDD's Epic 5 is dropped; a future Epic skin only needs a config key).
+- **Duplicates (owner):** when every skin of the rolled rarity is owned, the win converts to coins: common 25, rare 100 (`balance.marbleMachine.duplicateCoins`).
+- **Pity:** +1 per coin-slot shot, reset on any Mystery result (skin or duplicate coins); forced Mystery at `pityLimit - 1` consecutive coin results (40).
+- **Save v5:** `marbles` and `pity` are additive, but the version is bumped so the `.v4.bak` backup protects the currency fields; the 4 -> 5 migration sets both to 0.
+- **Session:** `shoot()` rolls and saves before returning; the seed that drove the roll is returned for the S3 physics replay. Marbles come only from `debugAddMarbles` until MEC-009.
