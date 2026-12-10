@@ -1,0 +1,463 @@
+{
+  "frame": {
+    "w": 1024,
+    "h": 1536
+  },
+  "coordinates": {
+    "cabinet": "Top-left crop origin or reference canvas in the 1024 x 1536 cabinet.",
+    "sprite-sheet": "x and y give a centered cabinet placement for inspection. sourceX and sourceY locate the extraction in the original sheet."
+  },
+  "sources": {
+    "codex/sprite-sheet.png": [
+      1536,
+      1024
+    ],
+    "AGY/sprite-sheet.png": [
+      1817,
+      2272
+    ]
+  },
+  "files": {
+    "frame-top.png": {
+      "x": 30,
+      "y": 21,
+      "w": 965,
+      "h": 1463,
+      "source": "codex/cabinet-frame.png",
+      "space": "cabinet"
+    },
+    "plunger-knob.png": {
+      "x": 875,
+      "y": 1021,
+      "w": 52,
+      "h": 50,
+      "source": "codex/cabinet-frame.png",
+      "space": "cabinet",
+      "compressedY": 1083
+    },
+    "plunger-spring.png": {
+      "x": 879,
+      "y": 1067,
+      "w": 44,
+      "h": 137,
+      "source": "codex/cabinet-frame.png",
+      "space": "cabinet"
+    },
+    "push-button.png": {
+      "x": 381,
+      "y": 1224,
+      "w": 258,
+      "h": 158,
+      "source": "codex/cabinet-frame.png",
+      "space": "cabinet"
+    },
+    "sprites-agy/bumper-coconut-hit.png": {
+      "x": 322,
+      "y": 577,
+      "w": 380,
+      "h": 381,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 1399,
+      "sourceY": 38,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/bumper-coconut-idle.png": {
+      "x": 377,
+      "y": 632,
+      "w": 270,
+      "h": 272,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 1001,
+      "sourceY": 92,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/bumper-mango-hit.png": {
+      "x": 322,
+      "y": 576,
+      "w": 379,
+      "h": 384,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 492,
+      "sourceY": 37,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/bumper-mango-idle.png": {
+      "x": 377,
+      "y": 632,
+      "w": 270,
+      "h": 272,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 92,
+      "sourceY": 92,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/capsule-closed.png": {
+      "x": 385,
+      "y": 641,
+      "w": 253,
+      "h": 253,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 101,
+      "sourceY": 1010,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/capsule-open.png": {
+      "x": 374,
+      "y": 595,
+      "w": 275,
+      "h": 346,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 533,
+      "sourceY": 963,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/coin-burst-1.png": {
+      "x": 380,
+      "y": 657,
+      "w": 264,
+      "h": 222,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 1003,
+      "sourceY": 1521,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/coin-burst-2.png": {
+      "x": 336,
+      "y": 635,
+      "w": 352,
+      "h": 266,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 1415,
+      "sourceY": 1461,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/coin-burst-3.png": {
+      "x": 325,
+      "y": 605,
+      "w": 373,
+      "h": 325,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 41,
+      "sourceY": 1888,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/icon-wheel.png": {
+      "x": 399,
+      "y": 652,
+      "w": 225,
+      "h": 232,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 1477,
+      "sourceY": 566,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/marble.png": {
+      "x": 429,
+      "y": 685,
+      "w": 166,
+      "h": 165,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 144,
+      "sourceY": 600,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/peg-lit.png": {
+      "x": 408,
+      "y": 651,
+      "w": 208,
+      "h": 233,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 1030,
+      "sourceY": 557,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/peg.png": {
+      "x": 456,
+      "y": 680,
+      "w": 111,
+      "h": 175,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 626,
+      "sourceY": 595,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/spark-1.png": {
+      "x": 437,
+      "y": 684,
+      "w": 150,
+      "h": 168,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 1060,
+      "sourceY": 1044,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/spark-2.png": {
+      "x": 387,
+      "y": 632,
+      "w": 249,
+      "h": 271,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 1460,
+      "sourceY": 1000,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/spark-3.png": {
+      "x": 326,
+      "y": 582,
+      "w": 371,
+      "h": 372,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 42,
+      "sourceY": 1407,
+      "space": "sprite-sheet"
+    },
+    "sprites-agy/spark-4.png": {
+      "x": 361,
+      "y": 617,
+      "w": 302,
+      "h": 301,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 530,
+      "sourceY": 1443,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/bumper-coconut-hit.png": {
+      "x": 347,
+      "y": 596,
+      "w": 329,
+      "h": 344,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 1119,
+      "sourceY": 53,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/bumper-coconut-idle.png": {
+      "x": 358,
+      "y": 623,
+      "w": 307,
+      "h": 290,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 781,
+      "sourceY": 98,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/bumper-mango-hit.png": {
+      "x": 352,
+      "y": 595,
+      "w": 320,
+      "h": 345,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 397,
+      "sourceY": 51,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/bumper-mango-idle.png": {
+      "x": 358,
+      "y": 623,
+      "w": 307,
+      "h": 290,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 77,
+      "sourceY": 97,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/capsule-closed.png": {
+      "x": 398,
+      "y": 655,
+      "w": 227,
+      "h": 226,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 965,
+      "sourceY": 446,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/capsule-open.png": {
+      "x": 392,
+      "y": 643,
+      "w": 240,
+      "h": 250,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 1235,
+      "sourceY": 422,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/coin-burst-1.png": {
+      "x": 435,
+      "y": 686,
+      "w": 153,
+      "h": 164,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 853,
+      "sourceY": 751,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/coin-burst-2.png": {
+      "x": 426,
+      "y": 666,
+      "w": 172,
+      "h": 203,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 1058,
+      "sourceY": 742,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/coin-burst-3.png": {
+      "x": 399,
+      "y": 627,
+      "w": 226,
+      "h": 281,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 1260,
+      "sourceY": 703,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/icon-wheel.png": {
+      "x": 388,
+      "y": 649,
+      "w": 248,
+      "h": 237,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 670,
+      "sourceY": 435,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/marble.png": {
+      "x": 448,
+      "y": 704,
+      "w": 128,
+      "h": 128,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 82,
+      "sourceY": 497,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/peg-lit.png": {
+      "x": 410,
+      "y": 677,
+      "w": 204,
+      "h": 182,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 441,
+      "sourceY": 443,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/peg.png": {
+      "x": 465,
+      "y": 704,
+      "w": 94,
+      "h": 127,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 292,
+      "sourceY": 496,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/spark-1.png": {
+      "x": 466,
+      "y": 722,
+      "w": 91,
+      "h": 92,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 75,
+      "sourceY": 793,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/spark-2.png": {
+      "x": 446,
+      "y": 699,
+      "w": 132,
+      "h": 137,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 213,
+      "sourceY": 769,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/spark-3.png": {
+      "x": 428,
+      "y": 668,
+      "w": 168,
+      "h": 200,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 398,
+      "sourceY": 735,
+      "space": "sprite-sheet"
+    },
+    "sprites-codex/spark-4.png": {
+      "x": 418,
+      "y": 649,
+      "w": 187,
+      "h": 237,
+      "source": "codex/sprite-sheet.png",
+      "sourceX": 611,
+      "sourceY": 716,
+      "space": "sprite-sheet"
+    },
+    "window-mask.png": {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1536,
+      "source": "codex/cabinet-frame.png",
+      "space": "cabinet"
+    },
+    "push-button-pressed.png": {
+      "x": 381,
+      "y": 1243,
+      "w": 258,
+      "h": 139,
+      "source": "codex/cabinet-frame.png",
+      "space": "cabinet",
+      "anchor": "bottom"
+    },
+    "plunger-spring-compressed.png": {
+      "x": 879,
+      "y": 1129,
+      "w": 44,
+      "h": 75,
+      "source": "codex/cabinet-frame.png",
+      "space": "cabinet",
+      "anchor": "bottom"
+    },
+    "sprites-agy/sparkle-white.png": {
+      "x": 488,
+      "y": 744,
+      "w": 48,
+      "h": 48,
+      "source": "AGY/sprite-sheet.png",
+      "sourceX": 1673,
+      "sourceY": 2128,
+      "space": "sprite-sheet"
+    },
+    "launch-lane.svg": {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1536,
+      "space": "cabinet",
+      "kind": "vector"
+    },
+    "lane-path.json": {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1536,
+      "space": "cabinet",
+      "kind": "centreline"
+    },
+    "preview.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1536,
+      "space": "cabinet",
+      "kind": "preview"
+    },
+    "manifest.json": {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1536,
+      "space": "cabinet",
+      "kind": "metadata"
+    }
+  }
+}
