@@ -54,6 +54,6 @@ A tall, simple reward screen: press PUSH, a marble leaves the spring plunger, ri
 
 ## 8. Open questions (owner)
 1. Duplicate coin amounts per rarity (MM-R11; rule decided: convert to coins).
-2. Hold-to-fire: kept from GDD even though `x10` is removed - OK?
-3. Mascot slot position beside PUSH (proposed) vs above the machine.
-4. WHEEL slot: parking lot.
+2. WHEEL slot: parking lot.
+
+Decided by the owner 2026-12-10: hold-to-fire is kept (MM-R4); the mascot sits beside PUSH and is the skin equipped on the Home screen (MM-R5).
