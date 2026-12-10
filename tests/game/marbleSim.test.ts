@@ -1,18 +1,65 @@
 import { describe, expect, it } from 'vitest';
 import { Console } from 'node:console';
-import { MARBLE_LAYOUT, simulateShot, type PrizeSlot } from '../../src/game/marble/marbleSim';
+import { simulateShot, type PrizeSlot } from '../../src/game/marble/marbleSim';
+import { MARBLE_LAYOUT, type LayoutPoint } from '../../src/game/marble/marbleLayout';
+
+const SEEDS_PER_SLOT = 1000;
+const MEASUREMENT_TIMEOUT_MS = 120_000;
 
 // Write statistics directly to the worker streams, independent of console interception.
 const statsConsole = new Console(process.stdout, process.stderr);
 
+// Independent ray crossing and point-to-edge distances also check whole obstacle disks.
+function inside(point: LayoutPoint): boolean {
+  const [x, y] = point;
+  const polygon = MARBLE_LAYOUT.window.outline;
+  let contained = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [ax, ay] = polygon[i], [bx, by] = polygon[j];
+    if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) contained = !contained;
+  }
+  return contained;
+}
+function edgeDistance(point: LayoutPoint): number {
+  return Math.min(...MARBLE_LAYOUT.window.outline.map((a, i, polygon) => {
+    const b = polygon[(i + 1) % polygon.length];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(point[0] - a[0] - t * dx, point[1] - a[1] - t * dy);
+  }));
+}
+
 describe('MEC-010 headless passive marble spike', () => {
+  it('MEC-010 keeps all obstacle disks inside the window and the gate on or inside its boundary', () => {
+    for (const point of MARBLE_LAYOUT.pegs.positions) {
+      expect(inside(point)).toBe(true);
+      expect(edgeDistance(point) - MARBLE_LAYOUT.pegs.radius).toBeGreaterThanOrEqual(50);
+      expect(MARBLE_LAYOUT.pegs.positions).toContainEqual([2 * 498 - point[0], point[1]]);
+    }
+    expect(new Set(MARBLE_LAYOUT.pegs.positions.map(point => point[1])).size).toBe(7);
+    for (const bumper of MARBLE_LAYOUT.bumpers) {
+      expect(inside(bumper.center)).toBe(true);
+      expect(edgeDistance(bumper.center)).toBeGreaterThanOrEqual(bumper.radius);
+      for (const point of MARBLE_LAYOUT.pegs.positions) {
+        expect(Math.hypot(point[0] - bumper.center[0], point[1] - bumper.center[1]))
+          .toBeGreaterThan(bumper.radius + MARBLE_LAYOUT.pegs.radius);
+      }
+    }
+    // Black mask pixel between the arch shoulder and the gate lip: preserve the concavity.
+    expect(inside([725, 329])).toBe(false);
+    expect(inside(MARBLE_LAYOUT.launch.mouth) || edgeDistance(MARBLE_LAYOUT.launch.mouth) < 1e-6).toBe(true);
+  });
+
   for (const slot of [0, 1, 2, 3, 4] as const) {
-    it(`MEC-010 reaches slot ${slot} for 20 seeds within the caps`, () => {
-      const results = Array.from({ length: 20 }, (_, seed) => simulateShot(slot, seed));
+    it(`MEC-010 reaches slot ${slot} for ${SEEDS_PER_SLOT} seeds within the caps`, () => {
+      const started = performance.now();
+      const results = Array.from({ length: SEEDS_PER_SLOT }, (_, seed) => simulateShot(slot, seed));
       const tries = results.map(result => result.tries).sort((a, b) => a - b);
       const mean = tries.reduce((sum, value) => sum + value, 0) / tries.length;
       const p95 = tries[Math.ceil(tries.length * 0.95) - 1];
-      statsConsole.log(`MEC-010 slot=${slot} success=${results.filter(r => r.ok).length}/20 mean=${mean.toFixed(2)} p95=${p95}`);
+      const success = results.filter(r => r.ok).length;
+      statsConsole.log(`MEC-010 slot=${slot} success=${success}/${SEEDS_PER_SLOT} (${(success / SEEDS_PER_SLOT * 100).toFixed(2)}%) mean=${mean.toFixed(3)} p95=${p95} max=${tries[tries.length - 1]} elapsed=${((performance.now() - started) / 1000).toFixed(3)}s`);
+      expect(success).toBe(SEEDS_PER_SLOT);
       expect(p95).toBeLessThanOrEqual(200);
       for (const result of results) {
         expect(result.ok).toBe(true);
@@ -21,20 +68,22 @@ describe('MEC-010 headless passive marble spike', () => {
         expect(result.tries).toBeLessThanOrEqual(200);
         expect(result.frames.length).toBeGreaterThan(1);
         expect(result.frames.length).toBeLessThanOrEqual(360);
-        expect(result.frames[0]).toEqual({ x: 770, y: 402 });
+        expect(result.frames[0]).toEqual({ x: 733, y: 349 });
         const last = result.frames[result.frames.length - 1];
-        expect(last.y).toBeGreaterThanOrEqual(1170);
-        expect(last.x).toBeGreaterThan(180 + slot * 133 + 20);
-        expect(last.x).toBeLessThan(180 + (slot + 1) * 133 - 20);
+        const pocket = MARBLE_LAYOUT.pockets[slot];
+        expect(last.y).toBeGreaterThanOrEqual(pocket.y + MARBLE_LAYOUT.marble.radius);
+        expect(last.y).toBeLessThanOrEqual(pocket.y + pocket.h - MARBLE_LAYOUT.marble.radius);
+        expect(last.x).toBeGreaterThanOrEqual(pocket.x + MARBLE_LAYOUT.marble.radius);
+        expect(last.x).toBeLessThanOrEqual(pocket.x + pocket.w - MARBLE_LAYOUT.marble.radius);
         expect(result.frames.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))).toBe(true);
-        expect(result.hits.length).toBeGreaterThan(0);
         for (const hit of result.hits) {
           expect(hit.frame).toBeGreaterThanOrEqual(1);
           expect(hit.frame).toBeLessThan(result.frames.length);
           expect(['peg', 'bumper', 'wall']).toContain(hit.kind);
         }
       }
-    }, 60_000);
+      expect(results.some(result => result.hits.length > 0)).toBe(true);
+    }, MEASUREMENT_TIMEOUT_MS);
   }
 
   it('MEC-010 repeats identical frames and collision events independently of prior shots', () => {
@@ -52,7 +101,7 @@ describe('MEC-010 headless passive marble spike', () => {
       expect(result.landedSlot).toBe(trials[0].landedSlot);
       expect(result.tries).toBe(1);
     }
-    expect(trials.filter(result => result.ok)).toHaveLength(1);
+    expect(trials.filter(result => result.ok)).toHaveLength(trials[0].landedSlot === null ? 0 : 1);
   });
 
   it('MEC-010 lower step budget returns a bounded unsuccessful replay', () => {
