@@ -81,7 +81,7 @@ describe('QA Task 8: Platform LocalStore Adapter (Black-Box)', () => {
       fullClear: false,
       unlockedCheckpoints: [4],
       carriedEnergy: 30,
-      lastLoadout: ['slowmo', null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake',
+      lastLoadout: ['slowmo', null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     };
     const ok = save(store, data);
     expect(ok).toBe(true);

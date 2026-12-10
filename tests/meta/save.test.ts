@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { defaultSave, defaultSettings, load, memoryStore, save, SAVE_KEY, SAVE_VERSION } from '../../src/meta';
 import type { KeyValueStore } from '../../src/meta';
 import { loadBalance } from '../support/balance';
@@ -66,10 +66,10 @@ it('MEC-011-R11 a v3 save migrates to v4 with 0 coins and the snake owned and eq
   expect(d.coins).toBe(0); expect(d.ownedSkins).toEqual(['snake']); expect(d.equippedSkin).toBe('snake');
   expect(store.get(`${SAVE_KEY}.v3.bak`)).not.toBeNull();
 });
-it('MEC-011-R11 v4 round trip keeps coins, owned skins and the equipped skin', () => {
+it('MEC-011-R11 current-version round trip keeps coins, owned skins and the equipped skin', () => {
   const store = memoryStore();
   save(store, { ...defaultSave(), coins: 120, ownedSkins: ['snake', 'capy'], equippedSkin: 'capy' });
-  expect(JSON.parse(store.get(SAVE_KEY)!).version).toBe(4);
+  expect(JSON.parse(store.get(SAVE_KEY)!).version).toBe(SAVE_VERSION);
   const d = load(store, rules);
   expect([d.coins, d.ownedSkins, d.equippedSkin]).toEqual([120, ['snake', 'capy'], 'capy']);
 });
@@ -78,4 +78,28 @@ it('MEC-011-R12 load repairs skin fields', () => {
   store.set(SAVE_KEY, JSON.stringify({ version: 4, data: { ...defaultSave(), coins: -3, ownedSkins: ['dragon'], equippedSkin: 'pup' } }));
   const d = load(store, rules);
   expect([d.coins, d.ownedSkins, d.equippedSkin]).toEqual([0, ['snake'], 'snake']);
+});
+
+describe('MEC-010 save v5', () => {
+  it('MEC-010-R14 a fresh save has marbles 0 and pity 0 and is version 5', () => {
+    const d = defaultSave();
+    expect(d.marbles).toBe(0); expect(d.pity).toBe(0); expect(SAVE_VERSION).toBe(5);
+  });
+  it('MEC-010-R14 a v4 envelope migrates with marbles 0, pity 0, keeps coins and skins, and leaves a .v4.bak', () => {
+    const store = memoryStore();
+    store.set(SAVE_KEY, JSON.stringify({ version: 4, data: { ...defaultSave(), coins: 70, ownedSkins: ['snake', 'pup'], equippedSkin: 'pup', marbles: undefined, pity: undefined } }));
+    const d = load(store, rules);
+    expect(d).toMatchObject({ coins: 70, ownedSkins: ['snake', 'pup'], equippedSkin: 'pup', marbles: 0, pity: 0 });
+    expect(store.get(`${SAVE_KEY}.v4.bak`)).not.toBeNull();
+  });
+  it('MEC-010-R14 marbles and pity survive a save/load round trip', () => {
+    const store = memoryStore();
+    save(store, { ...defaultSave(), marbles: 41, pity: 27 });
+    expect(load(store, rules)).toMatchObject({ marbles: 41, pity: 27 });
+  });
+  it('MEC-010-R14 invalid marbles or pity repair to 0 field by field', () => {
+    const store = memoryStore();
+    store.set(SAVE_KEY, JSON.stringify({ version: 5, data: { ...defaultSave(), coins: 9, marbles: -3, pity: 'x' } }));
+    expect(load(store, rules)).toMatchObject({ coins: 9, marbles: 0, pity: 0 });
+  });
 });
