@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ICON_NAMES, icon } from '../../../src/game/dom/icons';
 
 describe('D4-P1-R5 inline SVG icon kit', () => {
-  it('D4-P1-R5 exposes exactly the 22 spec icons', () => {
+  it('D4-P1-R5 exposes exactly the 23 spec icons', () => {
     expect(ICON_NAMES).toEqual([
       'back', 'settings', 'characters', 'coin', 'lock', 'check', 'star', 'trophy',
       'flag', 'bolt', 'play', 'pause', 'home', 'sound', 'haptics', 'dpad',

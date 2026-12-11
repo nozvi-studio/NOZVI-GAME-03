@@ -74,6 +74,7 @@
   filter: blur(6px);
 }
 
+/* Marble machine z stack: board marble 1 (S3), frame 2, pockets 3, plunger 4, push 5, marble above the frame 6 (S3). */
 .mm-layer { position: absolute; }
 .mm-machine img { display: block; pointer-events: none; user-select: none; }
 .mm-backdrop, .mm-frame { inset: 0; width: 100%; height: 100%; }
@@ -82,7 +83,7 @@
 
 .mm-pocket {
   /* MM-R7: the frame includes opaque pocket wells; reward icons sit above them. */
-  z-index: 1;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -104,7 +105,7 @@
 }
 .mm-pocket.is-lit svg, .mm-pocket.is-lit img { transform: scale(1.15); }
 
-.mm-plunger { z-index: 3; }
+.mm-plunger { z-index: 4; }
 
 .mm-push {
   z-index: 5;
