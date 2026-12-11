@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { oddsSheetRows, pushState, fmtPercent, toPct, shotReaction, marbleTransform } from '../../src/game/flow/marbleView';
+import { oddsSheetRows, pushState, fmtPercent, toPct, shotReaction, marbleTransform, duplicateShowcase } from '../../src/game/flow/marbleView';
 import { loadBalance } from '../support/balance';
 import { oddsTable, rarityOdds } from '../../src/meta';
 import type { MarbleModel } from '../../src/session';
@@ -53,5 +53,29 @@ describe('MM-R5 mascot reaction to a shot (owner 2026-12-11)', () => {
     // A marble element of 28 cabinet px placed at left 0 / top 0: translate by (x - r) / (2r) of its size.
     expect(marbleTransform(14, 14, 14)).toBe('translate(0%, 0%)');
     expect(marbleTransform(42, 70, 14)).toBe('translate(100%, 200%)');
+  });
+});
+
+const SHOWCASE_SKINS = { order: ['snake', 'ginger', 'capy', 'pup', 'tux'], rare: ['tux'], prices: { common: 100, rare: 300 } };
+describe('MM-R41 duplicateShowcase', () => {
+  it('MM-R41 picks an owned skin of the rolled rarity, never the default skin', () => {
+    const owned = ['snake', 'ginger', 'capy', 'pup'];
+    for (let seed = 0; seed < 50; seed++) {
+      const id = duplicateShowcase(owned, 'common', SHOWCASE_SKINS, seed);
+      expect(['ginger', 'capy', 'pup']).toContain(id);
+    }
+  });
+  it('MM-R41 is deterministic and ignores the order of ownedSkins', () => {
+    const a = duplicateShowcase(['snake', 'pup', 'ginger', 'capy'], 'common', SHOWCASE_SKINS, 12345);
+    const b = duplicateShowcase(['capy', 'ginger', 'snake', 'pup'], 'common', SHOWCASE_SKINS, 12345);
+    expect(a).toBe(b);
+  });
+  it('MM-R41 uses a stream derived from the seed, not the raw seed', () => {
+    const owned = ['ginger', 'capy', 'pup'];
+    const same = Array.from({ length: 30 }, (_, s) => duplicateShowcase(owned, 'common', SHOWCASE_SKINS, s) === ['ginger', 'capy', 'pup'][s % 3]);
+    expect(same.every(Boolean)).toBe(false);
+  });
+  it('MM-R41 returns null when no owned skin has that rarity', () => {
+    expect(duplicateShowcase(['snake', 'ginger'], 'rare', SHOWCASE_SKINS, 1)).toBeNull();
   });
 });

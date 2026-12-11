@@ -87,7 +87,7 @@
   "director": { "firstSpawnMs": 2500, "intervalBaseMs": 5000, "intervalPerLevelMs": 120, "intervalMinMs": 1600, "capBase": 2, "capPerLevels": 3, "capMax": 10, "challengeIntervalFactor": 0.8, "challengeCapBonus": 2, "enabled": false },
   "flow": { "countdownMs": 1500, "countdownDigits": 3, "maxFrameDeltaMs": 100 },
   "ui": {
-    "marble": { "landingLightMs": 900, "toastMs": 1600, "minTapPx": 44, "springMs": 120, "laneStartMs": 200, "laneRunMs": 600, "hitFlashMs": 120, "pegTickGapMs": 60, "settleMs": 180, "artWaitMs": 800, "coinBurstFrameMs": 110, "coinBurstFadeMs": 220, "pushBounceMs": 260, "pushRippleMs": 480 },
+    "marble": { "landingLightMs": 900, "toastMs": 1600, "minTapPx": 44, "springMs": 120, "laneStartMs": 200, "laneRunMs": 600, "hitFlashMs": 120, "pegTickGapMs": 60, "settleMs": 180, "artWaitMs": 800, "coinBurstFrameMs": 110, "coinBurstFadeMs": 220, "pushBounceMs": 260, "pushRippleMs": 480, "holdMs": 400, "autoFireGapMs": 250, "autoFireGapReducedMs": 700, "revealWobbleMs": 600, "sparkFrameMs": 40, "sparkPool": 4 },
     "board": { "resizeMs": 400 },
     "bannerMs": 1800, "doubleTap": {"windowMs": 280, "tapMaxMs": 200, "tapMaxMovePx": 12, "maxGapPx": 48, "deadZonePx": 0, "turnGuardMs": 150}, "topBar": {"fillMs": 450, "msgMs": 1600, "drainMs": 350, "queueMax": 10}, "swipeMinPx": 18, "swipeBoardFactor": 0.05, "fontLoadTimeoutMs": 2000, "minShrink": 0.85,
     "terrainFadeInMs": 600, "hazardFlickerMs": 1500, "invulnBlinkMs": 120, "invulnLowAlpha": 0.45, "terrainCrumbleMinScale": 0.15

@@ -37,3 +37,11 @@ it('MM-R21 / MM-R22 replay timings are positive and ordered', () => {
   for (const v of [m.springMs, m.laneStartMs, m.laneRunMs, m.hitFlashMs, m.pegTickGapMs, m.settleMs, m.artWaitMs, m.coinBurstFrameMs, m.coinBurstFadeMs, m.pushBounceMs, m.pushRippleMs]) expect(v).toBeGreaterThan(0);
   expect(m.springMs).toBeLessThan(m.laneStartMs);
 });
+
+describe('MM-R44 S4 timings', () => {
+  it('MM-R44 / MM-R42 / MM-R40 ui.marble has positive S4 timings', () => {
+    const m = loadBalance().ui.marble;
+    for (const k of ['holdMs', 'autoFireGapMs', 'autoFireGapReducedMs', 'revealWobbleMs', 'sparkFrameMs', 'sparkPool'] as const) expect(m[k]).toBeGreaterThan(0);
+    expect(m.autoFireGapReducedMs).toBeGreaterThan(m.autoFireGapMs);
+  });
+});

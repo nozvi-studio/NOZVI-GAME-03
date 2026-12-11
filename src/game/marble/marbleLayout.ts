@@ -122,3 +122,5 @@ export const PLUNGER = {
 } as const;
 // MM-R8 / MM-R30 coin-burst sprite, centred on the winning pocket's top edge; width = scale * pocket width.
 export const COIN_BURST = { scale: 1.5 } as const;
+// MM-R42 hit spark sprite size (cabinet px) and frame count.
+export const SPARK = { size: 56, frames: 4 } as const;

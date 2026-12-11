@@ -20,3 +20,9 @@ describe('P3a-R3/R5/R6 new SFX', () => {
   });
   it('energy orb is a soft two-stage zap', () => { expect(SFX_TONES.orb.length).toBe(2); expect(SFX_TONES.orb[0]![3]).toBeLessThanOrEqual(0.08); });
 });
+
+describe('MM-R43 marbleSkin', () => {
+  it('MM-R43 the skin fanfare is longer than the coin win', () => {
+    expect(end('marbleSkin')).toBeGreaterThan(end('marbleWin'));
+  });
+});

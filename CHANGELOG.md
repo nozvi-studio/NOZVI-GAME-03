@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(marble): S4 groundwork - `ui.marble` hold / auto-fire / reveal / spark timings, `duplicateShowcase` (owned skin shown on a duplicate card, picked from a seed-derived stream), reveal strings, `marbleSkin` fanfare, capsule / spark / sparkle art (MM-R41..R45).
 - chore(qa): `tools/qa/marble-sim-bench.mjs` times `simulateShot` in headless Chrome under CPU throttling; S4 result in PLAYTEST (6x max 191-443 ms, rule fails) (MM-R47).
 - fix(marble): S4 - steepest launches no longer hit the gate notch lip at launch: launch angle -170..-150 (was -145), 1000 seeds per slot all land, p95 tries 5..26, max 72 (MM-R46).
 - fix(marble): S4 - the lane marble drops under the frame before its rim reaches the star gate, so no sliver shows over the star (MM-R46); replay frames carry a `visible` flag.
