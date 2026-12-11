@@ -8,6 +8,7 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
+import { replayDuration } from '../../../src/game/marble/replayModel';
 
 vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
   ...(await importOriginal<typeof import('../../../src/game/marble/marbleSim')>()),
@@ -175,15 +176,26 @@ describe('MM-R4 / MM-R6 lifecycle', () => {
   });
 
   it('MM-R4 keeps only the latest landing lit until its own timeout', () => {
-    const { root, clock, balance } = mount({ marbles: 1 });
+    const { root, clock, balance, session } = mount({ marbles: 1 });
+    const m = balance.ui.marble;
+    // A long light makes the first shot's timer fire after the second landing (the replay is longer than the stock 900 ms light).
+    m.landingLightMs = 3000;
+    const timing = { springMs: m.springMs, laneStartMs: m.laneStartMs, laneRunMs: m.laneRunMs, hitFlashMs: m.hitFlashMs, timestepMs: 1000 / 60 };
+    const replayMs = replayDuration(fakeShot(0), timing) + 16; // real replay length plus one frame step
+    const shoot = vi.spyOn(session, 'shoot');
+    const lit = () => [...root.querySelectorAll('.mm-pocket')].flatMap((p, i) => (p.classList.contains('is-lit') ? [i] : []));
     q(root, 'marble-push')?.click();
-    clock.advance(LAND_MS);
-    clock.advance(balance.ui.marble.landingLightMs - 1);
+    clock.advance(replayMs);
+    expect(lit()).toEqual([shoot.mock.results[0]?.value.slot]);
+    const firstTimerEnd = clock.now() + m.landingLightMs;
     q(root, 'marble-push')?.click();
-    clock.advance(LAND_MS);
-    expect(root.querySelectorAll('.mm-pocket.is-lit')).toHaveLength(1);
-    clock.advance(balance.ui.marble.landingLightMs);
-    expect(root.querySelectorAll('.mm-pocket.is-lit')).toHaveLength(0);
+    clock.advance(replayMs);
+    expect(clock.now()).toBeLessThan(firstTimerEnd);
+    expect(lit()).toEqual([shoot.mock.results[1]?.value.slot]);
+    clock.advance(firstTimerEnd - clock.now() + 50); // past the first shot's original timer
+    expect(lit()).toEqual([shoot.mock.results[1]?.value.slot]);
+    clock.advance(m.landingLightMs);
+    expect(lit()).toEqual([]);
   });
 
   it('MM-R6 keeps one sheet open, includes config rarity odds, and closes on Escape', () => {
@@ -350,15 +362,26 @@ describe('MM-R21..R27 replay', () => {
   });
 
   it('MM-R26 a hidden tab pauses the loop; visible again finishes the shot at once', () => {
-    const { root, clock } = mount({ marbles: 1 });
+    const { root, clock, synth } = mount({ marbles: 1 });
+    const setVisibility = (value: 'hidden' | 'visible') => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    const lit = () => root.querySelectorAll('.mm-pocket.is-lit').length;
+    const wins = () => synth.play.mock.calls.filter(c => c[0] === 'marbleWin').length;
     q(root, 'marble-push')?.click();
     clock.advance(300);
-    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
-    document.dispatchEvent(new Event('visibilitychange'));
-    const lit = () => root.querySelectorAll('.mm-pocket.is-lit').length;
+    const pendingBefore = clock.pending();
+    setVisibility('hidden');
+    expect(clock.pending()).toBe(pendingBefore - 1); // the flight rAF is cancelled
+    clock.advance(LAND_MS);
     expect(lit()).toBe(0);
-    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
-    document.dispatchEvent(new Event('visibilitychange'));
+    expect(wins()).toBe(0);
+    setVisibility('visible');
+    expect(lit()).toBe(1);
+    expect(wins()).toBe(1);
+    setVisibility('visible');
+    expect(wins()).toBe(1);
     expect(lit()).toBe(1);
   });
 
