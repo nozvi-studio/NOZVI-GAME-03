@@ -1,0 +1,258 @@
+// MM-R1..R8 static marble screen: cabinet art, single shots, odds and equipped mascot. No Phaser.
+import { isSkinId, type SkinId } from '../../art/skins';
+import { fmtPercent, oddsSheetRows, pushState, toPct } from '../../flow/marbleView';
+import { marbleAsset } from '../../marble/marbleAssets';
+import { BUMPERS, CANVAS_SIZE, MARBLE_LAYOUT, PEG_POSITIONS, POCKET_RECTS, PUSH_CRADLE, WINDOW_OUTLINE } from '../../marble/marbleLayout';
+import { systemClock } from '../clock';
+import { createHeroStage } from '../heroStage';
+import { icon } from '../icons';
+import { mountMysticBackdrop } from '../mysticBackdrop';
+import { mysticButtonIcon, mysticPageTitleSvg } from '../mysticIcons';
+import { scrim, sheet } from '../overlays/overlayParts';
+import type { ScreenRender } from '../uiBridge';
+import { coinPill, el, roundIconBtn } from './screenParts';
+
+const { width: W, height: H } = CANVAS_SIZE;
+const MASCOT_WIDTH_FRACTION = 0.16;
+const MASCOT_CRADLE_GAP_FRACTION = 0.01;
+const MASCOT_PUSH_Y_FRACTION = 0.44;
+
+const place = (node: HTMLElement, x: number, y: number, w: number, h: number): HTMLElement => {
+  Object.assign(node.style, { left: toPct(x, W), top: toPct(y, H), width: toPct(w, W), height: toPct(h, H) });
+  return node;
+};
+
+const image = (asset: Parameters<typeof marbleAsset>[0], cls: string): HTMLImageElement =>
+  el('img', cls, { src: marbleAsset(asset), alt: '', draggable: 'false' });
+
+// MM-R2..R8 / MM-R13 show the saved shot immediately; physics replay and auto-fire belong to S3/S4.
+export const marbleScreen: ScreenRender = (root, ctx) => {
+  const { bridge } = ctx;
+  const { session, synth, t, balance } = bridge;
+  if (!balance) throw new Error('Marble screen requires balance');
+  const cfg = balance.ui.marble;
+  const clock = ctx.clock ?? systemClock;
+  let model = session.marbleModel();
+  let disposed = false;
+  let landingTimer: number | null = null;
+  let toastTimer: number | null = null;
+  let oddsBackdrop: HTMLElement | null = null;
+
+  const screen = el('div', 'd4-screen mm-screen d4-backdrop-pattern');
+  screen.style.setProperty('--mm-min-tap', `${cfg.minTapPx}px`);
+  screen.style.setProperty('--mm-canvas-width', String(W));
+  screen.style.setProperty('--mm-canvas-height', String(H));
+  const top = el('header', 'mm-top');
+  const back = roundIconBtn('back', 'marble-back', t('marble.back'), () => {
+    synth.play('uiTap');
+    bridge.goHome();
+  });
+  back.innerHTML = mysticButtonIcon('back');
+  const title = el('h1', 'mm-title d4-mystic-title-wrap');
+  title.innerHTML = mysticPageTitleSvg(t('marble.title'));
+  const titleSr = el('span', 'd4-sr-only', { 'data-qa': 'marble-title' });
+  titleSr.textContent = t('marble.title');
+  title.appendChild(titleSr);
+  const marbles = el('div', 'd4-chip mm-marbles', { 'data-qa': 'marble-marbles' });
+  const marbleCount = el('span', 'd4-num');
+  marbles.append(image('marble', 'mm-marble-icon'), marbleCount);
+  const coins = coinPill('marble-coins', model.coins);
+  const info = el('button', 'd4-icon-btn', {
+    type: 'button', 'data-qa': 'marble-info', 'aria-label': t('marble.odds.title'), 'aria-haspopup': 'dialog',
+  });
+  info.innerHTML = mysticButtonIcon('info');
+  const currencies = el('div', 'mm-currencies');
+  currencies.append(marbles, coins.el);
+  top.append(back, title, info, currencies);
+  // MM-R13 debug-only marble grant until MEC-009 pays marbles (S5).
+  if (ctx.debug) {
+    const grant = el('button', 'd4-btn d4-btn--gold d4-debug-pill', {
+      type: 'button', 'data-qa': 'marble-debug-marbles', 'aria-label': 'Add debug marbles',
+    });
+    grant.textContent = t('characters.debugCoins', { n: balance.marbleMachine.debugMarbles });
+    grant.addEventListener('click', () => {
+      session.debugAddMarbles();
+      synth.play('uiTap');
+      model = session.marbleModel();
+      updatePush();
+    });
+    currencies.appendChild(grant);
+  }
+
+  // MM-R3 each sibling is a cabinet-space layer, ordered from backdrop to controls.
+  const stage = el('div', 'mm-machine-stage');
+  const machine = el('div', 'mm-machine');
+  stage.appendChild(machine);
+  const backdrop = image('backdrop', 'mm-layer mm-backdrop');
+  backdrop.style.clipPath = `polygon(${WINDOW_OUTLINE.map(([x, y]) => `${toPct(x, W)} ${toPct(y, H)}`).join(',')})`;
+  machine.appendChild(backdrop);
+  const pegRadius = MARBLE_LAYOUT.pegs.radius;
+  for (const [x, y] of PEG_POSITIONS) {
+    machine.appendChild(place(image('peg', 'mm-layer mm-peg'), x - pegRadius, y - pegRadius, pegRadius * 2, pegRadius * 2));
+  }
+  for (const { center: [x, y], radius, kind } of BUMPERS) {
+    machine.appendChild(place(image(kind === 'mango' ? 'bumperMango' : 'bumperCoconut', 'mm-layer mm-bumper'),
+      x - radius, y - radius, radius * 2, radius * 2));
+  }
+  const pockets = POCKET_RECTS.map(({ x, y, w, h }, i) => {
+    const pocket = el('div', 'mm-layer mm-pocket', { 'data-qa': `marble-pocket-${i}`, 'aria-hidden': 'true' });
+    if (model.odds[i]?.kind === 'mystery') pocket.appendChild(image('capsule', 'mm-pocket-icon'));
+    else {
+      pocket.innerHTML = icon('coin');
+      pocket.classList.toggle('is-big', model.odds[i]?.amount === Math.max(...model.odds.map(row => row.amount)));
+    }
+    machine.appendChild(place(pocket, x, y, w, h));
+    return pocket;
+  });
+  machine.appendChild(image('frame', 'mm-layer mm-frame'));
+
+  const push = el('button', 'mm-layer mm-push', { type: 'button', 'data-qa': 'marble-push', 'aria-label': t('marble.push') });
+  const pushImage = image('push', 'mm-push-image');
+  const pushLabel = el('span', 'mm-push-label', { 'aria-hidden': 'true' });
+  pushLabel.textContent = t('marble.push');
+  push.append(pushImage, pushLabel);
+  const [pushX, pushY] = PUSH_CRADLE.center;
+  const [pushW, pushH] = PUSH_CRADLE.size;
+  const cradleLeft = pushX - pushW / 2;
+  machine.appendChild(place(push, cradleLeft, pushY - pushH / 2, pushW, pushH));
+
+  const slot = el('div', 'mm-layer mm-mascot', { 'data-qa': 'marble-mascot-slot' });
+  const mascotSize = W * MASCOT_WIDTH_FRACTION;
+  machine.appendChild(place(slot, cradleLeft - mascotSize - W * MASCOT_CRADLE_GAP_FRACTION,
+    pushY - mascotSize * MASCOT_PUSH_Y_FRACTION, mascotSize, mascotSize));
+  const skin: SkinId = isSkinId(model.equipped) ? model.equipped : 'snake';
+  const hero = createHeroStage(slot, { skin, mode: 'portrait', interactive: false, clock });
+
+  const result = el('p', 'mm-result', { 'data-qa': 'marble-result', role: 'status' });
+  const toast = el('div', 'mm-toast', { 'data-qa': 'marble-toast', role: 'status' });
+  const feedback = el('div', 'mm-feedback');
+  feedback.append(result, toast);
+  stage.appendChild(feedback);
+  screen.append(top, stage);
+  const disposeBackdrop = mountMysticBackdrop(screen);
+  root.appendChild(screen);
+  bridge.metaHero?.setSlot({ skin, readRect: () => slot.getBoundingClientRect() });
+
+  const updatePush = (pressed = false): void => {
+    const state = pushState(model, pressed);
+    push.dataset.state = state;
+    push.setAttribute('aria-disabled', String(state === 'disabled'));
+    pushImage.src = marbleAsset(state === 'pressed' ? 'pushPressed' : 'push');
+    marbleCount.textContent = String(model.marbles);
+    // MM-R4 an enabled PUSH invalidates the earlier no-marbles feedback.
+    if (state !== 'disabled') {
+      if (toastTimer !== null) clock.clearTimeout(toastTimer);
+      toastTimer = null;
+      toast.textContent = '';
+    }
+  };
+  updatePush();
+
+  const deny = (): void => {
+    if (toastTimer !== null) clock.clearTimeout(toastTimer);
+    toast.textContent = t('marble.noMarbles');
+    toastTimer = clock.setTimeout(() => {
+      toastTimer = null;
+      toast.textContent = '';
+    }, cfg.toastMs);
+    bridge.metaHero?.play('denied');
+    hero.react('denied');
+  };
+
+  push.addEventListener('pointerdown', () => updatePush(true));
+  for (const event of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) {
+    push.addEventListener(event, () => updatePush());
+  }
+  push.addEventListener('click', () => {
+    if (disposed || oddsBackdrop) return;
+    synth.play('uiTap');
+    model = session.marbleModel();
+    if (pushState(model, false) === 'disabled') {
+      updatePush();
+      deny();
+      return;
+    }
+    const shot = session.shoot();
+    model = session.marbleModel();
+    updatePush();
+    if (!shot.ok) { deny(); return; }
+    if (toastTimer !== null) clock.clearTimeout(toastTimer);
+    toastTimer = null;
+    toast.textContent = '';
+    if (landingTimer !== null) clock.clearTimeout(landingTimer);
+    for (const pocket of pockets) pocket.classList.remove('is-lit');
+    pockets[shot.slot]?.classList.add('is-lit');
+    landingTimer = clock.setTimeout(() => {
+      landingTimer = null;
+      for (const pocket of pockets) pocket.classList.remove('is-lit');
+    }, cfg.landingLightMs);
+    coins.set(model.coins, clock);
+    const reward = shot.reward;
+    result.textContent = reward.kind === 'skin'
+      ? t('marble.result.skin', { name: reward.skinId })
+      : t(reward.kind === 'duplicate' ? 'marble.result.duplicate' : 'marble.result.coins', { n: reward.amount });
+    bridge.metaHero?.play('celebrate');
+    hero.react('celebrate');
+  });
+
+  const closeOdds = (): void => {
+    oddsBackdrop?.remove();
+    oddsBackdrop = null;
+    info.focus();
+  };
+  info.addEventListener('click', () => {
+    if (disposed || oddsBackdrop) return;
+    synth.play('uiTap');
+    const m = session.marbleModel();
+    const overlay = scrim('is-frost');
+    overlay.classList.add('mm-odds');
+    const card = sheet('marble-odds-sheet');
+    card.classList.add('d4-mystic-sheet');
+    card.setAttribute('aria-label', t('marble.odds.title'));
+    const title = el('h2');
+    title.textContent = t('marble.odds.title');
+    card.appendChild(title);
+    for (const row of oddsSheetRows(m)) {
+      const line = el('div', 'mm-odds-row', { 'data-qa': `marble-odds-row-${row.slot}` });
+      const label = el('span');
+      label.textContent = row.kind === 'coins' ? t('marble.odds.coins', { n: row.amount }) : t('marble.odds.mystery');
+      const percent = el('span', 'd4-num');
+      percent.textContent = row.percent;
+      line.append(label, percent);
+      card.appendChild(line);
+    }
+    const rarity = el('p');
+    rarity.textContent = t('marble.odds.rarity', {
+      common: fmtPercent(m.rarityOdds.common).replace('%', ''), rare: fmtPercent(m.rarityOdds.rare).replace('%', ''),
+    });
+    const pity = el('p');
+    pity.textContent = t('marble.odds.pity', { n: m.pityLimit });
+    const close = el('button', 'd4-btn d4-btn--green', { type: 'button', 'data-qa': 'marble-odds-close' });
+    close.textContent = t('marble.odds.close');
+    close.addEventListener('click', () => { synth.play('uiTap'); closeOdds(); });
+    card.append(rarity, pity, close);
+    overlay.appendChild(card);
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeOdds(); });
+    overlay.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.stopPropagation(); closeOdds(); }
+      if (e.key === 'Tab') { e.preventDefault(); close.focus(); }
+    });
+    oddsBackdrop = overlay;
+    screen.appendChild(overlay);
+    close.focus();
+  });
+
+  return () => {
+    if (disposed) return;
+    disposed = true;
+    if (landingTimer !== null) clock.clearTimeout(landingTimer);
+    if (toastTimer !== null) clock.clearTimeout(toastTimer);
+    coins.cancel();
+    disposeBackdrop();
+    hero.destroy();
+    bridge.metaHero?.setSlot(null);
+    oddsBackdrop?.remove();
+    oddsBackdrop = null;
+    screen.remove();
+  };
+};

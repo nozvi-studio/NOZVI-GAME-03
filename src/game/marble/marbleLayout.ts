@@ -5,6 +5,7 @@
 export type LayoutPoint = readonly [x: number, y: number];
 export interface LayoutRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
 export const CANVAS_SIZE = { width: 1019, height: 1544 } as const;
+export const PUSH_CRADLE = { center: [506, 1393], size: [362, 198] } as const;
 export const WINDOW_BBOX: LayoutRect = { x: 168, y: 238, w: 660, h: 848 };
 // Offline Pillow + numpy: RGB/alpha >240; trace white boundary pixels, then closed-contour RDP 0.8 px.
 // 74 contour vertices, including the gate notch and rounded lower corners; clockwise in y-up.

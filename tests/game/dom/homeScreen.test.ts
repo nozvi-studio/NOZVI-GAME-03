@@ -23,13 +23,14 @@ function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoi
   const startRun = vi.fn();
   const goCharacters = vi.fn();
   const goSettings = vi.fn();
+  const goMarble = vi.fn();
   const onInstallSummarize = vi.fn();
   const clock = new FakeClock();
   const bridge: UiBridge = {
     session, synth, t,
     overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
     open: () => Symbol('x'), close: () => true, startRun, playAgain: vi.fn(),
-    goSettings, goCharacters, goLoadout: vi.fn(), goHome: vi.fn(),
+    goSettings, goCharacters, goLoadout: vi.fn(), goMarble, goHome: vi.fn(),
     openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(),
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
   };
@@ -39,11 +40,36 @@ function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoi
     onInstallSummarize,
   });
   const cleanup = screen(root, { bridge, debug: opts.debug === true, clock }) || (() => {});
-  return { root, startRun, goCharacters, goSettings, onInstallSummarize, clock, cleanup };
+  return { root, startRun, goCharacters, goSettings, goMarble, synth, onInstallSummarize, clock, cleanup };
 }
 
 describe('D4-P3-R2 Simplified Home DOM screen', () => {
   afterEach(() => setActiveSkin('snake'));
+
+  it('MM-R30 debug Home exposes the Marble button and navigates with tap feedback', () => {
+    const { root, goMarble, synth, cleanup } = mountHome({ debug: true });
+    try {
+      const button = root.querySelector<HTMLButtonElement>('[data-qa="home-marble"]');
+      expect(button).not.toBeNull();
+      expect(button?.getAttribute('aria-label')).toBe(t('home.marble'));
+      button!.click();
+      expect(synth.play).toHaveBeenCalledWith('uiTap');
+      expect(goMarble).toHaveBeenCalledTimes(1);
+    } finally {
+      cleanup();
+      root.remove();
+    }
+  });
+
+  it('MM-R30 Home hides the Marble button outside debug mode', () => {
+    const { root, cleanup } = mountHome({ debug: false });
+    try {
+      expect(root.querySelector('[data-qa="home-marble"]')).toBeNull();
+    } finally {
+      cleanup();
+      root.remove();
+    }
+  });
 
   it('D4-P3-R2 shows wordmark, equipped hero and PLAY only; no bubble, mango, status pill or removed controls', () => {
     setActiveSkin('capy');

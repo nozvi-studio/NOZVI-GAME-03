@@ -186,7 +186,7 @@ Starting values; they move to `config/balance.json` in P0 and are tuned there.
 | Energy | orb +15 · every 6 s · max 2 · life 8 s · bar max 100 | |
 | Skill costs | Slow-mo 40 · Tail Snip 30 · Shield 50 · Mango Rain 80 | §6.3 |
 | Checkpoints | reach L10/15/20/25/30 → start at L4/6/8/10/12 · carry 50% energy (max 50) · ramp over 5 mangoes | §6.4 |
-| Marbles | `floor(mangoes / 2) + 2 × levels cleared + 10 × biomes cleared + 30 (full clear)` | §8.1 |
+| Marbles | **Provisional (owner 2026-12-11):** mangoes eaten in the run × `marblesPerMango` (1). Target formula, to revisit when tuning: `floor(mangoes / 2) + 2 × levels cleared + 10 × biomes cleared + 30 (full clear)` | §8.1, DECISIONS 2026-12-11 |
 
 ## 8. Progression & meta [P4]
 All meta currency is earned by playing. **No real-money purchases** (owner decision, 2026-11-03).

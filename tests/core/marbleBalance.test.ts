@@ -24,3 +24,10 @@ describe('MEC-010 marbleMachine balance', () => {
     expect(() => loadBalance(j => { j.marbleMachine.rarityWeights = { common: 0, rare: 0 }; })).toThrow(/rarityWeights/);
   });
 });
+
+it('MM-R4 ui.marble has the S2 timings and hit size', () => {
+  const m = loadBalance().ui.marble;
+  expect(m.landingLightMs).toBeGreaterThan(0);
+  expect(m.toastMs).toBeGreaterThan(0);
+  expect(m.minTapPx).toBeGreaterThanOrEqual(44);
+});

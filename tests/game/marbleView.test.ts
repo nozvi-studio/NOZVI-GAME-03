@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { oddsSheetRows, pushState, fmtPercent, toPct } from '../../src/game/flow/marbleView';
+import { loadBalance } from '../support/balance';
+import { oddsTable, rarityOdds } from '../../src/meta';
+import type { MarbleModel } from '../../src/session';
+
+const model = (marbles: number): MarbleModel => {
+  const cfg = loadBalance().marbleMachine;
+  return { marbles, coins: 0, equipped: 'snake', odds: oddsTable(cfg), rarityOdds: rarityOdds(cfg), pityLimit: cfg.pityLimit };
+};
+
+describe('MM-R4 push state', () => {
+  it('MM-R4 disabled at 0 marbles, pressed while firing, otherwise idle', () => {
+    expect(pushState(model(0), false)).toBe('disabled');
+    expect(pushState(model(3), false)).toBe('idle');
+    expect(pushState(model(3), true)).toBe('pressed');
+    expect(pushState(model(0), true)).toBe('disabled');
+  });
+});
+
+describe('MM-R6 odds sheet rows follow the config', () => {
+  it('MM-R6 rows are GDD 30 / 17.5 / 5 / 17.5 / 30 and sum to 100', () => {
+    const rows = oddsSheetRows(model(1));
+    expect(rows.map(r => r.percent)).toEqual(['30%', '17.5%', '5%', '17.5%', '30%']);
+    expect(rows.map(r => r.kind)).toEqual(['coins', 'coins', 'mystery', 'coins', 'coins']);
+    expect(rows.map(r => r.amount)).toEqual([10, 25, 0, 25, 10]);
+  });
+  it('MM-R6 formats percentages without trailing zeros', () => {
+    expect(fmtPercent(30)).toBe('30%');
+    expect(fmtPercent(17.5)).toBe('17.5%');
+    expect(fmtPercent(73.68421)).toBe('73.7%');
+  });
+});
+
+describe('MM-R3 percent of canvas', () => {
+  it('MM-R3 toPct converts canvas px to a CSS percentage', () => {
+    expect(toPct(509.5, 1019)).toBe('50%');
+    expect(toPct(0, 1544)).toBe('0%');
+  });
+});

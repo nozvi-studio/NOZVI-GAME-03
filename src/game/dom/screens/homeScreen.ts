@@ -81,7 +81,15 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
       bridge.goSettings();
     });
     settingsBtn.innerHTML = mysticButtonIcon('settings');
-    topRight.append(charsBtn, settingsBtn);
+    topRight.appendChild(charsBtn);
+    // MM-R30 expose the Marble machine only through the debug Home entry.
+    if (debug) {
+      topRight.appendChild(roundIconBtn('star', 'home-marble', t('home.marble'), () => {
+        synth.play('uiTap');
+        bridge.goMarble();
+      }));
+    }
+    topRight.appendChild(settingsBtn);
     top.appendChild(topRight);
 
     // Wordmark (chunky rounded-stroke SVG matching main-menu.png)

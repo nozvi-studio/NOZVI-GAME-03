@@ -3,9 +3,18 @@ import type { SettingsToggle } from '../flow/settingsView';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export type MysticBtnIcon = 'crown' | 'settings' | 'back';
+export type MysticBtnIcon = 'crown' | 'settings' | 'back' | 'info';
 
 const BTN_ICONS: Record<MysticBtnIcon, string> = {
+  // MM-R6 aqua information glyph with the same chunky outline as Back.
+  info: [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="26" height="26" class="d4-mystic-btn-svg" aria-hidden="true">',
+    '<defs><linearGradient id="mb-info-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5CEAE2"/><stop offset="100%" stop-color="#199696"/></linearGradient></defs>',
+    '<g fill="url(#mb-info-g)" stroke="#093E43" stroke-width="2.4" stroke-linejoin="round">',
+    '<circle cx="16" cy="7" r="3.2"/>',
+    '<path d="M12 13h6v10h2v4H12v-4h2v-6h-2Z"/>',
+    '</g></svg>',
+  ].join(''),
   // Plump glossy royal crown with warm gold-teal accents & specular shine
   crown: [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" class="d4-mystic-btn-svg" aria-hidden="true">',

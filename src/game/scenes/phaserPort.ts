@@ -9,6 +9,7 @@ import { createUiBridge } from '../dom/bridge';
 import { charactersScreen } from '../dom/screens/charactersScreen';
 import { createHomeScreen } from '../dom/screens/homeScreen';
 import { loadoutScreen } from '../dom/screens/loadoutScreen';
+import { marbleScreen } from '../dom/screens/marbleScreen';
 import { resultsScreen } from '../dom/screens/resultsScreen';
 import { settingsScreen } from '../dom/screens/settingsScreen';
 import type { MetaHeroAnim, MetaHeroPort, MetaHeroSlot, PhaserPort, UiBridge } from '../dom/uiBridge';
@@ -112,6 +113,7 @@ export function bridgeOf(scene: { registry: { get(k: string): unknown; set?(k: s
       results: resultsScreen,
       settings: settingsScreen,
       loadout: loadoutScreen,
+      marble: marbleScreen,
     },
     activeSkin,
     debug,

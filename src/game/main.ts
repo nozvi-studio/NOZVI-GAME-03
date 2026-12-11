@@ -3,6 +3,7 @@ import './dom/styles/tokens.css';
 import './dom/styles/components.css';
 import './dom/styles/motion.css';
 import './dom/styles/screens.css';
+import './dom/styles/marble.css';
 import './dom/styles/overlays.css';
 import './dom/styles/mystic.css';
 import { installAudioUnlock } from './audio/synth';
@@ -16,6 +17,7 @@ import { GameScene } from './scenes/GameScene';
 import { HomeScene } from './scenes/HomeScene';
 import { HudScene } from './scenes/HudScene';
 import { LoadoutScene } from './scenes/LoadoutScene';
+import { MarbleScene } from './scenes/MarbleScene';
 import { META_BG_FAILED_EVENT, META_BG_KEY, META_BG_READY_EVENT, MetaBgScene } from './scenes/MetaBgScene';
 import { ResultsScene } from './scenes/ResultsScene';
 import { SettingsScene } from './scenes/SettingsScene';
@@ -49,7 +51,7 @@ new Phaser.Game({
   backgroundColor: TOKENS.d4.bg,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   plugins: { scene: [{ key: 'RigbyPlugin', plugin: RigbyPlugin, mapping: 'rigby' }] },
-  scene: [BootScene, MetaBgScene, HomeScene, LoadoutScene, GameScene, HudScene, ResultsScene, SettingsScene, CharactersScene, ArtPreviewScene],
+  scene: [BootScene, MetaBgScene, HomeScene, LoadoutScene, GameScene, HudScene, ResultsScene, SettingsScene, CharactersScene, MarbleScene, ArtPreviewScene],
   input: { activePointers: 2 },
   render: { antialias: true },
   // MEC-003-R21 ?debug=1 only: QA handle for headless drivers (tools/qa/shot.mjs `eval:`), e.g. __game.registry.get('session').debugSkipTo(8).

@@ -43,7 +43,7 @@ function makeBridge(metaHero: MetaHeroPort) {
     playAgain: vi.fn(),
     goSettings: vi.fn(),
     goCharacters: vi.fn(),
-    goLoadout: vi.fn(),
+    goLoadout: vi.fn(), goMarble: vi.fn(),
     goHome: vi.fn(),
     openSettingsOverlay: vi.fn(),
     syncReducedMotion: vi.fn(),
