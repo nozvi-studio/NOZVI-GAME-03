@@ -45,7 +45,7 @@ A tall, simple reward screen: press PUSH, a marble leaves the spring plunger, ri
 Every slice ends with a **review gate** (owner 2026-12-11): agy visual QA (screenshots at 540x960 and 540x1200; from S3 on also a capture of the motion), fixes, then the owner looks as an end user, then merge.
 1. **S1** MM-R10..R15 + save migration (pure, TDD, public odds table tested against config; 100k-roll distribution test).
 2. **S2** (built 2026-12-11, polished after the first owner look) static screen: layers, top row, PUSH states, odds sheet, mascot, navigation; shot resolves with a placeholder landing. Debug-only entry and a debug marble grant.
-3. **S3** art step first (launch lane, plunger, clearer small/big coin pockets; mushroom pegs accepted), then replay: lane launch, trajectory replay, bumper hits, sounds, re-measured sim. Motion may borrow from the snake rig.
+3. **S3** art step first (launch lane, plunger, clearer small/big coin pockets; mushroom pegs accepted), then replay: lane launch, trajectory replay, bumper hits, sounds, re-measured sim. Motion may borrow from the snake rig. Carry-over fix (owner 2026-12-11): the result / toast pills ("No marbles - play a run") are off-centre since the mascot band pushed them left; re-centre them under the cabinet without overlapping the mascot.
 4. **S4** result reveal (capsule, rarity), auto-fire, Reduce Motion, Redmi 12 FPS gate.
 5. **S5** MEC-009 payout: marbles = mangoes eaten in the run × `marblesPerMango` (provisional, DECISIONS 2026-12-11), Results count-up and "Marble machine" button, Home entry after the first run (staged unlock); the debug-only entry is removed.
 
