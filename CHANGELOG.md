@@ -2,6 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(marble): owner follow-up - mascot larger at the bottom-right of the band under the cabinet, covering the backdrop sparkle, live Rigby2D rig shown (never under the cabinet; result / toast pills kept left of it); the last marble and empty taps play the rig's denied head shake instead of the grey hurt face (MM-R5).
+- feat(marble): mascot moved to the right of PUSH and enlarged; reacts with the existing rig set - celebrate on Mystery, poke on coins and on a marble grant, hurt when the last marble is spent (stays sad, an empty tap only shakes it), denied on an empty tap; smaller hop and a ground shadow on the deck after agy QA (MM-R5, owner 2026-12-11).
 - docs(marble): owner 2026-12-11 - Mystery fallback = duplicate coins (option A), provisional payout marbles = mangoes eaten, agy-then-owner review gate per slice, S3 art step, new slice S5 (MEC-009 payout and entry).
 - fix(marble): S2 agy visual QA fixes - readable odds sheet (dark text, full-screen scrim no longer collapses the cabinet), glowing winning pocket, distinct 10 / 25 coin pockets, stale "No marbles" toast cleared on grant, mascot clear of the deck knob, result pill under the machine, mystic `i` icon and display-font PUSH label (MM-R4, R6, R7).
 - fix(marble): S2 screen polish after owner review - Mystic Aqua Marsh backdrop, mystic top bar (back, title, odds `i`, marble and coin pills), visible pocket icons, equipped-skin mascot beside PUSH, dimmed / pulsing PUSH states, result and toast pills, machine fits 540x960..1200 without scrolling (MM-R1..R7).

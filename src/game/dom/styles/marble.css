@@ -47,7 +47,10 @@
   place-items: center;
   align-content: center;
   gap: 10px;
-  --mm-feedback-height: 68px;
+  position: relative;
+  /* MM-R5 the band under the cabinet is as tall as the mascot, so the live rig is never covered. */
+  --mm-mascot-size: 30cqw;
+  --mm-feedback-height: max(68px, var(--mm-mascot-size));
   container-type: size;
 }
 
@@ -131,11 +134,20 @@
 .mm-push[aria-disabled="true"] { filter: saturate(.45) brightness(.82) drop-shadow(0 2px 2px var(--mystic-gold-outline)); }
 .mm-push[data-state="idle"] .mm-push-image { animation: mm-push-pulse 2400ms ease-in-out infinite; }
 .mm-push:focus-visible { outline: 3px solid var(--ui-outline-dark); outline-offset: 3px; border-radius: var(--radius-pill); }
-.mm-mascot { display: grid; place-items: center; pointer-events: none; }
+/* MM-R5 (owner 2026-12-11): a big mascot at the bottom-right of the band under the cabinet, over the
+ * backdrop sparkle. The live rig shows through as on Home; the portrait is the fallback. */
+.mm-machine-stage > .mm-mascot {
+  position: absolute;
+  right: -3cqw;
+  bottom: 0;
+  width: var(--mm-mascot-size);
+  aspect-ratio: 1;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
 .mm-mascot .d4-hero { width: 100%; }
-
-/* MM-R5: the opaque deck covers the live canvas hero, so retain its DOM portrait here. */
-#ui-root.d4-live-bg .mm-screen .mm-mascot .d4-hero--portrait[data-qa] .d4-hero-img { opacity: 1; }
 
 @keyframes mm-push-pulse {
   0%, 100% { transform: scale(1); }
@@ -150,6 +162,8 @@
 }
 
 .mm-feedback { height: var(--mm-feedback-height); display: grid; align-content: start; justify-items: center; gap: var(--sp-1); }
+/* MM-R5 keep the result / toast pills clear of the bottom-right mascot. */
+.mm-feedback { justify-self: stretch; box-sizing: border-box; padding-right: var(--mm-mascot-size); }
 .mm-result, .mm-toast {
   max-width: 100%;
   margin: 0;

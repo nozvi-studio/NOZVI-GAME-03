@@ -1,5 +1,5 @@
 // MM-R4 / MM-R6 / MM-R3 marble screen view model. Pure: no Phaser, no DOM.
-import type { MarbleSlotKind } from '../../meta';
+import type { MarbleSlotKind, ShotReward } from '../../meta';
 import type { MarbleModel } from '../../session';
 
 export type PushState = 'idle' | 'pressed' | 'disabled';
@@ -21,3 +21,11 @@ export const oddsSheetRows = (m: MarbleModel): OddsSheetRow[] =>
 
 // MM-R3 canvas px -> CSS percent so layers scale with the machine width.
 export const toPct = (v: number, total: number): string => `${Number((v / total * 100).toFixed(3))}%`;
+
+export type MascotReaction = 'poke' | 'celebrate' | 'denied';
+
+// MM-R5 (owner 2026-12-11) Mystery celebrates; a coin slot pokes, or shakes the head (denied) when it spent the last marble.
+export function shotReaction(reward: ShotReward, marblesLeft: number): MascotReaction {
+  if (reward.kind !== 'coins') return 'celebrate';
+  return marblesLeft < 1 ? 'denied' : 'poke';
+}
