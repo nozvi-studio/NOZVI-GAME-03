@@ -42,10 +42,12 @@ A tall, simple reward screen: press PUSH, a marble leaves the spring plunger, ri
 - Assets: `public/marble/` from `docs/design/marble-machine/v1/cut/` (frame-top, backdrop, plunger, push button, lane-v2, sprites chosen by the owner: agy sprite sheet except the cabinet frame, which is Codex's).
 
 ## 6. Slices (each ends with tests; device gate before merge of S3)
+Every slice ends with a **review gate** (owner 2026-12-11): agy visual QA (screenshots at 540x960 and 540x1200; from S3 on also a capture of the motion), fixes, then the owner looks as an end user, then merge.
 1. **S1** MM-R10..R15 + save migration (pure, TDD, public odds table tested against config; 100k-roll distribution test).
-2. **S2** (built 2026-12-11, awaiting owner look) static screen: layers, top row, PUSH states, odds sheet, mascot, navigation; shot resolves with a placeholder landing.
-3. **S3** replay: lane launch, trajectory replay, bumper hits, sounds, re-measured sim.
+2. **S2** (built 2026-12-11, polished after the first owner look) static screen: layers, top row, PUSH states, odds sheet, mascot, navigation; shot resolves with a placeholder landing. Debug-only entry and a debug marble grant.
+3. **S3** art step first (launch lane, plunger, clearer small/big coin pockets; mushroom pegs accepted), then replay: lane launch, trajectory replay, bumper hits, sounds, re-measured sim. Motion may borrow from the snake rig.
 4. **S4** result reveal (capsule, rarity), auto-fire, Reduce Motion, Redmi 12 FPS gate.
+5. **S5** MEC-009 payout: marbles = mangoes eaten in the run × `marblesPerMango` (provisional, DECISIONS 2026-12-11), Results count-up and "Marble machine" button, Home entry after the first run (staged unlock); the debug-only entry is removed.
 
 ## 7. Tests
 - Pure: `rollShot` odds, pity, rarity, no-skin-left (once decided), save migration, odds sheet sync with config.
@@ -56,5 +58,6 @@ A tall, simple reward screen: press PUSH, a marble leaves the spring plunger, ri
 ## 8. Open questions (owner)
 1. (Decided 2026-12-11) Duplicate coins Common 25 / Rare 100 / Epic 200; Epic rarity deferred until the first Epic skin (DECISIONS 2026-12-11).
 2. WHEEL slot: parking lot.
+3. (Decided 2026-12-11, option A) Mystery when every skin of the rolled rarity is owned: duplicate coins, no reroll.
 
 Decided by the owner 2026-12-10: hold-to-fire is kept (MM-R4); the mascot sits beside PUSH and is the skin equipped on the Home screen (MM-R5).

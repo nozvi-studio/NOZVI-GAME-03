@@ -845,3 +845,10 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Slot odds:** GDD §8.2 (10 coins 30% x2, 25 coins 17.5% x2, Mystery 5%); mockup odds are not used.
 - **Epic:** Epic skins will come later. Until then Rare is the top tier, so the Mystery rarity roll stays Common 70 / Rare 25; when the first Epic skin ships, add `epic: 5` to `rarityWeights` and `epic: 200` to `duplicateCoins` (needs the `balance.ts` schema and `marbleMachine.ts` types extended).
 - **Duplicate coins (owner):** Common 25, Rare 100, Epic 200. Supersedes the GDD's old 60 / 150 / 400; GDD §8.2 updated.
+
+## 2026-12-11 - Marble machine: review gates, marble payout, Mystery fallback (owner)
+- **Mystery fallback (owner, option A):** when every skin of the rolled rarity is owned, the Mystery win pays the duplicate coins (Common 25, Rare 100). No reroll to another rarity, so the published rarity odds stay exact. Confirms the S1 rule; closes the open item of 2026-12-10.
+- **Marble payout (owner, provisional):** marbles earned at the end of every run (death or win) = mangoes eaten in that run (the Results EATEN stat: golden and Mango Rain mangoes count 1 each; a checkpoint start counts only this run). Ratio in config (`marblesPerMango`, 1). Replaces the GDD §7 formula until the economy is tuned; the full-clear bonus is deferred with it.
+- **Review gates (owner):** each marble slice ends with an agy visual QA pass (screenshots at 540x960 and 540x1200, plus a capture of the motion from S3 on), then the owner looks as an end user, then merge. The owner is not the first reviewer.
+- **Art:** mushroom-like pegs are accepted. Remaining art before S3: launch lane, plunger, and a clearer small/big coin pocket. New motion may borrow from the snake rig.
+- **Scope:** S5 added: MEC-009 marble payout on Results (count-up) plus the Results / Home entry after the first run; until S5 the screen is reachable only with `?debug=1`.

@@ -19,7 +19,7 @@
 
 ## Blockers / open decisions
 - **Device gate for slice 2** needs the Redmi 12 on USB (adb: `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`).
-- **P4b:** Mystery fallback when all skins of the rolled rarity are owned remains open (DECISIONS 2026-12-10). WHEEL remains outside P4b scope.
+- **P4b:** WHEEL remains outside P4b scope. Mystery fallback decided 2026-12-11 (duplicate coins, option A).
 - **Batched owner questions:** provisional strings (P3, MEC-019, MEC-011), Shield normal-hit invulnerability.
 
 ## Known issues / tech debt

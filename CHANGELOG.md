@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(marble): owner 2026-12-11 - Mystery fallback = duplicate coins (option A), provisional payout marbles = mangoes eaten, agy-then-owner review gate per slice, S3 art step, new slice S5 (MEC-009 payout and entry).
 - fix(marble): S2 screen polish after owner review - Mystic Aqua Marsh backdrop, mystic top bar (back, title, odds `i`, marble and coin pills), visible pocket icons, equipped-skin mascot beside PUSH, dimmed / pulsing PUSH states, result and toast pills, machine fits 540x960..1200 without scrolling (MM-R1..R7).
 - feat(marble): S2 static Marble screen (cabinet layers, top row, PUSH states, odds sheet from config, mascot slot, one placeholder shot through `session.shoot()`), `ui.marble` balance keys, art in `public/marble/`, debug-only Home entry (`?debug=1`) until MEC-009 (MM-R1..R8, R30).
 - docs(marble): owner 2026-12-11 - duplicate coins Common 25 / Rare 100 / Epic 200 (GDD §8.2 updated), Epic rarity deferred until the first Epic skin, slot odds stay GDD.
