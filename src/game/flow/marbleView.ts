@@ -1,0 +1,23 @@
+// MM-R4 / MM-R6 / MM-R3 marble screen view model. Pure: no Phaser, no DOM.
+import type { MarbleSlotKind } from '../../meta';
+import type { MarbleModel } from '../../session';
+
+export type PushState = 'idle' | 'pressed' | 'disabled';
+export interface OddsSheetRow { slot: number; kind: MarbleSlotKind; amount: number; percent: string }
+
+const PERCENT_DECIMALS = 1;
+
+// MM-R4 the button is disabled with no marbles, pressed while a shot is being fired.
+export function pushState(m: MarbleModel, firing: boolean): PushState {
+  if (m.marbles < 1) return 'disabled';
+  return firing ? 'pressed' : 'idle';
+}
+
+export const fmtPercent = (p: number): string => `${Number(p.toFixed(PERCENT_DECIMALS))}%`;
+
+// MM-R6 rows come from the session's odds table (derived from the same config the roll uses).
+export const oddsSheetRows = (m: MarbleModel): OddsSheetRow[] =>
+  m.odds.map(o => ({ slot: o.slot, kind: o.kind, amount: o.amount, percent: fmtPercent(o.percent) }));
+
+// MM-R3 canvas px -> CSS percent so layers scale with the machine width.
+export const toPct = (v: number, total: number): string => `${Number((v / total * 100).toFixed(3))}%`;
