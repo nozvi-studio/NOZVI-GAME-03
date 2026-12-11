@@ -5,7 +5,7 @@ import { fmtPercent, marbleTransform, oddsSheetRows, pushState, shotReaction, to
 import { marbleAsset } from '../../marble/marbleAssets';
 import {
   BUMPERS, CANVAS_SIZE, LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PEG_POSITIONS, PLUNGER, POCKET_RECTS,
-  POCKET_TOP_Y, PUSH_CRADLE, WINDOW_OUTLINE,
+  POCKET_REST_MARGIN, POCKET_TOP_Y, PUSH_CRADLE, WINDOW_OUTLINE,
 } from '../../marble/marbleLayout';
 import { simulateShot, type PrizeSlot, type ShotResult } from '../../marble/marbleSim';
 import { hitsBetween, replayAt, replayDuration, type ReplayFrame, type ReplayGeometry, type ReplayTiming } from '../../marble/replayModel';
@@ -94,6 +94,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const backdrop = image('backdrop', 'mm-layer mm-backdrop');
   backdrop.style.clipPath = `polygon(${WINDOW_OUTLINE.map(([x, y]) => `${toPct(x, W)} ${toPct(y, H)}`).join(',')})`;
   machine.appendChild(backdrop);
+  machine.classList.add('is-loading');
   const pegRadius = MARBLE_LAYOUT.pegs.radius;
   const pegImgs: HTMLImageElement[] = PEG_POSITIONS.map(([x, y]) => {
     const peg = image('peg', 'mm-layer mm-peg');
@@ -118,7 +119,8 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     machine.appendChild(place(pocket, x, y, w, h));
     return pocket;
   });
-  machine.appendChild(image('frame', 'mm-layer mm-frame'));
+  const frameImg = image('frame', 'mm-layer mm-frame');
+  machine.appendChild(frameImg);
   // MM-R3 / MM-R22 plunger spring and knob above the frame, in the spring bay right of the 5th pocket.
   const spring = image('plungerSpring', 'mm-layer mm-plunger');
   spring.dataset.qa = 'marble-plunger-spring';
@@ -179,6 +181,20 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   // the cabinet (never under it); the portrait is the fallback when the rig is not live.
   bridge.metaHero?.setSlot({ skin, readRect: () => slot.getBoundingClientRect() });
 
+  // MM-R3 keep the machine hidden until the big frame and backdrop are decoded, so it does not pop in; a timer bounds the wait.
+  let artTimer: number | null = null;
+  const showMachine = (): void => {
+    if (artTimer !== null) clock.clearTimeout(artTimer);
+    artTimer = null;
+    machine.classList.remove('is-loading');
+  };
+  const artReady = (): void => {
+    if ([backdrop, frameImg].every(img => img.complete && img.naturalWidth > 0)) showMachine();
+  };
+  for (const img of [backdrop, frameImg]) for (const ev of ['load', 'error']) img.addEventListener(ev, artReady);
+  artTimer = clock.setTimeout(showMachine, cfg.artWaitMs);
+  artReady();
+
   const updatePush = (pressed = false): void => {
     // MM-R25 while a marble is in flight PUSH reads as pressed and disabled (no idle pulse).
     const state = flight ? 'pressed' : pushState(model, pressed);
@@ -211,9 +227,11 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   }
   const timing: ReplayTiming = {
     springMs: cfg.springMs, laneStartMs: cfg.laneStartMs, laneRunMs: cfg.laneRunMs,
-    hitFlashMs: cfg.hitFlashMs, timestepMs: MARBLE_LAYOUT.simulation.timestepMs,
+    hitFlashMs: cfg.hitFlashMs, timestepMs: MARBLE_LAYOUT.simulation.timestepMs, settleMs: cfg.settleMs,
   };
-  const geo: ReplayGeometry = { lane: LANE_CENTRELINE, laneHiddenFrom: LANE_HIDDEN_FROM, pocketTopY: POCKET_TOP_Y, pressDip: PLUNGER.pressDip };
+  const geo: ReplayGeometry = { lane: LANE_CENTRELINE, laneHiddenFrom: LANE_HIDDEN_FROM, pocketTopY: POCKET_TOP_Y, pressDip: PLUNGER.pressDip,
+    pockets: POCKET_RECTS, pocketRestMargin: POCKET_REST_MARGIN, marbleRadius: MARBLE_RADIUS,
+  };
 
   // MM-R21 / MM-R22 draw one replay frame: marble transform and layer, plunger, lit bumpers and pegs.
   const applyFrame = (f: ReplayFrame): void => {
@@ -249,7 +267,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     coins.set(model.coins, clock);
     const reward = shot.reward;
     result.textContent = reward.kind === 'skin'
-      ? t('marble.result.skin', { name: reward.skinId })
+      ? t('marble.result.skin', { name: t(`skin.${reward.skinId}.name`) })
       : t(reward.kind === 'duplicate' ? 'marble.result.duplicate' : 'marble.result.coins', { n: reward.amount });
     react(shotReaction(reward, model.marbles));
   };
@@ -267,7 +285,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     }
     f.prev = elapsed;
     applyFrame(replayAt(f.sim, timing, geo, elapsed));
-    if (elapsed >= replayDuration(f.sim, timing)) land(f.shot);
+    if (elapsed >= replayDuration(f.sim, timing, geo)) land(f.shot);
     else f.raf = clock.raf(tick);
   };
 
@@ -280,7 +298,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       flight.raf = null;
     } else {
       // MM-R26 the finish snaps to the final frame on purpose, without hit sounds.
-      applyFrame(replayAt(flight.sim, timing, geo, replayDuration(flight.sim, timing)));
+      applyFrame(replayAt(flight.sim, timing, geo, replayDuration(flight.sim, timing, geo)));
       land(flight.shot);
     }
   };
@@ -369,6 +387,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   return () => {
     if (disposed) return;
     disposed = true;
+    if (artTimer !== null) clock.clearTimeout(artTimer);
     doc.removeEventListener('visibilitychange', onVisibility);
     if (flight?.raf != null) clock.cancelRaf(flight.raf);
     flight = null;

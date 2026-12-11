@@ -1,10 +1,11 @@
 // MM-R21 / MM-R22 pure replay: time -> marble position, layer and hit flashes. No DOM, no physics.
-import type { LayoutPoint } from './marbleLayout';
+import type { LayoutPoint, LayoutRect } from './marbleLayout';
 import type { Hit, ShotResult } from './marbleSim';
 
 export type Point = { x: number; y: number };
-export interface ReplayTiming { springMs: number; laneStartMs: number; laneRunMs: number; hitFlashMs: number; timestepMs: number }
-export interface ReplayGeometry { lane: readonly LayoutPoint[]; laneHiddenFrom: number; pocketTopY: number; pressDip: number }
+export interface ReplayTiming { springMs: number; laneStartMs: number; laneRunMs: number; hitFlashMs: number; timestepMs: number; settleMs: number }
+export interface ReplayGeometry { lane: readonly LayoutPoint[]; laneHiddenFrom: number; pocketTopY: number; pressDip: number;
+  pockets: readonly LayoutRect[]; pocketRestMargin: number; marbleRadius: number }
 export type ReplayPhase = 'press' | 'lane' | 'board' | 'landed';
 export interface ReplayFrame {
   phase: ReplayPhase; marble: Point; aboveFrame: boolean; springCompressed: boolean; litBumpers: number[]; litPegs: number[];
@@ -65,12 +66,18 @@ export function marbleAboveFrame(marbleY: number, pocketTopY: number): boolean {
 const boardStart = (t: ReplayTiming): number => t.laneStartMs + t.laneRunMs;
 
 // MM-R21 total replay length in ms.
-export function replayDuration(shot: Pick<ShotResult, 'frames'>, timing: ReplayTiming): number {
-  return boardStart(timing) + Math.max(0, shot.frames.length - 1) * timing.timestepMs;
+type Settling = { landedSlot?: number | null };
+const settles = (shot: Settling, geo: Pick<ReplayGeometry, 'pockets'>): boolean =>
+  shot.landedSlot != null && shot.landedSlot >= 0 && shot.landedSlot < geo.pockets.length;
+
+// MM-R21 total replay length in ms; a landed shot adds the settle into its pocket.
+export function replayDuration(shot: Pick<ShotResult, 'frames'> & Settling, timing: ReplayTiming, geo: Pick<ReplayGeometry, 'pockets'>): number {
+  const settle = settles(shot, geo) ? timing.settleMs : 0;
+  return boardStart(timing) + Math.max(0, shot.frames.length - 1) * timing.timestepMs + settle;
 }
 
 // MM-R21 / MM-R22 the whole picture at elapsedMs since the press.
-export function replayAt(shot: Pick<ShotResult, 'frames' | 'hits'>, timing: ReplayTiming, geo: ReplayGeometry, elapsedMs: number): ReplayFrame {
+export function replayAt(shot: Pick<ShotResult, 'frames' | 'hits'> & Settling, timing: ReplayTiming, geo: ReplayGeometry, elapsedMs: number): ReplayFrame {
   const none = { litBumpers: [] as number[], litPegs: [] as number[] };
   const [x0, y0] = geo.lane[0];
   if (elapsedMs < timing.laneStartMs) {
@@ -92,10 +99,23 @@ export function replayAt(shot: Pick<ShotResult, 'frames' | 'hits'>, timing: Repl
     const [lx, ly] = geo.lane[geo.lane.length - 1];
     return { phase: 'landed', marble: { x: lx, y: ly }, aboveFrame: false, springCompressed: false, ...none };
   }
+  let marble = f.position;
+  let phase: ReplayPhase = f.done ? 'landed' : 'board';
+  let aboveFrame = marbleAboveFrame(f.position.y, geo.pocketTopY);
+  if (f.done && settles(shot, geo) && timing.settleMs > 0) {
+    // MM-R21 quadratic ease-out from the last sim frame to the pocket floor; the reward waits for the end.
+    const pocket = geo.pockets[shot.landedSlot as number];
+    const t = Math.min(1, (boardMs - (shot.frames.length - 1) * timing.timestepMs) / timing.settleMs);
+    const ease = 1 - (1 - t) ** 2;
+    const rest = { x: pocket.x + pocket.w / 2, y: pocket.y + pocket.h - geo.marbleRadius - geo.pocketRestMargin };
+    marble = { x: f.position.x + (rest.x - f.position.x) * ease, y: f.position.y + (rest.y - f.position.y) * ease };
+    phase = t >= 1 ? 'landed' : 'board';
+    aboveFrame = true;
+  }
   return {
-    phase: f.done ? 'landed' : 'board',
-    marble: f.position,
-    aboveFrame: marbleAboveFrame(f.position.y, geo.pocketTopY),
+    phase,
+    marble,
+    aboveFrame,
     springCompressed: false,
     litBumpers: recentHits(shot.hits, 'bumper', boardMs, timing.timestepMs, timing.hitFlashMs).map(h => h.id),
     litPegs: recentHits(shot.hits, 'peg', boardMs, timing.timestepMs, timing.hitFlashMs).map(h => h.id),

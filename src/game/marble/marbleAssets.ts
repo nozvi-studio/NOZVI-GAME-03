@@ -10,3 +10,13 @@ export const MARBLE_ASSETS = {
 
 export const marbleAsset = (name: keyof typeof MARBLE_ASSETS): string =>
   `${import.meta.env?.BASE_URL ?? '/'}marble/${MARBLE_ASSETS[name]}`;
+
+let preloaded = false;
+// MM-R3 warm the browser cache once so the big frame / backdrop do not pop in on the first open.
+export function preloadMarbleAssets(): void {
+  if (preloaded) return;
+  preloaded = true;
+  try {
+    for (const name of Object.keys(MARBLE_ASSETS) as (keyof typeof MARBLE_ASSETS)[]) new Image().src = marbleAsset(name);
+  } catch { /* preload is best effort */ }
+}

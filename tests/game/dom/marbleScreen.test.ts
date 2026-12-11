@@ -8,6 +8,7 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
+import { POCKET_RECTS } from '../../../src/game/marble/marbleLayout';
 import { replayDuration } from '../../../src/game/marble/replayModel';
 
 vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
@@ -20,7 +21,7 @@ const fakeShot = (slot: number, ok = true) => ({
   hits: [{ frame: 2, kind: 'bumper' as const, id: 0 }, { frame: 3, kind: 'peg' as const, id: 4 }, { frame: 3, kind: 'peg' as const, id: 5 }],
 });
 beforeEach(() => { vi.mocked(simulateShot).mockImplementation((slot) => fakeShot(slot)); });
-const LAND_MS = 1000; // replay of fakeShot lasts about 950 ms; the landing light (900 ms) is still on after it
+const LAND_MS = 1200; // replay of fakeShot lasts about 1130 ms (incl. settle); the landing light (900 ms) is still on after it
 
 const cleanups: (() => void)[] = [];
 afterEach(() => {
@@ -180,8 +181,8 @@ describe('MM-R4 / MM-R6 lifecycle', () => {
     const m = balance.ui.marble;
     // A long light makes the first shot's timer fire after the second landing (the replay is longer than the stock 900 ms light).
     m.landingLightMs = 3000;
-    const timing = { springMs: m.springMs, laneStartMs: m.laneStartMs, laneRunMs: m.laneRunMs, hitFlashMs: m.hitFlashMs, timestepMs: 1000 / 60 };
-    const replayMs = replayDuration(fakeShot(0), timing) + 16; // real replay length plus one frame step
+    const timing = { springMs: m.springMs, laneStartMs: m.laneStartMs, laneRunMs: m.laneRunMs, hitFlashMs: m.hitFlashMs, timestepMs: 1000 / 60, settleMs: m.settleMs };
+    const replayMs = replayDuration(fakeShot(0), timing, { pockets: POCKET_RECTS }) + 16; // real replay length plus one frame step
     const shoot = vi.spyOn(session, 'shoot');
     const lit = () => [...root.querySelectorAll('.mm-pocket')].flatMap((p, i) => (p.classList.contains('is-lit') ? [i] : []));
     q(root, 'marble-push')?.click();
@@ -271,6 +272,29 @@ describe('MM-R7 / MM-R22 art step', () => {
     expect(spring?.src).toMatch(/plunger-spring\.png$/);
     const frame = root.querySelector('.mm-frame');
     expect(frame?.compareDocumentPosition(knob!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});
+
+describe('MM-R3 art loading and result text', () => {
+  it('MM-R3 the machine stays hidden while the art loads and shows after artWaitMs; PUSH works meanwhile', () => {
+    const { root, clock, balance } = mount({ marbles: 1 });
+    const machine = root.querySelector('.mm-machine')!;
+    expect(machine.classList.contains('is-loading')).toBe(true);
+    q(root, 'marble-push')?.click(); // PUSH stays clickable while loading (visibility only)
+    clock.advance(balance.ui.marble.artWaitMs);
+    expect(machine.classList.contains('is-loading')).toBe(false);
+  });
+  it('MM-R8 a Mystery result shows the skin display name, not its id', () => {
+    const { root, session, clock } = mount({ marbles: 1 });
+    const real = session.shoot.bind(session);
+    vi.spyOn(session, 'shoot').mockImplementationOnce(() => {
+      const r = real();
+      return r.ok ? { ...r, reward: { kind: 'skin', skinId: 'ginger', rarity: 'common' } } : r;
+    });
+    q(root, 'marble-push')?.click();
+    clock.advance(LAND_MS);
+    expect(q(root, 'marble-result')?.textContent).toContain(t('skin.ginger.name'));
+    expect(q(root, 'marble-result')?.textContent).not.toContain('ginger');
   });
 });
 

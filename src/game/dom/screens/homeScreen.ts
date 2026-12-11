@@ -1,5 +1,6 @@
 // D4-P3-R2 simplified Home DOM screen: PLAY only (owner ruling 2026-11-23). Pure: no Phaser.
 import { activeSkin } from '../../art/skins';
+import { preloadMarbleAssets } from '../../marble/marbleAssets';
 import { debugStartLevel } from '../../flow/debugFlag';
 import { canAffordUnowned, homeView } from '../../flow/homeModel';
 import { isReducedMotion, staggerEnter } from '../animate';
@@ -84,6 +85,7 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     topRight.appendChild(charsBtn);
     // MM-R30 expose the Marble machine only through the debug Home entry.
     if (debug) {
+      preloadMarbleAssets();
       topRight.appendChild(roundIconBtn('star', 'home-marble', t('home.marble'), () => {
         synth.play('uiTap');
         bridge.goMarble();

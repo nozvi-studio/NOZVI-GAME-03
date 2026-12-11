@@ -34,6 +34,6 @@ it('MM-R4 ui.marble has the S2 timings and hit size', () => {
 
 it('MM-R21 / MM-R22 replay timings are positive and ordered', () => {
   const m = loadBalance().ui.marble;
-  for (const v of [m.springMs, m.laneStartMs, m.laneRunMs, m.hitFlashMs, m.pegTickGapMs]) expect(v).toBeGreaterThan(0);
+  for (const v of [m.springMs, m.laneStartMs, m.laneRunMs, m.hitFlashMs, m.pegTickGapMs, m.settleMs, m.artWaitMs]) expect(v).toBeGreaterThan(0);
   expect(m.springMs).toBeLessThan(m.laneStartMs);
 });

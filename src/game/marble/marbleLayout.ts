@@ -41,6 +41,8 @@ export const DIVIDER_XS: readonly number[] = [294, 431, 574, 709];
 export const POCKET_TOP_Y = 1086;
 export const GATE_MOUTH: LayoutPoint = [725, 355];
 export const MARBLE_RADIUS = 14;
+// MM-R21 gap between a settled marble and the pocket floor.
+export const POCKET_REST_MARGIN = 6;
 // MEC-010: measured lane through index 34; re-authored hidden exit joins the launch mouth.
 // cut2/lane-path.json ends at +130.53 degrees; this inferred tail ends at -157.52 degrees.
 export const LANE_CENTRELINE: readonly LayoutPoint[] = [
