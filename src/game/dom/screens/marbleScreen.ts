@@ -290,7 +290,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
 
   // MM-R21 / MM-R22 draw one replay frame: marble transform and layer, plunger, lit bumpers and pegs.
   const applyFrame = (f: ReplayFrame): void => {
-    ball.hidden = false;
+    ball.hidden = !f.visible;
     ball.style.transform = marbleTransform(f.marble.x, f.marble.y, MARBLE_RADIUS);
     ball.classList.toggle('is-below', !f.aboveFrame);
     if (f.springCompressed !== plungerCompressed) placePlunger(f.springCompressed);

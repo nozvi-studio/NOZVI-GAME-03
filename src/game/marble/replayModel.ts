@@ -8,7 +8,7 @@ export interface ReplayGeometry { lane: readonly LayoutPoint[]; laneHiddenFrom: 
   pockets: readonly LayoutRect[]; pocketRestMargin: number; marbleRadius: number }
 export type ReplayPhase = 'press' | 'lane' | 'board' | 'landed';
 export interface ReplayFrame {
-  phase: ReplayPhase; marble: Point; aboveFrame: boolean; springCompressed: boolean; litBumpers: number[]; litPegs: number[];
+  phase: ReplayPhase; marble: Point; aboveFrame: boolean; visible: boolean; springCompressed: boolean; litBumpers: number[]; litPegs: number[];
 }
 
 const segmentLengths = (path: readonly LayoutPoint[]): number[] =>
@@ -136,17 +136,19 @@ export function replayAt(plan: ReplayPlan, shot: Pick<ShotResult, 'frames' | 'hi
   const [x0, y0] = plan.lane[0];
   if (elapsedMs < timing.laneStartMs) {
     const compressed = elapsedMs < timing.springMs;
-    return { phase: 'press', marble: { x: x0, y: y0 + (compressed ? geo.pressDip : 0) }, aboveFrame: true, springCompressed: compressed, ...none };
+    return { phase: 'press', marble: { x: x0, y: y0 + (compressed ? geo.pressDip : 0) }, aboveFrame: true, visible: true, springCompressed: compressed, ...none };
   }
   if (elapsedMs < plan.boardStartMs) {
     const travelled = planDistance(plan, elapsedMs - timing.laneStartMs);
-    return { phase: 'lane', marble: pointAtDistance(plan, travelled), aboveFrame: travelled < plan.visibleLength, springCompressed: false, ...none };
+    // MM-R46 switch layers while the whole disc is still before the hidden tail (centre + radius), not at the centre.
+    const above = travelled + geo.marbleRadius < plan.visibleLength;
+    return { phase: 'lane', marble: pointAtDistance(plan, travelled), aboveFrame: above, visible: true, springCompressed: false, ...none };
   }
   const boardMs = elapsedMs - plan.boardStartMs;
   const f = frameAtTime(shot.frames, boardMs, timing.timestepMs);
   if (!f) {
     const [lx, ly] = plan.lane[plan.lane.length - 1];
-    return { phase: 'landed', marble: { x: lx, y: ly }, aboveFrame: false, springCompressed: false, ...none };
+    return { phase: 'landed', marble: { x: lx, y: ly }, aboveFrame: false, visible: true, springCompressed: false, ...none };
   }
   let marble = f.position;
   let phase: ReplayPhase = f.done ? 'landed' : 'board';
@@ -165,6 +167,7 @@ export function replayAt(plan: ReplayPlan, shot: Pick<ShotResult, 'frames' | 'hi
     phase,
     marble,
     aboveFrame,
+    visible: true,
     springCompressed: false,
     litBumpers: recentHits(shot.hits, 'bumper', boardMs, timing.timestepMs, timing.hitFlashMs).map(h => h.id),
     litPegs: recentHits(shot.hits, 'peg', boardMs, timing.timestepMs, timing.hitFlashMs).map(h => h.id),

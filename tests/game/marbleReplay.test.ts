@@ -175,3 +175,12 @@ describe('MM-R22 seamless gate exit', () => {
     }
   });
 });
+
+it('MM-R46 the lane marble goes under the frame before its rim reaches the hidden tail', () => {
+  const hidden = plan.lane[geo.laneHiddenFrom];
+  for (let ms = timing.laneStartMs; ms < plan.boardStartMs; ms += 1) {
+    const f = replayAt(plan, shot, timing, geo, ms);
+    const d = Math.hypot(f.marble.x - hidden[0], f.marble.y - hidden[1]);
+    if (f.phase === 'lane' && f.aboveFrame) expect(d).toBeGreaterThanOrEqual(geo.marbleRadius);
+  }
+});
