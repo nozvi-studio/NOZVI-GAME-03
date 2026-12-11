@@ -8,7 +8,7 @@ import type { MotionClock } from './clock';
 import type { DeathCardOptions, DeathHero } from './overlays/deathCardOverlay';
 import type { StageRect } from './stageSync';
 
-export type ScreenId = 'home' | 'characters' | 'loadout' | 'results' | 'settings';
+export type ScreenId = 'home' | 'characters' | 'loadout' | 'results' | 'settings' | 'marble';
 
 /** ANIM-SNAKE-R10 meta-screen snake rig animation clips driven from DOM events. */
 export type MetaHeroAnim = 'idle' | 'poke' | 'celebrate' | 'denied';
@@ -41,7 +41,7 @@ export interface LoopHooks {
 
 export interface PhaserPort {
   ensureSkins(skins: readonly SkinId[], done: () => void): void;
-  startScene(key: 'Game' | 'Settings' | 'Home' | 'Characters' | 'Results' | 'Loadout', data?: Record<string, unknown>): void;
+  startScene(key: 'Game' | 'Settings' | 'Home' | 'Characters' | 'Results' | 'Loadout' | 'Marble', data?: Record<string, unknown>): void;
   emit?(event: string): void;
   metaHero?: MetaHeroPort;
 }
@@ -86,6 +86,7 @@ export interface UiBridge {
   goCharacters(): void;
   goLoadout(level?: number): void;
   goHome(): void;
+  goMarble(): void;
   openSettingsOverlay(onClosed: () => void): void;
   syncReducedMotion(): void;
   pause(): void;

@@ -3,6 +3,7 @@ import './dom/styles/tokens.css';
 import './dom/styles/components.css';
 import './dom/styles/motion.css';
 import './dom/styles/screens.css';
+import './dom/styles/marble.css';
 import './dom/styles/overlays.css';
 import './dom/styles/mystic.css';
 import { installAudioUnlock } from './audio/synth';

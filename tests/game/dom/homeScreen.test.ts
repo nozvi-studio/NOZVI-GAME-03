@@ -29,7 +29,7 @@ function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoi
     session, synth, t,
     overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
     open: () => Symbol('x'), close: () => true, startRun, playAgain: vi.fn(),
-    goSettings, goCharacters, goLoadout: vi.fn(), goHome: vi.fn(),
+    goSettings, goCharacters, goLoadout: vi.fn(), goMarble: vi.fn(), goHome: vi.fn(),
     openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(),
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
   };

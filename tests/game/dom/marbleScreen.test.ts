@@ -1,0 +1,152 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { memoryStore } from '../../../src/meta';
+import { createSession } from '../../../src/session';
+import { marbleScreen } from '../../../src/game/dom/screens/marbleScreen';
+import type { UiBridge } from '../../../src/game/dom/uiBridge';
+import { t } from '../../../src/game/text';
+import { loadBalance } from '../../support/balance';
+import { FakeClock } from './fakeClock';
+
+const cleanups: (() => void)[] = [];
+afterEach(() => {
+  for (const cleanup of cleanups.splice(0)) cleanup();
+  document.body.replaceChildren();
+});
+
+function mount(opts: { marbles?: number } = {}) {
+  const root = document.createElement('div');
+  document.body.appendChild(root);
+  const balance = loadBalance();
+  const session = createSession({ balance, store: memoryStore(), newSeed: () => 7, now: () => 0 });
+  if ((opts.marbles ?? 0) > 0) session.debugAddMarbles();
+  const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
+  const goHome = vi.fn();
+  const setSlot = vi.fn(() => true); const play = vi.fn();
+  const bridge: UiBridge = {
+    session, balance, synth, t,
+    overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
+    metaHero: { setSlot, play, isLive: () => true },
+    open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain: vi.fn(),
+    goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goHome, goMarble: vi.fn(),
+    openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
+  };
+  const clock = new FakeClock();
+  const cleanup = marbleScreen(root, { bridge, debug: true, clock }) || (() => {});
+  cleanups.push(cleanup);
+  return { root, session, synth, goHome, setSlot, play, clock, cleanup, balance };
+}
+const q = (r: HTMLElement, qa: string) => r.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
+
+describe('MM-R2 top row', () => {
+  it('MM-R2 shows marbles and coins and Back goes Home', () => {
+    const { root, goHome } = mount({ marbles: 1 });
+    expect(q(root, 'marble-marbles')?.textContent).toContain('50');
+    expect(q(root, 'marble-coins')).not.toBeNull();
+    q(root, 'marble-back')?.click();
+    expect(goHome).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('MM-R7 pockets', () => {
+  it('MM-R7 renders 5 icon-only pockets with no numbers', () => {
+    const { root } = mount({ marbles: 1 });
+    for (let i = 0; i < 5; i++) expect(q(root, `marble-pocket-${i}`)).not.toBeNull();
+    expect(q(root, 'marble-pocket-0')?.textContent?.trim()).toBe('');
+  });
+});
+
+describe('MM-R4 PUSH', () => {
+  it('MM-R4 with 0 marbles the tap shows the toast and the denied reaction, state unchanged', () => {
+    const { root, session, play } = mount({ marbles: 0 });
+    expect(q(root, 'marble-push')?.getAttribute('aria-disabled')).toBe('true');
+    q(root, 'marble-push')?.click();
+    expect(q(root, 'marble-toast')?.textContent).toBe('No marbles - play a run');
+    expect(play).toHaveBeenCalledWith('denied');
+    expect(session.marbleModel().marbles).toBe(0);
+  });
+  it('MM-R4 / MM-R13 a tap spends one marble, saves first, lights one pocket and shows the result', () => {
+    const { root, session, balance } = mount({ marbles: 1 });
+    const before = session.marbleModel().marbles;
+    q(root, 'marble-push')?.click();
+    expect(session.marbleModel().marbles).toBe(before - balance.marbleMachine.shotCost);
+    expect(root.querySelectorAll('.mm-pocket.is-lit').length).toBe(1);
+    expect(q(root, 'marble-result')?.textContent).toMatch(/coins|skin/i);
+  });
+  it('MM-R4 landing light clears after ui.marble.landingLightMs', () => {
+    const { root, clock, balance } = mount({ marbles: 1 });
+    q(root, 'marble-push')?.click();
+    clock.advance(balance.ui.marble.landingLightMs + 1);
+    expect(root.querySelectorAll('.mm-pocket.is-lit').length).toBe(0);
+  });
+});
+
+describe('MM-R6 odds sheet', () => {
+  it('MM-R6 hidden until i is tapped, then lists the 5 config rows and the pity line, and closes', () => {
+    const { root } = mount({ marbles: 1 });
+    expect(q(root, 'marble-odds-sheet')).toBeNull();
+    q(root, 'marble-info')?.click();
+    expect(q(root, 'marble-odds-sheet')).not.toBeNull();
+    expect(q(root, 'marble-odds-row-0')?.textContent).toContain('30%');
+    expect(q(root, 'marble-odds-row-1')?.textContent).toContain('17.5%');
+    expect(q(root, 'marble-odds-row-2')?.textContent).toContain('5%');
+    expect(q(root, 'marble-odds-sheet')?.textContent).toContain('40 marbles');
+    q(root, 'marble-odds-close')?.click();
+    expect(q(root, 'marble-odds-sheet')).toBeNull();
+  });
+});
+
+describe('MM-R5 mascot', () => {
+  it('MM-R5 registers the equipped skin slot beside PUSH and celebrates on a win', () => {
+    const { root, setSlot, play } = mount({ marbles: 1 });
+    expect(setSlot).toHaveBeenCalled();
+    q(root, 'marble-push')?.click();
+    expect(play).toHaveBeenCalledWith('celebrate');
+  });
+});
+
+describe('MM-R4 / MM-R6 lifecycle', () => {
+  it('MM-R4 clears the toast at the configured timeout and restarts it on another denied tap', () => {
+    const { root, clock, balance } = mount();
+    q(root, 'marble-push')?.click();
+    clock.advance(balance.ui.marble.toastMs - 1);
+    expect(q(root, 'marble-toast')?.textContent).toBe('No marbles - play a run');
+    q(root, 'marble-push')?.click();
+    clock.advance(1);
+    expect(q(root, 'marble-toast')?.textContent).toBe('No marbles - play a run');
+    clock.advance(balance.ui.marble.toastMs);
+    expect(q(root, 'marble-toast')?.textContent).toBe('');
+  });
+
+  it('MM-R4 keeps only the latest landing lit until its own timeout', () => {
+    const { root, clock, balance } = mount({ marbles: 1 });
+    q(root, 'marble-push')?.click();
+    clock.advance(balance.ui.marble.landingLightMs - 1);
+    q(root, 'marble-push')?.click();
+    clock.advance(1);
+    expect(root.querySelectorAll('.mm-pocket.is-lit')).toHaveLength(1);
+    clock.advance(balance.ui.marble.landingLightMs);
+    expect(root.querySelectorAll('.mm-pocket.is-lit')).toHaveLength(0);
+  });
+
+  it('MM-R6 keeps one sheet open, includes config rarity odds, and closes on Escape', () => {
+    const { root } = mount({ marbles: 1 });
+    q(root, 'marble-info')?.click();
+    q(root, 'marble-info')?.click();
+    expect(root.querySelectorAll('[data-qa="marble-odds-sheet"]')).toHaveLength(1);
+    expect(q(root, 'marble-odds-sheet')?.textContent).toContain('Common 73.7%');
+    expect(q(root, 'marble-odds-sheet')?.textContent).toContain('Rare 26.3%');
+    q(root, 'marble-odds-close')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(q(root, 'marble-odds-sheet')).toBeNull();
+  });
+
+  it('MM-R5 cleanup releases the mascot, timers, coin animation and open sheet', () => {
+    const { root, clock, setSlot, cleanup } = mount({ marbles: 1 });
+    q(root, 'marble-push')?.click();
+    q(root, 'marble-info')?.click();
+    cleanup();
+    expect(setSlot).toHaveBeenLastCalledWith(null);
+    expect(clock.pending()).toBe(0);
+    expect(q(root, 'marble-odds-sheet')).toBeNull();
+  });
+});

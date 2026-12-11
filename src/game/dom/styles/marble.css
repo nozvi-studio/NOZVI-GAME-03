@@ -1,0 +1,89 @@
+/* MM-R1..R8 cabinet coordinates scale together; D4 chrome stays readable. */
+.mm-screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.mm-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  flex: 0 0 auto;
+}
+
+.mm-machine {
+  position: relative;
+  width: min(100%, calc((100dvh - 96px) * var(--mm-canvas-width) / var(--mm-canvas-height)));
+  aspect-ratio: var(--mm-canvas-width) / var(--mm-canvas-height);
+  margin: 0 auto;
+  flex: 0 0 auto;
+  isolation: isolate;
+}
+
+.mm-layer { position: absolute; }
+.mm-machine img { display: block; pointer-events: none; user-select: none; }
+.mm-backdrop, .mm-frame { inset: 0; width: 100%; height: 100%; }
+.mm-backdrop { object-fit: cover; }
+.mm-frame { pointer-events: none; }
+
+.mm-pocket {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.mm-pocket svg { width: 48%; height: 48%; }
+.mm-pocket.is-big svg { width: 64%; height: 64%; }
+.mm-pocket-icon { width: 80%; height: 80%; object-fit: contain; }
+.mm-pocket.is-lit { filter: brightness(1.6); }
+
+.mm-push {
+  min-width: var(--mm-min-tap);
+  min-height: var(--mm-min-tap);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mm-push-image { width: 100%; height: 100%; object-fit: contain; }
+.mm-push[aria-disabled="true"] { opacity: .5; }
+.mm-push:focus-visible { outline: 3px solid var(--d4-ink); border-radius: var(--radius-pill); }
+.mm-mascot { display: grid; place-items: center; pointer-events: none; }
+.mm-mascot .d4-hero { width: 100%; }
+
+.mm-result {
+  min-height: 1.5em;
+  margin: 0;
+  padding: 0 var(--sp-3) var(--sp-2);
+  text-align: center;
+  color: var(--d4-ink);
+  font-weight: 900;
+}
+
+.mm-toast {
+  position: absolute;
+  bottom: var(--sp-4);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-pill);
+  background: var(--d4-ink);
+  color: var(--d4-card);
+  text-align: center;
+  pointer-events: none;
+}
+
+.mm-toast:empty { display: none; }
+.mm-screen > .mm-odds { position: absolute; inset: 0; z-index: 1; overflow-y: auto; }
+.mm-odds-row { width: 100%; display: flex; justify-content: space-between; gap: var(--sp-3); }
+.mm-odds h2, .mm-odds p { margin: 0; }
+.mm-odds button { min-width: var(--mm-min-tap); min-height: var(--mm-min-tap); }

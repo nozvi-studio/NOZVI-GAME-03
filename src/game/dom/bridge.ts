@@ -151,6 +151,9 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     goHome(): void {
       deps.port.startScene('Home');
     },
+    goMarble(): void {
+      deps.port.startScene('Marble');
+    },
     openSettingsOverlay(onClosed: () => void): void {
       const render = deps.screens.settings;
       if (!render) return;
