@@ -13,6 +13,9 @@ import type { ScreenRender } from '../uiBridge';
 import { coinPill, el, roundIconBtn } from './screenParts';
 
 const { width: W, height: H } = CANVAS_SIZE;
+const MASCOT_WIDTH_FRACTION = 0.16;
+const MASCOT_CRADLE_GAP_FRACTION = 0.01;
+const MASCOT_PUSH_Y_FRACTION = 0.44;
 
 const place = (node: HTMLElement, x: number, y: number, w: number, h: number): HTMLElement => {
   Object.assign(node.style, { left: toPct(x, W), top: toPct(y, H), width: toPct(w, W), height: toPct(h, H) });
@@ -57,9 +60,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const info = el('button', 'd4-icon-btn', {
     type: 'button', 'data-qa': 'marble-info', 'aria-label': t('marble.odds.title'), 'aria-haspopup': 'dialog',
   });
-  const infoGlyph = el('span', 'mm-info-glyph', { 'aria-hidden': 'true' });
-  infoGlyph.textContent = 'i';
-  info.appendChild(infoGlyph);
+  info.innerHTML = mysticButtonIcon('info');
   const currencies = el('div', 'mm-currencies');
   currencies.append(marbles, coins.el);
   top.append(back, title, info, currencies);
@@ -116,8 +117,9 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   machine.appendChild(place(push, cradleLeft, pushY - pushH / 2, pushW, pushH));
 
   const slot = el('div', 'mm-layer mm-mascot', { 'data-qa': 'marble-mascot-slot' });
-  const mascotSize = W * 0.18;
-  machine.appendChild(place(slot, cradleLeft - mascotSize - W * 0.025, pushY - mascotSize / 2, mascotSize, mascotSize));
+  const mascotSize = W * MASCOT_WIDTH_FRACTION;
+  machine.appendChild(place(slot, cradleLeft - mascotSize - W * MASCOT_CRADLE_GAP_FRACTION,
+    pushY - mascotSize * MASCOT_PUSH_Y_FRACTION, mascotSize, mascotSize));
   const skin: SkinId = isSkinId(model.equipped) ? model.equipped : 'snake';
   const hero = createHeroStage(slot, { skin, mode: 'portrait', interactive: false, clock });
 
@@ -125,7 +127,8 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const toast = el('div', 'mm-toast', { 'data-qa': 'marble-toast', role: 'status' });
   const feedback = el('div', 'mm-feedback');
   feedback.append(result, toast);
-  screen.append(top, stage, feedback);
+  stage.appendChild(feedback);
+  screen.append(top, stage);
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
   bridge.metaHero?.setSlot({ skin, readRect: () => slot.getBoundingClientRect() });
@@ -136,6 +139,12 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     push.setAttribute('aria-disabled', String(state === 'disabled'));
     pushImage.src = marbleAsset(state === 'pressed' ? 'pushPressed' : 'push');
     marbleCount.textContent = String(model.marbles);
+    // MM-R4 an enabled PUSH invalidates the earlier no-marbles feedback.
+    if (state !== 'disabled') {
+      if (toastTimer !== null) clock.clearTimeout(toastTimer);
+      toastTimer = null;
+      toast.textContent = '';
+    }
   };
   updatePush();
 
@@ -198,6 +207,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     const overlay = scrim('is-frost');
     overlay.classList.add('mm-odds');
     const card = sheet('marble-odds-sheet');
+    card.classList.add('d4-mystic-sheet');
     card.setAttribute('aria-label', t('marble.odds.title'));
     const title = el('h2');
     title.textContent = t('marble.odds.title');

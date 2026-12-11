@@ -152,6 +152,19 @@ describe('MM-R4 / MM-R6 lifecycle', () => {
 });
 
 describe('MM-R13 debug marble grant', () => {
+  it('MM-R4 clears the denied toast and cancels its timer when a grant enables PUSH', () => {
+    const { root, clock } = mount();
+    q(root, 'marble-push')?.click();
+    expect(q(root, 'marble-toast')?.textContent).toBe('No marbles - play a run');
+    // Let the denied mascot reaction settle, leaving only the toast timer.
+    clock.advance(1000);
+    const pending = clock.pending();
+    q(root, 'marble-debug-marbles')?.click();
+    expect(q(root, 'marble-push')?.getAttribute('aria-disabled')).toBe('false');
+    expect(q(root, 'marble-toast')?.textContent).toBe('');
+    expect(clock.pending()).toBe(pending - 1);
+  });
+
   it('MM-R13 with debug a +marbles pill grants debugMarbles and enables PUSH', () => {
     const { root, session, balance } = mount({ marbles: 0 });
     const grant = q(root, 'marble-debug-marbles');
