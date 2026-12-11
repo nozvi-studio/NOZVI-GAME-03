@@ -89,7 +89,7 @@ export function openReveal(o: RevealOpts): RevealHandle {
     o.onClose();
   };
   overlay.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    if (e.key === 'Escape') { e.stopPropagation(); if (!box.hidden) close(); } // the pop and fanfare cannot be skipped by accident
     if (e.key === 'Tab') {
       e.preventDefault();
       if (box.hidden || buttons.length === 0) { overlay.focus(); return; }

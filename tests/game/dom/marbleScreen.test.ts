@@ -456,15 +456,17 @@ describe('MM-R21..R27 replay', () => {
 });
 
 // Lands one shot with a forced reward and returns the burst helpers.
-function landWith(reward: unknown, opts: { reduced?: boolean } = {}) {
+function landWith(reward: unknown, opts: { reduced?: boolean; bump?: (s: ReturnType<typeof mount>['session']) => void; midFlight?: (c: ReturnType<typeof mount>) => void } = {}) {
   const ctx = mount({ marbles: 1 });
   if (opts.reduced) ctx.root.classList.add('reduced-motion');
   const real = ctx.session.shoot.bind(ctx.session);
   vi.spyOn(ctx.session, 'shoot').mockImplementationOnce(() => {
     const r = real();
+    opts.bump?.(ctx.session);
     return r.ok ? { ...r, reward } as typeof r : r;
   });
   q(ctx.root, 'marble-push')?.click();
+  if (opts.midFlight) { ctx.clock.advance(100); opts.midFlight(ctx); }
   const burst = () => q(ctx.root, 'marble-coin-burst') as HTMLImageElement | null;
   for (let i = 0; i < 200 && !burst() && !q(ctx.root, 'marble-result')?.textContent; i++) ctx.clock.advance(16);
   return { ...ctx, burst };
@@ -729,17 +731,25 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
     q(ctx.root, 'marble-reveal-equip')?.click();
     expect(ctx.session.equipSkin).toHaveBeenCalledWith('ginger');
     expect(ctx.setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'ginger' }));
+    expect(q(ctx.root, 'marble-reveal')).toBeNull();
+    expect(q(ctx.root, 'marble-push')?.getAttribute('aria-disabled')).toBe('false');
+    expect(ctx.synth.play).toHaveBeenCalledWith('uiTap');
   });
   it('MM-R41 a duplicate defers the coin chip and the burst until the card closes', () => {
-    const ctx = landWith(dupReward);
-    const chip = () => q(ctx.root, 'marble-coins')?.textContent;
+    let after = 0;
+    const ctx = landWith(dupReward, { bump: sess => { sess.debugAddCoins(); after = sess.marbleModel().coins; } });
+    const chip = () => q(ctx.root, 'marble-coins')?.querySelector('.d4-num')?.textContent;
     const shown = chip();
+    expect(after).toBeGreaterThan(Number(shown)); // the session really paid the coins
     openCard(ctx);
+    ctx.clock.advance(2000);
     expect(ctx.burst()).toBeNull();
     expect(chip()).toBe(shown);
     expect(ctx.synth.play).not.toHaveBeenCalledWith('marbleSkin');
     q(ctx.root, 'marble-reveal-nice')?.click();
     expect(ctx.burst()).not.toBeNull();
+    ctx.clock.advance(2000);
+    expect(chip()).toBe(String(after));
   });
   it('MM-R40 the odds sheet cannot open during a reveal', () => {
     const ctx = landWith(skinReward);
@@ -751,5 +761,69 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
     ctx.cleanup();
     expect(ctx.clock.pending()).toBe(0);
     expect(document.querySelector('[data-qa="marble-reveal"]')).toBeNull();
+  });
+});
+
+describe('MM-R40 reveal on the screen: interaction safety', () => {
+  const skinReward = { kind: 'skin', skinId: 'ginger', rarity: 'common' };
+  const inertOf = (root: HTMLElement) => [root.querySelector<HTMLElement>('.mm-top')!, root.querySelector<HTMLElement>('.mm-machine-stage')!];
+  const setVisibility = (value: 'hidden' | 'visible') => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+    document.dispatchEvent(new Event('visibilitychange'));
+  };
+  it('MM-R40 an odds sheet open during the flight is closed when a Mystery lands', () => {
+    const ctx = landWith(skinReward, { midFlight: c => q(c.root, 'marble-info')?.click() });
+    expect(q(ctx.root, 'marble-odds-sheet')).toBeNull();
+    expect(q(ctx.root, 'marble-reveal')).not.toBeNull();
+  });
+  it('MM-R40 the top row and machine are inert while the reveal is open and restored on close', () => {
+    const ctx = landWith(skinReward);
+    const [top, stage] = inertOf(ctx.root);
+    expect(top?.inert).toBe(true); expect(stage?.inert).toBe(true);
+    ctx.clock.advance(ctx.balance.ui.marble.revealWobbleMs);
+    q(ctx.root, 'marble-reveal-nice')?.click();
+    expect(top?.inert).toBe(false); expect(stage?.inert).toBe(false);
+  });
+  it('MM-R40 leaving with the reveal open restores inert', () => {
+    const ctx = landWith(skinReward);
+    const [top, stage] = inertOf(ctx.root);
+    ctx.cleanup();
+    expect(top?.inert).toBe(false); expect(stage?.inert).toBe(false);
+  });
+  it('MM-R26 a hidden tab during the wobble: visible shows the card at once and no fanfare plays', () => {
+    const ctx = landWith(skinReward);
+    setVisibility('hidden');
+    setVisibility('visible');
+    expect(q(ctx.root, 'marble-reveal-card')?.hidden).toBe(false);
+    ctx.clock.advance(ctx.balance.ui.marble.revealWobbleMs * 2);
+    expect(ctx.synth.play).not.toHaveBeenCalledWith('marbleSkin');
+  });
+  it('MM-R45 Reduce Motion shows the card at once, with the fanfare', () => {
+    const ctx = landWith(skinReward, { reduced: true });
+    expect(q(ctx.root, 'marble-reveal-card')?.hidden).toBe(false);
+    expect(ctx.synth.play).toHaveBeenCalledWith('marbleSkin');
+  });
+  it('MM-R40 the mascot celebrates exactly once per reveal', () => {
+    const ctx = landWith(skinReward);
+    ctx.clock.advance(ctx.balance.ui.marble.revealWobbleMs * 2);
+    q(ctx.root, 'marble-reveal-nice')?.click();
+    expect(ctx.play.mock.calls.filter(c => c[0] === 'celebrate')).toHaveLength(1);
+  });
+  it('MM-R44 a held PUSH that lands on Mystery does not repeat while open or after close', () => {
+    const ctx = mount({ marbles: 1 });
+    const m = ctx.balance.ui.marble;
+    const real = ctx.session.shoot.bind(ctx.session);
+    vi.spyOn(ctx.session, 'shoot').mockImplementationOnce(() => { const r = real(); return r.ok ? { ...r, reward: skinReward } as typeof r : r; });
+    const push = q(ctx.root, 'marble-push');
+    ptr(push, 'pointerdown');
+    ctx.clock.advance(m.holdMs);
+    for (let i = 0; i < 200 && !q(ctx.root, 'marble-result')?.textContent; i++) ctx.clock.advance(16);
+    const left = ctx.session.marbleModel().marbles;
+    expect(q(ctx.root, 'marble-reveal')).not.toBeNull();
+    ctx.clock.advance(m.revealWobbleMs + (LAND_MS + m.autoFireGapMs) * 3);
+    expect(ctx.session.marbleModel().marbles).toBe(left);
+    q(ctx.root, 'marble-reveal-nice')?.click();
+    ctx.clock.advance((LAND_MS + m.autoFireGapMs) * 3);
+    expect(ctx.session.marbleModel().marbles).toBe(left);
   });
 });

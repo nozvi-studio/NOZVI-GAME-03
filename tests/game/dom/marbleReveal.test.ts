@@ -86,4 +86,21 @@ describe('MM-R40 reveal', () => {
     expect(clock.pending()).toBe(0);
     expect(q('marble-reveal')).toBeNull();
   });
+  it('MM-R40 disposing before the pop leaves no timers, removes the DOM and never calls onClose or onPop', () => {
+    const { q, clock, onPop, onClose, h } = open(skin);
+    h.dispose();
+    expect(clock.pending()).toBe(0);
+    expect(q('marble-reveal')).toBeNull();
+    clock.advance(WOBBLE * 2);
+    expect(onPop).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+  it('MM-R40 Escape is ignored while the capsule is still wobbling', () => {
+    const { q, clock, onClose, onPop } = open(skin);
+    q('marble-reveal')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(q('marble-reveal')).not.toBeNull();
+    clock.advance(WOBBLE);
+    expect(onPop).toHaveBeenCalledTimes(1);
+  });
 });

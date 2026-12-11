@@ -532,6 +532,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     oddsBackdrop = null;
     reveal?.dispose();
     reveal = null;
+    top.inert = false; stage.inert = false;
     screen.remove();
   };
 };
