@@ -119,7 +119,7 @@ describe('MM-R5 mascot', () => {
     expect(play).toHaveBeenLastCalledWith(expected === 'hurt' ? 'denied' : expected);
   });
   it('MM-R5 spending the last marble on coins hurts, and a grant pokes it back', () => {
-    const { root, session, play } = mount({ marbles: 0 });
+    const { root, session, play, clock } = mount({ marbles: 0 });
     q(root, 'marble-debug-marbles')?.click();
     while (session.marbleModel().marbles > 1) session.shoot();
     const realShoot = session.shoot.bind(session);
@@ -132,6 +132,13 @@ describe('MM-R5 mascot', () => {
     expect(session.marbleModel().marbles).toBe(0);
     expect(reaction(root)).toBe('hurt');
     expect(play).toHaveBeenLastCalledWith('denied');
+    // agy QA 2026-12-11: an empty tap shakes the sad mascot but never restores the happy face.
+    q(root, 'marble-push')?.click();
+    expect(reaction(root)).toBe('hurt');
+    expect(q(root, 'marble-mascot-slot')?.classList.contains('is-shake')).toBe(true);
+    clock.advance(1000);
+    expect(reaction(root)).toBe('hurt');
+    expect(q(root, 'marble-mascot-slot')?.classList.contains('is-shake')).toBe(false);
     q(root, 'marble-debug-marbles')?.click();
     expect(reaction(root)).toBe('poke');
     expect(play).toHaveBeenLastCalledWith('poke');

@@ -173,3 +173,41 @@
 .mm-odds h2, .mm-odds p { margin: 0; }
 .mm-odds p { color: var(--ui-text-muted); }
 .mm-odds button { min-width: var(--mm-min-tap); min-height: var(--mm-min-tap); }
+
+/* MM-R5 grounding shadow stays on the deck while the mascot hops. */
+.mm-mascot::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  bottom: 2%;
+  width: 64%;
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(2 26 29 / 35%), transparent 70%);
+  z-index: -1;
+}
+
+/* MM-R5 a smaller hop on the crowded deck so the peak clears the right knob. */
+.mm-mascot .d4-hero--portrait.is-hop .d4-hero-img { animation-name: mm-mascot-hop; }
+@keyframes mm-mascot-hop {
+  0% { transform: translate(var(--lean-x), var(--lean-y)) scale(1, 1); }
+  15% { transform: translate(var(--lean-x), calc(var(--lean-y) + 3px)) scale(1.08, 0.92); }
+  45% { transform: translate(var(--lean-x), calc(var(--lean-y) - 12px)) rotate(-4deg) scale(0.95, 1.06); }
+  65% { transform: translate(var(--lean-x), calc(var(--lean-y) - 8px)) rotate(4deg) scale(1, 1); }
+  85% { transform: translate(var(--lean-x), calc(var(--lean-y) + 2px)) scale(1.04, 0.96); }
+  100% { transform: translate(var(--lean-x), var(--lean-y)) scale(1, 1); }
+}
+
+/* MM-R5 empty tap while sad: head shake without leaving the hurt face. */
+.mm-mascot.is-shake .d4-hero { animation: mm-mascot-shake 400ms ease-in-out 1; }
+@keyframes mm-mascot-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-3deg); }
+  40% { transform: translateX(5px) rotate(3deg); }
+  60% { transform: translateX(-4px) rotate(-2deg); }
+  80% { transform: translateX(3px) rotate(1deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-mascot.is-shake .d4-hero, .mm-mascot .d4-hero--portrait.is-hop .d4-hero-img { animation: none; }
+}
