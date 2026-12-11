@@ -5,6 +5,7 @@ export const MARBLE_ASSETS = {
   bumperMango: 'bumper-mango.png', bumperMangoHit: 'bumper-mango-hit.png',
   bumperCoconut: 'bumper-coconut.png', bumperCoconutHit: 'bumper-coconut-hit.png',
   capsule: 'capsule.png', marble: 'marble.png',
+  plungerKnob: 'plunger-knob.png', plungerSpring: 'plunger-spring.png', plungerSpringCompressed: 'plunger-spring-compressed.png',
 } as const;
 
 export const marbleAsset = (name: keyof typeof MARBLE_ASSETS): string =>

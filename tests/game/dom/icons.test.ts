@@ -7,7 +7,7 @@ describe('D4-P1-R5 inline SVG icon kit', () => {
     expect(ICON_NAMES).toEqual([
       'back', 'settings', 'characters', 'coin', 'lock', 'check', 'star', 'trophy',
       'flag', 'bolt', 'play', 'pause', 'home', 'sound', 'haptics', 'dpad',
-      'motion', 'mango', 'clock', 'scissors', 'shield', 'rain',
+      'motion', 'mango', 'clock', 'scissors', 'shield', 'rain', 'coinStack',
     ]);
   });
 
@@ -23,7 +23,7 @@ describe('D4-P1-R5 inline SVG icon kit', () => {
       const svg = host.firstElementChild as SVGElement;
       expect(svg.tagName.toLowerCase(), name).toBe('svg');
       expect(svg.getAttribute('viewBox'), name).toBe('0 0 24 24');
-      expect(svg.querySelectorAll('path,circle,rect,polyline,line,polygon').length, name).toBeGreaterThanOrEqual(1);
+      expect(svg.querySelectorAll('path,circle,ellipse,rect,polyline,line,polygon').length, name).toBeGreaterThanOrEqual(1);
     }
   });
 

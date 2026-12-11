@@ -110,3 +110,11 @@ export const MARBLE_LAYOUT = {
   simulation: { timestepMs: 1000 / 60, maxSteps: 360, maxTries: 200, gravity: 1.4, stallSpeed: 0.15, stallSteps: 60,
     broadphaseBandHeight: 64 },
 } as const;
+
+// MM-R22 spring bay plunger (cabinet px); tuned visually on the shipped frame.
+export const PLUNGER = {
+  knob: { x: 877, y: 1112, w: 44, h: 42 },
+  spring: { x: 886, y: 1150, w: 26, h: 62 },
+  springCompressed: { x: 886, y: 1172, w: 26, h: 40 },
+  pressDip: 22,
+} as const;

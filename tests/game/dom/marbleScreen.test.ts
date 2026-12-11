@@ -218,3 +218,25 @@ describe('MM-R13 debug marble grant', () => {
     expect(q(root, 'marble-debug-marbles')).toBeNull();
   });
 });
+
+describe('MM-R7 / MM-R22 art step', () => {
+  it('MM-R7 big coin pockets show a coin stack, small ones a single coin', () => {
+    const { root } = mount({ marbles: 1 });
+    // Slots 10 / 25 / Mystery / 25 / 10 (GDD 8.2). icon() emits no name marker, so assert on the SVG body:
+    // the coin stack is three stacked ellipses, the single coin is a circle.
+    expect(q(root, 'marble-pocket-1')?.classList.contains('is-big')).toBe(true);
+    expect(q(root, 'marble-pocket-1')?.innerHTML).toContain('<ellipse');
+    expect(q(root, 'marble-pocket-0')?.classList.contains('is-big')).toBe(false);
+    expect(q(root, 'marble-pocket-0')?.innerHTML).toContain('<circle');
+    expect(q(root, 'marble-pocket-0')?.innerHTML).not.toContain('<ellipse');
+  });
+  it('MM-R22 the plunger knob and spring sit in the spring bay, above the frame', () => {
+    const { root } = mount({ marbles: 1 });
+    const knob = q(root, 'marble-plunger-knob') as HTMLImageElement | null;
+    const spring = q(root, 'marble-plunger-spring') as HTMLImageElement | null;
+    expect(knob?.src).toMatch(/plunger-knob\.png$/);
+    expect(spring?.src).toMatch(/plunger-spring\.png$/);
+    const frame = root.querySelector('.mm-frame');
+    expect(frame?.compareDocumentPosition(knob!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});

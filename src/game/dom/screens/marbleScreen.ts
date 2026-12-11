@@ -2,7 +2,7 @@
 import { isSkinId, type SkinId } from '../../art/skins';
 import { fmtPercent, oddsSheetRows, pushState, shotReaction, toPct, type MascotReaction } from '../../flow/marbleView';
 import { marbleAsset } from '../../marble/marbleAssets';
-import { BUMPERS, CANVAS_SIZE, MARBLE_LAYOUT, PEG_POSITIONS, POCKET_RECTS, PUSH_CRADLE, WINDOW_OUTLINE } from '../../marble/marbleLayout';
+import { BUMPERS, CANVAS_SIZE, MARBLE_LAYOUT, PEG_POSITIONS, PLUNGER, POCKET_RECTS, PUSH_CRADLE, WINDOW_OUTLINE } from '../../marble/marbleLayout';
 import { systemClock } from '../clock';
 import { createHeroStage } from '../heroStage';
 import { icon } from '../icons';
@@ -96,13 +96,27 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     const pocket = el('div', 'mm-layer mm-pocket', { 'data-qa': `marble-pocket-${i}`, 'aria-hidden': 'true' });
     if (model.odds[i]?.kind === 'mystery') pocket.appendChild(image('capsule', 'mm-pocket-icon'));
     else {
-      pocket.innerHTML = icon('coin');
-      pocket.classList.toggle('is-big', model.odds[i]?.amount === Math.max(...model.odds.map(row => row.amount)));
+      const isBig = model.odds[i]?.amount === Math.max(...model.odds.map(row => row.amount));
+      pocket.innerHTML = icon(isBig ? 'coinStack' : 'coin');
+      pocket.classList.toggle('is-big', isBig);
     }
     machine.appendChild(place(pocket, x, y, w, h));
     return pocket;
   });
   machine.appendChild(image('frame', 'mm-layer mm-frame'));
+  // MM-R3 / MM-R22 plunger spring and knob above the frame, in the spring bay right of the 5th pocket.
+  const spring = image('plungerSpring', 'mm-layer mm-plunger');
+  spring.dataset.qa = 'marble-plunger-spring';
+  const knob = image('plungerKnob', 'mm-layer mm-plunger');
+  knob.dataset.qa = 'marble-plunger-knob';
+  const placePlunger = (compressed: boolean): void => {
+    const s = compressed ? PLUNGER.springCompressed : PLUNGER.spring;
+    spring.src = marbleAsset(compressed ? 'plungerSpringCompressed' : 'plungerSpring');
+    place(spring, s.x, s.y, s.w, s.h);
+    place(knob, PLUNGER.knob.x, PLUNGER.knob.y + (compressed ? PLUNGER.pressDip : 0), PLUNGER.knob.w, PLUNGER.knob.h);
+  };
+  placePlunger(false);
+  machine.append(spring, knob);
 
   const push = el('button', 'mm-layer mm-push', { type: 'button', 'data-qa': 'marble-push', 'aria-label': t('marble.push') });
   const pushImage = image('push', 'mm-push-image');

@@ -78,7 +78,7 @@
 .mm-machine img { display: block; pointer-events: none; user-select: none; }
 .mm-backdrop, .mm-frame { inset: 0; width: 100%; height: 100%; }
 .mm-backdrop { object-fit: cover; }
-.mm-frame { pointer-events: none; filter: drop-shadow(0 6px 8px rgb(2 26 29 / 35%)); }
+.mm-frame { z-index: 2; pointer-events: none; filter: drop-shadow(0 6px 8px rgb(2 26 29 / 35%)); }
 
 .mm-pocket {
   /* MM-R7: the frame includes opaque pocket wells; reward icons sit above them. */
@@ -92,7 +92,7 @@
   transition: filter 160ms ease, opacity 160ms ease;
 }
 
-.mm-pocket svg { width: 40%; height: 40%; }
+.mm-pocket svg { width: 46%; height: 46%; }
 .mm-pocket.is-big svg { width: 72%; height: 72%; filter: drop-shadow(0 0 4px var(--mystic-gold-top)); }
 .mm-pocket-icon { width: 80%; height: 80%; object-fit: contain; }
 .mm-pocket.is-lit {
@@ -104,7 +104,10 @@
 }
 .mm-pocket.is-lit svg, .mm-pocket.is-lit img { transform: scale(1.15); }
 
+.mm-plunger { z-index: 3; }
+
 .mm-push {
+  z-index: 5;
   min-width: var(--mm-min-tap);
   min-height: var(--mm-min-tap);
   padding: 0;
@@ -162,8 +165,8 @@
 }
 
 .mm-feedback { height: var(--mm-feedback-height); display: grid; align-content: start; justify-items: center; gap: var(--sp-1); }
-/* MM-R5 keep the result / toast pills clear of the bottom-right mascot. */
-.mm-feedback { justify-self: stretch; box-sizing: border-box; padding-right: var(--mm-mascot-size); }
+/* MM-R5 result / toast pills centred under the cabinet; equal side padding keeps them clear of the bottom-right mascot. */
+.mm-feedback { justify-self: stretch; box-sizing: border-box; padding-inline: var(--mm-mascot-size); }
 .mm-result, .mm-toast {
   max-width: 100%;
   margin: 0;
