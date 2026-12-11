@@ -158,6 +158,7 @@ export interface Balance {
     hud: { rejectShakeMs: number; rejectShakeAmpPx: number };
     /** HUD-TOP-R6 merged top bar timings. */
     topBar: { fillMs: number; msgMs: number; drainMs: number; queueMax: number };
+    marble: { landingLightMs: number; toastMs: number; minTapPx: number };
     /** ANIM-SNAKE-R1 / ANIM-CAT-R2 Rigby2D rigged-head timings, eat-prop sync, and per-skin overrides. */
     snakeRig: {
       designHeight: number;
@@ -369,6 +370,7 @@ const SPEC: Spec = {
       tongueMs: 'int+', tongueMinGapMs: 'int+', tongueMaxGapMs: 'int+' },
     hud: { rejectShakeMs: 'int+', rejectShakeAmpPx: 'num+' },
     topBar: { fillMs: 'int+', msgMs: 'int+', drainMs: 'int+', queueMax: 'int+' },
+    marble: { landingLightMs: 'int+', toastMs: 'int+', minTapPx: 'int+' },
     snakeRig: {
       designHeight: 'num+',
       metaHeadFrac: 'prob', metaFeetFrac: 'prob',
