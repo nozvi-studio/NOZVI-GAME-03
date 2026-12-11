@@ -179,3 +179,16 @@ export function hitsBetween(plan: ReplayPlan, hits: readonly Hit[], fromMs: numb
   const start = plan.boardStartMs;
   return hits.filter(h => h.kind !== 'wall' && start + h.frame * timing.timestepMs > fromMs && start + h.frame * timing.timestepMs <= toMs);
 }
+
+// MM-R42 spark position: from the hit body's centre toward the marble at the hit frame, at the body radius.
+export function hitContactPoint(hit: Hit, frames: readonly Point[],
+  bodies: { pegs: readonly LayoutPoint[]; pegRadius: number; bumpers: readonly { center: LayoutPoint; radius: number }[] }): Point | null {
+  const m = frames[hit.frame];
+  if (!m || hit.kind === 'wall') return null;
+  const peg = bodies.pegs[hit.id];
+  const bumper = bodies.bumpers[hit.id];
+  const body = hit.kind === 'peg' ? (peg ? { c: peg, r: bodies.pegRadius } : null) : (bumper ? { c: bumper.center, r: bumper.radius } : null);
+  if (!body) return null;
+  const dx = m.x - body.c[0], dy = m.y - body.c[1], d = Math.hypot(dx, dy) || 1;
+  return { x: body.c[0] + (dx / d) * body.r, y: body.c[1] + (dy / d) * body.r };
+}

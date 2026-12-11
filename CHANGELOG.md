@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(marble): S4 hit sparks - each peg / bumper hit plays a 4-frame spark at the contact point from a pool of `ui.marble.sparkPool` images driven by the replay rAF tick (transform only, oldest recycled, hidden at landing); pure `hitContactPoint` in `replayModel.ts` (MM-R42, MM-R21).
 - feat(marble): S4 Reduce Motion - no simulation and no flight, the result shows at once with the pocket light; held auto-fire waits `autoFireGapReducedMs` between shots (MM-R45, MM-R24).
 - feat(marble): S4 Mystery reveal - a frosted modal (`marbleReveal.ts`): the capsule wobbles, pops with a sparkle, the `marbleSkin` fanfare and the mascot celebrate, then the skin card (portrait, name, rarity chip and border) with Equip / Nice!; a duplicate shows an owned skin dimmed with OWNED and "Converted to +N coins", and the coin chip and burst wait until it closes; PUSH and the odds sheet are blocked while it is open; Escape / Tab focus trap; rarity chip classes shared with Characters (MM-R40, R41, R43).
 - feat(marble): S4 - hold PUSH to auto-fire: a tap fires on pointerup, holding past `holdMs` fires and repeats `autoFireGapMs` after each landing; stops on release, leaving the button, cancel, blur, hidden tab, odds sheet or 0 marbles; keyboard click stays single-shot; no context menu or callout on PUSH (MM-R44, MM-R25).

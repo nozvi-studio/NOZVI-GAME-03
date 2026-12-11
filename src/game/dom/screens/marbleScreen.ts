@@ -5,11 +5,11 @@ import { duplicateShowcase, fmtPercent, marbleTransform, oddsSheetRows, pushStat
 import { marbleAsset } from '../../marble/marbleAssets';
 import {
   BUMPERS, CANVAS_SIZE, COIN_BURST, LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PEG_POSITIONS, PLUNGER, POCKET_RECTS,
-  POCKET_REST_MARGIN, POCKET_TOP_Y, PUSH_CRADLE, WINDOW_OUTLINE,
+  POCKET_REST_MARGIN, POCKET_TOP_Y, PUSH_CRADLE, SPARK, WINDOW_OUTLINE,
 } from '../../marble/marbleLayout';
 import { simulateShot, type PrizeSlot, type ShotResult } from '../../marble/marbleSim';
 import { launchSeed } from '../../marble/launchTable';
-import { hitsBetween, planReplay, replayAt, type ReplayFrame, type ReplayGeometry, type ReplayPlan, type ReplayTiming } from '../../marble/replayModel';
+import { hitContactPoint, hitsBetween, planReplay, replayAt, type ReplayFrame, type ReplayGeometry, type ReplayPlan, type ReplayTiming } from '../../marble/replayModel';
 import { systemClock } from '../clock';
 import { attachPushGesture } from './pushGesture';
 import { openReveal, type RevealCard, type RevealHandle } from './marbleReveal';
@@ -303,6 +303,36 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     pockets: POCKET_RECTS, pocketRestMargin: POCKET_REST_MARGIN, marbleRadius: MARBLE_RADIUS,
   };
 
+  // MM-R42 spark pool: pre-created images moved by transform only; the oldest is recycled.
+  const sparkSize = SPARK.size;
+  const sparks = Array.from({ length: cfg.sparkPool }, () => {
+    const img = image('spark1', 'mm-layer mm-spark');
+    img.dataset.qa = 'marble-spark';
+    place(img, 0, 0, sparkSize, sparkSize);
+    img.hidden = true;
+    machine.appendChild(img);
+    return { img, startMs: -Infinity };
+  });
+  let nextSpark = 0;
+  const SPARK_FRAMES = ['spark1', 'spark2', 'spark3', 'spark4'] as const;
+  const spawnSpark = (p: { x: number; y: number }, atMs: number): void => {
+    const s = sparks[nextSpark];
+    nextSpark = (nextSpark + 1) % sparks.length;
+    if (!s) return;
+    s.startMs = atMs;
+    s.img.style.transform = `translate(${((p.x - sparkSize / 2) / sparkSize) * 100}%, ${((p.y - sparkSize / 2) / sparkSize) * 100}%)`;
+  };
+  const drawSparks = (elapsed: number): void => {
+    for (const s of sparks) {
+      const i = Math.floor((elapsed - s.startMs) / cfg.sparkFrameMs);
+      const on = i >= 0 && i < SPARK.frames;
+      s.img.hidden = !on;
+      if (on) setSrc(s.img, SPARK_FRAMES[i]!);
+    }
+  };
+  const hideSparks = (): void => { for (const s of sparks) { s.startMs = -Infinity; s.img.hidden = true; } };
+  const sparkBodies = { pegs: PEG_POSITIONS, pegRadius: MARBLE_LAYOUT.pegs.radius, bumpers: BUMPERS };
+
   // MM-R21 / MM-R22 draw one replay frame: marble transform and layer, plunger, lit bumpers and pegs.
   const applyFrame = (f: ReplayFrame): void => {
     ball.hidden = !f.visible;
@@ -323,6 +353,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     delete push.dataset.flight;
     BUMPERS.forEach((b, i) => { const img = bumperImgs[i]; if (img) setSrc(img, bumperAssets(b.kind)[0]); });
     for (const img of pegImgs) setSrc(img, 'peg');
+    hideSparks(); // MM-R42
     placePlunger(false);
     model = session.marbleModel();
     if (landingTimer !== null) clock.clearTimeout(landingTimer);
@@ -389,11 +420,14 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     const elapsed = now - f.start;
     if (f.prev < timing.springMs && timing.springMs <= elapsed) synth.play('marbleLaunch');
     for (const hit of hitsBetween(f.plan, f.sim.hits, f.prev, elapsed, timing)) {
+      const p = hitContactPoint(hit, f.sim.frames, sparkBodies); // MM-R42
+      if (p) spawnSpark(p, f.plan.boardStartMs + hit.frame * timing.timestepMs);
       if (hit.kind === 'bumper') synth.play('marbleBumper');
       else if (now - f.lastPeg >= cfg.pegTickGapMs) { synth.play('marblePeg'); f.lastPeg = now; }
     }
     f.prev = elapsed;
     applyFrame(replayAt(f.plan, f.sim, timing, geo, elapsed));
+    drawSparks(elapsed);
     if (elapsed >= f.plan.durationMs) land(f.shot);
     else f.raf = clock.raf(tick);
   };

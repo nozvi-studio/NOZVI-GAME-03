@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hitsBetween, laneRunPosition, planReplay, replayAt, type ReplayGeometry, type ReplayTiming } from '../../src/game/marble/replayModel';
+import { hitContactPoint, hitsBetween, laneRunPosition, planReplay, replayAt, type ReplayGeometry, type ReplayTiming } from '../../src/game/marble/replayModel';
 import { LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_RADIUS, POCKET_RECTS, POCKET_REST_MARGIN, POCKET_TOP_Y } from '../../src/game/marble/marbleLayout';
 import type { Hit } from '../../src/game/marble/marbleSim';
 
@@ -183,4 +183,19 @@ it('MM-R46 the lane marble goes under the frame before its rim reaches the hidde
     const d = Math.hypot(f.marble.x - hidden[0], f.marble.y - hidden[1]);
     if (f.phase === 'lane' && f.aboveFrame) expect(d).toBeGreaterThanOrEqual(geo.marbleRadius);
   }
+});
+
+describe('MM-R42 hitContactPoint', () => {
+  const bodies = { pegs: [[100, 100]] as const, pegRadius: 12, bumpers: [{ center: [300, 300] as const, radius: 56 }] };
+  it('MM-R42 is on the body edge, toward the marble', () => {
+    const p = hitContactPoint({ frame: 1, kind: 'peg', id: 0 }, [{ x: 0, y: 0 }, { x: 140, y: 100 }], bodies)!;
+    expect(p.x).toBeCloseTo(112); expect(p.y).toBeCloseTo(100);
+    const b = hitContactPoint({ frame: 0, kind: 'bumper', id: 0 }, [{ x: 300, y: 200 }], bodies)!;
+    expect(b.x).toBeCloseTo(300); expect(b.y).toBeCloseTo(244);
+  });
+  it('MM-R42 walls, unknown ids and missing frames give null', () => {
+    expect(hitContactPoint({ frame: 0, kind: 'wall', id: 0 }, [{ x: 0, y: 0 }], bodies)).toBeNull();
+    expect(hitContactPoint({ frame: 0, kind: 'peg', id: 9 }, [{ x: 0, y: 0 }], bodies)).toBeNull();
+    expect(hitContactPoint({ frame: 5, kind: 'peg', id: 0 }, [{ x: 0, y: 0 }], bodies)).toBeNull();
+  });
 });

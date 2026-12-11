@@ -78,6 +78,8 @@
 /* MM-R3 / MM-R22 marble: above the frame and pockets on the lane and in the pockets, below the frame on the board. Transform only (MM-R21). */
 .mm-ball { z-index: 6; will-change: transform; pointer-events: none; }
 .mm-ball.is-below { z-index: 1; }
+/* MM-R42 hit sparks: above pegs and bumpers (auto) and the frame, same layer as the lane marble. */
+.mm-spark { pointer-events: none; z-index: 6; }
 .mm-machine .mm-ball[hidden] { display: none; }
 .mm-layer { position: absolute; }
 .mm-machine.is-loading { visibility: hidden; }

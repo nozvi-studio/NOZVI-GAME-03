@@ -110,6 +110,38 @@ describe('MM-R4 PUSH', () => {
   });
 });
 
+describe('MM-R42 sparks', () => {
+  const sparksOf = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLImageElement>('[data-qa="marble-spark"]'));
+  const srcNo = (s: HTMLImageElement) => Number(/spark-?(\d)/.exec(s.getAttribute('src') ?? '')?.[1] ?? 0);
+  it('MM-R42 hits show sparks from a pool of ui.marble.sparkPool, frames 1..4 in order, then hide', () => {
+    const { root, clock, balance } = mount({ marbles: 1 });
+    q(root, 'marble-push')?.click();
+    expect(sparksOf(root)).toHaveLength(balance.ui.marble.sparkPool);
+    expect(sparksOf(root).every(s => s.hidden)).toBe(true);
+    const seen = new Set<number>();
+    for (let i = 0; i < 200 && clock.now() < LAND_MS; i++) {
+      clock.advance(8);
+      for (const s of sparksOf(root)) if (!s.hidden) seen.add(srcNo(s));
+    }
+    expect([...seen].sort()).toEqual([1, 2, 3, 4]);
+    clock.advance(LAND_MS);
+    expect(sparksOf(root).every(s => s.hidden)).toBe(true);
+  });
+  it('MM-R42 more simultaneous hits than the pool recycles the oldest, never grows the pool', () => {
+    const { root, clock, balance } = mount({ marbles: 1 });
+    const many = { ...fakeShot(0), hits: Array.from({ length: balance.ui.marble.sparkPool + 2 }, (_, i) => ({ frame: 3, kind: 'peg' as const, id: i })) };
+    vi.mocked(simulateShot).mockImplementation(() => many);
+    q(root, 'marble-push')?.click();
+    let peak = 0;
+    for (let i = 0; i < 200 && clock.now() < LAND_MS; i++) {
+      clock.advance(8);
+      peak = Math.max(peak, sparksOf(root).filter(s => !s.hidden).length);
+    }
+    expect(peak).toBe(balance.ui.marble.sparkPool);
+    expect(sparksOf(root)).toHaveLength(balance.ui.marble.sparkPool);
+  });
+});
+
 describe('MM-R6 odds sheet', () => {
   it('MM-R6 hidden until i is tapped, then lists the 5 config rows and the pity line, and closes', () => {
     const { root } = mount({ marbles: 1 });
