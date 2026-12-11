@@ -670,3 +670,79 @@ Expected: PASS.
 - [ ] **Step 4:** Screenshots 540x960 / 540x1200 + a short motion capture of one shot (frames every ~100 ms) for agy.
 - [ ] **Step 5:** `detect_changes` vs this plan's file map; docs; commit `docs(marble): S3 replay status`.
 - [ ] **Step 6 (review gate, spec §6):** agy visual QA on screenshots + motion capture -> fixes -> owner look as an end user -> merge `feat/marble-s3` into `version/v0.4` with `--no-ff`.
+
+---
+
+### Task 5: Owner review round 1 - seamless gate exit, coin burst, PUSH feel (owner 2026-12-11)
+
+Owner verdict at the review gate: not merged yet. (1) The marble's speed "resets" when it leaves the star gate and it looks like it bounces out. Measured on 12 shots: the lane run ends at 0.039 px/ms (ease-out to zero), while the simulation starts at 0.85..1.42 px/ms, a 20..36x jump. The lane tail is fixed at -157.5 degrees, while launches range over -151..-166 degrees. (2) There is no effect when the marble lands in a coin pocket. (3) PUSH needs a squash-and-bounce and a ripple. The owner keeps the round knob + spring plunger. Hit sparks and the skin fanfare stay deferred to S4.
+
+**Files:**
+- Modify: `src/game/marble/replayModel.ts`, `tests/game/marbleReplay.test.ts`
+- Modify: `src/game/dom/screens/marbleScreen.ts`, `src/game/dom/styles/marble.css`, `tests/game/dom/marbleScreen.test.ts`
+- Modify: `src/game/marble/marbleAssets.ts`, `src/game/marble/marbleLayout.ts`, `config/balance.json`, `src/core/balance.ts`, `tests/core/marbleBalance.test.ts`
+- Copy: `docs/design/marble-machine/v1/cut/sprites-agy/coin-burst-{1,2,3}.png` -> `public/marble/` (the owner chose the agy sprites, spec MM-R30)
+
+**Interfaces (replace the per-frame API with a per-shot plan):**
+```ts
+export interface ReplayPlan {
+  lane: readonly LayoutPoint[];   // per-shot lane: painted points unchanged; hidden tail bent to the launch direction
+  laneMs: number;                 // per-shot lane run duration
+  vStart: number; vEnd: number;   // lane speeds, px per ms (vEnd = simulated launch speed)
+  boardStartMs: number;           // laneStartMs + laneMs
+  durationMs: number;             // includes the settle when the shot settles
+  // plus whatever cached lengths / totals replayAt needs (computed once here, never per frame)
+}
+export function planReplay(shot: Pick<ShotResult, 'frames' | 'hits' | 'landedSlot'>, timing: ReplayTiming, geo: ReplayGeometry): ReplayPlan;
+export function replayAt(plan: ReplayPlan, shot: Pick<ShotResult, 'frames' | 'hits' | 'landedSlot'>, timing: ReplayTiming, geo: ReplayGeometry, elapsedMs: number): ReplayFrame;
+export function hitsBetween(plan: ReplayPlan, hits: readonly Hit[], fromMs: number, toMs: number, timing: ReplayTiming): Hit[];
+// replayDuration(...) is removed or becomes plan.durationMs; keep laneRunPosition / frameAtTime / recentBumperHits / marbleAboveFrame exported for tools/marble-preview.
+```
+
+**Rules (MM-R22 seamless hand-over):**
+1. Launch velocity = `(frames[1] - frames[0]) / timestepMs` (px/ms) and its angle. If there are fewer than 2 frames, use the old behaviour: the painted lane, quadratic ease-out over `laneRunMs`, `vEnd = 0`.
+2. Per-shot lane: copy `geo.lane`. Replace the point at index `lane.length - 2` with `mouth - unit(launchAngle) * |P[n-1] - P[n-2]|`, so the last segment points along the launch direction. Points with index `< laneHiddenFrom` are never changed. Assert `lane.length - 2 >= laneHiddenFrom` in a test; this is true today: 40 points, hidden from 34.
+3. Speed profile along the lane: velocity changes linearly from `vStart` to `vEnd` (constant deceleration, like gravity on the way up). `L` is the per-shot lane length and `T = timing.laneRunMs`.
+   - `vStart = 2L/T - vEnd`.
+   - If `vStart < vEnd`, it would have to accelerate. Use constant speed instead: `vStart = vEnd` and `laneMs = L / vEnd`. Otherwise `laneMs = T`.
+   - Distance at time t: `s(t) = vStart*t + (vEnd - vStart) * t^2 / (2*laneMs)`.
+   - Position: walk the cached segment lengths.
+4. `aboveFrame` on the lane: travelled distance is less than the visible length, which is the same rule as today, computed on the per-shot lane.
+5. The board phase, settle phase, hit flashes and the reward-at-end are unchanged, but are measured from `plan.boardStartMs`.
+6. The screen calls `planReplay` once per shot at launch and keeps the plan in `flight`; `tick` and `onVisibility` use it. No lane-length or array allocation happens per frame for the lane.
+
+Tests (MM-R22, `tests/game/marbleReplay.test.ts`):
+- Using a fake shot with a known launch velocity, the lane speed over the last 16 ms is within 10% of the board speed over the first 16 ms.
+- The exit direction, from the last lane segment, is within 1 degree of the launch angle.
+- Points before `laneHiddenFrom` are equal to `LANE_CENTRELINE`.
+- The constant-speed fallback applies when `vEnd > 2L/T - vEnd`.
+- Fewer than 2 frames falls back to the ease-out.
+- Existing timeline tests are rewritten against `planReplay` without weakening them.
+
+**Coin burst (MM-R8):**
+- When a shot lands with a `coins` or `duplicate` reward, play the 3 coin-burst frames above the winning pocket. Not for skin rewards (the S4 capsule reveal covers those).
+- Place it centred on the pocket's top edge. Size it as `COIN_BURST.scale * pocket.w` wide, at the aspect of each frame, with `COIN_BURST` in `marbleLayout.ts` (`scale: 1.5`).
+- Each frame shows for `ui.marble.coinBurstFrameMs` (new key, 110). The last frame then fades out over `ui.marble.coinBurstFadeMs` (new key, 220), and the element is removed.
+- Timers use the injected `clock` and are cleared on dispose and when the next shot launches.
+- Z order: above the marble (z 7, add it to the stack comment and to the z-stack guard test).
+- Reduced Motion (`.reduced-motion` / media query): show frame 3 only and fade.
+- Tests:
+  - a coins landing shows `data-qa="marble-coin-burst"` with the frame 1 src, then 2, then 3, then removed;
+  - a skin landing shows none;
+  - dispose mid-burst leaves `clock.pending() === 0`.
+
+**PUSH feel (MM-R4):**
+- Squash: `pointerdown` on an enabled PUSH (not disabled, not in flight) adds `is-squash`. The CSS applies `transform: translateY(4%) scale(1.06, 0.9)` with a short transition.
+- Bounce: `pointerup`, `pointercancel` and `pointerleave` remove `is-squash` and add `is-bounce`. A CSS keyframe `mm-push-bounce` overshoots 0.94 -> 1.04 -> 1 over `ui.marble.pushBounceMs` (new key, 260). `is-bounce` is removed after that delay through `clock`.
+- Ripple: each accepted shot appends `<span class="mm-push-ripple" data-qa="marble-push-ripple">` inside the push button. It is a gold ring that scales from 0.6 to 1.9 and fades over `ui.marble.pushRippleMs` (new key, 480), then is removed through `clock`.
+- No ripple on a disabled or in-flight tap. Ripples are cleared on dispose.
+- Reduced Motion: no squash transform, no bounce, no ripple.
+- Tests:
+  - pointerdown adds `is-squash` and pointerup swaps it to `is-bounce`, which clears after `pushBounceMs`;
+  - an accepted shot adds exactly one ripple, removed after `pushRippleMs`;
+  - a disabled tap and an in-flight tap add none;
+  - `clock.pending() === 0` after dispose.
+
+All new numbers go into `config/balance.json` `ui.marble` (typed and validated as `int+` in `src/core/balance.ts`, and asserted positive in `tests/core/marbleBalance.test.ts`) or into `marbleLayout.ts`. Add the 3 coin-burst images to `MARBLE_ASSETS` (`coinBurst1..3`) so `preloadMarbleAssets` picks them up.
+
+Commit: `feat(marble): seamless gate exit, coin burst, PUSH squash and ripple (MM-R4/R8/R22)`. After the review, the lead checks the motion visually and agy watches the gate exit closely before the owner looks again.
