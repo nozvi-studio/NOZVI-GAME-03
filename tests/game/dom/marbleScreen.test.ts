@@ -99,27 +99,26 @@ describe('MM-R6 odds sheet', () => {
 });
 
 describe('MM-R5 mascot', () => {
-  it('MM-R5 registers the equipped skin slot on the right of PUSH (owner 2026-12-11)', () => {
+  it('MM-R5 registers the equipped skin slot in the screen corner, outside the cabinet (owner 2026-12-11)', () => {
     const { root, setSlot } = mount({ marbles: 1 });
     expect(setSlot).toHaveBeenCalled();
     const slot = q(root, 'marble-mascot-slot');
-    const push = q(root, 'marble-push');
-    expect(pct(slot?.style.left)).toBeGreaterThanOrEqual(pct(push?.style.left) + pct(push?.style.width));
+    expect(slot?.closest('.mm-machine')).toBeNull();
+    expect(slot?.closest('.mm-screen')).not.toBeNull();
   });
-  it('MM-R5 a shot plays the reaction of shotReaction for its reward', () => {
+  it('MM-R5 a shot plays the reaction of shotReaction for its reward on the portrait and the live rig', () => {
     const { root, session, play } = mount({ marbles: 1 });
     const shoot = vi.spyOn(session, 'shoot');
     q(root, 'marble-push')?.click();
     const shot = shoot.mock.results[0]?.value;
     expect(shot?.ok).toBe(true);
     const left = session.marbleModel().marbles;
-    const expected = shot.reward.kind !== 'coins' ? 'celebrate' : left < 1 ? 'hurt' : 'poke';
+    const expected = shot.reward.kind !== 'coins' ? 'celebrate' : left < 1 ? 'denied' : 'poke';
     expect(reaction(root)).toBe(expected);
-    // The live rig has no hurt clip, so it gets denied instead.
-    expect(play).toHaveBeenLastCalledWith(expected === 'hurt' ? 'denied' : expected);
+    expect(play).toHaveBeenLastCalledWith(expected);
   });
-  it('MM-R5 spending the last marble on coins hurts, and a grant pokes it back', () => {
-    const { root, session, play, clock } = mount({ marbles: 0 });
+  it('MM-R5 spending the last marble on coins shakes the head, never a grey hurt face; a grant pokes', () => {
+    const { root, session, play } = mount({ marbles: 0 });
     q(root, 'marble-debug-marbles')?.click();
     while (session.marbleModel().marbles > 1) session.shoot();
     const realShoot = session.shoot.bind(session);
@@ -130,15 +129,11 @@ describe('MM-R5 mascot', () => {
     });
     q(root, 'marble-push')?.click();
     expect(session.marbleModel().marbles).toBe(0);
-    expect(reaction(root)).toBe('hurt');
+    expect(reaction(root)).toBe('denied');
     expect(play).toHaveBeenLastCalledWith('denied');
-    // agy QA 2026-12-11: an empty tap shakes the sad mascot but never restores the happy face.
     q(root, 'marble-push')?.click();
-    expect(reaction(root)).toBe('hurt');
-    expect(q(root, 'marble-mascot-slot')?.classList.contains('is-shake')).toBe(true);
-    clock.advance(1000);
-    expect(reaction(root)).toBe('hurt');
-    expect(q(root, 'marble-mascot-slot')?.classList.contains('is-shake')).toBe(false);
+    expect(reaction(root)).toBe('denied');
+    expect(play).not.toHaveBeenCalledWith('hurt');
     q(root, 'marble-debug-marbles')?.click();
     expect(reaction(root)).toBe('poke');
     expect(play).toHaveBeenLastCalledWith('poke');

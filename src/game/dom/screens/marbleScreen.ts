@@ -6,7 +6,6 @@ import { BUMPERS, CANVAS_SIZE, MARBLE_LAYOUT, PEG_POSITIONS, POCKET_RECTS, PUSH_
 import { systemClock } from '../clock';
 import { createHeroStage } from '../heroStage';
 import { icon } from '../icons';
-import { MOTION } from '../motionTokens';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticButtonIcon, mysticPageTitleSvg } from '../mysticIcons';
 import { scrim, sheet } from '../overlays/overlayParts';
@@ -14,10 +13,6 @@ import type { ScreenRender } from '../uiBridge';
 import { coinPill, el, roundIconBtn } from './screenParts';
 
 const { width: W, height: H } = CANVAS_SIZE;
-// MM-R5 (owner 2026-12-11): a larger mascot on the deck, right of the PUSH cradle.
-const MASCOT_WIDTH_FRACTION = 0.22;
-const MASCOT_CRADLE_GAP_FRACTION = 0.012;
-const MASCOT_PUSH_Y_FRACTION = 0.4;
 
 const place = (node: HTMLElement, x: number, y: number, w: number, h: number): HTMLElement => {
   Object.assign(node.style, { left: toPct(x, W), top: toPct(y, H), width: toPct(w, W), height: toPct(h, H) });
@@ -77,7 +72,6 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       synth.play('uiTap');
       model = session.marbleModel();
       updatePush();
-      sad = false;
       react('poke');
     });
     currencies.appendChild(grant);
@@ -121,27 +115,12 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   machine.appendChild(place(push, cradleLeft, pushY - pushH / 2, pushW, pushH));
 
   const slot = el('div', 'mm-layer mm-mascot', { 'data-qa': 'marble-mascot-slot' });
-  const mascotSize = W * MASCOT_WIDTH_FRACTION;
-  machine.appendChild(place(slot, cradleLeft + pushW + W * MASCOT_CRADLE_GAP_FRACTION,
-    pushY - mascotSize * MASCOT_PUSH_Y_FRACTION, mascotSize, mascotSize));
   const skin: SkinId = isSkinId(model.equipped) ? model.equipped : 'snake';
   const hero = createHeroStage(slot, { skin, mode: 'portrait', interactive: false, clock });
-  // MM-R5 the visible portrait gets every reaction; the live rig has no hurt clip and shows denied.
-  const react = (kind: MascotReaction | 'denied'): void => {
+  // MM-R5 the live Rigby2D rig (or the portrait fallback) plays the same existing clip.
+  const react = (kind: MascotReaction): void => {
     hero.react(kind);
-    bridge.metaHero?.play(kind === 'hurt' ? 'denied' : kind);
-  };
-  // MM-R5 the sad face (hurt) stays until marbles are granted; an empty tap only shakes it.
-  let sad = false;
-  let shakeTimer: number | null = null;
-  const shakeSad = (): void => {
-    if (shakeTimer !== null) clock.clearTimeout(shakeTimer);
-    slot.classList.add('is-shake');
-    bridge.metaHero?.play('denied');
-    shakeTimer = clock.setTimeout(() => {
-      shakeTimer = null;
-      slot.classList.remove('is-shake');
-    }, MOTION.deniedMs);
+    bridge.metaHero?.play(kind);
   };
 
   const result = el('p', 'mm-result', { 'data-qa': 'marble-result', role: 'status' });
@@ -149,7 +128,8 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const feedback = el('div', 'mm-feedback');
   feedback.append(result, toast);
   stage.appendChild(feedback);
-  screen.append(top, stage);
+  // MM-R5 (owner 2026-12-11) a big mascot in the screen's bottom-right corner, over the cabinet corner.
+  screen.append(top, stage, slot);
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
   bridge.metaHero?.setSlot({ skin, readRect: () => slot.getBoundingClientRect() });
@@ -176,8 +156,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       toastTimer = null;
       toast.textContent = '';
     }, cfg.toastMs);
-    if (sad) shakeSad();
-    else react('denied');
+    react('denied');
   };
 
   push.addEventListener('pointerdown', () => updatePush(true));
@@ -212,9 +191,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     result.textContent = reward.kind === 'skin'
       ? t('marble.result.skin', { name: reward.skinId })
       : t(reward.kind === 'duplicate' ? 'marble.result.duplicate' : 'marble.result.coins', { n: reward.amount });
-    const mood = shotReaction(reward, model.marbles);
-    sad = mood === 'hurt';
-    react(mood);
+    react(shotReaction(reward, model.marbles));
   });
 
   const closeOdds = (): void => {
@@ -271,7 +248,6 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     if (toastTimer !== null) clock.clearTimeout(toastTimer);
     coins.cancel();
     disposeBackdrop();
-    if (shakeTimer !== null) clock.clearTimeout(shakeTimer);
     hero.destroy();
     bridge.metaHero?.setSlot(null);
     oddsBackdrop?.remove();

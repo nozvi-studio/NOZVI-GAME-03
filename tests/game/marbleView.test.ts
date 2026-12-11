@@ -44,8 +44,8 @@ describe('MM-R5 mascot reaction to a shot (owner 2026-12-11)', () => {
     expect(shotReaction({ kind: 'skin', skinId: 'pup', rarity: 'common' }, 3)).toBe('celebrate');
     expect(shotReaction({ kind: 'duplicate', rarity: 'rare', amount: 100 }, 0)).toBe('celebrate');
   });
-  it('MM-R5 a coin slot pokes, and the last marble spent on coins hurts', () => {
+  it('MM-R5 a coin slot pokes, and the last marble spent on coins shakes the head (denied, owner: no grey face)', () => {
     expect(shotReaction({ kind: 'coins', amount: 10 }, 5)).toBe('poke');
-    expect(shotReaction({ kind: 'coins', amount: 25 }, 0)).toBe('hurt');
+    expect(shotReaction({ kind: 'coins', amount: 25 }, 0)).toBe('denied');
   });
 });
