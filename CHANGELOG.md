@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(marble): S2 static Marble screen (cabinet layers, top row, PUSH states, odds sheet from config, mascot slot, one placeholder shot through `session.shoot()`), `ui.marble` balance keys, art in `public/marble/`, debug-only Home entry (`?debug=1`) until MEC-009 (MM-R1..R8, R30).
 - docs(marble): owner 2026-12-11 - duplicate coins Common 25 / Rare 100 / Epic 200 (GDD §8.2 updated), Epic rarity deferred until the first Epic skin, slot odds stay GDD.
 - feat(marble): headless marble simulation `simulateShot` on the approved cabinet geometry (25 pegs r12, mango/coconut bumpers r56 measured from the reference, no central funnel; 5000/5000 shots land in the chosen slot, p95 <= 30 tries), dev preview page `tools/marble-preview/` and the layout study (MEC-010-R20/R23).
 - feat(marble): marble machine S1 - `marbleMachine` balance block, pure `rollShot` (odds, pity, Mystery skin or duplicate coins), save v5 (`marbles`, `pity`), session `marbleModel`/`shoot`/`debugAddMarbles` (MEC-010-R10..R15); headless sim re-based on the approved cabinet geometry (5000/5000 shots land in the chosen slot).

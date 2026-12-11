@@ -43,7 +43,7 @@ A tall, simple reward screen: press PUSH, a marble leaves the spring plunger, ri
 
 ## 6. Slices (each ends with tests; device gate before merge of S3)
 1. **S1** MM-R10..R15 + save migration (pure, TDD, public odds table tested against config; 100k-roll distribution test).
-2. **S2** static screen: layers, top row, PUSH states, odds sheet, mascot, navigation; shot resolves with a placeholder landing.
+2. **S2** (built 2026-12-11, awaiting owner look) static screen: layers, top row, PUSH states, odds sheet, mascot, navigation; shot resolves with a placeholder landing.
 3. **S3** replay: lane launch, trajectory replay, bumper hits, sounds, re-measured sim.
 4. **S4** result reveal (capsule, rarity), auto-fire, Reduce Motion, Redmi 12 FPS gate.
 
