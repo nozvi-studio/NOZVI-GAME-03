@@ -124,9 +124,16 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   spring.dataset.qa = 'marble-plunger-spring';
   const knob = image('plungerKnob', 'mm-layer mm-plunger');
   knob.dataset.qa = 'marble-plunger-knob';
+  // Writes only when an image source really changes (assigning the same src re-runs image loading).
+  const setSrc = (img: HTMLImageElement, asset: Parameters<typeof marbleAsset>[0]): void => {
+    const src = marbleAsset(asset);
+    if (img.getAttribute('src') !== src) img.src = src;
+  };
+  let plungerCompressed: boolean | null = null;
   const placePlunger = (compressed: boolean): void => {
+    plungerCompressed = compressed;
     const s = compressed ? PLUNGER.springCompressed : PLUNGER.spring;
-    spring.src = marbleAsset(compressed ? 'plungerSpringCompressed' : 'plungerSpring');
+    setSrc(spring, compressed ? 'plungerSpringCompressed' : 'plungerSpring');
     place(spring, s.x, s.y, s.w, s.h);
     place(knob, PLUNGER.knob.x, PLUNGER.knob.y + (compressed ? PLUNGER.pressDip : 0), PLUNGER.knob.w, PLUNGER.knob.h);
   };
@@ -173,10 +180,11 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   bridge.metaHero?.setSlot({ skin, readRect: () => slot.getBoundingClientRect() });
 
   const updatePush = (pressed = false): void => {
-    const state = pushState(model, pressed);
+    // MM-R25 while a marble is in flight PUSH reads as pressed and disabled (no idle pulse).
+    const state = flight ? 'pressed' : pushState(model, pressed);
     push.dataset.state = state;
-    push.setAttribute('aria-disabled', String(state === 'disabled'));
-    pushImage.src = marbleAsset(state === 'pressed' || flight ? 'pushPressed' : 'push');
+    push.setAttribute('aria-disabled', String(state === 'disabled' || flight !== null));
+    pushImage.src = marbleAsset(state === 'pressed' ? 'pushPressed' : 'push');
     marbleCount.textContent = String(model.marbles);
     // MM-R4 an enabled PUSH invalidates the earlier no-marbles feedback.
     if (state !== 'disabled') {
@@ -207,16 +215,12 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   };
   const geo: ReplayGeometry = { lane: LANE_CENTRELINE, laneHiddenFrom: LANE_HIDDEN_FROM, pocketTopY: POCKET_TOP_Y, pressDip: PLUNGER.pressDip };
 
-  const setSrc = (img: HTMLImageElement, asset: Parameters<typeof marbleAsset>[0]): void => {
-    const src = marbleAsset(asset);
-    if (img.getAttribute('src') !== src) img.src = src;
-  };
   // MM-R21 / MM-R22 draw one replay frame: marble transform and layer, plunger, lit bumpers and pegs.
   const applyFrame = (f: ReplayFrame): void => {
     ball.hidden = false;
     ball.style.transform = marbleTransform(f.marble.x, f.marble.y, MARBLE_RADIUS);
     ball.classList.toggle('is-below', !f.aboveFrame);
-    placePlunger(f.springCompressed);
+    if (f.springCompressed !== plungerCompressed) placePlunger(f.springCompressed);
     bumperImgs.forEach((img, i) => {
       const [normal, hit] = bumperAssets(BUMPERS[i]?.kind ?? 'mango');
       setSrc(img, f.litBumpers.includes(i) ? hit : normal);
@@ -275,6 +279,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       if (flight.raf !== null) clock.cancelRaf(flight.raf);
       flight.raf = null;
     } else {
+      // MM-R26 the finish snaps to the final frame on purpose, without hit sounds.
       applyFrame(replayAt(flight.sim, timing, geo, replayDuration(flight.sim, timing)));
       land(flight.shot);
     }
@@ -302,8 +307,11 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     for (const pocket of pockets) pocket.classList.remove('is-lit');
     result.textContent = '';
     // MM-R20 replay the rolled slot with its seed; with no trajectory the landing shows at once.
-    const sim = simulateShot(shot.slot as PrizeSlot, shot.seed);
-    if (!sim.ok) { land(shot); return; }
+    let sim: ShotResult | null = null;
+    try {
+      if (shot.slot >= 0 && shot.slot < MARBLE_LAYOUT.slots.count) sim = simulateShot(shot.slot as PrizeSlot, shot.seed);
+    } catch { sim = null; }
+    if (!sim?.ok) { ball.hidden = true; land(shot); return; }
     push.dataset.flight = 'true';
     flight = { sim, shot, start: clock.now(), prev: -1, raf: null, lastPeg: -Infinity };
     updatePush();

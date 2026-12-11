@@ -300,8 +300,12 @@ describe('MM-R21..R27 replay', () => {
     q(root, 'marble-push')?.click();
     expect(shoot).toHaveBeenCalledTimes(1);
     expect(q(root, 'marble-push')?.dataset.flight).toBe('true');
+    expect(q(root, 'marble-push')?.dataset.state).toBe('pressed');
+    expect(q(root, 'marble-push')?.getAttribute('aria-disabled')).toBe('true');
     clock.advance(LAND_MS);
     expect(q(root, 'marble-push')?.dataset.flight).toBeUndefined();
+    expect(q(root, 'marble-push')?.dataset.state).toBe('idle');
+    expect(q(root, 'marble-push')?.getAttribute('aria-disabled')).toBe('false');
   });
 
   it('MM-R20 the replay uses the rolled slot and seed', () => {
@@ -351,6 +355,30 @@ describe('MM-R21..R27 replay', () => {
     expect(names.filter(n => n === 'marbleBumper')).toHaveLength(1);
     expect(names.filter(n => n === 'marblePeg')).toHaveLength(1); // two peg hits on the same frame -> one tick
     expect(names.at(-1)).toBe('marbleWin');
+  });
+
+  it('MM-R22 the plunger spring src is written only when it changes: twice over a full replay', () => {
+    const { root, clock } = mount({ marbles: 1 });
+    const spring = q(root, 'marble-plunger-spring') as HTMLImageElement;
+    const desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(spring), 'src')!;
+    const writes: string[] = [];
+    Object.defineProperty(spring, 'src', {
+      configurable: true, get: () => desc.get!.call(spring), set: (v: string) => { writes.push(v); desc.set!.call(spring, v); },
+    });
+    q(root, 'marble-push')?.click();
+    clock.advance(LAND_MS);
+    expect(writes).toHaveLength(2);
+    expect(writes[0]).toMatch(/plunger-spring-compressed\.png$/);
+    expect(writes[1]).toMatch(/plunger-spring\.png$/);
+  });
+
+  it('MM-R20 a throwing simulation falls back to an immediate landing with the marble hidden', () => {
+    vi.mocked(simulateShot).mockImplementation(() => { throw new Error('boom'); });
+    const { root } = mount({ marbles: 1 });
+    expect(() => q(root, 'marble-push')?.click()).not.toThrow();
+    expect(root.querySelectorAll('.mm-pocket.is-lit')).toHaveLength(1);
+    expect(q(root, 'marble-result')?.textContent).toMatch(/coins|skin/i);
+    expect(q(root, 'marble-ball')?.hidden).toBe(true);
   });
 
   it('MM-R20 when the simulation finds no trajectory the landing shows at once', () => {

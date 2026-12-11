@@ -64,3 +64,9 @@ describe('MM-R21 / MM-R22 replay timeline', () => {
     expect(hitsBetween(hits, boardStart + 20, boardStart + 99, timing)).toEqual([]);
   });
 });
+
+describe('MM-R22 lane layout guard', () => {
+  it('MM-R22 the hidden-from index lies strictly inside the lane centreline', () => {
+    expect(LANE_HIDDEN_FROM > 0 && LANE_HIDDEN_FROM < LANE_CENTRELINE.length - 1).toBe(true);
+  });
+});
