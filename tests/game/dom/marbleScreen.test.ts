@@ -37,6 +37,8 @@ function mount(opts: { marbles?: number; debug?: boolean } = {}) {
   return { root, session, synth, goHome, setSlot, play, clock, cleanup, balance };
 }
 const q = (r: HTMLElement, qa: string) => r.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
+const pct = (v: string | undefined) => Number.parseFloat(v ?? 'NaN');
+const reaction = (root: HTMLElement) => q(root, 'marble-mascot-slot')?.querySelector<HTMLElement>('[data-reaction]')?.dataset.reaction;
 
 describe('MM-R2 top row', () => {
   it('MM-R2 shows marbles and coins and Back goes Home', () => {
@@ -97,11 +99,42 @@ describe('MM-R6 odds sheet', () => {
 });
 
 describe('MM-R5 mascot', () => {
-  it('MM-R5 registers the equipped skin slot beside PUSH and celebrates on a win', () => {
-    const { root, setSlot, play } = mount({ marbles: 1 });
+  it('MM-R5 registers the equipped skin slot on the right of PUSH (owner 2026-12-11)', () => {
+    const { root, setSlot } = mount({ marbles: 1 });
     expect(setSlot).toHaveBeenCalled();
+    const slot = q(root, 'marble-mascot-slot');
+    const push = q(root, 'marble-push');
+    expect(pct(slot?.style.left)).toBeGreaterThanOrEqual(pct(push?.style.left) + pct(push?.style.width));
+  });
+  it('MM-R5 a shot plays the reaction of shotReaction for its reward', () => {
+    const { root, session, play } = mount({ marbles: 1 });
+    const shoot = vi.spyOn(session, 'shoot');
     q(root, 'marble-push')?.click();
-    expect(play).toHaveBeenCalledWith('celebrate');
+    const shot = shoot.mock.results[0]?.value;
+    expect(shot?.ok).toBe(true);
+    const left = session.marbleModel().marbles;
+    const expected = shot.reward.kind !== 'coins' ? 'celebrate' : left < 1 ? 'hurt' : 'poke';
+    expect(reaction(root)).toBe(expected);
+    // The live rig has no hurt clip, so it gets denied instead.
+    expect(play).toHaveBeenLastCalledWith(expected === 'hurt' ? 'denied' : expected);
+  });
+  it('MM-R5 spending the last marble on coins hurts, and a grant pokes it back', () => {
+    const { root, session, play } = mount({ marbles: 0 });
+    q(root, 'marble-debug-marbles')?.click();
+    while (session.marbleModel().marbles > 1) session.shoot();
+    const realShoot = session.shoot.bind(session);
+    // The real last shot spends the marble; only its reward is forced to a coin slot.
+    vi.spyOn(session, 'shoot').mockImplementationOnce(() => {
+      const r = realShoot();
+      return r.ok ? { ...r, reward: { kind: 'coins', amount: 10 } } : r;
+    });
+    q(root, 'marble-push')?.click();
+    expect(session.marbleModel().marbles).toBe(0);
+    expect(reaction(root)).toBe('hurt');
+    expect(play).toHaveBeenLastCalledWith('denied');
+    q(root, 'marble-debug-marbles')?.click();
+    expect(reaction(root)).toBe('poke');
+    expect(play).toHaveBeenLastCalledWith('poke');
   });
 });
 
@@ -162,7 +195,9 @@ describe('MM-R13 debug marble grant', () => {
     q(root, 'marble-debug-marbles')?.click();
     expect(q(root, 'marble-push')?.getAttribute('aria-disabled')).toBe('false');
     expect(q(root, 'marble-toast')?.textContent).toBe('');
-    expect(clock.pending()).toBe(pending - 1);
+    // Toast timer cancelled (-1); the grant's MM-R5 poke reaction schedules its end (+1).
+    expect(clock.pending()).toBe(pending - 1 + 1);
+    expect(reaction(root)).toBe('poke');
   });
 
   it('MM-R13 with debug a +marbles pill grants debugMarbles and enables PUSH', () => {

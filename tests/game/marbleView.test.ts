@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { oddsSheetRows, pushState, fmtPercent, toPct } from '../../src/game/flow/marbleView';
+import { oddsSheetRows, pushState, fmtPercent, toPct, shotReaction } from '../../src/game/flow/marbleView';
 import { loadBalance } from '../support/balance';
 import { oddsTable, rarityOdds } from '../../src/meta';
 import type { MarbleModel } from '../../src/session';
@@ -36,5 +36,16 @@ describe('MM-R3 percent of canvas', () => {
   it('MM-R3 toPct converts canvas px to a CSS percentage', () => {
     expect(toPct(509.5, 1019)).toBe('50%');
     expect(toPct(0, 1544)).toBe('0%');
+  });
+});
+
+describe('MM-R5 mascot reaction to a shot (owner 2026-12-11)', () => {
+  it('MM-R5 Mystery (new skin or duplicate) celebrates, even on the last marble', () => {
+    expect(shotReaction({ kind: 'skin', skinId: 'pup', rarity: 'common' }, 3)).toBe('celebrate');
+    expect(shotReaction({ kind: 'duplicate', rarity: 'rare', amount: 100 }, 0)).toBe('celebrate');
+  });
+  it('MM-R5 a coin slot pokes, and the last marble spent on coins hurts', () => {
+    expect(shotReaction({ kind: 'coins', amount: 10 }, 5)).toBe('poke');
+    expect(shotReaction({ kind: 'coins', amount: 25 }, 0)).toBe('hurt');
   });
 });
