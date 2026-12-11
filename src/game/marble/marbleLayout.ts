@@ -94,7 +94,7 @@ export const BUMPERS = [
 ] as const;
 // Absolute canvas angles: -180 degrees is due left; negative y points up.
 // Matter velocity units are pixels per 1/60 s.
-export const LAUNCH_RANGE = { speedMin: 14, speedMax: 24, angleMin: -170, angleMax: -145 } as const;
+export const LAUNCH_RANGE = { speedMin: 14, speedMax: 24, angleMin: -170, angleMax: -150 } as const;
 
 export const MARBLE_LAYOUT = {
   canvas: CANVAS_SIZE,

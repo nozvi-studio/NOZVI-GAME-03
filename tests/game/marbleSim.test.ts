@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Console } from 'node:console';
 import { simulateShot, type PrizeSlot } from '../../src/game/marble/marbleSim';
-import { MARBLE_LAYOUT, type LayoutPoint } from '../../src/game/marble/marbleLayout';
+import { LAUNCH_RANGE, MARBLE_LAYOUT, type LayoutPoint } from '../../src/game/marble/marbleLayout';
 
 const DEFAULT_SEEDS_PER_SLOT = 200;
 // Full measurement: $env:MARBLE_SIM_SEEDS=1000; npx vitest run ...
@@ -75,10 +75,25 @@ describe('MEC-010 headless passive marble spike', () => {
       // Remove the first gravity increment to recover the initial launch angle.
       const dy = frames[1].y - frames[0].y - MARBLE_LAYOUT.simulation.gravity * (1000 / 60) ** 2 * 0.001;
       const angle = Math.atan2(dy, dx) * 180 / Math.PI;
-      expect(angle).toBeGreaterThanOrEqual(-170);
-      expect(angle).toBeLessThanOrEqual(-145);
+      expect(angle).toBeGreaterThanOrEqual(LAUNCH_RANGE.angleMin);
+      expect(angle).toBeLessThanOrEqual(LAUNCH_RANGE.angleMax);
     }
   });
+
+  // MM-R46 no accepted shot touches a wall in its first EARLY_WALL_FRAMES frames: frames 1-3 are contact with the
+  // gate notch lip (outline seg (706,329)->(698,316)); arch-top contacts 10-20 frames out are intended physics.
+  const EARLY_WALL_FRAMES = 3;
+  it('MM-R46 accepted shots do not hit the gate notch lip right after launch', () => {
+    let grazes = 0;
+    for (const slot of [0, 1, 2, 3, 4] as const) {
+      for (let seed = 0; seed < 200; seed++) {
+        const r = simulateShot(slot, seed);
+        if (r.hits.some(h => h.kind === 'wall' && h.frame <= EARLY_WALL_FRAMES)) grazes++;
+      }
+    }
+    statsConsole.log(`MM-R46 early wall grazes=${grazes}/1000`);
+    expect(grazes).toBe(0);
+  }, MEASUREMENT_TIMEOUT_MS);
 
   for (const slot of [0, 1, 2, 3, 4] as const) {
     it(`MEC-010 reaches slot ${slot} for ${SEEDS_PER_SLOT} seeds within the caps`, () => {

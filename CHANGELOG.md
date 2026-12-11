@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(marble): S4 - steepest launches no longer hit the gate notch lip at launch: launch angle -170..-150 (was -145), 1000 seeds per slot all land, p95 tries 5..26, max 72 (MM-R46).
 - fix(marble): S4 - the lane marble drops under the frame before its rim reaches the star gate, so no sliver shows over the star (MM-R46); replay frames carry a `visible` flag.
 - feat(marble): S3 replay - a PUSH press plays the simulated shot: the plunger compresses and snaps, the marble rides the painted lane, passes behind the star gate and falls through pegs and bumpers (hit sprites, launch / peg / bumper / win synth cues); the pocket light, coins, result pill and mascot reaction wait for the landing; one marble in flight, hidden tab pauses and finishes on return, a failed simulation lands at once (MM-R20..R27). Pure `replayModel.ts` promoted from the dev preview; replay timings in `ui.marble`.
 - feat(marble): S3 art step - plunger knob + spring in the spring bay, coin-stack icon on the big coin pockets, result / toast pills centred under the cabinet (owner carry-over), pockets kept above the frame's opaque wells (MM-R5/R7/R22).
