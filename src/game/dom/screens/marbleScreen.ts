@@ -49,6 +49,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   let flight: Flight | null = null;
   let lastReduced = false; // MM-R45 whether the last accepted shot was fired under Reduce Motion
   let reveal: RevealHandle | null = null;
+  let resultText = ''; // MM-R40 the landing's result line, written to the status region at once for coins and on reveal close for a Mystery
   let burstTimer: number | null = null;
   let burstEl: HTMLImageElement | null = null;
   let bounceTimer: number | null = null;
@@ -364,9 +365,11 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       for (const pocket of pockets) pocket.classList.remove('is-lit');
     }, cfg.landingLightMs);
     const reward = shot.reward;
-    result.textContent = reward.kind === 'skin'
+    // MM-R40 a Mystery result is announced only when the reveal closes, so a screen reader does not spoil it.
+    resultText = reward.kind === 'skin'
       ? t('marble.result.skin', { name: t(`skin.${reward.skinId}.name`) })
       : t(reward.kind === 'duplicate' ? 'marble.result.duplicate' : 'marble.result.coins', { n: reward.amount });
+    if (reward.kind === 'coins') result.textContent = resultText;
     if (reward.kind === 'coins') {
       synth.play('marbleWin');
       coins.set(model.coins, clock);
@@ -402,6 +405,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       },
       onClose: () => {
         reveal = null;
+        result.textContent = resultText;
         top.inert = false; stage.inert = false;
         if (card.kind === 'duplicate') { coins.set(session.marbleModel().coins, clock); playBurst(shot.slot); }
         model = session.marbleModel();
@@ -444,8 +448,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     } else {
       // MM-R26 the finish snaps to the final frame on purpose, without hit sounds.
       applyFrame(replayAt(flight.plan, flight.sim, timing, geo, flight.plan.durationMs));
-      land(flight.shot);
-      reveal?.snapOpen();
+      land(flight.shot); // a Mystery won while hidden gets its normal wobble + pop now that the player is watching
     }
   };
   doc.addEventListener('visibilitychange', onVisibility);

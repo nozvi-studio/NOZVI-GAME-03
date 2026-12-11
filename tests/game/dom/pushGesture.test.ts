@@ -36,6 +36,29 @@ describe('MM-R44 PUSH gesture', () => {
     button.dispatchEvent(new MouseEvent('click', { detail: 0, bubbles: true }));
     expect(onTap).toHaveBeenCalledTimes(2);
   });
+  it('MM-R44 a lone click with detail 1 and no pointer events (assistive path) fires one tap', () => {
+    const { button, onTap } = setup();
+    button.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+    expect(onTap).toHaveBeenCalledTimes(1);
+  });
+  it('MM-R44 a pointer hold and a cancelled gesture each swallow only their own following click', () => {
+    const { ptr, button, clock, onTap } = setup();
+    ptr('pointerdown'); clock.advance(HOLD); ptr('pointerup');
+    button.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+    expect(onTap).not.toHaveBeenCalled();
+    button.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true })); // the flag was consumed
+    expect(onTap).toHaveBeenCalledTimes(1);
+    ptr('pointerdown'); ptr('pointercancel');
+    button.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+    expect(onTap).toHaveBeenCalledTimes(1);
+  });
+  it('MM-R44 a keydown clears the pointer flag so the keyboard click still fires', () => {
+    const { ptr, button, onTap } = setup();
+    ptr('pointerdown'); ptr('pointerup'); // tap 1, click pending
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    button.dispatchEvent(new MouseEvent('click', { detail: 0, bubbles: true }));
+    expect(onTap).toHaveBeenCalledTimes(2);
+  });
   it('MM-R44 pointercancel and lostpointercapture stop without a tap', () => {
     for (const ev of ['pointercancel', 'lostpointercapture']) {
       const { ptr, clock, onTap, onHold, onRelease } = setup();

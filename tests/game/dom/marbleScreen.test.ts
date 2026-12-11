@@ -22,6 +22,14 @@ const fakeShot = (slot: number, ok = true) => ({
   frames: Array.from({ length: 10 }, (_, i) => ({ x: 725 - i * 10, y: 355 + i * 90 })), // last y = 1165, below the pocket top line
   hits: [{ frame: 2, kind: 'bumper' as const, id: 0 }, { frame: 3, kind: 'peg' as const, id: 4 }, { frame: 3, kind: 'peg' as const, id: 5 }],
 });
+// CSS-content helper: the body of the first rule whose selector starts a line (comments are blanked, so a commented-out rule never matches).
+const cssRule = (selector: RegExp): string => {
+  const css = readFileSync('src/game/dom/styles/marble.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, m => ' '.repeat(m.length));
+  const m = selector.exec(css);
+  if (!m) return '';
+  const open = css.indexOf('{', m.index);
+  return css.slice(open + 1, css.indexOf('}', open));
+};
 beforeEach(() => { vi.mocked(simulateShot).mockImplementation((slot) => fakeShot(slot)); });
 // MM-R22 the plan of fakeShot (the lane now runs at the launch speed, so the board start depends on the shot).
 const planFor = (slot: number, m: ReturnType<typeof loadBalance>['ui']['marble']) => {
@@ -129,8 +137,7 @@ describe('MM-R42 sparks', () => {
     expect(sparksOf(root).every(s => s.hidden)).toBe(true);
   });
   it('MM-R42 the CSS hides a [hidden] spark despite .mm-machine img display:block', () => {
-    const css = readFileSync('src/game/dom/styles/marble.css', 'utf8');
-    expect(css).toMatch(/\.mm-machine \.mm-spark\[hidden\]\s*\{\s*display:\s*none/);
+    expect(cssRule(/^\.mm-machine \.mm-spark\[hidden\]/m)).toMatch(/display:\s*none/);
   });
   const bodies = { pegs: PEG_POSITIONS, pegRadius: MARBLE_LAYOUT.pegs.radius, bumpers: BUMPERS };
   const centreOf = (img: HTMLImageElement) => {
@@ -352,8 +359,8 @@ describe('MM-R3 art loading and result text', () => {
     clock.advance(balance.ui.marble.artWaitMs);
     expect(machine.classList.contains('is-loading')).toBe(false);
   });
-  it('MM-R8 a Mystery result shows the skin display name, not its id', () => {
-    const { root, session, clock } = mount({ marbles: 1 });
+  it('MM-R8 a Mystery result shows the skin display name, not its id (written when the reveal closes)', () => {
+    const { root, session, clock, balance } = mount({ marbles: 1 });
     const real = session.shoot.bind(session);
     vi.spyOn(session, 'shoot').mockImplementationOnce(() => {
       const r = real();
@@ -361,8 +368,27 @@ describe('MM-R3 art loading and result text', () => {
     });
     q(root, 'marble-push')?.click();
     clock.advance(LAND_MS);
+    expect(q(root, 'marble-result')?.textContent).toBe(''); // MM-R40 the status region does not spoil the reveal
+    clock.advance(balance.ui.marble.revealWobbleMs);
+    q(root, 'marble-reveal-nice')?.click();
     expect(q(root, 'marble-result')?.textContent).toContain(t('skin.ginger.name'));
     expect(q(root, 'marble-result')?.textContent).not.toContain('ginger');
+  });
+});
+
+describe('MM-R40 / MM-R44 stylesheet cascade', () => {
+  it('MM-R40 the reveal card and sparkle stay hidden while [hidden] (display:flex must not win)', () => {
+    expect(cssRule(/^\.mm-reveal-card\[hidden\]/m)).toMatch(/display:\s*none/);
+    expect(cssRule(/^\.mm-reveal-sparkle\[hidden\]/m)).toMatch(/display:\s*none/);
+  });
+  it('MM-R40 the reveal covers the screen despite .d4-scrim position:relative (scoped like the odds sheet)', () => {
+    const body = cssRule(/^\.d4-screen\.mm-screen > \.mm-reveal\s*\{/m);
+    expect(body).toMatch(/position:\s*absolute/);
+    expect(body).toMatch(/inset:\s*0/);
+    expect(body).toMatch(/z-index:\s*40/);
+  });
+  it('MM-R44 PUSH disables browser panning so a drifting finger does not cancel a hold', () => {
+    expect(cssRule(/^\.mm-push\s*\{/m)).toMatch(/touch-action:\s*none/);
   });
 });
 
@@ -529,7 +555,7 @@ function landWith(reward: unknown, opts: { reduced?: boolean; bump?: (s: ReturnT
   q(ctx.root, 'marble-push')?.click();
   if (opts.midFlight) { ctx.clock.advance(100); opts.midFlight(ctx); }
   const burst = () => q(ctx.root, 'marble-coin-burst') as HTMLImageElement | null;
-  for (let i = 0; i < 200 && !burst() && !q(ctx.root, 'marble-result')?.textContent; i++) ctx.clock.advance(16);
+  for (let i = 0; i < 200 && !burst() && !q(ctx.root, 'marble-result')?.textContent && !q(ctx.root, 'marble-reveal'); i++) ctx.clock.advance(16);
   return { ...ctx, burst };
 }
 
@@ -727,7 +753,7 @@ describe('MM-R44 auto-fire', () => {
     expect(session.marbleModel().marbles).toBe(start - 1);
   });
   const awaitLanding = (root: HTMLElement, clock: FakeClock): void => {
-    for (let i = 0; i < 200 && !q(root, 'marble-result')?.textContent; i++) clock.advance(16);
+    for (let i = 0; i < 200 && !q(root, 'marble-result')?.textContent && !q(root, 'marble-reveal'); i++) clock.advance(16);
     expect(q(root, 'marble-result')?.textContent).toBeTruthy();
   };
   it('MM-R44 opening then closing the odds sheet while still held does not resume auto-fire', () => {
@@ -894,6 +920,22 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     ctx.clock.advance(ctx.balance.ui.marble.revealWobbleMs * 2);
     expect(ctx.synth.play).not.toHaveBeenCalledWith('marbleSkin');
   });
+  it('MM-R26 a Mystery that lands while the tab is hidden gets its normal wobble and pop when visible again', () => {
+    const ctx = mount({ marbles: 1 });
+    const real = ctx.session.shoot.bind(ctx.session);
+    vi.spyOn(ctx.session, 'shoot').mockImplementationOnce(() => { const r = real(); return r.ok ? { ...r, reward: skinReward } as typeof r : r; });
+    q(ctx.root, 'marble-push')?.click();
+    ctx.clock.advance(300);
+    setVisibility('hidden');
+    ctx.clock.advance(LAND_MS);
+    setVisibility('visible');
+    expect(q(ctx.root, 'marble-reveal')).not.toBeNull();
+    expect(q(ctx.root, 'marble-reveal-card')?.hidden).toBe(true);
+    expect(ctx.synth.play).not.toHaveBeenCalledWith('marbleSkin');
+    ctx.clock.advance(ctx.balance.ui.marble.revealWobbleMs);
+    expect(q(ctx.root, 'marble-reveal-card')?.hidden).toBe(false);
+    expect(ctx.synth.play).toHaveBeenCalledWith('marbleSkin');
+  });
   it('MM-R45 Reduce Motion shows the card at once, with the fanfare', () => {
     const ctx = landWith(skinReward, { reduced: true });
     expect(q(ctx.root, 'marble-reveal-card')?.hidden).toBe(false);
@@ -913,7 +955,7 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     const push = q(ctx.root, 'marble-push');
     ptr(push, 'pointerdown');
     ctx.clock.advance(m.holdMs);
-    for (let i = 0; i < 200 && !q(ctx.root, 'marble-result')?.textContent; i++) ctx.clock.advance(16);
+    for (let i = 0; i < 200 && !q(ctx.root, 'marble-result')?.textContent && !q(ctx.root, 'marble-reveal'); i++) ctx.clock.advance(16);
     const left = ctx.session.marbleModel().marbles;
     expect(q(ctx.root, 'marble-reveal')).not.toBeNull();
     ctx.clock.advance(m.revealWobbleMs + (LAND_MS + m.autoFireGapMs) * 3);
