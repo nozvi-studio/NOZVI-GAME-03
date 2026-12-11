@@ -203,7 +203,7 @@ All meta currency is earned by playing. **No real-money purchases** (owner decis
 - Starting odds: 10 coins 30% × 2, 25 coins 17.5% × 2, Mystery 5%. Mystery rarity: Common 70%, Rare 25%, Epic 5%.
 - **Public odds:** an "i" button shows the full odds table, always in sync with the config (tested).
 - **Pity:** if 40 marbles in a row give no skin, the next marble lands in Mystery.
-- **Duplicates:** a skin you already own converts to coins (Common 60, Rare 150, Epic 400).
+- **Duplicates:** a skin you already own converts to coins (Common 25, Rare 100, Epic 200; owner 2026-12-11). Until the first Epic skin ships, the Mystery rarity roll is Common 70 / Rare 25 only (Rare is the top tier for now); Epic 5 returns with the first Epic skin.
 
 ### 8.3 Skins & coins (MEC-011)
 - **Skin = chibi head icon + body made of same-colored blocks** that grows like the snake (cheap to produce: one head drawing per skin + a color). First batch (owner 2026-11-16, P4a): Snake (default), Ginger Cat, Pup, Tuxedo Cat (Common), Capybara (Rare). Later batches: e.g. Duck, Frog, Panda, Fox, Pig, Axolotl, Hamster, Mango-cat.

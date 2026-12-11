@@ -840,3 +840,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Pity:** +1 per coin-slot shot, reset on any Mystery result (skin or duplicate coins); forced Mystery at `pityLimit - 1` consecutive coin results (40).
 - **Save v5:** `marbles` and `pity` are additive, but the version is bumped so the `.v4.bak` backup protects the currency fields; the 4 -> 5 migration sets both to 0.
 - **Session:** `shoot()` rolls and saves before returning; the seed that drove the roll is returned for the S3 physics replay. Marbles come only from `debugAddMarbles` until MEC-009.
+
+## 2026-12-11 - Marble machine: Epic placeholder and duplicate coins (owner)
+- **Slot odds:** GDD §8.2 (10 coins 30% x2, 25 coins 17.5% x2, Mystery 5%); mockup odds are not used.
+- **Epic:** Epic skins will come later. Until then Rare is the top tier, so the Mystery rarity roll stays Common 70 / Rare 25; when the first Epic skin ships, add `epic: 5` to `rarityWeights` and `epic: 200` to `duplicateCoins` (needs the `balance.ts` schema and `marbleMachine.ts` types extended).
+- **Duplicate coins (owner):** Common 25, Rare 100, Epic 200. Supersedes the GDD's old 60 / 150 / 400; GDD §8.2 updated.

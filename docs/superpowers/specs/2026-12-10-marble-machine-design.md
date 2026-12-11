@@ -54,7 +54,7 @@ A tall, simple reward screen: press PUSH, a marble leaves the spring plunger, ri
 - Device: Redmi 12 with the replay running (target p95 frame time not worse than the Results screen baseline).
 
 ## 8. Open questions (owner)
-1. Duplicate coin amounts per rarity (MM-R11; rule decided: convert to coins).
+1. (Decided 2026-12-11) Duplicate coins Common 25 / Rare 100 / Epic 200; Epic rarity deferred until the first Epic skin (DECISIONS 2026-12-11).
 2. WHEEL slot: parking lot.
 
 Decided by the owner 2026-12-10: hold-to-fire is kept (MM-R4); the mascot sits beside PUSH and is the skin equipped on the Home screen (MM-R5).
