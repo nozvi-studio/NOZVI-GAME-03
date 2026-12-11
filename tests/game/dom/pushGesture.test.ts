@@ -55,6 +55,22 @@ describe('MM-R44 PUSH gesture', () => {
     ptr('pointerdown'); g.dispose(); clock.advance(HOLD);
     expect(onHold).toHaveBeenCalledTimes(1); expect(clock.pending()).toBe(0);
   });
+  it('MM-R44 pointermove or pointerup outside the button bounds ends without a tap', () => {
+    for (const ev of ['pointermove', 'pointerup']) {
+      const { button, ptr, clock, onTap, onHold, onRelease } = setup();
+      button.getBoundingClientRect = () => ({ left: 0, top: 0, right: 100, bottom: 100, width: 100, height: 100, x: 0, y: 0, toJSON: () => ({}) });
+      ptr('pointerdown', 1, { clientX: 50, clientY: 50 });
+      ptr(ev, 1, { clientX: 500, clientY: 500 });
+      clock.advance(HOLD * 2);
+      expect(onTap, ev).not.toHaveBeenCalled(); expect(onHold, ev).not.toHaveBeenCalled(); expect(onRelease, ev).toHaveBeenCalledTimes(1);
+    }
+  });
+  it('MM-R44 pointerup inside real bounds still taps', () => {
+    const { button, ptr, onTap } = setup();
+    button.getBoundingClientRect = () => ({ left: 0, top: 0, right: 100, bottom: 100, width: 100, height: 100, x: 0, y: 0, toJSON: () => ({}) });
+    ptr('pointerdown', 1, { clientX: 50, clientY: 50 }); ptr('pointerup', 1, { clientX: 60, clientY: 60 });
+    expect(onTap).toHaveBeenCalledTimes(1);
+  });
   it('MM-R44 contextmenu on PUSH is suppressed', () => {
     const { button } = setup();
     const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });

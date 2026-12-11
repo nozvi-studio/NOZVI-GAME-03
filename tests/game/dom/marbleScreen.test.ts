@@ -631,26 +631,68 @@ describe('MM-R44 auto-fire', () => {
     push?.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
     expect(session.marbleModel().marbles).toBe(start - 1);
   });
-  it('MM-R44 opening the odds sheet or hiding the tab stops auto-fire', () => {
-    for (const stop of ['odds', 'hidden'] as const) {
+  const awaitLanding = (root: HTMLElement, clock: FakeClock): void => {
+    for (let i = 0; i < 200 && !q(root, 'marble-result')?.textContent; i++) clock.advance(16);
+    expect(q(root, 'marble-result')?.textContent).toBeTruthy();
+  };
+  it('MM-R44 opening then closing the odds sheet while still held does not resume auto-fire', () => {
+    const { root, session, clock, balance } = mount({ marbles: 1 });
+    const m = balance.ui.marble;
+    ptr(q(root, 'marble-push'), 'pointerdown');
+    clock.advance(m.holdMs);
+    const afterFirst = session.marbleModel().marbles;
+    awaitLanding(root, clock);
+    q(root, 'marble-info')?.click();
+    q(root, 'marble-odds-close')?.click();
+    clock.advance((LAND_MS + m.autoFireGapMs) * 3);
+    expect(session.marbleModel().marbles).toBe(afterFirst);
+  });
+  it('MM-R44 hiding the tab stops auto-fire', () => {
+    try {
       const { root, session, clock, balance } = mount({ marbles: 1 });
       const m = balance.ui.marble;
       ptr(q(root, 'marble-push'), 'pointerdown');
       clock.advance(m.holdMs);
       const afterFirst = session.marbleModel().marbles;
-      // Adjusted from the brief: the real seed lands before LAND_MS, so wait for the landing itself (repeat timer pending), then open the sheet.
-      if (stop === 'odds') { while (!q(root, 'marble-result')?.textContent) clock.advance(16); q(root, 'marble-info')?.click(); }
-      else { Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' }); document.dispatchEvent(new Event('visibilitychange'));
-        Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' }); document.dispatchEvent(new Event('visibilitychange')); }
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' }); document.dispatchEvent(new Event('visibilitychange'));
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' }); document.dispatchEvent(new Event('visibilitychange'));
       clock.advance((LAND_MS + m.autoFireGapMs) * 3);
       expect(session.marbleModel().marbles).toBe(afterFirst);
+    } finally { Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' }); }
+  });
+  it('MM-R44 window blur, pointercancel and lostpointercapture during a hold stop auto-fire', () => {
+    for (const stop of ['blur', 'pointercancel', 'lostpointercapture'] as const) {
+      const { root, session, clock, balance } = mount({ marbles: 1 });
+      const m = balance.ui.marble;
+      ptr(q(root, 'marble-push'), 'pointerdown');
+      clock.advance(m.holdMs);
+      const afterFirst = session.marbleModel().marbles;
+      awaitLanding(root, clock);
+      if (stop === 'blur') window.dispatchEvent(new Event('blur')); else ptr(q(root, 'marble-push'), stop);
+      clock.advance((LAND_MS + m.autoFireGapMs) * 3);
+      expect(session.marbleModel().marbles, stop).toBe(afterFirst);
     }
+  });
+  it('MM-R44 a hold at 0 marbles shows the deny toast once and schedules no repeat', () => {
+    const { root, session, clock, balance } = mount();
+    const m = balance.ui.marble;
+    expect(session.marbleModel().marbles).toBe(0);
+    ptr(q(root, 'marble-push'), 'pointerdown');
+    clock.advance(m.holdMs);
+    const toast = q(root, 'marble-toast')?.textContent;
+    expect(toast).toBeTruthy();
+    clock.advance(m.autoFireGapMs * 3);
+    expect(session.marbleModel().marbles).toBe(0);
+    expect(q(root, 'marble-toast')?.textContent).toBe(toast);
+    ptr(q(root, 'marble-push'), 'pointerup');
+    expect(q(root, 'marble-toast')?.textContent).toBe(toast);
   });
   it('MM-R44 auto-fire stops at 0 marbles without a deny toast', () => {
     const { root, session, clock, balance } = mount({ marbles: 1 });
     const m = balance.ui.marble;
     // leave exactly 2 marbles
     while (session.marbleModel().marbles > 2) session.shoot();
+    expect(session.marbleModel().marbles).toBe(2);
     ptr(q(root, 'marble-push'), 'pointerdown');
     clock.advance(m.holdMs + (LAND_MS + m.autoFireGapMs) * 4);
     expect(session.marbleModel().marbles).toBe(0);
