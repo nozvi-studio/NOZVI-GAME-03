@@ -55,7 +55,7 @@ function draw() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   for (const [x, y] of layout.pegs.positions) sprite(art.peg, x, y, layout.pegs.radius * 2);
   const replayMs = elapsed - (withLane ? LANE_RUN_MS : 0);
-  const activeHits = shot ? recentBumperHits(shot.hits, replayMs, layout.simulation.timestepMs) : [];
+  const activeHits = shot ? recentBumperHits(shot.hits, replayMs, layout.simulation.timestepMs, BUMPER_FLASH_MS) : [];
   layout.bumpers.forEach((bumper, index) => {
     const hit = activeHits.some(event => event.id === index);
     const image = bumper.kind === 'mango' ? (hit ? art.mangoHit : art.mangoIdle) : (hit ? art.coconutHit : art.coconutIdle);
@@ -64,7 +64,7 @@ function draw() {
   ctx.restore();
   let marble: { x: number; y: number } | null = null;
   if (shot) {
-    if (replayMs < 0) marble = laneRunPosition(path, elapsed);
+    if (replayMs < 0) marble = laneRunPosition(path, elapsed, LANE_RUN_MS);
     else marble = frameAtTime(shot.frames, replayMs, layout.simulation.timestepMs)?.position ?? null;
   }
   if (marble && !marbleAboveFrame(marble.y, layout.pocketTopY)) sprite(art.marble, marble.x, marble.y, layout.marble.radius * 2);

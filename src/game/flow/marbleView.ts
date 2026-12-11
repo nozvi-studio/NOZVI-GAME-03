@@ -29,3 +29,7 @@ export function shotReaction(reward: ShotReward, marblesLeft: number): MascotRea
   if (reward.kind !== 'coins') return 'celebrate';
   return marblesLeft < 1 ? 'denied' : 'poke';
 }
+
+// MM-R21 the marble element is 2r cabinet px at left 0 / top 0; translate % is relative to its own size.
+export const marbleTransform = (x: number, y: number, radius: number): string =>
+  `translate(${((x - radius) / (2 * radius)) * 100}%, ${((y - radius) / (2 * radius)) * 100}%)`;

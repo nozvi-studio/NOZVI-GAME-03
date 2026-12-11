@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { oddsSheetRows, pushState, fmtPercent, toPct, shotReaction } from '../../src/game/flow/marbleView';
+import { oddsSheetRows, pushState, fmtPercent, toPct, shotReaction, marbleTransform } from '../../src/game/flow/marbleView';
 import { loadBalance } from '../support/balance';
 import { oddsTable, rarityOdds } from '../../src/meta';
 import type { MarbleModel } from '../../src/session';
@@ -47,5 +47,11 @@ describe('MM-R5 mascot reaction to a shot (owner 2026-12-11)', () => {
   it('MM-R5 a coin slot pokes, and the last marble spent on coins shakes the head (denied, owner: no grey face)', () => {
     expect(shotReaction({ kind: 'coins', amount: 10 }, 5)).toBe('poke');
     expect(shotReaction({ kind: 'coins', amount: 25 }, 0)).toBe('denied');
+  });
+
+  it('MM-R21 marbleTransform moves the marble by its own size so only transform changes', () => {
+    // A marble element of 28 cabinet px placed at left 0 / top 0: translate by (x - r) / (2r) of its size.
+    expect(marbleTransform(14, 14, 14)).toBe('translate(0%, 0%)');
+    expect(marbleTransform(42, 70, 14)).toBe('translate(100%, 200%)');
   });
 });

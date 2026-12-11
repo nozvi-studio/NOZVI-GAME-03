@@ -41,6 +41,8 @@ export const DIVIDER_XS: readonly number[] = [294, 431, 574, 709];
 export const POCKET_TOP_Y = 1086;
 export const GATE_MOUTH: LayoutPoint = [725, 355];
 export const MARBLE_RADIUS = 14;
+// MM-R21 gap between a settled marble and the pocket floor.
+export const POCKET_REST_MARGIN = 6;
 // MEC-010: measured lane through index 34; re-authored hidden exit joins the launch mouth.
 // cut2/lane-path.json ends at +130.53 degrees; this inferred tail ends at -157.52 degrees.
 export const LANE_CENTRELINE: readonly LayoutPoint[] = [
@@ -55,6 +57,8 @@ export const LANE_CENTRELINE: readonly LayoutPoint[] = [
   [844.35, 375.81], [831.18, 357.12], [816.0, 340.0], [800, 344],
   [784, 354], [768, 365], [754, 367], GATE_MOUTH,
 ];
+// MM-R22: lane points from this index on are the hidden tail under the star gate (drawn below the frame).
+export const LANE_HIDDEN_FROM = 34;
 export const BOARD_CENTER_X = WINDOW_BBOX.x + WINDOW_BBOX.w / 2;
 // MEC-010: owner-approved open diamond field, exactly mirrored about x=498.
 export const PEG_POSITIONS: readonly LayoutPoint[] = [
@@ -108,3 +112,13 @@ export const MARBLE_LAYOUT = {
   simulation: { timestepMs: 1000 / 60, maxSteps: 360, maxTries: 200, gravity: 1.4, stallSpeed: 0.15, stallSteps: 60,
     broadphaseBandHeight: 64 },
 } as const;
+
+// MM-R22 spring bay plunger (cabinet px); tuned visually on the shipped frame.
+export const PLUNGER = {
+  knob: { x: 877, y: 1112, w: 44, h: 42 },
+  spring: { x: 886, y: 1150, w: 26, h: 62 },
+  springCompressed: { x: 886, y: 1172, w: 26, h: 40 },
+  pressDip: 22,
+} as const;
+// MM-R8 / MM-R30 coin-burst sprite, centred on the winning pocket's top edge; width = scale * pocket width.
+export const COIN_BURST = { scale: 1.5 } as const;

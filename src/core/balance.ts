@@ -158,7 +158,7 @@ export interface Balance {
     hud: { rejectShakeMs: number; rejectShakeAmpPx: number };
     /** HUD-TOP-R6 merged top bar timings. */
     topBar: { fillMs: number; msgMs: number; drainMs: number; queueMax: number };
-    marble: { landingLightMs: number; toastMs: number; minTapPx: number };
+    marble: { landingLightMs: number; toastMs: number; minTapPx: number; springMs: number; laneStartMs: number; laneRunMs: number; hitFlashMs: number; pegTickGapMs: number; settleMs: number; artWaitMs: number; coinBurstFrameMs: number; coinBurstFadeMs: number; pushBounceMs: number; pushRippleMs: number };
     /** ANIM-SNAKE-R1 / ANIM-CAT-R2 Rigby2D rigged-head timings, eat-prop sync, and per-skin overrides. */
     snakeRig: {
       designHeight: number;
@@ -370,7 +370,7 @@ const SPEC: Spec = {
       tongueMs: 'int+', tongueMinGapMs: 'int+', tongueMaxGapMs: 'int+' },
     hud: { rejectShakeMs: 'int+', rejectShakeAmpPx: 'num+' },
     topBar: { fillMs: 'int+', msgMs: 'int+', drainMs: 'int+', queueMax: 'int+' },
-    marble: { landingLightMs: 'int+', toastMs: 'int+', minTapPx: 'int+' },
+    marble: { landingLightMs: 'int+', toastMs: 'int+', minTapPx: 'int+', springMs: 'int+', laneStartMs: 'int+', laneRunMs: 'int+', hitFlashMs: 'int+', pegTickGapMs: 'int+', settleMs: 'int+', artWaitMs: 'int+', coinBurstFrameMs: 'int+', coinBurstFadeMs: 'int+', pushBounceMs: 'int+', pushRippleMs: 'int+' },
     snakeRig: {
       designHeight: 'num+',
       metaHeadFrac: 'prob', metaFeetFrac: 'prob',

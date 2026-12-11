@@ -31,3 +31,9 @@ it('MM-R4 ui.marble has the S2 timings and hit size', () => {
   expect(m.toastMs).toBeGreaterThan(0);
   expect(m.minTapPx).toBeGreaterThanOrEqual(44);
 });
+
+it('MM-R21 / MM-R22 replay timings are positive and ordered', () => {
+  const m = loadBalance().ui.marble;
+  for (const v of [m.springMs, m.laneStartMs, m.laneRunMs, m.hitFlashMs, m.pegTickGapMs, m.settleMs, m.artWaitMs, m.coinBurstFrameMs, m.coinBurstFadeMs, m.pushBounceMs, m.pushRippleMs]) expect(v).toBeGreaterThan(0);
+  expect(m.springMs).toBeLessThan(m.laneStartMs);
+});

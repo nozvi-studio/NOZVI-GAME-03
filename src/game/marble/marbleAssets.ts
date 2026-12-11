@@ -5,7 +5,19 @@ export const MARBLE_ASSETS = {
   bumperMango: 'bumper-mango.png', bumperMangoHit: 'bumper-mango-hit.png',
   bumperCoconut: 'bumper-coconut.png', bumperCoconutHit: 'bumper-coconut-hit.png',
   capsule: 'capsule.png', marble: 'marble.png',
+  plungerKnob: 'plunger-knob.png', plungerSpring: 'plunger-spring.png', plungerSpringCompressed: 'plunger-spring-compressed.png',
+  coinBurst1: 'coin-burst-1.png', coinBurst2: 'coin-burst-2.png', coinBurst3: 'coin-burst-3.png',
 } as const;
 
 export const marbleAsset = (name: keyof typeof MARBLE_ASSETS): string =>
   `${import.meta.env?.BASE_URL ?? '/'}marble/${MARBLE_ASSETS[name]}`;
+
+let preloaded = false;
+// MM-R3 warm the browser cache once so the big frame / backdrop do not pop in on the first open.
+export function preloadMarbleAssets(): void {
+  if (preloaded) return;
+  preloaded = true;
+  try {
+    for (const name of Object.keys(MARBLE_ASSETS) as (keyof typeof MARBLE_ASSETS)[]) new Image().src = marbleAsset(name);
+  } catch { /* preload is best effort */ }
+}
