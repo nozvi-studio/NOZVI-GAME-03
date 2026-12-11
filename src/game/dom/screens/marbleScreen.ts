@@ -6,6 +6,8 @@ import { BUMPERS, CANVAS_SIZE, MARBLE_LAYOUT, PEG_POSITIONS, POCKET_RECTS, PUSH_
 import { systemClock } from '../clock';
 import { createHeroStage } from '../heroStage';
 import { icon } from '../icons';
+import { mountMysticBackdrop } from '../mysticBackdrop';
+import { mysticButtonIcon, mysticPageTitleSvg } from '../mysticIcons';
 import { scrim, sheet } from '../overlays/overlayParts';
 import type { ScreenRender } from '../uiBridge';
 import { coinPill, el, roundIconBtn } from './screenParts';
@@ -33,7 +35,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   let toastTimer: number | null = null;
   let oddsBackdrop: HTMLElement | null = null;
 
-  const screen = el('div', 'd4-screen mm-screen');
+  const screen = el('div', 'd4-screen mm-screen d4-backdrop-pattern');
   screen.style.setProperty('--mm-min-tap', `${cfg.minTapPx}px`);
   screen.style.setProperty('--mm-canvas-width', String(W));
   screen.style.setProperty('--mm-canvas-height', String(H));
@@ -42,16 +44,30 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     synth.play('uiTap');
     bridge.goHome();
   });
+  back.innerHTML = mysticButtonIcon('back');
+  const title = el('h1', 'mm-title d4-mystic-title-wrap');
+  title.innerHTML = mysticPageTitleSvg(t('marble.title'));
+  const titleSr = el('span', 'd4-sr-only', { 'data-qa': 'marble-title' });
+  titleSr.textContent = t('marble.title');
+  title.appendChild(titleSr);
   const marbles = el('div', 'd4-chip mm-marbles', { 'data-qa': 'marble-marbles' });
+  const marbleCount = el('span', 'd4-num');
+  marbles.append(image('marble', 'mm-marble-icon'), marbleCount);
   const coins = coinPill('marble-coins', model.coins);
   const info = el('button', 'd4-icon-btn', {
     type: 'button', 'data-qa': 'marble-info', 'aria-label': t('marble.odds.title'), 'aria-haspopup': 'dialog',
   });
-  info.textContent = 'i';
-  top.append(back, marbles, coins.el, info);
+  const infoGlyph = el('span', 'mm-info-glyph', { 'aria-hidden': 'true' });
+  infoGlyph.textContent = 'i';
+  info.appendChild(infoGlyph);
+  const currencies = el('div', 'mm-currencies');
+  currencies.append(marbles, coins.el);
+  top.append(back, title, info, currencies);
 
   // MM-R3 each sibling is a cabinet-space layer, ordered from backdrop to controls.
+  const stage = el('div', 'mm-machine-stage');
   const machine = el('div', 'mm-machine');
+  stage.appendChild(machine);
   const backdrop = image('backdrop', 'mm-layer mm-backdrop');
   backdrop.style.clipPath = `polygon(${WINDOW_OUTLINE.map(([x, y]) => `${toPct(x, W)} ${toPct(y, H)}`).join(',')})`;
   machine.appendChild(backdrop);
@@ -77,20 +93,26 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
 
   const push = el('button', 'mm-layer mm-push', { type: 'button', 'data-qa': 'marble-push', 'aria-label': t('marble.push') });
   const pushImage = image('push', 'mm-push-image');
-  push.appendChild(pushImage);
+  const pushLabel = el('span', 'mm-push-label', { 'aria-hidden': 'true' });
+  pushLabel.textContent = t('marble.push');
+  push.append(pushImage, pushLabel);
   const [pushX, pushY] = PUSH_CRADLE.center;
   const [pushW, pushH] = PUSH_CRADLE.size;
   const cradleLeft = pushX - pushW / 2;
   machine.appendChild(place(push, cradleLeft, pushY - pushH / 2, pushW, pushH));
 
   const slot = el('div', 'mm-layer mm-mascot', { 'data-qa': 'marble-mascot-slot' });
-  machine.appendChild(place(slot, 0, H - cradleLeft, cradleLeft, cradleLeft));
+  const mascotSize = W * 0.18;
+  machine.appendChild(place(slot, cradleLeft - mascotSize - W * 0.025, pushY - mascotSize / 2, mascotSize, mascotSize));
   const skin: SkinId = isSkinId(model.equipped) ? model.equipped : 'snake';
   const hero = createHeroStage(slot, { skin, mode: 'portrait', interactive: false, clock });
 
   const result = el('p', 'mm-result', { 'data-qa': 'marble-result', role: 'status' });
   const toast = el('div', 'mm-toast', { 'data-qa': 'marble-toast', role: 'status' });
-  screen.append(top, machine, result, toast);
+  const feedback = el('div', 'mm-feedback');
+  feedback.append(result, toast);
+  screen.append(top, stage, feedback);
+  const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
   bridge.metaHero?.setSlot({ skin, readRect: () => slot.getBoundingClientRect() });
 
@@ -99,7 +121,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     push.dataset.state = state;
     push.setAttribute('aria-disabled', String(state === 'disabled'));
     pushImage.src = marbleAsset(state === 'pressed' ? 'pushPressed' : 'push');
-    marbles.textContent = String(model.marbles);
+    marbleCount.textContent = String(model.marbles);
   };
   updatePush();
 
@@ -202,6 +224,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     if (landingTimer !== null) clock.clearTimeout(landingTimer);
     if (toastTimer !== null) clock.clearTimeout(toastTimer);
     coins.cancel();
+    disposeBackdrop();
     hero.destroy();
     bridge.metaHero?.setSlot(null);
     oddsBackdrop?.remove();

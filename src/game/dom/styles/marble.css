@@ -3,44 +3,97 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-3) var(--sp-2);
+  overflow: hidden;
 }
 
 .mm-top {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
   flex: 0 0 auto;
+}
+
+.mm-title { min-width: 0; }
+.mm-info-glyph { font: 900 28px / 1 var(--font-display); color: var(--ui-outline-dark); }
+.mm-currencies { grid-column: 1 / -1; display: flex; justify-content: center; gap: var(--sp-2); }
+
+.mm-top .d4-chip {
+  min-height: 32px;
+  padding: 2px 12px 2px 8px;
+  gap: 6px;
+  border: 2px solid var(--mystic-gold-outline);
+  background: linear-gradient(180deg, var(--mystic-gold-top), var(--mystic-gold-bot));
+  color: var(--mystic-gold-ink);
+  font-size: 15px;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 55%), inset 0 -3px 0 var(--mystic-gold-lip), 0 3px 0 rgb(5 34 38 / 40%);
+}
+
+.mm-top .mm-marbles {
+  border-color: var(--ui-outline-dark);
+  background: linear-gradient(180deg, var(--ui-surface), var(--mystic-cyan-tint));
+  color: var(--ui-text-dark);
+  box-shadow: inset 0 2px 0 var(--ui-surface), inset 0 -3px 0 var(--ui-surface-shadow), 0 3px 0 rgb(5 34 38 / 40%);
+}
+
+.mm-marble-icon { width: 22px; height: 22px; object-fit: contain; }
+
+/* MM-R1: measure the remaining logical D4 stage, which is scaled by the UI host. */
+.mm-machine-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
 }
 
 .mm-machine {
   position: relative;
-  width: min(100%, calc((100dvh - 96px) * var(--mm-canvas-width) / var(--mm-canvas-height)));
+  width: min(100%, calc(100cqh * var(--mm-canvas-width) / var(--mm-canvas-height)));
   aspect-ratio: var(--mm-canvas-width) / var(--mm-canvas-height);
   margin: 0 auto;
-  flex: 0 0 auto;
   isolation: isolate;
+}
+
+.mm-machine::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 10%;
+  bottom: -1%;
+  width: 80%;
+  height: 7%;
+  background: radial-gradient(ellipse, rgb(2 26 29 / 70%), rgb(24 232 255 / 15%) 55%, transparent 72%);
+  filter: blur(6px);
 }
 
 .mm-layer { position: absolute; }
 .mm-machine img { display: block; pointer-events: none; user-select: none; }
 .mm-backdrop, .mm-frame { inset: 0; width: 100%; height: 100%; }
 .mm-backdrop { object-fit: cover; }
-.mm-frame { pointer-events: none; }
+.mm-frame { pointer-events: none; filter: drop-shadow(0 6px 8px rgb(2 26 29 / 35%)); }
 
 .mm-pocket {
+  /* MM-R7: the frame includes opaque pocket wells; reward icons sit above them. */
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  opacity: .85;
+  filter: brightness(.94) drop-shadow(0 1px 1px var(--mystic-gold-outline));
+  transition: filter 160ms ease, opacity 160ms ease;
 }
 
 .mm-pocket svg { width: 48%; height: 48%; }
 .mm-pocket.is-big svg { width: 64%; height: 64%; }
 .mm-pocket-icon { width: 80%; height: 80%; object-fit: contain; }
-.mm-pocket.is-lit { filter: brightness(1.6); }
+.mm-pocket.is-lit {
+  opacity: 1;
+  filter: brightness(1.2) drop-shadow(0 0 4px var(--bg-firefly-glow)) drop-shadow(0 0 8px var(--mystic-gold-top));
+}
 
 .mm-push {
   min-width: var(--mm-min-tap);
@@ -50,40 +103,62 @@
   background: transparent;
   cursor: pointer;
   touch-action: manipulation;
+  filter: drop-shadow(0 3px 2px var(--mystic-gold-outline));
 }
 
-.mm-push-image { width: 100%; height: 100%; object-fit: contain; }
-.mm-push[aria-disabled="true"] { opacity: .5; }
-.mm-push:focus-visible { outline: 3px solid var(--d4-ink); border-radius: var(--radius-pill); }
+.mm-push-image { width: 100%; height: 100%; object-fit: contain; filter: saturate(1.15); }
+.mm-push-label {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--mystic-gold-outline);
+  color: var(--ui-text-light);
+  font: 900 11px / 1.2 var(--font-ui);
+  letter-spacing: .06em;
+}
+.mm-push[aria-disabled="true"] { filter: saturate(.45) brightness(.82) drop-shadow(0 2px 2px var(--mystic-gold-outline)); }
+.mm-push[data-state="idle"] .mm-push-image { animation: mm-push-pulse 2400ms ease-in-out infinite; }
+.mm-push:focus-visible { outline: 3px solid var(--ui-outline-dark); outline-offset: 3px; border-radius: var(--radius-pill); }
 .mm-mascot { display: grid; place-items: center; pointer-events: none; }
 .mm-mascot .d4-hero { width: 100%; }
 
-.mm-result {
-  min-height: 1.5em;
-  margin: 0;
-  padding: 0 var(--sp-3) var(--sp-2);
-  text-align: center;
-  color: var(--d4-ink);
-  font-weight: 900;
+/* MM-R5: the opaque deck covers the live canvas hero, so retain its DOM portrait here. */
+#ui-root.d4-live-bg .mm-screen .mm-mascot .d4-hero--portrait[data-qa] .d4-hero-img { opacity: 1; }
+
+@keyframes mm-push-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
 }
 
-.mm-toast {
-  position: absolute;
-  bottom: var(--sp-4);
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 90%;
-  padding: var(--sp-2) var(--sp-3);
+.reduced-motion .mm-push-image { animation: none !important; }
+.reduced-motion .mm-pocket { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mm-push-image { animation: none !important; }
+  .mm-pocket { transition: none; }
+}
+
+.mm-feedback { flex: 0 0 auto; min-height: 32px; display: grid; justify-items: center; gap: var(--sp-1); }
+.mm-result, .mm-toast {
+  max-width: 100%;
+  margin: 0;
+  padding: 6px var(--sp-3);
+  border: 1px solid var(--ui-text-muted);
   border-radius: var(--radius-pill);
-  background: var(--d4-ink);
-  color: var(--d4-card);
+  background: var(--ui-outline-deep);
+  color: var(--ui-text-light);
+  box-shadow: 0 3px 8px rgb(2 26 29 / 25%);
+  font-size: 12px;
+  font-weight: 900;
   text-align: center;
   pointer-events: none;
 }
 
-.mm-toast:empty { display: none; }
-.mm-screen > .mm-odds { position: absolute; inset: 0; z-index: 1; overflow-y: auto; }
+.mm-result { color: var(--mystic-gold-top); }
+.mm-result:empty, .mm-toast:empty { display: none; }
+.mm-screen > .mm-odds { position: absolute; inset: 0; z-index: 2; overflow-y: auto; }
 .mm-odds-row { width: 100%; display: flex; justify-content: space-between; gap: var(--sp-3); }
 .mm-odds h2, .mm-odds p { margin: 0; }
 .mm-odds button { min-width: var(--mm-min-tap); min-height: var(--mm-min-tap); }
