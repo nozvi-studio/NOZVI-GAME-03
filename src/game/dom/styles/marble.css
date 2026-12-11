@@ -75,6 +75,10 @@
 }
 
 /* Marble machine z stack: board marble 1 (S3), frame 2, pockets 3, plunger 4, push 5, marble above the frame 6 (S3). */
+/* MM-R3 / MM-R22 marble: above the frame and pockets on the lane and in the pockets, below the frame on the board. Transform only (MM-R21). */
+.mm-ball { z-index: 6; will-change: transform; pointer-events: none; }
+.mm-ball.is-below { z-index: 1; }
+.mm-machine .mm-ball[hidden] { display: none; }
 .mm-layer { position: absolute; }
 .mm-machine img { display: block; pointer-events: none; user-select: none; }
 .mm-backdrop, .mm-frame { inset: 0; width: 100%; height: 100%; }
