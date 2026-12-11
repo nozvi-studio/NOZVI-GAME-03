@@ -608,6 +608,41 @@ describe('MM-R4 PUSH squash, bounce and ripple', () => {
 
 const ptr = (el: HTMLElement | null, type: string) =>
   el?.dispatchEvent(new PointerEvent(type, { pointerId: 1, isPrimary: true, bubbles: true, cancelable: true }));
+describe('MM-R45 Reduce Motion', () => {
+  it('MM-R45 a reduced shot never simulates and lands at once with the pocket light', () => {
+    const ctx = mount({ marbles: 1 });
+    ctx.root.classList.add('reduced-motion');
+    const real = ctx.session.shoot.bind(ctx.session);
+    vi.spyOn(ctx.session, 'shoot').mockImplementation(() => {
+      const r = real();
+      return r.ok ? { ...r, reward: { kind: 'coins', amount: 10 } } : r;
+    });
+    vi.mocked(simulateShot).mockClear();
+    q(ctx.root, 'marble-push')?.click();
+    expect(simulateShot).not.toHaveBeenCalled();
+    expect(ctx.root.querySelectorAll('.mm-pocket.is-lit').length).toBe(1);
+    expect((q(ctx.root, 'marble-ball') as HTMLElement).hidden).toBe(true);
+  });
+  it('MM-R45 auto-fire under Reduce Motion uses the longer gap', () => {
+    const ctx = mount({ marbles: 1 });
+    ctx.root.classList.add('reduced-motion');
+    const real = ctx.session.shoot.bind(ctx.session);
+    vi.spyOn(ctx.session, 'shoot').mockImplementation(() => {
+      const r = real();
+      return r.ok ? { ...r, reward: { kind: 'coins', amount: 10 } } : r;
+    });
+    const m = ctx.balance.ui.marble;
+    const start = ctx.session.marbleModel().marbles;
+    ptr(q(ctx.root, 'marble-push'), 'pointerdown');
+    ctx.clock.advance(m.holdMs);
+    expect(ctx.session.marbleModel().marbles).toBe(start - 1);
+    ctx.clock.advance(m.autoFireGapMs);
+    expect(ctx.session.marbleModel().marbles).toBe(start - 1);
+    ctx.clock.advance(m.autoFireGapReducedMs - m.autoFireGapMs);
+    expect(ctx.session.marbleModel().marbles).toBe(start - 2);
+  });
+});
+
 describe('MM-R44 auto-fire', () => {
   it('MM-R44 holding PUSH fires, then fires again after each landing while held', () => {
     const { root, session, clock, balance } = mount({ marbles: 1 });

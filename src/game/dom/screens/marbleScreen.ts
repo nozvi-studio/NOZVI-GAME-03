@@ -47,6 +47,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   let toastTimer: number | null = null;
   let oddsBackdrop: HTMLElement | null = null;
   let flight: Flight | null = null;
+  let lastReduced = false; // MM-R45 whether the last accepted shot was fired under Reduce Motion
   let reveal: RevealHandle | null = null;
   let burstTimer: number | null = null;
   let burstEl: HTMLImageElement | null = null;
@@ -341,7 +342,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       playBurst(shot.slot);
       react(shotReaction(reward, model.marbles));
       updatePush();
-      scheduleRepeat(cfg.autoFireGapMs);
+      scheduleRepeat(lastReduced ? cfg.autoFireGapReducedMs : cfg.autoFireGapMs); // MM-R45
       return;
     }
     openRevealFor(shot); // MM-R40 / MM-R41 a Mystery result waits for the card
@@ -449,7 +450,9 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     for (const pocket of pockets) pocket.classList.remove('is-lit');
     result.textContent = '';
     // MM-R20 replay the rolled slot with its seed; with no trajectory the landing shows at once.
-    const sim = solveShot(shot);
+    const reducedShot = reduced(); // MM-R45 Reduce Motion: no flight, no simulation, landing at once
+    lastReduced = reducedShot;
+    const sim = reducedShot ? null : solveShot(shot);
     if (!sim?.ok) { ball.hidden = true; land(shot); return; }
     push.dataset.flight = 'true';
     const plan = planReplay(sim, timing, geo); // MM-R22 once per shot: bent lane, speed profile and totals
