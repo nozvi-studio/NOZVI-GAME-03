@@ -9,8 +9,9 @@ import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
 import { launchSeed } from '../../../src/game/marble/launchTable';
-import { COIN_BURST, LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PLUNGER, POCKET_RECTS, POCKET_REST_MARGIN, POCKET_TOP_Y } from '../../../src/game/marble/marbleLayout';
-import { planReplay, type ReplayGeometry, type ReplayTiming } from '../../../src/game/marble/replayModel';
+import { BUMPERS, PEG_POSITIONS, SPARK, COIN_BURST, LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PLUNGER, POCKET_RECTS, POCKET_REST_MARGIN, POCKET_TOP_Y } from '../../../src/game/marble/marbleLayout';
+import { readFileSync } from 'node:fs';
+import { hitContactPoint, planReplay, type ReplayGeometry, type ReplayTiming } from '../../../src/game/marble/replayModel';
 
 vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
   ...(await importOriginal<typeof import('../../../src/game/marble/marbleSim')>()),
@@ -127,17 +128,45 @@ describe('MM-R42 sparks', () => {
     clock.advance(LAND_MS);
     expect(sparksOf(root).every(s => s.hidden)).toBe(true);
   });
-  it('MM-R42 more simultaneous hits than the pool recycles the oldest, never grows the pool', () => {
+  it('MM-R42 the CSS hides a [hidden] spark despite .mm-machine img display:block', () => {
+    const css = readFileSync('src/game/dom/styles/marble.css', 'utf8');
+    expect(css).toMatch(/\.mm-machine \.mm-spark\[hidden\]\s*\{\s*display:\s*none/);
+  });
+  const bodies = { pegs: PEG_POSITIONS, pegRadius: MARBLE_LAYOUT.pegs.radius, bumpers: BUMPERS };
+  const centreOf = (img: HTMLImageElement) => {
+    const m = /translate\(([-\d.]+)%, ([-\d.]+)%\)/.exec(img.style.transform)!;
+    return { x: (Number(m[1]) / 100) * SPARK.size + SPARK.size / 2, y: (Number(m[2]) / 100) * SPARK.size + SPARK.size / 2 };
+  };
+  it('MM-R42 a spark is centred on its contact point and uses SPARK.frames images', () => {
+    expect(SPARK.frames).toBe(4);
+    const { root, clock } = mount({ marbles: 1 });
+    q(root, 'marble-push')?.click();
+    let seen: HTMLImageElement | undefined;
+    for (let i = 0; i < 200 && !seen && clock.now() < LAND_MS; i++) { clock.advance(8); seen = sparksOf(root).find(s => !s.hidden); }
+    expect(seen).toBeDefined();
+    const shot = fakeShot(0);
+    const c = centreOf(seen!);
+    const ok = shot.hits.map(h => hitContactPoint(h, shot.frames, bodies)!).some(p => Math.abs(p.x - c.x) < 0.01 && Math.abs(p.y - c.y) < 0.01);
+    expect(ok).toBe(true);
+  });
+  it('MM-R42 more simultaneous hits than the pool recycles the OLDEST slot, never grows the pool', () => {
     const { root, clock, balance } = mount({ marbles: 1 });
-    const many = { ...fakeShot(0), hits: Array.from({ length: balance.ui.marble.sparkPool + 2 }, (_, i) => ({ frame: 3, kind: 'peg' as const, id: i })) };
+    const pool = balance.ui.marble.sparkPool;
+    const many = { ...fakeShot(0), hits: Array.from({ length: pool + 1 }, (_, i) => ({ frame: 3, kind: 'peg' as const, id: i })) };
     vi.mocked(simulateShot).mockImplementation(() => many);
     q(root, 'marble-push')?.click();
+    const first = sparksOf(root)[0]!;
     let peak = 0;
     for (let i = 0; i < 200 && clock.now() < LAND_MS; i++) {
       clock.advance(8);
       peak = Math.max(peak, sparksOf(root).filter(s => !s.hidden).length);
+      if (i === 0) expect(first.style.transform).toBe('');
     }
-    expect(peak).toBe(balance.ui.marble.sparkPool);
+    // pool+1 hits in one tick: slot 0 took the first hit, then was reused by the newest one (peg id pool)
+    const newest = hitContactPoint(many.hits[pool]!, many.frames, bodies)!;
+    expect(centreOf(first).x).toBeCloseTo(newest.x, 1);
+    expect(centreOf(first).y).toBeCloseTo(newest.y, 1);
+    expect(peak).toBe(pool);
     expect(sparksOf(root)).toHaveLength(balance.ui.marble.sparkPool);
   });
 });
