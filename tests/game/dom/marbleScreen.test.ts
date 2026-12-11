@@ -606,3 +606,61 @@ describe('MM-R4 PUSH squash, bounce and ripple', () => {
     expect(clock.pending()).toBe(0);
   });
 });
+
+const ptr = (el: HTMLElement | null, type: string) =>
+  el?.dispatchEvent(new PointerEvent(type, { pointerId: 1, isPrimary: true, bubbles: true, cancelable: true }));
+describe('MM-R44 auto-fire', () => {
+  it('MM-R44 holding PUSH fires, then fires again after each landing while held', () => {
+    const { root, session, clock, balance } = mount({ marbles: 1 });
+    const m = balance.ui.marble;
+    const start = session.marbleModel().marbles;
+    ptr(q(root, 'marble-push'), 'pointerdown');
+    clock.advance(m.holdMs);
+    expect(session.marbleModel().marbles).toBe(start - 1);
+    clock.advance(LAND_MS + m.autoFireGapMs);
+    expect(session.marbleModel().marbles).toBe(start - 2);
+    ptr(q(root, 'marble-push'), 'pointerup');
+    clock.advance((LAND_MS + m.autoFireGapMs) * 2);
+    expect(session.marbleModel().marbles).toBe(start - 2);
+  });
+  it('MM-R44 a quick tap fires exactly one shot (pointerup plus its click)', () => {
+    const { root, session } = mount({ marbles: 1 });
+    const start = session.marbleModel().marbles;
+    const push = q(root, 'marble-push');
+    ptr(push, 'pointerdown'); ptr(push, 'pointerup');
+    push?.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+    expect(session.marbleModel().marbles).toBe(start - 1);
+  });
+  it('MM-R44 opening the odds sheet or hiding the tab stops auto-fire', () => {
+    for (const stop of ['odds', 'hidden'] as const) {
+      const { root, session, clock, balance } = mount({ marbles: 1 });
+      const m = balance.ui.marble;
+      ptr(q(root, 'marble-push'), 'pointerdown');
+      clock.advance(m.holdMs);
+      const afterFirst = session.marbleModel().marbles;
+      // Adjusted from the brief: the real seed lands before LAND_MS, so wait for the landing itself (repeat timer pending), then open the sheet.
+      if (stop === 'odds') { while (!q(root, 'marble-result')?.textContent) clock.advance(16); q(root, 'marble-info')?.click(); }
+      else { Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' }); document.dispatchEvent(new Event('visibilitychange'));
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' }); document.dispatchEvent(new Event('visibilitychange')); }
+      clock.advance((LAND_MS + m.autoFireGapMs) * 3);
+      expect(session.marbleModel().marbles).toBe(afterFirst);
+    }
+  });
+  it('MM-R44 auto-fire stops at 0 marbles without a deny toast', () => {
+    const { root, session, clock, balance } = mount({ marbles: 1 });
+    const m = balance.ui.marble;
+    // leave exactly 2 marbles
+    while (session.marbleModel().marbles > 2) session.shoot();
+    ptr(q(root, 'marble-push'), 'pointerdown');
+    clock.advance(m.holdMs + (LAND_MS + m.autoFireGapMs) * 4);
+    expect(session.marbleModel().marbles).toBe(0);
+    expect(q(root, 'marble-toast')?.textContent).toBe('');
+  });
+  it('MM-R44 dispose during a hold leaves no timers', () => {
+    const { root, clock, cleanup, balance } = mount({ marbles: 1 });
+    ptr(q(root, 'marble-push'), 'pointerdown');
+    clock.advance(balance.ui.marble.holdMs + 100);
+    cleanup();
+    expect(clock.pending()).toBe(0);
+  });
+});

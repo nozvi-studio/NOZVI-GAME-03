@@ -132,6 +132,9 @@
   background: transparent;
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
   filter: drop-shadow(0 3px 2px var(--mystic-gold-outline));
   transition: transform 90ms ease-out;
 }
