@@ -14,7 +14,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-function mount(opts: { marbles?: number } = {}) {
+function mount(opts: { marbles?: number; debug?: boolean } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
@@ -32,7 +32,7 @@ function mount(opts: { marbles?: number } = {}) {
     openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
   };
   const clock = new FakeClock();
-  const cleanup = marbleScreen(root, { bridge, debug: true, clock }) || (() => {});
+  const cleanup = marbleScreen(root, { bridge, debug: opts.debug ?? true, clock }) || (() => {});
   cleanups.push(cleanup);
   return { root, session, synth, goHome, setSlot, play, clock, cleanup, balance };
 }
@@ -148,5 +148,21 @@ describe('MM-R4 / MM-R6 lifecycle', () => {
     expect(setSlot).toHaveBeenLastCalledWith(null);
     expect(clock.pending()).toBe(0);
     expect(q(root, 'marble-odds-sheet')).toBeNull();
+  });
+});
+
+describe('MM-R13 debug marble grant', () => {
+  it('MM-R13 with debug a +marbles pill grants debugMarbles and enables PUSH', () => {
+    const { root, session, balance } = mount({ marbles: 0 });
+    const grant = q(root, 'marble-debug-marbles');
+    expect(grant).not.toBeNull();
+    grant?.click();
+    expect(session.marbleModel().marbles).toBe(balance.marbleMachine.debugMarbles);
+    expect(q(root, 'marble-marbles')?.textContent).toContain(String(balance.marbleMachine.debugMarbles));
+    expect(q(root, 'marble-push')?.getAttribute('aria-disabled')).toBe('false');
+  });
+  it('MM-R13 without debug there is no grant pill', () => {
+    const { root } = mount({ marbles: 0, debug: false });
+    expect(q(root, 'marble-debug-marbles')).toBeNull();
   });
 });

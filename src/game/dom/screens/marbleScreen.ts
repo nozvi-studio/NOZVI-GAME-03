@@ -63,6 +63,20 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const currencies = el('div', 'mm-currencies');
   currencies.append(marbles, coins.el);
   top.append(back, title, info, currencies);
+  // MM-R13 debug-only marble grant until MEC-009 pays marbles (S5).
+  if (ctx.debug) {
+    const grant = el('button', 'd4-btn d4-btn--gold d4-debug-pill', {
+      type: 'button', 'data-qa': 'marble-debug-marbles', 'aria-label': 'Add debug marbles',
+    });
+    grant.textContent = t('characters.debugCoins', { n: balance.marbleMachine.debugMarbles });
+    grant.addEventListener('click', () => {
+      session.debugAddMarbles();
+      synth.play('uiTap');
+      model = session.marbleModel();
+      updatePush();
+    });
+    currencies.appendChild(grant);
+  }
 
   // MM-R3 each sibling is a cabinet-space layer, ordered from backdrop to controls.
   const stage = el('div', 'mm-machine-stage');
