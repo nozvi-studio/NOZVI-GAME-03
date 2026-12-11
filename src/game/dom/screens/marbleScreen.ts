@@ -1,7 +1,7 @@
 // MM-R1..R8 static marble screen: cabinet art, single shots, odds and equipped mascot. No Phaser.
-import { isSkinId, type SkinId } from '../../art/skins';
+import { isSkinId, setActiveSkin, type SkinId } from '../../art/skins';
 import type { SessionShot } from '../../../session';
-import { fmtPercent, marbleTransform, oddsSheetRows, pushState, shotReaction, toPct, type MascotReaction } from '../../flow/marbleView';
+import { duplicateShowcase, fmtPercent, marbleTransform, oddsSheetRows, pushState, shotReaction, toPct, type MascotReaction } from '../../flow/marbleView';
 import { marbleAsset } from '../../marble/marbleAssets';
 import {
   BUMPERS, CANVAS_SIZE, COIN_BURST, LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PEG_POSITIONS, PLUNGER, POCKET_RECTS,
@@ -12,6 +12,7 @@ import { launchSeed } from '../../marble/launchTable';
 import { hitsBetween, planReplay, replayAt, type ReplayFrame, type ReplayGeometry, type ReplayPlan, type ReplayTiming } from '../../marble/replayModel';
 import { systemClock } from '../clock';
 import { attachPushGesture } from './pushGesture';
+import { openReveal, type RevealCard, type RevealHandle } from './marbleReveal';
 import { createHeroStage } from '../heroStage';
 import { icon } from '../icons';
 import { mountMysticBackdrop } from '../mysticBackdrop';
@@ -46,6 +47,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   let toastTimer: number | null = null;
   let oddsBackdrop: HTMLElement | null = null;
   let flight: Flight | null = null;
+  let reveal: RevealHandle | null = null;
   let burstTimer: number | null = null;
   let burstEl: HTMLImageElement | null = null;
   let bounceTimer: number | null = null;
@@ -213,9 +215,10 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
 
   const updatePush = (pressed = false): void => {
     // MM-R25 while a marble is in flight PUSH reads as pressed and disabled (no idle pulse).
-    const state = flight ? 'pressed' : pushState(model, pressed);
+    const busy = flight !== null || reveal !== null;
+    const state = busy ? 'pressed' : pushState(model, pressed);
     push.dataset.state = state;
-    push.setAttribute('aria-disabled', String(state === 'disabled' || flight !== null));
+    push.setAttribute('aria-disabled', String(state === 'disabled' || busy));
     pushImage.src = marbleAsset(state === 'pressed' ? 'pushPressed' : 'push');
     marbleCount.textContent = String(model.marbles);
     // MM-R4 an enabled PUSH invalidates the earlier no-marbles feedback.
@@ -321,8 +324,6 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     for (const img of pegImgs) setSrc(img, 'peg');
     placePlunger(false);
     model = session.marbleModel();
-    updatePush();
-    synth.play('marbleWin');
     if (landingTimer !== null) clock.clearTimeout(landingTimer);
     for (const pocket of pockets) pocket.classList.remove('is-lit');
     pockets[shot.slot]?.classList.add('is-lit');
@@ -330,14 +331,53 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       landingTimer = null;
       for (const pocket of pockets) pocket.classList.remove('is-lit');
     }, cfg.landingLightMs);
-    coins.set(model.coins, clock);
     const reward = shot.reward;
-    if (reward.kind !== 'skin') playBurst(shot.slot);
     result.textContent = reward.kind === 'skin'
       ? t('marble.result.skin', { name: t(`skin.${reward.skinId}.name`) })
       : t(reward.kind === 'duplicate' ? 'marble.result.duplicate' : 'marble.result.coins', { n: reward.amount });
-    react(shotReaction(reward, model.marbles));
-    scheduleRepeat(cfg.autoFireGapMs);
+    if (reward.kind === 'coins') {
+      synth.play('marbleWin');
+      coins.set(model.coins, clock);
+      playBurst(shot.slot);
+      react(shotReaction(reward, model.marbles));
+      updatePush();
+      scheduleRepeat(cfg.autoFireGapMs);
+      return;
+    }
+    openRevealFor(shot); // MM-R40 / MM-R41 a Mystery result waits for the card
+  };
+
+  // MM-R40 / MM-R41 the committed Mystery result as a modal; auto-fire stops; coins / burst wait for a duplicate's close.
+  const openRevealFor = (shot: OkShot): void => {
+    gesture.cancel(); stopAuto();
+    if (oddsBackdrop) closeOdds();
+    const r = shot.reward;
+    if (r.kind === 'coins') return;
+    const shown = r.kind === 'skin' ? r.skinId : duplicateShowcase(shot.state.ownedSkins, r.rarity, balance.skins, shot.seed);
+    const skinId = shown && isSkinId(shown) ? shown : null;
+    const card: RevealCard = r.kind === 'skin' && skinId ? { kind: 'skin', skinId, rarity: r.rarity }
+      : { kind: 'duplicate', skinId, rarity: r.rarity, amount: r.kind === 'duplicate' ? r.amount : 0 };
+    top.inert = true; stage.inert = true;
+    reveal = openReveal({
+      host: screen, card, reduced: reduced(), clock, t, wobbleMs: cfg.revealWobbleMs,
+      onPop: () => { synth.play(card.kind === 'skin' ? 'marbleSkin' : 'marbleWin'); react('celebrate'); },
+      onEquip: () => {
+        if (card.kind !== 'skin' || !session.equipSkin(card.skinId)) return;
+        setActiveSkin(card.skinId);
+        hero.setSkin(card.skinId);
+        bridge.metaHero?.setSlot({ skin: card.skinId, readRect: () => slot.getBoundingClientRect() });
+        synth.play('uiTap');
+      },
+      onClose: () => {
+        reveal = null;
+        top.inert = false; stage.inert = false;
+        if (card.kind === 'duplicate') { coins.set(session.marbleModel().coins, clock); playBurst(shot.slot); }
+        model = session.marbleModel();
+        updatePush();
+        push.focus();
+      },
+    });
+    updatePush();
   };
 
   // MM-R21 / MM-R27 one rAF loop: frame, launch cue, hit cues, landing.
@@ -361,6 +401,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const doc = root.ownerDocument;
   const onVisibility = (): void => {
     if (doc.visibilityState === 'hidden') { gesture.cancel(); stopAuto(); }
+    if (doc.visibilityState === 'visible') reveal?.snapOpen();
     if (!flight) return;
     if (doc.visibilityState === 'hidden') {
       if (flight.raf !== null) clock.cancelRaf(flight.raf);
@@ -369,6 +410,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       // MM-R26 the finish snaps to the final frame on purpose, without hit sounds.
       applyFrame(replayAt(flight.plan, flight.sim, timing, geo, flight.plan.durationMs));
       land(flight.shot);
+      reveal?.snapOpen();
     }
   };
   doc.addEventListener('visibilitychange', onVisibility);
@@ -385,7 +427,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
 
   // MM-R44 one shot per activation (tap, hold start, or auto-fire repeat).
   const fire = (): void => {
-    if (disposed || oddsBackdrop || flight) return; // MM-R25 one marble in flight at a time
+    if (disposed || oddsBackdrop || flight || reveal) return; // MM-R25 one marble in flight at a time; MM-R40 none under a reveal
     synth.play('uiTap');
     model = session.marbleModel();
     if (pushState(model, false) === 'disabled') {
@@ -424,7 +466,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     info.focus();
   };
   info.addEventListener('click', () => {
-    if (disposed || oddsBackdrop) return;
+    if (disposed || oddsBackdrop || reveal) return;
     gesture.cancel(); stopAuto();
     synth.play('uiTap');
     const m = session.marbleModel();
@@ -488,6 +530,8 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     bridge.metaHero?.setSlot(null);
     oddsBackdrop?.remove();
     oddsBackdrop = null;
+    reveal?.dispose();
+    reveal = null;
     screen.remove();
   };
 };

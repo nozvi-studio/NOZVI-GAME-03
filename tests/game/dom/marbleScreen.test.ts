@@ -499,9 +499,6 @@ describe('MM-R8 coin burst', () => {
     expect(pct(burst()?.style.left)).toBeCloseTo(((pocket.x + pocket.w / 2) / 1019) * 100, 1);
     expect(pct(burst()?.style.top)).toBeCloseTo((pocket.y / 1544) * 100, 1);
   });
-  it('MM-R8 a duplicate reward also bursts', () => {
-    expect(landWith({ kind: 'duplicate', amount: 5, skinId: 'ginger' }).burst()).not.toBeNull();
-  });
   it('MM-R8 a skin landing shows no burst', () => {
     const { root, clock } = landWith({ kind: 'skin', skinId: 'ginger', rarity: 'common' });
     clock.advance(50);
@@ -704,5 +701,55 @@ describe('MM-R44 auto-fire', () => {
     clock.advance(balance.ui.marble.holdMs + 100);
     cleanup();
     expect(clock.pending()).toBe(0);
+  });
+});
+
+describe('MM-R40 / MM-R41 reveal on the screen', () => {
+  const skinReward = { kind: 'skin', skinId: 'ginger', rarity: 'common' };
+  const dupReward = { kind: 'duplicate', rarity: 'common', amount: 25 };
+  const openCard = (ctx: ReturnType<typeof landWith>) => ctx.clock.advance(ctx.balance.ui.marble.revealWobbleMs);
+  it('MM-R40 a skin landing opens the reveal, plays marbleSkin at the pop and blocks PUSH until closed', () => {
+    const ctx = landWith(skinReward);
+    expect(q(ctx.root, 'marble-reveal')).not.toBeNull();
+    expect(q(ctx.root, 'marble-push')?.getAttribute('aria-disabled')).toBe('true');
+    const before = ctx.session.marbleModel().marbles;
+    q(ctx.root, 'marble-push')?.click();
+    expect(ctx.session.marbleModel().marbles).toBe(before);
+    openCard(ctx);
+    expect(ctx.synth.play).toHaveBeenCalledWith('marbleSkin');
+    expect(ctx.play).toHaveBeenCalledWith('celebrate');
+    q(ctx.root, 'marble-reveal-nice')?.click();
+    expect(q(ctx.root, 'marble-reveal')).toBeNull();
+    expect(q(ctx.root, 'marble-push')?.getAttribute('aria-disabled')).toBe('false');
+  });
+  it('MM-R40 Equip equips the skin and moves the mascot slot to it', () => {
+    const ctx = landWith(skinReward);
+    openCard(ctx);
+    vi.spyOn(ctx.session, 'equipSkin').mockReturnValue(true);
+    q(ctx.root, 'marble-reveal-equip')?.click();
+    expect(ctx.session.equipSkin).toHaveBeenCalledWith('ginger');
+    expect(ctx.setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'ginger' }));
+  });
+  it('MM-R41 a duplicate defers the coin chip and the burst until the card closes', () => {
+    const ctx = landWith(dupReward);
+    const chip = () => q(ctx.root, 'marble-coins')?.textContent;
+    const shown = chip();
+    openCard(ctx);
+    expect(ctx.burst()).toBeNull();
+    expect(chip()).toBe(shown);
+    expect(ctx.synth.play).not.toHaveBeenCalledWith('marbleSkin');
+    q(ctx.root, 'marble-reveal-nice')?.click();
+    expect(ctx.burst()).not.toBeNull();
+  });
+  it('MM-R40 the odds sheet cannot open during a reveal', () => {
+    const ctx = landWith(skinReward);
+    q(ctx.root, 'marble-info')?.click();
+    expect(q(ctx.root, 'marble-odds-sheet')).toBeNull();
+  });
+  it('MM-R40 leaving with the reveal open removes it and leaves no timers', () => {
+    const ctx = landWith(skinReward);
+    ctx.cleanup();
+    expect(ctx.clock.pending()).toBe(0);
+    expect(document.querySelector('[data-qa="marble-reveal"]')).toBeNull();
   });
 });
