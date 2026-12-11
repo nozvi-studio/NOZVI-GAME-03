@@ -9,6 +9,7 @@ const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); retur
 const url = arg('url', 'http://localhost:5182/');
 const seeds = Number(arg('seeds', '100'));
 const rates = String(arg('rates', '1,4,6')).split(',').map(Number);
+const useTable = process.argv.includes('--table'); // MM-R47: time simulateShot(slot, launchSeed(slot, seed))
 const chrome = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean).find(p => existsSync(p));
 if (!chrome) { console.error('bench: no Chrome found; set CHROME_PATH'); process.exit(1); }
@@ -49,11 +50,13 @@ for (const rate of rates) {
   // Fresh module instance per rate (query string) so the first call is a cold call.
   const r = await evaluate(`(async () => {
     const m = await import('/src/game/marble/marbleSim.ts?bench=${rate}');
+    const t = ${useTable} ? await import('/src/game/marble/launchTable.ts?bench=${rate}') : null;
+    const pick = (slot, seed) => t ? t.launchSeed(slot, seed) : seed;
     const t0 = performance.now(); m.simulateShot(0, 0); const cold = performance.now() - t0;
     const perSlot = {};
     for (let slot = 0; slot < 5; slot++) {
       const ms = [];
-      for (let seed = 1; seed <= ${seeds}; seed++) { const t = performance.now(); m.simulateShot(slot, seed); ms.push(performance.now() - t); }
+      for (let seed = 1; seed <= ${seeds}; seed++) { const t0s = performance.now(); m.simulateShot(slot, pick(slot, seed)); ms.push(performance.now() - t0s); }
       perSlot[slot] = ms;
     }
     return { cold, perSlot };

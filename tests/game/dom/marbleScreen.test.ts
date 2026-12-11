@@ -8,6 +8,7 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
+import { launchSeed } from '../../../src/game/marble/launchTable';
 import { COIN_BURST, LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PLUNGER, POCKET_RECTS, POCKET_REST_MARGIN, POCKET_TOP_Y } from '../../../src/game/marble/marbleLayout';
 import { planReplay, type ReplayGeometry, type ReplayTiming } from '../../../src/game/marble/replayModel';
 
@@ -343,7 +344,7 @@ describe('MM-R21..R27 replay', () => {
     const shoot = vi.spyOn(session, 'shoot');
     q(root, 'marble-push')?.click();
     const shot = shoot.mock.results[0]?.value;
-    expect(simulateShot).toHaveBeenCalledWith(shot.slot, shot.seed);
+    expect(simulateShot).toHaveBeenCalledWith(shot.slot, launchSeed(shot.slot, shot.seed));
   });
 
   it('MM-R22 the plunger compresses on the press and releases; the marble goes under the frame on the board', () => {

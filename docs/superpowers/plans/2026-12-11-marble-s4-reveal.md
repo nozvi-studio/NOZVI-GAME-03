@@ -377,6 +377,12 @@ export const SPARK = { size: 56, frames: 4 } as const;
 
 ---
 
+### Task 4b: Launch-seed table (inserted 2026-12-11 after Task 3 failed the rule)
+
+Brief: `.superpowers/sdd/2026-12-11-marble-s4-reveal/task-4b-brief.md` (git-ignored). Result: `src/game/marble/launchTable.ts` + `launchSeed(slot, shotSeed)`; Task 5's `solveShot` calls `simulateShot(slot, launchSeed(slot, shot.seed))`. See DECISIONS 2026-12-11.
+
+---
+
 ### Task 5: PUSH gesture and auto-fire (MM-R44, MM-R25)
 
 **Files:**

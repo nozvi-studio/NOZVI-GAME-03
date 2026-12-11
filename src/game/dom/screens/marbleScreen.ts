@@ -8,6 +8,7 @@ import {
   POCKET_REST_MARGIN, POCKET_TOP_Y, PUSH_CRADLE, WINDOW_OUTLINE,
 } from '../../marble/marbleLayout';
 import { simulateShot, type PrizeSlot, type ShotResult } from '../../marble/marbleSim';
+import { launchSeed } from '../../marble/launchTable';
 import { hitsBetween, planReplay, replayAt, type ReplayFrame, type ReplayGeometry, type ReplayPlan, type ReplayTiming } from '../../marble/replayModel';
 import { systemClock } from '../clock';
 import { createHeroStage } from '../heroStage';
@@ -385,7 +386,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     // MM-R20 replay the rolled slot with its seed; with no trajectory the landing shows at once.
     let sim: ShotResult | null = null;
     try {
-      if (shot.slot >= 0 && shot.slot < MARBLE_LAYOUT.slots.count) sim = simulateShot(shot.slot as PrizeSlot, shot.seed);
+      if (shot.slot >= 0 && shot.slot < MARBLE_LAYOUT.slots.count) sim = simulateShot(shot.slot as PrizeSlot, launchSeed(shot.slot, shot.seed));
     } catch { sim = null; }
     if (!sim?.ok) { ball.hidden = true; land(shot); return; }
     push.dataset.flight = 'true';
