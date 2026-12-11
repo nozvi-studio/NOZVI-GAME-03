@@ -28,6 +28,46 @@ function fakeScene(bridge: unknown) {
 }
 
 describe('D4-P3-R3 HomeScene & CharactersScene thin shims', () => {
+  it('MM-R30 MarbleScene opens marble and closes its token on SHUTDOWN without wiping a newer screen', async () => {
+    const { MarbleScene } = await import('../../src/game/scenes/MarbleScene');
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    const hooks: LoopHooks = {
+      sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
+    };
+    const host = createUiHost(root, hooks);
+    const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, now: () => 0 });
+    const bridge = createUiBridge({
+      host, session, synth: { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() }, t,
+      port: { ensureSkins: (_s, d) => d(), startScene: vi.fn() },
+      screens: { marble: el => { el.textContent = 'MARBLE'; }, home: el => { el.textContent = 'HOME'; } },
+      activeSkin: () => 'snake', debug: true,
+    });
+    const open = vi.spyOn(bridge, 'open');
+    const close = vi.spyOn(bridge, 'close');
+    const marble = Object.assign(new MarbleScene(), fakeScene(bridge));
+    try {
+      marble.create();
+      expect(open).toHaveBeenCalledWith('marble', {});
+      expect(host.activeId()).toBe('marble');
+      const token = open.mock.results[0]!.value;
+      marble.events.emit('shutdown');
+      expect(close).toHaveBeenCalledWith(token);
+      expect(host.activeId()).toBeNull();
+
+      marble.create();
+      bridge.open('home', {});
+      marble.events.emit('shutdown');
+      expect(host.activeId()).toBe('home');
+
+      const headless = Object.assign(new MarbleScene(), fakeScene(undefined));
+      expect(() => headless.create()).not.toThrow();
+    } finally {
+      host.dispose();
+      root.remove();
+    }
+  });
+
   it('D4-P3-R3 stale SHUTDOWN after next create never wipes the new screen (both directions) and restores canvas for Game', () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
