@@ -98,9 +98,9 @@ function buildWorld() {
     add(Matter.Bodies.circle(bumper.center[0], bumper.center[1], bumper.radius,
       { isStatic: true, restitution: bumper.restitution }), 'bumper', index);
   }
-  for (const [x, y] of layout.pegs.positions) {
+  for (const [index, [x, y]] of layout.pegs.positions.entries()) {
     add(Matter.Bodies.circle(x, y, layout.pegs.radius,
-      { isStatic: true, restitution: layout.pegs.restitution }), 'peg');
+      { isStatic: true, restitution: layout.pegs.restitution }), 'peg', index);
   }
   // MEC-010: index static AABBs once; each step only scans intersecting horizontal bands.
   const bands = new Map<number, MatterJS.BodyType[]>();

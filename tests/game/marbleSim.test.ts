@@ -151,4 +151,14 @@ describe('MEC-010 headless passive marble spike', () => {
       expect(() => simulateShot(0, 0, { maxSteps })).toThrow(RangeError);
     }
   });
+
+  it('MM-R21 peg hit ids are indices into MARBLE_LAYOUT.pegs.positions', () => {
+    const shot = simulateShot(2, 11);
+    const pegHits = shot.hits.filter(h => h.kind === 'peg');
+    expect(pegHits.length).toBeGreaterThan(0);
+    for (const h of pegHits) {
+      expect(h.id).toBeGreaterThanOrEqual(0);
+      expect(h.id).toBeLessThan(MARBLE_LAYOUT.pegs.positions.length);
+    }
+  });
 });

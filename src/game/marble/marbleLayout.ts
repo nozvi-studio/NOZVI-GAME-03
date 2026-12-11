@@ -55,6 +55,8 @@ export const LANE_CENTRELINE: readonly LayoutPoint[] = [
   [844.35, 375.81], [831.18, 357.12], [816.0, 340.0], [800, 344],
   [784, 354], [768, 365], [754, 367], GATE_MOUTH,
 ];
+// MM-R22: lane points from this index on are the hidden tail under the star gate (drawn below the frame).
+export const LANE_HIDDEN_FROM = 34;
 export const BOARD_CENTER_X = WINDOW_BBOX.x + WINDOW_BBOX.w / 2;
 // MEC-010: owner-approved open diamond field, exactly mirrored about x=498.
 export const PEG_POSITIONS: readonly LayoutPoint[] = [
