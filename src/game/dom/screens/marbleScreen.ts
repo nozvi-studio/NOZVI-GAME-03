@@ -4,11 +4,11 @@ import type { SessionShot } from '../../../session';
 import { fmtPercent, marbleTransform, oddsSheetRows, pushState, shotReaction, toPct, type MascotReaction } from '../../flow/marbleView';
 import { marbleAsset } from '../../marble/marbleAssets';
 import {
-  BUMPERS, CANVAS_SIZE, LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PEG_POSITIONS, PLUNGER, POCKET_RECTS,
+  BUMPERS, CANVAS_SIZE, COIN_BURST, LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PEG_POSITIONS, PLUNGER, POCKET_RECTS,
   POCKET_REST_MARGIN, POCKET_TOP_Y, PUSH_CRADLE, WINDOW_OUTLINE,
 } from '../../marble/marbleLayout';
 import { simulateShot, type PrizeSlot, type ShotResult } from '../../marble/marbleSim';
-import { hitsBetween, replayAt, replayDuration, type ReplayFrame, type ReplayGeometry, type ReplayTiming } from '../../marble/replayModel';
+import { hitsBetween, planReplay, replayAt, type ReplayFrame, type ReplayGeometry, type ReplayPlan, type ReplayTiming } from '../../marble/replayModel';
 import { systemClock } from '../clock';
 import { createHeroStage } from '../heroStage';
 import { icon } from '../icons';
@@ -29,7 +29,7 @@ const image = (asset: Parameters<typeof marbleAsset>[0], cls: string): HTMLImage
   el('img', cls, { src: marbleAsset(asset), alt: '', draggable: 'false' });
 
 type OkShot = Extract<SessionShot, { ok: true }>;
-interface Flight { sim: ShotResult; shot: OkShot; start: number; prev: number; raf: number | null; lastPeg: number }
+interface Flight { sim: ShotResult; plan: ReplayPlan; shot: OkShot; start: number; prev: number; raf: number | null; lastPeg: number }
 
 // MM-R2..R8 / MM-R13 the shot is saved at the tap; MM-R20..R27 replay it before the reward shows. Auto-fire belongs to S4.
 export const marbleScreen: ScreenRender = (root, ctx) => {
@@ -44,9 +44,14 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   let toastTimer: number | null = null;
   let oddsBackdrop: HTMLElement | null = null;
   let flight: Flight | null = null;
+  let burstTimer: number | null = null;
+  let burstEl: HTMLImageElement | null = null;
+  let bounceTimer: number | null = null;
+  const rippleTimers = new Set<number>();
 
   const screen = el('div', 'd4-screen mm-screen d4-backdrop-pattern');
   screen.style.setProperty('--mm-min-tap', `${cfg.minTapPx}px`);
+  screen.style.setProperty('--mm-push-bounce-ms', `${cfg.pushBounceMs}ms`);
   screen.style.setProperty('--mm-canvas-width', String(W));
   screen.style.setProperty('--mm-canvas-height', String(H));
   const top = el('header', 'mm-top');
@@ -221,10 +226,60 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     react('denied');
   };
 
-  push.addEventListener('pointerdown', () => updatePush(true));
+  // MM-R4 squash on press, bounce on release, ripple on an accepted shot; none of it under Reduced Motion.
+  const reduced = (): boolean => screen.closest('.reduced-motion') !== null;
+  push.addEventListener('pointerdown', () => {
+    if (!reduced() && !flight && pushState(model, false) !== 'disabled') push.classList.add('is-squash');
+    updatePush(true);
+  });
+  const release = (): void => {
+    if (!push.classList.contains('is-squash')) return;
+    push.classList.remove('is-squash');
+    push.classList.add('is-bounce');
+    if (bounceTimer !== null) clock.clearTimeout(bounceTimer);
+    bounceTimer = clock.setTimeout(() => { bounceTimer = null; push.classList.remove('is-bounce'); }, cfg.pushBounceMs);
+  };
   for (const event of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) {
-    push.addEventListener(event, () => updatePush());
+    push.addEventListener(event, () => { if (event !== 'blur') release(); updatePush(); });
   }
+  const ripple = (): void => {
+    if (reduced()) return;
+    const ring = el('span', 'mm-push-ripple', { 'data-qa': 'marble-push-ripple', 'aria-hidden': 'true' });
+    ring.style.setProperty('--mm-ripple-ms', `${cfg.pushRippleMs}ms`);
+    push.appendChild(ring);
+    const id = clock.setTimeout(() => { rippleTimers.delete(id); ring.remove(); }, cfg.pushRippleMs);
+    rippleTimers.add(id);
+  };
+  // MM-R8 coin burst above the winning pocket: frames 1..3 (frame 3 only under Reduced Motion), then fade and remove.
+  const clearBurst = (): void => {
+    if (burstTimer !== null) clock.clearTimeout(burstTimer);
+    burstTimer = null;
+    burstEl?.remove();
+    burstEl = null;
+  };
+  const playBurst = (slotIndex: number): void => {
+    clearBurst();
+    const pocket = POCKET_RECTS[slotIndex];
+    if (!pocket) return;
+    const frames = reduced() ? (['coinBurst3'] as const) : (['coinBurst1', 'coinBurst2', 'coinBurst3'] as const);
+    const img = image(frames[0], 'mm-layer mm-coin-burst');
+    img.dataset.qa = 'marble-coin-burst';
+    Object.assign(img.style, { left: toPct(pocket.x + pocket.w / 2, W), top: toPct(pocket.y, H), width: toPct(COIN_BURST.scale * pocket.w, W) });
+    img.style.setProperty('--mm-burst-fade-ms', `${cfg.coinBurstFadeMs}ms`);
+    machine.appendChild(img);
+    burstEl = img;
+    let i = 0;
+    const step = (): void => {
+      if (i + 1 < frames.length) {
+        setSrc(img, frames[++i]);
+        burstTimer = clock.setTimeout(step, cfg.coinBurstFrameMs);
+      } else {
+        img.classList.add('is-fading');
+        burstTimer = clock.setTimeout(clearBurst, cfg.coinBurstFadeMs);
+      }
+    };
+    burstTimer = clock.setTimeout(step, cfg.coinBurstFrameMs);
+  };
   const timing: ReplayTiming = {
     springMs: cfg.springMs, laneStartMs: cfg.laneStartMs, laneRunMs: cfg.laneRunMs,
     hitFlashMs: cfg.hitFlashMs, timestepMs: MARBLE_LAYOUT.simulation.timestepMs, settleMs: cfg.settleMs,
@@ -266,6 +321,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     }, cfg.landingLightMs);
     coins.set(model.coins, clock);
     const reward = shot.reward;
+    if (reward.kind !== 'skin') playBurst(shot.slot);
     result.textContent = reward.kind === 'skin'
       ? t('marble.result.skin', { name: t(`skin.${reward.skinId}.name`) })
       : t(reward.kind === 'duplicate' ? 'marble.result.duplicate' : 'marble.result.coins', { n: reward.amount });
@@ -279,13 +335,13 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     const now = clock.now();
     const elapsed = now - f.start;
     if (f.prev < timing.springMs && timing.springMs <= elapsed) synth.play('marbleLaunch');
-    for (const hit of hitsBetween(f.sim.hits, f.prev, elapsed, timing)) {
+    for (const hit of hitsBetween(f.plan, f.sim.hits, f.prev, elapsed, timing)) {
       if (hit.kind === 'bumper') synth.play('marbleBumper');
       else if (now - f.lastPeg >= cfg.pegTickGapMs) { synth.play('marblePeg'); f.lastPeg = now; }
     }
     f.prev = elapsed;
-    applyFrame(replayAt(f.sim, timing, geo, elapsed));
-    if (elapsed >= replayDuration(f.sim, timing, geo)) land(f.shot);
+    applyFrame(replayAt(f.plan, f.sim, timing, geo, elapsed));
+    if (elapsed >= f.plan.durationMs) land(f.shot);
     else f.raf = clock.raf(tick);
   };
 
@@ -298,7 +354,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       flight.raf = null;
     } else {
       // MM-R26 the finish snaps to the final frame on purpose, without hit sounds.
-      applyFrame(replayAt(flight.sim, timing, geo, replayDuration(flight.sim, timing, geo)));
+      applyFrame(replayAt(flight.plan, flight.sim, timing, geo, flight.plan.durationMs));
       land(flight.shot);
     }
   };
@@ -317,6 +373,8 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     model = session.marbleModel();
     updatePush();
     if (!shot.ok) { deny(); return; }
+    clearBurst();
+    ripple();
     if (toastTimer !== null) clock.clearTimeout(toastTimer);
     toastTimer = null;
     toast.textContent = '';
@@ -331,9 +389,10 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     } catch { sim = null; }
     if (!sim?.ok) { ball.hidden = true; land(shot); return; }
     push.dataset.flight = 'true';
-    flight = { sim, shot, start: clock.now(), prev: -1, raf: null, lastPeg: -Infinity };
+    const plan = planReplay(sim, timing, geo); // MM-R22 once per shot: bent lane, speed profile and totals
+    flight = { sim, plan, shot, start: clock.now(), prev: -1, raf: null, lastPeg: -Infinity };
     updatePush();
-    applyFrame(replayAt(sim, timing, geo, 0));
+    applyFrame(replayAt(plan, sim, timing, geo, 0));
     flight.raf = clock.raf(tick);
   });
 
@@ -393,6 +452,10 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     flight = null;
     if (landingTimer !== null) clock.clearTimeout(landingTimer);
     if (toastTimer !== null) clock.clearTimeout(toastTimer);
+    if (bounceTimer !== null) clock.clearTimeout(bounceTimer);
+    for (const id of rippleTimers) clock.clearTimeout(id);
+    rippleTimers.clear();
+    clearBurst();
     coins.cancel();
     disposeBackdrop();
     hero.destroy();

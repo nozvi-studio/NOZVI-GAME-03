@@ -15,6 +15,10 @@ describe('MM-R7 marble z stack', () => {
     expect(z('.mm-plunger')).toBeGreaterThan(z('.mm-pocket'));
     expect(z('.mm-push')).toBeGreaterThan(z('.mm-plunger'));
   });
+  it('MM-R8 the coin burst paints above the marble (z 7)', () => {
+    expect(z('.mm-coin-burst')).toBe(7);
+    expect(z('.mm-coin-burst')).toBeGreaterThan(z('.mm-ball'));
+  });
 });
 
 describe('MM-R4 PUSH look', () => {

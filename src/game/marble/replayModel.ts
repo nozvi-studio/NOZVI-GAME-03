@@ -63,40 +63,89 @@ export function marbleAboveFrame(marbleY: number, pocketTopY: number): boolean {
   return marbleY >= pocketTopY;
 }
 
-const boardStart = (t: ReplayTiming): number => t.laneStartMs + t.laneRunMs;
+// MM-R21 / MM-R22 per-shot plan: bent lane, speed profile and totals, computed once per shot (never per frame).
+export interface ReplayPlan {
+  lane: readonly LayoutPoint[]; // painted points unchanged; the hidden tail is bent to the launch direction
+  laneMs: number; // lane run duration
+  vStart: number; vEnd: number; // lane speeds, px per ms (vEnd = simulated launch speed)
+  boardStartMs: number; // laneStartMs + laneMs
+  durationMs: number; // includes the settle when the shot settles
+  laneCum: readonly number[]; // distance from the lane start to each point
+  laneLength: number; // total per-shot lane length
+  visibleLength: number; // distance to the first hidden point
+}
 
-// MM-R21 total replay length in ms.
 type Settling = { landedSlot?: number | null };
 const settles = (shot: Settling, geo: Pick<ReplayGeometry, 'pockets'>): boolean =>
   shot.landedSlot != null && shot.landedSlot >= 0 && shot.landedSlot < geo.pockets.length;
 
-// MM-R21 total replay length in ms; a landed shot adds the settle into its pocket.
-export function replayDuration(shot: Pick<ShotResult, 'frames'> & Settling, timing: ReplayTiming, geo: Pick<ReplayGeometry, 'pockets'>): number {
+// MM-R22 bend the second-to-last point so the last lane segment points along the launch angle (painted points untouched).
+const bendLane = (lane: readonly LayoutPoint[], hiddenFrom: number, angle: number): readonly LayoutPoint[] => {
+  const n = lane.length, i = n - 2;
+  if (i < Math.max(1, hiddenFrom)) return lane;
+  const [mx, my] = lane[n - 1];
+  const len = Math.hypot(mx - lane[i][0], my - lane[i][1]);
+  const bent = lane.slice();
+  bent[i] = [mx - Math.cos(angle) * len, my - Math.sin(angle) * len];
+  return bent;
+};
+
+// MM-R22 seamless hand-over: the lane ends at the simulated launch speed (constant deceleration, or constant speed).
+export function planReplay(shot: Pick<ShotResult, 'frames' | 'hits'> & Settling, timing: ReplayTiming, geo: ReplayGeometry): ReplayPlan {
+  const { frames } = shot;
+  let vEnd = 0;
+  let lane = geo.lane;
+  if (frames.length >= 2) {
+    const dx = frames[1].x - frames[0].x, dy = frames[1].y - frames[0].y;
+    vEnd = Math.hypot(dx, dy) / timing.timestepMs;
+    if (vEnd > 0) lane = bendLane(geo.lane, geo.laneHiddenFrom, Math.atan2(dy, dx));
+  }
+  const laneCum = segmentLengths(lane).reduce<number[]>((acc, l) => { acc.push((acc.length ? acc[acc.length - 1] : 0) + l); return acc; }, []);
+  const laneLength = laneCum[laneCum.length - 1] ?? 0;
+  const visibleLength = laneCum[Math.min(geo.laneHiddenFrom, laneCum.length - 1)] ?? 0;
+  let vStart = (2 * laneLength) / timing.laneRunMs - vEnd;
+  let laneMs = timing.laneRunMs;
+  if (vStart < vEnd) { vStart = vEnd; laneMs = laneLength / vEnd; } // it would have to speed up: run at constant speed
+  const boardStartMs = timing.laneStartMs + laneMs;
   const settle = settles(shot, geo) ? timing.settleMs : 0;
-  return boardStart(timing) + Math.max(0, shot.frames.length - 1) * timing.timestepMs + settle;
+  const durationMs = boardStartMs + Math.max(0, frames.length - 1) * timing.timestepMs + settle;
+  return { lane, laneMs, vStart, vEnd, boardStartMs, durationMs, laneCum, laneLength, visibleLength };
 }
 
+// MM-R22 distance along the lane after t ms (linear speed change from vStart to vEnd).
+const planDistance = (plan: ReplayPlan, t: number): number => {
+  const c = Math.max(0, Math.min(plan.laneMs, t));
+  return Math.min(plan.laneLength, plan.vStart * c + ((plan.vEnd - plan.vStart) * c * c) / (2 * plan.laneMs));
+};
+
+const pointAtDistance = (plan: ReplayPlan, d: number): Point => {
+  const { lane, laneCum } = plan;
+  for (let i = 1; i < lane.length; i++) {
+    if (d <= laneCum[i] && laneCum[i] > laneCum[i - 1]) {
+      const f = (d - laneCum[i - 1]) / (laneCum[i] - laneCum[i - 1]);
+      return { x: lane[i - 1][0] + (lane[i][0] - lane[i - 1][0]) * f, y: lane[i - 1][1] + (lane[i][1] - lane[i - 1][1]) * f };
+    }
+  }
+  const last = lane[lane.length - 1];
+  return { x: last[0], y: last[1] };
+};
+
 // MM-R21 / MM-R22 the whole picture at elapsedMs since the press.
-export function replayAt(shot: Pick<ShotResult, 'frames' | 'hits'> & Settling, timing: ReplayTiming, geo: ReplayGeometry, elapsedMs: number): ReplayFrame {
+export function replayAt(plan: ReplayPlan, shot: Pick<ShotResult, 'frames' | 'hits'> & Settling, timing: ReplayTiming, geo: ReplayGeometry, elapsedMs: number): ReplayFrame {
   const none = { litBumpers: [] as number[], litPegs: [] as number[] };
-  const [x0, y0] = geo.lane[0];
+  const [x0, y0] = plan.lane[0];
   if (elapsedMs < timing.laneStartMs) {
     const compressed = elapsedMs < timing.springMs;
     return { phase: 'press', marble: { x: x0, y: y0 + (compressed ? geo.pressDip : 0) }, aboveFrame: true, springCompressed: compressed, ...none };
   }
-  const start = boardStart(timing);
-  if (elapsedMs < start) {
-    const laneMs = elapsedMs - timing.laneStartMs;
-    const lengths = segmentLengths(geo.lane);
-    const visible = lengths.slice(0, geo.laneHiddenFrom + 1).reduce((s, l) => s + l, 0);
-    const travelled = laneDistance(lengths.reduce((s, l) => s + l, 0), laneMs, timing.laneRunMs);
-    const marble = laneRunPosition(geo.lane, laneMs, timing.laneRunMs) ?? { x: x0, y: y0 };
-    return { phase: 'lane', marble, aboveFrame: travelled < visible, springCompressed: false, ...none };
+  if (elapsedMs < plan.boardStartMs) {
+    const travelled = planDistance(plan, elapsedMs - timing.laneStartMs);
+    return { phase: 'lane', marble: pointAtDistance(plan, travelled), aboveFrame: travelled < plan.visibleLength, springCompressed: false, ...none };
   }
-  const boardMs = elapsedMs - start;
+  const boardMs = elapsedMs - plan.boardStartMs;
   const f = frameAtTime(shot.frames, boardMs, timing.timestepMs);
   if (!f) {
-    const [lx, ly] = geo.lane[geo.lane.length - 1];
+    const [lx, ly] = plan.lane[plan.lane.length - 1];
     return { phase: 'landed', marble: { x: lx, y: ly }, aboveFrame: false, springCompressed: false, ...none };
   }
   let marble = f.position;
@@ -123,7 +172,7 @@ export function replayAt(shot: Pick<ShotResult, 'frames' | 'hits'> & Settling, t
 }
 
 // MM-R27 peg / bumper hits whose replay time is in (fromMs, toMs]; drives sounds once per hit.
-export function hitsBetween(hits: readonly Hit[], fromMs: number, toMs: number, timing: ReplayTiming): Hit[] {
-  const start = boardStart(timing);
+export function hitsBetween(plan: ReplayPlan, hits: readonly Hit[], fromMs: number, toMs: number, timing: ReplayTiming): Hit[] {
+  const start = plan.boardStartMs;
   return hits.filter(h => h.kind !== 'wall' && start + h.frame * timing.timestepMs > fromMs && start + h.frame * timing.timestepMs <= toMs);
 }

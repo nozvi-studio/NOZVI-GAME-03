@@ -74,7 +74,7 @@
   filter: blur(6px);
 }
 
-/* Marble machine z stack: board marble 1 (S3), frame 2, pockets 3, plunger 4, push 5, marble above the frame 6 (S3). */
+/* Marble machine z stack: board marble 1 (S3), frame 2, pockets 3, plunger 4, push 5, marble above the frame 6 (S3), coin burst 7 (MM-R8). */
 /* MM-R3 / MM-R22 marble: above the frame and pockets on the lane and in the pockets, below the frame on the board. Transform only (MM-R21). */
 .mm-ball { z-index: 6; will-change: transform; pointer-events: none; }
 .mm-ball.is-below { z-index: 1; }
@@ -112,6 +112,17 @@
 
 .mm-plunger { z-index: 4; }
 
+/* MM-R8 coin burst: centred on the winning pocket's top edge, above the marble; the last frame fades out. */
+.mm-coin-burst {
+  z-index: 7;
+  height: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity var(--mm-burst-fade-ms, 220ms) ease-out;
+}
+.mm-coin-burst.is-fading { opacity: 0; }
+
 .mm-push {
   z-index: 5;
   min-width: var(--mm-min-tap);
@@ -122,6 +133,24 @@
   cursor: pointer;
   touch-action: manipulation;
   filter: drop-shadow(0 3px 2px var(--mystic-gold-outline));
+  transition: transform 90ms ease-out;
+}
+/* MM-R4 squash while pressed, bounce on release, gold ripple on an accepted shot. */
+.mm-push.is-squash { transform: translateY(4%) scale(1.06, .9); }
+.mm-push.is-bounce { animation: mm-push-bounce var(--mm-push-bounce-ms, 260ms) ease-out; }
+.mm-push-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60%;
+  aspect-ratio: 1;
+  border: 4px solid var(--mystic-gold-top);
+  border-radius: 50%;
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.6);
+  animation: mm-push-ripple var(--mm-ripple-ms, 480ms) ease-out forwards;
 }
 
 .mm-push-image { width: 100%; height: 100%; object-fit: contain; filter: saturate(1.15); }
@@ -158,6 +187,16 @@
 }
 .mm-mascot .d4-hero { width: 100%; }
 
+@keyframes mm-push-bounce {
+  0% { transform: scale(.94); }
+  55% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes mm-push-ripple {
+  0% { opacity: .9; transform: translate(-50%, -50%) scale(.6); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9); }
+}
+
 @keyframes mm-push-pulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.035); }
@@ -165,9 +204,17 @@
 
 .reduced-motion .mm-push-image { animation: none !important; }
 .reduced-motion .mm-pocket { transition: none; }
+.reduced-motion .mm-push { transition: none; }
+.reduced-motion .mm-push.is-squash { transform: none; }
+.reduced-motion .mm-push.is-bounce { animation: none; }
+.reduced-motion .mm-push-ripple { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .mm-push-image { animation: none !important; }
   .mm-pocket { transition: none; }
+  .mm-push { transition: none; }
+  .mm-push.is-squash { transform: none; }
+  .mm-push.is-bounce { animation: none; }
+  .mm-push-ripple { display: none; }
 }
 
 .mm-feedback { height: var(--mm-feedback-height); display: grid; align-content: start; justify-items: center; gap: var(--sp-1); }

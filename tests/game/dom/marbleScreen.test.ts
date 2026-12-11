@@ -8,8 +8,8 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
-import { POCKET_RECTS } from '../../../src/game/marble/marbleLayout';
-import { replayDuration } from '../../../src/game/marble/replayModel';
+import { COIN_BURST, LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PLUNGER, POCKET_RECTS, POCKET_REST_MARGIN, POCKET_TOP_Y } from '../../../src/game/marble/marbleLayout';
+import { planReplay, type ReplayGeometry, type ReplayTiming } from '../../../src/game/marble/replayModel';
 
 vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
   ...(await importOriginal<typeof import('../../../src/game/marble/marbleSim')>()),
@@ -21,6 +21,13 @@ const fakeShot = (slot: number, ok = true) => ({
   hits: [{ frame: 2, kind: 'bumper' as const, id: 0 }, { frame: 3, kind: 'peg' as const, id: 4 }, { frame: 3, kind: 'peg' as const, id: 5 }],
 });
 beforeEach(() => { vi.mocked(simulateShot).mockImplementation((slot) => fakeShot(slot)); });
+// MM-R22 the plan of fakeShot (the lane now runs at the launch speed, so the board start depends on the shot).
+const planFor = (slot: number, m: ReturnType<typeof loadBalance>['ui']['marble']) => {
+  const timing: ReplayTiming = { springMs: m.springMs, laneStartMs: m.laneStartMs, laneRunMs: m.laneRunMs, hitFlashMs: m.hitFlashMs, timestepMs: MARBLE_LAYOUT.simulation.timestepMs, settleMs: m.settleMs };
+  const geo: ReplayGeometry = { lane: LANE_CENTRELINE, laneHiddenFrom: LANE_HIDDEN_FROM, pocketTopY: POCKET_TOP_Y, pressDip: PLUNGER.pressDip,
+    pockets: POCKET_RECTS, pocketRestMargin: POCKET_REST_MARGIN, marbleRadius: MARBLE_RADIUS };
+  return planReplay(fakeShot(slot), timing, geo);
+};
 const LAND_MS = 1200; // replay of fakeShot lasts about 1130 ms (incl. settle); the landing light (900 ms) is still on after it
 
 const cleanups: (() => void)[] = [];
@@ -140,7 +147,7 @@ describe('MM-R5 mascot', () => {
     expect(play).toHaveBeenLastCalledWith(expected);
   });
   it('MM-R5 spending the last marble on coins shakes the head, never a grey hurt face; a grant pokes', () => {
-    const { root, session, play, clock } = mount({ marbles: 0 });
+    const { root, session, play, clock, balance } = mount({ marbles: 0 });
     q(root, 'marble-debug-marbles')?.click();
     while (session.marbleModel().marbles > 1) session.shoot();
     const realShoot = session.shoot.bind(session);
@@ -150,7 +157,7 @@ describe('MM-R5 mascot', () => {
       return r.ok ? { ...r, reward: { kind: 'coins', amount: 10 } } : r;
     });
     q(root, 'marble-push')?.click();
-    clock.advance(LAND_MS);
+    clock.advance(planFor(0, balance.ui.marble).durationMs + 32); // just after the landing (the replay is shorter now that the lane keeps the launch speed)
     expect(session.marbleModel().marbles).toBe(0);
     expect(reaction(root)).toBe('denied');
     expect(play).toHaveBeenLastCalledWith('denied');
@@ -181,8 +188,7 @@ describe('MM-R4 / MM-R6 lifecycle', () => {
     const m = balance.ui.marble;
     // A long light makes the first shot's timer fire after the second landing (the replay is longer than the stock 900 ms light).
     m.landingLightMs = 3000;
-    const timing = { springMs: m.springMs, laneStartMs: m.laneStartMs, laneRunMs: m.laneRunMs, hitFlashMs: m.hitFlashMs, timestepMs: 1000 / 60, settleMs: m.settleMs };
-    const replayMs = replayDuration(fakeShot(0), timing, { pockets: POCKET_RECTS }) + 16; // real replay length plus one frame step
+    const replayMs = planFor(0, m).durationMs + 16; // real replay length plus one frame step
     const shoot = vi.spyOn(session, 'shoot');
     const lit = () => [...root.querySelectorAll('.mm-pocket')].flatMap((p, i) => (p.classList.contains('is-lit') ? [i] : []));
     q(root, 'marble-push')?.click();
@@ -351,7 +357,7 @@ describe('MM-R21..R27 replay', () => {
     const ball = q(root, 'marble-ball')!;
     expect(ball.style.transform).toMatch(/^translate\(/);
     // Already 16 + springMs in; land 40 ms into the board phase (frame 2, still on the board).
-    clock.advance(balance.ui.marble.laneStartMs + balance.ui.marble.laneRunMs - 16 - balance.ui.marble.springMs + 40);
+    clock.advance(planFor(0, balance.ui.marble).boardStartMs - 16 - balance.ui.marble.springMs + 40);
     expect(ball.classList.contains('is-below')).toBe(true);
     clock.advance(LAND_MS);
     expect(ball.classList.contains('is-below')).toBe(false); // landed below the pocket top line, above the frame
@@ -361,7 +367,7 @@ describe('MM-R21..R27 replay', () => {
     const { root, clock, balance } = mount({ marbles: 1 });
     const m = balance.ui.marble;
     q(root, 'marble-push')?.click();
-    clock.advance(m.laneStartMs + m.laneRunMs + 2 * (1000 / 60) + 1);
+    clock.advance(planFor(0, m).boardStartMs + 2 * (1000 / 60) + 1);
     expect(root.querySelector<HTMLImageElement>('.mm-bumper')?.src).toMatch(/bumper-mango-hit\.png$/);
     clock.advance(1000 / 60);
     expect(root.querySelectorAll<HTMLImageElement>('.mm-peg')[4]?.src).toMatch(/peg-lit\.png$/);
@@ -445,5 +451,157 @@ describe('MM-R21..R27 replay', () => {
     cleanup();
     expect(clock.pending()).toBe(0);
     expect(session.marbleModel()).toEqual(after);
+  });
+});
+
+// Lands one shot with a forced reward and returns the burst helpers.
+function landWith(reward: unknown, opts: { reduced?: boolean } = {}) {
+  const ctx = mount({ marbles: 1 });
+  if (opts.reduced) ctx.root.classList.add('reduced-motion');
+  const real = ctx.session.shoot.bind(ctx.session);
+  vi.spyOn(ctx.session, 'shoot').mockImplementationOnce(() => {
+    const r = real();
+    return r.ok ? { ...r, reward } as typeof r : r;
+  });
+  q(ctx.root, 'marble-push')?.click();
+  const burst = () => q(ctx.root, 'marble-coin-burst') as HTMLImageElement | null;
+  for (let i = 0; i < 200 && !burst() && !q(ctx.root, 'marble-result')?.textContent; i++) ctx.clock.advance(16);
+  return { ...ctx, burst };
+}
+
+describe('MM-R8 coin burst', () => {
+  const coins = { kind: 'coins', amount: 10 };
+  it('MM-R8 a coins landing plays frames 1, 2, 3 above the winning pocket, then fades and is removed', () => {
+    const { root, clock, balance, burst } = landWith(coins);
+    const m = balance.ui.marble;
+    expect(burst()?.src).toMatch(/coin-burst-1\.png$/);
+    clock.advance(m.coinBurstFrameMs - 1);
+    expect(burst()?.src).toMatch(/coin-burst-1\.png$/);
+    clock.advance(1);
+    expect(burst()?.src).toMatch(/coin-burst-2\.png$/);
+    clock.advance(m.coinBurstFrameMs);
+    expect(burst()?.src).toMatch(/coin-burst-3\.png$/);
+    expect(burst()?.classList.contains('is-fading')).toBe(false);
+    clock.advance(m.coinBurstFrameMs);
+    expect(burst()?.classList.contains('is-fading')).toBe(true);
+    clock.advance(m.coinBurstFadeMs - 1);
+    expect(burst()).not.toBeNull();
+    clock.advance(1);
+    expect(burst()).toBeNull();
+    expect(root.querySelectorAll('[data-qa="marble-coin-burst"]')).toHaveLength(0);
+  });
+  it('MM-R8 the burst is as wide as COIN_BURST.scale pockets and centred on the pocket top edge', () => {
+    const { root, burst } = landWith(coins);
+    const slot = POCKET_RECTS.findIndex((_, i) => q(root, `marble-pocket-${i}`)?.classList.contains('is-lit'));
+    const pocket = POCKET_RECTS[slot];
+    expect(pct(burst()?.style.width)).toBeCloseTo((COIN_BURST.scale * pocket.w / 1019) * 100, 1);
+    expect(pct(burst()?.style.left)).toBeCloseTo(((pocket.x + pocket.w / 2) / 1019) * 100, 1);
+    expect(pct(burst()?.style.top)).toBeCloseTo((pocket.y / 1544) * 100, 1);
+  });
+  it('MM-R8 a duplicate reward also bursts', () => {
+    expect(landWith({ kind: 'duplicate', amount: 5, skinId: 'ginger' }).burst()).not.toBeNull();
+  });
+  it('MM-R8 a skin landing shows no burst', () => {
+    const { root, clock } = landWith({ kind: 'skin', skinId: 'ginger', rarity: 'common' });
+    clock.advance(50);
+    expect(q(root, 'marble-coin-burst')).toBeNull();
+  });
+  it('MM-R8 Reduced Motion shows frame 3 only, then fades', () => {
+    const { burst, clock, balance } = landWith(coins, { reduced: true });
+    expect(burst()?.src).toMatch(/coin-burst-3\.png$/);
+    clock.advance(balance.ui.marble.coinBurstFrameMs);
+    expect(burst()?.src).toMatch(/coin-burst-3\.png$/);
+    expect(burst()?.classList.contains('is-fading')).toBe(true);
+  });
+  it('MM-R8 dispose mid-burst leaves no pending timers', () => {
+    const { clock, cleanup, burst } = landWith(coins);
+    clock.advance(50);
+    expect(burst()).not.toBeNull();
+    cleanup();
+    expect(clock.pending()).toBe(0);
+  });
+  it('MM-R8 the next shot clears a burst that is still playing', () => {
+    const { root, clock, session } = landWith(coins);
+    clock.advance(40);
+    session.debugAddMarbles();
+    q(root, 'marble-push')?.click();
+    expect(q(root, 'marble-coin-burst')).toBeNull();
+  });
+});
+
+describe('MM-R4 PUSH squash, bounce and ripple', () => {
+  const fire = (node: HTMLElement | null, type: string) => node?.dispatchEvent(new Event(type, { bubbles: true }));
+  it('MM-R4 pointerdown squashes and pointerup swaps to a bounce that clears after pushBounceMs', () => {
+    const { root, clock, balance } = mount({ marbles: 1 });
+    const push = q(root, 'marble-push')!;
+    fire(push, 'pointerdown');
+    expect(push.classList.contains('is-squash')).toBe(true);
+    fire(push, 'pointerup');
+    expect(push.classList.contains('is-squash')).toBe(false);
+    expect(push.classList.contains('is-bounce')).toBe(true);
+    clock.advance(balance.ui.marble.pushBounceMs - 1);
+    expect(push.classList.contains('is-bounce')).toBe(true);
+    clock.advance(1);
+    expect(push.classList.contains('is-bounce')).toBe(false);
+  });
+  it('MM-R4 pointercancel and pointerleave also release the squash', () => {
+    const { root } = mount({ marbles: 1 });
+    const push = q(root, 'marble-push')!;
+    for (const ev of ['pointercancel', 'pointerleave']) {
+      fire(push, 'pointerdown');
+      fire(push, ev);
+      expect(push.classList.contains('is-squash')).toBe(false);
+      expect(push.classList.contains('is-bounce')).toBe(true);
+    }
+  });
+  it('MM-R4 a disabled PUSH does not squash and an in-flight PUSH does not squash', () => {
+    const off = mount({ marbles: 0 });
+    fire(q(off.root, 'marble-push'), 'pointerdown');
+    expect(q(off.root, 'marble-push')?.classList.contains('is-squash')).toBe(false);
+    const on = mount({ marbles: 1 });
+    q(on.root, 'marble-push')?.click();
+    fire(q(on.root, 'marble-push'), 'pointerdown');
+    expect(q(on.root, 'marble-push')?.classList.contains('is-squash')).toBe(false);
+  });
+  it('MM-R4 an accepted shot adds exactly one ripple that is removed after pushRippleMs', () => {
+    const { root, clock, balance } = mount({ marbles: 1 });
+    const ripples = () => root.querySelectorAll('[data-qa="marble-push-ripple"]');
+    q(root, 'marble-push')?.click();
+    expect(ripples()).toHaveLength(1);
+    expect(ripples()[0].parentElement).toBe(q(root, 'marble-push'));
+    clock.advance(balance.ui.marble.pushRippleMs - 1);
+    expect(ripples()).toHaveLength(1);
+    clock.advance(1);
+    expect(ripples()).toHaveLength(0);
+  });
+  it('MM-R4 a disabled tap and an in-flight tap add no ripple', () => {
+    const off = mount({ marbles: 0 });
+    q(off.root, 'marble-push')?.click();
+    expect(off.root.querySelectorAll('[data-qa="marble-push-ripple"]')).toHaveLength(0);
+    const on = mount({ marbles: 1 });
+    q(on.root, 'marble-push')?.click();
+    on.clock.advance(100);
+    q(on.root, 'marble-push')?.click();
+    expect(on.root.querySelectorAll('[data-qa="marble-push-ripple"]')).toHaveLength(1);
+  });
+  it('MM-R4 Reduced Motion: no squash, no bounce, no ripple', () => {
+    const { root } = mount({ marbles: 1 });
+    root.classList.add('reduced-motion');
+    const push = q(root, 'marble-push')!;
+    fire(push, 'pointerdown');
+    fire(push, 'pointerup');
+    expect(push.classList.contains('is-squash') || push.classList.contains('is-bounce')).toBe(false);
+    push.click();
+    expect(root.querySelectorAll('[data-qa="marble-push-ripple"]')).toHaveLength(0);
+  });
+  it('MM-R4 dispose mid-bounce and mid-ripple leaves no pending timers', () => {
+    const { root, clock, cleanup } = mount({ marbles: 1 });
+    const push = q(root, 'marble-push')!;
+    fire(push, 'pointerdown');
+    fire(push, 'pointerup');
+    push.click();
+    clock.advance(50);
+    cleanup();
+    expect(clock.pending()).toBe(0);
   });
 });

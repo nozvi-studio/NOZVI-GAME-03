@@ -120,3 +120,5 @@ export const PLUNGER = {
   springCompressed: { x: 886, y: 1172, w: 26, h: 40 },
   pressDip: 22,
 } as const;
+// MM-R8 / MM-R30 coin-burst sprite, centred on the winning pocket's top edge; width = scale * pocket width.
+export const COIN_BURST = { scale: 1.5 } as const;
