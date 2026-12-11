@@ -101,8 +101,10 @@ describe('MM-R6 odds sheet', () => {
 describe('MM-R5 mascot', () => {
   it('MM-R5 registers the equipped skin slot in the screen corner, outside the cabinet (owner 2026-12-11)', () => {
     const { root, setSlot } = mount({ marbles: 1 });
-    expect(setSlot).toHaveBeenCalled();
+    // Owner: the live Rigby2D rig shakes its head; it sits in the band under the cabinet, never under it.
+    expect(setSlot).toHaveBeenCalledWith(expect.objectContaining({ skin: 'snake' }));
     const slot = q(root, 'marble-mascot-slot');
+    expect(slot?.parentElement?.classList.contains('mm-machine-stage')).toBe(true);
     expect(slot?.closest('.mm-machine')).toBeNull();
     expect(slot?.closest('.mm-screen')).not.toBeNull();
   });

@@ -117,7 +117,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const slot = el('div', 'mm-layer mm-mascot', { 'data-qa': 'marble-mascot-slot' });
   const skin: SkinId = isSkinId(model.equipped) ? model.equipped : 'snake';
   const hero = createHeroStage(slot, { skin, mode: 'portrait', interactive: false, clock });
-  // MM-R5 the live Rigby2D rig (or the portrait fallback) plays the same existing clip.
+  // MM-R5 the live rig (or the portrait fallback) plays the existing clips (denied = head shake).
   const react = (kind: MascotReaction): void => {
     hero.react(kind);
     bridge.metaHero?.play(kind);
@@ -128,10 +128,13 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const feedback = el('div', 'mm-feedback');
   feedback.append(result, toast);
   stage.appendChild(feedback);
-  // MM-R5 (owner 2026-12-11) a big mascot in the screen's bottom-right corner, over the cabinet corner.
-  screen.append(top, stage, slot);
+  // MM-R5 (owner 2026-12-11) a big mascot at the bottom-right of the band under the cabinet, over the backdrop sparkle.
+  stage.appendChild(slot);
+  screen.append(top, stage);
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
+  // MM-R5 the live Rigby2D rig is drawn on the canvas under the DOM, so its slot sits in the band below
+  // the cabinet (never under it); the portrait is the fallback when the rig is not live.
   bridge.metaHero?.setSlot({ skin, readRect: () => slot.getBoundingClientRect() });
 
   const updatePush = (pressed = false): void => {
