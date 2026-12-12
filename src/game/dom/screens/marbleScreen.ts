@@ -93,10 +93,6 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   currencies.append(marbles, coins.el);
   top.append(back, title, info, currencies);
   // MM-R13 debug-only marble grant until MEC-009 pays marbles (S5).
-  const debugOpen = el('button', 'd4-btn d4-btn--sky d4-debug-pill', {
-    type: 'button', 'data-qa': 'marble-debug-open', 'aria-label': 'Open debug sheet', 'aria-haspopup': 'dialog',
-  });
-  debugOpen.textContent = 'Debug';
   const forceBox: ForceBox = { force: null }; // MM-R54 the pending forced shot (also held by the session)
   let modalOpener: HTMLElement = info; // the button that gets focus back when the odds / debug sheet closes
   if (ctx.debug) {
@@ -112,7 +108,25 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       react('poke');
     });
     currencies.appendChild(grant);
+    const debugOpen = el('button', 'd4-btn d4-btn--sky d4-debug-pill', {
+      type: 'button', 'data-qa': 'marble-debug-open', 'aria-label': 'Open debug sheet', 'aria-haspopup': 'dialog',
+    });
+    debugOpen.textContent = 'Debug';
     currencies.appendChild(debugOpen);
+    debugOpen.addEventListener('click', () => {
+      if (disposed || oddsBackdrop || reveal) return;
+      gesture.cancel(); stopAuto();
+      synth.play('uiTap');
+      const mysterySlots = model.odds.flatMap((row, i) => (row.kind === 'mystery' ? [i] : []));
+      const built = buildDebugSheet({
+        session, forceBox, mysterySlots, slotCount: model.odds.length,
+        play: () => synth.play('uiTap'), close: closeOdds, refresh: refreshAfterReset,
+      });
+      modalOpener = debugOpen;
+      oddsBackdrop = built.overlay;
+      screen.appendChild(built.overlay);
+      built.first.focus();
+    });
   }
 
   // MM-R3 each sibling is a cabinet-space layer, ordered from backdrop to controls.
@@ -538,20 +552,6 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     coins.set(model.coins, clock);
     react('poke');
   };
-  debugOpen.addEventListener('click', () => {
-    if (disposed || oddsBackdrop || reveal) return;
-    gesture.cancel(); stopAuto();
-    synth.play('uiTap');
-    const mysterySlots = model.odds.flatMap((row, i) => (row.kind === 'mystery' ? [i] : []));
-    const built = buildDebugSheet({
-      session, forceBox, mysterySlots, slotCount: model.odds.length,
-      play: () => synth.play('uiTap'), close: closeOdds, refresh: refreshAfterReset,
-    });
-    modalOpener = debugOpen;
-    oddsBackdrop = built.overlay;
-    screen.appendChild(built.overlay);
-    built.first.focus();
-  });
   info.addEventListener('click', () => {
     if (disposed || oddsBackdrop || reveal) return;
     gesture.cancel(); stopAuto();
@@ -599,6 +599,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   return () => {
     if (disposed) return;
     disposed = true;
+    if (ctx.debug) session.debugForceNext(null); // MM-R54 a force never outlives the screen that shows it
     stopAuto();
     gesture.dispose();
     win?.removeEventListener('blur', onBlur);

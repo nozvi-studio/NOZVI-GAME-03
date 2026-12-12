@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(marble): S4c final review - returning to the tab no longer skips the egg taps and the fanfare (the waiting egg keeps waiting); a debug force is cleared when the marble screen closes; the halo pulse reads its timing from config (MM-R54..R56).
 - feat(marble): S4c tap-to-open egg (owner option B) - the Mystery egg waits for 3 taps (shake + crack stages 1..3), then BOOM flash, the shell splits and the skin pops out; halo 1.3x, spinning and twinkling; `ui.marble.eggTapShakeMs`, `boomMs`, `eggIdleBobMs`, `haloTwinkleMs`, `eggTaps` (unused `revealWobbleMs` removed); art crack1..3, boom, twinkles (MM-R55..R57).
 - feat(marble): S4c debug panel (`?debug=1` only, `marbleDebug.ts`) - force the next shot (pockets, Mystery new skin / duplicate), Roll x1000 odds check (published vs observed, Mystery split, pity count), reset skins, clear pity; a bad forced slot now throws (MM-R54).
 - feat(marble): S4c debug rules - `forcedShot` (force the next result: a pocket, Mystery new skin or duplicate) and `simulateOdds` (n real rolls on a copy, published vs observed %, Mystery split, pity count); session hooks `debugForceNext`, `debugOdds`, `debugResetSkins`, `debugClearPity` (MM-R54).

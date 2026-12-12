@@ -82,8 +82,8 @@ describe('MM-R40 reveal', () => {
     expect(onPop).toHaveBeenCalledTimes(1);
   });
   it('MM-R26 snapOpen shows the card without onPop; dispose leaves no timers', () => {
-    const { q, clock, onPop, h } = open(skin);
-    h.snapOpen();
+    const { q, clock, onPop, h, tap } = open(skin);
+    tap(); h.snapOpen(); // mid-shake (an idle egg keeps waiting, MM-R55)
     expect(q('marble-reveal-card')?.hidden).toBe(false);
     expect(onPop).not.toHaveBeenCalled();
     clock.advance(SHAKE * 10);
@@ -279,14 +279,16 @@ describe('MM-R55 tap-to-open egg', () => {
     tap(); clock.advance(SHAKE);
     expect(onPop).toHaveBeenCalledTimes(1);
   });
-  it('MM-R55 snapOpen before any tap jumps to the final state with no cues; mid-shake too', () => {
+  it('MM-R55 snapOpen while the egg waits for taps keeps waiting; the taps and BOOM still work after', () => {
     const a = open(skin); a.h.snapOpen();
-    expect(a.q('marble-reveal-card')?.hidden).toBe(false);
-    expect(a.q('marble-reveal-egg-btn')).toBeNull();
-    expect(a.q('marble-reveal-hint')).toBeNull();
-    expect(a.q('marble-reveal-boom')).toBeNull();
+    expect(a.q('marble-reveal-card')?.hidden).toBe(true);
+    expect(a.q('marble-reveal-egg-btn')).not.toBeNull();
     expect(a.onPop).not.toHaveBeenCalled();
-    expect(a.clock.pending()).toBe(0);
+    a.tapOpen();
+    expect(a.q('marble-reveal-card')?.hidden).toBe(false);
+    expect(a.onPop).toHaveBeenCalledTimes(1);
+  });
+  it('MM-R55 snapOpen mid-shake jumps to the final state with no cues and no fanfare', () => {
     const b = open(skin); b.tap(); b.h.snapOpen();
     expect(b.q('marble-reveal-card')?.hidden).toBe(false);
     expect(b.clock.pending()).toBe(0);
@@ -345,8 +347,10 @@ describe('MM-R56 twinkling halo', () => {
     const { q, tapOpen } = open(skin); tapOpen();
     const halo = q('marble-reveal-halo') as HTMLImageElement;
     expect(halo.classList.contains('is-spin')).toBe(true);
-    expect(halo.classList.contains('is-twinkle')).toBe(true);
-    expect(halo.style.getPropertyValue('--mm-twinkle-ms')).toBe(`${TWINKLE}ms`);
+    const hero = halo.parentElement!;
+    expect(hero.classList.contains('is-twinkle')).toBe(true); // the .mm-reveal-hero.is-twinkle::before rule reads the variable here
+    expect(hero.style.getPropertyValue('--mm-twinkle-ms')).toBe(`${TWINKLE}ms`);
+    expect(halo.classList.contains('is-twinkle')).toBe(false);
     const stars = Array.from(halo.parentElement!.querySelectorAll<HTMLImageElement>('.mm-reveal-twinkle'));
     expect(stars.length).toBeGreaterThanOrEqual(2);
     expect(stars.length).toBeLessThanOrEqual(4);

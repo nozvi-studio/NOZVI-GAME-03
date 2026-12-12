@@ -863,3 +863,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Options:** (W) Web Worker solver + start the press animation at once (Codex proposal; only ~200 ms of overlap because `planReplay` needs the first sim frames; async races and worker bundling of Matter); (T) a generated table of launch seeds whose first trial lands in each slot, so a tap simulates one trial; (do nothing) fails the rule.
 - **Chosen: T.** 256 seeds per slot in `src/game/marble/launchTable.ts`, picked per shot by `launchSeed(slot, shot.seed)`; `simulateShot` still verifies the landing and falls back to the search if the table is stale; a unit test fails until the table is regenerated (generator: `tools/marble-preview/launchTableGen.test.ts`, `MARBLE_TABLE_WRITE=1`). Result at 6x: p95 4-6 ms, max 10-24 ms.
 - **Rejected W because** it adds async state to the tap path for a cost T removes. **Open risk:** Codex's critique of T was cut short (harness stopped it for low RAM), so T had no independent critique; the Redmi 12 gate is the check. 1280 distinct trajectories in total.
+
+## 2026-12-12 - Marble S4c debug + egg (lead)
+- A bad forced slot throws `RangeError` (debug only, never reachable from the player UI).
+- A forced "new skin" falls back to any unowned rarity, then to the duplicate outcome.
+- A force is cleared when the marble screen closes, so it never outlives the screen that shows it.
+- The waiting egg is not snapped on tab return: the idle wait is not time-based, so there is nothing to catch up and snapping would skip the taps, the BOOM and the fanfare. Mid-shake / mid-BOOM still snaps.

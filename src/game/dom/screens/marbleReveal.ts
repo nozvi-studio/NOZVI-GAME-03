@@ -49,10 +49,10 @@ export function openReveal(o: RevealOpts): RevealHandle {
   if (card.skinId) { // MM-R52 the skin is the hero where the egg was: a slowly spinning halo behind a large portrait, above the card
     const heroEl = el('div', 'mm-reveal-hero'); hero = heroEl;
     hero.hidden = true;
-    const halo = el('img', `mm-reveal-halo${o.reduced ? '' : ' is-spin is-twinkle'}`, { src: marbleAsset('halo'), alt: '', draggable: 'false', 'aria-hidden': 'true', 'data-qa': 'marble-reveal-halo' });
+    const halo = el('img', `mm-reveal-halo${o.reduced ? '' : ' is-spin'}`, { src: marbleAsset('halo'), alt: '', draggable: 'false', 'aria-hidden': 'true', 'data-qa': 'marble-reveal-halo' });
     halo.style.setProperty('--mm-halo-ms', `${o.haloSpinMs}ms`);
     if (!o.reduced) heroEl.classList.add('is-twinkle');
-    halo.style.setProperty('--mm-twinkle-ms', `${o.haloTwinkleMs}ms`);
+    heroEl.style.setProperty('--mm-twinkle-ms', `${o.haloTwinkleMs}ms`);
     hero.appendChild(halo);
     hero.append(el('img', 'mm-reveal-portrait', { src: skinPortraitUrl(card.skinId), alt: '', 'data-qa': 'marble-reveal-portrait' }));
     if (!o.reduced) TWINKLE_ANGLES.forEach((angle, i) => { // MM-R56 flickering sprites at fixed angles on the halo (behind the skin, above the halo image)
@@ -191,6 +191,7 @@ export function openReveal(o: RevealOpts): RevealHandle {
   }
   const snapOpen = (): void => {
     if (closed) return;
+    if (box.hidden && !shaking && !booming) return; // MM-R55 the idle egg waits for taps: nothing to catch up
     if (box.hidden) showOpen();
     else { clearTimers(); removeEgg(); removeCues(); }
   };

@@ -953,13 +953,16 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     ctx.cleanup();
     expect(top?.inert).toBe(false); expect(stage?.inert).toBe(false);
   });
-  it('MM-R26 a hidden tab while the egg waits for taps: visible shows the card at once and no fanfare plays', () => {
+  it('MM-R55 a hidden tab while the egg waits for taps: it keeps waiting, then the taps, BOOM and fanfare still happen', () => {
     const ctx = landWith(skinReward);
     setVisibility('hidden');
     setVisibility('visible');
-    expect(q(ctx.root, 'marble-reveal-card')?.hidden).toBe(false);
+    expect(q(ctx.root, 'marble-reveal-card')?.hidden).toBe(true);
     ctx.clock.advance(5000);
     expect(ctx.synth.play).not.toHaveBeenCalledWith('marbleSkin');
+    tapEggOpen(ctx.root, ctx.clock, ctx.balance);
+    expect(q(ctx.root, 'marble-reveal-card')?.hidden).toBe(false);
+    expect(ctx.synth.play).toHaveBeenCalledWith('marbleSkin');
   });
   it('MM-R26 a Mystery that lands while the tab is hidden gets its normal tap-to-open and pop when visible again', () => {
     const ctx = mount({ marbles: 1 });

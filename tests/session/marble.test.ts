@@ -95,6 +95,8 @@ describe('MM-R54 session debug hooks', () => {
     for (let i = 0; i < 4; i++) session.debugAddMarbles();
     for (let i = 0; i < 80; i++) session.shoot();
     session.debugForceNext({ kind: 'mystery', outcome: 'skin' }); session.shoot();
+    session.debugForceNext({ kind: 'slot', slot: 0 }); session.shoot(); // a coins shot leaves pity non-zero
+    expect(stored(store).pity).toBeGreaterThan(0);
     session.debugResetSkins(); session.debugClearPity();
     expect(stored(store)).toMatchObject({ ownedSkins: ['snake'], equippedSkin: 'snake', pity: 0 });
   });

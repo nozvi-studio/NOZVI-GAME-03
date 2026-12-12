@@ -54,7 +54,13 @@ const tap = (root: HTMLElement): void => {
 const land = (root: HTMLElement, clock: FakeClock): void => {
   for (let i = 0; i < 200 && !q(root, 'marble-result')?.textContent && !q(root, 'marble-reveal'); i++) clock.advance(16);
 };
-const openDebug = (root: HTMLElement): void => { q(root, 'marble-debug-open')?.click(); };
+const plainSlot = (): number => { // the slot an unforced first shot of the seed-7 mount lands in
+  const s = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 7, now: () => 0 });
+  s.debugAddMarbles();
+  const r = s.shoot();
+  return r.ok ? r.slot : -1;
+};
+const openDebug =(root: HTMLElement): void => { q(root, 'marble-debug-open')?.click(); };
 
 describe('MM-R54 debug sheet', () => {
   it('MM-R54 is not rendered at all without debug', () => {
@@ -107,14 +113,29 @@ describe('MM-R54 debug sheet', () => {
     expect(q(root, `marble-debug-force-slot-${target}`)?.getAttribute('aria-pressed')).toBe('false');
   });
   it('MM-R54 tapping the active force again clears it', () => {
+    const plain = plainSlot();
+    const forced = plain === 0 ? 1 : 0; // a pocket that differs from the plain roll
     const { root, session } = mount();
     openDebug(root);
-    const btn = q(root, 'marble-debug-force-slot-0');
+    const btn = q(root, `marble-debug-force-slot-${forced}`);
     btn?.click(); btn?.click();
     expect(btn?.getAttribute('aria-pressed')).toBe('false');
     q(root, 'marble-debug-close')?.click();
     tap(root);
     expect(session.marbleModel().marbles).toBeLessThan(loadBalance().marbleMachine.debugMarbles);
+    expect(simulateShot).toHaveBeenCalledWith(plain, expect.anything());
+    expect(simulateShot).not.toHaveBeenCalledWith(forced, expect.anything());
+  });
+  it('MM-R54 a force never outlives the marble screen: cleanup, then the next shot is the plain roll', () => {
+    const plain = plainSlot();
+    const forced = plain === 0 ? 1 : 0;
+    const { root, session } = mount();
+    openDebug(root);
+    q(root, `marble-debug-force-slot-${forced}`)?.click();
+    q(root, 'marble-debug-close')?.click();
+    cleanups.splice(0).forEach(c => c());
+    const r = session.shoot();
+    expect(r.ok && r.slot).toBe(plain);
   });
   it('MM-R54 Mystery: new skin opens the reveal', () => {
     const { root, session, clock } = mount();
