@@ -226,6 +226,12 @@ describe('MM-R42 hitContactPoint', () => {
     expect(hitContactPoint({ frame: 0, kind: 'rail', id: 3 }, [{ x: 0, y: 0 }], b)).toBeNull();
     expect(hitContactPoint({ frame: 0, kind: 'rail', id: 0 }, [{ x: 0, y: 0 }], bodies)).toBeNull();
   });
+  it('MM-R51 / MM-R42 a rail spark sits on the DRAWN outer edge (physics face minus the contact margin)', () => {
+    const rail = { center: [500, 700] as const, radius: 100, startDeg: -126, endDeg: -54, thickness: 28 };
+    const b = { ...bodies, rails: [rail], railContactMarginPx: 4 };
+    const top = hitContactPoint({ frame: 0, kind: 'rail', id: 0 }, [{ x: 500, y: 560 }], b)!;
+    expect(top.x).toBeCloseTo(500); expect(top.y).toBeCloseTo(600 - 14 + 4);
+  });
   it('MM-R51 hitsBetween keeps rail hits and still drops walls', () => {
     const railHits: Hit[] = [{ frame: 1, kind: 'rail', id: 0 }, { frame: 1, kind: 'wall', id: 99 }];
     expect(hitsBetween(plan, railHits, 0, boardStart + 10, timing)).toEqual([railHits[0]]);
