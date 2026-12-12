@@ -9,7 +9,7 @@ import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
 import { launchSeed } from '../../../src/game/marble/launchTable';
-import { BUMPERS, PEG_POSITIONS, SPARK, COIN_BURST, LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PLUNGER, POCKET_RECTS, POCKET_REST_MARGIN, POCKET_TOP_Y } from '../../../src/game/marble/marbleLayout';
+import { BUMPERS, PEG_POSITIONS, SPARK, COIN_BURST, LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PLUNGER, POCKET_RECTS, POCKET_REST_MARGIN, POCKET_TOP_Y, STAR_LAYER } from '../../../src/game/marble/marbleLayout';
 import { readFileSync } from 'node:fs';
 import { hitContactPoint, planReplay, type ReplayGeometry, type ReplayTiming } from '../../../src/game/marble/replayModel';
 
@@ -347,6 +347,19 @@ describe('MM-R7 / MM-R22 art step', () => {
     expect(spring?.src).toMatch(/plunger-spring\.png$/);
     const frame = root.querySelector('.mm-frame');
     expect(frame?.compareDocumentPosition(knob!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  it('MM-R50 the star layer is the frame cut, placed at STAR_LAYER, after the lane marble in DOM order', () => {
+    const { root } = mount({ marbles: 1 });
+    const star = root.querySelector('.mm-star') as HTMLImageElement | null;
+    expect(star?.src).toMatch(/star\.png$/);
+    const pct = (v: number, of: number): number => (v / of) * 100;
+    expect(parseFloat(star!.style.left)).toBeCloseTo(pct(STAR_LAYER.x, 1019), 3);
+    expect(parseFloat(star!.style.top)).toBeCloseTo(pct(STAR_LAYER.y, 1544), 3);
+    expect(parseFloat(star!.style.width)).toBeCloseTo(pct(STAR_LAYER.w, 1019), 3);
+    expect(parseFloat(star!.style.height)).toBeCloseTo(pct(STAR_LAYER.h, 1544), 3);
+    expect(q(root, 'marble-ball')!.compareDocumentPosition(star!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const css = readFileSync('src/game/dom/styles/marble.css', 'utf8');
+    expect(css).toMatch(/\.mm-star\s*\{[^}]*z-index:\s*6/);
   });
 });
 

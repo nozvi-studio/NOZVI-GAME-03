@@ -4,7 +4,7 @@ export const MARBLE_ASSETS = {
   peg: 'peg.png', pegLit: 'peg-lit.png',
   bumperMango: 'bumper-mango.png', bumperMangoHit: 'bumper-mango-hit.png',
   bumperCoconut: 'bumper-coconut.png', bumperCoconutHit: 'bumper-coconut-hit.png',
-  capsule: 'capsule.png', marble: 'marble.png',
+  capsule: 'capsule.png', marble: 'marble.png', star: 'star.png',
   plungerKnob: 'plunger-knob.png', plungerSpring: 'plunger-spring.png', plungerSpringCompressed: 'plunger-spring-compressed.png',
   coinBurst1: 'coin-burst-1.png', coinBurst2: 'coin-burst-2.png', coinBurst3: 'coin-burst-3.png',
   capsuleClosed: 'capsule-closed.png', capsuleOpen: 'capsule-open.png',

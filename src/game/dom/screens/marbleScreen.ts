@@ -5,7 +5,7 @@ import { duplicateShowcase, fmtPercent, marbleTransform, oddsSheetRows, pushStat
 import { marbleAsset } from '../../marble/marbleAssets';
 import {
   BUMPERS, CANVAS_SIZE, COIN_BURST, LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PEG_POSITIONS, PLUNGER, POCKET_RECTS,
-  POCKET_REST_MARGIN, POCKET_TOP_Y, PUSH_CRADLE, SPARK, WINDOW_OUTLINE,
+  POCKET_REST_MARGIN, POCKET_TOP_Y, PUSH_CRADLE, SPARK, STAR_LAYER, WINDOW_OUTLINE,
 } from '../../marble/marbleLayout';
 import { simulateShot, type PrizeSlot, type ShotResult } from '../../marble/marbleSim';
 import { launchSeed } from '../../marble/launchTable';
@@ -167,6 +167,10 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   place(ball, 0, 0, 2 * MARBLE_RADIUS, 2 * MARBLE_RADIUS);
   ball.hidden = true;
   machine.appendChild(ball);
+  // MM-R50 the star cut from the frame sits above the lane marble, so the marble passes behind it.
+  const star = image('star', 'mm-layer mm-star');
+  place(star, STAR_LAYER.x, STAR_LAYER.y, STAR_LAYER.w, STAR_LAYER.h);
+  machine.appendChild(star);
 
   const push = el('button', 'mm-layer mm-push', { type: 'button', 'data-qa': 'marble-push', 'aria-label': t('marble.push') });
   const pushImage = image('push', 'mm-push-image');

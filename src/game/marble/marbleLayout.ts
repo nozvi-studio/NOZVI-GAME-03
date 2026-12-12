@@ -30,6 +30,15 @@ export const WINDOW_OUTLINE: readonly LayoutPoint[] = [
   [641, 276], [622, 266], [579, 249], [558, 244],
   [530, 241], [522, 239],
 ];
+// MM-R50 star layer: the gate star cut from frame.png (tools/marble-preview/cutStar.py), drawn above the lane marble so it passes behind the star.
+export const STAR_LAYER: LayoutRect = { x: 688, y: 214, w: 130, h: 126 };
+// Mask polygon in canvas px (painted star plus its dark outline), clockwise; the rim just left of the star stays outside it.
+export const STAR_SHAPE: readonly LayoutPoint[] = [
+  [756, 221], [769, 230], [778, 243], [794, 246], [808, 252], [810, 260], [807, 274], [798, 283],
+  [795, 300], [794, 326], [788, 333], [778, 332], [764, 320], [754, 314], [742, 318], [720, 327],
+  [705, 330], [699, 323], [703, 308], [713, 292], [717, 284], [710, 274], [700, 264], [699, 257],
+  [706, 250], [720, 246], [736, 242], [746, 227],
+];
 export const POCKET_RECTS: readonly LayoutRect[] = [
   {x: 158, y: 1112, w: 120, h: 122},
   {x: 311, y: 1112, w: 103, h: 122},
