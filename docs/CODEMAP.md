@@ -9,6 +9,7 @@ Updated: 2026-11-30 · Keep under ~80 lines. One row per module, not per file.
 | Main game loop (core) | `src/core/sim.ts` — `stepMs` (1 ms fixed step) |
 | Main game loop (game layer) | `src/game/scenes/GameScene.ts` - `GameScene.update` (frame clock, flow, `session.frame` events and rendering) |
 | Input | `src/game/input/` - keyboard, CSS-pixel swipe and D-pad adapters |
+| Audio mix model | `src/game/audio/mixModel.ts` - pure `createMixState` / `reduceMix` / `mixOutput` clock and `canStart` voice admission; validated `balance.audio` in `src/core/balance.ts`; per-track playback position, restart count and pre-duck gain ramps, independent duck multiplier; no engine/DOM runtime imports (AUD-R3, R5..R11, R14). Tests: `tests/game/audio/mixModel.test.ts`, `tests/core/balance.test.ts`. |
 | Balance config | `config/balance.json` (read via `parseBalance` in `src/core/balance.ts`; P1 balance v2, validated family table; `juice` block = P3a feedback numbers, validated in `parseBalance`; `juice.events` = MOT-3 run-event numbers; `config/terrain.json` biome blueprints attach via `withTerrain` as `balance.terrainSet`, MEC-019) |
 | Save / load | `src/meta/save.ts` |
 | Art preview | `?debug=1&artPreview=1` → `src/game/scenes/ArtPreviewScene.ts` |

@@ -1,4 +1,13 @@
 {
+  "audio": {
+    "samples": { "uiTap": "audio/sfx/ui-tap.wav", "eat": "audio/sfx/eat.wav", "golden": "audio/sfx/golden.wav", "orb": "audio/sfx/orb.wav", "tick": "audio/sfx/tick.wav", "die": "audio/sfx/die.wav" },
+    "music": { "menu": "audio/music/menu.m4a", "gameplay": "audio/music/gameplay.m4a" },
+    "crossfadeMs": 600, "pauseFadeMs": 200, "resumeFadeMs": 300, "deathFadeMs": 250, "resultsMusicDelayMs": 900,
+    "hiddenFadeMs": 10, "voiceStealFadeMs": 10,
+    "duckLevel": 0.5, "duckAttackMs": 50, "duckHoldMs": 800, "duckReleaseMs": 300,
+    "duckCues": ["checkpoint", "unlock", "marbleSkin", "biome", "marbleWin"],
+    "maxVoicesPerSample": 3, "maxVoices": 12, "defaults": { "music": 0.65, "sfx": 0.95 }
+  },
   "board": { "cols": 17, "rows": 17, "sizeByBiome": [11, 13, 13, 15, 15, 17] },
   "snake": { "start": [[8,8],[7,8],[6,8],[5,8]], "startDir": [1,0], "maxQueuedTurns": 3 },
   "speed": { "startMs": 140, "msPerLevel": 2, "minMs": 82 },

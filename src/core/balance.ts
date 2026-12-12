@@ -4,6 +4,17 @@ import { DEFAULT_FAMILIES } from './hazards/registry';
 import type { BlueprintSet } from './blueprint';
 
 export type Pair = [number, number];
+export const AUDIO_SAMPLE_NAMES = ['uiTap', 'eat', 'golden', 'orb', 'tick', 'die'] as const;
+export const AUDIO_DUCK_CUES = ['checkpoint', 'unlock', 'marbleSkin', 'biome', 'marbleWin'] as const;
+export type DuckCue = typeof AUDIO_DUCK_CUES[number];
+export interface AudioBalance {
+  samples: Record<typeof AUDIO_SAMPLE_NAMES[number], string>;
+  music: Record<'menu' | 'gameplay', string>;
+  crossfadeMs: number; pauseFadeMs: number; resumeFadeMs: number; deathFadeMs: number; resultsMusicDelayMs: number;
+  hiddenFadeMs: number; voiceStealFadeMs: number;
+  duckLevel: number; duckAttackMs: number; duckHoldMs: number; duckReleaseMs: number; duckCues: DuckCue[];
+  maxVoicesPerSample: number; maxVoices: number; defaults: { music: number; sfx: number };
+}
 export type RockShapeKey = 'single' | 'lineH' | 'lineV' | 'corner' | 'block';
 export type FenceShapeKey = 'L' | 'T' | 'Z' | 'F' | 'U' | 'plus';
 export type FenceKind = 'line' | FenceShapeKey;
@@ -77,6 +88,7 @@ export interface MotionBalance {
 }
 
 export interface Balance {
+  audio: AudioBalance;
   board: { cols: number; rows: number; sizeByBiome?: number[] };
   snake: { start: Pair[]; startDir: Pair; maxQueuedTurns: number };
   speed: { startMs: number; minMs: number; msPerLevel: number };
@@ -250,6 +262,15 @@ const namesOf = (allowed: readonly string[], allowEmpty = false) => (v: unknown,
 };
 const SKIN_NAMES = ['snake', 'ginger', 'pup', 'tuxedo', 'capy'] as const; // MEC-011-R2 skin ids known to the balance
 const recordOf = (keys: readonly string[], item: Check): Spec => Object.fromEntries(keys.map(k => [k, item]));
+// AUD-R1 AUD-R14 validate served asset paths without importing the engine's SfxName into core.
+const audioPaths = (keys: readonly string[], folder: string, extension: string): Check => (v, path) => {
+  if (!isObj(v) || Object.keys(v).some(k => !keys.includes(k))) fail(path, 'must contain known audio keys');
+  for (const key of keys) {
+    const value = v[key];
+    if (typeof value !== 'string' || !new RegExp(`^audio/${folder}/[a-zA-Z0-9_-]+\\.${extension}$`).test(value))
+      fail(`${path}.${key}`, 'must be a served audio asset path');
+  }
+};
 const MARBLE_SLOTS = 5; // MEC-010-R7 five prize pockets
 const slotKind = (v: unknown, path: string): void => { if (v !== 'coins' && v !== 'mystery') fail(path, 'must be "coins" or "mystery"'); };
 const timed: Spec = { warnMs: 'int+', lifeMs: 'int+', lifeRandMs: 'int0' };
@@ -290,6 +311,13 @@ const optionalFields = (spec: Spec): Check => (v, path) => {
 };
 const burst = { count: 'int0', speed: 'num+', lifeMs: 'int+' } as const;
 const SPEC: Spec = {
+  audio: {
+    samples: audioPaths(AUDIO_SAMPLE_NAMES, 'sfx', 'wav'), music: audioPaths(['menu', 'gameplay'], 'music', 'm4a'),
+    crossfadeMs: 'int+', pauseFadeMs: 'int+', resumeFadeMs: 'int+', deathFadeMs: 'int+', resultsMusicDelayMs: 'int+',
+    hiddenFadeMs: 'int+', voiceStealFadeMs: 'int+',
+    duckLevel: 'prob', duckAttackMs: 'int+', duckHoldMs: 'int+', duckReleaseMs: 'int+', duckCues: namesOf(AUDIO_DUCK_CUES),
+    maxVoicesPerSample: 'int+', maxVoices: 'int+', defaults: { music: 'prob', sfx: 'prob' },
+  },
   board: { cols: 'int+', rows: 'int+' },
   snake: { start: 'pairs', startDir: 'pair', maxQueuedTurns: 'int+' },
   speed: { startMs: 'int+', minMs: 'int+', msPerLevel: 'int0' },
@@ -461,6 +489,8 @@ function check(v: unknown, c: Check, path: string): void {
 export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[] = DEFAULT_FAMILIES): Balance {
   check(json, SPEC, '');
   const b = json as Balance;
+  // AUD-R11 a single sample cap cannot exceed the total voice budget.
+  if (b.audio.maxVoicesPerSample > b.audio.maxVoices) fail('audio.maxVoices', 'must cover maxVoicesPerSample');
   // MEC-004-R9 validate descriptor cap paths once, including disabled families.
   for (const family of capFamilies) if (family.maxActiveKey !== null) {
     let value: unknown = b;

@@ -9,6 +9,33 @@ import { DEFAULT_FAMILIES } from '../../src/core/hazards/registry';
 
 const mutate = (fn: (j: any) => void): unknown => { const j = structuredClone(json) as any; fn(j); return j; };
 
+it('AUD-R1 AUD-R9 validates audio paths and default volumes', () => {
+  expect(loadBalance().audio.defaults).toEqual({ music: 0.65, sfx: 0.95 });
+  for (const path of ['audio.samples.eat', 'audio.music.menu']) {
+    expect(() => loadBalance(j => {
+      const [, group, key] = path.split('.'); j.audio[group][key] = 'public/audio/bad.wav';
+    })).toThrow(/audio/);
+  }
+  expect(() => loadBalance(j => { j.audio.samples.eat = undefined; })).toThrow(/audio.samples.eat/);
+  expect(() => loadBalance(j => { j.audio.samples.unknown = 'audio/sfx/unknown.wav'; })).toThrow(/audio.samples/);
+});
+
+it('AUD-R14 rejects invalid audio tuning, cues and voice limits', () => {
+  for (const key of ['crossfadeMs', 'pauseFadeMs', 'resumeFadeMs', 'deathFadeMs', 'resultsMusicDelayMs',
+    'hiddenFadeMs', 'voiceStealFadeMs', 'duckAttackMs', 'duckHoldMs', 'duckReleaseMs', 'maxVoices', 'maxVoicesPerSample']) {
+    for (const value of [-1, NaN, Infinity, '50', undefined]) {
+      expect(() => loadBalance(j => { j.audio[key] = value; })).toThrow(new RegExp(`audio.${key}`));
+    }
+  }
+  for (const value of [-0.1, 1.1, NaN, Infinity]) {
+    expect(() => loadBalance(j => { j.audio.duckLevel = value; })).toThrow(/audio.duckLevel/);
+    expect(() => loadBalance(j => { j.audio.defaults.music = value; })).toThrow(/audio.defaults.music/);
+    expect(() => loadBalance(j => { j.audio.defaults.sfx = value; })).toThrow(/audio.defaults.sfx/);
+  }
+  expect(() => loadBalance(j => { j.audio.duckCues = ['eat']; })).toThrow(/audio.duckCues/);
+  expect(() => loadBalance(j => { j.audio.maxVoices = 2; })).toThrow(/audio.maxVoices/);
+});
+
 describe('GDD-7 balance', () => {
   it('MEC-014-R1 gate U tags name exactly two distinct cells in the shape', () => {
     for (const gateCells of [[[1, 0]], [[1, 0], [1, 0]], [[1, 0], [99, 0]], [[1, 0], [2, 0], [3, 0]]])
