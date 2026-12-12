@@ -319,6 +319,28 @@ describe('MM-R55 tap-to-open egg', () => {
 });
 
 describe('MM-R56 twinkling halo', () => {
+  const reveal = (): string => { const css = readFileSync('src/game/dom/styles/marble.css', 'utf8'); return css.slice(css.indexOf('.mm-reveal-egg-stage')); };
+  it('MM-R55 the hint is light with a dark outline (readable on the dark scrim), aria-hidden, pulse >= .55', () => {
+    const css = readFileSync('src/game/dom/styles/marble.css', 'utf8');
+    const rule = /\.mm-reveal-hint\s*\{[^}]*\}/.exec(css)![0];
+    expect(rule).not.toMatch(/--d4-ink/);
+    expect(rule).toMatch(/color:\s*#fff/);
+    expect(rule).toMatch(/text-shadow|text-stroke/);
+    expect(css).toMatch(/@keyframes mm-hint-pulse\s*\{[^}]*opacity:\s*\.55/);
+    expect(open(skin).q('marble-reveal-hint')?.getAttribute('aria-hidden')).toBe('true');
+  });
+  it('MM-R56 twinkles sit on a hero-relative ring above the portrait and halo', () => {
+    const css = reveal();
+    expect(css).toMatch(/\.mm-reveal-twinkle\s*\{[^}]*translateY\(calc\(var\(--mm-twinkle-r,\s*2\.8\)\s*\*\s*-100%\)\)/);
+    expect(css).toMatch(/\.mm-reveal-twinkle\s*\{[^}]*z-index:\s*1/);
+    expect(css).toMatch(/@keyframes mm-twinkle\s*\{[^}]*--mm-twinkle-r/);
+  });
+  it('MM-R56 no @keyframes in the reveal block animates filter (transform / opacity only)', () => {
+    const css = reveal();
+    const frames = css.match(/@keyframes [\w-]+\s*\{(?:[^{}]*\{[^{}]*\})+[^{}]*\}/g) ?? [];
+    expect(frames.length).toBeGreaterThan(5);
+    for (const f of frames) expect(f, f).not.toMatch(/filter\s*:/);
+  });
   it('MM-R56 the halo spins and twinkles, with twinkle sprites at fixed angles on it', () => {
     const { q, tapOpen } = open(skin); tapOpen();
     const halo = q('marble-reveal-halo') as HTMLImageElement;

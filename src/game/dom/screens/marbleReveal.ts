@@ -39,7 +39,7 @@ export function openReveal(o: RevealOpts): RevealHandle {
   const eggBtn = el('button', 'mm-reveal-egg-btn', { type: 'button', 'aria-label': t('marble.reveal.tapHint'), 'data-qa': 'marble-reveal-egg-btn' }); // MM-R55 the egg is the tap target (pointer, Enter, Space)
   eggBtn.appendChild(egg);
   stage.appendChild(eggBtn);
-  const hint = el('p', 'mm-reveal-hint', { 'data-qa': 'marble-reveal-hint' });
+  const hint = el('p', 'mm-reveal-hint', { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-hint' });
   hint.textContent = t('marble.reveal.tapHint');
   const sparkle = el('img', 'mm-reveal-sparkle', { src: marbleAsset('sparkle'), alt: '', draggable: 'false', 'aria-hidden': 'true' });
   sparkle.hidden = true;
@@ -51,6 +51,7 @@ export function openReveal(o: RevealOpts): RevealHandle {
     hero.hidden = true;
     const halo = el('img', `mm-reveal-halo${o.reduced ? '' : ' is-spin is-twinkle'}`, { src: marbleAsset('halo'), alt: '', draggable: 'false', 'aria-hidden': 'true', 'data-qa': 'marble-reveal-halo' });
     halo.style.setProperty('--mm-halo-ms', `${o.haloSpinMs}ms`);
+    if (!o.reduced) heroEl.classList.add('is-twinkle');
     halo.style.setProperty('--mm-twinkle-ms', `${o.haloTwinkleMs}ms`);
     hero.appendChild(halo);
     hero.append(el('img', 'mm-reveal-portrait', { src: skinPortraitUrl(card.skinId), alt: '', 'data-qa': 'marble-reveal-portrait' }));
