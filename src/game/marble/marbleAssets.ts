@@ -7,7 +7,7 @@ export const MARBLE_ASSETS = {
   capsule: 'capsule.png', marble: 'marble.png', star: 'star.png',
   plungerKnob: 'plunger-knob.png', plungerSpring: 'plunger-spring.png', plungerSpringCompressed: 'plunger-spring-compressed.png',
   coinBurst1: 'coin-burst-1.png', coinBurst2: 'coin-burst-2.png', coinBurst3: 'coin-burst-3.png',
-  capsuleClosed: 'capsule-closed.png', capsuleOpen: 'capsule-open.png',
+  eggWhole: 'egg-whole.png', eggCracked: 'egg-cracked.png', eggTop: 'egg-top.png', eggBottom: 'egg-bottom.png', halo: 'halo.png',
   spark1: 'spark-1.png', spark2: 'spark-2.png', spark3: 'spark-3.png', spark4: 'spark-4.png', sparkle: 'sparkle.png',
 } as const;
 

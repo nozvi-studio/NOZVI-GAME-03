@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(marble): S4b egg reveal (owner picks egg A2, halo C) - the Mystery egg wobbles, cracks, splits into two hollow shell halves that fly apart and fade, then the skin stays large with a slowly rotating halo behind it and the same card buttons below; Reduce Motion shows the skin with a static halo at once; `ui.marble.revealSplitMs`, `haloSpinMs`; capsule-closed / capsule-open art removed (MM-R52).
 - feat(marble): S4b board v2 (owner option C) - 43 staggered mirrored pegs and two mirrored chrome rails (`rail.png`, physics arcs, `rail` hits spark and tick); median contacts per shot 6 -> 14, direct swoops into the outer pockets 534 -> 26 of 2000; 1000 seeds per slot all land (max 41 tries); launch-seed table regenerated; metrics script `tools/marble-preview/boardMetrics.test.ts` (`MARBLE_METRICS=1`) (MM-R51).
 - feat(marble): S4b - the marble rides up the lane, passes behind the star layer and appears at the star's left edge (owner 2026-12-12); new physics mouth (680, 322) inside the window, launch angle 130..165 deg down-left, gate wall gap removed; 1000 seeds per slot all land (max 68 tries), 0 wall contacts in frames 1-3; launch-seed table regenerated; `LANE_HIDDEN_FROM` -> `LANE_TAIL_FROM` (MM-R50).
 - feat(marble): S4b - the cabinet star is its own layer (`public/marble/star.png`, cut from `frame.png` by `tools/marble-preview/cutStar.py`) drawn above the lane marble, so the marble can pass behind it (MM-R50).

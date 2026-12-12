@@ -406,7 +406,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       : { kind: 'duplicate', skinId, rarity: r.rarity, amount: r.kind === 'duplicate' ? r.amount : 0 };
     top.inert = true; stage.inert = true;
     reveal = openReveal({
-      host: screen, card, reduced: reduced(), clock, t, wobbleMs: cfg.revealWobbleMs,
+      host: screen, card, reduced: reduced(), clock, t, wobbleMs: cfg.revealWobbleMs, splitMs: cfg.revealSplitMs, haloSpinMs: cfg.haloSpinMs,
       onPop: () => { synth.play(card.kind === 'skin' ? 'marbleSkin' : 'marbleWin'); react('celebrate'); },
       onEquip: () => {
         if (card.kind !== 'skin' || !session.equipSkin(card.skinId)) return;

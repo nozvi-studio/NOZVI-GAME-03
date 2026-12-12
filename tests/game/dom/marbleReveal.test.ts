@@ -4,13 +4,13 @@ import { openReveal, type RevealCard } from '../../../src/game/dom/screens/marbl
 import { t } from '../../../src/game/text';
 import { FakeClock } from './fakeClock';
 
-const WOBBLE = 600;
+const WOBBLE = 600, SPLIT = 500, SPIN = 12000;
 afterEach(() => document.body.replaceChildren());
 function open(card: RevealCard, reduced = false) {
   const host = document.createElement('div'); document.body.appendChild(host);
   const clock = new FakeClock();
   const onPop = vi.fn(), onEquip = vi.fn(), onClose = vi.fn();
-  const h = openReveal({ host, card, reduced, clock, t, wobbleMs: WOBBLE, onPop, onEquip, onClose });
+  const h = openReveal({ host, card, reduced, clock, t, wobbleMs: WOBBLE, splitMs: SPLIT, haloSpinMs: SPIN, onPop, onEquip, onClose });
   const q = (qa: string) => host.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
   return { host, clock, onPop, onEquip, onClose, h, q };
 }
@@ -18,16 +18,15 @@ const skin: RevealCard = { kind: 'skin', skinId: 'ginger', rarity: 'common' };
 const dup: RevealCard = { kind: 'duplicate', skinId: 'ginger', rarity: 'common', amount: 25 };
 
 describe('MM-R40 reveal', () => {
-  it('MM-R40 is a labelled modal dialog; the capsule wobbles, then pops once and shows the card', () => {
+  it('MM-R40 is a labelled modal dialog; the egg wobbles, then splits once and shows the card (MM-R52)', () => {
     const { q, clock, onPop } = open(skin);
     const dlg = q('marble-reveal');
     expect(dlg?.getAttribute('role')).toBe('dialog');
     expect(dlg?.getAttribute('aria-modal')).toBe('true');
     expect(dlg?.getAttribute('aria-label')).toBe(t('marble.reveal.title'));
-    expect((q('marble-reveal-capsule') as HTMLImageElement).src).toMatch(/capsule-closed\.png$/);
+    expect((q('marble-reveal-egg') as HTMLImageElement).src).toMatch(/egg-whole\.png$/);
     expect(q('marble-reveal-card')?.hidden).toBe(true);
     clock.advance(WOBBLE);
-    expect((q('marble-reveal-capsule') as HTMLImageElement).src).toMatch(/capsule-open\.png$/);
     expect(q('marble-reveal-card')?.hidden).toBe(false);
     expect(onPop).toHaveBeenCalledTimes(1);
   });
@@ -72,7 +71,8 @@ describe('MM-R40 reveal', () => {
   it('MM-R45 reduced: no wobble, the card is shown at once and onPop runs once', () => {
     const { q, onPop } = open(skin, true);
     expect(q('marble-reveal-card')?.hidden).toBe(false);
-    expect(q('marble-reveal-capsule')?.classList.contains('is-wobble')).toBe(false);
+    expect(q('marble-reveal-egg')).toBeNull();
+    expect(q('marble-reveal-halo')).not.toBeNull();
     expect(onPop).toHaveBeenCalledTimes(1);
   });
   it('MM-R26 snapOpen shows the card without onPop; dispose leaves no timers', () => {
@@ -102,5 +102,49 @@ describe('MM-R40 reveal', () => {
     expect(q('marble-reveal')).not.toBeNull();
     clock.advance(WOBBLE);
     expect(onPop).toHaveBeenCalledTimes(1);
+  });
+  it('MM-R52 the egg wobbles, swaps to the cracked frame for the last third, then splits into two halves that are removed after revealSplitMs', () => {
+    const { q, clock, onPop } = open(skin);
+    expect(q('marble-reveal-egg')?.classList.contains('is-wobble')).toBe(true);
+    expect(q('marble-reveal-egg-top')).toBeNull();
+    clock.advance(Math.floor(WOBBLE * 2 / 3));
+    expect((q('marble-reveal-egg') as HTMLImageElement).src).toMatch(/egg-cracked\.png$/);
+    expect(onPop).not.toHaveBeenCalled();
+    clock.advance(WOBBLE - Math.floor(WOBBLE * 2 / 3));
+    expect(onPop).toHaveBeenCalledTimes(1);
+    expect(q('marble-reveal-egg')).toBeNull();
+    expect((q('marble-reveal-egg-top') as HTMLImageElement).src).toMatch(/egg-top\.png$/);
+    expect((q('marble-reveal-egg-bottom') as HTMLImageElement).src).toMatch(/egg-bottom\.png$/);
+    expect(q('marble-reveal-card')?.hidden).toBe(false);
+    clock.advance(SPLIT);
+    expect(q('marble-reveal-egg-top')).toBeNull();
+    expect(q('marble-reveal-egg-bottom')).toBeNull();
+    expect(q('marble-reveal-card')?.hidden).toBe(false);
+    expect(clock.pending()).toBe(0);
+  });
+  it('MM-R52 the skin portrait sits on a halo that spins at haloSpinMs per turn', () => {
+    const { q, clock } = open(skin); clock.advance(WOBBLE);
+    const halo = q('marble-reveal-halo') as HTMLImageElement;
+    expect(halo.src).toMatch(/halo\.png$/);
+    expect(halo.style.getPropertyValue('--mm-halo-ms')).toBe(`${SPIN}ms`);
+    expect(halo.nextElementSibling).toBe(q('marble-reveal-portrait'));
+  });
+  it('MM-R52 a duplicate with no showcase skin has no halo', () => {
+    const { q, clock } = open({ kind: 'duplicate', skinId: null, rarity: 'rare', amount: 100 }); clock.advance(WOBBLE);
+    expect(q('marble-reveal-halo')).toBeNull();
+  });
+  it('MM-R52 reduced: no egg, no halves, a static halo and the card at once', () => {
+    const { q, clock } = open(skin, true);
+    expect(q('marble-reveal-egg-top')).toBeNull();
+    expect(q('marble-reveal-halo')).not.toBeNull();
+    expect(clock.pending()).toBe(0);
+  });
+  it('MM-R52 snapOpen mid-split jumps to the final state and clears the timers; dispose mid-split leaves none', () => {
+    const a = open(skin); a.clock.advance(WOBBLE); a.h.snapOpen();
+    expect(a.q('marble-reveal-egg-top')).toBeNull();
+    expect(a.clock.pending()).toBe(0);
+    const b = open(skin); b.clock.advance(WOBBLE); b.h.dispose();
+    expect(b.clock.pending()).toBe(0);
+    expect(b.q('marble-reveal')).toBeNull();
   });
 });
