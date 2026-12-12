@@ -163,6 +163,9 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'marble.odds.rarity': 'Mystery skin rarity: Common {common}% · Rare {rare}%', // MEC-010 provisional
   'marble.odds.pity': 'A skin is guaranteed within {n} marbles.', // MEC-010 provisional
   'marble.result.coins': '+{n} coins', 'marble.result.skin': 'New skin: {name}', 'marble.result.duplicate': 'Duplicate skin: +{n} coins', // MEC-010 provisional
+  'marble.reveal.title': 'Mystery capsule', 'marble.reveal.equip': 'Equip', 'marble.reveal.nice': 'Nice!', // MEC-010 provisional
+  'marble.reveal.owned': 'OWNED', 'marble.reveal.converted': 'Converted to +{n} coins', // MEC-010 provisional
+  'marble.reveal.allOwned': 'Every {rarity} skin collected', // MEC-010 provisional
   'skin.snake.name': 'Mango Snake', 'skin.snake.perk': 'The classic. Eyes follow the food.', // MEC-011 provisional
   'skin.ginger.name': 'Ginger Cat', 'skin.ginger.perk': 'Orange cat energy. One brain cell.', // MEC-011 provisional
   'skin.pup.name': 'Pup', 'skin.pup.perk': 'Good boy. Will chase every mango.', // MEC-011 provisional

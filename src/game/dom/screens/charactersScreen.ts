@@ -8,7 +8,7 @@ import { icon } from '../icons';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticButtonIcon, mysticPageTitleSvg } from '../mysticIcons';
 import type { ScreenRender } from '../uiBridge';
-import { coinPill, ctaButton, el, roundIconBtn } from './screenParts';
+import { coinPill, ctaButton, el, rarityChipClass, roundIconBtn } from './screenParts';
 
 const SKIN_HALO: Record<SkinId, string> = {
   snake: 'var(--d4-sky-tint)',
@@ -16,12 +16,6 @@ const SKIN_HALO: Record<SkinId, string> = {
   pup: 'var(--d4-green-tint)',
   tuxedo: 'var(--d4-surface)',
   capy: 'var(--d4-purple-tint)',
-};
-
-const RARITY_CLS: Record<string, string> = {
-  default: 'd4-chip',
-  common: 'd4-chip d4-chip--sky',
-  rare: 'd4-chip d4-chip--purple',
 };
 
 // D4-P3-R1 Characters DOM screen over charactersView (MEC-011-R14..R21).
@@ -180,7 +174,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     coins.set(v.coins, clock);
     stage.style.setProperty('--halo', SKIN_HALO[preview]);
     nameEl.textContent = v.name;
-    rarityEl.className = RARITY_CLS[v.rarity] ?? 'd4-chip';
+    rarityEl.className = rarityChipClass(v.rarity);
     rarityEl.textContent = t(`rarity.${v.rarity}`);
 
     for (const tok of v.tokens) {

@@ -94,7 +94,7 @@ export const BUMPERS = [
 ] as const;
 // Absolute canvas angles: -180 degrees is due left; negative y points up.
 // Matter velocity units are pixels per 1/60 s.
-export const LAUNCH_RANGE = { speedMin: 14, speedMax: 24, angleMin: -170, angleMax: -145 } as const;
+export const LAUNCH_RANGE = { speedMin: 14, speedMax: 24, angleMin: -170, angleMax: -150 } as const;
 
 export const MARBLE_LAYOUT = {
   canvas: CANVAS_SIZE,
@@ -122,3 +122,5 @@ export const PLUNGER = {
 } as const;
 // MM-R8 / MM-R30 coin-burst sprite, centred on the winning pocket's top edge; width = scale * pocket width.
 export const COIN_BURST = { scale: 1.5 } as const;
+// MM-R42 hit spark sprite size (cabinet px) and frame count.
+export const SPARK = { size: 56, frames: 4 } as const;

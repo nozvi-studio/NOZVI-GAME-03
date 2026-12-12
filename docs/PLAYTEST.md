@@ -5,6 +5,21 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1.
 
+## 2026-12-12 — Marble S4 visual QA (agy black-box + lead re-capture)
+- Method: agy (Neon medium) drove the dev build on `feat/marble-s4` with `tools/qa/shot.mjs` at 540x960 / 540x1200 (save edited to force Mystery: `pity` 39; duplicate: every skin owned); motion frames ~100 ms. Lead re-captured the reveal at 360x640, 390x844, 540x960, 540x1200 after the fix and measured it in the page.
+- agy result: coin shot (no star sliver, 4-frame sparks, burst, chip count-up, no idle sparks) PASS; new-skin reveal (full-screen frost, wobble with no card, pop, card, PUSH blocked, Equip swaps mascot) PASS; hold auto-fire (one marble at a time, release stops) PASS; Reduce Motion (no flight, card at once) PASS; steep launches clear the arch PASS; 0 console errors. FAIL: duplicate card clipped top and bottom at 540x960.
+- Fix + re-check: reveal sizes scale with height; duplicate card (tallest) now has capsule top / card bottom at 90 / 550 (360x640), 124 / 720 (390x844), 33 / 927 (540x960), 113 / 1087 (540x1200); no vertical or horizontal scrollbar. **Pass.** Minor (agy): resizing the window without a reload leaves dark bands (fresh load is fine). Redmi 12 gate pending (no phone).
+
+## 2026-12-11 — Marble S4 sim timing with the launch-seed table (MM-R47, lead, desktop headless)
+- Method: same bench with `--table` (`simulateShot(slot, launchSeed(slot, seed))`: one trial per tap), Vite dev build (unbundled modules), headless Chrome 159, 100 seeds x 5 slots per rate, two runs.
+- Results (ms, warm, n = 500): 1x p50 0.3 / p95 0.6 / max 1.9-2.7. 4x p50 1.1-1.9 / p95 2.6-5.9 / max 5.9-11.2. 6x p50 2.0-2.3 / p95 4.1-5.8 / p99 5.4-9.0 / max 10-24; cold 13-32.
+- Verdict: **rule passes** (6x p95 <= 50, max <= 100) with a wide margin; the synchronous solver stays (no Worker). Redmi 12 gate pending (no phone).
+
+## 2026-12-11 — Marble S4 sim timing under CPU throttling (MM-R47, lead, desktop headless)
+- Method: `tools/qa/marble-sim-bench.mjs` against `npx vite` on branch `feat/marble-s4` (launch angle -170..-150), headless Chrome 159, `Emulation.setCPUThrottlingRate`, 100 seeds x 5 slots per rate, one `simulateShot` call timed each; cold = first call of a fresh module instance.
+- Results (ms, warm, n = 500): 1x p50 1.0 / p95 4.9 / p99 7.1 / max 16.2, cold 11. 4x p50 5.7 / p95 29.8 / p99 47.8 / max 89.1, cold 18. 6x (three runs) p95 42 / 120 / 43.5, p99 70 / 197 / 65, max 236 / 443 / 191, cold 32 / 452 / 101. Per-slot p95 at 6x (run 1): 14.7 / 44.8 / 48.8 / 49.1 / 26.7. Run-to-run spread at 6x is large (host load).
+- Verdict: **rule fails** (6x max > 100 ms in every run): the synchronous search can stall a tap by 0.2-0.4 s on a slow device. The fix is chosen in the entry above (launch-seed table). Redmi 12 gate pending (no phone).
+
 ## 2026-12-03 — Lab rigs slice 1 (pickup rigs) Redmi 12 device gate (lead, adb + CDP)
 - Method: production builds served over `adb reverse`, Chrome 158 on the Redmi 12 (USB powered, battery saver off, CPU 54.7 °C, no throttling), in-page bot (flood-fill, avoids food so the level stays), frame deltas from `requestAnimationFrame`; Mango Rain: save on the test origin set to Mango Rain + 50 carried energy, bot eats 2 orbs, casts, frames counted while ≥ 4 rain mangoes are on the board.
 - **L15 biome 3 full blueprint (24 rock/fence rigs), 60 s:** baseline `version/v0.4` p50 55.6 / p95 55.8 ms, 18.4 fps; slice 1 p50 55.6 / p95 55.8 ms, 19.0 fps, 2 pickup rigs, 0 fallback, no console errors. **Pass.**

@@ -1,6 +1,6 @@
 export type SfxName = 'eat' | 'golden' | 'level' | 'land' | 'rot' | 'tick' | 'go' | 'die'
   | 'orb' | 'skillSlowmo' | 'skillSnip' | 'skillShield' | 'skillRain' | 'shieldBreak' | 'nope' | 'uiTap' | 'uiGo' | 'unlock'
-  | 'biome' | 'checkpoint' | 'marbleLaunch' | 'marblePeg' | 'marbleBumper' | 'marbleWin';
+  | 'biome' | 'checkpoint' | 'marbleLaunch' | 'marblePeg' | 'marbleBumper' | 'marbleWin' | 'marbleSkin';
 export interface Synth {
   unlock(): void;
   setOn(on: boolean): void;
@@ -32,6 +32,8 @@ export const SFX_TONES: Record<SfxName, Tone[]> = {
   marblePeg: [[1500, .035, 'sine', .05, 1200]],
   marbleBumper: [[330, .12, 'triangle', .1, 660], [660, .1, 'sine', .06, 990, .05]],
   marbleWin: [784, 988, 1175].map((f, i): Tone => [f, .12, 'triangle', .08, 0, i * .08]),
+  // MM-R43 new-skin fanfare: rising arpeggio with a held top note, longer than marbleWin.
+  marbleSkin: [...[523, 659, 784, 1047].map((f, i): Tone => [f, .12, 'triangle', .08, 0, i * .09]), [1319, .32, 'triangle', .08, 0, .36]],
 };
 
 // D4-P1-R6 one AudioContext and one mute flag for DOM and Phaser layers.
