@@ -7,7 +7,7 @@ export type LogRecord =
   | { type: 'skill_used'; t: number; runId: number; skill: string; level: number; energyBefore: number }
   | { type: 'checkpoint_unlocked'; t: number; runId: number; level: number; reachedLevel: number }
   | { type: 'error'; t: number; runId: number; message: string; stack: string }
-  | { type: 'run_end'; t: number; runId: number; level: number; score: number; cause: string; durationMs: number; startLevel: number; levelsCleared: number; won: boolean; turns?: number; context?: 'ice' | 'mud' };
+  | { type: 'run_end'; t: number; runId: number; level: number; score: number; cause: string; durationMs: number; startLevel: number; levelsCleared: number; won: boolean; marbles: number; turns?: number; context?: 'ice' | 'mud' };
 export interface RunLog { version: 1; nextRunId: number; entries: LogRecord[]; deathCounts: Record<string, number> }
 export const LOG_KEY = 'mango-snake.log';
 export const emptyLog = (): RunLog => ({ version: 1, nextRunId: 1, entries: [], deathCounts: {} });
@@ -26,6 +26,8 @@ function isRecord(v: unknown): v is LogRecord {
     case 'checkpoint_unlocked': return numbers('level', 'reachedLevel');
     case 'error': return typeof v.message === 'string' && typeof v.stack === 'string';
     case 'run_end': return numbers('level', 'score', 'durationMs', 'startLevel', 'levelsCleared') && typeof v.cause === 'string' && typeof v.won === 'boolean'
+      // MEC-009-R4 older logs omit marbles; new payouts must be whole and non-negative.
+      && (v.marbles === undefined || Number.isInteger(v.marbles) && (v.marbles as number) >= 0)
       && (v.turns === undefined || finite(v.turns)) // turns is absent in logs written before it existed
       && (v.context === undefined || v.context === 'ice' || v.context === 'mud'); // MEC-003-R19 only tile deaths carry context
     default: return false;

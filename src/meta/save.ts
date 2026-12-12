@@ -4,7 +4,7 @@ import type { Settings } from './settings';
 import { defaultSkinState, sanitizeSkins, type SkinsConfig } from './skins';
 
 export const SAVE_KEY = 'mango-snake.save';
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 /** P0 save callers can still write the original fields during the staged P1 rollout. */
 export interface SaveData { bestScore: number; settings: Settings }
 export interface SaveDataV2 extends SaveData {
@@ -17,13 +17,14 @@ export interface SaveDataV2 extends SaveData {
   coins: number; ownedSkins: string[]; equippedSkin: string;
   /** MEC-010-R14 */
   marbles: number; pity: number;
+  marbleUnlocked: boolean; // MEC-009-R5
 }
 export interface SaveRules { skillIds: readonly string[]; maxLevel: number; carryMax: number; skins: SkinsConfig }
 export type Migration = (data: unknown) => unknown;
 
 // MEC-008-R12 / MEC-010-R14 each call owns its nested defaults, including zero marbles and pity.
 export const defaultSave = (): SaveDataV2 => ({ bestScore: 0, settings: defaultSettings(),
-  bestLevel: 0, fullClear: false, unlockedCheckpoints: [], carriedEnergy: 0, lastLoadout: [null, null], ...defaultSkinState(), marbles: 0, pity: 0 });
+  bestLevel: 0, fullClear: false, unlockedCheckpoints: [], carriedEnergy: 0, lastLoadout: [null, null], ...defaultSkinState(), marbles: 0, pity: 0, marbleUnlocked: false });
 
 function object(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -35,6 +36,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   2: d => object(d) ? { ...d, settings: validSettings(d.settings) } : null,
   3: d => object(d) ? { ...d, ...defaultSkinState() } : null, // MEC-011-R11
   4: d => object(d) ? { ...d, marbles: 0, pity: 0 } : null, // MEC-010-R14
+  // MEC-009-R5 existing players unlock from a positive score or marble balance.
+  5: d => object(d) ? { ...d, marbleUnlocked: (typeof d.bestScore === 'number' && d.bestScore > 0) || (typeof d.marbles === 'number' && d.marbles > 0) } : null,
 };
 
 function bounded(value: unknown, max: number): number {
@@ -59,6 +62,8 @@ function validated(data: Record<string, unknown>, rules?: SaveRules): SaveDataV2
   Object.assign(out, sanitizeSkins(data, rules.skins)); // MEC-011-R12
   out.marbles = bounded(data.marbles, Number.MAX_SAFE_INTEGER); // MEC-010-R14 whole numbers, never negative
   out.pity = bounded(data.pity, Number.MAX_SAFE_INTEGER);
+  // MEC-009-R5 a malformed flag is repaired from progress, like the 5 -> 6 migration.
+  out.marbleUnlocked = typeof data.marbleUnlocked === 'boolean' ? data.marbleUnlocked : out.bestScore > 0 || out.marbles > 0;
   return out;
 }
 

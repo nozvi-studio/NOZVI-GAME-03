@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(marble): pay mango-based marbles once per run end, persist payout with progression, expose payout summaries/logs and unlock models, and migrate saves to v6 with a v5 backup (MEC-009-R1..R5).
 - fix(marble): the marble no longer passes through or sinks into a curved rail (owner report) - physics bar 1.5x thicker (inward) with its outer face 4 px outside the drawn bar, a swept side-change guard, and trials that bury the marble > 6 px into the drawn rail are rejected; 0 crossings / 0 overlaps over 2280 test shots, rail contacts and reachability unchanged (max 50 tries); launch table regenerated (MM-R51).
 - fix(marble): S4c final review - returning to the tab no longer skips the egg taps and the fanfare (the waiting egg keeps waiting); a debug force is cleared when the marble screen closes; the halo pulse reads its timing from config (MM-R54..R56).
 - feat(marble): S4c tap-to-open egg (owner option B) - the Mystery egg waits for 3 taps (shake + crack stages 1..3), then BOOM flash, the shell splits and the skin pops out; halo 1.3x, spinning and twinkling; `ui.marble.eggTapShakeMs`, `boomMs`, `eggIdleBobMs`, `haloTwinkleMs`, `eggTaps` (unused `revealWobbleMs` removed); art crack1..3, boom, twinkles (MM-R55..R57).

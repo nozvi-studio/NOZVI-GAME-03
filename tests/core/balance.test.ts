@@ -9,6 +9,14 @@ import { DEFAULT_FAMILIES } from '../../src/core/hazards/registry';
 
 const mutate = (fn: (j: any) => void): unknown => { const j = structuredClone(json) as any; fn(j); return j; };
 
+it('MEC-009-R1 marblesPerMango defaults to 1 and validates as a non-negative integer', () => {
+  expect(loadBalance().marbleMachine).toMatchObject({ marblesPerMango: 1 });
+  for (const value of [-1, 0.5, '1', undefined, NaN, Infinity])
+    expect(() => loadBalance(j => { j.marbleMachine.marblesPerMango = value; })).toThrow(/marblesPerMango/);
+  for (const value of [0, 2])
+    expect(() => loadBalance(j => { j.marbleMachine.marblesPerMango = value; })).not.toThrow();
+});
+
 describe('GDD-7 balance', () => {
   it('MEC-014-R1 gate U tags name exactly two distinct cells in the shape', () => {
     for (const gateCells of [[[1, 0]], [[1, 0], [1, 0]], [[1, 0], [99, 0]], [[1, 0], [2, 0], [3, 0]]])

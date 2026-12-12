@@ -142,6 +142,7 @@ export interface Balance {
   marbleMachine: {
     slots: { kind: 'coins' | 'mystery'; amount: number; weight: number }[]; weightTotal: number; pityLimit: number; shotCost: number;
     rarityWeights: { common: number; rare: number }; duplicateCoins: { common: number; rare: number }; debugMarbles: number;
+    marblesPerMango: number; // MEC-009-R1
   };
   checkpoints: { milestones: { reach: number; start: number; requiresClear?: boolean }[]; carryRatio: number; carryMax: number; rampMangoes: number };
   log: { maxEntries: number; sessionGapMs: number };
@@ -352,6 +353,7 @@ const SPEC: Spec = {
   marbleMachine: {
     slots: listOf({ kind: slotKind, amount: 'int0', weight: 'int+' }), weightTotal: 'int+', pityLimit: 'int+', shotCost: 'int+',
     rarityWeights: { common: 'int0', rare: 'int0' }, duplicateCoins: { common: 'int0', rare: 'int0' }, debugMarbles: 'int0',
+    marblesPerMango: 'int0', // MEC-009-R1
   },
   checkpoints: { milestones: listOf((v, path) => {
     check(v, { reach: 'int+', start: 'int+' }, path);

@@ -75,6 +75,7 @@ describe('QA Task 8: Platform LocalStore Adapter (Black-Box)', () => {
       carryMax: 50, skins: { order: ['snake', 'ginger', 'pup', 'tuxedo', 'capy'], rare: ['capy'], prices: { common: 300, rare: 800 } },
     };
     const data: SaveDataV2 = {
+      marbleUnlocked: true,
       bestScore: 99,
       settings: { ...defaultSettings(), sound: false },
       bestLevel: 10,

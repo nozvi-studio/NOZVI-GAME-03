@@ -121,7 +121,7 @@ describe('session', () => {
     const { s, store } = setup();
     s.startRun(1); s.frame(WALL_DEATH_MS);
     expect(loadLog(store).entries.at(-1)).toEqual({ type: 'run_end', t: expect.any(Number), runId: 1, level: 1,
-      score: s.snapshot().score, cause: 'wall', durationMs: WALL_DEATH_MS, startLevel: 1, levelsCleared: 0, won: false, turns: 0 });
+      score: s.snapshot().score, cause: 'wall', durationMs: WALL_DEATH_MS, startLevel: 1, levelsCleared: 0, won: false, turns: 0, marbles: 0 });
     expect(s.summary()).toMatchObject({ won: false, cause: 'wall', score: s.snapshot().score });
   });
   it('MEC-003-R19 run_end turns counts only turns accepted by the MEC-001 queue', () => {

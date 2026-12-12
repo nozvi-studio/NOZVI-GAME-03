@@ -131,6 +131,8 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
       cause: 'wall',
       won: false,
       eaten: 12,
+      marblesEarned: 12,
+      marblesTotal: 12,
       biome: 1,
       newCheckpoints: [],
       carriedEnergy: 0,

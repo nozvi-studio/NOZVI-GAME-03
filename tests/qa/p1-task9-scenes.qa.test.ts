@@ -137,6 +137,7 @@ describe('QA Task 9: Pure Scene Helpers (Black-Box)', () => {
   it('QA-P1T9-11 MEC-008-R4 homeView without checkpoints offers only Play at L1', () => {
     const model: HomeModel = {
       checkpoints: [],
+      marbleUnlocked: false, marbles: 0,
       defaultStart: 1,
       carriedEnergy: 0,
       nextMilestone: { reach: 4, requiresClear: false },
@@ -153,6 +154,7 @@ describe('QA Task 9: Pure Scene Helpers (Black-Box)', () => {
   it('QA-P1T9-12 MEC-008-R4 homeView with checkpoints defaults to highest checkpoint and sorts stepper', () => {
     const model: HomeModel = {
       checkpoints: [8, 4, 12], // unsorted input
+      marbleUnlocked: true, marbles: 0,
       defaultStart: 12,
       carriedEnergy: 35,
       nextMilestone: { reach: 16, requiresClear: false },
@@ -173,6 +175,7 @@ describe('QA Task 9: Pure Scene Helpers (Black-Box)', () => {
   it('QA-P1T9-13 MEC-008-R11 homeView hint displays next milestone or clear requirement', () => {
     const base: HomeModel = {
       checkpoints: [4],
+      marbleUnlocked: true, marbles: 0,
       defaultStart: 4,
       carriedEnergy: 0,
       nextMilestone: { reach: 10, requiresClear: false },

@@ -28,6 +28,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const def = defaultSave();
     expect(def).toEqual({
       bestScore: 0,
+      marbleUnlocked: false,
       settings: { ...defaultSettings(), sound: true },
       bestLevel: 0,
       fullClear: false,
@@ -71,6 +72,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     };
     const data: SaveDataV2 = {
       bestScore: 42,
+      marbleUnlocked: true,
       settings: { ...defaultSettings(), sound: false },
       bestLevel: 15,
       fullClear: false,
@@ -93,7 +95,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     };
     save(store, data);
     expect(SAVE_KEY).toBe('mango-snake.save');
-    expect(SAVE_VERSION).toBe(5);
+    expect(SAVE_VERSION).toBe(6);
     const raw = store.get(SAVE_KEY);
     expect(raw).not.toBeNull();
     const parsed = JSON.parse(raw!);
@@ -225,6 +227,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
       expect(load(store, rules)).toEqual({
         ...defaultSave(),
         bestScore: 0,
+        marbleUnlocked: score === 12.34,
         settings: { ...defaultSettings(), sound: false },
       });
     }
@@ -241,6 +244,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
       expect(load(store, rules)).toEqual({
         ...defaultSave(),
         bestScore: 42,
+        marbleUnlocked: true,
         settings: { ...defaultSettings(), sound: true },
       });
     }
@@ -262,6 +266,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     });
     expect(load(storeCorrupt, rules)).toEqual({
       bestScore: 88,
+      marbleUnlocked: true,
       settings: { ...defaultSettings(), sound: false },
       bestLevel: 14,
       fullClear: false,

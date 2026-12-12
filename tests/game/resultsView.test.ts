@@ -3,7 +3,7 @@ import { resultsView } from '../../src/game/flow/resultsView';
 import { t } from '../../src/game/text';
 import type { RunSummary } from '../../src/session';
 const base: RunSummary = { won: false, cause: 'fence', level: 8, startLevel: 1, levelsCleared: 7, score: 44, bestScore: 61, newBest: false,
-  carriedEnergy: 0, eaten: 35, biome: 2, newCheckpoints: [], firstRun: false };
+  carriedEnergy: 0, eaten: 35, marblesEarned: 35, marblesTotal: 35, biome: 2, newCheckpoints: [], firstRun: false };
 const next = { reach: 10, requiresClear: false };
 
 it('P3b3-R11 normal state: cause line, score, plain best chip, stats, next-checkpoint progress', () => {
