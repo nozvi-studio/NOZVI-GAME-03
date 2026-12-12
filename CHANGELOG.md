@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(marble): S4d egg wow - each tap squashes the egg, shakes the reveal, throws shell chips, grows light rays and dims the backdrop with a rising tap cue; after tap 3 a white-hot pre-BOOM, then BOOM (flash, shockwave, rarity-coloured rays, confetti/star burst, strong shake, boom cue); the skin shows as a silhouette, bursts into colour, the name slams in, rare skins get a RARE ribbon (`eggFx.ts`, 13 `ui.marble` keys, agy VFX art) (MM-R58..R61).
 - fix(marble): rail sparks sit on the drawn rail edge; guard bounces also spark and tick; spec rail geometry stated as derived values (MM-R42, MM-R51).
 - fix(marble): the marble no longer passes through or sinks into a curved rail (owner report) - physics bar 1.5x thicker (inward) with its outer face 4 px outside the drawn bar, a swept side-change guard, and trials that bury the marble > 6 px into the drawn rail are rejected; 0 crossings / 0 overlaps over 2280 test shots, rail contacts and reachability unchanged (max 50 tries); launch table regenerated (MM-R51).
 - fix(marble): S4c final review - returning to the tab no longer skips the egg taps and the fanfare (the waiting egg keeps waiting); a debug force is cleared when the marble screen closes; the halo pulse reads its timing from config (MM-R54..R56).

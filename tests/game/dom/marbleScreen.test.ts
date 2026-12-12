@@ -71,8 +71,9 @@ function mount(opts: { marbles?: number; debug?: boolean } = {}) {
 }
 const q = (r: HTMLElement, qa: string) => r.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
 // MM-R55 the Mystery egg opens on taps: each tap, then its shake; the third BOOMs into the card.
-const tapEggOpen = (r: HTMLElement, clock: FakeClock, b: { ui: { marble: { eggTapShakeMs: number; eggTaps: number } } }): void => {
+const tapEggOpen = (r: HTMLElement, clock: FakeClock, b: { ui: { marble: { eggTapShakeMs: number; eggTaps: number; preBoomMs: number; silhouetteMs: number } } }): void => {
   for (let i = 0; i < b.ui.marble.eggTaps; i++) { q(r, 'marble-reveal-egg-btn')?.click(); clock.advance(b.ui.marble.eggTapShakeMs); }
+  clock.advance(b.ui.marble.preBoomMs + b.ui.marble.silhouetteMs); // MM-R59 pre-BOOM + BOOM, MM-R60 silhouette: the card shows and the fanfare plays
 };
 const pct = (v: string | undefined) => Number.parseFloat(v ?? 'NaN');
 const reaction = (root: HTMLElement) => q(root, 'marble-mascot-slot')?.querySelector<HTMLElement>('[data-reaction]')?.dataset.reaction;

@@ -44,3 +44,14 @@ All reveal sprites match the owner-approved `egg-A2-*` style (RGBA, transparent 
 - `twinkle-1.png` (`128x128`) — Halo sparkle variant 1: thin, elongated 4-point gold-white cartoon sparkle with soft glow.
 - `twinkle-2.png` (`128x128`) — Halo sparkle variant 2: plump, round, soft-tipped 4-point gold-white cartoon sparkle with soft glow.
 - `egg-A3-sheet.png` (`2548x612`) — Dark-background contact sheet previewing `egg-A2-whole`, `crack1–3`, `boom-burst`, and `twinkle-1/2`.
+
+## Mystery Egg "Wow" Reveal VFX Pack
+
+All reveal VFX sprites match the `egg-A2` / `egg-A3` cartoon style (RGBA, transparent background, corners alpha `0`, zero edge clipping).
+
+- **Shell Chips (`96x96`)**: `chip-1.png`, `chip-2.png`, `chip-3.png` (irregular glossy gold upper-shell shards with dark brown outlines) and `chip-4.png` (purple/cream lower-shell shard).
+- **Light Ray Fans (`1024x1024`)**: `rays-gold.png` (warm gold-white), `rays-blue.png` (sky-blue-white, common), and `rays-purple.png` (purple-gold, rare) — identical 14-beam soft tapered radial fan with ~20% transparent center hole, built for smooth rotation.
+- **Shockwave Ring (`512x512`)**: `shockwave.png` — thin bright expanding ring (white core, soft golden glow, transparent inside and outside).
+- **Particles (`64x64`)**: `confetti-1.png` (gold), `confetti-2.png` (pink), `confetti-3.png` (sky blue), `confetti-4.png` (mint), and `star-particle.png` (chunky rounded 5-point gold star).
+- **Rarity Banner (`640x200`)**: `ribbon-rare.png` — glossy 3D folded purple-gold banner ribbon with chunky rounded `"RARE!"` lettering and 4-point sparkles.
+- **Contact Sheet (`1600x1110`)**: `vfx-sheet.png` — dark-background labelled preview of all 14 VFX sprites.

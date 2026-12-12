@@ -1,6 +1,7 @@
 export type SfxName = 'eat' | 'golden' | 'level' | 'land' | 'rot' | 'tick' | 'go' | 'die'
   | 'orb' | 'skillSlowmo' | 'skillSnip' | 'skillShield' | 'skillRain' | 'shieldBreak' | 'nope' | 'uiTap' | 'uiGo' | 'unlock'
-  | 'biome' | 'checkpoint' | 'marbleLaunch' | 'marblePeg' | 'marbleBumper' | 'marbleWin' | 'marbleSkin';
+  | 'biome' | 'checkpoint' | 'marbleLaunch' | 'marblePeg' | 'marbleBumper' | 'marbleWin' | 'marbleSkin'
+  | 'eggTap1' | 'eggTap2' | 'eggTap3' | 'eggBoom';
 export interface Synth {
   unlock(): void;
   setOn(on: boolean): void;
@@ -34,6 +35,11 @@ export const SFX_TONES: Record<SfxName, Tone[]> = {
   marbleWin: [784, 988, 1175].map((f, i): Tone => [f, .12, 'triangle', .08, 0, i * .08]),
   // MM-R43 new-skin fanfare: rising arpeggio with a held top note, longer than marbleWin.
   marbleSkin: [...[523, 659, 784, 1047].map((f, i): Tone => [f, .12, 'triangle', .08, 0, i * .09]), [1319, .32, 'triangle', .08, 0, .36]],
+  // MM-R58 rising ting per egg tap (pitch up each tap); MM-R59 boom: low thump + noisy saw sweep + bright top.
+  eggTap1: [[880, .1, 'triangle', .08, 1100], [1320, .08, 'sine', .04, 0, .04]],
+  eggTap2: [[1100, .1, 'triangle', .08, 1400], [1650, .08, 'sine', .04, 0, .04]],
+  eggTap3: [[1400, .12, 'triangle', .09, 1800], [2100, .1, 'sine', .05, 0, .05]],
+  eggBoom: [[110, .5, 'sine', .14, 40], [300, .4, 'sawtooth', .07, 60, .02], [1568, .3, 'triangle', .06, 2093, .08]],
 };
 
 // D4-P1-R6 one AudioContext and one mute flag for DOM and Phaser layers.

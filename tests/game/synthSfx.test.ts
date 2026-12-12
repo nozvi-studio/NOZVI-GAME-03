@@ -21,6 +21,17 @@ describe('P3a-R3/R5/R6 new SFX', () => {
   it('energy orb is a soft two-stage zap', () => { expect(SFX_TONES.orb.length).toBe(2); expect(SFX_TONES.orb[0]![3]).toBeLessThanOrEqual(0.08); });
 });
 
+describe('MM-R58 / MM-R59 egg cues', () => {
+  const first = (n: SfxName) => SFX_TONES[n][0]![0];
+  it('MM-R58 the three tap cues rise in pitch, MM-R59 the boom starts low and is the loudest', () => {
+    expect(first('eggTap2')).toBeGreaterThan(first('eggTap1'));
+    expect(first('eggTap3')).toBeGreaterThan(first('eggTap2'));
+    expect(first('eggBoom')).toBeLessThan(first('eggTap1'));
+    const vol = (n: SfxName) => Math.max(...SFX_TONES[n].map(t => t[3]));
+    expect(vol('eggBoom')).toBeGreaterThan(vol('eggTap3'));
+  });
+});
+
 describe('MM-R43 marbleSkin', () => {
   it('MM-R43 the skin fanfare is longer than the coin win', () => {
     expect(end('marbleSkin')).toBeGreaterThan(end('marbleWin'));
