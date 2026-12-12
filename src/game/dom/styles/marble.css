@@ -255,8 +255,7 @@
 /* MM-R40 / MM-R52 reveal: frosted modal, wobbling egg that splits, skin on a spinning halo, card with rarity border. */
 .d4-screen.mm-screen > .mm-reveal { position: absolute; inset: 0; z-index: 40; overflow-x: hidden; overflow-y: auto; box-sizing: border-box; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); } /* MM-R40 beats .d4-scrim position:relative, like the odds sheet; overflow-y is the MM-R41 safety net on very short screens */
 .mm-reveal { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: clamp(4px, 1vh, 12px); } /* MM-R41 fit short viewports */
-.mm-reveal-egg-stage { position: relative; flex: none; width: min(46vw, 220px, 20vh); aspect-ratio: 512 / 640; } /* MM-R52 sized by both axes; halves overlay the egg frame */
-.mm-reveal-egg-stage:empty { display: none; } /* MM-R52 the egg is gone after the split */
+.mm-reveal-egg-stage { position: relative; width: min(46vw, 220px, 20vh); aspect-ratio: 512 / 640; } /* MM-R52 sized by both axes (fits inside the spot); halves overlay the egg frame; an empty stage stays in the slot so nothing reflows */
 .mm-reveal-egg, .mm-reveal-egg-half { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mm-reveal-egg.is-wobble { animation: mm-wobble calc(var(--mm-wobble-ms, 600ms) / 3) ease-in-out 3; }
 .mm-reveal-egg-half.is-top { animation: mm-egg-top var(--mm-split-ms, 500ms) ease-in forwards; }
@@ -266,14 +265,16 @@
 @keyframes mm-wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg) scale(1.04); } 75% { transform: rotate(9deg) scale(1.04); } }
 .mm-reveal-sparkle { position: absolute; width: min(70vw, 340px); pointer-events: none; animation: mm-sparkle 420ms ease-out forwards; }
 @keyframes mm-sparkle { from { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: scale(1.3); } }
-.mm-reveal-card { display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1vh, 8px); padding: clamp(10px, 1.6vh, 16px) 20px; border-radius: 20px; border: 4px solid var(--d4-sky-face); background: var(--d4-surface); color: var(--d4-ink); min-width: min(72vw, 300px); }
-.mm-reveal-card[hidden] { display: none; } /* MM-R40 display rules must not override [hidden] */
+.mm-reveal-card { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1vh, 8px); padding: clamp(10px, 1.6vh, 16px) 20px; border-radius: 20px; border: 4px solid var(--d4-sky-face); background: var(--d4-surface); color: var(--d4-ink); min-width: min(72vw, 300px); }
+.mm-reveal-card[hidden] { display: flex; visibility: hidden; } /* MM-R40/R52 [hidden] keeps the card's space (no layout jump at the split) but it is invisible and unfocusable; the author display rule must win over the UA [hidden] */
 .mm-reveal-sparkle[hidden] { display: none; }
 .mm-reveal-card.is-rare { border-color: var(--d4-purple-face); }
 .mm-reveal-card h2 { margin: 0; } /* MM-R41 no default heading margins */
-.mm-reveal-hero { position: relative; isolation: isolate; flex: none; display: grid; place-items: center; width: min(60vw, 300px, 30vh); aspect-ratio: 1; }
-.mm-reveal-hero[hidden] { display: none; }
-.mm-reveal-card { position: relative; z-index: 1; } /* MM-R52 hero sized by height so it fits 360x640..540x1200 */
+.mm-reveal-spot { position: relative; flex: none; display: grid; place-items: center; width: min(60vw, 300px, 30vh); aspect-ratio: 1; } /* MM-R52 one slot sized by height (fits 360x640..540x1200) that holds the egg stage and the hero in the same cell */
+.mm-reveal-spot > * { grid-area: 1 / 1; }
+.mm-reveal-hero { position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; height: 100%; }
+.mm-reveal-hero[hidden] { display: grid; visibility: hidden; } /* keeps the slot; invisible until the split */
+.mm-reveal-hero[hidden] .mm-reveal-portrait { animation: none; } /* the pop starts when the hero is revealed */
 .mm-reveal-halo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; animation: mm-halo-spin var(--mm-halo-ms, 12000ms) linear infinite; } /* MM-R52 transform-only spin */
 @keyframes mm-halo-spin { to { transform: rotate(360deg); } }
 .mm-reveal-hero .mm-reveal-portrait { position: relative; animation: mm-portrait-pop 360ms ease-out; } /* MM-R52 scale overshoot */

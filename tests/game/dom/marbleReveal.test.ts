@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { openReveal, type RevealCard } from '../../../src/game/dom/screens/marbleReveal';
 import { t } from '../../../src/game/text';
@@ -155,6 +156,37 @@ describe('MM-R40 reveal', () => {
     clock.advance(WOBBLE);
     expect(hero.hidden).toBe(false);
     expect(hero.compareDocumentPosition(q('marble-reveal-card')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+  it('MM-R52 the egg stage and the hero share one slot; the card exists from the start but is hidden and unfocusable until the split', () => {
+    const { q, clock, host } = open(skin);
+    const spot = host.querySelector('.mm-reveal-spot')!;
+    const stage = host.querySelector('.mm-reveal-egg-stage')!;
+    const hero = q('marble-reveal-halo')!.parentElement!;
+    expect(stage.parentElement).toBe(spot);
+    expect(hero.parentElement).toBe(spot);
+    const card = q('marble-reveal-card')!;
+    expect(host.contains(card)).toBe(true);
+    expect(card.hidden).toBe(true);
+    expect(card.contains(document.activeElement)).toBe(false);
+    clock.advance(WOBBLE);
+    expect(card.hidden).toBe(false);
+    clock.advance(SPLIT);
+    expect(stage.parentElement).toBe(spot); // the emptied stage stays in the slot: no reflow
+    expect(host.querySelector('.mm-reveal-spot')).toBe(spot);
+  });
+  it('MM-R52 a duplicate without a showcase skin has the slot but no hero', () => {
+    const { host, q, clock } = open({ kind: 'duplicate', skinId: null, rarity: 'common', amount: 25 });
+    const spot = host.querySelector('.mm-reveal-spot')!;
+    expect(spot.querySelector('.mm-reveal-egg-stage')).not.toBeNull();
+    expect(q('marble-reveal-halo')).toBeNull();
+    clock.advance(WOBBLE + SPLIT);
+    expect(host.querySelector('.mm-reveal-spot')).toBe(spot);
+  });
+  it('MM-R52 the stylesheet keeps the hidden card and hero in layout but invisible', () => {
+    const css = readFileSync('src/game/dom/styles/marble.css', 'utf8');
+    expect(css).toMatch(/\.mm-reveal-card\[hidden\]\s*\{[^}]*visibility:\s*hidden/);
+    expect(css).toMatch(/\.mm-reveal-hero\[hidden\]\s*\{[^}]*visibility:\s*hidden/);
+    expect(css).not.toMatch(/\.mm-reveal-egg-stage:empty/);
   });
   it('MM-R52 snapOpen on an already shown card does not move focus', () => {
     const { q, clock, h } = open(skin); clock.advance(WOBBLE);

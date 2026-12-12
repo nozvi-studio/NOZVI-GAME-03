@@ -6,7 +6,8 @@ import type { Hit } from '../../src/game/marble/marbleSim';
 const timing: ReplayTiming = { springMs: 120, laneStartMs: 200, laneRunMs: 600, hitFlashMs: 120, timestepMs: 10, settleMs: 180 };
 const geo: ReplayGeometry = { lane: LANE_CENTRELINE, laneTailFrom: LANE_TAIL_FROM, pocketTopY: POCKET_TOP_Y, pressDip: 20,
   pockets: POCKET_RECTS, pocketRestMargin: POCKET_REST_MARGIN, marbleRadius: MARBLE_RADIUS };
-const frames = [{ x: 725, y: 355 }, { x: 600, y: 600 }, { x: 500, y: 1000 }, { x: 500, y: 1150 }];
+const FIRST_STEP = { x: -125, y: 245 }; // first-frame velocity of the original fixture, so the launch speed (and board start) is unchanged
+const frames = [{ x: GATE_MOUTH[0], y: GATE_MOUTH[1] }, { x: GATE_MOUTH[0] + FIRST_STEP.x, y: GATE_MOUTH[1] + FIRST_STEP.y }, { x: 500, y: 1000 }, { x: 500, y: 1150 }];
 const hits: Hit[] = [{ frame: 1, kind: 'bumper', id: 1 }, { frame: 2, kind: 'peg', id: 7 }, { frame: 2, kind: 'wall', id: 99 }];
 const shot = { frames, hits };
 const plan = planReplay(shot, timing, geo);
@@ -44,7 +45,7 @@ describe('MM-R21 / MM-R22 replay timeline', () => {
   it('MM-R21 board: follows the simulated frames, drawn above the frame only below the pocket top line', () => {
     const f = at(boardStart + 5);
     expect(f.phase).toBe('board');
-    expect(f.marble.x).toBeCloseTo(662.5);
+    expect(f.marble.x).toBeCloseTo(GATE_MOUTH[0] + FIRST_STEP.x / 2);
     expect(f.aboveFrame).toBe(false);
     const end = at(plan.durationMs);
     expect(end.phase).toBe('landed');
@@ -163,7 +164,7 @@ describe('MM-R22 seamless gate exit', () => {
     expect(plan.laneMs).toBeLessThan(timing.laneRunMs);
   });
   it('MM-R22 fewer than 2 frames falls back to the painted lane and the quadratic ease-out to rest', () => {
-    for (const frames of [[], [{ x: 725, y: 355 }]]) {
+    for (const frames of [[], [{ x: GATE_MOUTH[0], y: GATE_MOUTH[1] }]]) {
       const p = planReplay({ frames, hits: [] }, timing, geo);
       expect(p.lane).toEqual(LANE_CENTRELINE);
       expect(p.vEnd).toBe(0);

@@ -415,7 +415,7 @@ describe('MM-R3 art loading and result text', () => {
 
 describe('MM-R40 / MM-R44 stylesheet cascade', () => {
   it('MM-R40 the reveal card and sparkle stay hidden while [hidden] (display:flex must not win)', () => {
-    expect(cssRule(/^\.mm-reveal-card\[hidden\]/m)).toMatch(/display:\s*none/);
+    expect(cssRule(/^\.mm-reveal-card\[hidden\]/m)).toMatch(/visibility:\s*hidden/); // MM-R52 keeps its space, invisible and unfocusable
     expect(cssRule(/^\.mm-reveal-sparkle\[hidden\]/m)).toMatch(/display:\s*none/);
   });
   it('MM-R40 the reveal covers the screen despite .d4-scrim position:relative (scoped like the odds sheet)', () => {

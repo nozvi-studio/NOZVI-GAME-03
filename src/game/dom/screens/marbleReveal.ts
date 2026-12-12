@@ -76,7 +76,10 @@ export function openReveal(o: RevealOpts): RevealHandle {
   const actions = el('div', 'mm-reveal-actions');
   actions.append(...buttons);
   box.appendChild(actions);
-  if (hero) overlay.append(stage, hero, sparkle, box); else overlay.append(stage, sparkle, box);
+  const spot = el('div', 'mm-reveal-spot'); // MM-R52 egg and skin share one grid cell: the skin pops where the egg was, removing the halves reflows nothing
+  spot.append(stage);
+  if (hero) spot.appendChild(hero);
+  overlay.append(spot, sparkle, box);
   o.host.appendChild(overlay);
 
   let crackTimer: number | null = null;
@@ -132,5 +135,10 @@ export function openReveal(o: RevealOpts): RevealHandle {
     crackTimer = o.clock.setTimeout(() => { crackTimer = null; egg.src = marbleAsset('eggCracked'); }, Math.floor(o.wobbleMs * CRACK_AT));
     popTimer = o.clock.setTimeout(() => { popTimer = null; split(); o.onPop(); }, o.wobbleMs);
   }
-  return { snapOpen: () => { if (!closed && box.hidden) showOpen(); else if (!closed) clearTimers(), removeEgg(); }, dispose };
+  const snapOpen = (): void => {
+    if (closed) return;
+    if (box.hidden) showOpen();
+    else { clearTimers(); removeEgg(); }
+  };
+  return { snapOpen, dispose };
 }

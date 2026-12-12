@@ -3,7 +3,7 @@ import { simulateShot, type PrizeSlot } from '../../src/game/marble/marbleSim';
 import { LAUNCH_TABLE, LAUNCH_TABLE_SIZE, launchSeed } from '../../src/game/marble/launchTable';
 
 const TABLE_TIMEOUT_MS = 300_000;
-const EARLY_WALL_FRAMES = 3; // MM-R46 same window as tests/game/marbleSim.test.ts (gate notch lip, frames 1-3)
+const EARLY_WALL_FRAMES = 3; // MM-R46 same window as tests/game/marbleSim.test.ts (early wall contact at the gate mouth, frames 1-3)
 
 describe('MM-R47 launch-seed table', () => {
   it('MM-R47 every table seed lands in its slot on the first trial', () => {
@@ -17,7 +17,7 @@ describe('MM-R47 launch-seed table', () => {
     }
   }, TABLE_TIMEOUT_MS);
 
-  it('MM-R46 / MM-R47 no table seed touches a wall in the first frames (notch lip)', () => {
+  it('MM-R46 / MM-R47 no table seed touches a wall in the first frames (early wall contact at the mouth)', () => {
     for (let slot = 0; slot < 5; slot++) {
       for (const seed of LAUNCH_TABLE[slot]) {
         const early = simulateShot(slot as PrizeSlot, seed).hits.filter(h => h.kind === 'wall' && h.frame <= EARLY_WALL_FRAMES);

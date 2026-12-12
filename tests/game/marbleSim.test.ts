@@ -108,14 +108,14 @@ describe('MEC-010 headless passive marble spike', () => {
   // (pockets 0 and 4) with fewer than 3 contacts; the denser board with rails must stay clearly above / below that.
   it('MM-R51 bounces are less predictable: more contacts, few direct swoops into the outer pockets', () => {
     const SWOOP_CONTACTS = 3, all: number[] = [];
-    let swoops = 0, outer = 0, railHits = 0;
+    let swoops = 0, outer = 0, railHits = 0, zeroContactOuter = 0;
     for (const slot of [0, 1, 2, 3, 4] as const) {
       for (let seed = 0; seed < 200; seed++) {
         const r = simulateShot(slot, seed);
         const contacts = r.hits.filter(h => h.kind !== 'wall').length;
         all.push(contacts);
         railHits += r.hits.filter(h => h.kind === 'rail').length;
-        if (slot === 0 || slot === 4) { outer++; if (contacts < SWOOP_CONTACTS) swoops++; }
+        if (slot === 0 || slot === 4) { outer++; if (contacts < SWOOP_CONTACTS) swoops++; if (contacts === 0) zeroContactOuter++; }
       }
     }
     all.sort((a, b) => a - b);
@@ -124,6 +124,7 @@ describe('MEC-010 headless passive marble spike', () => {
     expect(median).toBeGreaterThanOrEqual(10);
     expect(swoops / outer).toBeLessThan(0.03);
     expect(railHits).toBeGreaterThan(0);
+    expect(zeroContactOuter).toBe(0); // no outer-pocket shot with zero peg / rail / bumper contacts
   }, MEASUREMENT_TIMEOUT_MS);
 
   it('MM-R51 rail hit ids are indices into RAILS', () => {
