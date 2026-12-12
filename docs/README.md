@@ -62,6 +62,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | MEC-006 | `docs/specs/mechanics/MEC-006-energy-skills.md` | Energy orbs, energy bar, 4 skills | Approved |
 | MEC-007 | `docs/specs/mechanics/MEC-007-loadout.md` | Skill loadout | Approved |
 | MEC-008 | `docs/specs/mechanics/MEC-008-checkpoints.md` | Checkpoints, energy carry-over, save v2 | Approved |
+| MEC-009 | `docs/specs/mechanics/MEC-009-marble-payout.md` | Marble payout per run end, save v6 unlock flag, Home marble entry + badge, Results marbles row + Marble machine button (P4b S5) | Approved |
 | MEC-011 | `docs/specs/mechanics/MEC-011-skins.md` | Skins, coins, shop, equip, Characters screen, Rare effects (P4a) | Implemented |
 | MEC-012 | `docs/specs/mechanics/MEC-012-ground-tiles.md` | Mud and ice ground tiles | Approved |
 | MEC-013 | `docs/specs/mechanics/MEC-013-rolling-coconuts.md` | Rolling coconuts on telegraphed lanes | Approved |
