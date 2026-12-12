@@ -67,6 +67,56 @@
 
 ---
 
-## Part B - Board v2 (MM-R51) and Part C - Egg reveal (MM-R52)
+## Owner art picks (2026-12-12, MM-R53)
 
-To be planned after the owner picks the agy art options (MM-R53, `docs/design/marble-machine/v2/`).
+Egg **A** (redrawn as `egg-A2-*`: hollow shell halves, clearer crack), halo **C** (`halo-C.png`, prismatic crown ring), rail **A** (`rail-A.png`, chrome with gold caps). Sources in `docs/design/marble-machine/v2/`.
+
+---
+
+## Part B - Board v2 (MM-R51)
+
+### Task B1: Rails, denser pegs, metrics, launch table
+
+**Files:**
+- Copy: `docs/design/marble-machine/v2/rail-A.png` -> `public/marble/rail.png`; `MARBLE_ASSETS.rail`
+- Modify: `src/game/marble/marbleLayout.ts` (`PEG_POSITIONS` v2, new `RAILS` = 2 mirrored arcs: centre, radius, start/end angle, thickness, plus the art placement rect), `src/game/marble/marbleSim.ts` (static rail bodies along each arc; `Hit.kind` gains `'rail'` with the rail index as `id`), `src/game/marble/replayModel.ts` (`hitContactPoint` handles `'rail'`: nearest point on the arc toward the marble; `hitsBetween` keeps rails), `src/game/dom/screens/marbleScreen.ts` (rail images placed from `RAILS`, the right one mirrored with `scaleX(-1)`; rail hits spark and play the peg tick), `src/game/dom/styles/marble.css` (rail layer between pegs and the frame)
+- Regenerate: `src/game/marble/launchTable.ts`
+- Tests: `tests/game/marbleSim.test.ts` (gaps, reachability, mirror symmetry, the new metrics), `tests/game/marbleReplay.test.ts` (rail contact point), `tests/game/dom/marbleScreen.test.ts` (rails rendered, mirrored), `tests/game/marbleLaunchTable.test.ts`
+
+**Interfaces:**
+- Produces: `RAILS: readonly { center: LayoutPoint; radius: number; startDeg: number; endDeg: number; thickness: number; art: LayoutRect; mirrored: boolean }[]`; `Hit.kind` `'peg' | 'bumper' | 'rail' | 'wall'`.
+
+**Design (owner option C; grow step by step):** about 40-45 pegs in staggered rows, exactly mirrored about x = 498 (`BOARD_CENTER_X` area), keeping the two bumpers; two curved rails (arc ~60-80 degrees, opening downward like the art) placed off-centre, mirrored, where they break the direct swoop into the outer pockets. NOT a centre funnel. Size the rail art to the arc (cabinet px), physics thickness to match the drawn bar.
+
+**Acceptance (measure the CURRENT board first, then the new one, same seeds):**
+- gap rules (MM-R23): peg-peg >= 1.5 marble, bumper-peg >= 1.2, rail-peg >= 1.2, rail-wall >= 1.2, rail-bumper >= 1.2 marble (marble = 28 px);
+- every slot reachable for 1000 seeds within the 200-try cap (report per-slot success / mean / p95 / max);
+- median contacts (peg + rail + bumper) per accepted shot clearly above the current board (report both medians and per-slot medians);
+- "direct swoop" = accepted shots into pocket 0 or 4 with fewer than 3 peg/rail/bumper contacts: report before / after; target near 0 after;
+- 0 wall contacts in frames 1-3 (MM-R50 mouth unchanged);
+- launch-seed table regenerated and its test passes.
+Iterate the layout with overlay images (frame + pegs + rails + bumpers + a few trajectories), view them, and keep the overlay paths in the report.
+
+- [ ] Steps: baseline metrics on the current board (test or script, numbers in the report) -> layout constants + failing geometry tests -> sim rail bodies + `'rail'` hits -> DOM rails -> tune to the acceptance -> regenerate table -> tests green -> report.
+
+### Task B2 (lead): visual check + bench + docs
+
+- [ ] Staggered captures of a few shots, bench `--table` at 6x (MM-R47), PLAYTEST, spec MM-R23 board numbers, CHANGELOG, CODEMAP; commit.
+
+---
+
+## Part C - Egg reveal (MM-R52)
+
+### Task C1: Egg reveal sequence
+
+**Files:**
+- Copy: `egg-A2-whole.png`, `egg-A2-cracked.png`, `egg-A2-top.png`, `egg-A2-bottom.png`, `halo-C.png` from `docs/design/marble-machine/v2/` -> `public/marble/egg-whole.png`, `egg-cracked.png`, `egg-top.png`, `egg-bottom.png`, `halo.png`; `MARBLE_ASSETS` keys `eggWhole`, `eggCracked`, `eggTop`, `eggBottom`, `halo`; remove the now unused `capsuleClosed` / `capsuleOpen` keys and files (the Mystery pocket icon `capsule.png` stays).
+- Modify: `src/game/dom/screens/marbleReveal.ts`, `src/game/dom/styles/marble.css`, `config/balance.json` + `src/core/balance.ts` (`ui.marble.revealSplitMs`, `haloSpinMs`), tests `tests/game/dom/marbleReveal.test.ts`, `tests/game/dom/marbleScreen.test.ts`, `tests/core/marbleBalance.test.ts`.
+
+**Behaviour (MM-R52):** frosted modal (unchanged); the whole egg appears and wobbles (`revealWobbleMs`), swaps to the cracked frame for the last part of the wobble, then splits: the top half flies up and tilts, the bottom half drops and tilts, both fade (`revealSplitMs`), and they are removed. At the split: `onPop` (fanfare / celebrate, unchanged), the skin portrait pops in (scale overshoot) large in the centre with the halo behind it rotating slowly forever (`haloSpinMs` per turn, CSS animation, transform only), and below it the name, rarity chip, OWNED / converted line for duplicates and the same two buttons (Equip / Nice! - unchanged classes and behaviour). The egg is gone after the split. Reduce Motion: no wobble / crack / split, portrait + static halo + card at once, `onPop` once. Keep: close-once, Escape ignored until the card shows, Tab trap, `snapOpen` (jump to the final state, no cues), dispose clears every timer, `[hidden]` rules for every element toggled with `hidden`, the full-screen scoped selector, short-screen fit (360x640 .. 540x1200, no scrollbars). New `data-qa`: `marble-reveal-egg`, `marble-reveal-egg-top`, `marble-reveal-egg-bottom`, `marble-reveal-halo`; the old `marble-reveal-capsule` goes.
+
+- [ ] Steps: assets + config + failing tests (sequence timing, halo present and spinning class, reduced path, snapOpen, dispose, duplicate) -> implement -> CSS -> tests green -> report.
+
+### Task C2 (lead): visual QA + owner
+
+- [ ] agy visual QA of the whole S4b (gate exit motion, board v2 shots, egg reveal new + duplicate at 360x640 / 540x960 / 540x1200, Reduce Motion), fixes, owner look, merge.
