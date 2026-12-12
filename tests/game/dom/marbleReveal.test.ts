@@ -147,4 +147,32 @@ describe('MM-R40 reveal', () => {
     expect(b.clock.pending()).toBe(0);
     expect(b.q('marble-reveal')).toBeNull();
   });
+  it('MM-R52 the hero (halo + portrait) is outside the card, above it, hidden until the split', () => {
+    const { q, clock } = open(skin);
+    const hero = q('marble-reveal-halo')!.parentElement!;
+    expect(hero.hidden).toBe(true);
+    expect(q('marble-reveal-card')!.contains(hero)).toBe(false);
+    clock.advance(WOBBLE);
+    expect(hero.hidden).toBe(false);
+    expect(hero.compareDocumentPosition(q('marble-reveal-card')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+  it('MM-R52 snapOpen on an already shown card does not move focus', () => {
+    const { q, clock, h } = open(skin); clock.advance(WOBBLE);
+    q('marble-reveal-nice')!.focus();
+    h.snapOpen();
+    expect(document.activeElement).toBe(q('marble-reveal-nice'));
+  });
+  it('MM-R52 dispose mid-crack leaves no timers and no onPop', () => {
+    const { clock, h, onPop } = open(skin);
+    clock.advance(Math.floor(WOBBLE * 2 / 3) + 1);
+    h.dispose();
+    expect(clock.pending()).toBe(0);
+    clock.advance(WOBBLE * 2);
+    expect(onPop).not.toHaveBeenCalled();
+  });
+  it('MM-R52 Escape closes after the split', () => {
+    const { q, clock, onClose } = open(skin); clock.advance(WOBBLE + SPLIT);
+    q('marble-reveal')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

@@ -271,13 +271,15 @@
 .mm-reveal-sparkle[hidden] { display: none; }
 .mm-reveal-card.is-rare { border-color: var(--d4-purple-face); }
 .mm-reveal-card h2 { margin: 0; } /* MM-R41 no default heading margins */
-.mm-reveal-hero { position: relative; display: grid; place-items: center; width: clamp(110px, 24vh, 240px); height: clamp(110px, 24vh, 240px); } /* MM-R52 hero sized by height so it fits 360x640..540x1200 */
-.mm-reveal-halo { position: absolute; width: 150%; height: 150%; max-width: none; pointer-events: none; animation: mm-halo-spin var(--mm-halo-ms, 12000ms) linear infinite; } /* MM-R52 transform-only spin */
+.mm-reveal-hero { position: relative; isolation: isolate; flex: none; display: grid; place-items: center; width: min(60vw, 300px, 30vh); aspect-ratio: 1; }
+.mm-reveal-hero[hidden] { display: none; }
+.mm-reveal-card { position: relative; z-index: 1; } /* MM-R52 hero sized by height so it fits 360x640..540x1200 */
+.mm-reveal-halo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; animation: mm-halo-spin var(--mm-halo-ms, 12000ms) linear infinite; } /* MM-R52 transform-only spin */
 @keyframes mm-halo-spin { to { transform: rotate(360deg); } }
 .mm-reveal-hero .mm-reveal-portrait { position: relative; animation: mm-portrait-pop 360ms ease-out; } /* MM-R52 scale overshoot */
 @keyframes mm-portrait-pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
-.mm-reveal-portrait { width: clamp(88px, 20vh, 200px); height: clamp(88px, 20vh, 200px); object-fit: contain; }
-.mm-reveal-card.is-owned .mm-reveal-portrait { filter: grayscale(.7) opacity(.6); }
+.mm-reveal-portrait { width: 70%; height: 70%; object-fit: contain; }
+.mm-reveal-hero.is-owned .mm-reveal-portrait { filter: grayscale(.7) opacity(.6); }
 .mm-reveal-owned { font-family: 'Lilita One', sans-serif; letter-spacing: .08em; transform: rotate(-8deg); padding: 1px 10px; margin: 0; border: 3px solid currentColor; border-radius: 8px; color: var(--d4-red-face); }
 .mm-reveal-converted { display: flex; align-items: center; gap: 6px; font-weight: 800; margin: 0; }
 .mm-reveal-actions { display: flex; gap: 10px; }

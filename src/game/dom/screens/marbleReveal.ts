@@ -38,12 +38,13 @@ export function openReveal(o: RevealOpts): RevealHandle {
   sparkle.hidden = true;
   const box = el('div', `mm-reveal-card is-${card.rarity}`, { 'data-qa': 'marble-reveal-card' });
   box.hidden = true;
-  if (card.skinId) { // MM-R52 the skin is the hero: a slowly spinning halo behind a large portrait
-    const hero = el('div', 'mm-reveal-hero');
+  let hero: HTMLElement | null = null;
+  if (card.skinId) { // MM-R52 the skin is the hero where the egg was: a slowly spinning halo behind a large portrait, above the card
+    hero = el('div', 'mm-reveal-hero');
+    hero.hidden = true;
     const halo = el('img', 'mm-reveal-halo', { src: marbleAsset('halo'), alt: '', draggable: 'false', 'aria-hidden': 'true', 'data-qa': 'marble-reveal-halo' });
     halo.style.setProperty('--mm-halo-ms', `${o.haloSpinMs}ms`);
     hero.append(halo, el('img', 'mm-reveal-portrait', { src: skinPortraitUrl(card.skinId), alt: '', 'data-qa': 'marble-reveal-portrait' }));
-    box.appendChild(hero);
   }
   const name = el('h2', 'mm-reveal-name', { 'data-qa': 'marble-reveal-name' });
   name.textContent = card.skinId ? t(`skin.${card.skinId}.name`) : t('marble.reveal.allOwned', { rarity: t(`rarity.${card.rarity}`) });
@@ -59,6 +60,7 @@ export function openReveal(o: RevealOpts): RevealHandle {
   };
   if (card.kind === 'duplicate') {
     box.classList.add('is-owned');
+    hero?.classList.add('is-owned');
     const stamp = el('span', 'mm-reveal-owned', { 'data-qa': 'marble-reveal-owned' });
     stamp.textContent = t('marble.reveal.owned');
     const converted = el('p', 'mm-reveal-converted');
@@ -74,7 +76,7 @@ export function openReveal(o: RevealOpts): RevealHandle {
   const actions = el('div', 'mm-reveal-actions');
   actions.append(...buttons);
   box.appendChild(actions);
-  overlay.append(stage, sparkle, box);
+  if (hero) overlay.append(stage, hero, sparkle, box); else overlay.append(stage, sparkle, box);
   o.host.appendChild(overlay);
 
   let crackTimer: number | null = null;
@@ -88,6 +90,7 @@ export function openReveal(o: RevealOpts): RevealHandle {
   const removeEgg = (): void => { stage.replaceChildren(); };
   const showCard = (): void => {
     sparkle.hidden = false;
+    if (hero) hero.hidden = false;
     box.hidden = false;
     buttons[0]?.focus();
   };
@@ -129,5 +132,5 @@ export function openReveal(o: RevealOpts): RevealHandle {
     crackTimer = o.clock.setTimeout(() => { crackTimer = null; egg.src = marbleAsset('eggCracked'); }, Math.floor(o.wobbleMs * CRACK_AT));
     popTimer = o.clock.setTimeout(() => { popTimer = null; split(); o.onPop(); }, o.wobbleMs);
   }
-  return { snapOpen: () => { if (!closed) showOpen(); }, dispose };
+  return { snapOpen: () => { if (!closed && box.hidden) showOpen(); else if (!closed) clearTimers(), removeEgg(); }, dispose };
 }
