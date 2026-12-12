@@ -4,9 +4,9 @@ import type { Balance, CauseKey, Loadout, Sim, SimEvent, SimSnapshot, SkillId, T
 import {
   load, save as writeSave, validSettings, applyLevelReached, applyRunWon, carryEnergy, nextMilestone, sanitizeLoadout,
   loadLog, nextRun, appendRecord, flushLog, buySkin as buy, equipSkin as equip, addCoins, skinPrice, skinRarity,
-  rollShot, oddsTable, rarityOdds,
+  rollShot, oddsTable, rarityOdds, forcedShot, simulateOdds, DEFAULT_SKIN,
 } from '../meta/index';
-import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinRarity, SkinState, MarbleState, OddsRow, ShotResult } from '../meta/index';
+import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinRarity, SkinState, MarbleState, OddsRow, ShotResult, ShotForce, OddsReport } from '../meta/index';
 
 export interface SessionDeps { balance: Balance; store: KeyValueStore; newSeed(): number; now(): number }
 export interface HomeModel {
@@ -39,6 +39,14 @@ export interface Session {
   shoot(): SessionShot;
   /** MEC-010-R13 adds balance.marbleMachine.debugMarbles; the caller checks `?debug=1`. */
   debugAddMarbles(): void;
+  /** MM-R54 debug only: the next shoot() uses this force once, then it clears (null clears it now). */
+  debugForceNext(force: ShotForce | null): void;
+  /** MM-R54 debug only: n simulated rolls on a copy of the save with its own seeded RNG; saves nothing. */
+  debugOdds(n: number): OddsReport;
+  /** MM-R54 debug only: owned = default skin only, equipped = default; saves. */
+  debugResetSkins(): void;
+  /** MM-R54 debug only: pity back to 0; saves. */
+  debugClearPity(): void;
   startRun(startLevel: number, entry?: 'home' | 'results', debug?: boolean): void;
   lastStartLevel(): number | null;
   frame(ms: number): SimEvent[];
@@ -86,6 +94,7 @@ export function createSession(deps: SessionDeps): Session {
   let run: RunState | null = null;
   let lastStart: number | null = null;
   let lastDebug = false;
+  let forceNext: ShotForce | null = null;
 
   const skinState = (): SkinState => ({ coins: data.coins, ownedSkins: data.ownedSkins, equippedSkin: data.equippedSkin });
   const marbleState = (): MarbleState => ({ ...skinState(), marbles: data.marbles, pity: data.pity });
@@ -184,11 +193,18 @@ export function createSession(deps: SessionDeps): Session {
       rarityOdds: rarityOdds(b.marbleMachine), pityLimit: b.marbleMachine.pityLimit }),
     shoot() { // MEC-010-R13 / MM-R13 the result is saved before the caller animates it
       const seed = deps.newSeed();
-      const r = rollShot(marbleState(), b.marbleMachine, b.skins, rngFrom(seedRng(seed)));
+      const rng = rngFrom(seedRng(seed));
+      const force = forceNext; // MM-R54 a debug force applies to one paid shot only
+      const r = force ? forcedShot(marbleState(), b.marbleMachine, b.skins, force, rng) : rollShot(marbleState(), b.marbleMachine, b.skins, rng);
+      if (r.ok) forceNext = null;
       if (r.ok) persist({ ...data, coins: r.state.coins, ownedSkins: r.state.ownedSkins, marbles: r.state.marbles, pity: r.state.pity });
       return { ...r, seed };
     },
     debugAddMarbles() { persist({ ...data, marbles: data.marbles + b.marbleMachine.debugMarbles }); }, // MEC-010-R13
+    debugForceNext(force) { forceNext = force; }, // MM-R54
+    debugOdds: n => simulateOdds(marbleState(), b.marbleMachine, b.skins, n, rngFrom(seedRng(deps.newSeed()))), // MM-R54 no persist
+    debugResetSkins() { persist({ ...data, ownedSkins: [DEFAULT_SKIN], equippedSkin: DEFAULT_SKIN }); }, // MM-R54
+    debugClearPity() { persist({ ...data, pity: 0 }); }, // MM-R54
     confirmLoadout(l) { persist({ ...data, lastLoadout: [l[0], l[1]] }); }, // MEC-007-R9
     startRun(startLevel, entry = 'home', debug = false) { // MEC-008-R5, MEC-007-R10, MEC-003-R21 debug start
       const dbg = debug || (entry === 'results' && lastDebug && startLevel === lastStart);

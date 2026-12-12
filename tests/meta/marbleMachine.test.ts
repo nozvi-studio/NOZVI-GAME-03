@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { oddsTable, rarityOdds, rollShot } from '../../src/meta/marbleMachine';
+import { forcedShot, oddsTable, rarityOdds, rollShot, simulateOdds } from '../../src/meta/marbleMachine';
 import type { MarbleState } from '../../src/meta/marbleMachine';
 import { rngFrom, seedRng } from '../../src/core/rng';
 import { loadBalance } from '../support/balance';
@@ -65,5 +65,52 @@ describe('MEC-010 rollShot', () => {
     expect(t.reduce((n, r) => n + r.percent, 0)).toBeCloseTo(100);
     expect(t[2]).toMatchObject({ kind: 'mystery' });
     const r = rarityOdds(cfg); expect(r.common + r.rare).toBeCloseTo(100);
+  });
+});
+
+describe('MM-R54 forcedShot / simulateOdds', () => {
+  it('MM-R54 a forced coins slot pays that pocket, costs a marble and adds 1 pity', () => {
+    expect(forcedShot(st(10, 3), cfg, skins, { kind: 'slot', slot: 4 }, fixed())).toEqual({ ok: true, slot: 4,
+      reward: { kind: 'coins', amount: cfg.slots[4]!.amount },
+      state: { coins: cfg.slots[4]!.amount, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 9, pity: 4 } });
+  });
+  it('MM-R54 a forced Mystery slot resolves like a normal Mystery (rarity roll, unowned skin, pity reset)', () => {
+    const r = forcedShot(st(10, 7), cfg, skins, { kind: 'slot', slot: 2 }, fixed(0, 0));
+    expect(r).toMatchObject({ ok: true, slot: 2, reward: { kind: 'skin', skinId: 'ginger', rarity: 'common' } });
+    expect(r.ok && r.state).toMatchObject({ pity: 0, marbles: 9, ownedSkins: ['snake', 'ginger'] });
+  });
+  it('MM-R54 mystery/skin gives an unowned skin and falls back to another rarity when the rolled one is owned', () => {
+    const r = forcedShot(st(10, 5, ['snake', 'ginger', 'pup', 'tuxedo']), cfg, skins, { kind: 'mystery', outcome: 'skin' }, fixed(0, 0));
+    expect(r).toMatchObject({ ok: true, slot: 2, reward: { kind: 'skin', skinId: 'capy', rarity: 'rare' } });
+    expect(r.ok && r.state.pity).toBe(0);
+  });
+  it('MM-R54 mystery/skin with every skin owned returns the duplicate', () => {
+    const r = forcedShot(st(10, 5, ['snake', 'ginger', 'pup', 'tuxedo', 'capy']), cfg, skins, { kind: 'mystery', outcome: 'skin' }, fixed(0));
+    expect(r).toMatchObject({ ok: true, reward: { kind: 'duplicate', rarity: 'common', amount: cfg.duplicateCoins.common } });
+  });
+  it('MM-R54 mystery/duplicate pays duplicate coins, keeps ownership and resets pity', () => {
+    const r = forcedShot(st(10, 9), cfg, skins, { kind: 'mystery', outcome: 'duplicate' }, fixed(0));
+    expect(r).toEqual({ ok: true, slot: 2, reward: { kind: 'duplicate', rarity: 'common', amount: cfg.duplicateCoins.common },
+      state: { coins: cfg.duplicateCoins.common, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 9, pity: 0 } });
+  });
+  it('MM-R54 every force is rejected at 0 marbles like rollShot', () => {
+    for (const f of [{ kind: 'slot', slot: 0 }, { kind: 'slot', slot: 2 }, { kind: 'mystery', outcome: 'skin' }, { kind: 'mystery', outcome: 'duplicate' }] as const)
+      expect(forcedShot(st(0), cfg, skins, f, fixed())).toEqual({ ok: false, reason: 'marbles' });
+  });
+  it('MM-R54 simulateOdds runs n rolls on a copy: totals add up, input untouched, observed near expected', () => {
+    const s = st(0, 0), before = JSON.stringify(s);
+    const rep = simulateOdds(s, cfg, skins, 1000, live(42));
+    expect(JSON.stringify(s)).toBe(before);
+    expect(rep.rolls).toBe(1000);
+    expect(rep.perSlot.reduce((n, p) => n + p.observed, 0)).toBeCloseTo(100);
+    expect(rep.perSlot.map(p => p.expected)).toEqual(oddsTable(cfg).map(o => o.percent));
+    rep.perSlot.forEach(p => expect(Math.abs(p.observed - p.expected)).toBeLessThan(5));
+    expect(rep.mystery.skin + rep.mystery.duplicate).toBe(rep.mystery.common + rep.mystery.rare);
+    expect(rep.mystery.skin + rep.mystery.duplicate).toBeCloseTo(rep.perSlot[2]!.observed * 10, 5);
+  });
+  it('MM-R54 simulateOdds counts pity-forced Mysteries', () => {
+    const noMystery = { ...cfg, slots: cfg.slots.map(sl => sl.kind === 'mystery' ? { ...sl, weight: 0 } : sl), weightTotal: cfg.weightTotal - 50 };
+    const rep = simulateOdds(st(0), noMystery, skins, 200, live(1));
+    expect(rep.pityFired).toBeGreaterThan(0);
   });
 });
