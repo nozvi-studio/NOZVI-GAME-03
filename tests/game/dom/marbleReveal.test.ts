@@ -521,6 +521,29 @@ describe('MM-R58..R61 egg wow', () => {
     expect(b.host.querySelector('.is-silhouette')).toBeNull();
     expect(b.q('marble-reveal-card')?.hidden).toBe(false);
   });
+  it('MM-R55 the hint goes at the first tap; MM-R60 the halves fade before the silhouette ends; focus stays in the dialog meanwhile', () => {
+    const { q, clock, tap, host } = open(skin);
+    tap();
+    expect(q('marble-reveal-hint')).toBeNull();
+    clock.advance(SHAKE); tap(); clock.advance(SHAKE); tap(); clock.advance(SHAKE + PRE);
+    expect(document.activeElement).toBe(q('marble-reveal'));
+    expect((q('marble-reveal-egg-top') as HTMLElement).style.getPropertyValue('--mm-split-ms')).toBe(`${SIL}ms`);
+    clock.advance(SIL);
+    expect(q('marble-reveal-egg-top')).toBeNull();
+    expect(host.querySelector('.is-silhouette')).toBeNull();
+  });
+  it('MM-R60 the RARE ribbon sits above the card top edge (slot geometry) and every reveal keyframes block avoids filter', () => {
+    const css = readFileSync('src/game/dom/styles/marble.css', 'utf8');
+    const rule = /\.mm-fx-ribbon\s*\{[^}]*\}/.exec(css)![0];
+    const topK = Number(/\* (\.\d+)\); width/.exec(rule)![1]);
+    const widthK = Number(/min\(calc\(var\(--mm-fx-s, 300px\) \* (\.\d+)\)/.exec(rule)![1]);
+    expect(topK + (widthK * 200 / 640) / 2).toBeLessThanOrEqual(0.5); // ribbon bottom edge stays inside the slot (half a slot below its centre)
+    const reveal = css.slice(css.indexOf('.mm-reveal-egg-stage'));
+    const all = reveal.match(/@keyframes/g) ?? [];
+    const frames = reveal.match(/@keyframes [\w-]+\s*\{(?:[^{}]*\{[^{}]*\})+[^{}]*\}/g) ?? [];
+    expect(frames.length).toBe(all.length);
+    for (const f of frames) expect(f, f).not.toMatch(/filter\s*:/);
+  });
   it('MM-R61 Escape is ignored until the colour burst shows the card', () => {
     const { q, clock, tap, onClose } = open(skin);
     for (let i = 0; i < TAPS; i++) { tap(); clock.advance(SHAKE); }

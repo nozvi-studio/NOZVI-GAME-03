@@ -47,6 +47,28 @@ describe('MM-R58 per-tap build-up', () => {
   });
 });
 
+describe('MM-R61 polish', () => {
+  it('MM-R61 a newer shake is not cut short by the older removal timer', () => {
+    const { overlay, clock, fx } = setup();
+    fx.preBoom(); // preBoomMs
+    clock.advance(CFG.preBoomMs / 2);
+    fx.boom(); // boomShakeMs from now
+    clock.advance(CFG.preBoomMs / 2); // the old timer would have fired here
+    expect(overlay.classList.contains('is-fx-shake')).toBe(true);
+    clock.advance(CFG.boomShakeMs);
+    expect(overlay.classList.contains('is-fx-shake')).toBe(false);
+  });
+  it('MM-R61 the slot is measured once: later shakes reuse the first measurement', () => {
+    const { spot, fx, all } = setup();
+    let left = 100;
+    spot.getBoundingClientRect = () => ({ left, top: 50, width: 200, height: 200, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) });
+    fx.tap(1);
+    left = 120; // the shake moved the slot
+    fx.boom();
+    expect(all('marble-fx-rays')[0]?.parentElement?.style.getPropertyValue('--mm-fx-x')).toBe('200px');
+  });
+});
+
 describe('MM-R59 pre-BOOM and BOOM', () => {
   it('MM-R59 the pre-BOOM is a hard shake that lasts preBoomMs', () => {
     const { overlay, clock, fx } = setup();

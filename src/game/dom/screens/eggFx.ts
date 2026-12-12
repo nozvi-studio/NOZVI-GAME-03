@@ -38,6 +38,8 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
   const free: HTMLImageElement[] = [];
   let created = 0;
   const capacity = cfg.particleCount + cfg.rareParticleBonus + cfg.chipsPerTap * cfg.eggTaps; // MM-R61 one pool: BOOM burst + rare bonus + the chips still in flight
+  let metrics: { x: number; y: number; s: number } | null = null; // MM-R61 the slot centre measured once before any shake moves it
+  let shakeTimer: number | null = null;
   let back: HTMLElement | null = null;
   let front: HTMLElement | null = null;
   const later = (fn: () => void, ms: number): void => {
@@ -53,12 +55,15 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
   };
   // the slot centre and width in layer pixels; the sprites position from these variables (zero sized in a test DOM: the CSS fallback applies)
   const place = (): void => {
-    const s = spot.getBoundingClientRect(), r = overlay.getBoundingClientRect();
-    if (s.width <= 0) return;
+    if (!metrics) {
+      const s = spot.getBoundingClientRect(), r = overlay.getBoundingClientRect();
+      if (s.width <= 0) return;
+      metrics = { x: s.left - r.left + s.width / 2, y: s.top - r.top + s.height / 2, s: s.width };
+    }
     for (const l of [back, front]) {
-      l?.style.setProperty('--mm-fx-x', `${s.left - r.left + s.width / 2}px`);
-      l?.style.setProperty('--mm-fx-y', `${s.top - r.top + s.height / 2}px`);
-      l?.style.setProperty('--mm-fx-s', `${s.width}px`);
+      l?.style.setProperty('--mm-fx-x', `${metrics.x}px`);
+      l?.style.setProperty('--mm-fx-y', `${metrics.y}px`);
+      l?.style.setProperty('--mm-fx-s', `${metrics.s}px`);
     }
   };
   const add = (where: 'back' | 'front', node: HTMLElement, ms: number): void => {
@@ -73,12 +78,15 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
     return node;
   };
   const shake = (px: number, ms: number): void => { // MM-R61 shakes the reveal content (spot + card) only, never the page
+    place(); // measure before the shake moves the slot
     overlay.style.setProperty('--mm-shake-px', `${px}px`);
     overlay.style.setProperty('--mm-shake-ms', `${ms}ms`);
     overlay.classList.remove('is-fx-shake');
     void overlay.offsetWidth; // restart the animation for back-to-back shakes
     overlay.classList.add('is-fx-shake');
-    later(() => overlay.classList.remove('is-fx-shake'), ms);
+    if (shakeTimer !== null) { clock.clearTimeout(shakeTimer); timers.delete(shakeTimer); } // a newer shake is never cut short by an older removal
+    const id = clock.setTimeout(() => { timers.delete(id); shakeTimer = null; overlay.classList.remove('is-fx-shake'); }, ms);
+    timers.add(id); shakeTimer = id;
   };
   const acquire = (): HTMLImageElement | null => {
     const hit = free.pop();
@@ -137,7 +145,7 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
     },
     settle() {
       for (const id of timers) clock.clearTimeout(id);
-      timers.clear();
+      timers.clear(); shakeTimer = null;
       for (const l of [back, front]) for (const n of Array.from(l?.children ?? [])) if (!(n as HTMLElement).matches('[data-qa="marble-fx-ribbon"], [data-qa="marble-fx-rays"]')) n.remove();
       free.length = 0; created = capacity; // detached sprites are never reused after a settle
      
@@ -146,7 +154,7 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
     },
     dispose() {
       for (const id of timers) clock.clearTimeout(id);
-      timers.clear();
+      timers.clear(); shakeTimer = null;
       back?.remove(); front?.remove(); back = front = null;
       free.length = 0;
       overlay.classList.remove('is-fx-shake');

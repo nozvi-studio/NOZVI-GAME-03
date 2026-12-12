@@ -133,9 +133,10 @@ export function openReveal(o: RevealOpts): RevealHandle {
   const split = (): void => {
     const top = part('mm-reveal-egg-half is-top', 'eggTop', 'marble-reveal-egg-top');
     const bottom = part('mm-reveal-egg-half is-bottom', 'eggBottom', 'marble-reveal-egg-bottom');
-    for (const h of [top, bottom]) h.style.setProperty('--mm-split-ms', `${o.splitMs}ms`);
+    const fade = Math.min(o.splitMs, o.fx.silhouetteMs); // MM-R60 the halves are gone before the silhouette ends
+    for (const h of [top, bottom]) h.style.setProperty('--mm-split-ms', `${fade}ms`);
     stage.replaceChildren(top, bottom);
-    removeTimer = o.clock.setTimeout(() => { removeTimer = null; removeEgg(); }, o.splitMs);
+    removeTimer = o.clock.setTimeout(() => { removeTimer = null; removeEgg(); }, fade);
   };
   // MM-R60 colour burst: the skin leaves its silhouette with a bounce, the name slams in, the card shows, the RARE ribbon and extra particles for a rare skin, then the fanfare.
   const colour = (): void => {
@@ -175,6 +176,7 @@ export function openReveal(o: RevealOpts): RevealHandle {
   const startShake = (): void => {
     shaking = true;
     taps += 1;
+    hint.remove(); // the hint has done its job at the first tap
     eggBtn.classList.remove('is-idle');
     egg.src = marbleAsset(CRACK_FRAMES[Math.min(taps, CRACK_FRAMES.length) - 1] ?? 'eggCrack1');
     egg.style.setProperty('--mm-shake-ms', `${o.eggTapShakeMs}ms`);
