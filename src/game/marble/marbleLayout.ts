@@ -48,12 +48,13 @@ export const POCKET_RECTS: readonly LayoutRect[] = [
 ];
 export const DIVIDER_XS: readonly number[] = [294, 431, 574, 709];
 export const POCKET_TOP_Y = 1086;
-export const GATE_MOUTH: LayoutPoint = [725, 355];
+// MM-R50: just inside the window, on the left of the star, 14.4 px from the nearest outline edge.
+export const GATE_MOUTH: LayoutPoint = [680, 322];
 export const MARBLE_RADIUS = 14;
 // MM-R21 gap between a settled marble and the pocket floor.
 export const POCKET_REST_MARGIN = 6;
-// MEC-010: measured lane through index 34; re-authored hidden exit joins the launch mouth.
-// cut2/lane-path.json ends at +130.53 degrees; this inferred tail ends at -157.52 degrees.
+// MEC-010: measured lane through index 34; the re-authored tail (MM-R50) runs behind the star layer, leaves at the star's
+// left edge and ends at the launch mouth (last segment about +142 degrees, down-left).
 export const LANE_CENTRELINE: readonly LayoutPoint[] = [
   [899.25, 1098.0], [899.2, 1075.12], [898.89, 1052.24], [898.66, 1029.36],
   [898.53, 1006.47], [898.53, 983.59], [898.37, 960.71], [898.12, 937.83],
@@ -63,11 +64,11 @@ export const LANE_CENTRELINE: readonly LayoutPoint[] = [
   [896.73, 640.36], [896.74, 617.48], [896.77, 594.6], [896.73, 571.71],
   [896.49, 548.83], [895.54, 525.97], [892.8, 503.26], [888.2, 480.85],
   [882.37, 458.73], [874.92, 437.1], [866.24, 415.93], [856.23, 395.36],
-  [844.35, 375.81], [831.18, 357.12], [816.0, 340.0], [800, 344],
-  [784, 354], [768, 365], [754, 367], GATE_MOUTH,
+  [844.35, 375.81], [831.18, 357.12], [816.0, 340.0], [806, 316],
+  [795, 296], [780, 285], [762, 280], [742, 282], [722, 290], [706, 302], GATE_MOUTH,
 ];
-// MM-R22: lane points from this index on are the hidden tail under the star gate (drawn below the frame).
-export const LANE_HIDDEN_FROM = 34;
+// MM-R50: lane points from this index on are the re-authored tail behind the star layer (never below the frame).
+export const LANE_TAIL_FROM = 34;
 export const BOARD_CENTER_X = WINDOW_BBOX.x + WINDOW_BBOX.w / 2;
 // MEC-010: owner-approved open diamond field, exactly mirrored about x=498.
 export const PEG_POSITIONS: readonly LayoutPoint[] = [
@@ -101,9 +102,9 @@ export const BUMPERS = [
   { kind: 'mango', center: [296, 582], radius: 56, restitution: 1.1 },
   { kind: 'coconut', center: [700, 582], radius: 56, restitution: 1.1 },
 ] as const;
-// Absolute canvas angles: -180 degrees is due left; negative y points up.
+// Absolute canvas angles (atan2 of the y-down velocity): 180 degrees is due left, 90 is straight down; MM-R50 launches down-left.
 // Matter velocity units are pixels per 1/60 s.
-export const LAUNCH_RANGE = { speedMin: 14, speedMax: 24, angleMin: -170, angleMax: -150 } as const;
+export const LAUNCH_RANGE = { speedMin: 14, speedMax: 24, angleMin: 130, angleMax: 165 } as const;
 
 export const MARBLE_LAYOUT = {
   canvas: CANVAS_SIZE,
@@ -117,7 +118,7 @@ export const MARBLE_LAYOUT = {
   pegs: { positions: PEG_POSITIONS, radius: 12, wallMargin: MARBLE_RADIUS * 2, restitution: 0.8 },
   bumpers: BUMPERS,
   lane: LANE_CENTRELINE,
-  launch: { mouth: GATE_MOUTH, gateClearance: MARBLE_RADIUS * 2, ...LAUNCH_RANGE },
+  launch: { mouth: GATE_MOUTH, ...LAUNCH_RANGE },
   simulation: { timestepMs: 1000 / 60, maxSteps: 360, maxTries: 200, gravity: 1.4, stallSpeed: 0.15, stallSteps: 60,
     broadphaseBandHeight: 64 },
 } as const;

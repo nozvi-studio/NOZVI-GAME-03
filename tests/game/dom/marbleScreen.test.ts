@@ -9,7 +9,7 @@ import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
 import { launchSeed } from '../../../src/game/marble/launchTable';
-import { BUMPERS, PEG_POSITIONS, SPARK, COIN_BURST, LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PLUNGER, POCKET_RECTS, POCKET_REST_MARGIN, POCKET_TOP_Y, STAR_LAYER } from '../../../src/game/marble/marbleLayout';
+import { BUMPERS, PEG_POSITIONS, SPARK, COIN_BURST, LANE_CENTRELINE, LANE_TAIL_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PLUNGER, POCKET_RECTS, POCKET_REST_MARGIN, POCKET_TOP_Y, STAR_LAYER } from '../../../src/game/marble/marbleLayout';
 import { readFileSync } from 'node:fs';
 import { hitContactPoint, planReplay, type ReplayGeometry, type ReplayTiming } from '../../../src/game/marble/replayModel';
 
@@ -34,7 +34,7 @@ beforeEach(() => { vi.mocked(simulateShot).mockImplementation((slot) => fakeShot
 // MM-R22 the plan of fakeShot (the lane now runs at the launch speed, so the board start depends on the shot).
 const planFor = (slot: number, m: ReturnType<typeof loadBalance>['ui']['marble']) => {
   const timing: ReplayTiming = { springMs: m.springMs, laneStartMs: m.laneStartMs, laneRunMs: m.laneRunMs, hitFlashMs: m.hitFlashMs, timestepMs: MARBLE_LAYOUT.simulation.timestepMs, settleMs: m.settleMs };
-  const geo: ReplayGeometry = { lane: LANE_CENTRELINE, laneHiddenFrom: LANE_HIDDEN_FROM, pocketTopY: POCKET_TOP_Y, pressDip: PLUNGER.pressDip,
+  const geo: ReplayGeometry = { lane: LANE_CENTRELINE, laneTailFrom: LANE_TAIL_FROM, pocketTopY: POCKET_TOP_Y, pressDip: PLUNGER.pressDip,
     pockets: POCKET_RECTS, pocketRestMargin: POCKET_REST_MARGIN, marbleRadius: MARBLE_RADIUS };
   return planReplay(fakeShot(slot), timing, geo);
 };

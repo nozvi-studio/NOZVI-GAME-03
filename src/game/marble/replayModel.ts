@@ -4,7 +4,7 @@ import type { Hit, ShotResult } from './marbleSim';
 
 export type Point = { x: number; y: number };
 export interface ReplayTiming { springMs: number; laneStartMs: number; laneRunMs: number; hitFlashMs: number; timestepMs: number; settleMs: number }
-export interface ReplayGeometry { lane: readonly LayoutPoint[]; laneHiddenFrom: number; pocketTopY: number; pressDip: number;
+export interface ReplayGeometry { lane: readonly LayoutPoint[]; laneTailFrom: number; pocketTopY: number; pressDip: number;
   pockets: readonly LayoutRect[]; pocketRestMargin: number; marbleRadius: number }
 export type ReplayPhase = 'press' | 'lane' | 'board' | 'landed';
 export interface ReplayFrame {
@@ -65,24 +65,23 @@ export function marbleAboveFrame(marbleY: number, pocketTopY: number): boolean {
 
 // MM-R21 / MM-R22 per-shot plan: bent lane, speed profile and totals, computed once per shot (never per frame).
 export interface ReplayPlan {
-  lane: readonly LayoutPoint[]; // painted points unchanged; the hidden tail is bent to the launch direction
+  lane: readonly LayoutPoint[]; // painted points unchanged; the tail behind the star is bent to the launch direction
   laneMs: number; // lane run duration
   vStart: number; vEnd: number; // lane speeds, px per ms (vEnd = simulated launch speed)
   boardStartMs: number; // laneStartMs + laneMs
   durationMs: number; // includes the settle when the shot settles
   laneCum: readonly number[]; // distance from the lane start to each point
   laneLength: number; // total per-shot lane length
-  visibleLength: number; // distance to the first hidden point
 }
 
 type Settling = { landedSlot?: number | null };
 const settles = (shot: Settling, geo: Pick<ReplayGeometry, 'pockets'>): boolean =>
   shot.landedSlot != null && shot.landedSlot >= 0 && shot.landedSlot < geo.pockets.length;
 
-// MM-R22 bend the second-to-last point so the last lane segment points along the launch angle (painted points untouched).
-const bendLane = (lane: readonly LayoutPoint[], hiddenFrom: number, angle: number): readonly LayoutPoint[] => {
+// MM-R50 bend the second-to-last point so the last lane segment points along the launch angle (painted points untouched).
+const bendLane = (lane: readonly LayoutPoint[], tailFrom: number, angle: number): readonly LayoutPoint[] => {
   const n = lane.length, i = n - 2;
-  if (i < Math.max(1, hiddenFrom)) return lane;
+  if (i < Math.max(1, tailFrom)) return lane;
   const [mx, my] = lane[n - 1];
   const len = Math.hypot(mx - lane[i][0], my - lane[i][1]);
   const bent = lane.slice();
@@ -98,18 +97,17 @@ export function planReplay(shot: Pick<ShotResult, 'frames' | 'hits'> & Settling,
   if (frames.length >= 2) {
     const dx = frames[1].x - frames[0].x, dy = frames[1].y - frames[0].y;
     vEnd = Math.hypot(dx, dy) / timing.timestepMs;
-    if (vEnd > 0) lane = bendLane(geo.lane, geo.laneHiddenFrom, Math.atan2(dy, dx));
+    if (vEnd > 0) lane = bendLane(geo.lane, geo.laneTailFrom, Math.atan2(dy, dx));
   }
   const laneCum = segmentLengths(lane).reduce<number[]>((acc, l) => { acc.push((acc.length ? acc[acc.length - 1] : 0) + l); return acc; }, []);
   const laneLength = laneCum[laneCum.length - 1] ?? 0;
-  const visibleLength = laneCum[Math.min(geo.laneHiddenFrom, laneCum.length - 1)] ?? 0;
   let vStart = (2 * laneLength) / timing.laneRunMs - vEnd;
   let laneMs = timing.laneRunMs;
   if (vStart < vEnd) { vStart = vEnd; laneMs = laneLength / vEnd; } // it would have to speed up: run at constant speed
   const boardStartMs = timing.laneStartMs + laneMs;
   const settle = settles(shot, geo) ? timing.settleMs : 0;
   const durationMs = boardStartMs + Math.max(0, frames.length - 1) * timing.timestepMs + settle;
-  return { lane, laneMs, vStart, vEnd, boardStartMs, durationMs, laneCum, laneLength, visibleLength };
+  return { lane, laneMs, vStart, vEnd, boardStartMs, durationMs, laneCum, laneLength };
 }
 
 // MM-R22 distance along the lane after t ms (linear speed change from vStart to vEnd).
@@ -140,9 +138,8 @@ export function replayAt(plan: ReplayPlan, shot: Pick<ShotResult, 'frames' | 'hi
   }
   if (elapsedMs < plan.boardStartMs) {
     const travelled = planDistance(plan, elapsedMs - timing.laneStartMs);
-    // MM-R46 switch layers while the whole disc is still before the hidden tail (centre + radius), not at the centre.
-    const above = travelled + geo.marbleRadius < plan.visibleLength;
-    return { phase: 'lane', marble: pointAtDistance(plan, travelled), aboveFrame: above, visible: true, springCompressed: false, ...none };
+    // MM-R50 the lane marble stays above the frame; the star layer (drawn above it) hides the tail behind the star.
+    return { phase: 'lane', marble: pointAtDistance(plan, travelled), aboveFrame: true, visible: true, springCompressed: false, ...none };
   }
   const boardMs = elapsedMs - plan.boardStartMs;
   const f = frameAtTime(shot.frames, boardMs, timing.timestepMs);

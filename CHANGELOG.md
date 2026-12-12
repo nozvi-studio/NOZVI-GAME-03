@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(marble): S4b - the marble rides up the lane, passes behind the star layer and appears at the star's left edge (owner 2026-12-12); new physics mouth (680, 322) inside the window, launch angle 130..165 deg down-left, gate wall gap removed; 1000 seeds per slot all land (max 68 tries), 0 wall contacts in frames 1-3; launch-seed table regenerated; `LANE_HIDDEN_FROM` -> `LANE_TAIL_FROM` (MM-R50).
 - feat(marble): S4b - the cabinet star is its own layer (`public/marble/star.png`, cut from `frame.png` by `tools/marble-preview/cutStar.py`) drawn above the lane marble, so the marble can pass behind it (MM-R50).
 - fix(marble): S4 visual QA - the Mystery reveal scales with screen height (capsule, portrait, gaps) so the tallest duplicate card fits 360x640 .. 540x1200 with no scrollbar; no horizontal scrollbar (MM-R40, R41).
 - feat(marble): S4 hit sparks - each peg / bumper hit plays a 4-frame spark at the contact point from a pool of `ui.marble.sparkPool` images driven by the replay rAF tick (transform only, oldest recycled, hidden at landing); pure `hitContactPoint` in `replayModel.ts` (MM-R42, MM-R21).

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { hitContactPoint, hitsBetween, laneRunPosition, planReplay, replayAt, type ReplayGeometry, type ReplayTiming } from '../../src/game/marble/replayModel';
-import { LANE_CENTRELINE, LANE_HIDDEN_FROM, MARBLE_RADIUS, POCKET_RECTS, POCKET_REST_MARGIN, POCKET_TOP_Y } from '../../src/game/marble/marbleLayout';
+import { GATE_MOUTH, LANE_CENTRELINE, LANE_TAIL_FROM, STAR_SHAPE, MARBLE_RADIUS, POCKET_RECTS, POCKET_REST_MARGIN, POCKET_TOP_Y } from '../../src/game/marble/marbleLayout';
 import type { Hit } from '../../src/game/marble/marbleSim';
 
 const timing: ReplayTiming = { springMs: 120, laneStartMs: 200, laneRunMs: 600, hitFlashMs: 120, timestepMs: 10, settleMs: 180 };
-const geo: ReplayGeometry = { lane: LANE_CENTRELINE, laneHiddenFrom: LANE_HIDDEN_FROM, pocketTopY: POCKET_TOP_Y, pressDip: 20,
+const geo: ReplayGeometry = { lane: LANE_CENTRELINE, laneTailFrom: LANE_TAIL_FROM, pocketTopY: POCKET_TOP_Y, pressDip: 20,
   pockets: POCKET_RECTS, pocketRestMargin: POCKET_REST_MARGIN, marbleRadius: MARBLE_RADIUS };
 const frames = [{ x: 725, y: 355 }, { x: 600, y: 600 }, { x: 500, y: 1000 }, { x: 500, y: 1150 }];
 const hits: Hit[] = [{ frame: 1, kind: 'bumper', id: 1 }, { frame: 2, kind: 'peg', id: 7 }, { frame: 2, kind: 'wall', id: 99 }];
@@ -12,9 +12,9 @@ const shot = { frames, hits };
 const plan = planReplay(shot, timing, geo);
 const boardStart = plan.boardStartMs; // the lane now runs at the launch speed, so the board start depends on the shot
 const at = (ms: number) => replayAt(plan, shot, timing, geo, ms);
-// A slow launch (1 px/ms along -157 degrees) keeps the lane in the decelerating regime.
-const SLOW_ANGLE = (-157 * Math.PI) / 180;
-const slowFrames = Array.from({ length: 40 }, (_, i) => ({ x: 725 + Math.cos(SLOW_ANGLE) * i * 10, y: 355 + Math.sin(SLOW_ANGLE) * i * 10 + i * i * 0.5 }));
+// A slow launch (1 px/ms along +150 degrees, down-left from the MM-R50 mouth) keeps the lane in the decelerating regime.
+const SLOW_ANGLE = (150 * Math.PI) / 180;
+const slowFrames = Array.from({ length: 40 }, (_, i) => ({ x: GATE_MOUTH[0] + Math.cos(SLOW_ANGLE) * i * 10, y: GATE_MOUTH[1] + Math.sin(SLOW_ANGLE) * i * 10 + i * i * 0.5 }));
 const slowShot = { frames: slowFrames, hits: [] as Hit[] };
 
 describe('MM-R21 / MM-R22 replay timeline', () => {
@@ -29,7 +29,7 @@ describe('MM-R21 / MM-R22 replay timeline', () => {
     expect(snapped.marble).toEqual({ x: LANE_CENTRELINE[0][0], y: LANE_CENTRELINE[0][1] });
   });
 
-  it('MM-R22 lane: the marble rides above the frame, then goes under it on the hidden tail', () => {
+  it('MM-R50 lane: the marble rides above the frame the whole way to the mouth (the star layer hides the tail)', () => {
     const slow = planReplay(slowShot, timing, geo);
     const slowAt = (ms: number) => replayAt(slow, slowShot, timing, geo, ms);
     const early = slowAt(timing.laneStartMs + 100);
@@ -37,7 +37,8 @@ describe('MM-R21 / MM-R22 replay timeline', () => {
     expect(early.aboveFrame).toBe(true);
     const late = slowAt(slow.boardStartMs - 1);
     expect(late.phase).toBe('lane');
-    expect(late.aboveFrame).toBe(false);
+    expect(late.aboveFrame).toBe(true);
+    expect(late.visible).toBe(true);
   });
 
   it('MM-R21 board: follows the simulated frames, drawn above the frame only below the pocket top line', () => {
@@ -78,8 +79,8 @@ describe('MM-R21 / MM-R22 replay timeline', () => {
 });
 
 describe('MM-R22 lane layout guard', () => {
-  it('MM-R22 the hidden-from index lies strictly inside the lane centreline', () => {
-    expect(LANE_HIDDEN_FROM > 0 && LANE_HIDDEN_FROM < LANE_CENTRELINE.length - 1).toBe(true);
+  it('MM-R50 the tail-from index lies strictly inside the lane centreline', () => {
+    expect(LANE_TAIL_FROM > 0 && LANE_TAIL_FROM < LANE_CENTRELINE.length - 1).toBe(true);
   });
 });
 
@@ -120,11 +121,11 @@ describe('MM-R21 settle into the pocket', () => {
 describe('MM-R22 seamless gate exit', () => {
   const slow = planReplay(slowShot, timing, geo);
   const frameSpeed = 1; // px per ms of slowFrames at the start
-  it('MM-R22 the hidden tail starts at least two points before the end, so it can be bent', () => {
-    expect(LANE_CENTRELINE.length - 2).toBeGreaterThanOrEqual(LANE_HIDDEN_FROM);
+  it('MM-R50 the tail starts at least two points before the end, so it can be bent', () => {
+    expect(LANE_CENTRELINE.length - 2).toBeGreaterThanOrEqual(LANE_TAIL_FROM);
   });
-  it('MM-R22 points before laneHiddenFrom equal the painted LANE_CENTRELINE', () => {
-    expect(slow.lane.slice(0, LANE_HIDDEN_FROM)).toEqual(LANE_CENTRELINE.slice(0, LANE_HIDDEN_FROM));
+  it('MM-R50 points before laneTailFrom equal the painted LANE_CENTRELINE', () => {
+    expect(slow.lane.slice(0, LANE_TAIL_FROM)).toEqual(LANE_CENTRELINE.slice(0, LANE_TAIL_FROM));
     expect(slow.lane.length).toBe(LANE_CENTRELINE.length);
   });
   it('MM-R22 the lane speed over the last 16 ms is within 10% of the board speed over the first 16 ms', () => {
@@ -176,13 +177,32 @@ describe('MM-R22 seamless gate exit', () => {
   });
 });
 
-it('MM-R46 the lane marble goes under the frame before its rim reaches the hidden tail', () => {
-  const hidden = plan.lane[geo.laneHiddenFrom];
+it('MM-R50 the lane marble is never drawn below the frame or hidden before the mouth', () => {
   for (let ms = timing.laneStartMs; ms < plan.boardStartMs; ms += 1) {
     const f = replayAt(plan, shot, timing, geo, ms);
-    const d = Math.hypot(f.marble.x - hidden[0], f.marble.y - hidden[1]);
-    if (f.phase === 'lane' && f.aboveFrame) expect(d).toBeGreaterThanOrEqual(geo.marbleRadius);
+    expect(f.phase).toBe('lane');
+    expect(f.aboveFrame).toBe(true);
+    expect(f.visible).toBe(true);
   }
+});
+
+it('MM-R50 the lane tail passes behind the star and leaves at its left edge, ending at the mouth inside the window', () => {
+  const tail = LANE_CENTRELINE.slice(LANE_TAIL_FROM);
+  const inStar = (x: number, y: number): boolean => {
+    let c = false;
+    for (let i = 0, j = STAR_SHAPE.length - 1; i < STAR_SHAPE.length; j = i++) {
+      const [ax, ay] = STAR_SHAPE[i], [bx, by] = STAR_SHAPE[j];
+      if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) c = !c;
+    }
+    return c;
+  };
+  expect(tail.slice(2, 6).every(([x, y]) => inStar(x, y))).toBe(true); // behind the star
+  expect(LANE_CENTRELINE[LANE_CENTRELINE.length - 1]).toEqual(GATE_MOUTH);
+  expect(GATE_MOUTH[0]).toBeLessThan(Math.min(...STAR_SHAPE.map(p => p[0]))); // left of the star
+  const [px, py] = LANE_CENTRELINE[LANE_CENTRELINE.length - 2];
+  expect(inStar(GATE_MOUTH[0], GATE_MOUTH[1])).toBe(false);
+  expect(GATE_MOUTH[1] - py).toBeGreaterThan(0); // drops over the rim into the board
+  expect(GATE_MOUTH[0] - px).toBeLessThan(0);
 });
 
 describe('MM-R42 hitContactPoint', () => {

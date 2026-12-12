@@ -65,8 +65,10 @@ describe('MEC-010 headless passive marble spike', () => {
     expect(edgeDistance(MARBLE_LAYOUT.launch.mouth)).toBeGreaterThanOrEqual(MARBLE_LAYOUT.marble.radius);
   });
 
-  it('MEC-010 launches from the approved entry within the upward-left angle and speed ranges', () => {
-    expect(MARBLE_LAYOUT.launch.mouth).toEqual([725, 355]);
+  it('MM-R50 launches from the mouth left of the star within the down-left angle and speed ranges', () => {
+    expect(MARBLE_LAYOUT.launch.mouth).toEqual([680, 322]);
+    expect(LAUNCH_RANGE.angleMin).toBeGreaterThan(90);
+    expect(LAUNCH_RANGE.angleMax).toBeLessThan(180);
     expect(MARBLE_LAYOUT.launch.speedMin).toBe(14);
     expect(MARBLE_LAYOUT.launch.speedMax).toBe(24);
     for (let seed = 0; seed < 30; seed++) {
@@ -80,10 +82,10 @@ describe('MEC-010 headless passive marble spike', () => {
     }
   });
 
-  // MM-R46 no accepted shot touches a wall in its first EARLY_WALL_FRAMES frames: frames 1-3 are contact with the
-  // gate notch lip (outline seg (706,329)->(698,316)); arch-top contacts 10-20 frames out are intended physics.
+  // MM-R50 no accepted shot touches a wall in its first EARLY_WALL_FRAMES frames: the mouth sits 14 px inside the
+  // window outline left of the star, so the marble falls into the board with a clear start.
   const EARLY_WALL_FRAMES = 3;
-  it('MM-R46 accepted shots do not hit the gate notch lip right after launch', () => {
+  it('MM-R50 accepted shots do not touch a wall in the first frames after launch', () => {
     let grazes = 0;
     for (const slot of [0, 1, 2, 3, 4] as const) {
       for (let seed = 0; seed < 200; seed++) {
@@ -91,7 +93,7 @@ describe('MEC-010 headless passive marble spike', () => {
         if (r.hits.some(h => h.kind === 'wall' && h.frame <= EARLY_WALL_FRAMES)) grazes++;
       }
     }
-    statsConsole.log(`MM-R46 early wall grazes=${grazes}/1000`);
+    statsConsole.log(`MM-R50 early wall grazes=${grazes}/1000`);
     expect(grazes).toBe(0);
   }, MEASUREMENT_TIMEOUT_MS);
 
@@ -113,7 +115,7 @@ describe('MEC-010 headless passive marble spike', () => {
         expect(result.tries).toBeLessThanOrEqual(200);
         expect(result.frames.length).toBeGreaterThan(1);
         expect(result.frames.length).toBeLessThanOrEqual(360);
-        expect(result.frames[0]).toEqual({ x: 725, y: 355 });
+        expect(result.frames[0]).toEqual({ x: MARBLE_LAYOUT.launch.mouth[0], y: MARBLE_LAYOUT.launch.mouth[1] });
         const last = result.frames[result.frames.length - 1];
         const pocket = MARBLE_LAYOUT.pockets[slot];
         expect(last.y).toBeGreaterThanOrEqual(pocket.y + MARBLE_LAYOUT.marble.radius);

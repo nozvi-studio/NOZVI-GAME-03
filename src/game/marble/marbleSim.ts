@@ -73,11 +73,6 @@ function buildWorld() {
     const a = outline[i], b = outline[(i + 1) % outline.length];
     // The mask closes under the window. Physics leaves this edge open to the pockets.
     if (a[1] === bottomY && b[1] === a[1]) continue;
-    // Open the star gate by the marble diameter, rather than punching out the arch.
-    const [gx, gy] = layout.launch.mouth;
-    const dx = b[0] - a[0], dy = b[1] - a[1];
-    const t = Math.max(0, Math.min(1, ((gx - a[0]) * dx + (gy - a[1]) * dy) / (dx * dx + dy * dy)));
-    if (Math.hypot(gx - a[0] - t * dx, gy - a[1] - t * dy) < layout.launch.gateClearance) continue;
     wall(a, b, true);
   }
   const first = layout.pockets[0], last = layout.pockets[layout.pockets.length - 1];
