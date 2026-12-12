@@ -5,6 +5,11 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1.
 
+## 2026-12-12 — Marble S4 visual QA (agy black-box + lead re-capture)
+- Method: agy (Neon medium) drove the dev build on `feat/marble-s4` with `tools/qa/shot.mjs` at 540x960 / 540x1200 (save edited to force Mystery: `pity` 39; duplicate: every skin owned); motion frames ~100 ms. Lead re-captured the reveal at 360x640, 390x844, 540x960, 540x1200 after the fix and measured it in the page.
+- agy result: coin shot (no star sliver, 4-frame sparks, burst, chip count-up, no idle sparks) PASS; new-skin reveal (full-screen frost, wobble with no card, pop, card, PUSH blocked, Equip swaps mascot) PASS; hold auto-fire (one marble at a time, release stops) PASS; Reduce Motion (no flight, card at once) PASS; steep launches clear the arch PASS; 0 console errors. FAIL: duplicate card clipped top and bottom at 540x960.
+- Fix + re-check: reveal sizes scale with height; duplicate card (tallest) now has capsule top / card bottom at 90 / 550 (360x640), 124 / 720 (390x844), 33 / 927 (540x960), 113 / 1087 (540x1200); no vertical or horizontal scrollbar. **Pass.** Minor (agy): resizing the window without a reload leaves dark bands (fresh load is fine). Redmi 12 gate pending (no phone).
+
 ## 2026-12-11 — Marble S4 sim timing with the launch-seed table (MM-R47, lead, desktop headless)
 - Method: same bench with `--table` (`simulateShot(slot, launchSeed(slot, seed))`: one trial per tap), Vite dev build (unbundled modules), headless Chrome 159, 100 seeds x 5 slots per rate, two runs.
 - Results (ms, warm, n = 500): 1x p50 0.3 / p95 0.6 / max 1.9-2.7. 4x p50 1.1-1.9 / p95 2.6-5.9 / max 5.9-11.2. 6x p50 2.0-2.3 / p95 4.1-5.8 / p99 5.4-9.0 / max 10-24; cold 13-32.
