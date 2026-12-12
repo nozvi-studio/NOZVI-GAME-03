@@ -13,6 +13,7 @@ import { hitContactPoint, hitsBetween, planReplay, replayAt, type ReplayFrame, t
 import { systemClock } from '../clock';
 import { attachPushGesture } from './pushGesture';
 import { openReveal, type RevealCard, type RevealHandle } from './marbleReveal';
+import { buildDebugSheet, type ForceBox } from './marbleDebug';
 import { createHeroStage } from '../heroStage';
 import { icon } from '../icons';
 import { mountMysticBackdrop } from '../mysticBackdrop';
@@ -92,6 +93,12 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   currencies.append(marbles, coins.el);
   top.append(back, title, info, currencies);
   // MM-R13 debug-only marble grant until MEC-009 pays marbles (S5).
+  const debugOpen = el('button', 'd4-btn d4-btn--sky d4-debug-pill', {
+    type: 'button', 'data-qa': 'marble-debug-open', 'aria-label': 'Open debug sheet', 'aria-haspopup': 'dialog',
+  });
+  debugOpen.textContent = 'Debug';
+  const forceBox: ForceBox = { force: null }; // MM-R54 the pending forced shot (also held by the session)
+  let modalOpener: HTMLElement = info; // the button that gets focus back when the odds / debug sheet closes
   if (ctx.debug) {
     const grant = el('button', 'd4-btn d4-btn--gold d4-debug-pill', {
       type: 'button', 'data-qa': 'marble-debug-marbles', 'aria-label': 'Add debug marbles',
@@ -105,6 +112,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       react('poke');
     });
     currencies.appendChild(grant);
+    currencies.appendChild(debugOpen);
   }
 
   // MM-R3 each sibling is a cabinet-space layer, ordered from backdrop to controls.
@@ -489,6 +497,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     model = session.marbleModel();
     updatePush();
     if (!shot.ok) { deny(); return; }
+    forceBox.force = null; // MM-R54 a paid shot spends the force
     clearBurst();
     ripple();
     if (toastTimer !== null) clock.clearTimeout(toastTimer);
@@ -515,12 +524,38 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const closeOdds = (): void => {
     oddsBackdrop?.remove();
     oddsBackdrop = null;
-    info.focus();
+    modalOpener.focus();
   };
+  // MM-R54 debug sheet: shares the odds sheet's modal slot, so it blocks PUSH and excludes the odds sheet and the reveal.
+  const refreshAfterReset = (): void => {
+    model = session.marbleModel();
+    const next: SkinId = isSkinId(model.equipped) ? model.equipped : 'snake';
+    setActiveSkin(next);
+    hero.setSkin(next);
+    bridge.metaHero?.setSlot({ skin: next, readRect: () => slot.getBoundingClientRect() });
+    updatePush();
+    coins.set(model.coins, clock);
+    react('poke');
+  };
+  debugOpen.addEventListener('click', () => {
+    if (disposed || oddsBackdrop || reveal) return;
+    gesture.cancel(); stopAuto();
+    synth.play('uiTap');
+    const mysterySlots = model.odds.flatMap((row, i) => (row.kind === 'mystery' ? [i] : []));
+    const built = buildDebugSheet({
+      session, forceBox, mysterySlots, slotCount: model.odds.length,
+      play: () => synth.play('uiTap'), close: closeOdds, refresh: refreshAfterReset,
+    });
+    modalOpener = debugOpen;
+    oddsBackdrop = built.overlay;
+    screen.appendChild(built.overlay);
+    built.first.focus();
+  });
   info.addEventListener('click', () => {
     if (disposed || oddsBackdrop || reveal) return;
     gesture.cancel(); stopAuto();
     synth.play('uiTap');
+    modalOpener = info;
     const m = session.marbleModel();
     const overlay = scrim('is-frost');
     overlay.classList.add('mm-odds');

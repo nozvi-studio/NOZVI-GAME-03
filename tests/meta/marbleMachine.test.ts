@@ -97,6 +97,10 @@ describe('MM-R54 forcedShot / simulateOdds', () => {
     for (const f of [{ kind: 'slot', slot: 0 }, { kind: 'slot', slot: 2 }, { kind: 'mystery', outcome: 'skin' }, { kind: 'mystery', outcome: 'duplicate' }] as const)
       expect(forcedShot(st(0), cfg, skins, f, fixed())).toEqual({ ok: false, reason: 'marbles' });
   });
+  it('MM-R54 an out-of-range or NaN forced slot throws RangeError (debug-only), never a fake "no marbles"', () => {
+    for (const slot of [-1, cfg.slots.length, 99, Number.NaN, 1.5])
+      expect(() => forcedShot(st(10), cfg, skins, { kind: 'slot', slot }, fixed())).toThrow(RangeError);
+  });
   it('MM-R54 simulateOdds runs n rolls on a copy: totals add up, input untouched, observed near expected', () => {
     const s = st(0, 0), before = JSON.stringify(s);
     const rep = simulateOdds(s, cfg, skins, 1000, live(42));

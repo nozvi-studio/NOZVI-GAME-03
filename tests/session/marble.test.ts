@@ -46,18 +46,24 @@ describe('MEC-010 session marble machine', () => {
 });
 
 describe('MM-R54 session debug hooks', () => {
+  // The plain roll of a fresh session at this seed, so a forced slot can be chosen to differ from it (a force that equals the plain roll proves nothing).
+  const plainSlot = (seed: number): number => {
+    const p = make(seed); p.session.debugAddMarbles();
+    const r = p.session.shoot();
+    return r.ok ? r.slot : -1;
+  };
+  const otherSlot = (seed: number): number => { const slots = make(seed).balance.marbleMachine.slots.length; return (plainSlot(seed) + 1) % slots; };
   it('MM-R54 debugForceNext applies to the next shot only, persists it and still returns the seed', () => {
     const { session, store } = make(5);
-    session.debugAddMarbles(); session.debugForceNext({ kind: 'slot', slot: 4 });
+    const forced = otherSlot(5);
+    expect(forced).not.toBe(plainSlot(5));
+    session.debugAddMarbles(); session.debugForceNext({ kind: 'slot', slot: forced });
     const r = session.shoot();
-    expect(r).toMatchObject({ ok: true, slot: 4, seed: 5 });
-    expect(stored(store).coins).toBe(r.ok ? r.state.coins : -1); expect(stored(store).coins).toBeGreaterThan(0);
-    const coinsAfterForce = stored(store).coins;
-    const second = make(5); second.session.debugAddMarbles();
-    const normal = second.session.shoot();
+    expect(r).toMatchObject({ ok: true, slot: forced, seed: 5 });
+    expect(stored(store).marbles).toBe(r.ok ? r.state.marbles : -1);
     const again = session.shoot();                       // force is gone: same seed as the plain roll
-    expect(again.ok && normal.ok && again.slot).toBe(normal.ok ? normal.slot : -1);
-    expect(coinsAfterForce).toBeGreaterThan(0);
+    expect(again.ok && again.slot).toBe(plainSlot(5));
+    expect(again.ok && again.slot).not.toBe(forced);
   });
   it('MM-R54 a force survives a refused shot (0 marbles) until a paid shot uses it', () => {
     const { session } = make();
@@ -68,10 +74,11 @@ describe('MM-R54 session debug hooks', () => {
   });
   it('MM-R54 debugForceNext(null) clears a pending force', () => {
     const { session } = make(5);
-    session.debugAddMarbles(); session.debugForceNext({ kind: 'slot', slot: 4 }); session.debugForceNext(null);
-    const normal = make(5); normal.session.debugAddMarbles();
-    const a = session.shoot(), n = normal.session.shoot();
-    expect(a.ok && n.ok && a.slot === n.slot).toBe(true);
+    const forced = otherSlot(5);
+    session.debugAddMarbles(); session.debugForceNext({ kind: 'slot', slot: forced }); session.debugForceNext(null);
+    const a = session.shoot();
+    expect(a.ok && a.slot).toBe(plainSlot(5));
+    expect(a.ok && a.slot).not.toBe(forced);
   });
   it('MM-R54 debugOdds changes nothing in the save and returns n rolls with expected odds', () => {
     const { session, store } = make(11);

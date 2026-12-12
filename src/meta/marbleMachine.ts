@@ -62,12 +62,13 @@ function resolveMystery(state: MarbleState, marbles: number, slot: number, cfg: 
 export type ShotForce = { kind: 'slot'; slot: number } | { kind: 'mystery'; outcome: 'skin' | 'duplicate' };
 // MM-R54 debug: the shot the force asks for, with the same state transition rules as rollShot (marble paid, pity rules, coins / skin / duplicate).
 export function forcedShot(state: MarbleState, cfg: MarbleMachineConfig, skins: SkinsConfig, force: ShotForce, rng: ShotRng): ShotResult {
+  if (force.kind === 'slot' && !(Number.isInteger(force.slot) && force.slot >= 0 && force.slot < cfg.slots.length))
+    throw new RangeError(`forced slot ${force.slot} is not a pocket`); // debug-only: a bad force is a caller bug, not a game outcome
   if (state.marbles < cfg.shotCost) return { ok: false, reason: 'marbles' };
   const marbles = state.marbles - cfg.shotCost;
   const mystery = cfg.slots.findIndex(s => s.kind === 'mystery');
   if (force.kind === 'mystery') return resolveMystery(state, marbles, mystery, cfg, skins, rng, force.outcome);
-  const chosen = cfg.slots[force.slot];
-  if (!chosen) return { ok: false, reason: 'marbles' };
+  const chosen = cfg.slots[force.slot] as MarbleMachineConfig['slots'][number];
   if (chosen.kind === 'mystery') return resolveMystery(state, marbles, force.slot, cfg, skins, rng, 'normal');
   return { ok: true, slot: force.slot, reward: { kind: 'coins', amount: chosen.amount },
     state: { ...state, marbles, coins: state.coins + chosen.amount, pity: state.pity + 1 } };
