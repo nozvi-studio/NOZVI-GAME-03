@@ -4,7 +4,7 @@ import type { SessionShot } from '../../../session';
 import { duplicateShowcase, fmtPercent, marbleTransform, oddsSheetRows, pushState, shotReaction, toPct, type MascotReaction } from '../../flow/marbleView';
 import { marbleAsset } from '../../marble/marbleAssets';
 import {
-  BUMPERS, CANVAS_SIZE, COIN_BURST, LANE_CENTRELINE, LANE_TAIL_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PEG_POSITIONS, PLUNGER, POCKET_RECTS,
+  BUMPERS, CANVAS_SIZE, COIN_BURST, LANE_CENTRELINE, LANE_TAIL_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PEG_POSITIONS, PLUNGER, POCKET_RECTS, RAILS,
   POCKET_REST_MARGIN, POCKET_TOP_Y, PUSH_CRADLE, SPARK, STAR_LAYER, WINDOW_OUTLINE,
 } from '../../marble/marbleLayout';
 import { simulateShot, type PrizeSlot, type ShotResult } from '../../marble/marbleSim';
@@ -121,6 +121,14 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     machine.appendChild(place(peg, x - pegRadius, y - pegRadius, pegRadius * 2, pegRadius * 2));
     return peg;
   });
+  // MM-R51 curved metal rails between the pegs and the frame; the right one is the left one mirrored.
+  for (const rail of RAILS) {
+    const img = image('rail', 'mm-layer mm-rail');
+    img.dataset.qa = 'marble-rail';
+    place(img, rail.art.x, rail.art.y, rail.art.w, rail.art.h);
+    if (rail.mirrored) img.style.transform = 'scaleX(-1)';
+    machine.appendChild(img);
+  }
   const bumperAssets = (kind: 'mango' | 'coconut') =>
     kind === 'mango' ? ['bumperMango', 'bumperMangoHit'] as const : ['bumperCoconut', 'bumperCoconutHit'] as const;
   const bumperImgs: HTMLImageElement[] = BUMPERS.map(({ center: [x, y], radius, kind }) => {
@@ -336,7 +344,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     }
   };
   const hideSparks = (): void => { for (const s of sparks) { s.startMs = -Infinity; s.img.hidden = true; } };
-  const sparkBodies = { pegs: PEG_POSITIONS, pegRadius: MARBLE_LAYOUT.pegs.radius, bumpers: BUMPERS };
+  const sparkBodies = { pegs: PEG_POSITIONS, pegRadius: MARBLE_LAYOUT.pegs.radius, bumpers: BUMPERS, rails: RAILS };
 
   // MM-R21 / MM-R22 draw one replay frame: marble transform and layer, plunger, lit bumpers and pegs.
   const applyFrame = (f: ReplayFrame): void => {
@@ -430,7 +438,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     for (const hit of hitsBetween(f.plan, f.sim.hits, f.prev, elapsed, timing)) {
       const p = hitContactPoint(hit, f.sim.frames, sparkBodies); // MM-R42
       if (p) spawnSpark(p, f.plan.boardStartMs + hit.frame * timing.timestepMs);
-      if (hit.kind === 'bumper') synth.play('marbleBumper');
+      if (hit.kind === 'bumper') synth.play('marbleBumper'); // MM-R51 rails tick like pegs
       else if (now - f.lastPeg >= cfg.pegTickGapMs) { synth.play('marblePeg'); f.lastPeg = now; }
     }
     f.prev = elapsed;

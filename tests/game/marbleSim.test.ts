@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Console } from 'node:console';
 import { simulateShot, type PrizeSlot } from '../../src/game/marble/marbleSim';
-import { LAUNCH_RANGE, MARBLE_LAYOUT, type LayoutPoint } from '../../src/game/marble/marbleLayout';
+import { BOARD_CENTER_X, LAUNCH_RANGE, MARBLE_LAYOUT, RAILS, type LayoutPoint } from '../../src/game/marble/marbleLayout';
 
 const DEFAULT_SEEDS_PER_SLOT = 200;
 // Full measurement: $env:MARBLE_SIM_SEEDS=1000; npx vitest run ...
@@ -33,12 +33,13 @@ function edgeDistance(point: LayoutPoint): number {
 }
 
 describe('MEC-010 headless passive marble spike', () => {
-  it('MEC-010 contains the 25 mirrored pegs and paired bumpers with marble-sized clearances', () => {
+  it('MEC-010 contains the mirrored pegs and paired bumpers with marble-sized clearances', () => {
     const diameter = 2 * MARBLE_LAYOUT.marble.radius;
     const pegs = MARBLE_LAYOUT.pegs;
     expect(MARBLE_LAYOUT.marble.radius).toBe(14);
     expect(pegs.radius).toBe(12);
-    expect(pegs.positions).toHaveLength(25);
+    expect(pegs.positions.length).toBeGreaterThanOrEqual(40); // MM-R51 denser field
+    expect(pegs.positions.length).toBeLessThanOrEqual(45);
     for (const [i, point] of pegs.positions.entries()) {
       expect(inside(point)).toBe(true);
       expect(edgeDistance(point) - pegs.radius).toBeGreaterThanOrEqual(diameter);
@@ -63,6 +64,75 @@ describe('MEC-010 headless passive marble spike', () => {
     expect(inside([725, 329])).toBe(false);
     expect(inside(MARBLE_LAYOUT.launch.mouth)).toBe(true);
     expect(edgeDistance(MARBLE_LAYOUT.launch.mouth)).toBeGreaterThanOrEqual(MARBLE_LAYOUT.marble.radius);
+  });
+
+  // MM-R51 distance from a point to the rail's arc centreline (arc clamped to its end points).
+  const railDistance = (point: LayoutPoint, rail: (typeof RAILS)[number]): number => {
+    let best = Infinity;
+    const steps = 120;
+    for (let i = 0; i <= steps; i++) {
+      const a = (rail.startDeg + (rail.endDeg - rail.startDeg) * i / steps) * Math.PI / 180;
+      best = Math.min(best, Math.hypot(point[0] - rail.center[0] - rail.radius * Math.cos(a), point[1] - rail.center[1] - rail.radius * Math.sin(a)));
+    }
+    return best;
+  };
+  it('MM-R51 rails are mirrored and keep MM-R23 gaps to pegs, bumpers and the walls', () => {
+    const diameter = 2 * MARBLE_LAYOUT.marble.radius;
+    expect(RAILS).toHaveLength(2);
+    const [left, right] = RAILS;
+    expect(left.mirrored).toBe(false);
+    expect(right.mirrored).toBe(true);
+    expect(right.center[0]).toBeCloseTo(2 * BOARD_CENTER_X - left.center[0]);
+    expect(right.center[1]).toBeCloseTo(left.center[1]);
+    expect(right.art.x + right.art.w / 2).toBeCloseTo(2 * BOARD_CENTER_X - (left.art.x + left.art.w / 2));
+    for (const rail of RAILS) {
+      const half = rail.thickness / 2;
+      for (const point of MARBLE_LAYOUT.pegs.positions) {
+        expect(railDistance(point, rail) - half - MARBLE_LAYOUT.pegs.radius).toBeGreaterThanOrEqual(1.2 * diameter);
+      }
+      for (const bumper of MARBLE_LAYOUT.bumpers) {
+        expect(railDistance(bumper.center, rail) - half - bumper.radius).toBeGreaterThanOrEqual(1.2 * diameter);
+      }
+      for (let i = 0; i <= 40; i++) {
+        const a = (rail.startDeg + (rail.endDeg - rail.startDeg) * i / 40) * Math.PI / 180;
+        const point: LayoutPoint = [rail.center[0] + rail.radius * Math.cos(a), rail.center[1] + rail.radius * Math.sin(a)];
+        expect(inside(point)).toBe(true);
+        expect(edgeDistance(point) - half).toBeGreaterThanOrEqual(1.2 * diameter);
+      }
+    }
+    // The pegs themselves stay exactly mirrored about the board centre.
+    for (const point of MARBLE_LAYOUT.pegs.positions) expect(MARBLE_LAYOUT.pegs.positions).toContainEqual([2 * BOARD_CENTER_X - point[0], point[1]]);
+  });
+
+  // MM-R51 the board baseline (25 pegs, no rails) had a median of 6 peg/bumper contacts and 534 of 2000 outer-pocket shots
+  // (pockets 0 and 4) with fewer than 3 contacts; the denser board with rails must stay clearly above / below that.
+  it('MM-R51 bounces are less predictable: more contacts, few direct swoops into the outer pockets', () => {
+    const SWOOP_CONTACTS = 3, all: number[] = [];
+    let swoops = 0, outer = 0, railHits = 0;
+    for (const slot of [0, 1, 2, 3, 4] as const) {
+      for (let seed = 0; seed < 200; seed++) {
+        const r = simulateShot(slot, seed);
+        const contacts = r.hits.filter(h => h.kind !== 'wall').length;
+        all.push(contacts);
+        railHits += r.hits.filter(h => h.kind === 'rail').length;
+        if (slot === 0 || slot === 4) { outer++; if (contacts < SWOOP_CONTACTS) swoops++; }
+      }
+    }
+    all.sort((a, b) => a - b);
+    const median = all[Math.floor(all.length / 2)];
+    statsConsole.log(`MM-R51 median contacts=${median} direct swoops=${swoops}/${outer} rail hits=${railHits}`);
+    expect(median).toBeGreaterThanOrEqual(10);
+    expect(swoops / outer).toBeLessThan(0.03);
+    expect(railHits).toBeGreaterThan(0);
+  }, MEASUREMENT_TIMEOUT_MS);
+
+  it('MM-R51 rail hit ids are indices into RAILS', () => {
+    for (let seed = 0; seed < 60; seed++) {
+      for (const h of simulateShot(2, seed).hits.filter(x => x.kind === 'rail')) {
+        expect(h.id).toBeGreaterThanOrEqual(0);
+        expect(h.id).toBeLessThan(RAILS.length);
+      }
+    }
   });
 
   it('MM-R50 launches from the mouth left of the star within the down-left angle and speed ranges', () => {
@@ -126,7 +196,7 @@ describe('MEC-010 headless passive marble spike', () => {
         for (const hit of result.hits) {
           expect(hit.frame).toBeGreaterThanOrEqual(1);
           expect(hit.frame).toBeLessThan(result.frames.length);
-          expect(['peg', 'bumper', 'wall']).toContain(hit.kind);
+          expect(['peg', 'bumper', 'rail', 'wall']).toContain(hit.kind);
         }
       }
       expect(results.some(result => result.hits.length > 0)).toBe(true);

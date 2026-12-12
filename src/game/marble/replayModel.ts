@@ -171,17 +171,28 @@ export function replayAt(plan: ReplayPlan, shot: Pick<ShotResult, 'frames' | 'hi
   };
 }
 
-// MM-R27 peg / bumper hits whose replay time is in (fromMs, toMs]; drives sounds once per hit.
+// MM-R27 / MM-R51 peg / rail / bumper hits whose replay time is in (fromMs, toMs]; drives sounds once per hit.
 export function hitsBetween(plan: ReplayPlan, hits: readonly Hit[], fromMs: number, toMs: number, timing: ReplayTiming): Hit[] {
   const start = plan.boardStartMs;
   return hits.filter(h => h.kind !== 'wall' && start + h.frame * timing.timestepMs > fromMs && start + h.frame * timing.timestepMs <= toMs);
 }
 
-// MM-R42 spark position: from the hit body's centre toward the marble at the hit frame, at the body radius.
+// MM-R42 / MM-R51 spark position: from the hit body's centre toward the marble at the hit frame, at the body radius;
+// for a rail, the point of the arc nearest the marble (angle clamped to the arc) moved to the bar surface toward the marble.
+export interface SparkRail { center: LayoutPoint; radius: number; startDeg: number; endDeg: number; thickness: number }
 export function hitContactPoint(hit: Hit, frames: readonly Point[],
-  bodies: { pegs: readonly LayoutPoint[]; pegRadius: number; bumpers: readonly { center: LayoutPoint; radius: number }[] }): Point | null {
+  bodies: { pegs: readonly LayoutPoint[]; pegRadius: number; bumpers: readonly { center: LayoutPoint; radius: number }[]; rails?: readonly SparkRail[] }): Point | null {
   const m = frames[hit.frame];
   if (!m || hit.kind === 'wall') return null;
+  if (hit.kind === 'rail') {
+    const rail = bodies.rails?.[hit.id];
+    if (!rail) return null;
+    const lo = Math.min(rail.startDeg, rail.endDeg), hi = Math.max(rail.startDeg, rail.endDeg);
+    const deg = Math.max(lo, Math.min(hi, Math.atan2(m.y - rail.center[1], m.x - rail.center[0]) * 180 / Math.PI));
+    const on = { x: rail.center[0] + rail.radius * Math.cos(deg * Math.PI / 180), y: rail.center[1] + rail.radius * Math.sin(deg * Math.PI / 180) };
+    const rx = m.x - on.x, ry = m.y - on.y, rd = Math.hypot(rx, ry) || 1;
+    return { x: on.x + (rx / rd) * rail.thickness / 2, y: on.y + (ry / rd) * rail.thickness / 2 };
+  }
   const peg = bodies.pegs[hit.id];
   const bumper = bodies.bumpers[hit.id];
   const body = hit.kind === 'peg' ? (peg ? { c: peg, r: bodies.pegRadius } : null) : (bumper ? { c: bumper.center, r: bumper.radius } : null);

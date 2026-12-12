@@ -9,7 +9,7 @@ import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
 import { launchSeed } from '../../../src/game/marble/launchTable';
-import { BUMPERS, PEG_POSITIONS, SPARK, COIN_BURST, LANE_CENTRELINE, LANE_TAIL_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PLUNGER, POCKET_RECTS, POCKET_REST_MARGIN, POCKET_TOP_Y, STAR_LAYER } from '../../../src/game/marble/marbleLayout';
+import { BUMPERS, PEG_POSITIONS, SPARK, COIN_BURST, LANE_CENTRELINE, LANE_TAIL_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PLUNGER, POCKET_RECTS, POCKET_REST_MARGIN, POCKET_TOP_Y, RAILS, STAR_LAYER } from '../../../src/game/marble/marbleLayout';
 import { readFileSync } from 'node:fs';
 import { hitContactPoint, planReplay, type ReplayGeometry, type ReplayTiming } from '../../../src/game/marble/replayModel';
 
@@ -347,6 +347,30 @@ describe('MM-R7 / MM-R22 art step', () => {
     expect(spring?.src).toMatch(/plunger-spring\.png$/);
     const frame = root.querySelector('.mm-frame');
     expect(frame?.compareDocumentPosition(knob!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  it('MM-R51 two rails are placed from RAILS between the pegs and the frame, the right one mirrored', () => {
+    const { root } = mount({ marbles: 1 });
+    const rails = Array.from(root.querySelectorAll<HTMLImageElement>('.mm-rail'));
+    expect(rails).toHaveLength(RAILS.length);
+    rails.forEach((img, i) => {
+      expect(img.src).toMatch(/rail\.png$/);
+      expect(parseFloat(img.style.left)).toBeCloseTo((RAILS[i]!.art.x / 1019) * 100, 3);
+      expect(parseFloat(img.style.top)).toBeCloseTo((RAILS[i]!.art.y / 1544) * 100, 3);
+      expect(parseFloat(img.style.width)).toBeCloseTo((RAILS[i]!.art.w / 1019) * 100, 3);
+      expect(img.style.transform).toBe(RAILS[i]!.mirrored ? 'scaleX(-1)' : '');
+    });
+    const lastPeg = root.querySelectorAll('.mm-peg')[PEG_POSITIONS.length - 1]!;
+    expect(lastPeg.compareDocumentPosition(rails[0]!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(root.querySelector('.mm-frame')!.compareDocumentPosition(rails[0]!)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+  });
+  it('MM-R51 a rail hit sparks on the rail and plays the peg tick', () => {
+    const { root, clock, synth } = mount({ marbles: 1 });
+    const railShot = { ...fakeShot(0), hits: [{ frame: 3, kind: 'rail' as const, id: 0 }] };
+    vi.mocked(simulateShot).mockImplementation(() => railShot);
+    q(root, 'marble-push')?.click();
+    clock.advance(LAND_MS);
+    expect(synth.play.mock.calls.map(c => c[0]).filter(n => n === 'marblePeg')).toHaveLength(1);
+    expect(Array.from(root.querySelectorAll<HTMLImageElement>('[data-qa="marble-spark"]')).some(s => s.style.transform !== '')).toBe(true);
   });
   it('MM-R50 the star layer is the frame cut, placed at STAR_LAYER, after the lane marble in DOM order', () => {
     const { root } = mount({ marbles: 1 });

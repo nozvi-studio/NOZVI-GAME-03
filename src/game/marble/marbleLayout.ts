@@ -70,34 +70,77 @@ export const LANE_CENTRELINE: readonly LayoutPoint[] = [
 // MM-R50: lane points from this index on are the re-authored tail behind the star layer (never below the frame).
 export const LANE_TAIL_FROM = 34;
 export const BOARD_CENTER_X = WINDOW_BBOX.x + WINDOW_BBOX.w / 2;
-// MEC-010: owner-approved open diamond field, exactly mirrored about x=498.
+// MM-R51 denser staggered peg field, exactly mirrored about x=498 (generated offline, gaps checked in marbleSim.test.ts).
 export const PEG_POSITIONS: readonly LayoutPoint[] = [
-  [498, 344],
-  [388, 393],
-  [608, 393],
-  [302, 468],
-  [498, 468],
-  [694, 468],
-  [412, 518],
-  [584, 518],
-  [498, 592],
-  [423, 681],
-  [573, 681],
-  [257, 730],
-  [739, 730],
-  [376, 772],
-  [498, 772],
-  [620, 772],
-  [302, 827],
-  [694, 827],
-  [422, 870],
-  [574, 870],
-  [257, 899],
-  [739, 899],
-  [498, 933],
-  [302, 979],
-  [694, 979],
+  [306, 410],
+  [402, 410],
+  [498, 410],
+  [594, 410],
+  [690, 410],
+  [258, 474],
+  [354, 474],
+  [450, 474],
+  [546, 474],
+  [642, 474],
+  [738, 474],
+  [402, 538],
+  [498, 538],
+  [594, 538],
+  [450, 602],
+  [546, 602],
+  [210, 666],
+  [402, 666],
+  [498, 666],
+  [594, 666],
+  [786, 666],
+  [258, 730],
+  [354, 730],
+  [450, 730],
+  [546, 730],
+  [642, 730],
+  [738, 730],
+  [498, 794],
+  [450, 858],
+  [546, 858],
+  [210, 922],
+  [306, 922],
+  [402, 922],
+  [498, 922],
+  [594, 922],
+  [690, 922],
+  [786, 922],
+  [258, 986],
+  [354, 986],
+  [450, 986],
+  [546, 986],
+  [642, 986],
+  [738, 986],
 ];
+// MM-R51 rail art (public/marble/rail.png, 360x120): an arc opening downward. Measured in art px: arc centre, radius, bar
+// thickness and the half angle between the gold caps; ART_SCALE sizes it into the cabinet.
+const RAIL_ART = { w: 360, h: 120, centerX: 180, centerY: 273, radius: 238, thickness: 48, halfAngleDeg: 36 } as const;
+export const RAIL_SCALE = 0.6;
+// Apex (top of the centreline) of the LEFT rail; the right rail is its mirror image about BOARD_CENTER_X.
+export const RAIL_APEX_LEFT: LayoutPoint = [308, 800];
+export interface Rail {
+  readonly center: LayoutPoint; readonly radius: number; readonly startDeg: number; readonly endDeg: number;
+  readonly thickness: number; readonly art: LayoutRect; readonly mirrored: boolean;
+}
+const makeRail = (apexX: number, mirrored: boolean): Rail => {
+  const radius = RAIL_ART.radius * RAIL_SCALE;
+  const center: LayoutPoint = [apexX, RAIL_APEX_LEFT[1] + radius];
+  return {
+    center, radius, startDeg: -90 - RAIL_ART.halfAngleDeg, endDeg: -90 + RAIL_ART.halfAngleDeg,
+    thickness: RAIL_ART.thickness * RAIL_SCALE,
+    art: { x: center[0] - RAIL_ART.centerX * RAIL_SCALE, y: center[1] - RAIL_ART.centerY * RAIL_SCALE,
+      w: RAIL_ART.w * RAIL_SCALE, h: RAIL_ART.h * RAIL_SCALE },
+    mirrored,
+  };
+};
+// MM-R51 two mirrored curved rails; angles are y-down canvas degrees (-90 is straight up), the arc is the upper cap of the circle.
+export const RAILS: readonly Rail[] = [makeRail(RAIL_APEX_LEFT[0], false), makeRail(2 * BOARD_CENTER_X - RAIL_APEX_LEFT[0], true)];
+// MM-R51 the arc is built from short straight static bars; one bar spans this many degrees.
+export const RAIL_SEGMENT_DEG = 6;
 export const BUMPERS = [
   { kind: 'mango', center: [296, 582], radius: 56, restitution: 1.1 },
   { kind: 'coconut', center: [700, 582], radius: 56, restitution: 1.1 },
@@ -117,6 +160,7 @@ export const MARBLE_LAYOUT = {
   marble: { radius: MARBLE_RADIUS, restitution: 0.65, friction: 0, frictionAir: 0.001, frictionStatic: 0 },
   pegs: { positions: PEG_POSITIONS, radius: 12, wallMargin: MARBLE_RADIUS * 2, restitution: 0.8 },
   bumpers: BUMPERS,
+  rails: { list: RAILS, segmentDeg: RAIL_SEGMENT_DEG, restitution: 0.8, hitDebounceFrames: 8 },
   lane: LANE_CENTRELINE,
   launch: { mouth: GATE_MOUTH, ...LAUNCH_RANGE },
   simulation: { timestepMs: 1000 / 60, maxSteps: 360, maxTries: 200, gravity: 1.4, stallSpeed: 0.15, stallSteps: 60,

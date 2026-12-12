@@ -1,7 +1,7 @@
 // MM-R30 marble art published under public/marble (copied from docs/design/marble-machine/v1, owner decisions D1/D2).
 export const MARBLE_ASSETS = {
   frame: 'frame.png', backdrop: 'backdrop.png', push: 'push.png', pushPressed: 'push-pressed.png',
-  peg: 'peg.png', pegLit: 'peg-lit.png',
+  peg: 'peg.png', pegLit: 'peg-lit.png', rail: 'rail.png',
   bumperMango: 'bumper-mango.png', bumperMangoHit: 'bumper-mango-hit.png',
   bumperCoconut: 'bumper-coconut.png', bumperCoconutHit: 'bumper-coconut-hit.png',
   capsule: 'capsule.png', marble: 'marble.png', star: 'star.png',

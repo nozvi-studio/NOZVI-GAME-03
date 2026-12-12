@@ -28,7 +28,7 @@ const Matter = MatterModule as Pick<typeof import('matter'), 'Bodies' | 'Body' |
 export type PrizeSlot = 0 | 1 | 2 | 3 | 4;
 type Point = { x: number; y: number };
 // Bumper ids are indices into MARBLE_LAYOUT.bumpers, shared with replay renderers.
-export type Hit = { frame: number; kind: 'peg' | 'bumper' | 'wall'; id: number };
+export type Hit = { frame: number; kind: 'peg' | 'bumper' | 'rail' | 'wall'; id: number };
 export interface ShotResult {
   ok: boolean;
   frames: Point[];
@@ -97,6 +97,22 @@ function buildWorld() {
     add(Matter.Bodies.circle(x, y, layout.pegs.radius,
       { isStatic: true, restitution: layout.pegs.restitution }), 'peg', index);
   }
+  // MM-R51 each rail arc is a chain of short static bars with a round cap at both ends; the hit id is the rail index.
+  for (const [index, rail] of layout.rails.list.entries()) {
+    const steps = Math.max(1, Math.ceil((rail.endDeg - rail.startDeg) / layout.rails.segmentDeg));
+    const at = (i: number): LayoutPoint => {
+      const a = (rail.startDeg + (rail.endDeg - rail.startDeg) * i / steps) * Math.PI / 180;
+      return [rail.center[0] + rail.radius * Math.cos(a), rail.center[1] + rail.radius * Math.sin(a)];
+    };
+    for (let i = 0; i < steps; i++) {
+      const a = at(i), b = at(i + 1);
+      add(Matter.Bodies.rectangle((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.5, rail.thickness,
+        { isStatic: true, angle: Math.atan2(b[1] - a[1], b[0] - a[0]), restitution: layout.rails.restitution }), 'rail', index);
+    }
+    for (const end of [at(0), at(steps)]) {
+      add(Matter.Bodies.circle(end[0], end[1], rail.thickness / 2, { isStatic: true, restitution: layout.rails.restitution }), 'rail', index);
+    }
+  }
   // MEC-010: index static AABBs once; each step only scans intersecting horizontal bands.
   const bands = new Map<number, MatterJS.BodyType[]>();
   const order = new Map(bodies.map((body, index) => [body, index]));
@@ -125,12 +141,20 @@ function runTrial(engine: PhysicsEngine, world: ReturnType<typeof buildWorld>, r
   Matter.Body.setVelocity(marble, { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed });
   const frames: Point[] = [{ x: marble.position.x, y: marble.position.y }];
   const hits: Hit[] = [];
+  const lastRailFrame = new Map<number, number>();
   let frame = 0, stalled = 0, landedSlot: number | null = null;
   const onCollision = (event: CollisionEvent) => {
     for (const pair of event.pairs) {
       const other = pair.bodyA === marble ? pair.bodyB : pair.bodyB === marble ? pair.bodyA : null;
       const obstacle = other && world.obstacles.get(other);
-      if (obstacle) hits.push({ frame, ...obstacle });
+      if (!obstacle) continue;
+      // MM-R51 a rail is many bars: report one hit per rail until the marble has been clear of it for the debounce window.
+      if (obstacle.kind === 'rail') {
+        const last = lastRailFrame.get(obstacle.id);
+        lastRailFrame.set(obstacle.id, frame);
+        if (last !== undefined && frame - last <= layout.rails.hitDebounceFrames) continue;
+      }
+      hits.push({ frame, ...obstacle });
     }
   };
   // MEC-010: one dynamic body, static cabinet. Cull exact integrated AABBs before

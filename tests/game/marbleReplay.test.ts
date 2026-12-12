@@ -213,6 +213,22 @@ describe('MM-R42 hitContactPoint', () => {
     const b = hitContactPoint({ frame: 0, kind: 'bumper', id: 0 }, [{ x: 300, y: 200 }], bodies)!;
     expect(b.x).toBeCloseTo(300); expect(b.y).toBeCloseTo(244);
   });
+  it('MM-R51 a rail hit is on the bar surface of the arc point nearest the marble', () => {
+    const rail = { center: [500, 700] as const, radius: 100, startDeg: -126, endDeg: -54, thickness: 28 };
+    const b = { ...bodies, rails: [rail] };
+    // Marble straight above the apex: contact at the top surface of the bar (centreline y = 600, half thickness 14).
+    const top = hitContactPoint({ frame: 0, kind: 'rail', id: 0 }, [{ x: 500, y: 560 }], b)!;
+    expect(top.x).toBeCloseTo(500); expect(top.y).toBeCloseTo(600 - 14);
+    // Marble far to the right of the arc clamps to the end point at -54 degrees.
+    const end = hitContactPoint({ frame: 0, kind: 'rail', id: 0 }, [{ x: 900, y: 700 + 100 * Math.sin(-54 * Math.PI / 180) }], b)!;
+    expect(end.x).toBeGreaterThan(500 + 100 * Math.cos(54 * Math.PI / 180));
+    expect(hitContactPoint({ frame: 0, kind: 'rail', id: 3 }, [{ x: 0, y: 0 }], b)).toBeNull();
+    expect(hitContactPoint({ frame: 0, kind: 'rail', id: 0 }, [{ x: 0, y: 0 }], bodies)).toBeNull();
+  });
+  it('MM-R51 hitsBetween keeps rail hits and still drops walls', () => {
+    const railHits: Hit[] = [{ frame: 1, kind: 'rail', id: 0 }, { frame: 1, kind: 'wall', id: 99 }];
+    expect(hitsBetween(plan, railHits, 0, boardStart + 10, timing)).toEqual([railHits[0]]);
+  });
   it('MM-R42 walls, unknown ids and missing frames give null', () => {
     expect(hitContactPoint({ frame: 0, kind: 'wall', id: 0 }, [{ x: 0, y: 0 }], bodies)).toBeNull();
     expect(hitContactPoint({ frame: 0, kind: 'peg', id: 9 }, [{ x: 0, y: 0 }], bodies)).toBeNull();
