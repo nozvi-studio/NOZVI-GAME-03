@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Console } from 'node:console';
 import { simulateShot, type PrizeSlot } from '../../src/game/marble/marbleSim';
-import { BOARD_CENTER_X, LAUNCH_RANGE, MARBLE_LAYOUT, RAILS, type LayoutPoint } from '../../src/game/marble/marbleLayout';
+import { LAUNCH_TABLE } from '../../src/game/marble/launchTable';
+import { BOARD_CENTER_X, LAUNCH_RANGE, MARBLE_LAYOUT, RAILS, railOverlapsArt, type LayoutPoint } from '../../src/game/marble/marbleLayout';
 
 const DEFAULT_SEEDS_PER_SLOT = 200;
 // Full measurement: $env:MARBLE_SIM_SEEDS=1000; npx vitest run ...
@@ -126,6 +127,52 @@ describe('MEC-010 headless passive marble spike', () => {
     expect(railHits).toBeGreaterThan(0);
     expect(zeroContactOuter).toBe(0); // no outer-pocket shot with zero peg / rail / bumper contacts
   }, MEASUREMENT_TIMEOUT_MS);
+
+  // MM-R51 no marble tunnels through a rail: over every launch-table seed and plain seeds per slot, the marble centre never
+  // changes side of a rail arc (inside its angular range) between consecutive frames.
+  const RAIL_SEEDS_PLAIN = 200;
+  let minDepth = Infinity;
+  const railCrossings = (frames: readonly { x: number; y: number }[]): string[] => {
+    const found: string[] = [];
+    for (const [index, rail] of RAILS.entries()) {
+      const lo = Math.min(rail.startDeg, rail.endDeg), hi = Math.max(rail.startDeg, rail.endDeg);
+      const probe = (p: { x: number; y: number }) => {
+        const deg = Math.atan2(p.y - rail.center[1], p.x - rail.center[0]) * 180 / Math.PI;
+        return { inRange: deg >= lo && deg <= hi, d: Math.hypot(p.x - rail.center[0], p.y - rail.center[1]) - rail.radius };
+      };
+      let prev = probe(frames[0]);
+      for (let f = 1; f < frames.length; f++) {
+        const cur = probe(frames[f]);
+        if (cur.inRange) minDepth = Math.min(minDepth, Math.abs(cur.d)); if (cur.inRange && Math.abs(cur.d) < rail.thickness / 2) found.push(`rail ${index} frame ${f} centre inside the bar (d=${cur.d.toFixed(1)})`);
+        if (prev.inRange && cur.inRange && Math.sign(prev.d) !== Math.sign(cur.d)) found.push(`rail ${index} frame ${f} crossed (${prev.d.toFixed(1)} -> ${cur.d.toFixed(1)})`);
+        prev = cur;
+      }
+    }
+    return found;
+  };
+  it('MM-R51 the marble never passes through a rail (launch-table seeds and plain seeds)', () => {
+    const problems: string[] = [];
+    let shots = 0, overlaps = 0;
+    for (let slot = 0; slot < 5; slot++) {
+      for (const seed of LAUNCH_TABLE[slot]) {
+        shots++;
+        const shot = simulateShot(slot as PrizeSlot, seed);
+        if (railOverlapsArt(shot.frames)) overlaps++;
+        for (const p of railCrossings(shot.frames)) problems.push(`table slot ${slot} seed ${seed}: ${p}`);
+      }
+      for (let seed = 0; seed < RAIL_SEEDS_PLAIN; seed++) {
+        shots++;
+        const shot = simulateShot(slot as PrizeSlot, seed);
+        if (railOverlapsArt(shot.frames)) overlaps++;
+        for (const p of railCrossings(shot.frames)) problems.push(`plain slot ${slot} seed ${seed}: ${p}`);
+      }
+    }
+    statsConsole.log(`MM-R51 rail crossings: ${problems.length} problems over ${shots} shots, drawn-rail overlaps ${overlaps}, min centre-to-centreline ${minDepth.toFixed(1)}`);
+    // Matter's soft contacts still let the centre sink into the physics bar (logged above, never past the centreline), so the
+    // hard assertion is the side change; the swept guard in marbleSim.ts and the 1.5x bar keep that at zero.
+    expect(problems.filter(p => p.includes('crossed'))).toEqual([]);
+    expect(overlaps, 'accepted shots that bury the marble in the drawn rail').toBe(0);
+  }, MEASUREMENT_TIMEOUT_MS * 3);
 
   it('MM-R51 rail hit ids are indices into RAILS', () => {
     for (let seed = 0; seed < 60; seed++) {

@@ -15,7 +15,8 @@ describe.skipIf(!process.env.MARBLE_TABLE_WRITE)('MM-R47 launch table generator'
     // One single-trial sim per candidate seed; bucket by where it landed.
     for (let seed = 1; rows.some(r => r.length < SIZE); seed++) {
       scanned = seed;
-      const landed = simulateShot(0 as PrizeSlot, seed, { maxTries: 1 }).landedSlot;
+      const shot = simulateShot(0 as PrizeSlot, seed, { maxTries: 1 });
+      const landed = shot.railClean !== false ? shot.landedSlot : null; // MM-R51 rail-art overlap counts as a miss
       if (landed !== null && landed >= 0 && landed < SLOTS && rows[landed].length < SIZE) rows[landed].push(seed);
     }
     const fmt = (row: number[]) => {

@@ -1,4 +1,4 @@
-import { MARBLE_LAYOUT, type LayoutPoint } from './marbleLayout';
+import { MARBLE_LAYOUT, railOverlapsArt, type LayoutPoint } from './marbleLayout';
 export { MARBLE_LAYOUT } from './marbleLayout';
 
 // CustomMain exports only Matter's CommonJS physics modules, without Phaser/DOM boot.
@@ -34,6 +34,7 @@ export interface ShotResult {
   frames: Point[];
   hits: Hit[];
   landedSlot: number | null;
+  railClean?: boolean;
   tries: number;
 }
 export interface ShotOptions { maxTries?: number; maxSteps?: number }
@@ -132,6 +133,26 @@ function buildWorld() {
 // Trials clear engine pairs and static contact counters before returning.
 let staticWorld: ReturnType<typeof buildWorld> | undefined;
 
+// MM-R51 swept guard (defence in depth behind the 1.5x physics bar): a step that moves the marble centre to the other side of a
+// rail arc (inside the arc's angular range) is undone and the velocity component into the rail is reflected, so a soft contact
+// can never let the marble pass through a rail.
+const railProbe = (rail: (typeof MARBLE_LAYOUT.rails.list)[number], p: Point) => {
+  const dx = p.x - rail.center[0], dy = p.y - rail.center[1];
+  const deg = Math.atan2(dy, dx) * 180 / Math.PI, r = Math.hypot(dx, dy) || 1;
+  return { inRange: deg >= rail.startDeg && deg <= rail.endDeg, d: r - rail.radius, nx: dx / r, ny: dy / r };
+};
+function holdRails(marble: MatterJS.BodyType, prev: Point): void {
+  for (const rail of MARBLE_LAYOUT.rails.list) {
+    const before = railProbe(rail, prev), now = railProbe(rail, marble.position);
+    if (!before.inRange || !now.inRange || Math.sign(before.d) === Math.sign(now.d)) continue;
+    const side = Math.sign(before.d) || 1;
+    Matter.Body.setPosition(marble, { x: prev.x, y: prev.y });
+    const vn = (marble.velocity.x * before.nx + marble.velocity.y * before.ny) * side;
+    const k = vn < 0 ? (1 + MARBLE_LAYOUT.rails.restitution) * vn * side : 0;
+    Matter.Body.setVelocity(marble, { x: marble.velocity.x - k * before.nx, y: marble.velocity.y - k * before.ny });
+  }
+}
+
 function runTrial(engine: PhysicsEngine, world: ReturnType<typeof buildWorld>, random: () => number, maxSteps: number): Omit<ShotResult, 'ok' | 'tries'> {
   const layout = MARBLE_LAYOUT;
   const marble = Matter.Bodies.circle(...layout.launch.mouth, layout.marble.radius, layout.marble);
@@ -183,6 +204,7 @@ function runTrial(engine: PhysicsEngine, world: ReturnType<typeof buildWorld>, r
   // Only gravity and collisions act after the one initial velocity assignment.
   for (frame = 1; frame < maxSteps; frame++) {
     Matter.Engine.update(engine, layout.simulation.timestepMs);
+    holdRails(marble, frames[frames.length - 1]);
     // Static bodies are outside the integration composite, so reset their contact counters here.
     for (const body of candidates) if (body.isStatic) body.totalContacts = 0;
     const { x, y } = marble.position;
@@ -221,7 +243,9 @@ export function simulateShot(targetSlot: PrizeSlot, seed: number, opts: ShotOpti
   let result: ShotResult;
   for (let tries = 1; ; tries++) {
     const trial = runTrial(engine, world, random, maxSteps);
-    result = { ...trial, tries, ok: trial.landedSlot === targetSlot };
+    // MM-R51 a trial that buries the marble in the drawn rail art is a miss.
+    const railClean = !railOverlapsArt(trial.frames);
+    result = { ...trial, tries, railClean, ok: trial.landedSlot === targetSlot && railClean };
     if (result.ok || tries === maxTries) {
       Matter.Composite.clear(engine.world, false);
       return result;
