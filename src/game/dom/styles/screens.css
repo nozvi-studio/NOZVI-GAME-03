@@ -270,6 +270,24 @@
   position: relative;
 }
 
+/* MEC-009-R6 keep the count attached to the unlocked Marble entry. */
+.d4-home-marble-btn { position: relative; }
+.d4-home-marble-badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 22px;
+  padding: 2px 4px;
+  border: 2px solid var(--d4-card);
+  border-radius: var(--radius-pill);
+  background: var(--d4-sky-face);
+  color: var(--d4-card);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.d4-home-marble-badge[hidden] { display: none; }
+
 .d4-dot {
   position: absolute;
   top: 4px;
@@ -490,6 +508,9 @@
   gap: var(--sp-2);
   width: 100%;
 }
+
+.d4-results-marble-icon { width: 18px; height: 18px; object-fit: contain; }
+.d4-results-marble-btn { width: 100%; }
 
 .d4-results-tip {
   margin: 0;

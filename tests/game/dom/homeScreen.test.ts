@@ -9,7 +9,7 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 
-function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoints?: number[]; coins?: number } = {}) {
+function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoints?: number[]; coins?: number; marbleUnlocked?: boolean; marbles?: number } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
@@ -19,6 +19,8 @@ function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoi
     const orig = session.homeModel.bind(session);
     session.homeModel = () => ({ ...orig(), checkpoints: opts.checkpoints!, defaultStart: Math.max(...opts.checkpoints!) });
   }
+  const home = session.homeModel.bind(session);
+  session.homeModel = () => ({ ...home(), marbleUnlocked: opts.marbleUnlocked ?? false, marbles: opts.marbles ?? 0 });
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const startRun = vi.fn();
   const goCharacters = vi.fn();
@@ -46,13 +48,13 @@ function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoi
 describe('D4-P3-R2 Simplified Home DOM screen', () => {
   afterEach(() => setActiveSkin('snake'));
 
-  it('MM-R30 debug Home exposes the Marble button and navigates with tap feedback', () => {
+  it('MEC-009-R6 debug Home exposes the Marble button and navigates with tap feedback', () => {
     const { root, goMarble, synth, cleanup } = mountHome({ debug: true });
     try {
       const button = root.querySelector<HTMLButtonElement>('[data-qa="home-marble"]');
       expect(button).not.toBeNull();
-      expect(button?.getAttribute('aria-label')).toBe(t('home.marble'));
-      button!.click();
+      expect(button?.getAttribute('aria-label')).toBe('Marble machine, 0 marbles');
+      button!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       expect(synth.play).toHaveBeenCalledWith('uiTap');
       expect(goMarble).toHaveBeenCalledTimes(1);
     } finally {
@@ -61,7 +63,7 @@ describe('D4-P3-R2 Simplified Home DOM screen', () => {
     }
   });
 
-  it('MM-R30 Home hides the Marble button outside debug mode', () => {
+  it('MEC-009-R6 Home hides the Marble button outside debug mode', () => {
     const { root, cleanup } = mountHome({ debug: false });
     try {
       expect(root.querySelector('[data-qa="home-marble"]')).toBeNull();
@@ -120,3 +122,21 @@ describe('D4-P3-R2 Simplified Home DOM screen', () => {
     root.remove();
   });
 });
+
+
+it.each([[0, '0', true], [12, '12', false], [99, '99', false], [100, '99+', false]] as const)(
+  'MEC-009-R6 unlocked Home count %i has badge %s with hidden=%s and opens Marble', (marbles, text, hidden) => {
+    const { root, goMarble, synth, cleanup } = mountHome({ marbleUnlocked: true, marbles });
+    try {
+      const button = root.querySelector<HTMLButtonElement>('[data-qa="home-marble"]')!;
+      expect(button).not.toBeNull();
+      expect(button.getAttribute('aria-label')).toBe(`Marble machine, ${marbles} marbles`);
+      const badge = button.querySelector<HTMLElement>('[data-qa="home-marble-badge"]')!;
+      expect(badge.textContent).toBe(text);
+      expect(badge.hidden).toBe(hidden);
+      button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(goMarble).toHaveBeenCalledTimes(1);
+      expect(synth.play).toHaveBeenCalledWith('uiTap');
+    } finally { cleanup(); root.remove(); }
+  },
+);

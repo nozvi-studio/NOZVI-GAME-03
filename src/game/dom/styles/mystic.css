@@ -855,7 +855,13 @@ body.d4-mystic-band {
 }
 
 .d4-results.d4-mystic .d4-results-rows {
-  gap: 6px;
+  /* MEC-009-R7 room for payout, saved progression and the tip at 360x640. */
+  gap: 2px;
+}
+
+.d4-results.d4-mystic .d4-results-rows > .d4-chip {
+  min-height: 24px;
+  padding-block: 2px;
 }
 
 .d4-results.d4-mystic .d4-results-flag-orb {
@@ -898,7 +904,7 @@ body.d4-mystic-band {
 }
 
 .d4-results.d4-mystic .d4-results-footer {
-  gap: 10px;
+  gap: 6px;
 }
 
 .d4-results.d4-mystic .d4-home-play {

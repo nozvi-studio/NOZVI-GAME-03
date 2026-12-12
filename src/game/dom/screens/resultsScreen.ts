@@ -3,6 +3,7 @@ import { isRiggedSkin } from '../../art/snakeRigModel';
 import { biome } from '../../../core';
 import { activeSkin } from '../../art/skins';
 import { resultsView } from '../../flow/resultsView';
+import { marbleAsset } from '../../marble/marbleAssets';
 import { countUp, isReducedMotion, staggerEnter } from '../animate';
 import { systemClock } from '../clock';
 import { burstConfetti } from '../confetti';
@@ -19,8 +20,9 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   const { bridge, clock = systemClock } = ctx;
   const { session, synth, t, balance } = bridge;
   const summary = session.summary();
+  const home = session.homeModel();
   const maxBiomes = balance ? biome(balance, balance.level.maxLevel) : 6;
-  const v = summary ? resultsView(summary, session.homeModel().nextMilestone, maxBiomes) : null;
+  const v = summary ? resultsView(summary, home.nextMilestone, maxBiomes) : null;
   const confettiDisposers: (() => void)[] = [];
 
   const screen = el('div', 'd4-screen d4-results d4-backdrop-pattern');
@@ -98,10 +100,18 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
     stats.appendChild(col);
   }
 
-  // Rows: checkpoint (star icon, distinct from progress flag below), carried energy, next checkpoint bar, first-run tip
+  // Rows: marble payout, checkpoint, carried energy, next checkpoint bar, first-run tip
   const rows = el('div', 'd4-results-rows');
+  let marbleText: HTMLElement | null = null;
   for (const r of v?.rows ?? []) {
-    if (r.kind === 'checkpoint') {
+    // MEC-009-R7 reuse the cabinet marble art and Results odometer clock.
+    if (r.kind === 'marbles') {
+      const chip = el('div', 'd4-chip d4-chip--sky', { 'data-qa': 'results-marbles' });
+      const marble = el('img', 'd4-results-marble-icon', { src: marbleAsset('marble'), alt: '', 'aria-hidden': 'true' });
+      marbleText = el('span');
+      chip.append(marble, marbleText);
+      rows.appendChild(chip);
+    } else if (r.kind === 'checkpoint') {
       const cp = el('div', 'd4-chip d4-chip--gold', { 'data-qa': 'results-checkpoint' });
       cp.innerHTML = icon('star', { size: 15 });
       const cpTxt = el('span');
@@ -170,7 +180,20 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
     skillsBtn.classList.add('d4-results-skills-orb');
     subRow.appendChild(skillsBtn);
   }
-  footer.append(againBtn, subRow);
+  footer.appendChild(againBtn);
+  // MEC-009-R8 the unlocked machine remains available after every run end.
+  if (home.marbleUnlocked) {
+    const marbleBtn = el('button', 'd4-btn d4-btn--neutral d4-results-marble-btn', {
+      type: 'button', 'data-qa': 'results-marble',
+    });
+    marbleBtn.textContent = t('results.marbleBtn', { n: summary?.marblesTotal ?? home.marbles });
+    marbleBtn.addEventListener('click', () => {
+      synth.play('uiTap');
+      bridge.goMarble();
+    });
+    footer.appendChild(marbleBtn);
+  }
+  footer.appendChild(subRow);
 
   screen.append(navBar, top, stats, rows, footer);
   const disposeBackdrop = mountMysticBackdrop(screen);
@@ -184,6 +207,10 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   const targetScore = v?.score ?? 0;
   let confettiTimer: number | null = null;
   const cancelCount = countUp(scoreEl, 0, targetScore, MOTION.countUpMs, clock);
+  const cancelMarbles = marbleText ? countUp(
+    marbleText, 0, summary!.marblesEarned, balance?.ui.marble.payoutCountMs ?? MOTION.countUpMs,
+    clock, n => t('results.marbles', { n }),
+  ) : () => {};
   if (isGold) {
     const fireGold = (): void => {
       synth.play('unlock');
@@ -208,6 +235,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   return () => {
     cancelStagger();
     cancelCount();
+    cancelMarbles();
     if (confettiTimer !== null) clock.clearTimeout(confettiTimer);
     document.removeEventListener('keydown', onKeyDown);
     if (hero) {
