@@ -341,7 +341,8 @@
 @keyframes mm-egg-hot { 0%, 100% { transform: translate(-2%, 0) scale(1.1); } 50% { transform: translate(2%, 1%) scale(1.14); } }
 .mm-reveal-egg-btn.is-hot::before { inset: -30%; opacity: 1; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
 .mm-reveal-egg-btn.is-hot .mm-reveal-egg { filter: brightness(2.4) saturate(.2) drop-shadow(0 0 14px #fff); } /* static, not animated */
-.mm-reveal-hero.is-silhouette .mm-reveal-portrait { filter: brightness(0); } /* MM-R60 dark silhouette until the colour burst (static filter) */
+.mm-reveal-hero.is-silhouette .mm-reveal-portrait { filter: brightness(0) drop-shadow(0 0 3px rgba(255, 255, 255, .95)); animation: mm-portrait-sil 200ms ease-out; } /* MM-R60 solid dark silhouette with a thin light rim so its outline reads over the burst (static filter); it pops in fully opaque, never grey */
+@keyframes mm-portrait-sil { from { transform: scale(.7); } to { transform: scale(1); } }
 .mm-reveal-hero.is-silhouette > :not(.mm-reveal-portrait) { visibility: hidden; }
 .mm-reveal-hero.is-silhouette::before { display: none; }
 .mm-reveal-hero.is-burst .mm-reveal-portrait { animation: mm-portrait-bounce 520ms ease-out; } /* MM-R60 colour burst bounce */

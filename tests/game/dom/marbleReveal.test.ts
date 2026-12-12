@@ -532,6 +532,17 @@ describe('MM-R58..R61 egg wow', () => {
     expect(q('marble-reveal-egg-top')).toBeNull();
     expect(host.querySelector('.is-silhouette')).toBeNull();
   });
+  it('MM-R60 during the silhouette only the skin portrait is dark: flash, boom sprite, egg halves and fx are outside the hero and no other rule uses brightness(0)', () => {
+    const { q, host, clock, tap } = open(skin);
+    for (let i = 0; i < TAPS; i++) { tap(); clock.advance(SHAKE); }
+    clock.advance(PRE);
+    const hero = q('marble-reveal-halo')!.parentElement!;
+    expect(hero.classList.contains('is-silhouette')).toBe(true);
+    for (const n of Array.from(host.querySelectorAll('[data-qa="marble-reveal-boom"], [data-qa^="marble-fx"], .mm-reveal-egg-half'))) expect(hero.contains(n), n.outerHTML.slice(0, 60)).toBe(false);
+    const css = readFileSync('src/game/dom/styles/marble.css', 'utf8');
+    for (const m of css.matchAll(/([^{}]+)\{[^{}]*brightness\(0\)/g)) expect(m[1]!.trim(), m[1]).toMatch(/\.mm-reveal-portrait$/);
+    expect(css).toMatch(/\.mm-reveal-hero\.is-silhouette\s+\.mm-reveal-portrait\s*\{[^}]*drop-shadow/);
+  });
   it('MM-R60 the RARE ribbon sits above the card top edge (slot geometry) and every reveal keyframes block avoids filter', () => {
     const css = readFileSync('src/game/dom/styles/marble.css', 'utf8');
     const rule = /\.mm-fx-ribbon\s*\{[^}]*\}/.exec(css)![0];
