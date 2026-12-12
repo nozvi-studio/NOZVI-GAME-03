@@ -32,3 +32,15 @@ All sprites are RGBA PNGs with transparent backgrounds (corners alpha `0`), cent
 
 - `rail-A.png` (`360x120`) — **Chrome & Gold Cap Rail**: Smooth curved chrome bar with thick steel-navy outline and glossy golden-yellow rounded end caps.
 - `rail-B.png` (`360x120`) — **Beveled Chrome & Blue Cap Rail**: Curved beveled chrome rail with golden collar rings and glossy sky-blue riveted end caps matching the cabinet panels.
+
+## Mystery Egg Reveal VFX & 3-Stage Cracks (`egg-A3` Pack)
+
+All reveal sprites match the owner-approved `egg-A2-*` style (RGBA, transparent background, corners alpha `0`, zero edge clipping). All three crack stages stack pixel-perfect over `egg-A2-whole.png` (`512x640`) and follow the exact zigzag break line of `egg-A2-top.png` / `egg-A2-bottom.png`.
+
+- `egg-A3-crack1.png` (`512x640`) — Tap 1: short thin hairline crack on the gold dome with a faint warm inner glow.
+- `egg-A3-crack2.png` (`512x640`) — Tap 2: full zigzag crack across the gold top with brighter leaking golden light, 3 small 4-point sparkles, and warm light motes.
+- `egg-A3-crack3.png` (`512x640`) — Tap 3: spiderwebbing cracks around the break line, 5 lifting glossy shell chips, and strong golden-white light rays bursting out.
+- `boom-burst.png` (`512x512`) — Cartoon explosion flash with pure white core, golden starburst rays, chunky 4-point sparkles, and 5-point star confetti.
+- `twinkle-1.png` (`128x128`) — Halo sparkle variant 1: thin, elongated 4-point gold-white cartoon sparkle with soft glow.
+- `twinkle-2.png` (`128x128`) — Halo sparkle variant 2: plump, round, soft-tipped 4-point gold-white cartoon sparkle with soft glow.
+- `egg-A3-sheet.png` (`2548x612`) — Dark-background contact sheet previewing `egg-A2-whole`, `crack1–3`, `boom-burst`, and `twinkle-1/2`.

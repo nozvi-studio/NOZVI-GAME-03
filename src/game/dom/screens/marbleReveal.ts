@@ -1,4 +1,4 @@
-// MM-R40 / MM-R41 Mystery reveal: frosted modal, egg wobble, crack and split (MM-R52), then the skin or duplicate card. No Phaser.
+// MM-R40 / MM-R41 Mystery reveal: frosted modal, tap-to-open egg (MM-R55), BOOM and split (MM-R52), twinkling halo (MM-R56), then the skin or duplicate card. No Phaser.
 import type { SkinId } from '../../art/skins';
 import type { WonRarity } from '../../../meta';
 import { marbleAsset } from '../../marble/marbleAssets';
@@ -13,12 +13,15 @@ export type RevealCard =
   | { kind: 'skin'; skinId: SkinId; rarity: WonRarity }
   | { kind: 'duplicate'; skinId: SkinId | null; rarity: WonRarity; amount: number };
 export interface RevealOpts {
-  host: HTMLElement; card: RevealCard; reduced: boolean; clock: MotionClock; t: UiBridge['t']; wobbleMs: number; splitMs: number; haloSpinMs: number;
+  host: HTMLElement; card: RevealCard; reduced: boolean; clock: MotionClock; t: UiBridge['t']; splitMs: number; haloSpinMs: number;
+  eggTapShakeMs: number; boomMs: number; eggIdleBobMs: number; haloTwinkleMs: number; eggTaps: number;
   onPop(): void; onEquip(): void; onClose(): void;
 }
 export interface RevealHandle { snapOpen(): void; dispose(): void }
 
-const CRACK_AT = 2 / 3; // MM-R52 the cracked frame shows for the last third of the wobble
+const CRACK_FRAMES = ['eggCrack1', 'eggCrack2', 'eggCrack3'] as const; // MM-R55 one frame per tap (the last one repeats if eggTaps is larger)
+const TWINKLE_ANGLES = [-62, 58, 148, 236] as const; // MM-R56 fixed spots on the halo ring (degrees), 4 sprites alternating twinkle-1 / twinkle-2
+const TWINKLE_STAGGER = 0.37; // MM-R56 each sprite flickers out of step with the last (fraction of haloTwinkleMs)
 
 export function openReveal(o: RevealOpts): RevealHandle {
   const { card, t } = o;
@@ -31,20 +34,33 @@ export function openReveal(o: RevealOpts): RevealHandle {
   overlay.tabIndex = -1;
   const part = (cls: string, asset: 'eggWhole' | 'eggTop' | 'eggBottom', qa: string): HTMLImageElement =>
     el('img', cls, { src: marbleAsset(asset), alt: '', draggable: 'false', 'data-qa': qa });
-  const stage = el('div', 'mm-reveal-egg-stage', { 'aria-hidden': 'true' });
+  const stage = el('div', 'mm-reveal-egg-stage');
   const egg = part('mm-reveal-egg', 'eggWhole', 'marble-reveal-egg');
-  stage.appendChild(egg);
+  const eggBtn = el('button', 'mm-reveal-egg-btn', { type: 'button', 'aria-label': t('marble.reveal.tapHint'), 'data-qa': 'marble-reveal-egg-btn' }); // MM-R55 the egg is the tap target (pointer, Enter, Space)
+  eggBtn.appendChild(egg);
+  stage.appendChild(eggBtn);
+  const hint = el('p', 'mm-reveal-hint', { 'data-qa': 'marble-reveal-hint' });
+  hint.textContent = t('marble.reveal.tapHint');
   const sparkle = el('img', 'mm-reveal-sparkle', { src: marbleAsset('sparkle'), alt: '', draggable: 'false', 'aria-hidden': 'true' });
   sparkle.hidden = true;
   const box = el('div', `mm-reveal-card is-${card.rarity}`, { 'data-qa': 'marble-reveal-card' });
   box.hidden = true;
   let hero: HTMLElement | null = null;
   if (card.skinId) { // MM-R52 the skin is the hero where the egg was: a slowly spinning halo behind a large portrait, above the card
-    hero = el('div', 'mm-reveal-hero');
+    const heroEl = el('div', 'mm-reveal-hero'); hero = heroEl;
     hero.hidden = true;
-    const halo = el('img', 'mm-reveal-halo', { src: marbleAsset('halo'), alt: '', draggable: 'false', 'aria-hidden': 'true', 'data-qa': 'marble-reveal-halo' });
+    const halo = el('img', `mm-reveal-halo${o.reduced ? '' : ' is-spin is-twinkle'}`, { src: marbleAsset('halo'), alt: '', draggable: 'false', 'aria-hidden': 'true', 'data-qa': 'marble-reveal-halo' });
     halo.style.setProperty('--mm-halo-ms', `${o.haloSpinMs}ms`);
-    hero.append(halo, el('img', 'mm-reveal-portrait', { src: skinPortraitUrl(card.skinId), alt: '', 'data-qa': 'marble-reveal-portrait' }));
+    halo.style.setProperty('--mm-twinkle-ms', `${o.haloTwinkleMs}ms`);
+    hero.appendChild(halo);
+    hero.append(el('img', 'mm-reveal-portrait', { src: skinPortraitUrl(card.skinId), alt: '', 'data-qa': 'marble-reveal-portrait' }));
+    if (!o.reduced) TWINKLE_ANGLES.forEach((angle, i) => { // MM-R56 flickering sprites at fixed angles on the halo (behind the skin, above the halo image)
+      const star = el('img', 'mm-reveal-twinkle', { src: marbleAsset(i % 2 === 0 ? 'twinkle1' : 'twinkle2'), alt: '', draggable: 'false', 'aria-hidden': 'true' });
+      star.style.setProperty('--mm-twinkle-angle', `${angle}deg`);
+      star.style.setProperty('--mm-twinkle-ms', `${o.haloTwinkleMs}ms`);
+      star.style.setProperty('--mm-twinkle-delay', `${Math.round(o.haloTwinkleMs * TWINKLE_STAGGER * i)}ms`);
+      heroEl.insertBefore(star, halo);
+    });
   }
   const name = el('h2', 'mm-reveal-name', { 'data-qa': 'marble-reveal-name' });
   name.textContent = card.skinId ? t(`skin.${card.skinId}.name`) : t('marble.reveal.allOwned', { rarity: t(`rarity.${card.rarity}`) });
@@ -79,18 +95,24 @@ export function openReveal(o: RevealOpts): RevealHandle {
   const spot = el('div', 'mm-reveal-spot'); // MM-R52 egg and skin share one grid cell: the skin pops where the egg was, removing the halves reflows nothing
   spot.append(stage);
   if (hero) spot.appendChild(hero);
+  if (!o.reduced) spot.appendChild(hint);
   overlay.append(spot, sparkle, box);
   o.host.appendChild(overlay);
 
-  let crackTimer: number | null = null;
-  let popTimer: number | null = null;
+  let shakeTimer: number | null = null;
+  let boomTimer: number | null = null;
   let removeTimer: number | null = null;
   let closed = false;
+  let taps = 0; // MM-R55 taps started so far (each plays one shake)
+  let queued = 0; // taps made during a shake, played one after another
+  let shaking = false;
+  let booming = false;
   const clearTimers = (): void => {
-    for (const id of [crackTimer, popTimer, removeTimer]) if (id !== null) o.clock.clearTimeout(id);
-    crackTimer = popTimer = removeTimer = null;
+    for (const id of [shakeTimer, boomTimer, removeTimer]) if (id !== null) o.clock.clearTimeout(id);
+    shakeTimer = boomTimer = removeTimer = null;
   };
   const removeEgg = (): void => { stage.replaceChildren(); };
+  const removeCues = (): void => { hint.remove(); spot.querySelector('.mm-reveal-boom')?.remove(); };
   const showCard = (): void => {
     sparkle.hidden = false;
     if (hero) hero.hidden = false;
@@ -106,7 +128,40 @@ export function openReveal(o: RevealOpts): RevealHandle {
     showCard();
     removeTimer = o.clock.setTimeout(() => { removeTimer = null; removeEgg(); }, o.splitMs);
   };
-  const showOpen = (): void => { clearTimers(); removeEgg(); showCard(); };
+  // MM-R55 BOOM: a flash scales up and fades over boomMs, the halves fly apart, the fanfare plays.
+  const boom = (): void => {
+    booming = true;
+    hint.remove();
+    const flash = el('img', 'mm-reveal-boom', { src: marbleAsset('boom'), alt: '', draggable: 'false', 'aria-hidden': 'true', 'data-qa': 'marble-reveal-boom' });
+    flash.style.setProperty('--mm-boom-ms', `${o.boomMs}ms`);
+    spot.appendChild(flash);
+    boomTimer = o.clock.setTimeout(() => { boomTimer = null; flash.remove(); }, o.boomMs);
+    split();
+    o.onPop();
+  };
+  // MM-R55 one tap = one shake + the next crack frame; taps during a shake queue up to eggTaps in total.
+  const startShake = (): void => {
+    shaking = true;
+    taps += 1;
+    eggBtn.classList.remove('is-idle');
+    egg.src = marbleAsset(CRACK_FRAMES[Math.min(taps, CRACK_FRAMES.length) - 1] ?? 'eggCrack1');
+    egg.style.setProperty('--mm-shake-ms', `${o.eggTapShakeMs}ms`);
+    egg.classList.remove('is-shake');
+    void egg.offsetWidth; // restart the animation for back-to-back taps
+    egg.classList.add('is-shake');
+    shakeTimer = o.clock.setTimeout(() => {
+      shakeTimer = null; shaking = false;
+      if (taps >= o.eggTaps) boom();
+      else if (queued > 0) { queued -= 1; startShake(); }
+    }, o.eggTapShakeMs);
+  };
+  const onTap = (): void => {
+    if (closed || booming) return;
+    if (!shaking) startShake();
+    else if (taps + queued < o.eggTaps) queued += 1;
+  };
+  eggBtn.addEventListener('click', onTap);
+  const showOpen = (): void => { clearTimers(); removeEgg(); removeCues(); showCard(); };
   const dispose = (): void => {
     clearTimers();
     overlay.remove();
@@ -122,23 +177,21 @@ export function openReveal(o: RevealOpts): RevealHandle {
     if (e.key === 'Escape') { e.stopPropagation(); if (!box.hidden) close(); } // the pop and fanfare cannot be skipped by accident
     if (e.key === 'Tab') {
       e.preventDefault();
-      if (box.hidden || buttons.length === 0) { overlay.focus(); return; }
+      if (box.hidden || buttons.length === 0) { (box.hidden && eggBtn.isConnected ? eggBtn : overlay).focus(); return; } // MM-R55 the egg button is the only stop before the BOOM
       const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
       buttons[(i + 1) % buttons.length]?.focus();
     }
   });
   if (o.reduced) { showOpen(); o.onPop(); }
-  else {
-    egg.classList.add('is-wobble');
-    egg.style.setProperty('--mm-wobble-ms', `${o.wobbleMs}ms`);
-    overlay.focus();
-    crackTimer = o.clock.setTimeout(() => { crackTimer = null; egg.src = marbleAsset('eggCracked'); }, Math.floor(o.wobbleMs * CRACK_AT));
-    popTimer = o.clock.setTimeout(() => { popTimer = null; split(); o.onPop(); }, o.wobbleMs);
+  else { // MM-R55 the egg idles (bob + glow) and waits for taps; nothing auto-opens
+    eggBtn.classList.add('is-idle');
+    eggBtn.style.setProperty('--mm-bob-ms', `${o.eggIdleBobMs}ms`);
+    eggBtn.focus();
   }
   const snapOpen = (): void => {
     if (closed) return;
     if (box.hidden) showOpen();
-    else { clearTimers(); removeEgg(); }
+    else { clearTimers(); removeEgg(); removeCues(); }
   };
   return { snapOpen, dispose };
 }

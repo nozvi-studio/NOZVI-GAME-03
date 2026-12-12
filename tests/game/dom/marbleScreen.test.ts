@@ -70,6 +70,10 @@ function mount(opts: { marbles?: number; debug?: boolean } = {}) {
   return { root, session, synth, goHome, setSlot, play, clock, cleanup, balance };
 }
 const q = (r: HTMLElement, qa: string) => r.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
+// MM-R55 the Mystery egg opens on taps: each tap, then its shake; the third BOOMs into the card.
+const tapEggOpen = (r: HTMLElement, clock: FakeClock, b: { ui: { marble: { eggTapShakeMs: number; eggTaps: number } } }): void => {
+  for (let i = 0; i < b.ui.marble.eggTaps; i++) { q(r, 'marble-reveal-egg-btn')?.click(); clock.advance(b.ui.marble.eggTapShakeMs); }
+};
 const pct = (v: string | undefined) => Number.parseFloat(v ?? 'NaN');
 const reaction = (root: HTMLElement) => q(root, 'marble-mascot-slot')?.querySelector<HTMLElement>('[data-reaction]')?.dataset.reaction;
 
@@ -406,7 +410,7 @@ describe('MM-R3 art loading and result text', () => {
     q(root, 'marble-push')?.click();
     clock.advance(LAND_MS);
     expect(q(root, 'marble-result')?.textContent).toBe(''); // MM-R40 the status region does not spoil the reveal
-    clock.advance(balance.ui.marble.revealWobbleMs);
+    tapEggOpen(root, clock, balance);
     q(root, 'marble-reveal-nice')?.click();
     expect(q(root, 'marble-result')?.textContent).toContain(t('skin.ginger.name'));
     expect(q(root, 'marble-result')?.textContent).not.toContain('ginger');
@@ -868,7 +872,7 @@ describe('MM-R44 auto-fire', () => {
 describe('MM-R40 / MM-R41 reveal on the screen', () => {
   const skinReward = { kind: 'skin', skinId: 'ginger', rarity: 'common' };
   const dupReward = { kind: 'duplicate', rarity: 'common', amount: 25 };
-  const openCard = (ctx: ReturnType<typeof landWith>) => ctx.clock.advance(ctx.balance.ui.marble.revealWobbleMs);
+  const openCard = (ctx: ReturnType<typeof landWith>) => tapEggOpen(ctx.root, ctx.clock, ctx.balance);
   it('MM-R40 a skin landing opens the reveal, plays marbleSkin at the pop and blocks PUSH until closed', () => {
     const ctx = landWith(skinReward);
     expect(q(ctx.root, 'marble-reveal')).not.toBeNull();
@@ -939,7 +943,7 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     const ctx = landWith(skinReward);
     const [top, stage] = inertOf(ctx.root);
     expect(top?.inert).toBe(true); expect(stage?.inert).toBe(true);
-    ctx.clock.advance(ctx.balance.ui.marble.revealWobbleMs);
+    tapEggOpen(ctx.root, ctx.clock, ctx.balance);
     q(ctx.root, 'marble-reveal-nice')?.click();
     expect(top?.inert).toBe(false); expect(stage?.inert).toBe(false);
   });
@@ -949,15 +953,15 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     ctx.cleanup();
     expect(top?.inert).toBe(false); expect(stage?.inert).toBe(false);
   });
-  it('MM-R26 a hidden tab during the wobble: visible shows the card at once and no fanfare plays', () => {
+  it('MM-R26 a hidden tab while the egg waits for taps: visible shows the card at once and no fanfare plays', () => {
     const ctx = landWith(skinReward);
     setVisibility('hidden');
     setVisibility('visible');
     expect(q(ctx.root, 'marble-reveal-card')?.hidden).toBe(false);
-    ctx.clock.advance(ctx.balance.ui.marble.revealWobbleMs * 2);
+    ctx.clock.advance(5000);
     expect(ctx.synth.play).not.toHaveBeenCalledWith('marbleSkin');
   });
-  it('MM-R26 a Mystery that lands while the tab is hidden gets its normal wobble and pop when visible again', () => {
+  it('MM-R26 a Mystery that lands while the tab is hidden gets its normal tap-to-open and pop when visible again', () => {
     const ctx = mount({ marbles: 1 });
     const real = ctx.session.shoot.bind(ctx.session);
     vi.spyOn(ctx.session, 'shoot').mockImplementationOnce(() => { const r = real(); return r.ok ? { ...r, reward: skinReward } as typeof r : r; });
@@ -969,7 +973,9 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     expect(q(ctx.root, 'marble-reveal')).not.toBeNull();
     expect(q(ctx.root, 'marble-reveal-card')?.hidden).toBe(true);
     expect(ctx.synth.play).not.toHaveBeenCalledWith('marbleSkin');
-    ctx.clock.advance(ctx.balance.ui.marble.revealWobbleMs);
+    ctx.clock.advance(5000);
+    expect(q(ctx.root, 'marble-reveal-card')?.hidden).toBe(true); // MM-R55 it waits for the taps
+    tapEggOpen(ctx.root, ctx.clock, ctx.balance);
     expect(q(ctx.root, 'marble-reveal-card')?.hidden).toBe(false);
     expect(ctx.synth.play).toHaveBeenCalledWith('marbleSkin');
   });
@@ -980,7 +986,8 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
   });
   it('MM-R40 the mascot celebrates exactly once per reveal', () => {
     const ctx = landWith(skinReward);
-    ctx.clock.advance(ctx.balance.ui.marble.revealWobbleMs * 2);
+    tapEggOpen(ctx.root, ctx.clock, ctx.balance);
+    ctx.clock.advance(1000);
     q(ctx.root, 'marble-reveal-nice')?.click();
     expect(ctx.play.mock.calls.filter(c => c[0] === 'celebrate')).toHaveLength(1);
   });
@@ -995,7 +1002,11 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     for (let i = 0; i < 200 && !q(ctx.root, 'marble-result')?.textContent && !q(ctx.root, 'marble-reveal'); i++) ctx.clock.advance(16);
     const left = ctx.session.marbleModel().marbles;
     expect(q(ctx.root, 'marble-reveal')).not.toBeNull();
-    ctx.clock.advance(m.revealWobbleMs + (LAND_MS + m.autoFireGapMs) * 3);
+    ctx.clock.advance((LAND_MS + m.autoFireGapMs) * 3); // MM-R55 auto-fire stays stopped while the egg waits for taps
+    expect(ctx.session.marbleModel().marbles).toBe(left);
+    expect(q(ctx.root, 'marble-reveal-card')?.hidden).toBe(true);
+    tapEggOpen(ctx.root, ctx.clock, ctx.balance);
+    ctx.clock.advance((LAND_MS + m.autoFireGapMs) * 3);
     expect(ctx.session.marbleModel().marbles).toBe(left);
     q(ctx.root, 'marble-reveal-nice')?.click();
     ctx.clock.advance((LAND_MS + m.autoFireGapMs) * 3);
