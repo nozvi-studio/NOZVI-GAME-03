@@ -51,6 +51,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | P4A-SKINS-PLAN | `docs/superpowers/plans/2026-11-16-p4a-skins.md` | P4a skins (MEC-011) implementation plan: 8 tasks (rules, save v4 + session, 3 new skins, run colours, Characters view/layout, scene + Home entry, Rare effects, docs) | Approved |
 | TERRAIN-PLAN | `docs/superpowers/plans/2026-11-16-fixed-terrain.md` | Fixed terrain (MEC-019) implementation plan: 7 tasks, lead rulings FT-1..FT-8 (family key `fixedTerrain`, cause `terrain`) | Approved |
 | P3-UIFIX-PLANS | `docs/superpowers/plans/2026-11-07-p3-uifix-wave1.md`, `-wave2.md`, `-wave3.md` | UI fix plans: wave 1 occlusion + color, wave 2 layout, wave 3 polish + agy re-review | Draft |
+| SKINS-RESEARCH | `docs/design/skins-research.md` | Research: benchmark skin collections, 14 skin concepts (palettes, rarity, cost), 3 release batches, first Epics, engineering prerequisites, owner questions | Research (not approved) |
 | ART-001 | `docs/specs/art/ART-001-character-coordinate-system.md` | Character anchors, look rules, action list, asset folders and production routes (capy reference) | Draft |
 | ART-002 | `docs/specs/art/ART-002-capy-master-still.md` | Capy master still brief: spec files, Codex steps, acceptance checklist, motion test | Draft |
 | ART-003 | `docs/specs/art/ART-003-skin-production.md` | Skin production guide: steps from the capy template, acceptance checklist, refactor needed before the 2nd skin | Draft (not fully approved) |
