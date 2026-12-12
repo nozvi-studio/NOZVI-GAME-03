@@ -5,6 +5,10 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1.
 
+## 2026-12-12 — Marble S4b part A: star gate exit (MM-R50, lead)
+- Visual: headless Chrome at 540x960, staggered captures 450..850 ms after PUSH: the marble rides the lane on the star's right side and appears in the board left of the star (no reappearance under the star). Full motion check is part of the S4b agy QA.
+- Sim: mouth (680, 322), launch 130..165 deg; 1000 seeds per slot all land (max 68 tries), 0 wall contacts in frames 1-3; launch-seed table regenerated. Bench `--table` (dev build, low free RAM): 1x p95 1.2 / max 4.2 ms; 6x p50 4.8 / p95 13.7 / p99 20.2 / max 32.1 ms, cold 71 ms. MM-R47 rule **passes**.
+
 ## 2026-12-12 — Marble S4 visual QA (agy black-box + lead re-capture)
 - Method: agy (Neon medium) drove the dev build on `feat/marble-s4` with `tools/qa/shot.mjs` at 540x960 / 540x1200 (save edited to force Mystery: `pity` 39; duplicate: every skin owned); motion frames ~100 ms. Lead re-captured the reveal at 360x640, 390x844, 540x960, 540x1200 after the fix and measured it in the page.
 - agy result: coin shot (no star sliver, 4-frame sparks, burst, chip count-up, no idle sparks) PASS; new-skin reveal (full-screen frost, wobble with no card, pop, card, PUSH blocked, Equip swaps mascot) PASS; hold auto-fire (one marble at a time, release stops) PASS; Reduce Motion (no flight, card at once) PASS; steep launches clear the arch PASS; 0 console errors. FAIL: duplicate card clipped top and bottom at 540x960.
