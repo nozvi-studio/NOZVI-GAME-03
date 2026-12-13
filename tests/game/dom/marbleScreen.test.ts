@@ -1057,3 +1057,17 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     expect(ctx.session.marbleModel().marbles).toBe(left);
   });
 });
+
+describe('MM-R40 / MM-R64 review fixes on the screen', () => {
+  it('MM-R40 after a duplicate (screen-reader-only result line) a later coins result line is visible again', () => {
+    const ctx = landWith({ kind: 'duplicate', rarity: 'common', amount: 25 });
+    tapEggOpen(ctx.root, ctx.clock, ctx.balance);
+    closeReveal(ctx.root, ctx.clock, ctx.balance);
+    ctx.clock.advance(ctx.balance.ui.marble.skipFadeMs + 100);
+    expect(q(ctx.root, 'marble-result')?.classList.contains('d4-sr-only')).toBe(true);
+    ctx.session.debugAddMarbles();
+    vi.spyOn(ctx.session, 'shoot').mockImplementationOnce(() => ({ ok: true, reward: { kind: 'coins', amount: 10 } } as never));
+    q(ctx.root, 'marble-push')?.click();
+    expect(q(ctx.root, 'marble-result')?.classList.contains('d4-sr-only')).toBe(false);
+  });
+});

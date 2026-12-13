@@ -89,6 +89,9 @@ describe('MM-R40 reveal dialog', () => {
     for (let i = 0; i < TAPS; i++) { q('marble-reveal-egg-btn')?.click(); clock.advance(SHAKE); }
     clock.advance(FX.preBoomMs + FX.silhouetteMs);
     ready();
+    expect(document.activeElement).toBe(q('marble-reveal-equip')); // MM-R63 Equip takes focus when it arrives
+    overlay().dispatchEvent(tabKey());
+    expect(document.activeElement).toBe(q('marble-reveal-continue')); // Equip <-> "Tap anywhere to continue"
     overlay().dispatchEvent(tabKey());
     expect(document.activeElement).toBe(q('marble-reveal-equip'));
     expect(tapOpen).toBeTypeOf('function');
@@ -138,8 +141,12 @@ describe('MM-R63 new Common skin, no card', () => {
     const r = open(skin);
     r.clock.advance(LAND);
     for (let i = 0; i < TAPS; i++) { r.tap(); r.clock.advance(SHAKE); }
-    expect(r.overlay().classList.contains('is-blur')).toBe(true); // the machine is blurred + dimmed from the landing on
-    r.clock.advance(FX.preBoomMs + FX.blurDelayMs); // a static blur layer whose opacity fades (never an animated filter)
+    expect(r.overlay().classList.contains('is-blur')).toBe(false); // MM-R63 the landing and the egg keep only the dim scrim
+    expect(r.q('marble-reveal-scrim')).not.toBeNull();
+    r.clock.advance(FX.preBoomMs + FX.blurDelayMs - 1); // BOOM happens at preBoomMs
+    expect(r.overlay().classList.contains('is-blur')).toBe(false);
+    r.clock.advance(1); // a static blur layer whose opacity fades blurDelayMs after the BOOM (never an animated filter)
+    expect(r.overlay().classList.contains('is-blur')).toBe(true);
     r.clock.advance(FX.silhouetteMs - FX.blurDelayMs);
     expect(r.onPop).toHaveBeenCalledTimes(1);
     const hero = r.overlay().querySelector('.mm-reveal-hero')!;
@@ -349,7 +356,7 @@ describe('MM-R66 / MM-R68 layer order and carried minors', () => {
     expect(/\.mm-fx-layer \{[^}]*z-index/.test(CSS)).toBe(false); // the layers take no stacking context of their own
   });
   it('MM-R68 the hint is 15 px, the Equip pill and the hint keep >= 14 px apart, the beam is feathered, the dim is ~.9 over the labels', () => {
-    expect(CSS).toMatch(/\.mm-reveal-hint, \.mm-reveal-continue \{[^}]*font-size: max\(14px, 3\.8cqw\)/);
+    expect(CSS).toMatch(/\.mm-reveal-hint, \.mm-reveal-continue \{[^}]*font-size: max\(15px, 3\.8cqw\)/);
     expect(CSS).toMatch(/\.mm-reveal-continue \{[^}]*margin: 14px 0 0;/);
     expect(CSS).toMatch(/\.mm-fx-beam \{[^}]*mask-image: linear-gradient\(to right, transparent/);
     expect(CSS).toMatch(/\.mm-rv-scrim \{[^}]*rgba\(6, 3, 16, \.9\)/);
@@ -416,7 +423,10 @@ describe('MM-R26 / MM-R40 snapOpen and dispose', () => {
     expect(r.q('marble-reveal-equip')?.classList.contains('is-pending')).toBe(false);
     expect(r.all('marble-fx-particle')).toHaveLength(0);
     expect(r.all('marble-fx-ribbon')).toHaveLength(1);
-    expect(r.clock.pending()).toBe(0);
+    expect(r.onCelebrate).toHaveBeenCalledTimes(2); // MM-R65 the owed celebrations fire at once (Rare = 2), never lost with the timers
+    expect(r.clock.pending()).toBe(1); // only the calm timer
+    r.clock.advance(10000);
+    expect(r.onCelebrate).toHaveBeenCalledTimes(2);
     r.clickAnywhere(); r.clock.advance(FX.closeFadeMs);
     expect(r.onClose).toHaveBeenCalledTimes(1);
   });
@@ -449,5 +459,70 @@ describe('MM-R26 / MM-R40 snapOpen and dispose', () => {
     r.tap(); expect(r.onCue).toHaveBeenLastCalledWith('eggTap3'); // taps while white-hot are ignored
     r.clock.advance(FX.preBoomMs);
     expect(r.onCue).toHaveBeenLastCalledWith('eggBoom');
+  });
+});
+
+describe('MM-R41 / MM-R63 / MM-R65 / MM-R66 review fixes', () => {
+  it('MM-R41 a resize after open re-reads the HUD and the mascot hole; the observer is removed on dispose', async () => {
+    const host = document.createElement('div'); document.body.appendChild(host);
+    let hud = 100, x = 300;
+    const h = openReveal({ host, card: skin, reduced: false, clock: new FakeClock(), t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, onCue: vi.fn(), onPop: vi.fn(), onCelebrate: vi.fn(), onCoins: vi.fn(), onEquip: vi.fn(), onClose: vi.fn(),
+      hudBottom: () => hud, mascotRect: () => ({ x, y: 500, w: 100, h: 100 }) });
+    const ov = host.querySelector<HTMLElement>('[data-qa="marble-reveal"]')!;
+    expect(ov.style.getPropertyValue('--mm-hole-x')).toBe('300px');
+    hud = 140; x = 420;
+    window.dispatchEvent(new Event('resize'));
+    await new Promise(r => setTimeout(r, 60));
+    expect(ov.style.getPropertyValue('--mm-hole-x')).toBe('420px');
+    expect(ov.style.getPropertyValue('--mm-hud')).toBe('140px');
+    h.dispose();
+    x = 10;
+    window.dispatchEvent(new Event('resize'));
+    await new Promise(r => setTimeout(r, 60));
+    expect(ov.style.getPropertyValue('--mm-hole-x')).toBe('420px'); // no more updates after dispose
+  });
+  it('MM-R65 a skip during a Common duplicate still fires the owed celebration once', () => {
+    const r = open(dup);
+    r.tapOpen();
+    r.clock.advance(FX.dupHoldMs + 50); // before the celebrate timer if it is later than the hold
+    r.clickAnywhere();
+    expect(r.onCelebrate).toHaveBeenCalledTimes(1);
+    r.clock.advance(10000);
+    expect(r.onCelebrate).toHaveBeenCalledTimes(1);
+  });
+  it('MM-R65 a Rare duplicate skipped early fires both owed celebrations once each', () => {
+    const r = open({ kind: 'duplicate', skinId: 'capy', rarity: 'rare', amount: 100 });
+    r.tapOpen();
+    r.clickAnywhere();
+    expect(r.onCelebrate).toHaveBeenCalledTimes(2);
+    r.clock.advance(10000);
+    expect(r.onCelebrate).toHaveBeenCalledTimes(2);
+  });
+  it('MM-R63 the continue hint is a real button in the Tab cycle; Enter on it closes; the dialog describes the outcome', () => {
+    const r = open(rareSkin);
+    r.tapOpen(); r.ready();
+    const cont = r.q('marble-reveal-continue')!;
+    expect(cont.tagName).toBe('BUTTON');
+    expect(cont.hasAttribute('aria-hidden')).toBe(false);
+    const ids = (r.overlay().getAttribute('aria-describedby') ?? '').split(' ');
+    expect(ids).toContain('mm-reveal-name');
+    for (const id of ids) expect(r.host.querySelector('#' + id)).not.toBeNull();
+    cont.focus();
+    r.overlay().dispatchEvent(Object.assign(tabKey(), {}));
+    expect(document.activeElement).toBe(r.q('marble-reveal-equip'));
+    r.overlay().dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(cont);
+    cont.click(); // Enter / Space on a button fire click
+    r.clock.advance(FX.closeFadeMs);
+    expect(r.onClose).toHaveBeenCalledTimes(1);
+  });
+  it('MM-R66 the ray / halo spins pause 3 s after the final state shows; the reveal layers are contained', () => {
+    const r = open(rareSkin);
+    r.tapOpen(); r.ready();
+    expect(r.overlay().classList.contains('is-calm')).toBe(false);
+    r.clock.advance(3000);
+    expect(r.overlay().classList.contains('is-calm')).toBe(true);
+    expect(CSS).toMatch(/\.mm-reveal\.is-calm [^{]*\{[^}]*animation-play-state: paused/);
+    expect(CSS).toMatch(/\.mm-rv-blur \{ contain: layout paint; \}|\.mm-rv-blur \{[^}]*contain: layout paint/);
   });
 });

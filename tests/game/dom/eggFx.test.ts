@@ -5,7 +5,7 @@ import balance from '../../../config/balance.json';
 import { FakeClock } from './fakeClock';
 
 const CFG: EggFxCfg = { ...balance.ui.marble }; // the real tuning (all the ui.marble keys)
-const POOL = CFG.particleCount + CFG.rareParticleBonus + CFG.chipsPerTap * CFG.eggTaps + CFG.sparkleCount + CFG.confettiCount + CFG.rareTapSparks * CFG.eggTaps * CFG.eggTaps;
+const POOL = CFG.particleCount + CFG.rareParticleBonus + CFG.chipsPerTap * CFG.eggTaps + CFG.sparkleCount + CFG.confettiCount + CFG.rareTapSparks * (CFG.eggTaps * (CFG.eggTaps + 1)) / 2; // MM-R61 24 for the shipped tuning, not 36
 afterEach(() => document.body.replaceChildren());
 function setup(rarity: EggFxRarity = 'common') {
   const overlay = document.createElement('div');
@@ -217,5 +217,23 @@ describe('MM-R61 pooling and cleanup', () => {
     expect(overlay.lastElementChild?.classList.contains('is-front')).toBe(true);
     expect(overlay.contains(spot)).toBe(true);
     expect(overlay.querySelector('.is-back')?.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('MM-R41 relayout', () => {
+  it('MM-R41 relayout re-measures the slot and moves the pocket anchor', () => {
+    const { overlay, spot, fx } = setup();
+    let w = 200;
+    const orig = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) { return { left: 0, top: 0, width: this === spot ? w : 400, height: 100, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect; };
+    try {
+      fx.landing({ x: 5, y: 6 });
+      const layer = () => overlay.querySelector<HTMLElement>('.mm-fx-layer')!;
+      expect(layer().style.getPropertyValue('--mm-fx-s')).toBe('200px');
+      w = 300;
+      fx.relayout({ x: 50, y: 60 });
+      expect(layer().style.getPropertyValue('--mm-fx-s')).toBe('300px');
+      expect(layer().style.getPropertyValue('--mm-pk-x')).toBe('50px');
+    } finally { HTMLElement.prototype.getBoundingClientRect = orig; }
   });
 });

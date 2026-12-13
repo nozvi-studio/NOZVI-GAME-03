@@ -18,6 +18,7 @@ export interface EggFx {
   preBoom(): void; // MM-R59 hard shake while the egg glows white-hot (Rare: full-screen white overlay, MM-R65)
   boom(): void; // MM-R59 flash + shockwave + rarity ray fan + particle burst + strong shake
   burst(): void; // MM-R60 / MM-R63 colour burst: sparkle ring, RARE ribbon, gold radial burst confetti and extra particles for a rare skin
+  relayout(origin: { x: number; y: number } | null): void; // MM-R41 the screen was resized: re-measure the slot, move the pocket anchor
   settle(): void; // MM-R26 snapOpen: drop every transient node, keep the RARE ribbon
   dispose(): void; // MM-R61 remove every node and timer
 }
@@ -44,7 +45,7 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
   const timers = new Set<number>();
   const free: HTMLImageElement[] = [];
   let created = 0;
-  const capacity = cfg.particleCount + cfg.rareParticleBonus + cfg.chipsPerTap * cfg.eggTaps + cfg.sparkleCount + cfg.confettiCount + cfg.rareTapSparks * cfg.eggTaps * cfg.eggTaps; // MM-R61 one pool: BOOM burst + rare bonus + chips + sparkle ring + confetti + Rare tap sparks
+  const capacity = cfg.particleCount + cfg.rareParticleBonus + cfg.chipsPerTap * cfg.eggTaps + cfg.sparkleCount + cfg.confettiCount + cfg.rareTapSparks * (cfg.eggTaps * (cfg.eggTaps + 1)) / 2; // MM-R61 one pool: BOOM burst + rare bonus + chips + sparkle ring + confetti + Rare tap sparks
   let metrics: { x: number; y: number; s: number } | null = null; // MM-R61 the slot centre measured once before any shake moves it
   let shakeTimer: number | null = null;
   let back: HTMLElement | null = null;
@@ -137,6 +138,7 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
   const white = (): HTMLElement | null => front?.querySelector<HTMLElement>('[data-qa="marble-fx-white"]') ?? null;
   const rare = o.rarity === 'rare';
   return {
+    relayout(p) { metrics = null; place(); if (p) origin(p); },
     landing(p) {
       origin(p);
       add('front', fxEl('mm-fx-pflash', 'marble-fx-pocket-flash', undefined, cfg.landFlashMs), cfg.landFlashMs);

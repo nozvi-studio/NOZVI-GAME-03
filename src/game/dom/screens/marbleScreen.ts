@@ -403,7 +403,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     resultText = reward.kind === 'skin'
       ? t('marble.result.skin', { name: t(`skin.${reward.skinId}.name`) })
       : t(reward.kind === 'duplicate' ? 'marble.result.duplicate' : 'marble.result.coins', { n: reward.amount });
-    if (reward.kind === 'coins') result.textContent = resultText;
+    if (reward.kind === 'coins') { result.classList.remove('d4-sr-only'); result.textContent = resultText; }
     if (reward.kind === 'coins') {
       synth.play('marbleWin');
       coins.set(model.coins, clock);
@@ -444,10 +444,11 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       mascotRect: () => { const r = slot.getBoundingClientRect(), b = screen.getBoundingClientRect(); const k = kOf(); return r.width > 0 ? { x: (r.left - b.left + r.width / 2) / k, y: (r.top - b.top + r.height / 2) / k, w: r.width / k, h: r.height / k } : null; }, // the live mascot is drawn under the DOM: the dim gets a hole there
       onPop: () => { synth.play(card.kind === 'skin' ? 'marbleSkin' : 'marbleWin'); },
       onCelebrate: () => react('celebrate'), // MM-R63 / MM-R65 the Rigby2D mascot plays its celebrate action (twice for a Rare skin)
-      onCoins: (fraction, snap) => { // MM-R64 per landing the counter ticks up and pulses; the final value snaps
+      onCoins: (fraction, snap) => {
+        const shownNow = Number(coins.el.querySelector('.d4-num')?.textContent ?? shownCoins); // the count-up starts from what the counter shows now, never from the previous target // MM-R64 per landing the counter ticks up and pulses; the final value snaps
         const base = card.kind === 'duplicate' ? shownCoins : model.coins;
         const target = snap ? session.marbleModel().coins : Math.min(session.marbleModel().coins, base + Math.round((card.kind === 'duplicate' ? card.amount : 0) * fraction));
-        if (snap) coins.snap(target); else coins.set(target, clock);
+        if (snap) coins.snap(target); else { coins.snap(shownNow); coins.set(target, clock); }
         if (!snap) { coins.el.classList.remove('is-pulse'); void coins.el.offsetWidth; coins.el.classList.add('is-pulse'); }
       },
       onEquip: () => {
@@ -543,6 +544,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     landingTimer = null;
     for (const pocket of pockets) pocket.classList.remove('is-lit');
     result.textContent = '';
+    result.classList.remove('d4-sr-only'); // a later result line is visible again after a duplicate's screen-reader-only one
     // MM-R20 replay the rolled slot with its seed; with no trajectory the landing shows at once.
     const reducedShot = reduced(); // MM-R45 Reduce Motion: no flight, no simulation, landing at once
     lastReduced = reducedShot;
