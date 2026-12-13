@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(i18n): I3a wires nine provisional AI catalogues verbatim, enforces catalogue parity, expands the raw-string guard to display wrappers and HTML across game UI paths, and documents locale review status (I18N-R1, R4, R10, R11).
 - feat(i18n): I2 catalogues remaining player text, accessible labels and terrain names, replaces joined fragments with parameterized messages, and guards DOM/HUD raw strings (I18N-R2, R10).
 - feat(i18n): I1 adds the ten-locale registry with English stubs, device detection, plural/parameter fallback, debug pseudo-locale, and an immediately saved Language selector (I18N-R1, R3..R7, R10).
 - fix(audio): A7 defers audio creation until a gesture, primes both mobile music streams, pauses and suspends synchronously when hidden, adds configured limiter headroom, avoids redundant music automation, and restores remembered M-key volumes (AUD-R2..R4, R7, R10..R12).

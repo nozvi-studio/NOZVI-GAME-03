@@ -8,6 +8,7 @@ it('I18N-R6 preserves the active locale id on html, including zh-Hans', () => {
   setLocale('zh-Hans');
   expect(activeLocale).toBe('zh-Hans');
   expect(document.documentElement.lang).toBe('zh-Hans');
+  setLocale('en'); // I18N-R10 Pin English for exact-English copy assertions.
   expect(t('settings.title')).toBe('Settings');
 });
 

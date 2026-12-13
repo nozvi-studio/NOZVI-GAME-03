@@ -42,6 +42,7 @@ it('I18N-R3 I18N-R4 substitutes params, falls back key by key, and logs missing 
     expect(t('home.play')).toBe('Play');
     expect(t('home.play')).toBe('Play');
     expect(warn).toHaveBeenCalledTimes(1);
+    setLocale('en'); // I18N-R10 Exact-English assertions explicitly pin English.
     expect(t('home.playCheckpoint', { level: 8 })).toBe('Play from checkpoint L8');
     expect(t('i18n.test.missing')).toBe('i18n.test.missing');
     expect(t('i18n.test.missing')).toBe('i18n.test.missing');
@@ -57,6 +58,7 @@ it('I18N-R3 selects plurals with Intl.PluralRules and falls back to the base key
     expect(t('test.fruit', { n: 2 })).toBe('2 mangoes');
     setLocale('vi');
     expect(t('test.fruit', { n: 1 })).toBe('1 mangoes');
+    setLocale('en'); // I18N-R10 This message assertion tests the English base key.
     expect(t('banner.levelUp', { n: 2 })).toBe('Level 2');
     delete en['test.fruit.other'];
     expect(t('test.fruit', { n: 2 })).toBe('Fruit 2');

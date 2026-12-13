@@ -70,7 +70,7 @@ describe('D4-P4-R2 Settings DOM screen', () => {
       rerendered.dispatchEvent(new Event('change', { bubbles: true }));
       expect(load(store).settings.language).toBeNull();
       expect(activeLocale).toBe('pt');
-      expect(root.querySelector('[data-qa="settings-title"]')?.textContent).toBe('Settings');
+      expect(root.querySelector('[data-qa="settings-title"]')?.textContent).toBe('Ajustes'); // I18N-R5 Auto follows the device (pt) with the real Portuguese catalogue
     } finally {
       catalogue['settings.title'] = oldTitle;
       cleanup(); root.remove();
