@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="307 71 915 894" width="915" height="894">
+  <title>Studio logo</title>
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="307" y1="71" x2="1222" y2="964">
+      <stop offset="0" stop-color="#ee00b2"/>
+      <stop offset="0.18" stop-color="#f6038f"/>
+      <stop offset="0.38" stop-color="#f91560"/>
+      <stop offset="0.58" stop-color="#fc4033"/>
+      <stop offset="0.74" stop-color="#fc7010"/>
+      <stop offset="0.9" stop-color="#fb9802"/>
+      <stop offset="1" stop-color="#fca300"/>
+    </linearGradient>
+  </defs>
+  <rect x="307" y="71" width="915" height="894" rx="240" ry="240" fill="url(#bg)"/>
+  <path fill="#ffffff" fill-rule="evenodd" d="
+    M457 735 L457 322
+    C457 283 489 251 529 251 C549 251 564 258 577 269
+    L769 466 L769 316
+    C769 287 793 264 823 264 C835 264 846 268 856 275
+    L1066 449 C1090 469 1104 497 1104 530 C1104 562 1090 590 1066 608
+    L887 743 C877 750 866 753 852 753 C835 753 818 745 803 727
+    L586 479 L586 735 A64.5 64.5 0 0 1 457 735 Z
+    M870 415 L1006 529 L870 632 Z"/>
+</svg>
