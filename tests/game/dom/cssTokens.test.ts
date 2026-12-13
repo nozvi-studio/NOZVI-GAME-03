@@ -4,7 +4,7 @@ import { readRepoText } from './readText';
 function parseVars(css: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const m of css.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
-    out[m[1]!] = m[2]!.trim();
+    if (!(m[1]! in out)) out[m[1]!] = m[2]!.trim(); // base :root value; later blocks are scoped overrides (I18N-R8 :lang)
   }
   return out;
 }
@@ -44,6 +44,11 @@ describe('D4-P1-R2 / R4 tokens.css', async () => {
     for (const [k, v] of Object.entries(expected)) {
       expect(vars[k]?.toUpperCase(), k).toBe(v.toUpperCase());
     }
+  });
+
+  it('I18N-R8 Vietnamese drops Lilita One and CJK locales fall back to system CJK fonts', () => {
+    expect(tokensCss).toMatch(/:root:lang\(vi\)\s*\{\s*--font-display:\s*Nunito/);
+    expect(tokensCss).toMatch(/:root:lang\(ja\), :root:lang\(ko\), :root:lang\(zh-Hans\)/);
   });
 
   it('D4-P1-R4 tokens define the 8pt spacing scale and both font stacks', () => {
