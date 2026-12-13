@@ -9,10 +9,9 @@ let plurals = new Intl.PluralRules('en');
 const logged = new Set<string>();
 
 // I18N-R6 I18N-R7 xx requires both debug query flags even for direct callers.
-export function setLocale(id: string, search = typeof location === 'undefined' ? '' : location.search): void {
+export function setLocale(id: string, search = ''): void {
   activeLocale = id === 'xx' && isPseudoLocale(search) ? 'xx' : isLocale(id) ? id : 'en';
   plurals = new Intl.PluralRules(activeLocale === 'xx' ? 'en' : activeLocale);
-  if (typeof document !== 'undefined') document.documentElement.lang = activeLocale;
 }
 
 const own = (catalogue: Readonly<Record<string, string>>, key: string): string | undefined =>

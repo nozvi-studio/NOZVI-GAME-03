@@ -30,11 +30,15 @@ import { isDebug } from './flow/debugFlag';
 import json from '../../config/balance.json';
 import { load, recordError } from '../meta';
 import { localStore } from './platform/localStore';
-import { setLocale } from './i18n';
+import { activeLocale, setLocale } from './i18n';
 import { resolveLocale } from './i18n/detect';
 
 // I18N-R5 I18N-R6 Resolve before Phaser starts loading so the first screen uses the saved/device locale.
-setLocale(resolveLocale(load(localStore()).settings.language, navigator.languages, navigator.language, window.location.search), window.location.search);
+const applySavedLocale = (): void => {
+  setLocale(resolveLocale(load(localStore()).settings.language, navigator.languages, navigator.language, window.location.search), window.location.search);
+  document.documentElement.lang = activeLocale;
+};
+applySavedLocale();
 
 // MEC-003-R22 crash capture: any uncaught error or rejection lands in the run log (exported from Home in debug).
 const logError = (message: string, stack: string): void => { recordError(localStore(), message, stack, Date.now(), json.log.maxEntries); };
@@ -63,6 +67,10 @@ new Phaser.Game({
   // MEC-003-R21 ?debug=1 only: QA handle for headless drivers (tools/qa/shot.mjs `eval:`), e.g. __game.registry.get('session').debugSkipTo(8).
   callbacks: {
     postBoot: game => {
+      // I18N-R6 Apply deferred run-overlay choices before Home/Results create, including quick retry.
+      for (const key of ['Home', 'Results']) {
+        game.scene.getScene(key).events.on(Phaser.Scenes.Events.START, applySavedLocale);
+      }
       if (isDebug(window.location.search)) (window as unknown as { __game?: Phaser.Game }).__game = game;
       const root = document.getElementById('ui-root');
       if (!root) return;

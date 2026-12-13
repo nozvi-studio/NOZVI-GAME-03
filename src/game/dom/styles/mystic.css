@@ -296,7 +296,7 @@ body.d4-mystic-band {
   display: block;
   width: min(290px, 86%);
   height: auto;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .d4-sr-only {
@@ -1297,6 +1297,9 @@ body.d4-mystic-band {
 /* I18N-R8 SVG presentation attributes must follow the same locale face and weight as DOM text. */
 .d4-mystic-title-svg text {
   font-family: var(--font-display);
+}
+
+:is(:lang(vi), :lang(ja), :lang(ko), :lang(zh-Hans)) .d4-mystic-title-svg text {
   font-weight: var(--font-display-weight);
 }
 

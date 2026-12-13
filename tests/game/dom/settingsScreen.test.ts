@@ -9,7 +9,7 @@ import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { activeLocale, LOCALES, setLocale } from '../../../src/game/i18n';
 
-beforeEach(() => setLocale('en'));
+beforeEach(() => { setLocale('en'); document.documentElement.lang = 'en'; });
 afterEach(() => { setLocale('en'); vi.restoreAllMocks(); });
 
 const { dispatch, setVolumes } = vi.hoisted(() => ({ dispatch: vi.fn(), setVolumes: vi.fn() }));
@@ -39,7 +39,8 @@ function mountSettings(params?: Record<string, unknown>) {
 }
 
 describe('D4-P4-R2 Settings DOM screen', () => {
-  it.each([false, true])('I18N-R6 I18N-R10 native Language change saves and re-renders text (overlay=%s)', overlay => {
+  it('I18N-R6 I18N-R10 standalone Language change saves and re-renders text', () => {
+    const overlay = false;
     const { root, store, session, clock, cleanup } = mountSettings({ overlay });
     const catalogue = LOCALES.find(locale => locale.id === 'vi')!.catalogue;
     const oldTitle = catalogue['settings.title'];
@@ -76,6 +77,24 @@ describe('D4-P4-R2 Settings DOM screen', () => {
       cleanup(); root.remove();
     }
     expect(clock.pending()).toBe(0);
+  });
+  it('I18N-R6 overlay saves language and Auto immediately without changing run text or html lang', () => {
+    const onClosed = vi.fn();
+    const { root, store, cleanup } = mountSettings({ overlay: true, onClosed });
+    const select = root.querySelector<HTMLSelectElement>('#settings-language')!;
+    for (const value of ['vi', 'ja', '']) {
+      select.value = value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(load(store).settings.language).toBe(value || null);
+      expect(activeLocale).toBe('en');
+      expect(document.documentElement.lang).toBe('en');
+      expect(root.querySelector('[data-qa="settings-title"]')?.textContent).toBe('Settings');
+      expect(root.querySelector('#settings-language')).toBe(select);
+    }
+    root.querySelector<HTMLButtonElement>('[data-qa="settings-back"]')!.click();
+    expect(onClosed).toHaveBeenCalledOnce();
+    expect(activeLocale).toBe('en');
+    cleanup(); root.remove();
   });
   it('AUD-R13 D4-P4-R2 full screen renders 3 switches, persists toggles immediately, syncs reducedMotion and Back goes Home', () => {
     const { root, session, synth, goHome, syncReducedMotion, clock, cleanup } = mountSettings({ returnTo: 'Home' });

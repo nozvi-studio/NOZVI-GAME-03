@@ -6,6 +6,7 @@
   pointer-events: none;
   box-sizing: border-box;
   font-family: var(--font-ui);
+  line-height: var(--font-line-height, normal);
   color: var(--d4-ink);
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
@@ -309,4 +310,9 @@
 .reduced-motion *::after {
   transition: none !important;
   animation: none !important;
+}
+
+/* I18N-R8 CJK labels need more vertical room than Latin display faces. */
+:is(:lang(ja), :lang(ko), :lang(zh-Hans)) :is(.d4-btn, .d4-title, .d4-pause-title, .d4-results-title, .mm-push-label) {
+  line-height: var(--font-line-height);
 }

@@ -171,7 +171,7 @@
   border-radius: var(--radius-pill);
   background: var(--mystic-gold-outline);
   color: var(--ui-text-light);
-  font: var(--font-display-weight) 13px / 1.2 var(--font-display);
+  font: 900 13px / 1.2 var(--font-display);
   -webkit-text-stroke: 2px var(--mystic-gold-outline);
   paint-order: stroke fill;
   text-shadow: 0 2px 0 var(--ui-outline-deep);
@@ -271,3 +271,8 @@
 .mm-reveal-converted { display: flex; align-items: center; gap: 6px; font-weight: 800; margin: 0; }
 .mm-reveal-actions { display: flex; gap: 10px; }
 .reduced-motion .mm-reveal-sparkle { animation: none; opacity: 0; }
+
+/* I18N-R8 Keep the original Lilita PUSH weight outside fallback locales. */
+:is(:lang(vi), :lang(ja), :lang(ko), :lang(zh-Hans)) .mm-push-label {
+  font-weight: var(--font-display-weight);
+}

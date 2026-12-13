@@ -420,7 +420,6 @@
 .d4-results-title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: var(--font-display-weight);
   font-size: 38px;
   line-height: 1;
   color: var(--d4-ink);
@@ -772,4 +771,9 @@
   flex-direction: column;
   align-items: flex-end;
   gap: var(--sp-1);
+}
+
+/* I18N-R8 Preserve inherited Lilita weight outside fallback locales. */
+:is(:lang(vi), :lang(ja), :lang(ko), :lang(zh-Hans)) .d4-results-title {
+  font-weight: var(--font-display-weight);
 }

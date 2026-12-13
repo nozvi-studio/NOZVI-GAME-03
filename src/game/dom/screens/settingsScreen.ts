@@ -10,7 +10,7 @@ import { mysticButtonIcon, mysticPageTitleSvg, mysticSettingIcon } from '../myst
 import { scrim, sheet, toggle } from '../overlays/overlayParts';
 import type { ScreenRender } from '../uiBridge';
 import { getAudioEngine } from '../../audio/engine';
-import { setLocale } from '../../i18n';
+import { activeLocale, setLocale } from '../../i18n';
 import { resolveLocale } from '../../i18n/detect';
 
 // AUD-R13 the DOM layer owns the audio engine; flow/applySettings stays pure.
@@ -81,7 +81,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
       syncVolume(r.id);
       heading.append(title, percent); copy.append(heading, slider); row.append(icon, copy); card.append(row);
     }
-    // I18N-R6 Native select persists immediately and repaints this screen in the new locale.
+    // I18N-R6 Persist immediately; an overlay keeps the run locale until Results/Home.
     const languageRow = el('div', 'd4-settings-row d4-settings-language');
     const languageTitle = el('label', 'd4-settings-row-title', { for: 'settings-language' });
     languageTitle.textContent = t(v.language.titleKey);
@@ -98,7 +98,9 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
     select.value = v.language.value ?? '';
     select.addEventListener('change', () => {
       session.updateSettings({ language: select.value || null });
+      if (entry.overlay) return;
       setLocale(resolveLocale(session.save().settings.language, navigator.languages, navigator.language, location.search), location.search);
+      document.documentElement.lang = activeLocale;
       renderTitle();
       backBtn.setAttribute('aria-label', t('loadout.back'));
       switches.clear(); card.replaceChildren(); buildRows(card);

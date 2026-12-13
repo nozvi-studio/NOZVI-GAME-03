@@ -16,6 +16,7 @@ it('I18N-R1 I18N-R10 registers exactly ten locales with matching keys and placeh
 
 it.each([
   [['vi-VN'], 'vi'], [['vi'], 'vi'], [['en-US'], 'en'], [['fr-FR'], 'fr'],
+  [['zh'], 'zh-Hans'], [['in'], 'id'], [['in-ID'], 'id'], [['IN-id'], 'id'],
   [['pt-BR'], 'pt'], [['zh-CN'], 'zh-Hans'], [['zh-SG'], 'zh-Hans'], [['zh-Hans-CN'], 'zh-Hans'],
   [['zh-Hans-TW'], 'zh-Hans'], [['zh-Hant-CN'], 'en'],
   [['zh-TW', 'vi'], 'vi'], [['zh-TW', 'ja'], 'ja'], [['zh-TW'], 'en'], [['zh-HK'], 'en'], [['zh-Hant-TW'], 'en'],

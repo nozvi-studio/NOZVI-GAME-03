@@ -70,9 +70,22 @@
 
 /* I18N-R8 Lilita One has no Vietnamese glyphs: Vietnamese display text uses Nunito 900. */
 :root:lang(vi) { --font-display: Nunito, system-ui, sans-serif; --font-display-weight: 900; }
-/* I18N-R8 Japanese, Korean, Simplified Chinese: system CJK fonts (no bundled CJK font), Latin stays Nunito. */
-:root:lang(ja), :root:lang(ko), :root:lang(zh-Hans) {
+/* I18N-R8 Prefer each language's glyph forms; Latin stays Nunito. */
+:root:lang(ja) {
   --font-display-weight: 800;
-  --font-display: Nunito, system-ui, 'Hiragino Sans', 'PingFang SC', 'Apple SD Gothic Neo', 'Noto Sans CJK JP', 'Noto Sans CJK KR', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Malgun Gothic', sans-serif;
-  --font-ui: Nunito, system-ui, 'Hiragino Sans', 'PingFang SC', 'Apple SD Gothic Neo', 'Noto Sans CJK JP', 'Noto Sans CJK KR', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Malgun Gothic', sans-serif;
+  --font-display: Nunito, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans CJK JP', sans-serif;
+  --font-ui: Nunito, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans CJK JP', sans-serif;
+  --font-line-height: 1.4;
+}
+:root:lang(ko) {
+  --font-display-weight: 800;
+  --font-display: Nunito, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif;
+  --font-ui: Nunito, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif;
+  --font-line-height: 1.4;
+}
+:root:lang(zh-Hans) {
+  --font-display-weight: 800;
+  --font-display: Nunito, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font-ui: Nunito, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font-line-height: 1.4;
 }

@@ -1,3 +1,5 @@
+import { activeLocale, setLocale } from '../../../src/game/i18n';
+import { mysticPageTitleSvg } from '../../../src/game/dom/mysticIcons';
 import { describe, expect, it } from 'vitest';
 import { readRepoText } from './readText';
 
@@ -46,9 +48,19 @@ describe('D4-P1-R2 / R4 tokens.css', async () => {
     }
   });
 
-  it('I18N-R8 Vietnamese drops Lilita One and CJK locales fall back to system CJK fonts', () => {
+  it('I18N-R8 Vietnamese uses Nunito and each CJK locale has its own ordered font stack and taller line height', () => {
     expect(tokensCss).toMatch(/:root:lang\(vi\)\s*\{\s*--font-display:\s*Nunito/);
-    expect(tokensCss).toMatch(/:root:lang\(ja\), :root:lang\(ko\), :root:lang\(zh-Hans\)/);
+    const stacks = {
+      ja: "Nunito, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans CJK JP', sans-serif",
+      ko: "Nunito, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif",
+      'zh-Hans': "Nunito, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif",
+    };
+    for (const [locale, stack] of Object.entries(stacks)) {
+      const block = tokensCss.split(`:root:lang(${locale}) {`)[1]?.split('}')[0] ?? '';
+      expect(block).toContain(`--font-display: ${stack};`);
+      expect(block).toContain(`--font-ui: ${stack};`);
+      expect(block).toContain('--font-line-height: 1.4;');
+    }
   });
 
   it('D4-P1-R4 tokens define the 8pt spacing scale and both font stacks', () => {
@@ -107,4 +119,27 @@ describe('D4-P1-R3 components.css', async () => {
     const disabledBlock = raw.match(/\.d4-btn--disabled,\s*\.d4-btn:disabled\s*\{[^}]*\}/)?.[0] ?? '';
     expect(disabledBlock).toContain('box-shadow: none');
   });
+});
+
+it('I18N-R8 I18N-R9 preserves English title geometry and bold defaults while protecting Vietnamese outlines', async () => {
+  const mystic = await readRepoText('src/game/dom/styles/mystic.css');
+  const screens = await readRepoText('src/game/dom/styles/screens.css');
+  const overlays = await readRepoText('src/game/dom/styles/overlays.css');
+  const marble = await readRepoText('src/game/dom/styles/marble.css');
+  const previous = activeLocale;
+  try {
+    setLocale('en');
+    expect(mysticPageTitleSvg('Characters')).toContain('viewBox="0 0 320 56"');
+    expect(mystic.match(/\.d4-mystic-title-svg\s*\{[^}]*\}/)?.[0]).toContain('overflow: visible');
+    expect(mystic.match(/\n\.d4-mystic-title-svg text\s*\{[^}]*\}/)?.[0]).not.toContain('font-weight');
+    expect(overlays.match(/\n\.d4-death-title\s*\{[^}]*\}/)?.[0]).not.toContain('font-weight');
+    expect(screens.match(/\n\.d4-results-title\s*\{[^}]*\}/)?.[0]).not.toContain('font-weight');
+    expect(marble.match(/\n\.mm-push-label\s*\{[^}]*\}/)?.[0]).toContain('font: 900');
+    for (const locale of ['vi', 'ja', 'ko', 'zh-Hans']) {
+      setLocale(locale);
+      expect(mysticPageTitleSvg('CHI?N TH?NG!')).toMatch(/viewBox="[-\d.]+ -8 [\d.]+ 64"/);
+      expect(mysticPageTitleSvg('K? L?C M?I!')).toMatch(/viewBox="[-\d.]+ -8 [\d.]+ 64"/);
+    }
+    expect(mystic).toContain(':is(:lang(vi), :lang(ja), :lang(ko), :lang(zh-Hans)) .d4-mystic-title-svg text');
+  } finally { setLocale(previous); }
 });
