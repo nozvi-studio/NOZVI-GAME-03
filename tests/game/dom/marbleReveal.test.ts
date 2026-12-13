@@ -349,7 +349,7 @@ describe('MM-R66 / MM-R68 layer order and carried minors', () => {
     expect(/\.mm-fx-layer \{[^}]*z-index/.test(CSS)).toBe(false); // the layers take no stacking context of their own
   });
   it('MM-R68 the hint is 15 px, the Equip pill and the hint keep >= 14 px apart, the beam is feathered, the dim is ~.9 over the labels', () => {
-    expect(CSS).toMatch(/\.mm-reveal-hint, \.mm-reveal-continue \{[^}]*font-size: max\(14px, 3\.8vw\)/);
+    expect(CSS).toMatch(/\.mm-reveal-hint, \.mm-reveal-continue \{[^}]*font-size: max\(14px, 3\.8cqw\)/);
     expect(CSS).toMatch(/\.mm-reveal-continue \{[^}]*margin: 14px 0 0;/);
     expect(CSS).toMatch(/\.mm-fx-beam \{[^}]*mask-image: linear-gradient\(to right, transparent/);
     expect(CSS).toMatch(/\.mm-rv-scrim \{[^}]*rgba\(6, 3, 16, \.9\)/);

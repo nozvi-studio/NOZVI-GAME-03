@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(marble): reveal v2 (owner-approved prototype) - Mystery landing beat, no-card skin reveal with blur + mascot celebrate (visible through a mask hole), gold egg for every Rare skin (static gold tint), duplicate -> coins arcing to the counter with OWNED, layer order, Reduce Motion; sizes via container-query units because the UI host scales the 360x640 stage (MM-R62..R68).
 - fix(marble): pay marbles only on death or clear; quit and active-run abandonment pay zero while preserving unlock and other run-end effects (MEC-009-R2, owner 2026-12-13).
 - feat(marble): unlock the Home entry with a count badge, show the eased Results payout and a Marble machine shortcut, and compact Results rows (MEC-009-R6..R9).
 - feat(marble): pay mango-based marbles once per run end, persist payout with progression, expose payout summaries/logs and unlock models, and migrate saves to v6 with a v5 backup (MEC-009-R1..R5).

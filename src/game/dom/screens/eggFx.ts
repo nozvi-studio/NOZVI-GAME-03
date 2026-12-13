@@ -66,7 +66,8 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
     if (!metrics) {
       const s = spot.getBoundingClientRect(), r = overlay.getBoundingClientRect();
       if (s.width <= 0) return;
-      metrics = { x: s.left - r.left + s.width / 2, y: s.top - r.top + s.height / 2, s: s.width };
+      const k = overlay.offsetWidth > 0 ? r.width / overlay.offsetWidth : 1; // the UI host scales the stage: convert on-screen pixels to layout pixels
+      metrics = { x: (s.left - r.left + s.width / 2) / k, y: (s.top - r.top + s.height / 2) / k, s: s.width / k };
     }
     for (const l of [back, front]) {
       l?.style.setProperty('--mm-fx-x', `${metrics.x}px`);

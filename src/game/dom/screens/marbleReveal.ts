@@ -36,7 +36,7 @@ export interface RevealHandle { snapOpen(): void; dispose(): void }
 const CRACK_FRAMES = ['eggCrack1', 'eggCrack2', 'eggCrack3'] as const; // MM-R55 one frame per tap (the last one repeats if eggTaps is larger)
 const CUES = ['eggTap1', 'eggTap2', 'eggTap3'] as const satisfies readonly RevealCue[]; // MM-R58 one rising cue per tap (the last one repeats if eggTaps is larger)
 const COIN_SPREAD = 0.6; // MM-R64 coins start in a row this many slot-widths wide, ...
-const COIN_Y = -0.28; // ... this many slot-widths above the skin centre (the top ~20% of the skin box): they never cross the face
+const COIN_TOP_GAP = 40; // ... and this many px above the skin top: they never cross the face, even on short screens
 const SKIN_HALF = 0.465; // the portrait is 93% of the slot: its half-height in slot-widths
 const PLUS_GAP = 80; // MM-R64 the +N floats this many px above the skin top
 const FALLBACK_ORIGIN = { dx: '0px', dy: '42vh' }; // MM-R62 no measured geometry (a test DOM): the egg arcs up from the lower middle
@@ -145,7 +145,8 @@ export function openReveal(o: RevealOpts): RevealHandle {
   const removeCues = (): void => { hint.remove(); spot.querySelector('.mm-reveal-boom')?.remove(); hero?.classList.remove('is-silhouette'); };
   const centre = (n: HTMLElement): Point | null => {
     const r = n.getBoundingClientRect(), b = overlay.getBoundingClientRect();
-    return r.width > 0 ? { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 } : null;
+    const k = overlay.offsetWidth > 0 ? b.width / overlay.offsetWidth : 1; // on-screen px -> layout px (the UI host scales the stage)
+    return r.width > 0 ? { x: (r.left - b.left + r.width / 2) / k, y: (r.top - b.top + r.height / 2) / k } : null;
   };
   const blurIn = (): void => { overlay.classList.add('is-blur'); };
   const focusTop = (): void => { (equipBtn && !equipBtn.classList.contains('is-pending') ? equipBtn : overlay).focus(); };
@@ -188,10 +189,10 @@ export function openReveal(o: RevealOpts): RevealHandle {
       hero?.classList.add('is-melt');
       plus?.classList.add('is-in');
       plus?.style.setProperty('--mm-plus-ms', `${o.fx.dupPlusMs}ms`);
-      const from = centre(spot), to = o.coinTarget?.() ?? null, size = spot.getBoundingClientRect().width;
+      const from = centre(spot), to = o.coinTarget?.() ?? null, size = spot.offsetWidth > 0 ? spot.offsetWidth : spot.getBoundingClientRect().width;
       if (plus && from) plus.style.top = `${from.y - size * SKIN_HALF - PLUS_GAP}px`;
       for (let i = 0; i < n; i++) {
-        const sx = from ? from.x + (n > 1 ? i / (n - 1) - 0.5 : 0) * size * COIN_SPREAD : 0, sy = from ? from.y + size * COIN_Y : 0;
+        const sx = from ? from.x + (n > 1 ? i / (n - 1) - 0.5 : 0) * size * COIN_SPREAD : 0, sy = from ? from.y - size * SKIN_HALF - COIN_TOP_GAP : 0;
         const c = el('div', 'mm-reveal-coin', { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-coin' });
         c.append(el('i', 'mm-reveal-coin-dot'));
         c.style.left = `${sx}px`; c.style.top = `${sy}px`;

@@ -429,9 +429,10 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     top.inert = true; stage.inert = true;
     screen.classList.add('is-revealing'); // MM-R62 the coin counter stays readable above the reveal scrim
     const shownCoins = Number(coins.el.querySelector('.d4-num')?.textContent ?? model.coins); // MM-R64 the counter holds its old value until the coins land (MM-R41 / MM-R43)
+    const kOf = (): number => (screen.offsetWidth > 0 ? screen.getBoundingClientRect().width / screen.offsetWidth : 1); // the UI host scales the stage: on-screen px -> layout px
     const rel = (n: HTMLElement): { x: number; y: number } | null => { // a point in screen pixels (the reveal covers the screen); null without layout
-      const r = n.getBoundingClientRect(), b = screen.getBoundingClientRect();
-      return r.width > 0 ? { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 } : null;
+      const r = n.getBoundingClientRect(), b = screen.getBoundingClientRect(), k = kOf();
+      return r.width > 0 ? { x: (r.left - b.left + r.width / 2) / k, y: (r.top - b.top + r.height / 2) / k } : null;
     };
     reveal = openReveal({
       host: screen, card, reduced: reduced(), clock, t, splitMs: cfg.revealSplitMs, haloSpinMs: cfg.haloSpinMs,
@@ -439,8 +440,8 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       fx: cfg, onCue: cue => synth.play(cue),
       origin: () => { const p = pockets[shot.slot]; return p ? rel(p) : null; }, // MM-R62
       coinTarget: () => rel(coins.el), // MM-R64
-      hudBottom: () => { const r = coins.el.getBoundingClientRect(), b = screen.getBoundingClientRect(); return r.height > 0 ? r.bottom - b.top : null; },
-      mascotRect: () => { const r = slot.getBoundingClientRect(), b = screen.getBoundingClientRect(); return r.width > 0 ? { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, w: r.width, h: r.height } : null; }, // the live mascot is drawn under the DOM: the dim gets a hole there
+      hudBottom: () => { const r = coins.el.getBoundingClientRect(), b = screen.getBoundingClientRect(); return r.height > 0 ? (r.bottom - b.top) / kOf() : null; },
+      mascotRect: () => { const r = slot.getBoundingClientRect(), b = screen.getBoundingClientRect(); const k = kOf(); return r.width > 0 ? { x: (r.left - b.left + r.width / 2) / k, y: (r.top - b.top + r.height / 2) / k, w: r.width / k, h: r.height / k } : null; }, // the live mascot is drawn under the DOM: the dim gets a hole there
       onPop: () => { synth.play(card.kind === 'skin' ? 'marbleSkin' : 'marbleWin'); },
       onCelebrate: () => react('celebrate'), // MM-R63 / MM-R65 the Rigby2D mascot plays its celebrate action (twice for a Rare skin)
       onCoins: (fraction, snap) => { // MM-R64 per landing the counter ticks up and pulses; the final value snaps
