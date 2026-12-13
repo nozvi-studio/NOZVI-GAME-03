@@ -9,6 +9,8 @@ export const MARBLE_ASSETS = {
   coinBurst1: 'coin-burst-1.png', coinBurst2: 'coin-burst-2.png', coinBurst3: 'coin-burst-3.png',
   eggWhole: 'egg-whole.png', eggCrack1: 'egg-crack1.png', eggCrack2: 'egg-crack2.png', eggCrack3: 'egg-crack3.png', boom: 'boom.png', twinkle1: 'twinkle-1.png', twinkle2: 'twinkle-2.png', eggTop: 'egg-top.png', eggBottom: 'egg-bottom.png', halo: 'halo.png',
   spark1: 'spark-1.png', spark2: 'spark-2.png', spark3: 'spark-3.png', spark4: 'spark-4.png', sparkle: 'sparkle.png',
+  raysGold: 'rays-gold.png', raysBlue: 'rays-blue.png', raysPurple: 'rays-purple.png', shockwave: 'shockwave.png', ribbonRare: 'ribbon-rare.png', starParticle: 'star-particle.png', // MM-R58..R61 egg wow VFX
+  chip1: 'chip-1.png', chip2: 'chip-2.png', chip3: 'chip-3.png', chip4: 'chip-4.png', confetti1: 'confetti-1.png', confetti2: 'confetti-2.png', confetti3: 'confetti-3.png', confetti4: 'confetti-4.png',
 } as const;
 
 export const marbleAsset = (name: keyof typeof MARBLE_ASSETS): string =>

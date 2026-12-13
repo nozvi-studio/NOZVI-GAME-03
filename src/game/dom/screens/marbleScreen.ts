@@ -5,7 +5,7 @@ import { duplicateShowcase, fmtPercent, marbleTransform, oddsSheetRows, pushStat
 import { marbleAsset } from '../../marble/marbleAssets';
 import {
   BUMPERS, CANVAS_SIZE, COIN_BURST, LANE_CENTRELINE, LANE_TAIL_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PEG_POSITIONS, PLUNGER, POCKET_RECTS, RAILS,
-  POCKET_REST_MARGIN, POCKET_TOP_Y, PUSH_CRADLE, SPARK, STAR_LAYER, WINDOW_OUTLINE,
+  POCKET_REST_MARGIN, POCKET_TOP_Y, PUSH_CRADLE, RAIL_CONTACT_MARGIN_PX, SPARK, STAR_LAYER, WINDOW_OUTLINE,
 } from '../../marble/marbleLayout';
 import { simulateShot, type PrizeSlot, type ShotResult } from '../../marble/marbleSim';
 import { launchSeed } from '../../marble/launchTable';
@@ -366,7 +366,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     }
   };
   const hideSparks = (): void => { for (const s of sparks) { s.startMs = -Infinity; s.img.hidden = true; } };
-  const sparkBodies = { pegs: PEG_POSITIONS, pegRadius: MARBLE_LAYOUT.pegs.radius, bumpers: BUMPERS, rails: RAILS };
+  const sparkBodies = { pegs: PEG_POSITIONS, pegRadius: MARBLE_LAYOUT.pegs.radius, bumpers: BUMPERS, rails: RAILS, railContactMarginPx: RAIL_CONTACT_MARGIN_PX };
 
   // MM-R21 / MM-R22 draw one replay frame: marble transform and layer, plunger, lit bumpers and pegs.
   const applyFrame = (f: ReplayFrame): void => {
@@ -430,6 +430,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     reveal = openReveal({
       host: screen, card, reduced: reduced(), clock, t, splitMs: cfg.revealSplitMs, haloSpinMs: cfg.haloSpinMs,
       eggTapShakeMs: cfg.eggTapShakeMs, boomMs: cfg.boomMs, eggIdleBobMs: cfg.eggIdleBobMs, haloTwinkleMs: cfg.haloTwinkleMs, eggTaps: cfg.eggTaps,
+      fx: cfg, onCue: cue => synth.play(cue),
       onPop: () => { synth.play(card.kind === 'skin' ? 'marbleSkin' : 'marbleWin'); react('celebrate'); },
       onEquip: () => {
         if (card.kind !== 'skin' || !session.equipSkin(card.skinId)) return;

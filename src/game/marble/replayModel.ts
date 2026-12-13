@@ -181,7 +181,7 @@ export function hitsBetween(plan: ReplayPlan, hits: readonly Hit[], fromMs: numb
 // for a rail, the point of the arc nearest the marble (angle clamped to the arc) moved to the bar surface toward the marble.
 export interface SparkRail { center: LayoutPoint; radius: number; startDeg: number; endDeg: number; thickness: number }
 export function hitContactPoint(hit: Hit, frames: readonly Point[],
-  bodies: { pegs: readonly LayoutPoint[]; pegRadius: number; bumpers: readonly { center: LayoutPoint; radius: number }[]; rails?: readonly SparkRail[] }): Point | null {
+  bodies: { pegs: readonly LayoutPoint[]; pegRadius: number; bumpers: readonly { center: LayoutPoint; radius: number }[]; rails?: readonly SparkRail[]; railContactMarginPx?: number }): Point | null {
   const m = frames[hit.frame];
   if (!m || hit.kind === 'wall') return null;
   if (hit.kind === 'rail') {
@@ -191,7 +191,9 @@ export function hitContactPoint(hit: Hit, frames: readonly Point[],
     const deg = Math.max(lo, Math.min(hi, Math.atan2(m.y - rail.center[1], m.x - rail.center[0]) * 180 / Math.PI));
     const on = { x: rail.center[0] + rail.radius * Math.cos(deg * Math.PI / 180), y: rail.center[1] + rail.radius * Math.sin(deg * Math.PI / 180) };
     const rx = m.x - on.x, ry = m.y - on.y, rd = Math.hypot(rx, ry) || 1;
-    return { x: on.x + (rx / rd) * rail.thickness / 2, y: on.y + (ry / rd) * rail.thickness / 2 };
+    // MM-R51 the physics bar's outer face is railContactMarginPx outside the drawn bar: put the spark on the DRAWN edge.
+    const reach = rail.thickness / 2 - (bodies.railContactMarginPx ?? 0);
+    return { x: on.x + (rx / rd) * reach, y: on.y + (ry / rd) * reach };
   }
   const peg = bodies.pegs[hit.id];
   const bumper = bodies.bumpers[hit.id];

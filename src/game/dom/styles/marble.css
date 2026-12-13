@@ -277,7 +277,7 @@
 .mm-reveal-egg-btn.is-idle::before { animation: mm-egg-glow var(--mm-bob-ms, 1800ms) ease-in-out infinite; }
 @keyframes mm-egg-glow { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 .mm-reveal-egg-btn.is-idle .mm-reveal-egg { filter: drop-shadow(0 0 6px rgba(255, 240, 160, .6)); } /* static, not animated */
-@keyframes mm-egg-shake { 0%, 100% { transform: rotate(0) scale(1); } 20% { transform: rotate(-9deg) scale(1.05); } 45% { transform: rotate(8deg) scale(1.05); } 70% { transform: rotate(-5deg) scale(1.03); } }
+@keyframes mm-egg-shake { 0%, 100% { transform: rotate(0) scale(1); } 20% { transform: rotate(calc(var(--mm-tap-i, 1) * -3deg)) scale(calc(1 + var(--mm-tap-i, 1) * .04), calc(1 - var(--mm-tap-i, 1) * .05)); } 45% { transform: rotate(calc(var(--mm-tap-i, 1) * 2.6deg)) scale(calc(1 - var(--mm-tap-i, 1) * .03), calc(1 + var(--mm-tap-i, 1) * .05)); } 70% { transform: rotate(calc(var(--mm-tap-i, 1) * -1.6deg)) scale(1.03); } } /* MM-R58 squash then stretch, stronger each tap */
 .mm-reveal-boom { position: absolute; width: 130%; height: 130%; left: -15%; top: -15%; object-fit: contain; pointer-events: none; z-index: 0; animation: mm-boom var(--mm-boom-ms, 450ms) ease-out forwards; } /* MM-R55 flash sprite: scale up + fade, transform / opacity only */
 @keyframes mm-boom { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.35); } }
 .mm-reveal-egg-half.is-top { animation: mm-egg-top var(--mm-split-ms, 500ms) ease-in forwards; }
@@ -312,3 +312,41 @@
 .mm-reveal-actions { display: flex; gap: 10px; }
 .reduced-motion .mm-reveal-sparkle { animation: none; opacity: 0; }
 .reduced-motion .mm-reveal-halo, .reduced-motion .mm-reveal-hero .mm-reveal-portrait, .reduced-motion .mm-reveal-twinkle, .reduced-motion .mm-reveal-hint { animation: none; } /* MM-R52 static halo, no pop */
+/* MM-R58..R61 egg wow: all VFX are transform / opacity only and clipped to the reveal; sizes follow the slot (--mm-fx-s, set by eggFx.ts) */
+.mm-fx-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.mm-fx-layer.is-back { z-index: 0; }
+.mm-fx-layer.is-front { z-index: 2; }
+.mm-reveal.is-fx-shake > .mm-reveal-spot, .mm-reveal.is-fx-shake > .mm-reveal-card { animation: mm-fx-shake var(--mm-shake-ms, 320ms) linear; } /* MM-R61 shake moves the reveal content only, never the page */
+@keyframes mm-fx-shake { 0%, 100% { transform: translate(0, 0); } 15% { transform: translate(calc(var(--mm-shake-px, 3px) * -1), calc(var(--mm-shake-px, 3px) * .5)); } 30% { transform: translate(var(--mm-shake-px, 3px), calc(var(--mm-shake-px, 3px) * -.6)); } 50% { transform: translate(calc(var(--mm-shake-px, 3px) * -.7), calc(var(--mm-shake-px, 3px) * -.4)); } 70% { transform: translate(calc(var(--mm-shake-px, 3px) * .5), calc(var(--mm-shake-px, 3px) * .6)); } 85% { transform: translate(calc(var(--mm-shake-px, 3px) * -.3), 0); } }
+.mm-fx-dim { position: absolute; inset: 0; background: radial-gradient(circle at var(--mm-fx-x, 50%) var(--mm-fx-y, 40%), rgba(8, 4, 24, 0) 12%, rgba(8, 4, 24, .9) 75%); opacity: 0; transition: opacity 160ms ease-out; } /* MM-R58 spotlight: the backdrop dims a step per tap */
+.mm-fx-dim[data-step="1"] { opacity: .25; }
+.mm-fx-dim[data-step="2"] { opacity: .45; }
+.mm-fx-dim[data-step="3"] { opacity: .65; }
+.mm-fx-leak { position: absolute; left: var(--mm-fx-x, 50%); top: var(--mm-fx-y, 40%); width: calc(var(--mm-fx-s, 300px) * 1.6); transform: translate(-50%, -50%) scale(.3); opacity: 0; transition: transform 200ms ease-out, opacity 200ms ease-out; } /* MM-R58 light leaking from the crack grows per tap */
+.mm-fx-leak[data-step="1"] { opacity: .5; transform: translate(-50%, -50%) scale(.5); }
+.mm-fx-leak[data-step="2"] { opacity: .7; transform: translate(-50%, -50%) scale(.8); }
+.mm-fx-leak[data-step="3"] { opacity: .9; transform: translate(-50%, -50%) scale(1.1); }
+.mm-fx-rays { position: absolute; left: var(--mm-fx-x, 50%); top: var(--mm-fx-y, 40%); width: calc(var(--mm-fx-s, 300px) * 2.6); opacity: .9; transform: translate(-50%, -50%); animation: mm-fx-rays-spin var(--mm-fx-ms, 9000ms) linear infinite, mm-fx-rays-in 300ms ease-out; } /* MM-R59 rarity-coloured ray fan: opacity fade-in on top of a transform spin (two animations, two properties) */
+@keyframes mm-fx-rays-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes mm-fx-rays-in { from { opacity: 0; } to { opacity: .9; } }
+.mm-fx-flash { position: absolute; inset: 0; background: #fff; animation: mm-fx-flash var(--mm-fx-ms, 220ms) ease-out forwards; } /* MM-R59 full-screen white flash */
+@keyframes mm-fx-flash { from { opacity: 1; } to { opacity: 0; } }
+.mm-fx-shockwave { position: absolute; left: var(--mm-fx-x, 50%); top: var(--mm-fx-y, 40%); width: var(--mm-fx-s, 300px); transform: translate(-50%, -50%) scale(.2); opacity: 0; animation: mm-fx-shock var(--mm-fx-ms, 600ms) ease-out forwards; } /* MM-R59 expanding ring */
+@keyframes mm-fx-shock { from { opacity: 1; transform: translate(-50%, -50%) scale(.2); } to { opacity: 0; transform: translate(-50%, -50%) scale(3.2); } }
+.mm-fx-particle { position: absolute; left: var(--mm-fx-x, 50%); top: var(--mm-fx-y, 40%); width: calc(var(--mm-fx-s, 300px) * var(--mm-fx-size, .1)); margin: calc(var(--mm-fx-s, 300px) * var(--mm-fx-size, .1) * -.5) 0 0 calc(var(--mm-fx-s, 300px) * var(--mm-fx-size, .1) * -.5); animation: mm-fx-fly var(--mm-fx-ms, 900ms) ease-out forwards; } /* MM-R59 pooled star / confetti / chip sprite */
+@keyframes mm-fx-fly { 0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(.5); } 40% { opacity: 1; transform: translate(calc(var(--mm-fx-s, 300px) * var(--mm-fx-dx, 0) * .7), calc(var(--mm-fx-s, 300px) * var(--mm-fx-dy, 0) * .7)) rotate(calc(var(--mm-fx-rot, 0deg) * .5)) scale(1); } 100% { opacity: 0; transform: translate(calc(var(--mm-fx-s, 300px) * var(--mm-fx-dx, 0)), calc(var(--mm-fx-s, 300px) * (var(--mm-fx-dy, 0) + .35))) rotate(var(--mm-fx-rot, 0deg)) scale(.6); } }
+.mm-fx-ribbon { position: absolute; left: var(--mm-fx-x, 50%); top: calc(var(--mm-fx-y, 40%) + var(--mm-fx-s, 300px) * .28); width: min(calc(var(--mm-fx-s, 300px) * .9), 92%); transform: translate(-50%, -50%) rotate(-4deg); animation: mm-fx-ribbon var(--mm-fx-ms, 380ms) cubic-bezier(.2, 1.4, .4, 1) both; } /* MM-R60 RARE ribbon slams in and stays */
+@keyframes mm-fx-ribbon { from { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); } to { opacity: 1; transform: translate(-50%, -50%) rotate(-4deg) scale(1); } }
+.mm-reveal-egg-btn.is-hot { animation: mm-egg-hot 120ms linear infinite; } /* MM-R59 white-hot pre-BOOM: hard shake + swell */
+@keyframes mm-egg-hot { 0%, 100% { transform: translate(-2%, 0) scale(1.1); } 50% { transform: translate(2%, 1%) scale(1.14); } }
+.mm-reveal-egg-btn.is-hot::before { inset: -30%; opacity: 1; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.mm-reveal-egg-btn.is-hot .mm-reveal-egg { filter: brightness(2.4) saturate(.2) drop-shadow(0 0 14px #fff); } /* static, not animated */
+.mm-reveal-hero.is-silhouette .mm-reveal-portrait { filter: brightness(0) drop-shadow(0 0 3px rgba(255, 255, 255, .95)); animation: mm-portrait-sil 200ms ease-out; } /* MM-R60 solid dark silhouette with a thin light rim so its outline reads over the burst (static filter); it pops in fully opaque, never grey */
+@keyframes mm-portrait-sil { from { transform: scale(.7); } to { transform: scale(1); } }
+.mm-reveal-hero.is-silhouette > :not(.mm-reveal-portrait) { visibility: hidden; }
+.mm-reveal-hero.is-silhouette::before { display: none; }
+.mm-reveal-hero.is-burst .mm-reveal-portrait { animation: mm-portrait-bounce 520ms ease-out; } /* MM-R60 colour burst bounce */
+@keyframes mm-portrait-bounce { 0% { transform: scale(.55); } 45% { transform: scale(1.22); } 70% { transform: scale(.94); } 100% { transform: scale(1); } }
+.mm-reveal-name.is-slam { animation: mm-fx-slam var(--mm-slam-ms, 380ms) cubic-bezier(.2, 1.5, .4, 1) both; } /* MM-R60 name slam */
+@keyframes mm-fx-slam { from { opacity: 0; transform: scale(2.6); } to { opacity: 1; transform: scale(1); } }
+.reduced-motion .mm-fx-layer { display: none; }

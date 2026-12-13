@@ -331,7 +331,7 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     const rules = {
       skillIds: Object.keys(balance.skills),
       maxLevel: balance.level.maxLevel,
-      carryMax: balance.energy.carryMax,
+      carryMax: balance.checkpoints.carryMax,
       skins: balance.skins,
     };
 
@@ -386,7 +386,7 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     const rules = {
       skillIds: Object.keys(balance.skills),
       maxLevel: balance.level.maxLevel,
-      carryMax: balance.energy.carryMax,
+      carryMax: balance.checkpoints.carryMax,
       skins: balance.skins,
     };
     const store = memoryStore();

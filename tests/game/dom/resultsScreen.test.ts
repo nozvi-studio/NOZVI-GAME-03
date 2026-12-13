@@ -123,6 +123,14 @@ it('MEC-009-R7 reduced motion shows the final payout immediately and keeps the f
   } finally { cleanup(); root.remove(); }
 });
 
+it('MEC-009-R7 R8 one marble reads singular in the chip and the button label', () => {
+  const { root, cleanup } = mountResults({ earned: 1, reduced: true });
+  try {
+    expect(root.querySelector('[data-qa="results-marbles"]')?.textContent).toBe('+1 marble');
+    expect(root.querySelector('[data-qa="results-marble"]')?.getAttribute('aria-label')).toBe('Marble machine, 112 marbles');
+  } finally { cleanup(); root.remove(); }
+});
+
 it('MEC-009-R7 closing during count-up cancels pending frames', () => {
   const { root, clock, cleanup } = mountResults({ earned: 35 });
   const chip = root.querySelector('[data-qa="results-marbles"]')!;

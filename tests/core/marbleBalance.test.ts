@@ -38,6 +38,21 @@ it('MM-R21 / MM-R22 replay timings are positive and ordered', () => {
   expect(m.springMs).toBeLessThan(m.laneStartMs);
 });
 
+describe('MM-R58..R61 egg wow tuning', () => {
+  it('MM-R58..R61 ui.marble has positive integer egg-wow keys, the shake grows and the rare bonus exists', () => {
+    const m = loadBalance().ui.marble;
+    for (const k of ['tapShakePx', 'boomShakePx', 'chipsPerTap', 'preBoomMs', 'flashMs', 'shockwaveMs', 'raysMs', 'particleCount', 'particleLifeMs', 'boomShakeMs', 'silhouetteMs', 'nameSlamMs', 'rareParticleBonus'] as const) {
+      expect(Number.isInteger(m[k]), k).toBe(true);
+      expect(m[k], k).toBeGreaterThan(0);
+    }
+    expect(m.boomShakePx).toBeGreaterThan(m.tapShakePx * m.eggTaps); // MM-R59 the BOOM shakes harder than the last tap
+    expect(m.chipsPerTap).toBeGreaterThanOrEqual(2); // MM-R58 2-4 chips per tap
+    expect(m.chipsPerTap).toBeLessThanOrEqual(4);
+    expect(m.particleCount).toBeGreaterThanOrEqual(20); // MM-R59 20-30 particles
+    expect(m.particleCount).toBeLessThanOrEqual(30);
+  });
+});
+
 describe('MM-R44 S4 timings', () => {
   it('MM-R44 / MM-R42 / MM-R40 ui.marble has positive S4 timings', () => {
     const m = loadBalance().ui.marble;

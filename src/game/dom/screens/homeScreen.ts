@@ -86,7 +86,7 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     // MEC-009-R6 unlock the Marble entry after a run; debug can preview it early.
     if (m.marbleUnlocked || debug) {
       preloadMarbleAssets();
-      const marbleBtn = roundIconBtn('star', 'home-marble', t('home.marbleAria', { n: m.marbles }), () => {
+      const marbleBtn = roundIconBtn('star', 'home-marble', t(m.marbles === 1 ? 'home.marbleAria.one' : 'home.marbleAria', { n: m.marbles }), () => {
         synth.play('uiTap');
         bridge.goMarble();
       });

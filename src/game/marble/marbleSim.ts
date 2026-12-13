@@ -141,16 +141,20 @@ const railProbe = (rail: (typeof MARBLE_LAYOUT.rails.list)[number], p: Point) =>
   const deg = Math.atan2(dy, dx) * 180 / Math.PI, r = Math.hypot(dx, dy) || 1;
   return { inRange: deg >= rail.startDeg && deg <= rail.endDeg, d: r - rail.radius, nx: dx / r, ny: dy / r };
 };
-function holdRails(marble: MatterJS.BodyType, prev: Point): void {
-  for (const rail of MARBLE_LAYOUT.rails.list) {
+// Returns the ids (list indexes) of the rails the guard fired on, so the caller can record a rail hit (MM-R51).
+function holdRails(marble: MatterJS.BodyType, prev: Point): number[] {
+  const fired: number[] = [];
+  for (const [index, rail] of MARBLE_LAYOUT.rails.list.entries()) {
     const before = railProbe(rail, prev), now = railProbe(rail, marble.position);
     if (!before.inRange || !now.inRange || Math.sign(before.d) === Math.sign(now.d)) continue;
+    fired.push(index);
     const side = Math.sign(before.d) || 1;
     Matter.Body.setPosition(marble, { x: prev.x, y: prev.y });
     const vn = (marble.velocity.x * before.nx + marble.velocity.y * before.ny) * side;
     const k = vn < 0 ? (1 + MARBLE_LAYOUT.rails.restitution) * vn * side : 0;
     Matter.Body.setVelocity(marble, { x: marble.velocity.x - k * before.nx, y: marble.velocity.y - k * before.ny });
   }
+  return fired;
 }
 
 function runTrial(engine: PhysicsEngine, world: ReturnType<typeof buildWorld>, random: () => number, maxSteps: number): Omit<ShotResult, 'ok' | 'tries'> {
@@ -204,7 +208,12 @@ function runTrial(engine: PhysicsEngine, world: ReturnType<typeof buildWorld>, r
   // Only gravity and collisions act after the one initial velocity assignment.
   for (frame = 1; frame < maxSteps; frame++) {
     Matter.Engine.update(engine, layout.simulation.timestepMs);
-    holdRails(marble, frames[frames.length - 1]);
+    for (const id of holdRails(marble, frames[frames.length - 1])) {
+      // MM-R51 the guard counts as a rail hit (same debounce as a Matter contact)
+      const last = lastRailFrame.get(id);
+      lastRailFrame.set(id, frame);
+      if (last === undefined || frame - last > layout.rails.hitDebounceFrames) hits.push({ frame, kind: 'rail', id });
+    }
     // Static bodies are outside the integration composite, so reset their contact counters here.
     for (const body of candidates) if (body.isStatic) body.totalContacts = 0;
     const { x, y } = marble.position;

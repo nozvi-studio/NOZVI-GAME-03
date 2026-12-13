@@ -874,4 +874,5 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Owner: every run end pays marbles, quit included; Results gets a marbles count-up and a "Marble machine" button under Play again; Home gets the top-right star icon after the first run, with a marble-count badge (MEC-009).
 - Lead: the marbles chip is a new first row on Results; the carried-energy chip stays (MEC-008 still shows it). The 2026-11 note that the marbles card slot shows "Energy saved" is superseded.
 - Lead: unlock is a saved flag `marbleUnlocked` (save v6, migration from `bestScore > 0 || marbles > 0`), not `bestScore > 0`, because a first run can score 0 and still end.
-- Lead: debug runs pay marbles too; the debug save is a dev save and S5 QA needs quick payouts.
+- Lead: debug runs pay marbles too (S5 QA needs quick payouts). Note: `?debug=1` is not build-gated and writes the player's real save, like the existing +50 pill; acceptable while debug stays an unadvertised dev URL.
+- Lead (Opus review 2026-12-13): Home keeps preloading the marble art once the machine is unlocked (players who unlocked it will open it; the files are cached after the first load); revisit at the Redmi 12 gate if Home first paint suffers. Results rows at 360x640 have little slack after the marbles row; the i18n layout pass (long locales) re-checks it.

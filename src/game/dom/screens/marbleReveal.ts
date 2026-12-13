@@ -1,4 +1,4 @@
-// MM-R40 / MM-R41 Mystery reveal: frosted modal, tap-to-open egg (MM-R55), BOOM and split (MM-R52), twinkling halo (MM-R56), then the skin or duplicate card. No Phaser.
+// MM-R40 / MM-R41 Mystery reveal: frosted modal, tap-to-open egg (MM-R55) with per-tap build-up (MM-R58), white-hot pre-BOOM and BOOM (MM-R59), split (MM-R52), skin silhouette then colour burst (MM-R60), twinkling halo (MM-R56), then the skin or duplicate card. VFX live in eggFx.ts (MM-R61). No Phaser.
 import type { SkinId } from '../../art/skins';
 import type { WonRarity } from '../../../meta';
 import { marbleAsset } from '../../marble/marbleAssets';
@@ -7,19 +7,24 @@ import { skinPortraitUrl } from '../heroStage';
 import { icon } from '../icons';
 import { scrim } from '../overlays/overlayParts';
 import type { UiBridge } from '../uiBridge';
+import { createEggFx, type EggFx, type EggFxTuning } from './eggFx';
 import { el, rarityChipClass } from './screenParts';
 
 export type RevealCard =
   | { kind: 'skin'; skinId: SkinId; rarity: WonRarity }
   | { kind: 'duplicate'; skinId: SkinId | null; rarity: WonRarity; amount: number };
+export type RevealCue = 'eggTap1' | 'eggTap2' | 'eggTap3' | 'eggBoom';
+export type RevealFx = EggFxTuning & { silhouetteMs: number };
 export interface RevealOpts {
   host: HTMLElement; card: RevealCard; reduced: boolean; clock: MotionClock; t: UiBridge['t']; splitMs: number; haloSpinMs: number;
   eggTapShakeMs: number; boomMs: number; eggIdleBobMs: number; haloTwinkleMs: number; eggTaps: number;
+  fx: RevealFx; onCue(cue: RevealCue): void;
   onPop(): void; onEquip(): void; onClose(): void;
 }
 export interface RevealHandle { snapOpen(): void; dispose(): void }
 
 const CRACK_FRAMES = ['eggCrack1', 'eggCrack2', 'eggCrack3'] as const; // MM-R55 one frame per tap (the last one repeats if eggTaps is larger)
+const CUES = ['eggTap1', 'eggTap2', 'eggTap3'] as const satisfies readonly RevealCue[]; // MM-R58 one rising cue per tap (the last one repeats if eggTaps is larger)
 const TWINKLE_ANGLES = [-62, 58, 148, 236] as const; // MM-R56 fixed spots on the halo ring (degrees), 4 sprites alternating twinkle-1 / twinkle-2
 const TWINKLE_STAGGER = 0.37; // MM-R56 each sprite flickers out of step with the last (fraction of haloTwinkleMs)
 
@@ -100,71 +105,103 @@ export function openReveal(o: RevealOpts): RevealHandle {
   overlay.append(spot, sparkle, box);
   o.host.appendChild(overlay);
 
+  const fx: EggFx | null = o.reduced ? null : createEggFx({ overlay, spot, clock: o.clock, cfg: { ...o.fx, eggTaps: o.eggTaps, eggTapShakeMs: o.eggTapShakeMs }, rarity: card.rarity === 'rare' ? 'rare' : 'common' }); // MM-R61 Reduce Motion creates none of the VFX
   let shakeTimer: number | null = null;
+  let preTimer: number | null = null;
   let boomTimer: number | null = null;
+  let silTimer: number | null = null;
   let removeTimer: number | null = null;
   let closed = false;
   let taps = 0; // MM-R55 taps started so far (each plays one shake)
   let queued = 0; // taps made during a shake, played one after another
   let shaking = false;
-  let booming = false;
+  let hot = false; // MM-R59 the white-hot pre-BOOM
+  let booming = false; // MM-R60 BOOM done, silhouette showing, colour burst pending
   const clearTimers = (): void => {
-    for (const id of [shakeTimer, boomTimer, removeTimer]) if (id !== null) o.clock.clearTimeout(id);
-    shakeTimer = boomTimer = removeTimer = null;
+    for (const id of [shakeTimer, preTimer, boomTimer, silTimer, removeTimer]) if (id !== null) o.clock.clearTimeout(id);
+    shakeTimer = preTimer = boomTimer = silTimer = removeTimer = null;
   };
   const removeEgg = (): void => { stage.replaceChildren(); };
-  const removeCues = (): void => { hint.remove(); spot.querySelector('.mm-reveal-boom')?.remove(); };
+  const removeCues = (): void => { hint.remove(); spot.querySelector('.mm-reveal-boom')?.remove(); hero?.classList.remove('is-silhouette'); };
   const showCard = (): void => {
     sparkle.hidden = false;
     if (hero) hero.hidden = false;
     box.hidden = false;
     buttons[0]?.focus();
   };
-  // MM-R52 the egg splits: halves fly apart and fade, then are removed; the card with the halo shows.
+  // MM-R52 the egg splits: halves fly apart and fade, then are removed.
   const split = (): void => {
     const top = part('mm-reveal-egg-half is-top', 'eggTop', 'marble-reveal-egg-top');
     const bottom = part('mm-reveal-egg-half is-bottom', 'eggBottom', 'marble-reveal-egg-bottom');
-    for (const h of [top, bottom]) h.style.setProperty('--mm-split-ms', `${o.splitMs}ms`);
+    const fade = Math.min(o.splitMs, o.fx.silhouetteMs); // MM-R60 the halves are gone before the silhouette ends
+    for (const h of [top, bottom]) h.style.setProperty('--mm-split-ms', `${fade}ms`);
     stage.replaceChildren(top, bottom);
-    showCard();
-    removeTimer = o.clock.setTimeout(() => { removeTimer = null; removeEgg(); }, o.splitMs);
+    removeTimer = o.clock.setTimeout(() => { removeTimer = null; removeEgg(); }, fade);
   };
-  // MM-R55 BOOM: a flash scales up and fades over boomMs, the halves fly apart, the fanfare plays.
+  // MM-R60 colour burst: the skin leaves its silhouette with a bounce, the name slams in, the card shows, the RARE ribbon and extra particles for a rare skin, then the fanfare.
+  const colour = (): void => {
+    silTimer = null; booming = false;
+    hero?.classList.remove('is-silhouette');
+    hero?.classList.add('is-burst');
+    name.style.setProperty('--mm-slam-ms', `${o.fx.nameSlamMs}ms`);
+    name.classList.add('is-slam');
+    fx?.burst();
+    showCard();
+    o.onPop();
+  };
+  // MM-R55 / MM-R59 BOOM: flash sprite + the eggFx burst, the halves fly apart, the skin shows as a dark silhouette for silhouetteMs (MM-R60).
   const boom = (): void => {
-    booming = true;
+    preTimer = null; hot = false; booming = true;
+    eggBtn.classList.remove('is-hot');
     hint.remove();
     const flash = el('img', 'mm-reveal-boom', { src: marbleAsset('boom'), alt: '', draggable: 'false', 'aria-hidden': 'true', 'data-qa': 'marble-reveal-boom' });
     flash.style.setProperty('--mm-boom-ms', `${o.boomMs}ms`);
     spot.appendChild(flash);
     boomTimer = o.clock.setTimeout(() => { boomTimer = null; flash.remove(); }, o.boomMs);
+    fx?.boom();
+    o.onCue('eggBoom');
     split();
-    o.onPop();
+    if (hero) { hero.classList.add('is-silhouette'); hero.hidden = false; }
+    overlay.focus(); // the egg button is gone: keep keyboard focus (and the Tab trap) inside the dialog
+    silTimer = o.clock.setTimeout(colour, o.fx.silhouetteMs);
   };
-  // MM-R55 one tap = one shake + the next crack frame; taps during a shake queue up to eggTaps in total.
+  // MM-R59 after the third shake the egg glows white-hot and shakes hard for preBoomMs, then BOOM.
+  const preBoom = (): void => {
+    hot = true;
+    eggBtn.classList.add('is-hot');
+    fx?.preBoom();
+    preTimer = o.clock.setTimeout(boom, o.fx.preBoomMs);
+  };
+  // MM-R55 one tap = one shake + the next crack frame; MM-R58 plus chips, ray leak, dim step and a rising cue; taps during a shake queue up to eggTaps in total.
   const startShake = (): void => {
     shaking = true;
     taps += 1;
+    hint.remove(); // the hint has done its job at the first tap
     eggBtn.classList.remove('is-idle');
     egg.src = marbleAsset(CRACK_FRAMES[Math.min(taps, CRACK_FRAMES.length) - 1] ?? 'eggCrack1');
     egg.style.setProperty('--mm-shake-ms', `${o.eggTapShakeMs}ms`);
+    egg.style.setProperty('--mm-tap-i', String(Math.min(taps, o.eggTaps)));
     egg.classList.remove('is-shake');
     void egg.offsetWidth; // restart the animation for back-to-back taps
     egg.classList.add('is-shake');
+    fx?.tap(taps);
+    o.onCue(CUES[Math.min(taps, CUES.length) - 1] ?? 'eggTap1');
     shakeTimer = o.clock.setTimeout(() => {
       shakeTimer = null; shaking = false;
-      if (taps >= o.eggTaps) boom();
+      if (taps >= o.eggTaps) preBoom();
       else if (queued > 0) { queued -= 1; startShake(); }
     }, o.eggTapShakeMs);
   };
   const onTap = (): void => {
-    if (closed || booming) return;
+    if (closed || hot || booming) return;
     if (!shaking) startShake();
     else if (taps + queued < o.eggTaps) queued += 1;
   };
   eggBtn.addEventListener('click', onTap);
-  const showOpen = (): void => { clearTimers(); removeEgg(); removeCues(); showCard(); };
+  const showOpen = (): void => { clearTimers(); fx?.settle(); removeEgg(); removeCues(); showCard(); };
   const dispose = (): void => {
     clearTimers();
+    fx?.dispose();
     overlay.remove();
   };
   // MM-R40 closing removes the dialog and hands control back to the screen exactly once.
@@ -191,9 +228,9 @@ export function openReveal(o: RevealOpts): RevealHandle {
   }
   const snapOpen = (): void => {
     if (closed) return;
-    if (box.hidden && !shaking && !booming) return; // MM-R55 the idle egg waits for taps: nothing to catch up
+    if (box.hidden && !shaking && !hot && !booming) return; // MM-R55 the idle egg waits for taps: nothing to catch up
     if (box.hidden) showOpen();
-    else { clearTimers(); removeEgg(); removeCues(); }
+    else { clearTimers(); fx?.settle(); removeEgg(); removeCues(); }
   };
   return { snapOpen, dispose };
 }

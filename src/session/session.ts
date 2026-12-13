@@ -138,7 +138,7 @@ export function createSession(deps: SessionDeps): Session {
     run.over = true;
     run.summary = { won, cause, level: snap.level, startLevel: snap.startLevel, levelsCleared: snap.levelsCleared,
       score: snap.score, bestScore: data.bestScore, newBest, carriedEnergy: carried,
-      marblesEarned, marblesTotal: data.marbles,
+      marblesEarned, marblesTotal: data.marbles, // persist() above reassigned data: this is the post-payout total
       eaten: snap.eatenInRun, biome: snap.biome, newCheckpoints: [...run.newCps].sort((x, y) => x - y), firstRun,
       ...(context === undefined ? {} : { context }) };
   };

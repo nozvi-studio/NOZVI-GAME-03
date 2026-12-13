@@ -132,6 +132,7 @@ describe('MEC-010 headless passive marble spike', () => {
   // changes side of a rail arc (inside its angular range) between consecutive frames.
   const RAIL_SEEDS_PLAIN = 200;
   let minDepth = Infinity;
+  let insideBarFrames = 0;
   const railCrossings = (frames: readonly { x: number; y: number }[]): string[] => {
     const found: string[] = [];
     for (const [index, rail] of RAILS.entries()) {
@@ -143,7 +144,7 @@ describe('MEC-010 headless passive marble spike', () => {
       let prev = probe(frames[0]);
       for (let f = 1; f < frames.length; f++) {
         const cur = probe(frames[f]);
-        if (cur.inRange) minDepth = Math.min(minDepth, Math.abs(cur.d)); if (cur.inRange && Math.abs(cur.d) < rail.thickness / 2) found.push(`rail ${index} frame ${f} centre inside the bar (d=${cur.d.toFixed(1)})`);
+        if (cur.inRange) minDepth = Math.min(minDepth, Math.abs(cur.d)); if (cur.inRange && Math.abs(cur.d) < rail.thickness / 2) insideBarFrames++; // advisory (MM-R51): logged, not a problem
         if (prev.inRange && cur.inRange && Math.sign(prev.d) !== Math.sign(cur.d)) found.push(`rail ${index} frame ${f} crossed (${prev.d.toFixed(1)} -> ${cur.d.toFixed(1)})`);
         prev = cur;
       }
@@ -167,7 +168,7 @@ describe('MEC-010 headless passive marble spike', () => {
         for (const p of railCrossings(shot.frames)) problems.push(`plain slot ${slot} seed ${seed}: ${p}`);
       }
     }
-    statsConsole.log(`MM-R51 rail crossings: ${problems.length} problems over ${shots} shots, drawn-rail overlaps ${overlaps}, min centre-to-centreline ${minDepth.toFixed(1)}`);
+    statsConsole.log(`MM-R51 rail crossings: ${problems.length} problems over ${shots} shots, drawn-rail overlaps ${overlaps}, min centre-to-centreline ${minDepth.toFixed(1)}, frames with centre inside the bar ${insideBarFrames}`);
     // Matter's soft contacts still let the centre sink into the physics bar (logged above, never past the centreline), so the
     // hard assertion is the side change; the swept guard in marbleSim.ts and the 1.5x bar keep that at zero.
     expect(problems.filter(p => p.includes('crossed'))).toEqual([]);

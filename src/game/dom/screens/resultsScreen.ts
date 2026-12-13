@@ -186,7 +186,9 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
     const marbleBtn = el('button', 'd4-btn d4-btn--neutral d4-results-marble-btn', {
       type: 'button', 'data-qa': 'results-marble',
     });
-    marbleBtn.textContent = t('results.marbleBtn', { n: summary?.marblesTotal ?? home.marbles });
+    const total = summary?.marblesTotal ?? home.marbles;
+    marbleBtn.textContent = t('results.marbleBtn', { n: total });
+    marbleBtn.setAttribute('aria-label', t(total === 1 ? 'home.marbleAria.one' : 'home.marbleAria', { n: total })); // MEC-009-R8 unit for screen readers
     marbleBtn.addEventListener('click', () => {
       synth.play('uiTap');
       bridge.goMarble();
@@ -209,7 +211,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   const cancelCount = countUp(scoreEl, 0, targetScore, MOTION.countUpMs, clock);
   const cancelMarbles = marbleText ? countUp(
     marbleText, 0, summary!.marblesEarned, balance?.ui.marble.payoutCountMs ?? MOTION.countUpMs,
-    clock, n => t('results.marbles', { n }),
+    clock, n => t(n === 1 ? 'results.marbles.one' : 'results.marbles', { n }),
   ) : () => {};
   if (isGold) {
     const fireGold = (): void => {
