@@ -1,199 +1,29 @@
 import type { CauseKey, IntroKey, UnlockKey } from '../core';
+import { t } from './i18n';
+import { TEXT as EN_TEXT, CAUSE_TEXT as EN_CAUSES, DEATH_LINES as EN_DEATH_LINES, en } from './i18n/en';
+export { t } from './i18n';
 
-export const TEXT = {
-  title: 'Mango Snake: Hard', header: 'Mango Snake', hard: 'hard', score: 'score', best: 'best',
-  start: 'Fill the bar with mangoes to level up. Each level brings new obstacles.',
-  play: 'Play', resume: 'Resume', playAgain: 'Play again', paused: 'Paused',
-  // pinned by P0 design §7.5; not shown by the D2 pause overlay
-  pausedText: 'You get a short countdown when you resume.',
-  landsSoon: 'Lands soon', groundRising: 'Ground rising', mangoRotting: 'Mango rotting',
-  over: 'Game over', won: 'You filled the board!', wonWhy: 'No room left for mangoes.',
-} as const;
-
-export const CAUSE_TEXT: Record<CauseKey, string> = {
-  wall: 'You hit the edge of the board.', self: 'You bit your own tail.',
-  rotten: 'You hit a rock left by a rotten mango.', rock: 'A falling rock got you.',
-  fence: 'You ran into a fence.', maze: 'You ran into a hedge.', ground: 'The ground rose in front of you.',
-  snipWall: 'You hit your discarded tail.',
-  terrain: 'You ran into the terrain.', // MEC-019 provisional
-  coconut: 'Hit by a coconut.', // OQ-B6 provisional
-  gate: 'Crushed by a gate.', // OQ-B6 provisional
-  spike: 'Spiked.', // OQ-B6 provisional
-  cat: 'Ran into the cat.', // OQ-B6 provisional
-  chicken: 'Ran into the chicken.', // OQ-B6 provisional
-  bomb: 'Caught in the blast.', // OQ-B6 provisional
-  shrink: 'You hit the closed edge.', // MEC-018 §8
-};
-const UNLOCK_NAMES: Record<IntroKey, string> = { rock: 'rocks', rottenRock: 'rotten rocks', fence: 'fences', terrain: 'rising ground', maze: 'hedge mazes', mud: 'mud', ice: 'ice',
-  coconut: 'rolling coconuts', // OQ-B6 provisional
-  spike: 'spikes', // OQ-B6 provisional
-  gate: 'gates', // OQ-B6 provisional
-  npc: 'cats and chickens', // OQ-B6 provisional
-  bird: 'mango-thief birds', // OQ-B6 provisional
-  bomb: 'timed bombs', // OQ-B6 provisional
-  shrink: 'the shrinking board', // MEC-018 §8
-};
-const INCOMING: Record<UnlockKey, string> = { fence: 'Fence incoming', maze: 'Maze incoming', terrain: 'The ground is shaking' };
-
-// GDD-13 all player-facing P0 labels and messages match design §7.5.
-export const levelLabel = (level: number): string => `Level ${level}`;
-export const progressLabel = (progress: number, need: number, level: number, maxLevel: number): string =>
-  level >= maxLevel ? 'Max level' : `${progress}/${need} mangoes`;
-export const levelBanner = (level: number, unlocked?: IntroKey): string =>
-  `${levelLabel(level)}: ${unlocked ? `${UNLOCK_NAMES[unlocked]} unlocked` : 'a bit faster'}`;
-export const incomingBanner = (family: UnlockKey): string => INCOMING[family];
-// P3a-R10 provisional death lines (owner string batch OQ-D1); one or more per cause, <= 40 chars. The fence line is the DeathD2 mockup copy.
-export const DEATH_LINES: Record<CauseKey, readonly string[]> = {
-  wall: ['Nice try. The edge won.', 'That wall was always there.'],
-  self: ['You ate your own tail. Rude.', 'Tail first, regret second.'],
-  rotten: ['That mango fought back.', 'Rotten luck. Literally.'],
-  rock: ['A rock dropped in. Uninvited.', 'Rock, meet head.'],
-  fence: ['Face-first into a fence.', 'Fences: 1. You: 0.'],
-  maze: ['Lost in the hedge.', 'The hedge keeps its secrets.'],
-  ground: ['The ground had other plans.', 'Hills happen. Watch your step.'],
-  snipWall: ['You cut it. You hit it.', 'Your own snip bit back.'],
-  terrain: ['The map does not move. You did.', 'That wall was on the map.'], // MEC-019 provisional
-  coconut: ['Bonked by a coconut.', 'Coconut incoming. Too late.'],
-  gate: ['The gate said no.', 'Closed just in time. Not yours.'],
-  spike: ['Spikes: pointy and rude.', 'Ouch. Spikes up.'],
-  cat: ['The cat is not impressed.', 'Cat 1, snake 0.'],
-  chicken: ['Cluck. You lost.', 'The chicken stood its ground.'],
-  bomb: ['Boom. You missed the cross.', 'Did not dodge the blast.'],
-  shrink: ['The edge closed in on you.', 'Squeezed by the shrinking board.'],
-};
-export const deathMessage = (won: boolean, cause: CauseKey | undefined, score: number, level: number): string =>
-  `${won ? TEXT.wonWhy : cause ? CAUSE_TEXT[cause] : ''} Score ${score}, level ${level}.`;
-export const bestLine = (kind: 'start' | 'over', best: number, newBest = false, score = 0): string =>
-  kind === 'over' && newBest && score > 0 ? 'New best score!' : best > 0 ? `Best score ${best}` : '';
-
-// P1 keyed strings: MEC-003/006/007/008 §8 plus cause.* (MEC-003-R20 quit, clear).
-export const TEXT_TABLE: Readonly<Record<string, string>> = {
-  'banner.levelUp': 'Level {n}', 'banner.terrain': 'Map: {name}', // MEC-019 provisional
-  'banner.freshStart': 'Fresh start!',
-  'banner.biome.1': 'Mango Orchard', 'banner.biome.2': 'Rice Paddy', 'banner.biome.3': 'Frozen Pond',
-  'banner.biome.4': 'Rocky Hills', 'banner.biome.5': 'Backyard', 'banner.biome.6': 'Storm Garden',
-  'banner.new.rock': 'Rocks unlocked', 'banner.new.rottenRock': 'Rotten mangoes turn to rock!',
-  'banner.new.fence': 'Fences unlocked', 'banner.new.terrain': 'Rising ground unlocked', 'banner.new.maze': 'Hedge mazes unlocked',
-  'banner.new.mud': 'Mud! You slow down while your head is in it.',
-  'death.context.mud': 'You were slowed by mud.',
-  'banner.new.ice': "Ice! You slide straight until you're off it.",
-  'death.context.ice': 'You were sliding on ice.',
-  'skill.slowmo.name': 'Slow-mo', 'skill.tailSnip.name': 'Tail Snip', 'skill.shield.name': 'Shield', 'skill.mangoRain.name': 'Mango Rain',
-  'skill.reject.energy': 'Need {cost} energy', 'skill.reject.active': 'Already on!',
-  'skill.reject.noTarget': 'Too short to snip',
-  'tip.orb.first': 'Energy orb! Fuel for skills',
-  'death.snipWall': CAUSE_TEXT.snipWall,
-  'death.title': 'GAME OVER',
-  'banner.new.coconut': 'Rolling coconuts! Watch the lanes', // OQ-B6 provisional
-  'banner.new.gate': 'Gates open and close', // OQ-B6 provisional
-  'banner.new.spike': 'Spikes pop up on the beat', // OQ-B6 provisional
-  'banner.new.npc': 'Cats and chickens on patrol', // OQ-B6 provisional
-  'banner.new.bird': 'A bird wants your mango!', // OQ-B6 provisional
-  'banner.new.bomb': 'Bombs! Stay out of the cross', // OQ-B6 provisional
-  'banner.new.shrink': 'The board shrinks! The edge closes for a while.', // MEC-018 §8
-  'death.coconut': CAUSE_TEXT.coconut, 'death.gate': CAUSE_TEXT.gate, 'death.spike': CAUSE_TEXT.spike, // OQ-B6 provisional
-  'death.cat': CAUSE_TEXT.cat, 'death.chicken': CAUSE_TEXT.chicken, 'death.bomb': CAUSE_TEXT.bomb, // OQ-B6 provisional
-  'death.shrink': CAUSE_TEXT.shrink, // MEC-018 §8
-  'banner.challenge.5': 'Challenge: Rock rain!', 'banner.challenge.10': 'Challenge: Fence field!', // OQ-C2 provisional
-  'banner.challenge.15': 'Challenge: Thin ice!', 'banner.challenge.20': 'Challenge: Avalanche!',
-  'banner.challenge.25': 'Challenge: Pet chaos!', 'banner.challenge.30': 'Challenge: Final storm!',
-  'hud.challenge': '★', // OQ-C2 provisional
-  'toast.mangoStolen': 'The bird took your mango!', // OQ-B6 provisional
-  'loadout.title': 'Pick 2 skills', 'loadout.go': 'Go!', 'loadout.back': 'Back',
-  'loadout.emptySlot': '-', 'loadout.slot1': 'Slot 1', 'loadout.slot2': 'Slot 2', 'loadout.locked': 'Reach L{level}',
-  'tip.skillUnlocked.next': '{skill} unlocked! Pick it before your next run',
-  'tip.slotUnlocked': 'Second skill slot unlocked!',
-  'home.playCheckpoint': 'Play from checkpoint L{level}', 'home.playL1': 'Play from L1', 'home.play': 'Play',
-  'home.carry': 'Start energy: {e}',
-  'home.exportLog': 'Export log', 'home.exportDone': 'Log copied',
-  'banner.checkpoint': 'Next run starts at L{level}!',
-  'tip.checkpoint': 'Checkpoints are permanent. Your saved energy comes with you.',
-  'hud.wait.touch': 'Swipe to steer!', 'hud.wait.keys': 'Press an arrow to go!', // UIFIX-R3 provisional
-  'hud.nextCheckpoint': 'Next checkpoint at L{level}', 'hud.nextCheckpointClear': 'Next checkpoint: clear L{level}',
-  'hud.ramp': 'Warming up {n}', 'hud.chipShort': 'L{level}',
-  'results.best': 'Best {best}', 'results.newBest': 'New best!', 'results.carryLabel': 'Energy saved',
-  'results.won': 'You cleared every level!', 'pause.quit': 'Quit run',
-  'playAgain': TEXT.playAgain, 'resume': TEXT.resume, 'paused': TEXT.paused,
-  'skill.ready': 'Ready', 'loadout.picked': 'Slot {n}',
-  ...Object.fromEntries(Object.entries(CAUSE_TEXT).map(([k, v]) => [`cause.${k}`, v])),
-  'cause.quit': 'Quit', 'cause.clear': 'You cleared level 30!',
-  'loadout.titleOne': 'Pick a skill', 'loadout.unlocksAt': 'Unlocks at L{level}',
-  'skill.slowmo.desc': 'Slower snake {s} s · timers keep real time',
-  'skill.tailSnip.desc': 'Cut back half · rock wall for {s} s',
-  'skill.shield.desc': 'Breaks the next obstacle you hit · lasts {s} s', // provisional
-  'skill.mangoRain.desc': '{min} to {max} extra mangoes over {s} s', // provisional
-  'home.best': 'Best {n}', 'home.playBig': 'PLAY', 'home.loadoutOne': 'Pick 1 skill', 'home.loadoutTwo': 'Pick 2 skills', // D3-R11 provisional
-  'home.startAt': 'Start at L{level}', 'home.startL1': 'Start from L1', 'home.startEnergy': 'Start energy {e}',
-  'home.bubble.ready': 'Ready for L{level}!', 'home.bubble.first': "Let's eat!",
-  'home.status.next': 'Next checkpoint at L{level}', 'home.status.nextClear': 'Next checkpoint: clear L{level}',
-  'home.status.startsAt': 'Starts at L{level}',
-  'home.settings': 'Settings',
-  'settings.title': 'Settings', 'settings.on': 'On', 'settings.off': 'Off',
-  'settings.sound': 'Sound', 'settings.sound.sub': 'Music and effects',
-  'settings.haptics': 'Haptics', 'settings.haptics.sub': 'Buzz when you eat or crash',
-  'settings.dpad': 'On-screen D-pad', 'settings.dpad.sub': 'Show arrows between the skill buttons',
-  'settings.motion': 'Reduced motion', 'settings.motion.sub': 'No shaking, softer flashes',
-  'settings.autosave': 'Changes save automatically',
-  'results.scoreLabel': 'SCORE', 'results.levelLabel': 'LEVEL', 'results.eatenLabel': 'EATEN', 'results.biomeLabel': 'BIOME',
-  'results.biomeOf': '{b}/{n}', 'results.nextCp': 'L{level}', 'results.nextCpClear': 'Clear L{level}', 'results.gameOver': 'GAME OVER',
-  'results.youWin': 'YOU WIN!', // provisional
-  'results.firstRunTip': 'Fill the bar with mangoes to level up. Each level brings new obstacles.',
-  'results.nextRunAt': 'Next run starts at L{level}!', 'results.home': 'Home',
-  'results.d4.victory': 'VICTORY!', 'results.d4.newBest': 'NEW BEST!', 'results.d4.gameOver': 'GAME OVER',
-  'results.d4.newRecord': 'New record!', 'results.skills': 'Skills',
-  'countdown.go': 'GO!', 'death.tapContinue': 'Tap to continue',
-  'death.again': 'Play again', 'death.continue': 'Continue', 'death.results': 'Result', // GAMEOVER-R3..R5
-  'logo.mango': 'MANGO', 'logo.snake': 'SNAKE', 'home.prev': '◀', 'home.next': '▶',
-  'boot.loading': 'Loading… {n}%',
-  // P3b-2 HUD and overlay strings (provisional, owner-question batch)
-  'hud.levelTitle': 'Level {n}', 'hud.quotaMax': 'Max',
-  'pause.subtitle': 'Level {n} · {biome}', 'pause.settings': 'Settings',
-  'countdown.checkpoint': 'Starting at L{level}', 'countdown.ramp': 'Speed ramps up over {n} mangoes',
-  'banner.shrinks': 'Your snake shrinks to {n} segments', 'banner.biomeLabel': 'BIOME {n}',
-  'banner.checkpointSaved': 'Checkpoint saved', 'banner.skillNew': 'New skill: {skill}',
-  'banner.biomeTagline.1': 'Rocks drop from the trees.', 'banner.biomeTagline.2': 'Fences and mud. Mind the rows.',
-  'banner.biomeTagline.3': 'Ice is slippery. Plan your turns.', 'banner.biomeTagline.4': 'Coconuts roll and spikes pop.',
-  'banner.biomeTagline.5': 'Cats, chickens and bombs!', 'banner.biomeTagline.6': 'Everything at once. Good luck!',
-  'characters.title': 'CHARACTERS', 'characters.equipped': 'Equipped', 'characters.owned': 'Owned', 'characters.equip': 'EQUIP', // MEC-011 provisional
-  'characters.buy': 'BUY {n}', 'characters.need': 'Need {n} more', 'characters.soon': 'Soon', // MEC-011 provisional
-  'characters.shelf': 'TAP TO PREVIEW · {n}/{total} OWNED', 'characters.debugCoins': '+{n}', 'home.characters': 'Characters', // MEC-011 provisional
-  'home.marbleAria': 'Marble machine, {n} marbles', 'home.marbleAria.one': 'Marble machine, 1 marble', // MEC-009-R6
-  'results.marbles': '+{n} marbles', 'results.marbles.one': '+1 marble', 'results.marbleBtn': 'Marble machine \u00b7 {n}', // MEC-009-R7/R8
-  'home.marble': 'Marble machine', 'marble.title': 'Marble machine', 'marble.back': 'Back', 'marble.push': 'PUSH', // MEC-010 provisional
-  'marble.noMarbles': 'No marbles - play a run', 'marble.odds.title': 'Odds', 'marble.odds.close': 'Close', // MEC-010 provisional
-  'marble.odds.coins': '{n} coins', 'marble.odds.mystery': 'Mystery skin', // MEC-010 provisional
-  'marble.odds.rarity': 'Mystery skin rarity: Common {common}% · Rare {rare}%', // MEC-010 provisional
-  'marble.odds.pity': 'A skin is guaranteed within {n} marbles.', // MEC-010 provisional
-  'marble.result.coins': '+{n} coins', 'marble.result.skin': 'New skin: {name}', 'marble.result.duplicate': 'Duplicate skin: +{n} coins', // MEC-010 provisional
-  'marble.reveal.title': 'Mystery capsule', 'marble.reveal.tapHint': 'Tap the egg!', 'marble.reveal.equip': 'Equip', 'marble.reveal.nice': 'Nice!', // MEC-010 provisional
-  'marble.reveal.owned': 'OWNED', 'marble.reveal.converted': 'Converted to +{n} coins', // MEC-010 provisional
-  'marble.reveal.allOwned': 'Every {rarity} skin collected', // MEC-010 provisional
-  'skin.snake.name': 'Mango Snake', 'skin.snake.perk': 'The classic. Eyes follow the food.', // MEC-011 provisional
-  'skin.ginger.name': 'Ginger Cat', 'skin.ginger.perk': 'Orange cat energy. One brain cell.', // MEC-011 provisional
-  'skin.pup.name': 'Pup', 'skin.pup.perk': 'Good boy. Will chase every mango.', // MEC-011 provisional
-  'skin.tuxedo.name': 'Tuxedo Cat', 'skin.tuxedo.perk': 'Dressed for dinner. Dinner is mango.', // MEC-011 provisional
-  'skin.capy.name': 'Capybara', 'skin.capy.perk': 'Sparkle bite · Leaf trail', // MEC-011 provisional
-  'rarity.default': 'Default', 'rarity.common': 'Common', 'rarity.rare': '★ Rare', // MEC-011 provisional
-  'skill.pill.timed': '{skill} · {s} s left', 'skill.pill.wall': '{skill} · rock wall for {s} s',
-  // HUD-TOP-R8 provisional: short top-bar messages (<= 20 chars worst case).
-  'bar.levelUp': 'Level {n}!', 'bar.shrinks': 'Shrunk to {n}', 'bar.checkpoint': 'Next run: L{level}',
-  'bar.challenge.5': 'Rock rain!', 'bar.challenge.10': 'Fence field!', 'bar.challenge.15': 'Thin ice!',
-  'bar.challenge.20': 'Avalanche!', 'bar.challenge.25': 'Pet chaos!', 'bar.challenge.30': 'Final storm!',
-  'bar.incoming.fence': 'Fence incoming', 'bar.incoming.maze': 'Maze incoming', 'bar.incoming.terrain': 'Ground shaking!',
-  'bar.tip.orb': 'Orb = skill fuel!', 'bar.tip.doubleTap': 'Double-tap = skill', 'bar.tip.slotNew': '2nd skill slot!',
-  'bar.tip.stolen': 'Bird stole a mango!', 'bar.tip.skillNext': 'New skill next run', 'bar.tip.checkpoint': 'Energy carries over',
-  'bar.skillNew': '{skill} unlocked!', 'bar.terrain': 'Map: {name}',
-  'bar.reject.energy': 'Need {cost} energy', 'bar.reject.active': 'Already on!', 'bar.reject.noTarget': 'Too short to snip',
-  'bar.new.rock': 'Rocks incoming', 'bar.new.rottenRock': 'Rotten = rock!', 'bar.new.fence': 'Fences ahead',
-  'bar.new.terrain': 'Rising ground', 'bar.new.maze': 'Hedge mazes', 'bar.new.mud': 'Mud slows you',
-  'bar.new.ice': 'Ice slides you', 'bar.new.coconut': 'Coconuts roll!', 'bar.new.gate': 'Gates open/close',
-  'bar.new.spike': 'Spikes pop up!', 'bar.new.npc': 'Pets on patrol', 'bar.new.bird': 'Bird wants mango!',
-  'bar.new.bomb': 'Bombs! Avoid +', 'bar.new.shrink': 'Board shrinks!',
-};
-
-/** Keyed text lookup with `{var}` substitution; an unknown key returns the key itself. */
-export function t(key: string, vars?: Record<string, string | number>): string {
-  const s = TEXT_TABLE[key];
-  if (s === undefined) return key;
-  return vars ? s.replace(/\{(\w+)\}/g, (m, v: string) => (v in vars ? String(vars[v]) : m)) : s;
+// I18N-R1 Legacy object exports keep their shape and resolve the active locale on every read.
+function localized<T extends string>(keys: readonly T[], prefix: string): Record<T, string> {
+  return Object.defineProperties({} as Record<T, string>, Object.fromEntries(keys.map(key =>
+    [key, { enumerable: true, get: () => t(`${prefix}${key}`) }])));
 }
+export const TEXT = localized(Object.keys(EN_TEXT) as (keyof typeof EN_TEXT)[], 'text.');
+export const CAUSE_TEXT = localized(Object.keys(EN_CAUSES) as CauseKey[], 'cause.');
+export const TEXT_TABLE: Readonly<Record<string, string>> = localized(Object.keys(en), '');
+export const DEATH_LINES: Record<CauseKey, readonly string[]> = Object.defineProperties(
+  {} as Record<CauseKey, readonly string[]>, Object.fromEntries(Object.entries(EN_DEATH_LINES).map(([cause, lines]) =>
+    [cause, { enumerable: true, get: () => lines.map((_, index) => t(`deathLine.${cause}.${index}`)) }])));
+
+// I18N-R1 Legacy helpers delegate to catalogue templates without changing their English output.
+export const levelLabel = (level: number): string => t('legacy.level', { level });
+export const progressLabel = (progress: number, need: number, level: number, maxLevel: number): string =>
+  level >= maxLevel ? t('legacy.maxLevel') : t('legacy.progress', { progress, need });
+export const levelBanner = (level: number, unlocked?: IntroKey): string => t('legacy.levelBanner', {
+  level: levelLabel(level), detail: unlocked ? t('legacy.unlocked', { name: t(`unlock.${unlocked}`) }) : t('legacy.faster'),
+});
+export const incomingBanner = (family: UnlockKey): string => t(`incoming.${family}`);
+export const deathMessage = (won: boolean, cause: CauseKey | undefined, score: number, level: number): string =>
+  t('legacy.deathMessage', { cause: won ? TEXT.wonWhy : cause ? CAUSE_TEXT[cause] : '', score, level });
+export const bestLine = (kind: 'start' | 'over', best: number, newBest = false, score = 0): string =>
+  kind === 'over' && newBest && score > 0 ? t('legacy.newBest') : best > 0 ? t('legacy.best', { best }) : '';

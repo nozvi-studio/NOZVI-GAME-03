@@ -2,6 +2,7 @@
 import type { OddsReport, ShotForce } from '../../../meta';
 import type { Session } from '../../../session';
 import { fmtPercent } from '../../flow/marbleView';
+import { t } from '../../i18n';
 import { scrim, sheet } from '../overlays/overlayParts';
 import { el } from './screenParts';
 
@@ -24,14 +25,14 @@ export function buildDebugSheet(d: DebugSheetDeps): { overlay: HTMLElement; firs
   overlay.classList.add('mm-debug');
   const card = sheet('marble-debug-sheet');
   card.classList.add('d4-mystic-sheet');
-  card.setAttribute('aria-label', 'Debug');
+  card.setAttribute('aria-label', t('marble.debug.title'));
   const heading = (text: string): HTMLElement => { const h = el('h3'); h.textContent = text; return h; };
   const button = (qa: string, label: string, cls = 'd4-btn d4-btn--sky'): HTMLButtonElement => {
     const b = el('button', cls, { type: 'button', 'data-qa': qa });
     b.textContent = label;
     return b;
   };
-  const title = el('h2'); title.textContent = 'Debug';
+  const title = el('h2'); title.textContent = t('marble.debug.title');
 
   // Force next shot: a toggle group, the active one is pressed; tapping it again clears.
   const forceRow = el('div', 'mm-debug-grid');
@@ -49,10 +50,10 @@ export function buildDebugSheet(d: DebugSheetDeps): { overlay: HTMLElement; firs
   };
   for (let i = 0; i < d.slotCount; i++) {
     if (d.mysterySlots.includes(i)) continue;
-    addForce(`marble-debug-force-slot-${i}`, `Pocket ${i + 1}`, { kind: 'slot', slot: i });
+    addForce(`marble-debug-force-slot-${i}`, t('marble.debug.pocket', { n: i + 1 }), { kind: 'slot', slot: i });
   }
-  addForce('marble-debug-force-skin', 'Mystery: new skin', { kind: 'mystery', outcome: 'skin' });
-  addForce('marble-debug-force-dup', 'Mystery: duplicate', { kind: 'mystery', outcome: 'duplicate' });
+  addForce('marble-debug-force-skin', t('marble.debug.skin'), { kind: 'mystery', outcome: 'skin' });
+  addForce('marble-debug-force-dup', t('marble.debug.duplicate'), { kind: 'mystery', outcome: 'duplicate' });
   const paint = (): void => {
     for (const { b, f } of forceBtns) {
       const on = sameForce(d.forceBox.force, f);
@@ -63,14 +64,14 @@ export function buildDebugSheet(d: DebugSheetDeps): { overlay: HTMLElement; firs
   paint();
 
   // Roll x1000: real rolls on a copy of the state, nothing saved.
-  const rollBtn = button('marble-debug-roll', `Roll x${DEBUG_ROLLS}`);
+  const rollBtn = button('marble-debug-roll', t('marble.debug.roll', { n: DEBUG_ROLLS }));
   const report = el('div', 'mm-debug-report', { 'data-qa': 'marble-debug-report', role: 'status' });
   rollBtn.addEventListener('click', () => {
     d.play();
     const r: OddsReport = d.session.debugOdds(DEBUG_ROLLS);
     report.replaceChildren();
     const head = el('div', 'mm-odds-row');
-    for (const text of ['Pocket', 'Expected', 'Observed']) { const s = el('span'); s.textContent = text; head.appendChild(s); }
+    for (const key of ['pocket', 'expected', 'observed']) { const s = el('span'); s.textContent = t(`marble.debug.column.${key}`); head.appendChild(s); }
     report.appendChild(head);
     for (const row of r.perSlot) {
       const line = el('div', 'mm-odds-row', { 'data-qa': `marble-debug-odds-row-${row.slot}` });
@@ -81,20 +82,20 @@ export function buildDebugSheet(d: DebugSheetDeps): { overlay: HTMLElement; firs
     }
     const m = r.mystery;
     const mystery = el('p', undefined, { 'data-qa': 'marble-debug-mystery' });
-    mystery.textContent = `Mystery: ${m.skin} skin / ${m.duplicate} duplicate (common ${m.common}, rare ${m.rare})`;
+    mystery.textContent = t('marble.debug.mystery', { skin: m.skin, duplicate: m.duplicate, common: m.common, rare: m.rare });
     const pity = el('p', undefined, { 'data-qa': 'marble-debug-pity' });
-    pity.textContent = `Pity fired: ${r.pityFired}`;
+    pity.textContent = t('marble.debug.pity', { n: r.pityFired });
     report.append(mystery, pity);
   });
 
-  const reset = button('marble-debug-reset-skins', 'Reset skins', 'd4-btn d4-btn--purple');
+  const reset = button('marble-debug-reset-skins', t('marble.debug.resetSkins'), 'd4-btn d4-btn--purple');
   reset.addEventListener('click', () => { d.play(); d.session.debugResetSkins(); d.refresh(); });
-  const clear = button('marble-debug-clear-pity', 'Clear pity', 'd4-btn d4-btn--purple');
+  const clear = button('marble-debug-clear-pity', t('marble.debug.clearPity'), 'd4-btn d4-btn--purple');
   clear.addEventListener('click', () => { d.play(); d.session.debugClearPity(); d.refresh(); });
-  const close = button('marble-debug-close', 'Close', 'd4-btn d4-btn--green');
+  const close = button('marble-debug-close', t('marble.odds.close'), 'd4-btn d4-btn--green');
   close.addEventListener('click', () => { d.play(); d.close(); });
 
-  card.append(title, heading('Force next shot'), forceRow, heading(`Roll x${DEBUG_ROLLS}`), rollBtn, report, heading('Save'), reset, clear, close);
+  card.append(title, heading(t('marble.debug.forceNext')), forceRow, heading(t('marble.debug.roll', { n: DEBUG_ROLLS })), rollBtn, report, heading(t('marble.debug.save')), reset, clear, close);
   overlay.appendChild(card);
   overlay.addEventListener('click', e => { if (e.target === overlay) d.close(); });
   overlay.addEventListener('keydown', e => {

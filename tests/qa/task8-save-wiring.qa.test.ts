@@ -14,6 +14,9 @@ vi.mock('phaser', () => ({
     Geom: { Rectangle: Object.assign(class { constructor(..._a: number[]) {} }, { Contains: () => false }) } },
 }));
 
+const mockAudio = vi.hoisted(() => ({ dispatch: vi.fn(), setVolumes: vi.fn() }));
+vi.mock('../../src/game/audio/engine', () => ({ getAudioEngine: () => mockAudio }));
+
 const mockSound = vi.hoisted(() => ({
   unlock: vi.fn(),
   setOn: vi.fn(),
@@ -57,7 +60,8 @@ function createTestHud(initialBest = 10, soundEnabled = true) {
   const store = memoryStore();
   const data = defaultSave();
   data.bestScore = initialBest;
-  data.settings.sound = soundEnabled;
+  data.settings.musicVolume = soundEnabled ? b.audio.defaults.music : 0;
+  data.settings.sfxVolume = soundEnabled ? b.audio.defaults.sfx : 0;
   store.set(SAVE_KEY, JSON.stringify({ version: 2, data }));
 
   const session = createSession({ balance: b, store, newSeed: () => 7, now: () => 0 });
@@ -136,11 +140,12 @@ describe('QA Task 8: Save Wiring & Best Score (Black-Box)', () => {
     bindKeyboard(env.game);
 
     env.browser.emit('keydown', { code: 'KeyM', preventDefault() {} });
-    expect(env.session.save().settings.sound).toBe(false);
-    expect(load(env.store, env.rules).settings.sound).toBe(false);
+    expect(env.session.save().settings).toMatchObject({ musicVolume: 0, sfxVolume: 0 });
+    expect(mockAudio.setVolumes).toHaveBeenLastCalledWith(0, 0);
+    expect(load(env.store, env.rules).settings).toMatchObject({ musicVolume: 0, sfxVolume: 0 });
 
     env.browser.emit('keydown', { code: 'KeyM', preventDefault() {} });
-    expect(env.session.save().settings.sound).toBe(true);
-    expect(load(env.store, env.rules).settings.sound).toBe(true);
+    expect(env.session.save().settings).toMatchObject({ musicVolume: loadBalance().audio.defaults.music, sfxVolume: loadBalance().audio.defaults.sfx });
+    expect(load(env.store, env.rules).settings).toMatchObject({ musicVolume: loadBalance().audio.defaults.music, sfxVolume: loadBalance().audio.defaults.sfx });
   });
 });

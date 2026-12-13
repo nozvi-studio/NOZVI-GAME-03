@@ -73,7 +73,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     expect(def).toEqual({
       bestScore: 0,
       marbleUnlocked: false,
-      settings: { ...defaultSettings(), sound: true },
+      settings: { ...defaultSettings() },
       bestLevel: 0,
       fullClear: false,
       unlockedCheckpoints: [],
@@ -83,12 +83,12 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
   });
 
   it('QA-P1T2-02 MEC-008-R12 MIGRATIONS[1] maps valid v1 save object to v2 preserving bestScore & sound', () => {
-    const v1Data = { bestScore: 120, settings: { ...defaultSettings(), sound: false } };
+    const v1Data = { bestScore: 120, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } };
     const migrated = MIGRATIONS[1](v1Data);
     expect(migrated).toEqual({
       bestScore: 120,
       marbleUnlocked: false,
-      settings: { ...defaultSettings(), sound: false },
+      settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 0,
       fullClear: false,
       unlockedCheckpoints: [],
@@ -108,14 +108,14 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     const store = memoryStore({
       [SAVE_KEY]: JSON.stringify({
         version: 1,
-        data: { bestScore: 250, settings: { ...defaultSettings(), sound: false } },
+        data: { bestScore: 250, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } },
       }),
     });
     const loaded = load(store, SAVE_RULES);
     expect(loaded).toEqual({
       bestScore: 250,
       marbleUnlocked: true,
-      settings: { ...defaultSettings(), sound: false },
+      settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 0,
       fullClear: false,
       unlockedCheckpoints: [],
@@ -252,7 +252,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     const saveState: SaveDataV2 = {
       marbleUnlocked: true,
       bestScore: 99,
-      settings: { ...defaultSettings(), sound: false },
+      settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 15,
       fullClear: false,
       unlockedCheckpoints: [4, 6],

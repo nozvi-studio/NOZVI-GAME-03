@@ -4,7 +4,7 @@ import type { Balance, CauseKey, Loadout, Sim, SimEvent, SimSnapshot, SkillId, T
 import {
   load, save as writeSave, validSettings, applyLevelReached, applyRunWon, carryEnergy, nextMilestone, sanitizeLoadout,
   loadLog, nextRun, appendRecord, flushLog, buySkin as buy, equipSkin as equip, addCoins, skinPrice, skinRarity,
-  rollShot, oddsTable, rarityOdds, forcedShot, simulateOdds, DEFAULT_SKIN,
+  rollShot, oddsTable, rarityOdds, forcedShot, simulateOdds, DEFAULT_SKIN, defaultSettings,
 } from '../meta/index';
 import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinRarity, SkinState, MarbleState, OddsRow, ShotResult, ShotForce, OddsReport } from '../meta/index';
 
@@ -97,6 +97,9 @@ export function createSession(deps: SessionDeps): Session {
   let lastStart: number | null = null;
   let lastDebug = false;
   let forceNext: ShotForce | null = null;
+  // AUD-R12 remember each channel's last non-zero volume for M-key unmute in this session.
+  let lastMusic = data.settings.musicVolume || defaultSettings().musicVolume;
+  let lastSfx = data.settings.sfxVolume || defaultSettings().sfxVolume;
 
   const skinState = (): SkinState => ({ coins: data.coins, ownedSkins: data.ownedSkins, equippedSkin: data.equippedSkin });
   const marbleState = (): MarbleState => ({ ...skinState(), marbles: data.marbles, pity: data.pity });
@@ -262,8 +265,14 @@ export function createSession(deps: SessionDeps): Session {
     quit() { endRun('quit'); }, // MEC-003-R20
     summary: () => run?.summary ?? null,
     save: () => data,
-    updateSettings(patch) { persist({ ...data, settings: validSettings({ ...data.settings, ...patch }) }); },
-    setSound(on) { persist({ ...data, settings: { ...data.settings, sound: on } }); },
+    updateSettings(patch) {
+      const settings = validSettings({ ...data.settings, ...patch });
+      if (settings.musicVolume > 0) lastMusic = settings.musicVolume;
+      if (settings.sfxVolume > 0) lastSfx = settings.sfxVolume;
+      persist({ ...data, settings });
+    },
+    // AUD-R12 compatibility for the M-key caller; sliders use updateSettings directly.
+    setSound(on) { session.updateSettings({ musicVolume: on ? lastMusic : 0, sfxVolume: on ? lastSfx : 0 }); },
     exportLog: () => JSON.stringify(log),
   };
   handlers.set(session, handle);

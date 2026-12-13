@@ -4,6 +4,7 @@ import type { Balance } from '../../core';
 import type { Session } from '../../session';
 import { ensureSkinTextures } from '../art/capyTextures';
 import { activeSkin, type SkinId } from '../art/skins';
+import { getAudioEngine } from '../audio/engine';
 import { createSynth } from '../audio/synth';
 import { createUiBridge } from '../dom/bridge';
 import { charactersScreen } from '../dom/screens/charactersScreen';
@@ -66,6 +67,8 @@ export function createPhaserPort(game: Phaser.Game): PhaserPort {
       wake();
       const sc = activeScene();
       if (!sc) return;
+      // AUD-R5 Results selects menu at mount (AUD-R8); all other scene entries select their track here.
+      if (key !== 'Results') getAudioEngine().setScreen(key === 'Game' ? 'game' : 'menu');
       if (key === 'Game') {
         const d = (data ?? {}) as { level?: number; source?: 'home' | 'results'; debug?: boolean };
         beginRun(sc, d.level ?? 1, d.source ?? 'home', d.debug === true);
@@ -88,7 +91,10 @@ export function bridgeOf(scene: { registry: { get(k: string): unknown; set?(k: s
   const balance = scene.registry.get('balance') as Balance | undefined;
   if (!host || !session || !scene.game) return null;
   const synth = createSynth();
-  synth.setOn(session.save().settings.sound);
+  synth.setOn(true);
+  // AUD-R12 apply saved bus volumes when the shared bridge is first created.
+  const s = session.save().settings;
+  getAudioEngine().setVolumes(s.musicVolume, s.sfxVolume);
   const debug = typeof location !== 'undefined' && isDebug(location.search);
   const home = createHomeScreen({
     debugLevel: () => (balance && typeof location !== 'undefined' ? debugStartLevel(location.search, balance.level.maxLevel) : null),

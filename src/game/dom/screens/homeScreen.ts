@@ -102,7 +102,8 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
 
     // Wordmark (chunky rounded-stroke SVG matching main-menu.png)
     const wordmark = el('div', 'd4-home-wordmark');
-    wordmark.innerHTML = mysticWordmarkSvg(t('logo.mango'), t('logo.snake'));
+    // I18N-R2 The brand wordmark stays English in every locale, including debug pseudo-localization.
+    wordmark.innerHTML = mysticWordmarkSvg('MANGO', 'SNAKE');
 
     // Hero Center (clean mascot portrait only — no bubble, no mango)
     const heroSection = el('section', 'd4-home-hero');

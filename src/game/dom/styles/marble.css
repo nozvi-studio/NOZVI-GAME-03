@@ -162,7 +162,9 @@
 }
 
 .mm-push-image { width: 100%; height: 100%; object-fit: contain; filter: saturate(1.15); }
+/* I18N-R9 PUSH translations remain a single line within the cradle. */
 .mm-push-label {
+  white-space: nowrap;
   position: absolute;
   left: 50%;
   bottom: 6%;
@@ -350,3 +352,8 @@
 .mm-reveal-name.is-slam { animation: mm-fx-slam var(--mm-slam-ms, 380ms) cubic-bezier(.2, 1.5, .4, 1) both; } /* MM-R60 name slam */
 @keyframes mm-fx-slam { from { opacity: 0; transform: scale(2.6); } to { opacity: 1; transform: scale(1); } }
 .reduced-motion .mm-fx-layer { display: none; }
+
+/* I18N-R8 Keep the original Lilita PUSH weight outside fallback locales. */
+:is(:lang(vi), :lang(ja), :lang(ko), :lang(zh-Hans)) .mm-push-label {
+  font-weight: var(--font-display-weight);
+}

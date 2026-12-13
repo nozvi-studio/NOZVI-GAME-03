@@ -5,12 +5,12 @@ import { loadBalance } from '../support/balance';
 const rules = { skillIds: ['slowmo', 'tailSnip', 'shield', 'mangoRain'], maxLevel: 30, carryMax: 50, skins: loadBalance().skins };
 const from = (data: unknown, version = SAVE_VERSION) => load(memoryStore({ [SAVE_KEY]: JSON.stringify({ version, data }) }), rules);
 it('MEC-008-R12 v2 round trip writes the versioned envelope', () => {
-  const st = memoryStore(); const data = { ...defaultSave(), bestScore: 42, settings: { ...defaultSettings(), sound: false } };
+  const st = memoryStore(); const data = { ...defaultSave(), bestScore: 42, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } };
   expect(save(st, data)).toBe(true);
   expect(JSON.parse(st.dump()[SAVE_KEY]!)).toEqual({ version: SAVE_VERSION, data }); expect(load(st, rules)).toEqual(data);
 });
 it('MEC-008-R12 v1 save migrates to v2 keeping bestScore and sound', () => {
-  expect(from({ bestScore: 120, settings: { ...defaultSettings(), sound: false } }, 1)).toEqual({ ...defaultSave(), marbleUnlocked: true, bestScore: 120, settings: { ...defaultSettings(), sound: false } });
+  expect(from({ bestScore: 120, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } }, 1)).toEqual({ ...defaultSave(), marbleUnlocked: true, bestScore: 120, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } });
 });
 it('MEC-008-R12 invalid carriedEnergy alone is reset to default without losing bestLevel', () => {
   const out = from({ ...defaultSave(), carriedEnergy: 'x', bestLevel: 14 });
@@ -37,9 +37,9 @@ it('MEC-008-R12 malformed envelopes and storage errors give defaults', () => {
   expect(load(broken, rules)).toEqual(defaultSave()); expect(save(broken, defaultSave())).toBe(false);
 });
 it('MEC-008-R12 validates each field independently and returns fresh defaults', () => {
-  expect(from({ bestScore: -1, settings: { ...defaultSettings(), sound: false }, fullClear: 'yes', bestLevel: 8 })).toEqual({ ...defaultSave(), settings: { ...defaultSettings(), sound: false }, bestLevel: 8 });
-  const a = defaultSave(); a.settings.sound = false; a.unlockedCheckpoints.push(4);
-  expect(defaultSave().settings.sound).toBe(true); expect(defaultSave().unlockedCheckpoints).toEqual([]);
+  expect(from({ bestScore: -1, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 }, fullClear: 'yes', bestLevel: 8 })).toEqual({ ...defaultSave(), settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 }, bestLevel: 8 });
+  const a = defaultSave(); a.settings.musicVolume = 0; a.settings.sfxVolume = 0; a.unlockedCheckpoints.push(4);
+  expect(defaultSave().settings).toMatchObject({ musicVolume: loadBalance().audio.defaults.music, sfxVolume: loadBalance().audio.defaults.sfx }); expect(defaultSave().unlockedCheckpoints).toEqual([]);
 });
 it('MEC-008-R12 save never overwrites a newer-version envelope', () => {
   const raw = JSON.stringify({ version: SAVE_VERSION + 1, data: { bestScore: 99 } });

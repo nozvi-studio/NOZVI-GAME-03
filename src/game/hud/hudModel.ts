@@ -1,5 +1,6 @@
 import type { Balance, SimSnapshot, SkillId } from '../../core';
 import { biomeName } from '../hudText';
+import { t } from '../i18n';
 
 export type T = (k: string, v?: Record<string, string | number>) => string;
 export type HudSnap = Pick<SimSnapshot, 'level' | 'biome' | 'challenge' | 'progress' | 'need' | 'score' | 'energy' | 'energyMax' | 'skills' | 'rampActive' | 'rampMangoesLeft' | 'startLevel'>;
@@ -17,11 +18,11 @@ const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 const timedMs = (id: SkillId, b: Balance): number | null =>
   id === 'slowmo' ? b.skills.slowmo.durationMs : id === 'shield' ? b.skills.shield.durationMs : id === 'mangoRain' ? b.skills.mangoRain.durationMs : null;
 
-// HUD-TOP-R4 fixed-width score: 4 digits as is, then thousands with one decimal ("12.4k").
+// I18N-R2 HUD-TOP-R4 fixed-width score: numeric digits stay unchanged; the suffix comes from the catalogue.
 export function scoreLabel(n: number): string {
   if (n < 10000) return String(n);
   const k = Math.floor(n / 100) / 10;
-  return `${Number.isInteger(k) ? k.toFixed(0) : k.toFixed(1)}k`;
+  return t('hud.scoreThousands', { n: Number.isInteger(k) ? k.toFixed(0) : k.toFixed(1) });
 }
 
 /** HUD-TOP-R2/R3/R12: everything the top HUD shows, as plain data; `wait` carries the steer prompt while status is 'waiting'. */

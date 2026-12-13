@@ -97,7 +97,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   let modalOpener: HTMLElement = info; // the button that gets focus back when the odds / debug sheet closes
   if (ctx.debug) {
     const grant = el('button', 'd4-btn d4-btn--gold d4-debug-pill', {
-      type: 'button', 'data-qa': 'marble-debug-marbles', 'aria-label': 'Add debug marbles',
+      type: 'button', 'data-qa': 'marble-debug-marbles', 'aria-label': t('marble.debug.addMarbles'),
     });
     grant.textContent = t('characters.debugCoins', { n: balance.marbleMachine.debugMarbles });
     grant.addEventListener('click', () => {
@@ -109,9 +109,9 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     });
     currencies.appendChild(grant);
     const debugOpen = el('button', 'd4-btn d4-btn--sky d4-debug-pill', {
-      type: 'button', 'data-qa': 'marble-debug-open', 'aria-label': 'Open debug sheet', 'aria-haspopup': 'dialog',
+      type: 'button', 'data-qa': 'marble-debug-open', 'aria-label': t('marble.debug.open'), 'aria-haspopup': 'dialog',
     });
-    debugOpen.textContent = 'Debug';
+    debugOpen.textContent = t('marble.debug.title');
     currencies.appendChild(debugOpen);
     debugOpen.addEventListener('click', () => {
       if (disposed || oddsBackdrop || reveal) return;

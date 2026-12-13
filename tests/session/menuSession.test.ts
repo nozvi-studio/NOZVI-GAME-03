@@ -22,7 +22,25 @@ it('P3b3-R4 updateSettings ignores invalid values field by field', () => {
 it('P3b3-R4 setSound still works and uses the same save', () => {
   const { s } = setup();
   s.setSound(false);
-  expect(s.save().settings.sound).toBe(false);
+  expect(s.save().settings).toMatchObject({ musicVolume: 0, sfxVolume: 0 });
+});
+it('AUD-R12 M-key unmute restores the last non-zero slider volumes across repeated mutes', () => {
+  const { s } = setup();
+  s.updateSettings({ musicVolume: 0.3, sfxVolume: 0.8 });
+  s.setSound(false); s.setSound(false); s.setSound(true);
+  expect(s.save().settings).toMatchObject({ musicVolume: 0.3, sfxVolume: 0.8 });
+  s.updateSettings({ musicVolume: 0, sfxVolume: 0.4 });
+  s.updateSettings({ sfxVolume: 0 });
+  s.setSound(true);
+  expect(s.save().settings).toMatchObject({ musicVolume: 0.3, sfxVolume: 0.4 });
+});
+it('AUD-R12 M-key unmute remembers loaded volumes and defaults when no non-zero value exists', () => {
+  const loaded = setup({ settings: { ...defaultSettings(), musicVolume: 0.2, sfxVolume: 0.6 } }).s;
+  loaded.setSound(false); loaded.setSound(true);
+  expect(loaded.save().settings).toMatchObject({ musicVolume: 0.2, sfxVolume: 0.6 });
+  const muted = setup({ settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } }).s;
+  muted.setSound(true);
+  expect(muted.save().settings).toMatchObject({ musicVolume: 0.65, sfxVolume: 0.95 });
 });
 it('P3b3-R5 summary reports eaten, biome, firstRun and no new checkpoints on a first wall death', () => {
   const { s } = setup();

@@ -2,6 +2,7 @@
 import { isRiggedSkin } from '../../art/snakeRigModel';
 import { biome } from '../../../core';
 import { activeSkin } from '../../art/skins';
+import { getAudioEngine } from '../../audio/engine';
 import { resultsView } from '../../flow/resultsView';
 import { marbleAsset } from '../../marble/marbleAssets';
 import { countUp, isReducedMotion, staggerEnter } from '../animate';
@@ -17,6 +18,8 @@ import { ctaButton, el, roundIconBtn } from './screenParts';
 
 // D4-P4-R1 Results DOM screen over resultsView (stats-focused Mystic layout).
 export const resultsScreen: ScreenRender = (root, ctx) => {
+  // AUD-R8 start the configured Results delay on mount; the engine cancels it on a new run.
+  getAudioEngine().setScreen('menu');
   const { bridge, clock = systemClock } = ctx;
   const { session, synth, t, balance } = bridge;
   const summary = session.summary();
@@ -51,7 +54,10 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   if (isGold) {
     bubble.textContent = t('results.d4.newRecord');
   } else if (v) {
-    bubble.textContent = t(v.headline.key) + (v.headline.context ? ` ${t(v.headline.context)}` : '');
+    // I18N-R2 Keep the cause/context relationship in one translatable template.
+    bubble.textContent = v.headline.context
+      ? t('results.headlineContext', { cause: t(v.headline.key), context: t(v.headline.context) })
+      : t(v.headline.key);
   } else {
     bubble.textContent = t('results.gameOver');
   }
@@ -122,7 +128,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
       const en = el('div', 'd4-chip d4-chip--sky', { 'data-qa': 'results-energy' });
       en.innerHTML = icon('bolt', { size: 15 });
       const enTxt = el('span');
-      enTxt.textContent = `${t('results.carryLabel')}: ${r.value}`;
+      enTxt.textContent = t('results.carryValue', { n: r.value });
       en.appendChild(enTxt);
       rows.appendChild(en);
     } else if (r.kind === 'next') {

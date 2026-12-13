@@ -19,6 +19,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | LAB-RIGS-S1-PLAN | `docs/superpowers/plans/2026-12-03-lab-rigs-slice1-pickups.md` | Slice 1 plan: Redmi tile probe (throwaway), batch passes/skip, balance keys, board rig + pickup pose models, BoardRigLayer, renderer skips, scene wiring, verification gate (9 tasks) | Draft |
 | MARBLE-MACHINE | `docs/superpowers/specs/2026-12-10-marble-machine-design.md` | Marble machine screen (MEC-010; MM-R1..R30): simplified layout, outcome-first `rollShot`, simulate-then-replay animation, spring + in-arch lane launch, all-DOM screen, slices S1..S4; art in `docs/design/marble-machine/v1/` | Draft (owner review) |
 | MARBLE-S1-PLAN | `docs/superpowers/plans/2026-12-10-marble-s1-roll-logic.md` | Marble machine S1 plan: `marbleMachine` balance block, pure `rollShot` (odds, pity, Mystery skin / duplicate coins), save v5 (marbles, pity), session `marbleModel`/`shoot`/`debugAddMarbles` (5 tasks) | Draft |
+| I18N-CATALOGUES | `docs/i18n/README.md` | Locale review status, glossary summaries and language contribution steps (I18N-R1/R4/R10/R11) | AI provisional |
 | STATUS | `docs/STATUS.md` | Current state, next steps, blockers | — |
 | CODEMAP | `docs/CODEMAP.md` | Where code lives, module boundaries, entry points | — |
 | DEC | `docs/DECISIONS.md` | Technical/design trade-offs (ADR-lite) | — |

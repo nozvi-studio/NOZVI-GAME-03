@@ -1,3 +1,5 @@
+import tuning from '../../../../config/balance.json';
+import type { VolumeSetting } from '../../flow/settingsView';
 // D4-P4-R2 Settings DOM screen over settingsView/togglePatch (full-screen and overlay sheet). Pure: no Phaser.
 import { resolveDisplay } from '../../../meta';
 import { applySettings, settingsExit, settingsView, togglePatch, type SettingsEntry, type SettingsToggle } from '../../flow/settingsView';
@@ -7,12 +9,18 @@ import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticButtonIcon, mysticPageTitleSvg, mysticSettingIcon } from '../mysticIcons';
 import { scrim, sheet, toggle } from '../overlays/overlayParts';
 import type { ScreenRender } from '../uiBridge';
+import { getAudioEngine } from '../../audio/engine';
+import { activeLocale, setLocale } from '../../i18n';
+import { resolveLocale } from '../../i18n/detect';
+
+// AUD-R13 the DOM layer owns the audio engine; flow/applySettings stays pure.
+const setVolumes = (music: number, sfx: number): void => getAudioEngine().setVolumes(music, sfx);
 import { el, roundIconBtn } from './screenParts';
 
 // D4-P4-R2 Settings DOM screen over settingsView/togglePatch (full and overlay).
 export const settingsScreen: ScreenRender = (root, ctx) => {
   const { bridge, params, clock } = ctx;
-  const { session, synth, t } = bridge;
+  const { session, synth, t, balance } = bridge;
   const entry: SettingsEntry = {
     overlay: params?.overlay === true,
     returnTo: typeof params?.returnTo === 'string' ? params.returnTo : undefined,
@@ -39,6 +47,72 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
     const s = session.save().settings;
     const d = resolveDisplay(s, osDisplay());
     const v = settingsView(s, d);
+    // AUD-R13 create native sliders once; input only mutates values and labels under the pointer.
+    for (const r of v.volumes) {
+      const row = el('div', 'd4-settings-row d4-settings-volume');
+      const icon = el('span', 'd4-settings-icon', { 'aria-hidden': 'true' });
+      icon.innerHTML = mysticSettingIcon('sound');
+      const copy = el('div', 'd4-settings-copy');
+      const heading = el('div', 'd4-settings-volume-heading');
+      const title = el('label', 'd4-settings-row-title', { for: `settings-${r.id}` });
+      title.textContent = t(r.titleKey);
+      const percent = el('span', 'd4-settings-percent', { 'data-qa': `settings-${r.id}-percent` });
+      const slider = document.createElement('input');
+      slider.type = 'range'; slider.min = '0'; slider.max = '1'; slider.step = String((balance?.audio ?? tuning.audio).volumeStep);
+      slider.id = `settings-${r.id}`; slider.className = 'd4-settings-slider';
+      slider.setAttribute('data-qa', `settings-${r.id}`);
+      slider.setAttribute('aria-label', t(r.titleKey));
+      const syncVolume = (id: VolumeSetting): void => {
+        const value = session.save().settings[id];
+        slider.value = String(value);
+        const text = t('settings.percent', { n: Math.round(value * 100) });
+        percent.textContent = text; slider.setAttribute('aria-valuetext', text);
+      };
+      const saveVolume = (): void => {
+        applySettings(session, { [r.id]: slider.valueAsNumber }, osDisplay(), setVolumes);
+        synth.setOn(true);
+        syncVolume(r.id);
+      };
+      slider.addEventListener('input', saveVolume);
+      slider.addEventListener('change', () => {
+        saveVolume();
+        if (r.id === 'sfxVolume') synth.play('uiTap');
+      });
+      syncVolume(r.id);
+      heading.append(title, percent); copy.append(heading, slider); row.append(icon, copy); card.append(row);
+    }
+    // I18N-R6 Persist immediately; an overlay keeps the run locale until Results/Home.
+    const languageRow = el('div', 'd4-settings-row d4-settings-language');
+    const languageTitle = el('label', 'd4-settings-row-title', { for: 'settings-language' });
+    languageTitle.textContent = t(v.language.titleKey);
+    const select = document.createElement('select');
+    select.id = 'settings-language'; select.className = 'd4-settings-select';
+    select.setAttribute('data-qa', 'settings-language');
+    for (const locale of v.language.options) {
+      const option = document.createElement('option');
+      option.value = locale.id; option.textContent = locale.endonym; option.lang = locale.id;
+      select.append(option);
+    }
+    select.value = v.language.value ?? activeLocale;
+    select.addEventListener('change', () => {
+      session.updateSettings({ language: select.value });
+      if (entry.overlay) return;
+      setLocale(resolveLocale(session.save().settings.language, navigator.languages, navigator.language, location.search), location.search);
+      document.documentElement.lang = activeLocale;
+      renderTitle();
+      backBtn.setAttribute('aria-label', t('loadout.back'));
+      switches.clear(); card.replaceChildren(); buildRows(card);
+      card.querySelector<HTMLSelectElement>('#settings-language')?.focus();
+    });
+    languageRow.append(languageTitle, select);
+    // I18N-R6 Explain the deferred choice while preserving the run's active locale.
+    if (entry.overlay) {
+      const hint = el('small', 'd4-settings-language-hint', { id: 'settings-language-after-run' });
+      hint.textContent = t('settings.language.afterRun');
+      select.setAttribute('aria-describedby', hint.id);
+      languageRow.append(hint);
+    }
+    card.append(languageRow);
     for (const r of v.rows) {
       const row = el('div', 'd4-settings-row', { 'data-qa': `settings-row-${r.id}` });
       const iconWrap = el('span', 'd4-settings-icon');
@@ -51,8 +125,8 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
         const curS = session.save().settings;
         const curD = resolveDisplay(curS, osDisplay());
         const patch = togglePatch(curS, curD, r.id);
-        applySettings(session, patch, osDisplay());
-        synth.setOn(session.save().settings.sound);
+        applySettings(session, patch, osDisplay(), setVolumes);
+        synth.setOn(true);
         synth.play('uiTap');
         if (r.id === 'reducedMotion') bridge.syncReducedMotion();
         syncSwitches();
@@ -72,14 +146,17 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
   backBtn.innerHTML = mysticButtonIcon('back');
   const titleEl = el('h1', entry.overlay ? 'd4-settings-title' : 'd4-settings-title d4-mystic-title-wrap',
     entry.overlay ? { 'data-qa': 'settings-title' } : undefined);
-  if (entry.overlay) {
-    titleEl.textContent = t('settings.title');
-  } else {
-    const sr = el('span', 'd4-sr-only', { 'data-qa': 'settings-title' });
-    sr.textContent = t('settings.title');
-    titleEl.innerHTML = mysticPageTitleSvg(t('settings.title'));
-    titleEl.appendChild(sr);
-  }
+  const renderTitle = (): void => {
+    if (entry.overlay) {
+      titleEl.textContent = t('settings.title');
+    } else {
+      const sr = el('span', 'd4-sr-only', { 'data-qa': 'settings-title' });
+      sr.textContent = t('settings.title');
+      titleEl.innerHTML = mysticPageTitleSvg(t('settings.title'));
+      titleEl.appendChild(sr);
+    }
+  };
+  renderTitle();
 
   const card = el('div', 'd4-card d4-settings-card');
   buildRows(card);

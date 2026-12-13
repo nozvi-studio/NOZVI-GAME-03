@@ -91,12 +91,12 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     // Settings full-screen: clean rows without subtitles or autosave note; toggles update in-place for smooth CSS transitions
     const cleanSettings = settingsScreen(root, { bridge, debug: false, clock }) || (() => {});
     expect(root.querySelector('.d4-settings.d4-mystic')).not.toBeNull();
-    expect(root.querySelectorAll('.d4-settings-icon svg').length).toBe(4);
+    expect(root.querySelectorAll('.d4-settings-icon svg').length).toBe(5); // AUD-R13 Music + Sound effects replace the single Sound row
     expect(root.querySelector('.d4-settings-row-sub')).toBeNull();
     expect(root.querySelector('.d4-settings-note')).toBeNull();
-    const soundBtn = root.querySelector<HTMLButtonElement>('[data-qa="settings-sound"]')!;
-    soundBtn.click();
-    expect(root.querySelector('[data-qa="settings-sound"]')).toBe(soundBtn);
+    const hapticsBtn = root.querySelector<HTMLButtonElement>('[data-qa="settings-haptics"]')!;
+    hapticsBtn.click();
+    expect(root.querySelector('[data-qa="settings-haptics"]')).toBe(hapticsBtn);
     cleanSettings();
     expect(document.body.classList.contains('d4-mystic-band')).toBe(false);
 

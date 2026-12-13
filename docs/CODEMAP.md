@@ -9,11 +9,13 @@ Updated: 2026-11-30 · Keep under ~80 lines. One row per module, not per file.
 | Main game loop (core) | `src/core/sim.ts` — `stepMs` (1 ms fixed step) |
 | Main game loop (game layer) | `src/game/scenes/GameScene.ts` - `GameScene.update` (frame clock, flow, `session.frame` events and rendering) |
 | Input | `src/game/input/` - keyboard, CSS-pixel swipe and D-pad adapters |
+| Audio mix model | `src/game/audio/mixModel.ts` - pure `createMixState` / `reduceMix` / `mixOutput` clock and `canStart` voice admission; validated `balance.audio` in `src/core/balance.ts`; per-track playback position, restart count and pre-duck gain ramps, independent duck multiplier; no engine/DOM runtime imports (AUD-R3, R5..R11, R14). Tests: `tests/game/audio/mixModel.test.ts`, `tests/core/balance.test.ts`. |
+| Audio engine | `src/game/audio/engine.ts` - lazy singleton `getAudioEngine(config?)` with `unlock`, `play` and `dispatch(MixEvent)` on the `performance.now()` clock; shares the synth context, streams two music elements, caches gesture-loaded samples, schedules mix-model ramps and voice stealing through music/SFX buses and a configured limiter; `?debug=1` exposes `window.__audio` (AUD-R1..R4, R11, R14). Tests: `tests/game/audio/engine.test.ts`. |
 | Balance config | `config/balance.json` (read via `parseBalance` in `src/core/balance.ts`; P1 balance v2, validated family table; `juice` block = P3a feedback numbers, validated in `parseBalance`; `juice.events` = MOT-3 run-event numbers; `config/terrain.json` biome blueprints attach via `withTerrain` as `balance.terrainSet`, MEC-019) |
 | Save / load | `src/meta/save.ts` |
 | Art preview | `?debug=1&artPreview=1` → `src/game/scenes/ArtPreviewScene.ts` |
 | Save / load (browser) | `src/game/platform/localStore.ts` (Boot creates the session with it; the session owns all saves) |
-| Player-facing strings | `src/game/text.ts` |
+| Player-facing strings | `src/game/i18n/` (English catalogue, nine provisional translated catalogues in `locales/`, locale registry/detection and runtime lookup; review status and contribution steps in `docs/i18n/README.md`); `src/game/text.ts` keeps locale-aware legacy exports |
 | Test setup | `vitest.config.ts`, `tests/` (`npm test`, `npm run test:fuzz`) |
 
 ## Modules
@@ -52,7 +54,7 @@ Updated: 2026-11-30 · Keep under ~80 lines. One row per module, not per file.
 | `src/game/juice/JuicePlayer.ts` | Thin player: one `mapJuice` call per sim/flow event, plays sounds, batches haptics (last wins), remembers the shield slot, supplies `headCell`, dedupes bumps per batch (MOT-3), forwards board visuals to `GameScene.playBoardFx` and screen visuals to `ScreenFx`; death sequence | `JuicePlayer.ts` | `./juiceMap`, `../audio/synth` | P3a-R1..R9 | tests/game/juicePlayer.test.ts |
 | `src/game/juice/ScreenFx.ts` | Phaser screen-space visuals (flash, bumps, flag plant, sparks to HUD targets via `JuiceHud`; death vignette = one cached `juice-vignette` canvas texture, tinted danger) | `ScreenFx.ts` | `./colors`, `../layout`, `../ui/layout` | P3a-R3..R7 | tests/game/screenFx.test.ts (vignette texture), tests/game/hud.test.ts |
 | `src/game/juice/DeathCard.ts` | Phaser "RUN OVER" card with the death line (DeathD2); tap skips after `juice.death.skipLockMs` | `DeathCard.ts` | `../ui/widgets`, `../uiTokens` | P3a-R7 | tests/game/hud.test.ts |
-| `src/game/audio/synth.ts` | Synth SFX; `SFX_TONES` (exported tone table) holds every sound incl. P3a zap, per-skill casts, biome jingle, checkpoint fanfare | synth.ts (`SFX_TONES`) | — | P3a-R2, R3, R5, R6 | tests/game/synthSfx.test.ts |
+| `src/game/audio/synth.ts` | Legacy `createSynth` API and shared context; `installAudioUnlock` triggers engine preload/playback, `startSynthVoice` routes fallback tone envelopes to an engine voice gain on the SFX bus; `SFX_TONES` holds every cue | synth.ts (`SFX_TONES`) | `./engine` (lazy singleton) | P3a-R2, R3, R5, R6, AUD-R2, R4 | tests/game/synthSfx.test.ts, tests/game/dom/synthSingleton.test.ts |
 | `src/game/flow/charactersView.ts` | P4a Characters screen: pure view model (`charactersView`: token states, action button kind) used by the DOM Characters screen | `charactersView.ts` | `../text`, `src/session` types | MEC-011-R14..R17, R21 | tests/game/charactersView.test.ts, charactersScene.test.ts (thin shim `scenes/CharactersScene.ts`, key `Characters`) |
 | `src/core/blueprint.ts` | Parse biome blueprints, select staged layouts and validate per-level design checks | `blueprint.ts` | balance, board, grid, level | BP-R1..R3, BP-R10..R14 | tests/core/blueprint.test.ts |
 | `tools/blueprints/` | One-off old-template to placeholder-blueprint conversion; not re-runnable against shipped config | `convert.mjs` | git, config | BP-R1, BP-R2 | — |

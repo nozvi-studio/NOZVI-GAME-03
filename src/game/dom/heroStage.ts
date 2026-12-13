@@ -4,6 +4,7 @@ import { heroSvg } from '../art/heroSvg';
 import type { SkinId } from '../art/skins';
 import { systemClock, type MotionClock } from './clock';
 import { MOTION } from './motionTokens';
+import { t } from '../i18n';
 
 export type HeroReaction = 'poke' | 'celebrate' | 'denied' | 'hurt';
 
@@ -65,7 +66,8 @@ export function createHeroStage(container: HTMLElement, opts: HeroStageOpts): He
   const el = container.ownerDocument.createElement('div');
   el.className = 'd4-hero';
   el.setAttribute('role', 'img');
-  el.setAttribute('aria-label', opts.label ?? skin);
+  // I18N-R2 Preserve the original English hero labels through the catalogue.
+  el.setAttribute('aria-label', opts.label ?? t(`a11y.hero.${skin}`));
   el.dataset.qa = `hero-${skin}`;
   container.appendChild(el);
 
@@ -132,7 +134,7 @@ export function createHeroStage(container: HTMLElement, opts: HeroStageOpts): He
 
   const renderFull = (): void => {
     el.dataset.qa = `hero-${skin}`;
-    el.setAttribute('aria-label', opts.label ?? skin);
+    el.setAttribute('aria-label', opts.label ?? t(`a11y.hero.${skin}`));
     el.classList.toggle('is-live', !isReduced());
     el.innerHTML = heroSvg(skin, currentFace);
     applyPupils();
@@ -314,7 +316,7 @@ function createPortraitStage(container: HTMLElement, opts: HeroStageOpts): HeroS
 
   const renderSkin = (): void => {
     el.dataset.qa = `hero-${skin}`;
-    el.setAttribute('aria-label', opts.label ?? skin);
+    el.setAttribute('aria-label', opts.label ?? t(`a11y.hero.${skin}`));
     el.classList.toggle('is-live', !isReduced());
     img.setAttribute('src', skinPortraitUrl(skin));
   };

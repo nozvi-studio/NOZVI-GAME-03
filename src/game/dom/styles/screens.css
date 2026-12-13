@@ -591,13 +591,19 @@
   color: var(--d4-ink);
 }
 
+/* I18N-R9 Shrink the list into the available screen/sheet height and scroll its rows. */
 .d4-settings-card {
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   display: flex;
   flex-direction: column;
   padding: 0 var(--sp-4);
 }
 
 .d4-settings-row {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: var(--sp-3);
@@ -624,6 +630,7 @@
 .d4-badge.is-butter { background: var(--d4-gold-tint); color: var(--d4-gold-ink); }
 
 .d4-settings-copy {
+  min-width: 0;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -632,6 +639,8 @@
 }
 
 .d4-settings-row-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 15px;
   font-weight: 900;
   color: var(--d4-ink);
@@ -649,6 +658,28 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--d4-ink-muted);
+}
+
+/* I18N-R6 Keep the native language control within the narrow Settings card. */
+.d4-settings-language { flex-wrap: wrap; justify-content: space-between; }
+.d4-settings-language-hint {
+  flex: 1 1 100%;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--d4-ink-muted);
+}
+.d4-settings-language > label { flex: 1 1 90px; }
+.d4-settings-select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 150px;
+  min-height: var(--hit-min);
+  padding: 6px 8px;
+  border: 2px solid var(--d4-border);
+  border-radius: 10px;
+  background: var(--d4-surface);
+  color: var(--d4-ink);
+  font: inherit;
 }
 
 .d4-settings-sheet {
@@ -767,4 +798,9 @@
   flex-direction: column;
   align-items: flex-end;
   gap: var(--sp-1);
+}
+
+/* I18N-R8 Preserve inherited Lilita weight outside fallback locales. */
+:is(:lang(vi), :lang(ja), :lang(ko), :lang(zh-Hans)) .d4-results-title {
+  font-weight: var(--font-display-weight);
 }

@@ -564,13 +564,13 @@ describe('QA P1 Task 8: Session Layer (MEC-003, MEC-007, MEC-008, P1-D1)', () =>
 
   it('QA-P1T8-29 P1-D1 setSound updates settings.sound in save data and is reflected in s.save()', () => {
     const { s, store } = setupSession();
-    expect(s.save().settings.sound).toBe(true);
+    expect(s.save().settings).toMatchObject({ musicVolume: b.audio.defaults.music, sfxVolume: b.audio.defaults.sfx });
     s.setSound(false);
-    expect(load(store, rules).settings.sound).toBe(false);
-    expect(s.save().settings.sound).toBe(false);
+    expect(load(store, rules).settings).toMatchObject({ musicVolume: 0, sfxVolume: 0 });
+    expect(s.save().settings).toMatchObject({ musicVolume: 0, sfxVolume: 0 });
     s.setSound(true);
-    expect(load(store, rules).settings.sound).toBe(true);
-    expect(s.save().settings.sound).toBe(true);
+    expect(load(store, rules).settings).toMatchObject({ musicVolume: b.audio.defaults.music, sfxVolume: b.audio.defaults.sfx });
+    expect(s.save().settings).toMatchObject({ musicVolume: b.audio.defaults.music, sfxVolume: b.audio.defaults.sfx });
   });
 
   // =========================================================================

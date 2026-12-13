@@ -199,8 +199,8 @@ body.d4-mystic-band {
   background: linear-gradient(180deg, var(--cta-primary-top) 0%, #6EDB06 38%, var(--cta-primary-bg) 78%, #4EB500 100%);
   color: var(--ui-text-light);
   font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
   font-size: 32px;
-  font-weight: 400;
   letter-spacing: 0.04em;
   -webkit-text-stroke: 2px var(--cta-primary-outline);
   paint-order: stroke fill;
@@ -272,8 +272,8 @@ body.d4-mystic-band {
   background: linear-gradient(180deg, #E2E8F0 0%, var(--cta-disabled-bg) 100%);
   color: var(--cta-disabled-ink);
   font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
   font-size: 24px;
-  font-weight: 400;
   letter-spacing: 0.03em;
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.65),
@@ -281,7 +281,9 @@ body.d4-mystic-band {
 }
 
 /* Chunky SVG page titles (SETTINGS / CHARACTERS) */
+/* I18N-R9 Titles shrink within their slot, including SVG intrinsic sizing. */
 .d4-mystic-title-wrap {
+  min-width: 0;
   margin: 0;
   display: flex;
   align-items: center;
@@ -290,6 +292,7 @@ body.d4-mystic-band {
 }
 
 .d4-mystic-title-svg {
+  max-width: 100%;
   display: block;
   width: min(290px, 86%);
   height: auto;
@@ -397,7 +400,7 @@ body.d4-mystic-band {
 .d4-settings.d4-mystic .d4-settings-row,
 .d4-mystic-sheet .d4-settings-row {
   gap: 14px;
-  padding: 18px 0;
+  padding: 10px 0;
 }
 
 .d4-settings.d4-mystic .d4-settings-row + .d4-settings-row,
@@ -531,8 +534,8 @@ body.d4-mystic-band {
 
 .d4-mystic-sheet .d4-settings-title {
   font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
   font-size: 26px;
-  font-weight: 400;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--ui-text-dark);
@@ -548,7 +551,7 @@ body.d4-mystic-band {
 
 .d4-chars-top {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
   gap: 6px;
   min-height: 56px;
@@ -808,8 +811,8 @@ body.d4-mystic-band {
 
 .d4-results.d4-mystic .d4-results-score {
   font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
   font-size: 56px;
-  font-weight: 400;
   line-height: 0.95;
   color: #FFD43B;
   -webkit-text-stroke: 3.5px var(--ui-outline-dark);
@@ -1290,3 +1293,22 @@ body.d4-mystic-band {
   --cta-primary-outline: #6B3600;
   background: linear-gradient(180deg, var(--cta-primary-top) 0%, #FFB12B 38%, var(--cta-primary-bg) 78%, #F08C00 100%);
 }
+
+/* AUD-R13 native volume controls keep a 44 px touch target and a compact 360x640 card. */
+.d4-settings-volume .d4-settings-copy { min-width: 0; }
+.d4-settings-volume-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.d4-settings-percent { font-size: 14px; font-weight: 900; color: var(--ui-text-dark); }
+.d4-settings-slider { display: block; width: 100%; min-height: 44px; margin: 0; accent-color: var(--ui-text-dark); cursor: pointer; }
+
+/* I18N-R8 SVG presentation attributes must follow the same locale face and weight as DOM text. */
+.d4-mystic-title-svg text {
+  font-family: var(--font-display);
+}
+
+:is(:lang(vi), :lang(ja), :lang(ko), :lang(zh-Hans)) .d4-mystic-title-svg text {
+  font-weight: var(--font-display-weight);
+}
+
+/* I18N-R9 Preserve display sizes; long CTA copy is shortened in the catalogue. */
+.d4-mystic .d4-cta > span { white-space: nowrap; }
+.d4-settings-percent { flex-shrink: 0; }

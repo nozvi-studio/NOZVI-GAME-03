@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { t } from '../i18n';
 import type { Balance } from '../../core';
 import { motionFor, type Motion } from '../motion';
 import { easeMsFor, energyCue, skillReadyEdge, type EnergyCue } from './hudMotion';
@@ -187,7 +188,8 @@ export class SkillRow {
       s.lock.setVisible(true).setPosition(0, unlockLevel === null ? 0 : d3(POD.lockDy));
       drawIcon(s.lock, 'lock', d3(POD.lockIcon), toInt(S.lockedIcon));
       s.unlock.setVisible(unlockLevel !== null);
-      if (unlockLevel !== null) s.unlock.setText(`L${unlockLevel}`).setPosition(0, d3(POD.unlockDy));
+      // I18N-R2 Reuse the short level template for locked skill pods.
+      if (unlockLevel !== null) s.unlock.setText(t('hud.chipShort', { level: unlockLevel })).setPosition(0, d3(POD.unlockDy));
       return;
     }
 
@@ -233,7 +235,7 @@ export class SkillRow {
     const label = active ? s.timer : s.cost, other = active ? s.cost : s.timer;
     const pw = d3(POD.pillW), ph = d3(POD.pillH), px = -pw / 2, py = hh - d3(POD.pillInsetBot) - ph + dy, cy = py + ph / 2;
     other.setVisible(false);
-    label.setVisible(true).setText(active ? `${secs}s` : String(k.cost)).setPosition(0, cy);
+    label.setVisible(true).setText(active ? t('hud.skillSeconds', { n: secs }) : String(k.cost)).setPosition(0, cy);
     if (active) {
       label.setColor(S.timerGold);
       s.chip.fillStyle(toInt(S.timerBg), 1).fillRoundedRect(px, py, pw, ph, ph / 2);
