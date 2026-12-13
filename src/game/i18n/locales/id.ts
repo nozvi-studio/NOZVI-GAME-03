@@ -205,9 +205,7 @@ export const id: Record<string, string> = {
   "marble.result.duplicate": "Skin kembar: +{n} koin",
   "marble.reveal.title": "Kapsul misteri",
   "marble.reveal.equip": "Pakai",
-  "marble.reveal.nice": "Mantap!",
   "marble.reveal.owned": "DIMILIKI",
-  "marble.reveal.converted": "Diubah jadi +{n} koin",
   "marble.reveal.allOwned": "Semua skin {rarity} sudah terkumpul",
   "skin.snake.name": "Mango Snake",
   "skin.snake.perk": "Si klasik. Matanya mengikuti makanan.",
@@ -364,6 +362,9 @@ export const id: Record<string, string> = {
   "results.marbles.one": "+1 kelereng",
   "results.marbleBtn": "Mesin kelereng · {n}",
   "marble.reveal.tapHint": "Ketuk telurnya!",
+  "marble.reveal.continue": "Ketuk untuk lanjut",
+  "marble.reveal.equipped": "Dipakai",
+  "marble.reveal.plus": "+{n}",
   "marble.debug.title": "Debug", // debug-only: English by design (I18N-R2)
   "marble.debug.open": "Open debug sheet", // debug-only: English by design (I18N-R2)
   "marble.debug.addMarbles": "Add debug marbles", // debug-only: English by design (I18N-R2)

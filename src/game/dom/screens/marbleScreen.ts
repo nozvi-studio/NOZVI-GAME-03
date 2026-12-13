@@ -403,7 +403,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     resultText = reward.kind === 'skin'
       ? t('marble.result.skin', { name: t(`skin.${reward.skinId}.name`) })
       : t(reward.kind === 'duplicate' ? 'marble.result.duplicate' : 'marble.result.coins', { n: reward.amount });
-    if (reward.kind === 'coins') result.textContent = resultText;
+    if (reward.kind === 'coins') { result.classList.remove('d4-sr-only'); result.textContent = resultText; }
     if (reward.kind === 'coins') {
       synth.play('marbleWin');
       coins.set(model.coins, clock);
@@ -427,11 +427,30 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     const card: RevealCard = r.kind === 'skin' && skinId ? { kind: 'skin', skinId, rarity: r.rarity }
       : { kind: 'duplicate', skinId, rarity: r.rarity, amount: r.kind === 'duplicate' ? r.amount : 0 };
     top.inert = true; stage.inert = true;
+    screen.classList.add('is-revealing'); // MM-R62 the coin counter stays readable above the reveal scrim
+    const shownCoins = Number(coins.el.querySelector('.d4-num')?.textContent ?? model.coins); // MM-R64 the counter holds its old value until the coins land (MM-R41 / MM-R43)
+    const kOf = (): number => (screen.offsetWidth > 0 ? screen.getBoundingClientRect().width / screen.offsetWidth : 1); // the UI host scales the stage: on-screen px -> layout px
+    const rel = (n: HTMLElement): { x: number; y: number } | null => { // a point in screen pixels (the reveal covers the screen); null without layout
+      const r = n.getBoundingClientRect(), b = screen.getBoundingClientRect(), k = kOf();
+      return r.width > 0 ? { x: (r.left - b.left + r.width / 2) / k, y: (r.top - b.top + r.height / 2) / k } : null;
+    };
     reveal = openReveal({
       host: screen, card, reduced: reduced(), clock, t, splitMs: cfg.revealSplitMs, haloSpinMs: cfg.haloSpinMs,
-      eggTapShakeMs: cfg.eggTapShakeMs, boomMs: cfg.boomMs, eggIdleBobMs: cfg.eggIdleBobMs, haloTwinkleMs: cfg.haloTwinkleMs, eggTaps: cfg.eggTaps,
+      eggTapShakeMs: cfg.eggTapShakeMs, boomMs: cfg.boomMs, eggIdleBobMs: cfg.eggIdleBobMs, eggTaps: cfg.eggTaps,
       fx: cfg, onCue: cue => synth.play(cue),
-      onPop: () => { synth.play(card.kind === 'skin' ? 'marbleSkin' : 'marbleWin'); react('celebrate'); },
+      origin: () => { const p = pockets[shot.slot]; return p ? rel(p) : null; }, // MM-R62
+      coinTarget: () => rel(coins.el), // MM-R64
+      hudBottom: () => { const r = coins.el.getBoundingClientRect(), b = screen.getBoundingClientRect(); return r.height > 0 ? (r.bottom - b.top) / kOf() : null; },
+      mascotRect: () => { const r = slot.getBoundingClientRect(), b = screen.getBoundingClientRect(); const k = kOf(); return r.width > 0 ? { x: (r.left - b.left + r.width / 2) / k, y: (r.top - b.top + r.height / 2) / k, w: r.width / k, h: r.height / k } : null; }, // the live mascot is drawn under the DOM: the dim gets a hole there
+      onPop: () => { synth.play(card.kind === 'skin' ? 'marbleSkin' : 'marbleWin'); },
+      onCelebrate: () => react('celebrate'), // MM-R63 / MM-R65 the Rigby2D mascot plays its celebrate action (twice for a Rare skin)
+      onCoins: (fraction, snap) => {
+        const shownNow = Number(coins.el.querySelector('.d4-num')?.textContent ?? shownCoins); // the count-up starts from what the counter shows now, never from the previous target // MM-R64 per landing the counter ticks up and pulses; the final value snaps
+        const base = card.kind === 'duplicate' ? shownCoins : model.coins;
+        const target = snap ? session.marbleModel().coins : Math.min(session.marbleModel().coins, base + Math.round((card.kind === 'duplicate' ? card.amount : 0) * fraction));
+        if (snap) coins.snap(target); else { coins.snap(shownNow); coins.set(target, clock); }
+        if (!snap) { coins.el.classList.remove('is-pulse'); void coins.el.offsetWidth; coins.el.classList.add('is-pulse'); }
+      },
       onEquip: () => {
         if (card.kind !== 'skin' || !session.equipSkin(card.skinId)) return;
         setActiveSkin(card.skinId);
@@ -442,11 +461,13 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       onClose: () => {
         reveal = null;
         result.textContent = resultText;
+        result.classList.toggle('d4-sr-only', card.kind === 'duplicate'); // the coin flight and +N already tell a duplicate: keep the line for screen readers only
         top.inert = false; stage.inert = false;
-        if (card.kind === 'duplicate') { coins.set(session.marbleModel().coins, clock); playBurst(shot.slot); }
+        screen.classList.remove('is-revealing'); coins.el.classList.remove('is-pulse');
+        if (card.kind === 'duplicate') coins.set(session.marbleModel().coins, clock); // the coin flight replaced the pocket burst; the counter still ends at the paid total (MM-R41)
         model = session.marbleModel();
         updatePush();
-        push.focus();
+        push.focus({ preventScroll: true, focusVisible: false } as FocusOptions); // no keyboard ring on PUSH after a pointer close
       },
     });
     updatePush();
@@ -523,6 +544,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     landingTimer = null;
     for (const pocket of pockets) pocket.classList.remove('is-lit');
     result.textContent = '';
+    result.classList.remove('d4-sr-only'); // a later result line is visible again after a duplicate's screen-reader-only one
     // MM-R20 replay the rolled slot with its seed; with no trajectory the landing shows at once.
     const reducedShot = reduced(); // MM-R45 Reduce Motion: no flight, no simulation, landing at once
     lastReduced = reducedShot;

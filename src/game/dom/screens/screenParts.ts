@@ -46,7 +46,7 @@ export function ctaButton(
   return btn;
 }
 
-export function coinPill(qa: string, value: number): { el: HTMLElement; set(n: number, clock?: MotionClock): void; cancel(): void } {
+export function coinPill(qa: string, value: number): { el: HTMLElement; set(n: number, clock?: MotionClock): void; snap(n: number): void; cancel(): void } {
   const pill = el('div', 'd4-chip d4-chip--gold', { 'data-qa': qa });
   pill.innerHTML = icon('coin', { size: 16 });
   const num = el('span', 'd4-num');
@@ -60,6 +60,12 @@ export function coinPill(qa: string, value: number): { el: HTMLElement; set(n: n
       cancelCur?.();
       cancelCur = countUp(num, cur, next, 380, clock);
       cur = next;
+    },
+    snap(n: number): void { // MM-R64 jump to the final value with no count-up
+      cancelCur?.();
+      cancelCur = null;
+      num.textContent = String(n);
+      cur = n;
     },
     cancel(): void {
       cancelCur?.();

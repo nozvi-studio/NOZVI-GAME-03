@@ -205,9 +205,7 @@ export const zhHans: Record<string, string> = {
   "marble.result.duplicate": "重复皮肤:+{n} 金币",
   "marble.reveal.title": "神秘胶囊",
   "marble.reveal.equip": "装备",
-  "marble.reveal.nice": "太棒了!",
   "marble.reveal.owned": "已拥有",
-  "marble.reveal.converted": "已转为 +{n} 金币",
   "marble.reveal.allOwned": "已集齐所有{rarity}皮肤",
   "skin.snake.name": "Mango Snake",
   "skin.snake.perk": "经典款。眼睛会跟着食物转。",
@@ -364,6 +362,9 @@ export const zhHans: Record<string, string> = {
   "results.marbles.one": "+1 颗弹珠",
   "results.marbleBtn": "弹珠机 · {n}",
   "marble.reveal.tapHint": "点一下蛋!",
+  "marble.reveal.continue": "点击任意处继续",
+  "marble.reveal.equipped": "已装备",
+  "marble.reveal.plus": "+{n}",
   "marble.debug.title": "Debug", // debug-only: English by design (I18N-R2)
   "marble.debug.open": "Open debug sheet", // debug-only: English by design (I18N-R2)
   "marble.debug.addMarbles": "Add debug marbles", // debug-only: English by design (I18N-R2)
