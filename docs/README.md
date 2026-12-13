@@ -5,7 +5,10 @@ Updated: 2026-12-02
 Only files listed here exist. Status: Draft / Approved / Deprecated.
 | ID | File | Owns (source of truth for) | Status |
 |---|---|---|---|
+| CONTRIBUTING | [CONTRIBUTING.md](../CONTRIBUTING.md) | Git workflow, branch confirmation, commits, local merges and GitHub PRs | Approved |
+| POST-PROJECT | [POST-PROJECT-IMPROVEMENTS.md](POST-PROJECT-IMPROVEMENTS.md) | Deferred improvements to surface when the owner declares the project done | Draft |
 | GDD | `docs/GDD.md` | Product intent, scope, milestones, mechanics index | Draft |
+| AUDIO | [Audio library](sound/README.md), [sound effects](sound/sound-effects/README.md) | Approved music files and the pending sound effects list | Current |
 | UI-MOCKUPS | `docs/design/UI-MOCKUPS.md` | D3 boards (`docs/design/mockups/d3/`: `boards.html`, `d3.css`, `png/`), rules for agents, board-to-code map; D2 mockups kept as history | Draft |
 | HUD-BRIEF | `docs/design/hud-redesign-brief.md` | In-run HUD inventory (outside the board), input model, clutter and swipe/skill problems, owner goals and research questions for a HUD redesign | Research brief (not approved) |
 | HUD-TOP | `docs/superpowers/specs/2026-11-30-hud-topbar-merge-design.md`, mockup `docs/design/mockups/d4/hud-energy-steer.html#dir-a` (Direction A, current look; earlier `hud-topbar-merge.html`) | Merged in-run top bar (level + mango progress + bar messages), banner band and status chip removed, skill NEW tag / countdown ring, 340 px board (HUD-TOP-R1..R13); skill row above the board with centre-out energy + double-tap halves (HUD-SKILL-R1..R8, mockup `hud-skillrow-top.html`); superseded bottom proposals `hud-bottom-proposal-a.html` / `-b.html` | Approved |
@@ -54,6 +57,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | ART-001 | `docs/specs/art/ART-001-character-coordinate-system.md` | Character anchors, look rules, action list, asset folders and production routes (capy reference) | Draft |
 | ART-002 | `docs/specs/art/ART-002-capy-master-still.md` | Capy master still brief: spec files, Codex steps, acceptance checklist, motion test | Draft |
 | ART-003 | `docs/specs/art/ART-003-skin-production.md` | Skin production guide: steps from the capy template, acceptance checklist, refactor needed before the 2nd skin | Draft (not fully approved) |
+| ART-004 | `docs/specs/art/ART-004-pup-animation-brief.md` | Pup skin animation brief (rig poses / actions for the Pup skin) | Draft |
 | ART-005 | `docs/specs/art/ART-005-challenge-obstacle-animation.md` | Hazard animation brief (ANIM-HAZ-R1..R11) + §11 Rigby2D rock/fence board rigs (ANIM-HAZ-RIG-R1..R7); concept boards in `docs/design/mystic/challenge/` | Owner-ruled 2026-11-27, amended 2026-11-28 |
 | MEC-001 | `docs/specs/mechanics/MEC-001-snake.md` | Snake movement, growth, self-collision, length reset | Approved |
 | MEC-002 | `docs/specs/mechanics/MEC-002-mango.md` | Mango placement, golden, rot, rotten rock | Approved |
@@ -88,6 +92,8 @@ Read the "First" column; open "Then" only if the task needs it. Never read every
 | Analytics / ads / SDK | INT spec | GDD §9, §12; CODEMAP integrations row |
 | Playtest follow-up | PLAYTEST (latest entry only) | GDD §12 |
 | Release | STATUS, CHANGELOG [Unreleased] | Test results, INT specs |
+| Owner declares the project done | [POST-PROJECT-IMPROVEMENTS.md](POST-PROJECT-IMPROVEMENTS.md), STATUS | Include pending improvements in the completion handoff |
+| Git workflow | [CONTRIBUTING.md](../CONTRIBUTING.md), STATUS | CHANGELOG, AGENTS §8 |
 
 ## 3. Requirement IDs
 IDs (GDD-§n, MEC-xxx, INT-xxx) appear in specs, in test names and in a one-line comment at the main implementing function, so `grep -r "MEC-001"` finds spec, code and tests without scanning.
