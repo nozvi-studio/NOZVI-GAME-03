@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(audio): A2 adds the shared Web Audio limiter and buses, streaming music with model-driven fades, gesture-cached SFX with synth fallback, voice stealing and debug-only diagnostics (AUD-R1..R4, R11, R14).
 - feat(audio): A1 adds validated audio tuning and a pure mix clock for squared volumes, crossfades, pause/background/death gaps, reward ducking and oldest-voice stealing (AUD-R3, R5..R11, R14).
 - fix(marble): S4 visual QA - the Mystery reveal scales with screen height (capsule, portrait, gaps) so the tallest duplicate card fits 360x640 .. 540x1200 with no scrollbar; no horizontal scrollbar (MM-R40, R41).
 - feat(marble): S4 hit sparks - each peg / bumper hit plays a 4-frame spark at the contact point from a pool of `ui.marble.sparkPool` images driven by the replay rAF tick (transform only, oldest recycled, hidden at landing); pure `hitContactPoint` in `replayModel.ts` (MM-R42, MM-R21).

@@ -1,0 +1,330 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadBalance } from '../../support/balance';
+import { parseBalance } from '../../../src/core/balance';
+import { getAudioEngine } from '../../../src/game/audio/engine';
+import { __resetAudioForTests, createSynth, installAudioUnlock } from '../../../src/game/audio/synth';
+
+class Param {
+  value = 1;
+  setValueAtTime = vi.fn((value: number, _time: number) => { this.value = value; });
+  setTargetAtTime = vi.fn((value: number, _time: number, _constant: number) => { this.value = value; });
+  linearRampToValueAtTime = vi.fn((value: number, _time: number) => { this.value = value; });
+  exponentialRampToValueAtTime = vi.fn();
+  cancelAndHoldAtTime = vi.fn();
+  cancelScheduledValues = vi.fn();
+}
+class Node {
+  connections: Node[] = [];
+  connect = vi.fn((node: Node) => { this.connections.push(node); return node; });
+  disconnect = vi.fn();
+}
+class Gain extends Node { gain = new Param(); }
+class Source extends Node {
+  buffer: unknown;
+  onended: (() => void) | null = null;
+  start = vi.fn();
+  stop = vi.fn();
+}
+class Media {
+  static all: Media[] = [];
+  src = ''; loop = false; preload = ''; currentTime = 0; paused = true;
+  play = vi.fn(async () => { this.paused = false; });
+  pause = vi.fn(() => { this.paused = true; });
+  constructor() { Media.all.push(this); }
+}
+class Context {
+  static all: Context[] = [];
+  state = 'running';
+  get currentTime() { return performance.now() / 1000; }
+  destination = new Node();
+  gains: Gain[] = [];
+  sources: Source[] = [];
+  media: { element: Media; node: Node }[] = [];
+  limiter = Object.assign(new Node(), { threshold: new Param(), ratio: new Param() });
+  resume = vi.fn(async () => { this.state = 'running'; });
+  createGain = vi.fn(() => { const gain = new Gain(); this.gains.push(gain); return gain; });
+  createDynamicsCompressor = vi.fn(() => this.limiter);
+  createBufferSource = vi.fn(() => { const source = new Source(); this.sources.push(source); return source; });
+  createMediaElementSource = vi.fn((element: Media) => {
+    const node = new Node(); this.media.push({ element, node }); return node;
+  });
+  createOscillator = vi.fn(() => Object.assign(new Source(), { type: 'sine', frequency: new Param() }));
+  decodeAudioData = vi.fn(async (_data: ArrayBuffer) => ({ duration: 1 }));
+  constructor() { Context.all.push(this); }
+}
+interface DebugAudio {
+  track: string | null; playing: boolean; musicGain: number; sfxGain: number; voices: number;
+  events: { t: number; type: string; detail: unknown }[];
+}
+const debug = () => (window as unknown as { __audio?: DebugAudio }).__audio;
+const context = () => Context.all[0]!;
+const music = (track: 'menu' | 'gameplay') => Media.all.find(m => m.src.endsWith(`/${track}.m4a`))!;
+const trackGain = (track: 'menu' | 'gameplay') => context().media.find(m => m.element === music(track))!.node.connections[0] as Gain;
+const flush = () => vi.advanceTimersByTimeAsync(0);
+const config = () => structuredClone(loadBalance().audio);
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubGlobal('AudioContext', Context);
+  vi.stubGlobal('Audio', Media);
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
+  vi.stubEnv('BASE_URL', '/game/');
+  window.history.replaceState({}, '', '/?debug=1');
+  Context.all = []; Media.all = [];
+  __resetAudioForTests();
+});
+afterEach(() => {
+  __resetAudioForTests();
+  vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs();
+  window.history.replaceState({}, '', '/');
+});
+
+describe('AUD-R14 Web Audio adapter', () => {
+  it.each([
+    ['thresholdDb', 1], ['thresholdDb', -101], ['thresholdDb', NaN],
+    ['ratio', 0], ['ratio', 21], ['ratio', Infinity],
+  ] as const)('AUD-R2 rejects invalid limiter %s=%s at config load', (key, value) => {
+    const balance = structuredClone(loadBalance());
+    Object.assign(balance.audio, { limiter: { thresholdDb: -6, ratio: 12, [key]: value } });
+    expect(() => parseBalance(balance)).toThrow(`audio.limiter.${key}`);
+  });
+
+  it('AUD-R2 D4-P1-R6 a cue resumes an interrupted context while the page stays visible', () => {
+    getAudioEngine(config()).unlock();
+    const ctx = context();
+    ctx.state = 'interrupted'; ctx.resume.mockClear();
+    createSynth().play('eat');
+    expect(ctx.resume).toHaveBeenCalledTimes(1);
+  });
+
+  it('AUD-R2 builds the bus graph once; without a limiter cues use the legacy destination route', () => {
+    vi.stubGlobal('AudioContext', class extends Context { createDynamicsCompressor = vi.fn(() => { throw new Error('no compressor'); }); });
+    createSynth().play('eat');
+    createSynth().play('eat');
+    const ctx = context();
+    expect(ctx.createDynamicsCompressor).toHaveBeenCalledTimes(1);
+    expect(ctx.createOscillator).toHaveBeenCalled();
+  });
+
+  it('AUD-R2 shares the synth context and routes both buses through the limiter', () => {
+    const engine = getAudioEngine(config());
+    createSynth().play('eat');
+    expect(getAudioEngine()).toBe(engine);
+    expect(Context.all).toHaveLength(1);
+    const ctx = context();
+    expect(ctx.limiter.connections).toEqual([ctx.destination]);
+    expect(ctx.limiter.threshold.value).toBe(-6);
+    expect(ctx.limiter.ratio.value).toBe(12);
+    const buses = ctx.gains.filter(g => g.connections.includes(ctx.limiter));
+    expect(buses).toHaveLength(2);
+    for (const { node } of ctx.media) expect(node.connections[0]!.connections[0]).toBe(buses[0]);
+    const oscillator = ctx.createOscillator.mock.results[0]!.value;
+    const envelope = oscillator.connections[0]!;
+    expect(envelope.connections[0]!.connections).toEqual([buses[1]]);
+    expect(ctx.gains.some(g => g.connections.includes(ctx.destination))).toBe(false);
+  });
+
+  it('AUD-R1 AUD-R4 resolves public-root paths and decodes only SFX once after a gesture', async () => {
+    const engine = getAudioEngine(config());
+    engine.play('eat');
+    expect(fetch).not.toHaveBeenCalled();
+    expect(context().createOscillator).toHaveBeenCalledTimes(1);
+    const dispose = installAudioUnlock(window, document);
+    window.dispatchEvent(new Event('pointerdown'));
+    window.dispatchEvent(new Event('keydown'));
+    await flush();
+    expect(fetch).toHaveBeenCalledTimes(6);
+    expect(fetch).toHaveBeenCalledWith('/game/audio/sfx/eat.wav');
+    expect(context().decodeAudioData).toHaveBeenCalledTimes(6);
+    expect(Media.all.map(m => m.src)).toEqual(['/game/audio/music/menu.m4a', '/game/audio/music/gameplay.m4a']);
+    expect(Media.all.every(m => m.loop && m.preload === 'auto')).toBe(true);
+    engine.play('eat'); engine.play('eat');
+    expect(context().createBufferSource).toHaveBeenCalledTimes(2);
+    expect(context().sources[0]!.buffer).toEqual({ duration: 1 });
+    const sampleGain = context().sources[0]!.connections[0]!;
+    const sfxBus = sampleGain.connections[0]!;
+    expect(sfxBus.connections).toEqual([context().limiter]);
+    expect(context().createOscillator).toHaveBeenCalledTimes(1);
+    dispose();
+  });
+
+  it('AUD-R4 keeps the synth fallback while sample loading is pending', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+    const engine = getAudioEngine(config()); engine.unlock(); engine.play('eat');
+    expect(context().createOscillator).toHaveBeenCalledTimes(1);
+    expect(context().createBufferSource).not.toHaveBeenCalled();
+  });
+
+  it.each(['fetch', 'decode'] as const)('AUD-R4 %s failure falls back and logs once in debug', async failure => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    if (failure === 'fetch') vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404 })));
+    const engine = getAudioEngine(config()); engine.unlock();
+    if (failure === 'decode') context().decodeAudioData.mockRejectedValue(new Error('bad WAV'));
+    await flush();
+    engine.unlock(); engine.play('eat'); engine.play('eat');
+    expect(context().createOscillator).toHaveBeenCalledTimes(2);
+    expect(context().createBufferSource).not.toHaveBeenCalled();
+    expect(warn.mock.calls.filter(args => String(args[0]).includes('audio/sfx/eat.wav'))).toHaveLength(1);
+    expect(fetch).toHaveBeenCalledTimes(6);
+  });
+
+  it('AUD-R11 steals the oldest sample voice with a 10 ms ramp and admits the newest', async () => {
+    const engine = getAudioEngine(config()); engine.unlock(); await flush();
+    for (let i = 0; i < 10; i++) engine.play('eat');
+    const ctx = context(), first = ctx.sources[0]!;
+    expect(ctx.sources).toHaveLength(10);
+    expect(first.stop).toHaveBeenCalledWith(0.01);
+    expect((first.connections[0] as Gain).gain.linearRampToValueAtTime).toHaveBeenCalledWith(0, 0.01);
+    expect(ctx.sources[9]!.start).toHaveBeenCalledTimes(1);
+    expect(ctx.sources[9]!.stop).not.toHaveBeenCalled();
+    expect(debug()!.voices).toBe(3);
+    ctx.sources[9]!.onended?.();
+    expect(debug()!.voices).toBe(2);
+    expect(ctx.sources[9]!.disconnect).toHaveBeenCalled();
+  });
+
+  it('AUD-R11 applies the overall cap to synth fallback voices as well as samples', async () => {
+    const c = config(); c.maxVoicesPerSample = 3; c.maxVoices = 3;
+    const engine = getAudioEngine(c); engine.unlock(); await flush();
+    engine.play('eat'); engine.play('golden'); engine.play('skillShield'); engine.play('tick');
+    expect(context().sources[0]!.stop).toHaveBeenCalledWith(0.01);
+    expect(debug()!.voices).toBe(3);
+    const synth = context().createOscillator.mock.results[0]!.value;
+    engine.play('land');
+    engine.play('rot');
+    expect(synth.stop).toHaveBeenLastCalledWith(0.01);
+    expect(debug()!.voices).toBe(3);
+  });
+
+  it('AUD-R3 squares live sliders with smooth automation and pauses zero-volume music', async () => {
+    const engine = getAudioEngine(config()); engine.unlock(); await flush();
+    engine.dispatch({ type: 'setVolumes', music: 0.5, sfx: 0.5, atMs: 0 });
+    expect(trackGain('menu').gain.setTargetAtTime).toHaveBeenLastCalledWith(0.25, 0, 0.01);
+    const sfxBus = context().gains.find(g => g !== trackGain('menu').connections[0] && g.connections.includes(context().limiter))!;
+    expect(sfxBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0.25, 0, 0.01);
+    expect(debug()).toMatchObject({ musicGain: 0.25, sfxGain: 0.25, playing: true });
+    engine.dispatch({ type: 'setVolumes', music: 0, sfx: 0, atMs: 0 });
+    expect(trackGain('menu').gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 0.01);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(music('menu').paused).toBe(true);
+    expect(debug()).toMatchObject({ musicGain: 0, sfxGain: 0, playing: false });
+    const before = context().createBufferSource.mock.calls.length;
+    engine.play('eat');
+    expect(context().createBufferSource).toHaveBeenCalledTimes(before);
+  });
+
+  it('AUD-R3 unmuting cancels a pending zero-volume pause', async () => {
+    const engine = getAudioEngine(config()); engine.unlock(); await flush();
+    engine.dispatch({ type: 'setVolumes', music: 0, sfx: 1, atMs: 0 });
+    await vi.advanceTimersByTimeAsync(5);
+    engine.dispatch({ type: 'setVolumes', music: 1, sfx: 1, atMs: 5 });
+    await vi.advanceTimersByTimeAsync(5);
+    expect(music('menu').paused).toBe(false);
+    await vi.advanceTimersByTimeAsync(295);
+    expect(music('menu').paused).toBe(false);
+    expect(debug()!.musicGain).toBe(1);
+  });
+
+  it('AUD-R5 crossfades streamed tracks and pauses the outgoing element at the end', async () => {
+    const engine = getAudioEngine(config()); engine.unlock(); await flush();
+    engine.dispatch({ type: 'setVolumes', music: 1, sfx: 1, atMs: 0 });
+    engine.dispatch({ type: 'setScreen', screen: 'game', atMs: 0 });
+    await flush();
+    expect(trackGain('menu').gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 0.6);
+    expect(trackGain('gameplay').gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(1, 0.6);
+    expect(music('menu').paused).toBe(false);
+    expect(music('gameplay').paused).toBe(false);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(debug()!.musicGain).toBeCloseTo(0.5);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(music('menu').paused).toBe(true);
+    music('gameplay').currentTime = 7;
+    engine.dispatch({ type: 'setScreen', screen: 'game', atMs: 600 });
+    expect(music('gameplay').currentTime).toBe(7);
+    expect(music('gameplay').play).toHaveBeenCalledTimes(1);
+  });
+
+  it('AUD-R6 pauses after the model fade and resumes without resetting the element', async () => {
+    const engine = getAudioEngine(config()); engine.unlock(); await flush();
+    engine.dispatch({ type: 'setScreen', screen: 'game', atMs: 0 });
+    await vi.advanceTimersByTimeAsync(600);
+    music('gameplay').currentTime = 4;
+    engine.dispatch({ type: 'pause', atMs: 600 });
+    expect(trackGain('gameplay').gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 0.8);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(music('gameplay').paused).toBe(true);
+    engine.dispatch({ type: 'resume', atMs: 800 });
+    await flush();
+    expect(music('gameplay').currentTime).toBe(4);
+    expect(music('gameplay').paused).toBe(false);
+    expect(trackGain('gameplay').gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0.42250000000000004, 1.1);
+  });
+
+  it('AUD-R7 stops sample voices on hidden and does not resume a paused run', async () => {
+    const engine = getAudioEngine(config()); engine.unlock(); await flush();
+    engine.dispatch({ type: 'setScreen', screen: 'game', atMs: 0 });
+    await vi.advanceTimersByTimeAsync(600);
+    engine.play('eat');
+    engine.dispatch({ type: 'pause', atMs: 600 });
+    engine.dispatch({ type: 'hidden', atMs: 600 });
+    expect(context().sources[0]!.stop).toHaveBeenCalledWith(0.61);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(music('gameplay').paused).toBe(true);
+    engine.dispatch({ type: 'visible', atMs: 610 });
+    expect(music('gameplay').paused).toBe(true);
+    expect(debug()!.voices).toBe(0);
+  });
+
+  it('AUD-R8 respects death fade and delayed Results music without polling', async () => {
+    const engine = getAudioEngine(config()); engine.unlock(); await flush();
+    engine.dispatch({ type: 'setScreen', screen: 'game', atMs: 0 });
+    await vi.advanceTimersByTimeAsync(600);
+    engine.dispatch({ type: 'died', atMs: 600 });
+    engine.dispatch({ type: 'setScreen', screen: 'menu', atMs: 600 });
+    await vi.advanceTimersByTimeAsync(250);
+    expect(music('gameplay').paused).toBe(true);
+    expect(music('menu').paused).toBe(true);
+    await vi.advanceTimersByTimeAsync(650);
+    expect(music('menu').paused).toBe(false);
+    expect(trackGain('menu').gain.linearRampToValueAtTime.mock.lastCall?.[1]).toBe(2.1);
+  });
+
+  it('AUD-R10 schedules duck attack, hold and release on the shared music bus', async () => {
+    const engine = getAudioEngine(config()); engine.unlock(); await flush();
+    engine.play('checkpoint');
+    const bus = trackGain('menu').connections[0] as Gain;
+    expect(bus.gain.linearRampToValueAtTime).toHaveBeenCalledWith(0.5, 0.05);
+    expect(bus.gain.linearRampToValueAtTime).toHaveBeenCalledWith(1, 1.15);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(debug()!.musicGain).toBeCloseTo(0.21125);
+    engine.play('unlock');
+    expect(bus.gain.linearRampToValueAtTime.mock.lastCall?.[1]).toBeCloseTo(1.15);
+  });
+
+  it('AUD-R4 handles rejected media play promises and retries on the next gesture', async () => {
+    const engine = getAudioEngine(config()); engine.play('eat');
+    music('menu').play.mockRejectedValueOnce(new Error('gesture required'));
+    engine.unlock(); await flush();
+    expect(debug()!.playing).toBe(false);
+    engine.unlock(); await flush();
+    expect(music('menu').paused).toBe(false);
+  });
+
+  it('AUD-R14 exposes live diagnostics with only the last 50 timestamped events', async () => {
+    const engine = getAudioEngine(config()); engine.unlock(); await flush();
+    for (let i = 0; i < 60; i++) engine.play('eat');
+    expect(debug()).toMatchObject({ track: 'menu', playing: true, voices: 3 });
+    expect(debug()!.events).toHaveLength(50);
+    expect(debug()!.events.every(e => typeof e.t === 'number' && typeof e.type === 'string' && e.detail !== undefined)).toBe(true);
+  });
+
+  it.each(['', '?debug=0', '?debug=true'])('AUD-R14 keeps diagnostics and failure logging private with %s', async query => {
+    window.history.replaceState({}, '', `/${query}`);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    getAudioEngine(config()).unlock(); await flush();
+    expect(debug()).toBeUndefined();
+    expect(warn).not.toHaveBeenCalled();
+  });
+});

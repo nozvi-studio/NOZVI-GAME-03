@@ -8,6 +8,7 @@ export const AUDIO_SAMPLE_NAMES = ['uiTap', 'eat', 'golden', 'orb', 'tick', 'die
 export const AUDIO_DUCK_CUES = ['checkpoint', 'unlock', 'marbleSkin', 'biome', 'marbleWin'] as const;
 export type DuckCue = typeof AUDIO_DUCK_CUES[number];
 export interface AudioBalance {
+  limiter: { thresholdDb: number; ratio: number };
   samples: Record<typeof AUDIO_SAMPLE_NAMES[number], string>;
   music: Record<'menu' | 'gameplay', string>;
   crossfadeMs: number; pauseFadeMs: number; resumeFadeMs: number; deathFadeMs: number; resultsMusicDelayMs: number;
@@ -312,6 +313,11 @@ const optionalFields = (spec: Spec): Check => (v, path) => {
 const burst = { count: 'int0', speed: 'num+', lifeMs: 'int+' } as const;
 const SPEC: Spec = {
   audio: {
+    limiter: {
+      // AUD-R2 use the Web Audio compressor's supported parameter ranges.
+      thresholdDb: (v, path) => { check(v, 'num', path); if ((v as number) < -100 || (v as number) > 0) fail(path, 'must be in [-100, 0] dB'); },
+      ratio: (v, path) => { check(v, 'num', path); if ((v as number) < 1 || (v as number) > 20) fail(path, 'must be in [1, 20]'); },
+    },
     samples: audioPaths(AUDIO_SAMPLE_NAMES, 'sfx', 'wav'), music: audioPaths(['menu', 'gameplay'], 'music', 'm4a'),
     crossfadeMs: 'int+', pauseFadeMs: 'int+', resumeFadeMs: 'int+', deathFadeMs: 'int+', resultsMusicDelayMs: 'int+',
     hiddenFadeMs: 'int+', voiceStealFadeMs: 'int+',

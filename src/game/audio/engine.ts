@@ -1,0 +1,203 @@
+import balance from '../../../config/balance.json';
+import type { AudioBalance } from '../../core/balance';
+import { canStart, createMixState, mixOutput, reduceMix, type LiveVoice, type MixEvent, type Ramp, type Track } from './mixModel';
+import { audioContext, startSynthVoice, type SfxName } from './synth';
+
+export interface AudioEngine {
+  unlock(): void;
+  play(name: SfxName): void;
+  /** Events use the performance.now() clock, in milliseconds. */
+  dispatch(event: MixEvent): void;
+}
+interface Music { element: HTMLAudioElement; source: MediaElementAudioSourceNode; gain: GainNode; starts: number; pending: boolean; pauseAt: number | null }
+interface Graph { context: AudioContext; musicBus: GainNode; sfxBus: GainNode; master: DynamicsCompressorNode; tracks: Record<Track, Music> }
+interface Voice extends LiveVoice { gain: GainNode; sources: AudioScheduledSourceNode[] }
+interface AudioDebug {
+  readonly track: Track | null; readonly playing: boolean; readonly musicGain: number; readonly sfxGain: number; readonly voices: number;
+  events: { t: number; type: string; detail: unknown }[];
+}
+const TRACKS: readonly Track[] = ['menu', 'gameplay'];
+const assetUrl = (path: string) => `${import.meta.env?.BASE_URL ?? '/'}${path}`;
+let singleton: AudioEngine | undefined;
+let reset = () => {};
+
+// AUD-R2 AUD-R4 one engine owns the shared synth context, streaming music and decoded SFX cache.
+export function getAudioEngine(config: AudioBalance = balance.audio as AudioBalance): AudioEngine {
+  if (singleton) return singleton;
+  let state = createMixState(config, performance.now()), anchor = performance.now();
+  let graph: Graph | null = null, graphFailed = false, unlocked = false, loading = false, disposed = false, serial = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const voices = new Map<string, Voice>(), buffers = new Map<string, AudioBuffer>();
+  const failed = new Set<string>();
+  const debugOn = typeof window !== 'undefined' && new URLSearchParams(window.location?.search ?? '').get('debug') === '1';
+  const events: AudioDebug['events'] = [];
+  const now = () => state.nowMs + performance.now() - anchor;
+  const output = () => mixOutput(reduceMix(state, { type: 'tick', nowMs: now() }));
+  const log = (type: string, detail: unknown) => {
+    if (!debugOn || disposed) return;
+    events.push({ t: now(), type, detail });
+    if (events.length > 50) events.splice(0, events.length - 50);
+  };
+  const diagnostics: AudioDebug = {
+    get track() { return output().track; },
+    get playing() { const o = output(); return unlocked && !!graph && TRACKS.some(t => o.tracks[t].playing && !graph!.tracks[t].element.paused); },
+    get musicGain() { return output().musicGain; }, get sfxGain() { return output().sfxGain; },
+    get voices() { return voices.size; }, events,
+  };
+  if (debugOn) (window as Window & { __audio?: AudioDebug }).__audio = diagnostics;
+
+  function ensureGraph(): Graph | null {
+    if (graph) return graph;
+    if (graphFailed) return null; // AUD-R2 build once; a partial Web Audio keeps the legacy route
+    const context = audioContext();
+    if (!context) return null;
+    try {
+      const master = context.createDynamicsCompressor(), musicBus = context.createGain(), sfxBus = context.createGain();
+      master.threshold.value = config.limiter.thresholdDb; master.ratio.value = config.limiter.ratio;
+      musicBus.gain.value = 1; sfxBus.gain.value = state.sfx ** 2;
+      musicBus.connect(master); sfxBus.connect(master); master.connect(context.destination);
+      const track = (name: Track): Music => {
+        const element = new Audio(); element.src = assetUrl(config.music[name]); element.loop = true; element.preload = 'auto';
+        const source = context.createMediaElementSource(element), gain = context.createGain();
+        gain.gain.value = 0; source.connect(gain); gain.connect(musicBus);
+        return { element, source, gain, starts: 0, pending: false, pauseAt: null };
+      };
+      graph = { context, musicBus, sfxBus, master, tracks: { menu: track('menu'), gameplay: track('gameplay') } };
+      return graph;
+    } catch (error) { graphFailed = true; log('unavailable', String(error)); return null; }
+  }
+
+  // AUD-R3 AUD-R14 hold ongoing automation before replacing it; track fades and ducking remain independent.
+  function automate(param: AudioParam, value: number, ramps: Ramp[], time: number): void {
+    const a = graph!.context.currentTime;
+    if (typeof param.cancelAndHoldAtTime === 'function') param.cancelAndHoldAtTime(a);
+    else { param.cancelScheduledValues(a); param.setValueAtTime(param.value, a); }
+    const active = ramps.some(r => r.startMs <= time && time < r.startMs + r.durMs);
+    if (!active) param.setTargetAtTime(value, a, config.voiceStealFadeMs / 1000);
+    for (const r of ramps) {
+      const start = a + Math.max(0, r.startMs - time) / 1000, end = a + (r.startMs + r.durMs - time) / 1000;
+      if (end <= a) continue;
+      if (r.startMs > time) param.setValueAtTime(r.from, start);
+      param.linearRampToValueAtTime(r.to, end);
+    }
+  }
+
+  function sync(): void {
+    if (disposed) return;
+    state = reduceMix(state, { type: 'tick', nowMs: now() }); anchor = performance.now();
+    if (timer !== undefined) { clearTimeout(timer); timer = undefined; }
+    const g = ensureGraph(); if (!g) return;
+    const o = mixOutput(state), dry = mixOutput({ ...state, duck: null });
+    automate(g.musicBus.gain, o.duckFactor, o.ramps.filter(r => r.bus === 'duck'), state.nowMs);
+    automate(g.sfxBus.gain, o.sfxGain, [], state.nowMs);
+    for (const name of TRACKS) {
+      const music = g.tracks[name], target = o.tracks[name];
+      const ramps = o.ramps.filter(r => r.bus === name);
+      // AUD-R3 the model mutes immediately; let the physical gain reach zero before pausing the stream.
+      if (target.playing) music.pauseAt = null;
+      else if (state.music === 0 && !music.element.paused && music.pauseAt === null)
+        music.pauseAt = state.nowMs + config.voiceStealFadeMs;
+      if (music.pauseAt !== null && music.pauseAt > state.nowMs)
+        ramps.push({ bus: name, from: 0, to: 0, startMs: state.nowMs, durMs: music.pauseAt - state.nowMs });
+      automate(music.gain.gain, dry.tracks[name].gain, ramps, state.nowMs);
+      if (!unlocked || !target.playing) {
+        if (music.pauseAt !== null && music.pauseAt > state.nowMs) continue;
+        if (!music.element.paused) music.element.pause();
+        music.pauseAt = null; continue;
+      }
+      if (music.starts !== target.starts) { music.element.currentTime = 0; music.starts = target.starts; }
+      if (music.element.paused && !music.pending) {
+        music.pending = true;
+        try {
+          void music.element.play().then(() => {
+            if (disposed || !output().tracks[name].playing) music.element.pause();
+          }).catch(error => log('music-blocked', String(error))).finally(() => { music.pending = false; });
+        } catch (error) { music.pending = false; log('music-blocked', String(error)); }
+      }
+    }
+    // AUD-R4 schedule model boundaries so delayed starts and end-of-fade pauses do not need frame ticks.
+    const boundaries = [...o.ramps.flatMap(r => [r.startMs, r.startMs + r.durMs]),
+      ...TRACKS.map(t => g.tracks[t].pauseAt ?? state.nowMs)].filter(t => t > state.nowMs);
+    if (boundaries.length) timer = setTimeout(sync, Math.min(...boundaries) - state.nowMs);
+  }
+
+  function removeVoice(voice: Voice): void {
+    voices.delete(voice.id);
+    for (const source of voice.sources) source.disconnect();
+    voice.gain.disconnect();
+  }
+  // AUD-R11 the model chooses the oldest voice; its gain fades before its sources stop.
+  function stopVoice(voice: Voice): void {
+    const a = graph!.context.currentTime, end = a + config.voiceStealFadeMs / 1000;
+    const p = voice.gain.gain;
+    p.cancelScheduledValues(a); p.setValueAtTime(p.value, a); p.linearRampToValueAtTime(0, end);
+    for (const source of voice.sources) source.stop(end);
+    voices.delete(voice.id);
+    log('steal', voice.sample);
+  }
+  function dispatch(event: MixEvent): void {
+    state = reduceMix(state, { type: 'tick', nowMs: now() });
+    state = reduceMix(state, event); anchor = performance.now(); log(event.type, event);
+    if (event.type === 'hidden') for (const voice of voices.values()) stopVoice(voice);
+    sync();
+  }
+  function preload(): void {
+    if (loading || !graph) return;
+    loading = true;
+    for (const path of new Set(Object.values(config.samples))) {
+      void (async () => {
+        try {
+          const response = await fetch(assetUrl(path));
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const buffer = await graph!.context.decodeAudioData(await response.arrayBuffer());
+          if (!disposed) { buffers.set(path, buffer); log('sample-loaded', path); }
+        } catch (error) {
+          if (disposed || failed.has(path)) return;
+          failed.add(path); log('sample-failed', { path, error: String(error) });
+          if (debugOn) console.warn(`[audio] ${path}: using synth fallback`, error);
+        }
+      })();
+    }
+  }
+  const engine: AudioEngine = {
+    unlock() { const g = ensureGraph(); audioContext(); if (!g) return; unlocked = true; preload(); sync(); },
+    dispatch,
+    play(name) {
+      if (state.hidden || state.sfx === 0) return;
+      audioContext(); // D4-P1-R6 resume an 'interrupted' (iOS call / Siri) or auto-suspended context on each cue
+      const g = ensureGraph();
+      if (!g) { // AUD-R2 no bus graph (partial Web Audio): legacy synth tone straight to the destination
+        const a = audioContext();
+        if (a) try { startSynthVoice(name, a, a.destination, () => {}); } catch { /* audio unavailable */ }
+        return;
+      }
+      dispatch({ type: 'duck', cue: name, atMs: now() });
+      const sample = (config.samples as Partial<Record<SfxName, string>>)[name] ?? name;
+      const admission = canStart(sample, [...voices.values()], config);
+      if (admission.steal) stopVoice(voices.get(admission.steal)!);
+      const gain = g.context.createGain(); gain.connect(g.sfxBus);
+      const voice: Voice = { id: String(++serial), sample, startedAtMs: now(), gain, sources: [] };
+      const buffer = buffers.get(sample);
+      try {
+        if (buffer) {
+          const source = g.context.createBufferSource(); source.buffer = buffer; source.connect(gain);
+          voice.sources = [source]; source.onended = () => removeVoice(voice); source.start();
+        } else voice.sources = startSynthVoice(name, g.context, gain, () => removeVoice(voice));
+        voices.set(voice.id, voice); log(buffer ? 'sample' : 'synth', name);
+      } catch (error) { removeVoice(voice); log('voice-failed', String(error)); }
+    },
+  };
+  reset = () => {
+    disposed = true; if (timer !== undefined) clearTimeout(timer);
+    for (const voice of voices.values()) { for (const source of voice.sources) source.stop(); removeVoice(voice); }
+    if (graph) {
+      for (const music of Object.values(graph.tracks)) { music.element.pause(); music.source.disconnect(); music.gain.disconnect(); }
+      graph.musicBus.disconnect(); graph.sfxBus.disconnect(); graph.master.disconnect();
+    }
+    if (debugOn) delete (window as Window & { __audio?: AudioDebug }).__audio;
+  };
+  singleton = engine;
+  return engine;
+}
+
+export function __resetAudioEngineForTests(): void { reset(); reset = () => {}; singleton = undefined; }
