@@ -55,6 +55,8 @@ export interface SkinRigOverride {
   designHeight?: number;
   metaHeadFrac?: number; metaFeetFrac?: number;
   idleMs?: number; eatMs?: number; deadMs?: number; pokeMs?: number; celebrateMs?: number; deniedMs?: number;
+  /** SKA-R7 menu fidget clip lengths (only skins whose rig has the clip); absent = the fidget never plays. */
+  fidget1Ms?: number; fidget2Ms?: number;
   eatProp?: Partial<RigEatPropBalance>;
 }
 
@@ -155,6 +157,13 @@ export interface Balance {
   loadout: { slots: number; secondSlotLevel: number; order: import('./types').SkillId[] };
   /** SKA-R15 skin profiles (shop order) and SKA-R18 price per tier. */
   skins: { list: SkinProfile[]; prices: { common: number; rare: number; epic: number }; debugGrant: number };
+  /** SKA section 7: menu fidget cadence (R7), rig residency and preview debounce (R11, R13), non-WebGL FX scale (R10); maxBurst / eatPop are read from S4 (R20). */
+  skinAnim: {
+    fidget: { minIdleLoops: number; maxIdleLoops: number };
+    load: { lruExtra: number; previewDebounceMs: number };
+    fx: { maxBurst: number; nonWebglCountScale: number };
+    eatPop: { ms: number };
+  };
   /** MEC-010 marble machine odds, pity and duplicate conversion. */
   marbleMachine: {
     slots: { kind: 'coins' | 'mystery'; amount: number; weight: number }[]; weightTotal: number; pityLimit: number; shotCost: number;
@@ -186,6 +195,8 @@ export interface Balance {
       /** ANIM-SNAKE-R13 Phaser dim drawn under the live DeathCard hero (replaces the DOM frost). */
       deathDimColor: number; deathDimAlpha: number;
       idleMs: number; eatMs: number; deadMs: number; pokeMs: number; celebrateMs: number; deniedMs: number;
+      /** SKA-R7 optional: only the merged per-skin config carries them; the top-level snake config never sets them. */
+      fidget1Ms?: number; fidget2Ms?: number;
       eatProp: RigEatPropBalance;
       /** SKA-R15 keyed by a skins.list id with rig: true (checked in parseBalance). */
       skins: Record<string, SkinRigOverride>;
@@ -308,6 +319,7 @@ const RIG_SKIN_OVERRIDE_SPEC: Spec = {
   designHeight: 'num+',
   metaHeadFrac: 'prob', metaFeetFrac: 'prob',
   idleMs: 'int+', eatMs: 'int+', deadMs: 'int+', pokeMs: 'int+', celebrateMs: 'int+', deniedMs: 'int+',
+  fidget1Ms: 'int+', fidget2Ms: 'int+',
 };
 const optionalFields = (spec: Spec): Check => (v, path) => {
   if (!isObj(v)) fail(path, 'must be an object');
@@ -402,6 +414,12 @@ const SPEC: Spec = {
   },
   loadout: { slots: 'int+', secondSlotLevel: 'int+', order: namesOf(['slowmo', 'tailSnip', 'shield', 'mangoRain']) },
   skins: { list: (v, path) => { parseSkinList(v, path); }, prices: { common: 'int+', rare: 'int+', epic: 'int+' }, debugGrant: 'int+' },
+  skinAnim: {
+    fidget: { minIdleLoops: 'int+', maxIdleLoops: 'int+' },
+    load: { lruExtra: 'int0', previewDebounceMs: 'int0' },
+    fx: { maxBurst: 'int+', nonWebglCountScale: 'prob' },
+    eatPop: { ms: 'int+' },
+  },
   marbleMachine: {
     slots: listOf({ kind: slotKind, amount: 'int0', weight: 'int+' }), weightTotal: 'int+', pityLimit: 'int+', shotCost: 'int+',
     rarityWeights: { common: 'int0', rare: 'int0' }, duplicateCoins: { common: 'int0', rare: 'int0' }, debugMarbles: 'int0',
@@ -545,6 +563,8 @@ export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[]
   if (mm.slots.filter(s => s.kind === 'mystery').length !== 1) fail('marbleMachine.slots', 'must contain exactly one mystery slot');
   if (mm.slots.reduce((n, s) => n + s.weight, 0) !== mm.weightTotal) fail('marbleMachine.weightTotal', 'must equal the sum of the slot weights');
   if (mm.rarityWeights.common + mm.rarityWeights.rare <= 0) fail('marbleMachine.rarityWeights', 'need a positive total');
+  // SKA-R7 the fidget cadence range [minIdleLoops, maxIdleLoops] must not be empty.
+  if (b.skinAnim.fidget.maxIdleLoops < b.skinAnim.fidget.minIdleLoops) fail('skinAnim.fidget.maxIdleLoops', 'must be >= minIdleLoops');
   // BP-R14 one solid budget per biome
   if (b.fixedTerrain.maxFractionByBiome.length !== Math.ceil(b.level.maxLevel / b.level.perBiome))
     fail('fixedTerrain.maxFractionByBiome', 'must list one fraction per biome');
