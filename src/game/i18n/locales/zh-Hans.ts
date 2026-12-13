@@ -328,7 +328,7 @@ export const zhHans: Record<string, string> = {
   "deathLine.shrink.0": "边缘朝你压过来了。",
   "deathLine.shrink.1": "被缩小的场地挤扁了。",
   "settings.language": "语言",
-  "settings.language.auto": "自动(跟随设备)",
+  "settings.language.afterRun": "本局结束后生效",
   "legacy.level": "第 {level} 关",
   "legacy.maxLevel": "最高关卡",
   "legacy.progress": "芒果 {progress}/{need}",

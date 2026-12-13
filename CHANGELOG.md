@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(i18n): F2 saves the detected language as an explicit boot choice, removes Auto from Settings, and explains deferred in-run changes in all ten locales (I18N-R5, R6).
 - fix(i18n): I7 restores English title rendering, isolates CJK font stacks and line heights, defers run-overlay language changes to Home/Results, keeps i18n browser-free, and detects bare Chinese and legacy Indonesian tags (I18N-R5, R6, R8, R9).
 - fix(i18n): I5 applies locale display weights, shortens German replay labels while preserving CTA sizes, fits page titles, scrolls long Settings lists, and keeps English D-pad together (I18N-R8, R9).
 - feat(i18n): I3a wires nine provisional AI catalogues verbatim, enforces catalogue parity, expands the raw-string guard to display wrappers and HTML across game UI paths, and documents locale review status (I18N-R1, R4, R10, R11).

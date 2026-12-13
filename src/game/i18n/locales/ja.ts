@@ -328,7 +328,7 @@ export const ja: Record<string, string> = {
   "deathLine.shrink.0": "端がせまってきた。",
   "deathLine.shrink.1": "縮む盤面にぎゅっと。",
   "settings.language": "言語",
-  "settings.language.auto": "自動(端末)",
+  "settings.language.afterRun": "このプレイの後に反映",
   "legacy.level": "レベル {level}",
   "legacy.maxLevel": "最大レベル",
   "legacy.progress": "マンゴー {progress}/{need}",

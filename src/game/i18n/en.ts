@@ -187,7 +187,7 @@ export const en: Record<string, string> = {
   ...Object.fromEntries(Object.entries(INCOMING).map(([key, value]) => [`incoming.${key}`, value])),
   ...Object.fromEntries(Object.entries(DEATH_LINES).flatMap(([cause, lines]) =>
     lines.map((value, index) => [`deathLine.${cause}.${index}`, value]))),
-  'settings.language': 'Language', 'settings.language.auto': 'Auto (device)',
+  'settings.language': 'Language', 'settings.language.afterRun': 'Applies after this run',
   'legacy.level': 'Level {level}', 'legacy.maxLevel': 'Max level',
   'legacy.progress': '{progress}/{need} mangoes',
   'legacy.levelBanner': '{level}: {detail}', 'legacy.unlocked': '{name} unlocked',

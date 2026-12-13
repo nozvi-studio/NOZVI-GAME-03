@@ -328,7 +328,7 @@ export const ko: Record<string, string> = {
   "deathLine.shrink.0": "가장자리가 조여 왔어요.",
   "deathLine.shrink.1": "줄어드는 판에 꽉 끼었어요.",
   "settings.language": "언어",
-  "settings.language.auto": "자동 (기기)",
+  "settings.language.afterRun": "이번 판이 끝나면 적용돼요",
   "legacy.level": "레벨 {level}",
   "legacy.maxLevel": "최고 레벨",
   "legacy.progress": "망고 {progress}/{need}",

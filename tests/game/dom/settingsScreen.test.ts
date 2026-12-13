@@ -22,6 +22,7 @@ function mountSettings(params?: Record<string, unknown>) {
   dispatch.mockClear(); setVolumes.mockClear();
   const store = memoryStore();
   const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
+  session.updateSettings({ language: 'en' });
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const goHome = vi.fn();
   const syncReducedMotion = vi.fn();
@@ -50,10 +51,11 @@ describe('D4-P4-R2 Settings DOM screen', () => {
     try {
       const select = root.querySelector<HTMLSelectElement>('select[data-qa="settings-language"]')!;
       expect(select).not.toBeNull();
-      expect(select.value).toBe('');
+      expect(select.value).toBe('en');
+      expect(root.querySelector('#settings-language-after-run')).toBeNull();
       expect(select.labels?.[0]?.textContent).toBe('Language');
       expect([...select.options].map(option => option.textContent)).toEqual([
-        'Auto (device)', 'English', 'Español', 'Português', 'Français', 'Deutsch',
+        'English', 'Español', 'Português', 'Français', 'Deutsch',
         '日本語', '한국어', '简体中文', 'Bahasa Indonesia', 'Tiếng Việt',
       ]);
       expect(select.closest('.d4-settings-row')?.previousElementSibling?.querySelector('input')?.id).toBe('settings-sfxVolume');
@@ -67,25 +69,23 @@ describe('D4-P4-R2 Settings DOM screen', () => {
       const rerendered = root.querySelector<HTMLSelectElement>('select[data-qa="settings-language"]')!;
       expect(rerendered.value).toBe('vi');
       catalogue['settings.title'] = oldTitle;
-      rerendered.value = '';
-      rerendered.dispatchEvent(new Event('change', { bubbles: true }));
-      expect(load(store).settings.language).toBeNull();
-      expect(activeLocale).toBe('pt');
-      expect(root.querySelector('[data-qa="settings-title"]')?.textContent).toBe('Ajustes'); // I18N-R5 Auto follows the device (pt) with the real Portuguese catalogue
+
     } finally {
       catalogue['settings.title'] = oldTitle;
       cleanup(); root.remove();
     }
     expect(clock.pending()).toBe(0);
   });
-  it('I18N-R6 overlay saves language and Auto immediately without changing run text or html lang', () => {
+  it('I18N-R6 overlay shows the after-run hint and saves language immediately without changing run text or html lang', () => {
     const onClosed = vi.fn();
     const { root, store, cleanup } = mountSettings({ overlay: true, onClosed });
     const select = root.querySelector<HTMLSelectElement>('#settings-language')!;
-    for (const value of ['vi', 'ja', '']) {
+    expect(root.querySelector('#settings-language-after-run')?.textContent).toBe('Applies after this run');
+    expect(select.getAttribute('aria-describedby')).toBe('settings-language-after-run');
+    for (const value of ['vi', 'ja']) {
       select.value = value;
       select.dispatchEvent(new Event('change', { bubbles: true }));
-      expect(load(store).settings.language).toBe(value || null);
+      expect(load(store).settings.language).toBe(value);
       expect(activeLocale).toBe('en');
       expect(document.documentElement.lang).toBe('en');
       expect(root.querySelector('[data-qa="settings-title"]')?.textContent).toBe('Settings');

@@ -88,16 +88,14 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
     const select = document.createElement('select');
     select.id = 'settings-language'; select.className = 'd4-settings-select';
     select.setAttribute('data-qa', 'settings-language');
-    const auto = document.createElement('option');
-    auto.value = ''; auto.textContent = t('settings.language.auto'); select.append(auto);
     for (const locale of v.language.options) {
       const option = document.createElement('option');
       option.value = locale.id; option.textContent = locale.endonym; option.lang = locale.id;
       select.append(option);
     }
-    select.value = v.language.value ?? '';
+    select.value = v.language.value ?? activeLocale;
     select.addEventListener('change', () => {
-      session.updateSettings({ language: select.value || null });
+      session.updateSettings({ language: select.value });
       if (entry.overlay) return;
       setLocale(resolveLocale(session.save().settings.language, navigator.languages, navigator.language, location.search), location.search);
       document.documentElement.lang = activeLocale;
@@ -106,7 +104,15 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
       switches.clear(); card.replaceChildren(); buildRows(card);
       card.querySelector<HTMLSelectElement>('#settings-language')?.focus();
     });
-    languageRow.append(languageTitle, select); card.append(languageRow);
+    languageRow.append(languageTitle, select);
+    // I18N-R6 Explain the deferred choice while preserving the run's active locale.
+    if (entry.overlay) {
+      const hint = el('small', 'd4-settings-language-hint', { id: 'settings-language-after-run' });
+      hint.textContent = t('settings.language.afterRun');
+      select.setAttribute('aria-describedby', hint.id);
+      languageRow.append(hint);
+    }
+    card.append(languageRow);
     for (const r of v.rows) {
       const row = el('div', 'd4-settings-row', { 'data-qa': `settings-row-${r.id}` });
       const iconWrap = el('span', 'd4-settings-icon');

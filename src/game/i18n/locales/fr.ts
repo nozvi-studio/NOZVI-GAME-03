@@ -328,7 +328,7 @@ export const fr: Record<string, string> = {
   "deathLine.shrink.0": "Le bord s'est refermé sur toi.",
   "deathLine.shrink.1": "Écrasé par le plateau qui rétrécit.",
   "settings.language": "Langue",
-  "settings.language.auto": "Auto (appareil)",
+  "settings.language.afterRun": "S'applique après cette partie",
   "legacy.level": "Niveau {level}",
   "legacy.maxLevel": "Niveau max",
   "legacy.progress": "{progress}/{need} mangues",

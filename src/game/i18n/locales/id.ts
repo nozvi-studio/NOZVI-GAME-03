@@ -328,7 +328,7 @@ export const id: Record<string, string> = {
   "deathLine.shrink.0": "Tepinya menutup ke arahmu.",
   "deathLine.shrink.1": "Terjepit papan yang mengecil.",
   "settings.language": "Bahasa",
-  "settings.language.auto": "Otomatis (perangkat)",
+  "settings.language.afterRun": "Berlaku setelah putaran ini",
   "legacy.level": "Level {level}",
   "legacy.maxLevel": "Level maks",
   "legacy.progress": "{progress}/{need} mangga",

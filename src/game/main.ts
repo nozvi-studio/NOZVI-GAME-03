@@ -28,14 +28,26 @@ import { TOKENS } from './uiTokens';
 import { initViewport, setBandLock } from './viewport';
 import { isDebug } from './flow/debugFlag';
 import json from '../../config/balance.json';
-import { load, recordError } from '../meta';
+import { parseBalance } from '../core';
+import { load, save, recordError } from '../meta';
 import { localStore } from './platform/localStore';
 import { activeLocale, setLocale } from './i18n';
-import { resolveLocale } from './i18n/detect';
+import { detectLocale, resolveLocale } from './i18n/detect';
+
+const localeBalance = parseBalance(json);
+const localeSaveRules = { skillIds: localeBalance.loadout.order, maxLevel: localeBalance.level.maxLevel,
+  carryMax: localeBalance.checkpoints.carryMax, skins: localeBalance.skins };
 
 // I18N-R5 I18N-R6 Resolve before Phaser starts loading so the first screen uses the saved/device locale.
 const applySavedLocale = (): void => {
-  setLocale(resolveLocale(load(localStore()).settings.language, navigator.languages, navigator.language, window.location.search), window.location.search);
+  const store = localStore();
+  const data = load(store, localeSaveRules);
+  // I18N-R5 Persist the detected device locale once; debug overrides never enter the save.
+  if (data.settings.language === null) {
+    data.settings.language = detectLocale(navigator.languages, navigator.language);
+    save(store, data);
+  }
+  setLocale(resolveLocale(data.settings.language, navigator.languages, navigator.language, window.location.search), window.location.search);
   document.documentElement.lang = activeLocale;
 };
 applySavedLocale();

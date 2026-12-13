@@ -328,7 +328,7 @@ export const pt: Record<string, string> = {
   "deathLine.shrink.0": "A borda se fechou sobre você.",
   "deathLine.shrink.1": "Espremido pelo tabuleiro que encolhe.",
   "settings.language": "Idioma",
-  "settings.language.auto": "Auto (aparelho)",
+  "settings.language.afterRun": "Vale depois desta partida",
   "legacy.level": "Nível {level}",
   "legacy.maxLevel": "Nível máx.",
   "legacy.progress": "{progress}/{need} mangas",

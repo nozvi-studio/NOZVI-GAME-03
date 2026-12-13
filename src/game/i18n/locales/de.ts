@@ -328,7 +328,7 @@ export const de: Record<string, string> = {
   "deathLine.shrink.0": "Der Rand hat dich eingeholt.",
   "deathLine.shrink.1": "Vom schrumpfenden Feld zerquetscht.",
   "settings.language": "Sprache",
-  "settings.language.auto": "Automatisch (Gerät)",
+  "settings.language.afterRun": "Gilt nach dieser Runde",
   "legacy.level": "Level {level}",
   "legacy.maxLevel": "Max. Level",
   "legacy.progress": "{progress}/{need} Mangos",

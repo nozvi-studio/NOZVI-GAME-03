@@ -7,6 +7,22 @@ import { catalogueIssues } from './parity';
 
 afterEach(() => { setLocale('en'); vi.restoreAllMocks(); });
 
+it.each([
+  ['en', 'Applies after this run'],
+  ['es', 'Se aplica al terminar la partida'],
+  ['pt', 'Vale depois desta partida'],
+  ['fr', "S'applique après cette partie"],
+  ['de', 'Gilt nach dieser Runde'],
+  ['ja', 'このプレイの後に反映'],
+  ['ko', '이번 판이 끝나면 적용돼요'],
+  ['zh-Hans', '本局结束后生效'],
+  ['id', 'Berlaku setelah putaran ini'],
+  ['vi', 'Áp dụng sau ván này'],
+])('I18N-R6 renders the owner-approved after-run hint in %s', (locale, expected) => {
+  setLocale(locale);
+  expect(t('settings.language.afterRun')).toBe(expected);
+});
+
 it('I18N-R1 I18N-R10 registers exactly ten locales with matching keys and placeholders', () => {
   expect(LOCALES.map(l => l.id)).toEqual(['en', 'es', 'pt', 'fr', 'de', 'ja', 'ko', 'zh-Hans', 'id', 'vi']);
   for (const locale of LOCALES) expect(catalogueIssues(en, locale.catalogue), locale.id).toEqual([]);

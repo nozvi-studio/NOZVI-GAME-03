@@ -641,6 +641,12 @@
 
 /* I18N-R6 Keep the native language control within the narrow Settings card. */
 .d4-settings-language { flex-wrap: wrap; justify-content: space-between; }
+.d4-settings-language-hint {
+  flex: 1 1 100%;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--d4-ink-muted);
+}
 .d4-settings-language > label { flex: 1 1 90px; }
 .d4-settings-select {
   min-width: 0;

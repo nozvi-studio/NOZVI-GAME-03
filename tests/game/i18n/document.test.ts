@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
+import { defaultSave, load, memoryStore, save, SAVE_KEY, SAVE_VERSION } from '../../../src/meta';
+import { loadBalance } from '../../support/balance';
 import { activeLocale, setLocale, t } from '../../../src/game/i18n';
 
 afterEach(() => { history.replaceState(null, '', '/'); setLocale('en'); document.documentElement.lang = 'en'; });
@@ -21,8 +23,15 @@ it('I18N-R7 runtime ignores location and requires an explicit debug query', () =
   expect(t('settings.title')).toMatch(/^\[/);
 });
 
-it('I18N-R6 boot applies saved locale and Home/Results starts apply deferred choices before rendering', async () => {
-  let savedLanguage: string | null = 'vi';
+it.each([null, undefined, 'invalid', 'en'])('I18N-R5 I18N-R6 boot persists %s as explicit locale without losing progress and defers run choices', async (language) => {
+  vi.resetModules();
+  const store = memoryStore();
+  const balance = loadBalance();
+  const rules = { skillIds: balance.loadout.order, maxLevel: balance.level.maxLevel, carryMax: balance.checkpoints.carryMax, skins: balance.skins };
+  const data = { ...defaultSave(), bestLevel: 8, coins: 123, marbles: 17, settings: { ...defaultSave().settings, language } };
+  store.set(SAVE_KEY, JSON.stringify({ version: SAVE_VERSION, data }));
+  vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['vi-VN']);
+  const expected = language === 'en' ? 'en' : 'vi';
   const handlers = new Map<string, () => void>();
   const game = {
     scene: { getScene: (key: string) => ({ events: { on: (event: string, callback: () => void) => {
@@ -41,22 +50,21 @@ it('I18N-R6 boot applies saved locale and Home/Results starts apply deferred cho
   vi.doMock('../../../src/game/viewport', () => ({ initViewport: vi.fn(), setBandLock: vi.fn() }));
   vi.doMock('../../../src/game/dom/stageSync', () => ({ startStageSync: vi.fn() }));
   vi.doMock('../../../src/game/dom/uiHost', () => ({ createUiHost: vi.fn() }));
-  vi.doMock('../../../src/game/platform/localStore', () => ({ localStore: () => ({}) }));
-  vi.doMock('../../../src/meta', () => ({ load: () => ({ settings: { language: savedLanguage } }), recordError: vi.fn() }));
+  vi.doMock('../../../src/game/platform/localStore', () => ({ localStore: () => store }));
   try {
     await import('../../../src/game/main');
-    expect(activeLocale).toBe('vi');
-    expect(document.documentElement.lang).toBe('vi');
+    const runtime = await import('../../../src/game/i18n');
+    expect(runtime.activeLocale).toBe(expected);
+    expect(load(store, rules)).toMatchObject({ bestLevel: 8, coins: 123, marbles: 17, settings: { language: expected } });
+    expect(document.documentElement.lang).toBe(expected);
     expect([...handlers.keys()]).toEqual(['Home', 'Results']);
-    savedLanguage = 'ja';
-    expect(activeLocale).toBe('vi'); // saving during the run leaves its language alone
-    handlers.get('Results')!();
-    expect(activeLocale).toBe('ja');
-    expect(document.documentElement.lang).toBe('ja');
-    savedLanguage = null;
-    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['ko-KR']);
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-DE']);
     handlers.get('Home')!();
-    expect(activeLocale).toBe('ko');
-    expect(document.documentElement.lang).toBe('ko');
+    expect(runtime.activeLocale).toBe(expected);
+    save(store, { ...load(store, rules), settings: { ...load(store, rules).settings, language: 'ja' } });
+    expect(runtime.activeLocale).toBe(expected); // saving during the run leaves its language alone
+    handlers.get('Results')!();
+    expect(runtime.activeLocale).toBe('ja');
+    expect(document.documentElement.lang).toBe('ja');
   } finally { vi.restoreAllMocks(); }
 });

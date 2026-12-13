@@ -328,7 +328,7 @@ export const vi: Record<string, string> = {
   "deathLine.shrink.0": "Rìa sàn khép lại trên người bạn.",
   "deathLine.shrink.1": "Bị sàn thu nhỏ ép bẹp.",
   "settings.language": "Ngôn ngữ",
-  "settings.language.auto": "Tự động (theo máy)",
+  "settings.language.afterRun": "Áp dụng sau ván này",
   "legacy.level": "Màn {level}",
   "legacy.maxLevel": "Màn tối đa",
   "legacy.progress": "{progress}/{need} xoài",
