@@ -230,4 +230,8 @@ export const en: Record<string, string> = {
   "marble.debug.resetSkins": "Reset skins",
   "marble.debug.clearPity": "Clear pity",
   "marble.debug.save": "Save",
+  "results.marblesLabel": "MARBLES",
+  "results.nextLabel": "NEXT",
+  "results.machine": "Machine",
+  "results.toast.checkpoint": "Checkpoint unlocked: L{level}",
 };

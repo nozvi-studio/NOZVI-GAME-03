@@ -380,4 +380,8 @@ export const zhHans: Record<string, string> = {
   "marble.debug.resetSkins": "Reset skins", // debug-only: English by design (I18N-R2)
   "marble.debug.clearPity": "Clear pity", // debug-only: English by design (I18N-R2)
   "marble.debug.save": "Save", // debug-only: English by design (I18N-R2)
+  "results.marblesLabel": "弹珠",
+  "results.nextLabel": "下一关",
+  "results.machine": "弹珠机",
+  "results.toast.checkpoint": "存档点解锁:L{level}",
 };
