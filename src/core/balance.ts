@@ -8,6 +8,7 @@ export const AUDIO_SAMPLE_NAMES = ['uiTap', 'eat', 'golden', 'orb', 'tick', 'die
 export const AUDIO_DUCK_CUES = ['checkpoint', 'unlock', 'marbleSkin', 'biome', 'marbleWin'] as const;
 export type DuckCue = typeof AUDIO_DUCK_CUES[number];
 export interface AudioBalance {
+  volumeStep: number;
   limiter: { thresholdDb: number; ratio: number };
   samples: Record<typeof AUDIO_SAMPLE_NAMES[number], string>;
   music: Record<'menu' | 'gameplay', string>;
@@ -313,6 +314,8 @@ const optionalFields = (spec: Spec): Check => (v, path) => {
 const burst = { count: 'int0', speed: 'num+', lifeMs: 'int+' } as const;
 const SPEC: Spec = {
   audio: {
+    // AUD-R12 positive slider quantization within the unit volume interval.
+    volumeStep: (v, path) => { check(v, 'prob', path); if (v === 0) fail(path, 'must be positive'); },
     limiter: {
       // AUD-R2 use the Web Audio compressor's supported parameter ranges.
       thresholdDb: (v, path) => { check(v, 'num', path); if ((v as number) < -100 || (v as number) > 0) fail(path, 'must be in [-100, 0] dB'); },

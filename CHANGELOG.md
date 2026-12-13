@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(audio): A3 migrates legacy mute to saved Music/SFX volumes and adds accessible, live native Settings sliders with release-only SFX preview (AUD-R9, R12, R13).
 - feat(audio): A2 adds the shared Web Audio limiter and buses, streaming music with model-driven fades, gesture-cached SFX with synth fallback, voice stealing and debug-only diagnostics (AUD-R1..R4, R11, R14).
 - feat(audio): A1 adds validated audio tuning and a pure mix clock for squared volumes, crossfades, pause/background/death gaps, reward ducking and oldest-voice stealing (AUD-R3, R5..R11, R14).
 - fix(marble): S4 visual QA - the Mystery reveal scales with screen height (capsule, portrait, gaps) so the tallest duplicate card fits 360x640 .. 540x1200 with no scrollbar; no horizontal scrollbar (MM-R40, R41).

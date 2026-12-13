@@ -4,6 +4,7 @@ import type { Balance } from '../../core';
 import type { Session } from '../../session';
 import { ensureSkinTextures } from '../art/capyTextures';
 import { activeSkin, type SkinId } from '../art/skins';
+import { getAudioEngine } from '../audio/engine';
 import { createSynth } from '../audio/synth';
 import { createUiBridge } from '../dom/bridge';
 import { charactersScreen } from '../dom/screens/charactersScreen';
@@ -88,7 +89,10 @@ export function bridgeOf(scene: { registry: { get(k: string): unknown; set?(k: s
   const balance = scene.registry.get('balance') as Balance | undefined;
   if (!host || !session || !scene.game) return null;
   const synth = createSynth();
-  synth.setOn(session.save().settings.sound);
+  synth.setOn(true);
+  // AUD-R12 apply saved bus volumes when the shared bridge is first created.
+  const s = session.save().settings;
+  getAudioEngine().setVolumes(s.musicVolume, s.sfxVolume);
   const debug = typeof location !== 'undefined' && isDebug(location.search);
   const home = createHomeScreen({
     debugLevel: () => (balance && typeof location !== 'undefined' ? debugStartLevel(location.search, balance.level.maxLevel) : null),

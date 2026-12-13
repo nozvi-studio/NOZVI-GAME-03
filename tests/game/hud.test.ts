@@ -13,6 +13,8 @@ import { sceneHarness, Signals, type DrawObject } from '../support/scene';
 
 vi.mock('phaser', () => ({ default: { Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } },
   Geom: { Rectangle: Object.assign(class { constructor(..._a: number[]) {} }, { Contains: () => false }) } } }));
+const audio = vi.hoisted(() => ({ dispatch: vi.fn(), setVolumes: vi.fn() }));
+vi.mock('../../src/game/audio/engine', () => ({ getAudioEngine: () => audio }));
 const sound = vi.hoisted(() => ({ unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() }));
 const stubFb = { press() {}, release() {}, over() {}, out() {}, fire: (a: () => void) => a(), pop() {}, reject() {}, setDisabled() {}, destroy() {} };
 vi.mock('../../src/game/ui/feedback', () => ({ attachFeedback: () => stubFb, feedbackOf: () => stubFb, pivotAt: () => ({ pivot: {}, inner: {} }) }));
@@ -22,7 +24,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); setDisplaySettings(
 const b = loadBalance();
 const FRAME_MS = 50, BAR = b.ui.topBar;
 const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins };
-const base = { bestScore: 5, settings: { sound: true }, bestLevel: 0, fullClear: false,
+const base = { bestScore: 5, settings: { musicVolume: b.audio.defaults.music, sfxVolume: b.audio.defaults.sfx }, bestLevel: 0, fullClear: false,
   unlockedCheckpoints: [] as number[], carriedEnergy: 0, lastLoadout: [null, null] };
 
 /** Text double that reports a Lilita-like measured height (taller than the CSS line box) and an optional fixed width. */
@@ -119,9 +121,9 @@ describe('P1 HUD flow, audio and session wiring', () => {
   it('GDD-13 M persists the sound setting through the session (HUD sound button moved to Settings)', () => {
     const h = setup(); bindKeyboard(h.game);
     h.browser.emit('keydown', { code: 'KeyM', preventDefault() {} });
-    expect(load(h.store, rules).settings.sound).toBe(false); expect(sound.setOn).toHaveBeenLastCalledWith(false);
+    expect(load(h.store, rules).settings).toMatchObject({ musicVolume: 0, sfxVolume: 0 }); expect(audio.setVolumes).toHaveBeenLastCalledWith(0, 0);
     h.browser.emit('keydown', { code: 'KeyM', preventDefault() {} });
-    expect(load(h.store, rules).settings.sound).toBe(true); expect(sound.play).toHaveBeenCalledWith('eat');
+    expect(load(h.store, rules).settings).toMatchObject({ musicVolume: b.audio.defaults.music, sfxVolume: b.audio.defaults.sfx }); expect(sound.play).toHaveBeenCalledWith('eat');
     expect(h.objects.some(o => o.name === 'sound-button')).toBe(false);
   });
   it('HUD-TOP-R6 MEC-003 §8 a level up plays in the bar: fill, level, biome, new family, then drain back to progress', () => {
@@ -262,9 +264,9 @@ describe('P1 HUD flow, audio and session wiring', () => {
   });
   it('P3b2-R17 handoff 3: settings-closed re-reads D-pad, sound and haptics while still paused', () => {
     const h = setup({}, { settings: true }); h.click('pause-button'); h.click('overlay-settings');
-    h.session.updateSettings({ dpad: true, sound: false });
+    h.session.updateSettings({ dpad: true, musicVolume: 0, sfxVolume: 0 });
     h.scene.game.events.emit('settings-closed');
-    expect(h.find('dpad-up').visible).toBe(true); expect(sound.setOn).toHaveBeenLastCalledWith(false);
+    expect(h.find('dpad-up').visible).toBe(true); expect(audio.setVolumes).toHaveBeenLastCalledWith(0, 0);
     expect(h.find('overlay-action').input?.enabled).toBe(true); expect(h.game.flow.status).toBe('paused');
     h.hud.events.emit('shutdown'); h.session.updateSettings({ dpad: false }); h.scene.game.events.emit('settings-closed');
     expect(h.find('dpad-up').visible).toBe(true); // listener removed on shutdown

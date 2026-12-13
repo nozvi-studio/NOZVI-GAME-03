@@ -1,14 +1,20 @@
+import balance from '../../config/balance.json';
 // P3-0-R4 player settings (spec D7). Pure.
 export type BoardTheme = 'light' | 'dark';
-export interface Settings { sound: boolean; haptics: boolean; dpad: boolean; reducedMotion: boolean | null; boardTheme: BoardTheme | null }
+export interface Settings { musicVolume: number; sfxVolume: number; haptics: boolean; dpad: boolean; reducedMotion: boolean | null; boardTheme: BoardTheme | null }
 export interface DisplayPrefs { theme: BoardTheme; reducedMotion: boolean }
-export const defaultSettings = (): Settings => ({ sound: true, haptics: true, dpad: false, reducedMotion: null, boardTheme: null });
+export const defaultSettings = (): Settings => ({ musicVolume: balance.audio.defaults.music, sfxVolume: balance.audio.defaults.sfx, haptics: true, dpad: false, reducedMotion: null, boardTheme: null });
 const bool = (v: unknown, d: boolean): boolean => typeof v === 'boolean' ? v : d;
+const volume = (v: unknown, fallback: number): number => typeof v === 'number' && Number.isFinite(v)
+  ? Number((Math.round((Math.max(0, Math.min(1, v)) + Number.EPSILON) / balance.audio.volumeStep) * balance.audio.volumeStep).toFixed(2)) : fallback;
+// AUD-R12 legacy mute migrates without a save version change; volume fields take precedence.
 export function validSettings(raw: unknown): Settings {
   const d = defaultSettings();
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return d;
   const r = raw as Record<string, unknown>;
-  return { sound: bool(r.sound, d.sound), haptics: bool(r.haptics, d.haptics), dpad: bool(r.dpad, d.dpad),
+  const legacy = r.sound === false && !('musicVolume' in r) && !('sfxVolume' in r);
+  return { musicVolume: volume(r.musicVolume, legacy ? 0 : d.musicVolume),
+    sfxVolume: volume(r.sfxVolume, legacy ? 0 : d.sfxVolume), haptics: bool(r.haptics, d.haptics), dpad: bool(r.dpad, d.dpad),
     reducedMotion: typeof r.reducedMotion === 'boolean' ? r.reducedMotion : null,
     boardTheme: r.boardTheme === 'light' || r.boardTheme === 'dark' ? r.boardTheme : null };
 }

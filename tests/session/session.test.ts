@@ -170,8 +170,8 @@ describe('session', () => {
   it('P1 session setSound, save and exportLog', () => {
     const { s, store } = setup();
     s.setSound(false);
-    expect(load(store, rules).settings.sound).toBe(false);
-    expect(s.save().settings.sound).toBe(false);
+    expect(load(store, rules).settings).toMatchObject({ musicVolume: 0, sfxVolume: 0 });
+    expect(s.save().settings).toMatchObject({ musicVolume: 0, sfxVolume: 0 });
     expect(JSON.parse(s.exportLog())).toMatchObject({ version: 1 });
   });
   it('MEC-007-R14 session.useSkill forwards to the sim; no-op without a run', () => {

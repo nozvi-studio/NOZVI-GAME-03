@@ -22,7 +22,7 @@ it('P3b3-R4 updateSettings ignores invalid values field by field', () => {
 it('P3b3-R4 setSound still works and uses the same save', () => {
   const { s } = setup();
   s.setSound(false);
-  expect(s.save().settings.sound).toBe(false);
+  expect(s.save().settings).toMatchObject({ musicVolume: 0, sfxVolume: 0 });
 });
 it('P3b3-R5 summary reports eaten, biome, firstRun and no new checkpoints on a first wall death', () => {
   const { s } = setup();

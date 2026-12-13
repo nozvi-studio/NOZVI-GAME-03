@@ -4,7 +4,7 @@ import type { Balance, CauseKey, Loadout, Sim, SimEvent, SimSnapshot, SkillId, T
 import {
   load, save as writeSave, validSettings, applyLevelReached, applyRunWon, carryEnergy, nextMilestone, sanitizeLoadout,
   loadLog, nextRun, appendRecord, flushLog, buySkin as buy, equipSkin as equip, addCoins, skinPrice, skinRarity,
-  rollShot, oddsTable, rarityOdds,
+  rollShot, oddsTable, rarityOdds, defaultSettings,
 } from '../meta/index';
 import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinRarity, SkinState, MarbleState, OddsRow, ShotResult } from '../meta/index';
 
@@ -239,7 +239,9 @@ export function createSession(deps: SessionDeps): Session {
     summary: () => run?.summary ?? null,
     save: () => data,
     updateSettings(patch) { persist({ ...data, settings: validSettings({ ...data.settings, ...patch }) }); },
-    setSound(on) { persist({ ...data, settings: { ...data.settings, sound: on } }); },
+    // AUD-R12 compatibility for the M-key caller; sliders use updateSettings directly.
+    setSound(on) { const d = defaultSettings(); persist({ ...data, settings: { ...data.settings,
+      musicVolume: on ? d.musicVolume : 0, sfxVolume: on ? d.sfxVolume : 0 } }); },
     exportLog: () => JSON.stringify(log),
   };
   handlers.set(session, handle);

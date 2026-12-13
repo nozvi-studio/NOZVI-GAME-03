@@ -2,22 +2,26 @@ import type { DisplayPrefs, Settings } from '../../meta';
 import type { IconId } from '../ui/icons';
 export { applySettings } from './settingsApply';
 
-export type SettingsToggle = 'sound' | 'haptics' | 'dpad' | 'reducedMotion';
+export type SettingsToggle = 'haptics' | 'dpad' | 'reducedMotion';
 export interface SettingsRow { id: SettingsToggle; icon: IconId; titleKey: string; subKey: string; on: boolean; valueKey: 'settings.on' | 'settings.off' }
-export interface SettingsView { rows: SettingsRow[] }
+export type VolumeSetting = 'musicVolume' | 'sfxVolume';
+export interface SettingsView { rows: SettingsRow[]; volumes: { id: VolumeSetting; titleKey: string; value: number }[] }
 export const SETTINGS_CLOSED = 'settings-closed';
 export interface SettingsEntry { overlay?: boolean; returnTo?: string }
 export type SettingsExit = { action: 'start'; scene: string } | { action: 'close' };
 
 const ROWS: { id: SettingsToggle; icon: IconId; key: string }[] = [
-  { id: 'sound', icon: 'sound', key: 'sound' }, { id: 'haptics', icon: 'haptics', key: 'haptics' },
+  { id: 'haptics', icon: 'haptics', key: 'haptics' },
   { id: 'dpad', icon: 'dpad', key: 'dpad' }, { id: 'reducedMotion', icon: 'motion', key: 'motion' },
 ];
 
 // P3b3-R6 Settings rows; reduced motion shows the resolved display value (null = follows the OS).
 export function settingsView(s: Settings, d: DisplayPrefs): SettingsView {
   const on = (id: SettingsToggle): boolean => id === 'reducedMotion' ? d.reducedMotion : s[id];
+  // AUD-R13 separate audio controls leave haptics independent.
   return {
+    volumes: [{ id: 'musicVolume', titleKey: 'settings.music', value: s.musicVolume },
+      { id: 'sfxVolume', titleKey: 'settings.sfx', value: s.sfxVolume }],
     rows: ROWS.map(r => ({ id: r.id, icon: r.icon, titleKey: `settings.${r.key}`, subKey: `settings.${r.key}.sub`,
       on: on(r.id), valueKey: on(r.id) ? 'settings.on' as const : 'settings.off' as const })),
   };

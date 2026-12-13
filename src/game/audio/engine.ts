@@ -8,6 +8,8 @@ export interface AudioEngine {
   play(name: SfxName): void;
   /** Events use the performance.now() clock, in milliseconds. */
   dispatch(event: MixEvent): void;
+  /** AUD-R12 apply saved slider values on the engine clock. */
+  setVolumes(music: number, sfx: number): void;
 }
 interface Music { element: HTMLAudioElement; source: MediaElementAudioSourceNode; gain: GainNode; starts: number; pending: boolean; pauseAt: number | null }
 interface Graph { context: AudioContext; musicBus: GainNode; sfxBus: GainNode; master: DynamicsCompressorNode; tracks: Record<Track, Music> }
@@ -162,6 +164,7 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
   const engine: AudioEngine = {
     unlock() { const g = ensureGraph(); audioContext(); if (!g) return; unlocked = true; preload(); sync(); },
     dispatch,
+    setVolumes(music, sfx) { dispatch({ type: 'setVolumes', music, sfx, atMs: now() }); },
     play(name) {
       if (state.hidden || state.sfx === 0) return;
       audioContext(); // D4-P1-R6 resume an 'interrupted' (iOS call / Siri) or auto-suspended context on each cue

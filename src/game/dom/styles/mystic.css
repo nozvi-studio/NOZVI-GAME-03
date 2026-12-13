@@ -397,7 +397,7 @@ body.d4-mystic-band {
 .d4-settings.d4-mystic .d4-settings-row,
 .d4-mystic-sheet .d4-settings-row {
   gap: 14px;
-  padding: 18px 0;
+  padding: 10px 0;
 }
 
 .d4-settings.d4-mystic .d4-settings-row + .d4-settings-row,
@@ -1284,3 +1284,9 @@ body.d4-mystic-band {
   --cta-primary-outline: #6B3600;
   background: linear-gradient(180deg, var(--cta-primary-top) 0%, #FFB12B 38%, var(--cta-primary-bg) 78%, #F08C00 100%);
 }
+
+/* AUD-R13 native volume controls keep a 44 px touch target and a compact 360x640 card. */
+.d4-settings-volume .d4-settings-copy { min-width: 0; }
+.d4-settings-volume-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.d4-settings-percent { font-size: 14px; font-weight: 900; color: var(--ui-text-dark); }
+.d4-settings-slider { display: block; width: 100%; min-height: 44px; margin: 0; accent-color: var(--ui-text-dark); cursor: pointer; }

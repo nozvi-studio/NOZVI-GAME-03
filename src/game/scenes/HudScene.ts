@@ -1,3 +1,4 @@
+import { getAudioEngine } from '../audio/engine';
 import Phaser from 'phaser';
 import { nextKeyLevel } from '../../core';
 import type { Balance, SimEvent, SimSnapshot } from '../../core';
@@ -93,7 +94,7 @@ export class HudScene extends Phaser.Scene {
     this.juice = new JuicePlayer({ // P3a-R1..R9: sounds, haptics (through the gated buzz), board / screen visuals and the death sequence
       balance: this.balance, synth: { play: n => this.synth.play(n), buzz: p => this.buzz(p) }, board: this.gameScene,
       screen: new ScreenFx(this, hud, id => colorOf(id, currentPalette()), this.balance.juice.perf, this.balance.juice.skill.iconRingScale),
-      settings: () => this.session.save().settings, reduced: reduceMotion,
+      settings: () => { const s = this.session.save().settings; return { sound: s.sfxVolume > 0, haptics: s.haptics }; }, reduced: reduceMotion,
       headCell: () => { const s = this.gameScene.snapshot(); const h = s?.snake[0]; return h ? { x: h.x, y: h.y } : null; }, // MOT-3-R8
       seed: () => { const s = this.gameScene.snapshot(); return s ? deathSeed(s.score, s.level, s.timeMs) : 0; },
       deathHoldMs: () => this.gameScene.hazardDeathHoldMs(), // ANIM-HAZ-RIG-R8
@@ -137,7 +138,10 @@ export class HudScene extends Phaser.Scene {
   /** Settings that can change while paused (Settings overlay, P3b-3): sound, haptics and D-pad. Read on create, Resume and settings-closed. */
   private applySettings(): void {
     const s = this.session.save().settings;
-    this.bottom.setTouch(this.touch, reduceMotion()); this.synth.setOn(s.sound); this.haptics = s.haptics; this.pad.setVisible(s.dpad);
+    this.bottom.setTouch(this.touch, reduceMotion()); this.synth.setOn(true);
+    // AUD-R12 refresh saved volumes on create, resume and Settings close.
+    getAudioEngine().setVolumes(s.musicVolume, s.sfxVolume);
+    this.haptics = s.haptics; this.pad.setVisible(s.dpad);
     if (s.dpad !== this.dpadOn) { // D3-R9 R4: re-place the views, nothing is recreated
       this.dpadOn = s.dpad; const l = d3HudLayout(d3Height(), s.dpad);
       this.row.place(l); this.bottom.place(l); this.top.place(l);
@@ -391,8 +395,9 @@ export class HudScene extends Phaser.Scene {
     this.overTimer = this.time.delayedCall(delayMs, () => { goTo(this, 'Results', undefined, 'quit', { before: () => this.scene.stop('Game') }); }); // MOT-2-R12 delay unchanged
   }
   private toggleSound(): void { // M key (the HUD sound button moved to Settings, P3b-3)
-    const on = !this.session.save().settings.sound;
-    this.session.setSound(on); this.synth.setOn(on); if (on) this.synth.play('eat');
+    const s = this.session.save().settings;
+    const on = s.musicVolume === 0 && s.sfxVolume === 0;
+    this.session.setSound(on); this.applySettings(); if (on) this.synth.play('eat');
   }
 
   update(time: number): void {

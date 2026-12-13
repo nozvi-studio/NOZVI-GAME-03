@@ -129,6 +129,7 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'home.status.startsAt': 'Starts at L{level}',
   'home.settings': 'Settings',
   'settings.title': 'Settings', 'settings.on': 'On', 'settings.off': 'Off',
+  'settings.music': 'Music', 'settings.sfx': 'Sound effects', 'settings.percent': '{n}%',
   'settings.sound': 'Sound', 'settings.sound.sub': 'Music and effects',
   'settings.haptics': 'Haptics', 'settings.haptics.sub': 'Buzz when you eat or crash',
   'settings.dpad': 'On-screen D-pad', 'settings.dpad.sub': 'Show arrows between the skill buttons',

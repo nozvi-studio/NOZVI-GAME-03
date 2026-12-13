@@ -107,7 +107,7 @@ export function mysticPageTitleSvg(text: string, tone: 'white' | 'gold' | 'green
   ].join('');
 }
 
-const SETTING_ICONS: Record<SettingsToggle, string> = {
+const SETTING_ICONS: Record<SettingsToggle | 'sound', string> = {
   sound: [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">',
     '<defs>',
@@ -162,7 +162,7 @@ const SETTING_ICONS: Record<SettingsToggle, string> = {
   ].join(''),
 };
 
-export function mysticSettingIcon(id: SettingsToggle): string {
+export function mysticSettingIcon(id: SettingsToggle | 'sound'): string {
   return SETTING_ICONS[id];
 }
 
