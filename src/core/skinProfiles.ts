@@ -36,6 +36,37 @@ const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => type
 const isMarking = (v: unknown): v is SkinMarking => oneOf(SIMPLE_MARKINGS, v) || oneOf(EPIC_MARKINGS, v);
 const isFidgets = (v: unknown): v is SkinFidgets => (SKIN_FIDGET_COUNTS as readonly unknown[]).includes(v);
 
+/** SKA-R16 fidget clips per tier (spec section 5): Common 0, Rare 1, Epic 2. */
+export const TIER_FIDGETS: Readonly<Record<SkinTier, SkinFidgets>> = { common: 0, rare: 1, epic: 2 };
+/** SKA-R16 the two fx slots a Rare skin has; the other slots are Epic-only (spec section 5 ladder). */
+const RARE_FX: readonly SkinFxSlot[] = ['eat', 'trail'];
+
+/** SKA-R16 per-tier profile rules (spec section 5 ladder); returns every broken rule, empty when the profile is valid. */
+export function skinTierProblems(p: SkinProfile): string[] {
+  const out: string[] = [];
+  const epicMarking = oneOf(EPIC_MARKINGS, p.marking);
+  const hasSfx = Object.keys(p.sfx).length > 0;
+  if (p.fidgets !== TIER_FIDGETS[p.tier]) out.push(`fidgets must be ${TIER_FIDGETS[p.tier]} for tier ${p.tier}`);
+  if (p.tier === 'common') {
+    if (Object.keys(p.fx).length > 0) out.push('common skins have no fx');
+    if (p.tailTip !== undefined) out.push('common skins have no tailTip');
+    if (epicMarking) out.push('common skins have no Epic marking');
+    if (hasSfx) out.push('common skins have no own sfx');
+  } else if (p.tier === 'rare') {
+    for (const s of RARE_FX) if (p.fx[s] === undefined) out.push(`rare skins need fx.${s}`);
+    for (const s of SKIN_FX_SLOTS) if (!RARE_FX.includes(s) && p.fx[s] !== undefined) out.push(`rare skins have no fx.${s}`);
+    if (p.tailTip !== undefined) out.push('rare skins have no tailTip');
+    if (epicMarking) out.push('rare skins have no Epic marking');
+    if (hasSfx) out.push('rare skins have no own sfx');
+  } else {
+    for (const s of SKIN_FX_SLOTS) if (p.fx[s] === undefined) out.push(`epic skins need fx.${s}`);
+    if (p.tailTip === undefined) out.push('epic skins need tailTip');
+    if (!epicMarking) out.push('epic skins need an Epic marking');
+    for (const s of SKIN_SFX_SLOTS) if (p.sfx[s] === undefined) out.push(`epic skins need sfx.${s}`);
+  }
+  return out;
+}
+
 function stringSlots<K extends string>(v: unknown, slots: readonly K[], path: string): Partial<Record<K, string>> {
   if (!isObj(v)) fail(path, 'must be an object');
   for (const [k, x] of Object.entries(v)) {
@@ -55,7 +86,7 @@ function parseTailTip(v: unknown, path: string): SkinTailTip {
   return v as SkinTailTip;
 }
 
-/** SKA-R15 validate the shape of config skins.list; ids unique; no price field (price comes from the tier). */
+/** SKA-R15 / SKA-R16 validate config skins.list: shape, unique ids, no price field (price comes from the tier), tier rules. */
 export function parseSkinList(v: unknown, path: string): SkinProfile[] {
   if (!Array.isArray(v) || v.length === 0) fail(path, 'must be a non-empty list of skin profiles');
   const seen = new Set<string>();
@@ -73,11 +104,14 @@ export function parseSkinList(v: unknown, path: string): SkinProfile[] {
     if (typeof rig !== 'boolean') fail(`${at}.rig`, 'must be a boolean');
     if (!isMarking(marking)) fail(`${at}.marking`, `must be ${[...SIMPLE_MARKINGS, ...EPIC_MARKINGS].join(' | ')}`);
     if (!isFidgets(fidgets)) fail(`${at}.fidgets`, 'must be 0, 1 or 2');
-    return {
+    const profile: SkinProfile = {
       id, tier, rig, marking, fidgets,
       fx: stringSlots(raw.fx, SKIN_FX_SLOTS, `${at}.fx`),
       sfx: stringSlots(raw.sfx, SKIN_SFX_SLOTS, `${at}.sfx`),
       ...(raw.tailTip === undefined ? {} : { tailTip: parseTailTip(raw.tailTip, `${at}.tailTip`) }),
     };
+    const broken = skinTierProblems(profile);
+    if (broken.length > 0) fail(at, `(${id}, SKA-R16) ${broken.join('; ')}`);
+    return profile;
   });
 }
