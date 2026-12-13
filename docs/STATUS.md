@@ -16,7 +16,7 @@
 - [ ] **Owner device checks (Redmi 12):** Marble reveal frame-time trace (egg idle, Rare BOOM, final idle; fallback = opaque dim instead of the backdrop blur while the rig is live); marble sim 6x-throttle rule on board v2 (MM-R47); Pause fade 600 ms; first-launch language + in-run hint; quit pays 0 marbles; Results B; lab rigs slice 1 pickups, biomes 4-6 drafts, pup / capy rigs, rock / fence clips.
 - [ ] **Lab rigs slice 2** (`feat/lab-rigs-tiles`, worktree `.claude/worktrees/s2`, `2ecda78`, not merged): on hold by the owner; needs the Redmi 12 device gate.
 - [ ] **Sound effects still pending generation / audition:** purchase success, insufficient coins, collision and the other cues listed in `docs/sound/sound-effects/README.md` (they keep their Web Audio synth tones until then).
-- [ ] **Skins:** next step = data-driven skin list (remove the hardcoded 4-id union), then batch 1 (+7 Common / Rare) - see `docs/design/skins-research.md`.
+- [ ] **Skins:** animation tiers spec written on `docs/skin-anim-tiers` (SKA-R1..R16, `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md`) - waiting for owner spec review, then the plan. Order: data-driven skin list + SkinAnimProfile -> state machine + lazy rig loading -> batch 1 (+7) -> Epic pipeline with batch 2.
 
 ## Next (ordered, max 5)
 1. Owner device pass (above), then decide slice 2.
@@ -35,5 +35,6 @@
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-13 (later): skin animation tiers designed (owner: Common keeps all 6 clips, simple motion); 2 critique rounds with Sonnet + agy (both accept with changes); spec + DECISIONS + docs map on `docs/skin-anim-tiers`, not merged yet.
 - 2026-12-13 (lead batch, paused once and resumed): Marble S4c QA, S5, reveal v2; audio v1; i18n 10 languages; Results B; skins research + approvals; all with worker implementation, Sonnet / Opus reviews, agy QA and independent visual gates; pending workspace docs and assets committed; everything merged into `version/v0.4`.
 - 2026-12-12 and earlier: see `git log` and the previous STATUS in history (`git show 45fdb61:docs/STATUS.md`).
