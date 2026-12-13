@@ -16,6 +16,7 @@ import {
   stepSnakeRig,
   type RiggedSkinId,
   type SnakeRigAnim,
+  type SnakeRigClip,
   type SnakeRigConfig,
   type SnakeRigState,
 } from './snakeRigModel';
@@ -143,7 +144,7 @@ export class SnakeRig {
     this.applyRigTime();
   }
 
-  get currentAnim(): SnakeRigAnim {
+  get currentAnim(): SnakeRigClip {
     return this.state.anim;
   }
 

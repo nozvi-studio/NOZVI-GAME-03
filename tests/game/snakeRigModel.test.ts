@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  FIDGET_CLIPS,
   RIGGED_SKINS,
   SKIN_RIG_REGISTRY,
   SNAKE_RIG_ANIMS,
@@ -7,6 +8,7 @@ import {
   createSnakeRigState,
   evalEatProps,
   headingRotationRad,
+  isFidgetClip,
   isRiggedSkin,
   playSnakeRig,
   resolveSkinRigConfig,
@@ -19,6 +21,7 @@ import {
 } from '../../src/game/art/snakeRigModel';
 import { loadBalance } from '../support/balance';
 import { SKIN_PROFILES, type SkinId } from '../../src/game/art/skins';
+import { readRepoText } from './dom/readText';
 
 const balance = loadBalance();
 const cfg = balance.ui.snakeRig;
@@ -81,8 +84,8 @@ describe('ANIM-SNAKE balance config and state machine', () => {
 
   it('ANIM-SNAKE-R3 ignores negative or non-finite dtMs safely', () => {
     const start = playSnakeRig('eat');
-    expect(stepSnakeRig(start, -50, cfg)).toEqual({ state: start, switched: false });
-    expect(stepSnakeRig(start, Number.NaN, cfg)).toEqual({ state: start, switched: false });
+    expect(stepSnakeRig(start, -50, cfg)).toEqual({ state: start, switched: false, idleLoops: 0 });
+    expect(stepSnakeRig(start, Number.NaN, cfg)).toEqual({ state: start, switched: false, idleLoops: 0 });
   });
 
   it('ANIM-SNAKE-R4 dead holds strictly on its last frame and never auto-returns to idle', () => {
@@ -255,5 +258,68 @@ describe('ANIM-SNAKE balance config and state machine', () => {
     }
     expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'duck' as SkinId, rigLoaded: true })).toBe(false);
     expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'capy', rigLoaded: true })).toBe(true);
+  });
+});
+
+describe('SKA-R1 SKA-R6 SKA-R7 clip set and clock', () => {
+  it('SKA-R1 fidget clips are fidget_1 and fidget_2; no clip is named hurt (SKA-R17)', () => {
+    expect(FIDGET_CLIPS).toEqual(['fidget_1', 'fidget_2']);
+    expect([...SNAKE_RIG_ANIMS, ...FIDGET_CLIPS]).not.toContain('hurt');
+    expect(isFidgetClip('fidget_2')).toBe(true);
+    expect(isFidgetClip('idle')).toBe(false);
+  });
+  it('SKA-R1 fidget durations come from ui.snakeRig.skins.<id>; none configured means 0', () => {
+    const b = loadBalance(j => { j.ui.snakeRig.skins.capy.fidget1Ms = 1800; });
+    const capy = resolveSkinRigConfig(b.ui.snakeRig, 'capy');
+    expect(animDurationMs('fidget_1', capy)).toBe(1800);
+    expect(animDurationMs('fidget_2', capy)).toBe(0);
+    expect(animDurationMs('fidget_1', cfg)).toBe(0);
+  });
+  it('SKA-R6 a fidget is a one-shot that returns to idle at t = 0', () => {
+    const c = { ...cfg, fidget1Ms: 1000 };
+    const s = playSnakeRig('fidget_1');
+    expect(s.loop).toBe(false);
+    expect(stepSnakeRig(s, 999, c).state.anim).toBe('fidget_1');
+    expect(stepSnakeRig(s, 1000, c)).toEqual({ state: createSnakeRigState(), switched: true, idleLoops: 0 });
+  });
+  it('SKA-R7 stepSnakeRig counts completed idle loops, and only idle loops', () => {
+    const idle = createSnakeRigState();
+    expect(stepSnakeRig(idle, cfg.idleMs - 1, cfg).idleLoops).toBe(0);
+    expect(stepSnakeRig(idle, cfg.idleMs, cfg).idleLoops).toBe(1);
+    expect(stepSnakeRig(idle, cfg.idleMs * 2 + 5, cfg)).toMatchObject({ idleLoops: 2, state: { anim: 'idle', timeMs: 5 } });
+    expect(stepSnakeRig(playSnakeRig('celebrate', { loop: true }), cfg.celebrateMs * 3, cfg).idleLoops).toBe(0);
+  });
+});
+
+/** ART-004 ANIM-PUP-R2 clip length tolerance between balance and the exported skeleton JSON. */
+const CLIP_MATCH_TOLERANCE_MS = 1;
+const MS_PER_SEC = 1000;
+/** Spine-style clip length: the latest keyframe `time` (seconds) on any timeline of the clip. */
+function clipLengthMs(clip: unknown): number {
+  let max = 0;
+  const walk = (v: unknown): void => {
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    if (!v || typeof v !== 'object') return;
+    const t = (v as { time?: unknown }).time;
+    if (typeof t === 'number') max = Math.max(max, t);
+    Object.values(v).forEach(walk);
+  };
+  walk(clip);
+  return max * MS_PER_SEC;
+}
+
+describe('SKA-R1 SKA-R7 configured clip durations match the rig JSON (lead decision D3)', () => {
+  it('SKA-R1 SKA-R7 every configured base clip and fidget duration of each rigged skin equals its JSON clip length within 1 ms', async () => {
+    for (const id of RIGGED_SKINS) {
+      const rig = JSON.parse(await readRepoText(`public/rigs/${id}/${id}.json`)) as { animations?: Record<string, unknown> };
+      const skinCfg = resolveSkinRigConfig(cfg, id);
+      for (const clip of [...SNAKE_RIG_ANIMS, ...FIDGET_CLIPS]) {
+        const configured = animDurationMs(clip, skinCfg);
+        if (configured <= 0) continue; // a fidget without a duration key never plays
+        const json = rig.animations?.[clip];
+        expect([id, clip, json !== undefined]).toEqual([id, clip, true]);
+        expect([id, clip, Math.abs(clipLengthMs(json) - configured) <= CLIP_MATCH_TOLERANCE_MS]).toEqual([id, clip, true]);
+      }
+    }
   });
 });
