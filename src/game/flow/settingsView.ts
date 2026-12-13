@@ -1,11 +1,16 @@
 import type { DisplayPrefs, Settings } from '../../meta';
 import type { IconId } from '../ui/icons';
+import { LOCALES } from '../i18n/locales';
 export { applySettings } from './settingsApply';
 
 export type SettingsToggle = 'haptics' | 'dpad' | 'reducedMotion';
 export interface SettingsRow { id: SettingsToggle; icon: IconId; titleKey: string; subKey: string; on: boolean; valueKey: 'settings.on' | 'settings.off' }
 export type VolumeSetting = 'musicVolume' | 'sfxVolume';
-export interface SettingsView { rows: SettingsRow[]; volumes: { id: VolumeSetting; titleKey: string; value: number }[] }
+export interface SettingsView {
+  rows: SettingsRow[];
+  volumes: { id: VolumeSetting; titleKey: string; value: number }[];
+  language: { titleKey: string; value: string | null; options: { id: string; endonym: string }[] };
+}
 export const SETTINGS_CLOSED = 'settings-closed';
 export interface SettingsEntry { overlay?: boolean; returnTo?: string }
 export type SettingsExit = { action: 'start'; scene: string } | { action: 'close' };
@@ -20,6 +25,9 @@ export function settingsView(s: Settings, d: DisplayPrefs): SettingsView {
   const on = (id: SettingsToggle): boolean => id === 'reducedMotion' ? d.reducedMotion : s[id];
   // AUD-R13 separate audio controls leave haptics independent.
   return {
+    // I18N-R6 Language follows the two audio sliders; endonyms stay literal.
+    language: { titleKey: 'settings.language', value: s.language,
+      options: LOCALES.map(({ id, endonym }) => ({ id, endonym })) },
     volumes: [{ id: 'musicVolume', titleKey: 'settings.music', value: s.musicVolume },
       { id: 'sfxVolume', titleKey: 'settings.sfx', value: s.sfxVolume }],
     rows: ROWS.map(r => ({ id: r.id, icon: r.icon, titleKey: `settings.${r.key}`, subKey: `settings.${r.key}.sub`,

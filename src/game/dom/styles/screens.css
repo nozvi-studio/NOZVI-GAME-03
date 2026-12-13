@@ -630,6 +630,22 @@
   color: var(--d4-ink-muted);
 }
 
+/* I18N-R6 Keep the native language control within the narrow Settings card. */
+.d4-settings-language { flex-wrap: wrap; justify-content: space-between; }
+.d4-settings-language > label { flex: 1 1 90px; }
+.d4-settings-select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 150px;
+  min-height: var(--hit-min);
+  padding: 6px 8px;
+  border: 2px solid var(--d4-border);
+  border-radius: 10px;
+  background: var(--d4-surface);
+  color: var(--d4-ink);
+  font: inherit;
+}
+
 .d4-settings-sheet {
   max-width: 340px;
   padding: var(--sp-4);

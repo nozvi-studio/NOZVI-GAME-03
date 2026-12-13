@@ -10,6 +10,8 @@ import { mysticButtonIcon, mysticPageTitleSvg, mysticSettingIcon } from '../myst
 import { scrim, sheet, toggle } from '../overlays/overlayParts';
 import type { ScreenRender } from '../uiBridge';
 import { getAudioEngine } from '../../audio/engine';
+import { setLocale } from '../../i18n';
+import { resolveLocale } from '../../i18n/detect';
 
 // AUD-R13 the DOM layer owns the audio engine; flow/applySettings stays pure.
 const setVolumes = (music: number, sfx: number): void => getAudioEngine().setVolumes(music, sfx);
@@ -79,6 +81,30 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
       syncVolume(r.id);
       heading.append(title, percent); copy.append(heading, slider); row.append(icon, copy); card.append(row);
     }
+    // I18N-R6 Native select persists immediately and repaints this screen in the new locale.
+    const languageRow = el('div', 'd4-settings-row d4-settings-language');
+    const languageTitle = el('label', 'd4-settings-row-title', { for: 'settings-language' });
+    languageTitle.textContent = t(v.language.titleKey);
+    const select = document.createElement('select');
+    select.id = 'settings-language'; select.className = 'd4-settings-select';
+    select.setAttribute('data-qa', 'settings-language');
+    const auto = document.createElement('option');
+    auto.value = ''; auto.textContent = t('settings.language.auto'); select.append(auto);
+    for (const locale of v.language.options) {
+      const option = document.createElement('option');
+      option.value = locale.id; option.textContent = locale.endonym; option.lang = locale.id;
+      select.append(option);
+    }
+    select.value = v.language.value ?? '';
+    select.addEventListener('change', () => {
+      session.updateSettings({ language: select.value || null });
+      setLocale(resolveLocale(session.save().settings.language, navigator.languages, navigator.language, location.search), location.search);
+      renderTitle();
+      backBtn.setAttribute('aria-label', t('loadout.back'));
+      switches.clear(); card.replaceChildren(); buildRows(card);
+      card.querySelector<HTMLSelectElement>('#settings-language')?.focus();
+    });
+    languageRow.append(languageTitle, select); card.append(languageRow);
     for (const r of v.rows) {
       const row = el('div', 'd4-settings-row', { 'data-qa': `settings-row-${r.id}` });
       const iconWrap = el('span', 'd4-settings-icon');
@@ -112,14 +138,17 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
   backBtn.innerHTML = mysticButtonIcon('back');
   const titleEl = el('h1', entry.overlay ? 'd4-settings-title' : 'd4-settings-title d4-mystic-title-wrap',
     entry.overlay ? { 'data-qa': 'settings-title' } : undefined);
-  if (entry.overlay) {
-    titleEl.textContent = t('settings.title');
-  } else {
-    const sr = el('span', 'd4-sr-only', { 'data-qa': 'settings-title' });
-    sr.textContent = t('settings.title');
-    titleEl.innerHTML = mysticPageTitleSvg(t('settings.title'));
-    titleEl.appendChild(sr);
-  }
+  const renderTitle = (): void => {
+    if (entry.overlay) {
+      titleEl.textContent = t('settings.title');
+    } else {
+      const sr = el('span', 'd4-sr-only', { 'data-qa': 'settings-title' });
+      sr.textContent = t('settings.title');
+      titleEl.innerHTML = mysticPageTitleSvg(t('settings.title'));
+      titleEl.appendChild(sr);
+    }
+  };
+  renderTitle();
 
   const card = el('div', 'd4-card d4-settings-card');
   buildRows(card);

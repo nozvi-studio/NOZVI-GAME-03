@@ -3,12 +3,27 @@ import { loadBalance } from '../support/balance';
 import { expect, it } from 'vitest';
 import { defaultSettings, validSettings, resolveDisplay } from '../../src/meta/settings';
 import { load, memoryStore, SAVE_KEY, SAVE_VERSION } from '../../src/meta';
+it('I18N-R5 I18N-R10 validates saved language ids and round-trips without a save bump', () => {
+  for (const language of ['en', 'es', 'pt', 'fr', 'de', 'ja', 'ko', 'zh-Hans', 'id', 'vi']) {
+    expect(validSettings({ language }).language).toBe(language);
+  }
+  for (const language of [undefined, null, 'xx', 'pt-BR', 'EN', '', 1]) {
+    expect(validSettings({ language }).language).toBeNull();
+  }
+  const store = memoryStore();
+  const session = createSession({ balance: loadBalance(), store, newSeed: () => 1, now: () => 0 });
+  session.updateSettings({ language: 'vi' });
+  expect(load(store).settings.language).toBe('vi');
+  session.updateSettings({ language: null });
+  expect(load(store).settings.language).toBeNull();
+  expect(SAVE_VERSION).toBe(5);
+});
 it('AUD-R12 P3-0-R4 defaults follow the OS for theme and motion', () => {
-  expect(defaultSettings()).toEqual({ musicVolume: 0.65, sfxVolume: 0.95, haptics: true, dpad: false, reducedMotion: null, boardTheme: null });
+  expect(defaultSettings()).toEqual({ musicVolume: 0.65, sfxVolume: 0.95, haptics: true, dpad: false, reducedMotion: null, boardTheme: null, language: null });
 });
 it('AUD-R12 P3-0-R4 invalid fields fall back one by one', () => {
   expect(validSettings({ sound: false, haptics: 'x', dpad: true, reducedMotion: true, boardTheme: 'neon' }))
-    .toEqual({ musicVolume: 0, sfxVolume: 0, haptics: true, dpad: true, reducedMotion: true, boardTheme: null });
+    .toEqual({ musicVolume: 0, sfxVolume: 0, haptics: true, dpad: true, reducedMotion: true, boardTheme: null, language: null });
   expect(validSettings(null)).toEqual(defaultSettings());
 });
 it('AUD-R12 P3-0-R4 resolveDisplay: explicit choice wins, null follows the OS', () => {

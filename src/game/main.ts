@@ -28,8 +28,13 @@ import { TOKENS } from './uiTokens';
 import { initViewport, setBandLock } from './viewport';
 import { isDebug } from './flow/debugFlag';
 import json from '../../config/balance.json';
-import { recordError } from '../meta';
+import { load, recordError } from '../meta';
 import { localStore } from './platform/localStore';
+import { setLocale } from './i18n';
+import { resolveLocale } from './i18n/detect';
+
+// I18N-R5 I18N-R6 Resolve before Phaser starts loading so the first screen uses the saved/device locale.
+setLocale(resolveLocale(load(localStore()).settings.language, navigator.languages, navigator.language, window.location.search), window.location.search);
 
 // MEC-003-R22 crash capture: any uncaught error or rejection lands in the run log (exported from Home in debug).
 const logError = (message: string, stack: string): void => { recordError(localStore(), message, stack, Date.now(), json.log.maxEntries); };

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { load, memoryStore } from '../../../src/meta';
 import { createSession } from '../../../src/session';
 import { settingsScreen } from '../../../src/game/dom/screens/settingsScreen';
@@ -7,6 +7,10 @@ import type { UiBridge } from '../../../src/game/dom/uiBridge';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
+import { activeLocale, LOCALES, setLocale } from '../../../src/game/i18n';
+
+beforeEach(() => setLocale('en'));
+afterEach(() => { setLocale('en'); vi.restoreAllMocks(); });
 
 const { dispatch, setVolumes } = vi.hoisted(() => ({ dispatch: vi.fn(), setVolumes: vi.fn() }));
 vi.mock('../../../src/game/audio/engine', () => ({ getAudioEngine: () => ({ dispatch, setVolumes }) }));
@@ -35,6 +39,44 @@ function mountSettings(params?: Record<string, unknown>) {
 }
 
 describe('D4-P4-R2 Settings DOM screen', () => {
+  it.each([false, true])('I18N-R6 I18N-R10 native Language change saves and re-renders text (overlay=%s)', overlay => {
+    const { root, store, session, clock, cleanup } = mountSettings({ overlay });
+    const catalogue = LOCALES.find(locale => locale.id === 'vi')!.catalogue;
+    const oldTitle = catalogue['settings.title'];
+    // A translation fixture makes re-render observable while I1 ships English stubs.
+    catalogue['settings.title'] = 'Cài đặt';
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['pt-BR']);
+    try {
+      const select = root.querySelector<HTMLSelectElement>('select[data-qa="settings-language"]')!;
+      expect(select).not.toBeNull();
+      expect(select.value).toBe('');
+      expect(select.labels?.[0]?.textContent).toBe('Language');
+      expect([...select.options].map(option => option.textContent)).toEqual([
+        'Auto (device)', 'English', 'Español', 'Português', 'Français', 'Deutsch',
+        '日本語', '한국어', '简体中文', 'Bahasa Indonesia', 'Tiếng Việt',
+      ]);
+      expect(select.closest('.d4-settings-row')?.previousElementSibling?.querySelector('input')?.id).toBe('settings-sfxVolume');
+      select.value = 'vi';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(session.save().settings.language).toBe('vi');
+      expect(load(store).settings.language).toBe('vi');
+      expect(activeLocale).toBe('vi');
+      expect(document.documentElement.lang).toBe('vi');
+      expect(root.querySelector('[data-qa="settings-title"]')?.textContent).toBe('Cài đặt');
+      const rerendered = root.querySelector<HTMLSelectElement>('select[data-qa="settings-language"]')!;
+      expect(rerendered.value).toBe('vi');
+      catalogue['settings.title'] = oldTitle;
+      rerendered.value = '';
+      rerendered.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(load(store).settings.language).toBeNull();
+      expect(activeLocale).toBe('pt');
+      expect(root.querySelector('[data-qa="settings-title"]')?.textContent).toBe('Settings');
+    } finally {
+      catalogue['settings.title'] = oldTitle;
+      cleanup(); root.remove();
+    }
+    expect(clock.pending()).toBe(0);
+  });
   it('AUD-R13 D4-P4-R2 full screen renders 3 switches, persists toggles immediately, syncs reducedMotion and Back goes Home', () => {
     const { root, session, synth, goHome, syncReducedMotion, clock, cleanup } = mountSettings({ returnTo: 'Home' });
     expect(root.querySelector('[data-qa="settings-title"]')?.textContent).toBe('Settings');

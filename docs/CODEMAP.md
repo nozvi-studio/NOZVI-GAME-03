@@ -15,7 +15,7 @@ Updated: 2026-11-30 · Keep under ~80 lines. One row per module, not per file.
 | Save / load | `src/meta/save.ts` |
 | Art preview | `?debug=1&artPreview=1` → `src/game/scenes/ArtPreviewScene.ts` |
 | Save / load (browser) | `src/game/platform/localStore.ts` (Boot creates the session with it; the session owns all saves) |
-| Player-facing strings | `src/game/text.ts` |
+| Player-facing strings | `src/game/i18n/` (English catalogue, locale registry/detection and runtime lookup); `src/game/text.ts` keeps locale-aware legacy exports |
 | Test setup | `vitest.config.ts`, `tests/` (`npm test`, `npm run test:fuzz`) |
 
 ## Modules

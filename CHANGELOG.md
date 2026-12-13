@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(i18n): I1 adds the ten-locale registry with English stubs, device detection, plural/parameter fallback, debug pseudo-locale, and an immediately saved Language selector (I18N-R1, R3..R7, R10).
 - feat(audio): A4 wires scene tracks, pause/resume, global visibility and death/Results timing into the game flow, with config-driven reward ducking (AUD-R5..R8, R10).
 - feat(audio): A3 migrates legacy mute to saved Music/SFX volumes and adds accessible, live native Settings sliders with release-only SFX preview (AUD-R9, R12, R13).
 - feat(audio): A2 adds the shared Web Audio limiter and buses, streaming music with model-driven fades, gesture-cached SFX with synth fallback, voice stealing and debug-only diagnostics (AUD-R1..R4, R11, R14).
