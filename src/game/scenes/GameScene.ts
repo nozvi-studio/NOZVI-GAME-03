@@ -348,7 +348,8 @@ export class GameScene extends Phaser.Scene {
     }
     if (wantRig && !this.snakeRig && isRiggedSkin(skin)) {
       try {
-        this.snakeRig = SnakeRig.create(this, this.board, this.layers.snake, this.balance.ui.snakeRig, this.balance.ui.capy.headCellScale, skin);
+        // SKA-R2 the run head never fidgets
+        this.snakeRig = SnakeRig.create(this, this.board, this.layers.snake, this.balance.ui.snakeRig, this.balance.ui.capy.headCellScale, skin, { context: 'run' });
       } catch {
         this.snakeRig = null;
       }

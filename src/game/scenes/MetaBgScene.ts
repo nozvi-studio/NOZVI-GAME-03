@@ -101,7 +101,7 @@ export class MetaBgScene extends Phaser.Scene {
     if (slot.initialAnim) {
       rig.play(slot.initialAnim, { loop: slot.loop });
     } else if (prevSkin !== slot.skin) {
-      rig.play('idle');
+      rig.reset(); // SKA-R4 a skin swap leaves dead; idle at t = 0
     }
     this.syncHeroTransform(0);
     return true;
