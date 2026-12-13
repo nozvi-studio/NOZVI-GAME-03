@@ -2,7 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
-- docs(skins): skin animation tiers spec - shared 6-clip rig state machine, menu-only fidgets (Rare 1 / Epic 2), no in-run reaction states, themed Rare FX, Epic tail tip / pattern / death burst / SFX, context + priority rules, Reduce Motion, lazy rig loading (SKA-R1..R16; owner 2026-12-13, 2-round Sonnet + agy critique).
+- docs(skins): skin animation tiers spec - shared 6-clip rig state machine, menu-only fidgets (Rare 1 / Epic 2), no in-run reaction states, themed Rare FX, Epic tail tip / pattern / death burst / SFX, context + priority rules, Reduce Motion, lazy rig loading (SKA-R1..R23; owner 2026-12-13, 2-round Sonnet + agy critique).
 - feat(results): minimal Results screen B (owner pick 2026-12-13) - reason line, one score card with LEVEL / MARBLES / NEXT chips, PLAY AGAIN, Machine + Home (+ Skills orb); mascot stage, stats card, energy / checkpoint chips, progress bar and first-run tip removed; checkpoint unlocked + energy saved as a toast (RES-B-R1..R9).
 - feat(marble): reveal v2 (owner-approved prototype) - Mystery landing beat, no-card skin reveal with blur + mascot celebrate (visible through a mask hole), gold egg for every Rare skin (static gold tint), duplicate -> coins arcing to the counter with OWNED, layer order, Reduce Motion; sizes via container-query units because the UI host scales the 360x640 stage (MM-R62..R68).
 - fix(marble): pay marbles only on death or clear; quit and active-run abandonment pay zero while preserving unlock and other run-end effects (MEC-009-R2, owner 2026-12-13).

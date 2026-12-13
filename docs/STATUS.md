@@ -16,7 +16,7 @@
 - [ ] **Owner device checks (Redmi 12):** Marble reveal frame-time trace (egg idle, Rare BOOM, final idle; fallback = opaque dim instead of the backdrop blur while the rig is live); marble sim 6x-throttle rule on board v2 (MM-R47); Pause fade 600 ms; first-launch language + in-run hint; quit pays 0 marbles; Results B; lab rigs slice 1 pickups, biomes 4-6 drafts, pup / capy rigs, rock / fence clips.
 - [ ] **Lab rigs slice 2** (`feat/lab-rigs-tiles`, worktree `.claude/worktrees/s2`, `2ecda78`, not merged): on hold by the owner; needs the Redmi 12 device gate.
 - [ ] **Sound effects still pending generation / audition:** purchase success, insufficient coins, collision and the other cues listed in `docs/sound/sound-effects/README.md` (they keep their Web Audio synth tones until then).
-- [ ] **Skins:** animation tiers spec written on `docs/skin-anim-tiers` (SKA-R1..R16, `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md`) - waiting for owner spec review, then the plan. Order: data-driven skin list + SkinAnimProfile -> state machine + lazy rig loading -> batch 1 (+7) -> Epic pipeline with batch 2.
+- [ ] **Skins:** animation tiers spec written on `docs/skin-anim-tiers` (SKA-R1..R23, `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md`) - waiting for owner spec review, then the plan. Order: data-driven skin list + SkinAnimProfile -> state machine + lazy rig loading -> batch 1 (+7) -> Epic pipeline with batch 2.
 
 ## Next (ordered, max 5)
 1. Owner device pass (above), then decide slice 2.
