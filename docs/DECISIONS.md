@@ -863,3 +863,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Options:** (W) Web Worker solver + start the press animation at once (Codex proposal; only ~200 ms of overlap because `planReplay` needs the first sim frames; async races and worker bundling of Matter); (T) a generated table of launch seeds whose first trial lands in each slot, so a tap simulates one trial; (do nothing) fails the rule.
 - **Chosen: T.** 256 seeds per slot in `src/game/marble/launchTable.ts`, picked per shot by `launchSeed(slot, shot.seed)`; `simulateShot` still verifies the landing and falls back to the search if the table is stale; a unit test fails until the table is regenerated (generator: `tools/marble-preview/launchTableGen.test.ts`, `MARBLE_TABLE_WRITE=1`). Result at 6x: p95 4-6 ms, max 10-24 ms.
 - **Rejected W because** it adds async state to the tap path for a cost T removes. **Open risk:** Codex's critique of T was cut short (harness stopped it for low RAM), so T had no independent critique; the Redmi 12 gate is the check. 1280 distinct trajectories in total.
+
+## 2026-12-13 - Skin concepts approved, Epic tail (owner + lead)
+- Owner: all 14 skin concepts in `docs/design/skins-research.md` are approved; batches as proposed (data-driven skin list first).
+- Owner: Epic skins get their own tail tip and a patterned body on top of the GDD 8.3 Epic set (animated head, death reaction, sound); Rare and below keep the plain tail. Rejected: same tail for every tier (the tail is on screen the whole run, so it is the strongest premium cue after the head).
+- Lead: tail tip = one sprite on the last segment; body pattern = pre-baked texture / tint, not per-frame Graphics (Redmi 12 CPU budget); verify at the Redmi 12 gate before the first Epic ships.

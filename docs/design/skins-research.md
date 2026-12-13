@@ -2,6 +2,11 @@
 
 Status: proposal for owner review. No code or repo docs were changed. Web claims are cited; anything marked (unverified) comes from memory or fan wikis and must be rechecked before it is used for a decision.
 
+## 0. Owner decisions (2026-12-13)
+- **All 14 concepts approved** (section 4 table, incl. the 3 Epics and the 2 seasonal options). Batching as proposed: prerequisites (data-driven skin list) -> batch 1 (+7 Common/Rare) -> batch 2 (Epic pipeline: axolotl, otter, koi, sprite) -> batch 3 (dragon + a seasonal set).
+- **Epic tier adds a unique tail.** Epic = animated head + **its own tail tip** + **patterned body** + custom death reaction + sound. Rare and below keep the plain tail and same-colour body blocks. Tail ideas: Aqua Koi = swaying fan fin; Firefly Sprite = glowing, blinking bulb; Lunar Dragonlet = pointed tip with gold tufts.
+- **Tech rule (lead):** the tail tip is one sprite attached to the last segment (cheap); body patterns come from pre-baked textures / tints, never per-frame Graphics drawing (the jelly body already costs ~37% CPU on the Redmi 12); both are measured at the Redmi 12 gate before the first Epic ships.
+
 ## 1. Summary and recommendation
 
 - Successful collection games use a wide, cheap base plus a thin premium top. Crossy Road shipped with 100+ characters (wiki; count varies by source), Brawl Stars prices skins on a five-step ladder. A 5-skin roster is thin; 12 is a credible first target, 16-20 a rich one.
