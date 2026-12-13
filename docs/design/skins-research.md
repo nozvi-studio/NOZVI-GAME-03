@@ -1,6 +1,6 @@
 # Mango Snake - skin collection research and proposal
 
-Status: proposal for owner review. No code or repo docs were changed. Web claims are cited; anything marked (unverified) comes from memory or fan wikis and must be rechecked before it is used for a decision.
+Status: concepts approved by the owner on 2026-12-13 (section 0). Animation per tier (state machine, fidgets, FX, tail, loading) is specified in [`docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md`](../superpowers/specs/2026-12-13-skin-anim-tiers-design.md) (SKA-R1..R23); where this proposal and that spec differ on animation, the spec wins. Web claims are cited; anything marked (unverified) comes from memory or fan wikis and must be rechecked before it is used for a decision.
 
 ## 0. Owner decisions (2026-12-13)
 - **All 14 concepts approved** (section 4 table, incl. the 3 Epics and the 2 seasonal options). Batching as proposed: prerequisites (data-driven skin list) -> batch 1 (+7 Common/Rare) -> batch 2 (Epic pipeline: axolotl, otter, koi, sprite) -> batch 3 (dragon + a seasonal set).
