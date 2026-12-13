@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(i18n): I5 applies locale display weights, shortens German replay labels while preserving CTA sizes, fits page titles, scrolls long Settings lists, and keeps English D-pad together (I18N-R8, R9).
 - feat(i18n): I3a wires nine provisional AI catalogues verbatim, enforces catalogue parity, expands the raw-string guard to display wrappers and HTML across game UI paths, and documents locale review status (I18N-R1, R4, R10, R11).
 - feat(i18n): I2 catalogues remaining player text, accessible labels and terrain names, replaces joined fragments with parameterized messages, and guards DOM/HUD raw strings (I18N-R2, R10).
 - feat(i18n): I1 adds the ten-locale registry with English stubs, device detection, plural/parameter fallback, debug pseudo-locale, and an immediately saved Language selector (I18N-R1, R3..R7, R10).

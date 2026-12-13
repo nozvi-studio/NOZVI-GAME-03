@@ -273,7 +273,7 @@
 .d4-title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--font-display-weight);
   letter-spacing: 0.02em;
   line-height: 1.05;
   text-shadow: 0 3px 0 var(--d4-border-strong);

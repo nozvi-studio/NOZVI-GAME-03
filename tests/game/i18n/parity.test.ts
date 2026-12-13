@@ -17,3 +17,12 @@ it.each(LOCALES)('I18N-R4 $id matches English keys and placeholders without empt
 it.each([["es", "Jugar"], ["pt", "Jogar"], ["fr", "Jouer"], ["de", "Spielen"], ["ja", "プレイ"], ["ko", "플레이"], ["zh-Hans", "开始"], ["id", "Main"], ["vi", "Chơi"]])('I18N-R11 %s resolves its provisional translated Play label', (id, expected) => {
   expect(LOCALES.find(locale => locale.id === id)!.catalogue['home.play']).toBe(expected);
 });
+
+// I18N-R9 Keep both large Play again buttons short without shrinking shared CTA typography.
+it('I18N-R9 German Results and death-card replay labels use compact copy', () => {
+  const de = LOCALES.find(locale => locale.id === 'de')!.catalogue;
+  expect(de['playAgain']).toBe('NOCHMAL!');
+  expect(de['death.again']).toBe('Nochmal!');
+  expect(de['text.playAgain']).toBe('Nochmal!');
+  expect(de['death.results']).toBe('Ergebnis');
+});

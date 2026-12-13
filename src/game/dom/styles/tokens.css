@@ -45,6 +45,8 @@
 
   /* Typography */
   --font-display: 'Lilita One', Nunito, sans-serif;
+  /* I18N-R8 Match the weight to the locale's display face. */
+  --font-display-weight: 400;
   --font-ui: Nunito, system-ui, sans-serif;
 
   /* Shape & Tactile Depth */
@@ -67,9 +69,10 @@
 }
 
 /* I18N-R8 Lilita One has no Vietnamese glyphs: Vietnamese display text uses Nunito 900. */
-:root:lang(vi) { --font-display: Nunito, system-ui, sans-serif; }
+:root:lang(vi) { --font-display: Nunito, system-ui, sans-serif; --font-display-weight: 900; }
 /* I18N-R8 Japanese, Korean, Simplified Chinese: system CJK fonts (no bundled CJK font), Latin stays Nunito. */
 :root:lang(ja), :root:lang(ko), :root:lang(zh-Hans) {
+  --font-display-weight: 800;
   --font-display: Nunito, system-ui, 'Hiragino Sans', 'PingFang SC', 'Apple SD Gothic Neo', 'Noto Sans CJK JP', 'Noto Sans CJK KR', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Malgun Gothic', sans-serif;
   --font-ui: Nunito, system-ui, 'Hiragino Sans', 'PingFang SC', 'Apple SD Gothic Neo', 'Noto Sans CJK JP', 'Noto Sans CJK KR', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Malgun Gothic', sans-serif;
 }

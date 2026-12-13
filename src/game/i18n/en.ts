@@ -120,7 +120,8 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'settings.music': 'Music', 'settings.sfx': 'Sound effects', 'settings.percent': '{n}%',
   'settings.sound': 'Sound', 'settings.sound.sub': 'Music and effects',
   'settings.haptics': 'Haptics', 'settings.haptics.sub': 'Buzz when you eat or crash',
-  'settings.dpad': 'On-screen D-pad', 'settings.dpad.sub': 'Show arrows between the skill buttons',
+  // I18N-R9 Keep D-pad together when the Settings label wraps.
+  'settings.dpad': 'On-screen D‑pad', 'settings.dpad.sub': 'Show arrows between the skill buttons',
   'settings.motion': 'Reduced motion', 'settings.motion.sub': 'No shaking, softer flashes',
   'settings.autosave': 'Changes save automatically',
   'results.scoreLabel': 'SCORE', 'results.levelLabel': 'LEVEL', 'results.eatenLabel': 'EATEN', 'results.biomeLabel': 'BIOME',

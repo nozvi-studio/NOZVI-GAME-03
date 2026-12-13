@@ -91,7 +91,10 @@ export function mysticBoltIcon(): string {
 
 // Chunky rounded-stroke SVG page title (SETTINGS / CHARACTERS / GAME OVER / LOADOUT)
 export function mysticPageTitleSvg(text: string, tone: 'white' | 'gold' | 'green' = 'white'): string {
-  const safe = esc(text.toUpperCase());
+  // I18N-R9 Reserve a conservative glyph envelope so long titles scale inside the CSS slot.
+  const title = text.toUpperCase();
+  const width = Math.max(320, Array.from(title).reduce((n, ch) => n + (/[^\u0000-\u024f]/u.test(ch) ? 44 : 36), 16));
+  const safe = esc(title);
   const fill = tone === 'gold' ? 'url(#ms-pt-gold)' : tone === 'green' ? 'url(#ms-pt-green)' : '#FFFFFF';
   const defs = tone === 'gold'
     ? '<defs><linearGradient id="ms-pt-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF275"/><stop offset="55%" stop-color="#FFD028"/><stop offset="100%" stop-color="#F59700"/></linearGradient></defs>'
@@ -99,7 +102,7 @@ export function mysticPageTitleSvg(text: string, tone: 'white' | 'gold' | 'green
       ? '<defs><linearGradient id="ms-pt-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#B8FF5C"/><stop offset="55%" stop-color="#6CE014"/><stop offset="100%" stop-color="#43A800"/></linearGradient></defs>'
       : '';
   return [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 56" class="d4-mystic-title-svg" aria-hidden="true">',
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${(320 - width) / 2} 0 ${width} 64" class="d4-mystic-title-svg" aria-hidden="true">`,
     defs,
     '<text x="160" y="46" text-anchor="middle" font-family="Lilita One, Nunito, sans-serif" font-size="42" letter-spacing="1" fill="#073238" stroke="#073238" stroke-width="12" stroke-linejoin="round" paint-order="stroke fill">', safe, '</text>',
     '<text x="160" y="41" text-anchor="middle" font-family="Lilita One, Nunito, sans-serif" font-size="42" letter-spacing="1" fill="', fill, '" stroke="#0A3E44" stroke-width="11" stroke-linejoin="round" paint-order="stroke fill">', safe, '</text>',
