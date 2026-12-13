@@ -868,3 +868,23 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Owner: all 14 skin concepts in `docs/design/skins-research.md` are approved; batches as proposed (data-driven skin list first).
 - Owner: Epic skins get their own tail tip and a patterned body on top of the GDD 8.3 Epic set (animated head, death reaction, sound); Rare and below keep the plain tail. Rejected: same tail for every tier (the tail is on screen the whole run, so it is the strongest premium cue after the head).
 - Lead: tail tip = one sprite on the last segment; body pattern = pre-baked texture / tint, not per-frame Graphics (Redmi 12 CPU budget); verify at the Redmi 12 gate before the first Epic ships.
+## 2026-12-12 - Marble S4c debug + egg (lead)
+- A bad forced slot throws `RangeError` (debug only, never reachable from the player UI).
+- A forced "new skin" falls back to any unowned rarity, then to the duplicate outcome.
+- A force is cleared when the marble screen closes, so it never outlives the screen that shows it.
+- The waiting egg is not snapped on tab return: the idle wait is not time-based, so there is nothing to catch up and snapping would skip the taps, the BOOM and the fanfare. Mid-shake / mid-BOOM still snaps.
+
+## 2026-12-13 - Marble S5 payout and entry (owner + lead)
+- Owner: every run end pays marbles, quit included; Results gets a marbles count-up and a "Marble machine" button under Play again; Home gets the top-right star icon after the first run, with a marble-count badge (MEC-009).
+- Lead: the marbles chip is a new first row on Results; the carried-energy chip stays (MEC-008 still shows it). The 2026-11 note that the marbles card slot shows "Energy saved" is superseded.
+- Lead: unlock is a saved flag `marbleUnlocked` (save v6, migration from `bestScore > 0 || marbles > 0`), not `bestScore > 0`, because a first run can score 0 and still end.
+- Lead: debug runs pay marbles too (S5 QA needs quick payouts). Note: `?debug=1` is not build-gated and writes the player's real save, like the existing +50 pill; acceptable while debug stays an unadvertised dev URL.
+- Lead (Opus review 2026-12-13): Home keeps preloading the marble art once the machine is unlocked (players who unlocked it will open it; the files are cached after the first load); revisit at the Redmi 12 gate if Home first paint suffers. Results rows at 360x640 have little slack after the marbles row; the i18n layout pass (long locales) re-checks it.
+
+## 2026-12-13 - Marble S5 F3: death and clear payouts only (owner verification)
+- Owner replaces the earlier quit-pays decision: only death and win (`clear`) pay `eatenInRun * marblesPerMango` (MEC-009-R2), including debug runs. Pause > Quit and active-run abandonment via `startRun` pay 0.
+- Quit still unlocks the machine and retains all existing run-end effects. Results has no marbles row (`marblesEarned = 0`) and keeps the Marble machine button.
+
+## 2026-12-13 - Results screen B and reveal v2 (owner)
+- Owner picked Results direction B ("One card") from three mockups after an independent visual review; the mascot hero stage, stats card, progress bar, energy / checkpoint chips and the first-run tip leave the Results screen; checkpoint unlocked + energy saved become a short toast. Lead: the Skills orb stays as a third small button when skills are unlocked (only post-run route to the Loadout).
+- Owner approved the Marble reveal v2 prototype (Mystery landing beat, no-card skin reveal with the mascot celebrate rig, coin-arc duplicate conversion, gold egg for every Rare skin as a static gold tint until real art arrives with the Epic batch). Spec MM-R62..R68.

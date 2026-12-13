@@ -62,6 +62,8 @@ describe('D4-P1-R6 singleton audio and unlock', () => {
     const addSpy = vi.spyOn(window, 'addEventListener');
     const dispose = installAudioUnlock(window, document);
     expect(addSpy).toHaveBeenCalledWith('pointerdown', expect.any(Function), true);
+    // AUD-R4 activation-granting events also unlock, so the first touch starts music in Chromium.
+    for (const type of ['pointerup', 'touchend', 'click']) expect(addSpy).toHaveBeenCalledWith(type, expect.any(Function), true);
     expect(addSpy).toHaveBeenCalledWith('keydown', expect.any(Function), true);
     window.dispatchEvent(new Event('pointerdown'));
     expect(FakeAudioContext.count).toBe(1);

@@ -1,6 +1,9 @@
+import { getAudioEngine, __resetAudioEngineForTests } from './engine';
+
 export type SfxName = 'eat' | 'golden' | 'level' | 'land' | 'rot' | 'tick' | 'go' | 'die'
   | 'orb' | 'skillSlowmo' | 'skillSnip' | 'skillShield' | 'skillRain' | 'shieldBreak' | 'nope' | 'uiTap' | 'uiGo' | 'unlock'
-  | 'biome' | 'checkpoint' | 'marbleLaunch' | 'marblePeg' | 'marbleBumper' | 'marbleWin' | 'marbleSkin';
+  | 'biome' | 'checkpoint' | 'marbleLaunch' | 'marblePeg' | 'marbleBumper' | 'marbleWin' | 'marbleSkin'
+  | 'eggTap1' | 'eggTap2' | 'eggTap3' | 'eggBoom';
 export interface Synth {
   unlock(): void;
   setOn(on: boolean): void;
@@ -34,6 +37,11 @@ export const SFX_TONES: Record<SfxName, Tone[]> = {
   marbleWin: [784, 988, 1175].map((f, i): Tone => [f, .12, 'triangle', .08, 0, i * .08]),
   // MM-R43 new-skin fanfare: rising arpeggio with a held top note, longer than marbleWin.
   marbleSkin: [...[523, 659, 784, 1047].map((f, i): Tone => [f, .12, 'triangle', .08, 0, i * .09]), [1319, .32, 'triangle', .08, 0, .36]],
+  // MM-R58 rising ting per egg tap (pitch up each tap); MM-R59 boom: low thump + noisy saw sweep + bright top.
+  eggTap1: [[880, .1, 'triangle', .08, 1100], [1320, .08, 'sine', .04, 0, .04]],
+  eggTap2: [[1100, .1, 'triangle', .08, 1400], [1650, .08, 'sine', .04, 0, .04]],
+  eggTap3: [[1400, .12, 'triangle', .09, 1800], [2100, .1, 'sine', .05, 0, .05]],
+  eggBoom: [[110, .5, 'sine', .14, 40], [300, .4, 'sawtooth', .07, 60, .02], [1568, .3, 'triangle', .06, 2093, .08]],
 };
 
 // D4-P1-R6 one AudioContext and one mute flag for DOM and Phaser layers.
@@ -45,7 +53,7 @@ const needsResume = (ctx: AudioContext): boolean => {
   return s === 'suspended' || s === 'interrupted';
 };
 
-function ac(): AudioContext | null {
+export function audioContext(): AudioContext | null {
   try {
     if (!audio) {
       if (typeof window === 'undefined') return null;
@@ -59,47 +67,53 @@ function ac(): AudioContext | null {
 }
 
 // D4-P1-R6 synchronous capturing gesture unlock + iOS visibilitychange resume.
+const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const;
+
 export function installAudioUnlock(
   target: Pick<EventTarget, 'addEventListener' | 'removeEventListener'> | undefined = typeof window !== 'undefined' ? window : undefined,
   doc: Pick<Document, 'addEventListener' | 'removeEventListener' | 'visibilityState'> | undefined = typeof document !== 'undefined' ? document : undefined,
 ): () => void {
-  const onGesture = (): void => { ac(); };
+  const onGesture = (): void => { getAudioEngine().unlock(); };
   const onVis = (): void => {
-    if (doc?.visibilityState === 'visible' && audio && needsResume(audio)) {
-      void audio.resume().catch(() => {});
-    }
+    // AUD-R7 global visibility covers menu/Marble too; visible never clears the run's pause state.
+    if (doc?.visibilityState === 'hidden') getAudioEngine().hidden();
+    else if (doc?.visibilityState === 'visible') getAudioEngine().visible();
   };
-  target?.addEventListener('pointerdown', onGesture, true);
-  target?.addEventListener('keydown', onGesture, true);
+  // AUD-R4 Chromium grants user activation on pointerup / touchend / click / keydown, not on pointerdown:
+  // listen to all of them so the FIRST touch starts music (unlock is idempotent).
+  for (const type of GESTURES) target?.addEventListener(type, onGesture, true);
   doc?.addEventListener('visibilitychange', onVis);
   return () => {
-    target?.removeEventListener('pointerdown', onGesture, true);
-    target?.removeEventListener('keydown', onGesture, true);
+    for (const type of GESTURES) target?.removeEventListener(type, onGesture, true);
     doc?.removeEventListener('visibilitychange', onVis);
   };
 }
 
 export function __resetAudioForTests(): void {
+  __resetAudioEngineForTests();
   audio = null;
   on = true;
 }
 
-// GDD-13 tiny synth and independent haptics, ported from prototype L238–264.
+// AUD-R2 synth envelopes feed an engine-owned voice gain connected to the SFX bus.
+export function startSynthVoice(name: SfxName, a: AudioContext, output: AudioNode, ended: () => void): AudioScheduledSourceNode[] {
+  let remaining = SFX_TONES[name].length;
+  return SFX_TONES[name].map(([freq, dur, type, vol, slideTo, delay]) => {
+    const t0 = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.onended = () => { g.disconnect(); if (--remaining === 0) ended(); };
+    o.connect(g); g.connect(output); o.start(t0); o.stop(t0 + dur + .02);
+    return o;
+  });
+}
+
+// AUD-R2 keep the shared legacy mute and haptics API for existing DOM and Phaser callers.
 export function createSynth(): Synth {
-  const tone = ([freq, dur, type, vol, slideTo, delay]: Tone): void => {
-    if (!on) return;
-    const a = ac(); if (!a) return;
-    try {
-      const t0 = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
-      o.type = type; o.frequency.setValueAtTime(freq, t0);
-      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
-      g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-      o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + .02);
-    } catch { /* Audio may become unavailable after unlock. */ }
-  };
   return {
-    unlock: () => { ac(); }, setOn: value => { on = value; },
-    play: name => { for (const t of SFX_TONES[name]) tone(t); },
+    unlock: () => { getAudioEngine().unlock(); }, setOn: value => { on = value; },
+    play: name => { if (on) getAudioEngine().play(name); },
     buzz: pattern => { try { navigator.vibrate?.(pattern); } catch { /* Haptics unavailable. */ } },
   };
 }

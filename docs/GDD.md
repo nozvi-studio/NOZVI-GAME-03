@@ -48,7 +48,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 | MEC-006 | Energy orbs, energy bar, 4 skills with energy cost and side effects | Clever escapes and farming at a cost | P1 | `docs/specs/mechanics/MEC-006-energy-skills.md` | Implemented (P1) |
 | MEC-007 | Skill loadout: pick 2 of the unlocked skills before a run | Strategy before the run; uncluttered phone controls | P1 | `docs/specs/mechanics/MEC-007-loadout.md` | Implemented (P1) |
 | MEC-008 | Checkpoints: milestone levels unlock a later start level for new runs, speed ramp, partial energy carry-over | No full reset after a death; makes energy farming meaningful | P1 | `docs/specs/mechanics/MEC-008-checkpoints.md` | Implemented (P1) |
-| MEC-009 | Run results & marble reward formula | Every run pays out | P4 | to write | Proposed |
+| MEC-009 | Run results & marble reward formula | Every run pays out | P4 | [`MEC-009-marble-payout.md`](specs/mechanics/MEC-009-marble-payout.md) | Approved |
 | MEC-010 | Marble machine (pachinko): pegs, bumpers, prize slots, PUSH, public odds, pity | Juicy reward moment; collection driver | P4 | to write | Proposed |
 | MEC-011 | Skins, coins, duplicates, shop, equip | Long-term goal; self-expression | P4 | `docs/specs/mechanics/MEC-011-skins.md` | Implemented (P4a; duplicates in P4b) |
 | MEC-005 | Wrap zones (edge segments the snake passes through) | Escape routes | — | — | Parked (not in the owner's 2026-11-03 design; see Parking lot) |

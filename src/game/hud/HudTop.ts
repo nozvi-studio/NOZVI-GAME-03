@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { t } from '../i18n';
 import { FONT_TITLE, FONT_UI, TOKENS, toInt } from '../uiTokens';
 import { d3 } from '../ui/layout';
 import { bindPress } from '../scenes/ui';
@@ -108,7 +109,8 @@ export class HudTop {
     this.capG = scene.add.graphics();
     this.barRim = scene.add.graphics();
     this.flashG = scene.add.graphics().setAlpha(0);
-    this.capLv = scene.add.text(0, 0, 'LV', { fontFamily: FONT_UI, fontSize: `${d3(L.capLabelFont)}px`, fontStyle: '900', color: d4run.bar.capMuted }).setOrigin(0.5);
+    // I18N-R2 The level cap is player text, even when abbreviated.
+    this.capLv = scene.add.text(0, 0, t('hud.levelAbbr'), { fontFamily: FONT_UI, fontSize: `${d3(L.capLabelFont)}px`, fontStyle: '900', color: d4run.bar.capMuted }).setOrigin(0.5);
     this.capNum = scene.add.text(0, 0, '', { fontFamily: FONT_TITLE, fontSize: `${d3(L.capFont)}px`, color: H.ink }).setOrigin(0.5).setName('level');
     this.capPip = scene.add.graphics();
     this.capStar = scene.add.image(0, 0, hudIconKey('star')).setDisplaySize(d3(STAR_PX), d3(STAR_PX));

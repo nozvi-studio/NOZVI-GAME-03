@@ -5,12 +5,12 @@ import { loadBalance } from '../support/balance';
 const rules = { skillIds: ['slowmo', 'tailSnip', 'shield', 'mangoRain'], maxLevel: 30, carryMax: 50, skins: loadBalance().skins };
 const from = (data: unknown, version = SAVE_VERSION) => load(memoryStore({ [SAVE_KEY]: JSON.stringify({ version, data }) }), rules);
 it('MEC-008-R12 v2 round trip writes the versioned envelope', () => {
-  const st = memoryStore(); const data = { ...defaultSave(), bestScore: 42, settings: { ...defaultSettings(), sound: false } };
+  const st = memoryStore(); const data = { ...defaultSave(), bestScore: 42, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } };
   expect(save(st, data)).toBe(true);
   expect(JSON.parse(st.dump()[SAVE_KEY]!)).toEqual({ version: SAVE_VERSION, data }); expect(load(st, rules)).toEqual(data);
 });
 it('MEC-008-R12 v1 save migrates to v2 keeping bestScore and sound', () => {
-  expect(from({ bestScore: 120, settings: { ...defaultSettings(), sound: false } }, 1)).toEqual({ ...defaultSave(), bestScore: 120, settings: { ...defaultSettings(), sound: false } });
+  expect(from({ bestScore: 120, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } }, 1)).toEqual({ ...defaultSave(), marbleUnlocked: true, bestScore: 120, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } });
 });
 it('MEC-008-R12 invalid carriedEnergy alone is reset to default without losing bestLevel', () => {
   const out = from({ ...defaultSave(), carriedEnergy: 'x', bestLevel: 14 });
@@ -37,9 +37,9 @@ it('MEC-008-R12 malformed envelopes and storage errors give defaults', () => {
   expect(load(broken, rules)).toEqual(defaultSave()); expect(save(broken, defaultSave())).toBe(false);
 });
 it('MEC-008-R12 validates each field independently and returns fresh defaults', () => {
-  expect(from({ bestScore: -1, settings: { ...defaultSettings(), sound: false }, fullClear: 'yes', bestLevel: 8 })).toEqual({ ...defaultSave(), settings: { ...defaultSettings(), sound: false }, bestLevel: 8 });
-  const a = defaultSave(); a.settings.sound = false; a.unlockedCheckpoints.push(4);
-  expect(defaultSave().settings.sound).toBe(true); expect(defaultSave().unlockedCheckpoints).toEqual([]);
+  expect(from({ bestScore: -1, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 }, fullClear: 'yes', bestLevel: 8 })).toEqual({ ...defaultSave(), settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 }, bestLevel: 8 });
+  const a = defaultSave(); a.settings.musicVolume = 0; a.settings.sfxVolume = 0; a.unlockedCheckpoints.push(4);
+  expect(defaultSave().settings).toMatchObject({ musicVolume: loadBalance().audio.defaults.music, sfxVolume: loadBalance().audio.defaults.sfx }); expect(defaultSave().unlockedCheckpoints).toEqual([]);
 });
 it('MEC-008-R12 save never overwrites a newer-version envelope', () => {
   const raw = JSON.stringify({ version: SAVE_VERSION + 1, data: { bestScore: 99 } });
@@ -81,9 +81,9 @@ it('MEC-011-R12 load repairs skin fields', () => {
 });
 
 describe('MEC-010 save v5', () => {
-  it('MEC-010-R14 a fresh save has marbles 0 and pity 0 and is version 5', () => {
+  it('MEC-010-R14 a fresh save has marbles 0 and pity 0 at the current version', () => {
     const d = defaultSave();
-    expect(d.marbles).toBe(0); expect(d.pity).toBe(0); expect(SAVE_VERSION).toBe(5);
+    expect(d.marbles).toBe(0); expect(d.pity).toBe(0); expect(SAVE_VERSION).toBe(6);
   });
   it('MEC-010-R14 a v4 envelope migrates with marbles 0, pity 0, keeps coins and skins, and leaves a .v4.bak', () => {
     const store = memoryStore();
@@ -102,4 +102,34 @@ describe('MEC-010 save v5', () => {
     store.set(SAVE_KEY, JSON.stringify({ version: 5, data: { ...defaultSave(), coins: 9, marbles: -3, pity: 'x' } }));
     expect(load(store, rules)).toMatchObject({ coins: 9, marbles: 0, pity: 0 });
   });
+});
+
+it('MEC-009-R5 fresh saves start locked at version 6', () => {
+  expect(SAVE_VERSION).toBe(6);
+  expect(load(memoryStore(), rules)).toMatchObject({ marbleUnlocked: false });
+});
+
+it.each([[0, 0, false], [12, 0, true], [0, 7, true]] as const)(
+  'MEC-009-R5 v5 migration bestScore %i marbles %i unlocks %s and keeps a one-time backup',
+  (bestScore, marbles, marbleUnlocked) => {
+    const data = { ...defaultSave(), bestScore, marbles, pity: 9, coins: 70, marbleUnlocked: undefined };
+    const raw = JSON.stringify({ version: 5, data });
+    const store = memoryStore({ [SAVE_KEY]: raw });
+    expect(load(store, rules)).toMatchObject({ bestScore, marbles, pity: 9, coins: 70, marbleUnlocked });
+    expect(store.get(`${SAVE_KEY}.v5.bak`)).toBe(raw);
+    store.set(SAVE_KEY, JSON.stringify({ version: 5, data: {} }));
+    load(store, rules);
+    expect(store.get(`${SAVE_KEY}.v5.bak`)).toBe(raw);
+  },
+);
+
+it('MEC-009-R5 current saves preserve a boolean unlock and repair malformed flags independently', () => {
+  for (const marbleUnlocked of [false, true]) {
+    const store = memoryStore();
+    save(store, { ...defaultSave(), marbleUnlocked });
+    expect(load(store, rules)).toMatchObject({ marbleUnlocked });
+  }
+  expect(from({ bestScore: 9, marbleUnlocked: 'true' })).toMatchObject({ bestScore: 9, marbleUnlocked: true });
+  expect(from({ bestScore: 0, marbles: 9, marbleUnlocked: 'true' })).toMatchObject({ marbles: 9, marbleUnlocked: true });
+  expect(from({ bestScore: 0, marbles: 0, marbleUnlocked: 1 })).toMatchObject({ marbleUnlocked: false });
 });

@@ -270,6 +270,24 @@
   position: relative;
 }
 
+/* MEC-009-R6 keep the count attached to the unlocked Marble entry. */
+.d4-home-marble-btn { position: relative; }
+.d4-home-marble-badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 22px;
+  padding: 2px 4px;
+  border: 2px solid var(--d4-card);
+  border-radius: var(--radius-pill);
+  background: var(--d4-sky-face);
+  color: var(--d4-card);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.d4-home-marble-badge[hidden] { display: none; }
+
 .d4-dot {
   position: absolute;
   top: 4px;
@@ -388,7 +406,7 @@
   transform: translateX(-50%);
 }
 
-/* Results Screen (D4-P4-R1 — warm canvas, zero nested boxes, mascot payoff) */
+/* Results Screen (D4-P4-R1 / RES-B one card) */
 .d4-results {
   padding: var(--sp-4) var(--sp-4) var(--sp-6);
   gap: var(--sp-3);
@@ -401,44 +419,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--sp-2);
   width: 100%;
-}
-
-.d4-results-stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-2);
-}
-
-.d4-results-hero-wrap {
-  width: 112px;
-}
-
-.d4-results-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 38px;
-  line-height: 1;
-  color: var(--d4-ink);
-  text-shadow: 0 3px 0 var(--d4-border-strong);
-}
-
-.d4-results-title.is-gold {
-  color: var(--d4-gold-lip);
-}
-
-.d4-results-title.is-win {
-  color: var(--d4-green-face);
-}
-
-.d4-results-score-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-1);
 }
 
 .d4-results-score {
@@ -449,88 +430,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.d4-results-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  width: 100%;
-  padding: var(--sp-3) 0;
-  border-top: 1px solid var(--d4-border);
-  border-bottom: 1px solid var(--d4-border);
-}
-
-.d4-results-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.d4-results-stat + .d4-results-stat {
-  border-left: 1px solid var(--d4-border);
-}
-
-.d4-results-stat-label {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  color: var(--d4-ink-muted);
-}
-
-.d4-results-stat-val {
-  font-size: 22px;
-  font-weight: 900;
-  color: var(--d4-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.d4-results-rows {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-2);
-  width: 100%;
-}
-
-.d4-results-tip {
-  margin: 0;
-  max-width: 300px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--d4-ink-muted);
-  line-height: 1.35;
-}
-
-.d4-results-progress {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-1);
-  width: 100%;
-}
-
-.d4-results-bar-row {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  width: 100%;
-}
-
-.d4-results-bar {
-  flex: 1;
-  height: 12px;
-  border-radius: var(--radius-pill);
-  background: var(--d4-surface);
-  border: 1.5px solid var(--d4-border);
-  overflow: hidden;
-}
-
-.d4-results-bar-fill {
-  height: 100%;
-  width: var(--fill, 0%);
-  background: var(--d4-gold-face);
-  border-radius: var(--radius-pill);
-  transition: width 360ms var(--ease-out-quart);
-}
+.d4-results-marble-icon { width: 18px; height: 18px; object-fit: contain; }
 
 .d4-results-footer {
   display: flex;
@@ -541,13 +441,9 @@
 
 .d4-results-sub-actions {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: var(--sp-2);
   width: 100%;
-}
-
-.d4-results-home-btn {
-  flex: 1;
 }
 
 /* Settings Screen (D4-P4-R2 — full + overlay sheet) */
@@ -570,13 +466,19 @@
   color: var(--d4-ink);
 }
 
+/* I18N-R9 Shrink the list into the available screen/sheet height and scroll its rows. */
 .d4-settings-card {
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   display: flex;
   flex-direction: column;
   padding: 0 var(--sp-4);
 }
 
 .d4-settings-row {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: var(--sp-3);
@@ -603,6 +505,7 @@
 .d4-badge.is-butter { background: var(--d4-gold-tint); color: var(--d4-gold-ink); }
 
 .d4-settings-copy {
+  min-width: 0;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -611,6 +514,8 @@
 }
 
 .d4-settings-row-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 15px;
   font-weight: 900;
   color: var(--d4-ink);
@@ -628,6 +533,28 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--d4-ink-muted);
+}
+
+/* I18N-R6 Keep the native language control within the narrow Settings card. */
+.d4-settings-language { flex-wrap: wrap; justify-content: space-between; }
+.d4-settings-language-hint {
+  flex: 1 1 100%;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--d4-ink-muted);
+}
+.d4-settings-language > label { flex: 1 1 90px; }
+.d4-settings-select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 150px;
+  min-height: var(--hit-min);
+  padding: 6px 8px;
+  border: 2px solid var(--d4-border);
+  border-radius: 10px;
+  background: var(--d4-surface);
+  color: var(--d4-ink);
+  font: inherit;
 }
 
 .d4-settings-sheet {
@@ -746,4 +673,9 @@
   flex-direction: column;
   align-items: flex-end;
   gap: var(--sp-1);
+}
+
+/* I18N-R8 Preserve inherited Lilita weight outside fallback locales. */
+:is(:lang(vi), :lang(ja), :lang(ko), :lang(zh-Hans)) .d4-results-title {
+  font-weight: var(--font-display-weight);
 }

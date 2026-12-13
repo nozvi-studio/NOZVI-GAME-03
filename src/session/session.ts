@@ -4,17 +4,18 @@ import type { Balance, CauseKey, Loadout, Sim, SimEvent, SimSnapshot, SkillId, T
 import {
   load, save as writeSave, validSettings, applyLevelReached, applyRunWon, carryEnergy, nextMilestone, sanitizeLoadout,
   loadLog, nextRun, appendRecord, flushLog, buySkin as buy, equipSkin as equip, addCoins, skinPrice, skinRarity,
-  rollShot, oddsTable, rarityOdds,
+  rollShot, oddsTable, rarityOdds, forcedShot, simulateOdds, DEFAULT_SKIN, defaultSettings,
 } from '../meta/index';
-import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinRarity, SkinState, MarbleState, OddsRow, ShotResult } from '../meta/index';
+import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinRarity, SkinState, MarbleState, OddsRow, ShotResult, ShotForce, OddsReport } from '../meta/index';
 
 export interface SessionDeps { balance: Balance; store: KeyValueStore; newSeed(): number; now(): number }
 export interface HomeModel {
+  marbleUnlocked: boolean; marbles: number;
   checkpoints: number[]; defaultStart: number; carriedEnergy: number;
   nextMilestone: { reach: number; requiresClear: boolean } | null; showLoadout: boolean;
 }
 export interface SkinsModel { coins: number; equipped: string; skins: { id: string; rarity: SkinRarity; price: number; owned: boolean }[] }
-export interface MarbleModel { marbles: number; coins: number; equipped: string; odds: OddsRow[]; rarityOdds: { common: number; rare: number }; pityLimit: number }
+export interface MarbleModel { marbleUnlocked: boolean; marbles: number; coins: number; equipped: string; odds: OddsRow[]; rarityOdds: { common: number; rare: number }; pityLimit: number }
 export type SessionShot = ShotResult & { seed: number };
 export interface LoadoutModel { unlocked: SkillId[]; slotCount: 1 | 2; selection: Loadout }
 export interface RunSummary {
@@ -23,6 +24,7 @@ export interface RunSummary {
   context?: TileKind;
   /** Mangos eaten this run, the biome reached, checkpoint starts unlocked during this run (ascending), and whether no best score was stored yet. */
   eaten: number; biome: number; newCheckpoints: number[]; firstRun: boolean;
+  marblesEarned: number; marblesTotal: number; // MEC-009-R4
 }
 export interface Session {
   homeModel(): HomeModel;
@@ -39,6 +41,14 @@ export interface Session {
   shoot(): SessionShot;
   /** MEC-010-R13 adds balance.marbleMachine.debugMarbles; the caller checks `?debug=1`. */
   debugAddMarbles(): void;
+  /** MM-R54 debug only: the next shoot() uses this force once, then it clears (null clears it now). */
+  debugForceNext(force: ShotForce | null): void;
+  /** MM-R54 debug only: n simulated rolls on a copy of the save with its own seeded RNG; saves nothing. */
+  debugOdds(n: number): OddsReport;
+  /** MM-R54 debug only: owned = default skin only, equipped = default; saves. */
+  debugResetSkins(): void;
+  /** MM-R54 debug only: pity back to 0; saves. */
+  debugClearPity(): void;
   startRun(startLevel: number, entry?: 'home' | 'results', debug?: boolean): void;
   lastStartLevel(): number | null;
   frame(ms: number): SimEvent[];
@@ -86,6 +96,10 @@ export function createSession(deps: SessionDeps): Session {
   let run: RunState | null = null;
   let lastStart: number | null = null;
   let lastDebug = false;
+  let forceNext: ShotForce | null = null;
+  // AUD-R12 remember each channel's last non-zero volume for M-key unmute in this session.
+  let lastMusic = data.settings.musicVolume || defaultSettings().musicVolume;
+  let lastSfx = data.settings.sfxVolume || defaultSettings().sfxVolume;
 
   const skinState = (): SkinState => ({ coins: data.coins, ownedSkins: data.ownedSkins, equippedSkin: data.equippedSkin });
   const marbleState = (): MarbleState => ({ ...skinState(), marbles: data.marbles, pity: data.pity });
@@ -110,18 +124,23 @@ export function createSession(deps: SessionDeps): Session {
     if (!run || run.over) return;
     const snap = run.sim.snapshot();
     const won = cause === 'clear';
-    if (won && !run.debug) persist(applyRunWon(data, b).data);
+    const endData = won && !run.debug ? applyRunWon(data, b).data : data;
     const carried = carryEnergy(snap.energy, b);
     const newBest = snap.score > data.bestScore;
     const firstRun = data.bestScore === 0;
-    persist({ ...data, carriedEnergy: carried, bestScore: Math.max(data.bestScore, snap.score) });
+    // MEC-009-R1/R2: death and clear pay; quit (including startRun abandonment) pays nothing.
+    const marblesEarned = cause === 'quit' ? 0 : snap.eatenInRun * b.marbleMachine.marblesPerMango;
+    // MEC-009-R3 payout and run-end progression share one save write.
+    persist({ ...endData, carriedEnergy: carried, bestScore: Math.max(data.bestScore, snap.score),
+      marbles: data.marbles + marblesEarned, marbleUnlocked: true }); // MEC-009-R5
     record({ type: 'run_end', level: snap.level, score: snap.score, cause, durationMs: snap.timeMs,
-      startLevel: snap.startLevel, levelsCleared: snap.levelsCleared, won, turns: run.turns,
+      startLevel: snap.startLevel, levelsCleared: snap.levelsCleared, won, turns: run.turns, marbles: marblesEarned, // MEC-009-R4
       ...(context === undefined ? {} : { context }) });
     flushLog(deps.store, log);
     run.over = true;
     run.summary = { won, cause, level: snap.level, startLevel: snap.startLevel, levelsCleared: snap.levelsCleared,
       score: snap.score, bestScore: data.bestScore, newBest, carriedEnergy: carried,
+      marblesEarned, marblesTotal: data.marbles, // persist() above reassigned data: this is the post-payout total
       eaten: snap.eatenInRun, biome: snap.biome, newCheckpoints: [...run.newCps].sort((x, y) => x - y), firstRun,
       ...(context === undefined ? {} : { context }) };
   };
@@ -158,6 +177,7 @@ export function createSession(deps: SessionDeps): Session {
         checkpoints,
         defaultStart: checkpoints.length > 0 ? Math.max(...checkpoints) : 1, // MEC-008-R4
         carriedEnergy: data.carriedEnergy,
+        marbleUnlocked: data.marbleUnlocked, marbles: data.marbles, // MEC-009-R5
         nextMilestone: nextMilestone(data, b),
         showLoadout: unlockedSkills(b, bestLevel()).length > 0, // MEC-007-R1
       };
@@ -180,15 +200,22 @@ export function createSession(deps: SessionDeps): Session {
       return r.ok;
     },
     debugAddCoins() { persist({ ...data, ...addCoins(skinState(), b.skins.debugGrant) }); }, // MEC-011-R10
-    marbleModel: () => ({ marbles: data.marbles, coins: data.coins, equipped: data.equippedSkin, odds: oddsTable(b.marbleMachine),
+    marbleModel: () => ({ marbleUnlocked: data.marbleUnlocked, marbles: data.marbles, coins: data.coins, equipped: data.equippedSkin, odds: oddsTable(b.marbleMachine),
       rarityOdds: rarityOdds(b.marbleMachine), pityLimit: b.marbleMachine.pityLimit }),
     shoot() { // MEC-010-R13 / MM-R13 the result is saved before the caller animates it
       const seed = deps.newSeed();
-      const r = rollShot(marbleState(), b.marbleMachine, b.skins, rngFrom(seedRng(seed)));
+      const rng = rngFrom(seedRng(seed));
+      const force = forceNext; // MM-R54 a debug force applies to one paid shot only
+      const r = force ? forcedShot(marbleState(), b.marbleMachine, b.skins, force, rng) : rollShot(marbleState(), b.marbleMachine, b.skins, rng);
+      if (r.ok) forceNext = null;
       if (r.ok) persist({ ...data, coins: r.state.coins, ownedSkins: r.state.ownedSkins, marbles: r.state.marbles, pity: r.state.pity });
       return { ...r, seed };
     },
     debugAddMarbles() { persist({ ...data, marbles: data.marbles + b.marbleMachine.debugMarbles }); }, // MEC-010-R13
+    debugForceNext(force) { forceNext = force; }, // MM-R54
+    debugOdds: n => simulateOdds(marbleState(), b.marbleMachine, b.skins, n, rngFrom(seedRng(deps.newSeed()))), // MM-R54 no persist
+    debugResetSkins() { persist({ ...data, ownedSkins: [DEFAULT_SKIN], equippedSkin: DEFAULT_SKIN }); }, // MM-R54
+    debugClearPity() { persist({ ...data, pity: 0 }); }, // MM-R54
     confirmLoadout(l) { persist({ ...data, lastLoadout: [l[0], l[1]] }); }, // MEC-007-R9
     startRun(startLevel, entry = 'home', debug = false) { // MEC-008-R5, MEC-007-R10, MEC-003-R21 debug start
       const dbg = debug || (entry === 'results' && lastDebug && startLevel === lastStart);
@@ -238,8 +265,14 @@ export function createSession(deps: SessionDeps): Session {
     quit() { endRun('quit'); }, // MEC-003-R20
     summary: () => run?.summary ?? null,
     save: () => data,
-    updateSettings(patch) { persist({ ...data, settings: validSettings({ ...data.settings, ...patch }) }); },
-    setSound(on) { persist({ ...data, settings: { ...data.settings, sound: on } }); },
+    updateSettings(patch) {
+      const settings = validSettings({ ...data.settings, ...patch });
+      if (settings.musicVolume > 0) lastMusic = settings.musicVolume;
+      if (settings.sfxVolume > 0) lastSfx = settings.sfxVolume;
+      persist({ ...data, settings });
+    },
+    // AUD-R12 compatibility for the M-key caller; sliders use updateSettings directly.
+    setSound(on) { session.updateSettings({ musicVolume: on ? lastMusic : 0, sfxVolume: on ? lastSfx : 0 }); },
     exportLog: () => JSON.stringify(log),
   };
   handlers.set(session, handle);

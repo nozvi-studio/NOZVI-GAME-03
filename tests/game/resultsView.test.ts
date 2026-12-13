@@ -3,7 +3,7 @@ import { resultsView } from '../../src/game/flow/resultsView';
 import { t } from '../../src/game/text';
 import type { RunSummary } from '../../src/session';
 const base: RunSummary = { won: false, cause: 'fence', level: 8, startLevel: 1, levelsCleared: 7, score: 44, bestScore: 61, newBest: false,
-  carriedEnergy: 0, eaten: 35, biome: 2, newCheckpoints: [], firstRun: false };
+  carriedEnergy: 0, eaten: 35, marblesEarned: 0, marblesTotal: 35, biome: 2, newCheckpoints: [], firstRun: false };
 const next = { reach: 10, requiresClear: false };
 
 it('P3b3-R11 normal state: cause line, score, plain best chip, stats, next-checkpoint progress', () => {
@@ -70,4 +70,19 @@ describe('D3-R18 results rows', () => {
     expect(resultsView(summary({ won: true }), null, 6).ribbon).toBe('results.youWin');
     expect(resultsView(summary({ won: false }), null, 6).ribbon).toBe('results.gameOver');
   });
+});
+
+
+it('MEC-009-R7 puts positive payout before checkpoint, energy and progress', () => {
+  const v = resultsView({ ...base, marblesEarned: 35, newCheckpoints: [5], carriedEnergy: 18 }, next, 6);
+  expect(v.rows).toEqual([
+    { kind: 'marbles', value: 35 }, { kind: 'checkpoint', level: 5 },
+    { kind: 'energy', value: 18 }, { kind: 'next', fill: 0.8, level: 10, requiresClear: false },
+  ]);
+});
+
+it('MEC-009-R7 drops a zero payout without losing the first-run tip', () => {
+  const v = resultsView({ ...base, firstRun: true }, next, 6);
+  expect(v.rows.map(r => r.kind)).toEqual(['next']);
+  expect(v.firstRunTip).toBeTruthy();
 });

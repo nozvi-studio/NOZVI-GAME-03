@@ -46,7 +46,8 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
   backBtn.innerHTML = mysticButtonIcon('back');
   const titleEl = el('h1', 'd4-loadout-title d4-mystic-title-wrap');
   const titleSr = el('span', 'd4-sr-only', { 'data-qa': 'loadout-title' });
-  titleEl.innerHTML = mysticPageTitleSvg('LOADOUT');
+  // I18N-R2 Visible SVG title and accessible slot descriptions use whole templates.
+  titleEl.innerHTML = mysticPageTitleSvg(t('skill.loadoutTitle'));
   titleEl.appendChild(titleSr);
   // ANIM-SNAKE-R11 compact idle snake hero slot in Loadout header right slot when snake skin is active.
   let hero: HeroStage | null = null;
@@ -93,7 +94,7 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
       const slotBtn = el('button', cls, {
         type: 'button',
         'data-qa': `loadout-slot-${s.index}`,
-        'aria-label': s.skill ? `${t(`loadout.slot${s.index + 1}`)}: ${t(`skill.${s.skill}.name`)}` : t(`loadout.slot${s.index + 1}`),
+        'aria-label': s.skill ? t('a11y.loadoutSlotSkill', { n: s.index + 1, skill: t(`skill.${s.skill}.name`) }) : t(`loadout.slot${s.index + 1}`),
       });
       const tag = el('span', 'd4-slot-tag');
       tag.textContent = t(`loadout.slot${s.index + 1}`).toUpperCase();
@@ -145,7 +146,7 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
 
       const pill = el('span', c.locked ? 'd4-skill-pill is-locked' : 'd4-skill-pill is-cost');
       if (c.locked) {
-        pill.textContent = `L${c.unlockLevel}`;
+        pill.textContent = t('hud.chipShort', { level: c.unlockLevel });
       } else {
         pill.innerHTML = `${icon('bolt', { size: 13 })}<span>${c.cost}</span>`;
       }

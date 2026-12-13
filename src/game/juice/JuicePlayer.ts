@@ -1,6 +1,7 @@
 // src/game/juice/JuicePlayer.ts - thin player: one mapJuice call per event, then plays the cue (P3a-R1..R9). No Phaser import.
 import type { Balance, BoardSize } from '../../core';
 import type { Synth } from '../audio/synth';
+import { getAudioEngine } from '../audio/engine';
 import { pickDeathLine } from './deathLine';
 import { dedupeBumps, deathTimeline, inputGrids, mapJuice } from './juiceMap';
 import type { BoardVisual, JuiceInput, Pt, ScreenVisual } from './types';
@@ -49,6 +50,8 @@ export class JuicePlayer {
     const screens: ScreenVisual[] = [];
     const grids = inputGrids(list, this.d.grid?.() ?? this.d.balance.board); // GRID-R3 old-grid events keep their grid
     for (const [i, ev] of list.entries()) {
+      // AUD-R8 death fades gameplay before the die cue, even when SFX are muted.
+      if (ev.type === 'died' && !this.dying && dying === null) getAudioEngine().died();
       const board = grids[i]!;
       const head = ev.type === 'runWon' ? this.d.headCell?.() ?? null : null; // only a win needs the head
       const cue = mapJuice(ev, { balance: this.d.balance, sound: s.sound, haptics: s.haptics, reduced, shieldSlot: this.shieldSlot, head, board });

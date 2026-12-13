@@ -1,7 +1,18 @@
 import { expect, it } from 'vitest';
 import { emptyLog, loadLog, nextRun, appendRecord, flushLog, memoryStore, LOG_KEY, deathCauseReport, abandonedRuns, recordError, ERROR_STACK_MAX } from '../../src/meta';
 import type { LogRecord, KeyValueStore } from '../../src/meta';
-const end = (runId: number, cause = 'rock'): LogRecord => ({ type: 'run_end', t: runId, runId, level: 3, score: 8, cause, durationMs: 100, startLevel: 1, levelsCleared: 2, won: cause === 'clear' });
+
+it('MEC-009-R4 run_end marbles survive reload and invalid payouts are rejected', () => {
+  const store = memoryStore();
+  const record = { ...end(1), marbles: 3 };
+  flushLog(store, appendRecord(emptyLog(), record, 500));
+  expect(loadLog(store).entries.at(-1)).toMatchObject({ type: 'run_end', marbles: 3 });
+  for (const marbles of [-1, 0.5, '3']) {
+    store.set(LOG_KEY, JSON.stringify({ ...emptyLog(), entries: [{ ...record, marbles }] }));
+    expect(loadLog(store).entries).toEqual([]);
+  }
+});
+const end = (runId: number, cause = 'rock'): Extract<LogRecord, { type: 'run_end' }> => ({ type: 'run_end', t: runId, runId, level: 3, score: 8, cause, durationMs: 100, startLevel: 1, levelsCleared: 2, won: cause === 'clear', marbles: 0 });
 it('MEC-003-R18 run log keeps the last 500 entries and cumulative deathCounts', () => {
   const before = emptyLog(); let log = before;
   for (let n = 1; n <= 501; n++) log = appendRecord(log, end(n), 500);
@@ -35,7 +46,7 @@ import { summarizeLog } from '../../src/meta';
 const sStart = (runId: number, t: number, entry: 'home' | 'results', startLevel = 1): LogRecord =>
   ({ type: 'run_start', t, runId, startLevel, startEnergy: 0, loadout: [null, null], entry });
 const sEnd = (runId: number, t: number, cause: string, level = 2): LogRecord =>
-  ({ type: 'run_end', t, runId, level, score: 3, cause, durationMs: 1000, startLevel: 1, levelsCleared: 1, won: cause === 'clear' });
+  ({ type: 'run_end', t, runId, level, score: 3, cause, durationMs: 1000, startLevel: 1, levelsCleared: 1, won: cause === 'clear', marbles: 0 });
 const logOf = (recs: LogRecord[]) => recs.reduce((l, r) => appendRecord(l, r, 500), emptyLog());
 describe('summarizeLog', () => {
   it('P1-PT summarizeLog counts runs, entry source, checkpoint starts, causes and skill runs', () => {
@@ -55,7 +66,7 @@ describe('summarizeLog', () => {
   });
   it('MEC-003-R19 loadLog keeps old run_end records without turns and rejects a non-numeric turns', () => {
     const store = memoryStore();
-    const old = end(1);
+    const { marbles: _marbles, ...old } = end(1);
     store.set(LOG_KEY, JSON.stringify({ version: 1, nextRunId: 3, entries: [old, { ...end(2), turns: 4 }], deathCounts: {} }));
     expect(loadLog(store).entries).toHaveLength(2);
     expect(summarizeLog(loadLog(store), 1000).causes).toEqual({ rock: 2 });
@@ -70,13 +81,13 @@ describe('summarizeLog', () => {
 
 it('MEC-003-R19 run_end keeps the death context and deathCounts stay per cause', () => {
   const next = appendRecord(emptyLog(), { type: 'run_end', runId: 1, t: 0, level: 13, score: 40, cause: 'self', context: 'ice',
-    durationMs: 90000, startLevel: 12, levelsCleared: 1, won: false }, 100);
+    durationMs: 90000, startLevel: 12, levelsCleared: 1, won: false, marbles: 0 }, 100);
   expect(next.entries.at(-1)).toMatchObject({ cause: 'self', context: 'ice' });
   expect(next.deathCounts).toEqual({ self: 1 });
 });
 
 const endCtx = (runId: number, cause: string, context?: 'ice' | 'mud'): LogRecord => ({ type: 'run_end', runId, t: runId * 1000, level: 20,
-  score: 10, cause, durationMs: 60000, startLevel: 16, levelsCleared: 1, won: cause === 'clear', ...(context ? { context } : {}) });
+  score: 10, cause, durationMs: 60000, startLevel: 16, levelsCleared: 1, won: cause === 'clear', marbles: 0, ...(context ? { context } : {}) });
 const startRun = (runId: number): LogRecord => ({ type: 'run_start', runId, t: runId * 1000 - 500, startLevel: 16, startEnergy: 0, loadout: [null, null], entry: 'home' });
 
 it('P2-EXIT no death cause > 40%: shares count deaths only and split family vs player causes', () => {

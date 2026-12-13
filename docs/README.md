@@ -21,7 +21,10 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | LAB-RIGS | `docs/superpowers/specs/2026-12-03-lab-rigs-port-design.md` | Port of the animation-lab pickup (mango/golden/orb), ice, mud and coconut rigs over a generic batched `BoardRigLayer` (RIG-BOARD-R1..R12, ANIM-PICKUP-R1..R6, ANIM-TILE-R1..R7; ANIM-COCO deferred to S4 pending owner Q2); device gate per slice; owner: ripeness arc dropped on rig path, coconut with S4 | Approved |
 | LAB-RIGS-S1-PLAN | `docs/superpowers/plans/2026-12-03-lab-rigs-slice1-pickups.md` | Slice 1 plan: Redmi tile probe (throwaway), batch passes/skip, balance keys, board rig + pickup pose models, BoardRigLayer, renderer skips, scene wiring, verification gate (9 tasks) | Draft |
 | MARBLE-MACHINE | `docs/superpowers/specs/2026-12-10-marble-machine-design.md` | Marble machine screen (MEC-010; MM-R1..R30): simplified layout, outcome-first `rollShot`, simulate-then-replay animation, spring + in-arch lane launch, all-DOM screen, slices S1..S4; art in `docs/design/marble-machine/v1/` | Draft (owner review) |
+| RESULTS-B | `docs/superpowers/specs/2026-12-13-results-minimal-design.md`, mockup `docs/design/mockups/d4/results-minimal.html` (direction B) | Minimal Results screen: reason line, one score card with LEVEL / MARBLES / NEXT chips, PLAY AGAIN, Machine + Home (+ Skills orb), checkpoint / energy as a toast (RES-B-R1..R9) | Approved |
+| MARBLE-REVEAL-V2 | `docs/superpowers/specs/2026-12-13-marble-reveal-v2-design.md`, prototype `docs/design/marble-machine/v2/reveal-proto.html` | Mystery landing beat, no-card skin reveal + mascot celebrate, duplicate -> coin arc, Rare gold egg, layer order, Reduce Motion (MM-R62..R68) | Approved |
 | MARBLE-S1-PLAN | `docs/superpowers/plans/2026-12-10-marble-s1-roll-logic.md` | Marble machine S1 plan: `marbleMachine` balance block, pure `rollShot` (odds, pity, Mystery skin / duplicate coins), save v5 (marbles, pity), session `marbleModel`/`shoot`/`debugAddMarbles` (5 tasks) | Draft |
+| I18N-CATALOGUES | `docs/i18n/README.md` | Locale review status, glossary summaries and language contribution steps (I18N-R1/R4/R10/R11) | AI provisional |
 | STATUS | `docs/STATUS.md` | Current state, next steps, blockers | — |
 | CODEMAP | `docs/CODEMAP.md` | Where code lives, module boundaries, entry points | — |
 | DEC | `docs/DECISIONS.md` | Technical/design trade-offs (ADR-lite) | — |
@@ -67,6 +70,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | MEC-006 | `docs/specs/mechanics/MEC-006-energy-skills.md` | Energy orbs, energy bar, 4 skills | Approved |
 | MEC-007 | `docs/specs/mechanics/MEC-007-loadout.md` | Skill loadout | Approved |
 | MEC-008 | `docs/specs/mechanics/MEC-008-checkpoints.md` | Checkpoints, energy carry-over, save v2 | Approved |
+| MEC-009 | `docs/specs/mechanics/MEC-009-marble-payout.md` | Marble payout per run end, save v6 unlock flag, Home marble entry + badge, Results marbles row + Marble machine button (P4b S5) | Approved |
 | MEC-011 | `docs/specs/mechanics/MEC-011-skins.md` | Skins, coins, shop, equip, Characters screen, Rare effects (P4a) | Implemented |
 | MEC-012 | `docs/specs/mechanics/MEC-012-ground-tiles.md` | Mud and ice ground tiles | Approved |
 | MEC-013 | `docs/specs/mechanics/MEC-013-rolling-coconuts.md` | Rolling coconuts on telegraphed lanes | Approved |

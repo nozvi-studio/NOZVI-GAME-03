@@ -4,6 +4,7 @@ import { canAffordUnowned, homeView } from '../../src/game/flow/homeModel';
 import type { HomeModel, SkinsModel } from '../../src/session';
 
 const base: HomeModel = {
+  marbleUnlocked: false, marbles: 0,
   checkpoints: [],
   defaultStart: 1,
   carriedEnergy: 0,

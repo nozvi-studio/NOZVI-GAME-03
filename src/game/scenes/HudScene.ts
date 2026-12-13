@@ -1,3 +1,4 @@
+import { getAudioEngine } from '../audio/engine';
 import Phaser from 'phaser';
 import { nextKeyLevel } from '../../core';
 import type { Balance, SimEvent, SimSnapshot } from '../../core';
@@ -93,7 +94,7 @@ export class HudScene extends Phaser.Scene {
     this.juice = new JuicePlayer({ // P3a-R1..R9: sounds, haptics (through the gated buzz), board / screen visuals and the death sequence
       balance: this.balance, synth: { play: n => this.synth.play(n), buzz: p => this.buzz(p) }, board: this.gameScene,
       screen: new ScreenFx(this, hud, id => colorOf(id, currentPalette()), this.balance.juice.perf, this.balance.juice.skill.iconRingScale),
-      settings: () => this.session.save().settings, reduced: reduceMotion,
+      settings: () => { const s = this.session.save().settings; return { sound: s.sfxVolume > 0, haptics: s.haptics }; }, reduced: reduceMotion,
       headCell: () => { const s = this.gameScene.snapshot(); const h = s?.snake[0]; return h ? { x: h.x, y: h.y } : null; }, // MOT-3-R8
       seed: () => { const s = this.gameScene.snapshot(); return s ? deathSeed(s.score, s.level, s.timeMs) : 0; },
       deathHoldMs: () => this.gameScene.hazardDeathHoldMs(), // ANIM-HAZ-RIG-R8
@@ -102,7 +103,7 @@ export class HudScene extends Phaser.Scene {
     this.count = new CountdownOverlay(this);
     this.pause = new PauseOverlay(this, {
       onResume: () => { this.applySettings(); this.gameScene.apply(flowResume(this.gameScene.flow, this.balance)); },
-      onSettings: () => this.scene.launch('Settings', { overlay: true }),
+      onSettings: () => this.scene.launch('Settings', { overlay: true }), // AUD-R5 keep the gameplay track paused.
       onQuit: () => { this.session.quit(); this.toResults(0); }, // MEC-003-R20, MEC-008-R6
     });
     this.applySettings();
@@ -110,7 +111,10 @@ export class HudScene extends Phaser.Scene {
     const derived = (i: JuiceInput): void => this.juice.handleBatch([i]);
     const toggle = (): void => this.toggleSound(), pause = (): void => this.gameScene.apply(flowPause(this.gameScene.flow));
     const hidden = (): void => { if (document.hidden) { pause(); this.session.hidden(); } };
-    const reread = (): void => { this.applySettings(); this.refresh(); }; // handoff 3: settings changed in the overlay
+    const reread = (): void => {
+      // AUD-R5 AUD-R6 Settings is part of pause; volume updates preserve the track and playback position.
+      this.applySettings(); this.refresh();
+    }; // handoff 3: settings changed in the overlay
     const keys = this.input.keyboard;
     const onKey = (e: KeyboardEvent): void => { // MEC-007-R14/R15; the Settings overlay or DOM modal owns the keyboard while open (D4-P4-R5)
       if (this.scene.isActive('Settings') || this.bridge?.overlays.isModalOpen()) return;
@@ -137,7 +141,10 @@ export class HudScene extends Phaser.Scene {
   /** Settings that can change while paused (Settings overlay, P3b-3): sound, haptics and D-pad. Read on create, Resume and settings-closed. */
   private applySettings(): void {
     const s = this.session.save().settings;
-    this.bottom.setTouch(this.touch, reduceMotion()); this.synth.setOn(s.sound); this.haptics = s.haptics; this.pad.setVisible(s.dpad);
+    this.bottom.setTouch(this.touch, reduceMotion()); this.synth.setOn(true);
+    // AUD-R12 refresh saved volumes on create, resume and Settings close.
+    getAudioEngine().setVolumes(s.musicVolume, s.sfxVolume);
+    this.haptics = s.haptics; this.pad.setVisible(s.dpad);
     if (s.dpad !== this.dpadOn) { // D3-R9 R4: re-place the views, nothing is recreated
       this.dpadOn = s.dpad; const l = d3HudLayout(d3Height(), s.dpad);
       this.row.place(l); this.bottom.place(l); this.top.place(l);
@@ -267,11 +274,15 @@ export class HudScene extends Phaser.Scene {
     switch (effect.type) {
       case 'newRun': this.overTimer?.remove(); this.goTimer?.remove(); this.bar = IDLE_BAR; this.synth.unlock(); this.showRunStart(); break; // MEC-003 §8
       case 'hideOverlay':
+        // AUD-R6 resume with the countdown, including keyboard and DOM Resume paths.
+        getAudioEngine().resume();
         this.goTimer?.remove();
         if (this.bridge) { this.bridge.overlays.hidePause(); this.bridge.overlays.countdown(null, null); }
         else { this.pause.hide(); this.count.hide(); }
         break;
       case 'showPaused':
+        // AUD-R6 the pause overlay fades music out without changing its gameplay track.
+        getAudioEngine().pause();
         this.goTimer?.remove();
         if (this.bridge) this.bridge.overlays.countdown(null, null);
         else this.count.hide();
@@ -306,7 +317,10 @@ export class HudScene extends Phaser.Scene {
     if (this.bridge) {
       this.bridge.overlays.showPause(v, {
         onResume: () => { this.applySettings(); this.gameScene.apply(flowResume(this.gameScene.flow, this.balance)); },
-        onSettings: () => this.bridge?.openSettingsOverlay(() => { this.applySettings(); this.refresh(); this.showPause(); }),
+        onSettings: () => {
+          // AUD-R5 keep gameplay paused through the Settings overlay and its close callback.
+          this.bridge?.openSettingsOverlay(() => { this.applySettings(); this.refresh(); this.showPause(); });
+        },
         onQuit: () => { this.bridge?.overlays.hideAll(); this.session.quit(); this.toResults(0); }, // MEC-003-R20, MEC-008-R6
       });
     } else {
@@ -323,7 +337,8 @@ export class HudScene extends Phaser.Scene {
       case 'shrunk': this.shrunkTo = e.from > e.to ? e.to : null; break; // MEC-001-R4 chip only when the snake shrank
       case 'levelUp': this.onLevelUp(e, batch); break;
       case 'terrainChanged': // MEC-019-R9, FT-8: name only when the template changes
-        if (e.newTemplate) this.sayMsg(terrainMsg(e.name, t));
+        // I18N-R2 Terrain events carry stable ids; only the view maps them to player text.
+        if (e.newTemplate) this.sayMsg(terrainMsg(t(`biome.terrain.${e.templateId}`), t));
         break;
       case 'hazardIncoming':
         if (e.family === 'fence' || e.family === 'maze' || e.family === 'terrain') this.sayMsg(incomingMsg(e.family, t));
@@ -391,8 +406,9 @@ export class HudScene extends Phaser.Scene {
     this.overTimer = this.time.delayedCall(delayMs, () => { goTo(this, 'Results', undefined, 'quit', { before: () => this.scene.stop('Game') }); }); // MOT-2-R12 delay unchanged
   }
   private toggleSound(): void { // M key (the HUD sound button moved to Settings, P3b-3)
-    const on = !this.session.save().settings.sound;
-    this.session.setSound(on); this.synth.setOn(on); if (on) this.synth.play('eat');
+    const s = this.session.save().settings;
+    const on = s.musicVolume === 0 && s.sfxVolume === 0;
+    this.session.setSound(on); this.applySettings(); if (on) this.synth.play('eat');
   }
 
   update(time: number): void {

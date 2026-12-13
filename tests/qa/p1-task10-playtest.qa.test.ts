@@ -30,6 +30,7 @@ const endRec = (
   startLevel = 1,
 ): LogRecord => ({
   type: 'run_end',
+  marbles: 0,
   t,
   runId,
   level,

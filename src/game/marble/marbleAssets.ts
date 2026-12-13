@@ -1,14 +1,16 @@
 // MM-R30 marble art published under public/marble (copied from docs/design/marble-machine/v1, owner decisions D1/D2).
 export const MARBLE_ASSETS = {
   frame: 'frame.png', backdrop: 'backdrop.png', push: 'push.png', pushPressed: 'push-pressed.png',
-  peg: 'peg.png', pegLit: 'peg-lit.png',
+  peg: 'peg.png', pegLit: 'peg-lit.png', rail: 'rail.png',
   bumperMango: 'bumper-mango.png', bumperMangoHit: 'bumper-mango-hit.png',
   bumperCoconut: 'bumper-coconut.png', bumperCoconutHit: 'bumper-coconut-hit.png',
-  capsule: 'capsule.png', marble: 'marble.png',
+  capsule: 'capsule.png', marble: 'marble.png', star: 'star.png',
   plungerKnob: 'plunger-knob.png', plungerSpring: 'plunger-spring.png', plungerSpringCompressed: 'plunger-spring-compressed.png',
   coinBurst1: 'coin-burst-1.png', coinBurst2: 'coin-burst-2.png', coinBurst3: 'coin-burst-3.png',
-  capsuleClosed: 'capsule-closed.png', capsuleOpen: 'capsule-open.png',
+  eggWhole: 'egg-whole.png', eggCrack1: 'egg-crack1.png', eggCrack2: 'egg-crack2.png', eggCrack3: 'egg-crack3.png', boom: 'boom.png', twinkle1: 'twinkle-1.png', twinkle2: 'twinkle-2.png', eggTop: 'egg-top.png', eggBottom: 'egg-bottom.png', halo: 'halo.png',
   spark1: 'spark-1.png', spark2: 'spark-2.png', spark3: 'spark-3.png', spark4: 'spark-4.png', sparkle: 'sparkle.png',
+  raysGold: 'rays-gold.png', raysBlue: 'rays-blue.png', raysPurple: 'rays-purple.png', shockwave: 'shockwave.png', ribbonRare: 'ribbon-rare.png', starParticle: 'star-particle.png', // MM-R58..R61 egg wow VFX
+  chip1: 'chip-1.png', chip2: 'chip-2.png', chip3: 'chip-3.png', chip4: 'chip-4.png', confetti1: 'confetti-1.png', confetti2: 'confetti-2.png', confetti3: 'confetti-3.png', confetti4: 'confetti-4.png',
 } as const;
 
 export const marbleAsset = (name: keyof typeof MARBLE_ASSETS): string =>

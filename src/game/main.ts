@@ -28,8 +28,29 @@ import { TOKENS } from './uiTokens';
 import { initViewport, setBandLock } from './viewport';
 import { isDebug } from './flow/debugFlag';
 import json from '../../config/balance.json';
-import { recordError } from '../meta';
+import { parseBalance } from '../core';
+import { load, save, recordError } from '../meta';
 import { localStore } from './platform/localStore';
+import { activeLocale, setLocale } from './i18n';
+import { detectLocale, resolveLocale } from './i18n/detect';
+
+const localeBalance = parseBalance(json);
+const localeSaveRules = { skillIds: localeBalance.loadout.order, maxLevel: localeBalance.level.maxLevel,
+  carryMax: localeBalance.checkpoints.carryMax, skins: localeBalance.skins };
+
+// I18N-R5 I18N-R6 Resolve before Phaser starts loading so the first screen uses the saved/device locale.
+const applySavedLocale = (): void => {
+  const store = localStore();
+  const data = load(store, localeSaveRules);
+  // I18N-R5 Persist the detected device locale once; debug overrides never enter the save.
+  if (data.settings.language === null) {
+    data.settings.language = detectLocale(navigator.languages, navigator.language);
+    save(store, data);
+  }
+  setLocale(resolveLocale(data.settings.language, navigator.languages, navigator.language, window.location.search), window.location.search);
+  document.documentElement.lang = activeLocale;
+};
+applySavedLocale();
 
 // MEC-003-R22 crash capture: any uncaught error or rejection lands in the run log (exported from Home in debug).
 const logError = (message: string, stack: string): void => { recordError(localStore(), message, stack, Date.now(), json.log.maxEntries); };
@@ -38,6 +59,7 @@ window.addEventListener('unhandledrejection', e => { const r = e.reason as Error
 
 // GDD-13 portrait game bootstrap with a parallel HUD above the board.
 initViewport();
+// AUD-R5 AUD-R7 capture the first gesture for music and track visibility across every screen.
 installAudioUnlock();
 const { RigbyPlugin } = rigbyPhaser(Phaser);
 new Phaser.Game({
@@ -57,6 +79,10 @@ new Phaser.Game({
   // MEC-003-R21 ?debug=1 only: QA handle for headless drivers (tools/qa/shot.mjs `eval:`), e.g. __game.registry.get('session').debugSkipTo(8).
   callbacks: {
     postBoot: game => {
+      // I18N-R6 Apply deferred run-overlay choices before Home/Results create, including quick retry.
+      for (const key of ['Home', 'Results']) {
+        game.scene.getScene(key).events.on(Phaser.Scenes.Events.START, applySavedLocale);
+      }
       if (isDebug(window.location.search)) (window as unknown as { __game?: Phaser.Game }).__game = game;
       const root = document.getElementById('ui-root');
       if (!root) return;

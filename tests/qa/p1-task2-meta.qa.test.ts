@@ -72,7 +72,8 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     const def = defaultSave();
     expect(def).toEqual({
       bestScore: 0,
-      settings: { ...defaultSettings(), sound: true },
+      marbleUnlocked: false,
+      settings: { ...defaultSettings() },
       bestLevel: 0,
       fullClear: false,
       unlockedCheckpoints: [],
@@ -82,11 +83,12 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
   });
 
   it('QA-P1T2-02 MEC-008-R12 MIGRATIONS[1] maps valid v1 save object to v2 preserving bestScore & sound', () => {
-    const v1Data = { bestScore: 120, settings: { ...defaultSettings(), sound: false } };
+    const v1Data = { bestScore: 120, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } };
     const migrated = MIGRATIONS[1](v1Data);
     expect(migrated).toEqual({
       bestScore: 120,
-      settings: { ...defaultSettings(), sound: false },
+      marbleUnlocked: false,
+      settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 0,
       fullClear: false,
       unlockedCheckpoints: [],
@@ -106,13 +108,14 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     const store = memoryStore({
       [SAVE_KEY]: JSON.stringify({
         version: 1,
-        data: { bestScore: 250, settings: { ...defaultSettings(), sound: false } },
+        data: { bestScore: 250, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } },
       }),
     });
     const loaded = load(store, SAVE_RULES);
     expect(loaded).toEqual({
       bestScore: 250,
-      settings: { ...defaultSettings(), sound: false },
+      marbleUnlocked: true,
+      settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 0,
       fullClear: false,
       unlockedCheckpoints: [],
@@ -247,8 +250,9 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
   it('QA-P1T2-12 MEC-008-R12 save writes envelope with version 2 and returns false on store.set throwing', () => {
     const store = memoryStore();
     const saveState: SaveDataV2 = {
+      marbleUnlocked: true,
       bestScore: 99,
-      settings: { ...defaultSettings(), sound: false },
+      settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 15,
       fullClear: false,
       unlockedCheckpoints: [4, 6],
@@ -575,6 +579,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     let log = emptyLog();
 
     const deathRec1: LogRecord = {
+      marbles: 0,
       type: 'run_end',
       t: 100,
       runId: 1,
@@ -595,6 +600,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
 
     // Death by unknown cause (e.g. 'meteor') increments its own counter
     const unknownCauseRec: LogRecord = {
+      marbles: 0,
       type: 'run_end',
       t: 200,
       runId: 3,
@@ -616,6 +622,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
 
     // Clear (run won)
     const clearRec: LogRecord = {
+      marbles: 0,
       type: 'run_end',
       t: 100,
       runId: 1,
@@ -632,6 +639,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
 
     // Quit (abandoned run)
     const quitRec: LogRecord = {
+      marbles: 0,
       type: 'run_end',
       t: 200,
       runId: 2,
@@ -655,6 +663,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     for (let i = 1; i <= 5; i++) {
       const rec: LogRecord = {
         type: 'run_end',
+        marbles: 0,
         t: i * 100,
         runId: i,
         level: i,

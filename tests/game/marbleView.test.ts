@@ -6,7 +6,7 @@ import type { MarbleModel } from '../../src/session';
 
 const model = (marbles: number): MarbleModel => {
   const cfg = loadBalance().marbleMachine;
-  return { marbles, coins: 0, equipped: 'snake', odds: oddsTable(cfg), rarityOdds: rarityOdds(cfg), pityLimit: cfg.pityLimit };
+  return { marbleUnlocked: true, marbles, coins: 0, equipped: 'snake', odds: oddsTable(cfg), rarityOdds: rarityOdds(cfg), pityLimit: cfg.pityLimit };
 };
 
 describe('MM-R4 push state', () => {

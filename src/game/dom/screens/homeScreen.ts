@@ -83,20 +83,27 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     });
     settingsBtn.innerHTML = mysticButtonIcon('settings');
     topRight.appendChild(charsBtn);
-    // MM-R30 expose the Marble machine only through the debug Home entry.
-    if (debug) {
+    // MEC-009-R6 unlock the Marble entry after a run; debug can preview it early.
+    if (m.marbleUnlocked || debug) {
       preloadMarbleAssets();
-      topRight.appendChild(roundIconBtn('star', 'home-marble', t('home.marble'), () => {
+      const marbleBtn = roundIconBtn('star', 'home-marble', t(m.marbles === 1 ? 'home.marbleAria.one' : 'home.marbleAria', { n: m.marbles }), () => {
         synth.play('uiTap');
         bridge.goMarble();
-      }));
+      });
+      marbleBtn.classList.add('d4-home-marble-btn');
+      const badge = el('span', 'd4-home-marble-badge', { 'data-qa': 'home-marble-badge', 'aria-hidden': 'true' });
+      badge.textContent = m.marbles > 99 ? '99+' : String(m.marbles);
+      badge.hidden = m.marbles === 0;
+      marbleBtn.appendChild(badge);
+      topRight.appendChild(marbleBtn);
     }
     topRight.appendChild(settingsBtn);
     top.appendChild(topRight);
 
     // Wordmark (chunky rounded-stroke SVG matching main-menu.png)
     const wordmark = el('div', 'd4-home-wordmark');
-    wordmark.innerHTML = mysticWordmarkSvg(t('logo.mango'), t('logo.snake'));
+    // I18N-R2 The brand wordmark stays English in every locale, including debug pseudo-localization.
+    wordmark.innerHTML = mysticWordmarkSvg('MANGO', 'SNAKE');
 
     // Hero Center (clean mascot portrait only — no bubble, no mango)
     const heroSection = el('section', 'd4-home-hero');
