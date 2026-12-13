@@ -1,5 +1,6 @@
 // tests/qa/task6-save.qa.test.ts — independent black-box QA tests for Task 6
 import { describe, expect, it } from 'vitest';
+import { SHIPPED_SKINS } from '../support/skins';
 import {
   defaultSave,
   load,
@@ -68,7 +69,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const rules: SaveRules = {
       skillIds: ['slowmo', 'tailSnip', 'shield', 'mangoRain'],
       maxLevel: 30,
-      carryMax: 50, skins: { order: ['snake', 'ginger', 'pup', 'tuxedo', 'capy'], rare: ['capy'], prices: { common: 300, rare: 800 } },
+      carryMax: 50, skins: SHIPPED_SKINS,
     };
     const data: SaveDataV2 = {
       bestScore: 42,
@@ -213,7 +214,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const rules: SaveRules = {
       skillIds: ['slowmo', 'tailSnip', 'shield', 'mangoRain'],
       maxLevel: 30,
-      carryMax: 50, skins: { order: ['snake', 'ginger', 'pup', 'tuxedo', 'capy'], rare: ['capy'], prices: { common: 300, rare: 800 } },
+      carryMax: 50, skins: SHIPPED_SKINS,
     };
     // Invalid bestScore resets to default 0 while valid settings are preserved
     const invalidScores = ['100', -5, 12.34, NaN, undefined];

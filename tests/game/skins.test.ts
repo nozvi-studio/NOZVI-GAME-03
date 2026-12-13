@@ -23,7 +23,7 @@ const CAPY_HASH: Record<string, string> = {
 describe('ART-003 skins', () => {
   afterEach(() => setActiveSkin('snake'));
   it('ART-003 MEC-011-R1 five skin ids in balance order; activeSkin defaults to snake and can be set', () => {
-    expect([...SKIN_IDS]).toEqual(parseBalance(json).skins.order);
+    expect([...SKIN_IDS]).toEqual(parseBalance(json).skins.list.map(p => p.id));
     expect(activeSkin()).toBe('snake');
     setActiveSkin('capy'); expect(activeSkin()).toBe('capy');
     setActiveSkin('dragon'); expect(activeSkin()).toBe('snake');

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseSkinList, skinTierProblems, type SkinProfile } from '../../src/core/skinProfiles';
+import { loadBalance } from '../support/balance';
 import { COMMON_FIXTURE, EPIC_FIXTURE, RARE_FIXTURE } from '../support/skins';
 
 const one = (patch: Record<string, unknown>, base: Record<string, unknown> = COMMON_FIXTURE) => () =>
@@ -74,5 +75,33 @@ describe('SKA-R16 tier rules', () => {
   it('SKA-R16 parseSkinList rejects a profile that breaks its tier rules', () => {
     expect(() => parseSkinList([{ ...COMMON_FIXTURE, fidgets: 1 }], 'skins.list'))
       .toThrow('balance: skins.list[0] (duck, SKA-R16) fidgets must be 0 for tier common');
+  });
+});
+
+describe('SKA-R15 SKA-R18 skins.list in the balance', () => {
+  it('SKA-R15 parseBalance reads skins.list: the five shipped skins in shop order with their tiers', () => {
+    const list = loadBalance().skins.list;
+    expect(list.map(p => [p.id, p.tier, p.rig, p.marking, p.fidgets])).toEqual([
+      ['snake', 'common', true, 'none', 0], ['ginger', 'common', true, 'tabby', 0], ['pup', 'common', true, 'spots', 0],
+      ['tuxedo', 'common', true, 'none', 0], ['capy', 'rare', true, 'spineDots', 1],
+    ]);
+    expect(list.find(p => p.id === 'capy')!.fx).toEqual({ eat: 'star4', trail: 'leaf' });
+  });
+  it('SKA-R15 parseBalance rejects a bad profile, a duplicate id and a price field in skins.list', () => {
+    expect(() => loadBalance(j => { j.skins.list[1].tier = 'legendary'; })).toThrow(/skins\.list\[1\]\.tier/);
+    expect(() => loadBalance(j => { j.skins.list.push({ ...j.skins.list[1] }); })).toThrow(/duplicate skin id "ginger"/);
+    expect(() => loadBalance(j => { j.skins.list[1].price = 300; })).toThrow(/price comes from the tier/);
+    expect(() => loadBalance(j => { j.skins.list[4].fidgets = 0; })).toThrow(/capy, SKA-R16/);
+  });
+  it('SKA-R15 ui.snakeRig.skins overrides only listed skins with rig: true', () => {
+    expect(() => loadBalance(j => { j.ui.snakeRig.skins.dragon = {}; })).toThrow(/ui\.snakeRig\.skins\.dragon must be a skin in skins\.list with rig: true/);
+    expect(() => loadBalance(j => { delete j.ui.snakeRig.skins.pup; })).not.toThrow();
+  });
+  it('SKA-R18 skins.prices has epic 2000; marble rarity weights and duplicate coins stay common and rare only', () => {
+    const b = loadBalance();
+    expect(b.skins.prices).toEqual({ common: 300, rare: 800, epic: 2000 });
+    expect(Object.keys(b.marbleMachine.rarityWeights).sort()).toEqual(['common', 'rare']);
+    expect(Object.keys(b.marbleMachine.duplicateCoins).sort()).toEqual(['common', 'rare']);
+    expect(() => loadBalance(j => { delete j.skins.prices.epic; })).toThrow(/skins\.prices\.epic/);
   });
 });

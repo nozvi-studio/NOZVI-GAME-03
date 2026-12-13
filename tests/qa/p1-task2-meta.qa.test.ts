@@ -1,5 +1,6 @@
 // tests/qa/p1-task2-meta.qa.test.ts — independent black-box QA tests for P1 Task 2 meta modules
 import { describe, expect, it } from 'vitest';
+import { SHIPPED_SKINS } from '../support/skins';
 import {
   appendRecord,
   applyLevelReached,
@@ -60,7 +61,7 @@ const UNLOCK_TABLE: UnlockTable<SkillId> = {
 const SAVE_RULES: SaveRules = {
   skillIds: ['slowmo', 'tailSnip', 'shield', 'mangoRain'],
   maxLevel: 30,
-  carryMax: 50, skins: { order: ['snake', 'ginger', 'pup', 'tuxedo', 'capy'], rare: ['capy'], prices: { common: 300, rare: 800 } },
+  carryMax: 50, skins: SHIPPED_SKINS,
 };
 
 describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {

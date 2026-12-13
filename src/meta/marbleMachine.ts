@@ -1,5 +1,5 @@
 // MEC-010 marble machine outcome rules. Pure: no Phaser, no storage, no clock; the caller owns the RNG.
-import { DEFAULT_SKIN, skinRarity } from './skins';
+import { DEFAULT_SKIN, skinIds, skinRarity } from './skins';
 import type { SkinsConfig, SkinState } from './skins';
 
 export type MarbleSlotKind = 'coins' | 'mystery';
@@ -42,7 +42,7 @@ export function rollShot(state: MarbleState, cfg: MarbleMachineConfig, skins: Sk
 
 type MysteryMode = 'normal' | 'skin' | 'duplicate';
 const unownedOf = (state: MarbleState, skins: SkinsConfig, rarity: WonRarity | null): string[] =>
-  skins.order.filter(id => id !== DEFAULT_SKIN && (rarity === null || skinRarity(skins, id) === rarity) && !state.ownedSkins.includes(id));
+  skinIds(skins).filter(id => id !== DEFAULT_SKIN && (rarity === null || skinRarity(skins, id) === rarity) && !state.ownedSkins.includes(id));
 
 // MEC-010-R11 / MM-R54 the Mystery reward: roll rarity, then an unowned skin of it or duplicate coins; mode skin/duplicate is the debug force.
 function resolveMystery(state: MarbleState, marbles: number, slot: number, cfg: MarbleMachineConfig, skins: SkinsConfig, rng: ShotRng, mode: MysteryMode): ShotResult {

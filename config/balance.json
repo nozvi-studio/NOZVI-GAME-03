@@ -209,7 +209,17 @@
     "shield": { "cost": 50, "durationMs": 5000, "bonkPauseTicks": 3, "unlockLevel": 11, "invulnMs": 2000, "terrainBreach": { "w": 3, "len": 4 } },
     "mangoRain": { "cost": 80, "durationMs": 6000, "dropsMin": 6, "dropsMax": 10, "barCapFraction": 0.5, "mangoLifeMs": 8000, "mangoBlinkMs": 2000, "unlockLevel": 16 } },
   "loadout": { "slots": 2, "secondSlotLevel": 6, "order": ["slowmo","tailSnip","shield","mangoRain"] },
-  "skins": { "order": ["snake","ginger","pup","tuxedo","capy"], "rare": ["capy"], "prices": { "common": 300, "rare": 800 }, "debugGrant": 500 },
+  "skins": {
+    "list": [
+      { "id": "snake",  "tier": "common", "rig": true, "marking": "none",      "fx": {}, "sfx": {}, "fidgets": 0 },
+      { "id": "ginger", "tier": "common", "rig": true, "marking": "tabby",     "fx": {}, "sfx": {}, "fidgets": 0 },
+      { "id": "pup",    "tier": "common", "rig": true, "marking": "spots",     "fx": {}, "sfx": {}, "fidgets": 0 },
+      { "id": "tuxedo", "tier": "common", "rig": true, "marking": "none",      "fx": {}, "sfx": {}, "fidgets": 0 },
+      { "id": "capy",   "tier": "rare",   "rig": true, "marking": "spineDots", "fx": { "eat": "star4", "trail": "leaf" }, "sfx": {}, "fidgets": 1 }
+    ],
+    "prices": { "common": 300, "rare": 800, "epic": 2000 },
+    "debugGrant": 500
+  },
   "marbleMachine": {
     "slots": [
       { "kind": "coins", "amount": 10, "weight": 300 },

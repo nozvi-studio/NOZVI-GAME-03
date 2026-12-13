@@ -187,7 +187,7 @@ export function createSession(deps: SessionDeps): Session {
     },
     skinsModel() { // MEC-011-R5
       return { coins: data.coins, equipped: data.equippedSkin,
-        skins: b.skins.order.map(id => ({ id, rarity: skinRarity(b.skins, id), price: skinPrice(b.skins, id), owned: data.ownedSkins.includes(id) })) };
+        skins: b.skins.list.map(({ id }) => ({ id, rarity: skinRarity(b.skins, id), price: skinPrice(b.skins, id), owned: data.ownedSkins.includes(id) })) };
     },
     buySkin(id) { // MEC-011-R6, R13
       const r = buy(skinState(), id, b.skins);

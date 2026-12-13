@@ -1,6 +1,6 @@
 // MM-R4 / MM-R6 / MM-R3 marble screen view model. Pure: no Phaser, no DOM.
 import { rngFrom, seedRng } from '../../core';
-import { DEFAULT_SKIN, skinRarity, type MarbleSlotKind, type ShotReward, type SkinsConfig, type WonRarity } from '../../meta';
+import { DEFAULT_SKIN, skinIds, skinRarity, type MarbleSlotKind, type ShotReward, type SkinsConfig, type WonRarity } from '../../meta';
 import type { MarbleModel } from '../../session';
 
 export type PushState = 'idle' | 'pressed' | 'disabled';
@@ -39,7 +39,7 @@ export const marbleTransform = (x: number, y: number, radius: number): string =>
 const SHOWCASE_SALT = 0x9e3779b9;
 // MM-R41 the owned skin shown on a duplicate card: catalogue order, rolled rarity, never the default skin; null when none.
 export function duplicateShowcase(ownedSkins: readonly string[], rarity: WonRarity, skins: SkinsConfig, seed: number): string | null {
-  const pool = skins.order.filter(id => id !== DEFAULT_SKIN && skinRarity(skins, id) === rarity && ownedSkins.includes(id));
+  const pool = skinIds(skins).filter(id => id !== DEFAULT_SKIN && skinRarity(skins, id) === rarity && ownedSkins.includes(id));
   if (pool.length === 0) return null;
   return pool[rngFrom(seedRng((seed ^ SHOWCASE_SALT) >>> 0)).int(pool.length)] ?? null;
 }
