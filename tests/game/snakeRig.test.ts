@@ -144,8 +144,8 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     expect(webgl.loadCalls).toEqual([
       { kind: 'rigby', key: SNAKE_RIG_KEY, skeleton: 'rigs/snake/snake.json', atlas: 'rigs/snake/snake.atlas' },
       { kind: 'rigby', key: 'rig/ginger', skeleton: 'rigs/ginger/ginger.json', atlas: 'rigs/ginger/ginger.atlas' },
-      { kind: 'rigby', key: 'rig/tuxedo', skeleton: 'rigs/tuxedo/tuxedo.json', atlas: 'rigs/tuxedo/tuxedo.atlas' },
       { kind: 'rigby', key: 'rig/pup', skeleton: 'rigs/pup/pup.json', atlas: 'rigs/pup/pup.atlas' },
+      { kind: 'rigby', key: 'rig/tuxedo', skeleton: 'rigs/tuxedo/tuxedo.json', atlas: 'rigs/tuxedo/tuxedo.atlas' },
       { kind: 'rigby', key: 'rig/capy', skeleton: 'rigs/capy/capy.json', atlas: 'rigs/capy/capy.atlas' },
       { kind: 'image', key: SNAKE_MANGO_KEY },
       { kind: 'image', key: SNAKE_BURST_KEY },
@@ -177,8 +177,8 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     expect(rigbyCalls).toEqual([
       { key: 'rig/snake', skeleton: 'rigs/snake/snake.json', atlas: 'rigs/snake/snake.atlas' },
       { key: 'rig/ginger', skeleton: 'rigs/ginger/ginger.json', atlas: 'rigs/ginger/ginger.atlas' },
-      { key: 'rig/tuxedo', skeleton: 'rigs/tuxedo/tuxedo.json', atlas: 'rigs/tuxedo/tuxedo.atlas' },
       { key: 'rig/pup', skeleton: 'rigs/pup/pup.json', atlas: 'rigs/pup/pup.atlas' },
+      { key: 'rig/tuxedo', skeleton: 'rigs/tuxedo/tuxedo.json', atlas: 'rigs/tuxedo/tuxedo.atlas' },
       { key: 'rig/capy', skeleton: 'rigs/capy/capy.json', atlas: 'rigs/capy/capy.atlas' },
       // ANIM-HAZ-RIG-R1 board hazard rigs
       { key: 'rig/rock', skeleton: 'rigs/rock/rock.json', atlas: 'rigs/rock/rock.atlas' },
