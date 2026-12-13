@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadBalance } from '../support/balance';
-import { SKIN_BODY, SKIN_IDS } from '../../src/game/art/skins';
+import { SKIN_IDS, skinBody } from '../../src/game/art/skins';
 import {
   computeJellyBeads,
   createJellyBodyState,
@@ -30,7 +30,7 @@ describe('BODY-JELLY-R1..R8 pure jelly body model', () => {
 
   it('BODY-JELLY-R2 all 5 skins define distinct palettes, tip colours, and per-skin wag traits', () => {
     for (const id of SKIN_IDS) {
-      const spec = SKIN_BODY[id];
+      const spec = skinBody(id);
       expect(spec.body).toMatch(/^#[0-9A-Fa-f]{6}$/);
       expect(spec.bodyB).toMatch(/^#[0-9A-Fa-f]{6}$/);
       expect(spec.tip).toMatch(/^#[0-9A-Fa-f]{6}$/);
@@ -38,13 +38,13 @@ describe('BODY-JELLY-R1..R8 pure jelly body model', () => {
       expect(spec.wagFreq).toBeGreaterThan(0);
       expect(spec.wagAmpFrac).toBeGreaterThan(0);
     }
-    expect(SKIN_BODY.ginger.marking).toBe('tabby');
-    expect(SKIN_BODY.pup.marking).toBe('spots');
-    expect(SKIN_BODY.capy.marking).toBe('spineDots');
-    expect(SKIN_BODY.capy.rare).toBe(true);
-    expect(SKIN_BODY.tuxedo.tipBelly).toBe(false);
-    expect(SKIN_BODY.pup.wagFreq).toBeGreaterThan(SKIN_BODY.snake.wagFreq);
-    expect(SKIN_BODY.capy.wagFreq).toBeLessThan(SKIN_BODY.snake.wagFreq);
+    expect(skinBody('ginger').marking).toBe('tabby');
+    expect(skinBody('pup').marking).toBe('spots');
+    expect(skinBody('capy').marking).toBe('spineDots');
+    expect(skinBody('capy').rare).toBe(true);
+    expect(skinBody('tuxedo').tipBelly).toBe(false);
+    expect(skinBody('pup').wagFreq).toBeGreaterThan(skinBody('snake').wagFreq);
+    expect(skinBody('capy').wagFreq).toBeLessThan(skinBody('snake').wagFreq);
   });
 
   it('BODY-JELLY-R3 resamples spine into max(minBeads, round(len * beadsPerCell)) with quadratic tail taper', () => {

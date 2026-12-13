@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { addCoins, buySkin, defaultSkinState, equipSkin, sanitizeSkins, skinPrice, skinRarity } from '../../src/meta/skins';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import { SKIN_TIERS as CORE_SKIN_TIERS, type SkinTier as CoreSkinTier } from '../../src/core/skinProfiles';
+import { SKIN_TIERS, addCoins, buySkin, defaultSkinState, equipSkin, sanitizeSkins, skinPrice, skinRarity, type SkinTier } from '../../src/meta/skins';
 import { loadBalance } from '../support/balance';
+import { EPIC_FIXTURE } from '../support/skins';
 
 const cfg = loadBalance().skins;
 const st = (coins: number, owned: string[] = ['snake'], equipped = 'snake') => ({ coins, ownedSkins: owned, equippedSkin: equipped });
@@ -42,5 +44,15 @@ describe('MEC-011 skin rules', () => {
     expect(sanitizeSkins({}, cfg)).toEqual(defaultSkinState());
     expect(sanitizeSkins({ coins: Number.NaN, ownedSkins: ['ginger'], equippedSkin: 'tuxedo' }, cfg))
       .toEqual({ coins: 0, ownedSkins: ['snake', 'ginger'], equippedSkin: 'snake' });
+  });
+  it('SKA-R15 rarity and price come from the tier in skins.list (epic 2000)', () => {
+    const withKoi = loadBalance(j => { j.skins.list.push(EPIC_FIXTURE); }).skins;
+    expect(skinRarity(withKoi, 'koi')).toBe('epic'); expect(skinPrice(withKoi, 'koi')).toBe(2000);
+    expect(buySkin(st(1999), 'koi', withKoi)).toEqual({ ok: false, reason: 'coins' });
+    expect(buySkin(st(2000), 'koi', withKoi)).toEqual({ ok: true, state: { coins: 0, ownedSkins: ['snake', 'koi'], equippedSkin: 'koi' } });
+  });
+  it('SKA-R15 the meta tier list equals the core tier list (src/meta may not import src/core)', () => {
+    expect([...SKIN_TIERS]).toEqual([...CORE_SKIN_TIERS]);
+    expectTypeOf<SkinTier>().toEqualTypeOf<CoreSkinTier>();
   });
 });

@@ -3,6 +3,7 @@ import { forcedShot, oddsTable, rarityOdds, rollShot, simulateOdds } from '../..
 import type { MarbleState } from '../../src/meta/marbleMachine';
 import { rngFrom, seedRng } from '../../src/core/rng';
 import { loadBalance } from '../support/balance';
+import { EPIC_FIXTURE } from '../support/skins';
 
 const b = loadBalance(), cfg = b.marbleMachine, skins = b.skins;
 const st = (marbles = 10, pity = 0, owned: string[] = ['snake']): MarbleState =>
@@ -116,5 +117,31 @@ describe('MM-R54 forcedShot / simulateOdds', () => {
     const noMystery = { ...cfg, slots: cfg.slots.map(sl => sl.kind === 'mystery' ? { ...sl, weight: 0 } : sl), weightTotal: cfg.weightTotal - 50 };
     const rep = simulateOdds(st(0), noMystery, skins, 200, live(1));
     expect(rep.pityFired).toBeGreaterThan(0);
+  });
+});
+
+describe('SKA-R18 Epic skins are shop-only', () => {
+  const epicSkins = loadBalance(j => { j.skins.list.push(EPIC_FIXTURE); }).skins;
+  const allButEpic = ['snake', 'ginger', 'pup', 'tuxedo', 'capy'];
+  it('SKA-R18 a Mystery with every common and rare skin owned pays duplicate coins, never the Epic skin', () => {
+    const common = rollShot(st(10, cfg.pityLimit - 1, allButEpic), cfg, epicSkins, fixed(0));
+    expect(common).toMatchObject({ ok: true, reward: { kind: 'duplicate', rarity: 'common', amount: cfg.duplicateCoins.common } });
+    const rare = rollShot(st(10, cfg.pityLimit - 1, allButEpic), cfg, epicSkins, fixed(cfg.rarityWeights.common));
+    expect(rare).toMatchObject({ ok: true, reward: { kind: 'duplicate', rarity: 'rare', amount: cfg.duplicateCoins.rare } });
+  });
+  it('SKA-R18 the debug force "Mystery: new skin" never falls back to an Epic skin', () => {
+    const r = forcedShot(st(10, 0, allButEpic), cfg, epicSkins, { kind: 'mystery', outcome: 'skin' }, fixed(0, 0));
+    expect(r).toMatchObject({ ok: true, reward: { kind: 'duplicate' } });
+    expect(r.ok && r.state.ownedSkins).not.toContain('koi');
+  });
+  it('SKA-R18 2000 live rolls from a fresh save never award the Epic skin', () => {
+    let s = st(2000, 0, ['snake']); const rng = live(11);
+    for (let i = 0; i < 2000; i++) {
+      const r = rollShot(s, cfg, epicSkins, rng);
+      if (!r.ok) break;
+      if (r.reward.kind === 'skin') expect(r.reward.skinId).not.toBe('koi');
+      s = r.state;
+    }
+    expect(s.ownedSkins).not.toContain('koi');
   });
 });

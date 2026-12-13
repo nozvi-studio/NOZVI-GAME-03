@@ -10,6 +10,7 @@ import {
   isRiggedSkin,
   playSnakeRig,
   resolveSkinRigConfig,
+  rigEntryFor,
   rigWorldPoint,
   shouldUseSkinRig,
   shouldUseSnakeRig,
@@ -17,7 +18,7 @@ import {
   stepSnakeRig,
 } from '../../src/game/art/snakeRigModel';
 import { loadBalance } from '../support/balance';
-import type { SkinId } from '../../src/game/art/skins';
+import { SKIN_PROFILES, type SkinId } from '../../src/game/art/skins';
 
 const balance = loadBalance();
 const cfg = balance.ui.snakeRig;
@@ -181,8 +182,8 @@ describe('ANIM-SNAKE balance config and state machine', () => {
   });
 
   it('ANIM-CAT-R1 ANIM-PUP-R1 ANIM-CAPY-R1 registry lists all five skins with rig/<skin> keys and rigs/<skin> URLs', () => {
-    expect(RIGGED_SKINS).toEqual(['snake', 'ginger', 'tuxedo', 'pup', 'capy']);
-    for (const skin of ['snake', 'ginger', 'tuxedo', 'pup', 'capy'] as const) {
+    expect(RIGGED_SKINS).toEqual(['snake', 'ginger', 'pup', 'tuxedo', 'capy']);
+    for (const skin of ['snake', 'ginger', 'pup', 'tuxedo', 'capy']) {
       expect(isRiggedSkin(skin)).toBe(true);
       expect(SKIN_RIG_REGISTRY[skin]).toEqual({
         skin,
@@ -194,6 +195,14 @@ describe('ANIM-SNAKE balance config and state machine', () => {
     }
     expect(isRiggedSkin('duck' as SkinId)).toBe(false);
     expect(skinRigEntry('duck' as SkinId)).toBeNull();
+  });
+  it('SKA-R15 RIGGED_SKINS and SKIN_RIG_REGISTRY are derived from skins.list rig: true', () => {
+    expect(RIGGED_SKINS).toEqual(SKIN_PROFILES.filter(p => p.rig).map(p => p.id));
+    expect(Object.keys(SKIN_RIG_REGISTRY)).toEqual([...RIGGED_SKINS]);
+    expect(rigEntryFor('koi')).toEqual({ skin: 'koi', key: 'rig/koi', skeleton: 'rigs/koi/koi.json', atlas: 'rigs/koi/koi.atlas' });
+    expect(isRiggedSkin('dragon')).toBe(false);
+    expect(skinRigEntry('dragon')).toBeNull();
+    expect(skinRigEntry('constructor')).toBeNull();
   });
 
   it('ANIM-PUP-R2 ANIM-CAPY-R2 pup and capy resolve their own clip durations from balance', () => {

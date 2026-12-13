@@ -7,7 +7,7 @@ import { HazardRigLayer } from '../art/hazardRig';
 import { BoardRigLayer, PICKUP_KINDS } from '../art/boardRig';
 import { isDebug } from '../flow/debugFlag';
 import { isRiggedSkin, shouldUseSkinRig } from '../art/snakeRigModel';
-import { activeSkin, SKIN_EFFECTS } from '../art/skins';
+import { activeSkin, skinEffects } from '../art/skins';
 import { BOARD, cellPx, HEIGHT, WIDTH } from '../layout';
 import { resizeView, BoardPlacement, shakeSteps } from '../render/resizeView';
 import { clockStep, createClock } from '../flow/clock';
@@ -127,7 +127,7 @@ export class GameScene extends Phaser.Scene {
       { maxParticles: juice.perf.maxParticles, maxFloats: juice.perf.maxFloats, gulpMs: juice.gulpMs,
         ringMax: juice.events.ringMax, sparkleMax: juice.events.sparkleMax, overshoot: this.balance.motion.overshoot,
         sparkleRadius: juice.events.sparkleRadius, sparkleThickness: juice.events.sparkleThickness });
-    this.skinFx = createSkinFx(juice.skinFx, SKIN_EFFECTS[activeSkin()], this.reduced); // MEC-011-R22..R25
+    this.skinFx = createSkinFx(juice.skinFx, skinEffects(activeSkin()), this.reduced); // MEC-011-R22..R25
     this.jellyOpts = { state: this.jellyState, cfg: this.balance.ui.jellyBody, timeMs: 0, reduced: this.reduced, manaReady: false }; // BODY-JELLY-R10
     this.steer = new SteerFx(this, this.board, cell, this.balance.motion.d3, this.balance.motion.overshoot, this.reduced);
     const onSteer = (d: { dx: Step; dy: Step }): void => this.steer.chevron(d.dx, d.dy, this.time.now); // D3-R25
@@ -156,7 +156,7 @@ export class GameScene extends Phaser.Scene {
     const recolor = (): void => {
       this.palette = currentPalette(); this.reduced = reduceMotion(); this.effects.setReduced(this.reduced); this.steer.setReduced(this.reduced);
       this.syncHeadMode();
-      this.skinFx = createSkinFx(this.balance.juice.skinFx, SKIN_EFFECTS[activeSkin()], this.reduced); // MEC-011-R24
+      this.skinFx = createSkinFx(this.balance.juice.skinFx, skinEffects(activeSkin()), this.reduced); // MEC-011-R24
       this.lookStale = true; // texture rebuilt on the next draw
       drawBoardFrame(this.border.clear(), this.look, BOARD.size, cellPx(this.cols));
       this.setBackground(this.look.biome);
@@ -183,7 +183,7 @@ export class GameScene extends Phaser.Scene {
     this.hadMango = false; this.sparkle = newSparkleClock(); // MOT-3-R11 the first mango of a run pops with a puff
     this.effects.reset();
     resetJellyBodyState(this.jellyState); // BODY-JELLY-R10
-    this.skinFx = createSkinFx(this.balance.juice.skinFx, SKIN_EFFECTS[activeSkin()], this.reduced);
+    this.skinFx = createSkinFx(this.balance.juice.skinFx, skinEffects(activeSkin()), this.reduced);
     this.steer.reset();
     this.syncHeadMode();
     this.capy.reset(this.time.now);

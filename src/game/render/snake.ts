@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import balanceJson from '../../../config/balance.json';
 import type { JellyBodyBalance, SimSnapshot } from '../../core';
-import { SKIN_BODY } from '../art/skins';
+import { skinBody } from '../art/skins';
 import type { BoardLook } from './biomePalette';
 import { SNAKE } from './boardParts';
 import { computeJellyBeads, createJellyBodyState, type JellyBodyState } from './jellyBodyModel';
@@ -82,7 +82,7 @@ export function drawSnake(
   const spineCount = writeSpine(state, s, cell);
   const headPt = state.spine[0]!;
   const skinId = look.snake.skin;
-  const skinSpec = SKIN_BODY[skinId];
+  const skinSpec = skinBody(skinId);
   const count = computeJellyBeads(state, state.spine, spineCount, cell, timeMs, skinId, cfg, reduced, manaReady);
 
   const w = snakeWidths(cell, faceCells);

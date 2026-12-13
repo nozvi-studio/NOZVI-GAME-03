@@ -1,6 +1,6 @@
 // Pure skin SVG rig on the ART-001 48-unit anchors. No Phaser import.
 // ART-003 / D4-P2-R1: flat cel-shaded Duolingo vector rig with zero SVG ids/defs.
-import { SKIN_PALETTES, type SkinId, type SkinPalette } from './skins';
+import { SKIN_PALETTES, skinPalette, type SkinId, type SkinPalette } from './skins';
 
 export type EyeVariant = 'open' | 'blink' | 'closed' | 'x' | 'half';
 export type MouthVariant = 'smile' | 'open' | 'chew' | 'flat' | 'o';
@@ -168,7 +168,8 @@ function snakeJawAndNostrils(P: SkinPalette): string {
 }
 
 /** MEC-011-R3 cat and dog muzzle: small light oval, triangle nose; cats add whiskers (drawn in the nose layer, over the muzzle). */
-function petMuzzleAndNose(skin: 'ginger' | 'pup' | 'tuxedo', P: SkinPalette): string {
+// SKA-R15 skin ids are strings now; callers pass any non-snake, non-capy skin (ginger, pup, tuxedo); only 'pup' draws the dog muzzle.
+function petMuzzleAndNose(skin: SkinId, P: SkinPalette): string {
   const cat = skin !== 'pup', m = cat ? ART.cat.muzzle : ART.dog.muzzle;
   const nose = `<path data-part="nose" d="${cat ? ART.cat.nose : ART.dog.nose}" fill="${cat ? ART.cat.noseFill : P.nose}" stroke="${P.outline}" stroke-width="0.8" stroke-linejoin="round"/>`;
   const whiskers = cat ? `<path data-part="whisker" d="${ART.cat.whiskers}" fill="none" stroke="${P.outline}" stroke-width="1" stroke-linecap="round"/>` : '';
@@ -178,7 +179,7 @@ function petMuzzleAndNose(skin: 'ginger' | 'pup' | 'tuxedo', P: SkinPalette): st
 
 // D4-P2-R1 flat cel layers, no defs or ids (zero DOM collisions). Back to front: ears, (leaf), head, blush, muzzle, nose, eyes, (tongue), mouth.
 export function headLayersSvg(skin: SkinId, e: CapyExpression): string {
-  const P = SKIN_PALETTES[skin], x = EXPRESSIONS[e], m = ART.muzzle, o = P.outline;
+  const P = skinPalette(skin), x = EXPRESSIONS[e], m = ART.muzzle, o = P.outline;
   const t: TongueVariant | undefined = 'tongue' in x ? x.tongue : undefined;
   return earsAndHead(skin, P)
     + `<g data-layer="blush">${[-1, 1].map(s => `<ellipse cx="${n(ART.cx + s * ART.cheekDx)}" cy="${ART.cheekY}" rx="${ART.cheekRx}" ry="${ART.cheekRy}" fill="${P.blush}" opacity="0.8"/>`).join('')}</g>`
@@ -196,7 +197,7 @@ export function headSvg(skin: SkinId, e: CapyExpression): string {
 
 // ART-003 body pose (Skins/Results only): body behind, head on the same anchors.
 export function bodySvg(skin: SkinId, p: CapyBodyPose): string {
-  const P = SKIN_PALETTES[skin];
+  const P = skinPalette(skin);
   const b = ART.body, o = P.outline, st = P.stroke;
   const armY = p === 'win' ? b.armWinY : b.armY;
   const blob = (cx: number, cy: number, rx: number, ry: number): string =>

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import json from '../../config/balance.json';
 import { parseBalance } from '../../src/core';
 import { BODY_POSES, EXPRESSIONS, bodyKey, bodySvg, headKey, headLayersSvg, headSvg, skinExpressions } from '../../src/game/art/capyRig';
-import { SKIN_EFFECTS, SKIN_IDS, SKIN_PALETTES, activeSkin, setActiveSkin } from '../../src/game/art/skins';
+import { SKIN_BODY, SKIN_IDS, SKIN_PALETTES, SKIN_PROFILES, activeSkin, isSkinId, setActiveSkin, skinBody, skinEffects, skinPalette, skinProfile } from '../../src/game/art/skins';
 import { preloadSkins } from '../../src/game/art/capyTextures';
 import { readRepoText } from './dom/readText';
 
@@ -23,7 +23,7 @@ const CAPY_HASH: Record<string, string> = {
 describe('ART-003 skins', () => {
   afterEach(() => setActiveSkin('snake'));
   it('ART-003 MEC-011-R1 five skin ids in balance order; activeSkin defaults to snake and can be set', () => {
-    expect([...SKIN_IDS]).toEqual(parseBalance(json).skins.order);
+    expect([...SKIN_IDS]).toEqual(parseBalance(json).skins.list.map(p => p.id));
     expect(activeSkin()).toBe('snake');
     setActiveSkin('capy'); expect(activeSkin()).toBe('capy');
     setActiveSkin('dragon'); expect(activeSkin()).toBe('snake');
@@ -42,9 +42,27 @@ describe('ART-003 skins', () => {
   it('MEC-011-R3 new skins use the 12 shared expressions (no tongue set)', () => {
     for (const skin of ['ginger', 'pup', 'tuxedo'] as const) expect(skinExpressions(skin)).toEqual(skinExpressions('capy'));
   });
-  it('MEC-011-R25 only the rare skin has effects', () => {
-    expect(SKIN_EFFECTS.capy).toEqual({ eat: true, trail: true });
-    for (const skin of ['snake', 'ginger', 'pup', 'tuxedo'] as const) expect(SKIN_EFFECTS[skin]).toEqual({ eat: false, trail: false });
+  it('MEC-011-R25 SKA-R15 only the rare skin has effects (from its fx profile)', () => {
+    expect(skinEffects('capy')).toEqual({ eat: true, trail: true });
+    for (const skin of ['snake', 'ginger', 'pup', 'tuxedo']) expect(skinEffects(skin)).toEqual({ eat: false, trail: false });
+  });
+  it('SKA-R15 skin ids and profiles come from config skins.list', () => {
+    expect(SKIN_PROFILES).toEqual(parseBalance(structuredClone(json)).skins.list);
+    expect([...SKIN_IDS]).toEqual(['snake', 'ginger', 'pup', 'tuxedo', 'capy']);
+    expect(isSkinId('capy')).toBe(true); expect(isSkinId('dragon')).toBe(false);
+    expect(skinProfile('capy').fidgets).toBe(1);
+    expect(skinProfile('dragon').id).toBe('snake');
+  });
+  it('SKA-R15 palettes, body and effects are lookups by string id; unknown ids fall back to snake', () => {
+    expect(skinPalette('ginger')).toBe(SKIN_PALETTES.ginger);
+    expect(skinPalette('dragon')).toBe(SKIN_PALETTES.snake);
+    expect(skinPalette('constructor')).toBe(SKIN_PALETTES.snake); // Object prototype keys are not skins
+    expect(skinBody('capy')).toMatchObject({ ...SKIN_BODY.capy, marking: 'spineDots', rare: true });
+    expect(skinBody('ginger')).toMatchObject({ marking: 'tabby', rare: false });
+    expect(skinBody('dragon')).toBe(skinBody('snake'));
+    expect(skinBody('constructor')).toBe(skinBody('snake'));
+    expect(skinBody('pup')).toBe(skinBody('pup')); // cached: no allocation per frame
+    expect(skinEffects('dragon')).toEqual({ eat: false, trail: false });
   });
 
   it('ART-003 D4-P2-R1 capy skin svg output matches the approved D4 baseline', () => {

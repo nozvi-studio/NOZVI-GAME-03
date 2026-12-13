@@ -115,7 +115,10 @@ export class SnakeRig {
     if (typeof factory?.rigby !== 'function') {
       throw new Error('RigbyPlugin is not registered on scene');
     }
-    const key = SKIN_RIG_REGISTRY[skin].key;
+    // SKA-R15 rig ids are plain strings now: resolve through the registry and fail clearly on an unregistered skin.
+    const entry = skinRigEntry(skin);
+    if (!entry) throw new Error(`SnakeRig: unregistered rigged skin "${skin}"`);
+    const key = entry.key;
     this.rig = factory.rigby(0, 0, key, 'idle', true).setName(board ? `${skin}-rig-head` : `${skin}-rig-meta`);
     this.rig.timeScale = 0;
 

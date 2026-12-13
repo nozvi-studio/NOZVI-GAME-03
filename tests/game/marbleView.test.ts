@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { skinsFixture } from '../support/skins';
 import { oddsSheetRows, pushState, fmtPercent, toPct, shotReaction, marbleTransform, duplicateShowcase } from '../../src/game/flow/marbleView';
 import { loadBalance } from '../support/balance';
 import { oddsTable, rarityOdds } from '../../src/meta';
@@ -56,7 +57,7 @@ describe('MM-R5 mascot reaction to a shot (owner 2026-12-11)', () => {
   });
 });
 
-const SHOWCASE_SKINS = { order: ['snake', 'ginger', 'capy', 'pup', 'tux'], rare: ['tux'], prices: { common: 100, rare: 300 } };
+const SHOWCASE_SKINS = skinsFixture(['snake', 'ginger', 'capy', 'pup', 'tux'], { tux: 'rare' }, { common: 100, rare: 300, epic: 1000 });
 describe('MM-R41 duplicateShowcase', () => {
   it('MM-R41 picks an owned skin of the rolled rarity, never the default skin', () => {
     const owned = ['snake', 'ginger', 'capy', 'pup'];

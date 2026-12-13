@@ -1,6 +1,7 @@
 import { createSession } from '../../src/session';
 import { loadBalance } from '../support/balance';
 import { expect, it } from 'vitest';
+import { SHIPPED_SKINS } from '../support/skins';
 import { defaultSettings, validSettings, resolveDisplay } from '../../src/meta/settings';
 import { load, memoryStore, SAVE_KEY, SAVE_VERSION } from '../../src/meta';
 it('I18N-R5 I18N-R10 validates saved language ids and round-trips without a save bump', () => {
@@ -35,7 +36,7 @@ it('AUD-R12 P3-0-R4 legacy v2 saves preserve mute and progress without a new sav
   expect(SAVE_VERSION).toBe(6);
   const kv = memoryStore({ [SAVE_KEY]: JSON.stringify({ version: 2, data: { bestScore: 5, settings: { sound: false },
     bestLevel: 7, fullClear: false, unlockedCheckpoints: [6], carriedEnergy: 10, lastLoadout: [null, null] } }) });
-  const s = load(kv, { skillIds: ['slowmo'], maxLevel: 30, carryMax: 50, skins: { order: ['snake', 'ginger', 'pup', 'tuxedo', 'capy'], rare: ['capy'], prices: { common: 300, rare: 800 } } });
+  const s = load(kv, { skillIds: ['slowmo'], maxLevel: 30, carryMax: 50, skins: SHIPPED_SKINS });
   expect(s.settings).toEqual({ ...defaultSettings(), musicVolume: 0, sfxVolume: 0 });
   expect(s.bestLevel).toBe(7);
 });

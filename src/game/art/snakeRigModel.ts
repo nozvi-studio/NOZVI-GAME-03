@@ -1,14 +1,14 @@
 // ANIM-SNAKE-R1..R7 pure Phaser-free state machine, eat-prop sync, heading transform, and fallback guard for the Rigby2D snake head.
 import type { Balance } from '../../core';
-import type { SkinId } from './skins';
+import { SKIN_PROFILES, type SkinId } from './skins';
 
 export const SNAKE_RIG_ANIMS = ['idle', 'eat', 'dead', 'poke', 'celebrate', 'denied'] as const;
 export type SnakeRigAnim = (typeof SNAKE_RIG_ANIMS)[number];
 export type SnakeRigConfig = Balance['ui']['snakeRig'];
 
-/** ANIM-CAT-R1 / ANIM-PUP-R1 / ANIM-CAPY-R1 skins backed by an animated Rigby2D head rig. */
-export const RIGGED_SKINS = ['snake', 'ginger', 'tuxedo', 'pup', 'capy'] as const;
-export type RiggedSkinId = (typeof RIGGED_SKINS)[number];
+/** ANIM-CAT-R1 / SKA-R15 skins backed by an animated Rigby2D head rig: every skins.list profile with rig: true, in list order. */
+export const RIGGED_SKINS: readonly string[] = SKIN_PROFILES.filter(p => p.rig).map(p => p.id);
+export type RiggedSkinId = string;
 
 export interface SkinRigEntry {
   readonly skin: RiggedSkinId;
@@ -17,23 +17,23 @@ export interface SkinRigEntry {
   readonly atlas: string;
 }
 
-/** ANIM-CAT-R1 per-skin Rigby2D cache keys and asset URLs. */
-export const SKIN_RIG_REGISTRY: Record<RiggedSkinId, SkinRigEntry> = {
-  snake: { skin: 'snake', key: 'rig/snake', skeleton: 'rigs/snake/snake.json', atlas: 'rigs/snake/snake.atlas' },
-  ginger: { skin: 'ginger', key: 'rig/ginger', skeleton: 'rigs/ginger/ginger.json', atlas: 'rigs/ginger/ginger.atlas' },
-  tuxedo: { skin: 'tuxedo', key: 'rig/tuxedo', skeleton: 'rigs/tuxedo/tuxedo.json', atlas: 'rigs/tuxedo/tuxedo.atlas' },
-  pup: { skin: 'pup', key: 'rig/pup', skeleton: 'rigs/pup/pup.json', atlas: 'rigs/pup/pup.atlas' },
-  capy: { skin: 'capy', key: 'rig/capy', skeleton: 'rigs/capy/capy.json', atlas: 'rigs/capy/capy.atlas' },
-};
-
-/** ANIM-CAT-R1 true when a skin has a registered Rigby2D rig. */
-export function isRiggedSkin(skin: SkinId): skin is RiggedSkinId {
-  return (RIGGED_SKINS as readonly string[]).includes(skin);
+/** SKA-R15 rig assets follow the delivery contract public/rigs/<id>/<id>.json|.atlas (spec 8.1). */
+export function rigEntryFor(id: string): SkinRigEntry {
+  return { skin: id, key: `rig/${id}`, skeleton: `rigs/${id}/${id}.json`, atlas: `rigs/${id}/${id}.atlas` };
 }
 
-/** ANIM-CAT-R1 look up the Rigby2D asset entry for a skin, or null for static skins. */
+/** ANIM-CAT-R1 / SKA-R15 per-skin Rigby2D cache keys and asset URLs, derived from the list. */
+export const SKIN_RIG_REGISTRY: Readonly<Record<string, SkinRigEntry>> =
+  Object.fromEntries(RIGGED_SKINS.map(id => [id, rigEntryFor(id)]));
+
+/** ANIM-CAT-R1 true when a skin has a registered Rigby2D rig. */
+export function isRiggedSkin(skin: SkinId): boolean {
+  return RIGGED_SKINS.includes(skin);
+}
+
+/** ANIM-CAT-R1 look up the Rigby2D asset entry for a skin, or null for static skins (only listed ids, never Object prototype keys). */
 export function skinRigEntry(skin: SkinId): SkinRigEntry | null {
-  return isRiggedSkin(skin) ? SKIN_RIG_REGISTRY[skin] : null;
+  return isRiggedSkin(skin) ? SKIN_RIG_REGISTRY[skin] ?? null : null;
 }
 
 /** ANIM-CAT-R2 resolve per-skin rig tuning by merging balance.ui.snakeRig defaults with optional skin overrides. */

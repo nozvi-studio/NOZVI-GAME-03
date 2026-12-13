@@ -1,6 +1,6 @@
 // D4-P2-R2 pure full-body hero SVG generator: soft shadow, tapered S-curve body, embedded head on neck pivot. No Phaser/DOM.
 import { ART, fmt, headLayersSvg, type CapyExpression } from './capyRig';
-import { SKIN_PALETTES, type SkinId } from './skins';
+import { skinPalette, type SkinId } from './skins';
 
 export interface Pt { x: number; y: number }
 export interface CubicCurve { p0: Pt; c1: Pt; c2: Pt; p3: Pt }
@@ -70,7 +70,7 @@ export function heroHeadTransform(): string {
 }
 
 function bodyMarkings(skin: SkinId): string {
-  const P = SKIN_PALETTES[skin];
+  const P = skinPalette(skin);
   if (skin === 'ginger') {
     const ts = [0.28, 0.48, 0.68];
     const segs = ts.map(t => {
@@ -103,7 +103,7 @@ function bodyMarkings(skin: SkinId): string {
 // D4-P2-R2 unified hero: shadow, tapered body, head on the neck pivot.
 // Note: headLayersSvg emits an inner data-layer="head"; HeroStage selects the outer head group with [data-hero-head].
 export function heroSvg(skin: SkinId, expression: CapyExpression = 'idle'): string {
-  const P = SKIN_PALETTES[skin];
+  const P = skinPalette(skin);
   const body = taperedRibbon(HERO.spine, HERO.widthNeck, HERO.widthTail, HERO.samples);
   const belly = taperedRibbon(HERO.spine, HERO.widthNeck * HERO.belly.ratio, HERO.widthTail * HERO.belly.ratio, HERO.samples);
   const sw = fmt(P.stroke * HERO.headScale);

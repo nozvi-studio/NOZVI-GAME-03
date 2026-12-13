@@ -1,5 +1,5 @@
 import type { JellyBodyBalance } from '../../core';
-import { SKIN_BODY, type SkinId } from '../art/skins';
+import { skinBody, type SkinId } from '../art/skins';
 
 // Pure, Phaser-free D3 bouncy gummy body geometry & motion math (zero per-frame allocations).
 export interface Vec2 { x: number; y: number }
@@ -210,7 +210,7 @@ export function computeJellyBeads(
   const baseR = cell * cfg.baseRadiusFrac;
   const smoothPx = cell * cfg.smoothCells;
   const tanStepPx = cell * cfg.tangentStepCells;
-  const skinSpec = SKIN_BODY[skin];
+  const skinSpec = skinBody(skin);
   const wagAmpPx = skinSpec.wagAmpFrac * cell;
   const wagFreq = skinSpec.wagFreq;
   const taperSpan = Math.max(1e-6, 1 - cfg.taperStartT);

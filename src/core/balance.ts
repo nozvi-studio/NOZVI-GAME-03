@@ -2,6 +2,7 @@
 import type { HazardFamily, LevelRow } from './types';
 import { DEFAULT_FAMILIES } from './hazards/registry';
 import type { BlueprintSet } from './blueprint';
+import { parseSkinList, type SkinProfile } from './skinProfiles';
 
 export type Pair = [number, number];
 export const AUDIO_SAMPLE_NAMES = ['uiTap', 'eat', 'golden', 'orb', 'tick', 'die'] as const;
@@ -152,7 +153,8 @@ export interface Balance {
     mangoRain: { cost: number; durationMs: number; dropsMin: number; dropsMax: number; barCapFraction: number; mangoLifeMs: number; mangoBlinkMs: number; unlockLevel: number };
   };
   loadout: { slots: number; secondSlotLevel: number; order: import('./types').SkillId[] };
-  skins: { order: string[]; rare: string[]; prices: { common: number; rare: number }; debugGrant: number };
+  /** SKA-R15 skin profiles (shop order) and SKA-R18 price per tier. */
+  skins: { list: SkinProfile[]; prices: { common: number; rare: number; epic: number }; debugGrant: number };
   /** MEC-010 marble machine odds, pity and duplicate conversion. */
   marbleMachine: {
     slots: { kind: 'coins' | 'mystery'; amount: number; weight: number }[]; weightTotal: number; pityLimit: number; shotCost: number;
@@ -185,7 +187,8 @@ export interface Balance {
       deathDimColor: number; deathDimAlpha: number;
       idleMs: number; eatMs: number; deadMs: number; pokeMs: number; celebrateMs: number; deniedMs: number;
       eatProp: RigEatPropBalance;
-      skins: Record<'ginger' | 'tuxedo' | 'pup' | 'capy', SkinRigOverride>;
+      /** SKA-R15 keyed by a skins.list id with rig: true (checked in parseBalance). */
+      skins: Record<string, SkinRigOverride>;
     };
     /** ANIM-HAZ-RIG-R2..R7 Rigby2D rock/fence board hazards (ART-005 §11). */
     hazardRig: { designHeight: number; maxLive: number; warnAlpha: number; fairAlphaMax: number; deathHoldMs: number; rock: HazardRigClips; fence: HazardRigClips };
@@ -266,8 +269,14 @@ const namesOf = (allowed: readonly string[], allowEmpty = false) => (v: unknown,
   if (!Array.isArray(v) || (!allowEmpty && v.length === 0) || !v.every(n => typeof n === 'string' && allowed.includes(n)))
     fail(path, `must be a non-empty list of ${allowed.join(' | ')}`);
 };
-const SKIN_NAMES = ['snake', 'ginger', 'pup', 'tuxedo', 'capy'] as const; // MEC-011-R2 skin ids known to the balance
+/** ANIM-CAT-R2 / MEC-011-R5 the default skin; its rig tuning is the top-level ui.snakeRig, never a ui.snakeRig.skins entry. */
+const DEFAULT_RIG_SKIN = 'snake';
 const recordOf = (keys: readonly string[], item: Check): Spec => Object.fromEntries(keys.map(k => [k, item]));
+// SKA-R15 a record keyed by skin id; the ids are checked against skins.list after the structural pass.
+const anyKeysOf = (item: Check): Check => (v, path) => {
+  if (!isObj(v)) fail(path, 'must be an object');
+  for (const [k, x] of Object.entries(v)) check(x, item, `${path}.${k}`);
+};
 // AUD-R1 AUD-R14 validate served asset paths without importing the engine's SfxName into core.
 const audioPaths = (keys: readonly string[], folder: string, extension: string): Check => (v, path) => {
   if (!isObj(v) || Object.keys(v).some(k => !keys.includes(k))) fail(path, 'must contain known audio keys');
@@ -392,7 +401,7 @@ const SPEC: Spec = {
     mangoRain: { cost: 'int+', durationMs: 'int+', dropsMin: 'int+', dropsMax: 'int+', barCapFraction: 'prob', mangoLifeMs: 'int+', mangoBlinkMs: 'int+', unlockLevel: 'int+' },
   },
   loadout: { slots: 'int+', secondSlotLevel: 'int+', order: namesOf(['slowmo', 'tailSnip', 'shield', 'mangoRain']) },
-  skins: { order: namesOf(SKIN_NAMES), rare: namesOf(SKIN_NAMES, true), prices: { common: 'int+', rare: 'int+' }, debugGrant: 'int+' },
+  skins: { list: (v, path) => { parseSkinList(v, path); }, prices: { common: 'int+', rare: 'int+', epic: 'int+' }, debugGrant: 'int+' },
   marbleMachine: {
     slots: listOf({ kind: slotKind, amount: 'int0', weight: 'int+' }), weightTotal: 'int+', pityLimit: 'int+', shotCost: 'int+',
     rarityWeights: { common: 'int0', rare: 'int0' }, duplicateCoins: { common: 'int0', rare: 'int0' }, debugMarbles: 'int0',
@@ -423,7 +432,7 @@ const SPEC: Spec = {
       deathDimColor: 'int0', deathDimAlpha: 'prob',
       idleMs: 'int+', eatMs: 'int+', deadMs: 'int+', pokeMs: 'int+', celebrateMs: 'int+', deniedMs: 'int+',
       eatProp: RIG_EAT_PROP_SPEC,
-      skins: recordOf(['ginger', 'tuxedo', 'pup', 'capy'], optionalFields(RIG_SKIN_OVERRIDE_SPEC)),
+      skins: anyKeysOf(optionalFields(RIG_SKIN_OVERRIDE_SPEC)),
     },
     hazardRig: { designHeight: 'num+', maxLive: 'int0', warnAlpha: 'prob', fairAlphaMax: 'prob', deathHoldMs: 'int0', rock: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' }, fence: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' } },
     // RIG-BOARD-R11 Validate board budgets and pickup animation tuning.
@@ -636,8 +645,11 @@ export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[]
   };
   const sr = b.ui.snakeRig;
   checkEatPropWindow(sr.eatMs, sr.eatProp, 'ui.snakeRig.eatProp');
-  for (const skin of ['ginger', 'tuxedo', 'pup', 'capy'] as const) {
-    const ov = sr.skins[skin];
+  // SKA-R15 per-skin rig overrides exist only for listed non-default skins with rig: true (ANIM-CAT-R2: the default skin's tuning is the top-level ui.snakeRig).
+  const rigged = new Set(b.skins.list.filter(p => p.rig).map(p => p.id));
+  for (const [skin, ov] of Object.entries(sr.skins)) {
+    if (skin === DEFAULT_RIG_SKIN) fail(`ui.snakeRig.skins.${skin}`, 'not allowed: the default skin uses the top-level ui.snakeRig values');
+    if (!rigged.has(skin)) fail(`ui.snakeRig.skins.${skin}`, 'must be a skin in skins.list with rig: true');
     checkEatPropWindow(ov.eatMs ?? sr.eatMs, { ...sr.eatProp, ...ov.eatProp }, `ui.snakeRig.skins.${skin}.eatProp`);
   }
   // MOT-0 motion token cross-field rules (spec section 4).
