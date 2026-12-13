@@ -380,4 +380,8 @@ export const pt: Record<string, string> = {
   "marble.debug.resetSkins": "Reset skins", // debug-only: English by design (I18N-R2)
   "marble.debug.clearPity": "Clear pity", // debug-only: English by design (I18N-R2)
   "marble.debug.save": "Save", // debug-only: English by design (I18N-R2)
+  "results.marblesLabel": "BOLINHAS",
+  "results.nextLabel": "PRÓXIMO",
+  "results.machine": "Máquina",
+  "results.toast.checkpoint": "Ponto liberado: N{level}",
 };

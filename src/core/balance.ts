@@ -174,6 +174,8 @@ export interface Balance {
     hud: { rejectShakeMs: number; rejectShakeAmpPx: number };
     /** HUD-TOP-R6 merged top bar timings. */
     topBar: { fillMs: number; msgMs: number; drainMs: number; queueMax: number };
+    /** RES-B-R6 Results toast display time. */
+    results: { toastMs: number };
     marble: { payoutCountMs: number; landingLightMs: number; toastMs: number; minTapPx: number; springMs: number; laneStartMs: number; laneRunMs: number; hitFlashMs: number; pegTickGapMs: number; settleMs: number; artWaitMs: number; coinBurstFrameMs: number; coinBurstFadeMs: number; pushBounceMs: number; pushRippleMs: number; holdMs: number; autoFireGapMs: number; autoFireGapReducedMs: number; revealWobbleMs: number; revealSplitMs: number; haloSpinMs: number; sparkFrameMs: number; sparkPool: number; eggTapShakeMs: number; boomMs: number; eggIdleBobMs: number; haloTwinkleMs: number; eggTaps: number; tapShakePx: number; boomShakePx: number; chipsPerTap: number; preBoomMs: number; flashMs: number; shockwaveMs: number; raysMs: number; particleCount: number; particleLifeMs: number; boomShakeMs: number; silhouetteMs: number; nameSlamMs: number; rareParticleBonus: number };
     /** ANIM-SNAKE-R1 / ANIM-CAT-R2 Rigby2D rigged-head timings, eat-prop sync, and per-skin overrides. */
     snakeRig: {
@@ -413,6 +415,7 @@ const SPEC: Spec = {
       tongueMs: 'int+', tongueMinGapMs: 'int+', tongueMaxGapMs: 'int+' },
     hud: { rejectShakeMs: 'int+', rejectShakeAmpPx: 'num+' },
     topBar: { fillMs: 'int+', msgMs: 'int+', drainMs: 'int+', queueMax: 'int+' },
+    results: { toastMs: 'int+' },
     marble: { payoutCountMs: 'int+', landingLightMs: 'int+', toastMs: 'int+', minTapPx: 'int+', springMs: 'int+', laneStartMs: 'int+', laneRunMs: 'int+', hitFlashMs: 'int+', pegTickGapMs: 'int+', settleMs: 'int+', artWaitMs: 'int+', coinBurstFrameMs: 'int+', coinBurstFadeMs: 'int+', pushBounceMs: 'int+', pushRippleMs: 'int+', holdMs: 'int+', autoFireGapMs: 'int+', autoFireGapReducedMs: 'int+', revealWobbleMs: 'int+', revealSplitMs: 'int+', haloSpinMs: 'int+', sparkFrameMs: 'int+', sparkPool: 'int+', eggTapShakeMs: 'int+', boomMs: 'int+', eggIdleBobMs: 'int+', haloTwinkleMs: 'int+', eggTaps: 'int+', tapShakePx: 'int+', boomShakePx: 'int+', chipsPerTap: 'int+', preBoomMs: 'int+', flashMs: 'int+', shockwaveMs: 'int+', raysMs: 'int+', particleCount: 'int+', particleLifeMs: 'int+', boomShakeMs: 'int+', silhouetteMs: 'int+', nameSlamMs: 'int+', rareParticleBonus: 'int+' },
     snakeRig: {
       designHeight: 'num+',

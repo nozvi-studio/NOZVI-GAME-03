@@ -880,3 +880,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 ## 2026-12-13 - Marble S5 F3: death and clear payouts only (owner verification)
 - Owner replaces the earlier quit-pays decision: only death and win (`clear`) pay `eatenInRun * marblesPerMango` (MEC-009-R2), including debug runs. Pause > Quit and active-run abandonment via `startRun` pay 0.
 - Quit still unlocks the machine and retains all existing run-end effects. Results has no marbles row (`marblesEarned = 0`) and keeps the Marble machine button.
+
+## 2026-12-13 - Results screen B and reveal v2 (owner)
+- Owner picked Results direction B ("One card") from three mockups after an independent visual review; the mascot hero stage, stats card, progress bar, energy / checkpoint chips and the first-run tip leave the Results screen; checkpoint unlocked + energy saved become a short toast. Lead: the Skills orb stays as a third small button when skills are unlocked (only post-run route to the Loadout).
+- Owner approved the Marble reveal v2 prototype (Mystery landing beat, no-card skin reveal with the mascot celebrate rig, coin-arc duplicate conversion, gold egg for every Rare skin as a static gold tint until real art arrives with the Epic batch). Spec MM-R62..R68.

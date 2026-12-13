@@ -133,7 +133,7 @@ it('I18N-R8 I18N-R9 preserves English title geometry and bold defaults while pro
     expect(mystic.match(/\.d4-mystic-title-svg\s*\{[^}]*\}/)?.[0]).toContain('overflow: visible');
     expect(mystic.match(/\n\.d4-mystic-title-svg text\s*\{[^}]*\}/)?.[0]).not.toContain('font-weight');
     expect(overlays.match(/\n\.d4-death-title\s*\{[^}]*\}/)?.[0]).not.toContain('font-weight');
-    expect(screens.match(/\n\.d4-results-title\s*\{[^}]*\}/)?.[0]).not.toContain('font-weight');
+    // RES-B-R1: the big Results title is gone (sr-only heading only), so no display-weight rule to guard here.
     expect(marble.match(/\n\.mm-push-label\s*\{[^}]*\}/)?.[0]).toContain('font: 900');
     for (const locale of ['vi', 'ja', 'ko', 'zh-Hans']) {
       setLocale(locale);

@@ -4,23 +4,30 @@ import { t } from '../text';
 
 export type ResultsState = 'normal' | 'newBest' | 'checkpointUnlocked' | 'firstRun';
 export type ResultsRow =
+  /** @deprecated RES-B: not shown on the Results screen any more */
   | { kind: 'marbles'; value: number }
   | { kind: 'checkpoint'; level: number }
   | { kind: 'energy'; value: number }
-  | { kind: 'next'; fill: number; level: number; requiresClear: boolean };
+  | { kind: 'next'; /** @deprecated RES-B: not shown on the Results screen any more */ fill: number; level: number; requiresClear: boolean };
 export interface ResultsView {
-  rows: ResultsRow[]; firstRunTip: string | null; ribbon: 'results.youWin' | 'results.gameOver';
+  rows: ResultsRow[];
+  /** @deprecated RES-B: not shown on the Results screen any more */
+  firstRunTip: string | null;
+  /** @deprecated RES-B: not shown on the Results screen any more */
+  ribbon: 'results.youWin' | 'results.gameOver';
+  /** @deprecated RES-B: not shown on the Results screen any more */
   state: ResultsState;
   titleKey: 'results.youWin' | 'results.gameOver';
   headline: { key: string; context: string | null };
   score: number;
   bestChip: { key: 'results.newBest' | 'results.best'; vars: { best: number }; gold: boolean };
+  /** @deprecated RES-B: not shown on the Results screen any more */
   stats: { labelKey: string; value: string; tone: 'pink' | 'butter' | 'sky' }[];
 }
 
 // D3-R18 / U5-R5/R6 (was P3b3-R11) Results view: states (MEC-003-R20, MEC-008-R6/R11), rows in board order (checkpoint, energy, next), first-run tip, ribbon key.
 // MEC-009-R7 the payout leads the saved-progression rows.
-export function resultsView(s: RunSummary, nextMilestone: { reach: number; requiresClear: boolean } | null, biomeCount: number): ResultsView {
+export function resultsView(s: RunSummary, nextMilestone: { reach: number; requiresClear: boolean } | null, biomeCount = 0): ResultsView {
   const checkpoint = s.newCheckpoints.length > 0;
   const state: ResultsState = checkpoint ? 'checkpointUnlocked' : s.firstRun ? 'firstRun' : s.newBest ? 'newBest' : 'normal';
   const gold = s.newBest && !s.firstRun;

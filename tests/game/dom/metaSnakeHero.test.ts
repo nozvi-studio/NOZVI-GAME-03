@@ -112,7 +112,7 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     root.remove();
   });
 
-  it('ANIM-SNAKE-R11 Results mounts celebrating snake hero on new best only, and keeps other skins/non-best unchanged', () => {
+  it('RES-B-R5 Results no longer mounts the hero (supersedes ANIM-SNAKE-R11 / ANIM-CAPY-R4 on Results), even on a new best', () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
     setCelebrationFx({ burst: vi.fn(() => () => {}) });
@@ -138,21 +138,12 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
       carriedEnergy: 0,
       firstRun: false,
     });
-    const cleanGold = resultsScreen(root, { bridge, debug: false, clock }) || (() => {});
-    expect(root.querySelector('.d4-results-hero-wrap [data-qa="hero-snake"]')).not.toBeNull();
-    expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'snake' }));
+    const clean = resultsScreen(root, { bridge, debug: false, clock }) || (() => {});
+    expect(root.querySelector('.d4-results-hero-wrap')).toBeNull();
     clock.advance(1000);
-    expect(play).toHaveBeenCalledWith('celebrate');
-    cleanGold();
-    expect(setSlot).toHaveBeenLastCalledWith(null);
-
-    // ANIM-CAPY-R4 same new best with capy -> capy hero mounted
-    setActiveSkin('capy');
-    setSlot.mockClear();
-    const cleanCapy = resultsScreen(root, { bridge, debug: false, clock }) || (() => {});
-    expect(root.querySelector('.d4-results-hero-wrap [data-qa="hero-capy"]')).not.toBeNull();
-    expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'capy' }));
-    cleanCapy();
+    expect(setSlot).not.toHaveBeenCalledWith(expect.objectContaining({ skin: expect.any(String) }));
+    expect(play).not.toHaveBeenCalledWith('celebrate');
+    clean();
     root.remove();
   });
 
