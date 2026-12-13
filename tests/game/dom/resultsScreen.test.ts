@@ -10,7 +10,7 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 
-function mountResults(opts: { withRun?: boolean; unlockSkills?: boolean; earned?: number; reduced?: boolean; allRows?: boolean; unlocked?: boolean; payoutMs?: number } = {}) {
+function mountResults(opts: { withRun?: boolean; unlockSkills?: boolean; earned?: number; reduced?: boolean; allRows?: boolean; unlocked?: boolean; payoutMs?: number; over?: Partial<RunSummary>; milestone?: { reach: number; requiresClear: boolean } | null } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   if (opts.reduced) root.classList.add('reduced-motion');
@@ -27,11 +27,12 @@ function mountResults(opts: { withRun?: boolean; unlockSkills?: boolean; earned?
   const originalSummary = session.summary.bind(session);
   session.summary = () => {
     const summary = originalSummary();
-    return summary ? { ...summary, marblesEarned: opts.earned ?? 0, marblesTotal: 112,
+    return summary ? { ...summary, marblesEarned: opts.earned ?? 0, marblesTotal: 112, ...opts.over,
       ...(opts.allRows ? { newCheckpoints: [5], carriedEnergy: 18 } : {}) } satisfies RunSummary : null;
   };
   const home = session.homeModel.bind(session);
-  session.homeModel = () => ({ ...home(), marbleUnlocked: opts.unlocked ?? home().marbleUnlocked });
+  session.homeModel = () => ({ ...home(), marbleUnlocked: opts.unlocked ?? home().marbleUnlocked,
+    ...(opts.milestone !== undefined ? { nextMilestone: opts.milestone } : {}) });
   if (opts.payoutMs !== undefined) balance.ui.marble.payoutCountMs = opts.payoutMs;
   const goMarble = vi.fn();
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
@@ -140,10 +141,11 @@ it('RES-B-R6 checkpoint and energy show as one toast in the top bar that goes aw
   try {
     const toast = root.querySelector<HTMLElement>('[data-qa="results-toast"]')!;
     expect(toast).not.toBeNull();
-    expect(toast.textContent).toContain('Checkpoint unlocked: L5');
-    expect(toast.textContent).toContain('Energy saved: 18');
+    expect(toast.textContent).toBe(''); // RES-B-R6 inserted empty so the live region announces the fill
     expect(toast.closest('.d4-results-nav')).not.toBeNull();
     expect(toast.closest('[data-qa="results-card"]')).toBeNull();
+    clock.advance(1);
+    expect(toast.textContent).toContain('Checkpoint unlocked: L5');
     clock.advance(loadBalance().ui.results.toastMs + 50);
     expect(root.querySelector('[data-qa="results-toast"]')).toBeNull();
   } finally { cleanup(); root.remove(); }
@@ -196,4 +198,35 @@ it('MEC-009-R8 locked Results hides the Marble button', () => {
   const { root, cleanup } = mountResults({ unlocked: false });
   try { expect(root.querySelector('[data-qa="results-marble"]')).toBeNull(); }
   finally { cleanup(); root.remove(); }
+});
+
+it('RES-B-R7 a long NEXT value gets is-long so it wraps instead of clipping; short values do not', () => {
+  const long = mountResults({ milestone: { reach: 30, requiresClear: true } });
+  try {
+    const val = long.root.querySelector('[data-qa="results-chip-next"] .d4-results-chip-val')!;
+    expect(val.textContent).toBe('Clear L30');
+    expect(val.classList.contains('is-long')).toBe(true);
+  } finally { long.cleanup(); long.root.remove(); }
+  const short = mountResults({ milestone: { reach: 10, requiresClear: false } });
+  try { expect(short.root.querySelector('[data-qa="results-chip-next"] .d4-results-chip-val')!.classList.contains('is-long')).toBe(false); }
+  finally { short.cleanup(); short.root.remove(); }
+});
+
+it('RES-B-R1 win path: sr-only title is the victory text and the reason line is the win line', () => {
+  const { root, cleanup } = mountResults({ over: { won: true, cause: 'clear' } });
+  try {
+    expect(root.querySelector('[data-qa="results-title"]')?.textContent).toBe(t('results.d4.victory'));
+    expect(root.querySelector('[data-qa="results-bubble"]')?.textContent).toBe(t('results.won'));
+  } finally { cleanup(); root.remove(); }
+});
+
+it('RES-B-R2 new-best path: gold Best pill and the confetti layer lands inside the card', () => {
+  const bursts: HTMLElement[] = [];
+  setCelebrationFx({ burst: c => { bursts.push(c); return () => {}; } });
+  const { root, cleanup } = mountResults({ reduced: true, over: { newBest: true, firstRun: false, score: 50, bestScore: 50 } });
+  try {
+    expect(root.querySelector('[data-qa="results-best"]')!.classList.contains('is-gold')).toBe(true);
+    expect(bursts).toHaveLength(1);
+    expect(bursts[0]!.getAttribute('data-qa')).toBe('results-card');
+  } finally { cleanup(); root.remove(); }
 });

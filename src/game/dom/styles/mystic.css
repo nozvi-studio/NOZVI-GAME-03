@@ -894,6 +894,12 @@ body.d4-mystic-band {
   color: var(--ui-text-dark);
 }
 
+.d4-results-chip-val.is-long {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
 .d4-results-chip.is-sky {
   background: #DDF4FF;
 }

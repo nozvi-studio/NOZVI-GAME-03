@@ -1,5 +1,4 @@
 // D4-P4-R1 / RES-B-R1..R6 Results DOM screen over resultsView (one-card layout, odometer, confetti, toast). Pure: no Phaser.
-import { biome } from '../../../core';
 import { getAudioEngine } from '../../audio/engine';
 import { resultsView } from '../../flow/resultsView';
 import { marbleAsset } from '../../marble/marbleAssets';
@@ -14,6 +13,8 @@ import type { ScreenRender } from '../uiBridge';
 import { ctaButton, el, roundIconBtn } from './screenParts';
 
 // D4-P4-R1 Results DOM screen over resultsView (stats-focused Mystic layout).
+const LONG_CHIP_VALUE = 8; // RES-B-R7 chip values longer than this use the smaller wrapping style
+
 export const resultsScreen: ScreenRender = (root, ctx) => {
   // AUD-R8 start the configured Results delay on mount; the engine cancels it on a new run.
   getAudioEngine().setScreen('menu');
@@ -21,8 +22,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   const { session, synth, t, balance } = bridge;
   const summary = session.summary();
   const home = session.homeModel();
-  const maxBiomes = balance ? biome(balance, balance.level.maxLevel) : 6;
-  const v = summary ? resultsView(summary, home.nextMilestone, maxBiomes) : null;
+  const v = summary ? resultsView(summary, home.nextMilestone) : null;
   const confettiDisposers: (() => void)[] = [];
 
   const screen = el('div', 'd4-screen d4-results d4-backdrop-pattern');
@@ -90,6 +90,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   // MEC-009-R7 the payout counts up inside the MARBLES chip; +0 is dimmed.
   const marblesChip = makeChip('results-marbles', t('results.marblesLabel'), '+0', earned > 0 ? 'is-sky' : 'is-dim');
   const nextChip = makeChip('results-chip-next', t('results.nextLabel'), nextText);
+  if (nextText.length > LONG_CHIP_VALUE) nextChip.val.classList.add('is-long'); // RES-B-R7 long values wrap, never clip
   const chips = el('div', 'd4-results-chips');
   chips.append(levelChip.chip, marblesChip.chip, nextChip.chip);
   card.append(scoreLbl, scoreEl, bestPill, chips);
@@ -104,7 +105,6 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   let toast: HTMLElement | null = null;
   if (toastParts.length > 0) {
     toast = el('div', 'd4-results-toast', { 'data-qa': 'results-toast', role: 'status' });
-    for (const part of toastParts) { const sp = el('span', 'd4-results-toast-part'); sp.textContent = part; toast.appendChild(sp); } // separator is CSS
     if (!isReducedMotion(root)) toast.classList.add('is-slide');
     navBar.prepend(toast);
   }
@@ -189,8 +189,14 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   }
   // RES-B-R6 the toast shows for balance.ui.results.toastMs after the screen appears.
   let toastTimer: number | null = null;
+  let toastFillTimer: number | null = null;
   if (toast) {
     const tt = toast;
+    // RES-B-R6 a role=status region is filled after insertion so screen readers announce it.
+    toastFillTimer = clock.setTimeout(() => {
+      toastFillTimer = null;
+      for (const part of toastParts) { const sp = el('span', 'd4-results-toast-part'); sp.textContent = part; tt.appendChild(sp); } // separator is CSS
+    }, 0);
     toastTimer = clock.setTimeout(() => { tt.remove(); toastTimer = null; }, balance?.ui.results.toastMs ?? MOTION.countUpMs);
   }
 
@@ -209,6 +215,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
     cancelMarbles();
     if (confettiTimer !== null) clock.clearTimeout(confettiTimer);
     if (toastTimer !== null) clock.clearTimeout(toastTimer);
+    if (toastFillTimer !== null) clock.clearTimeout(toastFillTimer);
     document.removeEventListener('keydown', onKeyDown);
     for (const d of confettiDisposers) d();
     disposeBackdrop();
