@@ -4,6 +4,7 @@ import { parseBalance } from '../../src/core';
 import { skinTierProblems } from '../../src/core/skinProfiles';
 import { SKIN_BODY, SKIN_PALETTES, SKIN_PROFILES } from '../../src/game/art/skins';
 import { RIGGED_SKINS, SNAKE_RIG_ANIMS } from '../../src/game/art/snakeRigModel';
+import { SKIN_HALO, skinHalo } from '../../src/game/dom/screens/charactersScreen';
 import { en } from '../../src/game/i18n/en';
 import { readRepoText } from './dom/readText';
 
@@ -27,10 +28,10 @@ describe('SKA S1 skin profiles on the shipped config', () => {
     expect(list.filter(p => p.tier !== 'common').map(p => [p.id, p.tier, p.fidgets])).toEqual([['capy', 'rare', 1]]);
     expect(SKIN_PROFILES).toEqual(list);
   });
-  it('SKA-R15 every listed id has a head palette, body art and English name, perk and hero label', () => {
+  it('SKA-R15 every listed id has a head palette, body art, Characters halo and English name, perk and hero label', () => {
     const keys = new Set(Object.keys(en));
     for (const { id } of list) {
-      expect([id, SKIN_PALETTES[id] !== undefined, SKIN_BODY[id] !== undefined]).toEqual([id, true, true]);
+      expect([id, Object.hasOwn(SKIN_PALETTES, id), Object.hasOwn(SKIN_BODY, id), Object.hasOwn(SKIN_HALO, id)]).toEqual([id, true, true, true]);
       for (const key of [`skin.${id}.name`, `skin.${id}.perk`, `a11y.hero.${id}`]) expect([key, keys.has(key)]).toEqual([key, true]);
     }
   });
@@ -38,6 +39,11 @@ describe('SKA S1 skin profiles on the shipped config', () => {
     const ids = sorted(list.map(p => p.id));
     expect(sorted(Object.keys(SKIN_PALETTES))).toEqual(ids);
     expect(sorted(Object.keys(SKIN_BODY))).toEqual(ids);
+    expect(sorted(Object.keys(SKIN_HALO))).toEqual(ids);
+  });
+  it('SKA-R15 the Characters halo is a lookup by id; unknown ids fall back to snake', () => {
+    expect(skinHalo('capy')).toBe(SKIN_HALO.capy);
+    for (const id of ['dragon', 'constructor']) expect(skinHalo(id)).toBe(SKIN_HALO.snake);
   });
   it('SKA-R16 every rigged skin JSON has the 6 base clips plus its fidgets (capy fidget pending S3)', async () => {
     expect(RIGGED_SKINS.length).toBeGreaterThan(0);

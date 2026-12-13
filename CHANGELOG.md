@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(skins): SKA S1 review F1-F7 - palette / body / halo lookups ignore Object prototype keys; `SnakeRig` throws a clear error for an unregistered rigged skin; `ui.snakeRig.skins.snake` rejected (default skin uses the top-level values); Characters halo via `skinHalo` with coverage test; CODEMAP and docs map updated.
 - feat(skins): SKA S1 - the skin list is data (`skins.list` profiles: tier, rig, marking, fx, sfx, fidgets) with per-tier validation; ids, rig registry, palettes/body/effects lookups derived from it; `skins.prices.epic` 2000; the marble machine never awards an Epic skin (debug force included). No visible change (SKA-R15..R18).
 - docs(skins): skin animation tiers spec - shared 6-clip rig state machine, menu-only fidgets (Rare 1 / Epic 2), no in-run reaction states, themed Rare FX, Epic tail tip / pattern / death burst / SFX, context + priority rules, Reduce Motion, lazy rig loading (SKA-R1..R23; owner 2026-12-13, 2-round Sonnet + agy critique).
 - feat(results): minimal Results screen B (owner pick 2026-12-13) - reason line, one score card with LEVEL / MARBLES / NEXT chips, PLAY AGAIN, Machine + Home (+ Skills orb); mascot stage, stats card, energy / checkpoint chips, progress bar and first-run tip removed; checkpoint unlocked + energy saved as a toast (RES-B-R1..R9).

@@ -138,6 +138,14 @@ function makeGameHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readonly
 }
 
 describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
+  it('SKA-R15 SnakeRig refuses an unregistered rigged skin with a clear error', () => {
+    const rigby = vi.fn();
+    const scene = { add: { rigby } } as never;
+    for (const skin of ['dragon', 'constructor']) {
+      expect(() => SnakeRig.createOverlay(scene, loadBalance().ui.snakeRig, skin)).toThrow(`SnakeRig: unregistered rigged skin "${skin}"`);
+    }
+    expect(rigby).not.toHaveBeenCalled();
+  });
   it('ANIM-SNAKE-R1 / ANIM-CAT-R4 preload queues all 5 rigs + mango + burst on WebGL and skips on Canvas', () => {
     const webgl = makeGameHarness({ webgl: true, rigLoaded: false });
     expect(SnakeRig.preload(webgl.game)).toBe(true);

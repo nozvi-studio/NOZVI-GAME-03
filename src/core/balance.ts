@@ -269,6 +269,8 @@ const namesOf = (allowed: readonly string[], allowEmpty = false) => (v: unknown,
   if (!Array.isArray(v) || (!allowEmpty && v.length === 0) || !v.every(n => typeof n === 'string' && allowed.includes(n)))
     fail(path, `must be a non-empty list of ${allowed.join(' | ')}`);
 };
+/** ANIM-CAT-R2 / MEC-011-R5 the default skin; its rig tuning is the top-level ui.snakeRig, never a ui.snakeRig.skins entry. */
+const DEFAULT_RIG_SKIN = 'snake';
 const recordOf = (keys: readonly string[], item: Check): Spec => Object.fromEntries(keys.map(k => [k, item]));
 // SKA-R15 a record keyed by skin id; the ids are checked against skins.list after the structural pass.
 const anyKeysOf = (item: Check): Check => (v, path) => {
@@ -643,9 +645,10 @@ export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[]
   };
   const sr = b.ui.snakeRig;
   checkEatPropWindow(sr.eatMs, sr.eatProp, 'ui.snakeRig.eatProp');
-  // SKA-R15 per-skin rig overrides exist only for listed skins with rig: true.
+  // SKA-R15 per-skin rig overrides exist only for listed non-default skins with rig: true (ANIM-CAT-R2: the default skin's tuning is the top-level ui.snakeRig).
   const rigged = new Set(b.skins.list.filter(p => p.rig).map(p => p.id));
   for (const [skin, ov] of Object.entries(sr.skins)) {
+    if (skin === DEFAULT_RIG_SKIN) fail(`ui.snakeRig.skins.${skin}`, 'not allowed: the default skin uses the top-level ui.snakeRig values');
     if (!rigged.has(skin)) fail(`ui.snakeRig.skins.${skin}`, 'must be a skin in skins.list with rig: true');
     checkEatPropWindow(ov.eatMs ?? sr.eatMs, { ...sr.eatProp, ...ov.eatProp }, `ui.snakeRig.skins.${skin}.eatProp`);
   }

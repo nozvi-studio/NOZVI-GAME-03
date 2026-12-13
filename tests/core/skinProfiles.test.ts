@@ -96,6 +96,12 @@ describe('SKA-R15 SKA-R18 skins.list in the balance', () => {
   it('SKA-R15 ui.snakeRig.skins overrides only listed skins with rig: true', () => {
     expect(() => loadBalance(j => { j.ui.snakeRig.skins.dragon = {}; })).toThrow(/ui\.snakeRig\.skins\.dragon must be a skin in skins\.list with rig: true/);
     expect(() => loadBalance(j => { delete j.ui.snakeRig.skins.pup; })).not.toThrow();
+    expect(() => loadBalance(j => { j.skins.list[1].rig = false; }))
+      .toThrow(/ui\.snakeRig\.skins\.ginger must be a skin in skins\.list with rig: true/);
+  });
+  it('SKA-R15 ui.snakeRig.skins has no entry for the default skin: its rig tuning is the top-level ui.snakeRig', () => {
+    expect(() => loadBalance(j => { j.ui.snakeRig.skins.snake = {}; }))
+      .toThrow(/ui\.snakeRig\.skins\.snake not allowed: the default skin uses the top-level ui\.snakeRig values/);
   });
   it('SKA-R18 skins.prices has epic 2000; marble rarity weights and duplicate coins stay common and rare only', () => {
     const b = loadBalance();

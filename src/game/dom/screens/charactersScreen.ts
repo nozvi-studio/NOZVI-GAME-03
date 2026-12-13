@@ -10,13 +10,16 @@ import { mysticButtonIcon, mysticPageTitleSvg } from '../mysticIcons';
 import type { ScreenRender } from '../uiBridge';
 import { coinPill, ctaButton, el, rarityChipClass, roundIconBtn } from './screenParts';
 
-const SKIN_HALO: Record<SkinId, string> = {
+/** SKA-R15 Characters stage halo per skin (art data keyed by id; every skins.list id needs one, tests/game/skinProfiles.test.ts). */
+export const SKIN_HALO: Readonly<Record<string, string>> = {
   snake: 'var(--d4-sky-tint)',
   ginger: 'var(--d4-gold-tint)',
   pup: 'var(--d4-green-tint)',
   tuxedo: 'var(--d4-surface)',
   capy: 'var(--d4-purple-tint)',
 };
+/** SKA-R15 halo lookup by id; unknown ids (and Object prototype keys) fall back to the default skin's halo. */
+export const skinHalo = (id: SkinId): string => Object.hasOwn(SKIN_HALO, id) ? SKIN_HALO[id]! : SKIN_HALO.snake!;
 
 // D4-P3-R1 Characters DOM screen over charactersView (MEC-011-R14..R21).
 export const charactersScreen: ScreenRender = (root, ctx) => {
@@ -172,7 +175,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const render = (): void => {
     const v = charactersView(session.skinsModel(), preview);
     coins.set(v.coins, clock);
-    stage.style.setProperty('--halo', SKIN_HALO[preview]);
+    stage.style.setProperty('--halo', skinHalo(preview));
     nameEl.textContent = v.name;
     rarityEl.className = rarityChipClass(v.rarity);
     rarityEl.textContent = t(`rarity.${v.rarity}`);

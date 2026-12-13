@@ -56,9 +56,11 @@ describe('ART-003 skins', () => {
   it('SKA-R15 palettes, body and effects are lookups by string id; unknown ids fall back to snake', () => {
     expect(skinPalette('ginger')).toBe(SKIN_PALETTES.ginger);
     expect(skinPalette('dragon')).toBe(SKIN_PALETTES.snake);
+    expect(skinPalette('constructor')).toBe(SKIN_PALETTES.snake); // Object prototype keys are not skins
     expect(skinBody('capy')).toMatchObject({ ...SKIN_BODY.capy, marking: 'spineDots', rare: true });
     expect(skinBody('ginger')).toMatchObject({ marking: 'tabby', rare: false });
     expect(skinBody('dragon')).toBe(skinBody('snake'));
+    expect(skinBody('constructor')).toBe(skinBody('snake'));
     expect(skinBody('pup')).toBe(skinBody('pup')); // cached: no allocation per frame
     expect(skinEffects('dragon')).toEqual({ eat: false, trail: false });
   });
