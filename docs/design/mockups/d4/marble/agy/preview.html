@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mango Snake — Marble Machine D4 Asset Preview</title>
+<style>
+  :root {
+    --d4-bg: #FFFFFF;
+    --d4-surface: #F7F7F7;
+    --d4-border: #E5E5E5;
+    --d4-ink: #3C3C3C;
+    --d4-ink-muted: #777777;
+    --d4-gold: #FFC800;
+    --d4-gold-lip: #E5A400;
+    --d4-gold-tint: #FFF5CC;
+    --d4-sky: #1CB0F6;
+    --d4-sky-lip: #1899D6;
+    --d4-sky-tint: #DDF4FF;
+    --d4-purple: #CE82FF;
+    --d4-purple-lip: #A568CC;
+    --d4-purple-tint: #F3E5FF;
+    --d4-green: #58CC02;
+    --d4-green-lip: #46A302;
+    --d4-red: #FF4B4B;
+    --d4-indigo: #2B2A6B;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: var(--d4-surface);
+    color: var(--d4-ink);
+    font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; }
+  }
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+  }
+  .subtitle {
+    margin: 0 0 18px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--d4-ink-muted);
+  }
+
+  /* 360x640 Phone Mock */
+  .phone-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .phone {
+    width: 360px;
+    height: 640px;
+    background: var(--d4-surface);
+    border: 4px solid #D4D4D4;
+    border-radius: 28px;
+    box-shadow: 0 8px 0 var(--d4-border);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 14px 12px;
+    gap: 8px;
+    position: relative;
+    user-select: none;
+  }
+
+  /* Top HUD */
+  .hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .pill-btn {
+    height: 32px;
+    min-width: 32px;
+    padding: 0 10px;
+    border-radius: 16px;
+    background: var(--d4-bg);
+    border: 2px solid var(--d4-border);
+    box-shadow: 0 3px 0 var(--d4-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--d4-ink);
+  }
+  .hud-pills { display: flex; gap: 6px; }
+  .coin-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--d4-gold);
+    border: 2px solid var(--d4-gold-lip);
+    display: inline-block;
+  }
+
+  /* Pity bar card */
+  .pity-card {
+    background: var(--d4-bg);
+    border: 2px solid var(--d4-border);
+    border-radius: 14px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pity-left { flex: 1; display: grid; gap: 4px; }
+  .pity-label {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--d4-ink-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+  .pity-track {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--d4-border);
+    overflow: hidden;
+  }
+  .pity-fill {
+    width: 67.5%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--d4-gold);
+    box-shadow: inset 0 -2px 0 var(--d4-gold-lip);
+  }
+  .pity-last {
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--d4-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--d4-gold-tint);
+    border: 2px solid var(--d4-gold);
+    border-radius: 10px;
+    padding: 3px 7px;
+  }
+
+  /* Machine stage: 640x933 scaled to 280x408 (@2x crispness) */
+  .machine-stage {
+    position: relative;
+    width: 280px;
+    height: 408px;
+    margin: 0 auto;
+    flex-shrink: 0;
+  }
+  .machine-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .playfield-entities {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Entities inside playfield */
+  .peg {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .peg--lit {
+    width: 9px;
+    height: 9px;
+  }
+  .bumper {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition: transform 80ms ease;
+  }
+  .bumper:active {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  .marble {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .marble--purple { filter: hue-rotate(68deg) saturate(1.15); }
+  .marble--gold { filter: hue-rotate(195deg) saturate(1.35) brightness(1.08); }
+  .fx-overlay {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* 5 Slot Pocket DOM overlays (aligned over the 5 empty pockets of machine-frame.png) */
+  .slots-row {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 24px;
+    height: 58px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    align-items: center;
+    justify-items: center;
+  }
+  .slot-cell {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .slot-cell--wheel { background: var(--d4-purple-tint); }
+  .slot-cell--skin { background: var(--d4-sky-tint); }
+  .slot-cell--coin { background: var(--d4-gold-tint); }
+  .slot-val {
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--d4-ink);
+  }
+  .slot-pct {
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--d4-ink-muted);
+  }
+  .slot-icon-wheel { width: 24px; height: 24px; }
+  .slot-icon-capsule { width: 26px; height: 26px; }
+
+  /* Bottom controls */
+  .controls {
+    display: grid;
+    grid-template-columns: 84px 1fr 56px;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+  }
+  .mult-stack { display: grid; gap: 5px; }
+  .mult-btn {
+    height: 25px;
+    border-radius: 10px;
+    border: 2px solid var(--d4-border);
+    background: var(--d4-bg);
+    box-shadow: 0 3px 0 var(--d4-border);
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--d4-ink);
+    cursor: pointer;
+  }
+  .mult-btn--active {
+    background: var(--d4-gold-tint);
+    border-color: var(--d4-gold);
+    box-shadow: 0 3px 0 var(--d4-gold-lip);
+  }
+  .push-btn {
+    height: 54px;
+    border-radius: 16px;
+    border: none;
+    background: var(--d4-green);
+    box-shadow: 0 5px 0 var(--d4-green-lip);
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+  }
+  .push-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 var(--d4-green-lip);
+  }
+  .marble-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--d4-sky-tint);
+    border: 2px solid var(--d4-sky);
+    box-shadow: 0 3px 0 var(--d4-sky-lip);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-size: 10px;
+    font-weight: 900;
+    color: var(--d4-ink);
+  }
+
+  .progress-bar {
+    height: 16px;
+    border-radius: 999px;
+    background: var(--d4-border);
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-fill {
+    width: 48%;
+    height: 100%;
+    background: var(--d4-sky);
+    border-radius: 999px;
+  }
+  .progress-text {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    font-weight: 900;
+    color: var(--d4-ink);
+  }
+
+  /* Right Panel: Asset Inspection Gallery */
+  .panel {
+    background: var(--d4-bg);
+    border: 2px solid var(--d4-border);
+    border-radius: 20px;
+    padding: 18px 20px;
+    display: grid;
+    gap: 16px;
+  }
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .panel-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--d4-ink-muted);
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tool-btn {
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 2px solid var(--d4-border);
+    background: var(--d4-bg);
+    box-shadow: 0 2px 0 var(--d4-border);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--d4-ink);
+    cursor: pointer;
+  }
+  .tool-btn.active {
+    background: var(--d4-sky-tint);
+    border-color: var(--d4-sky);
+    box-shadow: 0 2px 0 var(--d4-sky-lip);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    border: 2px solid var(--d4-border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--d4-bg);
+  }
+  .stage {
+    height: 112px;
+    display: grid;
+    place-items: center;
+    padding: 8px;
+    background-image:
+      linear-gradient(45deg, #EAEAEA 25%, transparent 25%),
+      linear-gradient(-45deg, #EAEAEA 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #EAEAEA 75%),
+      linear-gradient(-45deg, transparent 75%, #EAEAEA 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-color: #FFFFFF;
+  }
+  .panel.bg-indigo .stage {
+    background-image: none;
+    background-color: var(--d4-indigo);
+  }
+  .stage img {
+    max-width: 96px;
+    max-height: 96px;
+    object-fit: contain;
+    image-rendering: auto;
+  }
+  .card-meta {
+    padding: 8px 10px;
+    border-top: 2px solid var(--d4-border);
+    display: grid;
+    gap: 2px;
+  }
+  .card-name {
+    font-size: 11px;
+    font-weight: 900;
+    word-break: break-all;
+  }
+  .card-dim {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--d4-ink-muted);
+  }
+  .hint {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--d4-ink-muted);
+  }
+</style>
+</head>
+<body>
+  <h1>Mango Snake — Marble Machine (D4 Duolingo Modern)</h1>
+  <p class="subtitle">360×640 screen mock (frame over playfield, bumpers, pegs, marbles, 5 DOM slots) + individual transparent @2x PNG inspection.</p>
+
+  <div class="page">
+    <!-- Left: 360x640 Mock -->
+    <div class="phone-wrap">
+      <div class="phone" id="phone">
+        <div class="hud-top">
+          <div class="pill-btn">←</div>
+          <div class="hud-pills">
+            <div class="pill-btn">
+              <img src="./marble.png" alt="marble" style="width:16px;height:16px;">
+              <span>41</span>
+            </div>
+            <div class="pill-btn">
+              <span class="coin-dot"></span>
+              <span>120</span>
+            </div>
+          </div>
+          <div class="pill-btn">i</div>
+        </div>
+
+        <div class="pity-card">
+          <div class="pity-left">
+            <div class="pity-label">
+              <span>SKIN PITY</span>
+              <span>27 / 40</span>
+            </div>
+            <div class="pity-track"><div class="pity-fill"></div></div>
+          </div>
+          <div class="pity-last">
+            <span class="coin-dot" style="width:13px;height:13px;"></span>
+            <span>+5</span>
+          </div>
+        </div>
+
+        <!-- Pachinko Machine -->
+        <div class="machine-stage" id="machineStage">
+          <!-- Playfield interior backdrop behind frame -->
+          <img class="machine-layer" src="./playfield-bg.png" alt="playfield-bg">
+
+          <!-- Dynamic pegs, bumpers, marbles, FX -->
+          <div class="playfield-entities" id="playfieldEntities"></div>
+
+          <!-- Gold arched frame with transparent window & 5 empty pockets -->
+          <img class="machine-layer" src="./machine-frame.png" alt="machine-frame">
+
+          <!-- 5 DOM-labeled slot pockets -->
+          <div class="slots-row">
+            <div class="slot-cell slot-cell--coin" data-burst="true">
+              <span class="coin-dot"></span>
+              <span class="slot-val">+2</span>
+              <span class="slot-pct">30%</span>
+            </div>
+            <div class="slot-cell slot-cell--wheel" data-burst="true">
+              <img class="slot-icon-wheel" src="./icon-wheel-mini.png" alt="wheel">
+              <span class="slot-pct">15%</span>
+            </div>
+            <div class="slot-cell slot-cell--skin" id="skinSlot" title="Click to toggle capsule open/closed">
+              <img class="slot-icon-capsule" id="capsuleImg" src="./icon-skin-capsule-closed.png" alt="skin capsule">
+              <span class="slot-pct">5%</span>
+            </div>
+            <div class="slot-cell slot-cell--coin" data-burst="true">
+              <span class="coin-dot"></span>
+              <span class="slot-val">+5</span>
+              <span class="slot-pct">20%</span>
+            </div>
+            <div class="slot-cell slot-cell--coin" data-burst="true">
+              <span class="coin-dot"></span>
+              <span class="slot-val">+2</span>
+              <span class="slot-pct">30%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="mult-stack">
+            <button class="mult-btn mult-btn--active" type="button">×1</button>
+            <button class="mult-btn" type="button">×10 · 50</button>
+          </div>
+          <button class="push-btn" id="pushBtn" type="button">PUSH</button>
+          <div class="marble-badge">
+            <img src="./marble.png" alt="marble" style="width:20px;height:20px;">
+            <span>×41</span>
+          </div>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill"></div>
+          <div class="progress-text">41 marbles</div>
+        </div>
+      </div>
+      <div class="hint">Click bumpers, skin capsule, slots, or PUSH to preview hit states &amp; FX frames.</div>
+    </div>
+
+    <!-- Right: All Individual PNG Assets -->
+    <div class="panel" id="assetPanel">
+      <div class="panel-head">
+        <h2>Asset Set (19 PNGs · Transparent)</h2>
+        <div class="btn-row">
+          <button class="tool-btn active" id="bgCheckerBtn" type="button">Checkerboard</button>
+          <button class="tool-btn" id="bgIndigoBtn" type="button">Playfield Indigo</button>
+          <button class="tool-btn" id="replayFxBtn" type="button">Replay FX on Stage</button>
+        </div>
+      </div>
+      <div class="grid" id="assetGrid"></div>
+    </div>
+  </div>
+
+<script>
+  const ASSETS = [
+    { file: "machine-frame.png", note: "Arched cabinet, empty window & 5 pockets" },
+    { file: "playfield-bg.png", note: "Aligned indigo arch backdrop" },
+    { file: "bumper-mango-idle.png", note: "Mango bumper (idle)" },
+    { file: "bumper-mango-hit.png", note: "Mango bumper (hit)" },
+    { file: "bumper-coconut-idle.png", note: "Coconut bumper (idle)" },
+    { file: "bumper-coconut-hit.png", note: "Coconut bumper (hit)" },
+    { file: "marble.png", note: "Base tintable light-blue marble" },
+    { file: "peg.png", note: "Gold peg dot (~14px)" },
+    { file: "peg-lit.png", note: "Lit gold peg variant" },
+    { file: "icon-wheel-mini.png", note: "Multi-color mini wheel icon" },
+    { file: "icon-skin-capsule-closed.png", note: "Mystery capsule (closed)" },
+    { file: "icon-skin-capsule-open.png", note: "Mystery capsule (open)" },
+    { file: "spark-hit-1.png", note: "Spark hit FX frame 1" },
+    { file: "spark-hit-2.png", note: "Spark hit FX frame 2" },
+    { file: "spark-hit-3.png", note: "Spark hit FX frame 3" },
+    { file: "spark-hit-4.png", note: "Spark hit FX frame 4" },
+    { file: "coin-burst-1.png", note: "Coin burst FX frame 1" },
+    { file: "coin-burst-2.png", note: "Coin burst FX frame 2" },
+    { file: "coin-burst-3.png", note: "Coin burst FX frame 3" }
+  ];
+
+  // Populate asset inspection grid
+  const grid = document.getElementById("assetGrid");
+  ASSETS.forEach(({ file, note }) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    const stage = document.createElement("div");
+    stage.className = "stage";
+    const img = document.createElement("img");
+    img.src = `./${file}`;
+    img.alt = file;
+    const meta = document.createElement("div");
+    meta.className = "card-meta";
+    const nameEl = document.createElement("div");
+    nameEl.className = "card-name";
+    nameEl.textContent = file;
+    const dimEl = document.createElement("div");
+    dimEl.className = "card-dim";
+    dimEl.textContent = note;
+    img.onload = () => {
+      dimEl.textContent = `${img.naturalWidth}×${img.naturalHeight}px · ${note}`;
+    };
+    stage.appendChild(img);
+    meta.append(nameEl, dimEl);
+    card.append(stage, meta);
+    grid.appendChild(card);
+  });
+
+  // Toggle checkerboard / indigo backdrop
+  const panel = document.getElementById("assetPanel");
+  const bgCheckerBtn = document.getElementById("bgCheckerBtn");
+  const bgIndigoBtn = document.getElementById("bgIndigoBtn");
+  bgCheckerBtn.onclick = () => {
+    panel.classList.remove("bg-indigo");
+    bgCheckerBtn.classList.add("active");
+    bgIndigoBtn.classList.remove("active");
+  };
+  bgIndigoBtn.onclick = () => {
+    panel.classList.add("bg-indigo");
+    bgIndigoBtn.classList.add("active");
+    bgCheckerBtn.classList.remove("active");
+  };
+
+  // Populate playfield entities inside the arch (x: 62..218, y: 66..298)
+  const entities = document.getElementById("playfieldEntities");
+
+  const pegRows = [
+    { y: 74, xs: [110, 140, 170] },
+    { y: 98, xs: [94, 125, 155, 186] },
+    { y: 122, xs: [78, 140, 202] },
+    { y: 162, xs: [76, 108, 172, 204] },
+    { y: 188, xs: [92, 124, 156, 188] },
+    { y: 214, xs: [76, 108, 172, 204] },
+    { y: 242, xs: [92, 124, 156, 188] },
+    { y: 270, xs: [76, 108, 140, 172, 204] },
+    { y: 294, xs: [92, 124, 156, 188] }
+  ];
+  const litCoords = new Set(["125,98", "172,162", "124,242"]);
+
+  pegRows.forEach((row) => {
+    row.xs.forEach((x) => {
+      const isLit = litCoords.has(`${x},${row.y}`);
+      const img = document.createElement("img");
+      img.className = isLit ? "peg peg--lit" : "peg";
+      img.src = isLit ? "./peg-lit.png" : "./peg.png";
+      img.style.left = `${x}px`;
+      img.style.top = `${row.y}px`;
+      entities.appendChild(img);
+    });
+  });
+
+  // Helper: play a frame sequence at (x, y)
+  function playFx(prefix, frames, x, y, size = 56, stepMs = 85) {
+    const el = document.createElement("img");
+    el.className = "fx-overlay";
+    el.style.width = `${size}px`;
+    el.style.height = `${size}px`;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    entities.appendChild(el);
+    let i = 1;
+    el.src = `./${prefix}-1.png`;
+    const timer = setInterval(() => {
+      i += 1;
+      if (i > frames) {
+        clearInterval(timer);
+        el.remove();
+      } else {
+        el.src = `./${prefix}-${i}.png`;
+      }
+    }, stepMs);
+  }
+
+  // Bumpers (Mango left-upper, Coconut right-upper, Mango center-lower)
+  const bumpers = [
+    { kind: "mango", x: 102, y: 134 },
+    { kind: "coconut", x: 178, y: 134 },
+    { kind: "mango", x: 140, y: 204 }
+  ];
+  const bumperEls = bumpers.map((b) => {
+    const img = document.createElement("img");
+    img.className = "bumper";
+    img.src = `./bumper-${b.kind}-idle.png`;
+    img.style.left = `${b.x}px`;
+    img.style.top = `${b.y}px`;
+    img.title = `Click to trigger ${b.kind} bumper hit`;
+    img.onclick = () => triggerBumper(img, b);
+    entities.appendChild(img);
+    return { img, b };
+  });
+
+  function triggerBumper(img, b) {
+    img.src = `./bumper-${b.kind}-hit.png`;
+    playFx("spark-hit", 4, b.x, b.y, 64, 75);
+    setTimeout(() => {
+      img.src = `./bumper-${b.kind}-idle.png`;
+    }, 260);
+  }
+
+  // Sample marbles (base light-blue + tinted purple & gold)
+  [
+    { x: 126, y: 82, cls: "marble" },
+    { x: 162, y: 174, cls: "marble marble--purple" },
+    { x: 112, y: 256, cls: "marble marble--gold" }
+  ].forEach((m) => {
+    const img = document.createElement("img");
+    img.className = m.cls;
+    img.src = "./marble.png";
+    img.style.left = `${m.x}px`;
+    img.style.top = `${m.y}px`;
+    entities.appendChild(img);
+  });
+
+  // Capsule toggle & slot coin-burst FX
+  let capsuleOpen = false;
+  const capsuleImg = document.getElementById("capsuleImg");
+  document.getElementById("skinSlot").onclick = () => {
+    capsuleOpen = !capsuleOpen;
+    capsuleImg.src = capsuleOpen ? "./icon-skin-capsule-open.png" : "./icon-skin-capsule-closed.png";
+    playFx("coin-burst", 3, 140, 340, 68, 100);
+  };
+  document.querySelectorAll("[data-burst]").forEach((el, idx) => {
+    el.onclick = () => {
+      const xs = [44, 92, 188, 236];
+      playFx("coin-burst", 3, xs[idx] || 140, 340, 62, 100);
+    };
+  });
+
+  function triggerShowcase() {
+    bumperEls.forEach(({ img, b }, i) => {
+      setTimeout(() => triggerBumper(img, b), i * 160);
+    });
+    setTimeout(() => {
+      capsuleImg.src = "./icon-skin-capsule-open.png";
+      capsuleOpen = true;
+      playFx("coin-burst", 3, 140, 336, 70, 110);
+      setTimeout(() => {
+        capsuleImg.src = "./icon-skin-capsule-closed.png";
+        capsuleOpen = false;
+      }, 650);
+    }, 420);
+  }
+
+  document.getElementById("pushBtn").onclick = triggerShowcase;
+  document.getElementById("replayFxBtn").onclick = triggerShowcase;
+</script>
+</body>
+</html>

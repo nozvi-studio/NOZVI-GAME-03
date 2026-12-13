@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Inner arch launch lane v2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#172637;color:#eef7ff;font:14px system-ui,sans-serif}h1{font-size:20px;margin:0 0 8px}p{max-width:660px;line-height:1.5}a{color:#83d7ff}.controls{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:16px 0}.board{width:360px;aspect-ratio:2/3;position:relative;background:repeating-conic-gradient(#9ba9b7 0% 25%,#d4dce3 0% 50%) 0 0/20px 20px}.board>img,.board>svg{position:absolute;display:block}.full{inset:0;width:100%;height:100%}.backdrop{mask:url(window-mask.png) center/100% 100% luminance no-repeat;-webkit-mask:url(window-mask.png) center/100% 100% no-repeat;mask-mode:luminance}select{font:inherit;padding:4px}#dots{fill:#6c43ad;stroke:white;stroke-width:1.5}.marble{fill:white;stroke:#1178A8;stroke-width:2}small{color:#bbd4e6}
+</style></head><body>
+<h1>Inner arch launch lane v2</h1>
+<p>70 px channel ? 40 px marble ? open mouth at the upper right. The backdrop is clipped to the original window. The frame rim sits above the lane.</p>
+<div class="controls"><label>Preview width <select id="zoom"><option value="360">360 px</option><option value="720">720 px (2?)</option><option value="1024">1024 px (source)</option></select></label><label><input id="showDots" type="checkbox" checked> Centreline dots</label><label><input id="showMarble" type="checkbox" checked> 40 px fit marble</label></div>
+<div class="board" id="board">
+<img class="full backdrop" src="../codex/backdrop.png" alt="Window-clipped backdrop">
+<img class="full" src="lane-v2.svg" alt="Sky launch channel with gold travel chevrons">
+<img src="frame-top.png" alt="Frame rim and bulbs above lane" style="left:2.9296875%;top:1.3671875%;width:94.23828125%;height:95.24739583333334%">
+<img src="plunger-spring.png" alt="Spring aligned beneath lane" style="left:75.48828125%;top:69.46614583333334%;width:4.296875%;height:8.919270833333334%">
+<img src="plunger-knob.png" alt="Plunger knob at channel entrance" style="left:75.09765625%;top:66.47135416666667%;width:5.078125%;height:3.2552083333333335%">
+<img src="push-button.png" alt="Push button" style="left:37.20703125%;top:79.6875%;width:25.1953125%;height:10.286458333333334%">
+<svg class="full" viewBox="0 0 1024 1536" aria-label="Centreline and 40 pixel marble fit"><g id="dots"></g><g id="fit"><circle class="marble" cx="795" cy="900" r="20"/><circle cx="789" cy="894" r="5" fill="#DDF4FF"/></g></svg>
+</div>
+<p><a href="lane-v2.svg">Lane SVG</a> ? <a href="lane-v2-path.json">Path and wall</a> ? <a href="window-mask-playfield.png">Playfield mask</a></p>
+<small>Preview plunger translated 106 px left to feed the inner channel. Original control assets and manifest placements remain unchanged. Playfield mask ends on the flat pocket-top line at y=1034.</small>
+<script>
+const board=document.getElementById('board');
+document.getElementById('zoom').onchange=e=>board.style.width=e.target.value+'px';
+document.getElementById('showDots').onchange=e=>document.getElementById('dots').style.display=e.target.checked?'':'none';
+document.getElementById('showMarble').onchange=e=>document.getElementById('fit').style.display=e.target.checked?'':'none';
+fetch('lane-v2-path.json').then(r=>{if(!r.ok)throw Error('Path failed to load');return r.json()}).then(data=>{for(const [x,y] of data.centreline){const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r',3.5);document.getElementById('dots').append(dot)}});
+</script></body></html>

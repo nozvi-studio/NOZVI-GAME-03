@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <g fill="#FFC800" stroke="#E5A400" stroke-width="2" stroke-linejoin="round">
+    <path d="M32 16l3 4-3 4-3-4Z" transform="rotate(-64 32 43)"/>
+    <path d="M32 15l3 4-3 4-3-4Z" transform="rotate(-30 32 43)"/>
+    <path d="M32 16l3 4-3 4-3-4Z" transform="rotate(12 32 43)"/>
+    <path d="M32 15l3 4-3 4-3-4Z" transform="rotate(52 32 43)"/>
+  </g>
+  <path d="M32 32l3 4-3 4-3-4Z" fill="#FFF5CC"/>
+</svg>
