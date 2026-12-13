@@ -1,7 +1,8 @@
 {
   "audio": {
     "volumeStep": 0.05,
-    "limiter": { "thresholdDb": -6, "ratio": 12 },
+    "limiter": { "thresholdDb": -6, "ratio": 12, "knee": 0, "attackSec": 0.001 },
+    "masterGain": 0.9,
     "samples": { "uiTap": "audio/sfx/ui-tap.wav", "eat": "audio/sfx/eat.wav", "golden": "audio/sfx/golden.wav", "orb": "audio/sfx/orb.wav", "tick": "audio/sfx/tick.wav", "die": "audio/sfx/die.wav" },
     "music": { "menu": "audio/music/menu.m4a", "gameplay": "audio/music/gameplay.m4a" },
     "crossfadeMs": 600, "pauseFadeMs": 200, "resumeFadeMs": 300, "deathFadeMs": 250, "resultsMusicDelayMs": 900,

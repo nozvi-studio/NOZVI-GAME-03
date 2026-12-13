@@ -41,7 +41,8 @@ class Context {
   gains: Gain[] = [];
   sources: Source[] = [];
   media: { element: Media; node: Node }[] = [];
-  limiter = Object.assign(new Node(), { threshold: new Param(), ratio: new Param() });
+  limiter = Object.assign(new Node(), { threshold: new Param(), ratio: new Param(), knee: new Param(), attack: new Param() });
+  suspend = vi.fn(async () => { this.state = 'suspended'; });
   resume = vi.fn(async () => { this.state = 'running'; });
   createGain = vi.fn(() => { const gain = new Gain(); this.gains.push(gain); return gain; });
   createDynamicsCompressor = vi.fn(() => this.limiter);
@@ -81,6 +82,106 @@ afterEach(() => {
 });
 
 describe('AUD-R14 Web Audio adapter', () => {
+  it('AUD-R2 AUD-R4 keeps pre-gesture intent free of context and media side effects', async () => {
+    const engine = getAudioEngine(config());
+    engine.setVolumes(0.4, 0.7); engine.setScreen('game');
+    engine.dispatch({ type: 'pause', atMs: 0 });
+    engine.play('eat'); engine.hidden(); engine.visible();
+    expect(Context.all).toHaveLength(0);
+    expect(Media.all).toHaveLength(0);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(debug()).toMatchObject({ track: 'gameplay', playing: false });
+    expect(debug()!.sfxGain).toBeCloseTo(0.49);
+    await vi.advanceTimersByTimeAsync(600);
+    engine.unlock();
+    expect(Context.all).toHaveLength(1);
+    expect(Media.all).toHaveLength(2);
+    expect(Media.all.every(m => m.paused && m.preload === 'metadata')).toBe(true);
+  });
+
+  it('AUD-R4 primes both streams synchronously in the gesture and loads only wanted music', async () => {
+    const engine = getAudioEngine(config()); engine.setVolumes(0, 1); engine.unlock();
+    for (const m of Media.all) {
+      expect(m.play).toHaveBeenCalledTimes(1);
+      expect(m.pause).toHaveBeenCalledTimes(1);
+      expect(m.play.mock.invocationCallOrder[0]).toBeLessThan(m.pause.mock.invocationCallOrder[0]!);
+      expect(m.paused).toBe(true);
+      expect(m.preload).toBe('metadata');
+    }
+    await flush();
+    engine.setVolumes(1, 1);
+    expect(music('menu').preload).toBe('auto');
+    expect(music('gameplay').preload).toBe('metadata');
+    engine.setScreen('game');
+    expect(music('gameplay').preload).toBe('auto');
+  });
+
+  it('AUD-R4 ignores priming rejections and can start both tracks later', async () => {
+    vi.stubGlobal('Audio', class extends Media {
+      constructor() { super(); this.play.mockRejectedValueOnce(new Error('prime rejected')); }
+    });
+    const engine = getAudioEngine(config()); engine.setVolumes(0, 1); engine.unlock();
+    await flush();
+    expect(Media.all.every(m => m.paused)).toBe(true);
+    engine.setVolumes(1, 1); await flush();
+    expect(music('menu').paused).toBe(false);
+    engine.setScreen('game'); await flush();
+    expect(music('gameplay').paused).toBe(false);
+  });
+
+  it('AUD-R7 hides synchronously without resetting positions and resumes with a fade', async () => {
+    const engine = getAudioEngine(config()); engine.unlock(); await flush();
+    engine.setScreen('game'); await flush();
+    music('menu').currentTime = 3; music('gameplay').currentTime = 8;
+    engine.hidden();
+    expect(Media.all.every(m => m.paused)).toBe(true);
+    expect(context().suspend).toHaveBeenCalledTimes(1);
+    expect(music('menu').currentTime).toBe(3);
+    expect(music('gameplay').currentTime).toBe(8);
+    await vi.advanceTimersByTimeAsync(1000);
+    engine.visible(); await flush();
+    expect(context().resume).toHaveBeenCalledTimes(1);
+    expect(music('gameplay').paused).toBe(false);
+    expect(music('gameplay').currentTime).toBe(8);
+    expect(trackGain('gameplay').gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0.42250000000000004, 1.3);
+  });
+
+  it('AUD-R10 ordinary cues and repeated unlocks leave music automation alone', async () => {
+    const engine = getAudioEngine(config()); engine.unlock(); await flush();
+    const gain = trackGain('menu').gain;
+    gain.cancelAndHoldAtTime.mockClear(); context().resume.mockClear();
+    engine.play('eat'); engine.unlock(); engine.unlock();
+    expect(gain.cancelAndHoldAtTime).not.toHaveBeenCalled();
+    expect(context().resume).not.toHaveBeenCalled();
+    expect(debug()!.events.filter(e => e.type === 'duck')).toHaveLength(0);
+    engine.play('checkpoint');
+    expect(debug()!.events.filter(e => e.type === 'duck')).toHaveLength(1);
+  });
+
+  it('AUD-R2 AUD-R11 routes ten rapid cues through configured hard-knee limiting and master headroom', async () => {
+    const c = config();
+    const engine = getAudioEngine(c); engine.unlock(); await flush();
+    for (let i = 0; i < 10; i++) engine.play('eat');
+    const ctx = context();
+    expect(ctx.limiter.knee.value).toBe(0);
+    expect(ctx.limiter.attack.value).toBe(0.001);
+    expect(ctx.limiter.threshold.value).toBe(c.limiter.thresholdDb);
+    expect(ctx.limiter.ratio.value).toBe(c.limiter.ratio);
+    const master = ctx.limiter.connections[0] as Gain;
+    expect(master.gain.value).toBe(0.9);
+    expect(master.connections).toEqual([ctx.destination]);
+    expect(ctx.sources).toHaveLength(10);
+  });
+
+  it('AUD-R2 applies custom limiter knee, attack and master gain from balance', () => {
+    const c = config();
+    Object.assign(c.limiter, { knee: 4, attackSec: 0.005 }); c.masterGain = 0.7;
+    getAudioEngine(c).unlock();
+    expect(context().limiter.knee.value).toBe(4);
+    expect(context().limiter.attack.value).toBe(0.005);
+    expect((context().limiter.connections[0] as Gain).gain.value).toBe(0.7);
+  });
+
   it.each([
     ['thresholdDb', 1], ['thresholdDb', -101], ['thresholdDb', NaN],
     ['ratio', 0], ['ratio', 21], ['ratio', Infinity],
@@ -100,6 +201,7 @@ describe('AUD-R14 Web Audio adapter', () => {
 
   it('AUD-R2 builds the bus graph once; without a limiter cues use the legacy destination route', () => {
     vi.stubGlobal('AudioContext', class extends Context { createDynamicsCompressor = vi.fn(() => { throw new Error('no compressor'); }); });
+    getAudioEngine(config()).unlock();
     createSynth().play('eat');
     createSynth().play('eat');
     const ctx = context();
@@ -109,11 +211,12 @@ describe('AUD-R14 Web Audio adapter', () => {
 
   it('AUD-R2 shares the synth context and routes both buses through the limiter', () => {
     const engine = getAudioEngine(config());
+    engine.unlock();
     createSynth().play('eat');
     expect(getAudioEngine()).toBe(engine);
     expect(Context.all).toHaveLength(1);
     const ctx = context();
-    expect(ctx.limiter.connections).toEqual([ctx.destination]);
+    expect((ctx.limiter.connections[0] as Gain).connections).toEqual([ctx.destination]);
     expect(ctx.limiter.threshold.value).toBe(-6);
     expect(ctx.limiter.ratio.value).toBe(12);
     const buses = ctx.gains.filter(g => g.connections.includes(ctx.limiter));
@@ -122,14 +225,14 @@ describe('AUD-R14 Web Audio adapter', () => {
     const oscillator = ctx.createOscillator.mock.results[0]!.value;
     const envelope = oscillator.connections[0]!;
     expect(envelope.connections[0]!.connections).toEqual([buses[1]]);
-    expect(ctx.gains.some(g => g.connections.includes(ctx.destination))).toBe(false);
+    expect(ctx.gains.filter(g => g.connections.includes(ctx.destination))).toHaveLength(1);
   });
 
   it('AUD-R1 AUD-R4 resolves public-root paths and decodes only SFX once after a gesture', async () => {
     const engine = getAudioEngine(config());
     engine.play('eat');
     expect(fetch).not.toHaveBeenCalled();
-    expect(context().createOscillator).toHaveBeenCalledTimes(1);
+    expect(Context.all).toHaveLength(0);
     const dispose = installAudioUnlock(window, document);
     window.dispatchEvent(new Event('pointerdown'));
     window.dispatchEvent(new Event('keydown'));
@@ -138,14 +241,16 @@ describe('AUD-R14 Web Audio adapter', () => {
     expect(fetch).toHaveBeenCalledWith('/game/audio/sfx/eat.wav');
     expect(context().decodeAudioData).toHaveBeenCalledTimes(6);
     expect(Media.all.map(m => m.src)).toEqual(['/game/audio/music/menu.m4a', '/game/audio/music/gameplay.m4a']);
-    expect(Media.all.every(m => m.loop && m.preload === 'auto')).toBe(true);
+    expect(Media.all.every(m => m.loop)).toBe(true);
+    expect(music('menu').preload).toBe('auto');
+    expect(music('gameplay').preload).toBe('metadata');
     engine.play('eat'); engine.play('eat');
     expect(context().createBufferSource).toHaveBeenCalledTimes(2);
     expect(context().sources[0]!.buffer).toEqual({ duration: 1 });
     const sampleGain = context().sources[0]!.connections[0]!;
     const sfxBus = sampleGain.connections[0]!;
     expect(sfxBus.connections).toEqual([context().limiter]);
-    expect(context().createOscillator).toHaveBeenCalledTimes(1);
+    expect(context().createOscillator).not.toHaveBeenCalled();
     dispose();
   });
 
@@ -242,7 +347,7 @@ describe('AUD-R14 Web Audio adapter', () => {
     music('gameplay').currentTime = 7;
     engine.dispatch({ type: 'setScreen', screen: 'game', atMs: 600 });
     expect(music('gameplay').currentTime).toBe(7);
-    expect(music('gameplay').play).toHaveBeenCalledTimes(1);
+    expect(music('gameplay').play).toHaveBeenCalledTimes(2);
   });
 
   it('AUD-R5 repeated menu entries keep the stream position and do not restart playback', async () => {
@@ -250,7 +355,7 @@ describe('AUD-R14 Web Audio adapter', () => {
     music('menu').currentTime = 9;
     engine.setScreen('menu'); engine.setScreen('menu');
     expect(music('menu').currentTime).toBe(9);
-    expect(music('menu').play).toHaveBeenCalledTimes(1);
+    expect(music('menu').play).toHaveBeenCalledTimes(2);
   });
 
   it('AUD-R7 global visibility resumes menu music and respects a zero music volume', async () => {
@@ -349,9 +454,9 @@ describe('AUD-R14 Web Audio adapter', () => {
   });
 
   it('AUD-R4 handles rejected media play promises and retries on the next gesture', async () => {
-    const engine = getAudioEngine(config()); engine.play('eat');
+    const engine = getAudioEngine(config()); engine.setVolumes(0, 1); engine.unlock(); await flush();
     music('menu').play.mockRejectedValueOnce(new Error('gesture required'));
-    engine.unlock(); await flush();
+    engine.setVolumes(1, 1); await flush();
     expect(debug()!.playing).toBe(false);
     engine.unlock(); await flush();
     expect(music('menu').paused).toBe(false);

@@ -61,6 +61,8 @@ export function audioContext(): AudioContext | null {
 }
 
 // D4-P1-R6 synchronous capturing gesture unlock + iOS visibilitychange resume.
+const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const;
+
 export function installAudioUnlock(
   target: Pick<EventTarget, 'addEventListener' | 'removeEventListener'> | undefined = typeof window !== 'undefined' ? window : undefined,
   doc: Pick<Document, 'addEventListener' | 'removeEventListener' | 'visibilityState'> | undefined = typeof document !== 'undefined' ? document : undefined,
@@ -70,16 +72,13 @@ export function installAudioUnlock(
     // AUD-R7 global visibility covers menu/Marble too; visible never clears the run's pause state.
     if (doc?.visibilityState === 'hidden') getAudioEngine().hidden();
     else if (doc?.visibilityState === 'visible') getAudioEngine().visible();
-    if (doc?.visibilityState === 'visible' && audio && needsResume(audio)) {
-      void audio.resume().catch(() => {});
-    }
   };
-  target?.addEventListener('pointerdown', onGesture, true);
-  target?.addEventListener('keydown', onGesture, true);
+  // AUD-R4 Chromium grants user activation on pointerup / touchend / click / keydown, not on pointerdown:
+  // listen to all of them so the FIRST touch starts music (unlock is idempotent).
+  for (const type of GESTURES) target?.addEventListener(type, onGesture, true);
   doc?.addEventListener('visibilitychange', onVis);
   return () => {
-    target?.removeEventListener('pointerdown', onGesture, true);
-    target?.removeEventListener('keydown', onGesture, true);
+    for (const type of GESTURES) target?.removeEventListener(type, onGesture, true);
     doc?.removeEventListener('visibilitychange', onVis);
   };
 }
