@@ -22,6 +22,8 @@ import {
 import { loadBalance } from '../support/balance';
 import { SKIN_PROFILES, type SkinId } from '../../src/game/art/skins';
 import { readRepoText } from './dom/readText';
+import { CLIP_PRIORITY, requestSnakeRig } from '../../src/game/art/snakeRigMachine';
+import type { SnakeRigClip } from '../../src/game/art/snakeRigModel';
 
 const balance = loadBalance();
 const cfg = balance.ui.snakeRig;
@@ -321,5 +323,51 @@ describe('SKA-R1 SKA-R7 configured clip durations match the rig JSON (lead decis
         expect([id, clip, Math.abs(clipLengthMs(json) - configured) <= CLIP_MATCH_TOLERANCE_MS]).toEqual([id, clip, true]);
       }
     }
+  });
+});
+
+describe('SKA-R2..R5 SKA-R8 request rules', () => {
+  const at = (anim: SnakeRigClip, t = 100) => ({ ...playSnakeRig(anim), timeMs: t });
+
+  it('SKA-R3 priority order dead > celebrate > eat > poke = denied > fidget > idle', () => {
+    const order = ['dead', 'celebrate', 'eat', 'poke', 'fidget_1', 'idle'] as const;
+    for (let i = 1; i < order.length; i++) expect(CLIP_PRIORITY[order[i - 1]!]).toBeGreaterThan(CLIP_PRIORITY[order[i]!]);
+    expect(CLIP_PRIORITY.poke).toBe(CLIP_PRIORITY.denied);
+    expect(CLIP_PRIORITY.fidget_1).toBe(CLIP_PRIORITY.fidget_2);
+  });
+  it('SKA-R3 an equal or higher request interrupts at t = 0; a lower one during a one-shot is dropped, never queued', () => {
+    const eat = at('eat');
+    expect(requestSnakeRig(eat, 'celebrate', 'menu')).toEqual(playSnakeRig('celebrate'));
+    expect(requestSnakeRig(eat, 'poke', 'menu')).toBe(eat);
+    expect(requestSnakeRig(at('poke'), 'denied', 'menu')).toEqual(playSnakeRig('denied'));
+    expect(requestSnakeRig(at('fidget_1'), 'poke', 'menu')).toEqual(playSnakeRig('poke')); // SKA-R7 any other request cuts a fidget
+    expect(requestSnakeRig(at('fidget_1'), 'idle', 'menu').anim).toBe('fidget_1');
+    expect(stepSnakeRig(requestSnakeRig(eat, 'poke', 'menu'), cfg.eatMs, cfg).state.anim).toBe('idle'); // nothing queued
+  });
+  it('SKA-R3 SKA-R4 dead interrupts celebrate; nothing but reset leaves dead', () => {
+    const dead = requestSnakeRig(at('celebrate'), 'dead', 'menu');
+    expect(dead).toEqual(playSnakeRig('dead'));
+    const held = { ...dead, timeMs: cfg.deadMs };
+    for (const a of ['celebrate', 'eat', 'poke', 'denied', 'idle', 'fidget_1'] as const) expect(requestSnakeRig(held, a, 'menu')).toBe(held);
+    expect(requestSnakeRig(held, 'dead', 'run')).toEqual(playSnakeRig('dead')); // decision D2: R5 restart applies to dead too
+  });
+  it('SKA-R5 the clip already playing restarts at t = 0 (eat keeps the mango prop in sync)', () => {
+    expect(requestSnakeRig(at('eat', 500), 'eat', 'run')).toEqual(playSnakeRig('eat'));
+    expect(requestSnakeRig(at('idle', 500), 'idle', 'menu')).toEqual(createSnakeRigState());
+  });
+  it('SKA-R2 run never starts a fidget; reveal ignores poke and denied; menu allows both', () => {
+    const idle = createSnakeRigState();
+    expect(requestSnakeRig(idle, 'fidget_1', 'run')).toBe(idle);
+    expect(requestSnakeRig(idle, 'poke', 'reveal')).toBe(idle);
+    expect(requestSnakeRig(idle, 'denied', 'reveal')).toBe(idle);
+    expect(requestSnakeRig(idle, 'celebrate', 'reveal').anim).toBe('celebrate');
+    expect(requestSnakeRig(idle, 'fidget_1', 'menu').anim).toBe('fidget_1');
+    expect(requestSnakeRig(idle, 'poke', 'menu').anim).toBe('poke');
+  });
+  it('SKA-R8 the Rare double celebrate under reveal: the second call restarts the clip', () => {
+    const first = requestSnakeRig(createSnakeRigState(), 'celebrate', 'reveal');
+    const mid = stepSnakeRig(first, cfg.celebrateMs / 2, cfg).state;
+    expect(mid.anim).toBe('celebrate');
+    expect(requestSnakeRig(mid, 'celebrate', 'reveal')).toEqual(playSnakeRig('celebrate'));
   });
 });
