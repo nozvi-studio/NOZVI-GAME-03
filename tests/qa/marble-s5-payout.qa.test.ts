@@ -131,7 +131,7 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     expect(runEnd && runEnd.type === 'run_end' ? runEnd.marbles : -1).toBe(sum!.marblesEarned);
   });
 
-  it('MEC-009-R1: respects configured balance.marbleMachine.marblesPerMango multiplier', () => {
+  it('MEC-009-R1/R2: quit pays nothing with a configured multiplier', () => {
     const deps = makeDeps({
       patchBalance: (b) => {
         b.marbleMachine.marblesPerMango = 3;
@@ -148,8 +148,9 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     const sum = session.summary()!;
     expect(sum.cause).toBe('quit');
     expect(sum.eaten).toBe(2);
-    expect(sum.marblesEarned).toBe(6);
-    expect(sum.marblesTotal).toBe(6);
+    // MEC-009-R2 owner 2026-12-13: quit pays nothing at any multiplier.
+    expect(sum.marblesEarned).toBe(0);
+    expect(sum.marblesTotal).toBe(0);
   });
 
   it('MEC-009-R2: win (clear) run end pays eaten * marblesPerMango', () => {
@@ -174,7 +175,7 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     expect(sum!.marblesTotal).toBe(sum!.marblesEarned);
   });
 
-  it('MEC-009-R2: quit pays eaten * marblesPerMango', () => {
+  it('MEC-009-R2: quit pays nothing', () => {
     const deps = makeDeps();
     const session = createSession(deps);
 
@@ -187,11 +188,12 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     const sum = session.summary()!;
     expect(sum.cause).toBe('quit');
     expect(sum.eaten).toBe(2);
-    expect(sum.marblesEarned).toBe(2 * deps.balance.marbleMachine.marblesPerMango);
+    // MEC-009-R2 owner 2026-12-13 replaces the earlier quit-pays rule.
+    expect(sum.marblesEarned).toBe(0);
     expect(sum.marblesTotal).toBe(sum.marblesEarned);
   });
 
-  it('MEC-009-R2: double quit pays only once', () => {
+  it('MEC-009-R2: double quit pays nothing', () => {
     const deps = makeDeps();
     const session = createSession(deps);
 
@@ -202,14 +204,15 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
 
     session.quit();
     const afterFirst = session.homeModel().marbles;
-    expect(afterFirst).toBe(2 * deps.balance.marbleMachine.marblesPerMango);
+    // MEC-009-R2 owner 2026-12-13: neither quit pays.
+    expect(afterFirst).toBe(0);
 
     session.quit();
     expect(session.homeModel().marbles).toBe(afterFirst);
     expect(session.save().marbles).toBe(afterFirst);
   });
 
-  it('MEC-009-R2: abandoned run (startRun while active) pays once', () => {
+  it('MEC-009-R2: abandoned run (startRun while active) pays nothing', () => {
     const deps = makeDeps();
     const session = createSession(deps);
 
@@ -220,7 +223,8 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
 
     // Abandon active run by starting a new one
     session.startRun(1, 'results');
-    const expectedAfterFirst = eaten1 * deps.balance.marbleMachine.marblesPerMango;
+    // MEC-009-R2 owner 2026-12-13: abandoning an active run pays nothing.
+    const expectedAfterFirst = 0;
     expect(session.save().marbles).toBe(expectedAfterFirst);
     expect(session.homeModel().marbleUnlocked).toBe(true);
 
@@ -264,7 +268,7 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     expect(reloaded.homeModel().marbleUnlocked).toBe(false);
   });
 
-  it('MEC-009-R2: debug run pays marbles as well', () => {
+  it('MEC-009-R2: debug quit pays nothing as well', () => {
     const deps = makeDeps();
     const session = createSession(deps);
 
@@ -276,11 +280,12 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     session.quit();
     const sum = session.summary()!;
     expect(sum.cause).toBe('quit');
-    expect(sum.marblesEarned).toBe(sum.eaten * deps.balance.marbleMachine.marblesPerMango);
+    // MEC-009-R2 owner 2026-12-13 also excludes debug quit.
+    expect(sum.marblesEarned).toBe(0);
     expect(sum.marblesTotal).toBe(sum.marblesEarned);
   });
 
-  it('MEC-009-R3: marbles are added in one single save write on run end and persist across reload', () => {
+  it('MEC-009-R2/R3: quit preserves marbles in one save write and across reload', () => {
     const raw = memoryStore();
     const saveWrites: string[] = [];
     const spyStore: KeyValueStore = {
@@ -305,14 +310,15 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     expect(saveWrites.length).toBe(1);
     const persisted = JSON.parse(saveWrites[0]);
     expect(persisted.version).toBe(SAVE_VERSION);
-    expect(persisted.data.marbles).toBe(eaten * deps.balance.marbleMachine.marblesPerMango);
+    // MEC-009-R2 owner 2026-12-13: quit still persists, with no payout.
+    expect(persisted.data.marbles).toBe(0);
     expect(persisted.data.marbleUnlocked).toBe(true);
     expect(Number.isInteger(persisted.data.marbles)).toBe(true);
     expect(persisted.data.marbles).toBeGreaterThanOrEqual(0);
 
-    // Reload in a fresh session and verify persistence + accumulation
+    // Reload in a fresh session and verify persistence without quit payouts
     const session2 = createSession(makeDeps({ store: raw }));
-    expect(session2.homeModel().marbles).toBe(eaten);
+    expect(session2.homeModel().marbles).toBe(0);
     expect(session2.homeModel().marbleUnlocked).toBe(true);
 
     session2.startRun(1, 'home');
@@ -322,8 +328,8 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     session2.quit();
 
     const sum2 = session2.summary()!;
-    expect(sum2.marblesEarned).toBe(1);
-    expect(sum2.marblesTotal).toBe(eaten + 1);
+    expect(sum2.marblesEarned).toBe(0);
+    expect(sum2.marblesTotal).toBe(0);
   });
 
   it('MEC-009-R5: v5 save migrates to v6 with marbleUnlocked per R5 and creates .v5.bak backup', () => {

@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(marble): pay marbles only on death or clear; quit and active-run abandonment pay zero while preserving unlock and other run-end effects (MEC-009-R2, owner 2026-12-13).
 - feat(marble): unlock the Home entry with a count badge, show the eased Results payout and a Marble machine shortcut, and compact Results rows (MEC-009-R6..R9).
 - feat(marble): pay mango-based marbles once per run end, persist payout with progression, expose payout summaries/logs and unlock models, and migrate saves to v6 with a v5 backup (MEC-009-R1..R5).
 - feat(marble): S4d egg wow - each tap squashes the egg, shakes the reveal, throws shell chips, grows light rays and dims the backdrop with a rising tap cue; after tap 3 a white-hot pre-BOOM, then BOOM (flash, shockwave, rarity-coloured rays, confetti/star burst, strong shake, boom cue); the skin shows as a silhouette, bursts into colour, the name slams in, rare skins get a RARE ribbon (`eggFx.ts`, 13 `ui.marble` keys, agy VFX art) (MM-R58..R61).

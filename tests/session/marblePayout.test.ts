@@ -35,31 +35,34 @@ const make = (rate = 1) => {
 };
 
 for (const cause of ['death', 'clear', 'quit'] as const) {
-  it(`MEC-009-R2 ${cause} pays eaten mangoes including debug runs`, () => {
+  it(`MEC-009-R2 ${cause} ${cause === 'quit' ? 'pays nothing' : 'pays eaten mangoes'} including debug runs`, () => {
     for (const debug of [false, true]) {
       const { s, store, eat } = make();
       s.startRun(1, 'home', debug); eat();
       if (cause === 'death') processEvents(s, [{ type: 'died', cause: 'wall', x: 0, y: 0 }]);
       else if (cause === 'clear') processEvents(s, [{ type: 'runWon', score: s.snapshot().score, timeMs: s.snapshot().timeMs }]);
       else s.quit();
-      expect(load(store, rules)).toMatchObject({ marbles: 8, marbleUnlocked: true });
-      expect(s.summary()).toMatchObject({ marblesEarned: 1, marblesTotal: 8 });
-      expect(loadLog(store).entries.at(-1)).toMatchObject({ type: 'run_end', marbles: 1 });
+      // MEC-009-R2 owner 2026-12-13: quit pays nothing, including debug runs.
+      const earned = cause === 'quit' ? 0 : 1;
+      expect(load(store, rules)).toMatchObject({ marbles: 7 + earned, marbleUnlocked: true });
+      expect(s.summary()).toMatchObject({ marblesEarned: earned, marblesTotal: 7 + earned });
+      expect(loadLog(store).entries.at(-1)).toMatchObject({ type: 'run_end', marbles: earned });
       if (debug) expect(s.save()).toMatchObject({ bestLevel: 0, unlockedCheckpoints: [], fullClear: false });
     }
   });
 }
 
-it('MEC-009-R1 rate 2 doubles payout and zero eaten pays zero', () => {
+it('MEC-009-R1/R2 quit pays zero even at rate 2 or with zero eaten', () => {
   const { s, eat } = make(2);
   s.startRun(1); eat(); s.quit();
-  expect(s.save().marbles).toBe(9);
-  expect(s.summary()).toMatchObject({ marblesEarned: 2, marblesTotal: 9 });
+  // MEC-009-R2 owner 2026-12-13 supersedes quit payout at any rate.
+  expect(s.save().marbles).toBe(7);
+  expect(s.summary()).toMatchObject({ marblesEarned: 0, marblesTotal: 7 });
   s.startRun(1); s.quit();
-  expect(s.summary()).toMatchObject({ marblesEarned: 0, marblesTotal: 9 });
+  expect(s.summary()).toMatchObject({ marblesEarned: 0, marblesTotal: 7 });
 });
 
-it('MEC-009-R3 payout, best score and carried energy are persisted in the same write', () => {
+it('MEC-009-R2/R3 quit preserves marbles, best score and carried energy in the same write', () => {
   const { s, store, writes, eat } = make();
   s.startRun(1); eat();
   const score = s.snapshot().score;
@@ -67,19 +70,21 @@ it('MEC-009-R3 payout, best score and carried energy are persisted in the same w
   writes.length = 0;
   s.quit();
   expect(writes).toHaveLength(1);
-  expect(JSON.parse(writes[0]!).data).toMatchObject({ bestScore: score, marbles: 8, carriedEnergy: s.summary()!.carriedEnergy });
-  expect(load(store, rules)).toMatchObject({ bestScore: score, marbles: 8 });
-  expect(createSession({ balance, store, newSeed: () => seed, now: () => 0 }).marbleModel().marbles).toBe(8);
+  // MEC-009-R2 owner 2026-12-13: quit still saves progression but pays no marbles.
+  expect(JSON.parse(writes[0]!).data).toMatchObject({ bestScore: score, marbles: 7, carriedEnergy: s.summary()!.carriedEnergy });
+  expect(load(store, rules)).toMatchObject({ bestScore: score, marbles: 7 });
+  expect(createSession({ balance, store, newSeed: () => seed, now: () => 0 }).marbleModel().marbles).toBe(7);
 });
 
-it('MEC-009-R2 abandoning an active run pays once and ending twice pays once', () => {
+it('MEC-009-R2 abandoning an active run and quitting twice pay nothing', () => {
   const { s, store, eat } = make();
   s.startRun(1); eat(); s.startRun(1);
-  expect(s.save().marbles).toBe(8);
+  // MEC-009-R2 owner 2026-12-13: abandoned runs and quit pay nothing.
+  expect(s.save()).toMatchObject({ marbles: 7, marbleUnlocked: true });
   expect(loadLog(store).entries.filter(r => r.type === 'run_end')).toHaveLength(1);
   eat(); s.quit(); s.quit();
   processEvents(s, [{ type: 'died', cause: 'wall', x: 0, y: 0 }]);
-  expect(s.save().marbles).toBe(9);
+  expect(s.save().marbles).toBe(7);
   expect(loadLog(store).entries.filter(r => r.type === 'run_end')).toHaveLength(2);
 });
 

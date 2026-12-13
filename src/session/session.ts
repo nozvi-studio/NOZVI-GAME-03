@@ -125,9 +125,8 @@ export function createSession(deps: SessionDeps): Session {
     const carried = carryEnergy(snap.energy, b);
     const newBest = snap.score > data.bestScore;
     const firstRun = data.bestScore === 0;
-    // MEC-009-R1
-    const marblesEarned = snap.eatenInRun * b.marbleMachine.marblesPerMango;
-    // MEC-009-R2 every cause, including debug and abandoned runs, passes the once-only guard above.
+    // MEC-009-R1/R2: death and clear pay; quit (including startRun abandonment) pays nothing.
+    const marblesEarned = cause === 'quit' ? 0 : snap.eatenInRun * b.marbleMachine.marblesPerMango;
     // MEC-009-R3 payout and run-end progression share one save write.
     persist({ ...endData, carriedEnergy: carried, bestScore: Math.max(data.bestScore, snap.score),
       marbles: data.marbles + marblesEarned, marbleUnlocked: true }); // MEC-009-R5
