@@ -13,7 +13,8 @@ import { sceneHarness, Signals, type DrawObject } from '../support/scene';
 
 vi.mock('phaser', () => ({ default: { Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } },
   Geom: { Rectangle: Object.assign(class { constructor(..._a: number[]) {} }, { Contains: () => false }) } } }));
-const audio = vi.hoisted(() => ({ dispatch: vi.fn(), setVolumes: vi.fn() }));
+const audio = vi.hoisted(() => ({ dispatch: vi.fn(), setVolumes: vi.fn(), setScreen: vi.fn(),
+  pause: vi.fn(), resume: vi.fn(), hidden: vi.fn(), visible: vi.fn(), died: vi.fn(), play: vi.fn(), unlock: vi.fn() }));
 vi.mock('../../src/game/audio/engine', () => ({ getAudioEngine: () => audio }));
 const sound = vi.hoisted(() => ({ unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() }));
 const stubFb = { press() {}, release() {}, over() {}, out() {}, fire: (a: () => void) => a(), pop() {}, reject() {}, setDisabled() {}, destroy() {} };
@@ -255,6 +256,23 @@ describe('P1 HUD flow, audio and session wiring', () => {
     const h = setup({}, { settings: true }); h.click('pause-button'); expect(h.find('overlay-settings').visible).toBe(true);
     h.click('overlay-settings'); expect(h.launched).toEqual([['Settings', { overlay: true }]]);
     expect(h.game.flow.status).toBe('paused');
+  });
+  it('AUD-R5 AUD-R6 Phaser Settings overlay preserves paused gameplay without setScreen resets until Resume', () => {
+    const h = setup({}, { settings: true }); h.play(); h.click('pause-button');
+    audio.setScreen.mockClear(); audio.resume.mockClear();
+    h.click('overlay-settings');
+    expect(audio.setScreen).not.toHaveBeenCalled();
+    expect(h.game.flow.status).toBe('paused');
+    h.session.updateSettings({ musicVolume: 0.4, sfxVolume: 0.5 });
+    h.scene.game.events.emit('settings-closed');
+    expect(audio.setVolumes).toHaveBeenLastCalledWith(0.4, 0.5);
+    expect(audio.setScreen).not.toHaveBeenCalled();
+    expect(audio.resume).not.toHaveBeenCalled();
+    expect(h.game.flow.status).toBe('paused');
+    h.click('overlay-action');
+    expect(audio.setScreen).not.toHaveBeenCalled();
+    expect(audio.resume).toHaveBeenCalledTimes(1);
+    expect(h.game.flow.status).toBe('countdown');
   });
   it('P3b2-R17 D-pad is hidden unless settings.dpad; Resume re-reads settings changed while paused', () => {
     const h = setup(); expect(h.find('dpad-up').visible).toBe(false);

@@ -10,6 +10,12 @@ export interface AudioEngine {
   dispatch(event: MixEvent): void;
   /** AUD-R12 apply saved slider values on the engine clock. */
   setVolumes(music: number, sfx: number): void;
+  setScreen(screen: 'menu' | 'game'): void;
+  pause(): void;
+  resume(): void;
+  hidden(): void;
+  visible(): void;
+  died(): void;
 }
 interface Music { element: HTMLAudioElement; source: MediaElementAudioSourceNode; gain: GainNode; starts: number; pending: boolean; pauseAt: number | null }
 interface Graph { context: AudioContext; musicBus: GainNode; sfxBus: GainNode; master: DynamicsCompressorNode; tracks: Record<Track, Music> }
@@ -165,6 +171,13 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
     unlock() { const g = ensureGraph(); audioContext(); if (!g) return; unlocked = true; preload(); sync(); },
     dispatch,
     setVolumes(music, sfx) { dispatch({ type: 'setVolumes', music, sfx, atMs: now() }); },
+    // AUD-R5..R8 callers send lifecycle intent; the engine owns timestamps and configured fades.
+    setScreen(screen) { dispatch({ type: 'setScreen', screen, atMs: now() }); },
+    pause() { dispatch({ type: 'pause', atMs: now() }); },
+    resume() { dispatch({ type: 'resume', atMs: now() }); },
+    hidden() { dispatch({ type: 'hidden', atMs: now() }); },
+    visible() { dispatch({ type: 'visible', atMs: now() }); },
+    died() { dispatch({ type: 'died', atMs: now() }); },
     play(name) {
       if (state.hidden || state.sfx === 0) return;
       audioContext(); // D4-P1-R6 resume an 'interrupted' (iOS call / Siri) or auto-suspended context on each cue
@@ -174,6 +187,7 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
         if (a) try { startSynthVoice(name, a, a.destination, () => {}); } catch { /* audio unavailable */ }
         return;
       }
+      // AUD-R10 the model filters every played cue through config.duckCues, including DOM rewards.
       dispatch({ type: 'duck', cue: name, atMs: now() });
       const sample = (config.samples as Partial<Record<SfxName, string>>)[name] ?? name;
       const admission = canStart(sample, [...voices.values()], config);

@@ -103,7 +103,7 @@ export class HudScene extends Phaser.Scene {
     this.count = new CountdownOverlay(this);
     this.pause = new PauseOverlay(this, {
       onResume: () => { this.applySettings(); this.gameScene.apply(flowResume(this.gameScene.flow, this.balance)); },
-      onSettings: () => this.scene.launch('Settings', { overlay: true }),
+      onSettings: () => this.scene.launch('Settings', { overlay: true }), // AUD-R5 keep the gameplay track paused.
       onQuit: () => { this.session.quit(); this.toResults(0); }, // MEC-003-R20, MEC-008-R6
     });
     this.applySettings();
@@ -111,7 +111,10 @@ export class HudScene extends Phaser.Scene {
     const derived = (i: JuiceInput): void => this.juice.handleBatch([i]);
     const toggle = (): void => this.toggleSound(), pause = (): void => this.gameScene.apply(flowPause(this.gameScene.flow));
     const hidden = (): void => { if (document.hidden) { pause(); this.session.hidden(); } };
-    const reread = (): void => { this.applySettings(); this.refresh(); }; // handoff 3: settings changed in the overlay
+    const reread = (): void => {
+      // AUD-R5 AUD-R6 Settings is part of pause; volume updates preserve the track and playback position.
+      this.applySettings(); this.refresh();
+    }; // handoff 3: settings changed in the overlay
     const keys = this.input.keyboard;
     const onKey = (e: KeyboardEvent): void => { // MEC-007-R14/R15; the Settings overlay or DOM modal owns the keyboard while open (D4-P4-R5)
       if (this.scene.isActive('Settings') || this.bridge?.overlays.isModalOpen()) return;
@@ -271,11 +274,15 @@ export class HudScene extends Phaser.Scene {
     switch (effect.type) {
       case 'newRun': this.overTimer?.remove(); this.goTimer?.remove(); this.bar = IDLE_BAR; this.synth.unlock(); this.showRunStart(); break; // MEC-003 §8
       case 'hideOverlay':
+        // AUD-R6 resume with the countdown, including keyboard and DOM Resume paths.
+        getAudioEngine().resume();
         this.goTimer?.remove();
         if (this.bridge) { this.bridge.overlays.hidePause(); this.bridge.overlays.countdown(null, null); }
         else { this.pause.hide(); this.count.hide(); }
         break;
       case 'showPaused':
+        // AUD-R6 the pause overlay fades music out without changing its gameplay track.
+        getAudioEngine().pause();
         this.goTimer?.remove();
         if (this.bridge) this.bridge.overlays.countdown(null, null);
         else this.count.hide();
@@ -310,7 +317,10 @@ export class HudScene extends Phaser.Scene {
     if (this.bridge) {
       this.bridge.overlays.showPause(v, {
         onResume: () => { this.applySettings(); this.gameScene.apply(flowResume(this.gameScene.flow, this.balance)); },
-        onSettings: () => this.bridge?.openSettingsOverlay(() => { this.applySettings(); this.refresh(); this.showPause(); }),
+        onSettings: () => {
+          // AUD-R5 keep gameplay paused through the Settings overlay and its close callback.
+          this.bridge?.openSettingsOverlay(() => { this.applySettings(); this.refresh(); this.showPause(); });
+        },
         onQuit: () => { this.bridge?.overlays.hideAll(); this.session.quit(); this.toResults(0); }, // MEC-003-R20, MEC-008-R6
       });
     } else {

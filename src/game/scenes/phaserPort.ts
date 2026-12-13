@@ -67,6 +67,8 @@ export function createPhaserPort(game: Phaser.Game): PhaserPort {
       wake();
       const sc = activeScene();
       if (!sc) return;
+      // AUD-R5 Results selects menu at mount (AUD-R8); all other scene entries select their track here.
+      if (key !== 'Results') getAudioEngine().setScreen(key === 'Game' ? 'game' : 'menu');
       if (key === 'Game') {
         const d = (data ?? {}) as { level?: number; source?: 'home' | 'results'; debug?: boolean };
         beginRun(sc, d.level ?? 1, d.source ?? 'home', d.debug === true);

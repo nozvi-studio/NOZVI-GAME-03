@@ -67,6 +67,9 @@ export function installAudioUnlock(
 ): () => void {
   const onGesture = (): void => { getAudioEngine().unlock(); };
   const onVis = (): void => {
+    // AUD-R7 global visibility covers menu/Marble too; visible never clears the run's pause state.
+    if (doc?.visibilityState === 'hidden') getAudioEngine().hidden();
+    else if (doc?.visibilityState === 'visible') getAudioEngine().visible();
     if (doc?.visibilityState === 'visible' && audio && needsResume(audio)) {
       void audio.resume().catch(() => {});
     }

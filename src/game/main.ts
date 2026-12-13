@@ -38,6 +38,7 @@ window.addEventListener('unhandledrejection', e => { const r = e.reason as Error
 
 // GDD-13 portrait game bootstrap with a parallel HUD above the board.
 initViewport();
+// AUD-R5 AUD-R7 capture the first gesture for music and track visibility across every screen.
 installAudioUnlock();
 const { RigbyPlugin } = rigbyPhaser(Phaser);
 new Phaser.Game({

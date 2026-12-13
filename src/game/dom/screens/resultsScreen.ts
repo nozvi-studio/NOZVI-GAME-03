@@ -2,6 +2,7 @@
 import { isRiggedSkin } from '../../art/snakeRigModel';
 import { biome } from '../../../core';
 import { activeSkin } from '../../art/skins';
+import { getAudioEngine } from '../../audio/engine';
 import { resultsView } from '../../flow/resultsView';
 import { countUp, isReducedMotion, staggerEnter } from '../animate';
 import { systemClock } from '../clock';
@@ -16,6 +17,8 @@ import { ctaButton, el, roundIconBtn } from './screenParts';
 
 // D4-P4-R1 Results DOM screen over resultsView (stats-focused Mystic layout).
 export const resultsScreen: ScreenRender = (root, ctx) => {
+  // AUD-R8 start the configured Results delay on mount; the engine cancels it on a new run.
+  getAudioEngine().setScreen('menu');
   const { bridge, clock = systemClock } = ctx;
   const { session, synth, t, balance } = bridge;
   const summary = session.summary();
