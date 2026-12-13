@@ -37,14 +37,19 @@ describe('AUD-R14 pure mix clock', () => {
     expect(mixOutput(reduceMix(end, { type: 'setScreen', screen: 'game', atMs: 1700 })).tracks.gameplay.positionMs).toBe(700);
   });
 
-  it('AUD-R6 pauses after 200 ms and resumes the same position over 300 ms', () => {
+  it('AUD-R6 pauses after the pause fade and resumes the same position over the resume fade', () => {
+    const pf = config.pauseFadeMs, rf = config.resumeFadeMs;
     const s = reduceMix(game(), { type: 'pause', atMs: 1000 });
-    expect(mixOutput(tick(s, 1100)).musicGain).toBe(0.5);
-    expect(mixOutput(tick(s, 1200)).playing).toBe(false);
+    expect(mixOutput(tick(s, 1000 + pf / 2)).musicGain).toBe(0.5);
+    expect(mixOutput(tick(s, 1000 + pf)).playing).toBe(false);
     const resume = reduceMix(tick(s, 2000), { type: 'resume', atMs: 2000 });
-    expect(mixOutput(resume).tracks.gameplay.positionMs).toBe(1200);
-    expect(mixOutput(tick(resume, 2150)).musicGain).toBe(0.5);
-    expect(mixOutput(tick(resume, 2300)).tracks.gameplay).toMatchObject({ gain: 1, positionMs: 1500 });
+    expect(mixOutput(resume).tracks.gameplay.positionMs).toBe(1000 + pf);
+    expect(mixOutput(tick(resume, 2000 + rf / 2)).musicGain).toBe(0.5);
+    expect(mixOutput(tick(resume, 2000 + rf)).tracks.gameplay).toMatchObject({ gain: 1, positionMs: 1000 + pf + rf });
+  });
+
+  it('AUD-R6 the pause fade is long enough to be heard as a fade (owner verify 2026-12-13)', () => {
+    expect(config.pauseFadeMs).toBeGreaterThanOrEqual(500);
   });
 
   it('AUD-R6 quit from pause starts menu music', () => {
@@ -126,7 +131,8 @@ describe('AUD-R14 pure mix clock', () => {
   });
 
   it('AUD-R10 ducking multiplies the crossfade and does not lift a paused fade', () => {
-    const s = send(full(), { type: 'setScreen', screen: 'game', atMs: 0 }, { type: 'duck', cue: 'unlock', atMs: 0 });
+    const short = reduceMix(createMixState({ ...config, pauseFadeMs: 200 }), { type: 'setVolumes', music: 1, sfx: 1, atMs: 0 });
+    const s = send(short, { type: 'setScreen', screen: 'game', atMs: 0 }, { type: 'duck', cue: 'unlock', atMs: 0 });
     expect(mixOutput(tick(s, 300)).tracks).toMatchObject({ menu: { gain: 0.25 }, gameplay: { gain: 0.25 } });
     const paused = reduceMix(tick(s, 600), { type: 'pause', atMs: 600 });
     expect(mixOutput(tick(paused, 700)).musicGain).toBe(0.25);

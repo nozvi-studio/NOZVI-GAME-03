@@ -86,7 +86,7 @@ describe('Audio v1 QA — mixModel & settings (AUD-R3, R5..R12)', () => {
     expect(out.tracks.gameplay.playing).toBe(true);
   });
 
-  it('AUD-R6: pause fades over 200 ms then pauses; resume fades in over 300 ms from same position', () => {
+  it('AUD-R6: pause fades over pauseFadeMs then pauses; resume fades in over 300 ms from same position', () => {
     const cfg = audioCfg();
     const base = cfg.defaults.music ** 2;
     let s = run(createMixState(cfg, 0), [
@@ -99,7 +99,7 @@ describe('Audio v1 QA — mixModel & settings (AUD-R3, R5..R12)', () => {
     expect(mixOutput(s).musicGain).toBeCloseTo(base * 0.5, 5);
     expect(mixOutput(s).playing).toBe(true);
 
-    // End of pause fade (200 ms)
+    // End of pause fade (pauseFadeMs)
     s = reduceMix(s, { type: 'tick', nowMs: 2000 + cfg.pauseFadeMs });
     let out = mixOutput(s);
     expect(out.musicGain).toBeCloseTo(0, 5);

@@ -379,7 +379,7 @@ describe('AUD-R14 Web Audio adapter', () => {
   });
 
   it('AUD-R6 pauses after the model fade and resumes without resetting the element', async () => {
-    const engine = getAudioEngine(config()); engine.unlock(); await flush();
+    const engine = getAudioEngine({ ...config(), pauseFadeMs: 200 }); engine.unlock(); await flush();
     engine.setScreen('game');
     await vi.advanceTimersByTimeAsync(600);
     music('gameplay').currentTime = 4;
