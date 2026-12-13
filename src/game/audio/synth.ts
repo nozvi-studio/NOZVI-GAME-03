@@ -72,9 +72,6 @@ export function installAudioUnlock(
     // AUD-R7 global visibility covers menu/Marble too; visible never clears the run's pause state.
     if (doc?.visibilityState === 'hidden') getAudioEngine().hidden();
     else if (doc?.visibilityState === 'visible') getAudioEngine().visible();
-    if (doc?.visibilityState === 'visible' && audio && needsResume(audio)) {
-      void audio.resume().catch(() => {});
-    }
   };
   // AUD-R4 Chromium grants user activation on pointerup / touchend / click / keydown, not on pointerdown:
   // listen to all of them so the FIRST touch starts music (unlock is idempotent).
