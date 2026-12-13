@@ -205,9 +205,7 @@ export const pt: Record<string, string> = {
   "marble.result.duplicate": "Skin repetida: +{n} moedas",
   "marble.reveal.title": "Cápsula misteriosa",
   "marble.reveal.equip": "Equipar",
-  "marble.reveal.nice": "Legal!",
   "marble.reveal.owned": "SUA",
-  "marble.reveal.converted": "Convertida em +{n} moedas",
   "marble.reveal.allOwned": "Coleção completa ({rarity})",
   "skin.snake.name": "Mango Snake",
   "skin.snake.perk": "A clássica. Os olhos seguem a comida.",
@@ -364,6 +362,9 @@ export const pt: Record<string, string> = {
   "results.marbles.one": "+1 bolinha",
   "results.marbleBtn": "Máquina de bolinhas · {n}",
   "marble.reveal.tapHint": "Toque no ovo!",
+  "marble.reveal.continue": "Toque para continuar",
+  "marble.reveal.equipped": "Equipado",
+  "marble.reveal.plus": "+{n}",
   "marble.debug.title": "Debug", // debug-only: English by design (I18N-R2)
   "marble.debug.open": "Open debug sheet", // debug-only: English by design (I18N-R2)
   "marble.debug.addMarbles": "Add debug marbles", // debug-only: English by design (I18N-R2)

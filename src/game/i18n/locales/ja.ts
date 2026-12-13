@@ -205,9 +205,7 @@ export const ja: Record<string, string> = {
   "marble.result.duplicate": "かぶりスキン: +{n}コイン",
   "marble.reveal.title": "ミステリーカプセル",
   "marble.reveal.equip": "装備",
-  "marble.reveal.nice": "やった!",
   "marble.reveal.owned": "所持済み",
-  "marble.reveal.converted": "+{n}コインに交換",
   "marble.reveal.allOwned": "{rarity}スキンをコンプリート",
   "skin.snake.name": "Mango Snake",
   "skin.snake.perk": "定番。目がごはんを追う。",
@@ -364,6 +362,9 @@ export const ja: Record<string, string> = {
   "results.marbles.one": "ビー玉 +1",
   "results.marbleBtn": "ビー玉マシン · {n}",
   "marble.reveal.tapHint": "タマゴをタップ!",
+  "marble.reveal.continue": "タップして続ける",
+  "marble.reveal.equipped": "装備中",
+  "marble.reveal.plus": "+{n}",
   "marble.debug.title": "Debug", // debug-only: English by design (I18N-R2)
   "marble.debug.open": "Open debug sheet", // debug-only: English by design (I18N-R2)
   "marble.debug.addMarbles": "Add debug marbles", // debug-only: English by design (I18N-R2)

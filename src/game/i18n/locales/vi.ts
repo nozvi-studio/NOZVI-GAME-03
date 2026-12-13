@@ -205,9 +205,7 @@ export const vi: Record<string, string> = {
   "marble.result.duplicate": "Skin trùng: +{n} xu",
   "marble.reveal.title": "Viên nang bí ẩn",
   "marble.reveal.equip": "Trang bị",
-  "marble.reveal.nice": "Đỉnh!",
   "marble.reveal.owned": "ĐÃ CÓ",
-  "marble.reveal.converted": "Đổi thành +{n} xu",
   "marble.reveal.allOwned": "Đã sưu tầm đủ skin {rarity}",
   "skin.snake.name": "Mango Snake",
   "skin.snake.perk": "Bản kinh điển. Mắt luôn dõi theo đồ ăn.",
@@ -364,6 +362,9 @@ export const vi: Record<string, string> = {
   "results.marbles.one": "+1 viên bi",
   "results.marbleBtn": "Máy bi · {n}",
   "marble.reveal.tapHint": "Chạm vào quả trứng!",
+  "marble.reveal.continue": "Chạm để tiếp tục",
+  "marble.reveal.equipped": "Đang dùng",
+  "marble.reveal.plus": "+{n}",
   "marble.debug.title": "Debug", // debug-only: English by design (I18N-R2)
   "marble.debug.open": "Open debug sheet", // debug-only: English by design (I18N-R2)
   "marble.debug.addMarbles": "Add debug marbles", // debug-only: English by design (I18N-R2)

@@ -205,9 +205,7 @@ export const ko: Record<string, string> = {
   "marble.result.duplicate": "중복 스킨: +{n} 코인",
   "marble.reveal.title": "미스터리 캡슐",
   "marble.reveal.equip": "장착",
-  "marble.reveal.nice": "좋아요!",
   "marble.reveal.owned": "보유 중",
-  "marble.reveal.converted": "+{n} 코인으로 전환",
   "marble.reveal.allOwned": "{rarity} 스킨을 모두 모았어요",
   "skin.snake.name": "Mango Snake",
   "skin.snake.perk": "클래식. 눈이 먹이를 따라가요.",
@@ -364,6 +362,9 @@ export const ko: Record<string, string> = {
   "results.marbles.one": "구슬 +1",
   "results.marbleBtn": "구슬 머신 · {n}",
   "marble.reveal.tapHint": "알을 톡 눌러요!",
+  "marble.reveal.continue": "탭해서 계속해요",
+  "marble.reveal.equipped": "장착 중",
+  "marble.reveal.plus": "+{n}",
   "marble.debug.title": "Debug", // debug-only: English by design (I18N-R2)
   "marble.debug.open": "Open debug sheet", // debug-only: English by design (I18N-R2)
   "marble.debug.addMarbles": "Add debug marbles", // debug-only: English by design (I18N-R2)

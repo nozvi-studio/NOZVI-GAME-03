@@ -263,16 +263,39 @@
 .mm-odds p { color: var(--ui-text-muted); }
 .mm-odds button { min-width: var(--mm-min-tap); min-height: var(--mm-min-tap); }
 
-/* MM-R40 / MM-R52 reveal: frosted modal, wobbling egg that splits, skin on a spinning halo, card with rarity border. */
-.d4-screen.mm-screen > .mm-reveal { position: absolute; inset: 0; z-index: 40; overflow-x: hidden; overflow-y: auto; box-sizing: border-box; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); } /* MM-R40 beats .d4-scrim position:relative, like the odds sheet; overflow-y is the MM-R41 safety net on very short screens */
-.mm-reveal { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: clamp(4px, 1vh, 12px); } /* MM-R41 fit short viewports */
-.mm-reveal-egg-stage { position: relative; width: min(46vw, 220px, 20vh); aspect-ratio: 512 / 640; } /* MM-R52 sized by both axes (fits inside the spot); halves overlay the egg frame; an empty stage stays in the slot so nothing reflows */
+/* MM-R40 / MM-R62..R68 reveal v2. Layer order (MM-R66): scrim 0 < blur 1 < rays 2 < halo / shockwave 3 < sparkles + confetti behind 4 < skin / egg 5 < name / ribbon 6 < sparkles front 7 < UI (Equip, hint) 8 < flash 9; the coin counter (z 41) stays above the whole reveal. Every animation is transform / opacity; the only filters are the static backdrop blur and the static gold tint. */
+.d4-screen.mm-screen > .mm-reveal { position: absolute; inset: 0; z-index: 40; overflow: hidden; box-sizing: border-box; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; } /* MM-R40 beats .d4-scrim position:relative, like the odds sheet; overflow-y is the MM-R41 safety net on very short screens; the scrim / blur layers below replace the frost */
+.d4-screen.mm-screen > .mm-reveal { --mm-spot: min(60vw, 40vh); --mm-top: calc(var(--mm-hud, 96px) + 8px); display: grid; align-content: stretch; justify-items: center; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: var(--mm-top) 8px max(72px, env(safe-area-inset-bottom)); } /* a grid so Equip and the hint are always inside the frame: ribbon gap, the slot (egg, then skin) in the free middle, then name / Equip / hint; the top padding clears the HUD row, the bottom padding keeps >= 72 px */
+.mm-reveal-ribbon-gap { grid-row: 1; height: calc(min(70vw, 62vh) * .3); } /* MM-R68 room for the RARE ribbon between the HUD and the skin */
+.mm-reveal-spot { grid-row: 2; }
+.mm-reveal-below { grid-row: 3; align-self: end; display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1vh, 10px); min-width: 0; width: 100%; box-sizing: border-box; padding-right: calc(var(--mm-hole-w, 30vw) + 16px); } /* the mascot (bottom-right, the real rig) keeps its box: nothing sits under it or its hole */
+.mm-reveal.is-leaving { pointer-events: none; animation: mm-rv-out var(--mm-leave-ms, 250ms) ease-out forwards; }
+@keyframes mm-rv-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes mm-rv-in { from { opacity: 0; } to { opacity: 1; } }
+.mm-rv-scrim, .mm-rv-blur { -webkit-mask-image: radial-gradient(ellipse calc(var(--mm-hole-w, 1px) * .62) calc(var(--mm-hole-h, 1px) * .62) at var(--mm-hole-x, -999px) var(--mm-hole-y, -999px), transparent 60%, #000 100%); mask-image: radial-gradient(ellipse calc(var(--mm-hole-w, 1px) * .62) calc(var(--mm-hole-h, 1px) * .62) at var(--mm-hole-x, -999px) var(--mm-hole-y, -999px), transparent 60%, #000 100%); } /* a static hole around the live mascot (drawn under the DOM) so its celebration reads at full brightness */
+.mm-rv-scrim { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(to top, rgba(6, 3, 16, .9) 0, rgba(6, 3, 16, .9) 24%, rgba(6, 3, 16, .78) 44%, rgba(6, 3, 16, .78) 100%); animation: mm-rv-in 300ms ease-out both; } /* MM-R62 / MM-R68 dim over the machine, ~.9 over the pocket labels */
+.mm-rv-blur { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(10, 6, 24, .4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; } /* MM-R63 static blur: only the opacity changes */
+.mm-reveal.is-blur .mm-rv-blur { opacity: 1; transition: opacity var(--mm-blur-ms, 350ms) ease-out; }
+.mm-reveal-egg-stage { position: relative; z-index: 5; width: 66%; aspect-ratio: 512 / 640; } /* sized by the slot (min(60vw, 40vh)); halves overlay the egg frame; an empty stage stays in the slot so nothing reflows */
+.mm-reveal-egg-stage.is-arc { animation: mm-egg-arc var(--mm-arc-ms, 700ms) cubic-bezier(.2, .8, .3, 1) var(--mm-arc-delay, 150ms) both; } /* MM-R62 the egg arcs from the pocket to the centre with an overshoot */
+.mm-reveal-egg-stage.is-arc::before { content: ''; position: absolute; inset: -35%; z-index: -1; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(190, 140, 255, .85) 0, rgba(150, 90, 255, .4) 42%, rgba(150, 90, 255, 0) 70%); opacity: 0; animation: mm-rv-in 700ms ease-out 200ms forwards; } /* MM-R62 soft halo fades in under the egg */
+@keyframes mm-egg-arc {
+  0% { opacity: 0; transform: translate(var(--mm-arc-dx, 0px), var(--mm-arc-dy, 42vh)) scale(.25); }
+  6% { opacity: 1; }
+  50% { opacity: 1; transform: translate(calc(var(--mm-arc-dx, 0px) * .4 - 40px), calc(var(--mm-arc-dy, 42vh) * .35)) scale(.8); }
+  80% { opacity: 1; transform: translate(calc(var(--mm-arc-dx, 0px) * .05 + 12px), calc(var(--mm-arc-dy, 42vh) * -.07)) scale(1.12); }
+  100% { opacity: 1; transform: none; }
+}
 .mm-reveal-egg, .mm-reveal-egg-half { position: absolute; inset: 0; width: 100%; height: 100%; }
-.mm-reveal-egg-btn { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; } /* MM-R55 the egg is the tap target: a bare, focusable button */
-.mm-reveal-egg-btn:focus-visible { outline: 3px solid var(--d4-sky-face); outline-offset: 4px; border-radius: 40%; }
+.mm-reveal-egg-btn { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent; touch-action: manipulation; } /* MM-R55 the egg is the tap target: a bare, focusable button */
+.mm-reveal-egg-btn:focus, .mm-reveal-egg-btn:focus-visible { outline: none; }
+.mm-reveal-egg-btn:focus-visible::before { opacity: 1; } /* keyboard focus = a soft gold glow, never a box */
 .mm-reveal-egg-btn.is-idle { animation: mm-egg-bob var(--mm-bob-ms, 1800ms) ease-in-out infinite; } /* MM-R55 idle bob + glow while it waits for taps */
 .mm-reveal-egg.is-shake { animation: mm-egg-shake var(--mm-shake-ms, 320ms) ease-in-out; } /* MM-R55 one shake per tap */
-.mm-reveal-hint { align-self: end; margin: 0; font-family: 'Lilita One', sans-serif; letter-spacing: .04em; color: #fff4d0; -webkit-text-stroke: 2px var(--ui-outline-deep, #3a1d0a); paint-order: stroke fill; text-shadow: 0 2px 0 var(--ui-outline-deep, #3a1d0a); pointer-events: none; animation: mm-hint-pulse 1400ms ease-in-out infinite; } /* MM-R55 light text with a dark outline: readable on the dark frosted scrim; pulse stays >= .55 */
+.mm-reveal-hint, .mm-reveal-continue { margin: 0; font-family: 'Lilita One', sans-serif; font-size: max(14px, 3.8vw); letter-spacing: .04em; text-align: center; color: #fff4d0; -webkit-text-stroke: 3px var(--ui-outline-deep, #3a1d0a); paint-order: stroke fill; text-shadow: 0 2px 0 var(--ui-outline-deep, #3a1d0a), 0 0 8px #000; pointer-events: none; opacity: 0; z-index: 8; } /* MM-R55 light text with a dark outline: readable on the dark scrim; MM-R68 >= 14 px */
+.mm-reveal-hint.is-in, .mm-reveal-continue.is-in { opacity: 1; animation: mm-rv-in 300ms ease-out both, mm-hint-pulse 1400ms ease-in-out 300ms infinite; } /* pulse stays >= .55 */
+.mm-reveal-hint { position: absolute; left: 0; right: 0; top: calc(50% + 41.25% + 24px); } /* MM-R62 24 px under the egg (the egg is 66% of the slot wide, 1.25x tall) */
+.mm-reveal-continue { position: relative; margin: 14px 0 0; } /* MM-R68 >= 14 px clear of the Equip pill; the group's right padding keeps it clear of the mascot */
 @keyframes mm-hint-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 @keyframes mm-egg-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
 .mm-reveal-egg-btn::before { content: ''; position: absolute; inset: -12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 240, 160, .85), rgba(255, 240, 160, 0)); opacity: 0; pointer-events: none; z-index: -1; } /* MM-R55 glow = an opacity-pulsed layer, never an animated filter */
@@ -280,77 +303,117 @@
 @keyframes mm-egg-glow { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 .mm-reveal-egg-btn.is-idle .mm-reveal-egg { filter: drop-shadow(0 0 6px rgba(255, 240, 160, .6)); } /* static, not animated */
 @keyframes mm-egg-shake { 0%, 100% { transform: rotate(0) scale(1); } 20% { transform: rotate(calc(var(--mm-tap-i, 1) * -3deg)) scale(calc(1 + var(--mm-tap-i, 1) * .04), calc(1 - var(--mm-tap-i, 1) * .05)); } 45% { transform: rotate(calc(var(--mm-tap-i, 1) * 2.6deg)) scale(calc(1 - var(--mm-tap-i, 1) * .03), calc(1 + var(--mm-tap-i, 1) * .05)); } 70% { transform: rotate(calc(var(--mm-tap-i, 1) * -1.6deg)) scale(1.03); } } /* MM-R58 squash then stretch, stronger each tap */
-.mm-reveal-boom { position: absolute; width: 130%; height: 130%; left: -15%; top: -15%; object-fit: contain; pointer-events: none; z-index: 0; animation: mm-boom var(--mm-boom-ms, 450ms) ease-out forwards; } /* MM-R55 flash sprite: scale up + fade, transform / opacity only */
+/* MM-R65 golden egg: a static gold gradient and a specular highlight through the egg sprite mask over a grey egg (no new art yet) */
+.mm-reveal-egg-btn.is-gold .mm-reveal-egg { filter: grayscale(1) brightness(1.6) contrast(1.05); }
+.mm-reveal-egg-btn.is-gold.is-idle .mm-reveal-egg { filter: grayscale(1) brightness(1.6) contrast(1.05) drop-shadow(0 0 8px rgba(255, 200, 60, .8)); }
+.mm-reveal-egg-btn.is-gold.is-hot .mm-reveal-egg { filter: grayscale(1) brightness(2.6) drop-shadow(0 0 14px #fff); }
+.mm-reveal-gold, .mm-reveal-gold-spec { position: absolute; inset: 0; pointer-events: none; -webkit-mask: var(--mm-egg-mask) center / contain no-repeat; mask: var(--mm-egg-mask) center / contain no-repeat; }
+.mm-reveal-gold { background: linear-gradient(165deg, #ffe27a 0%, #f0be45 45%, #d39a22 80%, #a87414 100%); mix-blend-mode: multiply; }
+.mm-reveal-gold-spec { background: radial-gradient(ellipse 38% 28% at 32% 24%, rgba(255, 255, 255, .95) 0, rgba(255, 255, 255, 0) 100%), radial-gradient(ellipse 12% 8% at 62% 70%, rgba(255, 255, 230, .7) 0, rgba(255, 255, 230, 0) 100%); mix-blend-mode: screen; }
+.mm-reveal-egg.is-shake ~ .mm-reveal-gold, .mm-reveal-egg.is-shake ~ .mm-reveal-gold-spec { animation: mm-egg-shake var(--mm-shake-ms, 320ms) ease-in-out; }
+.mm-reveal-egg-btn.is-gold::before { background: radial-gradient(closest-side, rgba(255, 214, 90, .9), rgba(255, 214, 90, 0)); } /* gold aura pulsing between taps (opacity only) */
+.mm-reveal-egg-btn.is-gold.is-hot .mm-reveal-gold { opacity: .2; }
+.mm-reveal-boom { position: absolute; width: 130%; height: 130%; left: -15%; top: -15%; object-fit: contain; pointer-events: none; z-index: 9; animation: mm-boom var(--mm-boom-ms, 450ms) ease-out forwards; } /* MM-R55 flash sprite: scale up + fade, transform / opacity only */
 @keyframes mm-boom { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.35); } }
+.mm-reveal-egg-half { z-index: 5; } /* MM-R68 the shell pieces above the shockwave ring */
 .mm-reveal-egg-half.is-top { animation: mm-egg-top var(--mm-split-ms, 500ms) ease-in forwards; }
 .mm-reveal-egg-half.is-bottom { animation: mm-egg-bottom var(--mm-split-ms, 500ms) ease-in forwards; }
-@keyframes mm-egg-top { to { transform: translateY(-40%) rotate(-24deg); opacity: 0; } }
-@keyframes mm-egg-bottom { to { transform: translateY(40%) rotate(18deg); opacity: 0; } }
-.mm-reveal-sparkle { position: absolute; width: min(70vw, 340px); pointer-events: none; animation: mm-sparkle 420ms ease-out forwards; }
-@keyframes mm-sparkle { from { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: scale(1.3); } }
-.mm-reveal-card { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1vh, 8px); padding: clamp(10px, 1.6vh, 16px) 20px; border-radius: 20px; border: 4px solid var(--d4-sky-face); background: var(--d4-surface); color: var(--d4-ink); min-width: min(72vw, 300px); }
-.mm-reveal-card[hidden] { display: flex; visibility: hidden; } /* MM-R40/R52 [hidden] keeps the card's space (no layout jump at the split) but it is invisible and unfocusable; the author display rule must win over the UA [hidden] */
-.mm-reveal-sparkle[hidden] { display: none; }
-.mm-reveal-card.is-rare { border-color: var(--d4-purple-face); }
-.mm-reveal-card h2 { margin: 0; } /* MM-R41 no default heading margins */
-.mm-reveal-spot { position: relative; flex: none; display: grid; place-items: center; width: min(60vw, 300px, 30vh); aspect-ratio: 1; } /* MM-R52 one slot sized by height (fits 360x640..540x1200) that holds the egg stage and the hero in the same cell */
+@keyframes mm-egg-top { to { transform: translateY(-30%) rotate(-24deg); opacity: 0; } }
+@keyframes mm-egg-bottom { to { transform: translateY(30%) rotate(18deg); opacity: 0; } }
+.mm-reveal-spot { position: relative; display: grid; place-items: center; align-self: center; height: min(100%, var(--mm-spot)); aspect-ratio: 1; } /* MM-R52 one square slot that holds the egg stage and the hero in the same cell; it shrinks to the free middle row on short screens */
 .mm-reveal-spot > * { grid-area: 1 / 1; }
-.mm-reveal-hero { position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; height: 100%; }
+.mm-reveal-hero { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
 .mm-reveal-hero[hidden] { display: grid; visibility: hidden; } /* keeps the slot; invisible until the split */
-.mm-reveal-hero[hidden] .mm-reveal-portrait { animation: none; } /* the pop starts when the hero is revealed */
-.mm-reveal-halo { position: absolute; inset: -15%; width: 130%; height: 130%; z-index: -1; pointer-events: none; } /* MM-R56 1.3x the slot, centred; behind the skin, and the card (z-index 1) stays in front; the reveal clips overflow-x so no scrollbar */
-.mm-reveal-halo.is-spin { animation: mm-halo-spin var(--mm-halo-ms, 12000ms) linear infinite; } /* MM-R52 transform-only spin */
-.mm-reveal-hero.is-twinkle::before { content: ''; position: absolute; inset: -15%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 244, 190, .55), rgba(255, 244, 190, 0)); pointer-events: none; animation: mm-halo-twinkle var(--mm-twinkle-ms, 1400ms) ease-in-out infinite; } /* MM-R56 halo pulse = opacity on a glow layer under the spinning halo (no filter) */
+.mm-reveal-hero[hidden] > *, .mm-reveal-hero.is-silhouette > :not(.mm-reveal-portrait) { animation: none; } /* the pop and halo animations start when the colour burst shows them */
+.mm-reveal-halo { position: absolute; inset: -25%; width: 150%; height: 150%; z-index: 3; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(150, 200, 255, .85) 0, rgba(110, 160, 255, .4) 42%, rgba(110, 160, 255, 0) 70%); animation: mm-halo-in 500ms ease-out 200ms both; } /* MM-R63 soft single-hue blue halo */
+.mm-reveal-hero.is-owned .mm-reveal-halo { inset: -25%; width: 150%; height: 150%; background: radial-gradient(circle, rgba(255, 226, 130, .55) 0, rgba(255, 200, 70, .25) 45%, rgba(255, 200, 70, 0) 70%); } /* MM-R64 a duplicate gets a soft gold halo only, no rays */
+.mm-reveal-hero.is-owned .mm-reveal-halo-rays { display: none; }
+.mm-reveal-halo.is-gold { inset: -54%; width: 208%; height: 208%; background: radial-gradient(circle, rgba(255, 236, 150, .95) 0, rgba(255, 200, 70, .55) 32%, rgba(255, 170, 30, 0) 62%); } /* MM-R65 gold glow ... */
+.mm-reveal-halo-rays { position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg, rgba(255, 222, 110, .95) 0 5deg, rgba(255, 222, 110, 0) 5deg 22.5deg); -webkit-mask-image: radial-gradient(circle, #000 14%, transparent 70%); mask-image: radial-gradient(circle, #000 14%, transparent 70%); animation: mm-halo-spin var(--mm-halo-ms, 12000ms) linear infinite; } /* ... with 16 gold rays: 360 / 22.5 */
+@keyframes mm-halo-in { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
 @keyframes mm-halo-spin { to { transform: rotate(360deg); } }
-@keyframes mm-halo-twinkle { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
-.mm-reveal-twinkle { position: absolute; left: 50%; top: 50%; width: 18%; height: 18%; margin: -9% 0 0 -9%; z-index: 1; pointer-events: none; opacity: 0; transform: rotate(var(--mm-twinkle-angle, 0deg)) translateY(calc(var(--mm-twinkle-r, 2.8) * -100%)) scale(.4); animation: mm-twinkle var(--mm-twinkle-ms, 1400ms) ease-in-out var(--mm-twinkle-delay, 0ms) infinite; } /* MM-R56 --mm-twinkle-r is in sprite-box units: 2.8 x 18% = a ring at ~50% of the hero, outside the 70% portrait's edge; z-index 1 paints above the portrait (the card is a later sibling at z-index 1 and stays on top) */
-@keyframes mm-twinkle { 0%, 100% { opacity: 0; transform: rotate(var(--mm-twinkle-angle, 0deg)) translateY(calc(var(--mm-twinkle-r, 2.8) * -100%)) scale(.4); } 50% { opacity: 1; transform: rotate(var(--mm-twinkle-angle, 0deg)) translateY(calc(var(--mm-twinkle-r, 2.8) * -100%)) scale(1); } }
-.mm-reveal-hero .mm-reveal-portrait { position: relative; animation: mm-portrait-pop 360ms ease-out; } /* MM-R52 scale overshoot */
-@keyframes mm-portrait-pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
-.mm-reveal-portrait { width: 70%; height: 70%; object-fit: contain; }
-.mm-reveal-hero.is-owned .mm-reveal-portrait { filter: grayscale(.7) opacity(.6); }
-.mm-reveal-owned { font-family: 'Lilita One', sans-serif; letter-spacing: .08em; transform: rotate(-8deg); padding: 1px 10px; margin: 0; border: 3px solid currentColor; border-radius: 8px; color: var(--d4-red-face); }
-.mm-reveal-converted { display: flex; align-items: center; gap: 6px; font-weight: 800; margin: 0; }
-.mm-reveal-actions { display: flex; gap: 10px; }
-.reduced-motion .mm-reveal-sparkle { animation: none; opacity: 0; }
-.reduced-motion .mm-reveal-halo, .reduced-motion .mm-reveal-hero .mm-reveal-portrait, .reduced-motion .mm-reveal-twinkle, .reduced-motion .mm-reveal-hint { animation: none; } /* MM-R52 static halo, no pop */
+.mm-reveal-portrait { position: relative; z-index: 5; width: 93%; height: 93%; object-fit: contain; } /* MM-R63 big: min(56vw, 37vh) */
+.mm-reveal-hero.is-burst .mm-reveal-portrait { animation: mm-portrait-bounce 520ms ease-out; } /* MM-R60 colour burst bounce */
+@keyframes mm-portrait-bounce { 0% { transform: scale(.2); } 55% { transform: scale(1.15); } 80% { transform: scale(.97); } 100% { transform: scale(1); } }
+.mm-reveal-hero.is-silhouette .mm-reveal-portrait { filter: brightness(0) drop-shadow(0 0 3px rgba(255, 255, 255, .95)); animation: mm-portrait-sil 200ms ease-out; } /* MM-R60 solid dark silhouette with a thin light rim so its outline reads over the burst (static filter); it pops in fully opaque, never grey */
+@keyframes mm-portrait-sil { from { transform: scale(.7); } to { transform: scale(1); } }
+.mm-reveal-hero.is-silhouette > :not(.mm-reveal-portrait) { visibility: hidden; }
+.mm-reveal-hero.is-owned::after { content: ''; position: absolute; inset: -20%; z-index: 5; pointer-events: none; background: radial-gradient(circle, rgba(8, 4, 20, .6) 52%, rgba(8, 4, 20, 0) 72%); animation: mm-rv-in 400ms ease-out 200ms both; } /* MM-R64 dimmed by a dark overlay layer (no filter) */
+.mm-reveal-hero.is-owned.is-silhouette::after { display: none; }
+.mm-reveal-owned { position: absolute; left: 0; right: 0; top: 64%; z-index: 6; text-align: center; font-family: 'Lilita One', sans-serif; font-size: clamp(30px, 5.6vh, 44px); letter-spacing: 4px; color: #ffd54a; opacity: 1; -webkit-text-stroke: 3px #3b1d00; paint-order: stroke fill; text-shadow: 0 3px 0 #3b1d00, 0 0 14px rgba(0, 0, 0, .8); transform: rotate(-10deg); animation: mm-stamp 320ms ease-out 350ms both; pointer-events: none; } /* MM-R64 OWNED stamp: gold fill, 3 px dark stroke, at ~68% of the skin height */
+@keyframes mm-stamp { from { opacity: 0; transform: scale(1.8) rotate(-14deg); } to { opacity: 1; transform: scale(1) rotate(-10deg); } }
+.mm-reveal-hero.is-melt .mm-reveal-portrait { animation: mm-portrait-melt 500ms ease-in forwards; }
+.mm-reveal-hero.is-melt::after, .mm-reveal-hero.is-melt .mm-reveal-owned { animation: mm-rv-out 300ms ease-out forwards; } /* the owned skin turns into coins */
+@keyframes mm-portrait-melt { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.55); } }
+.mm-reveal-name { position: relative; z-index: 6; margin: 8px 0 0; text-align: center; font-family: 'Lilita One', sans-serif; font-size: clamp(26px, 6.5vh, 44px); line-height: 1.1; color: #fff; text-shadow: 0 3px 0 rgba(0, 0, 0, .4), 0 0 24px #7aa8ff; pointer-events: none; } /* MM-R63 large glowing text, no card */
+.mm-reveal.is-rare .mm-reveal-name { color: #ffe27a; -webkit-text-stroke: 2px #3a2000; paint-order: stroke fill; text-shadow: 0 3px 0 rgba(0, 0, 0, .4), 0 0 24px #ffb000; } /* MM-R65 gold name with a dark stroke */
+.mm-reveal-name.is-slam { animation: mm-fx-slam var(--mm-slam-ms, 380ms) cubic-bezier(.2, 1.5, .4, 1) both; } /* MM-R63 name slam */
+.mm-reveal-name.is-fade { animation: mm-rv-in var(--mm-slam-ms, 380ms) ease-out both; } /* MM-R68 the Rare name fades in by opacity */
+@keyframes mm-fx-slam { from { opacity: 0; transform: scale(1.7); } to { opacity: 1; transform: scale(1); } }
+.mm-reveal-name.is-pending, .mm-reveal-equip.is-pending { visibility: hidden; } /* keeps the space (no layout jump), invisible and unfocusable */
+.mm-reveal-equip { position: relative; z-index: 8; min-width: 100px; min-height: clamp(40px, 6.5vh, 56px); margin-top: 4px; padding: 0 22px; border: 2px solid #8a5a00; border-radius: 22px; background: #ffd24a; color: #3a2500; font: 800 14px/1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; animation: mm-rv-in 300ms ease-out both; } /* MM-R63 a small pill centred under the name */
+.mm-reveal-equip::after { content: ''; position: absolute; inset: -4px; } /* a 48 px touch target */
+.mm-reveal-equip.is-done { background: #9be37a; cursor: default; }
+.mm-reveal-equip:focus, .mm-reveal-equip:focus-visible { outline: none; }
+.mm-reveal-equip:focus-visible { box-shadow: 0 0 0 3px #fff4d0, 0 0 14px 4px rgba(255, 210, 74, .85); }
+.mm-reveal-plus { position: absolute; left: 0; right: 0; top: 18%; z-index: 9; margin: 0; text-align: center; font-family: 'Lilita One', sans-serif; font-size: 28px; color: #ffd24a; -webkit-text-stroke: 3px #3a2000; paint-order: stroke fill; pointer-events: none; opacity: 0; } /* MM-R64 bold +N above the coin path */
+.mm-reveal-plus.is-in { animation: mm-plus var(--mm-plus-ms, 1100ms) ease-out forwards; }
+@keyframes mm-plus { 0% { opacity: 0; transform: translateY(10px); } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-24px); } }
+.mm-reveal-coin { position: absolute; z-index: 8; width: 0; height: 0; pointer-events: none; animation: mm-coin-x var(--mm-coin-ms, 750ms) cubic-bezier(.4, 0, .7, 1) var(--mm-coin-delay, 0ms) both; } /* MM-R64 two nested transforms (x eases in, y eases out) draw an arc to the counter */
+.mm-reveal-coin-dot { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid #8a5a00; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6b0, #ffc928 45%, #c98600); box-shadow: 0 0 8px #ffd24a; animation: mm-coin-y var(--mm-coin-ms, 750ms) cubic-bezier(.15, .6, .4, 1) var(--mm-coin-delay, 0ms) both; }
+@keyframes mm-coin-x { from { opacity: 0; transform: translateX(0); } 8% { opacity: 1; } to { opacity: 1; transform: translateX(var(--mm-coin-dx, 30vw)); } }
+@keyframes mm-coin-y { from { transform: translateY(0) scale(1); } to { transform: translateY(var(--mm-coin-dy, -30vh)) scale(.5); } }
+.d4-screen.mm-screen.is-revealing > .mm-top { z-index: auto; } /* the top row must not trap its children in a lower stacking context */
+.d4-screen.mm-screen.is-revealing [data-qa="marble-coins"] { position: relative; z-index: 41; } /* only the coin counter stays above the scrim (the coins fly to it); marbles / +50 / Debug go under it */ /* MM-R62 the coin counter stays readable above the scrim */
+.mm-currencies .d4-chip.is-pulse { animation: mm-coin-pulse 140ms ease-out; }
+@keyframes mm-coin-pulse { 50% { transform: scale(1.2); } }
+.mm-reveal.is-reduced *, .reduced-motion .mm-reveal * { animation: none !important; transition: none !important; } /* MM-R67 crossfades only: the final look shows at once */
 /* MM-R58..R61 egg wow: all VFX are transform / opacity only and clipped to the reveal; sizes follow the slot (--mm-fx-s, set by eggFx.ts) */
-.mm-fx-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.mm-fx-layer.is-back { z-index: 0; }
-.mm-fx-layer.is-front { z-index: 2; }
-.mm-reveal.is-fx-shake > .mm-reveal-spot, .mm-reveal.is-fx-shake > .mm-reveal-card { animation: mm-fx-shake var(--mm-shake-ms, 320ms) linear; } /* MM-R61 shake moves the reveal content only, never the page */
+.mm-fx-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } /* no z-index: the nodes below take part in the reveal's layer order */
+.mm-reveal.is-fx-shake > .mm-reveal-spot, .mm-reveal.is-fx-shake > .mm-reveal-below { animation: mm-fx-shake var(--mm-shake-ms, 320ms) linear; } /* MM-R61 shake moves the reveal content only, never the page */
 @keyframes mm-fx-shake { 0%, 100% { transform: translate(0, 0); } 15% { transform: translate(calc(var(--mm-shake-px, 3px) * -1), calc(var(--mm-shake-px, 3px) * .5)); } 30% { transform: translate(var(--mm-shake-px, 3px), calc(var(--mm-shake-px, 3px) * -.6)); } 50% { transform: translate(calc(var(--mm-shake-px, 3px) * -.7), calc(var(--mm-shake-px, 3px) * -.4)); } 70% { transform: translate(calc(var(--mm-shake-px, 3px) * .5), calc(var(--mm-shake-px, 3px) * .6)); } 85% { transform: translate(calc(var(--mm-shake-px, 3px) * -.3), 0); } }
-.mm-fx-dim { position: absolute; inset: 0; background: radial-gradient(circle at var(--mm-fx-x, 50%) var(--mm-fx-y, 40%), rgba(8, 4, 24, 0) 12%, rgba(8, 4, 24, .9) 75%); opacity: 0; transition: opacity 160ms ease-out; } /* MM-R58 spotlight: the backdrop dims a step per tap */
+.mm-fx-dim { position: absolute; inset: 0; z-index: 2; background: radial-gradient(circle at var(--mm-fx-x, 50%) var(--mm-fx-y, 40%), rgba(8, 4, 24, 0) 12%, rgba(8, 4, 24, .9) 75%); opacity: 0; transition: opacity 160ms ease-out; } /* MM-R58 spotlight: the backdrop dims a step per tap */
 .mm-fx-dim[data-step="1"] { opacity: .25; }
 .mm-fx-dim[data-step="2"] { opacity: .45; }
 .mm-fx-dim[data-step="3"] { opacity: .65; }
-.mm-fx-leak { position: absolute; left: var(--mm-fx-x, 50%); top: var(--mm-fx-y, 40%); width: calc(var(--mm-fx-s, 300px) * 1.6); transform: translate(-50%, -50%) scale(.3); opacity: 0; transition: transform 200ms ease-out, opacity 200ms ease-out; } /* MM-R58 light leaking from the crack grows per tap */
+.mm-fx-leak { position: absolute; z-index: 2; left: var(--mm-fx-x, 50%); top: var(--mm-fx-y, 40%); width: calc(var(--mm-fx-s, 300px) * 1.6); transform: translate(-50%, -50%) scale(.3); opacity: 0; transition: transform 200ms ease-out, opacity 200ms ease-out; } /* MM-R58 light leaking from the crack grows per tap (MM-R65 gold rays) */
 .mm-fx-leak[data-step="1"] { opacity: .5; transform: translate(-50%, -50%) scale(.5); }
 .mm-fx-leak[data-step="2"] { opacity: .7; transform: translate(-50%, -50%) scale(.8); }
 .mm-fx-leak[data-step="3"] { opacity: .9; transform: translate(-50%, -50%) scale(1.1); }
-.mm-fx-rays { position: absolute; left: var(--mm-fx-x, 50%); top: var(--mm-fx-y, 40%); width: calc(var(--mm-fx-s, 300px) * 2.6); opacity: .9; transform: translate(-50%, -50%); animation: mm-fx-rays-spin var(--mm-fx-ms, 9000ms) linear infinite, mm-fx-rays-in 300ms ease-out; } /* MM-R59 rarity-coloured ray fan: opacity fade-in on top of a transform spin (two animations, two properties) */
+.mm-fx-rays { position: absolute; z-index: 2; left: var(--mm-fx-x, 50%); top: var(--mm-fx-y, 40%); width: calc(var(--mm-fx-s, 300px) * 2.2); opacity: .9; transform: translate(-50%, -50%); animation: mm-fx-rays-spin var(--mm-fx-ms, 9000ms) linear infinite, mm-fx-rays-in 300ms ease-out; } /* MM-R59 rarity-coloured ray fan: opacity fade-in on top of a transform spin (two animations, two properties) */
+.mm-fx-rays.is-counter { animation-direction: reverse, normal; } /* MM-R65 the second Rare fan turns the other way */
+.mm-fx-rays.is-land { left: var(--mm-pk-x, 50%); top: var(--mm-pk-y, 88%); width: calc(var(--mm-fx-s, 300px) * 3); animation: mm-fx-land-rays var(--mm-fx-ms, 1000ms) ease-out forwards; } /* MM-R62 purple rays behind the pocket, once */
+@keyframes mm-fx-land-rays { from { opacity: 1; transform: translate(-50%, -50%) scale(.3) rotate(0deg); } 50% { opacity: .9; } to { opacity: 0; transform: translate(-50%, -50%) scale(1.3) rotate(40deg); } }
 @keyframes mm-fx-rays-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
 @keyframes mm-fx-rays-in { from { opacity: 0; } to { opacity: .9; } }
-.mm-fx-flash { position: absolute; inset: 0; background: #fff; animation: mm-fx-flash var(--mm-fx-ms, 220ms) ease-out forwards; } /* MM-R59 full-screen white flash */
+.mm-fx-pflash { position: absolute; z-index: 6; left: var(--mm-pk-x, 50%); top: var(--mm-pk-y, 88%); width: 80px; height: 52px; margin: -26px 0 0 -40px; border-radius: 12px; background: #fff; box-shadow: 0 0 24px 8px rgba(255, 255, 255, .8); opacity: 0; animation: mm-fx-pflash var(--mm-fx-ms, 520ms) ease-out forwards; } /* MM-R62 pocket flash */
+@keyframes mm-fx-pflash { from { opacity: 1; transform: scale(.8); } to { opacity: 0; transform: scale(3); } }
+.mm-fx-pglow { position: absolute; z-index: 6; left: var(--mm-pk-x, 50%); top: var(--mm-pk-y, 88%); width: 240px; height: 240px; margin: -120px 0 0 -120px; border-radius: 50%; background: radial-gradient(circle, #fff 0, rgba(220, 190, 255, .8) 35%, rgba(160, 100, 255, 0) 70%); opacity: 0; animation: mm-fx-pglow var(--mm-fx-ms, 520ms) ease-out forwards; }
+@keyframes mm-fx-pglow { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.6); } }
+.mm-fx-marble { position: absolute; z-index: 7; left: var(--mm-pk-x, 50%); top: var(--mm-pk-y, 88%); width: 44px; height: 44px; margin: -22px 0 0 -22px; } /* MM-R68 the marble stays above the pocket flash for the first ~150 ms */
+.mm-fx-beam { position: absolute; z-index: 3; left: calc(var(--mm-pk-x, 50%) - 35px); width: 70px; top: 0; height: var(--mm-pk-y, 88%); transform-origin: bottom; background: linear-gradient(to top, #fff, #d9b8ff 40%, rgba(180, 120, 255, 0)); -webkit-mask-image: linear-gradient(to right, transparent, #000 35%, #000 65%, transparent); mask-image: linear-gradient(to right, transparent, #000 35%, #000 65%, transparent); opacity: 0; animation: mm-fx-beam var(--mm-fx-ms, 800ms) ease-out forwards; } /* MM-R62 light beam; MM-R68 feathered edges */
+@keyframes mm-fx-beam { 0% { opacity: 1; transform: scaleY(0); } 30% { opacity: 1; transform: scaleY(1); } 60% { opacity: .8; transform: scaleY(1); } 100% { opacity: 0; transform: scale(1.8, 1); } }
+.mm-fx-flash { position: absolute; inset: 0; z-index: 9; background: #fff; animation: mm-fx-flash var(--mm-fx-ms, 220ms) ease-out forwards; } /* MM-R59 full-screen white flash */
 @keyframes mm-fx-flash { from { opacity: 1; } to { opacity: 0; } }
-.mm-fx-shockwave { position: absolute; left: var(--mm-fx-x, 50%); top: var(--mm-fx-y, 40%); width: var(--mm-fx-s, 300px); transform: translate(-50%, -50%) scale(.2); opacity: 0; animation: mm-fx-shock var(--mm-fx-ms, 600ms) ease-out forwards; } /* MM-R59 expanding ring */
-@keyframes mm-fx-shock { from { opacity: 1; transform: translate(-50%, -50%) scale(.2); } to { opacity: 0; transform: translate(-50%, -50%) scale(3.2); } }
-.mm-fx-particle { position: absolute; left: var(--mm-fx-x, 50%); top: var(--mm-fx-y, 40%); width: calc(var(--mm-fx-s, 300px) * var(--mm-fx-size, .1)); margin: calc(var(--mm-fx-s, 300px) * var(--mm-fx-size, .1) * -.5) 0 0 calc(var(--mm-fx-s, 300px) * var(--mm-fx-size, .1) * -.5); animation: mm-fx-fly var(--mm-fx-ms, 900ms) ease-out forwards; } /* MM-R59 pooled star / confetti / chip sprite */
+.mm-fx-white { position: absolute; inset: 0; z-index: 9; background: #fff; opacity: 0; animation: mm-fx-white var(--mm-fx-ms, 120ms) ease-out var(--mm-fx-delay, 0ms) forwards; } /* MM-R65 white-hot overlay: fades in over ~120 ms, max .92 */
+.mm-fx-white.is-out { animation: mm-fx-white-out var(--mm-fx-ms, 420ms) ease-out forwards; }
+@keyframes mm-fx-white { from { opacity: 0; } to { opacity: .92; } }
+@keyframes mm-fx-white-out { from { opacity: .92; } to { opacity: 0; } }
+.mm-fx-shockwave, .mm-fx-shockcore { position: absolute; z-index: 3; left: var(--mm-fx-x, 50%); top: var(--mm-fx-y, 40%); width: var(--mm-fx-s, 300px); transform: translate(-50%, -50%) scale(.2); opacity: 0; animation: mm-fx-shock var(--mm-fx-ms, 600ms) ease-out var(--mm-fx-delay, 0ms) forwards; } /* MM-R59 expanding ring */
+.mm-fx-shockcore { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .95) 0, rgba(255, 226, 122, .7) 40%, rgba(255, 200, 70, .35) 62%, rgba(255, 200, 70, 0) 70%); } /* MM-R68 a bright radial flash at the ring centre */
+@keyframes mm-fx-shock { from { opacity: 1; transform: translate(-50%, -50%) scale(.2); } to { opacity: 0; transform: translate(-50%, -50%) scale(2.2); } }
+.mm-fx-particle { position: absolute; z-index: 7; left: var(--mm-fx-x, 50%); top: var(--mm-fx-y, 40%); width: calc(var(--mm-fx-s, 300px) * var(--mm-fx-size, .1)); margin: calc(var(--mm-fx-s, 300px) * var(--mm-fx-size, .1) * -.5) 0 0 calc(var(--mm-fx-s, 300px) * var(--mm-fx-size, .1) * -.5); animation: mm-fx-fly var(--mm-fx-ms, 900ms) ease-out forwards; } /* MM-R59 pooled star / confetti / chip sprite */
+.mm-fx-particle.is-ring { z-index: 4; animation-name: mm-fx-ring; } /* MM-R63 sparkle ring: behind the skin, starts on the ring */
+.mm-fx-particle.is-confetti { z-index: 4; width: 16px; margin: -8px 0 0 -8px; animation: mm-fx-rain var(--mm-fx-ms, 1300ms) ease-out forwards; } /* MM-R65 confetti rain behind the skin */
 @keyframes mm-fx-fly { 0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(.5); } 40% { opacity: 1; transform: translate(calc(var(--mm-fx-s, 300px) * var(--mm-fx-dx, 0) * .7), calc(var(--mm-fx-s, 300px) * var(--mm-fx-dy, 0) * .7)) rotate(calc(var(--mm-fx-rot, 0deg) * .5)) scale(1); } 100% { opacity: 0; transform: translate(calc(var(--mm-fx-s, 300px) * var(--mm-fx-dx, 0)), calc(var(--mm-fx-s, 300px) * (var(--mm-fx-dy, 0) + .35))) rotate(var(--mm-fx-rot, 0deg)) scale(.6); } }
-.mm-fx-ribbon { position: absolute; left: var(--mm-fx-x, 50%); top: calc(var(--mm-fx-y, 40%) + var(--mm-fx-s, 300px) * .28); width: min(calc(var(--mm-fx-s, 300px) * .9), 92%); transform: translate(-50%, -50%) rotate(-4deg); animation: mm-fx-ribbon var(--mm-fx-ms, 380ms) cubic-bezier(.2, 1.4, .4, 1) both; } /* MM-R60 RARE ribbon slams in and stays */
-@keyframes mm-fx-ribbon { from { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); } to { opacity: 1; transform: translate(-50%, -50%) rotate(-4deg) scale(1); } }
+@keyframes mm-fx-ring { 0% { opacity: 0; transform: translate(calc(var(--mm-fx-s, 300px) * var(--mm-fx-dx, 0) * .9), calc(var(--mm-fx-s, 300px) * var(--mm-fx-dy, 0) * .9)) scale(.3); } 20% { opacity: 1; } 60% { opacity: 1; transform: translate(calc(var(--mm-fx-s, 300px) * var(--mm-fx-dx, 0)), calc(var(--mm-fx-s, 300px) * var(--mm-fx-dy, 0))) rotate(180deg) scale(1.1); } 100% { opacity: 0; transform: translate(calc(var(--mm-fx-s, 300px) * var(--mm-fx-dx, 0) * 1.1), calc(var(--mm-fx-s, 300px) * var(--mm-fx-dy, 0) * 1.1 + 16px)) rotate(180deg) scale(.2); } }
+@keyframes mm-fx-rain { 0% { opacity: 1; transform: translate(0, 0) rotate(0deg); } 40% { opacity: 1; transform: translate(calc(var(--mm-fx-s, 300px) * var(--mm-fx-dx, 0) * .8), calc(var(--mm-fx-s, 300px) * var(--mm-fx-dy, 0))) rotate(calc(var(--mm-fx-rot, 360deg) * .5)); } 100% { opacity: 0; transform: translate(calc(var(--mm-fx-s, 300px) * var(--mm-fx-dx, 0) * 1.1), calc(var(--mm-fx-s, 300px) * (var(--mm-fx-dy, 0) * .3 + 1.3))) rotate(var(--mm-fx-rot, 360deg)); } } /* burst up from the skin centre, then gravity pulls it down */
+.mm-fx-ribbon { position: absolute; z-index: 6; left: 50%; top: var(--mm-top, 104px); width: min(70vw, 62vh); transform: translateX(-50%); animation: mm-fx-ribbon var(--mm-fx-ms, 760ms) ease-out both; } /* MM-R65 / MM-R68 RARE ribbon: centred, under the HUD row, slides in from the side */
+@keyframes mm-fx-ribbon { from { opacity: 0; transform: translateX(calc(-50% - 200px)) scale(.8); } to { opacity: 1; transform: translateX(-50%); } }
 .mm-reveal-egg-btn.is-hot { animation: mm-egg-hot 120ms linear infinite; } /* MM-R59 white-hot pre-BOOM: hard shake + swell */
 @keyframes mm-egg-hot { 0%, 100% { transform: translate(-2%, 0) scale(1.1); } 50% { transform: translate(2%, 1%) scale(1.14); } }
 .mm-reveal-egg-btn.is-hot::before { inset: -30%; opacity: 1; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
 .mm-reveal-egg-btn.is-hot .mm-reveal-egg { filter: brightness(2.4) saturate(.2) drop-shadow(0 0 14px #fff); } /* static, not animated */
-.mm-reveal-hero.is-silhouette .mm-reveal-portrait { filter: brightness(0) drop-shadow(0 0 3px rgba(255, 255, 255, .95)); animation: mm-portrait-sil 200ms ease-out; } /* MM-R60 solid dark silhouette with a thin light rim so its outline reads over the burst (static filter); it pops in fully opaque, never grey */
-@keyframes mm-portrait-sil { from { transform: scale(.7); } to { transform: scale(1); } }
-.mm-reveal-hero.is-silhouette > :not(.mm-reveal-portrait) { visibility: hidden; }
-.mm-reveal-hero.is-silhouette::before { display: none; }
-.mm-reveal-hero.is-burst .mm-reveal-portrait { animation: mm-portrait-bounce 520ms ease-out; } /* MM-R60 colour burst bounce */
-@keyframes mm-portrait-bounce { 0% { transform: scale(.55); } 45% { transform: scale(1.22); } 70% { transform: scale(.94); } 100% { transform: scale(1); } }
-.mm-reveal-name.is-slam { animation: mm-fx-slam var(--mm-slam-ms, 380ms) cubic-bezier(.2, 1.5, .4, 1) both; } /* MM-R60 name slam */
-@keyframes mm-fx-slam { from { opacity: 0; transform: scale(2.6); } to { opacity: 1; transform: scale(1); } }
 .reduced-motion .mm-fx-layer { display: none; }
 
 /* I18N-R8 Keep the original Lilita PUSH weight outside fallback locales. */
