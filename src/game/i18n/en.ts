@@ -193,4 +193,17 @@ export const en: Record<string, string> = {
   'legacy.faster': 'a bit faster',
   'legacy.deathMessage': '{cause} Score {score}, level {level}.',
   'legacy.newBest': 'New best score!', 'legacy.best': 'Best score {best}',
+  // I18N-R2 Complete UI messages keep their original English and accept values as params.
+  'hud.levelAbbr': 'LV', 'hud.scoreThousands': '{n}k', 'hud.skillSeconds': '{n}s',
+  'hud.levelChallenge': 'Level {n} ★',
+  'skill.loadoutTitle': 'LOADOUT',
+  'results.carryValue': 'Energy saved: {n}',
+  'results.headlineContext': '{cause} {context}',
+  'a11y.loadoutSlotSkill': 'Slot {n}: {skill}',
+  // These accessible hero labels previously displayed the skin ids verbatim.
+  'a11y.hero.snake': 'snake', 'a11y.hero.ginger': 'ginger', 'a11y.hero.pup': 'pup',
+  'a11y.hero.tuxedo': 'tuxedo', 'a11y.hero.capy': 'capy',
+  'biome.terrain.b1': 'Twin Stones', 'biome.terrain.b2': 'Field Corner',
+  'biome.terrain.b3': 'Ice Channel', 'biome.terrain.b4': 'Avalanche Steps',
+  'biome.terrain.b5': 'Backyard Pens', 'biome.terrain.b6': 'Final Garden',
 };

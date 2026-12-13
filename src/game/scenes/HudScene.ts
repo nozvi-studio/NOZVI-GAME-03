@@ -337,7 +337,8 @@ export class HudScene extends Phaser.Scene {
       case 'shrunk': this.shrunkTo = e.from > e.to ? e.to : null; break; // MEC-001-R4 chip only when the snake shrank
       case 'levelUp': this.onLevelUp(e, batch); break;
       case 'terrainChanged': // MEC-019-R9, FT-8: name only when the template changes
-        if (e.newTemplate) this.sayMsg(terrainMsg(e.name, t));
+        // I18N-R2 Terrain events carry stable ids; only the view maps them to player text.
+        if (e.newTemplate) this.sayMsg(terrainMsg(t(`biome.terrain.${e.templateId}`), t));
         break;
       case 'hazardIncoming':
         if (e.family === 'fence' || e.family === 'maze' || e.family === 'terrain') this.sayMsg(incomingMsg(e.family, t));

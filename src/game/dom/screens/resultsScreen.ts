@@ -52,7 +52,10 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   if (isGold) {
     bubble.textContent = t('results.d4.newRecord');
   } else if (v) {
-    bubble.textContent = t(v.headline.key) + (v.headline.context ? ` ${t(v.headline.context)}` : '');
+    // I18N-R2 Keep the cause/context relationship in one translatable template.
+    bubble.textContent = v.headline.context
+      ? t('results.headlineContext', { cause: t(v.headline.key), context: t(v.headline.context) })
+      : t(v.headline.key);
   } else {
     bubble.textContent = t('results.gameOver');
   }
@@ -115,7 +118,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
       const en = el('div', 'd4-chip d4-chip--sky', { 'data-qa': 'results-energy' });
       en.innerHTML = icon('bolt', { size: 15 });
       const enTxt = el('span');
-      enTxt.textContent = `${t('results.carryLabel')}: ${r.value}`;
+      enTxt.textContent = t('results.carryValue', { n: r.value });
       en.appendChild(enTxt);
       rows.appendChild(en);
     } else if (r.kind === 'next') {
