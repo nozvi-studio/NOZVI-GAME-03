@@ -22,7 +22,10 @@ import {
 import { loadBalance } from '../support/balance';
 import { SKIN_PROFILES, type SkinId } from '../../src/game/art/skins';
 import { readRepoText } from './dom/readText';
-import { CLIP_PRIORITY, requestSnakeRig } from '../../src/game/art/snakeRigMachine';
+import {
+  CLIP_PRIORITY, availableFidgets, createSnakeRigMachine, pickFidget, requestRigClip, requestSnakeRig, resetRigMachine,
+  rollFidgetTarget, stepRigMachine, type SnakeRigMachineEnv,
+} from '../../src/game/art/snakeRigMachine';
 import type { SnakeRigClip } from '../../src/game/art/snakeRigModel';
 
 const balance = loadBalance();
@@ -369,5 +372,76 @@ describe('SKA-R2..R5 SKA-R8 request rules', () => {
     const mid = stepSnakeRig(first, cfg.celebrateMs / 2, cfg).state;
     expect(mid.anim).toBe('celebrate');
     expect(requestSnakeRig(mid, 'celebrate', 'reveal')).toEqual(playSnakeRig('celebrate'));
+  });
+});
+
+describe('SKA-R7 SKA-R16 fidget cadence (fake clip list)', () => {
+  const cadence = { minIdleLoops: 2, maxIdleLoops: 4 };
+  const c = { ...cfg, fidget1Ms: 1000, fidget2Ms: 1000 };
+  const menu = (fidgets: SnakeRigMachineEnv['fidgets'], loops = 2): SnakeRigMachineEnv =>
+    ({ context: 'menu', fidgets, cadence: { minIdleLoops: loops, maxIdleLoops: loops }, rand: () => 0 });
+
+  it('SKA-R7 the target is a random whole number of idle loops in [min, max]', () => {
+    expect(rollFidgetTarget(cadence, () => 0)).toBe(2);
+    expect(rollFidgetTarget(cadence, () => 0.5)).toBe(3);
+    expect(rollFidgetTarget(cadence, () => 0.999999)).toBe(4);
+    expect(rollFidgetTarget({ minIdleLoops: 3, maxIdleLoops: 3 }, () => 0.7)).toBe(3);
+  });
+  it('SKA-R7 with 2 fidgets never the same one twice in a row; with 1 always that one; with 0 none', () => {
+    expect(pickFidget(['fidget_1', 'fidget_2'], 'fidget_1', () => 0)).toBe('fidget_2');
+    expect(pickFidget(['fidget_1', 'fidget_2'], 'fidget_2', () => 0.99)).toBe('fidget_1');
+    expect(pickFidget(['fidget_1'], 'fidget_1', () => 0.5)).toBe('fidget_1');
+    expect(pickFidget([], null, () => 0)).toBeNull();
+  });
+  it('SKA-R1 SKA-R16 available fidgets = profile count, clip in the skeleton, duration configured; a missing clip is inert', () => {
+    const clips = [...SNAKE_RIG_ANIMS, 'fidget_1', 'fidget_2'];
+    expect(availableFidgets(2, clips, c)).toEqual(['fidget_1', 'fidget_2']);
+    expect(availableFidgets(1, clips, c)).toEqual(['fidget_1']);
+    expect(availableFidgets(0, clips, c)).toEqual([]);
+    expect(availableFidgets(2, [...SNAKE_RIG_ANIMS, 'fidget_2'], c)).toEqual(['fidget_2']);
+    expect(availableFidgets(1, [...SNAKE_RIG_ANIMS], c)).toEqual([]);   // capy today: profile 1, no fidget_1 clip until S3
+    expect(availableFidgets(1, clips, cfg)).toEqual([]);                 // clip present but no duration configured
+  });
+  it('SKA-R7 after the target idle loops one fidget plays, returns to idle, and the count restarts; 2 fidgets alternate', () => {
+    const env = menu(['fidget_1', 'fidget_2']);
+    let m = createSnakeRigMachine(env);
+    const played: string[] = [];
+    const cycle = cfg.idleMs * 2 + c.fidget1Ms!;
+    for (let t = 0; t < cycle * 3; t += 50) {
+      const r = stepRigMachine(m, 50, c, env);
+      m = r.machine;
+      if (r.switched && m.clip.anim !== 'idle') played.push(m.clip.anim);
+    }
+    expect(played).toEqual(['fidget_1', 'fidget_2', 'fidget_1']);
+  });
+  it('SKA-R7 fidgets only in context menu, only while idle plays; any other clip restarts the count (decision D1)', () => {
+    const env = menu(['fidget_1']);
+    let m = createSnakeRigMachine(env);
+    m = stepRigMachine(m, cfg.idleMs, c, env).machine;
+    expect(m.fidget?.loops).toBe(1);
+    m = requestRigClip(m, 'poke', env).machine;
+    expect(m.fidget?.loops).toBe(0);
+    m = stepRigMachine(m, cfg.pokeMs, c, env).machine;   // poke ends -> idle t = 0
+    m = stepRigMachine(m, cfg.idleMs, c, env).machine;   // one loop since the poke: no fidget yet
+    expect(m.clip.anim).toBe('idle');
+    const run = { ...env, context: 'run' as const };
+    let r = createSnakeRigMachine(run);
+    for (let i = 0; i < 10; i++) r = stepRigMachine(r, cfg.idleMs, c, run).machine;
+    expect(r.clip.anim).toBe('idle');
+    const none: SnakeRigMachineEnv = { context: 'menu', fidgets: [], cadence: null, rand: () => 0 };
+    let n = createSnakeRigMachine(none);
+    for (let i = 0; i < 10; i++) n = stepRigMachine(n, cfg.idleMs, c, none).machine;
+    expect(n.clip.anim).toBe('idle');
+    expect(n.fidget).toBeNull();
+  });
+  it('SKA-R4 resetRigMachine leaves dead for idle t = 0 and keeps the last fidget for the no-repeat rule', () => {
+    const env = menu(['fidget_1', 'fidget_2']);
+    let m = createSnakeRigMachine(env);
+    m = { ...m, fidget: { loops: 1, target: 2, last: 'fidget_2' } };
+    m = requestRigClip(m, 'dead', env).machine;
+    expect(requestRigClip(m, 'celebrate', env).started).toBe(false);
+    const back = resetRigMachine(m, env);
+    expect(back.clip).toEqual(createSnakeRigState());
+    expect(back.fidget).toMatchObject({ loops: 0, last: 'fidget_2' });
   });
 });
