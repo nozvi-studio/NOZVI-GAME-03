@@ -167,6 +167,24 @@ describe('D4-P1-R6 uiHost', () => {
     host.dispose();
   });
 
+  it('SKA-R13 a live-hero change fired synchronously inside render() during mount still hides that portrait', () => {
+    let live: string[] = [];
+    let notify = (): void => {};
+    const root = document.createElement('div');
+    const host = createUiHost(root, {
+      sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
+      setMetaBg: () => true, isSnakeRigReady: () => true, liveHeroSkins: () => live,
+      onLiveHeroChange: fn => { notify = fn; return () => { notify = () => {}; }; },
+    }, { reduceMotion: () => false });
+    // MetaBgScene.setHeroSlot runs inside the screen's render and emits META_HERO_LIVE_EVENT synchronously.
+    host.mount({ id: 'chars', kind: 'screen', render: () => { live = ['snake']; notify(); } });
+    expect(root.classList.contains('d4-live-snake-hero')).toBe(true);
+    host.mount({ id: 'home', kind: 'screen', render: () => { live = ['ginger']; notify(); } });
+    expect(root.classList.contains('d4-live-ginger-hero')).toBe(true);
+    expect(root.classList.contains('d4-live-snake-hero')).toBe(false);
+    host.dispose();
+  });
+
   it('D4-P1-R6 src/game/dom never imports phaser', () => {
     const entries = Object.entries(domSources);
     expect(entries.length).toBeGreaterThan(0);

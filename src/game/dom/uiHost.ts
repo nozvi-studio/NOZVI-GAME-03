@@ -133,6 +133,8 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       applyKind(spec.kind, true);
       const cleanup = spec.render(el) || undefined;
       active = { token, spec, el, cleanup };
+      // SKA-R13 render() binds the hero slot and the live-hero change fires before `active` is set: re-apply now.
+      if (spec.kind === 'screen' && root.classList.contains('d4-live-bg')) applyLiveHeroClasses(hooks.isSnakeRigReady?.() ?? false);
       return token;
     },
     close(token: symbol): boolean {
