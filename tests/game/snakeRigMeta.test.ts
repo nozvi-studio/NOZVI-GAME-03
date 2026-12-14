@@ -326,6 +326,24 @@ const loaderOf = (scene: MetaBgScene) => skinRigLoaderOf(scene as never)!;
 const metaRig = (rigObjs: FakeRigObject[], skin: string) => rigObjs.find(r => r.name === `${skin}-rig-meta`);
 
 describe('SKA-R2 SKA-R11..R14 MetaBgScene on-demand hero rigs', () => {
+  it('SKA-R13 SKA-R14 metaHero.load wakes the loop and requests the shared loader; setContext reaches MetaBgScene', () => {
+    const request = vi.fn();
+    const setHeroContext = vi.fn();
+    const meta = { setHeroSlot: vi.fn(() => true), playHeroAnim: vi.fn(), isSnakeRigReady: () => true, setHeroContext };
+    const wake = vi.fn();
+    const game = {
+      scene: { getScene: (k: string) => (k === META_BG_KEY ? meta : null), getScenes: () => [] },
+      events: new Signals(),
+      registry: { get: (k: string) => (k === SKIN_RIG_LOADER_KEY ? { request } : undefined) },
+      loop: { wake },
+    };
+    const port = createPhaserPort(game as never);
+    port.metaHero!.load!('ginger');
+    expect(wake).toHaveBeenCalled();
+    expect(request).toHaveBeenCalledWith('ginger');
+    port.metaHero!.setContext!('reveal');
+    expect(setHeroContext).toHaveBeenCalledWith('reveal');
+  });
   it('SKA-R12b SKA-R13 a rig that becomes ready for the shown skin swaps the static head at idle t = 0; another skin only fills the LRU', () => {
     const { scene, rigObjs, loadedKeys, gameEvents } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
     scene.create();

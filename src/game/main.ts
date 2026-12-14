@@ -18,7 +18,7 @@ import { HomeScene } from './scenes/HomeScene';
 import { HudScene } from './scenes/HudScene';
 import { LoadoutScene } from './scenes/LoadoutScene';
 import { MarbleScene } from './scenes/MarbleScene';
-import { META_BG_FAILED_EVENT, META_BG_KEY, META_BG_READY_EVENT, MetaBgScene } from './scenes/MetaBgScene';
+import { META_BG_FAILED_EVENT, META_BG_KEY, META_BG_READY_EVENT, META_HERO_LIVE_EVENT, MetaBgScene } from './scenes/MetaBgScene';
 import { ResultsScene } from './scenes/ResultsScene';
 import { SettingsScene } from './scenes/SettingsScene';
 import { CharactersScene } from './scenes/CharactersScene';
@@ -121,6 +121,12 @@ new Phaser.Game({
           return false;
         },
         isSnakeRigReady: () => Boolean(game.registry.get('metaSnakeRigReady')),
+        // SKA-R13 per-skin live portraits from MetaBgScene, re-applied on every change.
+        liveHeroSkins: () => (game.scene.getScene(META_BG_KEY) as MetaBgScene | null)?.liveHeroSkins?.() ?? [],
+        onLiveHeroChange: fn => {
+          game.events.on(META_HERO_LIVE_EVENT, fn);
+          return () => { game.events.off(META_HERO_LIVE_EVENT, fn); };
+        },
       };
       startStageSync({
         root,

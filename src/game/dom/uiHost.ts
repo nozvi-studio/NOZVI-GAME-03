@@ -44,6 +44,16 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
   let active: ActiveView | null = null;
   let disposed = false;
 
+  // ANIM-CAT-R6 / SKA-R13 hide only the DOM portraits a live rig replaces right now (a static head shows until its rig is ready).
+  const applyLiveHeroClasses = (liveRig: boolean): void => {
+    const live = new Set<string>(liveRig ? hooks.liveHeroSkins?.() ?? RIGGED_SKINS : []);
+    for (const skin of RIGGED_SKINS) root.classList.toggle(`d4-live-${skin}-hero`, live.has(skin));
+  };
+  const offLiveHero = hooks.onLiveHeroChange?.(() => {
+    if (disposed || active?.spec.kind !== 'screen' || !root.classList.contains('d4-live-bg')) return;
+    applyLiveHeroClasses(hooks.isSnakeRigReady?.() ?? false);
+  });
+
   // ANIM-CAT-R6 toggle live background and per-skin Rigby2D hero portrait hiding classes (Phaser-free).
   const applyScreenState = (enter: boolean): void => {
     if (enter) {
@@ -51,7 +61,7 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       const live = !reduced && (hooks.setMetaBg?.(true) ?? false);
       const liveRig = live && (hooks.isSnakeRigReady?.() ?? false);
       root.classList.toggle('d4-live-bg', live);
-      for (const cls of LIVE_HERO_CLASSES) root.classList.toggle(cls, liveRig);
+      applyLiveHeroClasses(liveRig);
       if (live) {
         hooks.canvasVisible(true);
         hooks.wake();
@@ -140,6 +150,7 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
     dispose(): void {
       if (disposed) return;
       disposed = true;
+      offLiveHero?.();
       unmountCurrent();
       doc?.removeEventListener('keydown', onKeyDown, true);
       mq?.removeEventListener?.('change', onMediaChange);

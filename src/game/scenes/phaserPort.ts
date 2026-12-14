@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import type { Balance } from '../../core';
 import type { Session } from '../../session';
 import { ensureSkinTextures } from '../art/capyTextures';
+import { SKIN_RIG_LOADER_KEY, type SkinRigLoader } from '../art/skinRigLoader';
 import { activeSkin, type SkinId } from '../art/skins';
 import { getAudioEngine } from '../audio/engine';
 import { createSynth } from '../audio/synth';
@@ -53,6 +54,13 @@ export function createPhaserPort(game: Phaser.Game): PhaserPort {
     },
     isLive(): boolean {
       return metaBgOf()?.isSnakeRigReady() ?? false;
+    },
+    load(skin: SkinId): void {
+      wake(); // the loader needs ticks (uiHost may sleep the loop)
+      (game.registry.get(SKIN_RIG_LOADER_KEY) as SkinRigLoader | undefined)?.request(skin); // SKA-R13 / SKA-R14
+    },
+    setContext(context: 'menu' | 'reveal'): void {
+      metaBgOf()?.setHeroContext(context); // SKA-R2 / SKA-R14
     },
   };
 

@@ -147,6 +147,26 @@ describe('D4-P1-R6 uiHost', () => {
     host.dispose();
   });
 
+  it('SKA-R13 uiHost hides only the portraits listed by liveHeroSkins and follows onLiveHeroChange', () => {
+    let live: string[] = [];
+    let notify = (): void => {};
+    const root = document.createElement('div');
+    const host = createUiHost(root, {
+      sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
+      setMetaBg: () => true, isSnakeRigReady: () => true, liveHeroSkins: () => live,
+      onLiveHeroChange: fn => { notify = fn; return () => { notify = () => {}; }; },
+    }, { reduceMotion: () => false });
+    host.mount({ id: 'chars', kind: 'screen', render: () => {} });
+    expect(root.classList.contains('d4-live-bg')).toBe(true);
+    expect(root.classList.contains('d4-live-snake-hero')).toBe(false);   // static portrait visible while nothing is live
+    live = ['ginger']; notify();
+    expect(root.classList.contains('d4-live-ginger-hero')).toBe(true);
+    expect(root.classList.contains('d4-live-snake-hero')).toBe(false);
+    live = []; notify();
+    expect(root.classList.contains('d4-live-ginger-hero')).toBe(false);
+    host.dispose();
+  });
+
   it('D4-P1-R6 src/game/dom never imports phaser', () => {
     const entries = Object.entries(domSources);
     expect(entries.length).toBeGreaterThan(0);
