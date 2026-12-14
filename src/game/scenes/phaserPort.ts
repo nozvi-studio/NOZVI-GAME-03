@@ -19,6 +19,7 @@ import type { UiHost } from '../dom/uiHost';
 import { debugStartLevel, isDebug } from '../flow/debugFlag';
 import { installSummarize } from '../flow/installSummarize';
 import { goTo } from '../motion';
+import { reduceMotion } from '../render/palette';
 import { t } from '../text';
 import { META_BG_KEY, META_BG_READY_EVENT, type MetaBgScene } from './MetaBgScene';
 import { beginRun } from './ui';
@@ -56,8 +57,9 @@ export function createPhaserPort(game: Phaser.Game): PhaserPort {
       return metaBgOf()?.isSnakeRigReady() ?? false;
     },
     load(skin: SkinId): void {
-      wake(); // the loader needs ticks (uiHost may sleep the loop)
-      (game.registry.get(SKIN_RIG_LOADER_KEY) as SkinRigLoader | undefined)?.request(skin); // SKA-R13 / SKA-R14
+      if (reduceMotion()) return; // SKA-R9 static heads only: no rig load, the slept loop stays asleep
+      const loader = game.registry.get(SKIN_RIG_LOADER_KEY) as SkinRigLoader | undefined;
+      if (loader?.request(skin)) wake(); // SKA-R13 / SKA-R14 the loader needs ticks (uiHost may sleep the loop)
     },
     setContext(context: 'menu' | 'reveal'): void {
       metaBgOf()?.setHeroContext(context); // SKA-R2 / SKA-R14

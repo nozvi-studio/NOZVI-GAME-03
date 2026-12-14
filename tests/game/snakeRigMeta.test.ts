@@ -18,7 +18,7 @@ vi.mock('phaser', () => ({
     Scene: class {},
     Loader: { Events: { FILE_LOAD_ERROR: 'loaderror' } },
     Scale: { Events: { RESIZE: 'resize' } },
-    Scenes: { Events: { UPDATE: 'update', SHUTDOWN: 'shutdown' } },
+    Scenes: { Events: { UPDATE: 'update', SHUTDOWN: 'shutdown', SLEEP: 'sleep', WAKE: 'wake' } },
   },
 }));
 
@@ -113,6 +113,7 @@ function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readon
       on: vi.fn(),
       off: vi.fn(),
       once: vi.fn(),
+      reset: vi.fn(),
       json: vi.fn(),
       image: vi.fn(),
       rigby: vi.fn(),
@@ -166,7 +167,7 @@ function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readon
     },
   });
 
-  return { scene, balance, gameEvents, rigObjs, mainCam, heroCam, mainIgnored, heroIgnored, registryMap, loadedKeys };
+  return { scene, balance, gameEvents, sceneEvents, rigObjs, mainCam, heroCam, mainIgnored, heroIgnored, registryMap, loadedKeys };
 }
 
 describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and PhaserPort', () => {
@@ -327,7 +328,7 @@ const metaRig = (rigObjs: FakeRigObject[], skin: string) => rigObjs.find(r => r.
 
 describe('SKA-R2 SKA-R11..R14 MetaBgScene on-demand hero rigs', () => {
   it('SKA-R13 SKA-R14 metaHero.load wakes the loop and requests the shared loader; setContext reaches MetaBgScene', () => {
-    const request = vi.fn();
+    const request = vi.fn(() => true);
     const setHeroContext = vi.fn();
     const meta = { setHeroSlot: vi.fn(() => true), playHeroAnim: vi.fn(), isSnakeRigReady: () => true, setHeroContext };
     const wake = vi.fn();
@@ -343,6 +344,45 @@ describe('SKA-R2 SKA-R11..R14 MetaBgScene on-demand hero rigs', () => {
     expect(request).toHaveBeenCalledWith('ginger');
     port.metaHero!.setContext!('reveal');
     expect(setHeroContext).toHaveBeenCalledWith('reveal');
+  });
+  it('SKA-R9 metaHero.load never wakes the slept loop under Reduce Motion or when no load can run', () => {
+    let accepted = false;
+    const request = vi.fn(() => accepted);
+    const wake = vi.fn();
+    const game = {
+      scene: { getScene: () => null, getScenes: () => [] },
+      events: new Signals(),
+      registry: { get: (k: string) => (k === SKIN_RIG_LOADER_KEY ? { request } : undefined) },
+      loop: { wake },
+    };
+    const port = createPhaserPort(game as never);
+    port.metaHero!.load!('ginger');                 // no live scene: the loader refuses
+    expect(wake).not.toHaveBeenCalled();
+    accepted = true;
+    setDisplaySettings({ ...defaultSettings(), reducedMotion: true });
+    port.metaHero!.load!('ginger');
+    expect(request).toHaveBeenCalledTimes(1);       // Reduce Motion: no rig load at all
+    expect(wake).not.toHaveBeenCalled();
+  });
+  it('SKA-R9 SKA-R12 a sleeping MetaBgScene drops its in-flight rig loads and its loader queue; waking re-attaches', () => {
+    const { scene, sceneEvents } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
+    scene.create();
+    const loader = loaderOf(scene);
+    expect(loader.request('ginger')).toBe(true);
+    sceneEvents.emit('sleep');
+    expect(loader.resident()).toEqual(['snake']);
+    expect((scene as unknown as { load: { reset: ReturnType<typeof vi.fn> } }).load.reset).toHaveBeenCalled();
+    expect(loader.request('pup')).toBe(false);      // no loader work while asleep
+    sceneEvents.emit('wake');
+    expect(loader.request('pup')).toBe(true);
+  });
+  it('SKA-R9 MetaBgScene woken under Reduce Motion stays detached from the rig loader', () => {
+    const { scene, sceneEvents } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
+    scene.create();
+    sceneEvents.emit('sleep');
+    setDisplaySettings({ ...defaultSettings(), reducedMotion: true });
+    sceneEvents.emit('wake');
+    expect(loaderOf(scene).request('pup')).toBe(false);
   });
   it('SKA-R12b SKA-R13 a rig that becomes ready for the shown skin swaps the static head at idle t = 0; another skin only fills the LRU', () => {
     const { scene, rigObjs, loadedKeys, gameEvents } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
