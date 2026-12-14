@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import type { Balance } from '../../core';
 import type { Session } from '../../session';
 import { ensureSkinTextures } from '../art/capyTextures';
+import { RIG_LOADER_KEY, SKIN_RIG_LOADER_KEY, type SkinRigLoader } from '../art/skinRigLoader';
 import { activeSkin, type SkinId } from '../art/skins';
 import { getAudioEngine } from '../audio/engine';
 import { createSynth } from '../audio/synth';
@@ -18,14 +19,15 @@ import type { UiHost } from '../dom/uiHost';
 import { debugStartLevel, isDebug } from '../flow/debugFlag';
 import { installSummarize } from '../flow/installSummarize';
 import { goTo } from '../motion';
+import { reduceMotion } from '../render/palette';
 import { t } from '../text';
 import { META_BG_KEY, META_BG_READY_EVENT, type MetaBgScene } from './MetaBgScene';
 import { beginRun } from './ui';
 
 export function createPhaserPort(game: Phaser.Game): PhaserPort {
-  // META-BG-R2 ignore the parallel MetaBg scene when resolving the foreground scene.
+  // META-BG-R2 / SKA-R12b ignore the parallel MetaBg and RigLoader scenes when resolving the foreground scene.
   const activeScene = (): Phaser.Scene | undefined =>
-    game.scene.getScenes(true).find(s => s.scene?.key !== META_BG_KEY)
+    game.scene.getScenes(true).find(s => s.scene?.key !== META_BG_KEY && s.scene?.key !== RIG_LOADER_KEY)
       ?? game.scene.getScene('Home')
       ?? game.scene.getScene('Boot');
 
@@ -53,6 +55,14 @@ export function createPhaserPort(game: Phaser.Game): PhaserPort {
     },
     isLive(): boolean {
       return metaBgOf()?.isSnakeRigReady() ?? false;
+    },
+    load(skin: SkinId): void {
+      if (reduceMotion()) return; // SKA-R9 static heads only: no rig load, the slept loop stays asleep
+      const loader = game.registry.get(SKIN_RIG_LOADER_KEY) as SkinRigLoader | undefined;
+      if (loader?.request(skin)) wake(); // SKA-R13 / SKA-R14 the loader needs ticks (uiHost may sleep the loop)
+    },
+    setContext(context: 'menu' | 'reveal'): void {
+      metaBgOf()?.setHeroContext(context); // SKA-R2 / SKA-R14
     },
   };
 

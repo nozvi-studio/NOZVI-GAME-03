@@ -6,6 +6,7 @@ import { createSession } from '../../session';
 import { SKIN_IDS, activeSkin, setActiveSkin, type SkinId } from '../art/skins';
 import { ensureSkinTextures, preloadSkins } from '../art/capyTextures';
 import { SnakeRig } from '../art/snakeRig';
+import { RIG_LOADER_KEY, skinRigLoaderOf } from '../art/skinRigLoader';
 import { HazardRigLayer } from '../art/hazardRig';
 import { BoardRigLayer, PICKUP_KINDS } from '../art/boardRig';
 import { preloadHudIcons } from '../hud/hudIcons';
@@ -33,7 +34,7 @@ export class BootScene extends Phaser.Scene {
   // ART-001 capy textures are ready before any scene draws.
   preload(): void {
     this.preloaded = isArtPreview(typeof location === 'undefined' ? '' : location.search) ? SKIN_IDS : [activeSkin()];
-    preloadSkins(this.load, this.preloaded); preloadHudIcons(this.load); SnakeRig.preload(this); HazardRigLayer.preload(this);
+    preloadSkins(this.load, this.preloaded); preloadHudIcons(this.load); SnakeRig.preloadProps(this); HazardRigLayer.preload(this); // SKA-R12 boot loads no skin rig; the equipped one loads in MetaBgScene / GameScene preload
     BoardRigLayer.preload(this, PICKUP_KINDS); // RIG-BOARD-R10
     this.buildView(); // P3b3-R12 logo, hero and progress bar are drawn while assets load
     this.load.on('progress', this.setProgress);
@@ -69,6 +70,8 @@ export class BootScene extends Phaser.Scene {
       newSeed: () => (Math.random() * 2 ** 31) >>> 0, now: () => Date.now() });
     this.registry.set('session', session);
     setActiveSkin(session.skinsModel().equipped); // MEC-011-R9
+    skinRigLoaderOf(this); // SKA-R12 one rig loader per game, the equipped skin pinned
+    this.scene.launch(RIG_LOADER_KEY); // SKA-R12b the persistent scene that runs every runtime rig download
     const save = session.save();
     this.registry.set('save', save);
     setDisplaySettings(save.settings); // P3-0-R5

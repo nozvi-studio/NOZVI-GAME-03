@@ -1,6 +1,6 @@
 # MEC-011 — Skins, coins, shop & Characters screen (P4a)
 
-**Status:** Implemented (P4a; branch `feat/p4a-skins`); SKA S1 implemented (`feat/ska-s1-skin-data`) · **Source design:** `docs/superpowers/specs/2026-11-16-p4a-skins-design.md` · **Mockup:** `docs/design/mockups/d3/skins.html` section A (`png/CharactersA.png`).
+**Status:** Implemented (P4a; branch `feat/p4a-skins`); SKA S1 implemented (`feat/ska-s1-skin-data`); SKA S2 implemented (`feat/ska-s2-rig-state`) · **Source design:** `docs/superpowers/specs/2026-11-16-p4a-skins-design.md` · **Mockup:** `docs/design/mockups/d3/skins.html` section A (`png/CharactersA.png`).
 
 ## 1. Skin catalogue (P4a batch)
 
@@ -53,10 +53,33 @@ Source: `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md` section 6.
 | **SKA-R17** | No state or clip is named `hurt` (it means the KO face in `heroStage`). | `src/game/art/snakeRigModel.ts` (`SNAKE_RIG_ANIMS`), `tests/game/skinProfiles.test.ts` |
 | **SKA-R18** | `skins.prices.epic` = 2000. `marbleMachine.rarityWeights` and `duplicateCoins` stay `common` / `rare` only. The marble machine never awards an Epic skin, the debug force "Mystery: new skin" included. | `config/balance.json`, `src/meta/marbleMachine.ts` (`unownedOf`), `tests/core/skinProfiles.test.ts`, `tests/meta/marbleMachine.test.ts` |
 
+## 2c. Skin animation state, fallbacks and loading (SKA S2)
+
+Source: `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md` sections 6.1-6.3 and 7. Plan (with the lead decisions D1-D7, Q9-Q12): `docs/superpowers/plans/2026-12-14-ska-s2-rig-state.md`. ANIM-CAT-R4 ("preload every rigged skin") is superseded by SKA-R12.
+
+| Rule | Text | Code / test |
+|---|---|---|
+| **SKA-R1** | One state machine for every rigged skin. Clips: the 6 base clips `idle, eat, dead, poke, celebrate, denied` plus the menu-only fidgets `fidget_1` (Rare, Epic) and `fidget_2` (Epic), in the same skeleton JSON. Fidget durations are `ui.snakeRig.skins.<id>.fidget1Ms` / `fidget2Ms`; a fidget plays only if the profile count allows it, the clip is in the JSON and its duration is configured (else inert, SKA-R16). Every configured clip duration matches its JSON clip length within 1 ms (lead decision D3). | `src/game/art/snakeRigModel.ts` (`FIDGET_CLIPS`, `animDurationMs`), `src/game/art/snakeRigMachine.ts` (`availableFidgets`), `src/game/art/snakeRig.ts` (`rigClipNames`), `tests/game/snakeRigModel.test.ts`, `tests/game/snakeRigFidget.test.ts` |
+| **SKA-R2** | Context per rig instance: `menu` (MetaBgScene hero, HudScene death rig), `run` (GameScene head: never fidgets), `reveal` (Marble reveal: poke and denied are ignored). | `snakeRigMachine.ts` (`requestSnakeRig`), `snakeRig.ts` (`setContext`), `MetaBgScene.setHeroContext`, `GameScene.syncHeadMode`, `src/game/dom/screens/marbleScreen.ts`; `snakeRigModel.test.ts`, `snakeRigFidget.test.ts`, `snakeRigMeta.test.ts`, `dom/marbleScreen.test.ts` |
+| **SKA-R3** | Priority `dead > celebrate > eat > poke = denied > fidget > idle`. An equal or higher request interrupts at t = 0 (mix 0); a lower request during a one-shot is dropped, never queued. | `snakeRigMachine.ts` (`CLIP_PRIORITY`, `requestSnakeRig`), `snakeRig.ts` (`play` returns false when dropped); `snakeRigModel.test.ts`, `snakeRigFidget.test.ts` |
+| **SKA-R4** | `dead` is sticky: only `reset()` leaves it (new run, skin swap, scene exit, death card closed). A second `dead` restarts `dead` (decision D2). | `snakeRigMachine.ts` (`resetRigMachine`), `snakeRig.ts` (`reset`), `MetaBgScene.setHeroSlot`; `snakeRigModel.test.ts`, `snakeRigFidget.test.ts` |
+| **SKA-R5** | Requesting the clip already playing restarts it at t = 0 (eat keeps the mango prop in sync). | `requestSnakeRig`; `snakeRigModel.test.ts` |
+| **SKA-R6** | One-shots return to idle at t = 0; idle loops; `dead` holds its last frame. | `snakeRigModel.ts` (`stepSnakeRig`); `snakeRigModel.test.ts` |
+| **SKA-R7** | Menu fidgets (MetaBgScene hero only): after a random whole number of full idle loops in `[skinAnim.fidget.minIdleLoops, maxIdleLoops]` one fidget plays, then the count restarts; any other started clip also restarts the count (decision D1); with 2 fidgets never the same one twice in a row. | `snakeRigMachine.ts` (`stepRigMachine`, `pickFidget`, `rollFidgetTarget`), `MetaBgScene.addOverlayRig`; `snakeRigModel.test.ts`, `snakeRigFidget.test.ts`, `snakeRigMeta.test.ts` |
+| **SKA-R8** | The Rare reveal calls `celebrate` twice; the second call restarts the clip (SKA-R5). `marbleReveal.ts` unchanged. | `requestSnakeRig`; `snakeRigModel.test.ts` |
+| **SKA-R9** | Reduce Motion wins on every renderer: static head, no skin FX, static tail tip and marking, no unlock burst, own SFX unchanged. | `src/game/art/skinAnimMode.ts` (`skinAnimMode`), `GameScene.makeSkinFx`; `tests/game/skinAnimFallback.test.ts` |
+| **SKA-R10** | Non-WebGL with motion on: static head, tail-tip tweens on, skin FX particle counts scaled by `skinAnim.fx.nonWebglCountScale` (at least 1); Epic marking motion and the unlock burst stay on (decision D7). | `skinAnimMode.ts`, `src/game/render/skinFxModel.ts` (`countScale`, `scaledCount`); `skinAnimFallback.test.ts` |
+| **SKA-R11** | Resident skin rigs = the equipped skin (pinned) + at most `skinAnim.load.lruExtra` others, least recently used evicted. Eviction destroys every rig object of that skin, then frees the Rigby2D renderer's own GL copy of each page (decision D4), the Phaser page textures and the Rigby2D cache entry. GameScene never keeps another skin's rig. | `src/game/art/skinRigLoaderModel.ts`, `src/game/art/skinRigLoader.ts` (`SkinRigLoader`, `freeRigbyGlTextures`), `MetaBgScene.dropOverlayRig`, `GameScene` eviction listener; `tests/game/skinRigLoader.test.ts`, `snakeRigMeta.test.ts`, `snakeRig.test.ts` |
+| **SKA-R12** | Boot loads no skin rig; the equipped rig is pinned and loads in `MetaBgScene` / `GameScene` preload; equipping re-pins (the old pin becomes a normal LRU entry). Supersedes ANIM-CAT-R4. | `skinRigLoader.ts` (`preloadInto`, `pin`, `skinRigLoaderOf`), `src/game/art/skins.ts` (`onActiveSkinChange`), `SnakeRig.preloadProps`, `BootScene`; `skinRigLoader.test.ts`, `snakeRig.test.ts` |
+| **SKA-R12b** | One loader per game (registry key `skinRigLoader`), shared by MetaBgScene and GameScene; runtime downloads (Characters, Marble, equip) run on the persistent, never-rendered `RigLoaderScene` (launched by Boot, never slept), so menu sleep/wake never drops one; it emits `rigReady(id)` / `evict(id)`. MetaBgScene builds a hero rig on `rigReady` and, if the slot still shows that skin, swaps the static head for the rig at idle t = 0. | `skinRigLoader.ts`, `MetaBgScene` (`initSnakeHeroOverlay`, `onRigReady`), `src/game/scenes/RigLoaderScene.ts`; `skinRigLoader.test.ts`, `snakeRigMeta.test.ts`, `rigLoaderScene.test.ts` |
+| **SKA-R13** | Characters loads only the focused skin's rig, after `skinAnim.load.previewDebounceMs` with no further taps; the static portrait shows until the rig is ready. uiHost hides only the portrait the live rig replaces (decision D5). | `src/game/dom/screens/charactersScreen.ts`, `src/game/dom/uiHost.ts`, `MetaBgScene.liveHeroSkins` / `META_HERO_LIVE_EVENT`, `src/game/scenes/phaserPort.ts` (`metaHero.load`); `dom/charactersScreen.test.ts`, `dom/uiHost.test.ts`, `snakeRigMeta.test.ts` |
+| **SKA-R14** | Marble: the won skin's rig starts loading at shot commit; the reveal runs under context `reveal`; a rig not ready when the reveal begins stays static for the whole reveal and swaps in back in `menu` (decision D6). A load pushed out while in flight is freed on arrival and never reported ready. | `marbleScreen.ts` (`fire`, `openRevealFor`, `onClose`), `MetaBgScene.setHeroContext`, `skinRigLoaderModel.ts` (`rigLoaded` discard); `dom/marbleScreen.test.ts`, `snakeRigMeta.test.ts`, `skinRigLoader.test.ts` |
+
 ## 3. Balance keys & tokens
 
 - `config/balance.json`:
   - `skins`: `{ list: [ {id, tier, rig, marking, fx, sfx, fidgets, tailTip?} x5 ], prices: { common: 300, rare: 800, epic: 2000 }, debugGrant: 500 }`
+  - `skinAnim`: `{ fidget: { minIdleLoops: 2, maxIdleLoops: 4 }, load: { lruExtra: 2, previewDebounceMs: 150 }, fx: { maxBurst: 16, nonWebglCountScale: 0.5 }, eatPop: { ms: 220 } }` (SKA section 7; `maxBurst` / `eatPop` are read from S4); per skin `ui.snakeRig.skins.<id>.fidget1Ms` / `fidget2Ms` (optional)
   - `juice.skinFx`: `{ eat: { count: 6, lifeMs: 420, spreadCells: 0.9, sizeCells: 0.22 }, trail: { everyMs: 140, lifeMs: 700, max: 10, sizeCells: 0.2, driftCells: 0.25 } }`
 - `src/game/uiTokens.ts`:
   - `TOKENS.d3.skinFx`: `{ spark: '#FFE36B', leaf: '#6FBF4A', leafEdge: '#2F7A2A' }`
@@ -66,4 +89,4 @@ Source: `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md` section 6.
 - Earning marbles after a run (MEC-009)
 - Marble machine and wheel (MEC-010)
 - Duplicate skin to coin conversion, pity counter, Epic skins in the marble machine (SKA-R18: shop-only), scrollable shelf for > 6 tokens
-- Per-tier animation (fidgets, themed Rare FX, Epic tail tip / pattern / death burst / SFX, lazy rig loading) is designed in `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md` (SKA-R1..R23); its rules move into this spec when implemented (S1: SKA-R15..R18 in section 2b).
+- Remaining per-tier animation (themed Rare FX, Epic tail tip / pattern / death burst / SFX) is designed in `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md` (SKA-R1..R23); its rules move into this spec when implemented (S1: SKA-R15..R18 in section 2b; S2: SKA-R1..R14 in section 2c).

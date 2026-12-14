@@ -4,22 +4,38 @@ import type { SimSnapshot } from '../../core';
 import { snakeHeadPoint } from '../render/snake';
 import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 import {
-  RIGGED_SKINS,
   SKIN_RIG_REGISTRY,
-  createSnakeRigState,
   evalEatProps,
   headingRotationRad,
-  playSnakeRig,
   resolveSkinRigConfig,
   rigWorldPoint,
   skinRigEntry,
-  stepSnakeRig,
+  type FidgetClip,
   type RiggedSkinId,
-  type SnakeRigAnim,
+  type SnakeRigClip,
   type SnakeRigConfig,
-  type SnakeRigState,
 } from './snakeRigModel';
+import type { SkinFidgets } from '../../core';
+import {
+  DEFAULT_RIG_CONTEXT, NO_RAND, availableFidgets as fidgetsFor, createSnakeRigMachine, requestRigClip, resetRigMachine, stepRigMachine,
+  type FidgetCadence, type SnakeRigContext, type SnakeRigMachine, type SnakeRigMachineEnv,
+} from './snakeRigMachine';
 import type { SkinId } from './skins';
+import { rigPagesLoaded, type RigbyCacheEntry } from './skinRigLoader';
+
+/** SKA-R2 / SKA-R7 instance options: context (default menu) and, for the MetaBgScene hero only, the skin's fidgets. */
+export interface SnakeRigOptions {
+  readonly context?: SnakeRigContext;
+  readonly fidgets?: { readonly count: SkinFidgets; readonly cadence: FidgetCadence; readonly rand: () => number };
+}
+
+/** SKA-R1 / SKA-R16 clip names in the loaded Rigby2D skeleton data (`animations: { name }[]`, or an object keyed by name); [] if unreadable. */
+export function rigClipNames(rig: { readonly skeleton: unknown }): readonly string[] {
+  const sk = rig.skeleton as { animations?: unknown; data?: { animations?: unknown } } | null | undefined;
+  const raw = sk?.animations ?? sk?.data?.animations;
+  if (Array.isArray(raw)) return raw.flatMap(a => (typeof (a as { name?: unknown })?.name === 'string' ? [(a as { name: string }).name] : []));
+  return raw && typeof raw === 'object' ? Object.keys(raw) : [];
+}
 
 export const SNAKE_RIG_KEY = SKIN_RIG_REGISTRY.snake.key;
 export const SNAKE_MANGO_KEY = 'item/mango';
@@ -34,10 +50,6 @@ export const SNAKE_RIG_URLS = {
 
 const RIGBY_CACHE_KEY = 'rigby2d';
 
-interface RigbyLoader {
-  rigby?: (key: string, skeletonUrl: string, atlasUrl: string) => void;
-}
-
 interface RigbyFactory {
   rigby?: (x: number, y: number, key: string, anim: string, loop: boolean) => RigbyGameObject;
 }
@@ -48,7 +60,8 @@ export class SnakeRig {
   readonly mango: Phaser.GameObjects.Image | null;
   readonly burst: Phaser.GameObjects.Image | null;
   private readonly cfg: SnakeRigConfig;
-  private state: SnakeRigState;
+  private machine: SnakeRigMachine;
+  private env: SnakeRigMachineEnv;
   private visible = true;
   private alpha = 1;
 
@@ -56,31 +69,20 @@ export class SnakeRig {
     return typeof Phaser.WEBGL === 'number' && scene.game?.renderer?.type === Phaser.WEBGL;
   }
 
-  /** ANIM-CAT-R4 true when the given rigged skin's skeleton is cached in Rigby2D. */
+  /** ANIM-CAT-R4 / SKA-R16 true when the given rigged skin's skeleton is cached in Rigby2D with every atlas page texture loaded. */
   static isLoaded(scene: Phaser.Scene, skin: SkinId = 'snake'): boolean {
     const entry = skinRigEntry(skin);
     if (!entry) return false;
-    const cache = scene.cache?.custom?.[RIGBY_CACHE_KEY] as { get?: (k: string) => unknown } | undefined;
-    return Boolean(cache?.get?.(entry.key));
+    const cache = scene.cache?.custom?.[RIGBY_CACHE_KEY] as { get?: (k: string) => RigbyCacheEntry | undefined } | undefined;
+    const textures = scene.textures as { exists?(key: string): boolean } | undefined;
+    return rigPagesLoaded(cache?.get?.(entry.key), textures?.exists ? k => textures.exists!(k) : undefined);
   }
 
-  /** ANIM-CAT-R4 preload all registered Rigby2D skin rigs plus shared mango/eat_burst props on WebGL. */
-  static preload(scene: Phaser.Scene): boolean {
+  /** ANIM-SNAKE-R5 / SKA-R12 shared mango / eat_burst props; skin rigs load on demand through SkinRigLoader. */
+  static preloadProps(scene: Phaser.Scene): boolean {
     if (!SnakeRig.isWebGL(scene)) return false;
-    const loader = scene.load as unknown as RigbyLoader | undefined;
-    if (typeof loader?.rigby !== 'function') return false;
-    for (const skin of RIGGED_SKINS) {
-      if (!SnakeRig.isLoaded(scene, skin)) {
-        const entry = SKIN_RIG_REGISTRY[skin];
-        loader.rigby(entry.key, entry.skeleton, entry.atlas);
-      }
-    }
-    if (scene.textures && !scene.textures.exists(SNAKE_MANGO_KEY)) {
-      scene.load.image(SNAKE_MANGO_KEY, SNAKE_RIG_URLS.mango);
-    }
-    if (scene.textures && !scene.textures.exists(SNAKE_BURST_KEY)) {
-      scene.load.image(SNAKE_BURST_KEY, SNAKE_RIG_URLS.burst);
-    }
+    if (scene.textures && !scene.textures.exists(SNAKE_MANGO_KEY)) scene.load.image(SNAKE_MANGO_KEY, SNAKE_RIG_URLS.mango);
+    if (scene.textures && !scene.textures.exists(SNAKE_BURST_KEY)) scene.load.image(SNAKE_BURST_KEY, SNAKE_RIG_URLS.burst);
     return true;
   }
 
@@ -92,13 +94,14 @@ export class SnakeRig {
     cfg: SnakeRigConfig,
     headCellScale: number,
     skin: RiggedSkinId = 'snake',
+    opts: SnakeRigOptions = {},
   ): SnakeRig {
-    return new SnakeRig(scene, board, afterLayer, cfg, headCellScale, skin);
+    return new SnakeRig(scene, board, afterLayer, cfg, headCellScale, skin, opts);
   }
 
   /** ANIM-SNAKE-R9 / ANIM-CAT-R4 create a standalone overlay rig (no board container or gameplay eat props) for meta/death screens. */
-  static createOverlay(scene: Phaser.Scene, cfg: SnakeRigConfig, skin: RiggedSkinId = 'snake'): SnakeRig {
-    return new SnakeRig(scene, null, null, cfg, 1, skin);
+  static createOverlay(scene: Phaser.Scene, cfg: SnakeRigConfig, skin: RiggedSkinId = 'snake', opts: SnakeRigOptions = {}): SnakeRig {
+    return new SnakeRig(scene, null, null, cfg, 1, skin, opts);
   }
 
   private constructor(
@@ -108,6 +111,7 @@ export class SnakeRig {
     cfg: SnakeRigConfig,
     private readonly headCellScale: number,
     skin: RiggedSkinId,
+    opts: SnakeRigOptions,
   ) {
     this.skin = skin;
     this.cfg = resolveSkinRigConfig(cfg, skin);
@@ -139,25 +143,56 @@ export class SnakeRig {
       this.burst = null;
     }
 
-    this.state = createSnakeRigState();
+    // SKA-R2 / SKA-R7 / SKA-R16 context and the fidgets this rig can really play (profile count, clip in the JSON, duration).
+    const fidgets: readonly FidgetClip[] = opts.fidgets ? fidgetsFor(opts.fidgets.count, rigClipNames(this.rig), this.cfg) : [];
+    this.env = {
+      context: opts.context ?? DEFAULT_RIG_CONTEXT,
+      fidgets,
+      cadence: opts.fidgets && fidgets.length > 0 ? opts.fidgets.cadence : null,
+      rand: opts.fidgets?.rand ?? NO_RAND,
+    };
+    this.machine = createSnakeRigMachine(this.env);
     this.applyRigTime();
   }
 
-  get currentAnim(): SnakeRigAnim {
-    return this.state.anim;
+  get currentAnim(): SnakeRigClip { return this.machine.clip.anim; }
+  get context(): SnakeRigContext { return this.env.context; }
+  get availableFidgets(): readonly FidgetClip[] { return this.env.fidgets; }
+
+  /** SKA-R2 the owner sets the context (Marble reveal: reveal, back to menu after). */
+  setContext(context: SnakeRigContext): void { this.env = { ...this.env, context }; }
+
+  /** SKA-R2..R5 request a clip under this rig's context; false when dropped (lower priority, sticky dead, context). */
+  play(anim: SnakeRigClip, opts?: { loop?: boolean }): boolean {
+    const r = requestRigClip(this.machine, anim, this.env, opts);
+    this.machine = r.machine;
+    if (r.started) this.applyClip();
+    return r.started;
   }
 
-  play(anim: SnakeRigAnim, opts?: { loop?: boolean }): void {
-    this.state = playSnakeRig(anim, opts);
-    this.rig.play(this.state.anim, this.state.loop, 0);
+  /** SKA-R4 forced idle at t = 0: new run, skin swap, scene exit, death card closed. */
+  reset(): void {
+    this.machine = resetRigMachine(this.machine, this.env);
+    this.applyClip();
+    this.mango?.setVisible(false);
+    this.burst?.setVisible(false);
+  }
+
+  private applyClip(): void {
+    const s = this.machine.clip;
+    this.rig.play(s.anim, s.loop, 0);
     this.rig.timeScale = 0;
     this.applyRigTime();
   }
 
-  reset(): void {
-    this.play('idle');
-    this.mango?.setVisible(false);
-    this.burst?.setVisible(false);
+  /** SKA-R6 / SKA-R7 advance the machine; switch the Rigby2D track when a one-shot ends or a fidget starts. */
+  private stepClock(dtMs: number): void {
+    const { machine, switched } = stepRigMachine(this.machine, dtMs, this.cfg, this.env);
+    this.machine = machine;
+    if (switched) {
+      this.rig.play(machine.clip.anim, machine.clip.loop, 0);
+      this.rig.timeScale = 0;
+    }
   }
 
   setVisible(visible: boolean): void {
@@ -176,14 +211,7 @@ export class SnakeRig {
 
   update(snapshot: SimSnapshot, dtMs: number, cell: number, tiltDeg = 0, paused = false): void {
     if (!this.visible) return;
-    if (!paused) {
-      const { state, switched } = stepSnakeRig(this.state, dtMs, this.cfg);
-      this.state = state;
-      if (switched) {
-        this.rig.play(state.anim, state.loop, 0);
-        this.rig.timeScale = 0;
-      }
-    }
+    if (!paused) this.stepClock(dtMs);
     this.applyRigTime();
 
     const pt = snakeHeadPoint(snapshot, cell);
@@ -193,7 +221,7 @@ export class SnakeRig {
     const pos = rigWorldPoint(pt.x, pt.y, headPx, rot, 0);
     this.rig.setPosition(pos.x, pos.y).setScale(scale).setRotation(rot);
 
-    const props = evalEatProps(this.state, this.cfg, headPx, this.mango?.width ?? 1, this.burst?.width ?? 1);
+    const props = evalEatProps(this.machine.clip, this.cfg, headPx, this.mango?.width ?? 1, this.burst?.width ?? 1);
     if (this.mango) {
       if (props.mango.visible) {
         const mp = rigWorldPoint(pt.x, pt.y, headPx, rot, props.mango.localY);
@@ -225,14 +253,7 @@ export class SnakeRig {
   /** ANIM-SNAKE-R9 step and position the standalone meta-screen overlay rig in game coordinates. */
   updateOverlay(dtMs: number, x: number, feetY: number, scale: number, paused = false): void {
     if (!this.visible) return;
-    if (!paused) {
-      const { state, switched } = stepSnakeRig(this.state, dtMs, this.cfg);
-      this.state = state;
-      if (switched) {
-        this.rig.play(state.anim, state.loop, 0);
-        this.rig.timeScale = 0;
-      }
-    }
+    if (!paused) this.stepClock(dtMs);
     this.applyRigTime();
     this.rig.setPosition(x, feetY).setScale(scale).setRotation(0);
   }
@@ -245,7 +266,7 @@ export class SnakeRig {
 
   private applyRigTime(): void {
     const entry = this.rig.state.tracks[0];
-    if (entry) entry.time = this.state.timeMs / 1000;
+    if (entry) entry.time = this.machine.clip.timeMs / 1000;
     this.rig.state.apply(this.rig.skeleton, this.rig.pose);
   }
 }

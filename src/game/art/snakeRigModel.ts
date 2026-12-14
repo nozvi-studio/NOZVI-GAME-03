@@ -4,6 +4,12 @@ import { SKIN_PROFILES, type SkinId } from './skins';
 
 export const SNAKE_RIG_ANIMS = ['idle', 'eat', 'dead', 'poke', 'celebrate', 'denied'] as const;
 export type SnakeRigAnim = (typeof SNAKE_RIG_ANIMS)[number];
+/** SKA-R1 menu-only fidget clips in the same skeleton JSON: fidget_1 (Rare, Epic), fidget_2 (Epic). */
+export const FIDGET_CLIPS = ['fidget_1', 'fidget_2'] as const;
+export type FidgetClip = (typeof FIDGET_CLIPS)[number];
+/** SKA-R1 every clip the state machine can play: the 6 base clips plus the fidgets. */
+export type SnakeRigClip = SnakeRigAnim | FidgetClip;
+export const isFidgetClip = (name: string): name is FidgetClip => (FIDGET_CLIPS as readonly string[]).includes(name);
 export type SnakeRigConfig = Balance['ui']['snakeRig'];
 
 /** ANIM-CAT-R1 / SKA-R15 skins backed by an animated Rigby2D head rig: every skins.list profile with rig: true, in list order. */
@@ -52,7 +58,7 @@ export function resolveSkinRigConfig(cfg: SnakeRigConfig, skin: SkinId): SnakeRi
 }
 
 export interface SnakeRigState {
-  readonly anim: SnakeRigAnim;
+  readonly anim: SnakeRigClip;
   readonly timeMs: number;
   readonly loop: boolean;
 }
@@ -60,6 +66,8 @@ export interface SnakeRigState {
 export interface SnakeRigStepResult {
   readonly state: SnakeRigState;
   readonly switched: boolean;
+  /** SKA-R7 idle loops completed during this step (0 for any other clip). */
+  readonly idleLoops: number;
 }
 
 export interface EatMangoPose {
@@ -104,7 +112,7 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 /** ANIM-SNAKE-R1 duration of one animation clip in ms, read strictly from balance.ui.snakeRig. */
-export function animDurationMs(anim: SnakeRigAnim, cfg: SnakeRigConfig): number {
+export function animDurationMs(anim: SnakeRigClip, cfg: SnakeRigConfig): number {
   switch (anim) {
     case 'idle': return cfg.idleMs;
     case 'eat': return cfg.eatMs;
@@ -112,6 +120,8 @@ export function animDurationMs(anim: SnakeRigAnim, cfg: SnakeRigConfig): number 
     case 'poke': return cfg.pokeMs;
     case 'celebrate': return cfg.celebrateMs;
     case 'denied': return cfg.deniedMs;
+    case 'fidget_1': return cfg.fidget1Ms ?? 0; // SKA-R7 absent = the fidget is unavailable
+    case 'fidget_2': return cfg.fidget2Ms ?? 0;
   }
 }
 
@@ -121,7 +131,7 @@ export function createSnakeRigState(): SnakeRigState {
 }
 
 /** ANIM-SNAKE-R2..R4 start an animation at t = 0 (idle always loops; celebrate loops only if requested; dead and other one-shots never loop). */
-export function playSnakeRig(anim: SnakeRigAnim, opts?: { loop?: boolean }): SnakeRigState {
+export function playSnakeRig(anim: SnakeRigClip, opts?: { loop?: boolean }): SnakeRigState {
   const loop = anim === 'idle' || (anim === 'celebrate' && opts?.loop === true);
   return { anim, timeMs: 0, loop };
 }
@@ -132,20 +142,23 @@ export function stepSnakeRig(state: SnakeRigState, dtMs: number, cfg: SnakeRigCo
   const dur = animDurationMs(state.anim, cfg);
 
   if (state.loop) {
-    const nextTime = dur > 0 ? (state.timeMs + step) % dur : 0;
-    return { state: { ...state, timeMs: nextTime }, switched: false };
+    if (dur <= 0) return { state: { ...state, timeMs: 0 }, switched: false, idleLoops: 0 };
+    const total = state.timeMs + step;
+    // SKA-R7 the fidget cadence counts full idle loops.
+    const idleLoops = state.anim === 'idle' ? Math.floor(total / dur) : 0;
+    return { state: { ...state, timeMs: total % dur }, switched: false, idleLoops };
   }
 
   if (state.anim === 'dead') {
     const nextTime = Math.min(dur, state.timeMs + step);
-    return { state: { ...state, timeMs: nextTime }, switched: false };
+    return { state: { ...state, timeMs: nextTime }, switched: false, idleLoops: 0 };
   }
 
   const nextTime = state.timeMs + step;
   if (nextTime >= dur) {
-    return { state: createSnakeRigState(), switched: true };
+    return { state: createSnakeRigState(), switched: true, idleLoops: 0 };
   }
-  return { state: { ...state, timeMs: nextTime }, switched: false };
+  return { state: { ...state, timeMs: nextTime }, switched: false, idleLoops: 0 };
 }
 
 /** ANIM-SNAKE-R5 synchronized mango + eat_burst prop poses in rig local screen space (Y-down, origin at feet). */

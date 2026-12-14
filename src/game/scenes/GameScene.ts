@@ -3,6 +3,7 @@ import type { Balance, BoardSize, SimEvent, SimSnapshot, Step } from '../../core
 import type { Session } from '../../session';
 import { CapyHead } from '../art/capyHead';
 import { SnakeRig } from '../art/snakeRig';
+import { skinRigLoaderOf } from '../art/skinRigLoader';
 import { HazardRigLayer } from '../art/hazardRig';
 import { BoardRigLayer, PICKUP_KINDS } from '../art/boardRig';
 import { isDebug } from '../flow/debugFlag';
@@ -38,6 +39,7 @@ import { drawCycles } from '../render/cycles';
 import { drawBlasts } from '../render/blasts';
 import { drawShrink } from '../render/shrink';
 import { drawSkinFx } from '../render/skinFx';
+import { skinAnimMode } from '../art/skinAnimMode';
 import { createSkinFx, shiftSkinFx, skinFxEat, skinFxStep, skinFxTrail, type SkinFxState } from '../render/skinFxModel';
 import { toGrid } from '../juice/juiceMap';
 import { enter, motionFor } from '../motion';
@@ -84,6 +86,8 @@ export class GameScene extends Phaser.Scene {
   private boardRig: BoardRigLayer | null = null;
   private fpsText: Phaser.GameObjects.Text | null = null; // RIG-BOARD-R12 Debug-only FPS and rig counts.
   private fpsAt = 0;
+  /** SKA-R11 unsubscribe from the shared rig loader's eviction. */
+  private offRigEvict: (() => void) | null = null;
   private deathHit = false; // ANIM-HAZ-RIG-R8 the last death played a rock/fence hit animation
   private bg?: Phaser.GameObjects.Image;
 
@@ -91,7 +95,8 @@ export class GameScene extends Phaser.Scene {
 
   // ANIM-SNAKE-R1 idempotent preload guard if GameScene starts without BootScene preload.
   preload(): void {
-    SnakeRig.preload(this);
+    SnakeRig.preloadProps(this);
+    if (SnakeRig.isWebGL(this)) skinRigLoaderOf(this)?.preloadInto(this); // SKA-R12 the equipped rig only; SKA-R10 never on Canvas
     HazardRigLayer.preload(this);
     BoardRigLayer.preload(this, PICKUP_KINDS); // RIG-BOARD-R10
   }
@@ -127,7 +132,7 @@ export class GameScene extends Phaser.Scene {
       { maxParticles: juice.perf.maxParticles, maxFloats: juice.perf.maxFloats, gulpMs: juice.gulpMs,
         ringMax: juice.events.ringMax, sparkleMax: juice.events.sparkleMax, overshoot: this.balance.motion.overshoot,
         sparkleRadius: juice.events.sparkleRadius, sparkleThickness: juice.events.sparkleThickness });
-    this.skinFx = createSkinFx(juice.skinFx, skinEffects(activeSkin()), this.reduced); // MEC-011-R22..R25
+    this.skinFx = this.makeSkinFx(); // MEC-011-R22..R25
     this.jellyOpts = { state: this.jellyState, cfg: this.balance.ui.jellyBody, timeMs: 0, reduced: this.reduced, manaReady: false }; // BODY-JELLY-R10
     this.steer = new SteerFx(this, this.board, cell, this.balance.motion.d3, this.balance.motion.overshoot, this.reduced);
     const onSteer = (d: { dx: Step; dy: Step }): void => this.steer.chevron(d.dx, d.dy, this.time.now); // D3-R25
@@ -139,6 +144,11 @@ export class GameScene extends Phaser.Scene {
       ? this.add.text(BOARD.x + 4, BOARD.y + 4, '', { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff', backgroundColor: '#000000aa' }).setDepth(10000).setName('debug-fps')
       : null;
     this.syncHeadMode();
+    // SKA-R11 defensive: if the rig of this head is evicted, drop it and show the static head.
+    this.offRigEvict = skinRigLoaderOf(this)?.onEvict(id => {
+      if (this.snakeRig?.skin !== id) return;
+      this.snakeRig.destroy(); this.snakeRig = null; this.useSnakeRig = false; this.capy.setVisible(true);
+    }) ?? null;
     this.flow = createFlow();
     // P1 scene flow: the session run already exists (Home/Loadout/Results); Game opens on the P0 countdown.
     this.apply(flowStart(this.flow, this.balance));
@@ -156,7 +166,7 @@ export class GameScene extends Phaser.Scene {
     const recolor = (): void => {
       this.palette = currentPalette(); this.reduced = reduceMotion(); this.effects.setReduced(this.reduced); this.steer.setReduced(this.reduced);
       this.syncHeadMode();
-      this.skinFx = createSkinFx(this.balance.juice.skinFx, skinEffects(activeSkin()), this.reduced); // MEC-011-R24
+      this.skinFx = this.makeSkinFx(); // MEC-011-R24
       this.lookStale = true; // texture rebuilt on the next draw
       drawBoardFrame(this.border.clear(), this.look, BOARD.size, cellPx(this.cols));
       this.setBackground(this.look.biome);
@@ -169,6 +179,8 @@ export class GameScene extends Phaser.Scene {
       this.events.off('steer', onSteer);
       this.effects.reset();
       this.beats.clear();
+      this.offRigEvict?.(); this.offRigEvict = null;
+      skinRigLoaderOf(this)?.detach(this); // SKA-R11 a stopped preload must not block the next one
       this.snakeRig?.destroy(); this.snakeRig = null; this.useSnakeRig = false;
       this.hazardRig?.destroy(); this.hazardRig = null; this.useHazardRig = false;
       this.boardRig?.destroy(); this.boardRig = null; // RIG-BOARD-R9
@@ -183,7 +195,7 @@ export class GameScene extends Phaser.Scene {
     this.hadMango = false; this.sparkle = newSparkleClock(); // MOT-3-R11 the first mango of a run pops with a puff
     this.effects.reset();
     resetJellyBodyState(this.jellyState); // BODY-JELLY-R10
-    this.skinFx = createSkinFx(this.balance.juice.skinFx, skinEffects(activeSkin()), this.reduced);
+    this.skinFx = this.makeSkinFx();
     this.steer.reset();
     this.syncHeadMode();
     this.capy.reset(this.time.now);
@@ -333,6 +345,12 @@ export class GameScene extends Phaser.Scene {
     this.bg = screenBackground(this, biome, true);
   }
 
+  // MEC-011-R22..R25 / SKA-R9 / SKA-R10 skin FX follow the fallback matrix (Reduce Motion: none; non-WebGL: fewer particles).
+  private makeSkinFx(): SkinFxState {
+    const mode = skinAnimMode({ reduced: this.reduced, webgl: SnakeRig.isWebGL(this) }, this.balance.skinAnim);
+    return createSkinFx(this.balance.juice.skinFx, skinEffects(activeSkin()), !mode.fx, mode.fxCountScale);
+  }
+
   // ANIM-SNAKE-R7 / ANIM-CAT-R5 switch between Rigby2D head (snake/ginger/tuxedo) and CapyHead fallback based on WebGL, Reduce Motion, skin, and asset readiness.
   private syncHeadMode(): void {
     const skin = activeSkin();
@@ -342,13 +360,14 @@ export class GameScene extends Phaser.Scene {
       skin,
       rigLoaded: SnakeRig.isLoaded(this, skin),
     });
-    if (wantRig && this.snakeRig && this.snakeRig.skin !== skin) {
+    if (this.snakeRig && this.snakeRig.skin !== skin) { // SKA-R11 never keep another skin's rig: it may be evicted
       this.snakeRig.destroy();
       this.snakeRig = null;
     }
     if (wantRig && !this.snakeRig && isRiggedSkin(skin)) {
       try {
-        this.snakeRig = SnakeRig.create(this, this.board, this.layers.snake, this.balance.ui.snakeRig, this.balance.ui.capy.headCellScale, skin);
+        // SKA-R2 the run head never fidgets
+        this.snakeRig = SnakeRig.create(this, this.board, this.layers.snake, this.balance.ui.snakeRig, this.balance.ui.capy.headCellScale, skin, { context: 'run' });
       } catch {
         this.snakeRig = null;
       }

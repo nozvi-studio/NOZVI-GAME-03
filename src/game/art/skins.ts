@@ -128,4 +128,13 @@ export const skinEffects = (id: SkinId): { eat: boolean; trail: boolean } => EFF
 let current: SkinId = FALLBACK_SKIN;
 // ART-003 the one place that says which skin is drawn; set from the save at boot and when the player equips (MEC-011-R9).
 export const activeSkin = (): SkinId => current;
-export function setActiveSkin(id: string): void { current = isSkinId(id) ? id : FALLBACK_SKIN; }
+const activeListeners = new Set<(id: SkinId) => void>();
+/** SKA-R12 the rig loader re-pins on every equip: listeners hear each setActiveSkin (boot load and equip). Returns unsubscribe. */
+export function onActiveSkinChange(fn: (id: SkinId) => void): () => void {
+  activeListeners.add(fn);
+  return () => { activeListeners.delete(fn); };
+}
+export function setActiveSkin(id: string): void {
+  current = isSkinId(id) ? id : FALLBACK_SKIN;
+  for (const fn of [...activeListeners]) fn(current);
+}

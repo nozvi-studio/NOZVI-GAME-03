@@ -49,3 +49,12 @@ it('MEC-011-R9 Boot sets the equipped skin from the save and loads its textures 
   expect(loaded).toContain('capy/head/idle/board');
   expect(started).toEqual(['Home']);
 });
+it('SKA-R12b Boot launches the persistent RigLoader scene once, after the shared rig loader exists', () => {
+  vi.stubGlobal('window', { localStorage: { getItem: () => null } });
+  const launched: string[] = [];
+  const registry = new Map<string, unknown>();
+  const scene = new BootScene();
+  Object.assign(scene, { registry, scene: { start() {}, launch: (k: string) => { launched.push(k); expect(registry.has('skinRigLoader')).toBe(true); } } });
+  scene.create();
+  expect(launched).toEqual(['RigLoader']);
+});

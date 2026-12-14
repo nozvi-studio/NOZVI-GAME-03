@@ -25,6 +25,10 @@ export interface MetaHeroPort {
   setSlot(slot: MetaHeroSlot | null): boolean;
   play(anim: MetaHeroAnim, opts?: { loop?: boolean }): void;
   isLive(): boolean;
+  /** SKA-R13 / SKA-R14 make a skin's rig resident (load on demand); no-op without a live meta scene. */
+  load?(skin: SkinId): void;
+  /** SKA-R2 / SKA-R14 hero context: reveal around the Marble reveal, menu otherwise. */
+  setContext?(context: 'menu' | 'reveal'): void;
 }
 
 export interface LoopHooks {
@@ -37,6 +41,10 @@ export interface LoopHooks {
   setMetaBg?(active: boolean): boolean;
   /** ANIM-SNAKE-R10/R12: true when the Rigby2D snake hero is loaded and eligible on the Phaser renderer. */
   isSnakeRigReady?(): boolean;
+  /** SKA-R13 skins whose DOM portrait a live rig replaces now (absent: every rigged skin while isSnakeRigReady, the pre-S2 rule). */
+  liveHeroSkins?(): readonly string[];
+  /** SKA-R13 subscribe to liveHeroSkins changes; returns unsubscribe. */
+  onLiveHeroChange?(fn: () => void): () => void;
 }
 
 export interface PhaserPort {

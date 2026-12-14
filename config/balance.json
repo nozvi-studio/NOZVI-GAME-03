@@ -220,6 +220,12 @@
     "prices": { "common": 300, "rare": 800, "epic": 2000 },
     "debugGrant": 500
   },
+  "skinAnim": {
+    "fidget": { "minIdleLoops": 2, "maxIdleLoops": 4 },
+    "load": { "lruExtra": 2, "previewDebounceMs": 150 },
+    "fx": { "maxBurst": 16, "nonWebglCountScale": 0.5 },
+    "eatPop": { "ms": 220 }
+  },
   "marbleMachine": {
     "slots": [
       { "kind": "coins", "amount": 10, "weight": 300 },

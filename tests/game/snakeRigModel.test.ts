@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  FIDGET_CLIPS,
   RIGGED_SKINS,
   SKIN_RIG_REGISTRY,
   SNAKE_RIG_ANIMS,
@@ -7,6 +8,7 @@ import {
   createSnakeRigState,
   evalEatProps,
   headingRotationRad,
+  isFidgetClip,
   isRiggedSkin,
   playSnakeRig,
   resolveSkinRigConfig,
@@ -19,6 +21,12 @@ import {
 } from '../../src/game/art/snakeRigModel';
 import { loadBalance } from '../support/balance';
 import { SKIN_PROFILES, type SkinId } from '../../src/game/art/skins';
+import { readRepoText } from './dom/readText';
+import {
+  CLIP_PRIORITY, availableFidgets, createSnakeRigMachine, pickFidget, requestRigClip, requestSnakeRig, resetRigMachine,
+  rollFidgetTarget, stepRigMachine, type SnakeRigMachineEnv,
+} from '../../src/game/art/snakeRigMachine';
+import type { SnakeRigClip } from '../../src/game/art/snakeRigModel';
 
 const balance = loadBalance();
 const cfg = balance.ui.snakeRig;
@@ -81,8 +89,8 @@ describe('ANIM-SNAKE balance config and state machine', () => {
 
   it('ANIM-SNAKE-R3 ignores negative or non-finite dtMs safely', () => {
     const start = playSnakeRig('eat');
-    expect(stepSnakeRig(start, -50, cfg)).toEqual({ state: start, switched: false });
-    expect(stepSnakeRig(start, Number.NaN, cfg)).toEqual({ state: start, switched: false });
+    expect(stepSnakeRig(start, -50, cfg)).toEqual({ state: start, switched: false, idleLoops: 0 });
+    expect(stepSnakeRig(start, Number.NaN, cfg)).toEqual({ state: start, switched: false, idleLoops: 0 });
   });
 
   it('ANIM-SNAKE-R4 dead holds strictly on its last frame and never auto-returns to idle', () => {
@@ -255,5 +263,197 @@ describe('ANIM-SNAKE balance config and state machine', () => {
     }
     expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'duck' as SkinId, rigLoaded: true })).toBe(false);
     expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'capy', rigLoaded: true })).toBe(true);
+  });
+});
+
+describe('SKA-R1 SKA-R6 SKA-R7 clip set and clock', () => {
+  it('SKA-R1 fidget clips are fidget_1 and fidget_2; no clip is named hurt (SKA-R17)', () => {
+    expect(FIDGET_CLIPS).toEqual(['fidget_1', 'fidget_2']);
+    expect([...SNAKE_RIG_ANIMS, ...FIDGET_CLIPS]).not.toContain('hurt');
+    expect(isFidgetClip('fidget_2')).toBe(true);
+    expect(isFidgetClip('idle')).toBe(false);
+  });
+  it('SKA-R1 fidget durations come from ui.snakeRig.skins.<id>; none configured means 0', () => {
+    const b = loadBalance(j => { j.ui.snakeRig.skins.capy.fidget1Ms = 1800; });
+    const capy = resolveSkinRigConfig(b.ui.snakeRig, 'capy');
+    expect(animDurationMs('fidget_1', capy)).toBe(1800);
+    expect(animDurationMs('fidget_2', capy)).toBe(0);
+    expect(animDurationMs('fidget_1', cfg)).toBe(0);
+  });
+  it('SKA-R6 a fidget is a one-shot that returns to idle at t = 0', () => {
+    const c = { ...cfg, fidget1Ms: 1000 };
+    const s = playSnakeRig('fidget_1');
+    expect(s.loop).toBe(false);
+    expect(stepSnakeRig(s, 999, c).state.anim).toBe('fidget_1');
+    expect(stepSnakeRig(s, 1000, c)).toEqual({ state: createSnakeRigState(), switched: true, idleLoops: 0 });
+  });
+  it('SKA-R7 stepSnakeRig counts completed idle loops, and only idle loops', () => {
+    const idle = createSnakeRigState();
+    expect(stepSnakeRig(idle, cfg.idleMs - 1, cfg).idleLoops).toBe(0);
+    expect(stepSnakeRig(idle, cfg.idleMs, cfg).idleLoops).toBe(1);
+    expect(stepSnakeRig(idle, cfg.idleMs * 2 + 5, cfg)).toMatchObject({ idleLoops: 2, state: { anim: 'idle', timeMs: 5 } });
+    expect(stepSnakeRig(playSnakeRig('celebrate', { loop: true }), cfg.celebrateMs * 3, cfg).idleLoops).toBe(0);
+  });
+});
+
+/** ART-004 ANIM-PUP-R2 clip length tolerance between balance and the exported skeleton JSON. */
+const CLIP_MATCH_TOLERANCE_MS = 1;
+const MS_PER_SEC = 1000;
+/** Spine-style clip length: the latest keyframe `time` (seconds) on any timeline of the clip. */
+function clipLengthMs(clip: unknown): number {
+  let max = 0;
+  const walk = (v: unknown): void => {
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    if (!v || typeof v !== 'object') return;
+    const t = (v as { time?: unknown }).time;
+    if (typeof t === 'number') max = Math.max(max, t);
+    Object.values(v).forEach(walk);
+  };
+  walk(clip);
+  return max * MS_PER_SEC;
+}
+
+describe('SKA-R1 SKA-R7 configured clip durations match the rig JSON (lead decision D3)', () => {
+  it('SKA-R1 SKA-R7 every configured base clip and fidget duration of each rigged skin equals its JSON clip length within 1 ms', async () => {
+    for (const id of RIGGED_SKINS) {
+      const rig = JSON.parse(await readRepoText(`public/rigs/${id}/${id}.json`)) as { animations?: Record<string, unknown> };
+      const skinCfg = resolveSkinRigConfig(cfg, id);
+      for (const clip of [...SNAKE_RIG_ANIMS, ...FIDGET_CLIPS]) {
+        const configured = animDurationMs(clip, skinCfg);
+        if (configured <= 0) continue; // a fidget without a duration key never plays
+        const json = rig.animations?.[clip];
+        expect([id, clip, json !== undefined]).toEqual([id, clip, true]);
+        expect([id, clip, Math.abs(clipLengthMs(json) - configured) <= CLIP_MATCH_TOLERANCE_MS]).toEqual([id, clip, true]);
+      }
+    }
+  });
+});
+
+describe('SKA-R2..R5 SKA-R8 request rules', () => {
+  const at = (anim: SnakeRigClip, t = 100) => ({ ...playSnakeRig(anim), timeMs: t });
+
+  it('SKA-R3 priority order dead > celebrate > eat > poke = denied > fidget > idle', () => {
+    const order = ['dead', 'celebrate', 'eat', 'poke', 'fidget_1', 'idle'] as const;
+    for (let i = 1; i < order.length; i++) expect(CLIP_PRIORITY[order[i - 1]!]).toBeGreaterThan(CLIP_PRIORITY[order[i]!]);
+    expect(CLIP_PRIORITY.poke).toBe(CLIP_PRIORITY.denied);
+    expect(CLIP_PRIORITY.fidget_1).toBe(CLIP_PRIORITY.fidget_2);
+  });
+  it('SKA-R3 an equal or higher request interrupts at t = 0; a lower one during a one-shot is dropped, never queued', () => {
+    const eat = at('eat');
+    expect(requestSnakeRig(eat, 'celebrate', 'menu')).toEqual(playSnakeRig('celebrate'));
+    expect(requestSnakeRig(eat, 'poke', 'menu')).toBe(eat);
+    expect(requestSnakeRig(at('poke'), 'denied', 'menu')).toEqual(playSnakeRig('denied'));
+    expect(requestSnakeRig(at('fidget_1'), 'poke', 'menu')).toEqual(playSnakeRig('poke')); // SKA-R7 any other request cuts a fidget
+    expect(requestSnakeRig(at('fidget_1'), 'idle', 'menu').anim).toBe('fidget_1');
+    expect(stepSnakeRig(requestSnakeRig(eat, 'poke', 'menu'), cfg.eatMs, cfg).state.anim).toBe('idle'); // nothing queued
+  });
+  it('SKA-R3 SKA-R4 dead interrupts celebrate; nothing but reset leaves dead', () => {
+    const dead = requestSnakeRig(at('celebrate'), 'dead', 'menu');
+    expect(dead).toEqual(playSnakeRig('dead'));
+    const held = { ...dead, timeMs: cfg.deadMs };
+    for (const a of ['celebrate', 'eat', 'poke', 'denied', 'idle', 'fidget_1'] as const) expect(requestSnakeRig(held, a, 'menu')).toBe(held);
+    expect(requestSnakeRig(held, 'dead', 'run')).toEqual(playSnakeRig('dead')); // decision D2: R5 restart applies to dead too
+  });
+  it('SKA-R5 the clip already playing restarts at t = 0 (eat keeps the mango prop in sync)', () => {
+    expect(requestSnakeRig(at('eat', 500), 'eat', 'run')).toEqual(playSnakeRig('eat'));
+    expect(requestSnakeRig(at('idle', 500), 'idle', 'menu')).toEqual(createSnakeRigState());
+  });
+  it('SKA-R2 run never starts a fidget; reveal ignores poke and denied; menu allows both', () => {
+    const idle = createSnakeRigState();
+    expect(requestSnakeRig(idle, 'fidget_1', 'run')).toBe(idle);
+    expect(requestSnakeRig(idle, 'poke', 'reveal')).toBe(idle);
+    expect(requestSnakeRig(idle, 'denied', 'reveal')).toBe(idle);
+    expect(requestSnakeRig(idle, 'celebrate', 'reveal').anim).toBe('celebrate');
+    expect(requestSnakeRig(idle, 'fidget_1', 'menu').anim).toBe('fidget_1');
+    expect(requestSnakeRig(idle, 'poke', 'menu').anim).toBe('poke');
+  });
+  it('SKA-R2 SKA-R7 fidgets start only in context menu: reveal drops them too', () => {
+    const idle = createSnakeRigState();
+    expect(requestSnakeRig(idle, 'fidget_1', 'reveal')).toBe(idle);
+    expect(requestSnakeRig(idle, 'fidget_2', 'reveal')).toBe(idle);
+  });
+  it('SKA-R16 requestRigClip ignores a fidget the rig does not have', () => {
+    const env: SnakeRigMachineEnv = { context: 'menu', fidgets: ['fidget_1'], cadence: null, rand: () => 0 };
+    const m = createSnakeRigMachine(env);
+    expect(requestRigClip(m, 'fidget_2', env)).toEqual({ machine: m, started: false });
+    expect(requestRigClip(m, 'fidget_1', env).started).toBe(true);
+    expect(requestRigClip(m, 'fidget_1', { ...env, fidgets: [] })).toEqual({ machine: m, started: false });
+  });
+  it('SKA-R8 the Rare double celebrate under reveal: the second call restarts the clip', () => {
+    const first = requestSnakeRig(createSnakeRigState(), 'celebrate', 'reveal');
+    const mid = stepSnakeRig(first, cfg.celebrateMs / 2, cfg).state;
+    expect(mid.anim).toBe('celebrate');
+    expect(requestSnakeRig(mid, 'celebrate', 'reveal')).toEqual(playSnakeRig('celebrate'));
+  });
+});
+
+describe('SKA-R7 SKA-R16 fidget cadence (fake clip list)', () => {
+  const cadence = { minIdleLoops: 2, maxIdleLoops: 4 };
+  const c = { ...cfg, fidget1Ms: 1000, fidget2Ms: 1000 };
+  const menu = (fidgets: SnakeRigMachineEnv['fidgets'], loops = 2): SnakeRigMachineEnv =>
+    ({ context: 'menu', fidgets, cadence: { minIdleLoops: loops, maxIdleLoops: loops }, rand: () => 0 });
+
+  it('SKA-R7 the target is a random whole number of idle loops in [min, max]', () => {
+    expect(rollFidgetTarget(cadence, () => 0)).toBe(2);
+    expect(rollFidgetTarget(cadence, () => 0.5)).toBe(3);
+    expect(rollFidgetTarget(cadence, () => 0.999999)).toBe(4);
+    expect(rollFidgetTarget({ minIdleLoops: 3, maxIdleLoops: 3 }, () => 0.7)).toBe(3);
+  });
+  it('SKA-R7 with 2 fidgets never the same one twice in a row; with 1 always that one; with 0 none', () => {
+    expect(pickFidget(['fidget_1', 'fidget_2'], 'fidget_1', () => 0)).toBe('fidget_2');
+    expect(pickFidget(['fidget_1', 'fidget_2'], 'fidget_2', () => 0.99)).toBe('fidget_1');
+    expect(pickFidget(['fidget_1'], 'fidget_1', () => 0.5)).toBe('fidget_1');
+    expect(pickFidget([], null, () => 0)).toBeNull();
+  });
+  it('SKA-R1 SKA-R16 available fidgets = profile count, clip in the skeleton, duration configured; a missing clip is inert', () => {
+    const clips = [...SNAKE_RIG_ANIMS, 'fidget_1', 'fidget_2'];
+    expect(availableFidgets(2, clips, c)).toEqual(['fidget_1', 'fidget_2']);
+    expect(availableFidgets(1, clips, c)).toEqual(['fidget_1']);
+    expect(availableFidgets(0, clips, c)).toEqual([]);
+    expect(availableFidgets(2, [...SNAKE_RIG_ANIMS, 'fidget_2'], c)).toEqual(['fidget_2']);
+    expect(availableFidgets(1, [...SNAKE_RIG_ANIMS], c)).toEqual([]);   // capy today: profile 1, no fidget_1 clip until S3
+    expect(availableFidgets(1, clips, cfg)).toEqual([]);                 // clip present but no duration configured
+  });
+  it('SKA-R7 after the target idle loops one fidget plays, returns to idle, and the count restarts; 2 fidgets alternate', () => {
+    const env = menu(['fidget_1', 'fidget_2']);
+    let m = createSnakeRigMachine(env);
+    const played: string[] = [];
+    const cycle = cfg.idleMs * 2 + c.fidget1Ms!;
+    for (let t = 0; t < cycle * 3; t += 50) {
+      const r = stepRigMachine(m, 50, c, env);
+      m = r.machine;
+      if (r.switched && m.clip.anim !== 'idle') played.push(m.clip.anim);
+    }
+    expect(played).toEqual(['fidget_1', 'fidget_2', 'fidget_1']);
+  });
+  it('SKA-R7 fidgets only in context menu, only while idle plays; any other clip restarts the count (decision D1)', () => {
+    const env = menu(['fidget_1']);
+    let m = createSnakeRigMachine(env);
+    m = stepRigMachine(m, cfg.idleMs, c, env).machine;
+    expect(m.fidget?.loops).toBe(1);
+    m = requestRigClip(m, 'poke', env).machine;
+    expect(m.fidget?.loops).toBe(0);
+    m = stepRigMachine(m, cfg.pokeMs, c, env).machine;   // poke ends -> idle t = 0
+    m = stepRigMachine(m, cfg.idleMs, c, env).machine;   // one loop since the poke: no fidget yet
+    expect(m.clip.anim).toBe('idle');
+    const run = { ...env, context: 'run' as const };
+    let r = createSnakeRigMachine(run);
+    for (let i = 0; i < 10; i++) r = stepRigMachine(r, cfg.idleMs, c, run).machine;
+    expect(r.clip.anim).toBe('idle');
+    const none: SnakeRigMachineEnv = { context: 'menu', fidgets: [], cadence: null, rand: () => 0 };
+    let n = createSnakeRigMachine(none);
+    for (let i = 0; i < 10; i++) n = stepRigMachine(n, cfg.idleMs, c, none).machine;
+    expect(n.clip.anim).toBe('idle');
+    expect(n.fidget).toBeNull();
+  });
+  it('SKA-R4 resetRigMachine leaves dead for idle t = 0 and keeps the last fidget for the no-repeat rule', () => {
+    const env = menu(['fidget_1', 'fidget_2']);
+    let m = createSnakeRigMachine(env);
+    m = { ...m, fidget: { loops: 1, target: 2, last: 'fidget_2' } };
+    m = requestRigClip(m, 'dead', env).machine;
+    expect(requestRigClip(m, 'celebrate', env).started).toBe(false);
+    const back = resetRigMachine(m, env);
+    expect(back.clip).toEqual(createSnakeRigState());
+    expect(back.fidget).toMatchObject({ loops: 0, last: 'fidget_2' });
   });
 });
