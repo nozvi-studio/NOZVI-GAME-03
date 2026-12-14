@@ -21,6 +21,7 @@ import {
   type FidgetCadence, type SnakeRigContext, type SnakeRigMachine, type SnakeRigMachineEnv,
 } from './snakeRigMachine';
 import type { SkinId } from './skins';
+import { rigPagesLoaded, type RigbyCacheEntry } from './skinRigLoader';
 
 /** SKA-R2 / SKA-R7 instance options: context (default menu) and, for the MetaBgScene hero only, the skin's fidgets. */
 export interface SnakeRigOptions {
@@ -68,12 +69,13 @@ export class SnakeRig {
     return typeof Phaser.WEBGL === 'number' && scene.game?.renderer?.type === Phaser.WEBGL;
   }
 
-  /** ANIM-CAT-R4 true when the given rigged skin's skeleton is cached in Rigby2D. */
+  /** ANIM-CAT-R4 / SKA-R16 true when the given rigged skin's skeleton is cached in Rigby2D with every atlas page texture loaded. */
   static isLoaded(scene: Phaser.Scene, skin: SkinId = 'snake'): boolean {
     const entry = skinRigEntry(skin);
     if (!entry) return false;
-    const cache = scene.cache?.custom?.[RIGBY_CACHE_KEY] as { get?: (k: string) => unknown } | undefined;
-    return Boolean(cache?.get?.(entry.key));
+    const cache = scene.cache?.custom?.[RIGBY_CACHE_KEY] as { get?: (k: string) => RigbyCacheEntry | undefined } | undefined;
+    const textures = scene.textures as { exists?(key: string): boolean } | undefined;
+    return rigPagesLoaded(cache?.get?.(entry.key), textures?.exists ? k => textures.exists!(k) : undefined);
   }
 
   /** ANIM-SNAKE-R5 / SKA-R12 shared mango / eat_burst props; skin rigs load on demand through SkinRigLoader. */

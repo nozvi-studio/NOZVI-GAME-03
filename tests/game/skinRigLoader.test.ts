@@ -95,8 +95,8 @@ function fakeGame(cached: readonly string[] = []) {
   const queued: string[] = [];
   const onComplete: (() => void)[] = [];
   let loading = false;
-  const put = (id: string): void => {
-    textures.add(pageKey(id));
+  const put = (id: string, page = true): void => {
+    if (page) textures.add(pageKey(id));
     const tex = { id };  // one GL texture per page, shared by its regions
     entries.set(`rig/${id}`, {
       pages: new Map([[`${id}.png`, pageKey(id)]]),
@@ -104,10 +104,10 @@ function fakeGame(cached: readonly string[] = []) {
       textures: () => ({ tex }),
     });
   };
-  cached.forEach(put);
+  cached.forEach(id => put(id));
   const scene: RigLoaderScene = {
     cache: { custom: { rigby2d: { get: (k: string) => entries.get(k) as never, remove: (k: string) => { entries.delete(k); } } } },
-    textures: { remove: (k: string) => { textures.delete(k); } },
+    textures: { remove: (k: string) => { textures.delete(k); }, exists: (k: string) => textures.has(k) },
     registry: { get: (k: string) => reg.get(k), set: (k: string, v: unknown) => reg.set(k, v) },
     load: {
       rigby: (key: string) => { queued.push(key); },
@@ -117,9 +117,9 @@ function fakeGame(cached: readonly string[] = []) {
     },
     game: { renderer: { rigby2d: { deleteTexture: (t: unknown) => { deleted.push(t); } } } },
   };
-  /** Finish the running batch: every queued rig lands in the cache unless listed in `fail`. */
-  const finish = (fail: readonly string[] = []): void => {
-    for (const key of queued.splice(0)) { const id = key.slice('rig/'.length); if (!fail.includes(id)) put(id); }
+  /** Finish the running batch: every queued rig lands in the cache unless listed in `fail`; `noPage` rigs land without their page texture (PNG failed). */
+  const finish = (fail: readonly string[] = [], noPage: readonly string[] = []): void => {
+    for (const key of queued.splice(0)) { const id = key.slice('rig/'.length); if (!fail.includes(id)) put(id, !noPage.includes(id)); }
     loading = false;
     for (const fn of onComplete.splice(0)) fn();
   };
@@ -209,6 +209,23 @@ describe('SKA-R11 SKA-R12 SKA-R12b SkinRigLoader adapter', () => {
     expect(loader.isReady('ginger')).toBe(false);
     expect(ready).not.toHaveBeenCalled();
     loader.request('ginger');
+    expect(g.queued).toEqual(['rig/ginger']);
+    g.finish();
+    expect(ready.mock.calls).toEqual([['ginger']]);
+  });
+  it('SKA-R16 a rig whose atlas page texture did not load is not ready: the partial cache entry is dropped and the static head stays', () => {
+    const g = fakeGame(['snake']);
+    const loader = make(g, 2, 'snake');
+    loader.attach(g.scene);
+    const ready = vi.fn();
+    loader.onReady(ready);
+    loader.request('ginger');
+    g.finish([], ['ginger']);
+    expect(ready).not.toHaveBeenCalled();
+    expect(loader.isReady('ginger')).toBe(false);
+    expect(g.entries.has('rig/ginger')).toBe(false);
+    expect(loader.resident()).toEqual(['snake']);
+    loader.request('ginger');                       // retried on the next request
     expect(g.queued).toEqual(['rig/ginger']);
     g.finish();
     expect(ready.mock.calls).toEqual([['ginger']]);

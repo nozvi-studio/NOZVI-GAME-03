@@ -22,7 +22,7 @@ interface RigbyCache { get(key: string): RigbyCacheEntry | undefined; remove?(ke
 /** The parts of a Phaser scene the adapter uses (cache, textures and registry are the game-wide managers). */
 export interface RigLoaderScene {
   readonly cache?: { readonly custom?: Record<string, RigbyCache | undefined> };
-  readonly textures?: { remove(key: string): unknown };
+  readonly textures?: { remove(key: string): unknown; exists?(key: string): boolean };
   readonly registry: { get(key: string): unknown; set(key: string, value: unknown): unknown };
   readonly load?: {
     rigby?(key: string, skeleton: string, atlas: string): void;
@@ -33,6 +33,14 @@ export interface RigLoaderScene {
   readonly game?: { readonly renderer?: unknown };
 }
 type Listener = (id: string) => void;
+
+/** SKA-R16 the vendored loader caches a rig once its JSON and atlas land, before (or without) the page PNGs: usable only when every page texture exists. */
+export function rigPagesLoaded(data: RigbyCacheEntry | undefined, exists: ((key: string) => boolean) | undefined): boolean {
+  if (!data) return false;
+  if (!data.pages || !exists) return true;
+  for (const key of data.pages.values()) if (!exists(key)) return false;
+  return true;
+}
 
 /** SKA-R11 the vendored Rigby2D renderer (`renderer.rigby2d`) uploads its own GL copy of each atlas page into `entry.textures`; delete it with the page. */
 export function freeRigbyGlTextures(renderer: unknown, data: RigbyCacheEntry): number {
@@ -63,7 +71,7 @@ export class SkinRigLoader {
   constructor(private readonly home: RigLoaderScene, extra: number, pinned: string) {
     this.lru = createRigLru(extra);
     if (isRiggedSkin(pinned)) this.apply(pinRig(this.lru, pinned), null);
-    for (const id of RIGGED_SKINS) if (this.cached(id)) this.apply(adoptRig(this.lru, id), null);
+    for (const id of RIGGED_SKINS) if (this.complete(id)) this.apply(adoptRig(this.lru, id), null);
     this.offActive = onActiveSkinChange(id => this.pin(id));
   }
 
@@ -109,7 +117,7 @@ export class SkinRigLoader {
     this.apply(pinRig(this.lru, id), this.runtime);
   }
 
-  isReady(id: string): boolean { return isRigReady(this.lru, id) && this.cached(id) !== undefined; }
+  isReady(id: string): boolean { return isRigReady(this.lru, id) && this.complete(id); }
   /** SKA-R11 resident ids, pinned first (QA and the memory gate). */
   resident(): readonly string[] { return residentRigs(this.lru); }
   /** SKA-R12b rigReady(id). Returns unsubscribe. */
@@ -121,6 +129,22 @@ export class SkinRigLoader {
   private cached(id: string): RigbyCacheEntry | undefined {
     const entry = skinRigEntry(id);
     return entry ? this.home.cache?.custom?.[RIGBY_CACHE]?.get(entry.key) : undefined;
+  }
+
+  /** SKA-R16 JSON, atlas and every page texture are present. */
+  private complete(id: string): boolean {
+    const textures = this.home.textures;
+    return rigPagesLoaded(this.cached(id), textures?.exists ? k => textures.exists!(k) : undefined);
+  }
+
+  /** SKA-R16 drop a partial cache entry (a page PNG failed) and the page textures that did land, so a later request reloads cleanly. */
+  private dropPartial(id: string): void {
+    const entry = skinRigEntry(id);
+    const data = this.cached(id);
+    if (!entry || !data) return;
+    const textures = this.home.textures;
+    for (const key of data.pages?.values() ?? []) if (textures?.exists?.(key)) textures.remove(key);
+    this.home.cache?.custom?.[RIGBY_CACHE]?.remove?.(entry.key);
   }
 
   private apply(step: RigLruStep, scene: RigLoaderScene | null): void {
@@ -155,7 +179,12 @@ export class SkinRigLoader {
   }
 
   private onComplete(scene: RigLoaderScene): void {
-    for (const [id, s] of [...this.loading]) if (s === scene) this.settle(id, this.cached(id) !== undefined);
+    for (const [id, s] of [...this.loading]) {
+      if (s !== scene) continue;
+      const ok = this.complete(id);
+      if (!ok) this.dropPartial(id);
+      this.settle(id, ok);
+    }
   }
 
   private settle(id: string, ok: boolean): void {

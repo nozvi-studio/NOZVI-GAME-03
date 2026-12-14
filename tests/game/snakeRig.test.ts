@@ -160,6 +160,18 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     expect(canvas.loadCalls).toEqual([]);
   });
 
+  it('SKA-R16 SnakeRig.isLoaded is false while a page texture of the cached rig is missing', () => {
+    const page = 'rigby2d:rig/snake:page:snake.png';
+    const have = new Set<string>();
+    const scene = {
+      cache: { custom: { rigby2d: { get: (k: string) => (k === 'rig/snake' ? { pages: new Map([['snake.png', page]]) } : undefined) } } },
+      textures: { exists: (k: string) => have.has(k) },
+    } as never;
+    expect(SnakeRig.isLoaded(scene, 'snake')).toBe(false);
+    have.add(page);
+    expect(SnakeRig.isLoaded(scene, 'snake')).toBe(true);
+  });
+
   it('SKA-R12 BootScene.preload queues no skin rig, only the board hazard and pickup rigs', () => {
     const boot = new BootScene();
     const rigbyCalls: { key: string; skeleton: string; atlas: string }[] = [];
