@@ -89,4 +89,4 @@ Source: `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md` sections 6
 - Earning marbles after a run (MEC-009)
 - Marble machine and wheel (MEC-010)
 - Duplicate skin to coin conversion, pity counter, Epic skins in the marble machine (SKA-R18: shop-only), scrollable shelf for > 6 tokens
-- Per-tier animation (fidgets, themed Rare FX, Epic tail tip / pattern / death burst / SFX, lazy rig loading) is designed in `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md` (SKA-R1..R23); its rules move into this spec when implemented (S1: SKA-R15..R18 in section 2b).
+- Remaining per-tier animation (themed Rare FX, Epic tail tip / pattern / death burst / SFX) is designed in `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md` (SKA-R1..R23); its rules move into this spec when implemented (S1: SKA-R15..R18 in section 2b; S2: SKA-R1..R14 in section 2c).
