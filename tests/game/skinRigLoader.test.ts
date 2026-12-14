@@ -67,6 +67,16 @@ describe('SKA-R11..R14 rig LRU model', () => {
     const p = rigFailed(pinRig(createRigLru(2), 'snake').lru, 'snake').lru;
     expect(requestRig(p, 'snake').load).toEqual(['snake']);
   });
+  it('SKA-R11 SKA-R12 re-pinning after the pinned load failed never puts the unloaded old pin into the LRU', () => {
+    let l = rigLoaded(pinRig(createRigLru(1), 'snake').lru, 'snake').lru;
+    l = ready(l, 'pup');
+    l = rigFailed(pinRig(l, 'ginger').lru, 'ginger').lru;   // pin ginger: its load fails (snake demoted, pup trimmed)
+    l = ready(l, 'pup');
+    const s = pinRig(l, 'tuxedo');
+    expect(s.evict).toEqual([]);
+    expect(s.lru.order).toEqual(['pup']);
+    expect(residentRigs(s.lru)).toEqual(['tuxedo', 'pup']);
+  });
   it('SKA-R11 lruExtra 0 keeps only the pinned rig; a preview request is never loaded', () => {
     const s = requestRig(pinnedSnake(0), 'ginger');
     expect(s.load).toEqual([]);
@@ -197,6 +207,14 @@ describe('SKA-R11 SKA-R12 SKA-R12b SkinRigLoader adapter', () => {
     g.finish();
     expect(loader.resident()).toEqual(['pup', 'snake']);
     expect(g.entries.has('rig/ginger')).toBe(false);
+  });
+  it('SKA-R11 SKA-R12 switching the equipped skin before any scene attaches leaves only the new pin resident', () => {
+    const g = fakeGame();
+    const loader = make(g, 2, 'snake');
+    loader.pin('ginger');
+    expect(loader.resident()).toEqual(['ginger']);
+    loader.preloadInto(g.scene);
+    expect(g.queued).toEqual(['rig/ginger']);
   });
   it('SKA-R16 a failed load keeps the static head and is retried on the next request', () => {
     const g = fakeGame(['snake']);

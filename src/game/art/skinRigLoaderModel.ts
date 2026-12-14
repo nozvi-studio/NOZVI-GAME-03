@@ -79,7 +79,8 @@ export function pinRig(l: RigLru, id: string): RigLruStep {
   const known = l.status[id] !== undefined;
   const status = known ? l.status : { ...l.status, [id]: 'loading' as const };
   const order = without(l.order, id);
-  const withOld = l.pinned === null ? order : [...order, l.pinned];
+  // SKA-R11 only a resident or loading old pin is demoted; a failed or never-started one would be a phantom LRU entry.
+  const withOld = l.pinned !== null && l.status[l.pinned] !== undefined ? [...order, l.pinned] : order;
   return trim({ ...l, pinned: id, order: withOld, status, discard }, known || inFlight ? NONE : [id]);
 }
 
