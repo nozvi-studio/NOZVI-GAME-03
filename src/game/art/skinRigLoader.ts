@@ -7,6 +7,8 @@ import {
 import { RIGGED_SKINS, isRiggedSkin, skinRigEntry } from './snakeRigModel';
 
 export const SKIN_RIG_LOADER_KEY = 'skinRigLoader';
+/** SKA-R12b Phaser key of the persistent RigLoaderScene that runs every runtime rig download (kept here: importers need no scene module). */
+export const RIG_LOADER_KEY = 'RigLoader';
 /** Vendored Rigby2D cache name (`game.cache.custom.rigby2d`). */
 const RIGBY_CACHE = 'rigby2d';
 /** Phaser.Loader.Events.COMPLETE (string kept here so the adapter needs no Phaser import). */
@@ -41,6 +43,7 @@ type Listener = (id: string) => void;
 export function rigPagesLoaded(data: RigbyCacheEntry | undefined, exists: ((key: string) => boolean) | undefined): boolean {
   if (!data) return false;
   if (!data.pages || !exists) return true;
+  if (data.pages.size === 0) return false;   // an empty or corrupt atlas lists no page
   for (const key of data.pages.values()) if (!exists(key)) return false;
   return true;
 }
@@ -80,17 +83,20 @@ export class SkinRigLoader {
     this.offActive = onActiveSkinChange(id => this.pin(id));
   }
 
-  /** SKA-R12b the scene whose loader serves runtime requests (MetaBgScene); waiting loads start now. */
+  /** SKA-R12b the persistent RigLoaderScene whose loader serves runtime requests; the boot pin still waits for the first scene preload (Q9). */
   attach(scene: RigLoaderScene): void {
     this.runtime = scene;
-    this.flush(scene, true);
   }
 
-  /** SKA-R11 the scene shut down: its loader dropped in-flight files, so forget them (a later request retries). */
+  /** SKA-R11 the scene shut down: its loader dropped in-flight files, so forget them and any partial cache entry (a later request retries). */
   detach(scene: RigLoaderScene): void {
     if (this.runtime === scene) this.runtime = null;
     this.disarm(scene);
-    for (const [id, s] of [...this.loading]) if (s === scene) this.settle(id, false);
+    for (const [id, s] of [...this.loading]) {
+      if (s !== scene) continue;
+      this.dropPartial(id);
+      this.settle(id, false);
+    }
   }
 
   /** SKA-R12 queue the pinned rig on a scene's preload (MetaBgScene / GameScene); Phaser starts that loader itself. */

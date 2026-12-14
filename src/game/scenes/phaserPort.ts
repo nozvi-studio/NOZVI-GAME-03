@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import type { Balance } from '../../core';
 import type { Session } from '../../session';
 import { ensureSkinTextures } from '../art/capyTextures';
-import { SKIN_RIG_LOADER_KEY, type SkinRigLoader } from '../art/skinRigLoader';
+import { RIG_LOADER_KEY, SKIN_RIG_LOADER_KEY, type SkinRigLoader } from '../art/skinRigLoader';
 import { activeSkin, type SkinId } from '../art/skins';
 import { getAudioEngine } from '../audio/engine';
 import { createSynth } from '../audio/synth';
@@ -25,9 +25,9 @@ import { META_BG_KEY, META_BG_READY_EVENT, type MetaBgScene } from './MetaBgScen
 import { beginRun } from './ui';
 
 export function createPhaserPort(game: Phaser.Game): PhaserPort {
-  // META-BG-R2 ignore the parallel MetaBg scene when resolving the foreground scene.
+  // META-BG-R2 / SKA-R12b ignore the parallel MetaBg and RigLoader scenes when resolving the foreground scene.
   const activeScene = (): Phaser.Scene | undefined =>
-    game.scene.getScenes(true).find(s => s.scene?.key !== META_BG_KEY)
+    game.scene.getScenes(true).find(s => s.scene?.key !== META_BG_KEY && s.scene?.key !== RIG_LOADER_KEY)
       ?? game.scene.getScene('Home')
       ?? game.scene.getScene('Boot');
 

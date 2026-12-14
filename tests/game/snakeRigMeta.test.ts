@@ -6,6 +6,7 @@ import { setActiveSkin } from '../../src/game/art/skins';
 import { setDisplaySettings } from '../../src/game/render/palette';
 import { META_BG_KEY, META_BG_READY_EVENT, META_HERO_LIVE_EVENT, MetaBgScene } from '../../src/game/scenes/MetaBgScene';
 import { createPhaserPort } from '../../src/game/scenes/phaserPort';
+import { RigLoaderScene } from '../../src/game/scenes/RigLoaderScene';
 import { defaultSettings } from '../../src/meta';
 import { loadBalance } from '../support/balance';
 import { DrawObject, Signals } from '../support/scene';
@@ -53,6 +54,8 @@ class FakeRigObject extends DrawObject {
     return this;
   }
   boneWorld() { return null; }
+  destroyed = false;
+  override destroy(): void { this.destroyed = true; }
 }
 
 function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readonly string[]; reduced?: boolean } = {}) {
@@ -167,7 +170,26 @@ function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readon
     },
   });
 
-  return { scene, balance, gameEvents, sceneEvents, rigObjs, mainCam, heroCam, mainIgnored, heroIgnored, registryMap, loadedKeys };
+  // SKA-R12b production launches the persistent RigLoaderScene at boot, before MetaBgScene: it owns the runtime rig downloads.
+  const rigLoaderScene = new RigLoaderScene();
+  const rigLoad = { once: vi.fn(), rigby: vi.fn(), start: vi.fn(), isLoading: () => false };
+  Object.assign(rigLoaderScene, {
+    load: rigLoad,
+    cache: (scene as unknown as { cache: unknown }).cache,
+    events: new Signals(),
+    registry: (scene as unknown as { registry: unknown }).registry,
+    game: (scene as unknown as { game: unknown }).game,
+  });
+  rigLoaderScene.create();
+  /** Land the runtime loads: the keys enter the fake Rigby2D cache, then the loader scene's 'complete' callbacks run. */
+  const finish = (keys: readonly string[]): void => {
+    for (const k of keys) loadedKeys.add(k);
+    const calls = [...rigLoad.once.mock.calls];
+    rigLoad.once.mockClear();
+    for (const [ev, fn] of calls) if (ev === 'complete') (fn as () => void)();
+  };
+
+  return { scene, balance, gameEvents, sceneEvents, rigObjs, mainCam, heroCam, mainIgnored, heroIgnored, registryMap, loadedKeys, rigLoad, finish };
 }
 
 describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and PhaserPort', () => {
@@ -315,14 +337,6 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
 });
 
 const SLOT = { left: 190, top: 220, width: 180, height: 180 };
-/** Land the runtime loads: the keys enter the fake Rigby2D cache, then the loader's 'complete' callbacks run. */
-function finishLoads(scene: MetaBgScene, loadedKeys: Set<string>, keys: readonly string[]): void {
-  for (const k of keys) loadedKeys.add(k);
-  const once = (scene as unknown as { load: { once: ReturnType<typeof vi.fn> } }).load.once;
-  const calls = [...once.mock.calls];
-  once.mockClear();
-  for (const [ev, fn] of calls) if (ev === 'complete') (fn as () => void)();
-}
 const loaderOf = (scene: MetaBgScene) => skinRigLoaderOf(scene as never)!;
 const metaRig = (rigObjs: FakeRigObject[], skin: string) => rigObjs.find(r => r.name === `${skin}-rig-meta`);
 
@@ -364,28 +378,35 @@ describe('SKA-R2 SKA-R11..R14 MetaBgScene on-demand hero rigs', () => {
     expect(request).toHaveBeenCalledTimes(1);       // Reduce Motion: no rig load at all
     expect(wake).not.toHaveBeenCalled();
   });
-  it('SKA-R9 SKA-R12 a sleeping MetaBgScene drops its in-flight rig loads and its loader queue; waking re-attaches', () => {
-    const { scene, sceneEvents } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
+  it('SKA-R12 SKA-R12b F10 equipping an unloaded skin then navigating (MetaBgScene sleep -> wake) never drops its load: the hero swaps in', () => {
+    const { scene, sceneEvents, rigObjs, finish, rigLoad } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
+    scene.create();
+    setActiveSkin('ginger');                                       // Characters: equip an unloaded skin
+    expect(rigLoad.rigby).toHaveBeenCalledWith('rig/ginger', expect.any(String), expect.any(String));
+    sceneEvents.emit('sleep');                                     // Back to Home: uiHost.mount sleeps then wakes MetaBg
+    sceneEvents.emit('wake');
+    expect(scene.setHeroSlot({ skin: 'ginger', readRect: () => SLOT })).toBe(false);   // static head while loading
+    finish(['rig/ginger']);
+    expect(loaderOf(scene).isReady('ginger')).toBe(true);
+    expect(metaRig(rigObjs, 'ginger')!.visible).toBe(true);
+    expect(scene.liveHeroSkins()).toEqual(['ginger']);
+  });
+  it('SKA-R11 SKA-R9 F3 a rig load that completes while MetaBgScene sleeps is tracked: resident within the LRU limit, overlay ready on wake', () => {
+    const { scene, sceneEvents, rigObjs, finish, balance } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
     scene.create();
     const loader = loaderOf(scene);
-    expect(loader.request('ginger')).toBe(true);
-    sceneEvents.emit('sleep');
-    expect(loader.resident()).toEqual(['snake']);
-    expect((scene as unknown as { load: { reset: ReturnType<typeof vi.fn> } }).load.reset).toHaveBeenCalled();
-    expect(loader.request('pup')).toBe(false);      // no loader work while asleep
+    for (const id of ['ginger', 'pup', 'tuxedo']) expect(loader.request(id)).toBe(true);
+    sceneEvents.emit('sleep');                                     // a run starts while the downloads are in flight
+    expect(loader.request('capy')).toBe(true);                     // the loader scene keeps serving requests
+    finish(['rig/ginger', 'rig/pup', 'rig/tuxedo', 'rig/capy']);
+    expect(loader.resident().length).toBeLessThanOrEqual(1 + balance.skinAnim.load.lruExtra);
+    expect(loader.resident()[0]).toBe('snake');
     sceneEvents.emit('wake');
-    expect(loader.request('pup')).toBe(true);
-  });
-  it('SKA-R9 MetaBgScene woken under Reduce Motion stays detached from the rig loader', () => {
-    const { scene, sceneEvents } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
-    scene.create();
-    sceneEvents.emit('sleep');
-    setDisplaySettings({ ...defaultSettings(), reducedMotion: true });
-    sceneEvents.emit('wake');
-    expect(loaderOf(scene).request('pup')).toBe(false);
+    const overlays = rigObjs.filter(r => r.name.endsWith('-rig-meta') && !r.destroyed).map(r => r.name).sort();
+    expect(overlays).toEqual(loader.resident().map(id => `${id}-rig-meta`).sort());
   });
   it('SKA-R12b SKA-R13 a rig that becomes ready for the shown skin swaps the static head at idle t = 0; another skin only fills the LRU', () => {
-    const { scene, rigObjs, loadedKeys, gameEvents } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
+    const { scene, rigObjs, finish, gameEvents } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
     scene.create();
     const live = vi.fn();
     gameEvents.on(META_HERO_LIVE_EVENT, live);
@@ -393,7 +414,7 @@ describe('SKA-R2 SKA-R11..R14 MetaBgScene on-demand hero rigs', () => {
     expect(scene.liveHeroSkins()).toEqual([]);
     loaderOf(scene).request('pup');
     loaderOf(scene).request('ginger');
-    finishLoads(scene, loadedKeys, ['rig/pup', 'rig/ginger']);
+    finish(['rig/pup', 'rig/ginger']);
     expect(metaRig(rigObjs, 'pup')!.visible).toBe(false);
     const ginger = metaRig(rigObjs, 'ginger')!;
     expect(ginger.visible).toBe(true);
@@ -403,25 +424,25 @@ describe('SKA-R2 SKA-R11..R14 MetaBgScene on-demand hero rigs', () => {
     expect(live).toHaveBeenCalled();
   });
   it('SKA-R11 eviction destroys that skin overlay rig; the shown skin stays most recently used', () => {
-    const { scene, rigObjs, loadedKeys } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
+    const { scene, rigObjs, finish } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
     scene.create();
-    for (const id of ['ginger', 'pup']) { loaderOf(scene).request(id); finishLoads(scene, loadedKeys, [`rig/${id}`]); }
+    for (const id of ['ginger', 'pup']) { loaderOf(scene).request(id); finish([`rig/${id}`]); }
     expect(scene.setHeroSlot({ skin: 'ginger', readRect: () => SLOT })).toBe(true);   // touch: ginger is now most recent
     const pupRig = metaRig(rigObjs, 'pup')!;
     const destroyPup = vi.spyOn(pupRig, 'destroy');
     loaderOf(scene).request('tuxedo');
-    finishLoads(scene, loadedKeys, ['rig/tuxedo']);
+    finish(['rig/tuxedo']);
     expect(destroyPup).toHaveBeenCalled();
     expect(scene.liveHeroSkins()).toEqual(['ginger']);
     expect(loaderOf(scene).resident()).toEqual(['snake', 'ginger', 'tuxedo']);
   });
   it('SKA-R14 a rig not ready when the reveal begins stays static for the whole reveal; back in menu it swaps in', () => {
-    const { scene, loadedKeys } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
+    const { scene, finish } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
     scene.create();
     scene.setHeroSlot({ skin: 'snake', readRect: () => SLOT });
     scene.setHeroContext('reveal');
     loaderOf(scene).request('ginger');
-    finishLoads(scene, loadedKeys, ['rig/ginger']);
+    finish(['rig/ginger']);
     expect(scene.setHeroSlot({ skin: 'ginger', readRect: () => SLOT })).toBe(false);   // Equip inside the reveal
     expect(scene.liveHeroSkins()).toEqual([]);
     scene.setHeroContext('menu');

@@ -20,6 +20,7 @@ import { LoadoutScene } from './scenes/LoadoutScene';
 import { MarbleScene } from './scenes/MarbleScene';
 import { META_BG_FAILED_EVENT, META_BG_KEY, META_BG_READY_EVENT, META_HERO_LIVE_EVENT, MetaBgScene } from './scenes/MetaBgScene';
 import { ResultsScene } from './scenes/ResultsScene';
+import { RigLoaderScene } from './scenes/RigLoaderScene';
 import { SettingsScene } from './scenes/SettingsScene';
 import { CharactersScene } from './scenes/CharactersScene';
 import { rigbyPhaser } from './vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
@@ -73,7 +74,7 @@ new Phaser.Game({
   backgroundColor: TOKENS.d4.bg,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   plugins: { scene: [{ key: 'RigbyPlugin', plugin: RigbyPlugin, mapping: 'rigby' }] },
-  scene: [BootScene, MetaBgScene, HomeScene, LoadoutScene, GameScene, HudScene, ResultsScene, SettingsScene, CharactersScene, MarbleScene, ArtPreviewScene],
+  scene: [BootScene, RigLoaderScene, MetaBgScene, HomeScene, LoadoutScene, GameScene, HudScene, ResultsScene, SettingsScene, CharactersScene, MarbleScene, ArtPreviewScene],
   input: { activePointers: 2 },
   render: { antialias: true },
   // MEC-003-R21 ?debug=1 only: QA handle for headless drivers (tools/qa/shot.mjs `eval:`), e.g. __game.registry.get('session').debugSkipTo(8).

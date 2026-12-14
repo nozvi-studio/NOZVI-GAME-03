@@ -152,10 +152,8 @@ export class MetaBgScene extends Phaser.Scene {
     this.heroCam = this.cameras.add(0, 0, cam.width, cam.height);
     if (this.bgLoop) this.heroCam.ignore(this.bgLoop.objects as Phaser.GameObjects.GameObject[]);
     for (const skin of RIGGED_SKINS) if (loader.isReady(skin)) this.addOverlayRig(skin);
+    // SKA-R12b only reacts to rigReady / evict: downloads run on the persistent RigLoaderScene, so sleep / wake never touch them.
     this.offLoader = [loader.onReady(id => this.onRigReady(id)), loader.onEvict(id => this.dropOverlayRig(id))];
-    loader.attach(this);
-    this.events.on(Phaser.Scenes.Events.SLEEP, this.onSleep, this);
-    this.events.on(Phaser.Scenes.Events.WAKE, this.onWake, this);
     if (this.heroSlot) this.setHeroSlot(this.heroSlot);
   }
 
@@ -262,24 +260,10 @@ export class MetaBgScene extends Phaser.Scene {
     this.failed = true;
   };
 
-  /** SKA-R9 / SKA-R12 asleep (a run, Reduce Motion) the scene loader gets no ticks: drop its rig loads so GameScene can preload the pinned rig. */
-  private onSleep = (): void => {
-    if (!this.loader) return;
-    this.loader.detach(this);
-    this.load.reset();
-  };
-
-  /** SKA-R9 back on a live meta screen: serve rig loads again (never under Reduce Motion). */
-  private onWake = (): void => {
-    if (this.loader && !reduceMotion()) this.loader.attach(this);
-  };
-
   private onShutdown = (): void => {
     this.scale.off(Phaser.Scale.Events.RESIZE, this.fitCamera, this);
-    this.events.off(Phaser.Scenes.Events.SLEEP, this.onSleep, this);
-    this.events.off(Phaser.Scenes.Events.WAKE, this.onWake, this);
     for (const off of this.offLoader.splice(0)) off();
-    this.loader?.detach(this);
+    this.loader?.detach(this); // SKA-R11 only a boot preload can still be queued on this scene's loader
     this.loader = null;
     this.heroContext = 'menu';
     this.revealReady = null;

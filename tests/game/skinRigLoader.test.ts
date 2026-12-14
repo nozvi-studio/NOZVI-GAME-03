@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SKIN_RIG_LOADER_KEY, SkinRigLoader, freeRigbyGlTextures, skinRigLoaderOf, type RigLoaderScene } from '../../src/game/art/skinRigLoader';
+import { SKIN_RIG_LOADER_KEY, SkinRigLoader, freeRigbyGlTextures, rigPagesLoaded, skinRigLoaderOf, type RigLoaderScene } from '../../src/game/art/skinRigLoader';
 import { setActiveSkin } from '../../src/game/art/skins';
 import { loadBalance } from '../support/balance';
 import { Signals } from '../support/scene';
@@ -277,6 +277,42 @@ describe('SKA-R11 SKA-R12 SKA-R12b SkinRigLoader adapter', () => {
     g.queued.length = 0;
     loader.request('ginger');
     expect(g.queued).toEqual(['rig/ginger']);
+  });
+  it('SKA-R16 a rig whose atlas lists no page is not loaded (empty pages map)', () => {
+    expect(rigPagesLoaded({ pages: new Map() }, () => true)).toBe(false);
+    expect(rigPagesLoaded({ pages: new Map([['a.png', 'k']]) }, () => true)).toBe(true);
+  });
+  it('SKA-R11 detaching a scene drops the partial cache entry of each of its in-flight loads', () => {
+    const g = fakeGame(['snake']);
+    const loader = make(g, 2, 'snake');
+    loader.attach(g.scene);
+    loader.request('ginger');
+    g.entries.set('rig/ginger', { pages: new Map([['ginger.png', pageKey('ginger')]]) });   // JSON + atlas landed, page still downloading
+    loader.detach(g.scene);
+    expect(g.entries.has('rig/ginger')).toBe(false);
+    expect(loader.resident()).toEqual(['snake']);
+  });
+  it('SKA-R12 attaching the persistent loader scene leaves the boot pin to the first scene preload (no static-head flash on Home)', () => {
+    const g = fakeGame();
+    const loader = make(g, 2, 'ginger');
+    loader.attach(g.scene);
+    expect(g.queued).toEqual([]);
+    const preload = fakeGame();
+    loader.preloadInto(preload.scene);
+    expect(preload.queued).toEqual(['rig/ginger']);
+  });
+  it('SKA-R12 the pinned rig still downloading on the loader scene at run start is not queued again: the run keeps the static head', () => {
+    const g = fakeGame(['snake']);
+    const loader = make(g, 2, 'snake');
+    loader.attach(g.scene);
+    setActiveSkin('ginger');
+    expect(g.queued).toEqual(['rig/ginger']);
+    const run = fakeGame();
+    loader.preloadInto(run.scene);
+    expect(run.queued).toEqual([]);
+    expect(loader.isReady('ginger')).toBe(false);
+    g.finish();
+    expect(loader.isReady('ginger')).toBe(true);
   });
   it('SKA-R11 freeRigbyGlTextures deletes each page texture once and is a no-op before the first draw', () => {
     const gl: unknown[] = [];
