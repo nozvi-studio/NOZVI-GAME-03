@@ -175,6 +175,7 @@ function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readon
   const rigLoad = { once: vi.fn(), rigby: vi.fn(), start: vi.fn(), isLoading: () => false };
   Object.assign(rigLoaderScene, {
     load: rigLoad,
+    scene: { setVisible: vi.fn() },
     cache: (scene as unknown as { cache: unknown }).cache,
     events: new Signals(),
     registry: (scene as unknown as { registry: unknown }).registry,

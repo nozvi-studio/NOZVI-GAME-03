@@ -29,21 +29,28 @@ function makeRigLoaderScene(webgl = true) {
   registries.push(reg);
   const queued: string[] = [];
   const events = new Signals();
+  const setVisible = vi.fn();
   const scene = new RigLoaderScene();
   Object.assign(scene, {
     registry: { get: (k: string) => reg.get(k), set: (k: string, v: unknown) => reg.set(k, v) },
     cache: { custom: { rigby2d: { get: () => undefined } } },
     load: { rigby: (k: string) => { queued.push(k); }, once: vi.fn(), start: vi.fn(), isLoading: () => false },
     events,
+    scene: { setVisible },
     game: { renderer: { type: webgl ? 2 : 1 }, events: new Signals() },
   });
   const loader = (): SkinRigLoader => skinRigLoaderOf(scene as never)!;   // Boot creates it in production
-  return { scene, queued, events, loader };
+  return { scene, queued, events, loader, setVisible };
 }
 
 describe('SKA-R11 SKA-R12b RigLoaderScene: the persistent scene that owns rig downloads', () => {
   it('SKA-R12b the scene never renders (it only owns a Phaser loader)', () => {
     expect((new RigLoaderScene() as unknown as { config: unknown }).config).toMatchObject({ key: RIG_LOADER_KEY, visible: false });
+  });
+  it('SKA-R12b create() hides the scene again: Phaser start() resets visible to true, so it would run an empty render pass every frame', () => {
+    const { scene, setVisible } = makeRigLoaderScene();
+    scene.create();
+    expect(setVisible).toHaveBeenCalledWith(false);
   });
   it('SKA-R12b on WebGL it serves runtime rig requests on its own loader', () => {
     const { scene, queued, loader } = makeRigLoaderScene();

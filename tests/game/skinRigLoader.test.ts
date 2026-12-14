@@ -292,6 +292,21 @@ describe('SKA-R11 SKA-R12 SKA-R12b SkinRigLoader adapter', () => {
     expect(g.entries.has('rig/ginger')).toBe(false);
     expect(loader.resident()).toEqual(['snake']);
   });
+  it('SKA-R11 a failed load drops the vendored temp skeleton/atlas cache keys too, so a retry downloads them again', () => {
+    const g = fakeGame(['snake']);
+    const binary = new Set(['rigby2d:rig/ginger:skeleton']);   // the JSON landed, the atlas failed: no cache entry is built
+    const text = new Set<string>();
+    Object.assign(g.scene.cache!, {
+      binary: { remove: (k: string) => { binary.delete(k); } },
+      text: { remove: (k: string) => { text.delete(k); } },
+    });
+    const loader = make(g, 2, 'snake');
+    loader.attach(g.scene);
+    loader.request('ginger');
+    g.finish(['ginger']);
+    expect(binary.has('rigby2d:rig/ginger:skeleton')).toBe(false);
+    expect(loader.resident()).toEqual(['snake']);
+  });
   it('SKA-R12 attaching the persistent loader scene leaves the boot pin to the first scene preload (no static-head flash on Home)', () => {
     const g = fakeGame();
     const loader = make(g, 2, 'ginger');

@@ -13,6 +13,7 @@ export class RigLoaderScene extends Phaser.Scene {
 
   /** SKA-R12b serve runtime rig requests (Characters, Marble, equip); SKA-R10 never on Canvas. */
   create(): void {
+    this.scene.setVisible(false);   // Phaser's Systems.start() resets the config's `visible: false` to true on launch
     if (!SnakeRig.isWebGL(this)) return;
     const loader = skinRigLoaderOf(this);
     if (!loader) return;
