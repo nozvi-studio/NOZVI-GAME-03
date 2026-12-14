@@ -216,6 +216,23 @@ describe('SKA-R11 SKA-R12 SKA-R12b SkinRigLoader adapter', () => {
     loader.preloadInto(g.scene);
     expect(g.queued).toEqual(['rig/ginger']);
   });
+  it('SKA-R11 SKA-R12b two loads in one batch arm one complete listener; a load started from rigReady is not failed by it', () => {
+    const g = fakeGame(['snake']);
+    const loader = make(g, 3, 'snake');
+    loader.attach(g.scene);
+    const ready: string[] = [];
+    loader.onReady(id => { ready.push(id); if (id === 'pup') loader.request('tuxedo'); });
+    const once = vi.spyOn(g.scene.load!, 'once');
+    loader.request('ginger');
+    loader.request('pup');
+    expect(once).toHaveBeenCalledTimes(1);
+    g.finish();
+    expect(ready).toEqual(['ginger', 'pup']);
+    expect(g.queued).toEqual(['rig/tuxedo']);
+    g.finish();
+    expect(ready).toEqual(['ginger', 'pup', 'tuxedo']);
+    expect(loader.isReady('tuxedo')).toBe(true);
+  });
   it('SKA-R16 a failed load keeps the static head and is retried on the next request', () => {
     const g = fakeGame(['snake']);
     const loader = make(g, 2, 'snake');

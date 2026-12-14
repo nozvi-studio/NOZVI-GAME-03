@@ -27,6 +27,7 @@ export interface RigLoaderScene {
   readonly load?: {
     rigby?(key: string, skeleton: string, atlas: string): void;
     once?(event: string, fn: () => void): unknown;
+    off?(event: string, fn: () => void): unknown;
     start?(): void;
     isLoading?(): boolean;
   };
@@ -64,6 +65,8 @@ export class SkinRigLoader {
   private readonly waiting = new Set<string>();
   /** Loads queued on a Phaser loader, with the scene that owns it. */
   private readonly loading = new Map<string, RigLoaderScene>();
+  /** SKA-R11 / SKA-R12b the one 'complete' listener armed per scene loader batch. */
+  private readonly armed = new Map<RigLoaderScene, () => void>();
   private readonly readyFns = new Set<Listener>();
   private readonly evictFns = new Set<Listener>();
   private readonly offActive: () => void;
@@ -84,6 +87,7 @@ export class SkinRigLoader {
   /** SKA-R11 the scene shut down: its loader dropped in-flight files, so forget them (a later request retries). */
   detach(scene: RigLoaderScene): void {
     if (this.runtime === scene) this.runtime = null;
+    this.disarm(scene);
     for (const [id, s] of [...this.loading]) if (s === scene) this.settle(id, false);
   }
 
@@ -173,9 +177,20 @@ export class SkinRigLoader {
     if (!entry || typeof load?.rigby !== 'function' || typeof load.once !== 'function') return false;
     load.rigby(entry.key, entry.skeleton, entry.atlas);
     this.loading.set(id, scene);
-    load.once(LOADER_COMPLETE, () => this.onComplete(scene));
+    if (!this.armed.has(scene)) {
+      const fn = (): void => { this.armed.delete(scene); this.onComplete(scene); };
+      this.armed.set(scene, fn);
+      load.once(LOADER_COMPLETE, fn);
+    }
     if (start && !(load.isLoading?.() ?? false)) load.start?.();
     return true;
+  }
+
+  private disarm(scene: RigLoaderScene): void {
+    const fn = this.armed.get(scene);
+    if (!fn) return;
+    this.armed.delete(scene);
+    scene.load?.off?.(LOADER_COMPLETE, fn);
   }
 
   private onComplete(scene: RigLoaderScene): void {
