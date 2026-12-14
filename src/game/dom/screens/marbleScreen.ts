@@ -434,6 +434,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       const r = n.getBoundingClientRect(), b = screen.getBoundingClientRect(), k = kOf();
       return r.width > 0 ? { x: (r.left - b.left + r.width / 2) / k, y: (r.top - b.top + r.height / 2) / k } : null;
     };
+    bridge.metaHero?.setContext?.('reveal'); // SKA-R2 / SKA-R14 poke and denied ignored; no rig swap mid-reveal
     reveal = openReveal({
       host: screen, card, reduced: reduced(), clock, t, splitMs: cfg.revealSplitMs, haloSpinMs: cfg.haloSpinMs,
       eggTapShakeMs: cfg.eggTapShakeMs, boomMs: cfg.boomMs, eggIdleBobMs: cfg.eggIdleBobMs, eggTaps: cfg.eggTaps,
@@ -459,6 +460,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
         synth.play('uiTap');
       },
       onClose: () => {
+        bridge.metaHero?.setContext?.('menu');
         reveal = null;
         result.textContent = resultText;
         result.classList.toggle('d4-sr-only', card.kind === 'duplicate'); // the coin flight and +N already tell a duplicate: keep the line for screen readers only
@@ -534,6 +536,8 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     model = session.marbleModel();
     updatePush();
     if (!shot.ok) { deny(); return; }
+    // SKA-R14 outcome-first: the won skin is known at commit, so its rig starts loading now (the static head stays if it is late).
+    if (shot.reward.kind === 'skin') bridge.metaHero?.load?.(shot.reward.skinId);
     forceBox.force = null; // MM-R54 a paid shot spends the force
     clearBurst();
     ripple();
@@ -639,6 +643,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     coins.cancel();
     disposeBackdrop();
     hero.destroy();
+    bridge.metaHero?.setContext?.('menu');
     bridge.metaHero?.setSlot(null);
     oddsBackdrop?.remove();
     oddsBackdrop = null;

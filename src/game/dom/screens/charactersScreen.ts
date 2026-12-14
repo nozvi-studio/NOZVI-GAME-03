@@ -2,6 +2,7 @@
 import { isSkinId, setActiveSkin, type SkinId } from '../../art/skins';
 import { charactersView } from '../../flow/charactersView';
 import { isReducedMotion, shakeDenied, staggerEnter } from '../animate';
+import { systemClock } from '../clock';
 import { burstConfetti } from '../confetti';
 import { createHeroStage, skinPortraitUrl } from '../heroStage';
 import { icon } from '../icons';
@@ -72,6 +73,14 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const syncMetaHero = (): void => {
     bridge.metaHero?.setSlot({ skin: preview, readRect: () => hero.el.getBoundingClientRect() });
   };
+  // SKA-R13 load only the focused skin's rig, after previewDebounceMs with no further taps; the static head shows until rigReady.
+  const loadDebounceMs = bridge.balance?.skinAnim.load.previewDebounceMs ?? 0;
+  const timers = clock ?? systemClock;
+  let loadTimer: number | null = null;
+  const scheduleRigLoad = (id: SkinId): void => {
+    if (loadTimer !== null) timers.clearTimeout(loadTimer);
+    loadTimer = timers.setTimeout(() => { loadTimer = null; bridge.metaHero?.load?.(id); }, loadDebounceMs);
+  };
   hero.el.addEventListener('pointerdown', () => {
     synth.play('uiTap');
     bridge.metaHero?.play('poke');
@@ -108,6 +117,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
       synth.play('uiTap');
       hero.setSkin(id);
       syncMetaHero();
+      scheduleRigLoad(id);
       if (!isReducedMotion(screen)) {
         heroWrap.classList.remove('is-swap');
         void heroWrap.offsetWidth;
@@ -221,6 +231,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const cancelStagger = staggerEnter(screen, { clock });
 
   return () => {
+    if (loadTimer !== null) timers.clearTimeout(loadTimer);
     cancelStagger();
     coins.cancel();
     bridge.metaHero?.setSlot(null);

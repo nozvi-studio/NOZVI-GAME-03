@@ -57,10 +57,11 @@ function mount(opts: { marbles?: number; debug?: boolean } = {}) {
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const goHome = vi.fn();
   const setSlot = vi.fn(() => true); const play = vi.fn();
+  const load = vi.fn(); const setContext = vi.fn();
   const bridge: UiBridge = {
     session, balance, synth, t,
     overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
-    metaHero: { setSlot, play, isLive: () => true },
+    metaHero: { setSlot, play, isLive: () => true, load, setContext },
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain: vi.fn(),
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goHome, goMarble: vi.fn(),
     openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
@@ -68,7 +69,7 @@ function mount(opts: { marbles?: number; debug?: boolean } = {}) {
   const clock = new FakeClock();
   const cleanup = marbleScreen(root, { bridge, debug: opts.debug ?? true, clock }) || (() => {});
   cleanups.push(cleanup);
-  return { root, session, synth, goHome, setSlot, play, clock, cleanup, balance };
+  return { root, session, synth, goHome, setSlot, play, clock, cleanup, balance, load, setContext };
 }
 const q = (r: HTMLElement, qa: string) => r.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
 // MM-R62 the landing beat, then the MM-R55 Mystery egg opens on taps (each tap, then its shake); the third BOOMs and the skin pops (no card, MM-R63); the hint is live after hintDelayMs.
@@ -83,6 +84,37 @@ const tapEggOpen = (r: HTMLElement, clock: FakeClock, b: Fx, rare = false): void
 const closeReveal = (r: HTMLElement, clock: FakeClock, b: Fx): void => { q(r, 'marble-reveal')?.click(); clock.advance(b.ui.marble.closeFadeMs); };
 const pct = (v: string | undefined) => Number.parseFloat(v ?? 'NaN');
 const reaction = (root: HTMLElement) => q(root, 'marble-mascot-slot')?.querySelector<HTMLElement>('[data-reaction]')?.dataset.reaction;
+
+describe('SKA-R14 SKA-R2 won rig load and reveal context', () => {
+  it('SKA-R14 SKA-R2 the won skin starts loading at shot commit; the reveal runs under context reveal and returns to menu', () => {
+    const { root, session, clock, balance, load, setContext } = mount({ marbles: 1 });
+    const real = session.shoot.bind(session);
+    vi.spyOn(session, 'shoot').mockImplementationOnce(() => {
+      const r = real();
+      return r.ok ? { ...r, reward: { kind: 'skin', skinId: 'ginger', rarity: 'common' } } : r;
+    });
+    q(root, 'marble-push')?.click();
+    expect(load.mock.calls).toEqual([['ginger']]);   // outcome-first: before the flight lands
+    expect(setContext).not.toHaveBeenCalled();
+    clock.advance(LAND_MS);
+    expect(setContext.mock.calls).toEqual([['reveal']]);
+    tapEggOpen(root, clock, balance);
+    closeReveal(root, clock, balance);
+    expect(setContext.mock.calls.at(-1)).toEqual(['menu']);
+  });
+  it('SKA-R14 a coin result loads no rig and never enters the reveal context', () => {
+    const { root, session, clock, load, setContext } = mount({ marbles: 1 });
+    const real = session.shoot.bind(session);
+    vi.spyOn(session, 'shoot').mockImplementationOnce(() => {
+      const r = real();
+      return r.ok ? { ...r, reward: { kind: 'coins', amount: 10 } } : r;
+    });
+    q(root, 'marble-push')?.click();
+    clock.advance(LAND_MS);
+    expect(load).not.toHaveBeenCalled();
+    expect(setContext).not.toHaveBeenCalled();
+  });
+});
 
 describe('MM-R2 top row', () => {
   it('MM-R2 shows marbles and coins and Back goes Home', () => {

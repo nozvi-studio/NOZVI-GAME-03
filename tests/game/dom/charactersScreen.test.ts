@@ -10,7 +10,7 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 
-function mountChars(debug = false) {
+function mountChars(debug = false, extra: Partial<UiBridge> = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
@@ -25,6 +25,7 @@ function mountChars(debug = false) {
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goMarble: vi.fn(), goHome,
     openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(),
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
+    ...extra,
   };
   const cleanup = charactersScreen(root, { bridge, debug, clock }) || (() => {});
   return { root, session, synth, goHome, clock, cleanup, balance };
@@ -34,6 +35,25 @@ describe('D4-P3-R1 Characters DOM screen', () => {
   afterEach(() => {
     setActiveSkin('snake');
     setCelebrationFx(null);
+  });
+
+  it('SKA-R13 rapid taps load only the last focused skin, after previewDebounceMs with no further taps', () => {
+    const balance = loadBalance();
+    const load = vi.fn();
+    const setSlot = vi.fn((_slot: { skin: string } | null) => false);
+    const { root, clock, cleanup } = mountChars(false, { balance, metaHero: { setSlot, play: vi.fn(), isLive: () => true, load } });
+    const wait = balance.skinAnim.load.previewDebounceMs;
+    for (const id of ['ginger', 'pup', 'capy']) {
+      root.querySelector<HTMLButtonElement>(`[data-qa="chars-token-${id}"]`)!.click();
+      clock.advance(wait - 1);
+    }
+    expect(load).not.toHaveBeenCalled();
+    expect(setSlot.mock.calls.at(-1)![0]).toMatchObject({ skin: 'capy' });   // the slot follows at once (static head until rigReady)
+    clock.advance(1);
+    expect(load.mock.calls).toEqual([['capy']]);
+    cleanup();
+    root.remove();
+    expect(clock.pending()).toBe(0);
   });
 
   it('D4-P3-R1 renders header, stage hero, identity, 6 tiles and equipped action', () => {
