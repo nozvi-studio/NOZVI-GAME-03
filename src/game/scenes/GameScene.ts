@@ -38,6 +38,7 @@ import { drawCycles } from '../render/cycles';
 import { drawBlasts } from '../render/blasts';
 import { drawShrink } from '../render/shrink';
 import { drawSkinFx } from '../render/skinFx';
+import { skinAnimMode } from '../art/skinAnimMode';
 import { createSkinFx, shiftSkinFx, skinFxEat, skinFxStep, skinFxTrail, type SkinFxState } from '../render/skinFxModel';
 import { toGrid } from '../juice/juiceMap';
 import { enter, motionFor } from '../motion';
@@ -127,7 +128,7 @@ export class GameScene extends Phaser.Scene {
       { maxParticles: juice.perf.maxParticles, maxFloats: juice.perf.maxFloats, gulpMs: juice.gulpMs,
         ringMax: juice.events.ringMax, sparkleMax: juice.events.sparkleMax, overshoot: this.balance.motion.overshoot,
         sparkleRadius: juice.events.sparkleRadius, sparkleThickness: juice.events.sparkleThickness });
-    this.skinFx = createSkinFx(juice.skinFx, skinEffects(activeSkin()), this.reduced); // MEC-011-R22..R25
+    this.skinFx = this.makeSkinFx(); // MEC-011-R22..R25
     this.jellyOpts = { state: this.jellyState, cfg: this.balance.ui.jellyBody, timeMs: 0, reduced: this.reduced, manaReady: false }; // BODY-JELLY-R10
     this.steer = new SteerFx(this, this.board, cell, this.balance.motion.d3, this.balance.motion.overshoot, this.reduced);
     const onSteer = (d: { dx: Step; dy: Step }): void => this.steer.chevron(d.dx, d.dy, this.time.now); // D3-R25
@@ -156,7 +157,7 @@ export class GameScene extends Phaser.Scene {
     const recolor = (): void => {
       this.palette = currentPalette(); this.reduced = reduceMotion(); this.effects.setReduced(this.reduced); this.steer.setReduced(this.reduced);
       this.syncHeadMode();
-      this.skinFx = createSkinFx(this.balance.juice.skinFx, skinEffects(activeSkin()), this.reduced); // MEC-011-R24
+      this.skinFx = this.makeSkinFx(); // MEC-011-R24
       this.lookStale = true; // texture rebuilt on the next draw
       drawBoardFrame(this.border.clear(), this.look, BOARD.size, cellPx(this.cols));
       this.setBackground(this.look.biome);
@@ -183,7 +184,7 @@ export class GameScene extends Phaser.Scene {
     this.hadMango = false; this.sparkle = newSparkleClock(); // MOT-3-R11 the first mango of a run pops with a puff
     this.effects.reset();
     resetJellyBodyState(this.jellyState); // BODY-JELLY-R10
-    this.skinFx = createSkinFx(this.balance.juice.skinFx, skinEffects(activeSkin()), this.reduced);
+    this.skinFx = this.makeSkinFx();
     this.steer.reset();
     this.syncHeadMode();
     this.capy.reset(this.time.now);
@@ -331,6 +332,12 @@ export class GameScene extends Phaser.Scene {
   private setBackground(biome: number): void {
     this.bg?.destroy();
     this.bg = screenBackground(this, biome, true);
+  }
+
+  // MEC-011-R22..R25 / SKA-R9 / SKA-R10 skin FX follow the fallback matrix (Reduce Motion: none; non-WebGL: fewer particles).
+  private makeSkinFx(): SkinFxState {
+    const mode = skinAnimMode({ reduced: this.reduced, webgl: SnakeRig.isWebGL(this) }, this.balance.skinAnim);
+    return createSkinFx(this.balance.juice.skinFx, skinEffects(activeSkin()), !mode.fx, mode.fxCountScale);
   }
 
   // ANIM-SNAKE-R7 / ANIM-CAT-R5 switch between Rigby2D head (snake/ginger/tuxedo) and CapyHead fallback based on WebGL, Reduce Motion, skin, and asset readiness.
