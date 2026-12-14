@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { metaHeroPlacement } from '../../src/game/art/snakeRigModel';
-import { SNAKE_RIG_KEY } from '../../src/game/art/snakeRig';
+import { SNAKE_RIG_KEY, SnakeRig } from '../../src/game/art/snakeRig';
+import { SKIN_RIG_LOADER_KEY, SkinRigLoader, skinRigLoaderOf } from '../../src/game/art/skinRigLoader';
+import { setActiveSkin } from '../../src/game/art/skins';
 import { setDisplaySettings } from '../../src/game/render/palette';
-import { META_BG_KEY, META_BG_READY_EVENT, MetaBgScene } from '../../src/game/scenes/MetaBgScene';
+import { META_BG_KEY, META_BG_READY_EVENT, META_HERO_LIVE_EVENT, MetaBgScene } from '../../src/game/scenes/MetaBgScene';
 import { createPhaserPort } from '../../src/game/scenes/phaserPort';
 import { defaultSettings } from '../../src/meta';
 import { loadBalance } from '../support/balance';
@@ -20,7 +22,12 @@ vi.mock('phaser', () => ({
   },
 }));
 
+/** SKA-R12b each harness registry may hold the shared SkinRigLoader; dispose it so it stops listening to setActiveSkin. */
+const harnessRegistries: Map<string, unknown>[] = [];
 afterEach(() => {
+  for (const r of harnessRegistries.splice(0)) (r.get(SKIN_RIG_LOADER_KEY) as SkinRigLoader | undefined)?.dispose();
+  setActiveSkin('snake');
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   setDisplaySettings(null);
 });
@@ -60,6 +67,7 @@ function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readon
   const sceneEvents = new Signals();
   const scaleEvents = new Signals();
   const registryMap = new Map<string, unknown>([['balance', balance]]);
+  harnessRegistries.push(registryMap);
   const rigObjs: FakeRigObject[] = [];
   const mainIgnored: unknown[] = [];
   const heroIgnored: unknown[] = [];
@@ -158,7 +166,7 @@ function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readon
     },
   });
 
-  return { scene, balance, gameEvents, rigObjs, mainCam, heroCam, mainIgnored, heroIgnored, registryMap };
+  return { scene, balance, gameEvents, rigObjs, mainCam, heroCam, mainIgnored, heroIgnored, registryMap, loadedKeys };
 }
 
 describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and PhaserPort', () => {
@@ -302,5 +310,81 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
     expect(tuxedoObj!.visible).toBe(false);
     expect(gingerObj!.visible).toBe(false);
     expect(snakeObj!.visible).toBe(false);
+  });
+});
+
+const SLOT = { left: 190, top: 220, width: 180, height: 180 };
+/** Land the runtime loads: the keys enter the fake Rigby2D cache, then the loader's 'complete' callbacks run. */
+function finishLoads(scene: MetaBgScene, loadedKeys: Set<string>, keys: readonly string[]): void {
+  for (const k of keys) loadedKeys.add(k);
+  const once = (scene as unknown as { load: { once: ReturnType<typeof vi.fn> } }).load.once;
+  const calls = [...once.mock.calls];
+  once.mockClear();
+  for (const [ev, fn] of calls) if (ev === 'complete') (fn as () => void)();
+}
+const loaderOf = (scene: MetaBgScene) => skinRigLoaderOf(scene as never)!;
+const metaRig = (rigObjs: FakeRigObject[], skin: string) => rigObjs.find(r => r.name === `${skin}-rig-meta`);
+
+describe('SKA-R2 SKA-R11..R14 MetaBgScene on-demand hero rigs', () => {
+  it('SKA-R12b SKA-R13 a rig that becomes ready for the shown skin swaps the static head at idle t = 0; another skin only fills the LRU', () => {
+    const { scene, rigObjs, loadedKeys, gameEvents } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
+    scene.create();
+    const live = vi.fn();
+    gameEvents.on(META_HERO_LIVE_EVENT, live);
+    expect(scene.setHeroSlot({ skin: 'ginger', readRect: () => SLOT })).toBe(false);   // static head while loading
+    expect(scene.liveHeroSkins()).toEqual([]);
+    loaderOf(scene).request('pup');
+    loaderOf(scene).request('ginger');
+    finishLoads(scene, loadedKeys, ['rig/pup', 'rig/ginger']);
+    expect(metaRig(rigObjs, 'pup')!.visible).toBe(false);
+    const ginger = metaRig(rigObjs, 'ginger')!;
+    expect(ginger.visible).toBe(true);
+    expect(ginger.played.at(-1)).toEqual({ name: 'idle', loop: true, mix: 0 });
+    expect(scene.currentHeroAnim()).toBe('idle');
+    expect(scene.liveHeroSkins()).toEqual(['ginger']);
+    expect(live).toHaveBeenCalled();
+  });
+  it('SKA-R11 eviction destroys that skin overlay rig; the shown skin stays most recently used', () => {
+    const { scene, rigObjs, loadedKeys } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
+    scene.create();
+    for (const id of ['ginger', 'pup']) { loaderOf(scene).request(id); finishLoads(scene, loadedKeys, [`rig/${id}`]); }
+    expect(scene.setHeroSlot({ skin: 'ginger', readRect: () => SLOT })).toBe(true);   // touch: ginger is now most recent
+    const pupRig = metaRig(rigObjs, 'pup')!;
+    const destroyPup = vi.spyOn(pupRig, 'destroy');
+    loaderOf(scene).request('tuxedo');
+    finishLoads(scene, loadedKeys, ['rig/tuxedo']);
+    expect(destroyPup).toHaveBeenCalled();
+    expect(scene.liveHeroSkins()).toEqual(['ginger']);
+    expect(loaderOf(scene).resident()).toEqual(['snake', 'ginger', 'tuxedo']);
+  });
+  it('SKA-R14 a rig not ready when the reveal begins stays static for the whole reveal; back in menu it swaps in', () => {
+    const { scene, loadedKeys } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
+    scene.create();
+    scene.setHeroSlot({ skin: 'snake', readRect: () => SLOT });
+    scene.setHeroContext('reveal');
+    loaderOf(scene).request('ginger');
+    finishLoads(scene, loadedKeys, ['rig/ginger']);
+    expect(scene.setHeroSlot({ skin: 'ginger', readRect: () => SLOT })).toBe(false);   // Equip inside the reveal
+    expect(scene.liveHeroSkins()).toEqual([]);
+    scene.setHeroContext('menu');
+    expect(scene.liveHeroSkins()).toEqual(['ginger']);
+    expect(scene.currentHeroAnim()).toBe('idle');
+  });
+  it('SKA-R2 the reveal context ignores poke and denied on the hero; celebrate still plays', () => {
+    const { scene } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
+    scene.create();
+    scene.setHeroSlot({ skin: 'snake', readRect: () => SLOT });
+    scene.setHeroContext('reveal');
+    scene.playHeroAnim('poke');
+    scene.playHeroAnim('denied');
+    expect(scene.currentHeroAnim()).toBe('idle');
+    scene.playHeroAnim('celebrate');
+    expect(scene.currentHeroAnim()).toBe('celebrate');
+  });
+  it('SKA-R7 only the MetaBgScene hero gets fidgets: overlay rigs are built with the skin profile count', () => {
+    const { scene } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });
+    const spy = vi.spyOn(SnakeRig, 'createOverlay');
+    scene.create();
+    expect(spy.mock.calls[0]![3]).toMatchObject({ context: 'menu', fidgets: { count: 0 } });  // snake: fidgets 0
   });
 });
