@@ -180,6 +180,7 @@ export class GameScene extends Phaser.Scene {
       this.effects.reset();
       this.beats.clear();
       this.offRigEvict?.(); this.offRigEvict = null;
+      skinRigLoaderOf(this)?.detach(this); // SKA-R11 a stopped preload must not block the next one
       this.snakeRig?.destroy(); this.snakeRig = null; this.useSnakeRig = false;
       this.hazardRig?.destroy(); this.hazardRig = null; this.useHazardRig = false;
       this.boardRig?.destroy(); this.boardRig = null; // RIG-BOARD-R9

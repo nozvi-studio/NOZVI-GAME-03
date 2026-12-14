@@ -11,6 +11,8 @@ export const SKIN_RIG_LOADER_KEY = 'skinRigLoader';
 const RIGBY_CACHE = 'rigby2d';
 /** Phaser.Loader.Events.COMPLETE (string kept here so the adapter needs no Phaser import). */
 const LOADER_COMPLETE = 'complete';
+/** Phaser.Core.Events.DESTROY. */
+const GAME_DESTROY = 'destroy';
 
 /** One Rigby2D cache value (vendored loader): page name -> Phaser texture key, atlas regions, and the renderer's lazily built GL lookup. */
 export interface RigbyCacheEntry {
@@ -31,7 +33,7 @@ export interface RigLoaderScene {
     start?(): void;
     isLoading?(): boolean;
   };
-  readonly game?: { readonly renderer?: unknown };
+  readonly game?: { readonly renderer?: unknown; readonly events?: { once?(event: string, fn: () => void): unknown } };
 }
 type Listener = (id: string) => void;
 
@@ -229,5 +231,6 @@ export function skinRigLoaderOf(scene: RigLoaderScene): SkinRigLoader | null {
   if (!balance?.skinAnim) return null;
   const loader = new SkinRigLoader(scene, balance.skinAnim.load.lruExtra, activeSkin());
   scene.registry.set(SKIN_RIG_LOADER_KEY, loader);
+  scene.game?.events?.once?.(GAME_DESTROY, () => loader.dispose()); // stop following equips once the game is gone
   return loader;
 }

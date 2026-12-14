@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SKIN_RIG_LOADER_KEY, SkinRigLoader, freeRigbyGlTextures, skinRigLoaderOf, type RigLoaderScene } from '../../src/game/art/skinRigLoader';
 import { setActiveSkin } from '../../src/game/art/skins';
 import { loadBalance } from '../support/balance';
+import { Signals } from '../support/scene';
 import {
   adoptRig, createRigLru, isRigReady, pinRig, requestRig, residentRigs, rigFailed, rigLoaded, touchRig, type RigLru,
 } from '../../src/game/art/skinRigLoaderModel';
@@ -286,6 +287,18 @@ describe('SKA-R11 SKA-R12 SKA-R12b SkinRigLoader adapter', () => {
     expect(gl).toEqual([tex]);
     expect(freeRigbyGlTextures(renderer, { ...data, textures: null })).toBe(0);
     expect(freeRigbyGlTextures(undefined, data)).toBe(0);
+  });
+  it('SKA-R12b the shared loader is disposed when its game is destroyed (stops following equips)', () => {
+    setActiveSkin('snake');
+    const g = fakeGame(['snake']);
+    g.reg.set('balance', loadBalance());
+    const events = new Signals();
+    const scene = { ...g.scene, game: { ...g.scene.game, events } };
+    const loader = skinRigLoaderOf(scene)!;
+    live.push(loader);
+    events.emit('destroy');
+    setActiveSkin('pup');
+    expect(loader.resident()).toEqual(['snake']);
   });
   it('SKA-R12b skinRigLoaderOf keeps one loader per game in the registry, pinned to the active skin', () => {
     setActiveSkin('capy');

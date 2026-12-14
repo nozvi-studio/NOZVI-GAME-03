@@ -213,6 +213,17 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     ]);
   });
 
+  it('SKA-R11 GameScene shutdown detaches from the rig loader so the next preload queues the pinned rig again', () => {
+    const { game, h, loadCalls } = makeGameHarness({ webgl: true, rigLoaded: false, skin: 'ginger' });
+    const rigCalls = () => loadCalls.filter(c => c.key === 'rig/ginger').length;
+    game.preload();
+    game.create();
+    expect(rigCalls()).toBe(1);
+    (h.scene.events as Signals).emit('shutdown');
+    game.preload();
+    expect(rigCalls()).toBe(2);
+  });
+
   it('SKA-R11 SKA-R12 GameScene drops the rig of a previous skin even when the new skin has no rig loaded (static head for that run)', () => {
     const { game, h, rigObjs } = makeGameHarness({ webgl: true, rigLoaded: ['rig/snake'], skin: 'snake' });
     game.create();
