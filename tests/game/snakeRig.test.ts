@@ -119,6 +119,7 @@ function makeGameHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readonly
     load: {
       rigby: (key: string, skeleton?: string, atlas?: string) => { loadCalls.push({ kind: 'rigby', key, skeleton, atlas }); },
       image: (key: string) => { loadCalls.push({ kind: 'image', key }); },
+      once: () => {},
     },
     cache: {
       custom: {
@@ -170,6 +171,17 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     expect(SnakeRig.isLoaded(scene, 'snake')).toBe(false);
     have.add(page);
     expect(SnakeRig.isLoaded(scene, 'snake')).toBe(true);
+  });
+
+  it('SKA-R10 SKA-R12 GameScene.preload queues only the equipped skin rig on WebGL and no skin rig on Canvas', () => {
+    const skinKeys = new Set<string>(RIGGED_SKINS.map(s => SKIN_RIG_REGISTRY[s].key));
+    const skinRigCalls = (calls: { kind: string; key: string }[]) => calls.filter(c => c.kind === 'rigby' && skinKeys.has(c.key)).map(c => c.key);
+    const webgl = makeGameHarness({ webgl: true, rigLoaded: false, skin: 'ginger' });
+    webgl.game.preload();
+    expect(skinRigCalls(webgl.loadCalls)).toEqual(['rig/ginger']);
+    const canvas = makeGameHarness({ webgl: false, rigLoaded: false, skin: 'ginger' });
+    canvas.game.preload();
+    expect(skinRigCalls(canvas.loadCalls)).toEqual([]);
   });
 
   it('SKA-R12 BootScene.preload queues no skin rig, only the board hazard and pickup rigs', () => {
