@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import type { Balance } from '../../core';
 import { SnakeRig } from '../art/snakeRig';
+import { skinRigLoaderOf } from '../art/skinRigLoader';
 import {
   RIGGED_SKINS,
   isRiggedSkin,
@@ -51,7 +52,8 @@ export class MetaBgScene extends Phaser.Scene {
     if (!BgLoop.preload(this, ASSET_KEY, SKELETON_URL, ATLAS_URL)) {
       this.failed = true;
     }
-    SnakeRig.preload(this);
+    SnakeRig.preloadProps(this);
+    skinRigLoaderOf(this)?.preloadInto(this); // SKA-R12 the equipped rig only
   }
 
   create(): void {

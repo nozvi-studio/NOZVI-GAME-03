@@ -34,7 +34,7 @@ export class BootScene extends Phaser.Scene {
   // ART-001 capy textures are ready before any scene draws.
   preload(): void {
     this.preloaded = isArtPreview(typeof location === 'undefined' ? '' : location.search) ? SKIN_IDS : [activeSkin()];
-    preloadSkins(this.load, this.preloaded); preloadHudIcons(this.load); SnakeRig.preload(this); HazardRigLayer.preload(this);
+    preloadSkins(this.load, this.preloaded); preloadHudIcons(this.load); SnakeRig.preloadProps(this); HazardRigLayer.preload(this); // SKA-R12 boot loads no skin rig; the equipped one loads in MetaBgScene / GameScene preload
     BoardRigLayer.preload(this, PICKUP_KINDS); // RIG-BOARD-R10
     this.buildView(); // P3b3-R12 logo, hero and progress bar are drawn while assets load
     this.load.on('progress', this.setProgress);

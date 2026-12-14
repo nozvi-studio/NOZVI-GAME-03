@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSim, type SimSnapshot } from '../../src/core';
 import { setActiveSkin, type SkinId } from '../../src/game/art/skins';
-import { SNAKE_BURST_KEY, SNAKE_MANGO_KEY, SNAKE_RIG_KEY, SnakeRig } from '../../src/game/art/snakeRig';
+import { SNAKE_BURST_KEY, SNAKE_MANGO_KEY, SnakeRig } from '../../src/game/art/snakeRig';
 import { RIGGED_SKINS, SKIN_RIG_REGISTRY } from '../../src/game/art/snakeRigModel';
+import { SKIN_RIG_LOADER_KEY, type SkinRigLoader } from '../../src/game/art/skinRigLoader';
 import { setDisplaySettings } from '../../src/game/render/palette';
 import { BootScene } from '../../src/game/scenes/BootScene';
 import { GameScene } from '../../src/game/scenes/GameScene';
@@ -21,7 +22,10 @@ vi.mock('phaser', () => ({
   },
 }));
 
+/** SKA-R12b each harness registry may hold a shared SkinRigLoader; dispose it so it stops listening to setActiveSkin. */
+const harnessRegistries: Map<string, unknown>[] = [];
 afterEach(() => {
+  for (const r of harnessRegistries.splice(0)) (r.get(SKIN_RIG_LOADER_KEY) as SkinRigLoader | undefined)?.dispose();
   vi.unstubAllGlobals();
   setDisplaySettings(null);
   setActiveSkin('snake');
@@ -69,6 +73,7 @@ function makeGameHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readonly
   });
 
   const h = sceneHarness();
+  harnessRegistries.push(h.registry);
   const events = new Signals();
   const rigObjs: FakeRigObject[] = [];
   const loadCalls: { kind: string; key: string; skeleton?: string; atlas?: string }[] = [];
@@ -146,25 +151,16 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     }
     expect(rigby).not.toHaveBeenCalled();
   });
-  it('ANIM-SNAKE-R1 / ANIM-CAT-R4 preload queues all 5 rigs + mango + burst on WebGL and skips on Canvas', () => {
+  it('SKA-R12 preloadProps queues only the mango and eat_burst props on WebGL (skin rigs load through SkinRigLoader) and skips on Canvas', () => {
     const webgl = makeGameHarness({ webgl: true, rigLoaded: false });
-    expect(SnakeRig.preload(webgl.game)).toBe(true);
-    expect(webgl.loadCalls).toEqual([
-      { kind: 'rigby', key: SNAKE_RIG_KEY, skeleton: 'rigs/snake/snake.json', atlas: 'rigs/snake/snake.atlas' },
-      { kind: 'rigby', key: 'rig/ginger', skeleton: 'rigs/ginger/ginger.json', atlas: 'rigs/ginger/ginger.atlas' },
-      { kind: 'rigby', key: 'rig/pup', skeleton: 'rigs/pup/pup.json', atlas: 'rigs/pup/pup.atlas' },
-      { kind: 'rigby', key: 'rig/tuxedo', skeleton: 'rigs/tuxedo/tuxedo.json', atlas: 'rigs/tuxedo/tuxedo.atlas' },
-      { kind: 'rigby', key: 'rig/capy', skeleton: 'rigs/capy/capy.json', atlas: 'rigs/capy/capy.atlas' },
-      { kind: 'image', key: SNAKE_MANGO_KEY },
-      { kind: 'image', key: SNAKE_BURST_KEY },
-    ]);
-
+    expect(SnakeRig.preloadProps(webgl.game)).toBe(true);
+    expect(webgl.loadCalls).toEqual([{ kind: 'image', key: SNAKE_MANGO_KEY }, { kind: 'image', key: SNAKE_BURST_KEY }]);
     const canvas = makeGameHarness({ webgl: false, rigLoaded: false });
-    expect(SnakeRig.preload(canvas.game)).toBe(false);
+    expect(SnakeRig.preloadProps(canvas.game)).toBe(false);
     expect(canvas.loadCalls).toEqual([]);
   });
 
-  it('ANIM-CAT-R4 BootScene.preload queues all 5 rigged skins on WebGL', () => {
+  it('SKA-R12 BootScene.preload queues no skin rig, only the board hazard and pickup rigs', () => {
     const boot = new BootScene();
     const rigbyCalls: { key: string; skeleton: string; atlas: string }[] = [];
     const h = sceneHarness();
@@ -183,11 +179,6 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     });
     boot.preload();
     expect(rigbyCalls).toEqual([
-      { key: 'rig/snake', skeleton: 'rigs/snake/snake.json', atlas: 'rigs/snake/snake.atlas' },
-      { key: 'rig/ginger', skeleton: 'rigs/ginger/ginger.json', atlas: 'rigs/ginger/ginger.atlas' },
-      { key: 'rig/pup', skeleton: 'rigs/pup/pup.json', atlas: 'rigs/pup/pup.atlas' },
-      { key: 'rig/tuxedo', skeleton: 'rigs/tuxedo/tuxedo.json', atlas: 'rigs/tuxedo/tuxedo.atlas' },
-      { key: 'rig/capy', skeleton: 'rigs/capy/capy.json', atlas: 'rigs/capy/capy.atlas' },
       // ANIM-HAZ-RIG-R1 board hazard rigs
       { key: 'rig/rock', skeleton: 'rigs/rock/rock.json', atlas: 'rigs/rock/rock.atlas' },
       { key: 'rig/fence', skeleton: 'rigs/fence/fence.json', atlas: 'rigs/fence/fence.atlas' },
@@ -196,6 +187,17 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
       { key: 'rig/golden', skeleton: 'rigs/golden/golden.json', atlas: 'rigs/golden/golden.atlas' },
       { key: 'rig/orb', skeleton: 'rigs/orb/orb.json', atlas: 'rigs/orb/orb.atlas' },
     ]);
+  });
+
+  it('SKA-R11 SKA-R12 GameScene drops the rig of a previous skin even when the new skin has no rig loaded (static head for that run)', () => {
+    const { game, h, rigObjs } = makeGameHarness({ webgl: true, rigLoaded: ['rig/snake'], skin: 'snake' });
+    game.create();
+    expect(rigObjs).toHaveLength(1);
+    const destroy = vi.spyOn(rigObjs[0]!, 'destroy');
+    setActiveSkin('ginger');
+    (game as unknown as { syncHeadMode(): void }).syncHeadMode();
+    expect(destroy).toHaveBeenCalled();
+    expect(h.find('capy-head').visible).toBe(true);
   });
 
   it('ANIM-CAT-R5 GameScene ANIM-PUP-R3 ANIM-CAPY-R3 activates ginger, tuxedo, pup and capy rigs with per-skin durations', () => {

@@ -3,6 +3,7 @@ import type { Balance, BoardSize, SimEvent, SimSnapshot, Step } from '../../core
 import type { Session } from '../../session';
 import { CapyHead } from '../art/capyHead';
 import { SnakeRig } from '../art/snakeRig';
+import { skinRigLoaderOf } from '../art/skinRigLoader';
 import { HazardRigLayer } from '../art/hazardRig';
 import { BoardRigLayer, PICKUP_KINDS } from '../art/boardRig';
 import { isDebug } from '../flow/debugFlag';
@@ -85,6 +86,8 @@ export class GameScene extends Phaser.Scene {
   private boardRig: BoardRigLayer | null = null;
   private fpsText: Phaser.GameObjects.Text | null = null; // RIG-BOARD-R12 Debug-only FPS and rig counts.
   private fpsAt = 0;
+  /** SKA-R11 unsubscribe from the shared rig loader's eviction. */
+  private offRigEvict: (() => void) | null = null;
   private deathHit = false; // ANIM-HAZ-RIG-R8 the last death played a rock/fence hit animation
   private bg?: Phaser.GameObjects.Image;
 
@@ -92,7 +95,8 @@ export class GameScene extends Phaser.Scene {
 
   // ANIM-SNAKE-R1 idempotent preload guard if GameScene starts without BootScene preload.
   preload(): void {
-    SnakeRig.preload(this);
+    SnakeRig.preloadProps(this);
+    skinRigLoaderOf(this)?.preloadInto(this); // SKA-R12 the equipped rig only
     HazardRigLayer.preload(this);
     BoardRigLayer.preload(this, PICKUP_KINDS); // RIG-BOARD-R10
   }
@@ -140,6 +144,11 @@ export class GameScene extends Phaser.Scene {
       ? this.add.text(BOARD.x + 4, BOARD.y + 4, '', { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff', backgroundColor: '#000000aa' }).setDepth(10000).setName('debug-fps')
       : null;
     this.syncHeadMode();
+    // SKA-R11 defensive: if the rig of this head is evicted, drop it and show the static head.
+    this.offRigEvict = skinRigLoaderOf(this)?.onEvict(id => {
+      if (this.snakeRig?.skin !== id) return;
+      this.snakeRig.destroy(); this.snakeRig = null; this.useSnakeRig = false; this.capy.setVisible(true);
+    }) ?? null;
     this.flow = createFlow();
     // P1 scene flow: the session run already exists (Home/Loadout/Results); Game opens on the P0 countdown.
     this.apply(flowStart(this.flow, this.balance));
@@ -170,6 +179,7 @@ export class GameScene extends Phaser.Scene {
       this.events.off('steer', onSteer);
       this.effects.reset();
       this.beats.clear();
+      this.offRigEvict?.(); this.offRigEvict = null;
       this.snakeRig?.destroy(); this.snakeRig = null; this.useSnakeRig = false;
       this.hazardRig?.destroy(); this.hazardRig = null; this.useHazardRig = false;
       this.boardRig?.destroy(); this.boardRig = null; // RIG-BOARD-R9
@@ -349,7 +359,7 @@ export class GameScene extends Phaser.Scene {
       skin,
       rigLoaded: SnakeRig.isLoaded(this, skin),
     });
-    if (wantRig && this.snakeRig && this.snakeRig.skin !== skin) {
+    if (this.snakeRig && this.snakeRig.skin !== skin) { // SKA-R11 never keep another skin's rig: it may be evicted
       this.snakeRig.destroy();
       this.snakeRig = null;
     }
