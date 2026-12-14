@@ -23,7 +23,7 @@ export function requestSnakeRig(
   opts?: { loop?: boolean },
 ): SnakeRigState {
   if (context === 'reveal' && (anim === 'poke' || anim === 'denied')) return state; // SKA-R2
-  if (context === 'run' && isFidgetClip(anim)) return state;                       // SKA-R2
+  if (context !== 'menu' && isFidgetClip(anim)) return state;                     // SKA-R2 / SKA-R7 fidgets only in menu
   if (state.anim === 'dead' && anim !== 'dead') return state;                     // SKA-R4 sticky until reset()
   if (CLIP_PRIORITY[anim] < CLIP_PRIORITY[state.anim]) return state;             // SKA-R3 dropped, never queued
   return playSnakeRig(anim, opts);                                                // SKA-R3 interrupt, SKA-R5 restart
@@ -77,6 +77,7 @@ export function createSnakeRigMachine(env: SnakeRigMachineEnv): SnakeRigMachine 
 export function requestRigClip(
   m: SnakeRigMachine, anim: SnakeRigClip, env: SnakeRigMachineEnv, opts?: { loop?: boolean },
 ): { machine: SnakeRigMachine; started: boolean } {
+  if (isFidgetClip(anim) && !env.fidgets.includes(anim)) return { machine: m, started: false }; // SKA-R16 a fidget this rig lacks
   const clip = requestSnakeRig(m.clip, anim, env.context, opts);
   if (clip === m.clip) return { machine: m, started: false };
   const fidget = anim === 'idle' || !m.fidget || !env.cadence ? m.fidget : createFidgetState(env.cadence, env.rand, m.fidget.last);

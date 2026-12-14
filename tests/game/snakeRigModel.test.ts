@@ -367,6 +367,18 @@ describe('SKA-R2..R5 SKA-R8 request rules', () => {
     expect(requestSnakeRig(idle, 'fidget_1', 'menu').anim).toBe('fidget_1');
     expect(requestSnakeRig(idle, 'poke', 'menu').anim).toBe('poke');
   });
+  it('SKA-R2 SKA-R7 fidgets start only in context menu: reveal drops them too', () => {
+    const idle = createSnakeRigState();
+    expect(requestSnakeRig(idle, 'fidget_1', 'reveal')).toBe(idle);
+    expect(requestSnakeRig(idle, 'fidget_2', 'reveal')).toBe(idle);
+  });
+  it('SKA-R16 requestRigClip ignores a fidget the rig does not have', () => {
+    const env: SnakeRigMachineEnv = { context: 'menu', fidgets: ['fidget_1'], cadence: null, rand: () => 0 };
+    const m = createSnakeRigMachine(env);
+    expect(requestRigClip(m, 'fidget_2', env)).toEqual({ machine: m, started: false });
+    expect(requestRigClip(m, 'fidget_1', env).started).toBe(true);
+    expect(requestRigClip(m, 'fidget_1', { ...env, fidgets: [] })).toEqual({ machine: m, started: false });
+  });
   it('SKA-R8 the Rare double celebrate under reveal: the second call restarts the clip', () => {
     const first = requestSnakeRig(createSnakeRigState(), 'celebrate', 'reveal');
     const mid = stepSnakeRig(first, cfg.celebrateMs / 2, cfg).state;
