@@ -1,6 +1,6 @@
 # STATUS - project memory
 
-**Updated:** 2026-12-13 **Milestone:** v0.4 authored biomes + lab rigs + marble machine + audio + i18n. **Current version branch:** `version/v0.4` (main checkout). **Older:** `version/v0.3.1`, `version/v0.3`, `version/v0.2`.
+**Updated:** 2026-12-14 **Milestone:** v0.4 authored biomes + lab rigs + marble machine + audio + i18n. **Current version branch:** `version/v0.4` (main checkout). **Older:** `version/v0.3.1`, `version/v0.3`, `version/v0.2`.
 
 **Project completion handoff:** When the owner declares the project done, open [POST-PROJECT-IMPROVEMENTS.md](POST-PROJECT-IMPROVEMENTS.md) and surface its pending items in the handoff.
 **Card-by-card log of the 2026-12-13 batch:** `.git/ledger-overnight-2026-12-13.md` (git common dir, not committed).
@@ -16,7 +16,7 @@
 - [ ] **Owner device checks (Redmi 12):** Marble reveal frame-time trace (egg idle, Rare BOOM, final idle; fallback = opaque dim instead of the backdrop blur while the rig is live); marble sim 6x-throttle rule on board v2 (MM-R47); Pause fade 600 ms; first-launch language + in-run hint; quit pays 0 marbles; Results B; lab rigs slice 1 pickups, biomes 4-6 drafts, pup / capy rigs, rock / fence clips.
 - [ ] **Lab rigs slice 2** (`feat/lab-rigs-tiles`, worktree `.claude/worktrees/s2`, `2ecda78`, not merged): on hold by the owner; needs the Redmi 12 device gate.
 - [ ] **Sound effects still pending generation / audition:** purchase success, insufficient coins, collision and the other cues listed in `docs/sound/sound-effects/README.md` (they keep their Web Audio synth tones until then).
-- [ ] **Skins:** SKA S1 done on `feat/ska-s1-skin-data` (data-driven list, tiers, epic price key), waiting for review / visual check / merge; next S2 (state machine, fallbacks, rig loader). Spec `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md`, plan `docs/superpowers/plans/2026-12-13-ska-s1-skin-data.md`.
+- [ ] **Skins:** SKA S2 done on `feat/ska-s2-rig-state` (rig machine, fallbacks, on-demand loader; S1 merged), waiting for review / visual check / Redmi memory gate; next S3 (themed FX + batch 1 + capy `fidget_1`). Spec `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md`, plan `docs/superpowers/plans/2026-12-14-ska-s2-rig-state.md`.
 
 ## Next (ordered, max 5)
 1. Owner device pass (above), then decide slice 2.
@@ -35,6 +35,7 @@
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-14 (SKA S2 worker): rig state machine (priority, sticky dead, contexts, menu fidgets), Reduce Motion x WebGL matrix, shared LRU rig loader (equipped + 2, GL copies freed), Characters debounce, Marble commit load; tests + typecheck green; headless memory gate 3 pages (Phaser and Rigby2D); visual before/after left to the lead.
 - 2026-12-13 (SKA S1 worker): skins.list profiles + tier rules in `parseBalance`, meta/art/rig registry read the list, marble never awards Epic; tests + typecheck green; visual before/after check left to the lead.
 - 2026-12-13 (later): skin animation tiers designed (owner: Common keeps all 6 clips, simple motion); 2 critique rounds with Sonnet + agy (both accept with changes); spec + DECISIONS + docs map on `docs/skin-anim-tiers`, not merged yet.
 - 2026-12-13 (lead batch, paused once and resumed): Marble S4c QA, S5, reveal v2; audio v1; i18n 10 languages; Results B; skins research + approvals; all with worker implementation, Sonnet / Opus reviews, agy QA and independent visual gates; pending workspace docs and assets committed; everything merged into `version/v0.4`.
