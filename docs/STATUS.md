@@ -35,6 +35,7 @@
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-17 (lead, docs only): reviewed the Claude setup; owner aligned branching (`version/vX.Y` only), Superpowers (local fork), subagent depth 2; CONTRIBUTING, project settings, DECISIONS and docs map updated.
 - 2026-12-14 (SKA S2 worker): rig state machine (priority, sticky dead, contexts, menu fidgets), Reduce Motion x WebGL matrix, shared LRU rig loader (equipped + 2, GL copies freed), Characters debounce, Marble commit load; tests + typecheck green; headless memory gate 3 pages (Phaser and Rigby2D); visual before/after left to the lead.
 - 2026-12-13 (SKA S1 worker): skins.list profiles + tier rules in `parseBalance`, meta/art/rig registry read the list, marble never awards Epic; tests + typecheck green; visual before/after check left to the lead.
 - 2026-12-13 (later): skin animation tiers designed (owner: Common keeps all 6 clips, simple motion); 2 critique rounds with Sonnet + agy (both accept with changes); spec + DECISIONS + docs map on `docs/skin-anim-tiers`, not merged yet.
