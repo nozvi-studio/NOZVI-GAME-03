@@ -1,5 +1,5 @@
 # Docs map (read this instead of scanning docs/)
-Updated: 2026-12-17
+Updated: 2026-12-19
 
 ## 1. Document index
 Only files listed here exist. Status: Draft / Approved / Deprecated.
@@ -66,6 +66,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | P3C-CAPY | `docs/superpowers/specs/2026-11-06-capy-character-design.md`, plan `docs/superpowers/plans/2026-11-06-capy-character.md` | P3c layered SVG capy character (depends on ART-001) | Approved (history) |
 | MOTION | `docs/superpowers/specs/2026-11-10-motion-0-foundation-design.md`, `-motion-1-widget-feedback-design.md`, `-motion-2-menu-flow-design.md`, `-motion-3-run-event-feedback-design.md`, `-motion-4-telegraph-hud-feedback-design.md`; matching plans `docs/superpowers/plans/2026-11-10-motion-0-foundation.md` .. `-motion-4-telegraph-hud-feedback.md` | MOT-0..MOT-4 visual feedback system: foundation, widget feedback, menu flow, run events, telegraph + HUD feedback | Draft |
 | ART-DIRECTION | `docs/design/mango_snake_art_direction_style_tokens.md` | Art direction, visual concept and style tokens | Draft |
+| BG-STYLE | `docs/design/background-style-guide.md` | Background / loading-screen style guide extracted from the shipped Aqua Marsh look: composition, six-biome backdrop palette, wordmark, loading bar, motion, production checklist and image prompt (hexes copied from mystic.css / uiTokens.ts, which stay authoritative) | Draft |
 | SKINS-RESEARCH | `docs/design/skins-research.md` | Research: benchmark skin collections, 14 skin concepts (palettes, rarity, cost), 3 release batches, first Epics, engineering prerequisites, owner questions | Research (not approved) |
 | ART-001 | `docs/specs/art/ART-001-character-coordinate-system.md` | Character anchors, look rules, action list, asset folders and production routes (capy reference) | Draft |
 | ART-002 | `docs/specs/art/ART-002-capy-master-still.md` | Capy master still brief: spec files, Codex steps, acceptance checklist, motion test | Draft |

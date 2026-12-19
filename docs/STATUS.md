@@ -35,6 +35,7 @@
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-19 (lead, docs only): extracted the background / loading-screen style guide `docs/design/background-style-guide.md` (Aqua Marsh recipe, six-biome palette, wordmark, loading bar, prompt); open owner question: art-direction biome names vs in-game names. GitNexus index missing (`.gitnexus/` absent) - rebuild before the next code task.
 - 2026-12-19 (lead): Nozvi studio intro ported from NOZVI-GAME-01 (`feat/studio-intro`): new entry `src/boot.ts`, 8 s intro then the game; tests + typecheck green, frames checked at 390x844 and 360x640; owner accepted it the same day and asked to push `version/v0.4`.
 - 2026-12-17 (lead, docs only): reviewed the Claude setup; owner aligned branching (`version/vX.Y` only), Superpowers (local fork), subagent depth 2; CONTRIBUTING, project settings, DECISIONS and docs map updated.
 - 2026-12-14 (SKA S2 worker): rig state machine (priority, sticky dead, contexts, menu fidgets), Reduce Motion x WebGL matrix, shared LRU rig loader (equipped + 2, GL copies freed), Characters debounce, Marble commit load; tests + typecheck green; headless memory gate 3 pages (Phaser and Rigby2D); visual before/after left to the lead.

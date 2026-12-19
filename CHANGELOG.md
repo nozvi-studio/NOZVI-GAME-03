@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(design): background and loading-screen style guide (`docs/design/background-style-guide.md`) extracted from the Aqua Marsh look and the six-biome tokens.
 - docs(status): owner accepted the Nozvi studio intro (2026-12-19).
 - feat(boot): Nozvi studio intro ported from NOZVI-GAME-01 - new entry `src/boot.ts` shows the HTML/CSS logo intro (8 s, 650 ms with Reduce Motion, tap skips), freezes the orbit, then imports the game and fades out once Phaser boots; icon-only retry if the game fails to load; dev deep links `?level=N` / `?skipSplash=1` skip it. Outfit font (OFL) bundled with the intro.
 - docs(agents): align the agent setup - CONTRIBUTING.md follows `version/vX.Y` <- task branches (no -dev/-fit/-refactor), the project settings stop enabling the GitHub Superpowers plugin (the local fork is used), DECISIONS records the subagent depth limit (2), docs map dated 2026-12-17 with the missing specs and plans indexed.
