@@ -12,20 +12,20 @@
 - **Results screen B** RES-B-R1..R9 (one score card with LEVEL / MARBLES / NEXT, PLAY AGAIN, Machine + Home, toast).
 - **Docs:** skins research (14 concepts approved; Epic = own tail tip + patterned body), contribution guide, post-project notes, audio library, ART-004 pup brief, design assets. The 18 MB lossless menu WAV stays local (.gitignore).
 
-## Now
-- [ ] **Loading screen v2 (LOAD-R1..R10) + desktop portrait column (FRAME-R1..R4) merged into `version/v0.5`** (owner checked it in the browser 2026-12-19): owner device check on Redmi 12 (rig + bar frame time, 2.5 s minimum show `ui.loading.minShowMs`). Open owner question: game-wide rename to "Mango & Snake" (Home still "MANGO SNAKE"). Deferred minors: half-loaded mango rig counts as loaded (same as RIG-BOARD-R8); `frameWidth` uses `innerHeight` vs `100dvh`.
-- [ ] **Results v0.5 (RES-V5) merged into `version/v0.5`:** owner device check on Redmi 12 (gold rays + bar fill frame time). Next v0.5 item: "+marble" flight from MANGOES to the star (parked in GDD).
-- [ ] **Owner device checks (Redmi 12):** Marble reveal frame-time trace (egg idle, Rare BOOM, final idle; fallback = opaque dim instead of the backdrop blur while the rig is live); marble sim 6x-throttle rule on board v2 (MM-R47); Pause fade 600 ms; first-launch language + in-run hint; quit pays 0 marbles; Results B; lab rigs slice 1 pickups, biomes 4-6 drafts, pup / capy rigs, rock / fence clips.
-- [ ] **Lab rigs slice 2** (`feat/lab-rigs-tiles`, worktree `.claude/worktrees/s2`, `2ecda78`, not merged): on hold by the owner; needs the Redmi 12 device gate.
-- [ ] **Sound effects still pending generation / audition:** purchase success, insufficient coins, collision and the other cues listed in `docs/sound/sound-effects/README.md` (they keep their Web Audio synth tones until then).
-- [ ] **Skins:** SKA S1 + S2 merged into `version/v0.4` (`87a0027`); Redmi memory gate still pending; next S3 (themed FX + batch 1 + capy `fidget_1`). Spec `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md`, plan `docs/superpowers/plans/2026-12-14-ska-s2-rig-state.md`.
+## Now (v0.5 scope, owner rulings 2026-12-19 in DECISIONS)
+- [ ] **Redmi 12 device pass over USB debug (owner plugs the phone in):** loading v2 (rig + bar frame time, 2.5 s minimum), Results v0.5 (gold rays + bar fill), Marble reveal frame-time trace, marble sim 6x rule on board v2 (MM-R47), Pause fade 600 ms, first-launch language + in-run hint, quit pays 0 marbles, lab rigs slice 1 pickups, biomes 4-6 drafts, pup / capy rigs, rock / fence clips, SKA S2 memory gate; plus the perf baseline for graphics re-tessellation.
+- [ ] **Game-wide rename to "Mango & Snake"** (owner approved): Home logo, page `<title>`, all locales.
+- [ ] **Results "+marble" flight** from the MANGOES tile to the top-bar Marble star (owner approved; needs a spec).
+- [ ] **SKA S3:** themed Rare FX + skin batch 1 + capy `fidget_1`. Spec `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md`.
+- [ ] **Sound effects pending generation / audition:** purchase success, insufficient coins, collision and the rest of `docs/sound/sound-effects/README.md`.
+- Loading v2 deferred minors: half-loaded mango rig counts as loaded (same as RIG-BOARD-R8); `frameWidth` uses `innerHeight` vs `100dvh`.
+- **Lab rigs slice 2 stopped for good** (owner): `feat/lab-rigs-tiles` / worktree `.claude/worktrees/s2` not merged; delete only with owner OK.
 
 ## Next (ordered, max 5)
-1. Owner device pass (above), then decide slice 2.
-2. Skins prerequisites + batch 1.
-3. S4 dynamic families at fixed positions (spike, coconut, gate, bomb, maze, shrink); S6 rig pose cache (biome 6 has 32 rigs).
-4. Graphics re-tessellation perf (snake jelly body, mango, HUD tiles ~37% CPU on Redmi 12).
-5. P2 exit playtest verdict + overnight full fuzz -> merge older version branches into `dev`; v0.4 -> `dev` at the phase exit (Redmi 12 gate).
+1. Redmi 12 pass, then graphics re-tessellation perf (snake jelly body, mango, HUD tiles ~37% CPU) from the measurements.
+2. Rename, "+marble" flight, SKA S3, SFX (order to agree with the owner).
+3. Owner said blueprint S4 (dynamic families) part 1 is done, but no S4 commit is in git: confirm where it lives; S6 rig pose cache still open.
+4. P2 exit playtest verdict + overnight full fuzz.
 
 ## Working rules learned (also in Claude memory)
 - Never start dev servers on port 5173 (owner uses it); one heavy worker at a time on this 7.7 GB machine (never agy + Codex together); workers never run `gitnexus analyze`; check Codex-written non-ASCII docs for mojibake; every visual deliverable passes an independent design-literate visual review on real frames served over http before the owner sees it.
@@ -37,6 +37,7 @@
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-19 (lead, docs only): checked out `version/v0.5`, refreshed GitNexus; recorded owner rulings (rename, slice 2 stopped, v0.5 scope, perf after measurement).
 - 2026-12-19 (lead): loading screen v2 (owner mockup: background, Sniglet "Mango & Snake" logo image, gold bar led by the mango rig) as a two-stage Boot load; intro kept in the portrait column on desktop; first frame `#083D42` (D4-P3-R3 amended); minimum 2.5 s show added after the owner tried it; merged into `version/v0.5` and pushed. Owner skipped the GitNexus rebuild for this task.
 - 2026-12-19 (lead): owner declared v0.4 done; `version/v0.4` merged into `dev` (`85d9006`) and pushed; `version/v0.5` pushed. This repo now pushes as the Nozvi account (remote URL carries the user name).
 - 2026-12-19 (lead): opened `version/v0.5`; Results "B revised" (owner-approved mockup `results-v05.html`, star with a dot) implemented with tests, CSS, 10-language strings; real-game frames checked at 360x640/780 in vi + de. GitNexus still not installed (needs owner OK for `npx gitnexus`).
