@@ -14,7 +14,7 @@
     s.tiles.forEach((t) => { if (t.family === 'ice') t.cells.forEach((c) => { if (c.on) add(c); }); });
     const f = s.families; f.spike.forEach((x) => (x.cells ?? []).forEach(add)); f.bomb.forEach((x) => x.cell && add(x.cell));
     [...f.coconut, ...f.npc].forEach((m) => m.cell && add(m.cell));
-    if (s.mango) add(s.mango);
+    if (s.mango && !window.__botEat) add(s.mango); // window.__botEat = true: go for the mango instead of avoiding it
     return b;
   };
   const area = (s, b, sx, sy) => {
@@ -34,7 +34,8 @@
     for (const [dx, dy] of [[s.dir.x, s.dir.y], [s.dir.y, s.dir.x], [-s.dir.y, -s.dir.x]]) {
       const nx = h.x + dx, ny = h.y + dy;
       if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || b.has(key(nx, ny))) continue;
-      const a = area(s, b, nx, ny) + (dx === s.dir.x && dy === s.dir.y ? 0.5 : 0);
+      let a = area(s, b, nx, ny) + (dx === s.dir.x && dy === s.dir.y ? 0.5 : 0);
+      if (window.__botEat && s.mango && a > s.snake.length + 4) a = 1000 - Math.abs(nx - s.mango.x) - Math.abs(ny - s.mango.y);
       if (a > bestA) { bestA = a; best = [dx, dy]; }
     }
     if (best && (best[0] !== s.dir.x || best[1] !== s.dir.y)) game.turn(best[0], best[1]);

@@ -5,6 +5,16 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1.
 
+## 2026-12-19 — Redmi 12 device pass 2, `version/v0.5` (lead, adb + CDP)
+- Same setup as pass 1. All findings and fix ideas are collected in [TECH-ISSUES.md](TECH-ISSUES.md).
+- **MM-R47 on the device** (dev server on 5182, `simulateShot` timed in the page): table path warm p50 5.3 / p95 9.1 / p99 13.9 / max 23.4 ms (n = 200); cold first call 111.8 ms; no-table search p95 80.3 / max 141.6 ms (n = 40). **Pass** (warm p95 ≤ 50, max ≤ 100); the cold call is just over 100 ms.
+- **First-launch language:** storage cleared, `Accept-Language: de-DE,de` → save `language: "de"`, loading label "Lädt…". **Pass.** Save restored afterwards.
+- **Quit pays 0 (MEC-009-R2):** bot ate 12 mangoes (L3 → L5), Pause > Quit run → Results, marbles 47 → 47. **Pass.**
+- **Pause overlay:** 23-24 fps (p50 44.5 ms) while paused: the board keeps rendering under the blur. Music fade not measured (ear check).
+- **SKA S2 memory (Characters, 15 skin switches):** renderer PSS 409 → 423 MB; Chrome GPU process GL 1274 → 1339 MB, 1332 MB after 8 s. The GPU process already held 1.27 GB and grew to 1.41 GB after one more reload, while the tab's own Phaser textures sum to ~41 MB (renderer GPU usage in traces 98-179 MB): needs a clean measurement with Chrome restarted. JS heap ~149 MB (coarse).
+- **Cold PUSH trace:** two 145 ms frames, no 0.65-0.9 s freeze this time; GPU main thread busy ~60 % of the window (DOM raster + WebGL).
+- **Download:** 8.5 MB decoded before Home (96 requests); production build 18.7 MB without source maps.
+
 ## 2026-12-19 — Redmi 12 device pass, `version/v0.5` (lead, adb + CDP)
 - Method: production build (`npx vite build --sourcemap`) served by `vite preview` over `adb reverse`; Chrome 159 on the Redmi 12 (Android, 90 Hz panel, Mali-G52 MC2, canvas 540x1102, battery 35 °C, battery saver off); drivers committed as `tools/qa/device.mjs` (frames from `requestAnimationFrame`, CPU profiles, traces), `tools/qa/deviceBot.js` (in-page flood-fill bot that avoids food), `tools/qa/profileMap.mjs` (profile -> source files via source maps). One bot run per level, 10-20 s windows.
 - **Boot:** intro to Home 14.2 s from a cold reload (8 s intro + import + loading). Importing the 2 MB game chunk blocks the main thread 669 + 181 ms (intro is frozen on purpose, OK). **Loading screen v2: the first ~1.1 s runs at ~9 fps (frames 89-122 ms) while stage 2 decodes, then smooth**; ~4 s on screen. Home entry: frames of 100-178 ms as MetaBg starts. Home idle 90 fps (p95 11.2 ms).
