@@ -19,7 +19,7 @@
 - [x] **Fonts + menu safe margins (FONT-R1, SAFE-R1, SAFE-R4)** merged 2026-12-19; the in-run part (SAFE-R2/R3) was reverted the same day at the owner's request (the run felt cramped).
 - [ ] **Game-wide rename to "Mango & Snake"** (owner approved): Home logo, page `<title>`, all locales.
 - [ ] **Results "+marble" flight** from the MANGOES tile to the top-bar Marble star (owner approved; needs a spec).
-- [ ] **SKA S3:** themed Rare FX + skin batch 1 + capy `fidget_1`. Spec `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md`.
+- [ ] **SKA port wave 1 (replaces SKA S3):** 10 lab skins + capy `fidget_1`, spec `docs/superpowers/specs/2026-12-20-ska-port-wave1-design.md` written, owner to review the file; next: implementation plan. Wave 2 = koi, sprite, dragon + Epic pipeline (later spec).
 - [ ] **Sound effects pending generation / audition:** purchase success, insufficient coins, collision and the rest of `docs/sound/sound-effects/README.md`.
 - Loading v2 deferred minors: half-loaded mango rig counts as loaded (same as RIG-BOARD-R8); `frameWidth` uses `innerHeight` vs `100dvh`.
 - **Lab rigs slice 2 stopped for good** (owner): `feat/lab-rigs-tiles` / worktree `.claude/worktrees/s2` not merged; delete only with owner OK.
@@ -40,6 +40,7 @@
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-20 (lead, docs only): owner asked to bring the lab skins over; brainstormed with the owner (two waves, fidget minimum rule, capy ships now, rig-render fallback); SKA-W1 spec + SKA amendment + DECISIONS on `docs/ska-port-wave1`.
 - 2026-12-19 (lead): UI font fallback on MIUI fixed (Nunito weight-range faces, FONT-R1) and safe top / bottom margins for menus and the run (SAFE-R1..R4) after an owner-approved real-frame mockup; owner rule: owner-facing frames never in `?debug=1`.
 - 2026-12-19 (lead): Redmi 12 device pass 2 + `docs/TECH-ISSUES.md` backlog for fix planning (owner request).
 - 2026-12-19 (lead): Redmi 12 device pass 1 over USB (PLAYTEST entry); device QA drivers committed in `tools/qa/`; removed `docs/design/image.png` (owner).

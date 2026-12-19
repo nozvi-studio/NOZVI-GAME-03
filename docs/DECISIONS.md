@@ -956,3 +956,11 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **SAFE-R4:** Results PLAY AGAIN to Home row gap 10 -> 18 px (independent review). Secondary labels stay at weight 700+ (no 600 file added).
 - Marble machine: the larger bottom padding scales the cabinet down ~4 % on tall screens (accepted).
 - **Update 2026-12-19 (owner, after playing it): SAFE-R2/R3 reverted.** The in-run screen felt cramped with the top group moved down, so the run goes back to the old layout (0..28 px top offset, 12 px bottom pad, D-pad without the frame gap; HUD-SKILL-R8 / DPAD-R1 as before). `safeArea()` now only serves the menus (SAFE-R1); FONT-R1 and SAFE-R4 stay.
+
+## 2026-12-20 - SKA port wave 1 (owner)
+- **Context:** the lab (`rigby-animal-kit/animation-lab`) finished and the owner approved 13 skin rigs on 2026-12-19; the owner asked to bring them into the game. Spec: `docs/superpowers/specs/2026-12-20-ska-port-wave1-design.md` (SKA-W1).
+- **Two waves instead of S3/S4/S5:** wave 1 = 10 Common / Rare skins (duck, frog, panda, fox, pig, hamster, mangocat, axolotl, otter, envcat) + capy `fidget_1`; wave 2 = koi, sprite, dragon with the Epic pipeline. Reason: an Epic at 2000 coins without its tail, eat-pop and own sounds would look underwhelming; those assets are not ready.
+- **Fidget count is a tier minimum** (Common 0, Rare >= 1, Epic >= 2, max 3; new clip `fidget_3`). Reason: the owner approved 3 fidgets for axolotl (Rare) and dragon (Epic) in the lab. Rejected: drop the extra clips; per-skin exceptions in config.
+- **Static fallback heads of new skins are rig renders** (idle / eat / dead stills from the lab), not hand-built SVG layers. Reason: identical to the rig, no code drawing per animal. The five existing skins keep their SVG heads.
+- **Capy:** the lab rig with `fidget_1` ships in wave 1 and the owner reviews it in the game (revert to the old rig if rejected).
+- **envcat** ships in wave 1 without a seasonal window; **pumpkin** is dropped (lab, 2026-12-15).
