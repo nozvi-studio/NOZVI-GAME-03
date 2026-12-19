@@ -1,6 +1,6 @@
 # STATUS - project memory
 
-**Updated:** 2026-12-19 **Milestone:** v0.4 authored biomes + lab rigs + marble machine + audio + i18n. **Current version branch:** `version/v0.4` (main checkout). **Older:** `version/v0.3.1`, `version/v0.3`, `version/v0.2`.
+**Updated:** 2026-12-19 **Milestone:** v0.4 authored biomes + lab rigs + marble machine + audio + i18n. **Current version branch:** `version/v0.5` (main checkout; opened 2026-12-19 from v0.4). **Older:** `version/v0.4` (Redmi gate open), `version/v0.3.1`, `version/v0.3`, `version/v0.2`.
 
 **Project completion handoff:** When the owner declares the project done, open [POST-PROJECT-IMPROVEMENTS.md](POST-PROJECT-IMPROVEMENTS.md) and surface its pending items in the handoff.
 **Card-by-card log of the 2026-12-13 batch:** `.git/ledger-overnight-2026-12-13.md` (git common dir, not committed).
@@ -13,6 +13,7 @@
 - **Docs:** skins research (14 concepts approved; Epic = own tail tip + patterned body), contribution guide, post-project notes, audio library, ART-004 pup brief, design assets. The 18 MB lossless menu WAV stays local (.gitignore).
 
 ## Now
+- [ ] **Results v0.5 (RES-V5) merged into `version/v0.5`:** owner device check on Redmi 12 (gold rays + bar fill frame time). Next v0.5 item: "+marble" flight from MANGOES to the star (parked in GDD).
 - [ ] **Owner device checks (Redmi 12):** Marble reveal frame-time trace (egg idle, Rare BOOM, final idle; fallback = opaque dim instead of the backdrop blur while the rig is live); marble sim 6x-throttle rule on board v2 (MM-R47); Pause fade 600 ms; first-launch language + in-run hint; quit pays 0 marbles; Results B; lab rigs slice 1 pickups, biomes 4-6 drafts, pup / capy rigs, rock / fence clips.
 - [ ] **Lab rigs slice 2** (`feat/lab-rigs-tiles`, worktree `.claude/worktrees/s2`, `2ecda78`, not merged): on hold by the owner; needs the Redmi 12 device gate.
 - [ ] **Sound effects still pending generation / audition:** purchase success, insufficient coins, collision and the other cues listed in `docs/sound/sound-effects/README.md` (they keep their Web Audio synth tones until then).
@@ -35,6 +36,7 @@
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-19 (lead): opened `version/v0.5`; Results "B revised" (owner-approved mockup `results-v05.html`, star with a dot) implemented with tests, CSS, 10-language strings; real-game frames checked at 360x640/780 in vi + de. GitNexus still not installed (needs owner OK for `npx gitnexus`).
 - 2026-12-19 (lead, docs only): extracted the background / loading-screen style guide `docs/design/background-style-guide.md` (Aqua Marsh recipe, six-biome palette, wordmark, loading bar, prompt); open owner question: art-direction biome names vs in-game names. GitNexus index missing (`.gitnexus/` absent) - rebuild before the next code task.
 - 2026-12-19 (lead): Nozvi studio intro ported from NOZVI-GAME-01 (`feat/studio-intro`): new entry `src/boot.ts`, 8 s intro then the game; tests + typecheck green, frames checked at 390x844 and 360x640; owner accepted it the same day and asked to push `version/v0.4`.
 - 2026-12-17 (lead, docs only): reviewed the Claude setup; owner aligned branching (`version/vX.Y` only), Superpowers (local fork), subagent depth 2; CONTRIBUTING, project settings, DECISIONS and docs map updated.

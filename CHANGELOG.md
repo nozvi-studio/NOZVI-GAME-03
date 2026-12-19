@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(results): v0.5 Results "B revised" (RES-V5-R1..R10) - Marble machine star in the top bar with a dot (no count), visible GAME OVER / NEW BEST! / VICTORY! banner with gold rays, LEVEL and MANGOES tiles, checkpoint progress bar (next / unlocked / all clear), energy-only toast above PLAY AGAIN, Home | Skills row; MARBLES chip, NEXT chip and Machine button removed; 5 new strings in 10 languages.
 - docs(design): background and loading-screen style guide (`docs/design/background-style-guide.md`) extracted from the Aqua Marsh look and the six-biome tokens.
 - docs(status): owner accepted the Nozvi studio intro (2026-12-19).
 - feat(boot): Nozvi studio intro ported from NOZVI-GAME-01 - new entry `src/boot.ts` shows the HTML/CSS logo intro (8 s, 650 ms with Reduce Motion, tap skips), freezes the orbit, then imports the game and fades out once Phaser boots; icon-only retry if the game fails to load; dev deep links `?level=N` / `?skipSplash=1` skip it. Outfit font (OFL) bundled with the intro.
