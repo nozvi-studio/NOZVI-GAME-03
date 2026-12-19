@@ -385,4 +385,9 @@ export const id: Record<string, string> = {
   "results.nextLabel": "BERIKUTNYA",
   "results.machine": "Mesin",
   "results.toast.checkpoint": "Checkpoint terbuka: L{level}",
+  "results.mangoesLabel": "MANGGA",
+  "results.cpNext": "Checkpoint berikutnya",
+  "results.cpUnlocked": "Checkpoint terbuka! L{level}",
+  "results.allClear": "Semua {n} level selesai!",
+  "results.cpProgress": "L{level} / L{next}",
 };

@@ -298,6 +298,7 @@ Big phases; each phase gets **one spec set + one plan** (Superpowers `brainstorm
 - The current `prototype/mango-snake-hard.html` remains as a reference until P0 reaches parity, then it is frozen.
 
 ## Parking lot (ideas not in scope)
+- **Owner (2026-12-19):** Results "+marble" animation flying from the MANGOES tile to the top-bar Marble star (RES-V5).
 - Random director families, patrol NPCs (cat/chicken), mango-thief bird and rotten-mango rocks are parked while `director.enabled` is false (BP-R8); dynamic blueprint placement is S4.
 - **Owner wants (2026-11-07), after core gameplay + UI are done:** leaderboard and play streak (daily streak) as the reason to come back (§8). Not scheduled; needs brainstorming + a GDD change when picked up.
 - Wrap zones (MEC-005), teleport portals, one-way arrow tiles, rival AI snake competing for mangoes, fake mango with a learnable tell, banana peel, lawnmower sweep.

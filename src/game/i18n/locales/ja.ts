@@ -385,4 +385,9 @@ export const ja: Record<string, string> = {
   "results.nextLabel": "次",
   "results.machine": "マシン",
   "results.toast.checkpoint": "チェックポイント解放:Lv{level}",
+  "results.mangoesLabel": "マンゴー",
+  "results.cpNext": "次のチェックポイント",
+  "results.cpUnlocked": "チェックポイント解放!Lv{level}",
+  "results.allClear": "全{n}レベルクリア!",
+  "results.cpProgress": "Lv{level} / Lv{next}",
 };

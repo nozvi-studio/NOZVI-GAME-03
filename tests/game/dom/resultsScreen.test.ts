@@ -52,181 +52,214 @@ function mountResults(opts: { withRun?: boolean; unlockSkills?: boolean; earned?
   return { root, session, synth, playAgain, goHome, goLoadout, goMarble, clock, cleanup };
 }
 
-describe('D4-P4-R1 Results DOM screen', () => {
+
+const click = (b: Element | null): void => { b?.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
+const qa = (root: HTMLElement, id: string): HTMLElement | null => root.querySelector<HTMLElement>(`[data-qa="${id}"]`);
+
+describe('RES-V5 Results screen "B revised"', () => {
   afterEach(() => {
     setActiveSkin('snake');
     setCelebrationFx(null);
   });
 
-  it('RES-B-R2 R3 R4 renders sr-only title, card with score and 3 chips, Play Again and Home; hides Skills when none unlocked', () => {
-    const { root, playAgain, goHome, clock, cleanup } = mountResults();
-    expect(root.querySelector('[data-qa="results-title"]')?.textContent).toBeTruthy();
-    expect(root.querySelector('[data-qa="results-score"]')).not.toBeNull();
-    expect(root.querySelector('[data-qa="results-card"]')).not.toBeNull();
-    expect(root.querySelector('[data-qa="results-title"]')?.classList.contains('d4-sr-only')).toBe(true);
-    for (const qa of ['results-chip-level', 'results-marbles', 'results-chip-next']) {
-      expect(root.querySelector(`[data-qa="results-card"] [data-qa="${qa}"]`)).not.toBeNull();
-    }
-    for (const qa of ['results-stats', 'results-tip', 'results-energy', 'results-checkpoint', 'results-progress', 'results-stage']) {
-      expect(root.querySelector(`[data-qa="${qa}"]`)).toBeNull();
-    }
-    expect(root.querySelector('[data-qa="results-skills"]')).toBeNull();
+  it('RES-V5-R1 star sits in the top bar between Characters and Settings, opens the Marble machine once with tap feedback', () => {
+    const { root, goMarble, synth, cleanup } = mountResults();
+    try {
+      const star = qa(root, 'results-marble')!;
+      expect(star.parentElement).toBe(qa(root, 'results-nav'));
+      expect([...star.parentElement!.children].map(c => c.getAttribute('data-qa')))
+        .toEqual(['results-characters', 'results-marble', 'results-settings']);
+      click(star);
+      expect(goMarble).toHaveBeenCalledTimes(1);
+      expect(synth.play).toHaveBeenCalledWith('uiTap');
+    } finally { cleanup(); root.remove(); }
+  });
 
-    root.querySelector<HTMLButtonElement>('[data-qa="results-again"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  it('RES-V5-R1 star shows a dot and no number when marbles are owned', () => {
+    const { root, cleanup } = mountResults();
+    try {
+      const star = qa(root, 'results-marble')!;
+      expect(qa(root, 'results-marble-dot')).not.toBeNull();
+      expect(star.textContent!.trim()).toBe('');
+      expect(star.getAttribute('aria-label')).toBe('Marble machine, 112 marbles');
+    } finally { cleanup(); root.remove(); }
+  });
+
+  it('RES-V5-R1 no dot with zero marbles; star hidden when locked', () => {
+    const zero = mountResults({ over: { marblesTotal: 0 } });
+    try {
+      expect(qa(zero.root, 'results-marble')).not.toBeNull();
+      expect(qa(zero.root, 'results-marble-dot')).toBeNull();
+    } finally { zero.cleanup(); zero.root.remove(); }
+    const locked = mountResults({ unlocked: false });
+    try { expect(qa(locked.root, 'results-marble')).toBeNull(); }
+    finally { locked.cleanup(); locked.root.remove(); }
+  });
+
+  it('RES-V5-R2 title is visible: game over / new best / victory', () => {
+    const over = mountResults();
+    try {
+      const title = qa(over.root, 'results-title')!;
+      expect(title.textContent).toBe(t('results.d4.gameOver'));
+      expect(title.classList.contains('d4-sr-only')).toBe(false);
+    } finally { over.cleanup(); over.root.remove(); }
+    const best = mountResults({ reduced: true, over: { newBest: true, firstRun: false, score: 50, bestScore: 50 } });
+    try {
+      expect(qa(best.root, 'results-title')!.textContent).toBe(t('results.d4.newBest'));
+      expect(best.root.querySelector('.d4-results')!.classList.contains('is-gold')).toBe(true);
+    } finally { best.cleanup(); best.root.remove(); }
+    const win = mountResults({ over: { won: true, cause: 'clear' } });
+    try {
+      expect(qa(win.root, 'results-title')!.textContent).toBe(t('results.d4.victory'));
+      expect(win.root.querySelector('.d4-results')!.classList.contains('is-win')).toBe(true);
+      expect(qa(win.root, 'results-bubble')!.textContent).toBe(t('results.won'));
+    } finally { win.cleanup(); win.root.remove(); }
+  });
+
+  it('RES-V5-R3 card has score, best pill and two tiles LEVEL and MANGOES', () => {
+    const { root, cleanup } = mountResults({ over: { level: 7, eaten: 18 } });
+    try {
+      const card = qa(root, 'results-card')!;
+      expect(card.querySelector('[data-qa="results-score"]')).not.toBeNull();
+      expect(card.querySelector('[data-qa="results-best"]')).not.toBeNull();
+      expect(card.querySelector('[data-qa="results-tile-level"] b')!.textContent).toBe('7');
+      expect(card.querySelector('[data-qa="results-tile-mangoes"] b')!.textContent).toBe('18');
+      expect(card.querySelector('[data-qa="results-tile-mangoes"]')!.textContent).toContain(t('results.mangoesLabel'));
+      for (const id of ['results-marbles', 'results-chip-next', 'results-chip-level', 'results-tile-biome', 'results-stage']) {
+        expect(qa(root, id)).toBeNull();
+      }
+    } finally { cleanup(); root.remove(); }
+  });
+
+  it('RES-V5-R4 progress normal: next checkpoint and level / next', () => {
+    const { root, clock, cleanup } = mountResults({ milestone: { reach: 10, requiresClear: false }, over: { level: 7 } });
+    try {
+      const p = qa(root, 'results-progress')!;
+      expect(p.textContent).toContain(t('results.cpNext'));
+      expect(p.textContent).toContain('L7 / L10');
+      expect(p.classList.contains('is-unlocked')).toBe(false);
+      clock.advance(1);
+      expect(qa(root, 'results-progress-fill')!.style.width).toBe('70%');
+    } finally { cleanup(); root.remove(); }
+  });
+
+  it('RES-V5-R4 progress after a checkpoint unlock is highlighted', () => {
+    const { root, cleanup } = mountResults({ allRows: true, milestone: { reach: 15, requiresClear: false } });
+    try {
+      const p = qa(root, 'results-progress')!;
+      expect(p.classList.contains('is-unlocked')).toBe(true);
+      expect(p.textContent).toContain(t('results.cpUnlocked', { level: 5 }));
+      expect(p.textContent).toContain('L15');
+    } finally { cleanup(); root.remove(); }
+  });
+
+  it('RES-V5-R4 victory shows all clear full bar even with no next milestone', () => {
+    const { root, clock, cleanup } = mountResults({ over: { won: true, cause: 'clear' }, milestone: null });
+    try {
+      const p = qa(root, 'results-progress')!;
+      expect(p.classList.contains('is-win')).toBe(true);
+      expect(p.textContent).toContain(t('results.allClear', { n: 30 }));
+      expect(p.textContent).toContain('30 / 30');
+      clock.advance(1);
+      expect(qa(root, 'results-progress-fill')!.style.width).toBe('100%');
+    } finally { cleanup(); root.remove(); }
+  });
+
+  it('RES-V5-R4 no next milestone and not a win hides the block', () => {
+    const { root, cleanup } = mountResults({ milestone: null });
+    try { expect(qa(root, 'results-progress')).toBeNull(); }
+    finally { cleanup(); root.remove(); }
+  });
+
+  it('RES-V5-R4 Reduce Motion shows the bar filled at once', () => {
+    const { root, cleanup } = mountResults({ reduced: true, milestone: { reach: 10, requiresClear: false }, over: { level: 7 } });
+    try { expect(qa(root, 'results-progress-fill')!.style.width).toBe('70%'); }
+    finally { cleanup(); root.remove(); }
+  });
+
+  it('RES-V5-R6 toast holds energy only and sits above PLAY AGAIN', () => {
+    const { root, clock, cleanup } = mountResults({ allRows: true });
+    try {
+      const toast = qa(root, 'results-toast')!;
+      expect(toast.textContent).toBe(''); // filled after insertion so the live region announces it
+      expect(toast.nextElementSibling).toBe(qa(root, 'results-again'));
+      clock.advance(1);
+      expect(toast.textContent).toBe(t('results.carryValue', { n: 18 }));
+      clock.advance(loadBalance().ui.results.toastMs + 50);
+      // keeps its space (fades out) so the card above does not jump
+      expect(qa(root, 'results-toast')).toBe(toast);
+      expect(toast.classList.contains('is-done')).toBe(true);
+      expect(toast.getAttribute('aria-hidden')).toBe('true');
+    } finally { cleanup(); root.remove(); }
+  });
+
+  it('RES-V5-R4 bar forces a layout at 0% before filling so the CSS transition runs', () => {
+    const reads: string[] = [];
+    const spy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      if (this.dataset.qa === 'results-progress-fill') reads.push(this.style.width);
+      return 0;
+    });
+    const { root, clock, cleanup } = mountResults({ milestone: { reach: 10, requiresClear: false }, over: { level: 7 } });
+    try {
+      clock.advance(1);
+      expect(reads).toContain('0%');
+      expect(qa(root, 'results-progress-fill')!.style.width).toBe('70%');
+    } finally { spy.mockRestore(); cleanup(); root.remove(); }
+  });
+
+  it('RES-V5-R4 a milestone that needs a clear says so instead of L / L', () => {
+    const { root, cleanup } = mountResults({ milestone: { reach: 30, requiresClear: true }, over: { level: 25 } });
+    try {
+      const p = qa(root, 'results-progress')!;
+      expect(p.textContent).toContain(t('results.nextCpClear', { level: 30 }));
+      expect(p.textContent).not.toContain('L25 / L30');
+    } finally { cleanup(); root.remove(); }
+  });
+
+  it('RES-V5-R6 no toast without carried energy; reduced motion drops the slide', () => {
+    const plain = mountResults({ over: { newCheckpoints: [5] } });
+    try { expect(qa(plain.root, 'results-toast')).toBeNull(); }
+    finally { plain.cleanup(); plain.root.remove(); }
+    const red = mountResults({ allRows: true, reduced: true });
+    try { expect(qa(red.root, 'results-toast')!.classList.contains('is-slide')).toBe(false); }
+    finally { red.cleanup(); red.root.remove(); }
+  });
+
+  it('RES-V5-R7 footer: PLAY AGAIN then Home | Skills row; Home alone when no skill', () => {
+    const withSkill = mountResults({ unlockSkills: true });
+    try {
+      const row = qa(withSkill.root, 'results-sub-actions')!;
+      expect(qa(withSkill.root, 'results-again')!.nextElementSibling).toBe(row);
+      expect([...row.children].map(c => c.getAttribute('data-qa'))).toEqual(['results-home', 'results-skills']);
+      expect(qa(withSkill.root, 'results-skills')!.textContent).toContain(t('results.skills'));
+      click(qa(withSkill.root, 'results-skills'));
+      expect(withSkill.goLoadout).toHaveBeenCalledTimes(1);
+    } finally { withSkill.cleanup(); withSkill.root.remove(); }
+    const noSkill = mountResults();
+    try {
+      expect([...qa(noSkill.root, 'results-sub-actions')!.children].map(c => c.getAttribute('data-qa'))).toEqual(['results-home']);
+    } finally { noSkill.cleanup(); noSkill.root.remove(); }
+  });
+
+  it('RES-V5-R7 Play again and Home navigate; cleanup leaves no pending timers', () => {
+    const { root, playAgain, goHome, clock, cleanup } = mountResults({ allRows: true, over: { newBest: true, firstRun: false, score: 50, bestScore: 50 } });
+    click(qa(root, 'results-again'));
     expect(playAgain).toHaveBeenCalledTimes(1);
-    root.querySelector<HTMLButtonElement>('[data-qa="results-home"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    click(qa(root, 'results-home'));
     expect(goHome).toHaveBeenCalledTimes(1);
-
     cleanup();
     expect(clock.pending()).toBe(0);
     root.remove();
   });
 
-  it('RES-B-R4 P4 shows Skills button when at least one skill is unlocked and navigates to Loadout', () => {
-    const { root, goLoadout, cleanup } = mountResults({ unlockSkills: true });
-    const skillsBtn = root.querySelector<HTMLButtonElement>('[data-qa="results-skills"]');
-    expect(skillsBtn).not.toBeNull();
-    skillsBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    expect(goLoadout).toHaveBeenCalledTimes(1);
-    cleanup();
-    root.remove();
+  it('RES-V5-R3 new-best path: gold Best pill and the confetti layer lands inside the card', () => {
+    const bursts: HTMLElement[] = [];
+    setCelebrationFx({ burst: c => { bursts.push(c); return () => {}; } });
+    const { root, cleanup } = mountResults({ reduced: true, over: { newBest: true, firstRun: false, score: 50, bestScore: 50 } });
+    try {
+      expect(qa(root, 'results-best')!.classList.contains('is-gold')).toBe(true);
+      expect(bursts).toHaveLength(1);
+      expect(bursts[0]!.getAttribute('data-qa')).toBe('results-card');
+    } finally { cleanup(); root.remove(); }
   });
-});
-
-
-it('RES-B-R2 MEC-009-R7 zero payout shows a dimmed +0 chip', () => {
-  const { root, cleanup } = mountResults({ earned: 0 });
-  try {
-    const chip = root.querySelector<HTMLElement>('[data-qa="results-marbles"]')!;
-    expect(chip.classList.contains('is-dim')).toBe(true);
-    expect(chip.querySelector('.d4-results-chip-val')?.textContent).toBe('+0');
-  } finally { cleanup(); root.remove(); }
-});
-
-it.each([600, 1200])('RES-B-R2 MEC-009-R7 counts the MARBLES chip with the injected clock over %i ms', payoutMs => {
-  const { root, clock, cleanup } = mountResults({ earned: 35, allRows: true, payoutMs });
-  try {
-    const chip = root.querySelector<HTMLElement>('[data-qa="results-marbles"]')!;
-    const val = chip.querySelector<HTMLElement>('.d4-results-chip-val')!;
-    expect(chip.classList.contains('is-dim')).toBe(false);
-    expect(val.textContent).toBe('+0');
-    clock.advance(payoutMs / 4);
-    const count = Number(val.textContent!.match(/\d+/)![0]);
-    expect(count).toBeGreaterThan(0);
-    expect(count).toBeLessThan(35);
-    clock.advance(payoutMs * 3 / 4);
-    expect(val.textContent).toBe('+35');
-    clock.advance(1000);
-    expect(val.textContent).toBe('+35');
-  } finally { cleanup(); root.remove(); }
-  expect(clock.pending()).toBe(0);
-});
-
-it('RES-B-R2 R8 reduced motion shows the final payout at once and the first run has no tip', () => {
-  const { root, cleanup } = mountResults({ earned: 12, reduced: true });
-  try {
-    expect(root.querySelector('[data-qa="results-marbles"] .d4-results-chip-val')?.textContent).toBe('+12');
-    expect(root.querySelector('[data-qa="results-tip"]')).toBeNull();
-  } finally { cleanup(); root.remove(); }
-});
-
-it('RES-B-R2 NEXT chip shows the next checkpoint level or a dash', () => {
-  const { root, cleanup } = mountResults();
-  try { expect(root.querySelector('[data-qa="results-chip-next"] .d4-results-chip-val')?.textContent).toMatch(/^(Clear )?L\d+$|^-$/); }
-  finally { cleanup(); root.remove(); }
-});
-
-it('RES-B-R6 checkpoint and energy show as one toast in the top bar that goes away on the clock', () => {
-  const { root, clock, cleanup } = mountResults({ allRows: true });
-  try {
-    const toast = root.querySelector<HTMLElement>('[data-qa="results-toast"]')!;
-    expect(toast).not.toBeNull();
-    expect(toast.textContent).toBe(''); // RES-B-R6 inserted empty so the live region announces the fill
-    expect(toast.closest('.d4-results-nav')).not.toBeNull();
-    expect(toast.closest('[data-qa="results-card"]')).toBeNull();
-    clock.advance(1);
-    expect(toast.textContent).toContain('Checkpoint unlocked: L5');
-    clock.advance(loadBalance().ui.results.toastMs + 50);
-    expect(root.querySelector('[data-qa="results-toast"]')).toBeNull();
-  } finally { cleanup(); root.remove(); }
-});
-
-it('RES-B-R6 no toast when nothing was saved; reduced motion drops the slide', () => {
-  const plain = mountResults();
-  try { expect(plain.root.querySelector('[data-qa="results-toast"]')).toBeNull(); }
-  finally { plain.cleanup(); plain.root.remove(); }
-  const red = mountResults({ allRows: true, reduced: true });
-  try { expect(red.root.querySelector('[data-qa="results-toast"]')!.classList.contains('is-slide')).toBe(false); }
-  finally { red.cleanup(); red.root.remove(); }
-});
-
-it('MEC-009-R8 one marble reads singular in the Machine button aria label', () => {
-  const { root, cleanup } = mountResults({ earned: 1, reduced: true });
-  try {
-    expect(root.querySelector('[data-qa="results-marbles"] .d4-results-chip-val')?.textContent).toBe('+1');
-    expect(root.querySelector('[data-qa="results-marble"]')?.getAttribute('aria-label')).toBe('Marble machine, 112 marbles');
-  } finally { cleanup(); root.remove(); }
-});
-
-it('MEC-009-R7 closing during count-up cancels pending frames', () => {
-  const { root, clock, cleanup } = mountResults({ earned: 35 });
-  const chip = root.querySelector('[data-qa="results-marbles"]')!;
-  clock.advance(100);
-  cleanup();
-  expect(clock.pending()).toBe(0);
-  const text = chip.textContent;
-  clock.advance(1000);
-  expect(chip.textContent).toBe(text);
-  root.remove();
-});
-
-it('RES-B-R4 MEC-009-R8 unlocked Machine button in the secondary row shows the total and navigates once with tap feedback', () => {
-  const { root, goMarble, synth, cleanup } = mountResults();
-  try {
-    const button = root.querySelector<HTMLButtonElement>('[data-qa="results-marble"]')!;
-    expect(button).not.toBeNull();
-    expect(button.textContent).toBe('112Machine');
-    expect(button.parentElement).toBe(root.querySelector('[data-qa="results-home"]')!.parentElement);
-    expect(root.querySelector('[data-qa="results-again"]')!.nextElementSibling).toBe(button.parentElement);
-    button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    expect(goMarble).toHaveBeenCalledTimes(1);
-    expect(synth.play).toHaveBeenCalledWith('uiTap');
-  } finally { cleanup(); root.remove(); }
-});
-
-it('MEC-009-R8 locked Results hides the Marble button', () => {
-  const { root, cleanup } = mountResults({ unlocked: false });
-  try { expect(root.querySelector('[data-qa="results-marble"]')).toBeNull(); }
-  finally { cleanup(); root.remove(); }
-});
-
-it('RES-B-R7 a long NEXT value gets is-long so it wraps instead of clipping; short values do not', () => {
-  const long = mountResults({ milestone: { reach: 30, requiresClear: true } });
-  try {
-    const val = long.root.querySelector('[data-qa="results-chip-next"] .d4-results-chip-val')!;
-    expect(val.textContent).toBe('Clear L30');
-    expect(val.classList.contains('is-long')).toBe(true);
-  } finally { long.cleanup(); long.root.remove(); }
-  const short = mountResults({ milestone: { reach: 10, requiresClear: false } });
-  try { expect(short.root.querySelector('[data-qa="results-chip-next"] .d4-results-chip-val')!.classList.contains('is-long')).toBe(false); }
-  finally { short.cleanup(); short.root.remove(); }
-});
-
-it('RES-B-R1 win path: sr-only title is the victory text and the reason line is the win line', () => {
-  const { root, cleanup } = mountResults({ over: { won: true, cause: 'clear' } });
-  try {
-    expect(root.querySelector('[data-qa="results-title"]')?.textContent).toBe(t('results.d4.victory'));
-    expect(root.querySelector('[data-qa="results-bubble"]')?.textContent).toBe(t('results.won'));
-  } finally { cleanup(); root.remove(); }
-});
-
-it('RES-B-R2 new-best path: gold Best pill and the confetti layer lands inside the card', () => {
-  const bursts: HTMLElement[] = [];
-  setCelebrationFx({ burst: c => { bursts.push(c); return () => {}; } });
-  const { root, cleanup } = mountResults({ reduced: true, over: { newBest: true, firstRun: false, score: 50, bestScore: 50 } });
-  try {
-    expect(root.querySelector('[data-qa="results-best"]')!.classList.contains('is-gold')).toBe(true);
-    expect(bursts).toHaveLength(1);
-    expect(bursts[0]!.getAttribute('data-qa')).toBe('results-card');
-  } finally { cleanup(); root.remove(); }
 });

@@ -385,4 +385,9 @@ export const es: Record<string, string> = {
   "results.nextLabel": "SIGUIENTE",
   "results.machine": "Máquina",
   "results.toast.checkpoint": "Punto desbloqueado: N{level}",
+  "results.mangoesLabel": "MANGOS",
+  "results.cpNext": "Siguiente punto",
+  "results.cpUnlocked": "¡Punto desbloqueado! N{level}",
+  "results.allClear": "¡Los {n} niveles superados!",
+  "results.cpProgress": "N{level} / N{next}",
 };

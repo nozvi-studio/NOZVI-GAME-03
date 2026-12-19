@@ -385,4 +385,9 @@ export const ko: Record<string, string> = {
   "results.nextLabel": "다음",
   "results.machine": "머신",
   "results.toast.checkpoint": "체크포인트 열림: L{level}",
+  "results.mangoesLabel": "망고",
+  "results.cpNext": "다음 체크포인트",
+  "results.cpUnlocked": "체크포인트 열림! L{level}",
+  "results.allClear": "{n}레벨 모두 클리어!",
+  "results.cpProgress": "L{level} / L{next}",
 };

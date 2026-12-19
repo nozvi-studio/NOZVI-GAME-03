@@ -928,3 +928,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Why:** the intro paints at once with no Phaser download or parse in the way, and the long import happens on a still frame (orbit spin paused), the same pattern as GAME-01, so studio branding is shared across Nozvi games. `main.ts` only adds one `GAME_BOOTED_EVENT` dispatch in `postBoot`; the intro fades out on it (6 s fallback).
 - **Trade-off:** about 8 s more before the game on every launch (owner accepted; tap skips). Dev deep links `?level=N` / `?skipSplash=1` skip the intro so QA drivers keep their timings. The retry button is an icon only because i18n is not loaded yet. The stage scale is a JS-set `--boot-scale` number: `scale(min(100vw / 390, ...))` is a length, not a number, and invalidates the transform.
 
+
+## 2026-12-19 - Open v0.5 with the Results screen "B revised" (owner decision)
+- The owner opened `version/v0.5` (from `version/v0.4`) for the Results redesign: mockup direction B revised (`docs/design/mockups/d4/results-v05.html`), spec `docs/superpowers/specs/2026-12-19-results-v05-design.md` (RES-V5-R1..R10).
+- Marbles leave the Results body: no MARBLES chip, no Machine button; the Marble machine entry is the top-bar star, as on Home, with a dot instead of the count (owner). MEC-009-R7/R8 are superseded on Results; payout rules are unchanged.
+- v0.4 is not merged into `dev` yet (Redmi 12 gate still open); v0.5 work stacks on it.

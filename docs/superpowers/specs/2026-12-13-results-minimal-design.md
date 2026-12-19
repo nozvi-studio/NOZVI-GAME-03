@@ -1,6 +1,6 @@
 # Results screen B "One card" (RES-B-R1..R9)
 
-Status: Approved (owner 2026-12-13 picked direction B from `docs/design/mockups/d4/results-minimal.html`, after an independent visual review). Replaces the busy D4 Results layout (UI-D4-P4 Results rows). Rules stay inside the current DOM screen `src/game/dom/screens/resultsScreen.ts` and its view model `src/game/flow/resultsView.ts`.
+Status: **Superseded 2026-12-19 by RES-V5** (`2026-12-19-results-v05-design.md`; R3, R7, R8 carry over). Approved (owner 2026-12-13 picked direction B from `docs/design/mockups/d4/results-minimal.html`, after an independent visual review). Replaces the busy D4 Results layout (UI-D4-P4 Results rows). Rules stay inside the current DOM screen `src/game/dom/screens/resultsScreen.ts` and its view model `src/game/flow/resultsView.ts`.
 
 ## Layout (top to bottom, 360x640 first, no page scrollbar)
 - **RES-B-R1 Reason line.** One short line at the top: the death reason (`CAUSE_TEXT` / bubble text today), or the win line on a clear. Small (13-14 px), white, centred. The big GAME OVER / VICTORY / NEW BEST title is removed visually; an `sr-only` heading with the same text stays for screen readers (`results-title`).

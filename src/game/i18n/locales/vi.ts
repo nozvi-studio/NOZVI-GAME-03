@@ -385,4 +385,9 @@ export const vi: Record<string, string> = {
   "results.nextLabel": "TIẾP THEO",
   "results.machine": "Máy bi",
   "results.toast.checkpoint": "Mở điểm lưu: Lv{level}",
+  "results.mangoesLabel": "XOÀI",
+  "results.cpNext": "Điểm lưu tiếp theo",
+  "results.cpUnlocked": "Đã mở điểm lưu! Lv{level}",
+  "results.allClear": "Hoàn thành {n} màn!",
+  "results.cpProgress": "Lv{level} / Lv{next}",
 };

@@ -131,6 +131,9 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'results.nextRunAt': 'Next run starts at L{level}!', 'results.home': 'Home',
   'results.d4.victory': 'VICTORY!', 'results.d4.newBest': 'NEW BEST!', 'results.d4.gameOver': 'GAME OVER',
   'results.d4.newRecord': 'New record!', 'results.skills': 'Skills',
+  // RES-V5-R3/R4 Results v0.5 card tiles and checkpoint progress.
+  'results.mangoesLabel': 'MANGOES', 'results.cpNext': 'Next checkpoint', 'results.cpUnlocked': 'Checkpoint unlocked! L{level}',
+  'results.allClear': 'All {n} levels cleared!', 'results.cpProgress': 'L{level} / L{next}',
   'countdown.go': 'GO!', 'death.tapContinue': 'Tap to continue',
   'death.again': 'Play again', 'death.continue': 'Continue', 'death.results': 'Result', // GAMEOVER-R3..R5
   'logo.mango': 'MANGO', 'logo.snake': 'SNAKE', 'home.prev': '◀', 'home.next': '▶',
