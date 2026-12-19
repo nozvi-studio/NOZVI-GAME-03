@@ -19,7 +19,7 @@
 - [x] **Fonts + menu safe margins (FONT-R1, SAFE-R1, SAFE-R4)** merged 2026-12-19; the in-run part (SAFE-R2/R3) was reverted the same day at the owner's request (the run felt cramped).
 - [ ] **Game-wide rename to "Mango & Snake"** (owner approved): Home logo, page `<title>`, all locales.
 - [ ] **Results "+marble" flight** from the MANGOES tile to the top-bar Marble star (owner approved; needs a spec).
-- [ ] **SKA port wave 1 (replaces SKA S3):** 10 lab skins + capy `fidget_1`, spec `docs/superpowers/specs/2026-12-20-ska-port-wave1-design.md` written, owner to review the file; next: implementation plan. Wave 2 = koi, sprite, dragon + Epic pipeline (later spec).
+- [ ] **SKA port wave 1 (replaces SKA S3):** 10 lab skins + capy `fidget_1`, spec `docs/superpowers/specs/2026-12-20-ska-port-wave1-design.md` + plan `docs/superpowers/plans/2026-12-20-ska-port-wave1.md` (owner delegated the technical design: one `skins.list` entry + one `public/skins/<id>/` folder per skin). Next: Part A `refactor/skin-packages` (no visible change), then Part B `feat/ska-wave1`. Wave 2 = koi, sprite, dragon + Epic pipeline (later spec).
 - [ ] **Sound effects pending generation / audition:** purchase success, insufficient coins, collision and the rest of `docs/sound/sound-effects/README.md`.
 - Loading v2 deferred minors: half-loaded mango rig counts as loaded (same as RIG-BOARD-R8); `frameWidth` uses `innerHeight` vs `100dvh`.
 - **Lab rigs slice 2 stopped for good** (owner): `feat/lab-rigs-tiles` / worktree `.claude/worktrees/s2` not merged; delete only with owner OK.
