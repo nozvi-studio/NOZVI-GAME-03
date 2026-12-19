@@ -814,6 +814,8 @@ body.d4-mystic-band {
   font-size: 36px;
   line-height: 1;
   letter-spacing: 0.04em;
+  text-align: center;
+  text-wrap: balance; /* long titles (fr "NOUVEAU RECORD !") split evenly, never a lone "!" */
   color: #FFFFFF;
   -webkit-text-stroke: 3.5px var(--ui-outline-dark);
   paint-order: stroke fill;
@@ -1008,6 +1010,10 @@ body.d4-mystic-band {
 /* Reduce Motion: fade only, no slide. */
 .reduced-motion .d4-results-toast { animation: d4-results-toast-fade 200ms ease-out both; }
 @keyframes d4-results-toast-fade { from { opacity: 0; } to { opacity: 1; } }
+/* RES-V5-R6 the entry animation fills forwards, so the exit is an animation too (and wins by order). */
+.d4-results-toast.is-done,
+.reduced-motion .d4-results-toast.is-done { animation: d4-results-toast-out 250ms ease-out forwards; }
+@keyframes d4-results-toast-out { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
 
 /* RES-V5-R7 footer: PLAY AGAIN, then Home | Skills equal cards */
 .d4-results.d4-mystic .d4-results-footer {
@@ -1029,8 +1035,8 @@ body.d4-mystic-band {
   min-width: 0;
   min-height: 52px;
   flex-direction: row;
-  gap: 8px;
-  padding: 4px 10px;
+  gap: 6px;
+  padding: 4px 8px;
   border-radius: 17px;
   border: 2.5px solid var(--ui-outline-dark);
   background: linear-gradient(180deg, #FFFFFF 0%, #EDF8F7 100%);
@@ -1053,21 +1059,21 @@ body.d4-mystic-band {
 
 .d4-results-sec-btn.is-skill { color: #005B78; }
 .d4-results-sec-btn.is-skill .d4-results-sec-icon {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
   border: 2px solid #005B78;
   background: radial-gradient(circle at 38% 26%, #7EF6FF 0%, #1ED2FF 55%, #0095D6 100%);
 }
-.d4-results-sec-btn.is-skill .d4-results-sec-icon svg { width: 17px; height: 17px; }
+.d4-results-sec-btn.is-skill .d4-results-sec-icon svg { width: 15px; height: 15px; }
 
 .d4-results-sec-label {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 900;
   line-height: 1.1;
   text-align: center;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal; /* never split a word ("Compétences"); long labels wrap between words */
 }
 
 /* =========================================

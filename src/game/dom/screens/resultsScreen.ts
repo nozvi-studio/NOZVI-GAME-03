@@ -105,7 +105,9 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   } else if (nextRow && nextRow.kind === 'next') {
     progress = cp && cp.kind === 'checkpoint'
       ? { cls: 'is-unlocked', head: t('results.cpUnlocked', { level: cp.level }), target: `→ ${t('results.nextCp', { level: nextRow.level })}`, fill: nextRow.fill }
-      : { cls: '', head: t('results.cpNext'), target: t('results.cpProgress', { level: summary?.level ?? 0, next: nextRow.level }), fill: nextRow.fill };
+      : { cls: '', head: t('results.cpNext'), fill: nextRow.fill,
+        // MEC-008-R2 a requiresClear milestone needs a win, not just reaching the level.
+        target: nextRow.requiresClear ? t('results.nextCpClear', { level: nextRow.level }) : t('results.cpProgress', { level: summary?.level ?? 0, next: nextRow.level }) };
   }
   let fillEl: HTMLElement | null = null;
   if (progress) {
@@ -177,7 +179,11 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   if (fillEl && progress && !reduced) {
     const f = fillEl;
     const pct = `${Math.round(progress.fill * 100)}%`;
-    fillTimer = clock.setTimeout(() => { fillTimer = null; f.style.width = pct; }, 0);
+    fillTimer = clock.setTimeout(() => {
+      fillTimer = null;
+      void f.offsetWidth; // commit the 0% layout first so the width transition actually runs
+      f.style.width = pct;
+    }, 0);
   }
   if (isGold) {
     const fireGold = (): void => {
@@ -198,7 +204,8 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
       toastFillTimer = null;
       for (const part of toastParts) { const sp = el('span', 'd4-results-toast-part'); sp.textContent = part; tt.appendChild(sp); }
     }, 0);
-    toastTimer = clock.setTimeout(() => { tt.remove(); toastTimer = null; }, balance?.ui.results.toastMs ?? MOTION.countUpMs);
+    // RES-V5-R6 fade out but keep the space, so the card above does not jump when it ends.
+    toastTimer = clock.setTimeout(() => { tt.classList.add('is-done'); tt.setAttribute('aria-hidden', 'true'); toastTimer = null; }, balance?.ui.results.toastMs ?? MOTION.countUpMs);
   }
 
   const onKeyDown = (e: KeyboardEvent): void => {

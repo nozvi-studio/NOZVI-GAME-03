@@ -186,7 +186,33 @@ describe('RES-V5 Results screen "B revised"', () => {
       clock.advance(1);
       expect(toast.textContent).toBe(t('results.carryValue', { n: 18 }));
       clock.advance(loadBalance().ui.results.toastMs + 50);
-      expect(qa(root, 'results-toast')).toBeNull();
+      // keeps its space (fades out) so the card above does not jump
+      expect(qa(root, 'results-toast')).toBe(toast);
+      expect(toast.classList.contains('is-done')).toBe(true);
+      expect(toast.getAttribute('aria-hidden')).toBe('true');
+    } finally { cleanup(); root.remove(); }
+  });
+
+  it('RES-V5-R4 bar forces a layout at 0% before filling so the CSS transition runs', () => {
+    const reads: string[] = [];
+    const spy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      if (this.dataset.qa === 'results-progress-fill') reads.push(this.style.width);
+      return 0;
+    });
+    const { root, clock, cleanup } = mountResults({ milestone: { reach: 10, requiresClear: false }, over: { level: 7 } });
+    try {
+      clock.advance(1);
+      expect(reads).toContain('0%');
+      expect(qa(root, 'results-progress-fill')!.style.width).toBe('70%');
+    } finally { spy.mockRestore(); cleanup(); root.remove(); }
+  });
+
+  it('RES-V5-R4 a milestone that needs a clear says so instead of L / L', () => {
+    const { root, cleanup } = mountResults({ milestone: { reach: 30, requiresClear: true }, over: { level: 25 } });
+    try {
+      const p = qa(root, 'results-progress')!;
+      expect(p.textContent).toContain(t('results.nextCpClear', { level: 30 }));
+      expect(p.textContent).not.toContain('L25 / L30');
     } finally { cleanup(); root.remove(); }
   });
 
