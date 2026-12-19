@@ -27,7 +27,7 @@
 ## Next (ordered, max 5)
 1. Fixes from TECH-ISSUES in the owner's order (perf: jelly snake body first).
 2. SKA-W1 (owner 2026-12-20, plan `docs/superpowers/plans/2026-12-20-ska-port-wave1.md`, not started): Part A `refactor/skin-packages` (A1..A5, no visible change) -> Part B `feat/ska-wave1` (B1..B8: fidget rule, coloured fx, `patches`, stills, Characters pager, lab stills, import 10 skins + capy). Then rename, "+marble" flight, SFX.
-3. Home bottom navigation (owner idea 2026-12-20: Shop / Skin / Play / Skill / Settings in a bottom bar, reference `docs/design/image.png`, not committed): owner picked direction A (arcade dock, raised PLAY coin) and asked for Marble Machine instead of Shop, smaller icons, softer rounded buttons, a smaller head; v2 mockup `docs/design/mockups/d4/home-bottom-nav-a2.html` (3 directions in `home-bottom-nav.html`) waits for owner review. Open: bar on Home only or on every menu screen.
+3. Home bottom navigation (owner 2026-12-20): **direction A v1 kept** (`docs/design/mockups/d4/home-bottom-nav.html`; A v2 in `home-bottom-nav-a2.html` rejected); tabs Shop (cart icon, opens the Marble machine for now) / Skin / PLAY / Skill / Settings. Tab-screen mockup on real frames: `docs/design/mockups/d4/nav-tabs/index.html` (dock injected by `nav-tabs/inject.js`). Waiting for owner review; open: centre coin = house on other tabs or PLAY everywhere. Then spec.
 4. Owner said blueprint S4 (dynamic families) part 1 is done, but no S4 commit is in git: confirm where it lives; S6 rig pose cache still open.
 5. P2 exit playtest verdict + overnight full fuzz.
 
