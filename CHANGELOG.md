@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- revert(hud): in-run layout back to the pre-2026-12-19 positions (SAFE-R2/R3 dropped, owner: the run felt cramped); menu safe margins (SAFE-R1), the Nunito fix (FONT-R1) and the Results gap (SAFE-R4) stay.
 - fix(ui): UI text renders in the bundled Nunito again on Chrome/MIUI (FONT-R1: Vietnamese / Latin-ext subsets declared per fixed weight instead of a 700-900 range); safe top / bottom margins that grow on tall screens for every menu and the in-run HUD (SAFE-R1..R3, `src/game/ui/safeArea.ts`), D-pad keeps a gap under the board frame, Results PLAY AGAIN / Home gap 18 px (SAFE-R4). 640-tall screens unchanged.
 - docs(tech): `docs/TECH-ISSUES.md` technical issues backlog (TI-01..TI-53: in-run perf, overlays, boot, memory, bugs, tooling) from Redmi 12 device passes 1 + 2; PLAYTEST pass 2 (MM-R47, first-launch language, quit pays 0, pause, memory); `tools/qa/device.mjs` `cdp:` step + any 518x port, `deviceBot.js` eat mode.
 - docs(playtest): Redmi 12 device pass on `version/v0.5` (boot, loading, L1 / L15 / L26 frames, CPU profiles, Results, Marble machine); device QA drivers `tools/qa/device.mjs`, `deviceBot.js`, `profileMap.mjs`.

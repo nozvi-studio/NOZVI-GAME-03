@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest';
-import { boardRect, bottomPad, d3HudLayout, debugRects, type R } from '../../src/game/hud/d3HudLayout';
-import { safeArea } from '../../src/game/ui/safeArea';
+import { boardRect, d3HudLayout, debugRects, type R } from '../../src/game/hud/d3HudLayout';
 
 const HM = [640, 700, 780, 800];
 const overlap = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -29,18 +28,13 @@ it('HUD-SKILL-R1 skill row: Direction A 58x48 pods at the board edges, 20px cond
 });
 it('HUD-TOP-R13 board is 340x340 under the skill row at 640 and 780, D-pad on and off', () => {
   expect(boardRect(640)).toEqual({ x: 10, y: 124, size: 340 });
-  expect(boardRect(780)).toEqual({ x: 10, y: 124 + Math.round(safeArea(780).runTop), size: 340 });
+  expect(boardRect(780)).toEqual({ x: 10, y: 152, size: 340 });
   for (const hm of HM) for (const dpad of [false, true]) expect(d3HudLayout(hm, dpad).board.w).toBe(340);
 });
-it('SAFE-R2 (amends HUD-SKILL-R8) on taller canvases the whole group moves down by safeArea().runTop; 0 at 640', () => {
+it('HUD-SKILL-R8 on taller canvases the whole group moves down (top offset 0 at 640, 28 at 780)', () => {
   expect(d3HudLayout(640, false).pause.y).toBe(12);
-  expect(d3HudLayout(735, false).pause.y).toBe(12 + 62); // Redmi 12, approved mockup 2026-12-19
-  for (const hm of HM) expect(d3HudLayout(hm, false).board.y - d3HudLayout(640, false).board.y).toBe(Math.round(safeArea(hm).runTop));
-});
-it('SAFE-R3 the bottom pad grows on tall canvases; debug pills sit above it', () => {
-  expect(bottomPad(640)).toBe(12);
-  expect(bottomPad(735)).toBe(28);
-  for (const hm of HM) { const d = debugRects(hm); expect(d.next.y + d.next.h).toBeLessThanOrEqual(hm - 4 - (bottomPad(hm) - 12)); }
+  expect(d3HudLayout(780, false).pause.y).toBe(40);
+  expect(d3HudLayout(780, false).board.y - d3HudLayout(640, false).board.y).toBe(28);
 });
 it('HUD-SKILL-R4 play area spans the full width from the board top to the canvas bottom', () => {
   for (const hm of HM) { const l = d3HudLayout(hm, false); expect(l.playArea).toEqual({ x: 0, y: l.board.y, w: 360, h: hm - l.board.y }); }

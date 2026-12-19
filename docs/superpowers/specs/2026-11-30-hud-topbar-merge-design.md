@@ -41,7 +41,6 @@ Supersedes the bottom skill buttons + energy bar. DECISIONS 2026-11-30 "Skills m
 - **HUD-SKILL-R6 No skill.** L1: the row is hidden but its space is kept (no board jump). From L2 (orbs exist): segmented conduit rail + centre `0` medallion + two recessed locked sockets (`L3`/`L6`).
 - **HUD-SKILL-R7 Teach.** First skill unlock: top-bar message `Double-tap = skill` (HUD-TOP-R8; provisional short text, Ruling 2 — fits the bar lane). No NEW tag (HUD-TOP-R10). Active skill countdown ring (HUD-TOP-R11) is drawn around the pod.
 - **HUD-SKILL-R8 Free space.** Lead ruling: on tall screens the free height is not all left below the board; the top-bar + skill-row + board group is shifted down so the board sits closer to the thumb (exact split = layout constant, checked on 640/780 screenshots).
-  - **Amended 2026-12-19 (owner, SAFE-R2/R3):** the shift comes from `safeArea(hm).runTop` (`src/game/ui/safeArea.ts`): 0 at 640, ~62 at 735 (Redmi 12), capped at 92; the bottom pad grows by up to 16 and the optional D-pad keeps a gap under the board frame. See DECISIONS 2026-12-19 "Safe margins and the Nunito face fix".
 
 ### D-pad size, position and slide (amendment, owner-approved 2026-12-02)
 - **DPAD-R1 Position.** The D-pad cross is centred vertically in the space between the board (+ `boardGap`) and the bottom pad; it is no longer pinned to the canvas bottom.
