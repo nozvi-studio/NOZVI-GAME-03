@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(boot): loading screen v2 (LOAD-R1..R9) - owner background, "Mango & Snake" logo image (Sniglet, not shipped as a font), gold bar led by the in-game mango rig (static mango with Reduce Motion / no WebGL), two-stage Boot load with real progress; studio intro kept in the portrait column on desktop (FRAME-R1..R4); first frame and page band `#083D42` (D4-P3-R3 amended).
 - chore(release): v0.4 phase exit - `version/v0.4` merged into `dev` (owner 2026-12-19).
 - feat(results): v0.5 Results "B revised" (RES-V5-R1..R10) - Marble machine star in the top bar with a dot (no count), visible GAME OVER / NEW BEST! / VICTORY! banner with gold rays, LEVEL and MANGOES tiles, checkpoint progress bar (next / unlocked / all clear), energy-only toast above PLAY AGAIN, Home | Skills row; MARBLES chip, NEXT chip and Machine button removed; 5 new strings in 10 languages.
 - docs(design): background and loading-screen style guide (`docs/design/background-style-guide.md`) extracted from the Aqua Marsh look and the six-biome tokens.

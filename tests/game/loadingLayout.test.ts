@@ -6,10 +6,10 @@ import { coverScale, loadingLayout, loadingMangoMode, mangoX } from '../../src/g
 const cfg = parseBalance(structuredClone(json)).ui.loading;
 
 describe('loading screen v2 layout', () => {
-  it('LOAD-R3 logo centred at 16% height, 86% width', () => {
+  it('LOAD-R3 logo centred at 19% height (mockup), 86% width', () => {
     const { logo } = loadingLayout(540, 960, cfg);
     expect(logo.cx).toBeCloseTo(270);
-    expect(logo.top).toBeCloseTo(153.6);
+    expect(logo.top).toBeCloseTo(182.4);
     expect(logo.w).toBeCloseTo(464.4);
   });
 
