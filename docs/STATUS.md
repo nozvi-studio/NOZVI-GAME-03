@@ -13,7 +13,9 @@
 - **Docs:** skins research (14 concepts approved; Epic = own tail tip + patterned body), contribution guide, post-project notes, audio library, ART-004 pup brief, design assets. The 18 MB lossless menu WAV stays local (.gitignore).
 
 ## Now (v0.5 scope, owner rulings 2026-12-19 in DECISIONS)
-- [ ] **Redmi 12 device pass over USB debug (owner plugs the phone in):** loading v2 (rig + bar frame time, 2.5 s minimum), Results v0.5 (gold rays + bar fill), Marble reveal frame-time trace, marble sim 6x rule on board v2 (MM-R47), Pause fade 600 ms, first-launch language + in-run hint, quit pays 0 marbles, lab rigs slice 1 pickups, biomes 4-6 drafts, pup / capy rigs, rock / fence clips, SKA S2 memory gate; plus the perf baseline for graphics re-tessellation.
+- [x] **Redmi 12 device pass 1 (2026-12-19, PLAYTEST):** Results v0.5 pass; L1 41.6 / L15 18 / L26 26.8 fps; Graphics tessellation (jelly snake 2956 cmds/frame) is the top CPU cost; loading v2 first ~1.1 s at ~9 fps; Marble reveal 22 fps under the blur, cold PUSH 0.65-0.9 s frame; meta page band cream instead of `#083D42`.
+- [ ] **Device pass 2:** Pause fade, first-launch language + in-run hint, quit pays 0, SKA S2 memory gate, MM-R47 on device, cold PUSH trace.
+- [ ] **Fixes from pass 1 (need owner order):** meta page band colour; loading stage-2 jank; reveal blur fallback; perf task (jelly snake body -> static ground -> rigs).
 - [ ] **Game-wide rename to "Mango & Snake"** (owner approved): Home logo, page `<title>`, all locales.
 - [ ] **Results "+marble" flight** from the MANGOES tile to the top-bar Marble star (owner approved; needs a spec).
 - [ ] **SKA S3:** themed Rare FX + skin batch 1 + capy `fidget_1`. Spec `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md`.
@@ -22,7 +24,7 @@
 - **Lab rigs slice 2 stopped for good** (owner): `feat/lab-rigs-tiles` / worktree `.claude/worktrees/s2` not merged; delete only with owner OK.
 
 ## Next (ordered, max 5)
-1. Redmi 12 pass, then graphics re-tessellation perf (snake jelly body, mango, HUD tiles ~37% CPU) from the measurements.
+1. Perf task from the 2026-12-19 measurements (jelly snake body first), plus the pass-1 fixes.
 2. Rename, "+marble" flight, SKA S3, SFX (order to agree with the owner).
 3. Owner said blueprint S4 (dynamic families) part 1 is done, but no S4 commit is in git: confirm where it lives; S6 rig pose cache still open.
 4. P2 exit playtest verdict + overnight full fuzz.
@@ -37,6 +39,7 @@
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-19 (lead): Redmi 12 device pass 1 over USB (PLAYTEST entry); device QA drivers committed in `tools/qa/`; removed `docs/design/image.png` (owner).
 - 2026-12-19 (lead, docs only): checked out `version/v0.5`, refreshed GitNexus; recorded owner rulings (rename, slice 2 stopped, v0.5 scope, perf after measurement).
 - 2026-12-19 (lead): loading screen v2 (owner mockup: background, Sniglet "Mango & Snake" logo image, gold bar led by the mango rig) as a two-stage Boot load; intro kept in the portrait column on desktop; first frame `#083D42` (D4-P3-R3 amended); minimum 2.5 s show added after the owner tried it; merged into `version/v0.5` and pushed. Owner skipped the GitNexus rebuild for this task.
 - 2026-12-19 (lead): owner declared v0.4 done; `version/v0.4` merged into `dev` (`85d9006`) and pushed; `version/v0.5` pushed. This repo now pushes as the Nozvi account (remote URL carries the user name).
