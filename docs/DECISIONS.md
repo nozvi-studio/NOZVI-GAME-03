@@ -933,3 +933,4 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - The owner opened `version/v0.5` (from `version/v0.4`) for the Results redesign: mockup direction B revised (`docs/design/mockups/d4/results-v05.html`), spec `docs/superpowers/specs/2026-12-19-results-v05-design.md` (RES-V5-R1..R10).
 - Marbles leave the Results body: no MARBLES chip, no Machine button; the Marble machine entry is the top-bar star, as on Home, with a dot instead of the count (owner). MEC-009-R7/R8 are superseded on Results; payout rules are unchanged.
 - v0.4 is not merged into `dev` yet (Redmi 12 gate still open); v0.5 work stacks on it.
+- **Update 2026-12-19 (owner):** v0.4 declared done; `version/v0.4` merged into `dev` (phase exit) without waiting for the Redmi 12 gate; the open device checks move to v0.5.
