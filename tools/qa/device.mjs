@@ -7,7 +7,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-const GAME = 'localhost:5181';
+const GAME = process.env.GAME_HOST ?? 'localhost:518';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const list = await (await fetch('http://127.0.0.1:9333/json/list')).json();
 const tab = list.find((t) => t.type === 'page' && t.url.includes(GAME));
@@ -47,6 +47,7 @@ try {
     else if (k === 'fps') console.log(`fps ${v}ms`, JSON.stringify(await evaluate(FPS(Number(v)))));
     else if (k === 'evalfile') console.log(JSON.stringify(await evaluate((await import('node:fs')).readFileSync(v, 'utf8'))));
     else if (k === 'click') console.log(JSON.stringify(await evaluate(`(() => { const el = [...document.querySelectorAll('button,[role=button]')].find((e) => e.textContent.trim().toUpperCase().includes(${JSON.stringify(v.toUpperCase())}) && e.offsetParent); if (!el) return 'no ' + ${JSON.stringify(v)}; el.click(); return 'clicked ' + el.textContent.trim(); })()`)));
+    else if (k === 'cdp') { const bar = v.indexOf('|'); console.log(JSON.stringify(await send(bar < 0 ? v : v.slice(0, bar), bar < 0 ? {} : JSON.parse(v.slice(bar + 1))))); }
     else if (k === 'tracestart') { globalThis.__ev = []; ws.addEventListener('message', (m) => { const d = JSON.parse(m.data); if (d.method === 'Tracing.dataCollected') __ev.push(...d.params.value); if (d.method === 'Tracing.tracingComplete') globalThis.__done?.(); });
       await send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline,v8.execute,blink,cc,gpu', transferMode: 'ReportEvents' }); }
     else if (k === 'tracestop') { const done = new Promise((r) => { globalThis.__done = r; }); await send('Tracing.end'); await done; writeFileSync(v, JSON.stringify(__ev));

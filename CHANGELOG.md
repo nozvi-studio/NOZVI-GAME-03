@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(tech): `docs/TECH-ISSUES.md` technical issues backlog (TI-01..TI-53: in-run perf, overlays, boot, memory, bugs, tooling) from Redmi 12 device passes 1 + 2; PLAYTEST pass 2 (MM-R47, first-launch language, quit pays 0, pause, memory); `tools/qa/device.mjs` `cdp:` step + any 518x port, `deviceBot.js` eat mode.
 - docs(playtest): Redmi 12 device pass on `version/v0.5` (boot, loading, L1 / L15 / L26 frames, CPU profiles, Results, Marble machine); device QA drivers `tools/qa/device.mjs`, `deviceBot.js`, `profileMap.mjs`.
 - docs(decisions): v0.5 scope rulings (owner 2026-12-19) - game-wide rename to "Mango & Snake", lab rigs slice 2 stopped, SKA S3 + pending SFX + Results "+marble" flight added to v0.5, perf work after the Redmi 12 measurements.
 - feat(boot): loading screen v2 (LOAD-R1..R9) - owner background, "Mango & Snake" logo image (Sniglet, not shipped as a font), gold bar led by the in-game mango rig (static mango with Reduce Motion / no WebGL), two-stage Boot load with real progress, shown for at least 2.5 s (LOAD-R10, `ui.loading.minShowMs`); studio intro kept in the portrait column on desktop (FRAME-R1..R4); first frame and page band `#083D42` (D4-P3-R3 amended).

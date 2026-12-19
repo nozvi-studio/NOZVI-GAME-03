@@ -31,6 +31,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | SKIN-ANIM-S2-PLAN | `docs/superpowers/plans/2026-12-14-ska-s2-rig-state.md` | SKA S2 implementation plan: `balance.skinAnim`, fidget clips + shared rig machine (priority, sticky dead, contexts, menu fidgets), Reduce Motion x WebGL fallback matrix, on-demand LRU rig loader shared by MetaBgScene and GameScene, Characters debounce, Marble commit load (SKA-R1..R14) | Approved; implemented on `feat/ska-s2-rig-state` |
 | MARBLE-S1-PLAN | `docs/superpowers/plans/2026-12-10-marble-s1-roll-logic.md` | Marble machine S1 plan: `marbleMachine` balance block, pure `rollShot` (odds, pity, Mystery skin / duplicate coins), save v5 (marbles, pity), session `marbleModel`/`shoot`/`debugAddMarbles` (5 tasks) | Draft |
 | I18N-CATALOGUES | `docs/i18n/README.md` | Locale review status, glossary summaries and language contribution steps (I18N-R1/R4/R10/R11); back-translation check `docs/i18n/backcheck-2026-12-13.md` (I18N-R11) | AI provisional |
+| TECH-ISSUES | [TECH-ISSUES.md](TECH-ISSUES.md) | Technical issues backlog for fix planning: performance, boot, memory, visual bugs, tooling debt (TI-xx), with device evidence and fix ideas | Current |
 | STATUS | `docs/STATUS.md` | Current state, next steps, blockers | — |
 | CODEMAP | `docs/CODEMAP.md` | Where code lives, module boundaries, entry points | — |
 | DEC | `docs/DECISIONS.md` | Technical/design trade-offs (ADR-lite) | — |
@@ -108,6 +109,7 @@ Read the "First" column; open "Then" only if the task needs it. Never read every
 | UI / juice | GDD §6, §10, `docs/design/UI-MOCKUPS.md` (then the board PNG + `.dc.html` it points to) | CODEMAP ui row |
 | Analytics / ads / SDK | INT spec | GDD §9, §12; CODEMAP integrations row |
 | Playtest follow-up | PLAYTEST (latest entry only) | GDD §12 |
+| Performance / tech-debt fix | TECH-ISSUES (the TI row) | PLAYTEST entry it cites, CODEMAP module row |
 | Release | STATUS, CHANGELOG [Unreleased] | Test results, INT specs |
 | Owner declares the project done | [POST-PROJECT-IMPROVEMENTS.md](POST-PROJECT-IMPROVEMENTS.md), STATUS | Include pending improvements in the completion handoff |
 | Git workflow | [CONTRIBUTING.md](../CONTRIBUTING.md), STATUS | CHANGELOG, AGENTS §8 |
