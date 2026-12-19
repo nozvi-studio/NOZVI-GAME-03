@@ -385,4 +385,9 @@ export const zhHans: Record<string, string> = {
   "results.nextLabel": "下一关",
   "results.machine": "弹珠机",
   "results.toast.checkpoint": "存档点解锁:L{level}",
+  "results.mangoesLabel": "芒果",
+  "results.cpNext": "下一个存档点",
+  "results.cpUnlocked": "存档点解锁!L{level}",
+  "results.allClear": "全部{n}关通关!",
+  "results.cpProgress": "L{level} / L{next}",
 };
