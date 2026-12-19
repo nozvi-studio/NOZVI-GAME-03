@@ -51,6 +51,8 @@ Implemented in `src/game/dom/screens/homeScreen.ts` (**owner ruling 2026-11-23**
 - **Passive Status Footer:** Single flat, non-clickable checkpoint status pill (`flag icon + Next checkpoint at L<n>` or `Starts at L<n>`, neutral `#F2EFE9`, zero bottom lip).
 
 ### 2.3 Phaser↔DOM Coexistence & Thin Scene Shims (`D4-P3-R3`)
+
+> **Amended 2026-12-19 (LOAD-R2, owner-approved):** the Phaser first frame / page band colour is `#083D42` (`TOKENS.surface.marshDeep`), not the cream D4 background. See `docs/superpowers/specs/2026-12-19-loading-screen-design.md`.
 - **Thin Shims & Safe Close Ordering:** `HomeScene` and `CharactersScene` remain registered Phaser scenes that act as minimal bridges calling `const token = uiBridge.open('Home')` / `uiBridge.open('Characters')` on `create()` and `uiBridge.close(token)` on `SHUTDOWN`. Because `close(token)` only unmounts if `token` is still the active view, `scene.start` ordering (`SHUTDOWN` firing after the next scene's `create()`) can never wipe the newly mounted screen (covered by an explicit unit test). This also preserves `boot.test.ts`, `navGuard.test.ts`, `goTo(this, 'Home')` from Phase 3 Phaser scenes, and `?debug=1&artPreview=1`.
 - **Texture Preload Safety:** `uiBridge.startRun()` always calls `ensureSkinTextures(game, [activeSkin()], ...)` before starting `GameScene` so newly bought/equipped skins from DOM `Characters` never crash `CapyHead`.
 - **Keyboard Safety:** `Enter`/`Space` on Home starts a run **only** when `document.activeElement` is not an interactive `<button>` (prevents double-fire); `Escape` on Characters returns to Home.

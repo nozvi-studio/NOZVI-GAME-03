@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Export: loading logo "Mango &amp; Snake"</title>
+<!-- LOAD-R3 tool page: renders the stacked wordmark from docs/design/mockups/load/loading-screen.html on a
+     transparent page so it can be saved as public/loading/logo.png. Sniglet is loaded here ONLY (never in the game).
+     Usage (from the repo root, any port except 5173):
+       python -m http.server 5190 --bind 127.0.0.1
+       chrome --headless=new --hide-scrollbars --default-background-color=00000000 --virtual-time-budget=6000 \
+         --window-size=1000,1000 --screenshot=logo-raw.png http://127.0.0.1:5190/tools/art/export-loading-logo.html
+     then crop logo-raw.png to its alpha bounding box and save as public/loading/logo.png. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@800&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: transparent; }
+  .title { display: block; width: 930px; margin: 20px auto 0; overflow: visible; }
+  .title text { font-family: Sniglet, sans-serif; font-weight: 800; font-size: 104px; paint-order: stroke; stroke-linejoin: round; }
+  .t-drop { fill: #073238; stroke: #073238; stroke-width: 24px; }
+  .t-ring { fill: #FFFFFF; stroke: #FFFFFF; stroke-width: 24px; }
+  .t-line { stroke: #0A3E44; stroke-width: 9px; }
+</style>
+</head>
+<body>
+<svg class="title" viewBox="0 0 400 260" aria-label="Mango &amp; Snake">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF275"/><stop offset="0.48" stop-color="#FFD028"/><stop offset="1" stop-color="#F59700"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B8FF5C"/><stop offset="0.5" stop-color="#6CE014"/><stop offset="1" stop-color="#43A800"/>
+    </linearGradient>
+    <clipPath id="glyphs"></clipPath>
+  </defs>
+  <g id="layers"></g>
+</svg>
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const lines = [
+    { text: 'Mango', fill: 'url(#gold)', x: 200, y: 100, rot: [-6, 3, -4, 4, -3], dy: [0, -4, 3, -3, 2] },
+    { text: 'Snake', fill: 'url(#green)', x: 200, y: 236, rot: [5, -4, 3, -5, 4], dy: [0, 4, -3, 3, -2] },
+  ];
+  const amp = { text: '&', fill: '#FFFFFF', x: 200, y: 172, rot: [-8], dy: [0], size: 72 };
+  const layers = document.getElementById('layers');
+  const clip = document.getElementById('glyphs');
+  function makeText(line, cls, fill, dyShift) {
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', line.x);
+    t.setAttribute('y', line.y + dyShift);
+    t.setAttribute('text-anchor', 'middle');
+    if (line.size) t.style.fontSize = line.size + 'px';
+    if (cls) t.setAttribute('class', cls);
+    if (fill) t.setAttribute('fill', fill);
+    [...line.text].forEach((ch, i) => {
+      const s = document.createElementNS(NS, 'tspan');
+      s.textContent = ch;
+      s.setAttribute('rotate', line.rot[i] ?? 0);
+      s.setAttribute('dy', i === 0 ? line.dy[0] : (line.dy[i] - line.dy[i - 1]));
+      t.appendChild(s);
+    });
+    return t;
+  }
+  function stack(line) {
+    layers.appendChild(makeText(line, 't-drop', null, 8));
+    layers.appendChild(makeText(line, 't-ring', null, 0));
+    layers.appendChild(makeText(line, 't-line', line.fill, 0));
+  }
+  document.fonts.ready.then(() => {
+    for (const line of lines) stack(line);
+    for (const line of lines) clip.appendChild(makeText(line, null, null, 0));
+    stack(amp);
+    const bb = layers.getBBox();
+    layers.ownerSVGElement.setAttribute('viewBox', `${bb.x - 4} ${bb.y - 4} ${bb.width + 8} ${bb.height + 8}`);
+    const ampFirst = layers.children[layers.children.length - 3];
+    for (const line of lines) {
+      const r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', 0); r.setAttribute('y', line.y - 74); r.setAttribute('width', 400); r.setAttribute('height', 38);
+      r.setAttribute('rx', 19); r.setAttribute('fill', '#FFFFFF'); r.setAttribute('opacity', '0.32');
+      r.setAttribute('clip-path', 'url(#glyphs)');
+      layers.insertBefore(r, ampFirst);
+    }
+  });
+</script>
+</body>
+</html>

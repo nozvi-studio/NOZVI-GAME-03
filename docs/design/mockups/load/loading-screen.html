@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mango &amp; Snake - loading screen mockup</title>
+<!-- Mockup only (owner-approved direction 2026-12-19).
+     Background: loading-bg.png (owner-supplied). Title font Sniglet 800; UI font Nunito.
+     The mango leading the bar is the in-game Rigby2D rig public/rigs/mango (loop "idle"),
+     played with the game's own Phaser + vendored Rigby2D plugin.
+     Serve the REPO ROOT over http (ES modules do not load from file://), e.g.
+       python -m http.server 5190   then open
+       http://localhost:5190/docs/design/mockups/load/loading-screen.html
+     ?p=62 freezes the bar at 62% (for screenshots); otherwise it loops. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@800&family=Nunito:wght@900&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #083D42 url("loading-bg.png") center / cover no-repeat;
+    font-family: Nunito, system-ui, sans-serif;
+    overflow: hidden;
+  }
+  .stage {
+    position: relative; height: 100%; max-width: 540px; margin: 0 auto;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .title { width: 86%; margin-top: 16vh; overflow: visible; }
+  .title text { font-family: Sniglet, sans-serif; font-weight: 800; font-size: 104px; paint-order: stroke; stroke-linejoin: round; }
+  .t-drop  { fill: #073238; stroke: #073238; stroke-width: 24px; }
+  .t-ring  { fill: #FFFFFF; stroke: #FFFFFF; stroke-width: 24px; }
+  .t-line  { stroke: #0A3E44; stroke-width: 9px; }
+
+  .loader { position: absolute; top: 64%; width: 74%; }
+  .bar {
+    position: relative; height: 26px; border-radius: 999px;
+    background: #0A343B; border: 3px solid #FFFFFF;
+    box-shadow: 0 4px 0 #073238;
+  }
+  .fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+    border-radius: 999px; overflow: hidden;
+    background: linear-gradient(#FFE45E, #FFC800 55%, #F59F00);
+  }
+  .fill::before { /* gloss strip */
+    content: ""; position: absolute; left: 8px; right: 8px; top: 3px; height: 6px;
+    border-radius: 999px; background: rgba(255, 255, 255, 0.45);
+  }
+  .fill::after { /* soft stripes */
+    content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.16) 0 10px, transparent 10px 20px);
+  }
+  .mango {
+    position: absolute; top: 50%; left: 0%; width: 96px; height: 96px;
+    transform: translate(-50%, -52%); pointer-events: none;
+  }
+  .mango canvas { width: 96px !important; height: 96px !important; }
+  .label {
+    margin-top: 22px; text-align: center; color: #FFFFFF; font-weight: 900; font-size: 20px;
+    letter-spacing: 0.5px; text-shadow: 0 2px 0 #0A3E44;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <svg class="title" viewBox="0 0 400 260" aria-label="Mango &amp; Snake">
+    <defs>
+      <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFF275"/><stop offset="0.48" stop-color="#FFD028"/><stop offset="1" stop-color="#F59700"/>
+      </linearGradient>
+      <linearGradient id="green" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#B8FF5C"/><stop offset="0.5" stop-color="#6CE014"/><stop offset="1" stop-color="#43A800"/>
+      </linearGradient>
+      <!-- Gloss: white band over the top of each glyph, clipped to the letters -->
+      <clipPath id="glyphs">
+        <text id="clipText"></text>
+      </clipPath>
+    </defs>
+    <g id="layers"></g>
+  </svg>
+
+  <div class="loader">
+    <div class="bar">
+      <div class="fill" id="fill"></div>
+      <!-- The in-game mango rig (public/rigs/mango, loop "idle") is mounted here by the module below -->
+      <div class="mango" id="mango" aria-hidden="true"></div>
+    </div>
+    <div class="label" id="label">Loading...</div>
+  </div>
+</div>
+
+<script>
+  // Title: two lines, each letter bounces a little (rotate per glyph + small dy).
+  const NS = 'http://www.w3.org/2000/svg';
+  const lines = [
+    { text: 'Mango', fill: 'url(#gold)', x: 200, y: 100, rot: [-6, 3, -4, 4, -3], dy: [0, -4, 3, -3, 2] },
+    { text: 'Snake', fill: 'url(#green)', x: 200, y: 236, rot: [5, -4, 3, -5, 4], dy: [0, 4, -3, 3, -2] },
+  ];
+  // "&" sits centred between the two stacked words, drawn last so it overlaps both like a badge.
+  const amp = { text: '&', fill: '#FFFFFF', x: 200, y: 172, rot: [-8], dy: [0], size: 72 };
+  const layers = document.getElementById('layers');
+  const clip = document.getElementById('glyphs');
+  clip.innerHTML = '';
+  function makeText(line, cls, fill, dyShift) {
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', line.x);
+    t.setAttribute('y', line.y + dyShift);
+    t.setAttribute('text-anchor', 'middle');
+    if (line.size) t.style.fontSize = line.size + 'px';
+    if (cls) t.setAttribute('class', cls);
+    if (fill) t.setAttribute('fill', fill);
+    [...line.text].forEach((ch, i) => {
+      const s = document.createElementNS(NS, 'tspan');
+      s.textContent = ch;
+      s.setAttribute('rotate', line.rot[i] ?? 0);
+      s.setAttribute('dy', i === 0 ? line.dy[0] : (line.dy[i] - line.dy[i - 1]));
+      t.appendChild(s);
+    });
+    return t;
+  }
+  // Wait for Sniglet before measuring.
+  document.fonts.ready.then(buildTitle);
+  function stack(line) {
+    layers.appendChild(makeText(line, 't-drop', null, 8));
+    layers.appendChild(makeText(line, 't-ring', null, 0));
+    layers.appendChild(makeText(line, 't-line', line.fill, 0));
+  }
+  function buildTitle() {
+    for (const line of lines) stack(line);
+    for (const line of lines) clip.appendChild(makeText(line, null, null, 0));
+    stack(amp);
+    // Fit the viewBox to the real title (before the gloss rects, which getBBox would count).
+    const bb = layers.getBBox();
+    layers.ownerSVGElement.setAttribute('viewBox', `${bb.x - 4} ${bb.y - 4} ${bb.width + 8} ${bb.height + 8}`);
+    // Gloss band over the top of each word, clipped to the glyphs, inserted under the "&".
+    const ampFirst = layers.children[layers.children.length - 3];
+    for (const line of lines) {
+      const r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', 0); r.setAttribute('y', line.y - 74); r.setAttribute('width', 400); r.setAttribute('height', 38);
+      r.setAttribute('rx', 19); r.setAttribute('fill', '#FFFFFF'); r.setAttribute('opacity', '0.32');
+      r.setAttribute('clip-path', 'url(#glyphs)');
+      layers.insertBefore(r, ampFirst);
+    }
+  }
+
+  // Loading bar: the mango leads the fill.
+  const fill = document.getElementById('fill');
+  const mango = document.getElementById('mango');
+  const label = document.getElementById('label');
+  function setProgress(p) {
+    const pct = Math.max(0, Math.min(100, p));
+    fill.style.width = pct + '%';
+    mango.style.left = pct + '%';
+    label.textContent = pct >= 100 ? 'Ready!' : 'Loading... ' + Math.round(pct) + '%';
+  }
+  const frozen = new URLSearchParams(location.search).get('p');
+  if (frozen !== null) {
+    setProgress(Number(frozen));
+  } else {
+    let start = performance.now();
+    (function tick(now) {
+      const t = ((now - start) / 4000) % 1.25;
+      setProgress(Math.min(1, t) * 100);
+      requestAnimationFrame(tick);
+    })(start);
+  }
+</script>
+<script src="/node_modules/phaser/dist/phaser.min.js"></script>
+<script type="module">
+  // Mount the in-game mango rig (same plugin registration as src/game/main.ts, same files as
+  // src/game/art/boardRig.ts) in a small transparent Phaser canvas that rides the bar.
+  import { rigbyPhaser } from '/src/game/vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
+  const { RigbyPlugin } = rigbyPhaser(Phaser);
+  const PX = 192; // canvas pixels (2x the 96 px CSS box, sharp on retina)
+  class MangoScene extends Phaser.Scene {
+    preload() {
+      this.load.rigby('rig/mango', '/public/rigs/mango/mango.json', '/public/rigs/mango/mango.atlas');
+    }
+    create() {
+      const rig = this.add.rigby(PX / 2, PX / 2, 'rig/mango', 'idle', true);
+      // Fit the 268-unit skeleton (halo ring included) into the canvas.
+      rig.setScale(PX / 268);
+      window.__mangoRigReady = true;
+    }
+  }
+  new Phaser.Game({
+    type: Phaser.WEBGL,
+    parent: 'mango',
+    width: PX,
+    height: PX,
+    transparent: true,
+    banner: false,
+    scale: { mode: Phaser.Scale.NONE },
+    plugins: { scene: [{ key: 'RigbyPlugin', plugin: RigbyPlugin, mapping: 'rigby' }] },
+    scene: MangoScene,
+  });
+</script>
+</body>
+</html>

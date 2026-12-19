@@ -41,7 +41,7 @@ it('MEC-011-R9 Boot sets the equipped skin from the save and loads its textures 
   const started: string[] = [];
   const scene = new BootScene();
   const loaded: string[] = [];
-  const load = { svg: (k: string) => { loaded.push(k); }, once: (_e: string, cb: () => void) => { cb(); }, start() {} };
+  const load = { svg: (k: string) => { loaded.push(k); }, image() {}, on() {}, off() {}, once: (_e: string, cb: () => void) => { cb(); }, start() {} };
   Object.assign(scene, { registry: new Map(), scene: { start: (k: string) => started.push(k), launch() {} }, textures: { exists: () => false }, load });
   scene.create();
   await flush();

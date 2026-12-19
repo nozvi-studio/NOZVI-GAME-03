@@ -13,6 +13,7 @@
 - **Docs:** skins research (14 concepts approved; Epic = own tail tip + patterned body), contribution guide, post-project notes, audio library, ART-004 pup brief, design assets. The 18 MB lossless menu WAV stays local (.gitignore).
 
 ## Now
+- [ ] **Loading screen v2 + desktop portrait column** (`feat/loading-screen`, worktree `../wt-loading`, not merged): LOAD-R1..R9 / FRAME-R1..R4 done, suite + typecheck green, frames checked (390x844, 360x640, 1440x900, Reduce Motion), visual + code reviews passed. Waiting for the owner's look before `--no-ff` merge into `version/v0.5`. Open owner question: game-wide rename to "Mango & Snake" (Home still "MANGO SNAKE").
 - [ ] **Results v0.5 (RES-V5) merged into `version/v0.5`:** owner device check on Redmi 12 (gold rays + bar fill frame time). Next v0.5 item: "+marble" flight from MANGOES to the star (parked in GDD).
 - [ ] **Owner device checks (Redmi 12):** Marble reveal frame-time trace (egg idle, Rare BOOM, final idle; fallback = opaque dim instead of the backdrop blur while the rig is live); marble sim 6x-throttle rule on board v2 (MM-R47); Pause fade 600 ms; first-launch language + in-run hint; quit pays 0 marbles; Results B; lab rigs slice 1 pickups, biomes 4-6 drafts, pup / capy rigs, rock / fence clips.
 - [ ] **Lab rigs slice 2** (`feat/lab-rigs-tiles`, worktree `.claude/worktrees/s2`, `2ecda78`, not merged): on hold by the owner; needs the Redmi 12 device gate.
@@ -36,6 +37,7 @@
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-19 (lead): loading screen v2 (owner mockup: background, Sniglet "Mango & Snake" logo image, gold bar led by the mango rig) as a two-stage Boot load; intro kept in the portrait column on desktop; first frame `#083D42` (D4-P3-R3 amended). Owner skipped the GitNexus rebuild for this task.
 - 2026-12-19 (lead): owner declared v0.4 done; `version/v0.4` merged into `dev` (`85d9006`) and pushed; `version/v0.5` pushed. This repo now pushes as the Nozvi account (remote URL carries the user name).
 - 2026-12-19 (lead): opened `version/v0.5`; Results "B revised" (owner-approved mockup `results-v05.html`, star with a dot) implemented with tests, CSS, 10-language strings; real-game frames checked at 360x640/780 in vi + de. GitNexus still not installed (needs owner OK for `npx gitnexus`).
 - 2026-12-19 (lead, docs only): extracted the background / loading-screen style guide `docs/design/background-style-guide.md` (Aqua Marsh recipe, six-biome palette, wordmark, loading bar, prompt); open owner question: art-direction biome names vs in-game names. GitNexus index missing (`.gitnexus/` absent) - rebuild before the next code task.

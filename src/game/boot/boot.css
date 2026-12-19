@@ -1,8 +1,13 @@
 /* INTRO boot shell around the Nozvi studio intro (the intro's own look lives in studioIntro/). */
 
+/* FRAME-R1 the intro shell is the game's portrait column (width from src/boot.ts), centred; the page band shows around it. */
 #intro {
   position: fixed;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--boot-frame-w, 100vw);
+  transform: translateX(-50%);
   z-index: 1000;
   display: flex;
   align-items: center;

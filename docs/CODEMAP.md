@@ -5,7 +5,8 @@ Updated: 2026-11-30 · Keep under ~80 lines. One row per module, not per file.
 ## Entry points
 | What | File |
 |---|---|
-| App bootstrap | `index.html` → `src/boot.ts` (Nozvi studio intro: `src/game/boot/studioIntro/` ported from NOZVI-GAME-01, `bootGate.ts`, `boot.css`; 8 s hold, tap skips, dev `?level=N` / `?skipSplash=1` skip) → dynamic import `src/game/main.ts` (fires `GAME_BOOTED_EVENT` from `boot/bootEvents.ts` in `postBoot` so the intro fades out) (prototype: `prototype/mango-snake-hard.html`) |
+| App bootstrap | `index.html` → `src/boot.ts` (Nozvi studio intro: `src/game/boot/studioIntro/` ported from NOZVI-GAME-01, `bootGate.ts`, `boot.css`, `boot/frame.ts` `frameWidth` = the canvas portrait column so the intro never spans the window (FRAME-R1..R4, shares pure `src/game/viewHeight.ts` with `viewport.ts`); 8 s hold, tap skips, dev `?level=N` / `?skipSplash=1` skip) → dynamic import `src/game/main.ts` (fires `GAME_BOOTED_EVENT` from `boot/bootEvents.ts` in `postBoot` so the intro fades out) (prototype: `prototype/mango-snake-hard.html`) |
+| Loading screen v2 (Boot) | `scenes/BootScene.ts` two-stage load: `preload()` stage 1 = `public/loading/bg.webp`, `public/loading/logo.png` (exported by `tools/art/export-loading-logo.html`), `items/mango.png` and the mango rig; `create()` = session setup, then the view and stage 2 (`queueGameAssets()`) with real progress, then the unchanged exit; pure `ui/loadingLayout.ts` (`loadingLayout`, `coverScale`, `mangoX`, `loadingMangoMode`, numbers in `balance.ui.loading`), Phaser `ui/loadingBar.ts`, colours `TOKENS.loading` (LOAD-R1..R9) |
 | Main game loop (core) | `src/core/sim.ts` — `stepMs` (1 ms fixed step) |
 | Main game loop (game layer) | `src/game/scenes/GameScene.ts` - `GameScene.update` (frame clock, flow, `session.frame` events and rendering) |
 | Input | `src/game/input/` - keyboard, CSS-pixel swipe and D-pad adapters |

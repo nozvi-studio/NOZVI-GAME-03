@@ -8,6 +8,8 @@ export const TOKENS = {
   snake: { body: '#6F93F5', belly: '#E4ECFF' },
   title: { strokePx: 9, shadowY: 6 },
   screen: { w: 390 },
+  // LOAD-R4 / R7 loading screen v2 bar and label (mockup docs/design/mockups/load/loading-screen.html); band = surface.marshDeep.
+  loading: { track: '#0A343B', border: '#FFFFFF', shadow: '#073238', fill: ['#FFE45E', '#FFC800', '#F59F00'], gloss: 'rgba(255,255,255,0.45)', stripe: 'rgba(255,255,255,0.16)', label: '#FFFFFF', labelShadow: '#0A3E44' },
   hud: {
     skillOffIcon: '#9DB1C2', skillActiveIcon: '#2E7F93', glow: '#FFE98A', glowAlpha: 0.85,
     pauseScrimAlpha: 0.5, countScrimAlpha: 0.28,

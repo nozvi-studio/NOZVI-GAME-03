@@ -71,8 +71,8 @@ new Phaser.Game({
   height: HEIGHT,
   // D4-P1-R6 single AudioContext lives in synth.ts
   audio: { noAudio: true },
-  // D4-P3-R3 first frame matches the D4 DOM background (no blue flash)
-  backgroundColor: TOKENS.d4.bg,
+  // D4-P3-R3 amended 2026-12-19 (LOAD-R2): the first frame is the dark band, matching the loading screen (no cream flash)
+  backgroundColor: TOKENS.surface.marshDeep,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   plugins: { scene: [{ key: 'RigbyPlugin', plugin: RigbyPlugin, mapping: 'rigby' }] },
   scene: [BootScene, RigLoaderScene, MetaBgScene, HomeScene, LoadoutScene, GameScene, HudScene, ResultsScene, SettingsScene, CharactersScene, MarbleScene, ArtPreviewScene],
