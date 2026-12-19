@@ -47,6 +47,10 @@ try {
     else if (k === 'fps') console.log(`fps ${v}ms`, JSON.stringify(await evaluate(FPS(Number(v)))));
     else if (k === 'evalfile') console.log(JSON.stringify(await evaluate((await import('node:fs')).readFileSync(v, 'utf8'))));
     else if (k === 'click') console.log(JSON.stringify(await evaluate(`(() => { const el = [...document.querySelectorAll('button,[role=button]')].find((e) => e.textContent.trim().toUpperCase().includes(${JSON.stringify(v.toUpperCase())}) && e.offsetParent); if (!el) return 'no ' + ${JSON.stringify(v)}; el.click(); return 'clicked ' + el.textContent.trim(); })()`)));
+    else if (k === 'fonts') { // fonts:SELECTOR - fonts the renderer really used for that element's text
+      await send('DOM.enable'); await send('CSS.enable'); const { root } = await send('DOM.getDocument', { depth: 1 });
+      const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: v });
+      if (!nodeId) console.log(v, 'not found'); else console.log(v, JSON.stringify((await send('CSS.getPlatformFontsForNode', { nodeId })).fonts)); }
     else if (k === 'cdp') { const bar = v.indexOf('|'); console.log(JSON.stringify(await send(bar < 0 ? v : v.slice(0, bar), bar < 0 ? {} : JSON.parse(v.slice(bar + 1))))); }
     else if (k === 'tracestart') { globalThis.__ev = []; ws.addEventListener('message', (m) => { const d = JSON.parse(m.data); if (d.method === 'Tracing.dataCollected') __ev.push(...d.params.value); if (d.method === 'Tracing.tracingComplete') globalThis.__done?.(); });
       await send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline,v8.execute,blink,cc,gpu', transferMode: 'ReportEvents' }); }
