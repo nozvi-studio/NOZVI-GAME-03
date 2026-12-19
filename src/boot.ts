@@ -1,6 +1,7 @@
 import './game/boot/boot.css';
 import { createBootGate } from './game/boot/bootGate';
 import { GAME_BOOTED_EVENT } from './game/boot/bootEvents';
+import { frameWidth } from './game/boot/frame';
 import {
   loadStudioIntroFonts,
   mountStudioIntro,
@@ -33,8 +34,11 @@ export function bootScale(w: number, h: number): number {
   return Math.min(w / 390, h / 844);
 }
 
+/** FRAME-R1 / FRAME-R3 the intro shell sits in the game's portrait column and its stage scales to that column. */
 const updateBootScale = (): void => {
-  document.documentElement.style.setProperty('--boot-scale', String(bootScale(window.innerWidth, window.innerHeight)));
+  const fw = frameWidth(window.innerWidth, window.innerHeight);
+  document.documentElement.style.setProperty('--boot-frame-w', `${fw}px`);
+  document.documentElement.style.setProperty('--boot-scale', String(bootScale(fw, window.innerHeight)));
 };
 
 const waitForBoot = (): Promise<void> => new Promise<void>(resolve => {
