@@ -406,7 +406,7 @@
   transform: translateX(-50%);
 }
 
-/* Results Screen (D4-P4-R1 / RES-B one card) */
+/* Results Screen (D4-P4-R1 / RES-V5) */
 .d4-results {
   padding: var(--sp-4) var(--sp-4) var(--sp-6);
   gap: var(--sp-3);
@@ -429,8 +429,6 @@
   color: var(--d4-ink);
   font-variant-numeric: tabular-nums;
 }
-
-.d4-results-marble-icon { width: 18px; height: 18px; object-fit: contain; }
 
 .d4-results-footer {
   display: flex;
