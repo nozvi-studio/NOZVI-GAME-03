@@ -1,0 +1,41 @@
+// LOAD-R2..R6 loading screen v2 layout maths. Pure: no Phaser. Numbers come from balance.ui.loading.
+import type { Balance } from '../../core';
+
+export type LoadingCfg = Balance['ui']['loading'];
+
+export interface LoadingLayout {
+  logo: { cx: number; top: number; w: number };
+  bar: { x: number; y: number; w: number; h: number; border: number; shadow: number };
+  label: { cy: number; font: number };
+  mango: { size: number; lift: number; rigScale: number };
+}
+
+/** LOAD-R3..R5 logo, bar, label and mango boxes on a w x h canvas. */
+export function loadingLayout(w: number, h: number, cfg: LoadingCfg): LoadingLayout {
+  const barW = cfg.barWidth * w, barH = cfg.barHeight * w;
+  const bar = { x: (w - barW) / 2, y: cfg.barTop * h, w: barW, h: barH, border: cfg.barBorder * w, shadow: cfg.barShadow * w };
+  const font = cfg.labelFont * w;
+  const size = cfg.mangoSize * w;
+  return {
+    logo: { cx: w / 2, top: cfg.logoTop * h, w: cfg.logoWidth * w },
+    bar,
+    label: { cy: bar.y + bar.h + cfg.labelGap * w + font / 2, font },
+    mango: { size, lift: cfg.mangoLift * size, rigScale: size / cfg.rigBox },
+  };
+}
+
+/** LOAD-R2 scale that covers the canvas without stretching (crop, never distort). */
+export function coverScale(imgW: number, imgH: number, w: number, h: number): number {
+  return Math.max(w / imgW, h / imgH);
+}
+
+/** LOAD-R5 the mango's x on the fill's leading edge; progress clamped to 0..1, NaN treated as 0. */
+export function mangoX(bar: LoadingLayout['bar'], fill: number): number {
+  const f = Number.isNaN(fill) ? 0 : Math.min(1, Math.max(0, fill));
+  return bar.x + f * bar.w;
+}
+
+/** LOAD-R6 the live rig only with WebGL, motion allowed and the rig in cache; otherwise the static mango. */
+export function loadingMangoMode(webgl: boolean, reducedMotion: boolean, rigLoaded: boolean): 'rig' | 'static' {
+  return webgl && !reducedMotion && rigLoaded ? 'rig' : 'static';
+}
