@@ -1,0 +1,25 @@
+# MEC-009 Marble payout and Marble machine entry (P4b slice S5)
+
+Status: Approved (owner decisions 2026-12-13). Parent: GDD §7 / §8.1, marble spec `docs/superpowers/specs/2026-12-10-marble-machine-design.md` §6 S5, DECISIONS 2026-12-11 (provisional formula).
+
+## 1. Payout
+- **MEC-009-R1 Formula.** At a paying run end (MEC-009-R2) the player earns `eatenInRun × balance.marbleMachine.marblesPerMango` marbles (`marblesPerMango` = 1, provisional until economy tuning; the GDD §7 target formula and the full-clear bonus stay deferred). `eatenInRun` is the Results EATEN stat: golden and Mango Rain mangoes count 1 each; a checkpoint start counts only this run. 0 eaten pays 0.
+- **MEC-009-R2 Death and win pay; quit and an abandoned run pay nothing (owner 2026-12-13, replaces the earlier quit-pays rule).** Death and win (`clear`) pay the R1 formula. Pause > Quit and an active run abandoned by `startRun` pay 0, but still count as run ends for `marbleUnlocked` and all other existing quit behaviour. A run that never ends (app killed mid-run) pays nothing. Debug runs follow the same rule: death and clear pay, quit and abandonment do not.
+- **MEC-009-R3 One write.** The marbles are added in the same save write as the run end (best score, carried energy), so a crash cannot pay twice or lose the payout. `marbles` never goes negative and is an integer.
+- **MEC-009-R4 Summary and log.** `RunSummary` gains `marblesEarned` (this run) and `marblesTotal` (after payout). The `run_end` log record gains `marbles` (earned this run).
+
+## 2. Unlock (staged)
+- **MEC-009-R5 Unlock flag.** The save gains `marbleUnlocked: boolean`, set true at the first run end of any cause (GDD staged unlock "marble machine after the first run"). Save version 5 -> 6 with the usual `.v5.bak` backup; the 5 -> 6 migration sets `marbleUnlocked = bestScore > 0 || marbles > 0`.
+
+## 3. Home entry
+- **MEC-009-R6 Home icon.** The top-right star round button `[data-qa=home-marble]` shows when `marbleUnlocked` is true or `?debug=1` is on (the debug-only gate of MM-R30 is removed). It carries a badge `[data-qa=home-marble-badge]` with the marble count (`99+` above 99), hidden at 0. Its accessible label includes the count ("Marble machine, 12 marbles").
+
+## 4. Results
+- **MEC-009-R7 Marbles row.** When `marblesEarned > 0`, the Results rows start with a chip `[data-qa=results-marbles]`: marble icon + "+N marbles". It counts up from 0 to N over `ui.marble.payoutCountMs` (eased; starts when the Results screen is shown) and lands exactly on N; Reduce Motion shows N at once. The carried-energy chip, checkpoint chip and progress bar stay (MEC-008). The screen must still fit 360x640 without a page scrollbar. **Update 2026-12-13 (RES-B):** the marbles row is now the MARBLES chip inside the Results score card (`results-marbles`, +N count-up, dimmed +0 when nothing was earned).
+- **MEC-009-R8 Marble machine button.** Under Play again, a secondary button `[data-qa=results-marble]` "Marble machine" with the total marble count opens the Marble machine (`bridge.goMarble()`); it shows whenever `marbleUnlocked` is true (always true after a run end, so it always shows on Results). Back from the Marble machine returns to Home (existing behaviour).
+
+## 5. Debug
+- **MEC-009-R9** The `+50` marbles pill and the MM-R54 debug panel stay `?debug=1` only. No new debug controls.
+
+## 6. Out of scope
+GDD §7 target formula, full-clear bonus, new sounds for the count-up, first-run tip text changes, the Results arrow animation to the machine.

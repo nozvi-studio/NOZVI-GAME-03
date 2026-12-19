@@ -1,5 +1,6 @@
 // tests/qa/p1-task2-meta.qa.test.ts — independent black-box QA tests for P1 Task 2 meta modules
 import { describe, expect, it } from 'vitest';
+import { SHIPPED_SKINS } from '../support/skins';
 import {
   appendRecord,
   applyLevelReached,
@@ -19,6 +20,7 @@ import {
   save,
   SAVE_KEY,
   SAVE_VERSION,
+  defaultSettings,
   type KeyValueStore,
   type LogRecord,
   type ProgressionConfig,
@@ -59,7 +61,7 @@ const UNLOCK_TABLE: UnlockTable<SkillId> = {
 const SAVE_RULES: SaveRules = {
   skillIds: ['slowmo', 'tailSnip', 'shield', 'mangoRain'],
   maxLevel: 30,
-  carryMax: 50,
+  carryMax: 50, skins: SHIPPED_SKINS,
 };
 
 describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
@@ -71,26 +73,28 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     const def = defaultSave();
     expect(def).toEqual({
       bestScore: 0,
-      settings: { sound: true },
+      marbleUnlocked: false,
+      settings: { ...defaultSettings() },
       bestLevel: 0,
       fullClear: false,
       unlockedCheckpoints: [],
       carriedEnergy: 0,
-      lastLoadout: [null, null],
+      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     });
   });
 
   it('QA-P1T2-02 MEC-008-R12 MIGRATIONS[1] maps valid v1 save object to v2 preserving bestScore & sound', () => {
-    const v1Data = { bestScore: 120, settings: { sound: false } };
+    const v1Data = { bestScore: 120, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } };
     const migrated = MIGRATIONS[1](v1Data);
     expect(migrated).toEqual({
       bestScore: 120,
-      settings: { sound: false },
+      marbleUnlocked: false,
+      settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 0,
       fullClear: false,
       unlockedCheckpoints: [],
       carriedEnergy: 0,
-      lastLoadout: [null, null],
+      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     });
   });
 
@@ -105,18 +109,19 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     const store = memoryStore({
       [SAVE_KEY]: JSON.stringify({
         version: 1,
-        data: { bestScore: 250, settings: { sound: false } },
+        data: { bestScore: 250, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } },
       }),
     });
     const loaded = load(store, SAVE_RULES);
     expect(loaded).toEqual({
       bestScore: 250,
-      settings: { sound: false },
+      marbleUnlocked: true,
+      settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 0,
       fullClear: false,
       unlockedCheckpoints: [],
       carriedEnergy: 0,
-      lastLoadout: [null, null],
+      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     });
   });
 
@@ -246,20 +251,21 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
   it('QA-P1T2-12 MEC-008-R12 save writes envelope with version 2 and returns false on store.set throwing', () => {
     const store = memoryStore();
     const saveState: SaveDataV2 = {
+      marbleUnlocked: true,
       bestScore: 99,
-      settings: { sound: false },
+      settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 15,
       fullClear: false,
       unlockedCheckpoints: [4, 6],
       carriedEnergy: 20,
-      lastLoadout: ['slowmo', 'tailSnip'],
+      lastLoadout: ['slowmo', 'tailSnip'], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     };
     expect(save(store, saveState)).toBe(true);
 
     const raw = store.get(SAVE_KEY);
     expect(raw).not.toBeNull();
     const parsed = JSON.parse(raw!);
-    expect(parsed.version).toBe(2);
+    expect(parsed.version).toBe(SAVE_VERSION);
     expect(parsed.data).toEqual(saveState);
 
     const throwingStore: KeyValueStore = {
@@ -574,6 +580,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     let log = emptyLog();
 
     const deathRec1: LogRecord = {
+      marbles: 0,
       type: 'run_end',
       t: 100,
       runId: 1,
@@ -594,6 +601,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
 
     // Death by unknown cause (e.g. 'meteor') increments its own counter
     const unknownCauseRec: LogRecord = {
+      marbles: 0,
       type: 'run_end',
       t: 200,
       runId: 3,
@@ -615,6 +623,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
 
     // Clear (run won)
     const clearRec: LogRecord = {
+      marbles: 0,
       type: 'run_end',
       t: 100,
       runId: 1,
@@ -631,6 +640,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
 
     // Quit (abandoned run)
     const quitRec: LogRecord = {
+      marbles: 0,
       type: 'run_end',
       t: 200,
       runId: 2,
@@ -654,6 +664,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     for (let i = 1; i <= 5; i++) {
       const rec: LogRecord = {
         type: 'run_end',
+        marbles: 0,
         t: i * 100,
         runId: i,
         level: i,

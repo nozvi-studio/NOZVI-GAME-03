@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Results minimal - 3 directions</title>
+<style>
+:root{--ink:#0d3b3f;--muted:#4a7a7c;--gold:#FFC800;--goldtint:#FFF5CC;--goldink:#6B4400;--green:#58CC02;--greenlip:#46A302;--sky:#1CB0F6;--skytint:#DDF4FF;--d:'Lilita One',Nunito,sans-serif;--u:Nunito,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:#10262a;font-family:var(--u);color:#fff;padding:12px;display:flex;align-items:flex-start;gap:24px;justify-content:center}
+.col{width:360px}
+.cap{margin-top:10px;font-size:12px;line-height:1.4;color:#cfe;}
+.cap b{color:var(--gold);font-size:13px}
+.phone{width:360px;height:640px;border-radius:22px;overflow:hidden;position:relative;display:flex;flex-direction:column;align-items:center;padding:20px 20px 18px;
+ background:radial-gradient(circle at 50% 35%,#2fc08a 0,#128a7c 40%,#0a4f58 100%)}
+.disp{font-family:var(--d);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink)}
+.disp.thin{-webkit-text-stroke:3px var(--ink);text-shadow:0 2px 0 var(--ink)}
+.score{color:var(--gold);line-height:1}
+.pill{background:#fff;color:var(--ink);border-radius:999px;font-weight:800;box-shadow:0 3px 0 #b8d8d4;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;font-size:16px}
+.marble{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#7fd3ff 35%,#1CB0F6 100%);flex:none;display:inline-block}
+.play{width:100%;height:68px;border-radius:999px;background:linear-gradient(#a6f23a 0,#6bd80c 45%,#3fa300 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 6px 0 #2c7a00,0 9px 0 var(--ink),0 0 0 3px var(--ink);margin-bottom:9px;font-size:30px;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:1px}
+.play::before{content:"";border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;filter:drop-shadow(0 2px 0 var(--ink))}
+.row2{display:flex;gap:10px;width:100%}
+.btn{flex:1;min-height:48px;background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 3px 0 #b8d8d4;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;padding:0 8px;line-height:1.1}
+.btn.wide{flex:2}
+.mascot{width:110px;height:110px}
+.reason{font-size:13px;font-weight:700;color:#d8f5ee;text-align:center}
+.card{background:#fff;color:var(--ink);border-radius:24px;box-shadow:0 5px 0 #b8d8d4;width:100%}
+.sp{flex:1}
+.chip{flex:1;border-radius:14px;background:#eef8f6;padding:8px 4px;text-align:center;font-weight:800;font-size:12px;color:var(--muted);line-height:1.15}
+.chip i{display:block;font-style:normal;font-size:20px;color:var(--ink);font-family:var(--d)}
+.tag{position:absolute;top:8px;left:8px;font-size:11px;background:rgba(0,0,0,.35);border-radius:8px;padding:2px 8px}
+</style><style>
+@font-face{font-family:'Lilita One';font-weight:400;src:url(../../../../public/fonts/lilita-one-latin-400.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:700;src:url(../../../../public/fonts/nunito-latin-700.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;src:url(../../../../public/fonts/nunito-latin-800.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:900;src:url(../../../../public/fonts/nunito-latin-900.woff2) format('woff2')}
+</style>
+</head><body>
+
+<!-- A -->
+<div class="col"><div class="phone">
+ <img class="mascot" src="../../../../public/skins/snake.webp" alt="" style="margin-top:6px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))">
+ <div class="disp" style="font-size:22px;margin-top:6px;letter-spacing:1px">GAME OVER</div>
+ <div class="disp thin score" style="font-size:112px;margin-top:4px">42</div>
+ <div class="pill" style="margin-top:10px">&#127942; Best 57</div>
+ <div class="reason" style="margin-top:10px">You hit the edge of the board.</div>
+ <div class="pill" style="margin-top:12px;background:var(--skytint);color:#0b78b0;box-shadow:none"><span class="marble"></span>+18 marbles</div>
+ <div class="sp"></div>
+ <div class="play disp">PLAY AGAIN</div>
+ <div class="row2" style="margin-top:12px"><div class="btn"><span class="marble"></span>Marble machine</div><div class="btn">&#8962; Home</div></div>
+</div>
+<div class="cap" style="min-height:70px"><b>A. Score hero</b><br>Kept: mascot, huge score, Best, +marbles chip, death reason (one small line), PLAY AGAIN, Marble machine, Home. Removed: stats card, progress bar, carried/checkpoint chips, tips, top icons. Why: one glance = one number; secondary buttons shrink to one row (labels wrap in DE/FR).</div></div>
+
+<!-- B -->
+<div class="col"><div class="phone">
+ <div class="reason" style="margin-top:6px">You hit the edge of the board.</div>
+ <div class="card" style="margin-top:14px;padding:18px 14px 14px;text-align:center">
+  <div style="font-weight:800;font-size:14px;color:var(--muted);letter-spacing:1px">SCORE</div>
+  <div class="disp" style="font-size:88px;line-height:1;color:var(--gold);-webkit-text-stroke:0;text-shadow:0 3px 0 var(--goldink)">42</div>
+  <div style="font-weight:800;font-size:16px;color:var(--goldink);margin:6px 0 14px">&#127942; Best 57</div>
+  <div style="display:flex;gap:8px">
+   <div class="chip">LEVEL<i>7</i></div>
+   <div class="chip" style="background:var(--skytint)">MARBLES<i style="color:#0b78b0">+18</i></div>
+   <div class="chip">NEXT<i>L10</i></div>
+  </div>
+ </div>
+ <div class="sp"></div>
+ <div class="play disp">PLAY AGAIN</div>
+ <div class="row2" style="margin-top:12px"><div class="btn wide" style="flex-direction:column;gap:2px;min-height:56px"><span style="font-size:18px;display:flex;gap:6px;align-items:center"><span class="marble"></span>112</span><span style="font-size:12px;color:var(--muted)">Machine</span></div><div class="btn" style="flex-direction:column;gap:2px;min-height:56px"><span style="font-size:18px">&#8962;</span><span style="font-size:12px;color:var(--muted)">Home</span></div></div>
+</div>
+<div class="cap" style="min-height:70px"><b>B. One card</b><br>Kept: score, Best, three chips (level, +marbles, next checkpoint), 3 actions. Removed: GAME OVER title, mascot, progress bar, eaten/biome, tips. Death reason shrinks to a line. Why: everything readable is in one white block; the marble machine shows the total (112).</div></div>
+
+<!-- C -->
+<div class="col"><div class="phone">
+ <div class="disp" style="font-size:20px;letter-spacing:1px;margin-top:2px">GAME OVER</div>
+ <div style="margin-top:6px;font-weight:800;font-size:16px">Score <span class="disp" style="color:var(--gold);font-size:26px">42</span> &middot; &#127942; 57</div>
+ <div style="font-weight:800;font-size:13px;color:#d8f5ee;margin-top:14px;letter-spacing:1px">NEXT CHECKPOINT</div>
+ <div style="position:relative;width:190px;height:190px;margin-top:6px">
+  <svg viewBox="0 0 120 120" width="190" height="190"><circle cx="60" cy="60" r="50" fill="rgba(255,255,255,.12)" stroke="rgba(0,0,0,.25)" stroke-width="8"/><circle cx="60" cy="60" r="50" fill="none" stroke="#FFC800" stroke-width="8" stroke-linecap="round" stroke-dasharray="188.5 314.2" transform="rotate(-90 60 60)"/></svg>
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div class="disp" style="font-size:56px;line-height:1">L10</div>
+   <div style="font-weight:800;font-size:15px">60%</div></div>
+ </div>
+ <div class="pill" style="margin-top:12px;background:var(--skytint);color:#0b78b0;box-shadow:none"><span class="marble"></span>+18 marbles &middot; 112</div>
+ <div class="sp"></div>
+ <div class="play disp" style="height:84px;font-size:36px">PLAY AGAIN</div>
+ <div class="row2" style="margin-top:12px"><div class="btn"><span class="marble"></span>Marble machine</div><div class="btn">&#8962; Home</div></div>
+</div>
+<div class="cap" style="min-height:70px"><b>C. Progress first</b><br>Kept: ring to next checkpoint (hero), +marbles reward with total, small score and Best on one line, taller PLAY AGAIN. Removed: stats card, big score, mascot, tips, death reason (move to a toast or the run summary). Why: pushes "one more run" motivation.</div></div>
+
+</body></html>

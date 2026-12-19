@@ -42,7 +42,7 @@ Unlocked skills are **not** stored: they are derived from `bestLevel` by MEC-007
 - **MEC-008-R9 Ramp timing.** The new tick applies from the next snake step after the eating step (P0 speed update order).
 - **MEC-008-R10 Skill unlocks.** Skill unlocks depend only on the saved `bestLevel` (GDD §6.4): unlocked skills = MEC-007's `unlockedSkills(balance, bestLevel)` with the unlock levels in `skills.<id>.unlockLevel` (MEC-007 §9: 3 / 6 / 11 / 16, GDD §3b). Because R1 saves `bestLevel` at every level reached, an unlock earned mid-run is permanent even if the run ends a moment later, and a checkpoint start always has every skill earned so far. Mid-run unlock events and slot filling are MEC-007-R12.
 - **MEC-008-R11 Next milestone hint.** The HUD shows "Next checkpoint at L{reach}" for the lowest milestone not yet unlocked, "Next checkpoint: clear L30" for the `requiresClear` milestone, and nothing when all are unlocked.
-- **MEC-008-R12 Save v2 and migration.** Current save version becomes 2. `migrations[1]` maps `{version 1, data {bestScore, settings {sound}}}` to v2 by keeping both P0 fields and adding every other §3 field with its default. Loading v2 validates **per field**: a missing or invalid field gets its default and the rest is kept (`carriedEnergy` and `bestLevel` are floored and clamped into range; non-integer and out-of-range checkpoints are dropped and the array is de-duplicated and sorted; a `lastLoadout` that is not a 2-element array of skill ids or `null` becomes `[null, null]`, deeper fixes are MEC-007-R4/R5). Envelope-level problems (unparsable JSON, missing `version`/`data`, future version) keep the P0 rule: full defaults.
+- **MEC-008-R12 Save v2 and migration.** Current save version becomes 2. `migrations[1]` maps `{version 1, data {bestScore, settings {sound}}}` to v2 by keeping both P0 fields and adding every other §3 field with its default. Loading v2 validates **per field**: a missing or invalid field gets its default and the rest is kept (`carriedEnergy` and `bestLevel` are floored and clamped into range; non-integer and out-of-range checkpoints are dropped and the array is de-duplicated and sorted; a `lastLoadout` that is not a 2-element array of skill ids or `null` becomes `[null, null]`, deeper fixes are MEC-007-R4/R5). Envelope-level problems (unparsable JSON, missing `version`/`data`, future version) keep the P0 rule: full defaults. Compatibility guards (2026-11-10): loading an older envelope copies the raw string once to `mango-snake.save.v<N>.bak` (never overwritten); `save()` returns false and leaves the store untouched while the stored envelope is a newer version.
 
 ## 5. Edge cases
 1. **Reaching L10 and L15 in one run:** two separate unlocks and banners at the two `levelUp` events.
@@ -75,8 +75,9 @@ Unlocked skills are **not** stored: they are derived from `bestLevel` by MEC-007
 
 ## 8. Feedback in P1 (greybox)
 - Home: buttons `home.playCheckpoint` "Play from checkpoint L{s}", `home.playL1` "Play from L1", `home.play` "Play"; stepper arrows; a small line `home.carry` "Start energy: {e}" when `carriedEnergy > 0`.
-- In run: `banner.checkpoint` "Next run starts at L{s}!" with `tip.checkpoint` "Checkpoints are permanent. Your saved energy comes with you." on the first unlock (skill unlock tooltips are MEC-007's); HUD `hud.nextCheckpoint` per R11; while `rampActive`, HUD shows `hud.ramp` "Warming up {n}".
+- In run: bar message "Next run: L{n}" (HUD-TOP-R6), followed on the first checkpoint by the short bar tip "Energy carries over" (sticky one-shot; skill unlock messages are MEC-007's); the next checkpoint level is shown in Pause (R11); the speed ramp (`rampActive`) is shown on the Countdown card only, not in a bottom chip.
 - Sounds: reuse P0 `level` for checkpoint unlock and skill unlock; `rampEnded` reuses `go`.
+- P3b-3 restyle: see docs/superpowers/plans/2026-11-07-p3b-3-menus.md (copy and layout only; rules unchanged).
 
 ## 9. Tuning
 | Key | Value | Source |

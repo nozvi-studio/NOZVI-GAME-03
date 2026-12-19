@@ -1,22 +1,30 @@
 import type { KeyValueStore } from './storage';
+import { defaultSettings, validSettings } from './settings';
+import type { Settings } from './settings';
+import { defaultSkinState, sanitizeSkins, type SkinsConfig } from './skins';
 
 export const SAVE_KEY = 'mango-snake.save';
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 6;
 /** P0 save callers can still write the original fields during the staged P1 rollout. */
-export interface SaveData { bestScore: number; settings: { sound: boolean } }
+export interface SaveData { bestScore: number; settings: Settings }
 export interface SaveDataV2 extends SaveData {
   bestLevel: number;
   fullClear: boolean;
   unlockedCheckpoints: number[];
   carriedEnergy: number;
   lastLoadout: readonly [string | null, string | null];
+  /** MEC-011-R5 */
+  coins: number; ownedSkins: string[]; equippedSkin: string;
+  /** MEC-010-R14 */
+  marbles: number; pity: number;
+  marbleUnlocked: boolean; // MEC-009-R5
 }
-export interface SaveRules { skillIds: readonly string[]; maxLevel: number; carryMax: number }
+export interface SaveRules { skillIds: readonly string[]; maxLevel: number; carryMax: number; skins: SkinsConfig }
 export type Migration = (data: unknown) => unknown;
 
-// MEC-008-R12 each call owns its nested default values.
-export const defaultSave = (): SaveDataV2 => ({ bestScore: 0, settings: { sound: true },
-  bestLevel: 0, fullClear: false, unlockedCheckpoints: [], carriedEnergy: 0, lastLoadout: [null, null] });
+// MEC-008-R12 / MEC-010-R14 each call owns its nested defaults, including zero marbles and pity.
+export const defaultSave = (): SaveDataV2 => ({ bestScore: 0, settings: defaultSettings(),
+  bestLevel: 0, fullClear: false, unlockedCheckpoints: [], carriedEnergy: 0, lastLoadout: [null, null], ...defaultSkinState(), marbles: 0, pity: 0, marbleUnlocked: false });
 
 function object(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -25,6 +33,11 @@ function object(value: unknown): value is Record<string, unknown> {
 /** MIGRATIONS[n] turns version n data into version n + 1 data. */
 export const MIGRATIONS: Record<number, Migration> = {
   1: d => object(d) ? { ...defaultSave(), bestScore: d.bestScore, settings: d.settings } : null,
+  2: d => object(d) ? { ...d, settings: validSettings(d.settings) } : null,
+  3: d => object(d) ? { ...d, ...defaultSkinState() } : null, // MEC-011-R11
+  4: d => object(d) ? { ...d, marbles: 0, pity: 0 } : null, // MEC-010-R14
+  // MEC-009-R5 existing players unlock from a positive score or marble balance.
+  5: d => object(d) ? { ...d, marbleUnlocked: (typeof d.bestScore === 'number' && d.bestScore > 0) || (typeof d.marbles === 'number' && d.marbles > 0) } : null,
 };
 
 function bounded(value: unknown, max: number): number {
@@ -34,7 +47,7 @@ function bounded(value: unknown, max: number): number {
 function validated(data: Record<string, unknown>, rules?: SaveRules): SaveDataV2 {
   const out = defaultSave();
   if (Number.isInteger(data.bestScore) && (data.bestScore as number) >= 0) out.bestScore = data.bestScore as number;
-  if (object(data.settings) && typeof data.settings.sound === 'boolean') out.settings.sound = data.settings.sound;
+  out.settings = validSettings(data.settings);
   // Legacy P0 callers have no P1 config; they read only the original fields.
   if (!rules) return out;
   out.bestLevel = bounded(data.bestLevel, rules.maxLevel);
@@ -46,6 +59,11 @@ function validated(data: Record<string, unknown>, rules?: SaveRules): SaveDataV2
   const slots = data.lastLoadout;
   if (Array.isArray(slots) && slots.length === 2 && slots.every(id => id === null || typeof id === 'string' && rules.skillIds.includes(id)))
     out.lastLoadout = [slots[0], slots[1]];
+  Object.assign(out, sanitizeSkins(data, rules.skins)); // MEC-011-R12
+  out.marbles = bounded(data.marbles, Number.MAX_SAFE_INTEGER); // MEC-010-R14 whole numbers, never negative
+  out.pity = bounded(data.pity, Number.MAX_SAFE_INTEGER);
+  // MEC-009-R5 a malformed flag is repaired from progress, like the 5 -> 6 migration.
+  out.marbleUnlocked = typeof data.marbleUnlocked === 'boolean' ? data.marbleUnlocked : out.bestScore > 0 || out.marbles > 0;
   return out;
 }
 
@@ -63,6 +81,8 @@ export function load(store: KeyValueStore, options?: SaveRules | Record<number, 
     const rules = options && 'skillIds' in options ? options as SaveRules : undefined;
     const migrations = rules ? MIGRATIONS : { ...MIGRATIONS, ...options };
     let version = env.version as number, data: unknown = env.data;
+    // MEC-008-R12 keep one raw copy of an older envelope before it is migrated and rewritten.
+    if (version < SAVE_VERSION) backup(store, raw, version);
     while (version < SAVE_VERSION) {
       const migrate = migrations[version];
       if (!migrate) return defaultSave();
@@ -72,10 +92,24 @@ export function load(store: KeyValueStore, options?: SaveRules | Record<number, 
   } catch { return defaultSave(); }
 }
 
-// MEC-008-R12 writes the complete v2 envelope; storage errors are swallowed.
+function backup(store: KeyValueStore, raw: string, version: number): void {
+  try { const key = `${SAVE_KEY}.v${version}.bak`; if (store.get(key) === null) store.set(key, raw); } catch { /* best effort */ }
+}
+
+/** True when the stored envelope was written by a newer build; it must not be overwritten. */
+function newerOnDisk(store: KeyValueStore): boolean {
+  try {
+    const raw = store.get(SAVE_KEY);
+    const env: unknown = raw === null ? null : JSON.parse(raw);
+    return object(env) && Number.isInteger(env.version) && (env.version as number) > SAVE_VERSION;
+  } catch { return false; }
+}
+
+// MEC-008-R12 writes the complete current envelope; storage errors are swallowed.
 export function save(store: KeyValueStore, data: SaveDataV2): boolean;
 export function save(store: KeyValueStore, data: SaveData): boolean;
 export function save(store: KeyValueStore, data: SaveData): boolean {
+  if (newerOnDisk(store)) return false;
   try { store.set(SAVE_KEY, JSON.stringify({ version: SAVE_VERSION, data: { ...defaultSave(), ...data } })); return true; }
   catch { return false; }
 }

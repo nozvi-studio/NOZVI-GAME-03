@@ -29,7 +29,7 @@ No save fields.
 
 ## 4. Rules
 - **MEC-002-R1 Port.** Placement candidates, the "good" set (reachable and not `nearHead(x, y, mango.nearHeadDist)`), the fallback to "any" candidate, golden roll, rot formula shape and the fair-rock check are P0 design §5 MEC-002, with the changes below.
-- **MEC-002-R2 Reserved cells (single P1 list).** A cell is `reserved` for every placement (regular mango, MEC-004 hazards, MEC-006 orbs, rain drops, rubble) if it holds: a snake cell; the regular mango; a rotten rock in any state; any MEC-004 hazard cell in any state (P0); any terrain cell (P0); an orb; a rain mango; a snip-wall cell or rubble cell in any state (MEC-006 §3). Other MEC files reference this list and do not repeat it.
+- **MEC-002-R2 Reserved cells (single list).** A cell is `reserved` for every placement (regular mango, MEC-004 hazards, MEC-006 orbs, rain drops) if it holds: a snake cell; the regular mango; a rotten rock in any state; any MEC-004 hazard cell in any state (P0); any terrain cell (P0); an orb; a rain mango; a snip-wall cell in any state (MEC-006 §3). P2 also reserves ground-tile patch cells and ice exit rings in every lifecycle state (MEC-012-R5/R8). Other MEC files reference this list and do not repeat it.
 - **MEC-002-R3 Counters.** Eating the **regular** mango (normal or golden) does `eatenInRun += 1` and `eatenInLevel += 1`. Rain mangoes and orbs change neither counter (MEC-006-R8, R33). Both counters start at 0 for every run, whatever the start level (MEC-008-R5).
 - **MEC-002-R4 Rot time.** At placement: `totalMs = floor(max(mango.rotMinMs, mango.rotBaseMs − mango.rotPerEatenMs × eatenInLevel) × (golden ? mango.goldenRotFactor : 1))`; `ageMs = 0`. Changed from P0: the formula uses `eatenInLevel` (GDD §7 "eaten in level"), not the run count.
 - **MEC-002-R5 Golden.** At placement, the mango is golden with chance `mango.goldenChance` (0.15) only if `eatenInRun ≥ mango.goldenMinEaten` (3) (P0 gating, per run). Eating it gives score `mango.points.golden` (3), progress `mango.progress.golden` (2), growth +1 (MEC-001-R3) and energy `energy.goldenGain` (+10, MEC-006-R9). A normal mango gives `points.normal` (1), `progress.normal` (1), growth +1, no energy.
@@ -49,7 +49,7 @@ No save fields.
 5. **Level up from the regular mango:** MEC-003-R7 resets `eatenInLevel` before R8(b), so the new level's first mango has the full 8000 ms (golden 4000).
 6. **Placement fails at the level-up step:** deferred (R9); the retry timer keeps running and the first retry happens 250 ms later.
 7. **Snip wall makes the mango unreachable:** at rot time the cell is not fair, so no rock. (Placement of a new mango already requires reachability for the "good" set.)
-8. **Shield hits a rotten rock:** the rock is removed (MEC-006-R26); rubble follows MEC-006-R28.
+8. **Shield hits a rotten rock:** the rock is removed (MEC-006-R26); no rubble (MEC-006-R28).
 9. **Golden mango that fills the bar with overflow:** MEC-001 EC1 / MEC-003-R5; energy +10 is still added.
 10. **Two rots close together from L12:** each leaves its own 5000 ms rock; there is no cap on rotten rocks (P0 had none either).
 11. **Rot formula floor never binds in P1:** max `eatenInLevel` before a level up is 12 (quota 13 at L28–30), so normal rot time is 8000…6200 ms (golden 4000…3100). This is a consequence of the GDD formula; tuning is a P2 concern (§9).
@@ -95,7 +95,7 @@ Referenced, owned elsewhere: `energy.goldenGain` (MEC-006 §9), `hazard.crumbleM
 
 ## 10. Acceptance tests
 - `MEC-002-R1 first mango is reachable and not near the head` (P0 kept)
-- `MEC-002-R2 no placement ever uses a reserved cell` (fuzz invariant, extended with orbs, rain mangoes, snip walls, rubble, rotten rocks)
+- `MEC-002-R2 no placement ever uses a reserved cell` (fuzz invariant, extended with orbs, rain mangoes, snip walls, rotten rocks)
 - `MEC-002-R3 rain mangoes and orbs do not change eatenInLevel or eatenInRun`
 - `MEC-002-R4 rot time uses eatenInLevel: 8000 at level start, 7550 after 3, golden half`
 - `MEC-002-R4 rot time returns to 8000 after a level up`

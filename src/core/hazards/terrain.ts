@@ -1,8 +1,12 @@
 // src/core/hazards/terrain.ts — MEC-004 rising ground (spawnTerrain L508–530, updateTerrains L578–597)
+import { defineFamily } from './family';
 import type { Balance } from '../balance';
-import type { HazardFamily, TerrainCell, TerrainHazard, TerrainVis } from '../types';
+import type { InstanceRules, TerrainCell, TerrainHazard, TerrainVis } from '../types';
+import { cyclePhase, stepCycleCell, type CyclePhases } from './blocks/cycleCells';
 
 type Raw = { x: number; y: number; delay: number };
+const phases = (b: Balance): CyclePhases => ({ downMs: b.terrain.periodMs - b.terrain.upMs - b.terrain.warnMs,
+  warnMs: b.terrain.warnMs, upMs: b.terrain.upMs });
 
 // MEC-004 wanted state of one cell at T.t, before the snake check
 export function terrainWant(T: TerrainHazard, c: TerrainCell, b: Balance): TerrainVis {
@@ -10,18 +14,18 @@ export function terrainWant(T: TerrainHazard, c: TerrainCell, b: Balance): Terra
   if (T.t >= T.lifeMs) return 'down';
   const ct = T.t - tr.startDelayMs - c.delay;
   if (ct < 0) return 'down';
-  const l = ct % tr.periodMs, downMs = tr.periodMs - tr.upMs - tr.warnMs;
-  return l < downMs ? 'down' : l < downMs + tr.warnMs ? 'warn' : 'up';
+  return cyclePhase(phases(b), ct);
 }
 
-export const TERRAIN: HazardFamily<TerrainHazard> = {
+const rules: InstanceRules<TerrainHazard> = {
   key: 'terrain', cause: 'ground', capClass: 'big', maxActiveKey: 'terrain.maxActive', breakable: true,
   // MEC-006-R26 the broken cell leaves this terrain for the rest of its life.
   onBreak(s, x, y) {
-    for (const T of s.terrains) if (T.cells.some(c => c.up && c.x === x && c.y === y)) T.cells = T.cells.filter(c => c.x !== x || c.y !== y);
+    for (const T of s.families.terrain) if (T.cells.some(c => c.up && c.x === x && c.y === y)) T.cells = T.cells.filter(c => c.x !== x || c.y !== y);
   },
-  spawn(ctx, rng) {
-    const b = ctx.balance, tr = b.terrain, { cols, rows } = b.board;
+  // MEC-004-R10-R12 terrain reserves cells but adds no BFS walls.
+  spawn(ctx, rng, s) {
+    const b = ctx.balance, tr = b.terrain, { cols, rows } = s.board;
     for (let i = 0; i < tr.tries; i++) {
       let cells: Raw[] = [];
       if (rng.chance(tr.waveChance)) {
@@ -36,7 +40,7 @@ export const TERRAIN: HazardFamily<TerrainHazard> = {
           cells.push({ x: ox + a, y: oy + w, delay: ((a + w) % 2) * (tr.periodMs / 2) });
       }
       cells = cells.filter(c => ctx.cellFree(c.x, c.y, b.fairness.terrainNearHeadDist));
-      if (cells.length >= tr.minCells)
+      if (cells.length >= tr.minCells && ctx.candidateValid(s, cells, { nearDist: b.fairness.terrainNearHeadDist, wallCells: [] }))
         return { family: 'terrain', t: 0, lifeMs: tr.lifeMs + rng.next() * tr.lifeRandMs,
                  cells: cells.map(c => ({ ...c, up: false, vis: 'down' as const })) };
     }
@@ -44,11 +48,12 @@ export const TERRAIN: HazardFamily<TerrainHazard> = {
   },
   update(T, ctx) {
     T.t += 1;
+    const p = phases(ctx.balance);
     for (const c of T.cells) {
-      let want = terrainWant(T, c, ctx.balance);
-      if (want === 'up' && !c.up && ctx.snakeOn(c.x, c.y)) want = 'warn';   // wait for the snake to pass
-      c.up = want === 'up';
-      c.vis = want;
+      if (T.t >= T.lifeMs) { c.up = false; c.vis = 'down'; }
+      // MEC-004-R5 preserve P0's already-raised cells; only a new rise waits.
+      else stepCycleCell(c, p, T.t - ctx.balance.terrain.startDelayMs - c.delay,
+        (x, y) => !c.up && ctx.snakeOn(x, y));
     }
     return T.t < T.lifeMs + ctx.balance.terrain.fadeOutMs ? 'keep' : 'remove';
   },
@@ -56,3 +61,6 @@ export const TERRAIN: HazardFamily<TerrainHazard> = {
   bfsWallAt: () => false,                                             // L373: terrain is not a BFS wall
   reservedAt: (T, x, y) => T.cells.some(c => c.x === x && c.y === y),
 };
+
+// MEC-004-R2 compose state queries and updates over this family's own instances.
+export const TERRAIN = defineFamily('terrain', rules, s => s.families.terrain, (s, instances) => { s.families.terrain = instances; });

@@ -10,8 +10,12 @@ import { bindKeyboard } from '../../src/game/input/keyboard';
 import { sceneHarness, Signals } from '../support/scene';
 
 vi.mock('phaser', () => ({
-  default: { Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } } },
+  default: { Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } },
+    Geom: { Rectangle: Object.assign(class { constructor(..._a: number[]) {} }, { Contains: () => false }) } },
 }));
+
+const mockAudio = vi.hoisted(() => ({ dispatch: vi.fn(), setVolumes: vi.fn() }));
+vi.mock('../../src/game/audio/engine', () => ({ getAudioEngine: () => mockAudio }));
 
 const mockSound = vi.hoisted(() => ({
   unlock: vi.fn(),
@@ -20,6 +24,8 @@ const mockSound = vi.hoisted(() => ({
   buzz: vi.fn(),
 }));
 
+const stubFb = { press() {}, release() {}, over() {}, out() {}, fire: (a: () => void) => a(), pop() {}, reject() {}, setDisabled() {}, destroy() {} };
+vi.mock('../../src/game/ui/feedback', () => ({ attachFeedback: () => stubFb, feedbackOf: () => stubFb, pivotAt: () => ({ pivot: {}, inner: {} }) }));
 vi.mock('../../src/game/audio/synth', () => ({
   createSynth: () => mockSound,
 }));
@@ -50,11 +56,12 @@ function createTestHud(initialBest = 10, soundEnabled = true) {
   });
 
   const b = loadBalance();
-  const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax };
+  const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins };
   const store = memoryStore();
   const data = defaultSave();
   data.bestScore = initialBest;
-  data.settings.sound = soundEnabled;
+  data.settings.musicVolume = soundEnabled ? b.audio.defaults.music : 0;
+  data.settings.sfxVolume = soundEnabled ? b.audio.defaults.sfx : 0;
   store.set(SAVE_KEY, JSON.stringify({ version: 2, data }));
 
   const session = createSession({ balance: b, store, newSeed: () => 7, now: () => 0 });
@@ -65,7 +72,7 @@ function createTestHud(initialBest = 10, soundEnabled = true) {
   const game = new GameScene();
   const hud = new HudScene();
 
-  Object.assign(game, g.scene);
+  Object.assign(game, g.scene, { scene: { isActive: () => false } });
   game.balance = b;
   game.session = session;
   game.flow = createFlow();
@@ -122,20 +129,10 @@ describe('QA Task 8: Save Wiring & Best Score (Black-Box)', () => {
     () => {},
   );
 
-  // updated for P1 DECISIONS P1-D1: session owns sound saves; HUD reads 'session' from the registry
-  it('QA-T8-33 P0-Design §7.1, §8 sound button persists toggle state to store', () => {
-    const env = createTestHud(10, true);
-    expect(env.session.save().settings.sound).toBe(true);
-
-    env.click('sound-button');
-    expect(env.session.save().settings.sound).toBe(false);
-    expect(load(env.store, env.rules).settings.sound).toBe(false);
-
-    env.click('sound-button');
-    expect(env.session.save().settings.sound).toBe(true);
-    expect(load(env.store, env.rules).settings.sound).toBe(true);
-    expect(mockSound.play).toHaveBeenCalledWith('eat');
-  });
+  it.skip(
+    'QA-T8-33 P0-Design §7.1, §8 sound button persists toggle state to store (superseded by P3b-2: the HUD sound button moved to Settings, P3b-3; M key covered by QA-T8-34)',
+    () => {},
+  );
 
   // updated for P1 DECISIONS P1-D1: session owns sound saves; HUD reads 'session' from the registry
   it('QA-T8-34 P0-Design §7.1, §8 KeyM shortcut toggles and persists sound setting', () => {
@@ -143,11 +140,12 @@ describe('QA Task 8: Save Wiring & Best Score (Black-Box)', () => {
     bindKeyboard(env.game);
 
     env.browser.emit('keydown', { code: 'KeyM', preventDefault() {} });
-    expect(env.session.save().settings.sound).toBe(false);
-    expect(load(env.store, env.rules).settings.sound).toBe(false);
+    expect(env.session.save().settings).toMatchObject({ musicVolume: 0, sfxVolume: 0 });
+    expect(mockAudio.setVolumes).toHaveBeenLastCalledWith(0, 0);
+    expect(load(env.store, env.rules).settings).toMatchObject({ musicVolume: 0, sfxVolume: 0 });
 
     env.browser.emit('keydown', { code: 'KeyM', preventDefault() {} });
-    expect(env.session.save().settings.sound).toBe(true);
-    expect(load(env.store, env.rules).settings.sound).toBe(true);
+    expect(env.session.save().settings).toMatchObject({ musicVolume: loadBalance().audio.defaults.music, sfxVolume: loadBalance().audio.defaults.sfx });
+    expect(load(env.store, env.rules).settings).toMatchObject({ musicVolume: loadBalance().audio.defaults.music, sfxVolume: loadBalance().audio.defaults.sfx });
   });
 });

@@ -2,19 +2,401 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(design): background and loading-screen style guide (`docs/design/background-style-guide.md`) extracted from the Aqua Marsh look and the six-biome tokens.
+- docs(status): owner accepted the Nozvi studio intro (2026-12-19).
+- feat(boot): Nozvi studio intro ported from NOZVI-GAME-01 - new entry `src/boot.ts` shows the HTML/CSS logo intro (8 s, 650 ms with Reduce Motion, tap skips), freezes the orbit, then imports the game and fades out once Phaser boots; icon-only retry if the game fails to load; dev deep links `?level=N` / `?skipSplash=1` skip it. Outfit font (OFL) bundled with the intro.
+- docs(agents): align the agent setup - CONTRIBUTING.md follows `version/vX.Y` <- task branches (no -dev/-fit/-refactor), the project settings stop enabling the GitHub Superpowers plugin (the local fork is used), DECISIONS records the subagent depth limit (2), docs map dated 2026-12-17 with the missing specs and plans indexed.
+- feat(skins): SKA S2 - one rig state machine for every skin (priority, sticky dead, restart, menu / run / reveal contexts, menu-only fidgets with idle-loop cadence; inert until a rig has `fidget_*`), Reduce Motion x WebGL fallback matrix (non-WebGL skin FX scaled), and on-demand skin rigs: the equipped rig pinned + at most 2 others, eviction frees cache and GPU textures, Characters loads the focused rig after 150 ms, Marble loads the won rig at commit; `balance.skinAnim` (SKA-R1..R14).
+- fix(rigs): `snake`, `ginger`, `tuxedo` `eat` start on the idle mouth until the open-mouth swap (the idle mouth no longer shrinks for 1-2 frames under mix = 0); snake `celebrate`/`denied` end with `mouth_lip` as in `idle` (ART-004 t = 0 contract). Rig json only; atlas and png unchanged. From the animation lab (SKA W1, independent review PASS).
+- fix(skins): SKA S1 review F1-F7 - palette / body / halo lookups ignore Object prototype keys; `SnakeRig` throws a clear error for an unregistered rigged skin; `ui.snakeRig.skins.snake` rejected (default skin uses the top-level values); Characters halo via `skinHalo` with coverage test; CODEMAP and docs map updated.
+- feat(skins): SKA S1 - the skin list is data (`skins.list` profiles: tier, rig, marking, fx, sfx, fidgets) with per-tier validation; ids, rig registry, palettes/body/effects lookups derived from it; `skins.prices.epic` 2000; the marble machine never awards an Epic skin (debug force included). No visible change (SKA-R15..R18).
+- docs(skins): skin animation tiers spec - shared 6-clip rig state machine, menu-only fidgets (Rare 1 / Epic 2), no in-run reaction states, themed Rare FX, Epic tail tip / pattern / death burst / SFX, context + priority rules, Reduce Motion, lazy rig loading (SKA-R1..R23; owner 2026-12-13, 2-round Sonnet + agy critique).
+- feat(results): minimal Results screen B (owner pick 2026-12-13) - reason line, one score card with LEVEL / MARBLES / NEXT chips, PLAY AGAIN, Machine + Home (+ Skills orb); mascot stage, stats card, energy / checkpoint chips, progress bar and first-run tip removed; checkpoint unlocked + energy saved as a toast (RES-B-R1..R9).
+- feat(marble): reveal v2 (owner-approved prototype) - Mystery landing beat, no-card skin reveal with blur + mascot celebrate (visible through a mask hole), gold egg for every Rare skin (static gold tint), duplicate -> coins arcing to the counter with OWNED, layer order, Reduce Motion; sizes via container-query units because the UI host scales the 360x640 stage (MM-R62..R68).
+- fix(marble): pay marbles only on death or clear; quit and active-run abandonment pay zero while preserving unlock and other run-end effects (MEC-009-R2, owner 2026-12-13).
+- feat(marble): unlock the Home entry with a count badge, show the eased Results payout and a Marble machine shortcut, and compact Results rows (MEC-009-R6..R9).
+- feat(marble): pay mango-based marbles once per run end, persist payout with progression, expose payout summaries/logs and unlock models, and migrate saves to v6 with a v5 backup (MEC-009-R1..R5).
+- feat(marble): S4d egg wow - each tap squashes the egg, shakes the reveal, throws shell chips, grows light rays and dims the backdrop with a rising tap cue; after tap 3 a white-hot pre-BOOM, then BOOM (flash, shockwave, rarity-coloured rays, confetti/star burst, strong shake, boom cue); the skin shows as a silhouette, bursts into colour, the name slams in, rare skins get a RARE ribbon (`eggFx.ts`, 13 `ui.marble` keys, agy VFX art) (MM-R58..R61).
+- fix(marble): rail sparks sit on the drawn rail edge; guard bounces also spark and tick; spec rail geometry stated as derived values (MM-R42, MM-R51).
+- fix(marble): the marble no longer passes through or sinks into a curved rail (owner report) - physics bar 1.5x thicker (inward) with its outer face 4 px outside the drawn bar, a swept side-change guard, and trials that bury the marble > 6 px into the drawn rail are rejected; 0 crossings / 0 overlaps over 2280 test shots, rail contacts and reachability unchanged (max 50 tries); launch table regenerated (MM-R51).
+- fix(marble): S4c final review - returning to the tab no longer skips the egg taps and the fanfare (the waiting egg keeps waiting); a debug force is cleared when the marble screen closes; the halo pulse reads its timing from config (MM-R54..R56).
+- feat(marble): S4c tap-to-open egg (owner option B) - the Mystery egg waits for 3 taps (shake + crack stages 1..3), then BOOM flash, the shell splits and the skin pops out; halo 1.3x, spinning and twinkling; `ui.marble.eggTapShakeMs`, `boomMs`, `eggIdleBobMs`, `haloTwinkleMs`, `eggTaps` (unused `revealWobbleMs` removed); art crack1..3, boom, twinkles (MM-R55..R57).
+- feat(marble): S4c debug panel (`?debug=1` only, `marbleDebug.ts`) - force the next shot (pockets, Mystery new skin / duplicate), Roll x1000 odds check (published vs observed, Mystery split, pity count), reset skins, clear pity; a bad forced slot now throws (MM-R54).
+- feat(marble): S4c debug rules - `forcedShot` (force the next result: a pocket, Mystery new skin or duplicate) and `simulateOdds` (n real rolls on a copy, published vs observed %, Mystery split, pity count); session hooks `debugForceNext`, `debugOdds`, `debugResetSkins`, `debugClearPity` (MM-R54).
+- feat(marble): S4b egg reveal (owner picks egg A2, halo C) - the Mystery egg wobbles, cracks, splits into two hollow shell halves that fly apart and fade, then the skin stays large with a slowly rotating halo behind it and the same card buttons below; Reduce Motion shows the skin with a static halo at once; `ui.marble.revealSplitMs`, `haloSpinMs`; capsule-closed / capsule-open art removed (MM-R52).
+- feat(marble): S4b board v2 (owner option C) - 43 staggered mirrored pegs and two mirrored chrome rails (`rail.png`, physics arcs, `rail` hits spark and tick); median contacts per shot 6 -> 14, direct swoops into the outer pockets 534 -> 26 of 2000; 1000 seeds per slot all land (max 41 tries); launch-seed table regenerated; metrics script `tools/marble-preview/boardMetrics.test.ts` (`MARBLE_METRICS=1`) (MM-R51).
+- feat(marble): S4b - the marble rides up the lane, passes behind the star layer and appears at the star's left edge (owner 2026-12-12); new physics mouth (680, 322) inside the window, launch angle 130..165 deg down-left, gate wall gap removed; 1000 seeds per slot all land (max 68 tries), 0 wall contacts in frames 1-3; launch-seed table regenerated; `LANE_HIDDEN_FROM` -> `LANE_TAIL_FROM` (MM-R50).
+- feat(marble): S4b - the cabinet star is its own layer (`public/marble/star.png`, cut from `frame.png` by `tools/marble-preview/cutStar.py`) drawn above the lane marble, so the marble can pass behind it (MM-R50).
+- fix(i18n): F2 saves the detected language as an explicit boot choice, removes Auto from Settings, and explains deferred in-run changes in all ten locales (I18N-R5, R6).
+- fix(i18n): I7 restores English title rendering, isolates CJK font stacks and line heights, defers run-overlay language changes to Home/Results, keeps i18n browser-free, and detects bare Chinese and legacy Indonesian tags (I18N-R5, R6, R8, R9).
+- fix(i18n): I5 applies locale display weights, shortens German replay labels while preserving CTA sizes, fits page titles, scrolls long Settings lists, and keeps English D-pad together (I18N-R8, R9).
+- feat(i18n): I3a wires nine provisional AI catalogues verbatim, enforces catalogue parity, expands the raw-string guard to display wrappers and HTML across game UI paths, and documents locale review status (I18N-R1, R4, R10, R11).
+- feat(i18n): I2 catalogues remaining player text, accessible labels and terrain names, replaces joined fragments with parameterized messages, and guards DOM/HUD raw strings (I18N-R2, R10).
+- feat(i18n): I1 adds the ten-locale registry with English stubs, device detection, plural/parameter fallback, debug pseudo-locale, and an immediately saved Language selector (I18N-R1, R3..R7, R10).
+- fix(audio): A7 defers audio creation until a gesture, primes both mobile music streams, pauses and suspends synchronously when hidden, adds configured limiter headroom, avoids redundant music automation, and restores remembered M-key volumes (AUD-R2..R4, R7, R10..R12).
+- feat(audio): A4 wires scene tracks, pause/resume, global visibility and death/Results timing into the game flow, with config-driven reward ducking (AUD-R5..R8, R10).
+- feat(audio): A3 migrates legacy mute to saved Music/SFX volumes and adds accessible, live native Settings sliders with release-only SFX preview (AUD-R9, R12, R13).
+- feat(audio): A2 adds the shared Web Audio limiter and buses, streaming music with model-driven fades, gesture-cached SFX with synth fallback, voice stealing and debug-only diagnostics (AUD-R1..R4, R11, R14).
+- feat(audio): A1 adds validated audio tuning and a pure mix clock for squared volumes, crossfades, pause/background/death gaps, reward ducking and oldest-voice stealing (AUD-R3, R5..R11, R14).
+- fix(marble): S4 visual QA - the Mystery reveal scales with screen height (capsule, portrait, gaps) so the tallest duplicate card fits 360x640 .. 540x1200 with no scrollbar; no horizontal scrollbar (MM-R40, R41).
+- feat(marble): S4 hit sparks - each peg / bumper hit plays a 4-frame spark at the contact point from a pool of `ui.marble.sparkPool` images driven by the replay rAF tick (transform only, oldest recycled, hidden at landing); pure `hitContactPoint` in `replayModel.ts` (MM-R42, MM-R21).
+- feat(marble): S4 Reduce Motion - no simulation and no flight, the result shows at once with the pocket light; held auto-fire waits `autoFireGapReducedMs` between shots (MM-R45, MM-R24).
+- feat(marble): S4 Mystery reveal - a frosted modal (`marbleReveal.ts`): the capsule wobbles, pops with a sparkle, the `marbleSkin` fanfare and the mascot celebrate, then the skin card (portrait, name, rarity chip and border) with Equip / Nice!; a duplicate shows an owned skin dimmed with OWNED and "Converted to +N coins", and the coin chip and burst wait until it closes; PUSH and the odds sheet are blocked while it is open; Escape / Tab focus trap; rarity chip classes shared with Characters (MM-R40, R41, R43).
+- feat(marble): S4 - hold PUSH to auto-fire: a tap fires on pointerup, holding past `holdMs` fires and repeats `autoFireGapMs` after each landing; stops on release, leaving the button, cancel, blur, hidden tab, odds sheet or 0 marbles; a keyboard / assistive click fires one shot (a held key repeats like separate presses); no context menu or callout on PUSH (MM-R44, MM-R25).
+- perf(marble): S4 - launch-seed table: each tap simulates one trial (`launchTable.ts`, 256 first-trial seeds per slot, regenerated by `tools/marble-preview/launchTableGen.test.ts`); 6x-throttled worst case 10-24 ms instead of 191-443 ms; bench `--table` flag (MM-R47).
+- feat(marble): S4 groundwork - `ui.marble` hold / auto-fire / reveal / spark timings, `duplicateShowcase` (owned skin shown on a duplicate card, picked from a seed-derived stream), reveal strings, `marbleSkin` fanfare, capsule / spark / sparkle art (MM-R41..R45).
+- chore(qa): `tools/qa/marble-sim-bench.mjs` times `simulateShot` in headless Chrome under CPU throttling; S4 result in PLAYTEST (6x max 191-443 ms, rule fails) (MM-R47).
+- fix(marble): S4 - steepest launches no longer hit the gate notch lip at launch: launch angle -170..-150 (was -145), 1000 seeds per slot all land, p95 tries 5..26, max 72 (MM-R46).
+- fix(marble): S4 - the lane marble drops under the frame before its rim reaches the star gate, so no sliver shows over the star (MM-R46); replay frames carry a `visible` flag.
+- docs(audio): organize the approved menu and gameplay tracks and add the pending UI sound effects list.
+- feat(marble): S3 replay - a PUSH press plays the simulated shot: the plunger compresses and snaps, the marble rides the painted lane, passes behind the star gate and falls through pegs and bumpers (hit sprites, launch / peg / bumper / win synth cues); the pocket light, coins, result pill and mascot reaction wait for the landing; one marble in flight, hidden tab pauses and finishes on return, a failed simulation lands at once (MM-R20..R27). Pure `replayModel.ts` promoted from the dev preview; replay timings in `ui.marble`.
+- feat(marble): S3 art step - plunger knob + spring in the spring bay, coin-stack icon on the big coin pockets, result / toast pills centred under the cabinet (owner carry-over), pockets kept above the frame's opaque wells (MM-R5/R7/R22).
+- feat(marble): owner follow-up - mascot larger at the bottom-right of the band under the cabinet, covering the backdrop sparkle, live Rigby2D rig shown (never under the cabinet; result / toast pills kept left of it); the last marble and empty taps play the rig's denied head shake instead of the grey hurt face (MM-R5).
+- feat(marble): mascot moved to the right of PUSH and enlarged; reacts with the existing rig set - celebrate on Mystery, poke on coins and on a marble grant, hurt when the last marble is spent (stays sad, an empty tap only shakes it), denied on an empty tap; smaller hop and a ground shadow on the deck after agy QA (MM-R5, owner 2026-12-11).
+- docs(marble): owner 2026-12-11 - Mystery fallback = duplicate coins (option A), provisional payout marbles = mangoes eaten, agy-then-owner review gate per slice, S3 art step, new slice S5 (MEC-009 payout and entry).
+- fix(marble): S2 agy visual QA fixes - readable odds sheet (dark text, full-screen scrim no longer collapses the cabinet), glowing winning pocket, distinct 10 / 25 coin pockets, stale "No marbles" toast cleared on grant, mascot clear of the deck knob, result pill under the machine, mystic `i` icon and display-font PUSH label (MM-R4, R6, R7).
+- fix(marble): S2 screen polish after owner review - Mystic Aqua Marsh backdrop, mystic top bar (back, title, odds `i`, marble and coin pills), visible pocket icons, equipped-skin mascot beside PUSH, dimmed / pulsing PUSH states, result and toast pills, machine fits 540x960..1200 without scrolling (MM-R1..R7).
+- feat(marble): S2 static Marble screen (cabinet layers, top row, PUSH states, odds sheet from config, mascot slot, one placeholder shot through `session.shoot()`), `ui.marble` balance keys, art in `public/marble/`, debug-only Home entry (`?debug=1`) until MEC-009 (MM-R1..R8, R30).
+- docs(marble): owner 2026-12-11 - duplicate coins Common 25 / Rare 100 / Epic 200 (GDD §8.2 updated), Epic rarity deferred until the first Epic skin, slot odds stay GDD.
+- feat(marble): headless marble simulation `simulateShot` on the approved cabinet geometry (25 pegs r12, mango/coconut bumpers r56 measured from the reference, no central funnel; 5000/5000 shots land in the chosen slot, p95 <= 30 tries), dev preview page `tools/marble-preview/` and the layout study (MEC-010-R20/R23).
+- feat(marble): marble machine S1 - `marbleMachine` balance block, pure `rollShot` (odds, pity, Mystery skin or duplicate coins), save v5 (`marbles`, `pity`), session `marbleModel`/`shoot`/`debugAddMarbles` (MEC-010-R10..R15); headless sim re-based on the approved cabinet geometry (5000/5000 shots land in the chosen slot).
+- docs(marble): decision record for the marble machine (outcome first, simulate then replay, spring plunger + lane launch) and v1 art layers (cabinet, backdrop, sprites, cut layers) under `docs/design/marble-machine/v1/` (MEC-010 pending).
+- fix(rig): expire ghosts get their own key (`ghost:<key>`), so a pickup respawned on the same cell keeps its live rig instead of vanishing for ~0.5 s; ghosts made before a `boardResized` in the same event batch are shifted too; spec clarifies the 0.05 s ghost hold and that the debug fallback count is budget-only (agy QA of slice 1, ANIM-PICKUP-R4, RIG-BOARD-R9/R12).
+- test(qa): agy black-box QA for lab rigs slice 1 (29 cases, ANIM-PICKUP-R1..R6, RIG-BOARD-R7..R12).
+- feat(terrain): lead drafts for biomes 4-6 in the owner's blueprint style replace the placeholders (Avalanche Steps: rock staircases + mud strip; Backyard Pens: four fence pens + centre rock bar; Final Garden: broken fence ring, ice cross, outer rock bars); owner adds two rock posts to Field Corner stage 5; style guide updated (S3/S5).
+- feat(rig): animation-lab mango, golden, rain mango and orb rigs over a batched BoardRigLayer; ripeness arc only on the procedural fallback (RIG-BOARD, ANIM-PICKUP).
+- docs(spec): lab rigs port design (pickups, ice, mud, coconut over a generic batched `BoardRigLayer`; RIG-BOARD, ANIM-PICKUP, ANIM-TILE, ANIM-COCO); v2 after independent Codex + agy reviews; approved by the owner (ripeness arc dropped on the rig path, coconut with S4).
+- docs(agents): ruleset 0.3.4 - GitNexus use per step (design query, plan Blast radius via impact, worker briefs, context before edits, debug trace, detect_changes before commit/merge, impact in review) with evidence (AGENTS §2c-1c; owner 2026-12-03).
+- docs(agents): ruleset 0.3.3 - GitNexus first before grep/glob, search subagents or outside tools when locating code or its blast radius (AGENTS §2b, §2c-1b; owner 2026-12-03).
+- feat(terrain): owner-designed blueprints for biomes 1-3 (Twin Stones, Field Corner, Ice Channel) from the blueprint editor replace the placeholders; biomes 4-6 keep placeholders (S3).
+- test: rule tests read a frozen `tests/fixtures/terrain.fixture.json` (old placeholder set) instead of `config/terrain.json`, so editing maps in the editor no longer breaks them; `blueprintContent` still checks the shipped maps.
+- docs: `docs/design/blueprint-style.md`, the owner's blueprint design language learned from biomes 1-3.
+- feat(terrain): blueprint checks relaxed (owner 2026-12-03): BP-R11 rejects only traps (1-wide dead ends, pockets behind a 1-wide gate with no 2 x 2 room), so 1-wide passages and 1-cell edge gaps are allowed; BP-R12 start lane is checked only on run-start levels (L1, L4, L6, L8, L10, L12), and other starts skip lane tiles; the editor shows the lane only there.
+- feat(tools): dev-only blueprint editor at `/tools/blueprint-editor/` (stamp palette with rotate, single cell and eraser, place stage + show level preview, start lane tint, live BP-R7/R10..R14 checks with red cells, save to `config/terrain.json` only when every biome passes, Play link + phone URL, unsaved drafts restore); core `checkBlueprintIssues` / `startLane` (BPE-R1..R9).
+- feat(input): on-screen D-pad is centred under the board, keys grow with the free space (50..68 px, chevrons scale) and one zone lets the finger slide between keys to turn (one turn per key change, light haptic tick); the zone also blocks swipes/double-taps (DPAD-R1..R4, owner 2026-12-02).
+- chore: remove dead Phaser menu code left after the D4 DOM screens (8 flow modules, hero/ring specs, legacy widget and motion helpers, MENU metrics, unused tokens and their tests); no runtime change (DECISIONS 2026-12-02).
+- tune(hud): top-bar messages (skill unlocks, "incoming" hazard warnings, tips, level-up lines) stay up longer: `ui.topBar.msgMs` 1000 -> 1600 ms (owner 2026-12-02, MEC-003-R12).
+- docs: owner confirmed S2 ruling R3 (Shield-broken blueprint cells return at the next level up).
+fix(core): director override also drives rotten rocks and family intros (BP-R8); docs drift from the S2 final review.
+- fix(art): a fence that replaces a rock on the same cell at a biome change no longer reuses the pooled rock rig (`HazardRigLayer.slotFor` now recycles a wrong-kind rig; ANIM-HAZ-RIG-R6, found by agy QA on the live L5 -> L6 transition).
+- docs: S2 biome blueprints specs, decisions, code map.
+- feat(core,game): ice (`I`) and mud (`M`) blueprint cells as permanent ground tiles: MEC-012 slide / double tick, never solid, kept by Shield breaches, ice is a BFS wall and mud is not, drawn by the tiles renderer (snapshot ids < 0), no rigs; biome 3 placeholder gets one ice strip and one mud patch (BP-R7).
+- docs: STATUS for the paused S2 (Task 3 fix round 1 pending verification).
+- feat(core): biome blueprints drive the fixed terrain: start layout = every stage up to the level (BP-R4), a level up inside a biome only adds warn cells (BP-R5), a biome change crumbles every old cell (`clearTerrain`, `terrainChanged {cleared}`) before the grid grows and the new stage-1 cells warn (BP-R6); `config/terrain.json` in blueprint format with placeholder content converted from the segment-2 templates (`tools/blueprints/convert.mjs`); old segment/variant/template code and the `fixedTerrain.maxFraction/firstSegmentLevels/minFreeLanes` keys removed; `loadGameBalance` keeps the grid per biome; terrain tests migrated; picture board reads blueprints.
+- feat(core): biome blueprint module `src/core/blueprint.ts` (format parse, stage layout, design checks BP-R10..R14 + ice ring lead ruling) and `fixedTerrain.variants/maxFractionByBiome/maxRigs` balance keys; not wired into the sim yet (BP-R1..R3, BP-R10..R14).
+- feat(core): director switch `director.enabled`, off in the shipped balance (no random spawns, no family intro, no rotten rock); legacy test balance forces it on (BP-R8).
+- docs: S1 owner device check OK (PLAYTEST, STATUS); `feat/hud-topbar-skillrow` merged into the v0.4 line.
+- fix(game): S1 review: GameScene syncs look + grid before the frame's fx, so a biome-change frame spawns old-grid events (moved by k via `toGrid`) and derived new-grid fx (mango puff, golden sparkle, landedAt) at the right px; live skin fx shift by +k at a grow (`shiftSkinFx`) (GRID-R3, GRID-R6).
+- fix(core,bot): `parseBalance` rejects `board.sizeByBiome` with a parity different from `board.cols`; bot `reachableFreeCells` / board-size report read the level grid; grid guard also scans tools/bot (GRID-R1, GRID-R2, GRID-R4).
+- test: GRID-R7 smoke asserts the skip and the resize really happened; GRID-R2 terrain test checks no tile is cropped on any level grid in all four variants; comments on `SKIP` and `Effects.setCell`.
+- docs: S1 grid per biome: MEC-003-R7.2, MEC-019-R9.1, GDD §7 board row, CODEMAP, PLAYTEST QA record, DECISIONS, STATUS.
+- feat(game): board zooms out over ui.board.resizeMs when the grid grows, live effects rebased, single ground rebuild per biome change (GRID-R6)
+- feat(game): the board draws on the snapshot grid: `cellPx(cols)`, `GameScene.onGrid` rebuilds ground/frame/shadow/clip and sets the cell px of effects, steer chevron and capy head; juice visuals keep the grid their event was emitted on (`inputGrids`, sparks carry `cols`) (GRID-R3).
+- test: GRID-R7 determinism smoke across all six per-biome grids and a biome-boundary resize; unused fixedGrid17 helper removed.
+- feat(core): the grid grows at a biome change: `shiftState` / `shiftAxisFields` move every board coordinate by k and `boardResized` follows `levelUp` (GRID-R5, GRID-R7).
+- feat(core): fixed terrain centred and cropped onto the level grid; template fairness checks run per level grid; b1s1..b3s2 tiles moved toward the centre (GRID-R2, MEC-019).
+- feat(core): sim state owns the grid size; every rule reads `state.board` (GRID-R2, GRID-R4); `startOffset`, `boardResized` event type.
+- feat(core): `board.sizeByBiome` config (11/13/13/15/15/17) and `boardSize(b, level)` (GRID-R1).
+- docs: biome blueprints + grid-per-biome design (S1+S2, GRID-R1..R8, BP-R1..R14) and owner decisions 2026-12-01 in DECISIONS; docs map row.
+- feat(hud): implement owner-approved Direction A in-run HUD (`docs/design/mockups/d4/hud-energy-steer.html#dir-a`) — Unified Conduit Pill skill row (58×48 pods with `.webp` art, 20 px segmented centre-out conduit with visible 0-energy ticks, 62×30 anchored centre medallion, recessed locked sockets, countdown ring + gold `3s` timer), Stacked Motion Track steer hint above "Swipe to steer!" (Reduce Motion = static hand), Direction A top-bar polish (smooth gold fill gradient, crisp LV cap, pause/score inner lips), and complete removal of the skill unlock NEW tag (amends HUD-TOP-R10, HUD-TOP-R12, HUD-SKILL-R1..R7).
+- perf(art): all board rock/fence Rigby2D rigs now draw through one `RigBatch` Extern (detached skeletons, one Phaser pipeline clear/rebind per frame instead of one per rig); visuals unchanged. Redmi 12 (Helio G88): ~16 rigs 20-25 -> 45 fps, 22-25 rigs ~18 -> 32-40 fps (PERF-RIG-R1..R4, PLAYTEST 2026-12-01).
+- fix(art): fence jelly cubes no longer look turned away: cubes without an angry face (all fixed-terrain `F` cubes and the middle cells of timed walls) now show a calm face (look left / look right / sigh) picked per cell, made opaque over the idle/warn clips that key the face slot to alpha 0 (ANIM-HAZ-RIG-R6, owner 2026-12-01).
+- fix(hud,input): align in-run top bar and skill row visuals with approved mockups (white-rimmed variant g bar with horizontal LV cap, gloss fill, centred score pill, 56x48 flat teal/cyan skill tiles with bolt cost chips, 16 px centre-out energy bar, +28 px tall-screen offset) and allow swipes to start in the empty area below the board while skipping off-board steer trail marks (HUD-TOP-R1..R13, HUD-SKILL-R1..R8).
+- fix(hud): final-review fixes — second-finger double-tap works while another finger steers, long bar messages shrink to >= 14 px, skill cost chip stays inside the row, NEW tag via a text key; docs drift fixed and HUD-TOP rulings recorded in DECISIONS.
+- docs: HUD-TOP headless QA record (PLAYTEST 2026-11-30) and STATUS.
+- docs: GDD §3/§10, MEC-001/003/006/007/008 and CODEMAP synced with HUD-TOP / HUD-SKILL; MOT-4-R12/R13 marked superseded.
+- feat(hud): merged top bar (LV cap + mango progress + bar messages, fixed score), skill row above the board with centre-out energy, double-tap left/right halves fire skills; banner band, status chip, skill pills, tooltip bubble and bottom skill buttons removed (HUD-TOP-R1..R13, HUD-SKILL-R1..R8).
+- docs(plan): HUD-TOP / HUD-SKILL implementation plan (`docs/superpowers/plans/2026-11-30-hud-topbar-skillrow.md`).
+- docs(design): skills move to a row above the board with a centre-out energy bar and double-tap halves (HUD-SKILL-R1..R8, owner-approved); mockup `docs/design/mockups/d4/hud-skillrow-top.html` (agy); superseded bottom proposals A (agy) / B (Claude) kept for reference.
+- docs(design): merged in-run top bar design (HUD-TOP-R1..R13, owner-approved) with agy mockup `docs/design/mockups/d4/hud-topbar-merge.html`; STATUS refreshed.
+- revert: removed the `?pad=1` swipe-pad/double-tap prototype and the HUD panel review doc (owner, 2026-11-30; HUD restructure paused). The HUD brief `docs/design/hud-redesign-brief.md` is kept.
+- docs(design): in-run HUD redesign research brief (`docs/design/hud-redesign-brief.md`).
+- feat(art): dying on a rock/fence plays its hit (`break_<side>`) animation first; the Game Over card waits `balance.ui.hazardRig.deathHoldMs` (1800 ms) longer (ANIM-HAZ-RIG-R8, owner 2026-11-30).
+- feat(art): fixed-terrain rock/fence now loop their rig `idle` (no frozen frames); hazard rig cap lifted (`balance.ui.hazardRig.maxLive` 24 → 289) for an owner FPS measurement; `?debug=1` shows `<fps> fps · <n> rigs` on the board (owner 2026-11-30).
+- feat(art): rock and fence (timed and fixed terrain) now warn with the rig `warn` clip only; the procedural MOT-4 ring/dash/"!" telegraph is no longer drawn for them while the rig layer is active (`balance.ui.hazardRig.warnAlpha`, owner 2026-11-30).
+- feat(art): Rigby2D rock (Spiky Puff) and fence (Blocky Jellies) hazards on the board: warn preview under the MOT-4 telegraph, land/rise, phased idle, crumble time-scaled to `hazard.crumbleMs` (alpha <= 0.70), directional `break_<side>` on Shield; fixed terrain idles on frozen frames with blank fence cubes; live rigs capped by `balance.ui.hazardRig.maxLive`; ART-005 amended (§11, ANIM-HAZ-RIG-R1..R7).
+- feat(art): Pup and Capybara now use their Rigby2D animated heads (idle/eat/dead/poke/celebrate/denied) in gameplay and on meta screens; ginger and tuxedo rigs refreshed from the animation lab; per-skin timings in `balance.ui.snakeRig.skins` (ANIM-PUP-R1..R4, ANIM-CAPY-R1..R4).
+- docs(gdd): sync §3, §3b, §4, §8.1, §8.3, §10.1 and §10.3 with the implemented D4 + Mystic UI (Home = PLAY only, Game Over card, Results/Loadout/Characters/Settings/HUD layout, keyboard map); marble machine marked as not built (P4b).
+- fix(ui): Game Over "Play again" no longer leaves a white screen (the restart ran inside `ResultsScene.create()`, while Phaser still reports the scene as not active, so the run started from a stopped scene) and "Result" no longer restarts the run (Phaser reuses the stale `{ again: true }` data object; the flag is now consumed) (GAMEOVER-R5).
+- feat(art): D3 "Bouncy Gummy" jelly capsule body for all 5 skins from the approved mockup `docs/design/mockups/d4/jelly-d3-all-skins.html`: squash/stretch bounce, per-skin tail wag and markings (ginger stripes, pup spots, capy spine dots + tip glow, tuxedo white tip), head-to-tail gulp wave on eat (golden glow, tip pop), mana-ready sheen; static under Reduce Motion; tuning in `balance.ui.jellyBody` (BODY-JELLY-R1..R10). Outlines stay luminous in every biome to keep the >= 3:1 contrast guard.
+- fix(ui): hide the Characters halo while a Rigby2D rig is live; the DOM halo painted a pale wash over the Phaser rig drawn below it (ANIM-CAT-R7).
+- feat(art,ui): Rigby2D animated heads for the cat skins `ginger` and `tuxedo` (idle/eat/dead on the board, poke/celebrate/denied on meta screens, dead on Game Over), via a per-skin rig registry (`RIGGED_SKINS`, `public/rigs/{ginger,tuxedo}/` from the animation lab) and per-skin durations in `balance.ui.snakeRig`; Loadout and Results new-best show the hero for any rigged skin; `pup`/`capy` keep the static fallback (ANIM-CAT-R1..R6).
+- feat(ui): Game Over overlay (GAMEOVER-R1..R5): "GAME OVER" title on top, dark backdrop, hero centered, bottom buttons "Play again" (mango-orange, quick restart via Results `again`) and "Continue" (ad placeholder, no revive yet) with a `juice.death.continueMs` 5 s countdown that turns it into "Result"; no auto-advance, humorous death line removed (owner 2026-11-25).
+- feat(art,ui): show the snake's Rigby2D `dead` clip centered above the DOM DeathCard (`HudScene` overlay rig aligned to the `death-hero` slot, Phaser dim `balance.ui.snakeRig.deathDimColor`/`deathDimAlpha` replaces the DOM frost so the rig stays sharp); static skin portrait in the same slot on Reduce Motion, non-WebGL or non-snake skins (`ANIM-SNAKE-R13`).
+- feat(art,ui): render the Rigby2D snake head (`idle`, `poke`, `celebrate`, `denied`) on DOM meta screens (`Home`, `Characters`, `Results` new best, `Loadout`) for the `snake` skin via an unzoomed overlay camera inside `MetaBgScene`, aligned to DOM hero slot rects (`metaHeroPlacement`, `balance.ui.snakeRig.metaHeadFrac`/`metaFeetFrac`), driven through `MetaHeroPort` in `uiBridge`/`phaserPort` with zero Phaser imports in `src/game/dom/`, hiding `.d4-hero-img` via `#ui-root.d4-live-snake-hero` and falling back cleanly to the DOM portrait on Reduce Motion, non-WebGL, or other skins (`ANIM-SNAKE-R8..R12`).
+- feat(art,game): integrate Rigby2D animated snake head (`src/game/art/snakeRigModel.ts`, `src/game/art/snakeRig.ts`, `public/rigs/snake/`, `public/items/{mango,eat_burst}.png`, `balance.ui.snakeRig`) on the gameplay board for the `snake` skin, following `snakeHeadPoint` with heading rotation, synced `eat` mango/burst props, `dead` final-frame hold, and live fallback to `CapyHead` on Reduce Motion, non-WebGL, or other skins (`ANIM-SNAKE-R1..R7`).
+- fix(ui): skip Phaser cream-white camera fade on DOM meta scene shims (`Home`, `Characters`, `Settings`, `Results`, `Loadout`) and switch non-meta fade color to deep Aqua Marsh (`#083D42`) in `transition.ts` so navigating between screens never flashes white over `MetaBgScene` (`META-BG-R2`).
+- feat(ui,art): integrate Rigby2D animated Aqua Marsh background (`MetaBgScene`, `src/game/bg/bgLoop.ts`, `coverFit.ts`, vendored `src/game/vendor/rigby2d/rigby2d-phaser-0.5.1.mjs`, `public/bg/marsh-loop/`) running continuously across all 5 DOM meta screens (`Home`, `Characters`, `Settings`, `Results`, `Loadout`) with live Reduce Motion / non-WebGL fallback to static `aqua-marsh.webp` and automatic sleep during `GameScene` (`META-BG-R1..R7`).
+- fix(ui): proportional `--stage-scale` responsive DOM scaling on `#ui-root > [data-ui-active]` and `.d4-countdown-layer` so bottom controls never clip on desktop Chrome or short mobile viewports (`mystic.css`); simplify Results to stats-only (no character portrait) and switch `"Next run starts at L4!"` chip icon from duplicate `flag` to `star` (`resultsScreen.ts`).
+- feat(ui,art): Gameplay HUD & Aqua Marsh backdrop polish matching `gameplay.png` — `bg-aqua-marsh` WebP backdrop on Biome 1 (`background.ts`), hollow dark-teal white-rimmed Quota & Energy bars (`widgets.ts`, `HudTop.ts`, `BottomGroup.ts`), porcelain-white top HUD pills, and glossy per-skill orb buttons using `/skills/*.webp` art (`SkillButtons.ts`, `hudIcons.ts`).
+- feat(ui,art): Mystic Aqua Marsh visual reskin across all 5 DOM meta screens (`Home`, `Settings`, `Characters`, `Results`, `Loadout`), in-game overlays (`Countdown`, `Pause`, `DeathCard`), and 6-biome Phaser gameplay board/HUD (`public/bg/aqua-marsh.webp`, `public/skills/*.webp`, `src/game/dom/styles/mystic.css`, `mysticBackdrop.ts`, `mysticIcons.ts`, `uiTokens.ts`, `biomePalette.ts`); removes milky countdown washout, adds glossy spring toggles & PLAY sheen, keeps `>= 3.9:1` 6x5x11 board contrast.
+- feat(ui): D4-P5 in-game harmonization — `TOKENS.d4run` palette, calm ray-free biome backgrounds (`backgroundSpec.ts`, `d4/bg/` key), softened low-chroma checkerboards keeping `>= 3:1` across 6 biomes × 5 skins × 11 hazards, rounded tactile 4px-lip board frame (`board.ts`), flat `HudTop` (no pink ribbon), flat `SkillButtons` with semantic cyan `#1CB0F6` / muted `#AFAFAF` cost badges (`badgeTone`, dark `#163042` text), flat energy bar, `hintPlacement` finger overlap fix (`d3HudLayout.ts`), and adaptive Biome 6 Storm HUD contrast (D4-P5-R1..R2).
+- feat(ui): D4-P4 live DOM Results, Settings (full + frosted overlay), Loadout, Pause (single checkpoint chip, U5 fix), passive Countdown (`pointer-events: none`), and skip-locked DeathCard (`overlays.css`, `overlays/*`, `resultsScreen.ts`, `settingsScreen.ts`, `loadoutScreen.ts`); thin `ResultsScene`/`SettingsScene`/`LoadoutScene` shims, modal keyboard guard in `keyboard.ts` & `HudScene.ts`, `setBandLock(on, TOKENS.d4.bg)` in `main.ts`, and dead `TOKENS.d3.stat` pruned (D4-P4-R1..R5).
+- docs: Claude CLI implementation plan for `D4-P5` (`docs/superpowers/plans/2026-11-23-d4-p5-ingame-harmonization-and-cleanup.md`).
+- feat(ui): D4-P3 mascot head portraits — `public/skins/{snake,ginger,pup,tuxedo,capy}.webp`, `skinPortraitUrl()` and `createHeroStage({ mode: 'portrait' })` (img + ground shadow, CSS idle float/breath, lerped lean/tilt via `--lean-*` vars, jelly/hop/recoil/hurt reactions, reduced-motion safe); Home and Characters heroes and the 5 Characters tiles now use the portraits (SVG mode stays the default).
+- fix(ui): D4-P3 QA fixes — `phaserPort` wakes a slept Phaser loop before `ensureSkins`/`startScene` (goTo deadlock), outward end-cap arcs in `taperedRibbon` (no fishtail/chin notch), non-shrinking icon buttons and centered 3-column Characters header with debug pill under coins, Home bubble anchored above the hero head and darker MANGO wordmark, larger confetti, inline SVG favicon.
+- feat(ui): D4-P3 live DOM Characters & Simplified Home screens (`bridge.ts`, `screenParts.ts`, `screens.css`, `charactersScreen.ts`, `homeScreen.ts`, `installSummarize.ts`), thin `HomeScene`/`CharactersScene` shims via `phaserPort.ts`, `ensureSkinTextures` preload guard on `startRun`/`beginRun`, `#FAF9F5` boot background (`TOKENS.d4.bg`), and simplified `homeModel` per owner ruling (D4-P3-R1..R3, MEC-008-R4).
+- docs: Claude CLI implementation plan for `D4-P4` (`docs/superpowers/plans/2026-11-23-d4-p4-menus-and-overlays.md`).
+- feat(art,ui): D4-P2 Duolingo vector rig & 3-tier motion — flat cel-shaded skins (`skins.ts`, `capyRig.ts`, zero SVG ids, dual catchlights, capy leaf), pure tapered Bezier `heroSvg.ts`, `motionTokens.ts`, injectable `clock.ts`, `motion.css`, live `heroStage.ts` (breathing, auto-blink, eye tracking, poke/celebrate/denied/hurt), `animate.ts` (`staggerEnter`, `countUp`, `shakeDenied`), `confetti.ts` (`CelebrationFx`), and live 5-skin `stylebook.html` preview (D4-P2-R1..R5).
+- docs: Claude CLI implementation plan for `D4-P3` (`docs/superpowers/plans/2026-11-23-d4-p3-characters-and-home.md`).
+- feat(ui): D4-P1 "Duolingo Modern" foundation — `happy-dom` devDependency, `src/game/dom/` (`tokens.css`, `components.css`, 22 inline SVG `icons.ts`, rAF-throttled `stageSync.ts`, `setBandLock`, token-based `uiHost.ts` + typed `uiBridge.ts`), singleton `AudioContext` + shared mute flag in `synth.ts`, `index.html`/`main.ts` `#ui-root` + `noAudio: true` wiring, and interactive `docs/design/mockups/d4/stylebook.html` (D4-P1-R1..R7).
+- docs: D4 "Duolingo Modern" umbrella spec, 5 phase specs (`D4-P1`..`D4-P5`), and Claude CLI implementation plans for `D4-P1` and `D4-P2` (`docs/superpowers/specs/`, `docs/superpowers/plans/`, `docs/README.md`, `docs/DECISIONS.md`).
+- fix(ui): P4a review fixes — `CharactersScene` unsubscribes skin-load callback and clears `body` on `SHUTDOWN`, centres hero container for `popIn`; `BootScene` detaches progress listener before post-boot skin load; `GameScene` reuses `tailPt` scratch point (MEC-011).
+- docs: MEC-011 skins spec (`docs/specs/mechanics/MEC-011-skins.md`), ART-003 status/Q2-Q3 closed, GDD/CODEMAP/README/UI-MOCKUPS/DECISIONS/PLAYTEST/STATUS updated for P4a completion.
+- feat(juice): Rare skin eat sparkle and leaf trail (`skinFxModel`, `drawSkinFx`, `balance.juice.skinFx`, `TOKENS.d3.skinFx`), wired in `GameScene` below terrain and hazards (MEC-011-R22..R25).
+- feat(ui): Characters screen (`CharactersScene`: stage, token shelf, one action button, debug +coins) and Home entry button (`face` icon, `homeRects().characters`, Home top row moved up 3 mock px on the short board); Home hero tube takes the equipped skin colours (MEC-011-R14..R21).
+- feat(ui): Characters view model, layout and provisional strings (`charactersView`, `charactersLayout`); `SkinsModel` exported from `src/session` (MEC-011-R14..R17, R21).
+- feat(game): the equipped skin drives the snake colours (`boardLook(biome, skin)`) and the head in the run and on Home; Boot applies the save and loads missing skin textures (`ensureSkinTextures`) (MEC-011-R4, R9).
+- feat(art): Ginger, Pup and Tuxedo skins on the shared rig, settable active skin, `SKIN_BODY` and `SKIN_EFFECTS` (MEC-011, ART-003).
+- feat(save): save v4 with coins, owned skins and equipped skin (migration 3 to 4, load repair); session skin API `skinsModel`, `buySkin`, `equipSkin`, `debugAddCoins` (MEC-011).
+- feat(meta): MEC-011 skin catalogue, buy and equip rules (`src/meta/skins.ts`), `skins` balance block and schema.
+- fix(terrain): MEC-019 review fixes: warn cells wait under mangoes, Variant type, layoutFor/parseTerrain errors, crumble scale in balance ui
+- docs: P4a skins (MEC-011) implementation plan `docs/superpowers/plans/2026-11-16-p4a-skins.md`; docs map row.
+- docs: P4a skins design `docs/superpowers/specs/2026-11-16-p4a-skins-design.md` (MEC-011); GDD 8.3 first skin batch and buy rule, GDD 11 P4 split into P4a / P4b; DECISIONS; docs map row.
+- docs: P4a Characters screen direction study `docs/design/mockups/d3/skins.html` (3 directions, PNGs) and its generator `tools/design/skins-board.mjs`.
+- fix(hud): banner cards sit in a 30 px band between the mango row and the board, never on a board cell; the board sits 36 px lower (4 px clear around the card) and shrinks on short canvases (BAND-R1, supersedes the UIFIX-R1 strip position). Debug: `window.__game` with `?debug=1`.
+- fix(render): rounded boxes clamp their corner radius and skip empty boxes; crumbling fence posts no longer stall the frame for seconds at a terrain change (MEC-019, P3b1-R4).
+- feat: fixed terrain (MEC-019): 12 hand-drawn maps, level-up change, Shield breach, invulnerability. Docs: `docs/specs/mechanics/MEC-019-terrain.md`, specs MEC-003/004/006/018, GDD §5, ARCHITECTURE, maps, DECISIONS.
+- docs: fixed terrain (MEC-019) implementation plan `docs/superpowers/plans/2026-11-16-fixed-terrain.md`; docs map rows for the design and the plan.
+- fix(ui): sound icon draws the speaker cone to the right of the box with two concentric wave arcs (D3-R19).
+- docs: U6 QA pass, rulings (DECISIONS), CODEMAP rows, UI-MOCKUPS built marks, PLAYTEST entry.
+- refactor(ui): remove dead D2 tokens, UI_THEME/DARK dark theme, D2 loadout/settings metrics and column helpers; tokenGuard test fails on any unread TOKENS key (D3-R1, D3-R3, U6-R10).
+- feat(settings): one D3 panel, bar-style toggles with round knob, dim-rays background, no theme card (D3-R19, D3-R3, U6-R6/R7/R8)
+- feat(loadout): D3 panels, skill-skin slots, selection ring, cost and pick chips, locked card faded with lock disc (D3-R19/R21, U6-R2/R3/R9)
+- feat(loadout): pure D3 layout (loadoutLayout) and skill tone view model, chips only when hm >= 700 (D3-R19, U6-R3/R4/R5)
+- feat(skin): selection ring texture, 4 px mango outline + 2 px lift, cached separately from skin states (D3-R21, U6-R2).
+- feat(ui): one icon stroke token (TOKENS.d3.shape.iconStroke 2.6) for menu and HUD icons; new check icon (D3-R19, U6-R1).
+- refactor(results): drop dead head timeline item; Results literals move to TOKENS.d3.results and MENU.results (U5 follow-up).
+- fix(hud): run-start banners append (enqueueAll) so a hazard incoming card is no longer dropped; pure bannerQueue rules tested (U5-R2).
+- docs: STATUS after U5 merge.
+- docs: U5 QA pass, rulings (DECISIONS), UI-MOCKUPS built marks, PLAYTEST entry.
+- fix(hud): D3-R16 review: banner queue cap counts the card on screen, slot B pill text/icon ink (white on orange was 2.4:1), darker up/warn icons, D3-R2 strip contrast test.
+- feat(juice): D3-R17 death card is a RUN OVER ribbon over a 288 px panel (board metrics, layoutColumn centring kept).
+- feat(hud): D3-R16 strip cards (light panel skin, up/warn icons, gold biome chip, slot-coloured side-by-side skill pills) and U5-R2 hazard "incoming" warnings queued in the strip via BannerLayer.enqueue.
+- fix(hud): D3-R15 countdown chip is the light (white) board chip; shared chipWidthMock; navy gear; dead hud.countdown tokens removed.
+- feat(hud): D3-R15 mango countdown digit and butter start chip with ramp line (U5-R7).
+- feat(hud): D3-R15 pause panel (300 px card, butter chip, gear on Settings) and bigger pause glyph U5-R1 (bars 7x22).
+- feat(results): D3-R18 pure layout (flow/resultsLayout.ts, MENU.results.d3 metrics).
+- feat(results): D3-R18 row model and first-run tip (ResultsView.rows/firstRunTip/ribbon).
+- docs(qa): U5 Task 1 results button check (first-run Results buttons visible, no code change).
+- feat(results): D3-R18 ribbon, panel and footer (ResultsScene rebuild, U5-R3/R4/R8; resultsColumn/resultsCardTop and old ResultsView fields removed; chip tone/lead options, TOKENS.d3.stat).
+- docs: UI D3 U5 plan (overlays + Results, rulings U5-R1..R8).
+- docs: STATUS open items after U4c.
+- docs: U4c rulings C1..C5 (DECISIONS), U4c headless QA entry (PLAYTEST), STATUS.
+- feat(hud): D3-R27 bar leading edge, mango full flash and skill-ready gloss sweep (none under reduced motion, D3-R28); `glossBand` shared with Home; balance `motion.d3.flashMs`.
+- feat(hud): D3-R26 first-input finger hint (looping swipe glyph beside the wait text on touch, static under reduced motion, none in D-pad mode); balance `motion.d3.hintLoopMs/hintTravelPx`.
+- feat(game): D3-R25 swipe trail and accepted-turn chevron (SteerFx view, swipe feeds trail points).
+- feat(render): D3-R25 steer feedback model (finger trail buffer, segment alpha, chevron pose; D3-R28 reduced motion).
+- feat(session): D3-R25 turn() reports acceptance; GameScene emits 'steer' for accepted turns.
+- docs: UI D3 U4c plan (steer feedback, first-input hint, value changes; D3-R25..R28).
+- feat(log): MEC-003-R22 uncaught errors and rejections are written to the run log with their stack, so an exported log shows the cause of a freeze.
+- fix(ui): pre-U4c owner review — snake face matches the D3 Home board (oval skull, white sclera, muzzle oval, top gloss; no nostrils/diamond); headCellScale 1.2 -> 1.6 so the visible head is ~1.4 cells, wider than the body (D3-R12).
+- fix(hud): affordable skill buttons drop the full rim gauge; skin gloss clipped to the face and the skill gloss inset like the board CSS (D3-R14).
+- fix(ui): Home PLAY sweep slower (1100 ms, every 2 pulses), eased and soft-edged (D3-R21).
+- fix(ui): snake head disc derived from the face size (ui.capy.headCellScale) so no ring shows around the capy face; one head size for every skin (D3-R12).
+- docs(ui): U4b screenshot record, CODEMAP/UI-MOCKUPS rows, DECISIONS B1..B5, STATUS.
+- fix(ui): D3 U4b review — snake draw no longer allocates per frame (cached widths, reused stripe polyline, hoisted pass), stripe colour moved to tokens, thin hazard outline width named in boardParts, fence edge hoisted.
+- fix(ui): D3 board mango is 1.0 cell wide with outline (was 0.77), centred on its body, ripeness arc at 0.56 cell; HUD quota mango icon uses the board mango body and leaf colours (D3-R12, D3-R13)
+- feat(ui): D3 hazard families recoloured from `TOKENS.d3.board` and outlined from `HAZARD_EDGES`; board outlines keep >= 3:1 on all biomes (D3-R12, D3-R2)
+- feat(ui): D3 mango (halo, outline, shine), pebble rocks and warn tiles from `TOKENS.d3.board` and the board outline set (D3-R12, D3-R2)
+- feat(ui): D3 snake - 1.4-cell head, outlined body in every biome, highlight stripe; `drawSnake` takes `BoardLook` (D3-R12)
+- feat(ui): D3 board frame with drop and inner top shadow (D3-R12).
+- feat(ui): D3 board look per biome (`boardLook(biome)`: frame, checker cells, outline set, snake colours), checker ground without grid lines (D3-R4).
+- docs(ui): U4b board art plan (rulings B1..B5).
+- docs(ui): U4a screenshot record (PLAYTEST), UI-MOCKUPS Game rows built, STATUS.
+- fix(hud): ?debug=1 "+1" / "Key" buttons move to the bottom corners (`debugRects` in `D3_RUN.debug`) so they no longer cover the mango quota label; overlap test at 640 and 780.
+- refactor(ui): drop the D2 HUD layout (HUD_MOCK, hudLayout, statsRow); banners, skill tips and debug buttons use D3 rects; CODEMAP rows for the D3 HUD modules.
+- feat(ui): D3 D-pad on light round skin in four key rects, live relayout of skills/bottom/top when the D-pad setting changes mid-run (D3-R9 R4).
+- feat(ui): D3 skill buttons - skill skins by slot tone, rim charge gauge, white countdown ring, cost badge, locked empty slot with denied tap (onDenied), tap burst on cast, place() for D-pad toggle (D3-R14 R1 R21 R23 R24); new white `on` HUD icon tone.
+- feat(ui): D3 bottom group - energy bar, steer hint, checkpoint chip (D3-R9 R2 R3); HudTop temporary energy and chip removed; chip gains a short L<n> form.
+- feat(ui): D3 HUD top - light pause, level ribbon, score chip, mango bar (D3-R13); biome line removed (R5); energy pill and checkpoint chip temporarily kept in HudTop until the bottom group (Task 4).
+- feat(ui): D3 dim background in the run, per biome (D3-R9 R6); removed unused gameBackground.
+- feat(ui): D3 in-run layout table (`hud/d3HudLayout.ts`) and live `BOARD` rect set at boot (D3-R9); legacy D2 D-pad hudLayout tests skipped until U4a Task 7
+- docs(ui): U4a in-run HUD layout plan; U4 split into U4a/U4b/U4c.
+- fix(ui): D3 Home/Boot used the 390 mock unit for 360-wide board numbers (new d3()/d3m()/d3Height()).
+- docs: U3 CODEMAP rows, UI-MOCKUPS built markers, PLAYTEST screenshot record, STATUS.
+- fix(ui): first frame uses the D3 background colour; PLAY sweep re-syncs with the pulse.
+- feat(ui): Boot on D3 - background, logo, mango progress bar; `bootRects`, `D3_BOOT`; D2 hero disc / capy head / `bootColumn` removed (D3-R10).
+- feat(ui): PLAY gloss sweep once per attention pulse, off under reduced motion / motion=off; `sweepModel`, `motion.d3.sweepBand/sweepAlpha` (D3-R21, D3-R28).
+- feat(ui): Home scene rebuilt on D3 - background, logo, hero, PLAY, start row, hint, link row; `homeExtras`, `butterChip`; D2 Home column removed (D3-R11).
+- feat(ui): D3 Home layout rects at every canvas height (`homeRects`, `D3_HOME`) (D3-R11, D3-R8).
+- feat(ui): D3 Home snake hero (`heroSpec` body and highlight paths, `snakeHero`, `D3_HERO` metrics) (D3-R11).
+- feat(ui): D3 two-line outlined logo (`logoSpec`, `d3Logo`, `D3_LOGO` metrics) (D3-R11).
+- feat(ui): D3 screen background (gradient + ray fan), cached per biome and height (D3-R10).
+- docs: owner approvals 2026-11-11 (D3 boards, U3 rulings H1..H6, fixed terrain spec).
+- docs: fixed terrain design spec (TER-R1..R14), scheduled after UI D3.
+- fix(ui): Results buttons stayed invisible after the entrance sequence (Motion captured a hidden rest alpha); MOT-2-R9 regression test.
+- docs(ui): U3 Boot and Home implementation plan (D3-R10, R11, R21 attention).
+- feat(ui): adaptive canvas height from the viewport aspect, live HEIGHT, page band colour (D3-R7); guard test against module-level HEIGHT constants; layout tests at 960 and 1170; agy browser pass at three sizes
+- docs(ui): D3 U1 codemap rows (skin kit, touch feedback), playtest screenshot record, status
+- feat(ui): tap burst (pooled ring + sparks) and denied shake with reduced-motion rules, pure interactionModel (D3-R23, R24, R28)
+- feat(ui): widget kit painted with D3 skins - pill, card, chip, bar, round button (D3-R6, R21, R22); touchFx stubs for U1 Task 6
+- fix(ui): GameScene no longer listens to prefers-color-scheme (D3-R3)
+- feat(ui): one light theme - OS colour scheme ignored, Board theme setting removed (D3-R3)
+- feat(ui): skin painter and canvas texture cache for the skin kit (D3-R5)
+- feat(ui): skinSpec pure paint recipes for the skin kit (D3-R5, R21)
+- feat(balance): `motion.d3` touch feedback numbers with cross-field rules (D3-R23, R24)
+- docs(design): D3 boards - no text under 12 px, mango fill uses the token colour; PNGs recaptured
+- docs(ui): `UI-MOCKUPS.md` rewritten for D3 (rules for agents, board-to-code map, capture how-to); docs map, codemap and status updated
+- docs(design): D3 boards for all screens, states and biomes (`docs/design/mockups/d3/boards.html`, `d3.css`, `png/`)
+- feat(ui): D3 tokens - tones, shape numbers, biome table, contrast tests (D3-R1, R2, R4); mango outline set to `#8A4500` in spec §4
+- chore(qa): headless Chrome screenshot tool `tools/qa/shot.mjs` (DevTools driver, no dependency); how-to in PLAYTEST
+- fix(art): snake head now reads as a snake (egg skull, light lower jaw, forehead diamond, close nostrils, longer forked tongue, coiled body instead of capy limbs); capy output unchanged
+- feat(art): ART-003 skin layer - the default head is now the snake skin (blue, no ears, forked tongue flick/after-chew/dead); capy kept as a selectable skin; per-skin texture keys, `activeSkin()`, ui.capy tongue timings, art preview skin switch
+- fix(motion): menu scene transitions no longer hang on the second visit of a scene (stale cached camera; input stayed locked) - `cameraPort` resolves `cameras.main` per call
+- docs(motion): MOT-2 codemap, decisions and playtest record
+- feat(motion): MOT-2 Results sequence (<= 1500 ms), count-up, best-chip pulse, skip on tap
+- feat(motion): MOT-2 Loadout and Settings staggered entrances
+- feat(motion): MOT-2 Home staggered entrance, capy breathing and Play attention pulse
+- feat(motion): MOT-2 goTo fades for all menu navigation, run start/end and Settings overlay
+- feat(motion): MOT-2 transition.ts with goTo, enter, entrance runner and group capture
+- feat(motion): MOT-2 pure entrance orders, Results timeline and Home idle math
+- feat(motion): MOT-2 ?debug=1&motion=off flag
+- docs: MOT-1 CODEMAP, DECISIONS and STATUS
+- feat(loadout): MOT-1 card and slot press feedback, picked-badge pop, reject shake for refused taps
+- feat(settings): MOT-1 switch knob slide with track colour lerp, tile press feedback and selection pop
+- feat(ui): MOT-1 confirm-before-navigate delay on Home play/link, Loadout go, Results, Pause quit; Pause buttons grey while Settings is open
+- feat(ui): MOT-1 greybox button and HUD pause button use the feedback wrapper (no hard-coded press scale)
+- feat(ui): MOT-1 tap() optional visual feedback; roundIconButton press and release
+- feat(ui): MOT-1 pillButton press dip, scale and overshoot through the feedback wrapper
+- feat(ui): MOT-1 attachFeedback wrapper, feedbackOf registry, pivotAt helper
+- feat(ui): MOT-1 feedback core (press, hover, navigate latch, reject, disabled) and slide driver
+- feat(ui): MOT-1 pure feedback model (scales, knob x, track colour)
+- docs: MOT-3 GDD 10.4 rows, CODEMAP, DECISIONS, STATUS
+- feat(render): MOT-3-R12 capy head tilt and first-segment bulge on a turn
+- feat(game): MOT-3 wire derived landing, turn, spawn and golden sparkle feedback
+- feat(render): MOT-3 Effects ring pulse, golden sparkle and turn tilt state
+- feat(juice): MOT-3 JuicePlayer shield slot, head cell and per-batch bump dedupe
+- feat(juice): MOT-3-R9/R11/R12 rows for landing dust, spawn puff and turn tilt
+- feat(juice): MOT-3-R6/R7/R8/R10 visuals for shield break, unlock, win and GO
+- feat(juice): MOT-3 derived input helpers and new board visuals/inputs
+- feat(motion): MOT-3-R11 mangoGrow and turnTilt curves, mango pop uses balance.motion
+- feat(balance): MOT-3 balance.juice.events block and validator
+- docs: MOT-4 CODEMAP, decisions, MEC section 8 pointers
+- feat(hud): MOT-4 skill ready pop, spend dip and eased charge gauge; skill shake via motion adapter
+- feat(hud): MOT-4 score tick-up, quota bar, energy easing and cues, title and chip transitions via motion API
+- feat(hud): MOT-4 pure HUD motion helpers and score/quota view fields
+- feat(motion): MOT-4 hit beat on warn-to-live edges and bomb digit pop (HitBeats, GameScene wiring)
+- feat(motion): MOT-4 gate, spike, bomb and shrinking ring warn pulses, hit-beat and digit-pop scale hooks
+- feat(motion): MOT-4 ground tile and coconut/NPC lane warn pulses
+- feat(motion): MOT-4 rock/fence/maze/rise warn pulse from remaining time (tightening rhythm, alpha floor, urgent colour)
+- feat(core): additive warnLeftMs on gate and spike cell snapshot views (presentation only, MOT-4)
+- feat(motion): MOT-4 Motion.snap (scale beat) and Motion.ease (number tween) on the MOT-0 adapter
+- feat(motion): MOT-4 pure telegraphPulse (remaining-time rhythm, alpha floor, urgent window) and TelegraphCtx
+- feat(balance): MOT-4 digitPopScale and readyDipMs motion keys, alpha-min and pop-scale validators
+- test(motion): MOT-4 characterize warn-time direction for telegraph pulses
+- feat(motion): MOT-0 motion foundation (curves, balance.motion, adapter)
+- feat(motion): MOT-0 adapter core with kill-by-target, budget and reduced motion
+- feat(balance): MOT-0 balance.motion block and validator
+- feat(motion): MOT-0 pure curves (clamp, easings, stagger, count-up, pulse)
+- docs: DECISIONS P4 return hook = challenges + skins (Capy skin is the skin platform)
+- docs: motion specs MOT-0..4 (visual feedback system for menus and in-run events), bouncy cartoon style
+- docs: remove stale live mentions of the rubble family from MEC-002/004/006/012/013/015/018
+- feat(hud): skill buttons are energy gauges, the face fills bottom-up as energy/cost (owner 2026-11-10); replaces the red cost text (UIFIX-R12).
+- docs: STATUS after P3 UI fixes wave 3
+- test(session): UIFIX-R15 guards the next-checkpoint hint after a normal run; LAY-03 not reproducible.
+- feat(ui): Settings toggle tracks and cards share one edge; Quit run gets a soft red accent (UIFIX-R14).
+- feat(input): all D-pad buttons share one border style (UIFIX-R13).
+- feat(hud): skill cost text turns red when the skill is not affordable (UIFIX-R12).
+- docs: Wave 2 (UIFIX-R6..R11) CODEMAP, DECISIONS, STATUS
+- fix(art-preview): UIFIX-R11 widget row moved to the live panel margin so the live capy no longer overlaps it (debug only)
+- fix(menus): UIFIX-R10 Home "Start from L1" is a secondary text link; Results duplicate top-left back removed
+- fix(loadout): UIFIX-R9 skill cards compact on canvases shorter than 700 CSS px
+- fix(boot): UIFIX-R8 Boot logo draws immediately with the fallback font stack and swaps when fonts load
+- fix(ui): UIFIX-R7 Pause and header buttons (Settings gear, back) have >= 48 CSS px hit areas inside the top safe area
+- fix(hud): UIFIX-R6 D-pad raised and wider gap from the left skill button (chip row limits the raise to +9 mockup px)
+- fix(hud): UIFIX wave 1 final-review fixes (snake rim constants, wait chip without flag icon, skill-tip no-overlap test, pause theme computed once)
+- feat(hud): UIFIX-R3 waiting prompt in the chip row (touch: Swipe to steer!, keys: Press an arrow to go!); centre-of-board hint removed
+- feat(hud): UIFIX-R2 'Need X energy' toast above the tapped skill button, never over the board
+- feat(hud): UIFIX-R1 in-run banners draw as one strip at the board top edge; pills sit below it
+- feat(hud): UIFIX-R1 banner strip model and geometry (pure)
+- feat(render): UIFIX-R5 bright snake rim in biome 6 (contrast >= 3:1)
+- feat(ui): UIFIX-R4 dark-theme text/card tokens with WCAG 4.5:1 gate
+- feat(ui): UIFIX-R4 dark theme applied to HUD title, Pause card and Settings
+- fix(save): `save()` no longer overwrites a newer-version envelope; loading an older save keeps a one-time raw backup `mango-snake.save.v<N>.bak` (MEC-008-R12)
+- chore: remove the dead `rubble` hazard family and `skills.shield.rubbleLifeMs` (no production source since 2026-11-06); no save-format change
+- docs: P3 UI review (agy) in PLAYTEST + UI fixes design spec (UIFIX-R1..R15)
+- feat(art): Remotion POC - pre-rendered capy idle/eat/dead clip next to the tween capy on the debug art preview (owner approved 2026-11-07)
+- docs: ART-001 Q6 answered (owner Remotion repo location), Q7 deferred
+- docs: ART-003 skin production guide (draft, capy as template)
+- docs: owner rulings 2026-11-07 - GDD §4 session targets confirmed, leaderboard + streak parked, OQ-B1..B5 approved/closed (MEC-014/015/016)
+- fix(juice): final-review wave - skip arms at cardInMs + skipLockMs, smooth pre-rendered death vignette texture, `juice.skill.iconRingScale`, linear card fade when reduced, perf (empty HUD frames, in-place particle compaction)
+- feat: P3a juice - §10.4 feedback table (mapper, player, death card with lines per cause, new SFX, haptics behind setting, reduced motion, perf caps)
+- feat(hud): banner entrance uses juice motion (pivot-compensated slide + scale), pure soft fade when reduced (P3a-R8).
+- feat(juice): JuicePlayer, ScreenFx, DeathCard wired into the HUD; death sequence (<= 1.4 s, tap skips), one buzz per event batch; removed ui.haptics, ui.hud haptic ms and flow.deathCardDelayMs (P3a-R1..R9)
+- feat(juice): death lines for every cause with a seeded pick (provisional strings, OQ-D1) and the RUN OVER title key (P3a-R10).
+- feat(juice): pure event-to-cue mapper with reduced motion and settings gating; Shield-only board tint (P3a-R1..R9).
+- feat(audio): P3a synth SFX: soft two-stage energy zap, distinct per-skill casts, biome jingle, checkpoint fanfare; `SFX_TONES` exported (P3a-R2, R3, R5, R6).
+- feat(config): P3a `balance.juice` block (bursts, haptics, death <= 1.5 s, reduced-motion and perf caps) with validation (P3a-R7, R8, R11).
+- fix(hud): restore the design-pinned `pausedText` string (P0 design §7.5) and its test pins; banner reset clears the pop scale; MEC-003/MEC-007 text-key references and the DECISIONS 2026-11-07 P3b-2 ramp chip note updated.
+- fix(hud): P3b-2 final review: banner cards stack from the measured title height and long challenge titles shrink to fit; the Warming up chip shows only for checkpoint starts (MEC-008-R8); per-frame HUD redraws cached; banner hide() also hides the tip. The old level-up white flash overlay was removed with the greybox HUD (juice is owned by P3a).
+- P3b-2 in-run HUD and overlays: D2 HUD (level + biome, quota, score, energy pills, skill buttons, checkpoint chip), optional D-pad (Settings), pause (Resume / Settings / Quit run), countdown, banner queue, skill pills; haptics follow the Settings toggle; fix: starting a run while one is active logs it as quit; `abandonedRuns` helper.
+- P3b-3 menu screens: D2 Boot/Home/Loadout/Results, new Settings scene, settings saved immediately, balance-driven skill cards.
+- feat(game): P3b-1 board art: biome grounds (checker + grid), light/dark board themes, D2 rocks/crumble/warn tiles (ring + dashes + shape), fences, hedges, mud/ice/rising stone, mango icon; pure `biomePalette`/`boardParts`.
+- feat(game): P3-0 UI foundation: D2 tokens, mockup layout, self-hosted fonts (Nunito, Lilita One), settings in save v3, widget kit; palette follows the OS live while theme/motion settings are unset.
+- docs: import D2 UI mockups (32 boards: static HTML primary, .dc.html source + canvas.json, PNG for reference only) and `docs/design/UI-MOCKUPS.md` (tokens, board-to-code map, agent rules) for P3 screens
+- fix(game): capy SVGs load as base64 data URLs (Phaser treats data: URLs as base64); body feet no longer clipped
+- feat(game): debug capy art preview page (`?debug=1&artPreview=1`)
+- feat(game): capy face on the snake head (Boot rasterises capy SVGs; idle/eat/dead on the board)
+- feat(game): capy face pose state machine (idle breath/blink, eat, dead droop; reduced motion) and `ui.capy` balance
+- feat(game): pure capy SVG rig (12 expressions, 2 body poses) on the ART-001 anchors
+- docs: P3c capy character design spec (layered SVG per Figma + outline, idle/eat/dead motion, preview page); ART-001 v3, ART-002 demoted to fallback; Figma capy reference added
+- docs: ART-002 capy master still brief and `assets/raw/master/capy/specs/` (body and head spec JSON for agent-sprite-forge via Codex CLI, acceptance checklist, Remotion motion test)
+- docs: ART-001 character coordinate system draft (capy reference, anchors, action list, asset folders, no-API-key production routes); assets/work git-ignored; v2 applies owner answers (GDD outline, head + body, 256/384 px, 12 fps, Remotion route)
+- feat(game): run start waits for the first direction input after the countdown (new `waiting` flow phase, wait hint on the HUD, reverse input ignored; owner 2026-11-06, MEC-001-R2)
+- feat(game): debug "+1" and "Key" level-skip buttons in the HUD (`?debug=1` only); `Sim.debugSkipTo`, `Session.debugSkipTo`, `keyLevels`/`nextKeyLevel`, `debug_skip` log record marks the run debug (MEC-003-R21)
+- fix(core): Shield breaks without leaving rubble (MEC-006-R28, owner 2026-11-06); bonk pause stays, `shieldBroke` loses its `rubble` field
+- docs: P2 exit check entry in PLAYTEST (agy QA 9/10 + banner fix, reduced fuzz pass) and STATUS after P2c
+- fix(game): challenge banner shows on run start (HudScene shows runStartLines in create(); Hud launches after Game's newRun)
+- fix: P2c final review fix-ups (debug run marker excluded from deathCauseReport/summarizeLog, bot board-size verdict skipped on partial level ranges, MEC-018 R7 event names)
 ### Added
+- fix(core): shrink waits while another hazard holds a ring cell (MEC-018-R1); full-table fuzz I5 now clean
+- test: P2 exit fairness per family and full-table L30 fuzz (`tests/core/fairness/fullTable.test.ts`)
+- feat(game): debug start level `?debug=1&level=N` (N 1..30) for browser QA; the run writes no best level, checkpoint or full-clear progress (MEC-003-R21)
+- chore(config): per-biome director tuning from the L1-30 bot report (fence 1 in L11-14, coconut 1 in L16-19 rows) and feat(tools): board-size check (`tools/bot/boardSize.ts`, MEC-004-R20); bot defaults L1-30, 20 seeds, 180 s (P2 design sections 13, 16, 17)
+- feat(meta): deathCauseReport (deaths only, family vs player causes, over40 and review lists) for the P2 40% rule; included in the debug __summarize output (TR-C6)
+- feat(game): challenge level banners (levelUpLines) and HUD star marker (levelLabel) in src/game/hudText.ts; text OQ-C2 provisional (MEC-003 §8)
+- feat(config): challenge levels 5-30 get their own table rows (P2 design section 12 weights), director interval x0.8 and cap +2 on challenge levels; parseBalance rejects a challenge level that introduces a family (MEC-003-R4 R15 R16)
+- feat(game): shrink ring greybox (blink outline, arrows, hatched closed cells) and fairness invariants MEC-018-I1..I3 in the family fuzz harness (MEC-018)
+- feat(core): shrinking board family from level 27: outer ring warns 2000 ms, closes up to 6000 ms (waits under the snake and near the head), reopens via crumble; mangoDisplaced event, ring displaces mango/orbs/rain mangoes (MEC-018)
+- docs: MEC-018 shrinking board spec and MEC-003 challenge rules for P2c (OQ-C1..C3 provisional defaults)
+- fix(core): head entering an NPC now emits moverHit (family npc) once, with and without Shield (MEC-015-R7)
+- fix(game): P2b review fix-ups (chicken beak follows NpcView.dir, spike warn never blinks to empty, shield area-hit guard, bot level range env overrides)
+- feat(game): greybox visuals and texts for P2b families (coconut, gate, spike, npc, bird, bomb); bomb blast now hits at most once on the Shield-absorb path too (MEC-017-R3)
+- feat(core): mango-thief bird from level 22; NPC L routes keep both legs >= 2 cells (MEC-016, MEC-015-R2)
+- feat(core): area-blast block and timed bombs from level 23 (MEC-017); registry init guard for undefined families; modifier families without a fuzz invariant now fail
+- feat(core): patrolling cat and chicken from level 21 (MEC-015)
+- feat(core): spike traps on a global beat from level 18 (MEC-014)
+- feat(core): cycle-cell block and gates from level 17 (MEC-014)
+- feat(core): rolling coconuts from level 16 (MEC-013)
+- feat(core): mover building block (MEC-004-R5)
+- feat(core): P2b family and cause keys, mover/blast/steal events, per-cell cause (MEC-004-R3)
+- feat(meta): log death context on run_end and show it on Results; docs: P2a exit report (MEC-003-R19, MEC-012-R12)
+- refactor: shared spawnGroundPatch, bot report ignores unknown cause, test and docs cleanups from P2a reviews
+- test(tools): headless bot and death-cause report (MEC-004-R19)
+- feat(core): ice tiles from level 13 (MEC-012)
+- feat(core): mud tiles from level 7 (MEC-012)
+- feat(core): ground tile block and tile speed factor (MEC-004-R5 R7)
+- test(core): escape check and per-family fairness fuzz harness (MEC-004-R17 R18)
+- feat(core): generic head collision, head hits and death context (MEC-004-R6 R8 R15)
 - feat(core): level-up slowdown state and Slow-mo max rule in effectiveTick (MEC-003-R22, MEC-006-R17).
 - feat(core): levelUpSlowdown tiers in balance config with validation (MEC-003-R22).
 ### Changed
+- feat(core): director by capClass and fairness rule 3 for all families (MEC-004-R9-R13)
+- refactor(core): route hazard queries through the family registry and move per-family state lists into SimState.families without behavior changes (MEC-004-R1-R4).
 - chore(core): remove level.transitionMs; level-up banner uses ui.bannerMs (MEC-003-R7).
 - feat(core): director first spawn starts when the level-up slowdown ends (MEC-003-R11).
 - feat(core): level up no longer freezes the sim; skills castable and timers running during level up; slowdown starts at level up (MEC-003-R7..R11/R22, MEC-006-R13).
 - feat(core): obstacles, rotten rocks, terrain, snip walls and rubble survive a level up; no level-up crumble (MEC-003-R8, MEC-006-EC15).
 - chore(log): `run_end` records `turns`, the count of turns accepted by the MEC-001 queue; old logs without it still load (MEC-003-R19).
 ### Fixed
+- fix(config): add minWarnMs, minWarnTicks and escapeHorizonMs to config/balance.json and set terrainNearHeadDist to 4 as expected by Task 3.
 - fix(game): keyboard turns (arrows/WASD) are queued on the native keydown instead of waiting for Phaser's per-frame keyboard queue; pure key map in src/game/input/keyMap.ts (MEC-001).
 - fix(core): regular mango updates the speed ramp before the level-clear check, so rampEnded precedes levelUp (ARCHITECTURE step 12.4).
 ### Docs
+- docs: MEC-013..017 P2b family specs (coconut, gate/spike, npc, bird, bomb) (P2b Task 1)
+- docs: P2a exit recorded (STATUS, PLAYTEST); browser QA deferred by owner.
+- test: fuzz-mode size knobs (VITE_FUZZ_SEEDS, VITE_FUZZ_MS) and no timeout for the legacy fuzz in fuzz mode; P2a exit results in PLAYTEST.
 - docs: P1 exit gate verdict (PASS) in PLAYTEST; STATUS for P2 start.
 - docs: update P2a plan for level-up flow B (no onLevelEnd; tiles survive a level up; slowdown x mud rule FB-1; real code paths).
 - docs: P2b (movers, cycles, blasts, bird) and P2c (shrink, challenge levels, tuning, P2 exit) implementation plans.

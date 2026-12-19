@@ -2,6 +2,163 @@
 
 > Newest entry first. AI: read the latest entry only (AGENTS §2b).
 
+## How to capture
+Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1.
+
+## 2026-12-12 — Marble S4b parts B + C: board v2 bench, egg reveal layout (lead)
+- Bench `--table` on board v2 (43 pegs + 2 rails), dev build, low free RAM, two runs: 1x p95 1.9-3.5 / max 4-8 ms; 6x p50 5-6.4 / p95 19.4-36.1 / p99 43-54 / max 80-81.5 ms. MM-R47 rule **passes**, but the margin shrank (6x max was 32 ms on the S4 board): watch item for the Redmi 12 gate.
+- Egg reveal: card and egg positions sampled every 100 ms through the sequence at 360x640 and 540x960: the card top stays fixed (343 / 578 px) from the first frame, the egg moves only by its wobble, the skin appears in the egg's slot; no scrollbars at 360x640..540x1200; final layout captured (`tmp/qa/s4b/egg3-NEW-360x640.png`, `egg2-DUP-540x960.png`).
+
+## 2026-12-12 — Marble S4b part A: star gate exit (MM-R50, lead)
+- Visual: headless Chrome at 540x960, staggered captures 450..850 ms after PUSH: the marble rides the lane on the star's right side and appears in the board left of the star (no reappearance under the star). Full motion check is part of the S4b agy QA.
+- Sim: mouth (680, 322), launch 130..165 deg; 1000 seeds per slot all land (max 68 tries), 0 wall contacts in frames 1-3; launch-seed table regenerated. Bench `--table` (dev build, low free RAM): 1x p95 1.2 / max 4.2 ms; 6x p50 4.8 / p95 13.7 / p99 20.2 / max 32.1 ms, cold 71 ms. MM-R47 rule **passes**.
+
+## 2026-12-12 — Marble S4 visual QA (agy black-box + lead re-capture)
+- Method: agy (Neon medium) drove the dev build on `feat/marble-s4` with `tools/qa/shot.mjs` at 540x960 / 540x1200 (save edited to force Mystery: `pity` 39; duplicate: every skin owned); motion frames ~100 ms. Lead re-captured the reveal at 360x640, 390x844, 540x960, 540x1200 after the fix and measured it in the page.
+- agy result: coin shot (no star sliver, 4-frame sparks, burst, chip count-up, no idle sparks) PASS; new-skin reveal (full-screen frost, wobble with no card, pop, card, PUSH blocked, Equip swaps mascot) PASS; hold auto-fire (one marble at a time, release stops) PASS; Reduce Motion (no flight, card at once) PASS; steep launches clear the arch PASS; 0 console errors. FAIL: duplicate card clipped top and bottom at 540x960.
+- Fix + re-check: reveal sizes scale with height; duplicate card (tallest) now has capsule top / card bottom at 90 / 550 (360x640), 124 / 720 (390x844), 33 / 927 (540x960), 113 / 1087 (540x1200); no vertical or horizontal scrollbar. **Pass.** Minor (agy): resizing the window without a reload leaves dark bands (fresh load is fine). Redmi 12 gate pending (no phone).
+
+## 2026-12-11 — Marble S4 sim timing with the launch-seed table (MM-R47, lead, desktop headless)
+- Method: same bench with `--table` (`simulateShot(slot, launchSeed(slot, seed))`: one trial per tap), Vite dev build (unbundled modules), headless Chrome 159, 100 seeds x 5 slots per rate, two runs.
+- Results (ms, warm, n = 500): 1x p50 0.3 / p95 0.6 / max 1.9-2.7. 4x p50 1.1-1.9 / p95 2.6-5.9 / max 5.9-11.2. 6x p50 2.0-2.3 / p95 4.1-5.8 / p99 5.4-9.0 / max 10-24; cold 13-32.
+- Verdict: **rule passes** (6x p95 <= 50, max <= 100) with a wide margin; the synchronous solver stays (no Worker). Redmi 12 gate pending (no phone).
+
+## 2026-12-11 — Marble S4 sim timing under CPU throttling (MM-R47, lead, desktop headless)
+- Method: `tools/qa/marble-sim-bench.mjs` against `npx vite` on branch `feat/marble-s4` (launch angle -170..-150), headless Chrome 159, `Emulation.setCPUThrottlingRate`, 100 seeds x 5 slots per rate, one `simulateShot` call timed each; cold = first call of a fresh module instance.
+- Results (ms, warm, n = 500): 1x p50 1.0 / p95 4.9 / p99 7.1 / max 16.2, cold 11. 4x p50 5.7 / p95 29.8 / p99 47.8 / max 89.1, cold 18. 6x (three runs) p95 42 / 120 / 43.5, p99 70 / 197 / 65, max 236 / 443 / 191, cold 32 / 452 / 101. Per-slot p95 at 6x (run 1): 14.7 / 44.8 / 48.8 / 49.1 / 26.7. Run-to-run spread at 6x is large (host load).
+- Verdict: **rule fails** (6x max > 100 ms in every run): the synchronous search can stall a tap by 0.2-0.4 s on a slow device. The fix is chosen in the entry above (launch-seed table). Redmi 12 gate pending (no phone).
+
+## 2026-12-03 — Lab rigs slice 1 (pickup rigs) Redmi 12 device gate (lead, adb + CDP)
+- Method: production builds served over `adb reverse`, Chrome 158 on the Redmi 12 (USB powered, battery saver off, CPU 54.7 °C, no throttling), in-page bot (flood-fill, avoids food so the level stays), frame deltas from `requestAnimationFrame`; Mango Rain: save on the test origin set to Mango Rain + 50 carried energy, bot eats 2 orbs, casts, frames counted while ≥ 4 rain mangoes are on the board.
+- **L15 biome 3 full blueprint (24 rock/fence rigs), 60 s:** baseline `version/v0.4` p50 55.6 / p95 55.8 ms, 18.4 fps; slice 1 p50 55.6 / p95 55.8 ms, 19.0 fps, 2 pickup rigs, 0 fallback, no console errors. **Pass.**
+- **L16 Mango Rain:** baseline p50 44.4 / p95 44.6 ms, 24.7 fps (max 10 rain mangoes); slice 1 p50 44.5 / p95 44.7 ms, 22.8 fps, avg 7.8 pickup rigs, 0 fallback (max 7 rain mangoes). p95 +0.2 % ≤ 10 %: **pass**; mean fps −8 % noted (p99 55.7 vs 100.2 ms; different bot runs).
+- **Task 0 tile probe (throwaway, not merged), L15:** + 15 ice + 20 mud skeletons applied every frame p95 78.0 ms (+40 %), 13.9 fps; same with the pose applied once p95 66.9 ms (+20 %), 15.1 fps → ~0.3 ms/skeleton apply + ~0.3 ms/skeleton draw. Slice 2 (ice + mud) needs a redesign before it can pass; L15 itself runs at ~18 fps today.
+
+## 2026-12-02 — S2 biome blueprints (BP-R1..R14) headless QA record (agy Neon, lead-verified)
+- Branch `feat/biome-blueprints`. `tools/qa/shot.mjs` at 360x780 (DPR 2), `?debug=1&level=N`, into `tmp/qa/s2/` (not committed): `L1`..`L6`, `L11`, `L12`, `L13`, transition L5 -> L6 via `debugSkipTo(6)` at +100 / +600 / +2500 ms; full notes in `tmp/qa/s2/report.md`.
+- Seen: biome 1 (11x11) only adds cells L1 -> L5 (4 -> 4 -> 9 -> 9 -> 9 rocks); L6 (13x13) starts clean with 9 fence rigs; biome 3 mud (L12) and ice (L13) draw as flat ground tiles and do not count as rigs; no HUD overlap or off-board cells; 50-58 fps headless.
+- **Found and fixed:** on the live L5 -> L6 transition, 5 new fences drew as rock rigs on cells that held a biome-1 rock the frame before (`HazardRigLayer.slotFor` reused a pooled rig by cell key, ignoring kind). After the fix, all 9 cells show fence warn art and fence rigs at +100 / +600 / +2500 ms (`fix-L5-to-L6-*.png`, lead looked at +2500 ms).
+- Terrain fuzz (`fixedTerrainFuzz`, director-on, per-biome grids) 14/14 in 220 s; escape tests 20/20. Owner device check pending.
+
+## 2026-12-01 — S1 grid per biome (GRID-R1..R8) headless QA record
+- Branch `feat/grid-per-biome`. Captured with `tools/qa/shot.mjs` (360x640, DPR 2) into `tmp/qa/s1/` (not committed): `L1.png`, `L6.png`, `L11.png`, `L16.png`, `L21.png`, `L26.png`, transition L5 to L6 `V0.png` (just after), `V100.png`, `V250.png`, `V600.png`, `V3000.png`.
+- Seen: grids are 11, 13, 13, 15, 15, 17 cells square and fill the board frame in every shot; snake head is centred on the board; rigs (spikes, cubes, mangoes) scale to the cell size; nothing is drawn outside the frame. L6 mango on the top row sits under the FPS readout only.
+- Transition: `V0` was caught mid-zoom (cells between 11 and 13 per row, inside the frame, continuous); by `V100` it is already the 13 grid. The tween is shorter than the screenshot latency, so finer frames were not possible. The HUD "+1" button did not change the level at L5 in headless taps (level stayed 5, cause not investigated), so `debugSkipTo(6)` via the session handle was used.
+- FPS readout headless: 57-59 fps with 5-19 rigs. **Device (Redmi 12): owner played the merged build (new HUD + grid per biome) on 2026-12-01 and approved; no FPS numbers recorded** (`?debug=1&level=1` and `&level=26`).
+- Open issues: in-flight coconut roll at the L25 to L26 grow starts or stops one cell inside the edge (cosmetic; director goes off in S2); effects alive during a resize change size mid-life; a second grid change in the middle of the tween would jump (theoretical).
+## 2026-12-01 — Device FPS profile, Redmi 12 (Helio G88) before/after RigBatch (lead + owner)
+- Method: owner plays `?debug=1&level=6` over Wi-Fi; lead records a CDP CPU profile + trace over `adb forward tcp:9333 localabstract:chrome_devtools_remote` (WebGL 1, canvas 540x1102, DPR 2.75). JS heap flat at 61-65 MB (no leak); GPU ~20% busy; the main thread is the bottleneck.
+- Before (`feat/hud-topbar-skillrow` 7e56ef7): FPS 79 -> 18 as rigs grew; ~15 rigs gave 20-25 fps. CPU: rig cost ~35% (Phaser `setAttribPointers` 18.9%, 88% from the per-Extern pipeline rebind; Rigby2D pose ~13%), `Graphics` re-tessellation ~25% (snake layer 2956 commands/frame, mango 441, HUD tiles 100-300 each), GC 3%, game logic ~1%.
+- After (`perf/rig-batch`, PERF-RIG-R1..R4): 16 rigs 45 fps; 22-25 rigs 32-40 fps. `setAttribPointers` left the top 25. Now `Graphics`/earcut is ~37% and the next target.
+
+## 2026-11-30 — HUD-TOP / HUD-SKILL headless QA record (lead; owner device check pending)
+- Branch `feat/hud-topbar-skillrow`. Captured with `tools/qa/shot.mjs` into `tmp/qa/hud-top/` at 360x640 and 360x780 (DPR 2), `?debug=1&level=10|11`, Enter to start, debug `+1` for a level-up.
+- Seen and OK: top row Pause | `LV n` cap + mango progress (`0/7` on a dark scrim) | fixed Score; challenge level gold cap with star; level-up "full" frame then `↑ Level 11!` gold message in the bar; skill row above the board with locked sockets, NEW tag + gold rim on a new slot, hollow cost chip at 0 energy, centre `⚡ 0` chip; board 340 px at both sizes, group shifted down 70 px at 780; empty bottom area with the steer hint only.
+- Open issues (minor, for owner eye-check): the first-input finger glyph swings into the "Swipe to steer!" text (pre-existing `hintPlacement` gap vs swing); the score digit is left-aligned in the fixed 84 px pill; the cost chip hangs below the tile and touches the board frame; an unaffordable skill icon on the 48 px tile is small and dim; at 780 the top bar sits 70 px lower (HUD-SKILL-R8 choice).
+- Not captured / not verified headless: double-tap firing a skill (needs a save with skills + energy; unit-tested in tests/game/doubleTap.test.ts and hud.test.ts), taps on D-pad keys / Pause not counting as double-taps, biome-change and checkpoint bar messages, L30 MAX, D-pad ON layout, browser console errors (shot.mjs has no console hook). The snake dies within ~1 s in these runs, so later bar messages were not reached.
+
+## 2026-11-22 — P4a skins (MEC-011) headless QA record (owner eye-check pending)
+- Branch `feat/p4a-skins`. Full suite: 1897 passed (20 skipped, 12 todo), typecheck clean.
+- Captured with `tools/qa/shot.mjs` into `tmp/qa/p4a/`:
+  - Art previews (`?debug=1&artPreview=1&skin=<id>`): `art-ginger.png`, `art-pup.png`, `art-tuxedo.png`.
+  - Home & run with equipped Capy: `home-360.png`, `home-capy.png`, `home-capy-360.png`, `run-capy-360.png` (Home Characters button left of Settings, Capy hero tube + head, brown body + outline on board).
+  - Characters screen (`360x640`, `360x780`, `540`): `chars-360-1-entry.png` through `chars-360-5-ginger-buy.png`, `chars-360x780-entry.png`, `chars-540-entry.png`, `chars-540-capy.png`. Matches `docs/design/mockups/d3/png/CharactersA.png`: no cut-off, no overlap, action button in lower 45%, token states + selection ring + debug `+500` flow verified.
+  - Rare skin effects (`?debug=1&level=3`, 360x640): `fx-capy-1.png`..`fx-capy-3.png` show fading green leaf trail behind the moving Capy tail; `fx-snake-1.png` shows 0 particles (`live: 0`); debug run log checked with 0 `error` records.
+- Not captured headless: eat sparkle burst mid-frame (unit-tested in `tests/game/skinFxModel.test.ts` and wired on `'ate'` in `GameScene.ts`), buy celebration animation frames, reduced-motion fade, storm biome (L28) with all 5 skins, device 60 fps feel.
+- **Owner eye-check: PENDING** — three new heads (`ginger`, `pup`, `tuxedo`) at board size on a 5" phone (`?debug=1&artPreview=1`), stage idle bob and buy celebration feel, Rare effect amounts (eat sparkle + leaf trail), body/outline colours on every biome, provisional strings (`characters.*`, `skin.*`, `rarity.*`, `home.characters`).
+
+## 2026-11-16 - MEC-019 terrain bot report (5 seeds; 20-seed run pending)
+- Branch `feat/fixed-terrain`. Fuzz mode (`vitest run --mode fuzz tests/core/fixedTerrainFuzz.test.ts`): 14 tests pass in 6m28s (13 levels x 3 seeds: no mango, orb, rock, fence or maze cell ever shares a cell with a solid terrain cell).
+- Picture board: `node tools/terrain/board.mjs` writes `docs/design/terrain/board.html`; headless capture to `tmp/qa/terrain/board.png` checked, grids render (12 templates x 4 variants in the file; the first 9 seen in the 1200x2400 capture).
+- The 20-seed `npm run bot:report` did not finish on this host (low memory, then stopped by the lead while it competed with a second run). Reduced run by the lead: `VITE_BOT_SEEDS=5 npx vitest run --mode bot tools/bot/report.test.ts --reporter=verbose --configLoader native --pool threads --maxWorkers 1`, L1-30, 150 runs, 1281 s; raw output `tmp/qa/terrain/bot-report-5seeds.txt`.
+- **MEC-019-R14 (terrain): pass on 5 seeds.** Terrain deaths per template: 0 of 0 / 0 / 0 / 1 / 0 / 0 / 0 / 5 / 5 / 10 / 9 / 11 deaths for b1s1..b6s2, so `terrain` is 0% of deaths in every biome. The bot never dies on fixed terrain (it treats terrain as walls); real players will, so the owner playtest is the real check.
+- Deaths per biome: biome 2 self 1; biome 4 coconut 5 of 5 (100%); biome 5 chicken 5, coconut 4, cat 3, fence 1, bomb 1, wall 1; biome 6 coconut 8 (40%), fence 4, bomb 2, cat 2, chicken 2, self 2. Timeouts: L5 1, L7 2.
+- WARN lines: `WARN L25 cleared by 0 seeds`, `WARN L27 cleared by 0 seeds`, `WARN L30 cleared by 0 seeds`, `WARN biome 4: coconut 100% of deaths (> 40%)` (the coconut line existed before MEC-019). Board size: L25 median reachable 259 (90%), L30 239 (83%); clear rate L21-25 0.40, L26-30 0.20, escalate=false.
+- **Open:** the late-game clear rates are lower than the P2c 20-seed record (L21-25 50%, L26-30 36%, no zero-clear challenge level). With 5 seeds this may be noise, or fixed terrain makes biomes 5-6 harder for the bot (less free space next to coconuts and NPCs). Needs the 20-seed run on a free machine and a run without terrain to compare before any tuning.
+- Branch `feat/u6-loadout-settings`. Captured with `tools/qa/shot.mjs` into `tmp/qa/u6/` at 360x640 and 360x780: Home, Loadout (slot 1 ring, slot 2 ring after a tap, locked card, chips at 780), Settings full screen (640, 780, one toggle), Pause, Settings overlay from Pause, HUD with skill icons, Results. Loadout route: seed `localStorage['mango-snake.save']` with `{version:3,data:{bestLevel:12,...}}`, reload, tap "Pick 2 skills" on Home (Loadout shows only once a skill is unlocked).
+- Matches `Loadout-360` / `Settings-360`: panels, skill-skin slots, ring, cost and pick chips, bar toggles, caption under the panel. HUD icons not clipped at stroke 2.6. Not captured: mid-slide toggle frame, one-slot / no-skill Loadout, all-picked, 540-wide sizes, console errors, d3 texture key count (no game handle; run `Object.keys(game.textures.list).filter(k => k.startsWith('d3/')).length` in the owner device pass).
+- Findings: Pause shows the checkpoint chip twice (in the card and behind it, from U5, open).
+- **Owner eye-check: PENDING** toggle knob slide feel; ring look and 2 px lift; locked card (alpha 0.85, no cost chip); overlay background (opaque rays hide the paused board); icon stroke 2.6 consistency.
+
+## 2026-11-12 — U5 overlays + Results screenshot record (lead, headless)
+- Branch `feat/u5-overlays-results`. Captured with `tools/qa/shot.mjs` into `tmp/qa/u5/` (`t4-*` Results, `t5-*` Pause with/without chip and in-run, `t6-*` Countdown L1/checkpoint, `t7-*` banners, level-up, biome, checkpoint, next, `t8-*` Death with motion on/off, `t9-*` Results at 360x640 and 540x1170 from `?debug=1&level=8/9`). Results at 540x1170 keeps the panel top-aligned, buttons in the lower 45%.
+- Not captured: Results with checkpoint + energy rows and Results won (the debug "+1"/"Key" taps did not reach L10 in the headless run, so only the next-checkpoint row was seen), incoming warning card, two skill pills, mint checkpoint card, two-line death, reduced-motion death, most states at 540x1170. Console errors were not read (no console hook in `shot.mjs`).
+- Owner eye-check: pause glyph size (asked bigger); incoming warning card in the top strip (asked); Results button press feel and layout vs the board; Death ribbon readability; countdown digit position (about 14 board px lower than the board); chipless pause (unit-tested only); the uncaptured states above.
+
+## 2026-11-12 — D3 U5 Task 1 Results button check (lead, headless)
+- U5 Task 1: first-run Results buttons visible (headless Chrome 360x640, empty storage, ~13 s after the wall death) and tappable (Play again started run 2, Home returned to Home), the 2026-11-11 Motion lazy-alpha fix holds. Same with an existing save (second death). Screenshots in `tmp/qa/u5/`. No `window` game handle exists, so alpha/visible were judged from pixels and taps. Real-browser 60 fps pass left to the owner.
+
+## 2026-11-12 — D3 U4b board art screenshot record (lead, headless)
+- Branch `feat/ui-d3-u4b-board-art`. Full suite 1737 pass (7 skipped, 12 todo), typecheck clean.
+- Captured with `tools/qa/shot.mjs` into `tmp/qa/u4b/`: `?debug=1&level=3/8/13/18/23/28` (one per biome) at 360x640. Seen: frame colour, drop and inner top shadow, two-tone checker without grid, D3 snake (outline dark in biomes 1-5, light in 6), mango 1 cell wide with halo after the fix wave, HUD mango icon full fruit. Matches `Biomes.png` / `Game-360.png`.
+- Not captured: hazard families (levels open in the "Warming up" ramp, hazards not yet on the board in the first seconds), rocks and warn tiles in play, head over a hazard (B4 decided by geometry: head reaches 0.3 cell into the next cell). D3-R2 contrast of every outline is unit-tested across biomes.
+- Owner eye-check: hazards in each biome (fences, hedges now dark-outlined, mud, ice, coconuts, NPCs, gates, spikes, bombs, shrink ring), mango size and arc, snake stripe on tight turns. Hazard fills keep their D2 colours (moved into tokens); a D3 fill palette would be a follow-up. Debug-only: Home "Export log" overlaps the checkpoint chip.
+
+## 2026-11-12 — D3 U4a in-run HUD layout screenshot record (lead, headless)
+- Branch `feat/ui-d3-u4a-hud-layout`. Full suite 1734 pass (7 skipped, 12 todo), typecheck clean.
+- Captured with `tools/qa/shot.mjs` into `tmp/qa/u4a/`: in-run at 360x640, 390x844, 412x915 (D-pad off, locked slots, steer hint); `?debug=1&level=3` (checkpoint chip "Warming up 5", debug buttons in the bottom corners after the review fix); Pause, Settings from Pause, D-pad toggled on mid-run (R4: bottom group re-placed at once, nothing cut off at 640). Layout matches `Game-360`, `Game-390`, `GameLocked-360`; spare height on tall screens splits around the bottom group.
+- Not captured: unlocked skill buttons (purple/orange faces, rim gauge, cost badge; skills unlock by progression, not `?level`), short `L10` chip in D-pad mode (hidden during the wait prompt), cast burst. Covered by unit tests. Board art is still D2 (U4b). Mango icon in the quota row looks smaller and paler than the board (check in U4b).
+- Owner eye-check: skill button press feel, locked-slot shake + nope, D-pad toggle mid-run, low energy now shown by the bolt pulse only (bar no longer turns red).
+
+## 2026-11-11 — D3 U3 Boot + Home screenshot record (lead, headless)
+- Branch `feat/ui-d3-u3-boot-home`. Full suite 1727 pass (7 skipped, 12 todo), typecheck clean.
+- Captured with `tools/qa/shot.mjs` into `tmp/qa/u3/`: Home fresh save at 360x640 and 390x844, Home during the PLAY sweep (sweep-c: band masked to the face), Home mid-entrance. Matches `Home-360`/`Home-390` boards (logo, hero, PLAY, hint chip with flag); no overlap or cut-off.
+- Not captured: Boot (loads in < 700 ms headless; first frame now the D3 blue), Home with checkpoint/best/loadout (covered by homeRects unit tests at 640..800). Owner eye-check: PLAY sweep feel, Home with a checkpoint save, Boot on a slow load.
+
+## 2026-11-10 — D3 U2 viewport browser pass (agy, headless; lead reviewed)
+- Branch `feat/ui-d3-u2-viewport`. agy captured Home, in-run, Pause, Settings (from Pause), Results (after Quit run) at 360x640, 390x844, 412x915 DPR 1 into `tmp/qa/u2/` (report `tmp/qa/u2/REPORT.md`).
+- Canvas buffer measured: 540x960, 540x1169, 540x1199; canvas fills the full window height at 390x844 and 412x915 (no bands). 15/15 PASS for no cut-off and no overlap; 0 console errors.
+- Lead spot-checked run-390x844 and home-412x915: agree. Old layouts leave empty space below the board on tall screens (expected, rebuilt in U3..U6). Results first-run buttons missing in headless (known, U5).
+- agy needed 2 sessions (first hit the 15 min print timeout after 11 images).
+
+## 2026-11-10 — D3 U1 skin kit screenshot record (lead, headless)
+- Branch `feat/ui-d3-u1-skin-kit`. Tests: full suite 1694 pass (7 skipped, 12 todo), typecheck clean (`--maxWorkers 1`).
+- Captured with `tools/qa/shot.mjs` (DPR 1) into `tmp/qa/u1/`: Home, in-run (countdown), Pause, Settings (from Pause), Results (after Quit run) at 360x640, 390x844 and 412x915.
+- Seen: widget faces are D3 skins (Play pill, Pause card, Resume/Settings/Quit pills, stat chips, toggles); layout is the old one as expected. Results first-run shows no buttons in headless (known, check in U5); canvas FIT letterbox visible on tall sizes (D3-R7, known). Console errors and touch pressed face/ring not checked in a real browser yet: owner eye-check.
+
+## 2026-11-05 — P2 exit check (lead; owner playtest pending)
+- Tests: full suite 1158 pass (~25 s), typecheck clean. Fairness per family + full-table L30 fuzz test pass.
+- Fuzz: reduced matrix (10 seeds x 60 s, every family solo + full) 22/22 pass after fix 5d96b3e (shrink no longer starts on a ring cell reserved by another family; found by fuzz I5 in full mode). Shrink rate at L30 after fix ~1.3/min (was 1.45). Full default matrix (200 x 120 s) NOT run: stopped for host RAM (owner choice); run overnight.
+- Bot report L1-30: reused the P2c tuning entry below (balance.json unchanged since). Every level cleared by >= 6/20 seeds; board size no escalation.
+- agy browser QA (phone 390x844 + desktop 1280x800, `?debug=1&level=N`, attempt 3 after two low-RAM kills): 9/10 PASS (L27 shrink lifecycle, mango displacement, shrink start exclusion, shield vs closed edge, level up with closed ring, L30 2 min big-event exclusivity, reduced motion, viewports, 0 console errors/warnings, L7 mud, L13 ice, L16-23 families). FAIL item 1: challenge banner missing on run start (Hud listener attached after `newRun`) -> fixed in 2f955a0; star marker PASS. Re-check of the banner folded into the owner playtest.
+- Open for owner playtest (40% gate via `deathCauseReport`, debug runs excluded): biome 4 coconut is 100% of bot deaths; biome 5 chicken 39.6%.
+
+## 2026-11-05 — P2c tuning (bot report L1-30, 20 seeds, 180 s per run)
+- Method: `npm run bot:report` equivalent, split into 6 parallel biome bands (`VITE_BOT_FROM/TO`, 1 worker each, Windows Vitest flags) because one serial run takes about 82 min; per-biome tables are identical to a serial run (bot is seed-deterministic). A first serial run (L1-30 x 20 seeds, 82 min) printed nothing: Vitest hides console output of passing tests, so `bot:report` now passes `--reporter=verbose`. No deviation in seeds or levels.
+- **Baseline (round 0):** clears per level L1-30 all >= 6/20 (no level cleared by 0 seeds). Warnings: biome 3 fence 67% (2 of 3 deaths), biome 4 coconut 94% (29 of 31 deaths). Biome 5 chicken 40% (19/48 = 39.6%, not above 40%). First-level clears per biome: 19, 19, 16, 14, 10, 8 (non-increasing).
+- **Round 1 (config only):** `fence` 2 -> 1 in rows L11, L12, L13-14; `coconut` 2 -> 1 in rows L16, L17, L18-19. Challenge rows and biomes 5-6 untouched (their results are bit-identical to round 0).
+- **Result after round 1** (clear/death/timeout out of 20):
+
+| Biome | Levels | Clears per level | Deaths by cause |
+|---|---|---|---|
+| 1 | L1-5 | 19, 20, 20, 19, 20 | none |
+| 2 | L6-10 | 19, 18, 18, 17, 17 | none |
+| 3 | L11-15 | 17, 20, 20, 19, 20 | fence 1 of 1 death (noise) |
+| 4 | L16-20 | 18, 18, 18, 16, 8 | coconut 22 of 22 |
+| 5 | L21-25 | 10, 10, 11, 13, 8 | chicken 40%, coconut 21%, cat 21%, fence 8%, bomb 8%, wall 2% |
+| 6 | L26-30 | 8, 6, 8, 6, 8 | coconut 27%, cat 22%, chicken 20%, fence 14%, bomb 9%, maze 3%, rock 2%, wall 3% |
+
+- **WARNs left (2):** (a) biome 3: fence 100% of 1 death (statistical noise: 1 death in 100 runs; weight is already 1 in every non-challenge row of L11-14). (b) biome 4: coconut 100% of 22 deaths. Coconut is the only family that kills the bot in biome 4, so lowering other weights cannot move the share; coconut is at the weight-1 floor in L16-19, and 12 of the 22 deaths are on the L20 challenge level (coconut weight 4, MEC-003 section 12 weights kept: L20 is cleared 8/20, not 0). Experiment, not shipped: L20 coconut 4 -> 2 raised L20 clears 8 -> 15 of 20 but coconut still caused 100% of its deaths. Owner options: lower the L20 coconut weight and/or tune coconut family parameters (`coconut.maxActive`, `warnMs`, `cellMs`).
+- Monotonic difficulty check: first-level clears per biome 19, 19, 17, 18, 10, 8. Biome 4 (18) is above biome 3 (17) by one seed after the coconut tuning (within noise at 20 seeds); not corrected.
+- Timeouts (no clear, no death in 180 s) are 0-3 per level in L1-11 (bot is cautious on early levels, not a content issue).
+- **Board size (P2 design section 17, MEC-004-R20):** L25 median reachable free cells 274 of 289 (95%), L30 255.5 of 289 (88%), both far above 40%. Clear rate L21-25 = 50/100 = 50%, L26-30 = 36/100 = 36% (>= half of 50%). Verdict: **no escalation**, board stays 17 x 17 (P2-D8).
+- Tests after tuning: full suite 1149 pass, typecheck clean (golden pins in `tests/core/balance.test.ts`, `director.test.ts`, `hazards/coconut.test.ts` updated for the changed rows).
+
+
+## 2026-11-05 — P2b exit check
+- `npm test`: 1112 pass / 6 skip / 12 todo (1 worker); `npm run typecheck`: clean.
+- Fuzz (reduced, 20 seeds x 60 s, 1 worker): PASS, 1108 tests, about 39 min.
+- `npm run bot:report` L16-25 (5 seeds, `VITE_BOT_FROM=16 VITE_BOT_TO=25`): every level cleared by at least 1 seed (L25 1/5, L22 2/5). Deaths: biome 4: coconut 2 (67%), fence 1. Biome 5: coconut 5 (45%), chicken 3, cat 2, bomb 1. WARN coconut > 40% in biomes 4 and 5. Triage: the samples are small and the greedy bot does not dodge telegraphed lanes well. Retune coconut (interval/weight/cellMs) in P2c Task 6, using the tuning loop and a larger bot sample, before the owner playtest.
+- Browser QA: not run (host RAM). Carried to the P2c/P2 exit QA together with P2a L7/L13.
+
+## 2026-11-05 - P2a exit check (pending lead runs)
+- Build: branch `feat/p2a-ground-tiles` (mud from L7, ice from L13; MEC-004 framework).
+- `npm test`: 938 pass / 6 skip / 12 todo (~76 s, 1 worker) · `npm run typecheck`: clean · fuzz mode (reduced, `VITE_FUZZ_SEEDS=30 VITE_FUZZ_MS=60000`, 1 worker): all family fuzz pass; legacy MEC-004 fuzz 12/12 pass (its 60 s timeout lifted in fuzz mode). Full 200 x 120 s family matrix not run (host RAM); run it overnight when the host allows.
+- `npm run bot:report` (L1-15, 5 seeds): every level cleared by >= 1 seed: yes. 0 bot deaths; timeouts are greedy-bot slowness (L8 1/5 clears, L4-5 and L10-11 3/5), not unfair deaths.
+- WARN lines: none.
+- Browser QA (desktop and phone), L7 and L13: NOT RUN. The agy run was killed by host low RAM; the owner chose to merge without it (2026-11-05). Carried to the P2b QA pass.
+- Death context spot check: covered by unit tests only (MEC-003-R19); browser check carried to the P2b QA pass.
+
 ## 2026-11-04 — P1 exit gate verdict: PASS (lead)
 - Basis (owner decision 2026-11-04: gate = 2 testers, and "agy QA pass => gate pass"):
   - Owner desktop log: 13 runs, max L9, deaths wall 11 / self 2. The 4 wall deaths at exactly 1260 ms were no-input runs (9 steps x 140 ms from spawn), not a bug; the owner kept the start rule. `run_end.turns` is now logged to tell idle from lost input.
@@ -77,3 +234,35 @@ _pending_
 
 - Differences found: HUD/overlays drawn as Phaser objects (intentional, design D3/§7.1); 1 ms fixed-step timing (accepted, design §4); new save envelope (intentional, design §8). Bugs: none.
 - Verdict: P0 exit criteria (design §1) **met** (desktop + owner phone run); open: a visual check of levels 3–7 hazards (no level-skip hook; consider a dev-only start-level option in P1, which adds `startLevel` anyway).
+
+## 2026-11-07 P3b-3 visual QA (Playwright, cloud)
+
+- Screens checked at 540x960 and 360x640: Boot (fonts held, logo pending), Home (first-run, normal, 2 checkpoints), Loadout (1 slot, 2 slots, locked cards), Settings (all on / Light, all off / Dark), Results (normal, newBest, checkpoint, firstRun, won). Screenshots: `sdd/p3b-3/qa/` in the session scratchpad (not committed).
+- Flow walked with real input: Boot, Home, Settings, Home, Loadout, Go, death, Results, Play again, Home. No console errors.
+- Acceptable differences from the mockups: P4 marbles row and machine hidden; extra Home stepper; energy-saved card in the marbles slot; middle block shrink never below 0.85.
+- Open visual follow-ups: Settings knob shadow, theme tile selection ring, EATEN stat icon, Results title 34 vs mockup 40, Boot logo position.
+
+## 2026-11-07 - P3 UI review (agy, Playwright, independent)
+- 2026-11-10: UIFIX wave 1 (R1..R5) and wave 2 (R6..R11) done; pending agy re-run after wave 3. Browser checks of waves 1-2 not run yet.
+- Setup: agy with a strict brief (no docs read, evidence per finding, severity S1-S4, anchored 1-10 scores), dev server on version/v0.3 (7bdb66a), 360x640 + 540x960. Full report and screenshots kept outside the repo (lead scratchpad).
+- Scores: layout 6.5, color 5.0, feedback 6.5, gameplay 6.5, UI consistency 7.0; overall 6.3. Findings: 2 S1, 13 S2, 10 S3, 4 S4. No console errors.
+- Lead-verified by screenshot: COL-01 dark-theme HUD title unreadable; JUI-01 reject toast over the board; LAY-04 limited to the debug widget row.
+- LAY-03 (Next checkpoint at L10): not reproducible. A normal run reaching L10 unlocks checkpoint 4 and the hint moves to L15 (tests/session/nextCheckpoint.test.ts, tests/game/hud.test.ts, UIFIX-R15). Likely seen in a ?debug=1 run, which writes no progress (MEC-003-R21). Re-check with a normal run in the agy re-review.
+- Lead disputes: GAM-01 (new-hazard banners exist), GAM-03 (3 buffered turns is a GDD rule), LAY-03 likely a debug-run artifact (to re-check).
+- Owner 2026-11-07: phases 1, 2, 3, 5 accepted as mostly right; fixes in docs/superpowers/specs/2026-11-07-p3-ui-review-fixes-design.md. Phase 4 waits for the owner playtest log.
+
+
+## 2026-11-10 - MOT-2 menu flow eye-check (PENDING, browser not run by the implementing agent)
+Run `npm run dev`, light mode, console open. Record pass/fail per item; failures go to a follow-up.
+- Slide directions: Home to Loadout and Settings from the right, back from the left, run end (Results) from below; Boot to Home and run start fade only. Scene change feels <= 360 ms, no wrong-colour flash, no empty board during the quit fade.
+- Home: entrance order (gear, logo, hero, stepper, Play, chips, hint) with a visible 50 ms stagger; stepper tap pops only the start-at chip; capy breath calm; Play pulse starts ~1.2 s after the entrance, stops on tap, resumes after ~4 s.
+- Loadout with a long list (later cards share the cap), pick and resize re-render instantly; Settings entrance, toggles and theme rebuild with no re-entrance, knob slide still correct; Settings overlay from Pause shows only the veil fade, Escape and double tap close once.
+- Results (normal, new best, checkpoint unlocked, first run): sequence <= ~1.5 s, score ends on the exact number, best star pulses twice and is visible, tap anywhere skips to rest, Home and Play again work from frame 0.
+- Reduced motion: single fade, no idle, count-up jumps. `?debug=1&level=N`, `?debug=1&artPreview=1`, `?debug=1&motion=off` (all at rest at once). 60 fps on a phone.
+
+## 2026-11-12 - U4c steer feedback / finger hint / value changes (headless, owner eye-check PENDING)
+Screenshots `tmp/qa/u4c/` (headless Chrome, 360x640 and 412x915, touch emulation). Suite 1763 pass, typecheck clean.
+- Finger hint: loops left of "Swipe to steer!" on the waiting screen, no overlap with skill buttons or energy bar (wait-360-*). 412x915: layout fine, finger caught in the loop gap.
+- Trail: visible mid-drag on all biomes viewed (mid-L*.png); faint on the pale L11/L16 grounds. One capture shows a straight diagonal line for a vertical swipe: likely the synthetic touch jumping in one move (two points), to confirm on a device.
+- Not captured headless: chevron (160 ms life), D-pad mode (finger hidden), level-up flash, skill-ready gloss sweep, reduced motion.
+- Owner eye-check list: trail feel and contrast on biomes 3/4, chevron size and readability, finger loop speed (`motion.d3.hintLoopMs`), skill-ready sweep, mango bar flash at level-up, bar leading edge, reduced motion (no trail/sweep, static finger).

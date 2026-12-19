@@ -1,0 +1,17 @@
+orb.png
+size:1024,1024
+filter:Linear,Linear
+glow
+bounds:2,2,497,497
+pulse_ring
+bounds:501,2,465,465
+flash
+bounds:2,501,361,361
+bead
+bounds:365,501,157,157
+body
+bounds:524,501,129,129
+star
+bounds:655,501,101,102
+mote
+bounds:758,501,89,89

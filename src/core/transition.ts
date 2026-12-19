@@ -1,5 +1,7 @@
 import type { Balance } from './balance';
-import { biome, introducedAt, isChallenge, quota } from './level';
+import { boardSize, shiftAxisFields, shiftState } from './board';
+import { changeTerrain, clearTerrain } from './hazards/fixedTerrain';
+import { biome, directorOn, introducedAt, isChallenge, quota } from './level';
 import { rampOnLevelUp } from './ramp';
 import { applyMidRunUnlocks } from './skills';
 import { startLevelUpSlow } from './slowdown';
@@ -17,11 +19,25 @@ export function startLevelUp(s: SimState, b: Balance, ctx: StepCtx): void {
   s.spawnInMs = b.director.firstSpawnMs; s.mazeCooldownMs = 0;
   startLevelUpSlow(s, b);
   ctx.emit({ type: 'shrunk', from, to: s.snake.length, removed });
-  const unlocked = introducedAt(b, s.level);
+  const unlocked = directorOn(b, ctx) ? introducedAt(b, s.level) : undefined; // BP-R8
   ctx.emit({ type: 'levelUp', level: s.level, biome: biome(b, s.level), challenge: isChallenge(b, s.level),
     biomeChanged: biome(b, s.level) !== oldBiome, ...(unlocked ? { unlocked } : {}), clearedLevelTimeMs: cleared });
+  if (biome(b, s.level) !== oldBiome) clearTerrain(s, b, ctx); // BP-R6 old biome's cells crumble before the grid grows
+  growBoard(s, b, ctx);
+  changeTerrain(s, b, ctx); // BP-R5 / BP-R6 (MEC-019-R4) after levelUp, before rampEnded
   rampOnLevelUp(s, ctx);
   applyMidRunUnlocks(s, b, ctx);
+}
+
+// GRID-R5 a new biome may grow the grid: shift every coordinate by k, then the terrain diff runs on the new grid.
+function growBoard(s: SimState, b: Balance, ctx: StepCtx): void {
+  const next = boardSize(b, s.level);
+  if (next.cols === s.board.cols) return;
+  const k = (next.cols - s.board.cols) / 2;
+  shiftState(s, k);
+  shiftAxisFields(s, k);
+  s.board = next;
+  ctx.emit({ type: 'boardResized', cols: next.cols, rows: next.rows, offset: k });
 }
 
 // MEC-003-R5/R6 after any mango: the final clear wins; earlier clears start the level-up chain.

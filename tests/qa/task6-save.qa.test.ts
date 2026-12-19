@@ -1,5 +1,6 @@
 // tests/qa/task6-save.qa.test.ts — independent black-box QA tests for Task 6
 import { describe, expect, it } from 'vitest';
+import { SHIPPED_SKINS } from '../support/skins';
 import {
   defaultSave,
   load,
@@ -7,6 +8,7 @@ import {
   save,
   SAVE_KEY,
   SAVE_VERSION,
+  defaultSettings,
   type KeyValueStore,
   type Migration,
   type SaveData,
@@ -27,12 +29,13 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const def = defaultSave();
     expect(def).toEqual({
       bestScore: 0,
-      settings: { sound: true },
+      marbleUnlocked: false,
+      settings: { ...defaultSettings() },
       bestLevel: 0,
       fullClear: false,
       unlockedCheckpoints: [],
       carriedEnergy: 0,
-      lastLoadout: [null, null],
+      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     });
   });
 
@@ -47,7 +50,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const store = memoryStore();
     const s1 = load(store);
     s1.bestScore = 999;
-    s1.settings.sound = false;
+    s1.settings.musicVolume = 0; s1.settings.sfxVolume = 0;
     s1.bestLevel = 15;
     s1.fullClear = true;
     (s1.unlockedCheckpoints as number[]).push(4, 6);
@@ -66,16 +69,17 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const rules: SaveRules = {
       skillIds: ['slowmo', 'tailSnip', 'shield', 'mangoRain'],
       maxLevel: 30,
-      carryMax: 50,
+      carryMax: 50, skins: SHIPPED_SKINS,
     };
     const data: SaveDataV2 = {
       bestScore: 42,
-      settings: { sound: false },
+      marbleUnlocked: true,
+      settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 15,
       fullClear: false,
       unlockedCheckpoints: [4, 6],
       carriedEnergy: 25,
-      lastLoadout: ['slowmo', 'tailSnip'],
+      lastLoadout: ['slowmo', 'tailSnip'], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     };
     const ok = save(store, data);
     expect(ok).toBe(true);
@@ -88,16 +92,16 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const data: SaveDataV2 = {
       ...defaultSave(),
       bestScore: 100,
-      settings: { sound: true },
+      settings: { ...defaultSettings() },
     };
     save(store, data);
     expect(SAVE_KEY).toBe('mango-snake.save');
-    expect(SAVE_VERSION).toBe(2);
+    expect(SAVE_VERSION).toBe(6);
     const raw = store.get(SAVE_KEY);
     expect(raw).not.toBeNull();
     const parsed = JSON.parse(raw!);
     expect(parsed).toEqual({
-      version: 2,
+      version: SAVE_VERSION,
       data,
     });
   });
@@ -106,7 +110,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const store = memoryStore({
       [SAVE_KEY]: JSON.stringify({
         version: 99,
-        data: { bestScore: 999, settings: { sound: false } },
+        data: { bestScore: 999, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } },
       }),
     });
     expect(load(store)).toEqual(defaultSave());
@@ -117,7 +121,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
       const store = memoryStore({
         [SAVE_KEY]: JSON.stringify({
           version: badVersion,
-          data: { bestScore: 10, settings: { sound: true } },
+          data: { bestScore: 10, settings: { ...defaultSettings() } },
         }),
       });
       expect(load(store)).toEqual(defaultSave());
@@ -135,13 +139,13 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const migrations: Record<number, Migration> = {
       0: (d: unknown) => {
         const legacy = d as { legacyScore: number };
-        return { bestScore: legacy.legacyScore, settings: { sound: true } };
+        return { bestScore: legacy.legacyScore, settings: { ...defaultSettings() } };
       },
     };
     expect(load(store, migrations)).toEqual({
       ...defaultSave(),
       bestScore: 55,
-      settings: { sound: true },
+      settings: { ...defaultSettings() },
     });
   });
 
@@ -158,7 +162,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     expect(load(throwingStore, throwingMigrations)).toEqual(defaultSave());
 
     const badShapeMigrations: Record<number, Migration> = {
-      0: () => ({ bestScore: 'not-a-number', settings: { sound: true } }),
+      0: () => ({ bestScore: 'not-a-number', settings: { ...defaultSettings() } }),
     };
     expect(load(throwingStore, badShapeMigrations)).toEqual(defaultSave());
   });
@@ -167,7 +171,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const store = memoryStore({
       [SAVE_KEY]: JSON.stringify({
         version: 0,
-        data: { bestScore: 50, settings: { sound: true } },
+        data: { bestScore: 50, settings: { ...defaultSettings() } },
       }),
     });
     expect(load(store, {})).toEqual(defaultSave());
@@ -194,7 +198,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
   it('QA-T6-13 P0-Design §8, §9 missing data or version envelope falls back to defaultSave', () => {
     const badEnvelopes = [
       JSON.stringify({ version: 1 }),
-      JSON.stringify({ data: { bestScore: 10, settings: { sound: true } } }),
+      JSON.stringify({ data: { bestScore: 10, settings: { ...defaultSettings() } } }),
       JSON.stringify({ version: 1, data: null }),
       JSON.stringify({ version: 1, data: 123 }),
       JSON.stringify({ version: 1, data: 'string' }),
@@ -210,7 +214,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const rules: SaveRules = {
       skillIds: ['slowmo', 'tailSnip', 'shield', 'mangoRain'],
       maxLevel: 30,
-      carryMax: 50,
+      carryMax: 50, skins: SHIPPED_SKINS,
     };
     // Invalid bestScore resets to default 0 while valid settings are preserved
     const invalidScores = ['100', -5, 12.34, NaN, undefined];
@@ -218,18 +222,19 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
       const store = memoryStore({
         [SAVE_KEY]: JSON.stringify({
           version: 2,
-          data: { ...defaultSave(), bestScore: score, settings: { sound: false } },
+          data: { ...defaultSave(), bestScore: score, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } },
         }),
       });
       expect(load(store, rules)).toEqual({
         ...defaultSave(),
         bestScore: 0,
-        settings: { sound: false },
+        marbleUnlocked: score === 12.34,
+        settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       });
     }
 
-    // Invalid settings resets to { sound: true } while valid bestScore is preserved
-    const invalidSettings = [null, {}, { sound: 'true' }, { sound: 1 }, { sound: null }, undefined];
+    // AUD-R12 invalid volume settings use audio defaults while valid bestScore is preserved
+    const invalidSettings = [null, {}, { musicVolume: 'true', sfxVolume: 'true' }, { musicVolume: true, sfxVolume: true }, { musicVolume: null, sfxVolume: null }, undefined];
     for (const settings of invalidSettings) {
       const store = memoryStore({
         [SAVE_KEY]: JSON.stringify({
@@ -240,7 +245,8 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
       expect(load(store, rules)).toEqual({
         ...defaultSave(),
         bestScore: 42,
-        settings: { sound: true },
+        marbleUnlocked: true,
+        settings: { ...defaultSettings() },
       });
     }
 
@@ -250,7 +256,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
         version: 2,
         data: {
           bestScore: 88,
-          settings: { sound: false },
+          settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
           bestLevel: 14.9,
           fullClear: 'not-bool',
           carriedEnergy: 999,
@@ -261,12 +267,13 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     });
     expect(load(storeCorrupt, rules)).toEqual({
       bestScore: 88,
-      settings: { sound: false },
+      marbleUnlocked: true,
+      settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 14,
       fullClear: false,
       carriedEnergy: 50,
       unlockedCheckpoints: [4, 10],
-      lastLoadout: [null, null],
+      lastLoadout: [null, null], coins: 0, ownedSkins: ['snake'], equippedSkin: 'snake', marbles: 0, pity: 0,
     });
   });
 

@@ -1,7 +1,7 @@
+import { instanceFamily } from '../support/instanceFamily';
 import { describe, it, expect } from 'vitest';
 import type { SimEvent } from '../../src/core/types';
 import { makeTimed } from '../../src/core/hazards/timed';
-import { rubbleFamily } from '../../src/core/hazards/rubble';
 import { exportState } from '../../src/core/sim';
 import { circle, simFromAscii, SQUARE, testCtx } from '../../src/core/testing';
 import { loadBalance } from '../support/balance';
@@ -14,14 +14,14 @@ const broke = (ev: SimEvent[]) => ev.find(e => e.type === 'shieldBroke') as Extr
 const died = (ev: SimEvent[]) => ev.find(e => e.type === 'died');
 
 describe('MEC-006 Shield', () => {
-  it('MEC-006-R26 shield breaks a rock, is consumed and leaves rubble beyond', () => {
+  it('MEC-006-R26 shield breaks a rock, is consumed and leaves no debris (owner 2026-11-06)', () => {
     const sim = shieldSim('...#..');
     sim.useSkill(0); sim.drainEvents();
     sim.advance(140);
     expect(sim.drainEvents()).toEqual([
       { type: 'skillEnded', skill: 'shield', reason: 'consumed' },
-      { type: 'shieldBroke', x: 3, y: 0, family: 'rock', rubble: { x: 4, y: 0 } }]);
-    expect(sim.snapshot()).toMatchObject({ status: 'playing', shield: null, rubble: [{ x: 4, y: 0, state: 'solid', leftMs: 1500 }] });
+      { type: 'shieldBroke', x: 3, y: 0, family: 'rock' }]);
+    expect(sim.snapshot()).toMatchObject({ status: 'playing', shield: null });
     expect(sim.snapshot().snake[0]).toEqual({ x: 3, y: 0 });
     expect(sim.snapshot().hazards).toEqual([]);
   });
@@ -29,17 +29,18 @@ describe('MEC-006 Shield', () => {
     const sim = shieldSim('...#....');
     sim.useSkill(0);
     sim.advance(140); sim.drainEvents();
-    sim.turn(0, 1);           // queued during the bonk so the snake avoids the rubble
+    sim.turn(0, 1);           // queued during the bonk pause
     sim.advance(4 * 140 - 1); expect(sim.snapshot().snake[0]).toEqual({ x: 3, y: 0 });
     sim.advance(1);           expect(sim.snapshot().snake[0]).toEqual({ x: 3, y: 1 });
   });
-  it('MEC-006-R24 shield breaks fence, terrain up cell, maze hedge, rotten rock and snip wall; never rubble', () => {
+  it('MEC-006-R24 shield breaks fence, terrain up cell, maze hedge, rotten rock and snip wall', () => {
     const maze = makeTimed('maze', [{ x: 3, y: 0 }], 1, 600000);
+    maze.spawnSeq = 0; // This fixture supplies the only timed instance directly through extraState.
     maze.state = 'solid'; maze.landed = true; maze.cells[0]!.on = true;
     const tr = b.terrain, upAt = tr.startDelayMs + tr.periodMs - tr.upMs;
     const terrain = { family: 'terrain' as const, t: upAt, lifeMs: 600000, cells: [{ x: 3, y: 0, delay: 0, up: true, vis: 'up' as const }] };
     const cases: [string, object, string][] = [
-      ['...F', {}, 'fence'], ['....', { terrains: [terrain] }, 'terrain'], ['....', { hazards: [maze] }, 'maze'],
+      ['...F', {}, 'fence'], ['....', { families: { terrain: [terrain] } }, 'terrain'], ['....', { families: { maze: [maze] } }, 'maze'],
       ['...R', {}, 'rottenRock'], ['...S', {}, 'snipWall']];
     for (const [row, extra, family] of cases) {
       const sim = shieldSim(row, extra); sim.useSkill(0); sim.drainEvents(); sim.advance(140);
@@ -47,9 +48,6 @@ describe('MEC-006 Shield', () => {
       expect(broke(ev)?.family, family).toBe(family);
       expect(sim.snapshot().status).toBe('playing');
     }
-    // MEC-006-EC8 rubble from an earlier shield kills even with an active shield
-    const sim = shieldSim('...u'); sim.useSkill(0); sim.advance(140);
-    expect(died(sim.drainEvents())).toMatchObject({ cause: 'rubble' });
   });
   it('MEC-006-R25 shield never saves from wall or self; warning cells do not consume it', () => {
     const edge = simFromAscii(b, [], { snake: [[16, 0], [15, 0], [14, 0], [13, 0]], quiet: true, options: opts });
@@ -65,30 +63,17 @@ describe('MEC-006 Shield', () => {
   it('MEC-006-R26 shield breaks each breakable family once and is consumed', () => {
     const sim = shieldSim('...##...'); sim.useSkill(0);
     sim.advance(140);
-    expect(broke(sim.drainEvents())).toMatchObject({ x: 3, rubble: null });
+    expect(broke(sim.drainEvents())).toMatchObject({ x: 3 });
     sim.advance(4 * 140);
     expect(died(sim.drainEvents())).toMatchObject({ cause: 'rock' });
   });
-  it('MEC-006-R28 rubble beyond the broken cell; skipped on reserved or out-of-bounds cells; kills with cause rubble', () => {
+  it('MEC-006-R28 a break leaves nothing behind (mango beyond stays, edge) (owner 2026-11-06)', () => {
     const mango = shieldSim('...#M'); mango.useSkill(0); mango.advance(140);   // MEC-006-EC9
-    expect(broke(mango.drainEvents())).toMatchObject({ rubble: null });
+    expect(broke(mango.drainEvents())).toMatchObject({ family: 'rock' });
     expect(mango.snapshot().mango).toMatchObject({ x: 4, y: 0 });
     const edge = simFromAscii(b, ['................#'], { snake: [[15, 0], [14, 0], [13, 0], [12, 0]], quiet: true, options: opts });
     edge.useSkill(0); edge.advance(140);                                         // MEC-006-EC10
-    expect(broke(edge.drainEvents())).toMatchObject({ x: 16, rubble: null });
-    expect(edge.snapshot().rubble).toEqual([]);
-    const s = exportState(shieldSim('....'));
-    const r = { family: 'rubble' as const, x: 5, y: 5, state: 'solid' as const, leftMs: b.skills.shield.rubbleLifeMs };
-    const ctx = testCtx(b, s);
-    for (let t = 1; t < 1500; t++) rubbleFamily.update(r, ctx);
-    expect(r.state).toBe('solid');
-    expect(rubbleFamily.solidAt(r, 5, 5)).toBe(true);
-    rubbleFamily.update(r, ctx);
-    expect(r).toMatchObject({ state: 'crumble', leftMs: 450 });
-    expect(rubbleFamily.solidAt(r, 5, 5)).toBe(false);
-    expect(rubbleFamily.reservedAt(r, 5, 5) && rubbleFamily.bfsWallAt(r, 5, 5)).toBe(true);
-    for (let t = 1; t < 450; t++) expect(rubbleFamily.update(r, ctx)).toBe('keep');
-    expect(rubbleFamily.update(r, ctx)).toBe('remove');
+    expect(broke(edge.drainEvents())).toMatchObject({ x: 16 });
   });
   it('MEC-006-R16 shield ends with skillEnded timeout after 5000 ms with no hit', () => {
     const sim = simFromAscii(b, [], { snake: SQUARE, dir: [0, 1], quiet: true, options: opts });

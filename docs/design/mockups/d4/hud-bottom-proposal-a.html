@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mango Snake — Bottom HUD Redesign Proposal A (Anchored Skill Dock)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+<style>
+  /* =========================================================
+     TOKENS (reused from approved hud-topbar-merge.html)
+     ========================================================= */
+  :root {
+    --ui-surface: #FFFFFF;
+    --ui-surface-soft: #E6F7F5;
+    --ui-surface-shadow: #B8DCDA;
+    --ui-outline-dark: #0A3E44;
+    --ui-outline-deep: #072C31;
+    --ui-text-dark: #0D3B42;
+    --ui-text-muted: #4A7A7F;
+    --ui-text-light: #FFFFFF;
+
+    --cta-primary-bg: #58CC02;
+    --cta-primary-lip: #398A00;
+    --cta-primary-outline: #164400;
+
+    --mystic-gold-top: #FFE45E;
+    --mystic-gold-mid: #FFC800;
+    --mystic-gold-bot: #F59F00;
+    --mystic-gold-lip: #C87800;
+    --mystic-gold-outline: #7A3E00;
+    --mystic-gold-ink: #4A2500;
+
+    --mystic-cyan-bright: #18E8FF;
+    --mystic-cyan-mid: #14B8E8;
+    --mystic-cyan-lip: #0A7EA8;
+    --mystic-cyan-tint: #DDFBFF;
+
+    --badge-new-bg: #C81E1E;
+    --badge-new-lip: #8C1111;
+
+    --bar-track: #0A343B;
+    --bar-scrim: rgba(7, 36, 42, 0.90);
+
+    --font-display: 'Lilita One', 'Nunito', sans-serif;
+    --font-ui: 'Nunito', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-ui);
+    background: linear-gradient(180deg, #072E33 0%, #0A464C 48%, #06262B 100%);
+    color: #FFFFFF;
+    padding: 24px 20px 64px;
+  }
+
+  /* =========================================================
+     PAGE HEADER & SECTIONS
+     ========================================================= */
+  .page-header {
+    max-width: 1580px;
+    margin: 0 auto 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px 24px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+    padding-bottom: 16px;
+  }
+  .page-header h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 29px;
+    letter-spacing: 0.02em;
+    color: #FFFFFF;
+    text-shadow: 0 3px 0 var(--ui-outline-deep);
+  }
+  .page-header p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #BCE8E5;
+    max-width: 860px;
+    line-height: 1.45;
+  }
+  .header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .legend-pill {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    color: #E6F7F5;
+  }
+  .legend-pill strong { color: #FFE45E; }
+  .toggle-btn {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 900;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 2px solid var(--ui-outline-dark);
+    background: #FFFFFF;
+    color: var(--ui-text-dark);
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--ui-surface-shadow);
+  }
+  .toggle-btn.is-on {
+    background: var(--mystic-gold-mid);
+    border-color: var(--mystic-gold-outline);
+    color: var(--mystic-gold-ink);
+    box-shadow: 0 2px 0 var(--mystic-gold-lip);
+  }
+
+  .section {
+    max-width: 1580px;
+    margin: 0 auto 40px;
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px 14px;
+    margin-bottom: 14px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 900;
+    color: #FFE45E;
+    letter-spacing: 0.02em;
+  }
+  .section-head span {
+    font-size: 13px;
+    font-weight: 700;
+    color: #A8DBD8;
+  }
+  .gated-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(200, 30, 30, 0.22);
+    border: 1.5px solid #FF8A8A;
+    color: #FFD1D1;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .frames-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 20px;
+    align-items: flex-start;
+  }
+
+  /* =========================================================
+     FRAME WRAPPER & METADATA
+     ========================================================= */
+  .frame-unit {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 360px;
+    flex: 0 0 360px;
+  }
+  .frame-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    background: rgba(6, 34, 38, 0.78);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+  }
+  .frame-label .tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--mystic-gold-mid);
+    color: var(--mystic-gold-ink);
+    font-size: 12px;
+    font-weight: 900;
+    margin-right: 7px;
+  }
+  .frame-label .tag.is-current { background: #CBD5E1; color: #1E293B; }
+  .frame-label .tag.is-cyan    { background: var(--mystic-cyan-bright); color: var(--ui-outline-deep); }
+  .frame-label .tag.is-gated   { background: #FF8A8A; color: #4A0909; }
+  .frame-label-title {
+    font-size: 13px;
+    font-weight: 900;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+  }
+  .frame-label-dim {
+    font-size: 11px;
+    font-weight: 800;
+    color: #9EDAD6;
+    white-space: nowrap;
+  }
+  .frame-notes {
+    font-size: 12px;
+    line-height: 1.45;
+    font-weight: 700;
+    color: #C7EAE8;
+    background: rgba(6, 34, 38, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .frame-notes strong { color: #FFE45E; }
+
+  /* =========================================================
+     PHONE STAGE (exact 360x640 or 360x780 logical px)
+     ========================================================= */
+  .phone {
+    position: relative;
+    width: 360px;
+    height: 640px;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 3px #051F24,
+      0 14px 32px rgba(0, 0, 0, 0.45);
+    user-select: none;
+    background: #09364C;
+  }
+  .phone.h-780 { height: 780px; }
+  .phone.biome-aqua  { background: #09364C; }
+  .phone.biome-berry { background: #2A0B42; }
+
+  /* =========================================================
+     APPROVED TOP BAR (Variant G: Pause + Unified Cap Bar + Score)
+     ========================================================= */
+  .hud-pause {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 24%, #FFFFFF 0%, #FFFFFF 55%, #DFF5F4 100%);
+    border: 2.5px solid var(--ui-outline-dark);
+    box-shadow:
+      inset 0 -4px 0 var(--ui-surface-shadow),
+      0 4px 0 rgba(5, 34, 38, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    z-index: 5;
+  }
+  .hud-pause i {
+    display: block;
+    width: 6px;
+    height: 19px;
+    border-radius: 3px;
+    background: var(--ui-text-dark);
+  }
+  .alt-bar {
+    position: absolute;
+    left: 68px;
+    top: 14px;
+    width: 190px;
+    height: 40px;
+    border-radius: 999px;
+    background: var(--bar-track);
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 0 4px 0 rgba(5, 34, 38, 0.65);
+    overflow: hidden;
+    display: flex;
+    align-items: stretch;
+    z-index: 5;
+  }
+  .alt-cap {
+    flex: 0 0 58px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #E6F7F5 100%);
+    border-right: 2.5px solid var(--ui-outline-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: var(--ui-text-dark);
+    font-weight: 900;
+    padding-left: 3px;
+  }
+  .alt-cap .k {
+    font-size: 10px;
+    font-weight: 900;
+    color: var(--ui-text-muted);
+    letter-spacing: 0.04em;
+    margin-top: 2px;
+  }
+  .alt-cap .v {
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 1;
+    color: var(--ui-text-dark);
+  }
+  .alt-progress {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 6px;
+    overflow: hidden;
+  }
+  .merged-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: linear-gradient(180deg, #FFE45E 0%, #FFC800 52%, #F59F00 100%);
+    border-radius: 0 999px 999px 0;
+  }
+  .merged-fill::after {
+    content: '';
+    position: absolute;
+    left: 4px; right: 4px; top: 3px; height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.36);
+  }
+  .merged-quota-chip {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 8px 0 6px;
+    border-radius: 999px;
+    background: var(--bar-scrim);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .hud-score {
+    position: absolute;
+    right: 12px;
+    top: 14px;
+    height: 40px;
+    width: 84px;
+    padding: 0 10px 0 8px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 2.5px solid var(--ui-outline-dark);
+    box-shadow:
+      inset 0 -4px 0 var(--ui-surface-shadow),
+      0 4px 0 rgba(5, 34, 38, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--ui-text-dark);
+    font-variant-numeric: tabular-nums;
+    z-index: 5;
+  }
+
+  /* Tall 780 top offset */
+  .h-780 .hud-pause { top: 28px; }
+  .h-780 .alt-bar   { top: 30px; }
+  .h-780 .hud-score { top: 30px; }
+
+  /* =========================================================
+     BOARD PLACEHOLDER (340x340, y=76 on 640, y=104 on 780)
+     ========================================================= */
+  .board {
+    position: absolute;
+    left: 10px;
+    top: 76px;
+    width: 340px;
+    height: 340px;
+    border-radius: 14px;
+    border: 4px solid #083B4E;
+    box-shadow:
+      0 4px 0 rgba(5, 28, 34, 0.72),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+  .h-780 .board { top: 104px; }
+  .board-grid {
+    position: absolute;
+    inset: 0;
+    background-size: 40px 40px;
+    background-image:
+      linear-gradient(45deg, var(--tile-b) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--tile-b) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--tile-b) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--tile-b) 75%);
+    background-position: 0 0, 0 20px, 20px -20px, -20px 0;
+    background-color: var(--tile-a);
+  }
+  .biome-aqua .board  { --tile-a: #12617C; --tile-b: #16708E; border-color: #083B4E; }
+  .biome-berry .board { --tile-a: #4A196A; --tile-b: #57207A; border-color: #240938; }
+
+  .snake-mock {
+    position: absolute;
+    left: 44%; top: 47%;
+    display: flex; align-items: center;
+    transform: translate(-50%, -50%);
+  }
+  .snake-head {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #A9B8FF 0%, #6D7EF5 70%, #4E5ED4 100%);
+    border: 2px solid #232A70; position: relative; z-index: 3;
+  }
+  .snake-head::before, .snake-head::after {
+    content: ''; position: absolute; left: 5px; width: 5px; height: 5px;
+    border-radius: 50%; background: #1A1D40; box-shadow: inset 1px 1px 0 #FFFFFF;
+  }
+  .snake-head::before { top: 4px; }
+  .snake-head::after  { bottom: 4px; }
+  .snake-seg {
+    width: 19px; height: 19px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #99ACFF 0%, #6274EB 75%);
+    border: 2px solid #2A3380; margin-left: -6px;
+  }
+  .snake-seg.tail { width: 13px; height: 13px; opacity: 0.9; }
+  .mango-mock {
+    position: absolute; left: 68%; top: 66%;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FFE45E 0%, #FFA800 72%, #D96B00 100%);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 10px rgba(255, 200, 0, 0.55);
+  }
+  .mango-mock::before {
+    content: ''; position: absolute; top: -4px; right: 3px;
+    width: 7px; height: 4px; border-radius: 4px 0 4px 0;
+    background: #58CC02; transform: rotate(-20deg);
+  }
+
+  /* =========================================================
+     TODAY'S BOTTOM LAYOUT (for apples-to-apples comparison)
+     ========================================================= */
+  .old-skill-btn {
+    position: absolute;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 42% 28%, #2E6E73 0%, #1C4F54 68%, #133B40 100%);
+    border: 3px solid rgba(10, 62, 68, 0.95);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.16), 0 4px 0 rgba(4, 24, 28, 0.72);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 4;
+  }
+  .old-skill-btn.is-ready {
+    background: radial-gradient(circle at 42% 25%, #3B989E 0%, #1F6F75 68%, #144D54 100%);
+    border-color: #18E8FF;
+    box-shadow: 0 0 14px rgba(24, 232, 255, 0.45), 0 4px 0 rgba(4, 24, 28, 0.72);
+  }
+  .old-skill-cost {
+    position: absolute; right: -4px; bottom: -6px;
+    min-width: 34px; height: 24px; padding: 0 8px;
+    border-radius: 999px;
+    background: #FFFFFF; border: 2px solid var(--ui-outline-dark);
+    color: var(--ui-text-dark); font-size: 13px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 0 rgba(5, 34, 38, 0.55);
+  }
+  .old-skill-cost.is-cyan { background: #DDFBFF; border-color: var(--mystic-cyan-lip); color: var(--ui-outline-deep); }
+  .old-energy-row {
+    position: absolute; left: 112px; width: 136px; height: 22px;
+    display: flex; align-items: center; gap: 6px; z-index: 4;
+  }
+  .old-energy-track {
+    flex: 1; height: 18px; border-radius: 999px;
+    background: var(--bar-track); border: 2px solid #FFFFFF; overflow: hidden;
+  }
+  .old-energy-fill {
+    height: 100%; background: linear-gradient(180deg, #5CEEFF 0%, #14B8E8 100%); border-radius: 999px;
+  }
+  .old-energy-num {
+    width: 24px; font-size: 14px; font-weight: 900; color: #FFFFFF; font-variant-numeric: tabular-nums;
+  }
+
+  /* =========================================================
+     PROPOSAL A: ANCHORED SKILL DOCK (268x90, centred x=46..314)
+     ========================================================= */
+  .skill-dock {
+    position: absolute;
+    left: 46px;
+    top: 530px; /* 640: 114 px below board (416), 20 px bottom margin */
+    width: 268px;
+    height: 90px;
+    padding: 8px 10px 8px;
+    border-radius: 20px;
+    background: rgba(7, 36, 42, 0.90);
+    border: 2px solid rgba(188, 232, 229, 0.22);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 5px 0 rgba(4, 20, 24, 0.72);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    z-index: 5;
+  }
+  .h-780 .skill-dock {
+    top: 636px; /* 780: 192 px below board (444), 54 px bottom safe margin */
+  }
+  .skill-dock.is-dormant {
+    background: rgba(7, 36, 42, 0.62);
+    border-color: rgba(188, 232, 229, 0.14);
+    box-shadow: 0 3px 0 rgba(4, 20, 24, 0.45);
+  }
+
+  /* Energy Rail inside top of dock */
+  .dock-energy {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 20px;
+  }
+  .dock-energy-track {
+    position: relative;
+    flex: 1;
+    height: 14px;
+    border-radius: 999px;
+    background: #062126;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    overflow: hidden;
+  }
+  .dock-energy-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #5CEEFF 0%, #14B8E8 100%);
+    transition: width 260ms ease;
+  }
+  .dock-energy-fill::after {
+    content: '';
+    position: absolute;
+    left: 4px; right: 4px; top: 2px; height: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.45);
+  }
+  /* Cost threshold tick marks on the 0..100 energy bar */
+  .energy-tick {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.55);
+    z-index: 3;
+  }
+  .energy-tick.is-met {
+    background: #072C31;
+    opacity: 0.7;
+  }
+  .dock-energy-val {
+    min-width: 28px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #062126;
+    border: 1.5px solid rgba(188, 232, 229, 0.26);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .dock-energy-val.is-zero {
+    color: #9BC4C7;
+    border-color: rgba(188, 232, 229, 0.16);
+  }
+
+  /* Two Skill Pills inside bottom of dock: each 118x48 px, 12 px gap */
+  .dock-slots {
+    display: flex;
+    gap: 12px;
+    height: 48px;
+  }
+  .skill-pill {
+    position: relative;
+    width: 118px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 9px 0 10px;
+    overflow: visible;
+    transition: transform 120ms ease, box-shadow 200ms ease;
+  }
+
+  /* State 1: Affordable / Ready (tactile, elevated, bright cyan rim + 3px lip) */
+  .skill-pill.is-ready {
+    background: linear-gradient(180deg, #278A91 0%, #17666D 100%);
+    border: 2.5px solid #18E8FF;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.24),
+      0 3px 0 #08414A,
+      0 0 12px rgba(24, 232, 255, 0.35);
+  }
+
+  /* State 2: Not Affordable (recessed, flat, partial bottom charge gauge, calm) */
+  .skill-pill.is-charging {
+    background: #0E343B;
+    border: 1.5px solid rgba(155, 196, 199, 0.28);
+    box-shadow: inset 0 2px 4px rgba(3, 18, 22, 0.55);
+  }
+  .skill-pill.is-charging .pill-icon {
+    opacity: 0.58;
+    filter: saturate(0.5);
+  }
+  .pill-charge-bar {
+    position: absolute;
+    left: 8px; right: 8px; bottom: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(6, 30, 36, 0.85);
+    overflow: hidden;
+  }
+  .pill-charge-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #38A3B8;
+  }
+
+  /* State 3: Locked / Empty Socket (ultra-quiet, dashed recessed slot) */
+  .skill-pill.is-locked {
+    background: rgba(6, 28, 33, 0.65);
+    border: 1.5px dashed rgba(155, 196, 199, 0.25);
+    justify-content: center;
+    gap: 6px;
+  }
+  .lock-hint {
+    font-size: 12px;
+    font-weight: 800;
+    color: #9BC4C7;
+    letter-spacing: 0.02em;
+  }
+
+  /* State 4: Active Countdown (HUD-TOP-R11: perimeter SVG countdown ring + 3s badge) */
+  .skill-pill.is-active {
+    background: linear-gradient(180deg, #1E7E94 0%, #105063 100%);
+    border: 2px solid #0A343B;
+    box-shadow: 0 0 14px rgba(24, 232, 255, 0.42);
+  }
+  .pill-ring-svg {
+    position: absolute;
+    inset: -4px;
+    width: 126px;
+    height: 56px;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  /* State 5: NEW Unlock (HUD-TOP-R10: gold rim glow + red NEW tag) */
+  .skill-pill.is-new {
+    background: linear-gradient(180deg, #2D9499 0%, #186A72 100%);
+    border: 2.5px solid #FFE45E;
+    box-shadow:
+      0 0 0 3px rgba(255, 228, 94, 0.28),
+      0 0 16px rgba(255, 212, 59, 0.65),
+      0 3px 0 #08414A;
+  }
+  .pill-new-tag {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 19px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--badge-new-bg);
+    border: 2px solid #FFFFFF;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 0 rgba(5, 24, 28, 0.65);
+    z-index: 8;
+  }
+
+  /* Internal icon + cost chip */
+  .pill-icon {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .pill-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .pill-cost {
+    min-width: 36px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    line-height: 1;
+  }
+  .pill-cost.is-ready {
+    background: #DDFBFF;
+    border: 2px solid var(--mystic-cyan-lip);
+    color: #072C31;
+    box-shadow: 0 1.5px 0 rgba(5, 34, 38, 0.45);
+  }
+  .pill-cost.is-charging {
+    background: #143F47;
+    border: 1.5px solid rgba(155, 196, 199, 0.35);
+    color: #DDFBFF;
+  }
+  .pill-cost.is-timer {
+    background: #072C31;
+    border: 2px solid #18E8FF;
+    color: #FFFFFF;
+    min-width: 40px;
+  }
+  .pill-name {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #DDFBFF;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    opacity: 0.92;
+  }
+  .skill-pill.is-charging .pill-name {
+    color: #9BC4C7;
+  }
+
+  /* Subtle pulse for active/new (disabled in Reduce Motion) */
+  @keyframes softPulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(255, 228, 94, 0.25), 0 0 14px rgba(255, 212, 59, 0.6), 0 3px 0 #08414A; }
+    50%      { box-shadow: 0 0 0 5px rgba(255, 228, 94, 0.42), 0 0 22px rgba(255, 212, 59, 0.85), 0 3px 0 #08414A; }
+  }
+  .skill-pill.is-new {
+    animation: softPulse 1.8s ease-in-out infinite;
+  }
+  .reduce-motion .skill-pill.is-new {
+    animation: none !important;
+  }
+  .reduce-motion * {
+    transition: none !important;
+  }
+
+  /* =========================================================
+     D-PAD ON LAYOUT (360x640 & 360x780)
+     ========================================================= */
+  .dpad-energy-rail {
+    position: absolute;
+    left: 60px;
+    top: 434px;
+    width: 240px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: rgba(7, 36, 42, 0.90);
+    border: 1.5px solid rgba(188, 232, 229, 0.24);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 5;
+  }
+  .h-780 .dpad-energy-rail { top: 496px; }
+
+  .dpad-key {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #E6F7F5 100%);
+    border: 2.5px solid var(--ui-outline-dark);
+    box-shadow: inset 0 -3px 0 var(--ui-surface-shadow), 0 3px 0 rgba(5, 34, 38, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+  }
+
+  .dpad-skill-btn {
+    position: absolute;
+    width: 68px;
+    height: 64px;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    z-index: 5;
+  }
+  .dpad-skill-btn.is-ready {
+    background: linear-gradient(180deg, #278A91 0%, #17666D 100%);
+    border: 2.5px solid #18E8FF;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.24), 0 3px 0 #08414A, 0 0 12px rgba(24, 232, 255, 0.35);
+  }
+  .dpad-skill-btn.is-charging {
+    background: #0E343B;
+    border: 1.5px solid rgba(155, 196, 199, 0.28);
+    box-shadow: inset 0 2px 4px rgba(3, 18, 22, 0.55);
+  }
+  .dpad-skill-btn .pill-cost {
+    min-width: 34px;
+    height: 20px;
+    font-size: 12px;
+    padding: 0 6px;
+  }
+
+  /* =========================================================
+     ANNOTATED OVERLAY (Thumb Zone & Mis-Tap Safety Margins)
+     ========================================================= */
+  .zone-board-swipe {
+    position: absolute;
+    left: 10px; top: 76px; width: 340px; height: 340px;
+    border-radius: 14px;
+    border: 2px dashed rgba(88, 204, 2, 0.85);
+    background: rgba(88, 204, 2, 0.08);
+    pointer-events: none;
+    z-index: 12;
+  }
+  .zone-quiet-buffer {
+    position: absolute;
+    left: 10px; top: 418px; width: 340px; height: 110px;
+    border-radius: 12px;
+    border: 1.5px dashed rgba(24, 232, 255, 0.72);
+    background: rgba(24, 232, 255, 0.09);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px;
+    text-align: center;
+    pointer-events: none;
+    z-index: 12;
+  }
+  .zone-quiet-buffer strong {
+    font-size: 12px; font-weight: 900; color: #9BF3FF;
+    background: rgba(5, 24, 28, 0.82); padding: 2px 8px; border-radius: 6px;
+  }
+  .zone-quiet-buffer span {
+    font-size: 10.5px; font-weight: 800; color: #DDFBFF;
+    background: rgba(5, 24, 28, 0.72); padding: 1px 7px; border-radius: 6px;
+  }
+  .zone-palm-guard {
+    position: absolute;
+    top: 530px; height: 90px; width: 42px;
+    border-radius: 8px;
+    border: 1.5px dashed rgba(255, 228, 94, 0.75);
+    background: rgba(255, 228, 94, 0.10);
+    display: flex; align-items: center; justify-content: center;
+    writing-mode: vertical-rl;
+    font-size: 9.5px; font-weight: 900; color: #FFE45E;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+    z-index: 12;
+  }
+  .thumb-arc-svg {
+    position: absolute;
+    inset: 0;
+    width: 360px; height: 640px;
+    pointer-events: none;
+    z-index: 13;
+  }
+
+  /* Dimension callout tags */
+  .anno {
+    position: absolute;
+    z-index: 20;
+    pointer-events: none;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(5, 22, 26, 0.92);
+    border: 1px solid rgba(255, 228, 94, 0.85);
+    color: #FFE45E;
+    white-space: nowrap;
+  }
+  .anno.is-cyan { border-color: rgba(24, 232, 255, 0.9); color: #9BF3FF; }
+  .anno.is-red  { border-color: #FF7A7A; color: #FFD1D1; }
+
+  /* =========================================================
+     FUTURE / GATED OPTION (Swipe-Anywhere + Double-Tap)
+     ========================================================= */
+  .gated-swipe-pad {
+    position: absolute;
+    left: 10px; top: 424px; width: 340px; height: 130px;
+    border-radius: 16px;
+    border: 1.5px dashed rgba(155, 243, 255, 0.45);
+    background: rgba(24, 232, 255, 0.05);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px;
+    z-index: 4;
+  }
+  .gated-swipe-pad strong {
+    font-size: 12px; font-weight: 900; color: #BCE8E5;
+  }
+  .gated-swipe-pad span {
+    font-size: 11px; font-weight: 800; color: #8EC9C5;
+  }
+  .gated-mini-dock {
+    position: absolute;
+    left: 56px; top: 566px; width: 248px; height: 54px;
+    padding: 6px 8px;
+    border-radius: 16px;
+    background: rgba(7, 36, 42, 0.90);
+    border: 2px solid rgba(188, 232, 229, 0.24);
+    box-shadow: 0 4px 0 rgba(4, 20, 24, 0.65);
+    display: flex; align-items: center; gap: 8px;
+    z-index: 5;
+  }
+  .gated-mini-pill {
+    flex: 1; height: 38px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 8px;
+  }
+  .gated-mini-pill.is-ready {
+    background: linear-gradient(180deg, #278A91 0%, #17666D 100%);
+    border: 2px solid #18E8FF;
+  }
+  .gated-mini-pill.is-charging {
+    background: #0E343B;
+    border: 1.5px solid rgba(155, 196, 199, 0.25);
+  }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div>
+    <h1>Mango Snake — Bottom HUD Redesign (Proposal A: Anchored Skill Dock)</h1>
+    <p>Replaces the three scattered bottom islands (two 78 px corner circles + floating energy bar) with one compact, centred <strong>268×90 px Anchored Skill Dock</strong> pinned low — creating a <strong>114 px</strong> (640) / <strong>192 px</strong> (780) quiet overshoot buffer under the board and <strong>46 px</strong> side palm-rejection margins. Reuses the approved Variant G top bar.</p>
+  </div>
+  <div class="header-controls">
+    <span class="legend-pill">Board → Dock gap: <strong>114 px</strong> (640) / <strong>192 px</strong> (780)</span>
+    <span class="legend-pill">Palm margin: <strong>46 px</strong> L/R</span>
+    <span class="legend-pill">Tap target: <strong>118×48 px</strong></span>
+    <button id="rmToggle" class="toggle-btn" type="button">Reduce Motion: OFF</button>
+  </div>
+</header>
+
+<!-- =========================================================
+     SECTION 1: CORE COMPARISON & ERGONOMICS
+     ========================================================= -->
+<section class="section">
+  <div class="section-head">
+    <h2>1. Core Comparison — Today vs Proposal A (640, 780 &amp; Ergonomic Safety Overlay)</h2>
+    <span>Exact 1:1 logical pixels (360×640 and 360×780) with the approved Variant G top bar.</span>
+  </div>
+
+  <div class="frames-row">
+
+    <!-- 1a. TODAY'S BOTTOM LAYOUT (360x640) -->
+    <div class="frame-unit" data-frame="today-640">
+      <div class="frame-label">
+        <span class="frame-label-title"><span class="tag is-current">TODAY</span>Current Bottom HUD</span>
+        <span class="frame-label-dim">360×640 · 78 px corners</span>
+      </div>
+      <div class="phone biome-aqua">
+        <!-- Approved Top Bar (Variant G) -->
+        <div class="hud-pause"><i></i><i></i></div>
+        <div class="alt-bar">
+          <div class="alt-cap"><span class="k">LV</span><span class="v">11</span></div>
+          <div class="alt-progress">
+            <div class="merged-fill" style="width:45%;"></div>
+            <div class="merged-quota-chip">
+              <svg width="13" height="13" viewBox="0 0 28 28"><ellipse cx="14" cy="16" rx="9" ry="10" fill="#FFA800"/><path d="M14 6c2-3 6-3 7-1-2 2-5 2-7 1z" fill="#58CC02"/></svg>
+              3/7
+            </div>
+          </div>
+        </div>
+        <div class="hud-score">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#FFC800" stroke="#C87800" stroke-width="1.5" d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3 6.1 20.4l1.2-6.5-4.8-4.6 6.6-.9z"/></svg>
+          420
+        </div>
+
+        <!-- Board 340x340 -->
+        <div class="board">
+          <div class="board-grid"></div>
+          <div class="snake-mock"><div class="snake-head"></div><div class="snake-seg"></div><div class="snake-seg"></div><div class="snake-seg tail"></div></div>
+          <div class="mango-mock"></div>
+        </div>
+
+        <!-- Today's bottom: 78px circles at y=456 (only 40px below board), x=22 and x=260 -->
+        <div class="old-skill-btn is-ready" style="left:22px; top:456px;">
+          <!-- Tail Snip (scissors) -->
+          <svg width="34" height="34" viewBox="0 0 32 32"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M9 7a4 4 0 100 8 4 4 0 000-8zm0 10a4 4 0 100 8 4 4 0 000-8zm4-4l13-6-9 9 9 9-13-6"/></svg>
+          <span class="old-skill-cost is-cyan">30</span>
+        </div>
+        <div class="old-energy-row" style="top:464px;">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#18E8FF" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>
+          <div class="old-energy-track"><div class="old-energy-fill" style="width:45%;"></div></div>
+          <span class="old-energy-num">45</span>
+        </div>
+        <div class="old-skill-btn" style="right:22px; top:456px;">
+          <!-- Shield -->
+          <svg width="34" height="34" viewBox="0 0 32 32" opacity="0.6"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M16 3l10 4v8c0 6.5-4.3 11.4-10 14-5.7-2.6-10-7.5-10-14V7l10-4z"/></svg>
+          <span class="old-skill-cost">50</span>
+        </div>
+
+        <!-- Problem callouts -->
+        <div class="anno is-red" style="left:98px; top:426px;">Only 40 px below board (swipe overshoot!)</div>
+        <div class="anno is-red" style="left:16px; top:544px;">78 px corner targets catch resting thumb/palm</div>
+        <div class="anno" style="left:66px; top:574px;">3 scattered islands · mental math 45 vs 30/50</div>
+      </div>
+      <div class="frame-notes">
+        <strong>Today's problems:</strong> Huge 78 px circles sit just 40 px below the board in both corners (palm &amp; swipe-rebound zone), splitting the eye across 3 separate widgets.
+      </div>
+    </div>
+
+    <!-- 1b. PROPOSAL A: NORMAL PLAY (360x640) -->
+    <div class="frame-unit" data-frame="prop-a-normal-640">
+      <div class="frame-label">
+        <span class="frame-label-title"><span class="tag">A1</span>Normal Play (1 Ready, 1 Charging)</span>
+        <span class="frame-label-dim">360×640 · Dock y=530</span>
+      </div>
+      <div class="phone biome-aqua">
+        <div class="hud-pause"><i></i><i></i></div>
+        <div class="alt-bar">
+          <div class="alt-cap"><span class="k">LV</span><span class="v">11</span></div>
+          <div class="alt-progress">
+            <div class="merged-fill" style="width:45%;"></div>
+            <div class="merged-quota-chip">
+              <svg width="13" height="13" viewBox="0 0 28 28"><ellipse cx="14" cy="16" rx="9" ry="10" fill="#FFA800"/><path d="M14 6c2-3 6-3 7-1-2 2-5 2-7 1z" fill="#58CC02"/></svg>
+              3/7
+            </div>
+          </div>
+        </div>
+        <div class="hud-score">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#FFC800" stroke="#C87800" stroke-width="1.5" d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3 6.1 20.4l1.2-6.5-4.8-4.6 6.6-.9z"/></svg>
+          420
+        </div>
+
+        <div class="board">
+          <div class="board-grid"></div>
+          <div class="snake-mock"><div class="snake-head"></div><div class="snake-seg"></div><div class="snake-seg"></div><div class="snake-seg tail"></div></div>
+          <div class="mango-mock"></div>
+        </div>
+
+        <!-- Anchored Skill Dock: y=530..620, x=46..314 -->
+        <div class="skill-dock">
+          <div class="dock-energy">
+            <svg width="15" height="15" viewBox="0 0 24 24"><path fill="#18E8FF" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>
+            <div class="dock-energy-track">
+              <div class="dock-energy-fill" style="width:45%;"></div>
+              <!-- Cost threshold ticks for Slot 1 (30) and Slot 2 (50) -->
+              <div class="energy-tick is-met" style="left:30%;"></div>
+              <div class="energy-tick" style="left:50%;"></div>
+            </div>
+            <div class="dock-energy-val">45</div>
+          </div>
+          <div class="dock-slots">
+            <!-- Slot 1: Tail Snip (cost 30, affordable) -->
+            <div class="skill-pill is-ready">
+              <div class="pill-icon">
+                <svg width="26" height="26" viewBox="0 0 32 32"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M9 7a4 4 0 100 8 4 4 0 000-8zm0 10a4 4 0 100 8 4 4 0 000-8zm4-4l13-6-9 9 9 9-13-6"/></svg>
+              </div>
+              <div class="pill-meta">
+                <span class="pill-cost is-ready">30</span>
+              </div>
+            </div>
+            <!-- Slot 2: Shield (cost 50, not yet affordable: 45/50 = 90%) -->
+            <div class="skill-pill is-charging">
+              <div class="pill-icon">
+                <svg width="26" height="26" viewBox="0 0 32 32"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M16 3l10 4v8c0 6.5-4.3 11.4-10 14-5.7-2.6-10-7.5-10-14V7l10-4z"/></svg>
+              </div>
+              <div class="pill-meta">
+                <span class="pill-cost is-charging">50</span>
+              </div>
+              <div class="pill-charge-bar"><div class="pill-charge-fill" style="width:90%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="frame-notes">
+        <strong>Anchored Skill Dock:</strong> Calm <strong>114 px</strong> empty buffer below the board keeps focus on the snake. Energy rail sits directly over both pills with <strong>cost tick marks</strong> (30 &amp; 50). Ready pill pops up with 3 px lip + cyan rim; charging pill stays flat/recessed with partial bar.
+      </div>
+    </div>
+
+    <!-- 1c. ANNOTATED ERGONOMIC / SAFETY OVERLAY (360x640) -->
+    <div class="frame-unit" data-frame="prop-a-ergonomics-640">
+      <div class="frame-label">
+        <span class="frame-label-title"><span class="tag is-cyan">MAP</span>Thumb Zone &amp; Safety Margins</span>
+        <span class="frame-label-dim">360×640 · Annotated</span>
+      </div>
+      <div class="phone biome-aqua">
+        <div class="hud-pause"><i></i><i></i></div>
+        <div class="alt-bar">
+          <div class="alt-cap"><span class="k">LV</span><span class="v">11</span></div>
+          <div class="alt-progress">
+            <div class="merged-fill" style="width:45%;"></div>
+            <div class="merged-quota-chip">
+              <svg width="13" height="13" viewBox="0 0 28 28"><ellipse cx="14" cy="16" rx="9" ry="10" fill="#FFA800"/><path d="M14 6c2-3 6-3 7-1-2 2-5 2-7 1z" fill="#58CC02"/></svg>
+              3/7
+            </div>
+          </div>
+        </div>
+        <div class="hud-score">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#FFC800" stroke="#C87800" stroke-width="1.5" d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3 6.1 20.4l1.2-6.5-4.8-4.6 6.6-.9z"/></svg>
+          420
+        </div>
+
+        <div class="board">
+          <div class="board-grid"></div>
+          <div class="snake-mock"><div class="snake-head"></div><div class="snake-seg"></div><div class="snake-seg"></div><div class="snake-seg tail"></div></div>
+          <div class="mango-mock"></div>
+        </div>
+
+        <!-- Dock underneath annotations -->
+        <div class="skill-dock">
+          <div class="dock-energy">
+            <svg width="15" height="15" viewBox="0 0 24 24"><path fill="#18E8FF" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>
+            <div class="dock-energy-track">
+              <div class="dock-energy-fill" style="width:45%;"></div>
+              <div class="energy-tick is-met" style="left:30%;"></div>
+              <div class="energy-tick" style="left:50%;"></div>
+            </div>
+            <div class="dock-energy-val">45</div>
+          </div>
+          <div class="dock-slots">
+            <div class="skill-pill is-ready">
+              <div class="pill-icon">
+                <svg width="26" height="26" viewBox="0 0 32 32"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M9 7a4 4 0 100 8 4 4 0 000-8zm0 10a4 4 0 100 8 4 4 0 000-8zm4-4l13-6-9 9 9 9-13-6"/></svg>
+              </div>
+              <div class="pill-meta"><span class="pill-cost is-ready">30</span></div>
+            </div>
+            <div class="skill-pill is-charging">
+              <div class="pill-icon">
+                <svg width="26" height="26" viewBox="0 0 32 32"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M16 3l10 4v8c0 6.5-4.3 11.4-10 14-5.7-2.6-10-7.5-10-14V7l10-4z"/></svg>
+              </div>
+              <div class="pill-meta"><span class="pill-cost is-charging">50</span></div>
+              <div class="pill-charge-bar"><div class="pill-charge-fill" style="width:90%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overlay Zones -->
+        <div class="zone-board-swipe"></div>
+        <div class="zone-quiet-buffer">
+          <strong>114 px QUIET BUFFER (y 416–530)</strong>
+          <span>Zero buttons · absorbs downward swipe overshoot</span>
+        </div>
+        <div class="zone-palm-guard" style="left:2px;">46px PALM</div>
+        <div class="zone-palm-guard" style="right:2px;">46px PALM</div>
+
+        <!-- One-handed right-thumb sweep arc SVG -->
+        <svg class="thumb-arc-svg" viewBox="0 0 360 640">
+          <!-- Comfortable one-thumb reach arc anchored at bottom-right corner -->
+          <path d="M 358 590 A 255 255 0 0 0 108 355" fill="none" stroke="rgba(255, 228, 94, 0.55)" stroke-width="2" stroke-dasharray="6 4" />
+          <path d="M 358 630 A 295 295 0 0 0 72 515" fill="none" stroke="rgba(24, 232, 255, 0.65)" stroke-width="2" stroke-dasharray="4 4" />
+          <!-- Inter-slot 12px gap callout line -->
+          <line x1="174" y1="564" x2="186" y2="564" stroke="#FFE45E" stroke-width="2" />
+        </svg>
+
+        <div class="anno" style="left:18px; top:388px;">Swipe-start zone: board only (y 76–416)</div>
+        <div class="anno is-cyan" style="left:58px; top:508px;">Dock 268×90 · Targets 118×48 (12 px gap)</div>
+        <div class="anno" style="left:108px; top:621px;">20 px bottom safe margin</div>
+      </div>
+      <div class="frame-notes">
+        <strong>Mis-tap geometry:</strong> <strong>114 px</strong> vertical buffer absorbs swipe overshoot; <strong>46 px</strong> side guards keep outer corners dead against palm/thenar touches; both 118×48 pills sit cleanly inside the intentional one-thumb dip arc.
+      </div>
+    </div>
+
+    <!-- 1d. PROPOSAL A: NORMAL PLAY ON TALL PHONE (360x780) -->
+    <div class="frame-unit" data-frame="prop-a-normal-780">
+      <div class="frame-label">
+        <span class="frame-label-title"><span class="tag">A2</span>Normal Play (Tall Phone)</span>
+        <span class="frame-label-dim">360×780 · Dock y=636</span>
+      </div>
+      <div class="phone h-780 biome-aqua">
+        <div class="hud-pause"><i></i><i></i></div>
+        <div class="alt-bar">
+          <div class="alt-cap"><span class="k">LV</span><span class="v">11</span></div>
+          <div class="alt-progress">
+            <div class="merged-fill" style="width:45%;"></div>
+            <div class="merged-quota-chip">
+              <svg width="13" height="13" viewBox="0 0 28 28"><ellipse cx="14" cy="16" rx="9" ry="10" fill="#FFA800"/><path d="M14 6c2-3 6-3 7-1-2 2-5 2-7 1z" fill="#58CC02"/></svg>
+              3/7
+            </div>
+          </div>
+        </div>
+        <div class="hud-score">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#FFC800" stroke="#C87800" stroke-width="1.5" d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3 6.1 20.4l1.2-6.5-4.8-4.6 6.6-.9z"/></svg>
+          420
+        </div>
+
+        <div class="board">
+          <div class="board-grid"></div>
+          <div class="snake-mock"><div class="snake-head"></div><div class="snake-seg"></div><div class="snake-seg"></div><div class="snake-seg tail"></div></div>
+          <div class="mango-mock"></div>
+        </div>
+
+        <div class="anno is-cyan" style="left:82px; top:528px;">192 px quiet buffer (y 444–636)</div>
+
+        <div class="skill-dock">
+          <div class="dock-energy">
+            <svg width="15" height="15" viewBox="0 0 24 24"><path fill="#18E8FF" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>
+            <div class="dock-energy-track">
+              <div class="dock-energy-fill" style="width:45%;"></div>
+              <div class="energy-tick is-met" style="left:30%;"></div>
+              <div class="energy-tick" style="left:50%;"></div>
+            </div>
+            <div class="dock-energy-val">45</div>
+          </div>
+          <div class="dock-slots">
+            <div class="skill-pill is-ready">
+              <div class="pill-icon">
+                <svg width="26" height="26" viewBox="0 0 32 32"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M9 7a4 4 0 100 8 4 4 0 000-8zm0 10a4 4 0 100 8 4 4 0 000-8zm4-4l13-6-9 9 9 9-13-6"/></svg>
+              </div>
+              <div class="pill-meta"><span class="pill-cost is-ready">30</span></div>
+            </div>
+            <div class="skill-pill is-charging">
+              <div class="pill-icon">
+                <svg width="26" height="26" viewBox="0 0 32 32"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M16 3l10 4v8c0 6.5-4.3 11.4-10 14-5.7-2.6-10-7.5-10-14V7l10-4z"/></svg>
+              </div>
+              <div class="pill-meta"><span class="pill-cost is-charging">50</span></div>
+              <div class="pill-charge-bar"><div class="pill-charge-fill" style="width:90%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="anno" style="left:76px; top:740px;">54 px bottom margin (clears home bar)</div>
+      </div>
+      <div class="frame-notes">
+        <strong>Tall 360×780 phone:</strong> Dock anchors cleanly above the OS home indicator (54 px bottom margin), leaving a serene <strong>192 px</strong> buffer below the board while staying in natural thumb reach.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 2: ALL REQUIRED SKILL & ENERGY STATES (360x640)
+     ========================================================= -->
+<section class="section">
+  <div class="section-head">
+    <h2>2. Skill &amp; Energy States — Quiet by Default, Clear on Action</h2>
+    <span>Energy 0, both slots locked (L1–L2), active countdown (HUD-TOP-R11), NEW unlock (HUD-TOP-R10), and D-pad ON.</span>
+  </div>
+
+  <div class="frames-row">
+
+    <!-- 2a. ENERGY 0 -->
+    <div class="frame-unit" data-frame="state-energy-0">
+      <div class="frame-label">
+        <span class="frame-label-title"><span class="tag">S1</span>Energy 0</span>
+        <span class="frame-label-dim">360×640 · Calm / Recessed</span>
+      </div>
+      <div class="phone biome-aqua">
+        <div class="hud-pause"><i></i><i></i></div>
+        <div class="alt-bar">
+          <div class="alt-cap"><span class="k">LV</span><span class="v">11</span></div>
+          <div class="alt-progress">
+            <div class="merged-fill" style="width:14%;"></div>
+            <div class="merged-quota-chip">
+              <svg width="13" height="13" viewBox="0 0 28 28"><ellipse cx="14" cy="16" rx="9" ry="10" fill="#FFA800"/><path d="M14 6c2-3 6-3 7-1-2 2-5 2-7 1z" fill="#58CC02"/></svg>
+              1/7
+            </div>
+          </div>
+        </div>
+        <div class="hud-score">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#FFC800" stroke="#C87800" stroke-width="1.5" d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3 6.1 20.4l1.2-6.5-4.8-4.6 6.6-.9z"/></svg>
+          120
+        </div>
+
+        <div class="board">
+          <div class="board-grid"></div>
+          <div class="snake-mock"><div class="snake-head"></div><div class="snake-seg"></div><div class="snake-seg"></div><div class="snake-seg tail"></div></div>
+          <div class="mango-mock"></div>
+        </div>
+
+        <div class="skill-dock">
+          <div class="dock-energy">
+            <svg width="15" height="15" viewBox="0 0 24 24" opacity="0.55"><path fill="#9BC4C7" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>
+            <div class="dock-energy-track">
+              <div class="energy-tick" style="left:30%;"></div>
+              <div class="energy-tick" style="left:50%;"></div>
+            </div>
+            <div class="dock-energy-val is-zero">0</div>
+          </div>
+          <div class="dock-slots">
+            <div class="skill-pill is-charging">
+              <div class="pill-icon">
+                <svg width="26" height="26" viewBox="0 0 32 32"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M9 7a4 4 0 100 8 4 4 0 000-8zm0 10a4 4 0 100 8 4 4 0 000-8zm4-4l13-6-9 9 9 9-13-6"/></svg>
+              </div>
+              <div class="pill-meta"><span class="pill-cost is-charging">30</span></div>
+              <div class="pill-charge-bar"><div class="pill-charge-fill" style="width:0%;"></div></div>
+            </div>
+            <div class="skill-pill is-charging">
+              <div class="pill-icon">
+                <svg width="26" height="26" viewBox="0 0 32 32"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M16 3l10 4v8c0 6.5-4.3 11.4-10 14-5.7-2.6-10-7.5-10-14V7l10-4z"/></svg>
+              </div>
+              <div class="pill-meta"><span class="pill-cost is-charging">50</span></div>
+              <div class="pill-charge-bar"><div class="pill-charge-fill" style="width:0%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="frame-notes">
+        <strong>Energy 0:</strong> Zero glow, zero lip, zero bright fills. Both pills recede into the dark dock so the eye stays 100% on the board until an orb makes a skill affordable.
+      </div>
+    </div>
+
+    <!-- 2b. BOTH SLOTS LOCKED (EARLY LEVELS L1-L2) -->
+    <div class="frame-unit" data-frame="state-locked">
+      <div class="frame-label">
+        <span class="frame-label-title"><span class="tag">S2</span>Both Slots Locked (LV 1)</span>
+        <span class="frame-label-dim">360×640 · Dormant Sockets</span>
+      </div>
+      <div class="phone biome-aqua">
+        <div class="hud-pause"><i></i><i></i></div>
+        <div class="alt-bar">
+          <div class="alt-cap"><span class="k">LV</span><span class="v">1</span></div>
+          <div class="alt-progress">
+            <div class="merged-fill" style="width:40%;"></div>
+            <div class="merged-quota-chip">
+              <svg width="13" height="13" viewBox="0 0 28 28"><ellipse cx="14" cy="16" rx="9" ry="10" fill="#FFA800"/><path d="M14 6c2-3 6-3 7-1-2 2-5 2-7 1z" fill="#58CC02"/></svg>
+              2/5
+            </div>
+          </div>
+        </div>
+        <div class="hud-score">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#FFC800" stroke="#C87800" stroke-width="1.5" d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3 6.1 20.4l1.2-6.5-4.8-4.6 6.6-.9z"/></svg>
+          40
+        </div>
+
+        <div class="board">
+          <div class="board-grid"></div>
+          <div class="snake-mock"><div class="snake-head"></div><div class="snake-seg"></div><div class="snake-seg"></div><div class="snake-seg tail"></div></div>
+          <div class="mango-mock"></div>
+        </div>
+
+        <!-- Dormant dock: same footprint (no layout jump at L3), recessed dashed sockets -->
+        <div class="skill-dock is-dormant">
+          <div class="dock-energy">
+            <svg width="15" height="15" viewBox="0 0 24 24" opacity="0.45"><path fill="#9BC4C7" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>
+            <div class="dock-energy-track"></div>
+            <div class="dock-energy-val is-zero">0</div>
+          </div>
+          <div class="dock-slots">
+            <div class="skill-pill is-locked">
+              <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#9BC4C7" d="M7 10V8a5 5 0 0110 0v2h1a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2h1zm2 0h6V8a3 3 0 00-6 0v2z"/></svg>
+              <span class="lock-hint">LV 3</span>
+            </div>
+            <div class="skill-pill is-locked">
+              <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#9BC4C7" d="M7 10V8a5 5 0 0110 0v2h1a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2h1zm2 0h6V8a3 3 0 00-6 0v2z"/></svg>
+              <span class="lock-hint">LV 6</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="frame-notes">
+        <strong>Early levels (LV 1–2):</strong> Instead of two huge heavy lock circles, slots appear as quiet dashed sockets showing <code>LV 3</code> / <code>LV 6</code>. Same dock footprint prevents layout jump when unlocking.
+      </div>
+    </div>
+
+    <!-- 2c. SKILL ACTIVE (COUNTDOWN RING + 3s BADGE) -->
+    <div class="frame-unit" data-frame="state-active">
+      <div class="frame-label">
+        <span class="frame-label-title"><span class="tag">S3</span>Skill Active (Countdown)</span>
+        <span class="frame-label-dim">360×640 · HUD-TOP-R11</span>
+      </div>
+      <div class="phone biome-aqua">
+        <div class="hud-pause"><i></i><i></i></div>
+        <div class="alt-bar">
+          <div class="alt-cap"><span class="k">LV</span><span class="v">12</span></div>
+          <div class="alt-progress">
+            <div class="merged-fill" style="width:57%;"></div>
+            <div class="merged-quota-chip">
+              <svg width="13" height="13" viewBox="0 0 28 28"><ellipse cx="14" cy="16" rx="9" ry="10" fill="#FFA800"/><path d="M14 6c2-3 6-3 7-1-2 2-5 2-7 1z" fill="#58CC02"/></svg>
+              4/7
+            </div>
+          </div>
+        </div>
+        <div class="hud-score">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#FFC800" stroke="#C87800" stroke-width="1.5" d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3 6.1 20.4l1.2-6.5-4.8-4.6 6.6-.9z"/></svg>
+          680
+        </div>
+
+        <div class="board">
+          <div class="board-grid"></div>
+          <div class="snake-mock"><div class="snake-head"></div><div class="snake-seg"></div><div class="snake-seg"></div><div class="snake-seg tail"></div></div>
+          <div class="mango-mock"></div>
+        </div>
+
+        <div class="skill-dock">
+          <div class="dock-energy">
+            <svg width="15" height="15" viewBox="0 0 24 24"><path fill="#18E8FF" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>
+            <div class="dock-energy-track">
+              <div class="dock-energy-fill" style="width:35%;"></div>
+              <div class="energy-tick is-met" style="left:30%;"></div>
+              <div class="energy-tick" style="left:50%;"></div>
+            </div>
+            <div class="dock-energy-val">35</div>
+          </div>
+          <div class="dock-slots">
+            <!-- Slot 1: Ready -->
+            <div class="skill-pill is-ready">
+              <div class="pill-icon">
+                <svg width="26" height="26" viewBox="0 0 32 32"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M9 7a4 4 0 100 8 4 4 0 000-8zm0 10a4 4 0 100 8 4 4 0 000-8zm4-4l13-6-9 9 9 9-13-6"/></svg>
+              </div>
+              <div class="pill-meta"><span class="pill-cost is-ready">30</span></div>
+            </div>
+            <!-- Slot 2: Shield ACTIVE (perimeter countdown ring + 3s badge) -->
+            <div class="skill-pill is-active">
+              <svg class="pill-ring-svg" viewBox="0 0 126 56">
+                <rect x="3" y="3" width="120" height="50" rx="16" fill="none" stroke="rgba(24,232,255,0.22)" stroke-width="4" />
+                <!-- Perimeter ~312 px; 62% remaining (~194 px) -->
+                <rect x="3" y="3" width="120" height="50" rx="16" fill="none" stroke="#18E8FF" stroke-width="4" stroke-linecap="round" stroke-dasharray="194 316" />
+              </svg>
+              <div class="pill-icon">
+                <svg width="26" height="26" viewBox="0 0 32 32"><path fill="#FFE45E" stroke="#072C31" stroke-width="1.8" d="M16 3l10 4v8c0 6.5-4.3 11.4-10 14-5.7-2.6-10-7.5-10-14V7l10-4z"/></svg>
+              </div>
+              <div class="pill-meta">
+                <span class="pill-cost is-timer">3s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="frame-notes">
+        <strong>Active skill (HUD-TOP-R11):</strong> Perimeter SVG countdown ring traces the pill border as duration drains, paired with a high-contrast <code>3s</code> badge (14.8:1 contrast). Non-recastable while active.
+      </div>
+    </div>
+
+    <!-- 2d. NEW UNLOCK (HUD-TOP-R10) -->
+    <div class="frame-unit" data-frame="state-new">
+      <div class="frame-label">
+        <span class="frame-label-title"><span class="tag">S4</span>NEW Skill Unlock (LV 6)</span>
+        <span class="frame-label-dim">360×640 · HUD-TOP-R10</span>
+      </div>
+      <div class="phone biome-berry">
+        <div class="hud-pause"><i></i><i></i></div>
+        <div class="alt-bar">
+          <div class="alt-cap"><span class="k">LV</span><span class="v">6</span></div>
+          <div class="alt-progress">
+            <div class="merged-fill" style="width:0%;"></div>
+            <div class="merged-quota-chip">
+              <svg width="13" height="13" viewBox="0 0 28 28"><ellipse cx="14" cy="16" rx="9" ry="10" fill="#FFA800"/><path d="M14 6c2-3 6-3 7-1-2 2-5 2-7 1z" fill="#58CC02"/></svg>
+              0/5
+            </div>
+          </div>
+        </div>
+        <div class="hud-score">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#FFC800" stroke="#C87800" stroke-width="1.5" d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3 6.1 20.4l1.2-6.5-4.8-4.6 6.6-.9z"/></svg>
+          210
+        </div>
+
+        <div class="board">
+          <div class="board-grid"></div>
+          <div class="snake-mock"><div class="snake-head"></div><div class="snake-seg"></div><div class="snake-seg"></div><div class="snake-seg tail"></div></div>
+          <div class="mango-mock"></div>
+        </div>
+
+        <div class="skill-dock">
+          <div class="dock-energy">
+            <svg width="15" height="15" viewBox="0 0 24 24"><path fill="#18E8FF" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>
+            <div class="dock-energy-track">
+              <div class="dock-energy-fill" style="width:40%;"></div>
+              <div class="energy-tick is-met" style="left:40%;"></div>
+              <div class="energy-tick is-met" style="left:30%;"></div>
+            </div>
+            <div class="dock-energy-val">40</div>
+          </div>
+          <div class="dock-slots">
+            <!-- Slot 1: Slow-mo (cost 40, ready) -->
+            <div class="skill-pill is-ready">
+              <div class="pill-icon">
+                <svg width="26" height="26" viewBox="0 0 32 32"><circle cx="16" cy="17" r="10" fill="#DDFBFF" stroke="#072C31" stroke-width="2"/><path d="M16 12v5l3.5 2.5" stroke="#072C31" stroke-width="2.2" stroke-linecap="round" fill="none"/><rect x="13" y="4" width="6" height="3" rx="1" fill="#DDFBFF"/></svg>
+              </div>
+              <div class="pill-meta"><span class="pill-cost is-ready">40</span></div>
+            </div>
+            <!-- Slot 2: Tail Snip JUST UNLOCKED (gold glow + NEW tag) -->
+            <div class="skill-pill is-new">
+              <span class="pill-new-tag">NEW</span>
+              <div class="pill-icon">
+                <svg width="26" height="26" viewBox="0 0 32 32"><path fill="#FFE45E" stroke="#072C31" stroke-width="1.8" d="M9 7a4 4 0 100 8 4 4 0 000-8zm0 10a4 4 0 100 8 4 4 0 000-8zm4-4l13-6-9 9 9 9-13-6"/></svg>
+              </div>
+              <div class="pill-meta"><span class="pill-cost is-ready">30</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="frame-notes">
+        <strong>NEW unlock (HUD-TOP-R10):</strong> Gold border + crisp red <code>NEW</code> pill (6.2:1 contrast) anchored to the slot corner — <strong>114 px clear</strong> of the board (zero speech-bubble overlap). Pulse pauses in Reduce Motion.
+      </div>
+    </div>
+
+    <!-- 2e. D-PAD SETTING ON (360x640) -->
+    <div class="frame-unit" data-frame="state-dpad-640">
+      <div class="frame-label">
+        <span class="frame-label-title"><span class="tag is-cyan">S5</span>D-Pad Setting ON</span>
+        <span class="frame-label-dim">360×640 · 19 px clearance</span>
+      </div>
+      <div class="phone biome-aqua">
+        <div class="hud-pause"><i></i><i></i></div>
+        <div class="alt-bar">
+          <div class="alt-cap"><span class="k">LV</span><span class="v">11</span></div>
+          <div class="alt-progress">
+            <div class="merged-fill" style="width:45%;"></div>
+            <div class="merged-quota-chip">
+              <svg width="13" height="13" viewBox="0 0 28 28"><ellipse cx="14" cy="16" rx="9" ry="10" fill="#FFA800"/><path d="M14 6c2-3 6-3 7-1-2 2-5 2-7 1z" fill="#58CC02"/></svg>
+              3/7
+            </div>
+          </div>
+        </div>
+        <div class="hud-score">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#FFC800" stroke="#C87800" stroke-width="1.5" d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3 6.1 20.4l1.2-6.5-4.8-4.6 6.6-.9z"/></svg>
+          420
+        </div>
+
+        <div class="board">
+          <div class="board-grid"></div>
+          <div class="snake-mock"><div class="snake-head"></div><div class="snake-seg"></div><div class="snake-seg"></div><div class="snake-seg tail"></div></div>
+          <div class="mango-mock"></div>
+        </div>
+
+        <!-- Slim Energy Rail above D-pad (y=434..456) -->
+        <div class="dpad-energy-rail">
+          <svg width="14" height="14" viewBox="0 0 24 24"><path fill="#18E8FF" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>
+          <div class="dock-energy-track">
+            <div class="dock-energy-fill" style="width:45%;"></div>
+            <div class="energy-tick is-met" style="left:30%;"></div>
+            <div class="energy-tick" style="left:50%;"></div>
+          </div>
+          <div class="dock-energy-val">45</div>
+        </div>
+
+        <!-- 4x 50px D-Pad Keys centred (cx=180, y=474..616) -->
+        <div class="dpad-key" style="left:155px; top:474px;">
+          <svg width="18" height="18" viewBox="0 0 20 20"><path fill="#0D3B42" d="M10 4l7 10H3z"/></svg>
+        </div>
+        <div class="dpad-key" style="left:101px; top:520px;">
+          <svg width="18" height="18" viewBox="0 0 20 20"><path fill="#0D3B42" d="M4 10l10-7v14z"/></svg>
+        </div>
+        <div class="dpad-key" style="left:209px; top:520px;">
+          <svg width="18" height="18" viewBox="0 0 20 20"><path fill="#0D3B42" d="M16 10L6 3v14z"/></svg>
+        </div>
+        <div class="dpad-key" style="left:155px; top:566px;">
+          <svg width="18" height="18" viewBox="0 0 20 20"><path fill="#0D3B42" d="M10 16L3 6h14z"/></svg>
+        </div>
+
+        <!-- Flanking Compact Skill Buttons (68x64 px, 19 px clear of D-pad!) -->
+        <div class="dpad-skill-btn is-ready" style="left:14px; top:513px;">
+          <svg width="26" height="26" viewBox="0 0 32 32"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M9 7a4 4 0 100 8 4 4 0 000-8zm0 10a4 4 0 100 8 4 4 0 000-8zm4-4l13-6-9 9 9 9-13-6"/></svg>
+          <span class="pill-cost is-ready">30</span>
+        </div>
+        <div class="dpad-skill-btn is-charging" style="right:14px; top:513px;">
+          <svg width="26" height="26" viewBox="0 0 32 32" opacity="0.58"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M16 3l10 4v8c0 6.5-4.3 11.4-10 14-5.7-2.6-10-7.5-10-14V7l10-4z"/></svg>
+          <span class="pill-cost is-charging">50</span>
+        </div>
+
+        <div class="anno is-cyan" style="left:72px; top:619px;">68×64 · 19 px gap to D-pad (was 11 px)</div>
+      </div>
+      <div class="frame-notes">
+        <strong>D-pad ON (360×640):</strong> Energy rail centres above the 4×50 px D-pad; skills switch to <strong>68×64 px</strong> rounded-rect buttons flanking the D-pad with <strong>19 px</strong> horizontal clearance (nearly double today's 11 px).
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- =========================================================
+     SECTION 3: FUTURE / GATED OPTION (NEEDS OWNER APPROVAL)
+     ========================================================= -->
+<section class="section">
+  <div class="section-head">
+    <h2>3. Future / Gated Option — Swipe-Anywhere Buffer + Double-Tap Shortcut</h2>
+    <span class="gated-banner">Needs Owner Approval · Control Change Parked</span>
+    <span>Not our main proposal; shown for future reference if the owner revisits input controls.</span>
+  </div>
+
+  <div class="frames-row">
+    <div class="frame-unit" data-frame="gated-option-640">
+      <div class="frame-label">
+        <span class="frame-label-title"><span class="tag is-gated">GATED</span>Swipe Buffer + Double-Tap</span>
+        <span class="frame-label-dim">360×640 · Future Option</span>
+      </div>
+      <div class="phone biome-aqua">
+        <div class="hud-pause"><i></i><i></i></div>
+        <div class="alt-bar">
+          <div class="alt-cap"><span class="k">LV</span><span class="v">11</span></div>
+          <div class="alt-progress">
+            <div class="merged-fill" style="width:45%;"></div>
+            <div class="merged-quota-chip">
+              <svg width="13" height="13" viewBox="0 0 28 28"><ellipse cx="14" cy="16" rx="9" ry="10" fill="#FFA800"/><path d="M14 6c2-3 6-3 7-1-2 2-5 2-7 1z" fill="#58CC02"/></svg>
+              3/7
+            </div>
+          </div>
+        </div>
+        <div class="hud-score">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#FFC800" stroke="#C87800" stroke-width="1.5" d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3 6.1 20.4l1.2-6.5-4.8-4.6 6.6-.9z"/></svg>
+          420
+        </div>
+
+        <div class="board">
+          <div class="board-grid"></div>
+          <div class="snake-mock"><div class="snake-head"></div><div class="snake-seg"></div><div class="snake-seg"></div><div class="snake-seg tail"></div></div>
+          <div class="mango-mock"></div>
+        </div>
+
+        <!-- Extended low swipe pad (future) -->
+        <div class="gated-swipe-pad">
+          <strong>Extended Swipe Zone (thumb never blocks board)</strong>
+          <span>Double-tap left/right half → fire Slot 1 / Slot 2</span>
+        </div>
+
+        <!-- Ultra-slim fallback status dock -->
+        <div class="gated-mini-dock">
+          <div class="gated-mini-pill is-ready">
+            <svg width="22" height="22" viewBox="0 0 32 32"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M9 7a4 4 0 100 8 4 4 0 000-8zm0 10a4 4 0 100 8 4 4 0 000-8zm4-4l13-6-9 9 9 9-13-6"/></svg>
+            <span class="pill-cost is-ready" style="height:20px; font-size:12px;">30</span>
+          </div>
+          <div class="gated-mini-pill is-charging">
+            <svg width="22" height="22" viewBox="0 0 32 32" opacity="0.58"><path fill="#DDFBFF" stroke="#072C31" stroke-width="1.8" d="M16 3l10 4v8c0 6.5-4.3 11.4-10 14-5.7-2.6-10-7.5-10-14V7l10-4z"/></svg>
+            <span class="pill-cost is-charging" style="height:20px; font-size:12px;">50</span>
+          </div>
+        </div>
+      </div>
+      <div class="frame-notes">
+        <strong>Needs owner approval:</strong> Extends swipe-start into the quiet buffer (so thumb never covers the board) and adds a guarded double-tap shortcut (≤260 ms, &lt;12 px drift) while keeping the slim dock as a visible fallback.
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const btn = document.getElementById('rmToggle');
+  btn.addEventListener('click', () => {
+    const on = document.body.classList.toggle('reduce-motion');
+    btn.classList.toggle('is-on', on);
+    btn.textContent = on ? 'Reduce Motion: ON' : 'Reduce Motion: OFF';
+  });
+</script>
+</body>
+</html>

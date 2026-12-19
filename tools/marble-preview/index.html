@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Marble machine · physics preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 18px 10px 28px; background: #141225; color: #faf7ff; font: 14px/1.5 system-ui, sans-serif; }
+    main { max-width: 420px; margin: auto; }
+    h1 { font-size: 20px; margin: 0 0 3px; }
+    p { margin: 4px 0 12px; color: #c8c0e0; }
+    fieldset { margin: 0 0 10px; padding: 10px; border: 1px solid #59516f; border-radius: 10px; }
+    .slots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    button, input, select { font: inherit; color: inherit; background: #30294d; border: 1px solid #817496; border-radius: 6px; padding: 6px; }
+    button { cursor: pointer; flex: 1 0 27%; }
+    button:hover, button[aria-pressed="true"] { background: #685197; }
+    button:disabled { opacity: .5; cursor: wait; }
+    input[type="number"] { width: 105px; }
+    .options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+    #status, #hits { display: block; font-variant-numeric: tabular-nums; }
+    #status { color: #ffe78e; min-height: 22px; }
+    #hits { color: #bfcfe8; font-size: 12px; }
+    canvas { display: block; width: 100%; height: auto; }
+    :focus-visible { outline: 2px solid #ffe78e; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Marble machine</h1>
+    <p>Dev physics preview · choose a destination to replay a natural shot.</p>
+    <fieldset>
+      <legend>Launch</legend>
+      <div class="slots">
+        <button data-slot="0" type="button">Slot 1</button>
+        <button data-slot="1" type="button">Slot 2</button>
+        <button data-slot="2" type="button">Slot 3</button>
+        <button data-slot="3" type="button">Slot 4</button>
+        <button data-slot="4" type="button">Slot 5</button>
+        <button id="random" type="button">Random</button>
+      </div>
+      <div class="options">
+        <label>Seed <input id="seed" type="number" value="42" step="1" min="0" max="4294967295"></label>
+        <label>Speed <select id="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option></select></label>
+        <label><input id="lane" type="checkbox" checked> show lane run</label>
+      </div>
+    </fieldset>
+    <output id="status" aria-live="polite">Loading artwork…</output>
+    <output id="hits">Bumper hits · mango 0 · coconut 0</output>
+    <canvas id="board" width="1019" height="1544" aria-label="Animated marble machine board"></canvas>
+  </main>
+  <script type="module" src="./preview.ts"></script>
+</body>
+</html>

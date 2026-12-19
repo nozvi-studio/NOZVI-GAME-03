@@ -4,7 +4,7 @@ import type { SkillId } from '../../src/core';
 import type { HomeModel, LoadoutModel } from '../../src/session';
 import { acceptSkillInput, skillSlotForKey } from '../../src/game/input/skillKeys';
 import { initEdit, tapCard, tapSlot } from '../../src/game/flow/loadoutEdit';
-import { homeView, stepCheckpoint } from '../../src/game/flow/homeModel';
+import { homeView } from '../../src/game/flow/homeModel';
 
 describe('QA Task 9: Pure Scene Helpers (Black-Box)', () => {
   // --------------------------------------------------------------------------
@@ -137,6 +137,7 @@ describe('QA Task 9: Pure Scene Helpers (Black-Box)', () => {
   it('QA-P1T9-11 MEC-008-R4 homeView without checkpoints offers only Play at L1', () => {
     const model: HomeModel = {
       checkpoints: [],
+      marbleUnlocked: false, marbles: 0,
       defaultStart: 1,
       carriedEnergy: 0,
       nextMilestone: { reach: 4, requiresClear: false },
@@ -153,6 +154,7 @@ describe('QA Task 9: Pure Scene Helpers (Black-Box)', () => {
   it('QA-P1T9-12 MEC-008-R4 homeView with checkpoints defaults to highest checkpoint and sorts stepper', () => {
     const model: HomeModel = {
       checkpoints: [8, 4, 12], // unsorted input
+      marbleUnlocked: true, marbles: 0,
       defaultStart: 12,
       carriedEnergy: 35,
       nextMilestone: { reach: 16, requiresClear: false },
@@ -173,6 +175,7 @@ describe('QA Task 9: Pure Scene Helpers (Black-Box)', () => {
   it('QA-P1T9-13 MEC-008-R11 homeView hint displays next milestone or clear requirement', () => {
     const base: HomeModel = {
       checkpoints: [4],
+      marbleUnlocked: true, marbles: 0,
       defaultStart: 4,
       carriedEnergy: 0,
       nextMilestone: { reach: 10, requiresClear: false },
@@ -186,30 +189,4 @@ describe('QA Task 9: Pure Scene Helpers (Black-Box)', () => {
     expect(homeView({ ...base, nextMilestone: null }).hint).toBeNull();
   });
 
-  it('QA-P1T9-14 MEC-008-R4 stepCheckpoint navigates between sorted checkpoints and clamps', () => {
-    const model: HomeModel = {
-      checkpoints: [8, 4, 16],
-      defaultStart: 16,
-      carriedEnergy: 0,
-      nextMilestone: null,
-      showLoadout: true,
-    };
-    // Step forward from 4 -> 8
-    expect(stepCheckpoint(model, 4, 1)).toBe(8);
-    // Step forward from 8 -> 16
-    expect(stepCheckpoint(model, 8, 1)).toBe(16);
-    // Step forward from 16 clamps at 16
-    expect(stepCheckpoint(model, 16, 1)).toBe(16);
-
-    // Step backward from 16 -> 8
-    expect(stepCheckpoint(model, 16, -1)).toBe(8);
-    // Step backward from 8 -> 4
-    expect(stepCheckpoint(model, 8, -1)).toBe(4);
-    // Step backward from 4 clamps at 4
-    expect(stepCheckpoint(model, 4, -1)).toBe(4);
-
-    // Empty checkpoints returns 1
-    expect(stepCheckpoint({ ...model, checkpoints: [] }, 1, 1)).toBe(1);
-    expect(stepCheckpoint({ ...model, checkpoints: [] }, 1, -1)).toBe(1);
-  });
 });

@@ -1,0 +1,118 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mango Snake Marble Machine</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #e5e5e5; color: #3c3c3c; font: 600 16px system-ui, sans-serif }
+  main { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; align-items: start; padding: 24px 0 }
+  .screen { position: relative; width: 360px; height: 640px; flex: 0 0 360px; border-radius: 24px; background: #f7f7f7; overflow: hidden; box-shadow: 0 4px 0 #d4d4d4 }
+  header { display: flex; align-items: center; justify-content: space-between; margin: 16px 20px 12px }
+  h1 { margin: 0; font-size: 20px }
+  .count { display: flex; gap: 5px; align-items: center; background: #ddf4ff; padding: 6px 10px; border-radius: 18px }
+  .meter { margin: 0 20px; padding: 10px 12px; background: white; border: 2px solid #e5e5e5; border-radius: 14px; font-size: 12px }
+  .meter span { display: flex; justify-content: space-between }
+  .track { margin-top: 6px; height: 8px; border-radius: 10px; background: #f3e5ff; overflow: hidden }
+  .track::before { content: ""; display: block; width: 67.5%; height: 100%; background: #ce82ff; border-radius: inherit }
+  .machine { position: absolute; top: 136px; left: 20px; width: 320px; height: 360px }
+  .piece { position: absolute; display: block }
+  .controls { position: absolute; top: 521px; inset-inline: 20px; display: flex; align-items: center; gap: 10px }
+  button { border: 0; font: inherit; color: inherit; border-radius: 16px; padding: 12px 16px; background: white; box-shadow: 0 4px 0 #e5e5e5 }
+  .push { flex: 1; background: #58cc02; color: #244100; box-shadow: 0 5px 0 #46a302; text-transform: uppercase }
+  .push:active { transform: translateY(3px); box-shadow: 0 2px 0 #46a302 }
+  .status { position: absolute; bottom: 20px; margin: 0; width: 100%; text-align: center; color: #595959; font-size: 13px }
+  aside { width: min(320px, 100vw); padding: 16px; background: white; border-radius: 20px }
+  h2 { margin: 0 0 14px; font-size: 17px }
+  .sample { margin-top: 10px; font-size: 12px }
+  .sample div { display: flex; gap: 6px; padding: 5px; margin-top: 4px; border-radius: 8px; background: #2b2a6b }
+  .sample img { width: 48px; height: 48px; object-fit: contain }
+  .sample img[src^="peg"] { width: 14px; margin-inline: 17px }
+</style>
+<main>
+  <section class="screen" aria-label="360 by 640 machine preview">
+    <header><h1>Marble Machine</h1><span class="count"><img src="marble.svg" width="20" height="20" alt="Marbles"> 41</span></header>
+    <div class="meter"><span>Skin progress <b>27 / 40</b></span><div class="track"></div></div>
+    <div class="machine" role="img" aria-label="Gold cabinet with an indigo playfield, two fruit bumpers, and five reward pockets">
+      <img class="piece" src="playfield-bg.svg" alt="" style="left:0px;top:0px;width:320px">
+      <img class="piece" src="bumper-coconut-idle.svg" alt="" style="left:52px;top:77px;width:48px">
+      <img class="piece" id="mango" src="bumper-mango-idle.svg" alt="" style="left:220px;top:77px;width:48px">
+      <img class="piece" src="peg.svg" alt="" style="left:119px;top:55px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:156px;top:55px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:193px;top:55px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:104px;top:87px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:140px;top:87px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:176px;top:87px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:212px;top:87px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:68px;top:119px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:104px;top:119px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:140px;top:119px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:176px;top:119px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:212px;top:119px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:248px;top:119px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:50px;top:151px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:86px;top:151px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:122px;top:151px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:158px;top:151px;width:7px">
+      <img class="piece" src="peg-lit.svg" alt="" style="left:194px;top:151px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:230px;top:151px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:266px;top:151px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:68px;top:183px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:104px;top:183px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:140px;top:183px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:176px;top:183px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:212px;top:183px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:248px;top:183px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:50px;top:215px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:86px;top:215px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:122px;top:215px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:158px;top:215px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:194px;top:215px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:230px;top:215px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:266px;top:215px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:68px;top:247px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:104px;top:247px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:140px;top:247px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:176px;top:247px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:212px;top:247px;width:7px">
+      <img class="piece" src="peg.svg" alt="" style="left:248px;top:247px;width:7px">
+      <img class="piece" src="marble.svg" alt="" style="left:130px;top:36px;width:20px">
+      <img class="piece" src="marble.svg" alt="" style="left:210px;top:151px;width:20px">
+      <img class="piece" src="marble.svg" alt="" style="left:116px;top:246px;width:20px">
+      <img class="piece" src="machine-frame.svg" alt="" style="left:0px;top:0px;width:320px">
+      <img class="piece" src="icon-wheel-mini.svg" alt="" style="left:85px;top:300px;width:34px">
+      <img class="piece" src="icon-skin-capsule-closed.svg" alt="" style="left:138px;top:294px;width:44px">
+    </div>
+    <div class="controls"><button type="button" id="multiplier" aria-label="Change drop quantity">×1</button><button type="button" class="push">Push</button></div>
+    <p class="status" aria-live="polite">Tap Push to preview a bumper hit.</p>
+  </section>
+  <aside aria-label="Sprite variants">
+    <h2>Sprite variants</h2>
+    <div class="sample"><span>Mango bumper</span><div><img src="bumper-mango-idle.svg" alt="bumper mango idle"><img src="bumper-mango-hit.svg" alt="bumper mango hit"></div></div>
+    <div class="sample"><span>Coconut bumper</span><div><img src="bumper-coconut-idle.svg" alt="bumper coconut idle"><img src="bumper-coconut-hit.svg" alt="bumper coconut hit"></div></div>
+    <div class="sample"><span>Marble and pegs</span><div><img src="marble.svg" alt="marble"><img src="peg.svg" alt="peg"><img src="peg-lit.svg" alt="peg lit"></div></div>
+    <div class="sample"><span>Reward icons</span><div><img src="icon-wheel-mini.svg" alt="icon wheel mini"><img src="icon-skin-capsule-closed.svg" alt="icon skin capsule closed"><img src="icon-skin-capsule-open.svg" alt="icon skin capsule open"></div></div>
+    <div class="sample"><span>Hit spark</span><div><img src="spark-hit-1.svg" alt="spark hit 1"><img src="spark-hit-2.svg" alt="spark hit 2"><img src="spark-hit-3.svg" alt="spark hit 3"><img src="spark-hit-4.svg" alt="spark hit 4"></div></div>
+    <div class="sample"><span>Coin burst particles</span><div><img src="coin-burst-1.svg" alt="coin burst 1"><img src="coin-burst-2.svg" alt="coin burst 2"><img src="coin-burst-3.svg" alt="coin burst 3"></div></div>
+  </aside>
+</main>
+<script>
+  const bumper = document.querySelector("#mango");
+  const status = document.querySelector(".status");
+  const quantity = document.querySelector("#multiplier");
+  let resetHit;
+  quantity.addEventListener("click", () => {
+    quantity.textContent = quantity.textContent === "×1" ? "×10" : "×1";
+  });
+  document.querySelector(".push").addEventListener("click", () => {
+    clearTimeout(resetHit);
+    bumper.src = "bumper-mango-hit.svg";
+    status.textContent = "Mango bumper hit";
+    resetHit = setTimeout(() => {
+      bumper.src = "bumper-mango-idle.svg";
+      status.textContent = "Tap Push to preview a bumper hit.";
+    }, 650);
+  });
+</script>
+</html>
+

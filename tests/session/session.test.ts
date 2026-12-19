@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { processEvents } from '../../src/session/session';
-import { load, loadLog, LOG_KEY, SAVE_KEY } from '../../src/meta';
+import { load, loadLog, LOG_KEY, SAVE_KEY, summarizeLog } from '../../src/meta';
 import type { SimEvent } from '../../src/core';
-import { rules, setup, WALL_DEATH_MS } from './support';
+import { b, rules, setup, WALL_DEATH_MS } from './support';
 
 const levelUp = (level: number, clearedLevelTimeMs = 1000): SimEvent =>
   ({ type: 'levelUp', level, biome: 0, challenge: false, biomeChanged: false, clearedLevelTimeMs });
@@ -121,7 +121,7 @@ describe('session', () => {
     const { s, store } = setup();
     s.startRun(1); s.frame(WALL_DEATH_MS);
     expect(loadLog(store).entries.at(-1)).toEqual({ type: 'run_end', t: expect.any(Number), runId: 1, level: 1,
-      score: s.snapshot().score, cause: 'wall', durationMs: WALL_DEATH_MS, startLevel: 1, levelsCleared: 0, won: false, turns: 0 });
+      score: s.snapshot().score, cause: 'wall', durationMs: WALL_DEATH_MS, startLevel: 1, levelsCleared: 0, won: false, turns: 0, marbles: 0 });
     expect(s.summary()).toMatchObject({ won: false, cause: 'wall', score: s.snapshot().score });
   });
   it('MEC-003-R19 run_end turns counts only turns accepted by the MEC-001 queue', () => {
@@ -170,8 +170,8 @@ describe('session', () => {
   it('P1 session setSound, save and exportLog', () => {
     const { s, store } = setup();
     s.setSound(false);
-    expect(load(store, rules).settings.sound).toBe(false);
-    expect(s.save().settings.sound).toBe(false);
+    expect(load(store, rules).settings).toMatchObject({ musicVolume: 0, sfxVolume: 0 });
+    expect(s.save().settings).toMatchObject({ musicVolume: 0, sfxVolume: 0 });
     expect(JSON.parse(s.exportLog())).toMatchObject({ version: 1 });
   });
   it('MEC-007-R14 session.useSkill forwards to the sim; no-op without a run', () => {
@@ -188,5 +188,96 @@ describe('session', () => {
     expect(s.summary()).not.toBeNull();
     expect(() => s.turn(0, 1)).not.toThrow();
     expect(s.frame(100)).toEqual([]);
+  });
+});
+
+describe('session debug start', () => {
+  it('MEC-003-R21 debug start allows a locked level and writes no progress, replay stays debug', () => {
+    const { s } = setup();
+    s.startRun(25, 'home', true);
+    expect(s.snapshot().level).toBe(25);
+    processEvents(s, [levelUp(26)]);
+    expect(s.save().bestLevel).toBe(0);
+    expect(s.save().unlockedCheckpoints).toEqual([]);
+    processEvents(s, [{ type: 'runWon' } as SimEvent]);
+    expect(s.save().fullClear).toBe(false);
+    s.startRun(25, 'results');
+    processEvents(s, [levelUp(27)]);
+    expect(s.save().bestLevel).toBe(0);
+  });
+  it('MEC-003-R21 non-debug start of a locked level still throws; debug rejects out-of-range', () => {
+    const { s } = setup();
+    expect(() => s.startRun(25)).toThrow(RangeError);
+    expect(() => s.startRun(31, 'home', true)).toThrow(RangeError);
+  });
+});
+
+describe('session debug skip', () => {
+  it('MEC-003-R21 debugSkipTo on a normal run converts it to debug: no progress, debug_skip logged, stats clean', () => {
+    const { s, store } = setup();
+    s.startRun(1);
+    expect(s.debugSkipTo(6)).toBe(true);
+    expect(s.snapshot().level).toBe(6);
+    s.frame(10); // drain the level-up event; only the normal start level (1) was recorded
+    expect(s.save().bestLevel).toBe(1); expect(s.save().unlockedCheckpoints).toEqual([]);
+    s.quit();
+    const log = loadLog(store);
+    expect(log.entries.map(e => e.type)).toContain('debug_skip');
+    expect(summarizeLog(log, 600000).runs).toBe(0);
+  });
+  it('MEC-003-R21 debugSkipTo is refused with no run, backwards, or after the run ended', () => {
+    const { s } = setup();
+    expect(s.debugSkipTo(5)).toBe(false);
+    s.startRun(1); expect(s.debugSkipTo(1)).toBe(false); s.quit();
+    expect(s.debugSkipTo(5)).toBe(false);
+  });
+  it('MEC-003-R21 a skipped debug run stays debug on retry from results', () => {
+    const { s } = setup();
+    s.startRun(10, 'home', true); expect(s.debugSkipTo(11)).toBe(true); s.quit();
+    s.startRun(10, 'results'); s.frame(10); expect(s.save().bestLevel).toBe(0);
+  });
+  it('P3b2-R2 starting a run while another is active ends the old one as quit with the R6 carry', () => {
+    const { s, store } = setup({ carriedEnergy: 40 });
+    s.startRun(1); s.frame(100);
+    const energy = s.snapshot().energy;
+    s.startRun(1); s.pause(); // pause flushes the new run_start
+    const log = loadLog(store);
+    expect(log.entries.map(e => e.type)).toEqual(['run_start', 'run_end', 'run_start']);
+    expect(log.entries[1]).toMatchObject({ cause: 'quit', runId: 1, won: false });
+    expect(log.deathCounts).toEqual({});
+    expect(s.snapshot().energy).toBe(Math.min(b.checkpoints.carryMax, Math.floor(energy * b.checkpoints.carryRatio)));
+  });
+  it('P3b2-R2 an invalid start level throws before the active run is touched', () => {
+    const { s } = setup();
+    s.startRun(1);
+    expect(() => s.startRun(9)).toThrow(RangeError);
+    expect(s.summary()).toBeNull();
+  });
+  for (const how of ['death', 'quit'] as const) it(`P3b2-R2 a run already finished by ${how} then startRun writes exactly one run_end and carries once`, () => {
+    const { s, store } = setup({ carriedEnergy: 40 });
+    s.startRun(1);
+    if (how === 'death') s.frame(WALL_DEATH_MS); else { s.frame(100); s.quit(); }
+    const carried = s.save().carriedEnergy, ends = (): number => loadLog(store).entries.filter(e => e.type === 'run_end').length;
+    expect(ends()).toBe(1);
+    s.startRun(1);
+    expect(s.snapshot().energy).toBe(carried); // the stored carry is consumed once, not re-carried from the finished run
+    expect(s.save().carriedEnergy).toBe(0);
+    s.pause(); // pause flushes the new run_start
+    expect(ends()).toBe(1);
+    expect(loadLog(store).entries.map(e => e.type)).toEqual(['run_start', 'run_end', 'run_start']);
+  });
+});
+
+describe('D3-R25 session.turn reports acceptance', () => {
+  it('D3-R25 returns true for a queued turn and false for a reverse or repeat', () => {
+    const { s } = setup();
+    s.startRun(1);
+    expect(s.turn(1, 0)).toBe(false); // same as start direction
+    expect(s.turn(0, 1)).toBe(true);
+    expect(s.turn(0, 1)).toBe(false); // same as last queued
+    expect(s.turn(0, -1)).toBe(false); // reverse of last queued
+  });
+  it('D3-R25 returns false with no run', () => {
+    expect(setup().s.turn(0, 1)).toBe(false);
   });
 });

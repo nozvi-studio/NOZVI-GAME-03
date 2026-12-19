@@ -1,11 +1,13 @@
 import type { KeyValueStore } from './storage';
 
 export type LogRecord =
-  | { type: 'run_start'; t: number; runId: number; startLevel: number; startEnergy: number; loadout: readonly [string | null, string | null]; entry: 'home' | 'results' }
+  | { type: 'run_start'; t: number; runId: number; startLevel: number; startEnergy: number; loadout: readonly [string | null, string | null]; entry: 'home' | 'results'; debug?: boolean }
+  | { type: 'debug_skip'; t: number; runId: number; from: number; to: number }
   | { type: 'level_up'; t: number; runId: number; level: number; levelTimeMs: number }
   | { type: 'skill_used'; t: number; runId: number; skill: string; level: number; energyBefore: number }
   | { type: 'checkpoint_unlocked'; t: number; runId: number; level: number; reachedLevel: number }
-  | { type: 'run_end'; t: number; runId: number; level: number; score: number; cause: string; durationMs: number; startLevel: number; levelsCleared: number; won: boolean; turns?: number };
+  | { type: 'error'; t: number; runId: number; message: string; stack: string }
+  | { type: 'run_end'; t: number; runId: number; level: number; score: number; cause: string; durationMs: number; startLevel: number; levelsCleared: number; won: boolean; marbles?: number; turns?: number; context?: 'ice' | 'mud' };
 export interface RunLog { version: 1; nextRunId: number; entries: LogRecord[]; deathCounts: Record<string, number> }
 export const LOG_KEY = 'mango-snake.log';
 export const emptyLog = (): RunLog => ({ version: 1, nextRunId: 1, entries: [], deathCounts: {} });
@@ -16,13 +18,18 @@ function isRecord(v: unknown): v is LogRecord {
   if (!object(v) || !finite(v.t) || !Number.isInteger(v.runId) || (v.runId as number) < 1) return false;
   const numbers = (...keys: string[]) => keys.every(k => finite(v[k]));
   switch (v.type) {
-    case 'run_start': return numbers('startLevel', 'startEnergy') && (v.entry === 'home' || v.entry === 'results')
+    case 'run_start': return numbers('startLevel', 'startEnergy') && (v.entry === 'home' || v.entry === 'results') && (v.debug === undefined || typeof v.debug === 'boolean')
       && Array.isArray(v.loadout) && v.loadout.length === 2 && v.loadout.every(id => id === null || typeof id === 'string');
+    case 'debug_skip': return numbers('from', 'to');
     case 'level_up': return numbers('level', 'levelTimeMs');
     case 'skill_used': return numbers('level', 'energyBefore') && typeof v.skill === 'string';
     case 'checkpoint_unlocked': return numbers('level', 'reachedLevel');
+    case 'error': return typeof v.message === 'string' && typeof v.stack === 'string';
     case 'run_end': return numbers('level', 'score', 'durationMs', 'startLevel', 'levelsCleared') && typeof v.cause === 'string' && typeof v.won === 'boolean'
-      && (v.turns === undefined || finite(v.turns)); // turns is absent in logs written before it existed
+      // MEC-009-R4 older logs omit marbles; new payouts must be whole and non-negative.
+      && (v.marbles === undefined || Number.isInteger(v.marbles) && (v.marbles as number) >= 0)
+      && (v.turns === undefined || finite(v.turns)) // turns is absent in logs written before it existed
+      && (v.context === undefined || v.context === 'ice' || v.context === 'mud'); // MEC-003-R19 only tile deaths carry context
     default: return false;
   }
 }
@@ -72,13 +79,29 @@ export interface LogSummary {
 const share = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 1000) / 1000 : 0);
 const bump = <K extends string | number>(m: Record<K, number>, k: K) => { m[k] = (Object.hasOwn(m, k) ? m[k] : 0) + 1; };
 
+// MEC-003-R21 runs started through the debug start level are marked on their run_start.
+const debugRunIds = (log: RunLog) => new Set(log.entries.flatMap(r => ((r.type === 'run_start' && r.debug === true) || r.type === 'debug_skip' ? [r.runId] : [])));
+
+// P3b2-R3 runs that logged a start but never an end (tab closed, reload, app killed). Read-only; the log schema is unchanged.
+export function abandonedRuns(log: RunLog): number[] {
+  const dbg = debugRunIds(log), ended = new Set<number>(), started: number[] = [];
+  for (const r of log.entries) {
+    if (dbg.has(r.runId)) continue;
+    if (r.type === 'run_end') ended.add(r.runId);
+    else if (r.type === 'run_start' && !started.includes(r.runId)) started.push(r.runId);
+  }
+  return started.filter(id => !ended.has(id)).sort((a, c) => a - c);
+}
+
 // P1 design §11 pure playtest summary of an exported run log.
 export function summarizeLog(log: RunLog, sessionGapMs: number): LogSummary {
   const s: LogSummary = { runs: 0, runsFromResults: 0, runsFromHome: 0, checkpointStarts: 0, levelsReached: {}, causes: {},
     causeShare: {}, runsWithSkill: 0, skillRunShare: 0, runsPerSession: [] };
   const started = new Set<number>(), skilled = new Set<number>(), ended = new Set<number>();
   let lastEnd: number | null = null;
+  const dbg = debugRunIds(log);
   for (const r of log.entries) {
+    if (dbg.has(r.runId)) continue; // MEC-003-R21 debug runs never feed playtest stats
     if (r.type === 'run_start' && !started.has(r.runId)) {
       started.add(r.runId); s.runs++;
       if (r.entry === 'home') s.runsFromHome++; else s.runsFromResults++;
@@ -95,4 +118,43 @@ export function summarizeLog(log: RunLog, sessionGapMs: number): LogSummary {
   s.runsWithSkill = [...skilled].filter(id => started.has(id)).length;
   s.skillRunShare = share([...skilled].filter(id => ended.has(id)).length, ended.size);
   return s;
+}
+
+export const PLAYER_CAUSES = ['wall', 'self'] as const;
+export const NON_DEATH_CAUSES = ['clear', 'quit'] as const;
+export interface DeathCauseReport {
+  deaths: number;
+  familyShare: Record<string, number>;
+  playerShare: Record<string, number>;
+  over40: string[];
+  review: string[];
+}
+
+// P2 design §15 / TR-C6: 40% rule on deaths only (clear and quit excluded); single source for the gate verdict.
+export function deathCauseReport(log: RunLog, sessionGapMs: number, limit = 0.4): DeathCauseReport {
+  const known = summarizeLog(log, sessionGapMs).causes;
+  const isPlayer = (c: string) => (PLAYER_CAUSES as readonly string[]).includes(c);
+  const isNonDeath = (c: string) => (NON_DEATH_CAUSES as readonly string[]).includes(c);
+  const familyN: Record<string, number> = {}, playerN: Record<string, number> = {}, baseN: Record<string, number> = {};
+  const seen = new Set<number>(), dbg = debugRunIds(log);
+  let deaths = 0;
+  for (const r of log.entries) {
+    if (r.type !== 'run_end' || dbg.has(r.runId) || seen.has(r.runId) || !Object.hasOwn(known, r.cause) || isNonDeath(r.cause)) continue;
+    seen.add(r.runId); deaths++;
+    if (isPlayer(r.cause)) { bump(playerN, r.context ? `${r.cause}:${r.context}` : r.cause); bump(baseN, r.cause); }
+    else bump(familyN, r.cause);
+  }
+  const shares = (m: Record<string, number>) => Object.fromEntries(Object.entries(m).map(([k, n]) => [k, share(n, deaths)]));
+  const familyShare = shares(familyN), playerShare = shares(playerN), playerTotal = shares(baseN);
+  const over = (m: Record<string, number>) => Object.keys(m).filter(k => m[k]! > limit).sort((a, b) => m[b]! - m[a]!);
+  return { deaths, familyShare, playerShare, over40: over(familyShare), review: over(playerTotal) };
+}
+
+// MEC-003-R22 crash capture: an uncaught exception is appended to the log under the latest run, so an exported log carries the stack.
+export const ERROR_STACK_MAX = 1500;
+export function recordError(store: KeyValueStore, message: string, stack: string, now: number, maxEntries: number): boolean {
+  try {
+    const log = loadLog(store), runId = Math.max(1, log.nextRunId - 1);
+    return flushLog(store, appendRecord(log, { type: 'error', t: now, runId, message: message.slice(0, 300), stack: stack.slice(0, ERROR_STACK_MAX) }, maxEntries));
+  } catch { return false; }
 }

@@ -23,7 +23,7 @@
   |---|---|---|
   | `key` | `FamilyKey` | registry key, also the `level.table` weight key |
   | `cause` | `CauseKey \| null` | cause of death for its solid/hit cells (null: never lethal) |
-  | `capClass` | `'small' \| 'big' \| 'modifier' \| 'none'` | director class (R8); `none` = created by another mechanic (rotten rock, snip wall, rubble) |
+  | `capClass` | `'small' \| 'big' \| 'modifier' \| 'none'` | director class (R8); `none` = created by another mechanic (rotten rock, snip wall, fixed terrain) |
   | `maxActiveKey` | config path or null | max simultaneous instances (e.g. `terrain.maxActive`, `mud.maxActive`) |
   | `breakable` | boolean | Shield may break its solid/hit cells (MEC-006, P2 design §9) |
 - Config: `fairness.*`, `hazard.crumbleMs`, family groups `rock`, `fence`, `maze`, `terrain` (P0 values as changed by MEC-003 §9), new family groups in MEC-012…018.
@@ -31,7 +31,7 @@
 
 ## 4. Rules
 ### Registry
-- **MEC-004-R1 Registry.** `src/core/hazards/registry.ts` exports `FAMILIES: readonly HazardFamily[]` in this fixed order: `rock, fence, maze, terrain, rottenRock, snipWall, rubble, mud, ice` (P2b appends `coconut, gate, spike, npc, bird, bomb`; P2c appends `shrink`). Every loop over families (update, queries, director options, snapshot) uses this order. `parseBalance` rejects a `level.table` weight key that is not a registry key with `capClass ≠ 'none'`.
+- **MEC-004-R1 Registry.** `src/core/hazards/registry.ts` exports `FAMILIES: readonly HazardFamily[]` in this fixed order: `rock, fence, maze, terrain, rottenRock, snipWall, mud, ice` (P2b appends `coconut, gate, spike, npc, bird, bomb`; P2c appends `shrink`; MEC-019 appends `fixedTerrain`, which is `capClass: 'none'` and never offered by the director; the director excludes terrain cells through `reservedAt`, MEC-019-R8). Every loop over families (update, queries, director options, snapshot) uses this order. `parseBalance` rejects a `level.table` weight key that is not a registry key with `capClass ≠ 'none'`.
 - **MEC-004-R2 Interface.** P0 members (`key`, `spawn`, `update`, `snapshot`, `solidAt`, `bfsWallAt`, `reservedAt`, `breakable`) keep their P0 meaning, except that `spawn` now returns the new instance's own cells (`Cell[]`, without helper cells such as an ice ring) on success and `null` on failure (P0 returned a boolean; the director and the fairness harness need the cells). P2a adds the descriptor fields of §3 and these optional members (missing = never / no-op):
   - `tileAt(s, x, y): TileKind | null`: ground tile kind of an **active** tile cell (`'mud' | 'ice'`).
   - `headHit(s, x, y): 'mover' | 'area' | null`: the cell holds a lethal non-solid object for a head moving in (`'mover'`: a mover's cell; `'area'`: an active blast cell).
@@ -55,14 +55,14 @@
 
 ### Collision
 - **MEC-004-R6 Snake-move collision.** For the new head cell, in this order (MEC-001-R1 order extended): `wall` → `self` → solid-cell stage: (a) `solidCauseAt`, (b) `headHitAt`. If (a), or (b) with kind `'mover'`, gives a cause:
-  - Shield active and the family is `breakable` → MEC-006-R26/R27/R28 (the family's `onBreak` removes the object, bonk, rubble), the head moves in.
+  - Shield active and the family is `breakable` → MEC-006-R26/R27/R28 (the family's `onBreak` removes the object, bonk; no rubble), the head moves in.
   - Otherwise → death with that cause.
   If (b) gives kind `'area'`: handled as an R8 area hit (Shield absorbs it once, the head moves in; otherwise death).
   Warning, crumbling and inactive cells are passable (P0).
-- **MEC-004-R7 Speed with tiles.** In the speed update (`docs/ARCHITECTURE.md` "Sim step order"), effective tick = `round(baseTickMs × slowFactor × tileFactor)`, where `slowFactor` = `skills.slowmo.tickFactor` while Slow-mo is active, else 1, and `tileFactor` = the factor MEC-012 gives for `tileAt(head)` (mud 2, otherwise 1). MEC-006-R18 (accumulator clamp on change) applies unchanged.
+- **MEC-004-R7 Speed with tiles.** In the speed update (`docs/ARCHITECTURE.md` "Sim step order"), effective tick = `round(baseTickMs × slowFactor × tileFactor)`, where `slowFactor` = `max(slowmo ? skills.slowmo.tickFactor : 1, levelUpSlowFactor(s))`, the MEC-006-R17 maximum of Slow-mo and the MEC-003-R22 level-up slowdown (lead ruling FB-1), and `tileFactor` = the factor MEC-012 gives for `tileAt(head)` (mud 2, otherwise 1). MEC-006-R18 (accumulator clamp on change) applies unchanged.
 - **MEC-004-R8 Non-move hits.** When a family's `update` calls `ctx.hitHead(family, x, y, kind, dir)` (`kind: 'mover' | 'area'`):
-  - `kind = 'mover'`: Shield active and family `breakable` → `onBreak` at that cell, Shield consumed (`skillEnded {reason: 'consumed'}`), `shieldBroke {x, y, family, rubble}` with MEC-006-R28 rubble (direction = the mover's direction), bonk per MEC-006-R27. Otherwise death with the family's `cause`.
-  - `kind = 'area'`: Shield active → Shield consumed, `shieldBroke {x, y, family, rubble: null}`, no bonk, no rubble (P2-D5). Otherwise death with the family's `cause`.
+  - `kind = 'mover'`: Shield active and family `breakable` → `onBreak` at that cell, Shield consumed (`skillEnded {reason: 'consumed'}`), `shieldBroke {x, y, family}`, no rubble (MEC-006-R28), bonk per MEC-006-R27. Otherwise death with the family's `cause`.
+  - `kind = 'area'`: Shield active → Shield consumed, `shieldBroke {x, y, family}`, no bonk (P2-D5). Otherwise death with the family's `cause`.
   - The death happens inside that family's update; later families do not update in that ms (status `over`, P0).
 
 ### Director
@@ -74,12 +74,12 @@
 - **MEC-004-R10 Placement tries.** A family's `spawn` tries candidate placements (its own try count and RNG order). A candidate is valid only if all of its new cells are in bounds, not `reserved`, pass R11 (unless exempt) and pass R12. The first valid candidate is committed and its cells returned; if none is valid, `spawn` returns `null` (no state change, RNG already consumed as in P0).
 
 ### Fairness (GDD §5.3)
-- **MEC-004-R11 Rule 2: never on or in front of the snake.** New cells are not `nearHead(x, y, d)` (P0 definition: Manhattan distance < d, or one of the `fairness.frontLaneCells` cells straight ahead in the current `dir`), with d = `fairness.nearHeadDist` (4), or `fairness.terrainNearHeadDist` (4 from P2a; 3 in P0/P1 for prototype parity) for CycleCells families (P0 terrain). Exempt: snip wall and rubble (MEC-006), shrink ring cells (they wait instead, MEC-018), blast area cells (MEC-017); never exempt: a mover's start cell and a bomb cell.
+- **MEC-004-R11 Rule 2: never on or in front of the snake.** New cells are not `nearHead(x, y, d)` (P0 definition: Manhattan distance < d, or one of the `fairness.frontLaneCells` cells straight ahead in the current `dir`), with d = `fairness.nearHeadDist` (4), or `fairness.terrainNearHeadDist` (4 from P2a; 3 in P0/P1 for prototype parity) for CycleCells families (P0 terrain). Exempt: snip wall (MEC-006), shrink ring cells (they wait instead, MEC-018), blast area cells (MEC-017); never exempt: a mover's start cell and a bomb cell.
 - **MEC-004-R12 Rule 3: reachability kept.** Before committing a candidate, if the regular mango exists and is in `reachable(s)`, the candidate's cells that will be BFS walls are added and `reachable` is recomputed; if the mango is no longer reachable, the candidate is invalid (counts as a failed try). If the mango was already unreachable before the candidate, R12 does not reject it. Applies to every director family, including the P0/P1 ones (behavior change, P2 design §20 item 13).
 - **MEC-004-R13 Rule 1: warning time.** Every family that can become solid or lethal shows a warning of at least `max(fairness.minWarnMs, fairness.minWarnTicks × speed.startMs)` ms (900 with the config of §9). The tick is the L1 base tick `speed.startMs` (P2-D5, owner-approved 2026-11-04, GDD §5.3): Slow-mo and mud make the snake slower and do not lengthen warnings. `parseBalance` checks every family `warnMs`-type key listed in its MEC spec against this bound.
 - **MEC-004-R14 Rules 4, 5 and "Never use".** Movers show their whole path (snapshot + highlight) for at least their `warnMs` before the first move (rule 4). One new family per level with a tooltip: MEC-003-R16 and `banner.new.{family}` (rule 5). No family may: change the snake's direction or position (ice only blocks turning, as listed in GDD §5.4), reverse or remap controls, hide any board cell, or become solid/lethal without the R13 warning.
 - **MEC-004-R15 Death context.** `died` carries `context: 'ice' | 'mud'` when the head cell at the start of the fatal snake step (or at the hit, for R8) had `tileAt` = that kind; otherwise `context` is absent.
-- **MEC-004-R16 Level up.** No family hook runs at a level up (`onLevelEnd` was removed by level-up flow B). Every instance keeps its state and ends by its own lifecycle (MEC-003-R8).
+- **MEC-004-R16 Level up.** The director ships off (`director.enabled: false`, BP-R8); blueprints follow BP-R5/R6 in the [biome blueprints spec](../../superpowers/specs/2026-12-01-biome-blueprints-design.md). The following applies to random hazards when the director is on. No family hook runs at a level up (`onLevelEnd` was removed by level-up flow B). Every instance keeps its state and ends by its own lifecycle (MEC-003-R8).
 
 ### Verification
 - **MEC-004-R17 Layer 1, per-family fuzz.** For each director family F, two configurations: (solo) a test balance whose `level.table` has one row 1…30 with only F's weight (its normal value), run with `startLevel` = F's introduction level and = 30; (full) the shipped table, run with `startLevel` = F's introduction level and = 30. Random turns; `npm test` runs a smoke sample (solo at the introduction level, 3 seeds × 30 s per family, so the whole suite stays < 10 s as in P0 design §9); `npm run test:fuzz` runs every configuration with 200 seeds × 120 s. Checked every 1 ms step: (I1) no F cell becomes solid/active while a snake cell is on it; (I2) new F cells respect R11; (I3) every F cell warns ≥ R13 before solid/active (rotten rock exempt: the rotting mango is its warning); (I4) R12 holds after every spawn; (I5) no new cell was reserved at spawn; (I6) a death's cause matches a family that was solid/lethal at that cell; (I7) determinism under different `advance` chunking. Family specs add their own invariants.
@@ -90,14 +90,14 @@
   4. Returns true if any state with k = H is reached.
   The check: for every director spawn, `escapeExists(before) ⇒ escapeExists(after)`; a spawn that breaks this is a fairness failure. Sampled in `npm test` (5 seeds per family), every spawn in `test:fuzz`.
 - **MEC-004-R19 Layer 3, bot report.** P2 design §16; prints warnings, never fails CI. The human playtest (run log, MEC-003-R18/R19) is the gate for the 40% rule (P2 design §15).
-- **MEC-004-R20 Board.** Board stays 17 × 17 (`board.cols/rows`); measured in P2c (P2 design §17).
+- **MEC-004-R20 Board.** Escape search uses the level grid (`state.board.cols x state.board.rows`), not a fixed 17 x 17 (GRID-R2, lead ruling R4). Timeline dimensions must be positive integers matching that grid.
 
 ## 5. Edge cases
 1. **Mango already unreachable** (snake coiled around itself): R12 does not block spawns; MEC-002 handles the mango as before.
 2. **Spawn needed while no mango exists:** no spawn (MEC-003-R13), so R12 always has a target.
 3. **All candidates fail R12:** `spawn` returns false; the director retries other options (R9); nothing spawns this interval.
 4. **Two families' `solidAt` true at one cell** (possible only through MEC-006 snip walls, which are cut from body cells regardless of `reserved`, e.g. on a warning rock cell that later lands): the first in registry order gives the cause; Shield breaks that family's cell only.
-5. **Shield break of a mover** while the mover is the only thing in that cell: the mover is removed; rubble goes to the cell beyond in the **head's** direction for R6, the **mover's** direction for R8.
+5. **Shield break of a mover** while the mover is the only thing in that cell: the mover is removed; no rubble is left (MEC-006-R28, owner 2026-11-06).
 6. **Area hit and move hit in the same ms:** families update before the snake step (`docs/ARCHITECTURE.md` "Sim step order"), so an area hit kills first; a consumed Shield cannot save the following move.
 7. **Death context when the head was on fading ice:** fading tiles are inactive, so no context.
 8. **Level up during a blast or roll:** they survive the level up, keep their own lifecycle and can still hit (MEC-003-R8, R16).
@@ -108,8 +108,10 @@
 - **MEC-001:** collision order extended at the solid-cell stage (R6); ice blocks dequeuing turns (MEC-012).
 - **MEC-002:** `reserved` and the "good" set use R3/R4; rotten rock is the `rottenRock` registry family (`capClass none`).
 - **MEC-003:** director formulas (R4), table and introduction rule (R14–R16), level-up rules R7-R11 and R22.
-- **MEC-006:** Shield uses `breakable`/`onBreak` (R6, R8); snip wall and rubble are `capClass none` families exempt from R11–R13; Slow-mo factor in R7; step order amended in `docs/ARCHITECTURE.md` "Sim step order" (MEC-006-R35 points there) with "families update in registry order".
+- **MEC-006:** Shield uses `breakable`/`onBreak` (R6, R8); snip wall is a `capClass none` families exempt from R11–R13; Slow-mo factor in R7; step order amended in `docs/ARCHITECTURE.md` "Sim step order" (MEC-006-R35 points there) with "families update in registry order".
 - **MEC-008:** the ramp gives `baseTickMs`; R13 uses `speed.startMs`, which bounds the ramp too.
+- **P2b families:** [MEC-013](MEC-013-rolling-coconuts.md) coconuts, [MEC-014](MEC-014-gates-spikes.md) gates and spikes, [MEC-015](MEC-015-patrol-npcs.md) cat and chicken, [MEC-016](MEC-016-mango-thief-bird.md) bird, [MEC-017](MEC-017-timed-bombs.md) bombs.
+- **P2c family:** [MEC-018](MEC-018-shrinking-board.md) shrinking board (big event, exclusive with maze and terrain).
 
 ## 7. Core API changes
 ```ts
@@ -147,7 +149,7 @@ interface HazardFamily {               // other P0 members unchanged (P0 design 
 Fuzz seed counts (50 / 200) and the bot settings are test/tool constants, not balance keys.
 
 ## 10. Acceptance tests
-- `MEC-004-R1 registry order is rock fence maze terrain rottenRock snipWall rubble mud ice`
+- `MEC-004-R1 registry order is rock fence maze terrain rottenRock snipWall mud ice`
 - `MEC-004-R1 parseBalance rejects an unknown or capClass none weight key`
 - `MEC-004-R3 solidCauseAt returns the first family cause in registry order`
 - `MEC-004-R3 reserved includes every family reservedAt plus snake mango orbs rain mangoes`
@@ -176,7 +178,9 @@ Fuzz seed counts (50 / 200) and the bot settings are test/tool constants, not ba
 - **L4** Rule 3 rejects only spawns that change "reachable" to "unreachable"; it does not try to fix a mango the snake already sealed off.
 - **L5** Rule 1 is checked statically against `speed.startMs` (the slowest base tick), so it holds for every level and the ramp.
 - **L6** Escape check uses a time-expanded BFS with documented approximations (no growth, constant tick) instead of brute-force simulation: fast enough for every spawn in `test:fuzz`.
-- **L7** Area hits consume Shield without bonk or rubble (nothing was broken; the bonk exists to make rubble fair).
+- **L7** Area hits consume Shield without bonk (nothing was broken).
 - **L8** `died.context` only for ground tiles; other attribution comes from `cause`.
 ### Escalate to owner
 - None (FYIs are listed in the P2 design §21).
+
+Telegraph rhythm, alpha floor and hit beat are presentation only and live in docs/superpowers/specs/2026-11-10-motion-4-telegraph-hud-feedback-design.md (MOT-4); no rule change.

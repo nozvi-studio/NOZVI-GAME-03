@@ -1,23 +1,67 @@
 {
-  "board": { "cols": 17, "rows": 17 },
+  "audio": {
+    "volumeStep": 0.05,
+    "limiter": { "thresholdDb": -6, "ratio": 12, "knee": 0, "attackSec": 0.001 },
+    "masterGain": 0.9,
+    "samples": { "uiTap": "audio/sfx/ui-tap.wav", "eat": "audio/sfx/eat.wav", "golden": "audio/sfx/golden.wav", "orb": "audio/sfx/orb.wav", "tick": "audio/sfx/tick.wav", "die": "audio/sfx/die.wav" },
+    "music": { "menu": "audio/music/menu.m4a", "gameplay": "audio/music/gameplay.m4a" },
+    "crossfadeMs": 600, "pauseFadeMs": 600, "resumeFadeMs": 300, "deathFadeMs": 250, "resultsMusicDelayMs": 900,
+    "hiddenFadeMs": 10, "voiceStealFadeMs": 10,
+    "duckLevel": 0.5, "duckAttackMs": 50, "duckHoldMs": 800, "duckReleaseMs": 300,
+    "duckCues": ["checkpoint", "unlock", "marbleSkin", "biome", "marbleWin"],
+    "maxVoicesPerSample": 3, "maxVoices": 12, "defaults": { "music": 0.65, "sfx": 0.95 }
+  },
+  "board": { "cols": 17, "rows": 17, "sizeByBiome": [11, 13, 13, 15, 15, 17] },
   "snake": { "start": [[8,8],[7,8],[6,8],[5,8]], "startDir": [1,0], "maxQueuedTurns": 3 },
   "speed": { "startMs": 140, "msPerLevel": 2, "minMs": 82 },
   "level": { "maxLevel": 30, "perBiome": 5, "needBase": 4, "needStepLevels": 3, "table": [
     { "from": 1,  "to": 2,  "weights": { "rock": 3 }, "rockShapes": ["single"], "fenceShapes": [], "rottenRocks": false },
     { "from": 3,  "to": 4,  "weights": { "rock": 3 }, "rockShapes": ["single","lineH","lineV"], "fenceShapes": [], "rottenRocks": false },
-    { "from": 5,  "to": 5,  "weights": { "rock": 3 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": [], "rottenRocks": false },
-    { "from": 6,  "to": 6,  "weights": { "rock": 3, "fence": 2 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line"], "rottenRocks": false },
-    { "from": 7,  "to": 10, "weights": { "rock": 3, "fence": 2 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L"], "rottenRocks": false },
-    { "from": 11, "to": 11, "weights": { "rock": 3, "fence": 2, "terrain": 2 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L"], "rottenRocks": false },
-    { "from": 12, "to": 12, "weights": { "rock": 3, "fence": 2, "terrain": 2 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L"], "rottenRocks": true },
-    { "from": 13, "to": 15, "weights": { "rock": 3, "fence": 2, "terrain": 2 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z"], "rottenRocks": true },
-    { "from": 16, "to": 25, "weights": { "rock": 3, "fence": 2, "terrain": 2 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z","F","U","plus"], "rottenRocks": true },
-    { "from": 26, "to": 30, "weights": { "rock": 3, "fence": 2, "terrain": 2, "maze": 2 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z","F","U","plus"], "rottenRocks": true } ] },
+    { "from": 5, "to": 5, "weights": { "rock": 5 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": [], "rottenRocks": false },
+    { "from": 6, "to": 6, "weights": { "rock": 3, "fence": 2 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line"], "rottenRocks": false },
+    { "from": 7, "to": 9, "weights": { "mud": 2, "fence": 2, "rock": 3 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L"], "rottenRocks": false },
+    { "from": 10, "to": 10, "weights": { "fence": 4, "mud": 2, "rock": 2 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L"], "rottenRocks": false },
+    { "from": 11, "to": 11, "weights": { "mud": 2, "terrain": 2, "fence": 1, "rock": 3 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L"], "rottenRocks": false },
+    { "from": 12, "to": 12, "weights": { "mud": 2, "terrain": 2, "fence": 1, "rock": 3 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L"], "rottenRocks": true },
+    { "from": 13, "to": 14, "weights": { "ice": 2, "mud": 2, "terrain": 2, "fence": 1, "rock": 3 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z"], "rottenRocks": true },
+    { "from": 15, "to": 15, "weights": { "ice": 4, "terrain": 2, "rock": 2, "fence": 1 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z"], "rottenRocks": true },
+    { "from": 16, "to": 16, "weights": { "coconut": 1, "ice": 2, "mud": 2, "terrain": 2, "fence": 2, "rock": 3 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z","F","U","plus"], "rottenRocks": true },
+    { "from": 17, "to": 17, "weights": { "gate": 2, "coconut": 1, "ice": 2, "mud": 2, "terrain": 2, "fence": 2, "rock": 3 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z","F","U","plus"], "rottenRocks": true },
+    { "from": 18, "to": 19, "weights": { "spike": 2, "gate": 2, "coconut": 1, "ice": 2, "mud": 2, "terrain": 2, "fence": 2, "rock": 3 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z","F","U","plus"], "rottenRocks": true },
+    { "from": 20, "to": 20, "weights": { "coconut": 4, "rock": 3, "spike": 2, "gate": 1 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z","F","U","plus"], "rottenRocks": true },
+    { "from": 21, "to": 21, "weights": { "npc": 2, "spike": 2, "gate": 2, "coconut": 2, "ice": 2, "mud": 2, "terrain": 2, "fence": 2, "rock": 3 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z","F","U","plus"], "rottenRocks": true },
+    { "from": 22, "to": 22, "weights": { "bird": 2, "npc": 2, "spike": 2, "gate": 2, "coconut": 2, "ice": 2, "mud": 2, "terrain": 2, "fence": 2, "rock": 3 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z","F","U","plus"], "rottenRocks": true },
+    { "from": 23, "to": 24, "weights": { "bomb": 2, "bird": 2, "npc": 2, "spike": 2, "gate": 2, "coconut": 2, "ice": 2, "mud": 2, "terrain": 2, "fence": 2, "rock": 3 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z","F","U","plus"], "rottenRocks": true },
+    { "from": 25, "to": 25, "weights": { "npc": 4, "bomb": 2, "bird": 2, "rock": 1 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z","F","U","plus"], "rottenRocks": true },
+    { "from": 26, "to": 26, "weights": { "maze": 2, "bomb": 2, "bird": 2, "npc": 2, "spike": 2, "gate": 2, "coconut": 2, "ice": 2, "mud": 2, "terrain": 2, "fence": 2, "rock": 3 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z","F","U","plus"], "rottenRocks": true },
+    { "from": 27, "to": 29, "weights": { "shrink": 2, "maze": 2, "bomb": 2, "bird": 2, "npc": 2, "spike": 2, "gate": 2, "coconut": 2, "ice": 2, "mud": 2, "terrain": 2, "fence": 2, "rock": 3 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z","F","U","plus"], "rottenRocks": true },
+    { "from": 30, "to": 30, "weights": { "shrink": 2, "maze": 2, "bomb": 2, "bird": 2, "npc": 2, "spike": 2, "gate": 2, "coconut": 2, "ice": 2, "mud": 2, "terrain": 2, "fence": 2, "rock": 3 }, "rockShapes": ["single","lineH","lineV","corner","block"], "fenceShapes": ["line","L","T","Z","F","U","plus"], "rottenRocks": true } ] },
   "levelUpSlowdown": { "tiers": [ { "from": 6, "to": 15, "factor": 1.4, "easeMs": 1000 }, { "from": 16, "to": 30, "factor": 1.6, "easeMs": 1500 } ] },
   "mango": { "rotBaseMs": 8000, "rotPerEatenMs": 150, "rotMinMs": 4000, "goldenRotFactor": 0.5, "goldenChance": 0.15, "goldenMinEaten": 3,
     "points": { "normal": 1, "golden": 3 }, "progress": { "normal": 1, "golden": 2 }, "nearHeadDist": 3, "rottenRockLifeMs": 5000, "placeRetryMs": 250 },
-  "fairness": { "nearHeadDist": 4, "frontLaneCells": 4, "terrainNearHeadDist": 3 },
+  "fairness": { "nearHeadDist": 4, "frontLaneCells": 4, "terrainNearHeadDist": 4, "minWarnMs": 900, "minWarnTicks": 4, "escapeHorizonMs": 4000 },
+  "bird": { "shadowMs": 3000, "marginMs": 600, "maxActive": 1 },
+  "bomb": { "warnMs": 1200, "countdownMs": 3000, "arm": 2, "maxActive": 1, "tries": 40 },
+  "shrink": { "warnMs": 2000, "closedMs": 6000, "cooldownMs": 20000, "maxActive": 1 },
+  "npc": { "warnMs": 1500, "lifeMs": 15000, "lifeRandMs": 5000, "maxActive": 1, "tries": 40,
+    "variants": { "cat": { "weight": 1, "cellMs": 400, "routeLen": [5, 8] }, "chicken": { "weight": 1, "cellMs": 220, "routeLen": [3, 5] } } },
+  "spike": { "downMs": 1800, "warnMs": 900, "upMs": 900, "showMs": 1500, "lifeMs": 12000, "lifeRandMs": 4000,
+    "maxActive": 2, "tries": 40, "shapePool": ["single", "pairH", "pairV"],
+    "shapes": { "single": [[0,0]], "pairH": [[0,0],[1,0]], "pairV": [[0,0],[0,1]] } },
+  "gate": { "landWarnMs": 1500, "openMs": 2400, "warnMs": 900, "closedMs": 1500, "lifeMs": 14000, "lifeRandMs": 4000,
+    "maxActive": 1, "tries": 40, "lineLen": [5, 7], "shapePool": ["line", "U"],
+    "shapes": { "U": {
+      "cells": [[0,0],[0,1],[0,2],[0,3],[1,3],[2,3],[3,3],[3,2],[3,1],[3,0],[1,0],[2,0]],
+      "gateCells": [[1,0],[2,0]]
+    } } },
+  "coconut": { "warnMs": 1500, "cellMs": 90, "maxActive": 2, "tries": 20 },
   "hazard": { "crumbleMs": 450 },
+  "mud": { "warnMs": 1500, "lifeMs": 9000, "lifeRandMs": 3000, "tries": 40, "maxActive": 2, "tickFactor": 2, "mirrorChance": 0.5,
+    "shapePool": ["pair", "line3", "square", "plus"],
+    "shapes": { "pair": [[0,0],[1,0]], "line3": [[0,0],[1,0],[2,0]], "square": [[0,0],[1,0],[0,1],[1,1]], "plus": [[1,0],[0,1],[1,1],[2,1],[1,2]] } },
+  "ice": { "warnMs": 1500, "lifeMs": 10000, "lifeRandMs": 4000, "tries": 40, "maxActive": 2, "mirrorChance": 0.5,
+    "shapePool": ["line2", "line3", "line4", "square"],
+    "shapes": { "line2": [[0,0],[1,0]], "line3": [[0,0],[1,0],[2,0]], "line4": [[0,0],[1,0],[2,0],[3,0]], "square": [[0,0],[1,0],[0,1],[1,1]] } },
   "rock": {
     "warnMs": 1500, "lifeMs": 6000, "lifeRandMs": 4000, "tries": 40,
     "shapes": {
@@ -51,19 +95,151 @@
     "tries": 40, "minCells": 6, "waveChance": 0.5, "horizChance": 0.5, "waveLenMin": 6, "waveLenRand": 3, "waveWidth": 2,
     "waveDelayMs": 260, "checkerSize": 4, "maxActive": 1
   },
-  "director": { "firstSpawnMs": 2500, "intervalBaseMs": 5000, "intervalPerLevelMs": 120, "intervalMinMs": 1600, "capBase": 2, "capPerLevels": 3, "capMax": 10, "challengeIntervalFactor": 1, "challengeCapBonus": 0 },
-  "flow": { "countdownMs": 1500, "countdownDigits": 3, "maxFrameDeltaMs": 100, "deathCardDelayMs": 550 },
+  "fixedTerrain": { "warnMs": 2000, "firstMaxCells": 5, "startAhead": 4, "variants": false, "maxFractionByBiome": [0.12, 0.15, 0.15, 0.18, 0.18, 0.20], "maxRigs": 40 },
+  "director": { "firstSpawnMs": 2500, "intervalBaseMs": 5000, "intervalPerLevelMs": 120, "intervalMinMs": 1600, "capBase": 2, "capPerLevels": 3, "capMax": 10, "challengeIntervalFactor": 0.8, "challengeCapBonus": 2, "enabled": false },
+  "flow": { "countdownMs": 1500, "countdownDigits": 3, "maxFrameDeltaMs": 100 },
   "ui": {
-    "bannerMs": 1800, "swipeMinPx": 18, "swipeBoardFactor": 0.05,
-    "haptics": { "eatMs": 12, "level": [15, 40, 15], "deathMs": 90 }, "terrainFadeInMs": 600, "hazardFlickerMs": 1500
+    "marble": { "payoutCountMs": 600, "landingLightMs": 900, "toastMs": 1600, "minTapPx": 44, "springMs": 120, "laneStartMs": 200, "laneRunMs": 600, "hitFlashMs": 120, "pegTickGapMs": 60, "settleMs": 180, "artWaitMs": 800, "coinBurstFrameMs": 110, "coinBurstFadeMs": 220, "pushBounceMs": 260, "pushRippleMs": 480, "holdMs": 400, "autoFireGapMs": 250, "autoFireGapReducedMs": 700, "revealWobbleMs": 600, "revealSplitMs": 500, "haloSpinMs": 12000, "sparkFrameMs": 40, "sparkPool": 4, "eggTapShakeMs": 320, "boomMs": 450, "eggIdleBobMs": 1800, "eggTaps": 3, "tapShakePx": 3, "boomShakePx": 10, "chipsPerTap": 3, "preBoomMs": 400, "flashMs": 220, "shockwaveMs": 600, "raysMs": 9000, "particleCount": 24, "particleLifeMs": 900, "boomShakeMs": 420, "silhouetteMs": 300, "nameSlamMs": 380, "rareParticleBonus": 12, "landFlashMs": 520, "landBeamMs": 800, "landRaysMs": 1000, "landShakePx": 6, "landShakeMs": 300, "landMarbleMs": 150, "landEggDelayMs": 150, "landEggMs": 700, "blurDelayMs": 120, "blurMs": 350, "nameDelayMs": 350, "equipDelayMs": 200, "hintDelayMs": 900, "celebrateDelayMs": 450, "celebrateGapMs": 1100, "sparkleCount": 14, "sparkleLifeMs": 1000, "closeFadeMs": 250, "rarePreBoomMs": 450, "hitStopMs": 80, "whiteHotMs": 120, "doubleShockDelayMs": 140, "confettiCount": 24, "confettiMs": 1300, "rareTapSparks": 4, "rareBoomShakePx": 14, "dupHoldMs": 700, "dupCoinCount": 8, "dupCoinStaggerMs": 60, "dupCoinFlyMs": 750, "dupPlusMs": 1100, "dupAutoCloseMs": 2300, "dupFadeMs": 350, "skipFadeMs": 150 },
+    "board": { "resizeMs": 400 },
+    "bannerMs": 1800, "doubleTap": {"windowMs": 280, "tapMaxMs": 200, "tapMaxMovePx": 12, "maxGapPx": 48, "deadZonePx": 0, "turnGuardMs": 150}, "results": {"toastMs": 2500}, "topBar": {"fillMs": 450, "msgMs": 1600, "drainMs": 350, "queueMax": 10}, "swipeMinPx": 18, "swipeBoardFactor": 0.05, "fontLoadTimeoutMs": 2000, "minShrink": 0.85,
+    "terrainFadeInMs": 600, "hazardFlickerMs": 1500, "invulnBlinkMs": 120, "invulnLowAlpha": 0.45, "terrainCrumbleMinScale": 0.15
+    , "capy": { "breathPeriodMs": 1600, "breathAmp": 0.03, "blinkMs": 120, "blinkMinGapMs": 2000, "blinkMaxGapMs": 4000,
+    "eatOpenMs": 80, "eatChewMs": 120, "gulpScaleX": 1.12, "gulpScaleY": 0.9,
+    "deadDroopMs": 300, "deadRotDeg": 12, "deadDropPx": 4, "headCellScale": 1.6,
+    "tongueMs": 260, "tongueMinGapMs": 2500, "tongueMaxGapMs": 5000 }
+    , "hud": { "rejectShakeMs": 200, "rejectShakeAmpPx": 6 }
+    , "snakeRig": {
+      "designHeight": 200,
+      "metaHeadFrac": 0.84, "metaFeetFrac": 0.92,
+      "deathDimColor": 1317155, "deathDimAlpha": 0.8,
+      "idleMs": 2000, "eatMs": 740, "deadMs": 1350, "pokeMs": 500, "celebrateMs": 670, "deniedMs": 430,
+      "eatProp": {
+        "mouthOffsetY": 54, "mangoOffsetY": 28,
+        "mangoPullStartMs": 60, "mangoFadeStartMs": 100, "mangoEndMs": 140,
+        "mangoWidthFrac": 0.42, "mangoShrinkFrac": 0.72, "mangoRotStartRad": -0.12, "mangoRotSweepRad": 0.25,
+        "burstStartMs": 90, "burstEndMs": 380,
+        "burstWidthFrac": 0.62, "burstScaleMin": 0.45, "burstScaleGain": 0.85, "burstPeakFrac": 0.45
+      },
+      "skins": {
+        "ginger": {
+          "idleMs": 3200, "eatMs": 900, "deadMs": 1400, "pokeMs": 500, "celebrateMs": 670, "deniedMs": 520,
+          "eatProp": { "mouthOffsetY": 64, "mangoWidthFrac": 0.40, "burstWidthFrac": 0.60 }
+        },
+        "tuxedo": {
+          "idleMs": 4200, "eatMs": 1200, "deadMs": 1800, "pokeMs": 800, "celebrateMs": 1050, "deniedMs": 800,
+          "eatProp": { "mouthOffsetY": 56, "mangoWidthFrac": 0.40, "burstWidthFrac": 0.60 }
+        },
+        "pup": {"idleMs":3400,"eatMs":1000,"deadMs":1500,"pokeMs":720,"celebrateMs":900,"deniedMs":700,"eatProp":{"mangoOffsetY":30}},
+        "capy": {"idleMs":3800,"eatMs":1300,"deadMs":1600,"pokeMs":640,"celebrateMs":1000,"deniedMs":600}
+      }
+    }
+    , "hazardRig": {"designHeight":200,"maxLive":289,"warnAlpha":1,"fairAlphaMax":0.7,"deathHoldMs":1800
+      , "rock": {"warnMs":1000,"landStartMs":167,"landMs":1470,"idleMs":3600,"crumbleMs":2200,"breakMs":1500}
+      , "fence": {"warnMs":1000,"landStartMs":100,"landMs":900,"idleMs":4000,"crumbleMs":1600,"breakMs":1350}
+    }
+    , "boardRig": {"maxLive":32,"maxApply":32,"cellUnits":{"mango":200,"golden":200,"orb":200}}
+    , "pickupRig": {"appearMs":400,"idleMs":{"mango":2400,"golden":2400,"orb":2000},"urgentLoopMs":600,
+      "urgentLeft":0.3,"orbBlinkLeft":0.25,"mixInMs":150,"mixOutMs":120,"expireMs":450,"expireMixMs":200}
+    , "jellyBody": {
+      "minBeads": 7, "beadsPerCell": 1.75, "smoothCells": 0.24, "tangentStepCells": 0.12,
+      "baseRadiusFrac": 0.35, "outlinePadFrac": 0.086, "taperStartT": 0.58, "taperAmount": 0.7,
+      "baseStretchX": 1.15, "baseStretchY": 1.0, "bounceFreq": 8.5, "bouncePhase": 0.65, "bounceAmpX": 0.085, "bounceAmpY": 0.042,
+      "wagStartT": 0.72, "wagPhase": 2.1,
+      "gulpBaseDurSec": 0.36, "gulpPerCellSec": 0.032, "gulpMaxDurSec": 0.95, "gulpHalfWidth": 0.15,
+      "gulpBoostFrac": 0.128, "gulpExpireSec": 1.5, "gulpMaxActive": 8,
+      "tipPopDurSec": 0.28, "tipPopStartFrac": 0.111, "tipPopGrowFrac": 0.389, "tipPopLineFrac": 0.072, "tipStartT": 0.82,
+      "bellyScaleX": 0.68, "bellyScaleY": 0.56, "bellyAlpha": 0.4,
+      "markingMinRadiusFrac": 0.125, "stripeWidthFrac": 0.117, "stripeHeightScale": 0.84, "stripeAlpha": 0.72,
+      "spotOffsetScale": 0.28, "spotRxFrac": 0.111, "spotRyFrac": 0.078, "spotRotRad": 0.25, "spotAlpha": 0.65,
+      "spineDotMinFrac": 0.042, "spineDotScale": 0.23, "spineDotFreq": 4.5, "spineDotPhase": 8.0,
+      "spineDotMinAlpha": 0.35, "spineDotAmpAlpha": 0.55, "spineDotReducedAlpha": 0.55,
+      "manaSpeed": 0.9, "manaPeriod": 1.35, "manaHalfWidth": 0.14, "manaAlpha": 0.75, "manaScaleX": 0.85, "manaScaleY": 0.72,
+      "goldenGlowAlpha": 0.8, "goldenGlowScaleX": 0.95, "goldenGlowScaleY": 0.85,
+      "glossMinRadiusFrac": 0.117, "glossOffsetX": 0.1, "glossOffsetY": -0.42, "glossRx": 0.34, "glossRy": 0.17, "glossRotRad": -0.15, "glossAlpha": 0.44,
+      "capyGlowBaseFrac": 0.361, "capyGlowPulseFrac": 0.069, "capyGlowFreq": 5.0, "capyGlowPopFrac": 0.278
+    }
+  },
+  "juice": {
+    "bursts": {
+      "eat": { "count": 10, "speed": 0.007, "lifeMs": 480 }, "golden": { "count": 16, "speed": 0.007, "lifeMs": 480 },
+      "rot": { "count": 8, "speed": 0.004, "lifeMs": 420 }, "dust": { "count": 3, "speed": 0.004, "lifeMs": 320 },
+      "death": { "count": 18, "speed": 0.009, "lifeMs": 650 }
+    },
+    "gulpMs": 180,
+    "barBump": { "scale": 1.15, "ms": 160 },
+    "orb": { "sparkCount": 6, "sparkMs": 420, "sparkStaggerMs": 35, "barBumpScale": 1.08 },
+    "skill": { "flashAlpha": 0.35, "flashMs": 220, "iconPopScale": 1.35, "iconRingScale": 1.6, "iconPopMs": 260, "tintAlpha": 0.16, "tintFadeMs": 300 },
+    "level": { "glowAlpha": 0.65, "glowMs": 800, "popMs": 220 },
+    "biome": { "sweepAlpha": 0.35, "sweepMs": 700 },
+    "checkpoint": { "flagMs": 600 },
+    "banner": { "inMs": 220, "slidePx": 24, "scaleFrom": 0.9 },
+    "death": { "shakePx": 6, "shakeMs": 400, "flashAlpha": 0.6, "flashMs": 600, "cardInMs": 300, "totalMs": 1400, "skipLockMs": 250, "continueMs": 5000 },
+    "haptics": { "eatMs": 12, "orbMs": 8, "castMs": 20, "level": [15, 40, 15], "biomeMs": 30, "checkpointMs": 40, "deathMs": 90, "dpadSlideMs": 6 },
+    "reduced": { "flashAlphaMax": 0.2, "softMs": 400, "deathTotalMs": 1000 },
+    "perf": { "maxParticles": 300, "maxFloats": 6, "maxSparks": 12 },
+    "events": {
+      "shieldBreakBurst": 14, "shieldBurstLifeMs": 480, "ringScale": 2.2, "ringMs": 320, "ringMax": 4,
+      "shieldShakeFactor": 0.4, "shieldShakeMs": 160, "unlockPopFactor": 1.2, "unlockExtraMs": 140,
+      "winGlowMs": 1200, "winBurstCount": 24, "winCornerBurst": 6,
+      "landDust": 4, "landCellsMax": 4, "landShakePx": 2, "landShakeMs": 120, "landShakeFamilies": { "rock": true, "fence": false, "maze": false },
+      "goFlashAlpha": 0.2, "goFlashMs": 260, "spawnPuffCount": 5, "spawnPuffLifeMs": 300,
+      "turnTiltDeg": 10, "turnMs": 140, "turnBodyBulge": 1.06,
+      "sparkleEveryMs": 700, "sparkleLifeMs": 420, "sparkleRadius": 0.2, "sparkleRingRadius": 0.47, "sparkleThickness": 0.06, "sparkleMax": 3
+    },
+    "skinFx": { "eat": { "count": 6, "lifeMs": 420, "spreadCells": 0.9, "sizeCells": 0.22 }, "trail": { "everyMs": 140, "lifeMs": 700, "max": 10, "sizeCells": 0.2, "driftCells": 0.25 } }
+  },
+  "motion": {
+    "tapDownMs": 80, "tapUpMs": 180, "pressScale": 0.94, "releaseOvershoot": 1.06, "hoverScale": 1.03, "reducedPressAlpha": 0.85,
+    "popInMs": 240, "popFromScale": 0.85, "slideInMs": 260, "slidePx": 28, "fadeMs": 180, "staggerMs": 50, "staggerCapMs": 300,
+    "countUpMs": 900, "pulsePeriodMs": 900, "pulseAmp": 0.04, "overshoot": 1.7, "maxTweens": 40,
+    "toggleSlideMs": 160, "disabledAlpha": 0.45,
+    "idleBreathAmp": 0.02, "idleStartMs": 1200, "idlePauseMs": 4000, "resultsSeqMs": 1500,
+    "telegraphHzStart": 2.0, "telegraphHzEnd": 6.0, "telegraphAlphaMin": 0.55, "telegraphScaleAmp": 0.05, "telegraphUrgentMs": 300,
+    "telegraphSnapScale": 1.12, "telegraphSnapMs": 120, "digitPopMs": 160, "hudTickMs": 360, "barEaseMs": 220, "barSpendMs": 160, "energyLowFrac": 0.2,
+    "digitPopScale": 1.2, "readyDipMs": 80,
+    "d3": { "burstMs": 220, "burstFromScale": 0.6, "burstToScale": 1.4, "burstSparks": 6, "burstSparkPx": 26, "burstSparkEndScale": 0.5,
+      "burstMaxParticles": 24, "ringFadeMs": 120, "shakeMs": 240, "shakeCycles": 3, "shakePx": 6, "badgeFlashMs": 240,
+      "sweepMs": 1100, "sweepEveryPulses": 2, "trailMs": 120, "trailPx": 6, "trailAlpha": 0.5, "chevronMs": 160, "edgePx": 4, "edgeAlpha": 0.6, "sweepBand": 0.18, "sweepAlpha": 0.45,
+      "hintLoopMs": 2200, "hintTravelPx": 60, "flashMs": 260 }
   },
   "energy": { "max": 100, "orbGain": 15, "goldenGain": 10, "orbSpawnIntervalMs": 6000, "orbMax": 2, "orbLifeMs": 8000, "orbBlinkMs": 2000, "orbFromLevel": 2 },
   "skills": {
     "slowmo": { "cost": 40, "durationMs": 4000, "tickFactor": 1.6, "unlockLevel": 3 },
     "tailSnip": { "cost": 30, "minLength": 3, "wallLifeMs": 3000, "unlockLevel": 6 },
-    "shield": { "cost": 50, "durationMs": 5000, "rubbleLifeMs": 1500, "bonkPauseTicks": 3, "unlockLevel": 11 },
+    "shield": { "cost": 50, "durationMs": 5000, "bonkPauseTicks": 3, "unlockLevel": 11, "invulnMs": 2000, "terrainBreach": { "w": 3, "len": 4 } },
     "mangoRain": { "cost": 80, "durationMs": 6000, "dropsMin": 6, "dropsMax": 10, "barCapFraction": 0.5, "mangoLifeMs": 8000, "mangoBlinkMs": 2000, "unlockLevel": 16 } },
   "loadout": { "slots": 2, "secondSlotLevel": 6, "order": ["slowmo","tailSnip","shield","mangoRain"] },
+  "skins": {
+    "list": [
+      { "id": "snake",  "tier": "common", "rig": true, "marking": "none",      "fx": {}, "sfx": {}, "fidgets": 0 },
+      { "id": "ginger", "tier": "common", "rig": true, "marking": "tabby",     "fx": {}, "sfx": {}, "fidgets": 0 },
+      { "id": "pup",    "tier": "common", "rig": true, "marking": "spots",     "fx": {}, "sfx": {}, "fidgets": 0 },
+      { "id": "tuxedo", "tier": "common", "rig": true, "marking": "none",      "fx": {}, "sfx": {}, "fidgets": 0 },
+      { "id": "capy",   "tier": "rare",   "rig": true, "marking": "spineDots", "fx": { "eat": "star4", "trail": "leaf" }, "sfx": {}, "fidgets": 1 }
+    ],
+    "prices": { "common": 300, "rare": 800, "epic": 2000 },
+    "debugGrant": 500
+  },
+  "skinAnim": {
+    "fidget": { "minIdleLoops": 2, "maxIdleLoops": 4 },
+    "load": { "lruExtra": 2, "previewDebounceMs": 150 },
+    "fx": { "maxBurst": 16, "nonWebglCountScale": 0.5 },
+    "eatPop": { "ms": 220 }
+  },
+  "marbleMachine": {
+    "slots": [
+      { "kind": "coins", "amount": 10, "weight": 300 },
+      { "kind": "coins", "amount": 25, "weight": 175 },
+      { "kind": "mystery", "amount": 0, "weight": 50 },
+      { "kind": "coins", "amount": 25, "weight": 175 },
+      { "kind": "coins", "amount": 10, "weight": 300 }
+    ],
+    "weightTotal": 1000, "pityLimit": 40, "shotCost": 1,
+    "rarityWeights": { "common": 70, "rare": 25 },
+    "duplicateCoins": { "common": 25, "rare": 100 },
+    "debugMarbles": 50,
+    "marblesPerMango": 1
+  },
   "checkpoints": { "milestones": [ {"reach":10,"start":4}, {"reach":15,"start":6}, {"reach":20,"start":8}, {"reach":25,"start":10}, {"reach":30,"start":12,"requiresClear":true} ], "carryRatio": 0.5, "carryMax": 50, "rampMangoes": 5 },
   "log": { "maxEntries": 500, "sessionGapMs": 600000 }
 }
