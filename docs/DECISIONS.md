@@ -941,3 +941,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **D4-P3-R3 amended:** the first canvas frame and the page band are `TOKENS.surface.marshDeep` (`#083D42`), not the cream D4 background, so intro -> loading -> Home share one frame colour (owner approved).
 - **Desktop:** the studio intro is narrowed to the canvas column (`frameWidth`), the owner's target being Home's look on a 1440x900 window.
 - **Minimum show time (owner, after trying it):** the loading screen was too fast to see, so it stays at least 2.5 s (`ui.loading.minShowMs`, LOAD-R10). The bar never runs ahead of the real load; a slow network still shows real progress.
+
+## 2026-12-19 - v0.5 scope rulings (owner)
+- **Game name:** the game is renamed "Mango & Snake" everywhere (Home logo, page `<title>`, store / portal text, every locale). Supersedes the "unchanged until the owner decides" note of the loading-screen entry above.
+- **Lab rigs slice 2 (ice + mud, `feat/lab-rigs-tiles` at `2ecda78`):** stopped for good, not merged. The owner has a separate plan for rig work; LAB-RIGS slice 2 tasks are dropped from the queue.
+- **v0.5 scope additions:** SKA S3 (themed Rare FX, skin batch 1, capy `fidget_1`), the pending sound effects (`docs/sound/sound-effects/README.md`), and the Results "+marble" flight from the MANGOES tile to the top-bar Marble star (moved out of the GDD parking lot; needs its own spec).
+- **Performance:** graphics re-tessellation work waits for the Redmi 12 measurements (USB debug session).
