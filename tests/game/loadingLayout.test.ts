@@ -50,4 +50,10 @@ describe('loading screen v2 layout', () => {
       expect(loadingMangoMode(webgl, reduced, loaded)).toBe(webgl && !reduced && loaded ? 'rig' : 'static');
     }
   });
+
+  it('LOAD-R9 bar art and label shadow come from config', () => {
+    const l = loadingLayout(540, 960, cfg);
+    expect(l.label.shadow).toBeCloseTo(cfg.labelShadow * l.label.font);
+    expect(l.bar.art).toEqual({ glossInset: cfg.glossInset, glossTop: cfg.glossTop, glossHeight: cfg.glossHeight, stripePitch: cfg.stripePitch });
+  });
 });

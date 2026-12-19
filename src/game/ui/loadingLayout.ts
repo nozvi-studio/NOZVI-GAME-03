@@ -3,23 +3,27 @@ import type { Balance } from '../../core';
 
 export type LoadingCfg = Balance['ui']['loading'];
 
+/** LOAD-R4 / R9 fill art in fractions of the fill height: gloss strip inset / top / height, stripe pitch. */
+export interface BarArt { glossInset: number; glossTop: number; glossHeight: number; stripePitch: number }
+
 export interface LoadingLayout {
   logo: { cx: number; top: number; w: number };
-  bar: { x: number; y: number; w: number; h: number; border: number; shadow: number };
-  label: { cy: number; font: number };
+  bar: { x: number; y: number; w: number; h: number; border: number; shadow: number; art: BarArt };
+  label: { cy: number; font: number; shadow: number };
   mango: { size: number; lift: number; rigScale: number };
 }
 
 /** LOAD-R3..R5 logo, bar, label and mango boxes on a w x h canvas. */
 export function loadingLayout(w: number, h: number, cfg: LoadingCfg): LoadingLayout {
   const barW = cfg.barWidth * w, barH = cfg.barHeight * w;
-  const bar = { x: (w - barW) / 2, y: cfg.barTop * h, w: barW, h: barH, border: cfg.barBorder * w, shadow: cfg.barShadow * w };
+  const bar = { x: (w - barW) / 2, y: cfg.barTop * h, w: barW, h: barH, border: cfg.barBorder * w, shadow: cfg.barShadow * w,
+    art: { glossInset: cfg.glossInset, glossTop: cfg.glossTop, glossHeight: cfg.glossHeight, stripePitch: cfg.stripePitch } };
   const font = cfg.labelFont * w;
   const size = cfg.mangoSize * w;
   return {
     logo: { cx: w / 2, top: cfg.logoTop * h, w: cfg.logoWidth * w },
     bar,
-    label: { cy: bar.y + bar.h + cfg.labelGap * w + font / 2, font },
+    label: { cy: bar.y + bar.h + cfg.labelGap * w + font / 2, font, shadow: cfg.labelShadow * font },
     mango: { size, lift: cfg.mangoLift * size, rigScale: size / cfg.rigBox },
   };
 }

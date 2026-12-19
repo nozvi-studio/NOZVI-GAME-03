@@ -15,7 +15,7 @@ afterEach(() => { vi.unstubAllGlobals(); setDisplaySettings(null); });
 
 const flush = () => new Promise(r => setTimeout(r, 0));
 
-function makeBoot(opts: { rigCached?: boolean; reducedMotion?: boolean; completeTimes?: number } = {}) {
+function makeBoot(opts: { rigCached?: boolean; reducedMotion?: boolean; completeTimes?: number; missing?: string[] } = {}) {
   const data = { ...defaultSave(), settings: { ...defaultSettings(), reducedMotion: opts.reducedMotion ?? false } };
   vi.stubGlobal('window', { localStorage: { getItem: (k: string) => k === SAVE_KEY ? JSON.stringify({ version: 6, data }) : null } });
   const h = sceneHarness();
@@ -29,6 +29,8 @@ function makeBoot(opts: { rigCached?: boolean; reducedMotion?: boolean; complete
   const scene = new BootScene();
   Object.assign(scene, h.scene, {
     add: { ...h.scene.add, rigby },
+    // stage-1 images are in the texture cache unless the test marks them as failed
+    textures: { ...h.scene.textures, exists: (k: string) => (['loading-bg', 'loading-logo', 'loading-mango'].includes(k) && !(opts.missing ?? []).includes(k)) || h.scene.textures.exists(k) },
     load: loader,
     cache: { custom: { rigby2d: { get: (k: string) => (opts.rigCached ?? true) && k === 'rig/mango' ? {} : undefined } } },
     cameras: { main: { setBackgroundColor: vi.fn(), once: (_e: string, fn: () => void) => { fn(); }, fadeOut: vi.fn(), fadeIn: vi.fn() } },
@@ -76,4 +78,11 @@ it('LOAD-R8 leaves once when stage 2 has nothing to load', async () => {
   await flush();
   h.flush();
   expect(started).toEqual(['Home']);
+});
+
+it('LOAD-R2 a failed stage-1 image draws nothing instead of the missing-texture box', () => {
+  const { scene, h } = makeBoot({ missing: ['loading-bg', 'loading-logo', 'loading-mango'], rigCached: false });
+  scene.create();
+  expect(h.objects.some(o => ['loading-bg', 'loading-logo', 'loading-mango'].includes(o.name))).toBe(false);
+  expect(h.objects.some(o => o.text === t('boot.loading', { n: 0 }))).toBe(true);
 });

@@ -55,23 +55,28 @@ export class BootScene extends Phaser.Scene {
     this.cameras?.main?.setBackgroundColor?.(band);
     setBandColor(band);
     const L = loadingLayout(WIDTH, HEIGHT, cfg);
-    const bg = this.add.image(WIDTH / 2, HEIGHT / 2, LOADING_BG);
-    bg.setScale(coverScale(bg.width || 1, bg.height || 1, WIDTH, HEIGHT));
-    const logo = this.add.image(L.logo.cx, L.logo.top, LOADING_LOGO).setOrigin(0.5, 0);
-    logo.setScale(L.logo.w / (logo.width || L.logo.w));
+    const has = (key: string): boolean => this.textures.exists(key); // LOAD-R2 a failed stage-1 file draws nothing, never Phaser's missing-texture box
+    if (has(LOADING_BG)) {
+      const bg = this.add.image(WIDTH / 2, HEIGHT / 2, LOADING_BG);
+      bg.setScale(coverScale(bg.width || 1, bg.height || 1, WIDTH, HEIGHT));
+    }
+    if (has(LOADING_LOGO)) {
+      const logo = this.add.image(L.logo.cx, L.logo.top, LOADING_LOGO).setOrigin(0.5, 0);
+      logo.setScale(L.logo.w / (logo.width || L.logo.w));
+    }
     const bar = loadingBar(this, L.bar);
     const y = L.bar.y + L.bar.h / 2 - L.mango.lift;
     const mode = loadingMangoMode(BoardRigLayer.isWebGL(this), reduceMotion(), BoardRigLayer.loadedKinds(this, ['mango']).has('mango'));
-    let mango: { x: number; setX(x: number): unknown };
+    let mango: { setX(x: number): unknown } = { setX: () => undefined };
     if (mode === 'rig') {
       mango = (this.add as unknown as RigbyFactory).rigby(L.bar.x, y, BOARD_RIG_REGISTRY.mango.key, 'idle', true).setScale(L.mango.rigScale);
-    } else {
+    } else if (has(LOADING_MANGO)) {
       const img = this.add.image(L.bar.x, y, LOADING_MANGO);
       img.setDisplaySize(L.mango.size, L.mango.size * (img.height || 1) / (img.width || 1));
       mango = img;
     }
     const text = this.add.text(WIDTH / 2, L.label.cy, '', { fontFamily: FONT_UI, fontStyle: '900', fontSize: `${L.label.font}px`, color: TOKENS.loading.label }).setOrigin(0.5);
-    text.setShadow(0, L.label.font / 10, TOKENS.loading.labelShadow, 0, false, true);
+    text.setShadow(0, L.label.shadow, TOKENS.loading.labelShadow, 0, false, true);
     this.view = v => { bar.set(v.fill); mango.setX(mangoX(L.bar, v.fill)); text.setText(t(v.textKey, { n: v.n })); };
     this.setProgress(0);
   }

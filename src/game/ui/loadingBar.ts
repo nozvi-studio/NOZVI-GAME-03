@@ -1,12 +1,12 @@
 // LOAD-R4 loading screen v2 bar: hard bottom shadow, white border, dark track, and a gold fill texture cropped to the progress.
 import type Phaser from 'phaser';
 import { TOKENS, toInt } from '../uiTokens';
-import type { LoadingLayout } from './loadingLayout';
+import type { BarArt, LoadingLayout } from './loadingLayout';
 
 const FILL_KEY = 'loading-bar-fill';
 
 /** LOAD-R4 paints the fill once: vertical 3-stop gold gradient, white gloss strip on top, soft 45-degree stripes. */
-function paintFill(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+function paintFill(ctx: CanvasRenderingContext2D, w: number, h: number, art: BarArt): void {
   const r = h / 2;
   ctx.beginPath(); // pill clip so the fill's start is rounded like the track
   ctx.arc(r, r, r, Math.PI / 2, (3 * Math.PI) / 2);
@@ -19,14 +19,16 @@ function paintFill(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = TOKENS.loading.stripe;
-  for (let x = -h; x < w + h; x += h) {
+  const p = art.stripePitch * h; // one stripe + one gap per pitch, slanted 45 degrees
+  for (let x = -p; x < w + p; x += p) {
     ctx.beginPath();
-    ctx.moveTo(x, h); ctx.lineTo(x + h / 2, h); ctx.lineTo(x + h, 0); ctx.lineTo(x + h / 2, 0);
+    ctx.moveTo(x, h); ctx.lineTo(x + p / 2, h); ctx.lineTo(x + p, 0); ctx.lineTo(x + p / 2, 0);
     ctx.closePath();
     ctx.fill();
   }
   ctx.fillStyle = TOKENS.loading.gloss;
-  ctx.fillRect(h / 3, h * 0.12, Math.max(0, w - (2 * h) / 3), h * 0.22);
+  const inset = art.glossInset * h;
+  ctx.fillRect(inset, art.glossTop * h, Math.max(0, w - 2 * inset), art.glossHeight * h);
 }
 
 export function loadingBar(scene: Phaser.Scene, bar: LoadingLayout['bar']): { set(fill: number): void; destroy(): void } {
@@ -37,7 +39,7 @@ export function loadingBar(scene: Phaser.Scene, bar: LoadingLayout['bar']): { se
   g.fillStyle(toInt(TOKENS.loading.track), 1).fillRoundedRect(ix, iy, iw, ih, ih / 2);
   if (!scene.textures.exists(FILL_KEY)) {
     const tex = scene.textures.createCanvas(FILL_KEY, Math.ceil(iw), Math.ceil(ih));
-    if (tex) { paintFill(tex.getContext() as CanvasRenderingContext2D, Math.ceil(iw), Math.ceil(ih)); tex.refresh(); }
+    if (tex) { paintFill(tex.getContext() as CanvasRenderingContext2D, Math.ceil(iw), Math.ceil(ih), bar.art); tex.refresh(); }
   }
   const img = scene.add.image(ix, iy, FILL_KEY).setOrigin(0, 0);
   const set = (fill: number): void => {
