@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import json from '../../config/balance.json';
 import { parseBalance } from '../../src/core';
-import { coverScale, loadingLayout, loadingMangoMode, mangoX } from '../../src/game/ui/loadingLayout';
+import { coverScale, loadingLayout, loadingMangoMode, mangoX, shownProgress } from '../../src/game/ui/loadingLayout';
 
 const cfg = parseBalance(structuredClone(json)).ui.loading;
 
@@ -55,5 +55,14 @@ describe('loading screen v2 layout', () => {
     const l = loadingLayout(540, 960, cfg);
     expect(l.label.shadow).toBeCloseTo(cfg.labelShadow * l.label.font);
     expect(l.bar.art).toEqual({ glossInset: cfg.glossInset, glossTop: cfg.glossTop, glossHeight: cfg.glossHeight, stripePitch: cfg.stripePitch });
+  });
+
+  it('LOAD-R10 shown progress is the slower of the real load and the minimum show time', () => {
+    expect(shownProgress(1, 1250, 2500)).toBeCloseTo(0.5);
+    expect(shownProgress(0.3, 5000, 2500)).toBeCloseTo(0.3);
+    expect(shownProgress(1, 9999, 2500)).toBe(1);
+    expect(shownProgress(Number.NaN, 1000, 2500)).toBe(0);
+    expect(shownProgress(0.7, 100, 0)).toBeCloseTo(0.7);
+    expect(cfg.minShowMs).toBe(2500);
   });
 });

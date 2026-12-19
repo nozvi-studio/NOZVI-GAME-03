@@ -20,7 +20,7 @@ import { reduceMotion, setDisplaySettings } from '../render/palette';
 import { t } from '../text';
 import { UI_FONT_SPECS, waitForFonts } from '../ui/fonts';
 import { loadingBar } from '../ui/loadingBar';
-import { coverScale, loadingLayout, loadingMangoMode, mangoX, type LoadingCfg } from '../ui/loadingLayout';
+import { coverScale, loadingLayout, loadingMangoMode, mangoX, shownProgress, type LoadingCfg } from '../ui/loadingLayout';
 import { FONT_UI, TOKENS } from '../uiTokens';
 
 type BootRender = (v: ReturnType<typeof bootView>) => void;
@@ -32,6 +32,13 @@ const LOADING_BG = 'loading-bg', LOADING_LOGO = 'loading-logo', LOADING_MANGO = 
 export class BootScene extends Phaser.Scene {
   private view?: BootRender;
   private left = false;
+  // LOAD-R10 minimum show time: real loader progress, time on screen, and whether the real load is done.
+  private real = 0;
+  private shownMs = 0;
+  private realDone = false;
+  private minShowMs = 0;
+  private showing = false;
+  private balance?: Balance;
   private preloaded: readonly SkinId[] = [activeSkin()];
   constructor() { super('Boot'); }
   // LOAD-R1 stage 1: only what the loading screen shows (background, logo, the mango rig and its static fallback).
@@ -48,6 +55,15 @@ export class BootScene extends Phaser.Scene {
     BoardRigLayer.preload(this, PICKUP_KINDS); // RIG-BOARD-R10 (mango already loaded by stage 1 is skipped)
   }
   private setProgress = (p: number): void => { this.view?.(bootView(p)); };
+  private onLoadProgress = (p: number): void => { this.real = p; };
+  // LOAD-R10 the bar runs at the slower of the real load and the minimum show time; Boot leaves when both are done.
+  update(_time: number, delta: number): void {
+    if (!this.showing || !this.balance) return;
+    this.shownMs += delta;
+    const shown = shownProgress(this.real, this.shownMs, this.minShowMs);
+    this.setProgress(shown);
+    if (this.realDone && shown >= 1) this.leave(this.balance);
+  }
 
   // LOAD-R2..R7 loading screen v2: owner background, "Mango & Snake" logo image, gold bar led by the mango, "Loading… N%".
   private buildView(cfg: LoadingCfg): void {
@@ -96,12 +112,19 @@ export class BootScene extends Phaser.Scene {
     const save = session.save();
     this.registry.set('save', save);
     setDisplaySettings(save.settings); // P3-0-R5 (LOAD-R6 reduceMotion() is known from here on)
-    if (this.add) this.buildView(balance.ui.loading);
+    this.balance = balance;
+    this.minShowMs = balance.ui.loading.minShowMs;
+    if (this.add) { this.buildView(balance.ui.loading); this.showing = true; }
     const load = this.load as Phaser.Loader.LoaderPlugin | undefined;
     if (typeof load?.start !== 'function') { this.leave(balance); return; }
     this.queueGameAssets();
-    load.on('progress', this.setProgress);
-    load.once('complete', () => { load.off('progress', this.setProgress); this.setProgress(1); this.leave(balance); });
+    load.on('progress', this.onLoadProgress);
+    load.once('complete', () => {
+      load.off('progress', this.onLoadProgress);
+      this.real = 1;
+      this.realDone = true;
+      if (!this.showing) this.leave(balance); // no view (tests / headless): nothing to show, leave as before
+    });
     load.start();
   }
   // LOAD-R8 unchanged exit (fonts, MOT-2-R7 hold, equipped-skin textures, fade to Home / ArtPreview), run once.

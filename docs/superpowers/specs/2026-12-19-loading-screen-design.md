@@ -2,7 +2,7 @@
 
 **Status:** Approved by the owner in chat, 2026-12-19 (Vietnamese conversation; summary in English here).
 **Mockup (source of the look):** `docs/design/mockups/load/loading-screen.html` + `loading-screen.png`, background `loading-bg.png` (owner-supplied; it is the image the owner signed off as final, renamed from `image copy.png`).
-**Requirement IDs:** LOAD-R1..R9 (loading screen), FRAME-R1..R4 (portrait frame on desktop).
+**Requirement IDs:** LOAD-R1..R10 (loading screen), FRAME-R1..R4 (portrait frame on desktop).
 
 ## 1. Intent
 
@@ -47,6 +47,7 @@ A was picked (owner approved the direction; lead call on the how).
 - **LOAD-R6** Fallback: with Reduce Motion on, or a non-WebGL renderer, or if the rig fails to load, the static `items/mango.png` (with its own sparkles) is used at the same place and size, no animation. Lead call (plan): the view is drawn in `create()` right after the existing synchronous save / session block has applied the saved settings (`setDisplaySettings`), so `reduceMotion()` (in-game toggle merged with the OS) is already known and no swap is needed. The save / session order in `create()` does not change.
 - **LOAD-R7** Label under the bar: today's i18n text (`bootView` key, "Loading... N%" and its 10 translations), Nunito 900, white, `0 2px 0 #0A3E44` shadow. No new strings.
 - **LOAD-R8** Leaving Boot is unchanged (font wait, `bootHoldMs`, equipped-skin texture check, fade to Home / ArtPreview). The rig object is destroyed when Boot shuts down; the `rig/mango` cache entry stays for the board.
+- **LOAD-R10** (owner request 2026-12-19, after trying the build: "too fast") The loading screen stays at least `balance.ui.loading.minShowMs` (2500 ms). The bar shows the slower of the real load progress and the elapsed share of that time (`shownProgress`), so it never runs ahead of the real load; Boot leaves only when the real load is complete **and** the bar has reached 100%. `0` turns the minimum off.
 - **LOAD-R9** All loading-screen numbers (proportions, sizes, rig scale, colours not already tokens) live in config / tokens, not as literals in the scene (AGENTS §6).
 
 ## 6. Portrait frame on desktop (FRAME)

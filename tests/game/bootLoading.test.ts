@@ -40,12 +40,14 @@ function makeBoot(opts: { rigCached?: boolean; reducedMotion?: boolean; complete
   return { scene, loader, rigby, rigs, started, h };
 }
 
-const layout = () => loadingLayout(WIDTH, HEIGHT, parseBalance(structuredClone(json)).ui.loading);
+const cfg = parseBalance(structuredClone(json)).ui.loading;
+const layout = () => loadingLayout(WIDTH, HEIGHT, cfg);
 
 it('LOAD-R1 bar and label follow stage 2 progress', () => {
   const { scene, loader, h } = makeBoot();
   scene.create();
   loader.emit('progress', 0.5);
+  scene.update(0, cfg.minShowMs); // LOAD-R10 the minimum show time has passed
   expect(h.objects.some(o => o.text === t('boot.loading', { n: 50 }))).toBe(true);
   const fill = h.find('loading-bar-fill');
   expect(fill.crop?.[2]).toBeGreaterThan(0);
@@ -55,6 +57,7 @@ it('LOAD-R5 mango sits on the fill edge', () => {
   const { scene, loader, rigs } = makeBoot();
   scene.create();
   loader.emit('progress', 0.5);
+  scene.update(0, cfg.minShowMs);
   expect(rigs[0].x).toBeCloseTo(mangoX(layout().bar, 0.5));
 });
 
@@ -75,9 +78,38 @@ it('LOAD-R6 static mango when in-game Reduce Motion is on', () => {
 it('LOAD-R8 leaves once when stage 2 has nothing to load', async () => {
   const { scene, started, h } = makeBoot({ completeTimes: 2 });
   scene.create();
+  scene.update(0, cfg.minShowMs);
+  scene.update(0, 16);
   await flush();
   h.flush();
   expect(started).toEqual(['Home']);
+});
+
+it('LOAD-R10 the bar never runs ahead of the minimum show time', () => {
+  const { scene, loader, h } = makeBoot();
+  scene.create();
+  loader.emit('progress', 1);
+  scene.update(0, cfg.minShowMs / 2);
+  expect(h.objects.some(o => o.text === t('boot.loading', { n: 50 }))).toBe(true);
+});
+
+it('LOAD-R10 leaves only after both the real load and the minimum show time', async () => {
+  const { scene, started, h } = makeBoot({ completeTimes: 1 });
+  scene.create();
+  scene.update(0, cfg.minShowMs / 2);
+  await flush(); h.flush();
+  expect(started).toEqual([]);
+  scene.update(0, cfg.minShowMs / 2);
+  await flush(); h.flush();
+  expect(started).toEqual(['Home']);
+});
+
+it('LOAD-R10 a slow real load holds the bar at the real progress', () => {
+  const { scene, loader, h } = makeBoot();
+  scene.create();
+  loader.emit('progress', 0.3);
+  scene.update(0, cfg.minShowMs * 2);
+  expect(h.objects.some(o => o.text === t('boot.loading', { n: 30 }))).toBe(true);
 });
 
 it('LOAD-R2 a failed stage-1 image draws nothing instead of the missing-texture box', () => {

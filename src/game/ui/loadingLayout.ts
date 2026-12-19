@@ -39,6 +39,12 @@ export function mangoX(bar: LoadingLayout['bar'], fill: number): number {
   return bar.x + f * bar.w;
 }
 
+/** LOAD-R10 progress the player sees: never ahead of the real load nor of the minimum show time (0 = no minimum). */
+export function shownProgress(real: number, elapsedMs: number, minShowMs: number): number {
+  const r = Number.isNaN(real) ? 0 : Math.min(1, Math.max(0, real));
+  return minShowMs > 0 ? Math.min(r, Math.max(0, elapsedMs) / minShowMs) : r;
+}
+
 /** LOAD-R6 the live rig only with WebGL, motion allowed and the rig in cache; otherwise the static mango. */
 export function loadingMangoMode(webgl: boolean, reducedMotion: boolean, rigLoaded: boolean): 'rig' | 'static' {
   return webgl && !reducedMotion && rigLoaded ? 'rig' : 'static';

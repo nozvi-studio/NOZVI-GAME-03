@@ -940,3 +940,4 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Approach A:** restyle `BootScene` with a two-stage load (loading assets first, then everything else with real progress) instead of a DOM overlay before the game import; reuses the Phaser `FIT` portrait frame, the loader progress and the i18n label. Trade-off: a short dark-teal moment while stage 1 loads.
 - **D4-P3-R3 amended:** the first canvas frame and the page band are `TOKENS.surface.marshDeep` (`#083D42`), not the cream D4 background, so intro -> loading -> Home share one frame colour (owner approved).
 - **Desktop:** the studio intro is narrowed to the canvas column (`frameWidth`), the owner's target being Home's look on a 1440x900 window.
+- **Minimum show time (owner, after trying it):** the loading screen was too fast to see, so it stays at least 2.5 s (`ui.loading.minShowMs`, LOAD-R10). The bar never runs ahead of the real load; a slow network still shows real progress.
