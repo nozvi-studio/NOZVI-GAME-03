@@ -44,7 +44,9 @@ try {
     else if (k === 'reload')await send('Page.reload', { ignoreCache: true });
     else if (k === 'wait') await sleep(Number(v));
     else if (k === 'tap') { const [x, y] = nums(); await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await sleep(60); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
-    else if (k === 'fps') console.log(`fps ${v}ms`, JSON.stringify(await evaluate(FPS(Number(v)))));
+    else if (k === 'swipe') { const [x1, y1, x2, y2] = nums(); const t = (type, x, y) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+      await t('touchStart', x1, y1); for (let i = 1; i <= 6; i++) { await t('touchMove', x1 + (x2 - x1) * i / 6, y1 + (y2 - y1) * i / 6); await sleep(16); } await t('touchEnd'); }
+    else if (k === 'fps')console.log(`fps ${v}ms`, JSON.stringify(await evaluate(FPS(Number(v)))));
     else if (k === 'evalfile') console.log(JSON.stringify(await evaluate((await import('node:fs')).readFileSync(v, 'utf8'))));
     else if (k === 'click') console.log(JSON.stringify(await evaluate(`(() => { const el = [...document.querySelectorAll('button,[role=button]')].find((e) => e.textContent.trim().toUpperCase().includes(${JSON.stringify(v.toUpperCase())}) && e.offsetParent); if (!el) return 'no ' + ${JSON.stringify(v)}; el.click(); return 'clicked ' + el.textContent.trim(); })()`)));
     else if (k === 'fonts') { // fonts:SELECTOR - fonts the renderer really used for that element's text
