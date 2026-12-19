@@ -1,0 +1,67 @@
+/* INTRO boot shell around the Nozvi studio intro (the intro's own look lives in studioIntro/). */
+
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  transition: opacity 250ms ease-out;
+}
+
+#intro.intro-exit {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 390x844 design box, scaled to fit the viewport (scale() needs a number, so JS computes it). */
+.intro-stage {
+  position: absolute;
+  width: 390px;
+  height: 844px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(var(--boot-scale, 1)); /* --boot-scale set by src/boot.ts */
+  transform-origin: center center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 44px;
+  overflow: hidden;
+}
+
+.intro-error {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: max(32px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+}
+
+.intro-error[hidden] { display: none; }
+
+/* Icon-only: i18n is not loaded yet at this point. */
+.intro-retry-btn {
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: #ff2a55;
+  font: 600 26px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #intro { transition: none; }
+}

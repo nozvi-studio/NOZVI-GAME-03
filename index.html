@@ -21,6 +21,11 @@
 <body>
 <div id="game"></div>
 <div id="ui-root" aria-live="polite"></div>
-<script type="module" src="/src/game/main.ts"></script>
+<!-- INTRO Nozvi studio intro (src/boot.ts mounts it, then imports the game) -->
+<div id="intro" role="banner" aria-label="Nozvi Studio">
+  <div class="intro-stage"></div>
+  <div class="intro-error" role="alert" hidden><button class="intro-retry-btn" type="button" aria-label="Retry">&#x21bb;</button></div>
+</div>
+<script type="module" src="/src/boot.ts"></script>
 </body>
 </html>

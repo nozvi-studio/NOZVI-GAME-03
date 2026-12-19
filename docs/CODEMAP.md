@@ -5,7 +5,7 @@ Updated: 2026-11-30 · Keep under ~80 lines. One row per module, not per file.
 ## Entry points
 | What | File |
 |---|---|
-| App bootstrap | `index.html` → `src/game/main.ts` (prototype: `prototype/mango-snake-hard.html`) |
+| App bootstrap | `index.html` → `src/boot.ts` (Nozvi studio intro: `src/game/boot/studioIntro/` ported from NOZVI-GAME-01, `bootGate.ts`, `boot.css`; 8 s hold, tap skips, dev `?level=N` / `?skipSplash=1` skip) → dynamic import `src/game/main.ts` (fires `GAME_BOOTED_EVENT` from `boot/bootEvents.ts` in `postBoot` so the intro fades out) (prototype: `prototype/mango-snake-hard.html`) |
 | Main game loop (core) | `src/core/sim.ts` — `stepMs` (1 ms fixed step) |
 | Main game loop (game layer) | `src/game/scenes/GameScene.ts` - `GameScene.update` (frame clock, flow, `session.frame` events and rendering) |
 | Input | `src/game/input/` - keyboard, CSS-pixel swipe and D-pad adapters |
