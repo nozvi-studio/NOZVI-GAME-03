@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
-import { boardRect, D3_RUN, d3HudLayout } from '../../src/game/hud/d3HudLayout';
+import { boardRect, bottomPad, D3_RUN, d3HudLayout, dpadGap } from '../../src/game/hud/d3HudLayout';
 import { createDpad } from '../../src/game/input/dpad';
 import { dpadSector } from '../../src/game/input/dpadSlide';
 import { d3 } from '../../src/game/ui/layout';
@@ -13,10 +13,19 @@ it('DPAD-R1 the D-pad sits centred in the space under the board, never pinned to
   for (const hm of HM) {
     const l = d3HudLayout(hm, true), p = l.dpad!, boardBottom = l.board.y + l.board.h;
     const top = p.up.y, bottom = p.down.y + p.down.h;
-    const above = top - (boardBottom + D3_RUN.boardGap), below = hm - D3_RUN.bottom.pad - bottom;
+    const above = top - (boardBottom + D3_RUN.boardGap), below = hm - bottomPad(hm) - bottom; // SAFE-R3 pad
     expect(above, `${hm}`).toBeGreaterThanOrEqual(0); expect(below, `${hm}`).toBeGreaterThanOrEqual(0);
     expect(Math.abs(above - below), `${hm}`).toBeLessThanOrEqual(1);
   }
+});
+
+it('SAFE-R3 on tall canvases the D-pad keeps a gap under the board frame (keys shrink instead of touching it)', () => {
+  expect(dpadGap(640)).toBe(0); // short screens unchanged
+  for (const hm of [700, 735, 779, 800]) {
+    const l = d3HudLayout(hm, true), above = l.dpad!.up.y - (l.board.y + l.board.h + D3_RUN.boardGap);
+    expect(above, `${hm}`).toBeGreaterThanOrEqual(dpadGap(hm) - 1);
+  }
+  expect(dpadGap(735)).toBeGreaterThanOrEqual(12);
 });
 
 it('DPAD-R2 key size grows with the free space (50..68 board px) and never shrinks the board', () => {
@@ -28,7 +37,7 @@ it('DPAD-R2 key size grows with the free space (50..68 board px) and never shrin
     expect(on.dpad!.left.x).toBeGreaterThanOrEqual(0); expect(on.dpad!.right.x + k).toBeLessThanOrEqual(360);
   }
   expect(d3HudLayout(640, true).dpad!.up.w).toBeGreaterThanOrEqual(50);
-  expect(d3HudLayout(780, true).dpad!.up.w).toBe(D3_RUN.dpad.maxKey);
+  expect(d3HudLayout(900, true).dpad!.up.w).toBe(D3_RUN.dpad.maxKey); // SAFE-R2/R3 the top offset and the frame gap use some of the space below 900
 });
 
 it('DPAD-R3 dpadSector picks the dominant axis and ignores the dead zone', () => {

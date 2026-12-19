@@ -1,4 +1,5 @@
-// D4-P1-R1 syncs #ui-root to the Phaser canvas rect and exposes --stage-* / --board-* CSS vars. Pure: no Phaser.
+// D4-P1-R1 syncs #ui-root to the Phaser canvas rect and exposes --stage-* / --board-* / --safe-* CSS vars. Pure: no Phaser.
+import { safeArea } from '../ui/safeArea';
 export interface StageRect { left: number; top: number; width: number; height: number }
 export interface BoardMetrics { top: number; size: number; height: number }
 export interface StageSyncDeps {
@@ -14,7 +15,10 @@ export function stageVars(rect: StageRect, board: BoardMetrics, baseWidth: numbe
   const scale = baseWidth > 0 ? rect.width / baseWidth : 1;
   const boardTop = board.height > 0 ? (board.top / board.height) * 100 : 0;
   const boardH = board.height > 0 ? (board.size / board.height) * 100 : 100;
+  const safe = safeArea(scale > 0 ? rect.height / scale : rect.height); // SAFE-R1 in design px (screens are laid out 360 wide)
   return {
+    '--safe-top': `${safe.menuTop}px`,
+    '--safe-bottom': `${safe.menuBottom}px`,
     left: `${rect.left}px`,
     top: `${rect.top}px`,
     width: `${rect.width}px`,
@@ -57,6 +61,8 @@ export function startStageSync(d: StageSyncDeps): { sync(): void; schedule(): vo
     s.setProperty('--stage-scale', vars['--stage-scale']!);
     s.setProperty('--board-top', vars['--board-top']!);
     s.setProperty('--board-h', vars['--board-h']!);
+    s.setProperty('--safe-top', vars['--safe-top']!);
+    s.setProperty('--safe-bottom', vars['--safe-bottom']!);
   };
 
   const schedule = (): void => {
