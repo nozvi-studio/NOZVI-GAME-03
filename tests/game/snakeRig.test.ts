@@ -184,7 +184,7 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     expect(skinRigCalls(canvas.loadCalls)).toEqual([]);
   });
 
-  it('SKA-R12 BootScene.preload queues no skin rig, only the board hazard and pickup rigs', () => {
+  it('SKA-R12 / LOAD-R1 Boot stages 1 + 2 queue no skin rig, only the board hazard and pickup rigs', () => {
     const boot = new BootScene();
     const rigbyCalls: { key: string; skeleton: string; atlas: string }[] = [];
     const h = sceneHarness();
@@ -196,18 +196,21 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
         svg: vi.fn(),
         rigby: (key: string, skeleton: string, atlas: string) => { rigbyCalls.push({ key, skeleton, atlas }); },
       },
-      cache: { custom: { rigby2d: { get: () => undefined } } },
+      // stage 1 has finished loading what it queued when stage 2 runs
+      cache: { custom: { rigby2d: { get: (k: string) => rigbyCalls.some(c => c.key === k) || undefined } } },
       textures: { exists: () => false, createCanvas: h.scene.textures.createCanvas },
       cameras: { main: { setBackgroundColor: vi.fn() } },
       game: { renderer: { type: 2 } },
     });
     boot.preload();
+    boot.queueGameAssets();
     expect(rigbyCalls).toEqual([
+      // LOAD-R1 stage 1: the mango rig for the loading screen
+      { key: 'rig/mango', skeleton: 'rigs/mango/mango.json', atlas: 'rigs/mango/mango.atlas' },
       // ANIM-HAZ-RIG-R1 board hazard rigs
       { key: 'rig/rock', skeleton: 'rigs/rock/rock.json', atlas: 'rigs/rock/rock.atlas' },
       { key: 'rig/fence', skeleton: 'rigs/fence/fence.json', atlas: 'rigs/fence/fence.atlas' },
       // RIG-BOARD-R10 pickup rigs
-      { key: 'rig/mango', skeleton: 'rigs/mango/mango.json', atlas: 'rigs/mango/mango.atlas' },
       { key: 'rig/golden', skeleton: 'rigs/golden/golden.json', atlas: 'rigs/golden/golden.atlas' },
       { key: 'rig/orb', skeleton: 'rigs/orb/orb.json', atlas: 'rigs/orb/orb.atlas' },
     ]);

@@ -1,66 +1,82 @@
 import Phaser from 'phaser';
 import json from '../../../config/balance.json';
 import terrainJson from '../../../config/terrain.json';
-import { parseBalance, withTerrain } from '../../core';
+import { parseBalance, withTerrain, type Balance } from '../../core';
 import { createSession } from '../../session';
 import { SKIN_IDS, activeSkin, setActiveSkin, type SkinId } from '../art/skins';
 import { ensureSkinTextures, preloadSkins } from '../art/capyTextures';
 import { SnakeRig } from '../art/snakeRig';
 import { RIG_LOADER_KEY, skinRigLoaderOf } from '../art/skinRigLoader';
 import { HazardRigLayer } from '../art/hazardRig';
-import { BoardRigLayer, PICKUP_KINDS } from '../art/boardRig';
+import { BOARD_RIG_REGISTRY, BoardRigLayer, PICKUP_KINDS } from '../art/boardRig';
 import { preloadHudIcons } from '../hud/hudIcons';
 import { bootView } from '../flow/bootView';
 import { isArtPreview } from '../flow/debugFlag';
 import { HEIGHT, WIDTH } from '../layout';
+import { setBandColor } from '../viewport';
 import { bootHoldMs, goTo } from '../motion';
 import { localStore } from '../platform/localStore';
-import { setDisplaySettings } from '../render/palette';
+import { reduceMotion, setDisplaySettings } from '../render/palette';
 import { t } from '../text';
-import { UI_FONT_SPECS, drawThenSwap, waitForFonts } from '../ui/fonts';
-import { d3, d3Height, d3m, ui } from '../ui/layout';
-import { bootRects } from '../ui/menuLayout';
-import { D3_BOOT } from '../ui/menuMetrics';
-import { d3Logo } from '../ui/menuWidgets';
-import { progressBar } from '../ui/widgets';
+import { UI_FONT_SPECS, waitForFonts } from '../ui/fonts';
+import { loadingBar } from '../ui/loadingBar';
+import { coverScale, loadingLayout, loadingMangoMode, mangoX, type LoadingCfg } from '../ui/loadingLayout';
 import { FONT_UI, TOKENS } from '../uiTokens';
 
 type BootRender = (v: ReturnType<typeof bootView>) => void;
+type RigbyFactory = { rigby(x: number, y: number, key: string, anim: string, loop: boolean): { x: number; setX(x: number): unknown; setScale(s: number): { x: number; setX(x: number): unknown } } };
+
+/** LOAD-R1 texture keys of the stage-1 loading-screen assets. */
+const LOADING_BG = 'loading-bg', LOADING_LOGO = 'loading-logo', LOADING_MANGO = 'loading-mango';
 
 export class BootScene extends Phaser.Scene {
   private view?: BootRender;
+  private left = false;
   private preloaded: readonly SkinId[] = [activeSkin()];
   constructor() { super('Boot'); }
-  // ART-001 capy textures are ready before any scene draws.
+  // LOAD-R1 stage 1: only what the loading screen shows (background, logo, the mango rig and its static fallback).
   preload(): void {
+    this.load.image(LOADING_BG, 'loading/bg.webp');
+    this.load.image(LOADING_LOGO, 'loading/logo.png');
+    this.load.image(LOADING_MANGO, 'items/mango.png');
+    BoardRigLayer.preload(this, ['mango']); // LOAD-R5 the in-game mango rig leads the bar
+  }
+  // LOAD-R1 stage 2: everything Boot loaded before v2. ART-001 capy textures are ready before any scene draws.
+  queueGameAssets(): void {
     this.preloaded = isArtPreview(typeof location === 'undefined' ? '' : location.search) ? SKIN_IDS : [activeSkin()];
     preloadSkins(this.load, this.preloaded); preloadHudIcons(this.load); SnakeRig.preloadProps(this); HazardRigLayer.preload(this); // SKA-R12 boot loads no skin rig; the equipped one loads in MetaBgScene / GameScene preload
-    BoardRigLayer.preload(this, PICKUP_KINDS); // RIG-BOARD-R10
-    this.buildView(); // P3b3-R12 logo, hero and progress bar are drawn while assets load
-    this.load.on('progress', this.setProgress);
+    BoardRigLayer.preload(this, PICKUP_KINDS); // RIG-BOARD-R10 (mango already loaded by stage 1 is skipped)
   }
   private setProgress = (p: number): void => { this.view?.(bootView(p)); };
 
-  // D4-P3-R3 Boot: calm #FAF9F5 background, logo, mango progress bar and "Loading… N%".
-  private buildView(): void {
-    this.cameras?.main?.setBackgroundColor?.(TOKENS.d4.bg);
-    const R = bootRects(d3Height()), cx = WIDTH / 2;
-    const bar = progressBar(this, d3(R.bar.x), d3(R.bar.y), d3m(R.bar.w), d3m(R.bar.h), TOKENS.d3.tone.mango.face[0]);
-    const text = this.add.text(cx, d3(R.text.y + R.text.h / 2), '', { fontFamily: FONT_UI, fontStyle: '800', fontSize: `${d3(D3_BOOT.textFont)}px`, color: TOKENS.d3.white }).setOrigin(0.5);
-    text.setShadow(0, ui(2), TOKENS.d3.inkDeep, 0, false, true);
-    this.view = v => { bar.set(v.fill, 1); text.setText(t(v.textKey, { n: v.n })); };
+  // LOAD-R2..R7 loading screen v2: owner background, "Mango & Snake" logo image, gold bar led by the mango, "Loading… N%".
+  private buildView(cfg: LoadingCfg): void {
+    const band = TOKENS.surface.marshDeep;
+    this.cameras?.main?.setBackgroundColor?.(band);
+    setBandColor(band);
+    const L = loadingLayout(WIDTH, HEIGHT, cfg);
+    const bg = this.add.image(WIDTH / 2, HEIGHT / 2, LOADING_BG);
+    bg.setScale(coverScale(bg.width || 1, bg.height || 1, WIDTH, HEIGHT));
+    const logo = this.add.image(L.logo.cx, L.logo.top, LOADING_LOGO).setOrigin(0.5, 0);
+    logo.setScale(L.logo.w / (logo.width || L.logo.w));
+    const bar = loadingBar(this, L.bar);
+    const y = L.bar.y + L.bar.h / 2 - L.mango.lift;
+    const mode = loadingMangoMode(BoardRigLayer.isWebGL(this), reduceMotion(), BoardRigLayer.loadedKinds(this, ['mango']).has('mango'));
+    let mango: { x: number; setX(x: number): unknown };
+    if (mode === 'rig') {
+      mango = (this.add as unknown as RigbyFactory).rigby(L.bar.x, y, BOARD_RIG_REGISTRY.mango.key, 'idle', true).setScale(L.mango.rigScale);
+    } else {
+      const img = this.add.image(L.bar.x, y, LOADING_MANGO);
+      img.setDisplaySize(L.mango.size, L.mango.size * (img.height || 1) / (img.width || 1));
+      mango = img;
+    }
+    const text = this.add.text(WIDTH / 2, L.label.cy, '', { fontFamily: FONT_UI, fontStyle: '900', fontSize: `${L.label.font}px`, color: TOKENS.loading.label }).setOrigin(0.5);
+    text.setShadow(0, L.label.font / 10, TOKENS.loading.labelShadow, 0, false, true);
+    this.view = v => { bar.set(v.fill); mango.setX(mangoX(L.bar, v.fill)); text.setText(t(v.textKey, { n: v.n })); };
     this.setProgress(0);
-    const drawLogo = () => {
-      const l = d3Logo(this, cx, d3(R.logo.y), R.logo.scale);
-      return { destroy: () => { l.mango.destroy(); l.snake.destroy(); } };
-    };
-    const ready = waitForFonts(typeof document === 'undefined' ? undefined : document.fonts, UI_FONT_SPECS, json.ui.fontLoadTimeoutMs);
-    drawThenSwap(drawLogo, ready, () => this.sys?.isActive() ?? false); // UIFIX-R8
   }
-  // GDD-13 validate config, then create the run session (P1-D1) and open Home.
+  // GDD-13 validate config, then create the run session (P1-D1); LOAD-R1 draw the loading screen and run stage 2; then open Home.
   create(): void {
-    this.load?.off?.('progress', this.setProgress);
-    this.setProgress(1);
     const balance = withTerrain(parseBalance(structuredClone(json)), structuredClone(terrainJson));
     this.registry.set('balance', balance);
     const store = localStore();
@@ -74,7 +90,19 @@ export class BootScene extends Phaser.Scene {
     this.scene.launch(RIG_LOADER_KEY); // SKA-R12b the persistent scene that runs every runtime rig download
     const save = session.save();
     this.registry.set('save', save);
-    setDisplaySettings(save.settings); // P3-0-R5
+    setDisplaySettings(save.settings); // P3-0-R5 (LOAD-R6 reduceMotion() is known from here on)
+    if (this.add) this.buildView(balance.ui.loading);
+    const load = this.load as Phaser.Loader.LoaderPlugin | undefined;
+    if (typeof load?.start !== 'function') { this.leave(balance); return; }
+    this.queueGameAssets();
+    load.on('progress', this.setProgress);
+    load.once('complete', () => { load.off('progress', this.setProgress); this.setProgress(1); this.leave(balance); });
+    load.start();
+  }
+  // LOAD-R8 unchanged exit (fonts, MOT-2-R7 hold, equipped-skin textures, fade to Home / ArtPreview), run once.
+  private leave(balance: Balance): void {
+    if (this.left) return;
+    this.left = true;
     const search = typeof location === 'undefined' ? '' : location.search;
     const next = isArtPreview(search) ? 'ArtPreview' : 'Home';
     const fontSet = typeof document === 'undefined' ? undefined : document.fonts;
