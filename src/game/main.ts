@@ -34,6 +34,7 @@ import { load, save, recordError } from '../meta';
 import { localStore } from './platform/localStore';
 import { activeLocale, setLocale } from './i18n';
 import { detectLocale, resolveLocale } from './i18n/detect';
+import { GAME_BOOTED_EVENT } from './boot/bootEvents';
 
 const localeBalance = parseBalance(json);
 const localeSaveRules = { skillIds: localeBalance.loadout.order, maxLevel: localeBalance.level.maxLevel,
@@ -80,6 +81,8 @@ new Phaser.Game({
   // MEC-003-R21 ?debug=1 only: QA handle for headless drivers (tools/qa/shot.mjs `eval:`), e.g. __game.registry.get('session').debugSkipTo(8).
   callbacks: {
     postBoot: game => {
+      // INTRO let the studio intro (src/boot.ts) fade out over the booted canvas.
+      window.dispatchEvent(new Event(GAME_BOOTED_EVENT));
       // I18N-R6 Apply deferred run-overlay choices before Home/Results create, including quick retry.
       for (const key of ['Home', 'Results']) {
         game.scene.getScene(key).events.on(Phaser.Scenes.Events.START, applySavedLocale);
