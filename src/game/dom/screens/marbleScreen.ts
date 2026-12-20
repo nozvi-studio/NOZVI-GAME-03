@@ -237,7 +237,8 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   root.appendChild(screen);
   // NAV-R5 no mascot on the Shop dock tab: a zero rect tells MetaBgScene not to draw the live rig (visibility:hidden alone keeps the slot's rect).
   const NO_RECT: StageRect = { left: 0, top: 0, width: 0, height: 0 };
-  const slotRect = (): StageRect => (screen.closest('.d4-nav-screen') ? NO_RECT : slot.getBoundingClientRect());
+  // MM-R63 / MM-R65 the zero rect applies only while no reveal is open: during a reveal the mascot is laid out and drawn as before the dock.
+  const slotRect = (): StageRect => (screen.closest('.d4-nav-screen') && !screen.classList.contains('is-revealing') ? NO_RECT : slot.getBoundingClientRect());
   // MM-R5 the live Rigby2D rig is drawn on the canvas under the DOM, so its slot sits in the band below
   // the cabinet (never under it); the portrait is the fallback when the rig is not live.
   bridge.metaHero?.setSlot({ skin, readRect: slotRect });

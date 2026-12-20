@@ -365,6 +365,8 @@ export const ja: Record<string, string> = {
   "nav.shopLocked": "1回プレイして解放",
   "nav.shopAria": "ショップ、ビー玉{n}個",
   "nav.shopAria.one": "ショップ、ビー玉1個",
+  "nav.marblesAria": "ビー玉{n}個",
+  "nav.marblesAria.one": "ビー玉1個",
   "nav.skillNote": "プレイを押すと、このスキルを持って出発します",
   "results.marbles": "ビー玉 +{n}",
   "results.marbles.one": "ビー玉 +1",

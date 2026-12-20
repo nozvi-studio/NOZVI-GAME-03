@@ -163,6 +163,7 @@
 #ui-root.d4-nav-on .d4-chars-coins-wrap > [data-qa="chars-coins"] { visibility: hidden; }
 /* NAV-R5 no mascot corner on the Shop tab (visibility keeps the rig slot rect valid). */
 #ui-root.d4-nav-screen .mm-mascot { visibility: hidden; }
+#ui-root.d4-nav-screen .mm-screen.is-revealing .mm-mascot { visibility: visible; } /* MM-R63 / MM-R65 the reveal shows the mascot again; layout is unchanged */
 .d4-nav-spacer { display: block; width: 44px; height: 44px; }
 .d4-loadout.is-tab .d4-nav-note {
   flex: 0 0 auto; margin: 0; padding: 4px 0 0; text-align: center;

@@ -365,6 +365,8 @@ export const ko: Record<string, string> = {
   "nav.shopLocked": "1판 플레이하면 열려요",
   "nav.shopAria": "상점, 구슬 {n}개",
   "nav.shopAria.one": "상점, 구슬 1개",
+  "nav.marblesAria": "구슬 {n}개",
+  "nav.marblesAria.one": "구슬 1개",
   "nav.skillNote": "플레이를 누르면 이 스킬을 가지고 시작해요",
   "results.marbles": "구슬 +{n}",
   "results.marbles.one": "구슬 +1",

@@ -365,6 +365,8 @@ export const vi: Record<string, string> = {
   "nav.shopLocked": "Chơi 1 ván để mở khóa",
   "nav.shopAria": "Cửa hàng, {n} viên bi",
   "nav.shopAria.one": "Cửa hàng, 1 viên bi",
+  "nav.marblesAria": "{n} viên bi",
+  "nav.marblesAria.one": "1 viên bi",
   "nav.skillNote": "Các kỹ năng này sẽ đi cùng bạn khi bạn bấm CHƠI",
   "results.marbles": "+{n} viên bi",
   "results.marbles.one": "+1 viên bi",

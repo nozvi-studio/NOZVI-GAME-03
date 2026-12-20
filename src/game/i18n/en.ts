@@ -221,6 +221,8 @@ export const en: Record<string, string> = {
   "nav.shopLocked": "Play 1 run to unlock",
   "nav.shopAria": "Shop, {n} marbles",
   "nav.shopAria.one": "Shop, 1 marble",
+  "nav.marblesAria": "{n} marbles",
+  "nav.marblesAria.one": "1 marble",
   "nav.skillNote": "These skills go with you when you tap PLAY",
   "results.marbles": "+{n} marbles",
   "results.marbles.one": "+1 marble",

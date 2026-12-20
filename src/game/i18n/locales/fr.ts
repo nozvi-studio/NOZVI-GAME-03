@@ -365,6 +365,8 @@ export const fr: Record<string, string> = {
   "nav.shopLocked": "Joue 1 partie pour débloquer",
   "nav.shopAria": "Boutique, {n} billes",
   "nav.shopAria.one": "Boutique, 1 bille",
+  "nav.marblesAria": "{n} billes",
+  "nav.marblesAria.one": "1 bille",
   "nav.skillNote": "Ces pouvoirs t'accompagnent quand tu lances une partie",
   "results.marbles": "+{n} billes",
   "results.marbles.one": "+1 bille",

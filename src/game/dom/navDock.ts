@@ -116,7 +116,8 @@ export function createNavDock(root: HTMLElement): NavDock {
         play.classList.toggle('is-home', s.centre === 'home');
       }
       play.setAttribute('aria-label', s.centre === 'play' ? t('home.playBig') : t('nav.home'));
-      pills.setAttribute('aria-label', `${t('marble.odds.coins', { n: s.coins })}, ${marbleAria}`); // coins stay announced on Skin, where the screen chip is hidden
+      const pillMarbles = s.marbles === 1 ? t('nav.marblesAria.one') : t('nav.marblesAria', { n: s.marbles });
+      pills.setAttribute('aria-label', `${t('marble.odds.coins', { n: s.coins })}, ${pillMarbles}`); // coins stay announced on Skin, where the screen chip is hidden
       setText(coinsNum, String(s.coins));
       setText(marblesNum, String(s.marbles));
     },

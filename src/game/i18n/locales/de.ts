@@ -365,6 +365,8 @@ export const de: Record<string, string> = {
   "nav.shopLocked": "Spiele 1 Runde zum Freischalten",
   "nav.shopAria": "Shop, {n} Murmeln",
   "nav.shopAria.one": "Shop, 1 Murmel",
+  "nav.marblesAria": "{n} Murmeln",
+  "nav.marblesAria.one": "1 Murmel",
   "nav.skillNote": "Diese Skills nimmst du mit, wenn du losspielst",
   "results.marbles": "+{n} Murmeln",
   "results.marbles.one": "+1 Murmel",
