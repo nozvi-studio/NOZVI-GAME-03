@@ -585,13 +585,13 @@ body.d4-mystic-band {
 }
 
 .d4-chars.d4-mystic .d4-chars-halo {
-  width: 214px;
-  height: 214px;
+  width: calc(var(--chars-hero-w) + 32px);
+  height: calc(var(--chars-hero-w) + 32px);
   background: radial-gradient(circle, rgba(215, 255, 240, 0.36) 0%, rgba(120, 240, 220, 0.12) 48%, rgba(120, 240, 220, 0) 72%);
 }
 
 .d4-chars.d4-mystic .d4-chars-hero-wrap {
-  width: 182px;
+  width: var(--chars-hero-w);
   margin-top: 0;
 }
 

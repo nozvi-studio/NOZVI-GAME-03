@@ -642,7 +642,8 @@
 }
 
 /* META3-R7..R12 Skins tab: stage, action under the preview, a scrolling 4-column tray. */
-.d4-chars { --chars-hero-max: 220px; }
+.d4-chars { --chars-hero-max: 220px; --chars-hero-w: min(var(--chars-hero-max), calc(100cqh - 28px)); }
+.d4-chars .d4-chars-stage { container-type: size; } /* META3-R12 the hero is sized from the stage height: extra height grows the hero, never a gap */
 .d4-chars .d4-chars-stage { flex: 100 1 auto; }
 .d4-chars .d4-chars-hero-wrap::after { /* pedestal under the hero (stays visible for a locked silhouette), tinted by the skin halo */
   content: ''; position: absolute; left: 50%; bottom: -10px; width: 78%; height: 18px; transform: translateX(-50%);
@@ -650,7 +651,7 @@
   pointer-events: none; z-index: -1; visibility: visible;
 }
 .d4-chars-silhouette {
-  position: absolute; left: 50%; top: 50%; width: 182px; max-height: 100%; object-fit: contain; transform: translate(-50%, -50%);
+  position: absolute; left: 50%; top: 50%; width: var(--chars-hero-w); max-height: 100%; object-fit: contain; transform: translate(-50%, -50%);
   filter: brightness(0) opacity(0.85) drop-shadow(0 0 14px rgba(120, 236, 228, 0.3)); z-index: 1; pointer-events: none; user-select: none;
 }
 .d4-chars-silhouette[hidden] { display: none; }
