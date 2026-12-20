@@ -5,18 +5,30 @@ const css = readFileSync('src/game/dom/styles/nav.css', 'utf8');
 const html = readFileSync('index.html', 'utf8');
 
 describe('NAV-R1 dock CSS contract', () => {
-  it('NAV-R1 bottom padding is max(22px, OS inset), not the SAFE-R1 comfort margin', () => {
+  it('NAV-R1 the dock respects the OS inset (viewport-fit=cover)', () => {
     expect(html).toContain('viewport-fit=cover');
-    expect(css).toMatch(/--nav-pad-bottom:\s*max\(22px, var\(--os-inset-bottom\)\)/);
     expect(css).toMatch(/--os-inset-bottom:\s*calc\(env\(safe-area-inset-bottom, 0px\) \/ var\(--stage-scale, 1\)\)/);
-    expect(css).not.toMatch(/--nav-pad-bottom:[^;]*--safe-bottom/);
+    expect(css).toMatch(/\.d4-nav \{[^}]*bottom: calc\(var\(--nav-m\) \+ var\(--os-inset-bottom\)\)/);
   });
-  it('NAV-R1 screens clear the coin ring by the clearance token', () => {
+  it('META3-R1 dock sizes are custom properties and the reserve is bar + margins', () => {
+    expect(css).toMatch(/--nav-h: 68px/);
+    expect(css).toMatch(/--nav-r: 24px/);
+    expect(css).toMatch(/--nav-m: 10px/);
+    expect(css).toMatch(/--nav-ico: 34px/);
+    expect(css).toMatch(/--nav-dock-h: calc\(var\(--nav-h\) \+ 2 \* var\(--nav-m\)\)/);
+    expect(css).toMatch(/\.d4-nav \{[^}]*grid-template-columns: repeat\(5, 1fr\)/);
+    expect(css).not.toContain('.d4-nav-play');
+  });
+  it('META3-R3 the capsule slides by --nav-i, turns green on Home and hides with data-cap=0', () => {
+    expect(css).toMatch(/\.d4-nav-cap \{[^}]*--nav-i/);
+    expect(css).toMatch(/\.d4-nav\[data-home="1"\] \.d4-nav-cap/);
+    expect(css).toMatch(/\.d4-nav\[data-cap="0"\] \.d4-nav-cap \{ display: none/);
+  });
+  it('NAV-R1 screens clear the dock by the clearance token', () => {
     expect(css).toMatch(/--nav-clear-gap:\s*14px/);
     expect(css).toMatch(/\.d4-screen \{ padding-bottom: calc\(var\(--nav-dock-h\) \+ var\(--nav-coin-rise\) \+ var\(--nav-clear-gap\) \+ var\(--nav-shadow-allow\)\)/);
   });
-  it('NAV-R6 the lock glyph is a chip in the badge slot and the icon size rule never hits it', () => {
-    expect(css).toMatch(/\.d4-nav-ico > svg \{ width: 34px/);
+  it('NAV-R6 the lock glyph is a chip in the badge slot', () => {
     expect(css).toMatch(/\.d4-nav-lock \{ position: absolute; top: -6px; right: -10px/);
   });
   it('NAV-R7 the dock reserve includes the shadow allowance', () => {

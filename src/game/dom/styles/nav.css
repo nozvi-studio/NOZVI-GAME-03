@@ -1,16 +1,16 @@
 /* NAV-R1..R3 / NAV-R14 / NAV-R16 bottom dock + shared pill row. Sizes are tokens; the layer scales like every screen (360 px logical width). */
 #ui-root {
-  --nav-pad-top: 10px;
-  --nav-pad-x: 8px;
-  --os-inset-bottom: calc(env(safe-area-inset-bottom, 0px) / var(--stage-scale, 1)); /* NAV-R1 the OS gesture / system-bar inset in design px (index.html has viewport-fit=cover) */
-  --nav-pad-bottom: max(22px, var(--os-inset-bottom)); /* NAV-R1: 22 px gesture clearance, never under the system bar; NOT the SAFE-R1 comfort margin, which only belongs to the screens */
-  --nav-content-h: 64px;
-  --nav-dock-h: calc(var(--nav-pad-top) + var(--nav-content-h) + var(--nav-pad-bottom));
-  --nav-centre-col: 104px;
-  --nav-centre-size: 92px;
-  --nav-coin-rise: 30px; /* NAV-R1 the centre coin's outer ring (coin 92 + 4 border, 6 white + 3 ink ring) rises this far above the bar's top edge */
-  --nav-shadow-allow: 6px; /* NAV-R7 room for the lowest content shadow (CTA lip 6 px, Settings card 7 px): the visible bottom, shadow included, stays >= 12 px above the ring */
-  --nav-clear-gap: 14px; /* NAV-R1 content keeps this gap above the coin's outer ring on every dock screen */
+  --nav-h: 68px; /* META3-R1 dock bar height */
+  --nav-r: 24px;
+  --nav-m: 10px; /* dock side / bottom margin */
+  --nav-ico: 34px;
+  --nav-cap-w: 64px;
+  --nav-cap-h: 58px;
+  --os-inset-bottom: calc(env(safe-area-inset-bottom, 0px) / var(--stage-scale, 1)); /* the OS gesture / system-bar inset in design px (index.html has viewport-fit=cover) */
+  --nav-dock-h: calc(var(--nav-h) + 2 * var(--nav-m)); /* META3-R1 layout reserve for screens: bar + margins */
+  --nav-coin-rise: 0px; /* META3-R1 no raised centre coin any more */
+  --nav-shadow-allow: 6px; /* NAV-R7 room for the lowest content shadow (CTA lip 6 px, Settings card 7 px) */
+  --nav-clear-gap: 14px; /* NAV-R1 content keeps this gap above the dock on every dock screen */
   --nav-chars-top-h: 36px; /* Skin title row (56 px by default): shorter so EQUIPPED / BUY keeps the clearance gap at 360x640 */
   --nav-footer-pad-top: 0px; /* Skin footer top padding (8 px by default): trimmed so EQUIPPED / BUY keeps the clearance gap at 360x640 */
   --nav-identity-pad-b: 0px; /* Skin name / rarity row bottom padding (8 px by default): trimmed so a BUY lip still keeps 12 px above the ring at 360x640 */
@@ -21,26 +21,11 @@
   --nav-pill-h: 34px;
   --nav-pill-bottom: calc(var(--nav-pill-top) + var(--nav-pill-h)); /* bottom edge of the pill row */
   --nav-home-lift: 20px; /* Home hero rises by this much to balance the space above the coin */
-  --nav-lbl-size: 12px;
   --nav-tile-h: 74px; /* Skin shelf tiles (84 px in the Mystic skin): 10 px shorter per row so EQUIPPED / BUY clears the coin at 360x640 */
   --nav-pill-clear: 56px; /* header offset under the pill row */
   --nav-ink: #0A3E44;
-  --nav-icon-ink: #093E43;
-  --nav-text: #0D3B42;
-  --nav-surface-top: #FFFFFF;
-  --nav-surface-bottom: #E6F7F5;
-  --nav-on-top: #FFF5CC;
-  --nav-on-bottom: #FFE9A0;
-  --nav-on-ring: #F59F00;
-  --nav-on-text: #8A4B00;
-  --nav-chip-top: #18E8FF;
-  --nav-chip-bottom: #0B9AD0;
   --nav-badge: #14B8E8;
   --nav-dot: #FF4D5E;
-  --nav-green-top: #8AF21E;
-  --nav-green: #5AC800;
-  --nav-green-ink: #164400;
-  --nav-green-shadow: #398A00;
   --nav-pill-bg: rgba(7, 44, 49, .78);
   --nav-pill-ring: rgba(92, 234, 226, .35);
 }
@@ -58,51 +43,45 @@
 }
 .d4-nav-layer[hidden] { display: none; }
 
+/* META3-R1..R4 five equal icon tabs on one raised bar; a capsule slides under the active slot. */
 .d4-nav {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--nav-dock-h);
-  padding: var(--nav-pad-top) var(--nav-pad-x) var(--nav-pad-bottom);
-  background: linear-gradient(var(--nav-surface-top), var(--nav-surface-bottom));
-  border-top: 3px solid var(--nav-ink);
-  border-radius: 24px 24px 0 0;
-  box-shadow: 0 -6px 0 rgba(7, 44, 49, .25);
-  display: grid;
-  grid-template-columns: 1fr 1fr var(--nav-centre-col) 1fr 1fr;
-  align-items: end;
-  pointer-events: auto;
-  font-family: var(--font-display);
+  position: absolute; left: var(--nav-m); right: var(--nav-m); bottom: calc(var(--nav-m) + var(--os-inset-bottom));
+  height: var(--nav-h); display: grid; grid-template-columns: repeat(5, 1fr); box-sizing: border-box;
+  border-radius: var(--nav-r); pointer-events: auto; font-family: var(--font-display);
+  background: linear-gradient(180deg, #14606A 0%, #0C4A52 55%, #083238 100%);
+  border: 1.5px solid rgba(120, 236, 228, .28);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .22), inset 0 -3px 0 rgba(0, 0, 0, .25), 0 8px 18px rgba(2, 22, 26, .55), 0 2px 0 #052227;
 }
+.d4-nav-cap {
+  position: absolute; top: calc((var(--nav-h) - var(--nav-cap-h)) / 2 - 1.5px); width: var(--nav-cap-w); height: var(--nav-cap-h); box-sizing: border-box;
+  left: calc((100% / 5) * var(--nav-i, 2) + (100% / 5 - var(--nav-cap-w)) / 2);
+  border-radius: 18px; background: linear-gradient(#FFE27A, #FFC21A); border: 2px solid #B07A00;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), 0 3px 0 #8A5E00;
+  transition: left .2s ease-out, background .2s; pointer-events: none;
+}
+.d4-nav[data-home="1"] .d4-nav-cap {
+  background: linear-gradient(#8AF21E, #58C800); border-color: #2F6E00;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), 0 3px 0 #2F6E00, 0 0 14px rgba(138, 242, 30, .5);
+}
+.d4-nav[data-cap="0"] .d4-nav-cap { display: none; }
 
 .d4-nav-tab {
-  position: relative;
-  appearance: none;
-  border: 0;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 4px 0 2px;
-  border-radius: 16px;
-  color: var(--nav-text);
+  position: relative; appearance: none; border: 0; background: none; font: inherit; cursor: pointer; padding: 0; color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent;
 }
-.d4-nav-tab:active { transform: translateY(2px); }
-.reduced-motion .d4-nav-tab:active { transform: none; }
-.d4-nav-tab.is-on { background: linear-gradient(var(--nav-on-top), var(--nav-on-bottom)); box-shadow: inset 0 0 0 2.5px var(--nav-on-ring); }
-.d4-nav-tab.is-on .d4-nav-lbl { color: var(--nav-on-text); }
-.d4-nav-tab.is-locked .d4-nav-ico > svg,
-.d4-nav-tab.is-locked .d4-nav-lbl { filter: grayscale(1); opacity: .55; }
+.d4-nav-tab + .d4-nav-tab::before { content: ''; position: absolute; left: 0; top: 30%; height: 40%; width: 1px; background: rgba(255, 255, 255, .08); }
+.d4-nav-tab:active .d4-nav-img { transform: translateY(1px) scale(.96); }
+.d4-nav-tab.is-on:active .d4-nav-img { transform: translateY(-5px) scale(1.06); }
 
-.d4-nav-ico { position: relative; width: 40px; height: 40px; display: grid; place-items: center; }
-.d4-nav-ico > svg { width: 34px; height: 34px; }
-.d4-nav-chip { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(var(--nav-chip-top), var(--nav-chip-bottom)); border: 2.5px solid var(--nav-ink); }
-.d4-nav-chip svg { width: 24px; height: 24px; }
-.d4-nav-lbl { font-size: var(--nav-lbl-size); letter-spacing: .1px; line-height: 1.1; white-space: nowrap; color: var(--nav-text); } /* NAV-R1 labels stay whole: one size step below 13 px fits "Cua hang" / "Optionen" in the 60 px cell */
+.d4-nav-ico { position: relative; width: var(--nav-ico); height: var(--nav-ico); display: grid; place-items: center; }
+.d4-nav-img { width: var(--nav-ico); height: var(--nav-ico); display: block; object-fit: contain; pointer-events: none; user-select: none; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .35)); transition: transform .16s; }
+.d4-nav-tab.is-on .d4-nav-img { transform: translateY(-6px) scale(1.1); }
+.d4-nav-tab.is-locked .d4-nav-img { filter: grayscale(1) brightness(.8); }
+.d4-nav-lbl { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font: 900 11px/1 var(--font-ui); white-space: nowrap; color: #5A3A00; opacity: 0; transform: translateY(4px); transition: opacity .16s, transform .16s; pointer-events: none; }
+.d4-nav-tab.is-on .d4-nav-lbl { opacity: 1; transform: none; }
+.d4-nav-tab.is-home-slot.is-on .d4-nav-lbl { color: #fff; -webkit-text-stroke: 2px #1E5200; paint-order: stroke; }
+.reduced-motion .d4-nav-cap, .reduced-motion .d4-nav-img, .reduced-motion .d4-nav-lbl { transition: none; }
+@media (prefers-reduced-motion: reduce) { .d4-nav-cap, .d4-nav-img, .d4-nav-lbl { transition: none; } }
 
 .d4-nav-badge {
   position: absolute; top: -6px; right: -10px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px;
@@ -114,18 +93,6 @@
 .d4-nav-lock { position: absolute; top: -6px; right: -10px; width: 22px; height: 22px; box-sizing: border-box; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 2.5px solid var(--nav-ink); color: var(--nav-ink); } /* NAV-R6 lock chip: the badge's slot (the badge is hidden while locked) */
 .d4-nav-lock svg { width: 12px; height: 12px; }
 
-.d4-nav-center { position: relative; height: 100%; }
-.d4-nav-play {
-  position: absolute; left: 50%; bottom: 4px; width: var(--nav-centre-size); height: var(--nav-centre-size);
-  margin-left: calc(var(--nav-centre-size) / -2); padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-  background: radial-gradient(circle at 50% 30%, var(--nav-green-top), var(--nav-green) 62%); border: 4px solid var(--nav-green-ink);
-  box-shadow: 0 6px 0 var(--nav-green-shadow), 0 0 0 6px #fff, 0 0 0 9px var(--nav-ink);
-}
-.d4-nav-play:active { transform: translateY(2px); }
-.reduced-motion .d4-nav-play:active { transform: none; }
-.d4-nav-play svg { width: 44px; height: 44px; margin-left: 5px; }
-.d4-nav-play.is-home svg { margin-left: 0; width: 42px; height: 42px; }
-
 .d4-nav-pills { position: absolute; top: var(--nav-pill-top); left: 14px; display: flex; gap: 8px; pointer-events: none; }
 .d4-nav-pill {
   display: inline-flex; align-items: center; gap: 6px; height: var(--nav-pill-h); padding: 0 12px 0 4px; border-radius: calc(var(--nav-pill-h) / 2);
@@ -136,7 +103,7 @@
 .d4-nav-pill-ico.is-mrb { background: url(/marble/marble.png) center / 120% no-repeat; }
 
 .d4-nav-toast {
-  position: absolute; left: 24px; right: 24px; bottom: calc(var(--nav-dock-h) + var(--nav-coin-rise) + var(--nav-clear-gap)); text-align: center;
+  position: absolute; left: 24px; right: 24px; bottom: calc(var(--nav-dock-h) + var(--nav-clear-gap)); text-align: center;
   padding: 8px 14px; border-radius: 16px; background: var(--nav-pill-bg); border: 2px solid var(--nav-pill-ring);
   font: 900 14px var(--font-ui); color: #fff; pointer-events: none;
 }

@@ -358,7 +358,7 @@ export const pt: Record<string, string> = {
   "home.marbleAria": "Máquina de bolinhas, {n} bolinhas",
   "home.marbleAria.one": "Máquina de bolinhas, 1 bolinha",
   "nav.shop": "Loja",
-  "nav.skin": "Skin",
+  "nav.skin": "Skins",
   "nav.skill": "Poderes",
   "nav.settings": "Ajustes",
   "nav.home": "Início",

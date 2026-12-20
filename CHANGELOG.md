@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(nav): r3 dock - five equal raster-icon tabs on a raised teal bar, sliding capsule, Home becomes PLAY, plural Skins / Skills labels; old SVG nav icons removed (META3-R1..R6).
 - docs(design): meta tabs redesign mockups r1 (`docs/design/mockups/d4/meta-redesign/`) and the Marble machine arcade background brief; draft for owner review, no game code.
 - docs(nav): owner approvals after real-frame review recorded in DECISIONS; Skill note copy is now "These skills go with you on your next run" in all 10 locales (NAV-R8).
 - fix(nav): the egg reveal on the Shop tab keeps the mascot hole, celebrate and new-skin hero slot (zero slot rect only while no reveal is open; `.is-revealing` shows the laid-out mascot), pill-row aria-label is "<coins>, <marbles>" (`nav.marblesAria`) (MM-R63, MM-R65, NAV-R5).

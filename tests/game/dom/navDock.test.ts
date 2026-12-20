@@ -25,15 +25,6 @@ describe('NAV-R1 NAV-R14 dock layout and hooks', () => {
     expect(root.classList.contains('d4-nav-on')).toBe(false);
   });
 
-  it('NAV-R1 labels are Shop, Skin, Skill, Settings; the centre coin has no label', () => {
-    const { dock, q } = mount();
-    dock.update(state(), t);
-    expect([q('nav-shop'), q('nav-skin'), q('nav-skill'), q('nav-settings')].map(b => b.querySelector('.d4-nav-lbl')!.textContent))
-      .toEqual(['Shop', 'Skin', 'Skill', 'Settings']);
-    expect(q('nav-centre').textContent).toBe('');
-    expect(q('nav-layer').hidden).toBe(false);
-  });
-
   it('NAV-R1 the active tab carries the gold highlight and aria-current', () => {
     const { dock, q } = mount();
     dock.update(state({ screen: 'characters' }), t);
@@ -46,13 +37,62 @@ describe('NAV-R1 NAV-R14 dock layout and hooks', () => {
   });
 });
 
-describe('NAV-R2 NAV-R16 centre coin', () => {
+describe('NAV-R2 NAV-R16 centre tab', () => {
   it('NAV-R16 the centre label is PLAY on Home and Home elsewhere', () => {
     const { dock, q } = mount();
     dock.update(state({ screen: 'home' }), t);
     expect([q('nav-centre').dataset.mode, q('nav-centre').getAttribute('aria-label')]).toEqual(['play', 'PLAY']);
     dock.update(state({ screen: 'settings' }), t);
     expect([q('nav-centre').dataset.mode, q('nav-centre').getAttribute('aria-label')]).toEqual(['home', 'Home']);
+  });
+});
+
+describe('META3-R1..R4 dock r3', () => {
+  it('META3-R1 five equal tabs in order, centre is a tab', () => {
+    const { dock, root } = mount(); dock.update(state({ screen: 'characters' }), t);
+    const tabs = [...root.querySelectorAll<HTMLElement>('.d4-nav > .d4-nav-tab')].map(b => b.dataset.qa);
+    expect(tabs).toEqual(['nav-shop', 'nav-skin', 'nav-centre', 'nav-skill', 'nav-settings']);
+  });
+  it('META3-R2 icons are images; labels exist for every tab', () => {
+    const { dock, q } = mount(); dock.update(state({ screen: 'settings' }), t);
+    for (const qa of ['nav-shop', 'nav-skin', 'nav-centre', 'nav-skill', 'nav-settings']) {
+      expect(q(qa).querySelector('img.d4-nav-img'), qa).not.toBeNull();
+      expect(q(qa).getAttribute('aria-label'), qa).toBeTruthy();
+    }
+  });
+  it('META3-R3 only the active tab is is-on; labels are plural', () => {
+    const { dock, q } = mount(); dock.update(state({ screen: 'loadout' }), t);
+    expect(q('nav-skill').classList.contains('is-on')).toBe(true);
+    expect(['nav-shop', 'nav-skin', 'nav-centre', 'nav-settings'].some(k => q(k).classList.contains('is-on'))).toBe(false);
+    expect(q('nav-skill').querySelector('.d4-nav-lbl')!.textContent).toBe('Skills');
+    expect(q('nav-skin').querySelector('.d4-nav-lbl')!.textContent).toBe('Skins');
+  });
+  it('META3-R4 on Home the centre tab is the active PLAY state', () => {
+    const { dock, q } = mount(); dock.update(state({ screen: 'home' }), t);
+    const c = q('nav-centre');
+    expect(c.dataset.mode).toBe('play');
+    expect(c.classList.contains('is-on')).toBe(true);
+    expect(c.querySelector<HTMLImageElement>('img.d4-nav-img')!.src).toMatch(/play\.webp$/);
+    expect(c.querySelector('.d4-nav-lbl')!.textContent).toBe(t('home.playBig'));
+    dock.update(state({ screen: 'characters' }), t);
+    expect(c.dataset.mode).toBe('home');
+    expect(c.classList.contains('is-on')).toBe(false);
+    expect(c.querySelector<HTMLImageElement>('img.d4-nav-img')!.src).toMatch(/home\.webp$/);
+  });
+  it('META3-R4 taps still route: centre -> "centre", tabs -> their slot', () => {
+    const { dock, q } = mount(); const h = vi.fn(); dock.onTap(h); dock.update(state(), t);
+    q('nav-centre').click(); q('nav-skin').click();
+    expect(h.mock.calls.map(c => c[0])).toEqual(['centre', 'skin']);
+  });
+  it('META3-R3 the capsule follows the active index and hides when none is active', () => {
+    const { dock, q } = mount();
+    const nav = q('nav-dock');
+    dock.update(state({ screen: 'settings' }), t);
+    expect([nav.style.getPropertyValue('--nav-i'), nav.dataset.home, nav.dataset.cap]).toEqual(['4', '0', '1']);
+    dock.update(state({ screen: 'home' }), t);
+    expect([nav.style.getPropertyValue('--nav-i'), nav.dataset.home, nav.dataset.cap]).toEqual(['2', '1', '1']);
+    dock.update(state({ screen: 'characters' }), t);
+    expect(nav.style.getPropertyValue('--nav-i')).toBe('1');
   });
 });
 
@@ -132,7 +172,7 @@ describe('NAV-R3 pills, NAV-R14 persistence, NAV-R10 hide', () => {
   it('NAV-R16 the dock sets no inline sizes (sizes come from --nav-* tokens)', () => {
     const { dock, q } = mount();
     dock.update(state(), t);
-    expect(q('nav-dock').getAttribute('style')).toBeNull();
+    expect(q('nav-dock').getAttribute('style') ?? '').toMatch(/^(--nav-i: \d;?)?$/);
   });
 });
 

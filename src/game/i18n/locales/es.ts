@@ -358,7 +358,7 @@ export const es: Record<string, string> = {
   "home.marbleAria": "Máquina de canicas, {n} canicas",
   "home.marbleAria.one": "Máquina de canicas, 1 canica",
   "nav.shop": "Tienda",
-  "nav.skin": "Aspecto",
+  "nav.skin": "Aspectos",
   "nav.skill": "Poderes",
   "nav.settings": "Ajustes",
   "nav.home": "Inicio",
