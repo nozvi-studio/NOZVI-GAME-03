@@ -133,3 +133,11 @@ it('MEC-009-R5 current saves preserve a boolean unlock and repair malformed flag
   expect(from({ bestScore: 0, marbles: 9, marbleUnlocked: 'true' })).toMatchObject({ marbles: 9, marbleUnlocked: true });
   expect(from({ bestScore: 0, marbles: 0, marbleUnlocked: 1 })).toMatchObject({ marbleUnlocked: false });
 });
+it('SKA-W1-R7 a v6 save with owned capy and equipped pup loads unchanged with the shipped skins.list (no version bump)', () => {
+  const stored = JSON.stringify({ version: 6, data: { ...defaultSave(), ownedSkins: ['snake', 'capy', 'pup'], equippedSkin: 'pup' } });
+  const out = load(memoryStore({ [SAVE_KEY]: stored }), rules);
+  expect(SAVE_VERSION).toBe(6);
+  expect(out.ownedSkins).toEqual(expect.arrayContaining(['snake', 'capy', 'pup']));
+  expect(out.ownedSkins).toHaveLength(3);
+  expect(out.equippedSkin).toBe('pup');
+});

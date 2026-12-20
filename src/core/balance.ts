@@ -2,7 +2,7 @@
 import type { HazardFamily, LevelRow } from './types';
 import { DEFAULT_FAMILIES } from './hazards/registry';
 import type { BlueprintSet } from './blueprint';
-import { parseSkinList, type SkinProfile } from './skinProfiles';
+import { parseSkinList, RIG_EAT_PROP_KINDS, type RigEatPropBalance, type SkinEntry } from './skinProfiles';
 
 export type Pair = [number, number];
 export const AUDIO_SAMPLE_NAMES = ['uiTap', 'eat', 'golden', 'orb', 'tick', 'die'] as const;
@@ -42,23 +42,7 @@ export interface MotionD3Balance {
   hintLoopMs: number; hintTravelPx: number; flashMs: number;
 }
 
-export interface RigEatPropBalance {
-  mouthOffsetY: number; mangoOffsetY: number;
-  mangoPullStartMs: number; mangoFadeStartMs: number; mangoEndMs: number;
-  mangoWidthFrac: number; mangoShrinkFrac: number; mangoRotStartRad: number; mangoRotSweepRad: number;
-  burstStartMs: number; burstEndMs: number;
-  burstWidthFrac: number; burstScaleMin: number; burstScaleGain: number; burstPeakFrac: number;
-}
-
-/** ANIM-CAT-R2 per-skin Rigby2D timing and eat-prop overrides. */
-export interface SkinRigOverride {
-  designHeight?: number;
-  metaHeadFrac?: number; metaFeetFrac?: number;
-  idleMs?: number; eatMs?: number; deadMs?: number; pokeMs?: number; celebrateMs?: number; deniedMs?: number;
-  /** SKA-R7 menu fidget clip lengths (only skins whose rig has the clip); absent = the fidget never plays. */
-  fidget1Ms?: number; fidget2Ms?: number;
-  eatProp?: Partial<RigEatPropBalance>;
-}
+export type { RigEatPropBalance } from './skinProfiles';
 
 /** BODY-JELLY-R1 D3 bouncy gummy body geometry, motion, gulp wave, and marking tuning. */
 export interface JellyBodyBalance {
@@ -91,6 +75,15 @@ export interface MotionBalance {
   telegraphSnapScale: number; telegraphSnapMs: number; digitPopMs: number; hudTickMs: number; barEaseMs: number; barSpendMs: number; energyLowFrac: number;
   digitPopScale: number; readyDipMs: number;
   d3: MotionD3Balance;
+}
+
+/** SKA-W1-R1 ANIM-SNAKE-R1 rig tuning shared by every skin (clip lengths and per-skin eat-prop overrides live in skins.list). */
+export interface SnakeRigShared {
+  designHeight: number;
+  metaHeadFrac: number; metaFeetFrac: number;
+  /** ANIM-SNAKE-R13 Phaser dim drawn under the live DeathCard hero (replaces the DOM frost). */
+  deathDimColor: number; deathDimAlpha: number;
+  eatProp: RigEatPropBalance;
 }
 
 export interface Balance {
@@ -156,7 +149,7 @@ export interface Balance {
   };
   loadout: { slots: number; secondSlotLevel: number; order: import('./types').SkillId[] };
   /** SKA-R15 skin profiles (shop order) and SKA-R18 price per tier. */
-  skins: { list: SkinProfile[]; prices: { common: number; rare: number; epic: number }; debugGrant: number };
+  skins: { list: SkinEntry[]; prices: { common: number; rare: number; epic: number }; debugGrant: number };
   /** SKA section 7: menu fidget cadence (R7), rig residency and preview debounce (R11, R13), non-WebGL FX scale (R10); maxBurst / eatPop are read from S4 (R20). */
   skinAnim: {
     fidget: { minIdleLoops: number; maxIdleLoops: number };
@@ -192,19 +185,8 @@ export interface Balance {
       /** LOAD-R9 label shadow (fraction of label font) and bar art (fractions of the fill height). */ labelShadow: number; glossInset: number; glossTop: number; glossHeight: number; stripePitch: number;
       /** LOAD-R10 the loading screen shows for at least this long (owner request 2026-12-19). */ minShowMs: number };
     marble: { payoutCountMs: number; landingLightMs: number; toastMs: number; minTapPx: number; springMs: number; laneStartMs: number; laneRunMs: number; hitFlashMs: number; pegTickGapMs: number; settleMs: number; artWaitMs: number; coinBurstFrameMs: number; coinBurstFadeMs: number; pushBounceMs: number; pushRippleMs: number; holdMs: number; autoFireGapMs: number; autoFireGapReducedMs: number; revealWobbleMs: number; revealSplitMs: number; haloSpinMs: number; sparkFrameMs: number; sparkPool: number; eggTapShakeMs: number; boomMs: number; eggIdleBobMs: number; eggTaps: number; tapShakePx: number; boomShakePx: number; chipsPerTap: number; preBoomMs: number; flashMs: number; shockwaveMs: number; raysMs: number; particleCount: number; particleLifeMs: number; boomShakeMs: number; silhouetteMs: number; nameSlamMs: number; rareParticleBonus: number; landFlashMs: number; landBeamMs: number; landRaysMs: number; landShakePx: number; landShakeMs: number; landMarbleMs: number; landEggDelayMs: number; landEggMs: number; blurDelayMs: number; blurMs: number; nameDelayMs: number; equipDelayMs: number; hintDelayMs: number; celebrateDelayMs: number; celebrateGapMs: number; sparkleCount: number; sparkleLifeMs: number; closeFadeMs: number; rarePreBoomMs: number; hitStopMs: number; whiteHotMs: number; doubleShockDelayMs: number; confettiCount: number; confettiMs: number; rareTapSparks: number; rareBoomShakePx: number; dupHoldMs: number; dupCoinCount: number; dupCoinStaggerMs: number; dupCoinFlyMs: number; dupPlusMs: number; dupAutoCloseMs: number; dupFadeMs: number; skipFadeMs: number };
-    /** ANIM-SNAKE-R1 / ANIM-CAT-R2 Rigby2D rigged-head timings, eat-prop sync, and per-skin overrides. */
-    snakeRig: {
-      designHeight: number;
-      metaHeadFrac: number; metaFeetFrac: number;
-      /** ANIM-SNAKE-R13 Phaser dim drawn under the live DeathCard hero (replaces the DOM frost). */
-      deathDimColor: number; deathDimAlpha: number;
-      idleMs: number; eatMs: number; deadMs: number; pokeMs: number; celebrateMs: number; deniedMs: number;
-      /** SKA-R7 optional: only the merged per-skin config carries them; the top-level snake config never sets them. */
-      fidget1Ms?: number; fidget2Ms?: number;
-      eatProp: RigEatPropBalance;
-      /** SKA-R15 keyed by a skins.list id with rig: true (checked in parseBalance). */
-      skins: Record<string, SkinRigOverride>;
-    };
+    /** ANIM-SNAKE-R1 / SKA-W1-R1 shared Rigby2D rigged-head tuning; per-skin clips live in the skins.list entry. */
+    snakeRig: SnakeRigShared;
     /** ANIM-HAZ-RIG-R2..R7 Rigby2D rock/fence board hazards (ART-005 §11). */
     hazardRig: { designHeight: number; maxLive: number; warnAlpha: number; fairAlphaMax: number; deathHoldMs: number; rock: HazardRigClips; fence: HazardRigClips };
     /** RIG-BOARD-R11 Board and pickup rig tuning. */
@@ -284,14 +266,7 @@ const namesOf = (allowed: readonly string[], allowEmpty = false) => (v: unknown,
   if (!Array.isArray(v) || (!allowEmpty && v.length === 0) || !v.every(n => typeof n === 'string' && allowed.includes(n)))
     fail(path, `must be a non-empty list of ${allowed.join(' | ')}`);
 };
-/** ANIM-CAT-R2 / MEC-011-R5 the default skin; its rig tuning is the top-level ui.snakeRig, never a ui.snakeRig.skins entry. */
-const DEFAULT_RIG_SKIN = 'snake';
 const recordOf = (keys: readonly string[], item: Check): Spec => Object.fromEntries(keys.map(k => [k, item]));
-// SKA-R15 a record keyed by skin id; the ids are checked against skins.list after the structural pass.
-const anyKeysOf = (item: Check): Check => (v, path) => {
-  if (!isObj(v)) fail(path, 'must be an object');
-  for (const [k, x] of Object.entries(v)) check(x, item, `${path}.${k}`);
-};
 // AUD-R1 AUD-R14 validate served asset paths without importing the engine's SfxName into core.
 const audioPaths = (keys: readonly string[], folder: string, extension: string): Check => (v, path) => {
   if (!isObj(v) || Object.keys(v).some(k => !keys.includes(k))) fail(path, 'must contain known audio keys');
@@ -312,34 +287,6 @@ const groundTiles: Spec = { ...timed, tries: 'int+', maxActive: 'int+', mirrorCh
   },
 };
 
-const RIG_EAT_PROP_SPEC: Spec = {
-  mouthOffsetY: 'num0', mangoOffsetY: 'num0',
-  mangoPullStartMs: 'int0', mangoFadeStartMs: 'int0', mangoEndMs: 'int+',
-  mangoWidthFrac: 'prob', mangoShrinkFrac: 'prob', mangoRotStartRad: 'num', mangoRotSweepRad: 'num',
-  burstStartMs: 'int0', burstEndMs: 'int+',
-  burstWidthFrac: 'prob', burstScaleMin: 'num+', burstScaleGain: 'num0', burstPeakFrac: 'prob',
-};
-const RIG_SKIN_OVERRIDE_SPEC: Spec = {
-  designHeight: 'num+',
-  metaHeadFrac: 'prob', metaFeetFrac: 'prob',
-  idleMs: 'int+', eatMs: 'int+', deadMs: 'int+', pokeMs: 'int+', celebrateMs: 'int+', deniedMs: 'int+',
-  fidget1Ms: 'int+', fidget2Ms: 'int+',
-};
-const optionalFields = (spec: Spec): Check => (v, path) => {
-  if (!isObj(v)) fail(path, 'must be an object');
-  for (const [k, val] of Object.entries(v)) {
-    if (k === 'eatProp') {
-      if (!isObj(val)) fail(`${path}.eatProp`, 'must be an object');
-      for (const [ek, ev] of Object.entries(val)) {
-        if (!Object.hasOwn(RIG_EAT_PROP_SPEC, ek)) fail(`${path}.eatProp.${ek}`, 'unknown field');
-        check(ev, RIG_EAT_PROP_SPEC[ek]!, `${path}.eatProp.${ek}`);
-      }
-      continue;
-    }
-    if (!Object.hasOwn(spec, k)) fail(`${path}.${k}`, 'unknown field');
-    check(val, spec[k]!, `${path}.${k}`);
-  }
-};
 const burst = { count: 'int0', speed: 'num+', lifeMs: 'int+' } as const;
 const SPEC: Spec = {
   audio: {
@@ -453,9 +400,7 @@ const SPEC: Spec = {
       designHeight: 'num+',
       metaHeadFrac: 'prob', metaFeetFrac: 'prob',
       deathDimColor: 'int0', deathDimAlpha: 'prob',
-      idleMs: 'int+', eatMs: 'int+', deadMs: 'int+', pokeMs: 'int+', celebrateMs: 'int+', deniedMs: 'int+',
-      eatProp: RIG_EAT_PROP_SPEC,
-      skins: anyKeysOf(optionalFields(RIG_SKIN_OVERRIDE_SPEC)),
+      eatProp: RIG_EAT_PROP_KINDS,
     },
     hazardRig: { designHeight: 'num+', maxLive: 'int0', warnAlpha: 'prob', fairAlphaMax: 'prob', deathHoldMs: 'int0', rock: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' }, fence: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' } },
     // RIG-BOARD-R11 Validate board budgets and pickup animation tuning.
@@ -668,15 +613,13 @@ export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[]
     if (ep.burstEndMs > eatMs) fail(`${prefix}.burstEndMs`, 'must be <= eatMs');
     if (ep.burstPeakFrac <= 0 || ep.burstPeakFrac >= 1) fail(`${prefix}.burstPeakFrac`, 'must be in (0, 1)');
   };
+  // SKA-W1-R2 eat-prop window per skin entry: its own eatMs, shared eatProp merged with the entry's overrides.
   const sr = b.ui.snakeRig;
-  checkEatPropWindow(sr.eatMs, sr.eatProp, 'ui.snakeRig.eatProp');
-  // SKA-R15 per-skin rig overrides exist only for listed non-default skins with rig: true (ANIM-CAT-R2: the default skin's tuning is the top-level ui.snakeRig).
-  const rigged = new Set(b.skins.list.filter(p => p.rig).map(p => p.id));
-  for (const [skin, ov] of Object.entries(sr.skins)) {
-    if (skin === DEFAULT_RIG_SKIN) fail(`ui.snakeRig.skins.${skin}`, 'not allowed: the default skin uses the top-level ui.snakeRig values');
-    if (!rigged.has(skin)) fail(`ui.snakeRig.skins.${skin}`, 'must be a skin in skins.list with rig: true');
-    checkEatPropWindow(ov.eatMs ?? sr.eatMs, { ...sr.eatProp, ...ov.eatProp }, `ui.snakeRig.skins.${skin}.eatProp`);
-  }
+  if (Object.hasOwn(sr, 'skins')) fail('ui.snakeRig.skins', 'not allowed: per-skin rig tuning lives in skins.list[].rig');
+  const skinList = parseSkinList(b.skins.list, 'skins.list');
+  skinList.forEach((e, i) => {
+    if (e.rigSpec) checkEatPropWindow(e.rigSpec.clips.eatMs, { ...sr.eatProp, ...e.rigSpec.eatProp }, `skins.list[${i}].rig.eatProp`);
+  });
   // MOT-0 motion token cross-field rules (spec section 4).
   const mo = b.motion;
   if (mo.pressScale >= 1) fail('motion.pressScale', 'must be < 1');
@@ -731,5 +674,5 @@ export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[]
   }
   if (b.checkpoints.carryRatio <= 0) fail('checkpoints.carryRatio', 'must be > 0');
   if (b.checkpoints.carryMax > b.energy.max) fail('checkpoints.carryMax', 'must be <= energy.max');
-  return b;
+  return { ...b, skins: { ...b.skins, list: skinList } };
 }

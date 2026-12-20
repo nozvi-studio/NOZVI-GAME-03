@@ -1,0 +1,44 @@
+// SKA-W1-R5 every skins.list entry is a complete package on disk; SKA-W1-R4 every locale names it.
+import { describe, expect, it } from 'vitest';
+import { SKIN_IDS, SKIN_PROFILES } from '../../src/game/art/skins';
+import { skinAssetPath } from '../../src/game/art/skinAssets';
+import { LOCALES } from '../../src/game/i18n/locales';
+import { clipLengthMs } from '../support/rigJson';
+import { listRepoDirs, readRepoText, repoFileExists } from './dom/readText';
+
+const BASE_CLIPS = ['idle', 'eat', 'dead', 'poke', 'celebrate', 'denied'] as const;
+const CLIP_TIME = { idle: 'idleMs', eat: 'eatMs', dead: 'deadMs', poke: 'pokeMs', celebrate: 'celebrateMs', denied: 'deniedMs', fidget_1: 'fidget1Ms', fidget_2: 'fidget2Ms' } as const;
+
+// Known config vs rig JSON clip-length differences, kept for the lead to rule on (key `skin/clip`).
+// Value = [configured ms, JSON ms]. Today's in-game timing is what the owner approved, so config is unchanged.
+const KNOWN_CLIP_MISMATCH: Record<string, readonly [number, number]> = {};
+
+for (const e of SKIN_PROFILES) describe(`SKA-W1-R5 package ${e.id}`, () => {
+  it('has a portrait', async () => expect(await repoFileExists(`public/${skinAssetPath(e.id, 'portrait')}`)).toBe(true));
+  it.runIf(e.head.kind === 'stills')('has the three stills', async () => {
+    for (const f of ['stillIdle', 'stillEat', 'stillDead'] as const) expect(await repoFileExists(`public/${skinAssetPath(e.id, f)}`)).toBe(true);
+  });
+  it.runIf(e.rig)('rig JSON has the base clips, the fidgets, no hurt, and the configured clip lengths', async () => {
+    const json = JSON.parse(await readRepoText(`public/${skinAssetPath(e.id, 'rigJson')}`)) as { animations: Record<string, unknown> };
+    const names = Object.keys(json.animations);
+    for (const c of BASE_CLIPS) expect(names).toContain(c);
+    expect(names).not.toContain('hurt'); // SKA-R17
+    for (const [clip, field] of Object.entries(CLIP_TIME)) {
+      const ms = (e.rigSpec!.clips as unknown as Record<string, number | undefined>)[field];
+      if (ms === undefined) continue;
+      const known = KNOWN_CLIP_MISMATCH[`${e.id}/${clip}`];
+      if (known) expect([e.id, clip, ms, clipLengthMs(json, clip)]).toEqual([e.id, clip, known[0], known[1]]);
+      else expect([e.id, clip, ms]).toEqual([e.id, clip, clipLengthMs(json, clip)]);
+    }
+  });
+  it.runIf(e.rig)('atlas is one 1024x1024 page', async () => {
+    const atlas = await readRepoText(`public/${skinAssetPath(e.id, 'rigAtlas')}`);
+    expect(atlas.match(/^size:\s*1024\s*,\s*1024$/gm)?.length).toBe(1);
+  });
+  it('SKA-W1-R4 is named in every locale', () => {
+    for (const l of LOCALES) expect([l.id, l.catalogue[`skin.${e.id}.name`] && l.catalogue[`skin.${e.id}.perk`] ? 'ok' : 'missing']).toEqual([l.id, 'ok']);
+  });
+});
+it('SKA-W1-R5 every folder in public/skins has a skins.list entry', async () => {
+  expect((await listRepoDirs('public/skins')).sort()).toEqual([...SKIN_IDS].sort());
+});

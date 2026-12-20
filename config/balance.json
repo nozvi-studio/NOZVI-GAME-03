@@ -112,25 +112,12 @@
       "designHeight": 200,
       "metaHeadFrac": 0.84, "metaFeetFrac": 0.92,
       "deathDimColor": 1317155, "deathDimAlpha": 0.8,
-      "idleMs": 2000, "eatMs": 740, "deadMs": 1350, "pokeMs": 500, "celebrateMs": 670, "deniedMs": 430,
       "eatProp": {
         "mouthOffsetY": 54, "mangoOffsetY": 28,
         "mangoPullStartMs": 60, "mangoFadeStartMs": 100, "mangoEndMs": 140,
         "mangoWidthFrac": 0.42, "mangoShrinkFrac": 0.72, "mangoRotStartRad": -0.12, "mangoRotSweepRad": 0.25,
         "burstStartMs": 90, "burstEndMs": 380,
         "burstWidthFrac": 0.62, "burstScaleMin": 0.45, "burstScaleGain": 0.85, "burstPeakFrac": 0.45
-      },
-      "skins": {
-        "ginger": {
-          "idleMs": 3200, "eatMs": 900, "deadMs": 1400, "pokeMs": 500, "celebrateMs": 670, "deniedMs": 520,
-          "eatProp": { "mouthOffsetY": 64, "mangoWidthFrac": 0.40, "burstWidthFrac": 0.60 }
-        },
-        "tuxedo": {
-          "idleMs": 4200, "eatMs": 1200, "deadMs": 1800, "pokeMs": 800, "celebrateMs": 1050, "deniedMs": 800,
-          "eatProp": { "mouthOffsetY": 56, "mangoWidthFrac": 0.40, "burstWidthFrac": 0.60 }
-        },
-        "pup": {"idleMs":3400,"eatMs":1000,"deadMs":1500,"pokeMs":720,"celebrateMs":900,"deniedMs":700,"eatProp":{"mangoOffsetY":30}},
-        "capy": {"idleMs":3800,"eatMs":1300,"deadMs":1600,"pokeMs":640,"celebrateMs":1000,"deniedMs":600}
       }
     }
     , "hazardRig": {"designHeight":200,"maxLive":289,"warnAlpha":1,"fairAlphaMax":0.7,"deathHoldMs":1800
@@ -211,11 +198,31 @@
   "loadout": { "slots": 2, "secondSlotLevel": 6, "order": ["slowmo","tailSnip","shield","mangoRain"] },
   "skins": {
     "list": [
-      { "id": "snake",  "tier": "common", "rig": true, "marking": "none",      "fx": {}, "sfx": {}, "fidgets": 0 },
-      { "id": "ginger", "tier": "common", "rig": true, "marking": "tabby",     "fx": {}, "sfx": {}, "fidgets": 0 },
-      { "id": "pup",    "tier": "common", "rig": true, "marking": "spots",     "fx": {}, "sfx": {}, "fidgets": 0 },
-      { "id": "tuxedo", "tier": "common", "rig": true, "marking": "none",      "fx": {}, "sfx": {}, "fidgets": 0 },
-      { "id": "capy",   "tier": "rare",   "rig": true, "marking": "spineDots", "fx": { "eat": "star4", "trail": "leaf" }, "sfx": {}, "fidgets": 1 }
+      { "id": "snake", "tier": "common", "marking": "none", "fx": {}, "sfx": {}, "fidgets": 0,
+        "rig": { "clips": { "idleMs": 2000, "eatMs": 740, "deadMs": 1350, "pokeMs": 500, "celebrateMs": 670, "deniedMs": 430 } },
+        "head": { "kind": "svg", "palette": { "outline": "#2B3A8F", "faceTop": "#7F95F0", "faceBottom": "#5468D4", "ears": "#5468D4", "muzzle": "#C3CEFA", "pupil": "#17261B", "nose": "#2B3A8F", "blush": "#FF8FA3", "highlight": "#FFFFFF", "tongue": "#E5484D", "crown": "#A6B6F7", "shade": "#637BE0", "innerEar": "#A6B6F7", "leaf": null, "leafVein": null, "stroke": 2, "innerStroke": 1.2, "featureStroke": 1.4 } },
+        "body": { "body": "#5468D4", "bodyB": "#6378E6", "head": "#7F95F0", "belly": "#A6B6F7", "tip": "#C3CEFA", "pattern": "#3446A8", "stripe": "#FFFFFF", "outline": "#2B3A8F", "outlineStorm": "#C3CEFA", "wagFreq": 9.5, "wagAmpFrac": 0.111, "tipBelly": true },
+        "halo": "var(--d4-sky-tint)" },
+      { "id": "ginger", "tier": "common", "marking": "tabby", "fx": {}, "sfx": {}, "fidgets": 0,
+        "rig": { "clips": { "idleMs": 3200, "eatMs": 900, "deadMs": 1400, "pokeMs": 500, "celebrateMs": 670, "deniedMs": 520 }, "eatProp": { "mouthOffsetY": 64, "mangoWidthFrac": 0.4, "burstWidthFrac": 0.6 } },
+        "head": { "kind": "svg", "palette": { "outline": "#A3541C", "faceTop": "#FFB866", "faceBottom": "#F6A04D", "ears": "#F6A04D", "muzzle": "#FFF4E3", "pupil": "#17261B", "nose": "#A3541C", "blush": "#FF8FA3", "highlight": "#FFFFFF", "tongue": "#E5484D", "crown": "#FFD094", "shade": "#ED9842", "innerEar": "#FFD4DD", "leaf": null, "leafVein": null, "stroke": 2, "innerStroke": 1.2, "featureStroke": 1.4 } },
+        "body": { "body": "#F6A04D", "bodyB": "#F8AB5E", "head": "#FFB866", "belly": "#FFE2BF", "tip": "#FFF4E3", "pattern": "#C46818", "stripe": "#FFFFFF", "outline": "#7A3E12", "outlineStorm": "#FFE2BF", "wagFreq": 9.5, "wagAmpFrac": 0.111, "tipBelly": true },
+        "halo": "var(--d4-gold-tint)" },
+      { "id": "pup", "tier": "common", "marking": "spots", "fx": {}, "sfx": {}, "fidgets": 0,
+        "rig": { "clips": { "idleMs": 3400, "eatMs": 1000, "deadMs": 1500, "pokeMs": 720, "celebrateMs": 900, "deniedMs": 700 }, "eatProp": { "mangoOffsetY": 30 } },
+        "head": { "kind": "svg", "palette": { "outline": "#8A5A30", "faceTop": "#F4D9AE", "faceBottom": "#E9C48F", "ears": "#A86D3E", "muzzle": "#FFF7EA", "pupil": "#17261B", "nose": "#5C3A1E", "blush": "#FF8FA3", "highlight": "#FFFFFF", "tongue": "#E5484D", "crown": "#FBE8C8", "shade": "#E2BC84", "innerEar": "#C98E5C", "leaf": null, "leafVein": null, "stroke": 2, "innerStroke": 1.2, "featureStroke": 1.4 } },
+        "body": { "body": "#E9C48F", "bodyB": "#F0CFA0", "head": "#F4D9AE", "belly": "#FFF3DC", "tip": "#A86D3E", "pattern": "#A86D3E", "stripe": "#FFFFFF", "outline": "#6B4423", "outlineStorm": "#FFF3DC", "wagFreq": 14.5, "wagAmpFrac": 0.139, "tipBelly": true },
+        "halo": "var(--d4-green-tint)" },
+      { "id": "tuxedo", "tier": "common", "marking": "none", "fx": {}, "sfx": {}, "fidgets": 0,
+        "rig": { "clips": { "idleMs": 4200, "eatMs": 1200, "deadMs": 1800, "pokeMs": 800, "celebrateMs": 1050, "deniedMs": 800 }, "eatProp": { "mouthOffsetY": 56, "mangoWidthFrac": 0.4, "burstWidthFrac": 0.6 } },
+        "head": { "kind": "svg", "palette": { "outline": "#2E3448", "faceTop": "#59627A", "faceBottom": "#454D63", "ears": "#454D63", "muzzle": "#FFFFFF", "pupil": "#0E1118", "nose": "#2E3448", "blush": "#FF8FA3", "highlight": "#FFFFFF", "tongue": "#E5484D", "crown": "#747E99", "shade": "#485068", "innerEar": "#FFC9D4", "leaf": null, "leafVein": null, "stroke": 2, "innerStroke": 1.2, "featureStroke": 1.4 } },
+        "body": { "body": "#4A5266", "bodyB": "#535C73", "head": "#59627A", "belly": "#8B95AE", "tip": "#FFFFFF", "pattern": "#2F3647", "stripe": "#FFFFFF", "outline": "#1B1F2A", "outlineStorm": "#E8ECF5", "wagFreq": 9.5, "wagAmpFrac": 0.111, "tipBelly": false },
+        "halo": "var(--d4-surface)" },
+      { "id": "capy", "tier": "rare", "marking": "spineDots", "fx": { "eat": "star4", "trail": "leaf" }, "sfx": {}, "fidgets": 1,
+        "rig": { "clips": { "idleMs": 3800, "eatMs": 1300, "deadMs": 1600, "pokeMs": 640, "celebrateMs": 1000, "deniedMs": 600 } },
+        "head": { "kind": "svg", "palette": { "outline": "#7A4A26", "faceTop": "#D9AE80", "faceBottom": "#C79A6B", "ears": "#B8895C", "muzzle": "#E8CBA8", "pupil": "#17261B", "nose": "#6B3E20", "blush": "#FF8FA3", "highlight": "#FFFFFF", "tongue": "#E5484D", "crown": "#E8C59E", "shade": "#C59565", "innerEar": "#EBC2A4", "leaf": "#58CC02", "leafVein": "#46A302", "stroke": 2, "innerStroke": 1.2, "featureStroke": 1.4 } },
+        "body": { "body": "#C79A6B", "bodyB": "#D4A879", "head": "#D9AE80", "belly": "#F1DCC0", "tip": "#F1DCC0", "pattern": "#FFE66D", "stripe": "#FFFFFF", "outline": "#4A2E1B", "outlineStorm": "#F1DCC0", "wagFreq": 7, "wagAmpFrac": 0.111, "tipBelly": true },
+        "halo": "var(--d4-purple-tint)" }
     ],
     "prices": { "common": 300, "rare": 800, "epic": 2000 },
     "debugGrant": 500

@@ -4,7 +4,7 @@ import { parseBalance } from '../../src/core';
 import { skinTierProblems } from '../../src/core/skinProfiles';
 import { SKIN_BODY, SKIN_PALETTES, SKIN_PROFILES } from '../../src/game/art/skins';
 import { RIGGED_SKINS, SNAKE_RIG_ANIMS } from '../../src/game/art/snakeRigModel';
-import { SKIN_HALO, skinHalo } from '../../src/game/dom/screens/charactersScreen';
+import { skinHalo } from '../../src/game/dom/screens/charactersScreen';
 import { en } from '../../src/game/i18n/en';
 import { readRepoText } from './dom/readText';
 
@@ -12,7 +12,7 @@ import { readRepoText } from './dom/readText';
 const FIDGET_CLIPS_PENDING_S3: ReadonlySet<string> = new Set(['capy']);
 const fidgetClips = (n: number): string[] => Array.from({ length: n }, (_, i) => `fidget_${i + 1}`);
 const rigClips = async (id: string): Promise<string[]> => {
-  const rig = JSON.parse(await readRepoText(`public/rigs/${id}/${id}.json`)) as { animations?: Record<string, unknown> };
+  const rig = JSON.parse(await readRepoText(`public/skins/${id}/${id}.json`)) as { animations?: Record<string, unknown> };
   return Object.keys(rig.animations ?? {});
 };
 const sorted = (xs: Iterable<string>): string[] => [...xs].sort();
@@ -31,7 +31,7 @@ describe('SKA S1 skin profiles on the shipped config', () => {
   it('SKA-R15 every listed id has a head palette, body art, Characters halo and English name, perk and hero label', () => {
     const keys = new Set(Object.keys(en));
     for (const { id } of list) {
-      expect([id, Object.hasOwn(SKIN_PALETTES, id), Object.hasOwn(SKIN_BODY, id), Object.hasOwn(SKIN_HALO, id)]).toEqual([id, true, true, true]);
+      expect([id, Object.hasOwn(SKIN_PALETTES, id), Object.hasOwn(SKIN_BODY, id), skinHalo(id).startsWith('var(--d4-')]).toEqual([id, true, true, true]);
       for (const key of [`skin.${id}.name`, `skin.${id}.perk`, `a11y.hero.${id}`]) expect([key, keys.has(key)]).toEqual([key, true]);
     }
   });
@@ -39,11 +39,10 @@ describe('SKA S1 skin profiles on the shipped config', () => {
     const ids = sorted(list.map(p => p.id));
     expect(sorted(Object.keys(SKIN_PALETTES))).toEqual(ids);
     expect(sorted(Object.keys(SKIN_BODY))).toEqual(ids);
-    expect(sorted(Object.keys(SKIN_HALO))).toEqual(ids);
   });
   it('SKA-R15 the Characters halo is a lookup by id; unknown ids fall back to snake', () => {
-    expect(skinHalo('capy')).toBe(SKIN_HALO.capy);
-    for (const id of ['dragon', 'constructor']) expect(skinHalo(id)).toBe(SKIN_HALO.snake);
+    expect(skinHalo('capy')).toBe(list.find(p => p.id === 'capy')!.halo);
+    for (const id of ['dragon', 'constructor']) expect(skinHalo(id)).toBe(list.find(p => p.id === 'snake')!.halo);
   });
   it('SKA-R16 every rigged skin JSON has the 6 base clips plus its fidgets (capy fidget pending S3)', async () => {
     expect(RIGGED_SKINS.length).toBeGreaterThan(0);

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import { SnakeRig } from '../../src/game/art/snakeRig';
+import { resolveSkinRigConfig } from '../../src/game/art/snakeRigModel';
+import { skinProfile } from '../../src/game/art/skins';
 import { loadBalance } from '../support/balance';
 
 vi.mock('phaser', () => ({
@@ -25,9 +27,11 @@ class FakeRig {
   destroy() {}
 }
 const sceneWith = (rig: FakeRig) => ({ add: { rigby: () => rig } }) as unknown as Phaser.Scene;
-const balance = loadBalance(j => { j.ui.snakeRig.skins.capy.fidget1Ms = 1500; });
-const cfg = balance.ui.snakeRig;
-const CAPY_IDLE = cfg.skins.capy!.idleMs!;
+// SKA-W1-R2 the rig reads the shipped skins.list entry: give capy a fidget_1 length for this file (module state is per test file).
+(skinProfile('capy').rigSpec!.clips as { fidget1Ms?: number }).fidget1Ms = 1500;
+const cfg = loadBalance().ui.snakeRig;
+const capyCfg = resolveSkinRigConfig(cfg, 'capy');
+const CAPY_IDLE = capyCfg.idleMs;
 /** Frame step of the fake game loop (ms). */
 const FRAME_MS = 50;
 const step = (r: SnakeRig, ms: number) => { for (let left = ms; left > 0; left -= FRAME_MS) r.updateOverlay(Math.min(FRAME_MS, left), 0, 0, 1); };
@@ -45,7 +49,7 @@ describe('SKA-R1..R7 SnakeRig applies the rig machine', () => {
     step(r, 1);
     expect(r.currentAnim).toBe('fidget_1');
     expect(rig.played.at(-1)).toBe('fidget_1');
-    step(r, cfg.skins.capy!.fidget1Ms!);
+    step(r, capyCfg.fidget1Ms!);
     expect(r.currentAnim).toBe('idle');
   });
   it('SKA-R16 a rig without the fidget clip (capy today) stays on idle without errors', () => {

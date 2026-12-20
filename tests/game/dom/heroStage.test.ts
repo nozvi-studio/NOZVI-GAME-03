@@ -123,7 +123,7 @@ describe('D4-P3 HeroStage portrait mode', () => {
     parseFloat(hero.el.querySelector<HTMLElement>('.d4-hero-img')!.style.getPropertyValue('--lean-x'));
 
   it('D4-P3 skinPortraitUrl maps each skin to its WebP asset', () => {
-    for (const skin of SKIN_IDS) expect(skinPortraitUrl(skin)).toBe(`/skins/${skin}.webp`);
+    for (const skin of SKIN_IDS) expect(skinPortraitUrl(skin)).toBe(`/skins/${skin}/portrait.webp`);
   });
 
   it('D4-P3 portrait renders img + shadow without svg, and setSkin swaps the src', () => {
@@ -131,7 +131,7 @@ describe('D4-P3 HeroStage portrait mode', () => {
     const box = document.createElement('div');
     const hero = createHeroStage(box, { skin: 'pup', mode: 'portrait', clock });
     const img = hero.el.querySelector<HTMLImageElement>('.d4-hero-portrait > img.d4-hero-img')!;
-    expect(img.getAttribute('src')).toBe('/skins/pup.webp');
+    expect(img.getAttribute('src')).toBe('/skins/pup/portrait.webp');
     expect(img.getAttribute('alt')).toBe('');
     expect(img.getAttribute('draggable')).toBe('false');
     expect(hero.el.querySelector('.d4-hero-shadow')?.getAttribute('aria-hidden')).toBe('true');
@@ -140,7 +140,7 @@ describe('D4-P3 HeroStage portrait mode', () => {
     expect(hero.el.classList.contains('is-live')).toBe(true);
     expect(clock.pending()).toBe(0); // no blink timers in portrait mode
     hero.setSkin('tuxedo');
-    expect(img.getAttribute('src')).toBe('/skins/tuxedo.webp');
+    expect(img.getAttribute('src')).toBe('/skins/tuxedo/portrait.webp');
     expect(hero.el.dataset.qa).toBe('hero-tuxedo');
     hero.destroy();
     expect(box.children.length).toBe(0);

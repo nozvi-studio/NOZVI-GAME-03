@@ -1,6 +1,7 @@
 // ANIM-SNAKE-R1..R7 pure Phaser-free state machine, eat-prop sync, heading transform, and fallback guard for the Rigby2D snake head.
-import type { Balance } from '../../core';
-import { SKIN_PROFILES, type SkinId } from './skins';
+import type { SkinRigClips, SnakeRigShared } from '../../core';
+import { SKIN_PROFILES, skinProfile, type SkinId } from './skins';
+import { skinAssetPath } from './skinAssets';
 
 export const SNAKE_RIG_ANIMS = ['idle', 'eat', 'dead', 'poke', 'celebrate', 'denied'] as const;
 export type SnakeRigAnim = (typeof SNAKE_RIG_ANIMS)[number];
@@ -10,7 +11,10 @@ export type FidgetClip = (typeof FIDGET_CLIPS)[number];
 /** SKA-R1 every clip the state machine can play: the 6 base clips plus the fidgets. */
 export type SnakeRigClip = SnakeRigAnim | FidgetClip;
 export const isFidgetClip = (name: string): name is FidgetClip => (FIDGET_CLIPS as readonly string[]).includes(name);
-export type SnakeRigConfig = Balance['ui']['snakeRig'];
+/** SKA-W1-R2 the shared rig tuning merged with one skin's clips (eatProp merged too). */
+export type SnakeRigConfig = SnakeRigShared & SkinRigClips;
+/** SKA-W1-R2 the default skin: unknown or static skins resolve to its rig clips. */
+const DEFAULT_RIG_SKIN: SkinId = 'snake';
 
 /** ANIM-CAT-R1 / SKA-R15 skins backed by an animated Rigby2D head rig: every skins.list profile with rig: true, in list order. */
 export const RIGGED_SKINS: readonly string[] = SKIN_PROFILES.filter(p => p.rig).map(p => p.id);
@@ -23,9 +27,9 @@ export interface SkinRigEntry {
   readonly atlas: string;
 }
 
-/** SKA-R15 rig assets follow the delivery contract public/rigs/<id>/<id>.json|.atlas (spec 8.1). */
+/** SKA-R15 rig assets follow the delivery contract public/skins/<id>/<id>.json|.atlas (spec 8.1). */
 export function rigEntryFor(id: string): SkinRigEntry {
-  return { skin: id, key: `rig/${id}`, skeleton: `rigs/${id}/${id}.json`, atlas: `rigs/${id}/${id}.atlas` };
+  return { skin: id, key: `rig/${id}`, skeleton: skinAssetPath(id, 'rigJson'), atlas: skinAssetPath(id, 'rigAtlas') };
 }
 
 /** ANIM-CAT-R1 / SKA-R15 per-skin Rigby2D cache keys and asset URLs, derived from the list. */
@@ -42,19 +46,11 @@ export function skinRigEntry(skin: SkinId): SkinRigEntry | null {
   return isRiggedSkin(skin) ? SKIN_RIG_REGISTRY[skin] ?? null : null;
 }
 
-/** ANIM-CAT-R2 resolve per-skin rig tuning by merging balance.ui.snakeRig defaults with optional skin overrides. */
-export function resolveSkinRigConfig(cfg: SnakeRigConfig, skin: SkinId): SnakeRigConfig {
-  if (isRiggedSkin(skin) && skin !== 'snake') {
-    const ov = cfg.skins?.[skin];
-    if (ov) {
-      return {
-        ...cfg,
-        ...ov,
-        eatProp: ov.eatProp ? { ...cfg.eatProp, ...ov.eatProp } : cfg.eatProp,
-      };
-    }
-  }
-  return cfg;
+/** ANIM-CAT-R2 resolve per-skin rig tuning: shared tuning plus the skin entry's clips and eat-prop overrides; unknown or static skins use the default skin's entry. */
+// SKA-W1-R2 resolveSkinRigConfig reads the skins.list entry.
+export function resolveSkinRigConfig(shared: SnakeRigShared, skin: SkinId): SnakeRigConfig {
+  const spec = (isRiggedSkin(skin) ? skinProfile(skin) : skinProfile(DEFAULT_RIG_SKIN)).rigSpec!;
+  return { ...shared, ...spec.clips, eatProp: { ...shared.eatProp, ...spec.eatProp } };
 }
 
 export interface SnakeRigState {
@@ -264,7 +260,7 @@ export function metaHeroPlacement(
   canvasRect: DomRectLike | null | undefined,
   gameW: number,
   gameH: number,
-  cfg: SnakeRigConfig,
+  cfg: SnakeRigShared,
 ): MetaHeroPlacement {
   if (!slotRect || !canvasRect) return HIDDEN_PLACEMENT;
   if (

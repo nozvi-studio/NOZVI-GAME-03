@@ -1,7 +1,7 @@
 // META-BG-R1..R5 & ANIM-SNAKE-R9 persistent parallel Phaser scene rendering the animated Aqua Marsh BgLoop
 // behind DOM meta screens plus the unzoomed Rigby2D snake hero overlay aligned to DOM hero slots.
 import Phaser from 'phaser';
-import type { Balance } from '../../core';
+import type { Balance, SnakeRigShared } from '../../core';
 import { SnakeRig } from '../art/snakeRig';
 import { skinRigLoaderOf, type SkinRigLoader } from '../art/skinRigLoader';
 import type { FidgetCadence, SnakeRigContext } from '../art/snakeRigMachine';
@@ -9,10 +9,8 @@ import { skinProfile } from '../art/skins';
 import {
   RIGGED_SKINS,
   metaHeroPlacement,
-  resolveSkinRigConfig,
   shouldUseSkinRig,
   type RiggedSkinId,
-  type SnakeRigConfig,
 } from '../art/snakeRigModel';
 import { BgLoop } from '../bg/bgLoop';
 import { coverCamera } from '../bg/coverFit';
@@ -36,7 +34,7 @@ export class MetaBgScene extends Phaser.Scene {
   private heroCam: Phaser.Cameras.Scene2D.Camera | null = null;
   private skinRigs = new Map<RiggedSkinId, SnakeRig>();
   private activeRig: SnakeRig | null = null;
-  private rigCfg: SnakeRigConfig | null = null;
+  private rigCfg: SnakeRigShared | null = null;
   private maxFrameDeltaMs = 100;
   private heroSlot: MetaHeroSlot | null = null;
   private failed = false;
@@ -236,8 +234,7 @@ export class MetaBgScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const canvasRect = this.game?.canvas?.getBoundingClientRect?.();
     const slotRect = this.heroSlot.readRect();
-    const cfg = resolveSkinRigConfig(this.rigCfg, this.heroSlot.skin);
-    const place = metaHeroPlacement(slotRect, canvasRect, cam.width, cam.height, cfg);
+    const place = metaHeroPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg);
     if (!place.visible) {
       this.activeRig.setVisible(false);
       return;
