@@ -7,6 +7,11 @@
   --nav-dock-h: calc(var(--nav-pad-top) + var(--nav-content-h) + var(--nav-pad-bottom));
   --nav-centre-col: 104px;
   --nav-centre-size: 92px;
+  --nav-coin-rise: 20px; /* NAV-R1 the raised centre coin overflows the bar by this much (its ring is decorative): content clears it too */
+  --nav-tile-h: 74px; /* Skin shelf tiles (84 px in the Mystic skin): 10 px shorter per row so EQUIPPED / BUY clears the coin at 360x640 */
+  --nav-skill-card-pad-b: 10px; /* Skill cards: bottom padding 18 -> 10 (cards are ~8 px shorter each) */
+  --nav-skill-card-h: 106px; /* Skill cards: shorter so two rows and the note fit above the coin */
+  --nav-pill-clear-tight: 44px; /* Skin header offset: its title row has its own top padding, so it sits closer under the pills */
   --nav-pill-clear: 56px; /* header offset under the pill row */
   --nav-content-gap: 8px;
   --nav-ink: #0A3E44;
@@ -127,10 +132,14 @@
 .d4-nav-toast:empty { display: none; }
 
 /* NAV-R1 / NAV-R15 screens clear the dock and the pill row while it is shown; the id selector beats every per-screen padding rule. */
-#ui-root.d4-nav-on .d4-screen { padding-bottom: calc(var(--nav-dock-h) + var(--nav-content-gap)); }
+#ui-root.d4-nav-on .d4-screen { padding-bottom: calc(var(--nav-dock-h) + var(--nav-coin-rise) + var(--nav-content-gap)); }
 #ui-root.d4-nav-on .mm-top,
 #ui-root.d4-nav-on .d4-chars-top,
-#ui-root.d4-nav-on .d4-loadout-header { margin-top: var(--nav-pill-clear); }
+#ui-root.d4-nav-on .d4-loadout-header { margin-top: var(--nav-pill-clear-tight); }
+/* NAV-R7 the Skin footer's own bottom padding is dead space above the dock: drop it so EQUIPPED / BUY clears the coin. */
+#ui-root.d4-nav-on .d4-chars-footer { padding-top: var(--sp-2); padding-bottom: 0; }
+#ui-root.d4-nav-on .d4-chars-grid { grid-auto-rows: var(--nav-tile-h); }
+#ui-root.d4-nav-on .d4-chars-grid .d4-tile { height: var(--nav-tile-h); }
 #ui-root.d4-nav-on .d4-settings-top { min-height: var(--nav-pill-clear); }
 /* NAV-R3 the shared pills replace the per-screen currency chips while the dock is shown (the Marble chips return during a shot, NAV-R10). */
 #ui-root.d4-nav-on .mm-currencies > .mm-marbles,
@@ -140,6 +149,7 @@
 #ui-root.d4-nav-on .mm-mascot { visibility: hidden; }
 .d4-nav-spacer { display: block; width: 44px; height: 44px; }
 .d4-loadout.is-tab .d4-nav-note {
-  position: absolute; left: 0; right: 0; bottom: calc(var(--nav-dock-h) + 12px); margin: 0; text-align: center;
+  flex: 0 0 auto; margin: 0; padding: 4px 0 0; text-align: center;
   font: 900 13px var(--font-ui); color: #DDF7F4; text-shadow: 0 2px 0 rgba(0, 0, 0, .3);
 }
+#ui-root.d4-nav-on .d4-loadout.d4-mystic.is-tab .d4-skill { min-height: var(--nav-skill-card-h); padding-bottom: var(--nav-skill-card-pad-b); }

@@ -49,6 +49,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   let model = session.marbleModel();
   let disposed = false;
   let landingTimer: number | null = null;
+  let settling = false; // NAV-R10 true from a landing until its landing light ends: a Reduce Motion / no-simulation shot lands at once and has no flight
   let toastTimer: number | null = null;
   let oddsBackdrop: HTMLElement | null = null;
   let flight: Flight | null = null;
@@ -252,7 +253,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
 
   const updatePush = (pressed = false): void => {
     // MM-R25 while a marble is in flight PUSH reads as pressed and disabled (no idle pulse).
-    const busy = flight !== null || reveal !== null;
+    const busy = flight !== null || reveal !== null || settling;
     bridge.setNavBusy?.(busy); // NAV-R10 the dock hides from PUSH until the reveal is dismissed
     bridge.refreshNav?.(); // NAV-R3 marbles and coins spent / won show in the dock pills
     const state = busy ? 'pressed' : pushState(model, pressed);
@@ -399,7 +400,9 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     pockets[shot.slot]?.classList.add('is-lit');
     landingTimer = clock.setTimeout(() => {
       landingTimer = null;
+      settling = false;
       for (const pocket of pockets) pocket.classList.remove('is-lit');
+      updatePush(); // NAV-R10 the dock returns once the landing light is out
     }, cfg.landingLightMs);
     const reward = shot.reward;
     // MM-R40 a Mystery result is announced only when the reveal closes, so a screen reader does not spoil it.
@@ -549,6 +552,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     toast.textContent = '';
     if (landingTimer !== null) clock.clearTimeout(landingTimer);
     landingTimer = null;
+    settling = false;
     for (const pocket of pockets) pocket.classList.remove('is-lit');
     result.textContent = '';
     result.classList.remove('d4-sr-only'); // a later result line is visible again after a duplicate's screen-reader-only one
@@ -556,7 +560,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     const reducedShot = reduced(); // MM-R45 Reduce Motion: no flight, no simulation, landing at once
     lastReduced = reducedShot;
     const sim = reducedShot ? null : solveShot(shot);
-    if (!sim?.ok) { ball.hidden = true; land(shot); return; }
+    if (!sim?.ok) { ball.hidden = true; settling = true; land(shot); return; } // NAV-R10 no flight: the dock stays hidden through the landing light
     push.dataset.flight = 'true';
     const plan = planReplay(sim, timing, geo); // MM-R22 once per shot: bent lane, speed profile and totals
     flight = { sim, plan, shot, start: clock.now(), prev: -1, raf: null, lastPeg: -Infinity };

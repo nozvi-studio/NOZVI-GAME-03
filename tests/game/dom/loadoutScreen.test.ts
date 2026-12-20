@@ -14,7 +14,7 @@ function mountLoadout(params: Record<string, unknown> = { level: 5 }) {
   const balance = loadBalance();
   const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
   const orig = session.loadoutModel.bind(session);
-  session.loadoutModel = () => ({ ...orig(), slotCount: 2, unlocked: ['slowmo', 'tailSnip'], equipped: ['slowmo'] });
+  session.loadoutModel = () => ({ ...orig(), slotCount: 2, unlocked: ['slowmo', 'tailSnip'], equipped: ['slowmo'], selection: ['slowmo', null] });
   const confirmSpy = vi.spyOn(session, 'confirmLoadout');
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const startRun = vi.fn();
@@ -42,7 +42,21 @@ describe('D4-P4-R3 Loadout DOM screen', () => {
     root.querySelector<HTMLButtonElement>('[data-qa="loadout-slot-1"]')?.click();
     root.querySelector<HTMLButtonElement>('[data-qa="loadout-card-tailSnip"]')?.click();
     expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(confirmSpy.mock.calls).toEqual([[['slowmo', 'tailSnip']]]); // the saved selection, not just that a save happened
     expect(startRun).not.toHaveBeenCalled();
+    cleanup();
+  });
+
+  it('NAV-R8 tab mode: a skill replaces the active filled slot, and one already in the other slot swaps; each saves the new order', () => {
+    const { root, confirmSpy, cleanup } = mountLoadout();
+    const click = (qa: string) => root.querySelector<HTMLButtonElement>(`[data-qa="${qa}"]`)?.click();
+    click('loadout-card-tailSnip'); // slot 0 is active and holds slowmo: replaced
+    expect(confirmSpy.mock.calls.at(-1)).toEqual([['tailSnip', null]]);
+    click('loadout-slot-1');
+    click('loadout-card-slowmo'); // slot 1 is empty: filled
+    expect(confirmSpy.mock.calls.at(-1)).toEqual([['tailSnip', 'slowmo']]);
+    click('loadout-card-slowmo'); // active slot 0 again; slowmo sits in the other slot: swap
+    expect(confirmSpy.mock.calls.at(-1)).toEqual([['slowmo', 'tailSnip']]);
     cleanup();
   });
 
