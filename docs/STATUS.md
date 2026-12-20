@@ -22,14 +22,14 @@
 - [ ] **SKA port wave 1 (replaces SKA S3):** 10 lab skins + capy `fidget_1`, spec `docs/superpowers/specs/2026-12-20-ska-port-wave1-design.md` + plan `docs/superpowers/plans/2026-12-20-ska-port-wave1.md` (owner delegated the technical design: one `skins.list` entry + one `public/skins/<id>/` folder per skin). Next: Part A `refactor/skin-packages` (no visible change), then Part B `feat/ska-wave1`. Wave 2 = koi, sprite, dragon + Epic pipeline (later spec).
 - [ ] **Sound effects pending generation / audition:** purchase success, insufficient coins, collision and the rest of `docs/sound/sound-effects/README.md`.
 - Loading v2 deferred minors: half-loaded mango rig counts as loaded (same as RIG-BOARD-R8); `frameWidth` uses `innerHeight` vs `100dvh`.
-- **Lab rigs slice 2 stopped for good** (owner): `feat/lab-rigs-tiles` / worktree `.claude/worktrees/s2` not merged; delete only with owner OK.
+- **Cleanup 2026-12-20 (owner OK):** old worktrees and merged branches removed, `feat/lab-rigs-tiles` deleted; only `feat/p2c-shrink-tuning` (unmerged) remains.
 
-## Next (ordered, max 5)
-1. Fixes from TECH-ISSUES in the owner's order (perf: jelly snake body first).
-2. SKA-W1 (owner 2026-12-20, plan `docs/superpowers/plans/2026-12-20-ska-port-wave1.md`, not started): Part A `refactor/skin-packages` (A1..A5, no visible change) -> Part B `feat/ska-wave1` (B1..B8: fidget rule, coloured fx, `patches`, stills, Characters pager, lab stills, import 10 skins + capy). Then rename, "+marble" flight, SFX.
-3. Home bottom navigation (owner 2026-12-20): direction A v1 + tab screens **approved** (`docs/design/mockups/d4/nav-tabs/index.html`, index in `docs/design/UI-MOCKUPS.md` section 6): tabs Shop (cart, opens the Marble machine for now) / Skin / PLAY / Skill / Settings, centre coin = house on the other tabs, one currency row. Next: spec + plan (changes the GDD "Home = PLAY only" ruling and the screen flow in GDD 10.3).
-4. Owner said blueprint S4 (dynamic families) part 1 is done, but no S4 commit is in git: confirm where it lives; S6 rig pose cache still open.
-5. P2 exit playtest verdict + overnight full fuzz.
+## Next (ordered, max 5; owner order 2026-12-20, DECISIONS)
+1. Rename to "Mango & Snake" (Home logo, `<title>`, all locales), then one agy session checking the 9 AI locales against the glossary.
+2. SKA-W1 Part A `refactor/skin-packages` (plan `docs/superpowers/plans/2026-12-20-ska-port-wave1.md` A1..A5, no visible change).
+3. Bottom navigation (approved mockup `docs/design/mockups/d4/nav-tabs/index.html`): spec + plan + build; replaces the GDD "Home = PLAY only" rule.
+4. SKA-W1 Part B `feat/ska-wave1` (B1..B8, incl. `ginger_v2` as `ginger`), then the Results "+marble" flight (needs a spec) and SFX when the files exist; SKA wave 2 when its assets exist.
+5. v0.6: TECH-ISSUES fixes (TI-01..TI-53, incl. S6 rig pose cache = TI-04), loading v2 minors, P2 exit playtest + fuzz. Open owner questions: blueprint S4 (dynamic families, no spec / code yet), biome names (art vs in-game).
 
 ## Working rules learned (also in Claude memory)
 - Never start dev servers on port 5173 (owner uses it); one heavy worker at a time on this 7.7 GB machine (never agy + Codex together); workers never run `gitnexus analyze`; check Codex-written non-ASCII docs for mojibake; every visual deliverable passes an independent design-literate visual review on real frames served over http before the owner sees it.

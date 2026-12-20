@@ -27,7 +27,7 @@ Owner rulings (2026-12-20): two waves; fidget count is a tier minimum; capy's ne
 
 Shop order: the five existing skins, then the table order. Common markings are the lead's pick (the lab leaves them to the artist); each is one catalogue value, changeable at the visual review.
 
-Out of scope: koi, sprite, dragon; tail tips; Epic eat-pop / death / unlock bursts; Epic markings; Epic SFX; dragon fire FX; slowing older rigs (owner undecided); `ginger_v2`, `pup_v2`; hazard, pickup and tile rigs (they stay in `public/rigs/`).
+Out of scope: koi, sprite, dragon; tail tips; Epic eat-pop / death / unlock bursts; Epic markings; Epic SFX; dragon fire FX; slowing older rigs (owner 2026-12-20: today's rig speed stays); `pup_v2`; hazard, pickup and tile rigs (they stay in `public/rigs/`).
 
 ## 3. Requirements
 
@@ -63,6 +63,9 @@ Out of scope: koi, sprite, dragon; tail tips; Epic eat-pop / death / unlock burs
 
 ### 3.6 Characters shelf
 - **SKA-W1-R15** The 3x2 grid becomes a horizontal pager: 6 tiles per page, arrows on both sides, swipe left / right, page dots under the grid, no vertical scroll. The "Coming soon" tile stays last (15 skins + soon = 3 pages). The screen opens on the page that holds the equipped skin. Arrows, swipe and dots are covered by happy-dom interaction tests before the owner sees it.
+
+### 3.7 Ginger rig replacement
+- **SKA-W1-R16** (owner 2026-12-20) The lab rig `ginger_v2` replaces the `ginger` rig under the id `ginger` (saves and the shop keep `ginger`). Its three files are imported renamed to `ginger.json|.atlas|.png` with the atlas page line rewritten to `ginger.png` (the only edit; the import command does it with `--as ginger`). Clip times come from its JSON; the SVG head (`head.kind: "svg"`) and the portrait stay as they are.
 
 ## 4. Safety net (nothing breaks)
 - The refactor (R1-R3, R7) lands first with **no visible change**: the five existing skins render, sell, equip and win from the marble machine exactly as before; the current skin tests are kept and re-pointed, not deleted.
