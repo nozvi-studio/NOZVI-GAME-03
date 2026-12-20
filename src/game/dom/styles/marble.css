@@ -424,6 +424,9 @@
 .mm-reveal-egg-btn.is-hot .mm-reveal-egg { filter: brightness(2.4) saturate(.2) drop-shadow(0 0 14px #fff); } /* static, not animated */
 .reduced-motion .mm-fx-layer { display: none; }
 
+/* I18N-R9 long PUSH labels (more than 6 letters) shrink so the pill stays on the button face (layout sweep 2026-12-20). */
+.mm-push-label.is-long { font-size: 10.5px; padding: 1px 5px; letter-spacing: -0.2px; }
+
 /* I18N-R8 Keep the original Lilita PUSH weight outside fallback locales. */
 :is(:lang(vi), :lang(ja), :lang(ko), :lang(zh-Hans)) .mm-push-label {
   font-weight: var(--font-display-weight);

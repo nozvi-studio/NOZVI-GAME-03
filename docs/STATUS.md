@@ -25,7 +25,7 @@
 - **Cleanup 2026-12-20 (owner OK):** old worktrees and merged branches removed, `feat/lab-rigs-tiles` deleted; only `feat/p2c-shrink-tuning` (unmerged) remains.
 
 ## Next (ordered, max 5; owner order 2026-12-20, DECISIONS)
-1. ~~Rename~~ + ~~agy translation check~~ done 2026-12-20 (`docs/i18n/review-2026-12-20.md`).
+1. ~~Rename~~, ~~agy translation check~~, ~~layout sweep~~ done 2026-12-20 (`docs/i18n/review-2026-12-20.md`, `docs/i18n/layout-2026-12-20.md`; ja / ko title weight to check on the Redmi in v0.6).
 2. SKA-W1 Part A `refactor/skin-packages` (plan `docs/superpowers/plans/2026-12-20-ska-port-wave1.md` A1..A5, no visible change).
 3. Bottom navigation (approved mockup `docs/design/mockups/d4/nav-tabs/index.html`): spec + plan + build; replaces the GDD "Home = PLAY only" rule.
 4. SKA-W1 Part B `feat/ska-wave1` (B1..B8, incl. `ginger_v2` as `ginger`), then the Results "+marble" flight (needs a spec) and SFX when the files exist; SKA wave 2 when its assets exist.
