@@ -73,13 +73,19 @@ describe('NAV-R5 NAV-R6 NAV-R7 badges, lock, dot', () => {
     expect(q('nav-shop').getAttribute('aria-label')).toBe('Shop');
   });
 
+  it('NAV-R3 the pill row has an accessible name with the coins and marbles', () => {
+    const { dock, q } = mount();
+    dock.update(state({ screen: 'characters' }), t);
+    expect(q('nav-pills').getAttribute('aria-label')).toBe('1250 coins, Shop, 46 marbles');
+  });
+
   it('NAV-R6 a locked Shop is greyed with a lock, aria-disabled, and no badge', () => {
     const { dock, q } = mount();
     dock.update(state({ marbleUnlocked: false, marbles: 5 }), t);
     const shop = q('nav-shop');
     expect(shop.classList.contains('is-locked')).toBe(true);
     expect(shop.getAttribute('aria-disabled')).toBe('true');
-    expect(shop.getAttribute('aria-label')).toBe('Play 1 run to unlock');
+    expect(shop.getAttribute('aria-label')).toBe('Shop, Play 1 run to unlock'); // NAV-R6 the tab name stays in the accessible name
     expect(q('nav-shop-lock').hidden).toBe(false);
     expect(q('nav-shop-badge').hidden).toBe(true);
     dock.update(state({ marbleUnlocked: true }), t);

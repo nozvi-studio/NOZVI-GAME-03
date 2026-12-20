@@ -23,6 +23,13 @@ describe('NAV-R2 NAV-R10 NAV-R11 visibility matrix', () => {
     expect([s.visible, s.activeTab, s.centre]).toEqual([visible, tab, centre]);
   });
 
+  it('NAV-R10 a Marble shot hides the dock layer but keeps the dock-screen layout (no re-layout at PUSH)', () => {
+    expect(navState(at({ screen: 'marble', marbleBusy: true }))).toMatchObject({ visible: false, dockScreen: true });
+    expect(navState(at({ screen: 'marble' }))).toMatchObject({ visible: true, dockScreen: true });
+    expect(navState(at({ screen: 'results' })).dockScreen).toBe(false);
+    expect(navState(at({ screen: null })).dockScreen).toBe(false);
+  });
+
   it('NAV-R10 a hidden dock is exactly NAV_HIDDEN (no stale badge, dot or lock)', () => {
     expect(navState(at({ screen: 'results', marbles: 9, skinAffordable: true }))).toBe(NAV_HIDDEN);
     expect(NAV_HIDDEN.visible).toBe(false);

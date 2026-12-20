@@ -182,6 +182,13 @@ describe('NAV-R12 Esc rules', () => {
     expect(startScene).toHaveBeenCalledWith('Home');
   });
 
+  it('NAV-R12 Esc on the Settings tab goes Home', () => {
+    const { bridge, startScene, esc } = setup();
+    bridge.open('settings');
+    esc();
+    expect(startScene).toHaveBeenCalledWith('Home');
+  });
+
   it('NAV-R12 Esc on Home does nothing', () => {
     const { bridge, startScene, esc } = setup();
     bridge.open('home');

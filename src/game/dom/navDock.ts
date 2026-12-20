@@ -29,7 +29,7 @@ export function createNavDock(root: HTMLElement): NavDock {
   layer.hidden = true;
 
   // NAV-R3 one shared pill row (coins + marbles) on every dock screen.
-  const pills = el('div', 'd4-nav-pills', { 'data-qa': 'nav-pills' });
+  const pills = el('div', 'd4-nav-pills', { 'data-qa': 'nav-pills', role: 'group' });
   const pill = (kind: 'coin' | 'mrb', qa: string): HTMLElement => {
     const num = el('span', 'd4-nav-pill-num', { 'data-qa': qa });
     const p = el('span', 'd4-nav-pill');
@@ -87,7 +87,8 @@ export function createNavDock(root: HTMLElement): NavDock {
     update(s: NavState, t: NavText): void {
       clearToast();
       layer.hidden = !s.visible;
-      root.classList.toggle('d4-nav-on', s.visible);
+      root.classList.toggle('d4-nav-on', s.visible); // layer + pills shown
+      root.classList.toggle('d4-nav-screen', s.dockScreen); // NAV-R10 layout reserves: stay on while the layer hides during a Marble shot
       if (!s.visible) return;
       setText(shop.lbl, t('nav.shop'));
       setText(skin.lbl, t('nav.skin'));
@@ -96,7 +97,7 @@ export function createNavDock(root: HTMLElement): NavDock {
       const marbleAria = s.marbles === 1 ? t('nav.shopAria.one') : t('nav.shopAria', { n: s.marbles });
       shop.btn.classList.toggle('is-locked', s.shopLocked);
       if (s.shopLocked) shop.btn.setAttribute('aria-disabled', 'true'); else shop.btn.removeAttribute('aria-disabled');
-      shop.btn.setAttribute('aria-label', s.shopLocked ? t('nav.shopLocked') : s.shopBadge === null ? t('nav.shop') : marbleAria);
+      shop.btn.setAttribute('aria-label', s.shopLocked ? `${t('nav.shop')}, ${t('nav.shopLocked')}` : s.shopBadge === null ? t('nav.shop') : marbleAria);
       shopLock.hidden = !s.shopLocked;
       shopBadge.hidden = s.shopBadge === null;
       setText(shopBadge, s.shopBadge ?? '');
@@ -115,6 +116,7 @@ export function createNavDock(root: HTMLElement): NavDock {
         play.classList.toggle('is-home', s.centre === 'home');
       }
       play.setAttribute('aria-label', s.centre === 'play' ? t('home.playBig') : t('nav.home'));
+      pills.setAttribute('aria-label', `${t('marble.odds.coins', { n: s.coins })}, ${marbleAria}`); // coins stay announced on Skin, where the screen chip is hidden
       setText(coinsNum, String(s.coins));
       setText(marblesNum, String(s.marbles));
     },
@@ -129,7 +131,7 @@ export function createNavDock(root: HTMLElement): NavDock {
       clearToast();
       handler = null;
       layer.remove();
-      root.classList.remove('d4-nav-on');
+      root.classList.remove('d4-nav-on', 'd4-nav-screen');
     },
   };
 }

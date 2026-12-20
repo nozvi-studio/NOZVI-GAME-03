@@ -99,6 +99,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
       if (entry.overlay) return;
       setLocale(resolveLocale(session.save().settings.language, navigator.languages, navigator.language, location.search), location.search);
       document.documentElement.lang = activeLocale;
+      bridge.refreshNav?.(); // NAV-R1 the dock labels, aria and toast follow the new language
       renderTitle();
       switches.clear(); card.replaceChildren(); buildRows(card);
       card.querySelector<HTMLSelectElement>('#settings-language')?.focus();

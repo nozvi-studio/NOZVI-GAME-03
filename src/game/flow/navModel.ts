@@ -17,7 +17,10 @@ export interface NavInput {
 }
 
 export interface NavState {
+  /** The dock layer and pills are shown. */
   visible: boolean;
+  /** NAV-R10 a dock screen is mounted (layout reserves apply), even while the layer is hidden (Marble shot / sheets): no re-layout at PUSH. */
+  dockScreen: boolean;
   activeTab: NavTab | null;
   centre: 'play' | 'home';
   shopLocked: boolean;
@@ -28,7 +31,7 @@ export interface NavState {
 }
 
 export const NAV_HIDDEN: NavState = {
-  visible: false, activeTab: null, centre: 'home', shopLocked: false, shopBadge: null, skinDot: false, coins: 0, marbles: 0,
+  visible: false, dockScreen: false, activeTab: null, centre: 'home', shopLocked: false, shopBadge: null, skinDot: false, coins: 0, marbles: 0,
 };
 
 const TAB_OF: Partial<Record<NavScreen, NavTab>> = { marble: 'shop', characters: 'skin', loadout: 'skill', settings: 'settings' };
@@ -46,10 +49,11 @@ export function navState(i: NavInput): NavState {
   const screen = i.screen;
   if (screen === null || screen === 'results') return NAV_HIDDEN;
   if (screen === 'loadout' && i.loadoutMode === 'fromResults') return NAV_HIDDEN;
-  if (screen === 'marble' && i.marbleBusy) return NAV_HIDDEN;
+  if (screen === 'marble' && i.marbleBusy) return { ...NAV_HIDDEN, dockScreen: true };
   const shopLocked = !i.marbleUnlocked && !i.debug; // NAV-R6 (?debug=1 unlocks, as MEC-009-R6 did)
   return {
     visible: true,
+    dockScreen: true,
     activeTab: TAB_OF[screen] ?? null,
     centre: screen === 'home' ? 'play' : 'home', // NAV-R2
     shopLocked,

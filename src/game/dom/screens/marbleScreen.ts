@@ -19,6 +19,7 @@ import { icon } from '../icons';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticButtonIcon, mysticPageTitleSvg } from '../mysticIcons';
 import { scrim, sheet } from '../overlays/overlayParts';
+import type { StageRect } from '../stageSync';
 import type { ScreenRender } from '../uiBridge';
 import { coinPill, el } from './screenParts';
 
@@ -126,6 +127,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       modalOpener = debugOpen;
       oddsBackdrop = built.overlay;
       screen.appendChild(built.overlay);
+      updatePush(); // NAV-R10 the dock hides while the sheet is open
       built.first.focus();
     });
   }
@@ -233,9 +235,12 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   screen.append(top, stage);
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
+  // NAV-R5 no mascot on the Shop dock tab: a zero rect tells MetaBgScene not to draw the live rig (visibility:hidden alone keeps the slot's rect).
+  const NO_RECT: StageRect = { left: 0, top: 0, width: 0, height: 0 };
+  const slotRect = (): StageRect => (screen.closest('.d4-nav-screen') ? NO_RECT : slot.getBoundingClientRect());
   // MM-R5 the live Rigby2D rig is drawn on the canvas under the DOM, so its slot sits in the band below
   // the cabinet (never under it); the portrait is the fallback when the rig is not live.
-  bridge.metaHero?.setSlot({ skin, readRect: () => slot.getBoundingClientRect() });
+  bridge.metaHero?.setSlot({ skin, readRect: slotRect });
 
   // MM-R3 keep the machine hidden until the big frame and backdrop are decoded, so it does not pop in; a timer bounds the wait.
   let artTimer: number | null = null;
@@ -254,7 +259,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const updatePush = (pressed = false): void => {
     // MM-R25 while a marble is in flight PUSH reads as pressed and disabled (no idle pulse).
     const busy = flight !== null || reveal !== null || settling;
-    bridge.setNavBusy?.(busy); // NAV-R10 the dock hides from PUSH until the reveal is dismissed
+    bridge.setNavBusy?.(busy || oddsBackdrop !== null); // NAV-R10 the dock hides from PUSH until the reveal is dismissed; an open odds / debug sheet hides it too
     bridge.refreshNav?.(); // NAV-R3 marbles and coins spent / won show in the dock pills
     const state = busy ? 'pressed' : pushState(model, pressed);
     push.dataset.state = state;
@@ -448,7 +453,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       origin: () => { const p = pockets[shot.slot]; return p ? rel(p) : null; }, // MM-R62
       coinTarget: () => rel(coins.el), // MM-R64
       hudBottom: () => { const r = coins.el.getBoundingClientRect(), b = screen.getBoundingClientRect(); return r.height > 0 ? (r.bottom - b.top) / kOf() : null; },
-      mascotRect: () => { const r = slot.getBoundingClientRect(), b = screen.getBoundingClientRect(); const k = kOf(); return r.width > 0 ? { x: (r.left - b.left + r.width / 2) / k, y: (r.top - b.top + r.height / 2) / k, w: r.width / k, h: r.height / k } : null; }, // the live mascot is drawn under the DOM: the dim gets a hole there
+      mascotRect: () => { const r = slotRect(), b = screen.getBoundingClientRect(); const k = kOf(); return r.width > 0 ? { x: (r.left - b.left + r.width / 2) / k, y: (r.top - b.top + r.height / 2) / k, w: r.width / k, h: r.height / k } : null; }, // the live mascot is drawn under the DOM: the dim gets a hole there
       onPop: () => { synth.play(card.kind === 'skin' ? 'marbleSkin' : 'marbleWin'); },
       onCelebrate: () => react('celebrate'), // MM-R63 / MM-R65 the Rigby2D mascot plays its celebrate action (twice for a Rare skin)
       onCoins: (fraction, snap) => {
@@ -462,7 +467,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
         if (card.kind !== 'skin' || !session.equipSkin(card.skinId)) return;
         setActiveSkin(card.skinId);
         hero.setSkin(card.skinId);
-        bridge.metaHero?.setSlot({ skin: card.skinId, readRect: () => slot.getBoundingClientRect() });
+        bridge.metaHero?.setSlot({ skin: card.skinId, readRect: slotRect });
         synth.play('uiTap');
       },
       onClose: () => {
@@ -573,6 +578,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const closeOdds = (): void => {
     oddsBackdrop?.remove();
     oddsBackdrop = null;
+    updatePush(); // NAV-R10 busy = shot || sheet
     modalOpener.focus();
   };
   // MM-R54 debug sheet: shares the odds sheet's modal slot, so it blocks PUSH and excludes the odds sheet and the reveal.
@@ -581,7 +587,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     const next: SkinId = isSkinId(model.equipped) ? model.equipped : 'snake';
     setActiveSkin(next);
     hero.setSkin(next);
-    bridge.metaHero?.setSlot({ skin: next, readRect: () => slot.getBoundingClientRect() });
+    bridge.metaHero?.setSlot({ skin: next, readRect: slotRect });
     updatePush();
     coins.set(model.coins, clock);
     react('poke');
@@ -627,6 +633,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     });
     oddsBackdrop = overlay;
     screen.appendChild(overlay);
+    updatePush(); // NAV-R10 the dock hides while the sheet is open
     close.focus();
   });
 

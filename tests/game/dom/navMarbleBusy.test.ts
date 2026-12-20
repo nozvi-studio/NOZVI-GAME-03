@@ -32,8 +32,14 @@ function setup(reduced = false) {
 }
 
 describe('NAV-R10 real bridge + real Marble screen', () => {
+  const forceCoins = (session: ReturnType<typeof setup>['session']) => {
+    const real = session.shoot.bind(session);
+    vi.spyOn(session, 'shoot').mockImplementationOnce(() => { const r = real(); return r.ok ? { ...r, reward: { kind: 'coins', amount: 10 } } as typeof r : r; });
+  };
+
   it('NAV-R10 the dock hides at PUSH, before the landing, and returns after a coin result', () => {
-    const { bridge, clock, q } = setup();
+    const { bridge, clock, q, session } = setup();
+    forceCoins(session);
     bridge.open('marble');
     expect(q('nav-layer').hidden).toBe(false);
     q('marble-push').click();
@@ -41,9 +47,8 @@ describe('NAV-R10 real bridge + real Marble screen', () => {
     clock.advance(100);
     expect(q('nav-layer').hidden).toBe(true);
     clock.advance(20000);
-    // a coin or a skin result: a skin keeps the dock hidden under the reveal
-    const reveal = document.querySelector('[data-qa="marble-reveal"]');
-    expect(q('nav-layer').hidden).toBe(reveal !== null);
+    expect(document.querySelector('[data-qa="marble-reveal"]')).toBeNull();
+    expect(q('nav-layer').hidden).toBe(false);
   });
 
   it('NAV-R10 closing the Marble screen mid-flight leaves no stale busy for the next screen', () => {

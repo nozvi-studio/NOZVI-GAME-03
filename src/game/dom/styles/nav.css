@@ -17,7 +17,9 @@
   --nav-chars-gap: 4px; /* Skin section gap (6 px by default), same reason */
   --nav-cta-h: 56px; /* Skin BUY / EQUIPPED button height (60 px for BUY by default), same reason */
   --nav-title-gap: 8px; /* gap between the pill row and a screen title */
-  --nav-pill-bottom: calc(var(--safe-top, 0px) + 22px + 34px); /* bottom edge of the pill row (top offset + pill height) */
+  --nav-pill-top: calc(var(--safe-top, 0px) + 22px); /* top edge of the pill row */
+  --nav-pill-h: 34px;
+  --nav-pill-bottom: calc(var(--nav-pill-top) + var(--nav-pill-h)); /* bottom edge of the pill row */
   --nav-home-lift: 20px; /* Home hero rises by this much to balance the space above the coin */
   --nav-lbl-size: 12px;
   --nav-tile-h: 74px; /* Skin shelf tiles (84 px in the Mystic skin): 10 px shorter per row so EQUIPPED / BUY clears the coin at 360x640 */
@@ -124,9 +126,9 @@
 .d4-nav-play svg { width: 44px; height: 44px; margin-left: 5px; }
 .d4-nav-play.is-home svg { margin-left: 0; width: 42px; height: 42px; }
 
-.d4-nav-pills { position: absolute; top: calc(var(--safe-top, 0px) + 22px); left: 14px; display: flex; gap: 8px; pointer-events: none; }
+.d4-nav-pills { position: absolute; top: var(--nav-pill-top); left: 14px; display: flex; gap: 8px; pointer-events: none; }
 .d4-nav-pill {
-  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 4px; border-radius: 17px;
+  display: inline-flex; align-items: center; gap: 6px; height: var(--nav-pill-h); padding: 0 12px 0 4px; border-radius: calc(var(--nav-pill-h) / 2);
   background: var(--nav-pill-bg); border: 2px solid var(--nav-pill-ring); font: 900 15px var(--font-ui); color: #fff;
 }
 .d4-nav-pill-ico { width: 28px; height: 28px; border-radius: 50%; display: block; }
@@ -141,40 +143,44 @@
 .d4-nav-toast:empty { display: none; }
 
 /* NAV-R1 / NAV-R15 screens clear the dock and the pill row while it is shown; the id selector beats every per-screen padding rule. */
-#ui-root.d4-nav-on .d4-screen { padding-bottom: calc(var(--nav-dock-h) + var(--nav-coin-rise) + var(--nav-clear-gap) + var(--nav-shadow-allow)); }
+#ui-root.d4-nav-screen .d4-screen { padding-bottom: calc(var(--nav-dock-h) + var(--nav-coin-rise) + var(--nav-clear-gap) + var(--nav-shadow-allow)); }
 /* NAV-R3 titles sit --nav-title-gap below the pill row: margin = pill bottom + gap - the screen's own top padding (14 px, 12 px, --sp-3). */
-#ui-root.d4-nav-on .mm-top { margin-top: max(0px, calc(var(--nav-pill-bottom) + var(--nav-title-gap) - max(var(--sp-3), var(--safe-top, 0px)))); }
-#ui-root.d4-nav-on .d4-chars-top { margin-top: max(0px, calc(var(--nav-pill-bottom) - max(12px, var(--safe-top, 0px)))); min-height: var(--nav-chars-top-h); } /* the Skin title row has its own top padding: no extra gap */
-#ui-root.d4-nav-on .d4-loadout-header { margin-top: max(0px, calc(var(--nav-pill-bottom) + var(--nav-title-gap) - max(14px, var(--safe-top, 0px)))); }
+#ui-root.d4-nav-screen .mm-top { margin-top: max(0px, calc(var(--nav-pill-bottom) + var(--nav-title-gap) - max(var(--sp-3), var(--safe-top, 0px)))); }
+#ui-root.d4-nav-screen .d4-chars-top { margin-top: max(0px, calc(var(--nav-pill-bottom) - max(12px, var(--safe-top, 0px)))); min-height: var(--nav-chars-top-h); } /* the Skin title row has its own top padding: no extra gap */
+#ui-root.d4-nav-screen .d4-loadout-header { margin-top: max(0px, calc(var(--nav-pill-bottom) + var(--nav-title-gap) - max(14px, var(--safe-top, 0px)))); }
 /* NAV-R7 the Skin footer's own bottom padding is dead space above the dock: drop it so EQUIPPED / BUY clears the coin. */
-#ui-root.d4-nav-on .d4-chars-footer { padding-top: var(--nav-footer-pad-top); padding-bottom: 0; }
-#ui-root.d4-nav-on .d4-chars-grid { grid-auto-rows: var(--nav-tile-h); }
-#ui-root.d4-nav-on .d4-chars-grid .d4-tile { height: var(--nav-tile-h); }
-#ui-root.d4-nav-on .d4-settings-top { min-height: var(--nav-pill-clear); }
+#ui-root.d4-nav-screen .d4-chars-footer { padding-top: var(--nav-footer-pad-top); padding-bottom: 0; }
+#ui-root.d4-nav-screen .d4-chars-grid { grid-auto-rows: var(--nav-tile-h); }
+#ui-root.d4-nav-screen .d4-chars-grid .d4-tile { height: var(--nav-tile-h); }
+#ui-root.d4-nav-screen .d4-settings-top { min-height: var(--nav-pill-clear); }
 /* NAV-R3 the shared pills replace the per-screen currency chips while the dock is shown (the Marble chips return during a shot, NAV-R10). */
 #ui-root.d4-nav-on .mm-currencies > .mm-marbles,
 #ui-root.d4-nav-on .mm-currencies > [data-qa="marble-coins"] { display: none; }
+/* NAV-R10 the Marble chip row is out of flow on every dock screen, so .mm-top keeps one height whether the dock layer is shown (chips hidden) or hidden during a shot (chips back, in the pill-row slot). .mm-top sits --nav-pill-h + --nav-title-gap below the pill row and 16 px (--sp-4) inside the screen edge. */
+#ui-root.d4-nav-screen .mm-top { position: relative; padding-bottom: var(--sp-2); }
+#ui-root.d4-nav-screen .mm-currencies { position: absolute; left: calc(14px - var(--sp-4)); top: calc(-1 * (var(--nav-pill-h) + var(--nav-title-gap))); height: var(--nav-pill-h); gap: 8px; pointer-events: none; }
+#ui-root.d4-nav-screen .mm-currencies > [data-qa="marble-coins"] { order: -1; } /* same order as the dock pills: coins, then marbles */
 #ui-root.d4-nav-on .d4-chars-coins-wrap > [data-qa="chars-coins"] { visibility: hidden; }
 /* NAV-R5 no mascot corner on the Shop tab (visibility keeps the rig slot rect valid). */
-#ui-root.d4-nav-on .mm-mascot { visibility: hidden; }
+#ui-root.d4-nav-screen .mm-mascot { visibility: hidden; }
 .d4-nav-spacer { display: block; width: 44px; height: 44px; }
 .d4-loadout.is-tab .d4-nav-note {
   flex: 0 0 auto; margin: 0; padding: 4px 0 0; text-align: center;
   font: 900 13px var(--font-ui); color: #DDF7F4; text-shadow: 0 2px 0 rgba(0, 0, 0, .3);
 }
 /* NAV-R5 Home: the hero (and the MetaBg rig that follows its slot) rises to balance the space above the coin. */
-#ui-root.d4-nav-on .d4-home.d4-mystic .d4-home-hero-wrap { position: relative; top: calc(var(--nav-home-lift) * -1); }
-#ui-root.d4-nav-on .d4-chars-top > .d4-nav-spacer,
-#ui-root.d4-nav-on .d4-chars-top > .d4-chars-coins-wrap { height: 0; overflow: visible; } /* NAV-R3 the Skin title row shrinks to its title: the spacer / hidden chip no longer set its height */
+#ui-root.d4-nav-screen .d4-home.d4-mystic .d4-home-hero-wrap { position: relative; top: calc(var(--nav-home-lift) * -1); }
+#ui-root.d4-nav-screen .d4-chars-top > .d4-nav-spacer,
+#ui-root.d4-nav-screen .d4-chars-top > .d4-chars-coins-wrap { height: 0; overflow: visible; } /* NAV-R3 the Skin title row shrinks to its title: the spacer / hidden chip no longer set its height */
 /* NAV-R7 the Skin title is centred: both side cells are one spacer wide (the hidden coin chip no longer widens the right cell). */
-#ui-root.d4-nav-on .d4-chars-top { grid-template-columns: 44px minmax(0, 1fr) 44px; }
-#ui-root.d4-nav-on .d4-chars-top > .d4-chars-coins-wrap { width: 44px; }
+#ui-root.d4-nav-screen .d4-chars-top { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+#ui-root.d4-nav-screen .d4-chars-top > .d4-chars-coins-wrap { width: 44px; }
 
-#ui-root.d4-nav-on .d4-chars.d4-mystic { gap: var(--nav-chars-gap); }
-#ui-root.d4-nav-on .d4-chars.d4-mystic .d4-chars-identity { padding-bottom: var(--nav-identity-pad-b); }
-#ui-root.d4-nav-on .d4-chars.d4-mystic .d4-chars-footer .d4-cta { min-height: var(--nav-cta-h); }
+#ui-root.d4-nav-screen .d4-chars.d4-mystic { gap: var(--nav-chars-gap); }
+#ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-identity { padding-bottom: var(--nav-identity-pad-b); }
+#ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-footer .d4-cta { min-height: var(--nav-cta-h); }
 /* NAV-R8 the Skill tab scrolls inside .d4-loadout-scroll: it starts below the pill row (a scrolled title never passes under the pills, the screen's backdrop stays whole) and fades out just above the dock edge, so no half-clipped line of the note shows between the cards and the dock. Cards keep their approved size; the bottom padding is the dock reserve + clearance. */
-#ui-root.d4-nav-on .d4-loadout.is-tab > .d4-loadout-scroll {
+#ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll {
   position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--nav-pill-bottom) + 2px);
   display: flex; flex-direction: column; gap: 14px; box-sizing: border-box;
   padding: 0 18px calc(var(--nav-dock-h) + var(--nav-coin-rise) + var(--nav-clear-gap) + var(--nav-shadow-allow));
@@ -182,6 +188,6 @@
   -webkit-mask-image: linear-gradient(#000, #000 calc(100% - var(--nav-dock-h) - 16px), transparent calc(100% - var(--nav-dock-h) - 4px));
   mask-image: linear-gradient(#000, #000 calc(100% - var(--nav-dock-h) - 16px), transparent calc(100% - var(--nav-dock-h) - 4px));
 }
-#ui-root.d4-nav-on .d4-loadout.is-tab > .d4-loadout-scroll::-webkit-scrollbar { display: none; }
-#ui-root.d4-nav-on .d4-loadout.is-tab > .d4-loadout-scroll > * { flex-shrink: 0; }
-#ui-root.d4-nav-on .d4-loadout.is-tab .d4-loadout-header { margin-top: calc(var(--nav-title-gap) - 2px); }
+#ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll::-webkit-scrollbar { display: none; }
+#ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll > * { flex-shrink: 0; }
+#ui-root.d4-nav-screen .d4-loadout.is-tab .d4-loadout-header { margin-top: calc(var(--nav-title-gap) - 2px); }

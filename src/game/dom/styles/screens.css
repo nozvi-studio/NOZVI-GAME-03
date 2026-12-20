@@ -259,35 +259,6 @@
   flex: 0 0 auto;
 }
 
-.d4-home-top-right {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  margin-left: auto;
-}
-
-.d4-home-chars-btn {
-  position: relative;
-}
-
-/* MEC-009-R6 keep the count attached to the unlocked Marble entry. */
-.d4-home-marble-btn { position: relative; }
-.d4-home-marble-badge {
-  position: absolute;
-  top: -4px;
-  right: -6px;
-  min-width: 22px;
-  padding: 2px 4px;
-  border: 2px solid var(--d4-card);
-  border-radius: var(--radius-pill);
-  background: var(--d4-sky-face);
-  color: var(--d4-card);
-  font-size: 11px;
-  font-weight: 900;
-  line-height: 1.2;
-}
-.d4-home-marble-badge[hidden] { display: none; }
-
 .d4-dot {
   position: absolute;
   top: 4px;
@@ -369,14 +340,6 @@
   align-items: center;
   justify-content: center;
   animation: d4-mango-bob 2200ms ease-in-out infinite;
-}
-
-.d4-home-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-3);
-  flex: 0 0 auto;
 }
 
 @keyframes d4-play-pulse {
