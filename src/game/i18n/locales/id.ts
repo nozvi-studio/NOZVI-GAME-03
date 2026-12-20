@@ -367,7 +367,7 @@ export const id: Record<string, string> = {
   "nav.shopAria.one": "Toko, 1 kelereng",
   "nav.marblesAria": "{n} kelereng",
   "nav.marblesAria.one": "1 kelereng",
-  "nav.skillNote": "Skill ini ikut denganmu saat kamu mulai main",
+  "nav.skillNote": "Skill ini ikut denganmu di permainan berikutnya",
   "results.marbles": "+{n} kelereng",
   "results.marbles.one": "+1 kelereng",
   "results.marbleBtn": "Mesin kelereng · {n}",

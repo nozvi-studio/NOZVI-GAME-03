@@ -223,7 +223,7 @@ export const en: Record<string, string> = {
   "nav.shopAria.one": "Shop, 1 marble",
   "nav.marblesAria": "{n} marbles",
   "nav.marblesAria.one": "1 marble",
-  "nav.skillNote": "These skills go with you when you tap PLAY",
+  "nav.skillNote": "These skills go with you on your next run",
   "results.marbles": "+{n} marbles",
   "results.marbles.one": "+1 marble",
   "results.marbleBtn": "Marble machine \u00b7 {n}",

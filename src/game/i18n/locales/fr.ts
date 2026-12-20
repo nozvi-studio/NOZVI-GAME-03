@@ -367,7 +367,7 @@ export const fr: Record<string, string> = {
   "nav.shopAria.one": "Boutique, 1 bille",
   "nav.marblesAria": "{n} billes",
   "nav.marblesAria.one": "1 bille",
-  "nav.skillNote": "Ces pouvoirs t'accompagnent quand tu lances une partie",
+  "nav.skillNote": "Ces pouvoirs t'accompagnent lors de ta prochaine partie",
   "results.marbles": "+{n} billes",
   "results.marbles.one": "+1 bille",
   "results.marbleBtn": "Machine à billes · {n}",

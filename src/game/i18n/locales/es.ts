@@ -367,7 +367,7 @@ export const es: Record<string, string> = {
   "nav.shopAria.one": "Tienda, 1 canica",
   "nav.marblesAria": "{n} canicas",
   "nav.marblesAria.one": "1 canica",
-  "nav.skillNote": "Estas habilidades te acompañan cuando juegas",
+  "nav.skillNote": "Estas habilidades te acompañan en tu próxima partida",
   "results.marbles": "+{n} canicas",
   "results.marbles.one": "+1 canica",
   "results.marbleBtn": "Máquina de canicas · {n}",

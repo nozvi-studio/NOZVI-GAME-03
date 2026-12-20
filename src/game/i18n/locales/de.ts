@@ -367,7 +367,7 @@ export const de: Record<string, string> = {
   "nav.shopAria.one": "Shop, 1 Murmel",
   "nav.marblesAria": "{n} Murmeln",
   "nav.marblesAria.one": "1 Murmel",
-  "nav.skillNote": "Diese Skills nimmst du mit, wenn du losspielst",
+  "nav.skillNote": "Diese Skills begleiten dich im nächsten Durchgang",
   "results.marbles": "+{n} Murmeln",
   "results.marbles.one": "+1 Murmel",
   "results.marbleBtn": "Murmelmaschine · {n}",

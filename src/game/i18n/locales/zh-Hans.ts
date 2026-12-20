@@ -367,7 +367,7 @@ export const zhHans: Record<string, string> = {
   "nav.shopAria.one": "商店，1 颗弹珠",
   "nav.marblesAria": "{n} 颗弹珠",
   "nav.marblesAria.one": "1 颗弹珠",
-  "nav.skillNote": "点击开始时会带上这些技能",
+  "nav.skillNote": "这些技能会陪你进入下一局",
   "results.marbles": "+{n} 颗弹珠",
   "results.marbles.one": "+1 颗弹珠",
   "results.marbleBtn": "弹珠机 · {n}",
