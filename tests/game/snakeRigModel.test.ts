@@ -190,15 +190,15 @@ describe('ANIM-SNAKE balance config and state machine', () => {
     expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'snake', rigLoaded: false })).toBe(false);
   });
 
-  it('ANIM-CAT-R1 ANIM-PUP-R1 ANIM-CAPY-R1 registry lists all five skins with rig/<skin> keys and rigs/<skin> URLs', () => {
+  it('ANIM-CAT-R1 ANIM-PUP-R1 ANIM-CAPY-R1 registry lists all five skins with rig/<skin> keys and skins/<skin> URLs', () => {
     expect(RIGGED_SKINS).toEqual(['snake', 'ginger', 'pup', 'tuxedo', 'capy']);
     for (const skin of ['snake', 'ginger', 'pup', 'tuxedo', 'capy']) {
       expect(isRiggedSkin(skin)).toBe(true);
       expect(SKIN_RIG_REGISTRY[skin]).toEqual({
         skin,
         key: `rig/${skin}`,
-        skeleton: `rigs/${skin}/${skin}.json`,
-        atlas: `rigs/${skin}/${skin}.atlas`,
+        skeleton: `skins/${skin}/${skin}.json`,
+        atlas: `skins/${skin}/${skin}.atlas`,
       });
       expect(skinRigEntry(skin)).toEqual(SKIN_RIG_REGISTRY[skin]);
     }
@@ -208,7 +208,7 @@ describe('ANIM-SNAKE balance config and state machine', () => {
   it('SKA-R15 RIGGED_SKINS and SKIN_RIG_REGISTRY are derived from skins.list rig: true', () => {
     expect(RIGGED_SKINS).toEqual(SKIN_PROFILES.filter(p => p.rig).map(p => p.id));
     expect(Object.keys(SKIN_RIG_REGISTRY)).toEqual([...RIGGED_SKINS]);
-    expect(rigEntryFor('koi')).toEqual({ skin: 'koi', key: 'rig/koi', skeleton: 'rigs/koi/koi.json', atlas: 'rigs/koi/koi.atlas' });
+    expect(rigEntryFor('koi')).toEqual({ skin: 'koi', key: 'rig/koi', skeleton: 'skins/koi/koi.json', atlas: 'skins/koi/koi.atlas' });
     expect(isRiggedSkin('dragon')).toBe(false);
     expect(skinRigEntry('dragon')).toBeNull();
     expect(skinRigEntry('constructor')).toBeNull();
@@ -321,7 +321,7 @@ function clipLengthMs(clip: unknown): number {
 describe('SKA-R1 SKA-R7 configured clip durations match the rig JSON (lead decision D3)', () => {
   it('SKA-R1 SKA-R7 every configured base clip and fidget duration of each rigged skin equals its JSON clip length within 1 ms', async () => {
     for (const id of RIGGED_SKINS) {
-      const rig = JSON.parse(await readRepoText(`public/rigs/${id}/${id}.json`)) as { animations?: Record<string, unknown> };
+      const rig = JSON.parse(await readRepoText(`public/skins/${id}/${id}.json`)) as { animations?: Record<string, unknown> };
       const skinCfg = resolveSkinRigConfig(cfg, id);
       for (const clip of [...SNAKE_RIG_ANIMS, ...FIDGET_CLIPS]) {
         const configured = animDurationMs(clip, skinCfg);

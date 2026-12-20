@@ -112,7 +112,7 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     const tileImgs = root.querySelectorAll<HTMLImageElement>('.d4-tile-img');
     expect(tileImgs.length).toBe(5);
     for (const img of tileImgs) {
-      expect(img.getAttribute('src')).toMatch(/^\/skins\/[a-z]+\.webp$/);
+      expect(img.getAttribute('src')).toMatch(/^\/skins\/[a-z]+\/portrait\.webp$/);
       expect(img.getAttribute('decoding')).toBe('async');
     }
     cleanChars();

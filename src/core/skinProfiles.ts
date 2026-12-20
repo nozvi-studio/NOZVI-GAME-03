@@ -74,7 +74,7 @@ export interface SkinEntry extends SkinProfile { readonly rigSpec: SkinRigSpec |
 
 /** SKA-W1-R2 parseBalance output keeps the parsed form (rig: boolean + rigSpec), so parsing it again must give the same entries: rigSpec, when present, is the rig input. */
 const PROFILE_KEYS = ['id', 'tier', 'rig', 'marking', 'fx', 'tailTip', 'sfx', 'fidgets', 'head', 'body', 'halo', 'rigSpec'] as const;
-/** SKA-R15 ids appear in asset paths (public/rigs/<id>/) and i18n keys (skin.<id>.name): lowercase letters and digits. */
+/** SKA-R15 ids appear in asset paths (public/skins/<id>/) and i18n keys (skin.<id>.name): lowercase letters and digits. */
 const SKIN_ID_PATTERN = /^[a-z][a-z0-9]*$/;
 
 function fail(path: string, msg: string): never { throw new Error(`balance: ${path} ${msg}`); }

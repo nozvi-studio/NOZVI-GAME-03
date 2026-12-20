@@ -1,6 +1,7 @@
 // ANIM-SNAKE-R1..R7 pure Phaser-free state machine, eat-prop sync, heading transform, and fallback guard for the Rigby2D snake head.
 import type { SkinRigClips, SnakeRigShared } from '../../core';
 import { SKIN_PROFILES, skinProfile, type SkinId } from './skins';
+import { skinAssetPath } from './skinAssets';
 
 export const SNAKE_RIG_ANIMS = ['idle', 'eat', 'dead', 'poke', 'celebrate', 'denied'] as const;
 export type SnakeRigAnim = (typeof SNAKE_RIG_ANIMS)[number];
@@ -26,9 +27,9 @@ export interface SkinRigEntry {
   readonly atlas: string;
 }
 
-/** SKA-R15 rig assets follow the delivery contract public/rigs/<id>/<id>.json|.atlas (spec 8.1). */
+/** SKA-R15 rig assets follow the delivery contract public/skins/<id>/<id>.json|.atlas (spec 8.1). */
 export function rigEntryFor(id: string): SkinRigEntry {
-  return { skin: id, key: `rig/${id}`, skeleton: `rigs/${id}/${id}.json`, atlas: `rigs/${id}/${id}.atlas` };
+  return { skin: id, key: `rig/${id}`, skeleton: skinAssetPath(id, 'rigJson'), atlas: skinAssetPath(id, 'rigAtlas') };
 }
 
 /** ANIM-CAT-R1 / SKA-R15 per-skin Rigby2D cache keys and asset URLs, derived from the list. */

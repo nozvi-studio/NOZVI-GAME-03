@@ -87,7 +87,7 @@ describe('D4-P3-R2 Simplified Home DOM screen', () => {
     }
     clock.advance(100);
     const img = root.querySelector<HTMLImageElement>('.d4-hero-img')!;
-    expect(img.getAttribute('src')).toBe('/skins/capy.webp');
+    expect(img.getAttribute('src')).toBe('/skins/capy/portrait.webp');
     cleanup();
     root.remove();
     expect(clock.pending()).toBe(0);

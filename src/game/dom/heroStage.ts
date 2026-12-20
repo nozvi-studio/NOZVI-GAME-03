@@ -2,6 +2,7 @@
 import { EXPRESSIONS, deadFace, headLayersSvg, type CapyExpression } from '../art/capyRig';
 import { heroSvg } from '../art/heroSvg';
 import type { SkinId } from '../art/skins';
+import { skinAssetUrl } from '../art/skinAssets';
 import { systemClock, type MotionClock } from './clock';
 import { MOTION } from './motionTokens';
 import { t } from '../i18n';
@@ -21,9 +22,9 @@ export interface HeroStageOpts {
 
 export type HeroMode = 'portrait' | 'svg';
 
-// D4-P3 mascot head portrait asset (public/skins/<skin>.webp).
+// D4-P3 mascot head portrait asset (public/skins/<skin>/portrait.webp).
 export function skinPortraitUrl(skin: SkinId): string {
-  return '/skins/' + skin + '.webp';
+  return skinAssetUrl(skin, 'portrait');
 }
 
 const PORTRAIT_REACT_CLS: Record<HeroReaction, string> = {

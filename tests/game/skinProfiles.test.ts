@@ -12,7 +12,7 @@ import { readRepoText } from './dom/readText';
 const FIDGET_CLIPS_PENDING_S3: ReadonlySet<string> = new Set(['capy']);
 const fidgetClips = (n: number): string[] => Array.from({ length: n }, (_, i) => `fidget_${i + 1}`);
 const rigClips = async (id: string): Promise<string[]> => {
-  const rig = JSON.parse(await readRepoText(`public/rigs/${id}/${id}.json`)) as { animations?: Record<string, unknown> };
+  const rig = JSON.parse(await readRepoText(`public/skins/${id}/${id}.json`)) as { animations?: Record<string, unknown> };
   return Object.keys(rig.animations ?? {});
 };
 const sorted = (xs: Iterable<string>): string[] => [...xs].sort();

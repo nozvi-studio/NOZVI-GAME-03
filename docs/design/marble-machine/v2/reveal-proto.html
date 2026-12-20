@@ -90,7 +90,7 @@ function scrim(ms=300){const s=el('div',{inset:0,background:'rgba(6,3,16,.6)',op
 function dim(){const b=el('div',{},ov,'');b.id='blur';b.style.cssText='position:absolute;inset:0;background:rgba(10,6,24,.4);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;z-index:1';return b}
 function hint(txt,css){const h=el('div',css,ov,'hint');h.textContent=txt;an(h,[{opacity:0},{opacity:1}],300);if(!rm())h.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:1100,iterations:Infinity});return h}
 const HINT_SIDE={left:'120px',right:'0',bottom:'38px',fontSize:'15px'};
-function mascot(){const m=el('div',{left:'14px',bottom:'18px',width:'84px',height:'84px',borderRadius:'50%',background:`#3b2c70 url(${A}/skins/snake.webp) center/80% no-repeat`,border:'3px solid #ffd24a',opacity:0,zIndex:8},ov);
+function mascot(){const m=el('div',{left:'14px',bottom:'18px',width:'84px',height:'84px',borderRadius:'50%',background:`#3b2c70 url(${A}/skins/snake/portrait.webp) center/80% no-repeat`,border:'3px solid #ffd24a',opacity:0,zIndex:8},ov);
  return [m,document.createElement('div')]}
 async function celebrate(m,l,skip){an(m,[{opacity:0,transform:'translateY(60px) scale(.6)'},{opacity:1,transform:'none'}],260);await sleep(260);
  if(rm())return;await an(m,[{transform:'none'},{transform:'translateY(-26px) scaleY(1.1) rotate(-8deg)',offset:.35},{transform:'translateY(0) scaleY(.88) rotate(6deg)',offset:.6},{transform:'translateY(-12px) rotate(-4deg)',offset:.8},{transform:'none'}],760)}
@@ -141,7 +141,7 @@ async function S2(x){cap('S2 (Common): no card. Blur + big skin + big name + mas
  const b=dim();an(b,[{opacity:0},{opacity:1}],350);
  if(!rm()){const rays=img('rays-blue',{left:'-80px',top:'20px',width:'520px',height:'520px',opacity:0});an(rays,[{opacity:0,transform:'scale(.4) rotate(0)'},{opacity:.7,transform:'scale(1) rotate(60deg)'}],1200)}
  const h=halo('blue',180,280);an(h,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1)'}],500,{delay:200});
- const s=img('x',{left:'50px',top:'150px',width:'260px',height:'260px',opacity:0,backgroundImage:`url(${A}/skins/capy.webp)`});await sleep(250);
+ const s=img('x',{left:'50px',top:'150px',width:'260px',height:'260px',opacity:0,backgroundImage:`url(${A}/skins/capy/portrait.webp)`});await sleep(250);
  s.style.filter='brightness(0)';an(s,[{opacity:1,transform:'scale(.3)'},{opacity:1,transform:'scale(1)'}],300);await sleep(300);s.style.filter='none';
  an(s,[{transform:'scale(1)'},{transform:'scale(1.15)',offset:.5},{transform:'scale(1)'}],450);sparkles(14,180,280,'#fff',40,1000,140);
  await sleep(300);const n=el('div',{top:'442px',fontSize:'38px','--g':'#7aa8ff'},ov,'txt');n.textContent='Capybara';an(n,[{opacity:0,transform:'scale(1.7)'},{opacity:1,transform:'scale(1)'}],300);
@@ -153,7 +153,7 @@ async function S3(x){cap('S3: owned skin dimmed + OWNED, melts into coins on a b
  let done=false,skipped=false,skipRes;const skipP=new Promise(r=>skipRes=r);skipHook=()=>{skipped=true;skipRes()};
  const fin=async ms=>{done=true;skipHook=null;ov.querySelectorAll('.coin').forEach(e=>e.remove());coinsEl.textContent=1350;await an(ov,[{opacity:1},{opacity:0}],ms);cap('S3 done (auto-close ~2.3 s, tap skips): balance 1350.')};
  scrim(350);const b=dim();an(b,[{opacity:0},{opacity:1}],350);
- const s=img('x',{left:'50px',top:'150px',width:'260px',height:'260px',opacity:0,backgroundImage:`url(${A}/skins/capy.webp)`});
+ const s=img('x',{left:'50px',top:'150px',width:'260px',height:'260px',opacity:0,backgroundImage:`url(${A}/skins/capy/portrait.webp)`});
  const shade=el('div',{left:'20px',top:'120px',width:'320px',height:'320px',borderRadius:'50%',background:'radial-gradient(circle,rgba(8,4,20,.6) 52%,rgba(8,4,20,0) 72%)',opacity:0,zIndex:5},ov);
  an(s,[{opacity:0,transform:'scale(.85)'},{opacity:1,transform:'scale(1)'}],400);an(shade,[{opacity:0},{opacity:1}],400,{delay:200});
  const st=el('div',{top:'352px',fontSize:'38px',color:'#ffd24a',letterSpacing:'4px','--g':'#000',WebkitTextStroke:'3px #1a0a30',paintOrder:'stroke fill',zIndex:6},ov,'txt');st.textContent='OWNED';an(st,[{opacity:0,transform:'scale(1.8) rotate(-14deg)'},{opacity:1,transform:'scale(1) rotate(-10deg)'}],320,{delay:350});
@@ -186,7 +186,7 @@ async function S4(x){cap('S4 Rare: gold shell, gold build-up, white-hot pre-BOOM
  const h=halo('gold',180,280);an(h,[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1)'}],500);
  sparkles(36,180,280,'#ffd24a',190,1100);
  if(!rm())for(let i=0;i<24;i++){const c=img('confetti-'+(1+i%4),{left:Math.random()*330+'px',top:'-30px',width:'16px',height:'16px'});c.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(700px) rotate(${Math.random()*720}deg)`}],{duration:1300+Math.random()*500,delay:Math.random()*400,fill:'forwards'})}
- const s=img('x',{left:'50px',top:'150px',width:'260px',height:'260px',opacity:0,backgroundImage:`url(${A}/skins/ginger.webp)`});
+ const s=img('x',{left:'50px',top:'150px',width:'260px',height:'260px',opacity:0,backgroundImage:`url(${A}/skins/ginger/portrait.webp)`});
  an(s,[{opacity:1,transform:'scale(.2)'},{opacity:1,transform:'scale(1.25)',offset:.6},{opacity:1,transform:'scale(1)'}],520);
  await sleep(500);const n=el('div',{top:'442px',fontSize:'42px',color:'#ffe27a','--g':'#ffb000',WebkitTextStroke:'2px #3a2000',paintOrder:'stroke fill'},ov,'txt');n.textContent='Ginger Cat';an(n,[{opacity:0,transform:'scale(1.9)'},{opacity:1,transform:'scale(1)'}],340);
  const rb=img('ribbon-rare',{left:'60px',top:'66px',width:'240px',height:'70px',opacity:0});an(rb,[{opacity:0,transform:'translateX(-200px) scale(.8)'},{opacity:1,transform:'none'}],420,{delay:150});
