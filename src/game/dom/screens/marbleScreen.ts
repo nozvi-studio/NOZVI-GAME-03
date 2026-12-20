@@ -36,6 +36,10 @@ type OkShot = Extract<SessionShot, { ok: true }>;
 interface Flight { sim: ShotResult; plan: ReplayPlan; shot: OkShot; start: number; prev: number; raf: number | null; lastPeg: number }
 
 // MM-R2..R8 / MM-R13 the shot is saved at the tap; MM-R20..R27 replay it before the reward shows. Auto-fire belongs to S4.
+/** I18N-R9 PUSH labels longer than 6 letters (de SCHIEBEN, pt EMPURRAR, fr POUSSER) get the compact pill so it stays on the button face. */
+const PUSH_LABEL_MAX = 6;
+export const pushLabelIsLong = (label: string): boolean => [...label].length > PUSH_LABEL_MAX;
+
 export const marbleScreen: ScreenRender = (root, ctx) => {
   const { bridge } = ctx;
   const { session, synth, t, balance } = bridge;
@@ -206,6 +210,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const pushImage = image('push', 'mm-push-image');
   const pushLabel = el('span', 'mm-push-label', { 'aria-hidden': 'true' });
   pushLabel.textContent = t('marble.push');
+  pushLabel.classList.toggle('is-long', pushLabelIsLong(pushLabel.textContent));
   push.append(pushImage, pushLabel);
   const [pushX, pushY] = PUSH_CRADLE.center;
   const [pushW, pushH] = PUSH_CRADLE.size;

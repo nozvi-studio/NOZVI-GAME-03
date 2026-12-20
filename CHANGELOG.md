@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(i18n): layout sweep in 10 locales (I18N-R9, `docs/i18n/layout-2026-12-20.md`, tool `tools/qa/localeSweep.sh`): compact death-card "Play again" copy in es / pt with a length test, the language select fits "Bahasa Indonesia", long PUSH labels use a compact pill
 - fix(i18n): translation review 2026-12-20 (agy session + lead triage, `docs/i18n/review-2026-12-20.md`): meaning / grammar / tone fixes in all 9 AI locales, "checkpoint" wording in es / pt / fr, full-width punctuation in zh-Hans, shorter biome names where needed; English bomb death line clarified ("Boom. You stood in the cross.")
 - feat(i18n): game renamed "Mango & Snake" (RENAME-R1..R4): Home shows the loading-screen logo image instead of the SVG wordmark, page title and brand strings in all 10 locales, default skin renamed "Snake", biome names follow the art direction (Aqua Marsh, Berry Jelly, Mint Frost, Sunny Pop, Indigo Plaza, Cosmic Fruit) in all locales; GDD and the background style guide updated
 - docs(decisions): blueprint S4 moved to v0.7; biome names follow the art direction (owner 2026-12-20)

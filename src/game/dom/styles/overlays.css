@@ -309,6 +309,8 @@
   font-size: 20px;
   border-radius: 18px;
 }
+/* I18N-R9 a label that is still too long wraps to two lines instead of being clipped (layout sweep 2026-12-20). */
+.d4-mystic .d4-cta.is-green.d4-death-btn .d4-death-btn-label { white-space: normal; line-height: 1.05; text-align: center; }
 .d4-death-btn .d4-mystic-play-svg {
   width: 20px;
   height: 20px;

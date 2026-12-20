@@ -541,11 +541,11 @@
   line-height: 1.4;
   color: var(--d4-ink-muted);
 }
-.d4-settings-language > label { flex: 1 1 90px; }
+.d4-settings-language > label { flex: 0 1 auto; } /* I18N-R9 the select gets the room: "Bahasa Indonesia" must fit (layout sweep 2026-12-20). */
 .d4-settings-select {
   min-width: 0;
   max-width: 100%;
-  flex: 1 1 150px;
+  flex: 1 1 180px;
   min-height: var(--hit-min);
   padding: 6px 8px;
   border: 2px solid var(--d4-border);

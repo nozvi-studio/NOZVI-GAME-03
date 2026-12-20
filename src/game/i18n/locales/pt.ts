@@ -155,7 +155,7 @@ export const pt: Record<string, string> = {
   "results.skills": "Habilidades",
   "countdown.go": "JÁ!",
   "death.tapContinue": "Toque para continuar",
-  "death.again": "Jogar de novo",
+  "death.again": "De novo",
   "death.continue": "Continuar",
   "death.results": "Resultado",
   "logo.mango": "MANGO",
