@@ -1,0 +1,145 @@
+/* NAV-R1..R3 / NAV-R14 / NAV-R16 bottom dock + shared pill row. Sizes are tokens; the layer scales like every screen (360 px logical width). */
+#ui-root {
+  --nav-pad-top: 10px;
+  --nav-pad-x: 8px;
+  --nav-pad-bottom: max(22px, var(--safe-bottom, 0px)); /* NAV-R1 / SAFE-R1: 22 px gesture clearance, never under the system bar */
+  --nav-content-h: 64px;
+  --nav-dock-h: calc(var(--nav-pad-top) + var(--nav-content-h) + var(--nav-pad-bottom));
+  --nav-centre-col: 104px;
+  --nav-centre-size: 92px;
+  --nav-pill-clear: 56px; /* header offset under the pill row */
+  --nav-content-gap: 8px;
+  --nav-ink: #0A3E44;
+  --nav-icon-ink: #093E43;
+  --nav-text: #0D3B42;
+  --nav-surface-top: #FFFFFF;
+  --nav-surface-bottom: #E6F7F5;
+  --nav-on-top: #FFF5CC;
+  --nav-on-bottom: #FFE9A0;
+  --nav-on-ring: #F59F00;
+  --nav-on-text: #8A4B00;
+  --nav-chip-top: #18E8FF;
+  --nav-chip-bottom: #0B9AD0;
+  --nav-badge: #14B8E8;
+  --nav-dot: #FF4D5E;
+  --nav-green-top: #8AF21E;
+  --nav-green: #5AC800;
+  --nav-green-ink: #164400;
+  --nav-green-shadow: #398A00;
+  --nav-pill-bg: rgba(7, 44, 49, .78);
+  --nav-pill-ring: rgba(92, 234, 226, .35);
+}
+
+.d4-nav-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  width: 360px;
+  height: calc(var(--stage-h, 640px) / var(--stage-scale, 1));
+  transform: scale(var(--stage-scale, 1));
+  transform-origin: top left;
+  pointer-events: none;
+}
+.d4-nav-layer[hidden] { display: none; }
+
+.d4-nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--nav-dock-h);
+  padding: var(--nav-pad-top) var(--nav-pad-x) var(--nav-pad-bottom);
+  background: linear-gradient(var(--nav-surface-top), var(--nav-surface-bottom));
+  border-top: 3px solid var(--nav-ink);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -6px 0 rgba(7, 44, 49, .25);
+  display: grid;
+  grid-template-columns: 1fr 1fr var(--nav-centre-col) 1fr 1fr;
+  align-items: end;
+  pointer-events: auto;
+  font-family: var(--font-display);
+}
+
+.d4-nav-tab {
+  position: relative;
+  appearance: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 0 2px;
+  border-radius: 16px;
+  color: var(--nav-text);
+}
+.d4-nav-tab:active { transform: translateY(2px); }
+.reduced-motion .d4-nav-tab:active { transform: none; }
+.d4-nav-tab.is-on { background: linear-gradient(var(--nav-on-top), var(--nav-on-bottom)); box-shadow: inset 0 0 0 2.5px var(--nav-on-ring); }
+.d4-nav-tab.is-on .d4-nav-lbl { color: var(--nav-on-text); }
+.d4-nav-tab.is-locked .d4-nav-ico svg,
+.d4-nav-tab.is-locked .d4-nav-lbl { filter: grayscale(1); opacity: .55; }
+
+.d4-nav-ico { position: relative; width: 40px; height: 40px; display: grid; place-items: center; }
+.d4-nav-ico svg { width: 34px; height: 34px; }
+.d4-nav-chip { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(var(--nav-chip-top), var(--nav-chip-bottom)); border: 2.5px solid var(--nav-ink); }
+.d4-nav-chip svg { width: 24px; height: 24px; }
+.d4-nav-lbl { font-size: 13px; letter-spacing: .3px; line-height: 1.1; color: var(--nav-text); }
+
+.d4-nav-badge {
+  position: absolute; top: -6px; right: -10px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px;
+  background: var(--nav-badge); border: 2.5px solid var(--nav-ink); color: #fff;
+  font: 900 12px/17px var(--font-ui); text-align: center;
+}
+.d4-nav-dot { position: absolute; top: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--nav-dot); border: 2.5px solid var(--nav-ink); }
+.d4-nav-badge[hidden], .d4-nav-dot[hidden], .d4-nav-lock[hidden] { display: none; }
+.d4-nav-lock { position: absolute; right: -4px; bottom: -2px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 2px solid var(--nav-ink); color: var(--nav-ink); }
+
+.d4-nav-center { position: relative; height: 100%; }
+.d4-nav-play {
+  position: absolute; left: 50%; bottom: 4px; width: var(--nav-centre-size); height: var(--nav-centre-size);
+  margin-left: calc(var(--nav-centre-size) / -2); padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: radial-gradient(circle at 50% 30%, var(--nav-green-top), var(--nav-green) 62%); border: 4px solid var(--nav-green-ink);
+  box-shadow: 0 6px 0 var(--nav-green-shadow), 0 0 0 6px #fff, 0 0 0 9px var(--nav-ink);
+}
+.d4-nav-play:active { transform: translateY(2px); }
+.reduced-motion .d4-nav-play:active { transform: none; }
+.d4-nav-play svg { width: 44px; height: 44px; margin-left: 5px; }
+.d4-nav-play.is-home svg { margin-left: 0; width: 42px; height: 42px; }
+
+.d4-nav-pills { position: absolute; top: calc(var(--safe-top, 0px) + 22px); left: 14px; display: flex; gap: 8px; pointer-events: none; }
+.d4-nav-pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 4px; border-radius: 17px;
+  background: var(--nav-pill-bg); border: 2px solid var(--nav-pill-ring); font: 900 15px var(--font-ui); color: #fff;
+}
+.d4-nav-pill-ico { width: 28px; height: 28px; border-radius: 50%; display: block; }
+.d4-nav-pill-ico.is-coin { background: radial-gradient(circle at 38% 34%, #FFF380, #FFD43B 52%, #F08C00); border: 2.5px solid #9A4800; }
+.d4-nav-pill-ico.is-mrb { background: url(/marble/marble.png) center / 120% no-repeat; }
+
+.d4-nav-toast {
+  position: absolute; left: 24px; right: 24px; bottom: calc(var(--nav-dock-h) + 16px); text-align: center;
+  padding: 8px 14px; border-radius: 16px; background: var(--nav-pill-bg); border: 2px solid var(--nav-pill-ring);
+  font: 900 14px var(--font-ui); color: #fff; pointer-events: none;
+}
+.d4-nav-toast:empty { display: none; }
+
+/* NAV-R1 / NAV-R15 screens clear the dock and the pill row while it is shown; the id selector beats every per-screen padding rule. */
+#ui-root.d4-nav-on .d4-screen { padding-bottom: calc(var(--nav-dock-h) + var(--nav-content-gap)); }
+#ui-root.d4-nav-on .mm-top,
+#ui-root.d4-nav-on .d4-chars-top,
+#ui-root.d4-nav-on .d4-loadout-header { margin-top: var(--nav-pill-clear); }
+#ui-root.d4-nav-on .d4-settings-top { min-height: var(--nav-pill-clear); }
+/* NAV-R3 the shared pills replace the per-screen currency chips while the dock is shown (the Marble chips return during a shot, NAV-R10). */
+#ui-root.d4-nav-on .mm-currencies > .mm-marbles,
+#ui-root.d4-nav-on .mm-currencies > [data-qa="marble-coins"] { display: none; }
+#ui-root.d4-nav-on .d4-chars-coins-wrap > [data-qa="chars-coins"] { visibility: hidden; }
+/* NAV-R5 no mascot corner on the Shop tab (visibility keeps the rig slot rect valid). */
+#ui-root.d4-nav-on .mm-mascot { visibility: hidden; }
+.d4-nav-spacer { display: block; width: 44px; height: 44px; }
+.d4-loadout.is-tab .d4-nav-note {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--nav-dock-h) + 12px); margin: 0; text-align: center;
+  font: 900 13px var(--font-ui); color: #DDF7F4; text-shadow: 0 2px 0 rgba(0, 0, 0, .3);
+}

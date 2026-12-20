@@ -3,6 +3,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 - feat(nav): pure bottom-dock model `src/game/flow/navModel.ts` (NAV-R2, R5..R7, R10, R15) with `tests/game/navModel.test.ts`.
+- feat(nav): static bottom-dock component `navDock.ts` + `navIcons.ts` + `nav.css` and nine `nav.*` strings in 10 locales (NAV-R1, R3, R5..R7, R14, R16) with `tests/game/dom/navDock.test.ts`.
 - docs(nav): bottom navigation design spec (NAV-R1..R16, `docs/superpowers/specs/2026-12-20-bottom-nav-design.md`); GDD 3, 3b, 10.3 and MEC-009-R6 amended; README map row BOTTOM-NAV; DECISIONS 2026-12-20.
 - fix(skins): Part A final review fixes (SKA-W1-R2, R3, R7): parser rejects `rig` + `rigSpec` together, `skins.ts` drops a dead body fallback, hero placement no longer rebuilds the rig config every frame, `skins:import` validates ids / `--from` / `--as` and keeps atlas line endings, v6 save test with the new skins, CODEMAP and approved mockups use `public/skins/<id>/` paths
 - feat(tools): skin package check and `npm run skins:import` (SKA-W1-R4..R6): `tests/game/skinPackages.test.ts` checks every `skins.list` entry has a complete folder in `public/skins/<id>/` (files, clip lengths, atlas page) and a name + perk in all 10 locales; `tools/skins/import.mjs` copies / checks a package from the animation lab
