@@ -25,11 +25,11 @@
 - **Cleanup 2026-12-20 (owner OK):** old worktrees and merged branches removed, `feat/lab-rigs-tiles` deleted; only `feat/p2c-shrink-tuning` (unmerged) remains.
 
 ## Next (ordered, max 5; owner order 2026-12-20, DECISIONS)
-1. Rename to "Mango & Snake" (Home logo, `<title>`, all locales), then one agy session checking the 9 AI locales against the glossary.
+1. Rename to "Mango & Snake" (Home logo, `<title>`, all locales) + biome names to the art-direction names (Aqua Marsh .. Cosmic Fruit), then one agy session checking the 9 AI locales against the glossary.
 2. SKA-W1 Part A `refactor/skin-packages` (plan `docs/superpowers/plans/2026-12-20-ska-port-wave1.md` A1..A5, no visible change).
 3. Bottom navigation (approved mockup `docs/design/mockups/d4/nav-tabs/index.html`): spec + plan + build; replaces the GDD "Home = PLAY only" rule.
 4. SKA-W1 Part B `feat/ska-wave1` (B1..B8, incl. `ginger_v2` as `ginger`), then the Results "+marble" flight (needs a spec) and SFX when the files exist; SKA wave 2 when its assets exist.
-5. v0.6: TECH-ISSUES fixes (TI-01..TI-53, incl. S6 rig pose cache = TI-04), loading v2 minors, P2 exit playtest + fuzz. Open owner questions: blueprint S4 (dynamic families, no spec / code yet), biome names (art vs in-game).
+5. v0.6: TECH-ISSUES fixes (TI-01..TI-53, incl. S6 rig pose cache = TI-04), loading v2 minors, P2 exit playtest + fuzz. Blueprint S4 (dynamic families) moved to v0.7 (owner).
 
 ## Working rules learned (also in Claude memory)
 - Never start dev servers on port 5173 (owner uses it); one heavy worker at a time on this 7.7 GB machine (never agy + Codex together); workers never run `gitnexus analyze`; check Codex-written non-ASCII docs for mojibake; every visual deliverable passes an independent design-literate visual review on real frames served over http before the owner sees it.
