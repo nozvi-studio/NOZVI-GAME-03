@@ -9,9 +9,13 @@
   --nav-centre-col: 104px;
   --nav-centre-size: 92px;
   --nav-coin-rise: 30px; /* NAV-R1 the centre coin's outer ring (coin 92 + 4 border, 6 white + 3 ink ring) rises this far above the bar's top edge */
+  --nav-shadow-allow: 6px; /* NAV-R7 room for the lowest content shadow (CTA lip 6 px, Settings card 7 px): the visible bottom, shadow included, stays >= 12 px above the ring */
   --nav-clear-gap: 14px; /* NAV-R1 content keeps this gap above the coin's outer ring on every dock screen */
   --nav-chars-top-h: 36px; /* Skin title row (56 px by default): shorter so EQUIPPED / BUY keeps the clearance gap at 360x640 */
-  --nav-footer-pad-top: 2px; /* Skin footer top padding (8 px by default): trimmed so EQUIPPED / BUY keeps the clearance gap at 360x640 */
+  --nav-footer-pad-top: 0px; /* Skin footer top padding (8 px by default): trimmed so EQUIPPED / BUY keeps the clearance gap at 360x640 */
+  --nav-identity-pad-b: 0px; /* Skin name / rarity row bottom padding (8 px by default): trimmed so a BUY lip still keeps 12 px above the ring at 360x640 */
+  --nav-chars-gap: 4px; /* Skin section gap (6 px by default), same reason */
+  --nav-cta-h: 56px; /* Skin BUY / EQUIPPED button height (60 px for BUY by default), same reason */
   --nav-title-gap: 8px; /* gap between the pill row and a screen title */
   --nav-pill-bottom: calc(var(--safe-top, 0px) + 22px + 34px); /* bottom edge of the pill row (top offset + pill height) */
   --nav-home-lift: 20px; /* Home hero rises by this much to balance the space above the coin */
@@ -137,7 +141,7 @@
 .d4-nav-toast:empty { display: none; }
 
 /* NAV-R1 / NAV-R15 screens clear the dock and the pill row while it is shown; the id selector beats every per-screen padding rule. */
-#ui-root.d4-nav-on .d4-screen { padding-bottom: calc(var(--nav-dock-h) + var(--nav-coin-rise) + var(--nav-clear-gap)); }
+#ui-root.d4-nav-on .d4-screen { padding-bottom: calc(var(--nav-dock-h) + var(--nav-coin-rise) + var(--nav-clear-gap) + var(--nav-shadow-allow)); }
 /* NAV-R3 titles sit --nav-title-gap below the pill row: margin = pill bottom + gap - the screen's own top padding (14 px, 12 px, --sp-3). */
 #ui-root.d4-nav-on .mm-top { margin-top: max(0px, calc(var(--nav-pill-bottom) + var(--nav-title-gap) - max(var(--sp-3), var(--safe-top, 0px)))); }
 #ui-root.d4-nav-on .d4-chars-top { margin-top: max(0px, calc(var(--nav-pill-bottom) - max(12px, var(--safe-top, 0px)))); min-height: var(--nav-chars-top-h); } /* the Skin title row has its own top padding: no extra gap */
@@ -158,11 +162,26 @@
   flex: 0 0 auto; margin: 0; padding: 4px 0 0; text-align: center;
   font: 900 13px var(--font-ui); color: #DDF7F4; text-shadow: 0 2px 0 rgba(0, 0, 0, .3);
 }
-/* NAV-R8 the Skill tab scrolls (cards keep their approved size); the screen's bottom padding is the dock reserve + clearance, so the last card and the note scroll fully clear of the coin. */
-#ui-root.d4-nav-on .d4-loadout.is-tab { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-#ui-root.d4-nav-on .d4-loadout.is-tab::-webkit-scrollbar { display: none; }
-#ui-root.d4-nav-on .d4-loadout.is-tab > * { flex-shrink: 0; }
 /* NAV-R5 Home: the hero (and the MetaBg rig that follows its slot) rises to balance the space above the coin. */
 #ui-root.d4-nav-on .d4-home.d4-mystic .d4-home-hero-wrap { position: relative; top: calc(var(--nav-home-lift) * -1); }
 #ui-root.d4-nav-on .d4-chars-top > .d4-nav-spacer,
 #ui-root.d4-nav-on .d4-chars-top > .d4-chars-coins-wrap { height: 0; overflow: visible; } /* NAV-R3 the Skin title row shrinks to its title: the spacer / hidden chip no longer set its height */
+/* NAV-R7 the Skin title is centred: both side cells are one spacer wide (the hidden coin chip no longer widens the right cell). */
+#ui-root.d4-nav-on .d4-chars-top { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+#ui-root.d4-nav-on .d4-chars-top > .d4-chars-coins-wrap { width: 44px; }
+
+#ui-root.d4-nav-on .d4-chars.d4-mystic { gap: var(--nav-chars-gap); }
+#ui-root.d4-nav-on .d4-chars.d4-mystic .d4-chars-identity { padding-bottom: var(--nav-identity-pad-b); }
+#ui-root.d4-nav-on .d4-chars.d4-mystic .d4-chars-footer .d4-cta { min-height: var(--nav-cta-h); }
+/* NAV-R8 the Skill tab scrolls inside .d4-loadout-scroll: it starts below the pill row (a scrolled title never passes under the pills, the screen's backdrop stays whole) and fades out just above the dock edge, so no half-clipped line of the note shows between the cards and the dock. Cards keep their approved size; the bottom padding is the dock reserve + clearance. */
+#ui-root.d4-nav-on .d4-loadout.is-tab > .d4-loadout-scroll {
+  position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--nav-pill-bottom) + 2px);
+  display: flex; flex-direction: column; gap: 14px; box-sizing: border-box;
+  padding: 0 18px calc(var(--nav-dock-h) + var(--nav-coin-rise) + var(--nav-clear-gap) + var(--nav-shadow-allow));
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(#000, #000 calc(100% - var(--nav-dock-h) - 16px), transparent calc(100% - var(--nav-dock-h) - 4px));
+  mask-image: linear-gradient(#000, #000 calc(100% - var(--nav-dock-h) - 16px), transparent calc(100% - var(--nav-dock-h) - 4px));
+}
+#ui-root.d4-nav-on .d4-loadout.is-tab > .d4-loadout-scroll::-webkit-scrollbar { display: none; }
+#ui-root.d4-nav-on .d4-loadout.is-tab > .d4-loadout-scroll > * { flex-shrink: 0; }
+#ui-root.d4-nav-on .d4-loadout.is-tab .d4-loadout-header { margin-top: calc(var(--nav-title-gap) - 2px); }

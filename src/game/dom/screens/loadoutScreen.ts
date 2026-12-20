@@ -83,9 +83,15 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
   const note = fromResults ? null : el('p', 'd4-nav-note', { 'data-qa': 'loadout-note' });
   if (note) note.textContent = t('nav.skillNote');
 
-  screen.append(header, slotsRow, grid);
+  if (fromResults) {
+    screen.append(header, slotsRow, grid);
+  } else {
+    const scroller = el('div', 'd4-loadout-scroll'); // NAV-R8 the tab's scroll area sits below the pill row; the screen (and its backdrop) stays put
+    scroller.append(header, slotsRow, grid);
+    if (note) scroller.appendChild(note);
+    screen.appendChild(scroller);
+  }
   if (footer) screen.appendChild(footer);
-  if (note) screen.appendChild(note);
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
   if (hero) {

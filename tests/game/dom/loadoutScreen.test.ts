@@ -39,6 +39,7 @@ describe('D4-P4-R3 Loadout DOM screen', () => {
     expect(root.querySelector('[data-qa="loadout-back"]')).toBeNull();
     expect(root.querySelector('.d4-loadout')!.classList.contains('is-tab')).toBe(true);
     expect(root.querySelector('[data-qa="loadout-note"]')!.textContent).toBe('These skills go with you when you tap PLAY');
+    expect(root.querySelector('.d4-loadout > .d4-loadout-scroll [data-qa="loadout-note"]')).not.toBeNull(); // NAV-R8 header, cards and note scroll together below the pills
     root.querySelector<HTMLButtonElement>('[data-qa="loadout-slot-1"]')?.click();
     root.querySelector<HTMLButtonElement>('[data-qa="loadout-card-tailSnip"]')?.click();
     expect(confirmSpy).toHaveBeenCalledTimes(1);
