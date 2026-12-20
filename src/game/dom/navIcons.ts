@@ -11,3 +11,11 @@ export const NAV_ICONS = {
   play: '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 5.2L22.5 14 7 22.8c-1.3.7-2.8-.2-2.8-1.7V6.9C4.2 5.4 5.7 4.5 7 5.2Z" fill="#FFFFFF" stroke="#164400" stroke-width="2.8" stroke-linejoin="round"/></svg>',
   home: '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4.2 13.4L14 5l9.8 8.4V22a2 2 0 0 1-2 2h-4.6v-6h-6.4v6H6.2a2 2 0 0 1-2-2Z" fill="#FFFFFF" stroke="#164400" stroke-width="2.6" stroke-linejoin="round"/></svg>',
 } as const;
+
+export type NavIconName = 'shop' | 'skins' | 'home' | 'play' | 'skills' | 'settings';
+
+// META3-R2 raster dock icons (public/ui/nav/<name>.webp), base handling as skinAssetUrl.
+const NAV_ICON_NAMES: readonly NavIconName[] = ['shop', 'skins', 'home', 'play', 'skills', 'settings'];
+export const NAV_ICON_URL = Object.fromEntries(
+  NAV_ICON_NAMES.map((n) => [n, `/ui/nav/${n}.webp`]),
+) as Record<NavIconName, string>;
