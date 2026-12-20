@@ -47,7 +47,7 @@ Use the outer pair as the background gradient (top -> bottom), the cell pair onl
 | 5 | Indigo Plaza | Backyard | `#1E1B4B` -> `#110E33` | `#2B2873` / `#343187` | `#181540` | Modern indigo, neon lights |
 | 6 | Cosmic Fruit | Storm Garden | `#13092B` -> `#090418` | `#24144D` / `#2E1A61` | `#120829` | Night-space purple, max contrast |
 
-> **Open question for the owner:** the art-direction names and the player-facing names differ (e.g. "Aqua Marsh" vs "Mango Orchard"). Backgrounds should follow the *palette* above; which name and which foliage theme (marsh plants vs orchard trees, ice, rocks...) each biome shows is not decided yet. Only Aqua Marsh has finished art.
+> **Resolved (owner 2026-12-20):** the in-game biome names follow the art-direction names (Aqua Marsh, Berry Jelly, Mint Frost, Sunny Pop, Indigo Plaza, Cosmic Fruit); the in-game column above is the old naming until the rename task lands. Only Aqua Marsh has finished art.
 
 For biomes 2-6 keep the Aqua Marsh recipe (§3) and swap: gradient = that biome's pair, light pool = the gradient hue lifted about 25-30% lightness, foliage = 2-3 tones of the same hue, fireflies stay warm yellow (`#FFE66D`) on every biome except where they clash; then use pale cyan `#DDFBFF`.
 
