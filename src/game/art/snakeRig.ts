@@ -1,6 +1,6 @@
 // ANIM-SNAKE-R1..R7 typed Phaser wrapper for the Rigby2D snake head + synchronized mango/eat_burst props.
 import Phaser from 'phaser';
-import type { SimSnapshot } from '../../core';
+import type { SimSnapshot, SnakeRigShared } from '../../core';
 import { snakeHeadPoint } from '../render/snake';
 import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 import {
@@ -91,7 +91,7 @@ export class SnakeRig {
     scene: Phaser.Scene,
     board: Phaser.GameObjects.Container,
     afterLayer: Phaser.GameObjects.GameObject,
-    cfg: SnakeRigConfig,
+    cfg: SnakeRigShared,
     headCellScale: number,
     skin: RiggedSkinId = 'snake',
     opts: SnakeRigOptions = {},
@@ -100,7 +100,7 @@ export class SnakeRig {
   }
 
   /** ANIM-SNAKE-R9 / ANIM-CAT-R4 create a standalone overlay rig (no board container or gameplay eat props) for meta/death screens. */
-  static createOverlay(scene: Phaser.Scene, cfg: SnakeRigConfig, skin: RiggedSkinId = 'snake', opts: SnakeRigOptions = {}): SnakeRig {
+  static createOverlay(scene: Phaser.Scene, cfg: SnakeRigShared, skin: RiggedSkinId = 'snake', opts: SnakeRigOptions = {}): SnakeRig {
     return new SnakeRig(scene, null, null, cfg, 1, skin, opts);
   }
 
@@ -108,7 +108,7 @@ export class SnakeRig {
     scene: Phaser.Scene,
     board: Phaser.GameObjects.Container | null,
     afterLayer: Phaser.GameObjects.GameObject | null,
-    cfg: SnakeRigConfig,
+    cfg: SnakeRigShared,
     private readonly headCellScale: number,
     skin: RiggedSkinId,
     opts: SnakeRigOptions,

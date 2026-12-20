@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import json from '../../config/balance.json';
 import { parseBalance } from '../../src/core';
 import { BODY_POSES, EXPRESSIONS, bodyKey, bodySvg, headKey, headLayersSvg, headSvg, skinExpressions } from '../../src/game/art/capyRig';
-import { SKIN_BODY, SKIN_IDS, SKIN_PALETTES, SKIN_PROFILES, activeSkin, isSkinId, setActiveSkin, skinBody, skinEffects, skinPalette, skinProfile } from '../../src/game/art/skins';
+import { SKIN_BODY, SKIN_IDS, SKIN_PALETTES, SKIN_PROFILES, activeSkin, isSkinId, setActiveSkin, skinBody, skinEffects, skinHalo, skinPalette, skinProfile } from '../../src/game/art/skins';
+import { resolveSkinRigConfig } from '../../src/game/art/snakeRigModel';
 import { preloadSkins } from '../../src/game/art/capyTextures';
 import { readRepoText } from './dom/readText';
 
@@ -164,5 +165,23 @@ describe('ART-003 skins', () => {
     const bad = structuredClone(json) as typeof json;
     bad.ui.capy.tongueMaxGapMs = bad.ui.capy.tongueMinGapMs - 1;
     expect(() => parseBalance(bad)).toThrow();
+  });
+});
+
+describe('SKA-W1-R2 facade lookups are derived from the skins.list entries', () => {
+  it('SKA-W1-R2 lookups are derived from the skins.list entries', () => {
+    for (const e of SKIN_PROFILES) {
+      expect(skinBody(e.id)).toMatchObject(e.body);
+      expect(skinHalo(e.id)).toBe(e.halo);
+      if (e.head.kind === 'svg') expect(skinPalette(e.id)).toEqual(e.head.palette);
+    }
+    expect(skinHalo('constructor')).toBe(skinProfile('snake').halo);
+  });
+  it('SKA-W1-R2 resolveSkinRigConfig merges shared tuning with the skin clips', () => {
+    const b = parseBalance(structuredClone(json));
+    const ginger = resolveSkinRigConfig(b.ui.snakeRig, 'ginger');
+    expect(ginger.eatMs).toBe(900); expect(ginger.eatProp.mouthOffsetY).toBe(64); expect(ginger.designHeight).toBe(200);
+    expect(resolveSkinRigConfig(b.ui.snakeRig, 'snake').eatMs).toBe(740);
+    expect(resolveSkinRigConfig(b.ui.snakeRig, 'nope').eatMs).toBe(740); // unknown -> default skin
   });
 });

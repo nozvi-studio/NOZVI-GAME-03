@@ -20,7 +20,8 @@ import {
   stepSnakeRig,
 } from '../../src/game/art/snakeRigModel';
 import { loadBalance } from '../support/balance';
-import { SKIN_PROFILES, type SkinId } from '../../src/game/art/skins';
+import { entryOf } from '../support/skins';
+import { SKIN_PROFILES, skinProfile, type SkinId } from '../../src/game/art/skins';
 import { readRepoText } from './dom/readText';
 import {
   CLIP_PRIORITY, availableFidgets, createSnakeRigMachine, pickFidget, requestRigClip, requestSnakeRig, resetRigMachine,
@@ -29,7 +30,7 @@ import {
 import type { SnakeRigClip } from '../../src/game/art/snakeRigModel';
 
 const balance = loadBalance();
-const cfg = balance.ui.snakeRig;
+const cfg = resolveSkinRigConfig(balance.ui.snakeRig, 'snake');
 
 describe('ANIM-SNAKE balance config and state machine', () => {
   it('ANIM-SNAKE-R1 balance.ui.snakeRig validates all 6 clip durations and eatProp bounds', () => {
@@ -42,7 +43,7 @@ describe('ANIM-SNAKE balance config and state machine', () => {
     expect(animDurationMs('denied', cfg)).toBe(430);
     expect(SNAKE_RIG_ANIMS).toHaveLength(6);
 
-    expect(() => loadBalance(j => { j.ui.snakeRig.eatMs = 0; })).toThrow(/ui\.snakeRig\.eatMs/);
+    expect(() => loadBalance(j => { entryOf(j, 'snake').rig.clips.eatMs = 0; })).toThrow(/skins\.list\[0\]\.rig\.clips\.eatMs/);
     expect(() => loadBalance(j => { j.ui.snakeRig.eatProp.mangoPullStartMs = 140; })).toThrow(/mangoPullStartMs/);
     expect(() => loadBalance(j => { j.ui.snakeRig.eatProp.mangoFadeStartMs = 140; })).toThrow(/mangoFadeStartMs/);
     expect(() => loadBalance(j => { j.ui.snakeRig.eatProp.mangoEndMs = 800; })).toThrow(/mangoEndMs/);
@@ -250,8 +251,8 @@ describe('ANIM-SNAKE balance config and state machine', () => {
     expect(snakeCfg.idleMs).toBe(cfg.idleMs);
     expect(snakeCfg.eatProp.mouthOffsetY).toBe(54);
 
-    expect(() => loadBalance(j => { j.ui.snakeRig.skins.ginger.eatMs = 0; })).toThrow(/ginger\.eatMs/);
-    expect(() => loadBalance(j => { j.ui.snakeRig.skins.tuxedo.eatMs = 100; })).toThrow(/tuxedo.*(mangoEndMs|burstEndMs)/);
+    expect(() => loadBalance(j => { entryOf(j, 'ginger').rig.clips.eatMs = 0; })).toThrow(/skins\.list\[1\]\.rig\.clips\.eatMs/);
+    expect(() => loadBalance(j => { entryOf(j, 'tuxedo').rig.clips.eatMs = 100; })).toThrow(/skins\.list\[3\]\.rig\.eatProp\.(mangoEndMs|burstEndMs)/);
   });
 
   it('ANIM-CAT-R3 shouldUseSkinRig enables ginger and tuxedo when loaded, and rejects pup, capy, reduced motion, and non-WebGL', () => {
@@ -273,11 +274,15 @@ describe('SKA-R1 SKA-R6 SKA-R7 clip set and clock', () => {
     expect(isFidgetClip('fidget_2')).toBe(true);
     expect(isFidgetClip('idle')).toBe(false);
   });
-  it('SKA-R1 fidget durations come from ui.snakeRig.skins.<id>; none configured means 0', () => {
-    const b = loadBalance(j => { j.ui.snakeRig.skins.capy.fidget1Ms = 1800; });
-    const capy = resolveSkinRigConfig(b.ui.snakeRig, 'capy');
-    expect(animDurationMs('fidget_1', capy)).toBe(1800);
-    expect(animDurationMs('fidget_2', capy)).toBe(0);
+  it('SKA-R1 fidget durations come from the skins.list entry rig.clips; none configured means 0', () => {
+    const clips = skinProfile('capy').rigSpec!.clips as { fidget1Ms?: number };
+    expect(animDurationMs('fidget_1', resolveSkinRigConfig(balance.ui.snakeRig, 'capy'))).toBe(0);
+    clips.fidget1Ms = 1800;
+    try {
+      const capy = resolveSkinRigConfig(balance.ui.snakeRig, 'capy');
+      expect(animDurationMs('fidget_1', capy)).toBe(1800);
+      expect(animDurationMs('fidget_2', capy)).toBe(0);
+    } finally { delete clips.fidget1Ms; }
     expect(animDurationMs('fidget_1', cfg)).toBe(0);
   });
   it('SKA-R6 a fidget is a one-shot that returns to idle at t = 0', () => {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { metaHeroPlacement } from '../../src/game/art/snakeRigModel';
+import { metaHeroPlacement, resolveSkinRigConfig } from '../../src/game/art/snakeRigModel';
 import { SNAKE_RIG_KEY, SnakeRig } from '../../src/game/art/snakeRig';
 import { SKIN_RIG_LOADER_KEY, SkinRigLoader, skinRigLoaderOf } from '../../src/game/art/skinRigLoader';
 import { setActiveSkin } from '../../src/game/art/skins';
@@ -240,19 +240,19 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
     // Poke -> returns to idle after pokeMs
     scene.playHeroAnim('poke');
     expect(scene.currentHeroAnim()).toBe('poke');
-    stepMs(balance.ui.snakeRig.pokeMs + 10);
+    stepMs(resolveSkinRigConfig(balance.ui.snakeRig, 'snake').pokeMs + 10);
     expect(scene.currentHeroAnim()).toBe('idle');
 
     // Celebrate one-shot -> returns to idle after celebrateMs
     scene.playHeroAnim('celebrate');
     expect(scene.currentHeroAnim()).toBe('celebrate');
-    stepMs(balance.ui.snakeRig.celebrateMs + 10);
+    stepMs(resolveSkinRigConfig(balance.ui.snakeRig, 'snake').celebrateMs + 10);
     expect(scene.currentHeroAnim()).toBe('idle');
 
     // Denied one-shot -> returns to idle after deniedMs
     scene.playHeroAnim('denied');
     expect(scene.currentHeroAnim()).toBe('denied');
-    stepMs(balance.ui.snakeRig.deniedMs + 10);
+    stepMs(resolveSkinRigConfig(balance.ui.snakeRig, 'snake').deniedMs + 10);
     expect(scene.currentHeroAnim()).toBe('idle');
 
     // Switch to non-snake skin -> hides rig

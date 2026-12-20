@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadBalance } from '../support/balance';
+import { entryOf } from '../support/skins';
 
 describe('SKA section 7 balance.skinAnim', () => {
   it('SKA-R7 SKA-R10 SKA-R11 SKA-R13 ships the section 7 defaults', () => {
@@ -20,9 +21,9 @@ describe('SKA section 7 balance.skinAnim', () => {
     expect(() => loadBalance(j => { j.skinAnim.fx.nonWebglCountScale = 1.5; })).toThrow(/skinAnim\.fx\.nonWebglCountScale/);
     expect(() => loadBalance(j => { delete j.skinAnim; })).toThrow(/skinAnim must be an object/);
   });
-  it('SKA-R7 per-skin fidget clip durations are optional positive integers in ui.snakeRig.skins', () => {
-    expect(loadBalance(j => { j.ui.snakeRig.skins.capy.fidget1Ms = 1800; }).ui.snakeRig.skins.capy?.fidget1Ms).toBe(1800);
-    expect(loadBalance().ui.snakeRig.skins.capy?.fidget1Ms).toBeUndefined();
-    expect(() => loadBalance(j => { j.ui.snakeRig.skins.capy.fidget2Ms = 0; })).toThrow(/ui\.snakeRig\.skins\.capy\.fidget2Ms must be a positive integer/);
+  it('SKA-R7 SKA-W1-R2 per-skin fidget clip durations are optional positive integers in the skin entry', () => {
+    expect(loadBalance(j => { entryOf(j, 'capy').rig.clips.fidget1Ms = 1800; }).skins.list.find(s => s.id === 'capy')!.rigSpec!.clips.fidget1Ms).toBe(1800);
+    expect(loadBalance().skins.list.find(s => s.id === 'capy')!.rigSpec!.clips.fidget1Ms).toBeUndefined();
+    expect(() => loadBalance(j => { entryOf(j, 'capy').rig.clips.fidget2Ms = 0; })).toThrow(/skins\.list\[\d\]\.rig\.clips\.fidget2Ms must be a positive integer/);
   });
 });
