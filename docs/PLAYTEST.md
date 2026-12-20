@@ -5,6 +5,14 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1.
 
+## 2026-12-20 — Redmi 12 bottom-nav fps check, `feat/bottom-nav` (lead, adb + CDP)
+- Method: production build (`vite build`), `vite preview` on 5181, `adb reverse`, new Chrome tab via `tools/qa/device.mjs`; save seeded (marbleUnlocked, 46 marbles, 1250 coins, reducedMotion false, audio 0); rAF frame deltas, 10 s idle windows; no `?debug=1`.
+- **Caveat:** the phone's refresh rate was set to 60 Hz this session (`peak_refresh_rate` 60; panel supports 60/120), so every idle window is vsync-capped at 60.8 fps. The earlier 84-90 fps baselines used a higher mode. The >= 84 fps threshold cannot be shown on this setting; what is shown is a flat 16.5 ms p50 with no frame over 33 ms (headroom to the cap). Re-run with the 90/120 Hz mode on for a strict verdict.
+- Idle (fps / p95 / max ms): Home 60.8 / 16.6 / 16.7; Skin 60.7 / 16.6 / 16.7; Shop 60.8 / 16.6 / 16.7; Skill 60.8 / 16.6 / 16.7; Settings 60.8 / 16.6 / 16.7. Zero frames over 33 ms in all five.
+- Tab switches (longest frame within 1 s of the tap, 3 rounds each): Skin 16.6 / 16.7 / 16.6; Skill 16.6 / 16.6 / 16.6; Settings 16.7 / 16.6 / 16.6; back to Home (centre) always 16.6-16.7; **Shop 65.9 / 214.2 / 32.9**. Baseline screen-switch frames 100-180 ms. Shop round 2 (214 ms) is slightly above the baseline range; the other tabs add no long frame.
+- Shop PUSH (6 s window incl. the shot): 59.3 fps, p95 16.6, max 49.6 ms, 3 frames over 33 ms. No console errors seen.
+- NAV-R16: tab-switch part **PASS** except one Shop frame of 214 ms (watch item); idle >= 84 fps **inconclusive** (device at 60 Hz, no drops).
+
 ## 2026-12-19 — Redmi 12 device pass 2, `version/v0.5` (lead, adb + CDP)
 - Same setup as pass 1. All findings and fix ideas are collected in [TECH-ISSUES.md](TECH-ISSUES.md).
 - **MM-R47 on the device** (dev server on 5182, `simulateShot` timed in the page): table path warm p50 5.3 / p95 9.1 / p99 13.9 / max 23.4 ms (n = 200); cold first call 111.8 ms; no-table search p95 80.3 / max 141.6 ms (n = 40). **Pass** (warm p95 ≤ 50, max ≤ 100); the cold call is just over 100 ms.
