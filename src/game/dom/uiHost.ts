@@ -1,6 +1,7 @@
 // D4-P1-R6 DOM overlay host: token-based mount/unmount, modal state, Escape, reduced-motion, Phaser loop/input hooks. Pure: no Phaser.
 import { RIGGED_SKINS } from '../art/snakeRigModel';
 import { reduceMotion as defaultReduceMotion } from '../render/palette';
+import { createNavDock, type NavDock } from './navDock';
 import type { LoopHooks } from './uiBridge';
 
 const LIVE_HERO_CLASSES = RIGGED_SKINS.map(skin => `d4-live-${skin}-hero`);
@@ -21,6 +22,7 @@ export interface UiHost {
   activeId(): string | null;
   syncReducedMotion(): void;
   dispose(): void;
+  readonly dock: NavDock;
 }
 
 export interface UiHostDeps {
@@ -43,6 +45,7 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
   const bandLock = deps.bandLock;
   let active: ActiveView | null = null;
   let disposed = false;
+  const dock = createNavDock(root); // NAV-R14 one persistent dock, mounted here and never re-mounted
 
   // ANIM-CAT-R6 / SKA-R13 hide only the DOM portraits a live rig replaces right now (a static head shows until its rig is ready).
   const applyLiveHeroClasses = (liveRig: boolean): void => {
@@ -105,6 +108,8 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
 
   const onKeyDown = (e: KeyboardEvent): void => {
     if (!active || e.key !== 'Escape') return;
+    // NAV-R12 a screen-level dialog (Marble odds sheet, reveal) handles its own Escape: the screen's Escape rule stays out of its way.
+    if (active.spec.kind === 'screen' && (e.target as Element | null)?.closest?.('[aria-modal="true"]')) return;
     if (active.spec.onEscape) {
       e.preventDefault();
       active.spec.onEscape();
@@ -149,11 +154,13 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       return active ? active.spec.id : null;
     },
     syncReducedMotion,
+    dock,
     dispose(): void {
       if (disposed) return;
       disposed = true;
       offLiveHero?.();
       unmountCurrent();
+      dock.dispose();
       doc?.removeEventListener('keydown', onKeyDown, true);
       mq?.removeEventListener?.('change', onMediaChange);
     },

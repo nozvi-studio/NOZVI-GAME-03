@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(nav): persistent dock mounted once in `UiHost`, bridge wiring (`refreshNav`, `setNavBusy`, `setNavPlay`, `goLoadout(level, fromResults)`), locked-Shop toast, Esc rules and `ui.nav.toastMs` (NAV-R2, R6, R10, R12, R14, R15) with `tests/game/dom/navWiring.test.ts`.
 - feat(nav): pure bottom-dock model `src/game/flow/navModel.ts` (NAV-R2, R5..R7, R10, R15) with `tests/game/navModel.test.ts`.
 - feat(nav): static bottom-dock component `navDock.ts` + `navIcons.ts` + `nav.css` and nine `nav.*` strings in 10 locales (NAV-R1, R3, R5..R7, R14, R16) with `tests/game/dom/navDock.test.ts`.
 - docs(nav): bottom navigation design spec (NAV-R1..R16, `docs/superpowers/specs/2026-12-20-bottom-nav-design.md`); GDD 3, 3b, 10.3 and MEC-009-R6 amended; README map row BOTTOM-NAV; DECISIONS 2026-12-20.
