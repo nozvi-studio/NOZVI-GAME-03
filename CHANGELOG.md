@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(decisions): bottom navigation approved by the owner (A v1 dock, tab screens, centre coin = house on other tabs)
 - docs(design): D4 mockups index in `docs/design/UI-MOCKUPS.md` section 6 (every d4 mockup with its status and the real-frame capture recipe)
 - docs(design): Home bottom navigation mockups - 3 directions (`home-bottom-nav.html`) and direction A v2 after owner feedback (`home-bottom-nav-a2.html`); tab-screen mockup on real game frames (`nav-tabs/index.html`: Home, Shop = Marble machine, Skin, Skill, Settings with the A v1 dock)
 - docs(spec): SKA-W1 skin packages + port wave 1 design (one `skins.list` entry per skin, one asset folder per skin, `skins:import`; 10 lab skins + capy `fidget_1`, fidget minimum rule, colour fx slots, `patches`, rig-render fallback, Characters pager); SKA spec amended, DECISIONS entry (owner 2026-12-20)
