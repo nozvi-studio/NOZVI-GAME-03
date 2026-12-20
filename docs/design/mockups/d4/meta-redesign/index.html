@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta tabs redesign r1 (draft, owner review)</title>
+<!--
+  Owner 2026-12-20: redesign all five meta tabs per the agy critique (scratchpad critique-r1). Static CSS mockups, deterministic.
+  Open over http from the repo root, e.g. `python -m http.server 5187`, then /docs/design/mockups/d4/meta-redesign/index.html
+  (never port 5173). `?frame=<id>` shows one frame full viewport (ids: home-a-slim-360, shop-v1-390, skins-buy-slim-360, reveal-360 ...).
+  Mockup only: nothing here is shipped. Dock variants: "v1" = approved A v1, "slim" = agy slim proposal.
+-->
+<link rel="stylesheet" href="meta.css">
+<style>
+@font-face { font-family: 'Lilita One'; src: url(../../../../../public/fonts/lilita-one-latin-400.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 800; src: url(../../../../../public/fonts/nunito-latin-800.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 900; src: url(../../../../../public/fonts/nunito-latin-900.woff2) format('woff2'); }
+</style>
+</head>
+<body>
+<h1>Meta tabs redesign r1 &middot; Home, Shop, Skins, Skills, Settings</h1>
+<p class="lede">Each tab at 360x640 and 390x844, with the approved "A v1" dock next to the "Slim" dock. Status: draft for owner review. The Shop background is a placeholder for the image the owner will supply.</p>
+<div id="gallery"></div>
+<script type="module" src="meta.js"></script>
+</body>
+</html>

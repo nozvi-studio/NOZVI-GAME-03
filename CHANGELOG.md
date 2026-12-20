@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(design): meta tabs redesign mockups r1 (`docs/design/mockups/d4/meta-redesign/`) and the Marble machine arcade background brief; draft for owner review, no game code.
 - docs(nav): owner approvals after real-frame review recorded in DECISIONS; Skill note copy is now "These skills go with you on your next run" in all 10 locales (NAV-R8).
 - fix(nav): the egg reveal on the Shop tab keeps the mascot hole, celebrate and new-skin hero slot (zero slot rect only while no reveal is open; `.is-revealing` shows the laid-out mascot), pill-row aria-label is "<coins>, <marbles>" (`nav.marblesAria`) (MM-R63, MM-R65, NAV-R5).
 - fix(nav): final review wave (NAV-R1, R5, R10): the Marble layout no longer re-lays out at PUSH / landing (new `#ui-root.d4-nav-screen` layout class, `NavState.dockScreen`; the chips return out of flow in the pill-row slot), the live mascot rig is not drawn on the Shop tab (zero slot rect), the odds and debug sheets hide the dock, a Settings language change refreshes the dock, locked-Shop and pill-row accessible names, `--nav-pill-top` / `--nav-pill-h` tokens, dead Home button CSS removed.
