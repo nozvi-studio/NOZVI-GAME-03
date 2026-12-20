@@ -1,4 +1,4 @@
-# GDD — Mango Snake (working title)
+# GDD — Mango & Snake
 
 > Casual-game GDD. Sections marked **[REQUIRED]** must be filled (no `TBD`) before any gameplay code.
 > This GDD is intentionally longer than a typical casual GDD because it is the **master overview** from which per-phase specs (`docs/specs/mechanics/MEC-xxx.md`) and plans are generated with Superpowers. The GDD owns intent, scope and phases; exact rules and edge cases belong in MEC specs and win over this file once written.
@@ -79,12 +79,12 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 30 levels in 6 biomes of 5 levels. Each biome introduces 1–3 obstacle families (biomes 4–5 have 3, one new family per level; owner 2026-11-04) and has its own palette; its 5th level is a **challenge level** (denser director, mixes the biome's families). Only one big terrain event (maze or rising ground) is active at a time.
 | Biome | Levels | Palette idea | New obstacle families (details §5.4) | Challenge level |
 |---|---|---|---|---|
-| 1. Mango Orchard | 1–5 | green / mango yellow | Falling pebbles & rocks | L5 "Rock rain" |
-| 2. Rice Paddy | 6–10 | light green / straw | Simple fences (straight → L-shape), mud tiles | L10 "Fence field" |
-| 3. Frozen Pond | 11–15 | ice blue / white | Rise-and-sink stone tiles, ice tiles, rotten mangoes turn into rocks | L15 "Thin ice" |
-| 4. Rocky Hills | 16–20 | sand / brown | Rolling coconuts, complex fences (U-traps, gates), spike traps | L20 "Avalanche" |
-| 5. Backyard | 21–25 | warm orange / brick | Patrolling cat & chicken, mango-thief bird, timed bombs | L25 "Pet chaos" |
-| 6. Storm Garden | 26–30 | dark violet / neon | Hedge mazes, shrinking board, mixes of all families | L30 "Final storm" |
+| 1. Aqua Marsh | 1–5 | green / mango yellow | Falling pebbles & rocks | L5 "Rock rain" |
+| 2. Berry Jelly | 6–10 | light green / straw | Simple fences (straight → L-shape), mud tiles | L10 "Fence field" |
+| 3. Mint Frost | 11–15 | ice blue / white | Rise-and-sink stone tiles, ice tiles, rotten mangoes turn into rocks | L15 "Thin ice" |
+| 4. Sunny Pop | 16–20 | sand / brown | Rolling coconuts, complex fences (U-traps, gates), spike traps | L20 "Avalanche" |
+| 5. Indigo Plaza | 21–25 | warm orange / brick | Patrolling cat & chicken, mango-thief bird, timed bombs | L25 "Pet chaos" |
+| 6. Cosmic Fruit | 26–30 | dark violet / neon | Hedge mazes, shrinking board, mixes of all families | L30 "Final storm" |
 
 ### 5.2 Per-level rules
 - **Quota:** mangoes needed to clear level *n* (1-based) = `4 + floor((n − 1) / 3)` → L1 = 4, L30 = 13; 255 mangoes for a full clear.

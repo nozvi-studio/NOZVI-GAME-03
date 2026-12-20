@@ -7,9 +7,12 @@ import { isReducedMotion, staggerEnter } from '../animate';
 import { systemClock } from '../clock';
 import { createHeroStage } from '../heroStage';
 import { mountMysticBackdrop } from '../mysticBackdrop';
-import { mysticButtonIcon, mysticPlayIcon, mysticWordmarkSvg } from '../mysticIcons';
+import { mysticButtonIcon, mysticPlayIcon } from '../mysticIcons';
 import type { ScreenRender } from '../uiBridge';
 import { ctaButton, el, roundIconBtn } from './screenParts';
+
+/** RENAME-R4 loading-screen logo (public/loading/logo.png). */
+const HOME_LOGO_URL = '/loading/logo.png';
 
 export interface HomeScreenDeps {
   debugLevel?: () => number | null;
@@ -103,7 +106,8 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     // Wordmark (chunky rounded-stroke SVG matching main-menu.png)
     const wordmark = el('div', 'd4-home-wordmark');
     // I18N-R2 The brand wordmark stays English in every locale, including debug pseudo-localization.
-    wordmark.innerHTML = mysticWordmarkSvg('MANGO', 'SNAKE');
+    // RENAME-R4 the Home logo is the shared "Mango & Snake" logo image (same file as the loading screen, already cached at boot).
+    wordmark.appendChild(el('img', 'd4-home-logo', { src: HOME_LOGO_URL, alt: t('text.header'), 'data-qa': 'home-logo', decoding: 'async', draggable: 'false' }));
 
     // Hero Center (clean mascot portrait only — no bubble, no mango)
     const heroSection = el('section', 'd4-home-hero');

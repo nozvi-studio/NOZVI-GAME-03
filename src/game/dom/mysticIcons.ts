@@ -61,27 +61,6 @@ export function mysticPlayIcon(): string {
   ].join('');
 }
 
-// Chunky rounded-stroke SVG wordmark (MANGO / SNAKE) matching main-menu.png
-export function mysticWordmarkSvg(top: string, bot: string): string {
-  const tTop = esc(top);
-  const tBot = esc(bot);
-  return [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 132" class="d4-mystic-wordmark-svg" role="img" aria-label="', tTop, ' ', tBot, '">',
-    '<defs>',
-    '<linearGradient id="ms-wm-gold" x1="0" y1="0" x2="0" y2="1">',
-    '<stop offset="0%" stop-color="#FFF275"/>',
-    '<stop offset="48%" stop-color="#FFD028"/>',
-    '<stop offset="100%" stop-color="#F59700"/>',
-    '</linearGradient>',
-    '</defs>',
-    '<text x="170" y="69" text-anchor="middle" font-family="Lilita One, Nunito, sans-serif" font-size="74" letter-spacing="1" fill="#073238" stroke="#073238" stroke-width="16" stroke-linejoin="round" paint-order="stroke fill">', tTop, '</text>',
-    '<text x="170" y="124" text-anchor="middle" font-family="Lilita One, Nunito, sans-serif" font-size="66" letter-spacing="1.5" fill="#073238" stroke="#073238" stroke-width="15" stroke-linejoin="round" paint-order="stroke fill">', tBot, '</text>',
-    '<text x="170" y="63" text-anchor="middle" font-family="Lilita One, Nunito, sans-serif" font-size="74" letter-spacing="1" fill="url(#ms-wm-gold)" stroke="#0A3E44" stroke-width="15" stroke-linejoin="round" paint-order="stroke fill">', tTop, '</text>',
-    '<text x="170" y="118" text-anchor="middle" font-family="Lilita One, Nunito, sans-serif" font-size="66" letter-spacing="1.5" fill="#FFFFFF" stroke="#0A3E44" stroke-width="14" stroke-linejoin="round" paint-order="stroke fill">', tBot, '</text>',
-    '</svg>',
-  ].join('');
-}
-
 export function mysticBoltIcon(): string {
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="26" height="26" class="d4-mystic-btn-svg" aria-hidden="true">',

@@ -1,7 +1,7 @@
 import type { CauseKey, IntroKey, UnlockKey } from '../../core';
 
 export const TEXT = {
-  title: 'Mango Snake: Hard', header: 'Mango Snake', hard: 'hard', score: 'score', best: 'best',
+  title: 'Mango & Snake', header: 'Mango & Snake', hard: 'hard', score: 'score', best: 'best',
   start: 'Fill the bar with mangoes to level up. Each level brings new obstacles.',
   play: 'Play', resume: 'Resume', playAgain: 'Play again', paused: 'Paused',
   // pinned by P0 design §7.5; not shown by the D2 pause overlay
@@ -58,8 +58,8 @@ export const DEATH_LINES: Record<CauseKey, readonly string[]> = {
 export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'banner.levelUp': 'Level {n}', 'banner.terrain': 'Map: {name}', // MEC-019 provisional
   'banner.freshStart': 'Fresh start!',
-  'banner.biome.1': 'Mango Orchard', 'banner.biome.2': 'Rice Paddy', 'banner.biome.3': 'Frozen Pond',
-  'banner.biome.4': 'Rocky Hills', 'banner.biome.5': 'Backyard', 'banner.biome.6': 'Storm Garden',
+  'banner.biome.1': 'Aqua Marsh', 'banner.biome.2': 'Berry Jelly', 'banner.biome.3': 'Mint Frost',
+  'banner.biome.4': 'Sunny Pop', 'banner.biome.5': 'Indigo Plaza', 'banner.biome.6': 'Cosmic Fruit',
   'banner.new.rock': 'Rocks unlocked', 'banner.new.rottenRock': 'Rotten mangoes turn to rock!',
   'banner.new.fence': 'Fences unlocked', 'banner.new.terrain': 'Rising ground unlocked', 'banner.new.maze': 'Hedge mazes unlocked',
   'banner.new.mud': 'Mud! You slow down while your head is in it.',
@@ -159,7 +159,7 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'marble.reveal.title': 'Mystery capsule', 'marble.reveal.equip': 'Equip', // MEC-010 provisional
   'marble.reveal.owned': 'OWNED', 'marble.reveal.continue': 'Tap anywhere to continue', 'marble.reveal.equipped': 'Equipped', 'marble.reveal.plus': '+{n}', // MEC-010 provisional
   'marble.reveal.allOwned': 'Every {rarity} skin collected', // MEC-010 provisional
-  'skin.snake.name': 'Mango Snake', 'skin.snake.perk': 'The classic. Eyes follow the food.', // MEC-011 provisional
+  'skin.snake.name': 'Snake', 'skin.snake.perk': 'The classic. Eyes follow the food.', // MEC-011 provisional
   'skin.ginger.name': 'Ginger Cat', 'skin.ginger.perk': 'Orange cat energy. One brain cell.', // MEC-011 provisional
   'skin.pup.name': 'Pup', 'skin.pup.perk': 'Good boy. Will chase every mango.', // MEC-011 provisional
   'skin.tuxedo.name': 'Tuxedo Cat', 'skin.tuxedo.perk': 'Dressed for dinner. Dinner is mango.', // MEC-011 provisional

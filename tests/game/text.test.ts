@@ -47,7 +47,7 @@ describe('GDD-13 strings verbatim from the prototype (design §7.5)', () => {
   });
   it('GDD-13 fixed texts', () => {
     expect(TEXT).toEqual({
-      title: 'Mango Snake: Hard', header: 'Mango Snake', hard: 'hard', score: 'score', best: 'best',
+      title: 'Mango & Snake', header: 'Mango & Snake', hard: 'hard', score: 'score', best: 'best', // RENAME-R1 owner 2026-12-20
       start: 'Fill the bar with mangoes to level up. Each level brings new obstacles.',
       play: 'Play', resume: 'Resume', playAgain: 'Play again', paused: 'Paused',
       pausedText: 'You get a short countdown when you resume.',
@@ -84,7 +84,7 @@ describe('P1 text keys (MEC-003/006/007/008 §8)', () => {
     expect(t('loadout.locked', { level: 6 })).toBe('Reach L6');
     expect(t('hud.ramp', { n: 3 })).toBe('Warming up 3');
     expect(t('home.playCheckpoint', { level: 8 })).toBe('Play from checkpoint L8');
-    expect(t('banner.biome.6')).toBe('Storm Garden');
+    expect(t('banner.biome.6')).toBe('Cosmic Fruit');
     expect(t('no.such.key')).toBe('no.such.key');
   });
 });
@@ -113,7 +113,7 @@ it('P3b2-R6 HUD keys resolve and substitute', () => {
     'skill.pill.timed', 'skill.pill.wall', ...[1, 2, 3, 4, 5, 6].map(n => `banner.biomeTagline.${n}`)];
   for (const k of keys) expect(t(k), k).not.toBe(k);
   expect(t('hud.levelTitle', { n: 7 })).toBe('Level 7');
-  expect(t('pause.subtitle', { n: 7, biome: 'Rice Paddy' })).toBe('Level 7 · Rice Paddy');
+  expect(t('pause.subtitle', { n: 7, biome: 'Berry Jelly' })).toBe('Level 7 · Berry Jelly');
   expect(t('pause.quit')).toBe('Quit run');
   expect(t('countdown.checkpoint', { level: 6 })).toBe('Starting at L6');
   expect(t('countdown.ramp', { n: 5 })).toBe('Speed ramps up over 5 mangoes');

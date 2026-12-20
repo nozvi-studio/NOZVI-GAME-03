@@ -95,7 +95,7 @@ it('P3b2-R12 PauseOverlay: Resume / Quit always, Settings only when offered; but
   expect(h.find('overlay').visible).toBe(false);
   p.show(pauseView({ level: 7, biome: 2, hint: { key: 'hud.nextCheckpoint', level: 10 }, settingsAvailable: false }, t));
   expect(h.find('overlay').visible).toBe(true); expect(h.find('overlay-title').text).toBe('Paused');
-  expect(h.find('overlay-subtitle').text).toBe('Level 7 · Rice Paddy');
+  expect(h.find('overlay-subtitle').text).toBe('Level 7 · Berry Jelly');
   expect(h.find('overlay-settings').visible).toBe(false);
   for (const n of ['overlay-action', 'overlay-quit']) { h.find(n).emit('pointerdown'); h.find(n).emit('pointerup'); }
   expect(calls).toEqual(['resume', 'quit']);

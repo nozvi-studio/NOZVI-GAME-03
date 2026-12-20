@@ -133,7 +133,7 @@ describe('P1 HUD flow, audio and session wiring', () => {
       { type: 'levelUp', level: 6, biome: 2, challenge: false, biomeChanged: true, unlocked: 'fence', clearedLevelTimeMs: 1 }]);
     expect(sound.play.mock.calls.map(c => c[0])).toEqual(['golden', 'biome']);
     expect(h.msg().visible).toBe(false); // HUD-TOP-R7 the eat that completed the level does not cancel it; the fill step comes first
-    expect(h.tick(BAR.fillMs + 3 * BAR.msgMs + BAR.drainMs)).toEqual(['Level 6!', 'Rice Paddy', 'Fences ahead']);
+    expect(h.tick(BAR.fillMs + 3 * BAR.msgMs + BAR.drainMs)).toEqual(['Level 6!', 'Berry Jelly', 'Fences ahead']);
     expect(h.msg().visible).toBe(false);
   });
   it('HUD-TOP-R6 MEC-001-R4 the shrink message shows only when the same batch shrank the snake', () => {

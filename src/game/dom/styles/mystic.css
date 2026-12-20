@@ -338,11 +338,13 @@ body.d4-mystic-band {
   width: 100%;
 }
 
-.d4-mystic-wordmark-svg {
+/* RENAME-R4 Home logo image: 946 x 594 source, shown at the old wordmark width. */
+.d4-home-logo {
   display: block;
-  width: min(306px, 90%);
+  width: min(250px, 72%);
   height: auto;
-  overflow: visible;
+  margin: 0 auto;
+  filter: drop-shadow(0 4px 0 rgba(7, 44, 49, 0.35));
 }
 
 .d4-home.d4-mystic .d4-home-hero-wrap {
