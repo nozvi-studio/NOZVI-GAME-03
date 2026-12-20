@@ -6,6 +6,7 @@ import './dom/styles/screens.css';
 import './dom/styles/marble.css';
 import './dom/styles/overlays.css';
 import './dom/styles/mystic.css';
+import './dom/styles/nav.css';
 import { installAudioUnlock } from './audio/synth';
 import { startStageSync } from './dom/stageSync';
 import type { LoopHooks } from './dom/uiBridge';

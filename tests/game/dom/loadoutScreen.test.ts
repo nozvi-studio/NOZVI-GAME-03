@@ -8,13 +8,13 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 
-function mountLoadout() {
+function mountLoadout(params: Record<string, unknown> = { level: 5 }) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
   const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
   const orig = session.loadoutModel.bind(session);
-  session.loadoutModel = () => ({ ...orig(), slotCount: 2, unlocked: ['slowmo', 'tailSnip'], equipped: ['slowmo'] });
+  session.loadoutModel = () => ({ ...orig(), slotCount: 2, unlocked: ['slowmo', 'tailSnip'], equipped: ['slowmo'], selection: ['slowmo', null] });
   const confirmSpy = vi.spyOn(session, 'confirmLoadout');
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const startRun = vi.fn();
@@ -28,13 +28,42 @@ function mountLoadout() {
     openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(),
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
   };
-  const cleanup = loadoutScreen(root, { bridge, debug: false, clock, params: { level: 5 } }) || (() => {});
+  const cleanup = loadoutScreen(root, { bridge, debug: false, clock, params }) || (() => {});
   return { root, session, confirmSpy, synth, startRun, goHome, clock, cleanup };
 }
 
 describe('D4-P4-R3 Loadout DOM screen', () => {
-  it('D4-P4-R3 renders slots and cards, rejects locked skill, equips unlocked skill and confirms on Go!', () => {
-    const { root, confirmSpy, synth, startRun, goHome, clock, cleanup } = mountLoadout();
+  it('NAV-R8 tab mode: no PLAY, no Back, a note, and every edit is saved at once', () => {
+    const { root, confirmSpy, startRun, cleanup } = mountLoadout();
+    expect(root.querySelector('[data-qa="loadout-play"]')).toBeNull();
+    expect(root.querySelector('[data-qa="loadout-back"]')).toBeNull();
+    expect(root.querySelector('.d4-loadout')!.classList.contains('is-tab')).toBe(true);
+    expect(root.querySelector('[data-qa="loadout-note"]')!.textContent).toBe('These skills go with you on your next run');
+    expect(root.querySelector('.d4-loadout > .d4-loadout-scroll [data-qa="loadout-note"]')).not.toBeNull(); // NAV-R8 header, cards and note scroll together below the pills
+    root.querySelector<HTMLButtonElement>('[data-qa="loadout-slot-1"]')?.click();
+    root.querySelector<HTMLButtonElement>('[data-qa="loadout-card-tailSnip"]')?.click();
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(confirmSpy.mock.calls).toEqual([[['slowmo', 'tailSnip']]]); // the saved selection, not just that a save happened
+    expect(startRun).not.toHaveBeenCalled();
+    cleanup();
+  });
+
+  it('NAV-R8 tab mode: a skill replaces the active filled slot, and one already in the other slot swaps; each saves the new order', () => {
+    const { root, confirmSpy, cleanup } = mountLoadout();
+    const click = (qa: string) => root.querySelector<HTMLButtonElement>(`[data-qa="${qa}"]`)?.click();
+    click('loadout-card-tailSnip'); // slot 0 is active and holds slowmo: replaced
+    expect(confirmSpy.mock.calls.at(-1)).toEqual([['tailSnip', null]]);
+    click('loadout-slot-1');
+    click('loadout-card-slowmo'); // slot 1 is empty: filled
+    expect(confirmSpy.mock.calls.at(-1)).toEqual([['tailSnip', 'slowmo']]);
+    click('loadout-card-slowmo'); // active slot 0 again; slowmo sits in the other slot: swap
+    expect(confirmSpy.mock.calls.at(-1)).toEqual([['slowmo', 'tailSnip']]);
+    cleanup();
+  });
+
+  it('D4-P4-R3 NAV-R11 from Results: renders slots and cards, rejects locked skill, equips unlocked skill, confirms on Go! and has no note', () => {
+    const { root, confirmSpy, synth, startRun, goHome, clock, cleanup } = mountLoadout({ level: 5, fromResults: true });
+    expect(root.querySelector('[data-qa="loadout-note"]')).toBeNull();
     expect(root.querySelector('[data-qa="loadout-title"]')).not.toBeNull();
     expect(root.querySelectorAll('.d4-loadout-slot').length).toBe(2);
     expect(root.querySelectorAll('.d4-skill').length).toBe(4);

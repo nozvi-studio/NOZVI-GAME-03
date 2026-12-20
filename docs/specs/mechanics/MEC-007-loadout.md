@@ -35,7 +35,7 @@
 - MEC-007-R6: The screen shows `slotCount` slot boxes and all 4 skill cards. Locked cards show a lock and "Reach L{unlockLevel}"; they cannot be picked. Each card shows the skill letter, name, cost and one-line effect.
 - MEC-007-R7: Tapping a slot box makes it `activeSlot`. Tapping an unlocked card puts it into `activeSlot`; if the card was in the other slot, the two slots swap. Then `activeSlot` moves to the other slot (if `slotCount` is 2).
 - MEC-007-R8: The screen never allows an empty slot while an unchosen unlocked skill exists (the selection starts full after R4, and R7 only replaces or swaps). Slots may not hold the same skill twice.
-- MEC-007-R9: "Go!" (also `Enter` / `Space`) confirms with one tap: saves `lastLoadout = selection`, then starts the countdown (GDD §3: 1.5 s); after the countdown the snake waits for the first direction input (MEC-001-R2). "Back" (also `Esc`) returns Home without saving.
+- MEC-007-R9: "Go!" (also `Enter` / `Space`) confirms with one tap: saves `lastLoadout = selection`, then starts the countdown (GDD §3: 1.5 s); after the countdown the snake waits for the first direction input (MEC-001-R2). "Back" (also `Esc`) returns Home without saving. (amended 2026-12-20, NAV-R8, see bottom-nav spec) Back and "Go!" exist only in the from-Results Loadout; the dock Skill tab has neither and saves every edit at once.
 
 **Passing into the core**
 - MEC-007-R10: The game calls `createSim(balance, seed, {startLevel, startEnergy, loadout, bestLevel})` (`SimOptions`, MEC-003 §7); `bestLevel = max(1, save.bestLevel)` read before this run updates it (MEC-008-R5).

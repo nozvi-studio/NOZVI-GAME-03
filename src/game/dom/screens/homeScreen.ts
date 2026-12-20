@@ -1,15 +1,13 @@
-// D4-P3-R2 simplified Home DOM screen: PLAY only (owner ruling 2026-11-23). Pure: no Phaser.
+// D4-P3-R2 NAV-R4 simplified Home: logo + hero; PLAY and the meta buttons moved to the bottom dock. Pure: no Phaser.
 import { activeSkin } from '../../art/skins';
-import { preloadMarbleAssets } from '../../marble/marbleAssets';
 import { debugStartLevel } from '../../flow/debugFlag';
-import { canAffordUnowned, homeView } from '../../flow/homeModel';
-import { isReducedMotion, staggerEnter } from '../animate';
+import { homeView } from '../../flow/homeModel';
+import { staggerEnter } from '../animate';
 import { systemClock } from '../clock';
 import { createHeroStage } from '../heroStage';
 import { mountMysticBackdrop } from '../mysticBackdrop';
-import { mysticButtonIcon, mysticPlayIcon } from '../mysticIcons';
 import type { ScreenRender } from '../uiBridge';
-import { ctaButton, el, roundIconBtn } from './screenParts';
+import { el } from './screenParts';
 
 /** RENAME-R4 loading-screen logo (public/loading/logo.png). */
 const HOME_LOGO_URL = '/loading/logo.png';
@@ -70,39 +68,6 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
       top.appendChild(expBtn);
     }
 
-    const topRight = el('div', 'd4-home-top-right');
-    const charsBtn = roundIconBtn('characters', 'home-characters', t('home.characters'), () => {
-      synth.play('uiTap');
-      bridge.goCharacters();
-    });
-    charsBtn.innerHTML = mysticButtonIcon('crown');
-    charsBtn.classList.add('d4-home-chars-btn');
-    if (canAffordUnowned(skins)) {
-      charsBtn.appendChild(el('span', 'd4-dot', { 'data-qa': 'home-chars-dot', 'aria-hidden': 'true' }));
-    }
-    const settingsBtn = roundIconBtn('settings', 'home-settings', t('home.settings'), () => {
-      synth.play('uiTap');
-      bridge.goSettings();
-    });
-    settingsBtn.innerHTML = mysticButtonIcon('settings');
-    topRight.appendChild(charsBtn);
-    // MEC-009-R6 unlock the Marble entry after a run; debug can preview it early.
-    if (m.marbleUnlocked || debug) {
-      preloadMarbleAssets();
-      const marbleBtn = roundIconBtn('star', 'home-marble', t(m.marbles === 1 ? 'home.marbleAria.one' : 'home.marbleAria', { n: m.marbles }), () => {
-        synth.play('uiTap');
-        bridge.goMarble();
-      });
-      marbleBtn.classList.add('d4-home-marble-btn');
-      const badge = el('span', 'd4-home-marble-badge', { 'data-qa': 'home-marble-badge', 'aria-hidden': 'true' });
-      badge.textContent = m.marbles > 99 ? '99+' : String(m.marbles);
-      badge.hidden = m.marbles === 0;
-      marbleBtn.appendChild(badge);
-      topRight.appendChild(marbleBtn);
-    }
-    topRight.appendChild(settingsBtn);
-    top.appendChild(topRight);
-
     // Wordmark (chunky rounded-stroke SVG matching main-menu.png)
     const wordmark = el('div', 'd4-home-wordmark');
     // I18N-R2 The brand wordmark stays English in every locale, including debug pseudo-localization.
@@ -123,8 +88,6 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     stageRow.append(heroWrap);
     heroSection.append(stageRow);
 
-    // Primary PLAY CTA only (no checkpoint pill)
-    const actions = el('div', 'd4-home-actions');
     const play = (): void => {
       const dbgLvl = deps.debugLevel
         ? deps.debugLevel()
@@ -132,13 +95,9 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
       if (dbgLvl !== null) bridge.startRun(dbgLvl, true);
       else bridge.startRun(v.playLevel, false);
     };
-    const playBtn = ctaButton('home-play', t('home.playBig'), 'green', play);
-    playBtn.insertAdjacentHTML('afterbegin', mysticPlayIcon());
-    playBtn.classList.add('d4-home-play');
-    if (!isReducedMotion(root)) playBtn.classList.add('is-idle');
-    actions.append(playBtn);
+    bridge.setNavPlay?.(play); // NAV-R2 the dock centre coin is the green PLAY on Home (same action as the removed PLAY bar)
 
-    screen.append(top, wordmark, heroSection, actions);
+    screen.append(top, wordmark, heroSection);
     const disposeBackdrop = mountMysticBackdrop(screen);
     root.appendChild(screen);
     bridge.metaHero?.setSlot({ skin, readRect: () => hero.el.getBoundingClientRect() });
@@ -155,6 +114,7 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     const cancelStagger = staggerEnter(screen, { clock });
 
     return () => {
+      bridge.setNavPlay?.(null);
       cancelStagger();
       document.removeEventListener('keydown', onKeyDown);
       fallbackBox?.remove();

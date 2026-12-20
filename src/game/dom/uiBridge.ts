@@ -92,7 +92,7 @@ export interface UiBridge {
   playAgain(): void;
   goSettings(): void;
   goCharacters(): void;
-  goLoadout(level?: number): void;
+  goLoadout(level?: number, fromResults?: boolean): void;
   goHome(): void;
   goMarble(): void;
   openSettingsOverlay(onClosed: () => void): void;
@@ -100,4 +100,10 @@ export interface UiBridge {
   pause(): void;
   resume(): void;
   quitToHome(): void;
+  /** NAV-R3 / NAV-R7 recompute the persistent dock from the save (coins, marbles, skin dot) after a screen changed them. */
+  refreshNav?(): void;
+  /** NAV-R10 the Marble machine is shooting or revealing: hide the dock and ignore Esc until it reports false. */
+  setNavBusy?(busy: boolean): void;
+  /** NAV-R2 Home registers its PLAY action for the centre coin (null on unmount). */
+  setNavPlay?(fn: (() => void) | null): void;
 }

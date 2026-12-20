@@ -1,0 +1,235 @@
+// @vitest-environment happy-dom
+import { describe, expect, it, vi } from 'vitest';
+import { memoryStore } from '../../../src/meta';
+import { createSession } from '../../../src/session';
+import { createUiBridge } from '../../../src/game/dom/bridge';
+import type { LoopHooks, PhaserPort, ScreenId } from '../../../src/game/dom/uiBridge';
+import { createUiHost } from '../../../src/game/dom/uiHost';
+import { t } from '../../../src/game/text';
+import { loadBalance } from '../../support/balance';
+import { FakeClock } from './fakeClock';
+
+const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() });
+
+function setup(opts: { debug?: boolean; marbleUnlocked?: boolean } = {}) {
+  const root = document.createElement('div');
+  document.body.appendChild(root);
+  const host = createUiHost(root, hooks());
+  const balance = loadBalance();
+  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
+  if (opts.marbleUnlocked) {
+    const orig = session.homeModel.bind(session);
+    session.homeModel = () => ({ ...orig(), marbleUnlocked: true, marbles: 7 });
+  }
+  const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
+  const startScene = vi.fn();
+  const port: PhaserPort = { ensureSkins: (_s, d) => d(), startScene };
+  const clock = new FakeClock();
+  const stub = (id: string) => (el: HTMLElement) => { el.innerHTML = `<p data-qa="s-${id}">${id}</p>`; };
+  const screens = Object.fromEntries((['home', 'characters', 'loadout', 'results', 'settings', 'marble'] as ScreenId[]).map(id => [id, stub(id)]));
+  const bridge = createUiBridge({ host, root, session, balance, synth, t, port, screens, activeSkin: () => 'snake', debug: opts.debug === true, clock });
+  const q = (qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`)!;
+  const esc = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  return { root, host, bridge, session, synth, startScene, clock, q, esc };
+}
+
+describe('NAV-R14 persistent layer', () => {
+  it('NAV-R14 the dock is mounted once and is the same node across tab switches and a run', () => {
+    const { root, bridge, q } = setup({ debug: true });
+    const first = q('nav-dock');
+    bridge.open('home');
+    bridge.open('characters');
+    bridge.open('marble');
+    bridge.open('settings');
+    expect(q('nav-dock')).toBe(first);
+    expect(root.querySelectorAll('[data-qa="nav-dock"]')).toHaveLength(1);
+  });
+
+  it('NAV-R14 the dock sits outside the per-screen mount (screen unmount never removes it)', () => {
+    const { root, bridge, q } = setup();
+    const tok = bridge.open('home');
+    bridge.close(tok);
+    expect(root.contains(q('nav-dock'))).toBe(true);
+    expect(root.querySelector('[data-qa="ui-home"]')).toBeNull();
+  });
+});
+
+describe('NAV-R10 NAV-R11 visibility follows the screen', () => {
+  it('NAV-R10 shown on Home and the four tabs, hidden on Results and after the screen closes (a run)', () => {
+    const { bridge, q } = setup();
+    for (const id of ['home', 'characters', 'settings', 'marble', 'loadout'] as const) {
+      bridge.open(id);
+      expect([id, q('nav-layer').hidden]).toEqual([id, false]);
+    }
+    bridge.open('results');
+    expect(q('nav-layer').hidden).toBe(true);
+    const tok = bridge.open('home');
+    expect(q('nav-layer').hidden).toBe(false);
+    bridge.close(tok);
+    expect(q('nav-layer').hidden).toBe(true);
+  });
+
+  it('NAV-R10 a stale close after the next open keeps the dock for the new screen', () => {
+    const { bridge, q } = setup();
+    const a = bridge.open('home');
+    bridge.open('characters');
+    expect(bridge.close(a)).toBe(false);
+    expect(q('nav-layer').hidden).toBe(false);
+    expect(q('nav-skin').getAttribute('aria-current')).toBe('page');
+  });
+
+  it('NAV-R11 Loadout from Results hides the dock; tab mode shows it with Skill active', () => {
+    const { bridge, q } = setup();
+    bridge.open('loadout', { fromResults: true });
+    expect(q('nav-layer').hidden).toBe(true);
+    bridge.open('loadout');
+    expect(q('nav-layer').hidden).toBe(false);
+    expect(q('nav-skill').getAttribute('aria-current')).toBe('page');
+  });
+
+  it('NAV-R10 the Marble machine hides the dock while busy and brings it back after', () => {
+    const { bridge, q } = setup({ debug: true });
+    bridge.open('marble');
+    expect(q('nav-layer').hidden).toBe(false);
+    bridge.setNavBusy?.(true);
+    expect(q('nav-layer').hidden).toBe(true);
+    bridge.setNavBusy?.(false);
+    expect(q('nav-layer').hidden).toBe(false);
+  });
+
+  it('NAV-R3 NAV-R5 refreshNav re-reads coins, marbles and the skin dot from the save', () => {
+    const { bridge, session, q } = setup({ debug: true });
+    bridge.open('characters');
+    expect(q('nav-coins').textContent).toBe('0');
+    session.debugAddCoins();
+    bridge.refreshNav?.();
+    expect(q('nav-coins').textContent).toBe('500');
+    expect(q('nav-skin-dot').hidden).toBe(false);
+  });
+});
+
+describe('NAV-R15 tab taps use the existing navigation', () => {
+  it('NAV-R15 Skin, Skill, Settings and Shop call goCharacters / goLoadout / goSettings / goMarble', () => {
+    const { bridge, startScene, q, synth } = setup({ debug: true });
+    bridge.open('home');
+    q('nav-skin').click();
+    q('nav-skill').click();
+    q('nav-settings').click();
+    q('nav-shop').click();
+    expect(startScene.mock.calls).toEqual([
+      ['Characters', { debug: true }],
+      ['Loadout', { level: 1, debug: true }],
+      ['Settings', { returnTo: 'Home' }],
+      ['Marble'],
+    ]);
+    expect(synth.play).toHaveBeenCalledWith('uiTap');
+  });
+
+  it('NAV-R15 tapping the active tab does nothing', () => {
+    const { bridge, startScene, q } = setup({ debug: true });
+    bridge.open('characters');
+    q('nav-skin').click();
+    expect(startScene).not.toHaveBeenCalled();
+  });
+
+  it('NAV-R2 the centre coin runs the registered PLAY on Home, falls back to startRun, and goes Home elsewhere', () => {
+    const { bridge, startScene, q } = setup();
+    const play = vi.fn();
+    bridge.setNavPlay?.(play);
+    bridge.open('home');
+    q('nav-centre').click();
+    expect(play).toHaveBeenCalledTimes(1);
+    bridge.setNavPlay?.(null);
+    q('nav-centre').click();
+    expect(startScene).toHaveBeenCalledWith('Game', { level: 1, source: 'home', debug: false });
+    startScene.mockClear();
+    bridge.open('settings');
+    q('nav-centre').click();
+    expect(startScene).toHaveBeenCalledWith('Home');
+  });
+});
+
+describe('NAV-R6 locked Shop', () => {
+  it('NAV-R6 locked Shop tap shows toast, no navigation', () => {
+    const { bridge, startScene, q, clock, synth } = setup();
+    bridge.open('home');
+    expect(q('nav-shop').classList.contains('is-locked')).toBe(true);
+    q('nav-shop').click();
+    expect(startScene).not.toHaveBeenCalled();
+    expect(synth.play).toHaveBeenCalledWith('nope');
+    expect(q('nav-toast').textContent).toBe(t('nav.shopLocked'));
+    expect(q('nav-toast').textContent).not.toBe('');
+    clock.advance(loadBalance().ui.nav.toastMs);
+    expect(q('nav-toast').textContent).toBe('');
+  });
+
+  it('NAV-R6 after the first run the Shop opens the Marble machine; ?debug=1 unlocks it early', () => {
+    const unlocked = setup({ marbleUnlocked: true });
+    unlocked.bridge.open('home');
+    unlocked.q('nav-shop').click();
+    expect(unlocked.startScene).toHaveBeenCalledWith('Marble');
+    const dbg = setup({ debug: true });
+    dbg.bridge.open('home');
+    expect(dbg.q('nav-shop').classList.contains('is-locked')).toBe(false);
+  });
+});
+
+describe('NAV-R12 Esc rules', () => {
+  it.each(['characters', 'loadout', 'marble', 'results'] as const)('NAV-R12 Esc on %s goes Home', id => {
+    const { bridge, startScene, esc } = setup({ debug: true });
+    bridge.open(id);
+    esc();
+    expect(startScene).toHaveBeenCalledWith('Home');
+  });
+
+  it('NAV-R12 Esc on the Settings tab goes Home', () => {
+    const { bridge, startScene, esc } = setup();
+    bridge.open('settings');
+    esc();
+    expect(startScene).toHaveBeenCalledWith('Home');
+  });
+
+  it('NAV-R12 Esc on Home does nothing', () => {
+    const { bridge, startScene, esc } = setup();
+    bridge.open('home');
+    esc();
+    expect(startScene).not.toHaveBeenCalled();
+  });
+
+  it('NAV-R12 Esc is inert while the Marble machine shoots, and inside an aria-modal dialog of the screen', () => {
+    const { bridge, startScene, esc, root } = setup({ debug: true });
+    bridge.open('marble');
+    bridge.setNavBusy?.(true);
+    esc();
+    bridge.setNavBusy?.(false);
+    const dlg = document.createElement('div');
+    dlg.setAttribute('aria-modal', 'true');
+    const inner = document.createElement('button');
+    dlg.appendChild(inner);
+    root.querySelector('[data-qa="ui-marble"]')!.appendChild(dlg);
+    inner.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(startScene).not.toHaveBeenCalled();
+    esc();
+    expect(startScene).toHaveBeenCalledWith('Home');
+  });
+
+  it('NAV-R12 an aria-modal modal mount (in-run Settings overlay) still gets its own Esc', () => {
+    const { bridge, root } = setup();
+    const closed = vi.fn();
+    bridge.openSettingsOverlay(closed);
+    const dlg = document.createElement('div');
+    dlg.setAttribute('aria-modal', 'true');
+    const inner = document.createElement('button');
+    dlg.appendChild(inner);
+    root.querySelector('[data-ui-active]')!.appendChild(dlg);
+    inner.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
+
+  it('NAV-R12 goLoadout(level, true) passes fromResults only when set', () => {
+    const { bridge, startScene } = setup();
+    bridge.goLoadout(3);
+    bridge.goLoadout(3, true);
+    expect(startScene.mock.calls).toEqual([['Loadout', { level: 3, debug: false }], ['Loadout', { level: 3, debug: false, fromResults: true }]]);
+  });
+});

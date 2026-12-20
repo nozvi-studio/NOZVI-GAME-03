@@ -19,10 +19,10 @@ for L in "${LOCALES[@]}"; do
   CL() { echo "eval:document.querySelector('[data-qa=$1]')?.click(); 1"; }
   node tools/qa/shot.mjs "size:$W,$H,2" "go:$BASE" wait:1500 "eval:localStorage.setItem('mango-snake.save', JSON.stringify($SAVE)); 1" "go:$BASE" wait:9000 \
     "shot:$D/home.png" "eval:$OVER" \
-    "$(CL home-characters)" wait:3000 "shot:$D/chars.png" "eval:$OVER" "$(CL chars-back)" wait:1500 \
-    "$(CL home-marble)" wait:4000 "shot:$D/marble.png" "eval:$OVER" "$(CL marble-back)" wait:1500 \
-    "$(CL home-settings)" wait:2000 "shot:$D/settings.png" "eval:$OVER" "$(CL settings-back)" wait:1500 \
-    "$(CL home-play)" wait:4500 "swipe:180,420,300,420" wait:250 "key:Escape" wait:900 "shot:$D/pause.png" "eval:$OVER" "$(CL pause-resume)" wait:4000 \
+    "$(CL nav-skin)" wait:3000 "shot:$D/chars.png" "eval:$OVER" "$(CL nav-centre)" wait:1500 \
+    "$(CL nav-shop)" wait:4000 "shot:$D/marble.png" "eval:$OVER" "$(CL nav-centre)" wait:1500 \
+    "$(CL nav-settings)" wait:2000 "shot:$D/settings.png" "eval:$OVER" "$(CL nav-centre)" wait:1500 \
+    "$(CL nav-centre)" wait:4500 "swipe:180,420,300,420" wait:250 "key:Escape" wait:900 "shot:$D/pause.png" "eval:$OVER" "$(CL pause-resume)" wait:4000 \
     "eval:$DEATH" wait:900 "shot:$D/death.png" "eval:$OVER" "eval:$RESULT" wait:3500 "shot:$D/results.png" "eval:$OVER" \
     "$(CL results-skills)" wait:3000 "shot:$D/loadout.png" "eval:$OVER" > "$D/steps.log" 2>&1
   grep -E '^\[' "$D/steps.log" > "$D/overflow.jsonl"

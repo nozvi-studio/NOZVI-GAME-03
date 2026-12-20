@@ -110,7 +110,7 @@ describe('D4-P1-R6 uiHost', () => {
     host.mount({ id: 'b', kind: 'screen', render: () => {} });
     expect(cleanup).toHaveBeenCalledTimes(1);
     host.dispose();
-    expect(root.children.length).toBe(0);
+    expect(root.querySelectorAll('[data-ui-active], .d4-countdown-layer')).toHaveLength(0);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(onEscape).not.toHaveBeenCalled();
   });

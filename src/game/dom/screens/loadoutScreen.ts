@@ -34,16 +34,19 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
 
   const startLevel = typeof params?.level === 'number' ? params.level : (session.lastStartLevel() ?? session.homeModel().defaultStart);
   const debugRun = params?.debug === true;
+  const fromResults = params?.fromResults === true; // NAV-R8 / NAV-R11 two modes
   let edit: LoadoutEditState = initEdit(session.loadoutModel());
 
-  const screen = el('div', 'd4-screen d4-loadout d4-backdrop-pattern');
+  const screen = el('div', `d4-screen d4-loadout d4-backdrop-pattern${fromResults ? '' : ' is-tab'}`);
 
   const header = el('header', 'd4-loadout-header');
-  const backBtn = roundIconBtn('back', 'loadout-back', t('loadout.back'), () => {
-    synth.play('uiTap');
-    bridge.goHome();
-  });
-  backBtn.innerHTML = mysticButtonIcon('back');
+  const leadSlot: HTMLElement = fromResults
+    ? roundIconBtn('back', 'loadout-back', t('loadout.back'), () => {
+      synth.play('uiTap');
+      bridge.goHome();
+    })
+    : el('span', 'd4-nav-spacer', { 'aria-hidden': 'true' });
+  if (fromResults) leadSlot.innerHTML = mysticButtonIcon('back');
   const titleEl = el('h1', 'd4-loadout-title d4-mystic-title-wrap');
   const titleSr = el('span', 'd4-sr-only', { 'data-qa': 'loadout-title' });
   // I18N-R2 Visible SVG title and accessible slot descriptions use whole templates.
@@ -55,9 +58,9 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
   if (isRiggedSkin(heroSkin)) {
     const heroWrap = el('div', 'd4-loadout-hero-wrap');
     hero = createHeroStage(heroWrap, { skin: heroSkin, mode: 'portrait', interactive: false, clock });
-    header.append(backBtn, titleEl, heroWrap);
+    header.append(leadSlot, titleEl, heroWrap);
   } else {
-    header.append(backBtn, titleEl, el('span', 'd4-loadout-spacer'));
+    header.append(leadSlot, titleEl, el('span', 'd4-loadout-spacer'));
   }
 
   const slotsRow = el('div', 'd4-loadout-slots');
@@ -68,14 +71,27 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
     session.confirmLoadout(edit.selection);
     bridge.startRun(startLevel, debugRun, 'home');
   };
-  const goBtn = ctaButton('loadout-play', t('home.playBig'), 'green', go);
-  goBtn.insertAdjacentHTML('afterbegin', mysticPlayIcon());
-  goBtn.classList.add('d4-home-play', 'd4-loadout-play');
-  if (!isReducedMotion(root)) goBtn.classList.add('is-idle');
-  const footer = el('footer', 'd4-loadout-footer');
-  footer.appendChild(goBtn);
+  let footer: HTMLElement | null = null;
+  if (fromResults) {
+    const goBtn = ctaButton('loadout-play', t('home.playBig'), 'green', go);
+    goBtn.insertAdjacentHTML('afterbegin', mysticPlayIcon());
+    goBtn.classList.add('d4-home-play', 'd4-loadout-play');
+    if (!isReducedMotion(root)) goBtn.classList.add('is-idle');
+    footer = el('footer', 'd4-loadout-footer');
+    footer.appendChild(goBtn);
+  }
+  const note = fromResults ? null : el('p', 'd4-nav-note', { 'data-qa': 'loadout-note' });
+  if (note) note.textContent = t('nav.skillNote');
 
-  screen.append(header, slotsRow, grid, footer);
+  if (fromResults) {
+    screen.append(header, slotsRow, grid);
+  } else {
+    const scroller = el('div', 'd4-loadout-scroll'); // NAV-R8 the tab's scroll area sits below the pill row; the screen (and its backdrop) stays put
+    scroller.append(header, slotsRow, grid);
+    if (note) scroller.appendChild(note);
+    screen.appendChild(scroller);
+  }
+  if (footer) screen.appendChild(footer);
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
   if (hero) {
@@ -115,7 +131,9 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
       slotBtn.addEventListener('click', () => {
         const next = tapSlot(edit, s.index);
         if (next !== edit) {
+          const changed = next.selection !== edit.selection;
           edit = next;
+          if (!fromResults && changed) session.confirmLoadout(edit.selection); // NAV-R8 tab mode saves every change; the next PLAY from Home uses it
           synth.play('uiTap');
           render();
         }
@@ -160,6 +178,7 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
           return;
         }
         edit = next;
+        if (!fromResults) session.confirmLoadout(edit.selection); // NAV-R8 tab mode saves every change; the next PLAY from Home uses it
         synth.play('uiTap');
         render();
       });

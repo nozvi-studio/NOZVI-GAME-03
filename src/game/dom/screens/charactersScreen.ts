@@ -7,9 +7,9 @@ import { burstConfetti } from '../confetti';
 import { createHeroStage, skinPortraitUrl } from '../heroStage';
 import { icon } from '../icons';
 import { mountMysticBackdrop } from '../mysticBackdrop';
-import { mysticButtonIcon, mysticPageTitleSvg } from '../mysticIcons';
+import { mysticPageTitleSvg } from '../mysticIcons';
 import type { ScreenRender } from '../uiBridge';
-import { coinPill, ctaButton, el, rarityChipClass, roundIconBtn } from './screenParts';
+import { coinPill, ctaButton, el, rarityChipClass } from './screenParts';
 
 /** SKA-W1-R2 the Characters stage halo now lives in the skins.list entry (src/game/art/skins.ts); re-exported for current importers. */
 export { skinHalo };
@@ -26,11 +26,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
 
   // Top bar + Title
   const top = el('header', 'd4-chars-top');
-  const backBtn = roundIconBtn('back', 'chars-back', t('loadout.back'), () => {
-    synth.play('uiTap');
-    bridge.goHome();
-  });
-  backBtn.innerHTML = mysticButtonIcon('back');
+  const spacer = el('span', 'd4-nav-spacer', { 'aria-hidden': 'true' }); // NAV-R7 no Back: the dock Skin tab is the way out, the spacer keeps the header grid
   const title = el('h1', 'd4-chars-title d4-mystic-title-wrap');
   const titleSr = el('span', 'd4-sr-only', { 'data-qa': 'chars-title' });
   titleSr.textContent = t('characters.title');
@@ -53,7 +49,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     });
     coinsWrap.appendChild(dbg);
   }
-  top.append(backBtn, title, coinsWrap);
+  top.append(spacer, title, coinsWrap);
 
   // Adaptive Showcase Stage
   const stage = el('section', 'd4-chars-stage', { 'data-qa': 'chars-stage' });
@@ -216,6 +212,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     footer.innerHTML = '';
     actionBtn = ctaButton('chars-action', label, tone, onAction, ic);
     footer.appendChild(actionBtn);
+    bridge.refreshNav?.(); // NAV-R3 / NAV-R7 the shared pills and the Skin dot follow buys and debug coins
   };
 
   render();

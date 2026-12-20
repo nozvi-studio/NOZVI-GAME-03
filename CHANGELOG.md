@@ -2,6 +2,17 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(nav): owner approvals after real-frame review recorded in DECISIONS; Skill note copy is now "These skills go with you on your next run" in all 10 locales (NAV-R8).
+- fix(nav): the egg reveal on the Shop tab keeps the mascot hole, celebrate and new-skin hero slot (zero slot rect only while no reveal is open; `.is-revealing` shows the laid-out mascot), pill-row aria-label is "<coins>, <marbles>" (`nav.marblesAria`) (MM-R63, MM-R65, NAV-R5).
+- fix(nav): final review wave (NAV-R1, R5, R10): the Marble layout no longer re-lays out at PUSH / landing (new `#ui-root.d4-nav-screen` layout class, `NavState.dockScreen`; the chips return out of flow in the pill-row slot), the live mascot rig is not drawn on the Shop tab (zero slot rect), the odds and debug sheets hide the dock, a Settings language change refreshes the dock, locked-Shop and pill-row accessible names, `--nav-pill-top` / `--nav-pill-h` tokens, dead Home button CSS removed.
+- docs(nav): CODEMAP rows for the dock, amendments to MEC-007-R9, MEC-009-R8, MEC-011-R14 / R20 and marble spec MM-R2 / MM-R5.
+- fix(nav): OS bottom inset, coin clearance incl. shadow, Skill scroll edges, lock chip, Skin trims and centred Skin title (NAV-R1, R5..R8; b182dbe, c0eb8c3).
+- fix(nav): content clears the centre coin; the dock hides from PUSH, also under Reduce Motion (NAV-R7..R10; 3c03d60).
+- feat(nav): screens drop Back, the top-right buttons and the PLAY bar for the dock; the Skill tab saves every edit; Results Skills opens Loadout with `fromResults` (NAV-R3..R5, R7..R9, R11; 13c31f7).
+- fix(nav): dock bottom padding uses the OS inset (not the SAFE-R1 margin), 14 px coin clearance token, scrolling Skill tab at approved card size, lock chip, smaller dock labels, Home hero lift (NAV-R1, R5, R6, R8) with `tests/game/dom/navCss.test.ts`.
+- feat(nav): persistent dock mounted once in `UiHost`, bridge wiring (`refreshNav`, `setNavBusy`, `setNavPlay`, `goLoadout(level, fromResults)`), locked-Shop toast, Esc rules and `ui.nav.toastMs` (NAV-R2, R6, R10, R12, R14, R15) with `tests/game/dom/navWiring.test.ts`.
+- feat(nav): pure bottom-dock model `src/game/flow/navModel.ts` (NAV-R2, R5..R7, R10, R15) with `tests/game/navModel.test.ts`.
+- feat(nav): static bottom-dock component `navDock.ts` + `navIcons.ts` + `nav.css` and nine `nav.*` strings in 10 locales (NAV-R1, R3, R5..R7, R14, R16) with `tests/game/dom/navDock.test.ts`.
 - docs(nav): bottom navigation design spec (NAV-R1..R16, `docs/superpowers/specs/2026-12-20-bottom-nav-design.md`); GDD 3, 3b, 10.3 and MEC-009-R6 amended; README map row BOTTOM-NAV; DECISIONS 2026-12-20.
 - fix(skins): Part A final review fixes (SKA-W1-R2, R3, R7): parser rejects `rig` + `rigSpec` together, `skins.ts` drops a dead body fallback, hero placement no longer rebuilds the rig config every frame, `skins:import` validates ids / `--from` / `--as` and keeps atlas line endings, v6 save test with the new skins, CODEMAP and approved mockups use `public/skins/<id>/` paths
 - feat(tools): skin package check and `npm run skins:import` (SKA-W1-R4..R6): `tests/game/skinPackages.test.ts` checks every `skins.list` entry has a complete folder in `public/skins/<id>/` (files, clip lengths, atlas page) and a name + perk in all 10 locales; `tools/skins/import.mjs` copies / checks a package from the animation lab

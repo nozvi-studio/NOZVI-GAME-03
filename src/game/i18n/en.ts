@@ -150,7 +150,7 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'characters.title': 'CHARACTERS', 'characters.equipped': 'Equipped', 'characters.owned': 'Owned', 'characters.equip': 'EQUIP', // MEC-011 provisional
   'characters.buy': 'BUY {n}', 'characters.need': 'Need {n} more', 'characters.soon': 'Soon', // MEC-011 provisional
   'characters.shelf': 'TAP TO PREVIEW · {n}/{total} OWNED', 'characters.debugCoins': '+{n}', 'home.characters': 'Characters', // MEC-011 provisional
-  'home.marble': 'Marble machine', 'marble.title': 'Marble machine', 'marble.back': 'Back', 'marble.push': 'PUSH', // MEC-010 provisional
+  'home.marble': 'Marble machine', 'marble.title': 'Marble machine', 'marble.push': 'PUSH', // MEC-010 provisional
   'marble.noMarbles': 'No marbles - play a run', 'marble.odds.title': 'Odds', 'marble.odds.close': 'Close', // MEC-010 provisional
   'marble.odds.coins': '{n} coins', 'marble.odds.mystery': 'Mystery skin', // MEC-010 provisional
   'marble.odds.rarity': 'Mystery skin rarity: Common {common}% · Rare {rare}%', // MEC-010 provisional
@@ -213,6 +213,17 @@ export const en: Record<string, string> = {
   // F4 marble merge: preserve English copy while translations are pending.
   "home.marbleAria": "Marble machine, {n} marbles",
   "home.marbleAria.one": "Marble machine, 1 marble",
+  "nav.shop": "Shop",
+  "nav.skin": "Skin",
+  "nav.skill": "Skill",
+  "nav.settings": "Settings",
+  "nav.home": "Home",
+  "nav.shopLocked": "Play 1 run to unlock",
+  "nav.shopAria": "Shop, {n} marbles",
+  "nav.shopAria.one": "Shop, 1 marble",
+  "nav.marblesAria": "{n} marbles",
+  "nav.marblesAria.one": "1 marble",
+  "nav.skillNote": "These skills go with you on your next run",
   "results.marbles": "+{n} marbles",
   "results.marbles.one": "+1 marble",
   "results.marbleBtn": "Marble machine \u00b7 {n}",

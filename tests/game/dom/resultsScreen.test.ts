@@ -234,6 +234,7 @@ describe('RES-V5 Results screen "B revised"', () => {
       expect(qa(withSkill.root, 'results-skills')!.textContent).toContain(t('results.skills'));
       click(qa(withSkill.root, 'results-skills'));
       expect(withSkill.goLoadout).toHaveBeenCalledTimes(1);
+      expect(withSkill.goLoadout).toHaveBeenCalledWith(undefined, true); // NAV-R11
     } finally { withSkill.cleanup(); withSkill.root.remove(); }
     const noSkill = mountResults();
     try {

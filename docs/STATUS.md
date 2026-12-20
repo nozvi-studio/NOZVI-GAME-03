@@ -27,7 +27,7 @@
 ## Next (ordered, max 5; owner order 2026-12-20, DECISIONS)
 1. ~~Rename~~, ~~agy translation check~~, ~~layout sweep~~ done 2026-12-20 (`docs/i18n/review-2026-12-20.md`, `docs/i18n/layout-2026-12-20.md`; ja / ko title weight to check on the Redmi in v0.6).
 2. ~~SKA-W1 Part A `refactor/skin-packages`~~ done 2026-12-20.
-3. Bottom navigation (approved mockup `docs/design/mockups/d4/nav-tabs/index.html`): spec + plan + build; replaces the GDD "Home = PLAY only" rule.
+3. ~~Bottom navigation~~ done 2026-12-20 (NAV-R1..R16 merged; Redmi check at 60 Hz only: 0 dropped frames, one 214 ms Shop switch -> TI-15; re-check >= 84 fps with 120 Hz on in v0.6).
 4. SKA-W1 Part B `feat/ska-wave1` (B1..B8, incl. `ginger_v2` as `ginger`), then the Results "+marble" flight (needs a spec) and SFX when the files exist; SKA wave 2 when its assets exist.
 5. v0.6: TECH-ISSUES fixes (TI-01..TI-53, incl. S6 rig pose cache = TI-04), loading v2 minors, P2 exit playtest + fuzz. Blueprint S4 (dynamic families) moved to v0.7 (owner).
 
@@ -41,6 +41,7 @@
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-20 (lead, Sonnet subagents + Opus branch review): bottom navigation dock built (spec + plan + T1..T4 + 4 visual fix waves after real-frame QA and two independent visual reviews); owner approved Skin tiles 74 px, CTA 56 px, 12 px labels, Skill tab scroll, Skill note "on your next run"; reveal keeps the mascot celebrate; merged into `version/v0.5`.
 - 2026-12-20 (lead, Sonnet subagents): SKA-W1 Part A A1..A5 — per-task reviews clean, Opus branch review "with fixes" -> one fix wave (CODEMAP, 4 mockup paths, per-frame rig config allocation, `skins:import` id checks, SKA-W1-R7 save test); browser QA vs baseline frames PASS (`tmp/qa/ska-a-baseline/`, `tmp/qa/ska-a-after/`); parked minors: `HudScene.deathSkin` write-only, `rig: null` + `rigSpec` untested.
 - 2026-12-20 (lead, docs only): bottom navigation mockups (3 directions -> owner kept A v1; A v2 rejected; tab screens on real frames with the Shop cart opening the Marble machine); all D4 mockups listed with status in `docs/design/UI-MOCKUPS.md` section 6.
 - 2026-12-20 (lead, docs only): owner asked to bring the lab skins over; brainstormed with the owner (two waves, fidget minimum rule, capy ships now, rig-render fallback); SKA-W1 spec + SKA amendment + DECISIONS on `docs/ska-port-wave1`.
@@ -54,7 +55,6 @@
 - 2026-12-19 (lead, docs only): extracted the background / loading-screen style guide `docs/design/background-style-guide.md` (Aqua Marsh recipe, six-biome palette, wordmark, loading bar, prompt); open owner question: art-direction biome names vs in-game names. GitNexus index missing (`.gitnexus/` absent) - rebuild before the next code task.
 - 2026-12-19 (lead): Nozvi studio intro ported from NOZVI-GAME-01 (`feat/studio-intro`): new entry `src/boot.ts`, 8 s intro then the game; tests + typecheck green, frames checked at 390x844 and 360x640; owner accepted it the same day and asked to push `version/v0.4`.
 - 2026-12-17 (lead, docs only): reviewed the Claude setup; owner aligned branching (`version/vX.Y` only), Superpowers (local fork), subagent depth 2; CONTRIBUTING, project settings, DECISIONS and docs map updated.
-- 2026-12-13 (SKA S1 worker): skins.list profiles + tier rules in `parseBalance`, meta/art/rig registry read the list, marble never awards Epic; tests + typecheck green; visual before/after check left to the lead.
 - 2026-12-13 (later): skin animation tiers designed (owner: Common keeps all 6 clips, simple motion); 2 critique rounds with Sonnet + agy (both accept with changes); spec + DECISIONS + docs map on `docs/skin-anim-tiers`, not merged yet.
 - 2026-12-13 (lead batch, paused once and resumed): Marble S4c QA, S5, reveal v2; audio v1; i18n 10 languages; Results B; skins research + approvals; all with worker implementation, Sonnet / Opus reviews, agy QA and independent visual gates; pending workspace docs and assets committed; everything merged into `version/v0.4`.
 - 2026-12-12 and earlier: see `git log` and the previous STATUS in history (`git show 45fdb61:docs/STATUS.md`).

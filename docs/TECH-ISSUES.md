@@ -26,7 +26,7 @@ Effort: S (< 1 day) · M (1-3 days) · L (> 3 days, needs a spec). One row per i
 | TI-12 | P2 | Marble reveal (egg BOOM + skin card) drops to ~22 fps for ~3 s under the backdrop blur | Frames 45-245 ms during BOOM; final idle 57 fps (p95 33 ms) | Planned fallback: opaque dim instead of `backdrop-filter` while the rig is live; or pre-blurred backdrop image | S |
 | TI-13 | P2 | Marble screen is GPU-bound: DOM layers are rasterised over a live WebGL background | Trace: GPU main thread busy ~60 % of the window (DOM raster ~0.7 s + WebGL ~0.85 s in 3 s) | Pause / lower MetaBg while the marble screen is open; flatten static DOM art into fewer layers | M |
 | TI-14 | P2 | PUSH sometimes freezes one frame for 0.65-0.9 s (new-skin shot) | Seen twice in pass 1, not reproduced in pass 2 (max 145 ms on a cold load). Mostly native time, not JS | Trace again with the screen just opened; suspects: first decode of reveal / skin art, first Matter world build. Preload / `decode()` reveal images when the screen opens | S (investigate) |
-| TI-15 | P3 | Screen switches cost one 100-180 ms frame (Home entry, Results entry, MetaBg wake) | Boot and Results traces | Pre-warm MetaBg; defer non-visible work a frame | S |
+| TI-15 | P3 | Screen switches cost one 100-180 ms frame (Home entry, Results entry, MetaBg wake); dock Shop tab switch once 214 ms (2026-12-20, 60 Hz, PLAYTEST) | Boot and Results traces; bottom-nav fps check | Pre-warm MetaBg; defer non-visible work a frame | S |
 
 ## 3. Boot and loading
 

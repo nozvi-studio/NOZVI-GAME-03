@@ -56,6 +56,7 @@ function mount(opts: { marbles?: number; debug?: boolean } = {}) {
   if ((opts.marbles ?? 0) > 0) session.debugAddMarbles();
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const goHome = vi.fn();
+  const setNavBusy = vi.fn();
   const setSlot = vi.fn(() => true); const play = vi.fn();
   const load = vi.fn(); const setContext = vi.fn();
   const bridge: UiBridge = {
@@ -65,11 +66,12 @@ function mount(opts: { marbles?: number; debug?: boolean } = {}) {
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain: vi.fn(),
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goHome, goMarble: vi.fn(),
     openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
+    setNavBusy,
   };
   const clock = new FakeClock();
   const cleanup = marbleScreen(root, { bridge, debug: opts.debug ?? true, clock }) || (() => {});
   cleanups.push(cleanup);
-  return { root, session, synth, goHome, setSlot, play, clock, cleanup, balance, load, setContext };
+  return { root, session, synth, goHome, setSlot, play, clock, cleanup, balance, load, setContext, setNavBusy };
 }
 const q = (r: HTMLElement, qa: string) => r.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
 // MM-R62 the landing beat, then the MM-R55 Mystery egg opens on taps (each tap, then its shake); the third BOOMs and the skin pops (no card, MM-R63); the hint is live after hintDelayMs.
@@ -116,13 +118,28 @@ describe('SKA-R14 SKA-R2 won rig load and reveal context', () => {
   });
 });
 
-describe('MM-R2 top row', () => {
-  it('MM-R2 shows marbles and coins and Back goes Home', () => {
-    const { root, goHome } = mount({ marbles: 1 });
+describe('NAV-R5 top row', () => {
+  it('MM-R2 NAV-R5 still shows marbles and coins (the dock hides them via CSS) and has no Back button', () => {
+    const { root } = mount({ marbles: 1 });
     expect(q(root, 'marble-marbles')?.textContent).toContain('50');
     expect(q(root, 'marble-coins')).not.toBeNull();
-    q(root, 'marble-back')?.click();
-    expect(goHome).toHaveBeenCalledTimes(1);
+    expect(q(root, 'marble-back')).toBeNull();
+  });
+});
+
+describe('NAV-R10 marble busy', () => {
+  it('NAV-R10 the screen reports busy from PUSH until a coin result has landed (the dock hides, then returns)', () => {
+    const { root, session, clock, setNavBusy } = mount({ marbles: 1 });
+    const real = session.shoot.bind(session);
+    vi.spyOn(session, 'shoot').mockImplementationOnce(() => {
+      const r = real();
+      return r.ok ? { ...r, reward: { kind: 'coins', amount: 10 } } : r;
+    });
+    expect(setNavBusy).toHaveBeenLastCalledWith(false);
+    q(root, 'marble-push')?.click();
+    expect(setNavBusy).toHaveBeenLastCalledWith(true);
+    clock.advance(LAND_MS);
+    expect(setNavBusy).toHaveBeenLastCalledWith(false);
   });
 });
 

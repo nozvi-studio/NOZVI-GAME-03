@@ -96,8 +96,9 @@ describe('D4-P4-R2 Settings DOM screen', () => {
     expect(activeLocale).toBe('en');
     cleanup(); root.remove();
   });
-  it('AUD-R13 D4-P4-R2 full screen renders 3 switches, persists toggles immediately, syncs reducedMotion and Back goes Home', () => {
-    const { root, session, synth, goHome, syncReducedMotion, clock, cleanup } = mountSettings({ returnTo: 'Home' });
+  it('AUD-R13 D4-P4-R2 full screen renders 3 switches, persists toggles immediately, syncs reducedMotion and has no Back button (NAV-R9)', () => {
+    // NAV-R9 the full screen has no Back; the dock is the way out
+    const { root, syncReducedMotion, clock, cleanup } = mountSettings({ returnTo: 'Home' });
     expect(root.querySelector('[data-qa="settings-title"]')?.textContent).toBe('Settings');
     const switches = root.querySelectorAll('[role="switch"]');
     expect(switches.length).toBe(3);
@@ -105,8 +106,7 @@ describe('D4-P4-R2 Settings DOM screen', () => {
     root.querySelector<HTMLButtonElement>('[data-qa="settings-reducedMotion"]')?.click();
     expect(syncReducedMotion).toHaveBeenCalledTimes(1);
 
-    root.querySelector<HTMLButtonElement>('[data-qa="settings-back"]')?.click();
-    expect(goHome).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('[data-qa="settings-back"]')).toBeNull();
 
     cleanup();
     expect(clock.pending()).toBe(0);
