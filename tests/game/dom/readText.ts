@@ -26,3 +26,11 @@ export async function repoFileExists(relPath: string): Promise<boolean> {
   const fs = (await import(/* @vite-ignore */ FS_MOD)) as { existsSync(p: string): boolean };
   return fs.existsSync(relPath);
 }
+
+/** SKA-W1-R5 names of the direct sub-folders of `relDir`. */
+export async function listRepoDirs(relDir: string): Promise<string[]> {
+  const fs = (await import(/* @vite-ignore */ FS_MOD)) as {
+    readdirSync(p: string, o: { withFileTypes: true }): { name: string; isDirectory(): boolean }[];
+  };
+  return fs.readdirSync(relDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+}

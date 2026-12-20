@@ -7,6 +7,7 @@
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
+    "skins:import": "node tools/skins/import.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

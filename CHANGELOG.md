@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(tools): skin package check and `npm run skins:import` (SKA-W1-R4..R6): `tests/game/skinPackages.test.ts` checks every `skins.list` entry has a complete folder in `public/skins/<id>/` (files, clip lengths, atlas page) and a name + perk in all 10 locales; `tools/skins/import.mjs` copies / checks a package from the animation lab
 - refactor(skins): one asset folder per skin (SKA-W1-R3): `public/rigs/<skin>/*` and `public/skins/<skin>.webp` moved to `public/skins/<skin>/` (`<id>.json|.atlas|.png`, `portrait.webp`); every skin path is built by `src/game/art/skinAssets.ts`; no visible change
 - refactor(skins): one `skins.list` entry per skin (SKA-W1-R1, R2): rig clips, SVG head palette, body art and halo moved from code tables and `ui.snakeRig` into `config/balance.json` `skins.list[]`, parsed by `parseSkinList`; lookups in `src/game/art/skins.ts` keep their names; no visible change
 - fix(i18n): layout sweep in 10 locales (I18N-R9, `docs/i18n/layout-2026-12-20.md`, tool `tools/qa/localeSweep.sh`): compact death-card "Play again" copy in es / pt with a length test, the language select fits "Bahasa Indonesia", long PUSH labels use a compact pill
