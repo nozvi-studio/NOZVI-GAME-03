@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(nav): dock bottom padding uses the OS inset (not the SAFE-R1 margin), 14 px coin clearance token, scrolling Skill tab at approved card size, lock chip, smaller dock labels, Home hero lift (NAV-R1, R5, R6, R8) with `tests/game/dom/navCss.test.ts`.
 - feat(nav): persistent dock mounted once in `UiHost`, bridge wiring (`refreshNav`, `setNavBusy`, `setNavPlay`, `goLoadout(level, fromResults)`), locked-Shop toast, Esc rules and `ui.nav.toastMs` (NAV-R2, R6, R10, R12, R14, R15) with `tests/game/dom/navWiring.test.ts`.
 - feat(nav): pure bottom-dock model `src/game/flow/navModel.ts` (NAV-R2, R5..R7, R10, R15) with `tests/game/navModel.test.ts`.
 - feat(nav): static bottom-dock component `navDock.ts` + `navIcons.ts` + `nav.css` and nine `nav.*` strings in 10 locales (NAV-R1, R3, R5..R7, R14, R16) with `tests/game/dom/navDock.test.ts`.

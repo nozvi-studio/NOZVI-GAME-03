@@ -2,18 +2,22 @@
 #ui-root {
   --nav-pad-top: 10px;
   --nav-pad-x: 8px;
-  --nav-pad-bottom: max(22px, var(--safe-bottom, 0px)); /* NAV-R1 / SAFE-R1: 22 px gesture clearance, never under the system bar */
+  --os-inset-bottom: calc(env(safe-area-inset-bottom, 0px) / var(--stage-scale, 1)); /* NAV-R1 the OS gesture / system-bar inset in design px (index.html has viewport-fit=cover) */
+  --nav-pad-bottom: max(22px, var(--os-inset-bottom)); /* NAV-R1: 22 px gesture clearance, never under the system bar; NOT the SAFE-R1 comfort margin, which only belongs to the screens */
   --nav-content-h: 64px;
   --nav-dock-h: calc(var(--nav-pad-top) + var(--nav-content-h) + var(--nav-pad-bottom));
   --nav-centre-col: 104px;
   --nav-centre-size: 92px;
-  --nav-coin-rise: 20px; /* NAV-R1 the raised centre coin overflows the bar by this much (its ring is decorative): content clears it too */
+  --nav-coin-rise: 30px; /* NAV-R1 the centre coin's outer ring (coin 92 + 4 border, 6 white + 3 ink ring) rises this far above the bar's top edge */
+  --nav-clear-gap: 14px; /* NAV-R1 content keeps this gap above the coin's outer ring on every dock screen */
+  --nav-chars-top-h: 36px; /* Skin title row (56 px by default): shorter so EQUIPPED / BUY keeps the clearance gap at 360x640 */
+  --nav-footer-pad-top: 2px; /* Skin footer top padding (8 px by default): trimmed so EQUIPPED / BUY keeps the clearance gap at 360x640 */
+  --nav-title-gap: 8px; /* gap between the pill row and a screen title */
+  --nav-pill-bottom: calc(var(--safe-top, 0px) + 22px + 34px); /* bottom edge of the pill row (top offset + pill height) */
+  --nav-home-lift: 20px; /* Home hero rises by this much to balance the space above the coin */
+  --nav-lbl-size: 12px;
   --nav-tile-h: 74px; /* Skin shelf tiles (84 px in the Mystic skin): 10 px shorter per row so EQUIPPED / BUY clears the coin at 360x640 */
-  --nav-skill-card-pad-b: 10px; /* Skill cards: bottom padding 18 -> 10 (cards are ~8 px shorter each) */
-  --nav-skill-card-h: 106px; /* Skill cards: shorter so two rows and the note fit above the coin */
-  --nav-pill-clear-tight: 44px; /* Skin header offset: its title row has its own top padding, so it sits closer under the pills */
   --nav-pill-clear: 56px; /* header offset under the pill row */
-  --nav-content-gap: 8px;
   --nav-ink: #0A3E44;
   --nav-icon-ink: #093E43;
   --nav-text: #0D3B42;
@@ -85,14 +89,14 @@
 .reduced-motion .d4-nav-tab:active { transform: none; }
 .d4-nav-tab.is-on { background: linear-gradient(var(--nav-on-top), var(--nav-on-bottom)); box-shadow: inset 0 0 0 2.5px var(--nav-on-ring); }
 .d4-nav-tab.is-on .d4-nav-lbl { color: var(--nav-on-text); }
-.d4-nav-tab.is-locked .d4-nav-ico svg,
+.d4-nav-tab.is-locked .d4-nav-ico > svg,
 .d4-nav-tab.is-locked .d4-nav-lbl { filter: grayscale(1); opacity: .55; }
 
 .d4-nav-ico { position: relative; width: 40px; height: 40px; display: grid; place-items: center; }
-.d4-nav-ico svg { width: 34px; height: 34px; }
+.d4-nav-ico > svg { width: 34px; height: 34px; }
 .d4-nav-chip { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(var(--nav-chip-top), var(--nav-chip-bottom)); border: 2.5px solid var(--nav-ink); }
 .d4-nav-chip svg { width: 24px; height: 24px; }
-.d4-nav-lbl { font-size: 13px; letter-spacing: .3px; line-height: 1.1; color: var(--nav-text); }
+.d4-nav-lbl { font-size: var(--nav-lbl-size); letter-spacing: .1px; line-height: 1.1; white-space: nowrap; color: var(--nav-text); } /* NAV-R1 labels stay whole: one size step below 13 px fits "Cua hang" / "Optionen" in the 60 px cell */
 
 .d4-nav-badge {
   position: absolute; top: -6px; right: -10px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px;
@@ -101,7 +105,8 @@
 }
 .d4-nav-dot { position: absolute; top: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--nav-dot); border: 2.5px solid var(--nav-ink); }
 .d4-nav-badge[hidden], .d4-nav-dot[hidden], .d4-nav-lock[hidden] { display: none; }
-.d4-nav-lock { position: absolute; right: -4px; bottom: -2px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 2px solid var(--nav-ink); color: var(--nav-ink); }
+.d4-nav-lock { position: absolute; top: -6px; right: -10px; width: 22px; height: 22px; box-sizing: border-box; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 2.5px solid var(--nav-ink); color: var(--nav-ink); } /* NAV-R6 lock chip: the badge's slot (the badge is hidden while locked) */
+.d4-nav-lock svg { width: 12px; height: 12px; }
 
 .d4-nav-center { position: relative; height: 100%; }
 .d4-nav-play {
@@ -125,19 +130,20 @@
 .d4-nav-pill-ico.is-mrb { background: url(/marble/marble.png) center / 120% no-repeat; }
 
 .d4-nav-toast {
-  position: absolute; left: 24px; right: 24px; bottom: calc(var(--nav-dock-h) + 16px); text-align: center;
+  position: absolute; left: 24px; right: 24px; bottom: calc(var(--nav-dock-h) + var(--nav-coin-rise) + var(--nav-clear-gap)); text-align: center;
   padding: 8px 14px; border-radius: 16px; background: var(--nav-pill-bg); border: 2px solid var(--nav-pill-ring);
   font: 900 14px var(--font-ui); color: #fff; pointer-events: none;
 }
 .d4-nav-toast:empty { display: none; }
 
 /* NAV-R1 / NAV-R15 screens clear the dock and the pill row while it is shown; the id selector beats every per-screen padding rule. */
-#ui-root.d4-nav-on .d4-screen { padding-bottom: calc(var(--nav-dock-h) + var(--nav-coin-rise) + var(--nav-content-gap)); }
-#ui-root.d4-nav-on .mm-top,
-#ui-root.d4-nav-on .d4-chars-top,
-#ui-root.d4-nav-on .d4-loadout-header { margin-top: var(--nav-pill-clear-tight); }
+#ui-root.d4-nav-on .d4-screen { padding-bottom: calc(var(--nav-dock-h) + var(--nav-coin-rise) + var(--nav-clear-gap)); }
+/* NAV-R3 titles sit --nav-title-gap below the pill row: margin = pill bottom + gap - the screen's own top padding (14 px, 12 px, --sp-3). */
+#ui-root.d4-nav-on .mm-top { margin-top: max(0px, calc(var(--nav-pill-bottom) + var(--nav-title-gap) - max(var(--sp-3), var(--safe-top, 0px)))); }
+#ui-root.d4-nav-on .d4-chars-top { margin-top: max(0px, calc(var(--nav-pill-bottom) - max(12px, var(--safe-top, 0px)))); min-height: var(--nav-chars-top-h); } /* the Skin title row has its own top padding: no extra gap */
+#ui-root.d4-nav-on .d4-loadout-header { margin-top: max(0px, calc(var(--nav-pill-bottom) + var(--nav-title-gap) - max(14px, var(--safe-top, 0px)))); }
 /* NAV-R7 the Skin footer's own bottom padding is dead space above the dock: drop it so EQUIPPED / BUY clears the coin. */
-#ui-root.d4-nav-on .d4-chars-footer { padding-top: var(--sp-2); padding-bottom: 0; }
+#ui-root.d4-nav-on .d4-chars-footer { padding-top: var(--nav-footer-pad-top); padding-bottom: 0; }
 #ui-root.d4-nav-on .d4-chars-grid { grid-auto-rows: var(--nav-tile-h); }
 #ui-root.d4-nav-on .d4-chars-grid .d4-tile { height: var(--nav-tile-h); }
 #ui-root.d4-nav-on .d4-settings-top { min-height: var(--nav-pill-clear); }
@@ -152,4 +158,11 @@
   flex: 0 0 auto; margin: 0; padding: 4px 0 0; text-align: center;
   font: 900 13px var(--font-ui); color: #DDF7F4; text-shadow: 0 2px 0 rgba(0, 0, 0, .3);
 }
-#ui-root.d4-nav-on .d4-loadout.d4-mystic.is-tab .d4-skill { min-height: var(--nav-skill-card-h); padding-bottom: var(--nav-skill-card-pad-b); }
+/* NAV-R8 the Skill tab scrolls (cards keep their approved size); the screen's bottom padding is the dock reserve + clearance, so the last card and the note scroll fully clear of the coin. */
+#ui-root.d4-nav-on .d4-loadout.is-tab { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+#ui-root.d4-nav-on .d4-loadout.is-tab::-webkit-scrollbar { display: none; }
+#ui-root.d4-nav-on .d4-loadout.is-tab > * { flex-shrink: 0; }
+/* NAV-R5 Home: the hero (and the MetaBg rig that follows its slot) rises to balance the space above the coin. */
+#ui-root.d4-nav-on .d4-home.d4-mystic .d4-home-hero-wrap { position: relative; top: calc(var(--nav-home-lift) * -1); }
+#ui-root.d4-nav-on .d4-chars-top > .d4-nav-spacer,
+#ui-root.d4-nav-on .d4-chars-top > .d4-chars-coins-wrap { height: 0; overflow: visible; } /* NAV-R3 the Skin title row shrinks to its title: the spacer / hidden chip no longer set its height */
