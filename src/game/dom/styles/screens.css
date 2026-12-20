@@ -640,3 +640,30 @@
 :is(:lang(vi), :lang(ja), :lang(ko), :lang(zh-Hans)) .d4-results-title {
   font-weight: var(--font-display-weight);
 }
+
+/* META3-R7..R12 Skins tab: stage, action under the preview, a scrolling 4-column tray. */
+.d4-chars { --chars-hero-max: 220px; }
+.d4-chars .d4-chars-stage { flex: 100 1 auto; }
+.d4-chars .d4-chars-hero-wrap::after { /* pedestal under the hero (stays visible for a locked silhouette), tinted by the skin halo */
+  content: ''; position: absolute; left: 50%; bottom: -10px; width: 78%; height: 18px; transform: translateX(-50%);
+  border-radius: 50%; background: var(--halo, var(--d4-sky-tint)); opacity: 0.6; box-shadow: 0 5px 8px rgba(5, 34, 38, 0.45);
+  pointer-events: none; z-index: -1; visibility: visible;
+}
+.d4-chars-silhouette {
+  position: absolute; left: 50%; top: 50%; width: 182px; max-height: 100%; object-fit: contain; transform: translate(-50%, -50%);
+  filter: brightness(0) opacity(0.85) drop-shadow(0 0 14px rgba(120, 236, 228, 0.3)); z-index: 1; pointer-events: none; user-select: none;
+}
+.d4-chars-silhouette[hidden] { display: none; }
+.d4-chars-stage.is-locked .d4-chars-hero-wrap { visibility: hidden; }
+.d4-chars-trait { font-size: 13px; font-weight: 800; color: var(--ui-text-light); opacity: 0.8; line-height: 1.2; }
+.d4-chars-trait[hidden] { display: none; }
+.d4-chars-footer { flex: 0 0 56px; box-sizing: content-box; }
+.d4-chars-tray {
+  flex: 1 1 0; min-height: 150px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  box-sizing: border-box; margin-top: 4px; padding: 8px 10px; background: rgba(6, 38, 43, 0.72);
+  border: 1.5px solid rgba(120, 236, 228, 0.22); border-radius: 18px;
+}
+.d4-chars-tray::-webkit-scrollbar { display: none; }
+.d4-chars-tray-head { display: flex; justify-content: flex-end; padding: 0 2px 6px; }
+.d4-chars-count { font-size: 12px; font-weight: 900; color: rgba(185, 226, 224, 0.85); font-variant-numeric: tabular-nums; }
+.d4-chars-grid[data-cols="4"] { grid-template-columns: repeat(4, 1fr); }

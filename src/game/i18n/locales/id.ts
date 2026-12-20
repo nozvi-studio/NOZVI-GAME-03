@@ -186,6 +186,8 @@ export const id: Record<string, string> = {
   "characters.buy": "BELI {n}",
   "characters.need": "Butuh {n} lagi",
   "characters.soon": "Segera",
+  "characters.count": "{owned}/{total}",
+  "characters.unknown": "???",
   "characters.shelf": "KETUK UNTUK LIHAT · {n}/{total} DIMILIKI",
   "characters.debugCoins": "+{n}",
   "home.characters": "Karakter",

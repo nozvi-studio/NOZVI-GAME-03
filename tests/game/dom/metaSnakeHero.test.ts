@@ -95,9 +95,9 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     root.querySelector<HTMLElement>('[data-qa="hero-snake"]')?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(play).toHaveBeenCalledWith('poke');
 
-    // Switch to locked capy -> updates slot skin to capy; clicking Need emits denied
+    // META3-R11 locked capy -> the rig slot is cleared (silhouette on the stage); clicking Need emits denied
     root.querySelector<HTMLButtonElement>('[data-qa="chars-token-capy"]')?.click();
-    expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'capy' }));
+    expect(setSlot).toHaveBeenLastCalledWith(null);
     root.querySelector<HTMLButtonElement>('[data-qa="chars-action"]')?.click();
     expect(play).toHaveBeenCalledWith('denied');
 

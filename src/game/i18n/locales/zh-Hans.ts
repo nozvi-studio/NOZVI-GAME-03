@@ -186,6 +186,8 @@ export const zhHans: Record<string, string> = {
   "characters.buy": "购买 {n}",
   "characters.need": "还差 {n}",
   "characters.soon": "敬请期待",
+  "characters.count": "{owned}/{total}",
+  "characters.unknown": "???",
   "characters.shelf": "点击预览 · 已拥有 {n}/{total}",
   "characters.debugCoins": "+{n}",
   "home.characters": "角色",
