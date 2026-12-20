@@ -41,6 +41,7 @@
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-20 (lead, docs only): bottom navigation mockups (3 directions -> owner kept A v1; A v2 rejected; tab screens on real frames with the Shop cart opening the Marble machine); all D4 mockups listed with status in `docs/design/UI-MOCKUPS.md` section 6.
 - 2026-12-20 (lead, docs only): owner asked to bring the lab skins over; brainstormed with the owner (two waves, fidget minimum rule, capy ships now, rig-render fallback); SKA-W1 spec + SKA amendment + DECISIONS on `docs/ska-port-wave1`.
 - 2026-12-19 (lead): UI font fallback on MIUI fixed (Nunito weight-range faces, FONT-R1) and safe top / bottom margins for menus and the run (SAFE-R1..R4) after an owner-approved real-frame mockup; owner rule: owner-facing frames never in `?debug=1`.
 - 2026-12-19 (lead): Redmi 12 device pass 2 + `docs/TECH-ISSUES.md` backlog for fix planning (owner request).
