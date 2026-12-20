@@ -1,0 +1,53 @@
+# Meta tabs r3: dock, Skins, Settings (META3-R1..R17)
+
+**Status:** Approved by the owner 2026-12-20. **Milestone:** v0.5. **Branch:** `feat/meta-r3` (prototype in the real game, not merged until the owner approves it on the device).
+**Amends:** NAV-R1 (dock layout, labels, centre coin), NAV-R7 (Skin tab inside), NAV-R9 (Settings tab inside), MEC-011-R14..R21 where they describe the Characters grid and footer. Skills tab and Shop (Marble machine) are **out of scope** (owner: "khoan hãy làm màn hình skill").
+**References:** owner images `docs/design/mockups/d4/meta-redesign/image.png`, `image copy.png`; mockups r3 `docs/design/mockups/d4/meta-redesign-r3/` (Style B only); external feedback discussion `docs/design/mockups/d4/meta-redesign/reviews/agy-external-feedback-r1.md`.
+
+## Owner decisions (2026-12-20)
+- Mockups r3 looked far worse than the live build; the next round is a **prototype in the game** (real DOM, fonts, assets), shown on the dev server / phone.
+- **Style B everywhere:** keep the current teal marsh background and palette.
+- Dock: direction B (dark teal), but with real depth and shading like the reference (bevel, highlight, drop shadow), 5 equal slots, icon-only, label only on the active slot with clear selected feedback, no oversized centre coin; on Home the Home slot becomes PLAY.
+- Dock icons are **regenerated as raster art** (agy generates from the references).
+- Skins: Variant B "under" (EQUIP / BUY directly under the preview), avatar-only tiles, owned in colour, locked as silhouette, locked selection = silhouette + BUY only. The list must scale past 6 skins: **4-column grid that scrolls vertically**.
+- Settings: r3 Settings approved (grouped panels), including the new rows Show Hints and Contact Us; "Vibration Feedback" merged into Haptics.
+
+## Player-facing rules
+
+### Dock
+- **META3-R1 Slots.** Five equal-width slots in order: Shop, Skins, Home, Skills, Settings. No raised centre coin; every slot has the same hit area (>= 56 x 56 px).
+- **META3-R2 Icon-only.** Inactive slots show only the icon (raster PNG, ~34 px). Labels stay in the DOM for screen readers (`aria-label`), not visible.
+- **META3-R3 Active slot.** The active slot shows a gold rounded capsule behind the icon, the icon lifts ~4 px and scales to 1.1, and its label appears under the icon (fade + 4 px rise, 160 ms; instant with Reduced Motion). The capsule slides between slots (200 ms ease-out).
+- **META3-R4 Home / PLAY.** On Home the Home slot is the active slot and shows the PLAY state: green capsule (not gold), white play icon, label from `home.playBig`, soft green glow. Tap = start a run (same action as NAV-R2 PLAY). On any other tab the slot shows the house icon; tap = go Home.
+- **META3-R5 Dock look.** Floating rounded card (radius ~24 px, side margin ~10 px, above the gesture area / safe-area inset), dark teal vertical gradient, 1 px light top bevel, inner bottom shade, outer drop shadow, faint dividers between slots. It must read as a polished game bar, at least as finished as the reference bar.
+- **META3-R6 Badges.** Shop marble badge and lock (NAV-R5 / R6) and the Skins red dot (NAV-R7) keep their rules; they sit on the icon's top-right corner.
+- Unchanged: NAV-R3 shared pill row, NAV-R6 locked-Shop toast, NAV-R10 hidden states, NAV-R11 Results, NAV-R12 Back / Esc, NAV-R14..R16 one persistent DOM layer, no per-frame work.
+
+### Skins tab
+- **META3-R7 Layout (top to bottom).** Pill row + title "SKINS"; preview stage (the rig hero on a pedestal with a rarity-coloured halo); identity line (name + rarity chip; for Rare and above one trait line); the action button directly under the identity line; the skin tray, which takes the remaining height above the dock.
+- **META3-R8 Action button.** EQUIP (green, primary) for an owned, not equipped skin; BUY <price> (gold, primary) for a locked skin; NEED <n> keeps today's denied behaviour; for the equipped skin a flat recessed "EQUIPPED" badge that does not look pressable. Same height in every state, so nothing below it moves.
+- **META3-R9 Tray.** A 4-column grid of square avatar tiles inside a panel that scrolls vertically (touch drag; no visible scrollbar). The tray height is whatever is left; when the content is taller, the last visible row is cut about halfway so the player sees there is more. A small counter "owned / total" sits in the tray header.
+- **META3-R10 Tiles.** Avatar only, no name, no price. Owned: full colour. Locked: dark silhouette of the portrait (opaque). Equipped: green check badge. Selected: gold ring. Rarity: Rare and above get a coloured tile rim (Rare purple). Future slots ("Soon"): "?" tile, not selectable. Every tile keeps an `aria-label` with the skin name.
+- **META3-R11 Locked selection.** Selecting a locked skin shows only its silhouette in the stage (the rig hero is replaced by the silhouetted portrait), the name is hidden ("???"), the rarity chip may stay, and the BUY button. No trait line.
+- **META3-R12 Tall screens.** Fixed: pill row, title, action button, dock. Flexible: the stage grows up to a max (hero <= 220 px). Content-driven: the tray. Extra height goes to the stage first, then to the tray; never into empty gaps.
+
+### Settings tab
+- **META3-R13 Groups.** Panels with a header tab and a white icon, in order: AUDIO (Music, Sound Effects sliders with %), GENERAL (Language dropdown, Reduced Motion toggle), GAMEPLAY (Haptics toggle, Show Hints toggle), ABOUT (version, Contact Us button). Style B: light mist cards inside a dark teal frame, as in mockup r3.
+- **META3-R14 No scroll.** The tab fits without scrolling and never shows a scrollbar from 360x640 up. This fixes today's visible vertical scrollbar on the Settings screen (owner report 2026-12-20). If a long language still overflows on a short screen, the list may scroll by touch with the scrollbar hidden.
+- **META3-R15 Show Hints.** New saved setting, default on. Off = the in-run finger hint (`fingerShown`, HUD) is never shown. Save version bump with a default for old saves.
+- **META3-R16 Contact Us.** Opens `mailto:support@alpaca-solutions.com` (owner 2026-12-20). The address lives in config, not in code.
+- **META3-R17 In-run overlay.** The Settings overlay opened from Pause keeps its current compact layout (NAV-R9 unchanged); only the dock tab gets the grouped layout. Shared controls keep one implementation.
+
+## Assets
+- Dock icons: `public/ui/nav/<name>.png` (shop, skins, home, play, skills, settings), generated by agy from the owner references, transparent background, >= 128 px source, shown at ~34 px. Replaces the SVGs in `src/game/dom/navIcons.ts` for the dock (other screens keep their icons).
+
+## Out of scope
+Skills tab, Shop / Marble machine, Home layout (only the dock changes there), Results, the Style A bright look.
+
+## Tests and QA
+- Unit (happy-dom): dock slot order, active slot class + visible label only on the active slot, Home -> PLAY state and its action, badges; Skins tile states (owned / locked silhouette / equipped / selected / soon), locked selection hides name and shows BUY, tray scrolls with > 8 skins (fake list); Settings group order, Show Hints default + save migration, finger hint suppressed when off.
+- UI interaction test: taps on dock slots and tiles (not only render).
+- Visual QA: real-game frames at 360x640, 390x844 and the Redmi 12, compared side by side with the current build and the owner references; agy design critique before the owner sees it.
+
+## Open questions for the owner
+None.
