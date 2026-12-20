@@ -20,7 +20,7 @@ import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticButtonIcon, mysticPageTitleSvg } from '../mysticIcons';
 import { scrim, sheet } from '../overlays/overlayParts';
 import type { ScreenRender } from '../uiBridge';
-import { coinPill, el, roundIconBtn } from './screenParts';
+import { coinPill, el } from './screenParts';
 
 const { width: W, height: H } = CANVAS_SIZE;
 
@@ -75,11 +75,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   screen.style.setProperty('--mm-canvas-width', String(W));
   screen.style.setProperty('--mm-canvas-height', String(H));
   const top = el('header', 'mm-top');
-  const back = roundIconBtn('back', 'marble-back', t('marble.back'), () => {
-    synth.play('uiTap');
-    bridge.goHome();
-  });
-  back.innerHTML = mysticButtonIcon('back');
+  const spacer = el('span', 'd4-nav-spacer', { 'aria-hidden': 'true' }); // NAV-R5 no Back: the dock is the way out, the spacer keeps the header grid
   const title = el('h1', 'mm-title d4-mystic-title-wrap');
   title.innerHTML = mysticPageTitleSvg(t('marble.title'));
   const titleSr = el('span', 'd4-sr-only', { 'data-qa': 'marble-title' });
@@ -95,7 +91,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   info.innerHTML = mysticButtonIcon('info');
   const currencies = el('div', 'mm-currencies');
   currencies.append(marbles, coins.el);
-  top.append(back, title, info, currencies);
+  top.append(spacer, title, info, currencies);
   // MM-R13 debug-only marble grant until MEC-009 pays marbles (S5).
   const forceBox: ForceBox = { force: null }; // MM-R54 the pending forced shot (also held by the session)
   let modalOpener: HTMLElement = info; // the button that gets focus back when the odds / debug sheet closes
@@ -257,6 +253,8 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const updatePush = (pressed = false): void => {
     // MM-R25 while a marble is in flight PUSH reads as pressed and disabled (no idle pulse).
     const busy = flight !== null || reveal !== null;
+    bridge.setNavBusy?.(busy); // NAV-R10 the dock hides from PUSH until the reveal is dismissed
+    bridge.refreshNav?.(); // NAV-R3 marbles and coins spent / won show in the dock pills
     const state = busy ? 'pressed' : pushState(model, pressed);
     push.dataset.state = state;
     push.setAttribute('aria-disabled', String(state === 'disabled' || busy));

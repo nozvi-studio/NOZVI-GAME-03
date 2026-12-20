@@ -31,6 +31,22 @@ function mountChars(debug = false, extra: Partial<UiBridge> = {}) {
   return { root, session, synth, goHome, clock, cleanup, balance };
 }
 
+describe('NAV-R7 Characters has no Back', () => {
+  it('NAV-R7 NAV-R3 no Back button; the dock is refreshed on mount and again after a buy / preview change', () => {
+    const refreshNav = vi.fn();
+    const { root, session, cleanup } = mountChars(false, { refreshNav });
+    expect(root.querySelector('[data-qa="chars-back"]')).toBeNull();
+    expect(refreshNav).toHaveBeenCalled();
+    const before = refreshNav.mock.calls.length;
+    session.debugAddCoins();
+    root.querySelector<HTMLButtonElement>('[data-qa="chars-token-pup"]')?.click();
+    root.querySelector<HTMLButtonElement>('[data-qa="chars-action"]')?.click();
+    expect(refreshNav.mock.calls.length).toBeGreaterThan(before);
+    cleanup();
+    root.remove();
+  });
+});
+
 describe('D4-P3-R1 Characters DOM screen', () => {
   afterEach(() => {
     setActiveSkin('snake');
@@ -95,7 +111,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
   });
 
   it('D4-P3-R1 need state plays nope, denies hero, leaves coins unchanged; equip works; Back goes Home', () => {
-    const { root, session, synth, goHome, clock, cleanup } = mountChars();
+    const { root, session, synth, clock, cleanup } = mountChars();
     root.querySelector<HTMLButtonElement>('[data-qa="chars-token-capy"]')?.click();
     expect(root.querySelector('[data-qa="chars-action"]')?.textContent).toContain('Need 800 more');
     root.querySelector<HTMLButtonElement>('[data-qa="chars-action"]')?.click();
@@ -112,8 +128,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     expect(session.skinsModel().equipped).toBe('pup');
     expect(activeSkin()).toBe('pup');
 
-    root.querySelector<HTMLButtonElement>('[data-qa="chars-back"]')?.click();
-    expect(goHome).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('[data-qa="chars-back"]')).toBeNull(); // NAV-R7
     cleanup();
     root.remove();
     expect(clock.pending()).toBe(0);

@@ -191,7 +191,6 @@ export const ko: Record<string, string> = {
   "home.characters": "캐릭터",
   "home.marble": "구슬 머신",
   "marble.title": "구슬 머신",
-  "marble.back": "뒤로",
   "marble.push": "밀기",
   "marble.noMarbles": "구슬 없음 - 한 판 해요",
   "marble.odds.title": "확률",

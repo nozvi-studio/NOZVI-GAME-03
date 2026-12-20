@@ -191,7 +191,6 @@ export const zhHans: Record<string, string> = {
   "home.characters": "角色",
   "home.marble": "弹珠机",
   "marble.title": "弹珠机",
-  "marble.back": "返回",
   "marble.push": "推动",
   "marble.noMarbles": "没有弹珠 - 去玩一局",
   "marble.odds.title": "概率",

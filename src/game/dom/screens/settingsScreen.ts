@@ -100,7 +100,6 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
       setLocale(resolveLocale(session.save().settings.language, navigator.languages, navigator.language, location.search), location.search);
       document.documentElement.lang = activeLocale;
       renderTitle();
-      backBtn.setAttribute('aria-label', t('loadout.back'));
       switches.clear(); card.replaceChildren(); buildRows(card);
       card.querySelector<HTMLSelectElement>('#settings-language')?.focus();
     });
@@ -142,8 +141,6 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
     }
   };
 
-  const backBtn = roundIconBtn('back', 'settings-back', t('loadout.back'), exit);
-  backBtn.innerHTML = mysticButtonIcon('back');
   const titleEl = el('h1', entry.overlay ? 'd4-settings-title' : 'd4-settings-title d4-mystic-title-wrap',
     entry.overlay ? { 'data-qa': 'settings-title' } : undefined);
   const renderTitle = (): void => {
@@ -162,6 +159,8 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
   buildRows(card);
 
   if (entry.overlay) {
+    const backBtn = roundIconBtn('back', 'settings-back', t('loadout.back'), exit);
+    backBtn.innerHTML = mysticButtonIcon('back');
     const header = el('header', 'd4-settings-header');
     header.append(backBtn, titleEl, el('span'));
     const backdrop = scrim('is-frost');
@@ -173,8 +172,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
     return () => { backdrop.remove(); };
   }
 
-  const top = el('div', 'd4-settings-top');
-  top.appendChild(backBtn);
+  const top = el('div', 'd4-settings-top'); // NAV-R9 no Back: the dock is the way out; the empty row keeps the header clear of the pill row
 
   const screen = el('div', 'd4-screen d4-settings d4-backdrop-pattern');
   screen.append(top, titleEl, card);

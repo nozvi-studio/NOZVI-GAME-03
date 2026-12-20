@@ -191,7 +191,6 @@ export const vi: Record<string, string> = {
   "home.characters": "Nhân vật",
   "home.marble": "Máy bi",
   "marble.title": "Máy bi",
-  "marble.back": "Quay lại",
   "marble.push": "ĐẨY",
   "marble.noMarbles": "Hết bi - chơi một lượt đi",
   "marble.odds.title": "Tỉ lệ",

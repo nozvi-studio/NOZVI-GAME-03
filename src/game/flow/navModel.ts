@@ -34,9 +34,11 @@ export const NAV_HIDDEN: NavState = {
 const TAB_OF: Partial<Record<NavScreen, NavTab>> = { marble: 'shop', characters: 'skin', loadout: 'skill', settings: 'settings' };
 
 // NAV-R5 the Shop badge is the marble count: hidden at 0, "99+" above 99 (the rule Home's star button used, MEC-009-R6).
+/** NAV-R5 the badge shows this many marbles at most, then "N+". */
+export const MARBLE_BADGE_MAX = 99;
 export function marbleBadge(n: number): string | null {
   if (n <= 0) return null;
-  return n > 99 ? '99+' : String(n);
+  return n > MARBLE_BADGE_MAX ? `${MARBLE_BADGE_MAX}+` : String(n);
 }
 
 // NAV-R10 NAV-R15 the dock state for one screen: the visibility matrix of the spec in one place.

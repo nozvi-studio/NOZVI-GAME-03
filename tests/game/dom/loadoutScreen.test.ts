@@ -8,7 +8,7 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 
-function mountLoadout() {
+function mountLoadout(params: Record<string, unknown> = { level: 5 }) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
@@ -28,13 +28,27 @@ function mountLoadout() {
     openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(),
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
   };
-  const cleanup = loadoutScreen(root, { bridge, debug: false, clock, params: { level: 5 } }) || (() => {});
+  const cleanup = loadoutScreen(root, { bridge, debug: false, clock, params }) || (() => {});
   return { root, session, confirmSpy, synth, startRun, goHome, clock, cleanup };
 }
 
 describe('D4-P4-R3 Loadout DOM screen', () => {
-  it('D4-P4-R3 renders slots and cards, rejects locked skill, equips unlocked skill and confirms on Go!', () => {
-    const { root, confirmSpy, synth, startRun, goHome, clock, cleanup } = mountLoadout();
+  it('NAV-R8 tab mode: no PLAY, no Back, a note, and every edit is saved at once', () => {
+    const { root, confirmSpy, startRun, cleanup } = mountLoadout();
+    expect(root.querySelector('[data-qa="loadout-play"]')).toBeNull();
+    expect(root.querySelector('[data-qa="loadout-back"]')).toBeNull();
+    expect(root.querySelector('.d4-loadout')!.classList.contains('is-tab')).toBe(true);
+    expect(root.querySelector('[data-qa="loadout-note"]')!.textContent).toBe('These skills go with you when you tap PLAY');
+    root.querySelector<HTMLButtonElement>('[data-qa="loadout-slot-1"]')?.click();
+    root.querySelector<HTMLButtonElement>('[data-qa="loadout-card-tailSnip"]')?.click();
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(startRun).not.toHaveBeenCalled();
+    cleanup();
+  });
+
+  it('D4-P4-R3 NAV-R11 from Results: renders slots and cards, rejects locked skill, equips unlocked skill, confirms on Go! and has no note', () => {
+    const { root, confirmSpy, synth, startRun, goHome, clock, cleanup } = mountLoadout({ level: 5, fromResults: true });
+    expect(root.querySelector('[data-qa="loadout-note"]')).toBeNull();
     expect(root.querySelector('[data-qa="loadout-title"]')).not.toBeNull();
     expect(root.querySelectorAll('.d4-loadout-slot').length).toBe(2);
     expect(root.querySelectorAll('.d4-skill').length).toBe(4);

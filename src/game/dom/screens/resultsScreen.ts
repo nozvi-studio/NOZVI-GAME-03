@@ -160,7 +160,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   subRow.appendChild(secBtn('results-home', icon('home', { size: 20 }), t('results.home'), () => bridge.goHome()));
   const lm = session.loadoutModel();
   if (lm.slotCount >= 1 && lm.unlocked.length > 0) {
-    const skillsBtn = secBtn('results-skills', mysticBoltIcon(), t('results.skills'), () => bridge.goLoadout());
+    const skillsBtn = secBtn('results-skills', mysticBoltIcon(), t('results.skills'), () => bridge.goLoadout(undefined, true));
     skillsBtn.classList.add('is-skill');
     subRow.appendChild(skillsBtn);
   }
