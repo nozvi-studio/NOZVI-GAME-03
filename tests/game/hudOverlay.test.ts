@@ -10,7 +10,7 @@ const ctx = { level: 7, biome: 2, hint: { key: 'hud.nextCheckpoint', level: 10 }
 
 it('P3b2-R12 PauseD2: Resume / Settings / Quit run, level + biome subtitle, checkpoint chip, no marbles line (P4)', () => {
   const v = pauseView(ctx, t);
-  expect(v).toEqual({ title: 'Paused', subtitle: 'Level 7 · Rice Paddy', chip: 'Next checkpoint at L10',
+  expect(v).toEqual({ title: 'Paused', subtitle: 'Level 7 · Berry Jelly', chip: 'Next checkpoint at L10',
     buttons: [{ id: 'resume', label: 'Resume', tone: 'green' }, { id: 'settings', label: 'Settings', tone: 'cream' }, { id: 'quit', label: 'Quit run', tone: 'danger' }] });
   expect(JSON.stringify(v)).not.toMatch(/marble/i);
 });

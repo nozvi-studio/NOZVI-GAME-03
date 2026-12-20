@@ -59,7 +59,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
   it('D4-P3-R1 renders header, stage hero, identity, 6 tiles and equipped action', () => {
     const { root, clock, cleanup } = mountChars();
     expect(root.querySelector('[data-qa="chars-title"]')?.textContent).toBe('CHARACTERS');
-    expect(root.querySelector('[data-qa="chars-name"]')?.textContent).toBe('Mango Snake');
+    expect(root.querySelector('[data-qa="chars-name"]')?.textContent).toBe('Snake'); // RENAME-R3
     expect(root.querySelector('[data-qa="chars-action"]')?.textContent).toContain('Equipped');
     expect(root.querySelector<HTMLButtonElement>('[data-qa="chars-token-soon"]')?.disabled).toBe(true);
     for (const btn of root.querySelectorAll('button')) {

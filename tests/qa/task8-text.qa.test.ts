@@ -13,8 +13,8 @@ import {
 
 describe('QA Task 8: Text and String Table (Black-Box)', () => {
   it('QA-T8-01 P0-Design §7.5 static UI labels and messages match exact strings', () => {
-    expect(TEXT.title).toBe('Mango Snake: Hard');
-    expect(TEXT.header).toBe('Mango Snake');
+    expect(TEXT.title).toBe('Mango & Snake'); // RENAME-R1
+    expect(TEXT.header).toBe('Mango & Snake');
     expect(TEXT.hard).toBe('hard');
     expect(TEXT.score).toBe('score');
     expect(TEXT.best).toBe('best');

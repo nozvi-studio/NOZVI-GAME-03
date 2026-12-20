@@ -13,7 +13,7 @@ const snap = (o: Partial<HudSnap> = {}): HudSnap => ({
 
 it('P3b2-R7 GameD2 default state: level, biome, quota, score, energy, skills, no chip', () => {
   expect(hudView(snap(), b, t)).toEqual({
-    level: 7, challenge: false, maxed: false, biomeName: 'Rice Paddy', quota: { done: '3', total: '/6' }, score: '44',
+    level: 7, challenge: false, maxed: false, biomeName: 'Berry Jelly', quota: { done: '3', total: '/6' }, score: '44',
     scoreValue: 44, quotaFill: 0.5, quotaLast: false,
     energy: { text: '35', fill: 0.35 },
     skills: [{ slot: 0, id: 'slowmo', cost: 40, state: 'off', ring: null, charge: 35 / 40, leftMs: 0 }, { slot: 1, id: 'tailSnip', cost: 30, state: 'ready', ring: null, charge: 1, leftMs: 0 }],
