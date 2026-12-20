@@ -51,3 +51,22 @@ The boards load fonts from `public/fonts/` by relative path, so open them by fil
 `node tools/qa/shot.mjs size:416,680,2 "go:file:///<repo>/docs/design/mockups/d3/boards.html" wait:900 "eval:(()=>{const p=document.querySelectorAll('#Home .phone')[0].getBoundingClientRect();scrollTo(0,p.top+scrollY-20);return 1})()" wait:250 shot:docs/design/mockups/d3/png/Home-360.png`
 
 Use `size:446,884,2` and index `[1]` for the 390x844 frame. `States` and `Biomes` are captured from their `.frames` box at DPR 1. After changing a board, recapture its PNG in the same commit.
+
+## 6. D4 mockups index (`docs/design/mockups/d4/`)
+Open over http, not by file path: `npx vite --host --port 5186 --strictPort`, then `http://localhost:5186/docs/design/mockups/d4/<file>` (never port 5173).
+
+| File | What it shows | Status |
+|---|---|---|
+| `home-bottom-nav.html` | Home bottom navigation, 3 directions (A arcade dock with a raised PLAY coin, B floating pill, C tab bar + big PLAY) next to today's Home | **A (v1) chosen by the owner, 2026-12-20** |
+| `home-bottom-nav-a2.html` | A v2: softer rounded dock, smaller icons, "Marble Machine" label, smaller head | Rejected (owner kept A v1, 2026-12-20) |
+| `nav-tabs/index.html` (+ `nav-tabs/frames/*.webp`, `nav-tabs/inject.js`) | The screen behind every tab on REAL game frames (360x780, no debug): Home, Shop (cart icon, opens the Marble machine for now), Skin (Characters), Skill (Loadout without its own PLAY), Settings; one currency row on every tab; `inject.js` adds the dock to the live DOM screens for capture (mockup only, never shipped) | Waiting for owner review; open: centre coin = house on other tabs or PLAY everywhere |
+| `results-v05.html` | Results "B revised" (right column) | Approved, built (RESULTS-V5) |
+| `results-v04.html`, `results-minimal.html` | Results directions; minimal direction B | History (superseded by results-v05) |
+| `safe-area-fonts.html` (+ `safe-area/*.webp`) | Nunito fix + safe top / bottom margins, before / after on Redmi 12 frames | Approved; in-run part reverted by the owner 2026-12-19 |
+| `hud-energy-steer.html`, `hud-topbar-merge.html`, `hud-skillrow-top.html` | In-run top bar and skill row | Approved, built (HUD-TOP / HUD-SKILL) |
+| `hud-bottom-proposal-a.html`, `hud-bottom-proposal-b.html` | Earlier in-run bottom HUD proposals | Superseded |
+| `stylebook.html` | D4 design-system stylebook | Reference |
+| `jelly-d3-all-skins.html`, `snake-jelly-mock.html`, `tail-concepts.html` | Jelly snake body per skin, tail ideas | Reference |
+| `marble/` | Marble machine study frames | Reference |
+
+Capture recipe for real-frame mockups: seed a save in `localStorage['mango-snake.save']`, open `/?skipSplash=1`, navigate with `[data-qa=...]` clicks through `tools/qa/shot.mjs`, then `import('/docs/design/mockups/d4/nav-tabs/inject.js').then(m => m.apply('<tab>'))` before `shot:`.

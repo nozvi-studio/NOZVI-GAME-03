@@ -26,9 +26,10 @@
 
 ## Next (ordered, max 5)
 1. Fixes from TECH-ISSUES in the owner's order (perf: jelly snake body first).
-2. Rename, "+marble" flight, SKA S3, SFX (order to agree with the owner).
-3. Owner said blueprint S4 (dynamic families) part 1 is done, but no S4 commit is in git: confirm where it lives; S6 rig pose cache still open.
-4. P2 exit playtest verdict + overnight full fuzz.
+2. SKA-W1 (owner 2026-12-20, plan `docs/superpowers/plans/2026-12-20-ska-port-wave1.md`, not started): Part A `refactor/skin-packages` (A1..A5, no visible change) -> Part B `feat/ska-wave1` (B1..B8: fidget rule, coloured fx, `patches`, stills, Characters pager, lab stills, import 10 skins + capy). Then rename, "+marble" flight, SFX.
+3. Home bottom navigation (owner 2026-12-20): **direction A v1 kept** (`docs/design/mockups/d4/home-bottom-nav.html`; A v2 in `home-bottom-nav-a2.html` rejected); tabs Shop (cart icon, opens the Marble machine for now) / Skin / PLAY / Skill / Settings. Tab-screen mockup on real frames: `docs/design/mockups/d4/nav-tabs/index.html` (dock injected by `nav-tabs/inject.js`). Waiting for owner review; open: centre coin = house on other tabs or PLAY everywhere. Then spec.
+4. Owner said blueprint S4 (dynamic families) part 1 is done, but no S4 commit is in git: confirm where it lives; S6 rig pose cache still open.
+5. P2 exit playtest verdict + overnight full fuzz.
 
 ## Working rules learned (also in Claude memory)
 - Never start dev servers on port 5173 (owner uses it); one heavy worker at a time on this 7.7 GB machine (never agy + Codex together); workers never run `gitnexus analyze`; check Codex-written non-ASCII docs for mojibake; every visual deliverable passes an independent design-literate visual review on real frames served over http before the owner sees it.
@@ -40,6 +41,7 @@
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-20 (lead, docs only): bottom navigation mockups (3 directions -> owner kept A v1; A v2 rejected; tab screens on real frames with the Shop cart opening the Marble machine); all D4 mockups listed with status in `docs/design/UI-MOCKUPS.md` section 6.
 - 2026-12-20 (lead, docs only): owner asked to bring the lab skins over; brainstormed with the owner (two waves, fidget minimum rule, capy ships now, rig-render fallback); SKA-W1 spec + SKA amendment + DECISIONS on `docs/ska-port-wave1`.
 - 2026-12-19 (lead): UI font fallback on MIUI fixed (Nunito weight-range faces, FONT-R1) and safe top / bottom margins for menus and the run (SAFE-R1..R4) after an owner-approved real-frame mockup; owner rule: owner-facing frames never in `?debug=1`.
 - 2026-12-19 (lead): Redmi 12 device pass 2 + `docs/TECH-ISSUES.md` backlog for fix planning (owner request).

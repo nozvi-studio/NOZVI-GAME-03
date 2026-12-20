@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bottom navigation - tab screens (direction A v1)</title>
+<!--
+  Owner 2026-12-20: keep direction A v1 (home-bottom-nav.html), Shop uses a cart icon and opens the Marble machine for now,
+  mock the screen behind every tab. Frames are REAL game screens at 360 x 780 (version/v0.5, no ?debug=1) with the dock and
+  layout changes injected by inject.js (mockup only, never shipped). Capture: dev server on 5186, tools/qa/shot.mjs.
+-->
+<style>
+@font-face { font-family: 'Lilita One'; src: url(/fonts/lilita-one-latin-400.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 800; src: url(/fonts/nunito-latin-800.woff2) format('woff2'); }
+* { box-sizing: border-box; margin: 0; }
+body { background: #071E22; color: #EAF7F5; font: 800 14px/1.5 'Nunito', system-ui, sans-serif; padding: 24px 16px 48px; }
+h1 { font: 400 26px 'Lilita One', sans-serif; text-align: center; }
+.lede { max-width: 900px; margin: 8px auto 22px; text-align: center; color: #9FC9C6; }
+.board { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+.col { width: 300px; display: flex; flex-direction: column; gap: 10px; }
+.col h2 { font: 400 19px 'Lilita One', sans-serif; display: flex; justify-content: space-between; align-items: baseline; }
+.col h2 span { font: 900 11px 'Nunito', sans-serif; background: #5CEAE2; color: #071E22; border-radius: 8px; padding: 2px 8px; }
+.col img { width: 300px; height: 650px; border-radius: 24px; box-shadow: 0 0 0 3px #0E3237, 0 16px 36px rgba(0,0,0,.45); }
+.col p { font-size: 13px; color: #CFE7E5; }
+.rules { max-width: 900px; margin: 30px auto 0; background: rgba(255,255,255,.05); border-radius: 16px; padding: 16px 20px; }
+.rules h3 { font: 400 18px 'Lilita One', sans-serif; margin-bottom: 6px; }
+.rules li { margin-left: 18px; color: #CFE7E5; }
+.rules b { color: #fff; } .rules .open { color: #FFB27A; }
+</style>
+</head>
+<body>
+<h1>Bottom navigation · the screen behind every tab</h1>
+<p class="lede">Direction A v1, Shop with a cart icon. Real game screens (no debug) with the dock injected; nothing here is shipped yet.</p>
+<div class="board">
+  <div class="col"><h2>Home <span>start</span></h2><img src="frames/home.webp" alt="Home tab"><p>The three top-right buttons and the PLAY bar are gone: the green coin is PLAY. Coins and marbles sit top-left.</p></div>
+  <div class="col"><h2>Shop <span>Marble machine for now</span></h2><img src="frames/shop.webp" alt="Shop tab"><p>The Shop tab opens today's Marble machine; no Back button; its own currency chips move into the shared row; the mascot corner is dropped so the cabinet clears the dock.</p></div>
+  <div class="col"><h2>Skin <span>Characters</span></h2><img src="frames/skin.webp" alt="Skin tab"><p>Characters unchanged inside; EQUIPPED / BUY sits just above the dock. The paged shelf (SKA-W1-R15) lands here later.</p></div>
+  <div class="col"><h2>Skill <span>Loadout</span></h2><img src="frames/skill.webp" alt="Skill tab"><p>Pick skills, no own PLAY button: the choice is saved and goes with the next PLAY from Home.</p></div>
+  <div class="col"><h2>Settings <span>tab</span></h2><img src="frames/settings.webp" alt="Settings tab"><p>Same card; no Back button. The in-run Settings overlay (from Pause) stays as today.</p></div>
+</div>
+<div class="rules">
+  <h3>How the bar behaves (proposal)</h3>
+  <ul>
+    <li><b>Same dock on Home and the four tab screens</b>; the active tab gets the gold highlight; no Back buttons on tab screens.</li>
+    <li><b>Centre coin:</b> PLAY on Home; a house on the other tabs (tap = back to Home). <span class="open">Open: or PLAY everywhere?</span></li>
+    <li><b>One currency row</b> (coins, marbles) on every tab, replacing each screen's own chips.</li>
+    <li>Hidden during a run, on the death card / Results, and while the Marble machine is shooting.</li>
+    <li>Badges: Shop shows the marble count, Skin shows the red dot when a skin is affordable (today's Home dot).</li>
+  </ul>
+</div>
+</body>
+</html>
