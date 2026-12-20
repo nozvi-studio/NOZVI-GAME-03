@@ -38,7 +38,7 @@ export const SKIN_BODY: Readonly<Record<string, SkinBodyArt>> = Object.fromEntri
 
 // SKA-R15 merged body spec per listed skin, built once (drawn every frame: no allocation per call).
 const BODY_BY_ID = new Map<SkinId, SkinBodySpec>(SKIN_PROFILES.map(p => [p.id, {
-  ...(Object.hasOwn(SKIN_BODY, p.id) ? SKIN_BODY[p.id]! : SKIN_BODY[FALLBACK_SKIN]!), marking: p.marking, rare: p.tier !== 'common',
+  ...p.body, marking: p.marking, rare: p.tier !== 'common',
 }]));
 /** SKA-R15 body spec lookup by id: art colours + profile marking / rare flag; unknown ids fall back to snake. */
 export const skinBody = (id: SkinId): SkinBodySpec => BODY_BY_ID.get(id) ?? BODY_BY_ID.get(FALLBACK_SKIN)!;

@@ -9,7 +9,6 @@ import { skinProfile } from '../art/skins';
 import {
   RIGGED_SKINS,
   metaHeroPlacement,
-  resolveSkinRigConfig,
   shouldUseSkinRig,
   type RiggedSkinId,
 } from '../art/snakeRigModel';
@@ -235,8 +234,7 @@ export class MetaBgScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const canvasRect = this.game?.canvas?.getBoundingClientRect?.();
     const slotRect = this.heroSlot.readRect();
-    const cfg = resolveSkinRigConfig(this.rigCfg, this.heroSlot.skin);
-    const place = metaHeroPlacement(slotRect, canvasRect, cam.width, cam.height, cfg);
+    const place = metaHeroPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg);
     if (!place.visible) {
       this.activeRig.setVisible(false);
       return;

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DEFAULT_LAB = resolve(REPO, '..', 'rigby-animal-kit', 'animation-lab');
 const STILLS = ['idle', 'eat', 'dead'];
+const ID_PATTERN = /^[a-z][a-z0-9]*$/; // same rule as src/core/skinProfiles.ts SKIN_ID_PATTERN
 
 /** SKA-W1-R5 largest keyframe time of one animation, in ms (copy of tests/support/rigJson.ts clipLengthMs). */
 export function clipLengthMs(json, clip) {
@@ -30,13 +31,19 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === '--check') o.check = true;
     else if (a === '--rig-only') o.rigOnly = true;
-    else if (a === '--from') o.from = resolve(argv[++i] ?? '');
-    else if (a === '--as') o.as = argv[++i];
+    else if (a === '--from' || a === '--as') {
+      const v = argv[++i];
+      if (v === undefined || v.startsWith('--')) throw new Error(`${a} needs a value`);
+      if (a === '--from') o.from = resolve(v); else o.as = v;
+    }
     else if (a.startsWith('--')) throw new Error(`unknown option ${a}`);
     else if (!o.id) o.id = a;
     else throw new Error(`unexpected argument ${a}`);
   }
   if (!o.id) throw new Error('usage: npm run skins:import -- <id> [--from <labDir>] [--check] [--rig-only] [--as <id>]');
+  for (const [label, v] of [['skin id', o.id], ['--as id', o.as]]) {
+    if (v !== null && !ID_PATTERN.test(v)) throw new Error(`invalid ${label} "${v}": use lowercase letters and digits, starting with a letter`);
+  }
   return o;
 }
 
@@ -58,7 +65,14 @@ function plan(o) {
 /** Bytes that would be written: the atlas page line is rewritten when importing under another id. */
 function content(f, o) {
   let buf = readFileSync(f.src);
-  if (f.atlas && o.as && o.as !== o.id) buf = Buffer.from(buf.toString('utf8').replace(new RegExp(`^${o.id}\\.png\\s*$`, 'm'), `${o.as}.png`));
+  if (f.atlas && o.as && o.as !== o.id) {
+    // Rewrite only the page-name line, keeping each line ending as it is (string compare, no RegExp from the id).
+    const page = `${o.id}.png`;
+    buf = Buffer.from(buf.toString('utf8').split('\n').map(line => {
+      const body = line.endsWith('\r') ? line.slice(0, -1) : line;
+      return body.trim() === page ? `${o.as}.png${line.endsWith('\r') ? '\r' : ''}` : line;
+    }).join('\n'));
+  }
   return buf;
 }
 

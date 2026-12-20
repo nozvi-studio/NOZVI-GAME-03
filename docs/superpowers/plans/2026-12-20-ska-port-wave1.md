@@ -332,6 +332,9 @@ it('SKA-W1-R9 with three fidgets the next one is random and never repeats the la
 ```
 - [ ] **Step 2:** run - FAIL. **Step 3:** implement (rule text `fidgets must be at least N for tier X`, keep `fidgets must be 0 for tier common`). **Step 4:** run - PASS. **Step 5:** commit `feat(skins): fidget minimum per tier and fidget_3 (SKA-W1-R8, R9)`.
 
+**Part A final-review follow-ups (apply in this task):**
+- After the capy `fidget_1` clip lands, tighten the parser to require `fidget<k>Ms` for exactly k = 1..fidgets (spec SKA-W1-R2 "exactly"; today it only rejects more times than fidgets), remove `FIDGET_CLIPS_PENDING_S3` in `tests/game/skinProfiles.test.ts`, add `fidget_3` to `CLIP_TIME` in `tests/game/skinPackages.test.ts` and to the clip map in `tools/skins/import.mjs`, and fix the `skinPackages` test title.
+
 ### Task B2: Coloured fx slots and the wave-1 shapes (SKA-W1-R10, R11)
 
 **Files:** `src/core/skinProfiles.ts` (fx value parse), `src/game/art/skins.ts` (`skinEffects` returns shape + colour), `src/game/render/skinFxModel.ts`, `src/game/render/skinFx.ts`, `src/game/scenes/GameScene.ts` (only where `createSkinFx` is called).
@@ -397,6 +400,9 @@ Locate every static-head consumer first: `node .gitnexus/run.cjs context headKey
 
 - [ ] **Step 1: Failing tests:** `stillFor` mapping table (all 15 expressions); `preloadSkins(fakeLoader, ['duck'])` loads `load.image(headKey('duck', e, size), '/skins/duck/still-*.webp')` for every expression of `CAPY_EXPRESSIONS` and size, and `load.svg` for `'ginger'` as before; on a fake `loaderror` for `still-eat` the key is re-queued with `still-idle`, then with `portrait.webp`, and `console.error` is never called (SKA-W1-R14); the DOM hero for `duck` under Reduce Motion renders an `<img>`/`<image>` whose `src` switches to `still-dead` on the death reaction.
 - [ ] **Step 2-4:** implement. Body poses (`bodySvg`) for stills skins use the jelly body from `skinBody` with the still head on top - follow whatever `heroSvg` does today for the SVG head, swapping the head group for an `<image>` sized to the same 48 x 48 box. **Step 5:** commit `feat(skins): rig-render still heads for new skins (SKA-W1-R13, R14)`.
+
+**Part A final-review follow-ups (apply in this task):**
+- `tests/game/skinProfiles.test.ts` (~L34, L40) assumes every id has an SVG palette: restrict those checks to `head.kind === 'svg'` and make sure no stills skin reaches `skinPalette` / `headLayersSvg`.
 
 ### Task B5: Characters pager (SKA-W1-R15)
 

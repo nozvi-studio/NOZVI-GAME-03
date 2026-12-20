@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { skinAssetPath, skinAssetUrl } from '../../src/game/art/skinAssets';
 import { rigEntryFor } from '../../src/game/art/snakeRigModel';
 import { skinPortraitUrl } from '../../src/game/dom/heroStage';
-import { SKIN_IDS } from '../../src/game/art/skins';
+import { SKIN_IDS, SKIN_PROFILES } from '../../src/game/art/skins';
 import { listRepoFiles, readRepoText, repoFileExists } from './dom/readText';
 
 describe('skinAssets', () => {
@@ -15,10 +15,9 @@ describe('skinAssets', () => {
     expect(skinPortraitUrl('tuxedo')).toBe('/skins/tuxedo/portrait.webp');
   });
   it('SKA-W1-R3 the files exist on disk under public/skins/<id>/', async () => {
-    for (const id of SKIN_IDS) {
-      for (const f of ['rigJson', 'rigAtlas', 'portrait'] as const) {
-        expect(await repoFileExists(`public/${skinAssetPath(id, f)}`), `${id} ${f}`).toBe(true);
-      }
+    for (const id of SKIN_IDS) expect(await repoFileExists(`public/${skinAssetPath(id, 'portrait')}`), `${id} portrait`).toBe(true);
+    for (const { id } of SKIN_PROFILES.filter(p => p.rig)) { // static skins have no rig files
+      for (const f of ['rigJson', 'rigAtlas'] as const) expect(await repoFileExists(`public/${skinAssetPath(id, f)}`), `${id} ${f}`).toBe(true);
       expect(await repoFileExists(`public/skins/${id}/${id}.png`), `${id} png`).toBe(true);
     }
   });

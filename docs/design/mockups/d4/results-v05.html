@@ -1161,7 +1161,7 @@ document.querySelectorAll('.tb-group').forEach(g => g.querySelectorAll('.tb-btn'
 const BASE = window.__ASSET_BASE || '/';
 const MARBLE_SRC = `${BASE}marble/marble.png`;
 
-function skinSrc(id) { return `${BASE}skins/${id}.webp`; }
+function skinSrc(id) { return `${BASE}skins/${id}/portrait.webp`; }
 
 function navHtml(s, tr, showStatePill) {
   const pillCls = s.won ? 'state-pill is-win' : s.newBest ? 'state-pill is-gold' : 'state-pill is-hidden';

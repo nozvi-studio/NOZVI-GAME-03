@@ -87,6 +87,14 @@ describe('SKA-W1-R1 SKA-W1-R2 skin entries', () => {
     expect(e!.body.outline).toMatch(/^#[0-9A-F]{6}$/i);
     expect(e!.halo).toBe('var(--d4-surface)');
   });
+  it('SKA-W1-R2 an entry with both rig and rigSpec fails naming rigSpec; rigSpec alone re-parses', () => {
+    expect(() => parseSkinList([{ ...COMMON_FIXTURE, rigSpec: parseSkinList([COMMON_FIXTURE], 'skins.list')[0]!.rigSpec }], 'skins.list'))
+      .toThrow(/skins\.list\[0\]\.rigSpec/);
+    const { rig: _rig, ...noRig } = COMMON_FIXTURE;
+    const parsed = parseSkinList([COMMON_FIXTURE], 'skins.list')[0]!;
+    expect(parseSkinList([{ ...noRig, rigSpec: parsed.rigSpec }], 'skins.list')[0]!.rigSpec).toEqual(parsed.rigSpec);
+    expect(parseSkinList([parsed], 'skins.list')[0]!.rigSpec).toEqual(parsed.rigSpec); // parsed form: rig is a boolean
+  });
   it('SKA-W1-R2 rig: null means a static skin', () => {
     expect(parseSkinList([{ ...COMMON_FIXTURE, rig: null }], 'skins.list')[0]!.rig).toBe(false);
   });

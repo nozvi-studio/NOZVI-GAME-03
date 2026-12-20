@@ -224,6 +224,8 @@ export function parseSkinList(v: unknown, path: string): SkinEntry[] {
     if (!oneOf(SKIN_TIERS, tier)) fail(`${at}.tier`, `must be ${SKIN_TIERS.join(' | ')}`);
     if (!isMarking(marking)) fail(`${at}.marking`, `must be ${[...SIMPLE_MARKINGS, ...EPIC_MARKINGS].join(' | ')}`);
     if (!isFidgets(fidgets)) fail(`${at}.fidgets`, 'must be 0, 1 or 2');
+    // SKA-W1-R2 raw JSON has `rig` (clips or null); only the parsed form carries `rigSpec` (with `rig` as a boolean). Both given in raw form is ambiguous.
+    if (Object.hasOwn(raw, 'rigSpec') && typeof rig !== 'boolean' && rig !== undefined) fail(`${at}.rigSpec`, 'not allowed together with rig: give the clips in rig only');
     const rigSpec = Object.hasOwn(raw, 'rigSpec') ? parseRigSpec(raw.rigSpec, fidgets, `${at}.rigSpec`) : parseRigSpec(rig, fidgets, `${at}.rig`);
     const head = parseHead(raw.head, `${at}.head`);
     const body = parseBody(raw.body, `${at}.body`);
