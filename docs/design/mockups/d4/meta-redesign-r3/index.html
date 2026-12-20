@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta redesign r3 (draft, owner review)</title>
+<!--
+  Owner 2026-12-20, round 3: 5-slot icon-only floating dock (Home slot becomes PLAY on the Home tab), Skins with side/under action
+  button + avatar-only list + silhouettes for locked skins, Settings after the reference. Each screen in Style A (Bright) and B (Teal).
+  Static CSS mockups. Serve the repo root over http (python -m http.server 5187, never 5173) and open
+  /docs/design/mockups/d4/meta-redesign-r3/index.html . ?frame=<id> shows one frame full viewport. Mockup only, nothing here is shipped.
+
+  Notes on guesses and copy:
+  - Copy provisional: all skin personality lines and trait lines below are placeholder text (only the Capybara "warm gentle smile" is canon).
+  - Settings: the reference's "Vibration Feedback" duplicates "Haptics", so it is merged into one row labelled "Haptics".
+  - New (not in the shipped game): "Show Hints" toggle and "Contact Us" button, flagged with a magenta dashed NEW note in the frames.
+  - Style A background is a CSS placeholder (no painted background asset exists yet).
+-->
+<link rel="stylesheet" href="meta.css">
+<style>
+@font-face { font-family: 'Lilita One'; src: url(../../../../../public/fonts/lilita-one-latin-400.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 700; src: url(../../../../../public/fonts/nunito-latin-700.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 800; src: url(../../../../../public/fonts/nunito-latin-800.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 900; src: url(../../../../../public/fonts/nunito-latin-900.woff2) format('woff2'); }
+</style>
+</head>
+<body>
+<h1>Meta redesign r3 &middot; dock, Home, Skins, Settings</h1>
+<p class="lede">Style A (Bright, like the reference) and Style B (Teal, the current look) side by side. Draft for owner review. Skin personality lines are <b>copy provisional</b>.</p>
+<div id="gallery"></div>
+<script type="module" src="meta.js"></script>
+</body>
+</html>
