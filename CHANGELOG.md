@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs: owner rulings 2026-12-20 (ginger_v2 replaces ginger as SKA-W1-R16, rig speed unchanged, translation check by agy, work order); chore: old worktrees, merged branches and `feat/lab-rigs-tiles` removed
 - docs(decisions): bottom navigation approved by the owner (A v1 dock, tab screens, centre coin = house on other tabs)
 - docs(design): D4 mockups index in `docs/design/UI-MOCKUPS.md` section 6 (every d4 mockup with its status and the real-frame capture recipe)
 - docs(design): Home bottom navigation mockups - 3 directions (`home-bottom-nav.html`) and direction A v2 after owner feedback (`home-bottom-nav-a2.html`); tab-screen mockup on real game frames (`nav-tabs/index.html`: Home, Shop = Marble machine, Skin, Skill, Settings with the A v1 dock)
