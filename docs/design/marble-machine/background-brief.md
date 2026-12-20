@@ -29,7 +29,7 @@ Diagram: `docs/design/marble-machine/background-zones.svg` (both phones, every r
 
 **What the player actually sees of the art** (the cabinet is opaque except the arch-shoulder corners):
 - Side strips: x 0-6.0% and 94-100% on 360 (21.6 px each); x 0-3.1% and 96.9-100% on 390 (12 px each). Only art here is visible at all; design the outer 6% as the real "booth" (full-height pillar and awning edge), not the old outer 12%.
-- Above the crown: only on 390, y 5.6-18.0% (152 px at full width, between the pill row and the crown). On 360 this band is cropped. Put the optional decoration here (a string of marquee bulbs or pennants); it must still read as calm wall.
+- Above the crown: only on 390, y 5.6-18.0% (105 px on a 390x844 screen, 290 px on the 1080x2340 canvas, between the pill row and the crown). On 360 this band is cropped. Put the optional decoration here (a string of marquee bulbs or pennants); it must still read as calm wall.
 - Arch-shoulder corners: the cabinet frame is not rectangular, so wall shows beside the crown (about y 25-31% on 360, 18-24% on 390, x 6-30% and 70-94%). Keep it calm.
 - Floor strip between cabinet base and dock: 12 px on 360, 48 px on 390 (y 83.7-89.3%).
 - Everything else behind the cabinet window is hidden: smooth gradient only.

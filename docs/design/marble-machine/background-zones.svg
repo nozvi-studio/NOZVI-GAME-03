@@ -11,7 +11,7 @@
 <ellipse cx="108.0" cy="117.0" rx="90.7" ry="37.4" fill="#FFD43B" opacity=".18"/><text x="108.0" y="120.0" fill="#FFD43B" text-anchor="middle">rim glow (y 17-33%)</text>
 <text x="0" y="482" fill="#fff" font-size="10">360x640: side strips visible x 0-6.0% and 94.0-100%</text></g>
 <g transform="translate(300,36)"><rect width="216" height="468" fill="#1E1B4B" stroke="#888"/>
-<rect width="216" height="0.6" fill="#000" opacity=".6"/><text x="6" y="3.3" fill="#ff8">cropped top 0.1% (1 px on screen)</text>
+<rect width="216" height="0.6" fill="#000" opacity=".6"/><text x="6" y="9" fill="#ff8">cropped top 0.1% (1 px on screen)</text>
 <rect x="6.6" y="84.4" width="202.7" height="307.2" fill="#ffd43b" fill-opacity="0.12" stroke="#ffd43b" stroke-width="1.2"/><text x="9.6" y="94.4" fill="#ffd43b">cabinet 3.1-96.9% x, 18.0-83.7% y</text>
 <rect x="8.9" y="7.2" width="198.3" height="18.8" fill="none" fill-opacity="1" stroke="#5cf" stroke-width="1.2"/><text x="11.9" y="17.2" fill="#5cf">pills/(i)</text>
 <rect x="0.0" y="418.2" width="216.0" height="49.8" fill="#fff" fill-opacity="0.12" stroke="#fff" stroke-width="1.2"/><text x="3.0" y="428.2" fill="#fff">dock 89.3-100%</text>
