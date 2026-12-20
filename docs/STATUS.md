@@ -1,6 +1,6 @@
 # STATUS - project memory
 
-**Updated:** 2026-12-19 **Milestone:** v0.4 authored biomes + lab rigs + marble machine + audio + i18n. **Current version branch:** `version/v0.5` (main checkout; opened 2026-12-19 from v0.4). **Older:** `version/v0.4` (owner declared done 2026-12-19, merged into `dev`), `version/v0.3.1`, `version/v0.3`, `version/v0.2`.
+**Updated:** 2026-12-20 **Milestone:** v0.4 authored biomes + lab rigs + marble machine + audio + i18n. **Current version branch:** `version/v0.5` (main checkout; opened 2026-12-19 from v0.4). **Older:** `version/v0.4` (owner declared done 2026-12-19, merged into `dev`), `version/v0.3.1`, `version/v0.3`, `version/v0.2`.
 
 **Project completion handoff:** When the owner declares the project done, open [POST-PROJECT-IMPROVEMENTS.md](POST-PROJECT-IMPROVEMENTS.md) and surface its pending items in the handoff.
 **Card-by-card log of the 2026-12-13 batch:** `.git/ledger-overnight-2026-12-13.md` (git common dir, not committed).
@@ -19,14 +19,14 @@
 - [x] **Fonts + menu safe margins (FONT-R1, SAFE-R1, SAFE-R4)** merged 2026-12-19; the in-run part (SAFE-R2/R3) was reverted the same day at the owner's request (the run felt cramped).
 - [x] **Game-wide rename to "Mango & Snake"** + art-direction biome names + default skin "Snake" (2026-12-20, RENAME-R1..R4).
 - [ ] **Results "+marble" flight** from the MANGOES tile to the top-bar Marble star (owner approved; needs a spec).
-- [ ] **SKA port wave 1 (replaces SKA S3):** 10 lab skins + capy `fidget_1`, spec `docs/superpowers/specs/2026-12-20-ska-port-wave1-design.md` + plan `docs/superpowers/plans/2026-12-20-ska-port-wave1.md` (owner delegated the technical design: one `skins.list` entry + one `public/skins/<id>/` folder per skin). Next: Part A `refactor/skin-packages` (no visible change), then Part B `feat/ska-wave1`. Wave 2 = koi, sprite, dragon + Epic pipeline (later spec).
+- [ ] **SKA port wave 1 (replaces SKA S3):** 10 lab skins + capy `fidget_1`, spec `docs/superpowers/specs/2026-12-20-ska-port-wave1-design.md` + plan `docs/superpowers/plans/2026-12-20-ska-port-wave1.md` (owner delegated the technical design: one `skins.list` entry + one `public/skins/<id>/` folder per skin). **Part A done 2026-12-20** (`refactor/skin-packages` merged: one `skins.list` entry per skin, files in `public/skins/<id>/` via `skinAssets.ts`, `npm run skins:import`, package + locale test). Next: Part B `feat/ska-wave1` (plan B1/B4 carry the final-review follow-ups). Wave 2 = koi, sprite, dragon + Epic pipeline (later spec).
 - [ ] **Sound effects pending generation / audition:** purchase success, insufficient coins, collision and the rest of `docs/sound/sound-effects/README.md`.
 - Loading v2 deferred minors: half-loaded mango rig counts as loaded (same as RIG-BOARD-R8); `frameWidth` uses `innerHeight` vs `100dvh`.
 - **Cleanup 2026-12-20 (owner OK):** old worktrees and merged branches removed, `feat/lab-rigs-tiles` deleted; only `feat/p2c-shrink-tuning` (unmerged) remains.
 
 ## Next (ordered, max 5; owner order 2026-12-20, DECISIONS)
 1. ~~Rename~~, ~~agy translation check~~, ~~layout sweep~~ done 2026-12-20 (`docs/i18n/review-2026-12-20.md`, `docs/i18n/layout-2026-12-20.md`; ja / ko title weight to check on the Redmi in v0.6).
-2. SKA-W1 Part A `refactor/skin-packages` (plan `docs/superpowers/plans/2026-12-20-ska-port-wave1.md` A1..A5, no visible change).
+2. ~~SKA-W1 Part A `refactor/skin-packages`~~ done 2026-12-20.
 3. Bottom navigation (approved mockup `docs/design/mockups/d4/nav-tabs/index.html`): spec + plan + build; replaces the GDD "Home = PLAY only" rule.
 4. SKA-W1 Part B `feat/ska-wave1` (B1..B8, incl. `ginger_v2` as `ginger`), then the Results "+marble" flight (needs a spec) and SFX when the files exist; SKA wave 2 when its assets exist.
 5. v0.6: TECH-ISSUES fixes (TI-01..TI-53, incl. S6 rig pose cache = TI-04), loading v2 minors, P2 exit playtest + fuzz. Blueprint S4 (dynamic families) moved to v0.7 (owner).
@@ -41,6 +41,7 @@
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
+- 2026-12-20 (lead, Sonnet subagents): SKA-W1 Part A A1..A5 — per-task reviews clean, Opus branch review "with fixes" -> one fix wave (CODEMAP, 4 mockup paths, per-frame rig config allocation, `skins:import` id checks, SKA-W1-R7 save test); browser QA vs baseline frames PASS (`tmp/qa/ska-a-baseline/`, `tmp/qa/ska-a-after/`); parked minors: `HudScene.deathSkin` write-only, `rig: null` + `rigSpec` untested.
 - 2026-12-20 (lead, docs only): bottom navigation mockups (3 directions -> owner kept A v1; A v2 rejected; tab screens on real frames with the Shop cart opening the Marble machine); all D4 mockups listed with status in `docs/design/UI-MOCKUPS.md` section 6.
 - 2026-12-20 (lead, docs only): owner asked to bring the lab skins over; brainstormed with the owner (two waves, fidget minimum rule, capy ships now, rig-render fallback); SKA-W1 spec + SKA amendment + DECISIONS on `docs/ska-port-wave1`.
 - 2026-12-19 (lead): UI font fallback on MIUI fixed (Nunito weight-range faces, FONT-R1) and safe top / bottom margins for menus and the run (SAFE-R1..R4) after an owner-approved real-frame mockup; owner rule: owner-facing frames never in `?debug=1`.
@@ -53,7 +54,6 @@
 - 2026-12-19 (lead, docs only): extracted the background / loading-screen style guide `docs/design/background-style-guide.md` (Aqua Marsh recipe, six-biome palette, wordmark, loading bar, prompt); open owner question: art-direction biome names vs in-game names. GitNexus index missing (`.gitnexus/` absent) - rebuild before the next code task.
 - 2026-12-19 (lead): Nozvi studio intro ported from NOZVI-GAME-01 (`feat/studio-intro`): new entry `src/boot.ts`, 8 s intro then the game; tests + typecheck green, frames checked at 390x844 and 360x640; owner accepted it the same day and asked to push `version/v0.4`.
 - 2026-12-17 (lead, docs only): reviewed the Claude setup; owner aligned branching (`version/vX.Y` only), Superpowers (local fork), subagent depth 2; CONTRIBUTING, project settings, DECISIONS and docs map updated.
-- 2026-12-14 (SKA S2 worker): rig state machine (priority, sticky dead, contexts, menu fidgets), Reduce Motion x WebGL matrix, shared LRU rig loader (equipped + 2, GL copies freed), Characters debounce, Marble commit load; tests + typecheck green; headless memory gate 3 pages (Phaser and Rigby2D); visual before/after left to the lead.
 - 2026-12-13 (SKA S1 worker): skins.list profiles + tier rules in `parseBalance`, meta/art/rig registry read the list, marble never awards Epic; tests + typecheck green; visual before/after check left to the lead.
 - 2026-12-13 (later): skin animation tiers designed (owner: Common keeps all 6 clips, simple motion); 2 critique rounds with Sonnet + agy (both accept with changes); spec + DECISIONS + docs map on `docs/skin-anim-tiers`, not merged yet.
 - 2026-12-13 (lead batch, paused once and resumed): Marble S4c QA, S5, reveal v2; audio v1; i18n 10 languages; Results B; skins research + approvals; all with worker implementation, Sonnet / Opus reviews, agy QA and independent visual gates; pending workspace docs and assets committed; everything merged into `version/v0.4`.
