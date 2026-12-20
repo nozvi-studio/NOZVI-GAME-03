@@ -1,0 +1,59 @@
+// NAV-R15 pure bottom-dock model: which screens show the dock, the active tab, the centre coin, the Shop lock / badge and the Skin dot. No DOM, no Phaser.
+export type NavScreen = 'home' | 'characters' | 'loadout' | 'results' | 'settings' | 'marble';
+export type NavTab = 'shop' | 'skin' | 'skill' | 'settings';
+export type LoadoutMode = 'tab' | 'fromResults';
+
+export interface NavInput {
+  /** null: no menu screen is mounted (run, Pause, countdown, Game Over card, in-run Settings overlay). */
+  screen: NavScreen | null;
+  loadoutMode: LoadoutMode;
+  /** The Marble machine is shooting or revealing (PUSH until the reveal is dismissed). */
+  marbleBusy: boolean;
+  marbleUnlocked: boolean;
+  marbles: number;
+  coins: number;
+  skinAffordable: boolean;
+  debug: boolean;
+}
+
+export interface NavState {
+  visible: boolean;
+  activeTab: NavTab | null;
+  centre: 'play' | 'home';
+  shopLocked: boolean;
+  shopBadge: string | null;
+  skinDot: boolean;
+  coins: number;
+  marbles: number;
+}
+
+export const NAV_HIDDEN: NavState = {
+  visible: false, activeTab: null, centre: 'home', shopLocked: false, shopBadge: null, skinDot: false, coins: 0, marbles: 0,
+};
+
+const TAB_OF: Partial<Record<NavScreen, NavTab>> = { marble: 'shop', characters: 'skin', loadout: 'skill', settings: 'settings' };
+
+// NAV-R5 the Shop badge is the marble count: hidden at 0, "99+" above 99 (the rule Home's star button used, MEC-009-R6).
+export function marbleBadge(n: number): string | null {
+  if (n <= 0) return null;
+  return n > 99 ? '99+' : String(n);
+}
+
+// NAV-R10 NAV-R15 the dock state for one screen: the visibility matrix of the spec in one place.
+export function navState(i: NavInput): NavState {
+  const screen = i.screen;
+  if (screen === null || screen === 'results') return NAV_HIDDEN;
+  if (screen === 'loadout' && i.loadoutMode === 'fromResults') return NAV_HIDDEN;
+  if (screen === 'marble' && i.marbleBusy) return NAV_HIDDEN;
+  const shopLocked = !i.marbleUnlocked && !i.debug; // NAV-R6 (?debug=1 unlocks, as MEC-009-R6 did)
+  return {
+    visible: true,
+    activeTab: TAB_OF[screen] ?? null,
+    centre: screen === 'home' ? 'play' : 'home', // NAV-R2
+    shopLocked,
+    shopBadge: shopLocked ? null : marbleBadge(i.marbles),
+    skinDot: i.skinAffordable, // NAV-R7 same rule as the old Home dot (canAffordUnowned), evaluated by the caller
+    coins: i.coins,
+    marbles: i.marbles,
+  };
+}
