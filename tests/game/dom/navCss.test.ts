@@ -15,7 +15,7 @@ describe('NAV-R1 dock CSS contract', () => {
     expect(css).toMatch(/--nav-r: 24px/);
     expect(css).toMatch(/--nav-m: 10px/);
     expect(css).toMatch(/--nav-ico: 34px/);
-    expect(css).toMatch(/--nav-dock-h: calc\(var\(--nav-h\) \+ 2 \* var\(--nav-m\)\)/);
+    expect(css).toMatch(/--nav-dock-h: calc\(var\(--nav-h\) \+ 2 \* var\(--nav-m\) \+ var\(--os-inset-bottom\)\)/);
     expect(css).toMatch(/\.d4-nav \{[^}]*grid-template-columns: repeat\(5, 1fr\)/);
     expect(css).not.toContain('.d4-nav-play');
   });

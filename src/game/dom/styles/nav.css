@@ -7,7 +7,7 @@
   --nav-cap-w: 64px;
   --nav-cap-h: 58px;
   --os-inset-bottom: calc(env(safe-area-inset-bottom, 0px) / var(--stage-scale, 1)); /* the OS gesture / system-bar inset in design px (index.html has viewport-fit=cover) */
-  --nav-dock-h: calc(var(--nav-h) + 2 * var(--nav-m)); /* META3-R1 layout reserve for screens: bar + margins */
+  --nav-dock-h: calc(var(--nav-h) + 2 * var(--nav-m) + var(--os-inset-bottom)); /* META3-R1 layout reserve: bar + margins + the OS inset the bar's bottom offset includes */
   --nav-coin-rise: 0px; /* META3-R1 no raised centre coin any more */
   --nav-shadow-allow: 6px; /* NAV-R7 room for the lowest content shadow (CTA lip 6 px, Settings card 7 px) */
   --nav-clear-gap: 14px; /* NAV-R1 content keeps this gap above the dock on every dock screen */
