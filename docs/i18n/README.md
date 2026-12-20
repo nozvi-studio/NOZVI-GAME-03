@@ -15,7 +15,7 @@ I18N-R1, I18N-R4, I18N-R10 and I18N-R11: English (`src/game/i18n/en.ts`) is the 
 | id | AI provisional - needs native review | Perisai / Hujan Mangga / Mesin kelereng / Pengaturan / Main |
 | vi | AI provisional - needs native review | Khiên / Mưa Xoài / Máy bi / Cài đặt / Chơi |
 
-The terms shown are read from the shipped catalogues. Native review is still pending for every locale; the independent back-translation check is done (meaning fixes applied).
+The terms shown are read from the shipped catalogues. 2026-12-20: one agy review session against this glossary and store conventions, fixes applied after lead triage: [review-2026-12-20.md](review-2026-12-20.md). Native review is still pending for every locale; the independent back-translation check is done (meaning fixes applied).
 
 ## How to add a language
 

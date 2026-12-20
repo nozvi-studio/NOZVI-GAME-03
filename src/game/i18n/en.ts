@@ -51,7 +51,7 @@ export const DEATH_LINES: Record<CauseKey, readonly string[]> = {
   spike: ['Spikes: pointy and rude.', 'Ouch. Spikes up.'],
   cat: ['The cat is not impressed.', 'Cat 1, snake 0.'],
   chicken: ['Cluck. You lost.', 'The chicken stood its ground.'],
-  bomb: ['Boom. You missed the cross.', 'Did not dodge the blast.'],
+  bomb: ['Boom. You stood in the cross.', 'Did not dodge the blast.'],
   shrink: ['The edge closed in on you.', 'Squeezed by the shrinking board.'],
 };
 // P1 keyed strings: MEC-003/006/007/008 §8 plus cause.* (MEC-003-R20 quit, clear).

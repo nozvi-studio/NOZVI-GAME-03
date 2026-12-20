@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(i18n): translation review 2026-12-20 (agy session + lead triage, `docs/i18n/review-2026-12-20.md`): meaning / grammar / tone fixes in all 9 AI locales, "checkpoint" wording in es / pt / fr, full-width punctuation in zh-Hans, shorter biome names where needed; English bomb death line clarified ("Boom. You stood in the cross.")
 - feat(i18n): game renamed "Mango & Snake" (RENAME-R1..R4): Home shows the loading-screen logo image instead of the SVG wordmark, page title and brand strings in all 10 locales, default skin renamed "Snake", biome names follow the art direction (Aqua Marsh, Berry Jelly, Mint Frost, Sunny Pop, Indigo Plaza, Cosmic Fruit) in all locales; GDD and the background style guide updated
 - docs(decisions): blueprint S4 moved to v0.7; biome names follow the art direction (owner 2026-12-20)
 - docs: owner rulings 2026-12-20 (ginger_v2 replaces ginger as SKA-W1-R16, rig speed unchanged, translation check by agy, work order); chore: old worktrees, merged branches and `feat/lab-rigs-tiles` removed
