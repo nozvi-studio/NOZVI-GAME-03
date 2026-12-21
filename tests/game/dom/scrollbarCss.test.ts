@@ -13,10 +13,28 @@ describe('META3-R30 owner rule: scrollbars hidden everywhere, lists still scroll
     expect(read('nav.css')).toMatch(/\.d4-chars \.d4-chars-scroll \{[^}]*overflow-x: auto/);
   });
 
-  it('META3-R30 the roster tray is two rows filled column by column, with a fixed middle band', () => {
+  it('META3-R32 the roster tray is two tight rows filled column by column; arrows ride the frame edges, no band', () => {
     const n = read('nav.css');
-    expect(n).toMatch(/\[data-layout="strip"\] \{[^}]*grid-auto-flow: column;[^}]*grid-template-rows: var\(--tile-h\) var\(--tile-h\)[^}]*row-gap: var\(--band-h\)/);
-    expect(n).toMatch(/\.d4-chars-tray-nav \{ position: absolute;[^}]*top: calc\(var\(--tray-pt\) \+ var\(--strip-pad-y\) \+ var\(--tile-h\)\)/);
+    expect(n).toMatch(/\[data-layout="strip"\] \{[^}]*grid-auto-flow: column;[^}]*grid-template-rows: var\(--tile-h\) var\(--tile-h\)[^}]*row-gap: var\(--row-gap\)/);
+    expect(n).not.toMatch(/d4-chars-tray-nav|--band-h/);
+    expect(n).toMatch(/\.d4-chars-arrow \{\s*position: absolute;/);
+    expect(n).toMatch(/\.d4-chars-tray > \.d4-chars-arrow\.is-prev \{ left: calc\(var\(--chars-arrow\) \/ -2\)/);
+    expect(n).toMatch(/\.d4-chars-tray > \.d4-chars-arrow\.is-next \{ right: calc\(var\(--chars-arrow\) \/ -2\)/);
+  });
+  it('META3-R33 tier tokens + border rules; the old purple is-rare rule is gone', () => {
+    const n = read('nav.css'); const m = read('mystic.css');
+    expect(n).toMatch(/--tier-common: #[0-9A-Fa-f]{6}; --tier-rare: #[0-9A-Fa-f]{6}; --tier-epic: #[0-9A-Fa-f]{6}/);
+    for (const k of ['common', 'rare', 'epic']) expect(m).toContain(`.d4-tile.is-tier-${k} { border-color: var(--tier-${k}); }`);
+    expect(m).not.toMatch(/\.d4-tile\.is-rare/);
+  });
+  it('META3-R34 no selected border or ring (gold is Epic now); the selected tile gets a ::before arrow marker', () => {
+    const n = read('nav.css'); const m = read('mystic.css');
+    expect(n).not.toContain('0 0 0 3px #FFC21A');
+    expect(m).not.toMatch(/\.d4-tile\.is-selected \{[^}]*(border-color|box-shadow)/);
+    expect(n).toMatch(/\.d4-tile\.is-selected::before \{[^}]*border-top: var\(--marker-h\) solid/);
+  });
+  it('META3-R35 the counter is absolutely placed in the tray top-right corner', () => {
+    expect(read('nav.css')).toMatch(/\.d4-chars-tray > \.d4-chars-count \{ position: absolute; top: \d+px; right: \d+px;/);
   });
   it('META3-R30 round 5: explicit column width, no inherited 3-column template, constrained thumbnail', () => {
     const n = read('nav.css');

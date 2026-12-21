@@ -171,8 +171,8 @@ describe('META3 Skins tab', () => {
       expect(tile.textContent).toBe(tile.dataset.qa === 'chars-token-soon' ? t('characters.soon') : ''); // META3-R31
     }
     expect(q(root, 'chars-token-capy').classList.contains('is-locked')).toBe(true);
-    expect(q(root, 'chars-token-capy').classList.contains('is-rare')).toBe(true);
-    expect(q(root, 'chars-token-ginger').classList.contains('is-rare')).toBe(false);
+    expect(q(root, 'chars-token-capy').classList.contains('is-tier-rare')).toBe(true); // META3-R33 (locked tile keeps its tier)
+    expect(q(root, 'chars-token-ginger').classList.contains('is-tier-rare')).toBe(false);
     expect(q(root, 'chars-token-snake').classList.contains('is-equipped')).toBe(true);
     expect(q(root, 'chars-token-snake').querySelector('.d4-tile-badge svg')).not.toBeNull();
     expect(q(root, 'chars-token-soon').classList.contains('is-soon')).toBe(true);
@@ -243,17 +243,28 @@ describe('META3 Skins tab', () => {
     cleanup(); root.remove();
   });
 
-  it('META3-R29 the counter sits between the arrows in the tray nav row under the strip, outside the scrolling grid', () => {
+  it('META3-R32 / R35 the counter and both arrows are direct children of the tray frame (no band), outside the scrolling grid', () => {
     const { root, cleanup } = mountChars();
     const tray = q(root, 'chars-tray');
     const scroll = q(root, 'chars-scroll');
     expect(scroll.parentElement).toBe(tray);
     expect(scroll.contains(q(root, 'chars-count'))).toBe(false);
-    expect(tray.querySelector('.d4-chars-tray-head')).toBeNull();
-    const nav = tray.querySelector('.d4-chars-tray-nav')!;
-    expect([...nav.children]).toEqual([q(root, 'chars-prev'), q(root, 'chars-count'), q(root, 'chars-next')]);
-    expect(scroll.nextElementSibling).toBe(nav);
+    expect(tray.querySelector('.d4-chars-tray-nav')).toBeNull();
+    for (const qa of ['chars-count', 'chars-prev', 'chars-next']) expect(q(root, qa).parentElement).toBe(tray);
     expect(scroll.querySelector('.d4-chars-grid')).not.toBeNull();
+    cleanup(); root.remove();
+  });
+
+  it('META3-R33 every tile carries a tier class from its rarity (default + common green, rare, epic), locked tiles too', () => {
+    const { root, session, cleanup } = mountChars();
+    const rar = new Map(session.skinsModel().skins.map(s => [s.id, s.rarity]));
+    for (const tile of root.querySelectorAll<HTMLElement>('.d4-tile:not(.is-soon)')) {
+      const id = tile.dataset.qa!.replace('chars-token-', '');
+      const r = rar.get(id as never);
+      const want = r === 'rare' || r === 'epic' ? r : 'common';
+      expect(tile.classList.contains(`is-tier-${want}`)).toBe(true);
+      expect(tile.classList.contains('is-rare')).toBe(false);
+    }
     cleanup(); root.remove();
   });
 
@@ -385,6 +396,18 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     expect(q(root, 'chars-prev').getAttribute('aria-label')).toBe(t('characters.prev'));
     expect(t('characters.prev')).toBe('Previous character');
     expect(t('characters.next')).toBe('Next character');
+    cleanup(); root.remove();
+  });
+
+  it('META3-R34 exactly one tile is selected (aria-pressed) and the marker class moves with a selection', () => {
+    const { root, cleanup } = mountChars();
+    const sel = () => [...root.querySelectorAll<HTMLElement>('.d4-tile.is-selected')];
+    expect(sel().length).toBe(1);
+    expect(sel()[0].getAttribute('aria-pressed')).toBe('true');
+    click(q(root, 'chars-next'));
+    expect(sel().length).toBe(1);
+    expect(sel()[0].dataset.qa).toBe(owned(root)[1].dataset.qa);
+    expect(root.querySelectorAll('.d4-tile[aria-pressed="true"]').length).toBe(1);
     cleanup(); root.remove();
   });
 

@@ -103,13 +103,11 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
 
   // META3-R9 the tray: a scrolling 4-column grid of avatar-only tiles
   const tray = el('section', 'd4-chars-tray', { 'data-qa': 'chars-tray' });
-  const trayNav = el('div', 'd4-chars-tray-nav'); // META3-R29 fixed middle band between the two rows: prev arrow left, counter centre, next arrow right
-  const countEl = el('span', 'd4-chars-count', { 'data-qa': 'chars-count' });
-  trayNav.append(prevBtn, countEl, nextBtn);
+  const countEl = el('span', 'd4-chars-count', { 'data-qa': 'chars-count' }); // META3-R35 small, absolutely placed in the tray's top-right corner
   const grid = el('div', 'd4-chars-grid', { 'data-layout': 'strip' }); // META3-R30 two rows scrolling sideways together, filled column by column
   const scroller = el('div', 'd4-chars-scroll', { 'data-qa': 'chars-scroll' }); // META3-R9 only the grid scrolls; the counter header stays put
   scroller.appendChild(grid);
-  tray.append(scroller, trayNav);
+  tray.append(scroller, countEl, prevBtn, nextBtn); // META3-R32 the arrows sit on the frame's left / right edges, centred between the rows
   const order: SkinId[] = [];
   const rarityOf = new Map(session.skinsModel().skins.map(s => [s.id, s.rarity]));
   const tileBtns = new Map<SkinId, HTMLButtonElement>();
@@ -123,7 +121,8 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
       'data-qa': `chars-token-${id}`,
       'aria-label': t(`skin.${id}.name`),
     });
-    if (rarityOf.get(id) === 'rare') btn.classList.add('is-rare'); // META3-R10
+    const r = rarityOf.get(id);
+    btn.classList.add(`is-tier-${r === 'rare' || r === 'epic' ? r : 'common'}`); // META3-R33 tier border: default + common green, rare purple, epic gold
     const badge = el('span', 'd4-tile-badge');
     const thumb = el('span', 'd4-tile-thumb');
     thumb.appendChild(el('img', 'd4-tile-img', { src: skinPortraitUrl(id), alt: '', decoding: 'async', draggable: 'false' }));

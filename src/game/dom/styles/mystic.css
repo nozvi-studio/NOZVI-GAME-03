@@ -682,13 +682,11 @@ body.d4-mystic-band {
   box-shadow: 0 1px 0 var(--cta-primary-shadow);
 }
 
-.d4-chars.d4-mystic .d4-tile.is-rare { border-color: #A855F7; }
-
-.d4-chars.d4-mystic .d4-tile.is-selected {
-  border-color: #FFC21A;
-  background: rgba(255, 194, 26, 0.14);
-  box-shadow: 0 0 0 3px #FFC21A, 0 0 14px rgba(255, 194, 26, 0.45);
-}
+/* META3-R33 tier borders (tokens in nav.css); locked silhouettes keep them. META3-R34 selection = the arrow marker in nav.css, no border change. */
+.d4-chars.d4-mystic .d4-tile.is-tier-common { border-color: var(--tier-common); }
+.d4-chars.d4-mystic .d4-tile.is-tier-rare { border-color: var(--tier-rare); }
+.d4-chars.d4-mystic .d4-tile.is-tier-epic { border-color: var(--tier-epic); }
+.d4-chars.d4-mystic .d4-tile.is-selected { background: rgba(255, 255, 255, 0.14); }
 
 /* META3-R10 locked tiles: a dark but lighter slate-teal silhouette with a soft rim, plus a small muted lock glyph (top-right). */
 .d4-chars.d4-mystic .d4-tile.is-locked { background: rgba(255, 255, 255, 0.05); }

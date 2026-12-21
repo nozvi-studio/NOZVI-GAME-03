@@ -202,17 +202,20 @@
 }
 
 /* META3-R28..R31 Characters carousel trial: arrows under a one-row snap strip, trait slot reserved. Loaded last (after mystic.css). */
-.d4-chars { --chars-arrow: 36px; }
+.d4-chars { --chars-arrow: 36px; --chars-count-size: 11px; --tier-common: #3DDC84; --tier-rare: #A855F7; --tier-epic: #FFC21A; --marker-w: 10px; --marker-h: 8px; }
 .d4-chars .d4-chars-stage { touch-action: pan-y; } /* META3-R28 horizontal drags reach the swipe handler */
 .d4-chars-arrow {
-  position: relative; flex: 0 0 auto; width: var(--chars-arrow); height: var(--chars-arrow); padding: 0;
+  position: absolute; flex: 0 0 auto; width: var(--chars-arrow); height: var(--chars-arrow); padding: 0;
   display: grid; place-items: center; border-radius: 50%; box-sizing: border-box; cursor: pointer; color: #DFFBF6;
   background: linear-gradient(180deg, #14606A 0%, #083238 100%); border: 1.5px solid rgba(190, 245, 238, 0.55); box-shadow: 0 2px 0 #052227; /* hard lip, no blur */
   -webkit-tap-highlight-color: transparent;
 }
-/* META3-R29 the fixed band sits in the empty gap row between the two tile rows; it does not scroll with the tiles */
-.d4-chars-tray-nav { position: absolute; left: 10px; right: 10px; top: calc(var(--tray-pt) + var(--strip-pad-y) + var(--tile-h)); height: var(--band-h); display: flex; align-items: center; justify-content: space-between; padding: 0 4px; box-sizing: border-box; pointer-events: none; }
-.d4-chars-tray-nav > * { pointer-events: auto; }
+/* META3-R32 the arrows sit on the tray frame's left / right edges, half over the border, centred between the two rows */
+.d4-chars-tray > .d4-chars-arrow { z-index: 2; top: calc(var(--tray-pt) + var(--strip-pad-y) + var(--tile-h) + var(--row-gap) / 2 - var(--chars-arrow) / 2); }
+.d4-chars-tray > .d4-chars-arrow.is-prev { left: calc(var(--chars-arrow) / -2); }
+.d4-chars-tray > .d4-chars-arrow.is-next { right: calc(var(--chars-arrow) / -2); }
+/* META3-R35 the counter sits small in the tray's top-right corner and takes no row */
+.d4-chars-tray > .d4-chars-count { position: absolute; top: 3px; right: 16px; font-size: var(--chars-count-size); line-height: 1; pointer-events: none; }
 .d4-chars-arrow.is-next svg { transform: scaleX(-1); }
 .d4-chars-arrow::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; } /* 44 px hit area */
 .d4-chars-arrow:active { transform: translateY(1px); box-shadow: 0 1px 0 #052227; }
@@ -227,17 +230,22 @@
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), inset 0 -4px 0 rgba(0, 0, 0, 0.28);
 }
 /* META3-R30 the collection: a two-row tray scrolling sideways, snap per column; arrows + counter in the middle band */
-.d4-chars .d4-chars-tray { --tray-pt: 8px; --strip-pad-y: 6px; --tile-h: 64px; --tile-img: 48px; --band-h: 36px; position: relative; flex: 0 0 auto; min-height: 0; margin-top: 0; padding: var(--tray-pt) 10px 4px; }
+.d4-chars .d4-chars-tray { --tray-pt: 14px; --strip-pad-y: 12px; --tile-h: 64px; --tile-img: 48px; --row-gap: 12px; position: relative; overflow: visible; /* the arrows hang over the frame border */ flex: 0 0 auto; min-height: 0; margin-top: 0; padding: var(--tray-pt) 14px 4px; }
 .d4-chars .d4-chars-scroll {
   --strip-gap: 8px; --strip-peek: 22px; container-type: inline-size; flex: 0 0 auto; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory; scroll-padding-inline: var(--tray-pad-x); padding: var(--strip-pad-y) var(--tray-pad-x); -webkit-mask-image: none; mask-image: none; /* the ring (3 px) never clips vertically */
 }
-.d4-chars .d4-chars-grid[data-layout="strip"] { display: grid; grid-auto-flow: column; grid-template-columns: none; /* root cause of the 316 px columns: the old 3-column grid rule (screens.css .d4-chars-grid) still gave three 1fr columns */ grid-template-rows: var(--tile-h) var(--tile-h); grid-auto-columns: calc((100cqw - 3 * var(--strip-gap) - var(--strip-peek)) / 4); column-gap: var(--strip-gap); row-gap: var(--band-h); width: max-content; padding: 0; }
+.d4-chars .d4-chars-grid[data-layout="strip"] { display: grid; grid-auto-flow: column; grid-template-columns: none; /* root cause of the 316 px columns: the old 3-column grid rule (screens.css .d4-chars-grid) still gave three 1fr columns */ grid-template-rows: var(--tile-h) var(--tile-h); grid-auto-columns: calc((100cqw - 3 * var(--strip-gap) - var(--strip-peek)) / 4); column-gap: var(--strip-gap); row-gap: var(--row-gap); width: max-content; padding: 0; }
 .d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile {
   width: auto; height: var(--tile-h); min-height: 0; aspect-ratio: auto; scroll-snap-align: center;
 }
 .d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile .d4-tile-thumb, .d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile .d4-tile-img { width: var(--tile-img); height: var(--tile-img); max-width: 100%; max-height: 100%; object-fit: contain; }
-.d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile.is-selected { box-shadow: 0 0 0 3px #FFC21A; } /* no blur: nothing to clip */
+/* META3-R34 selection marker: a small downward arrow just above the selected tile (padding / row gap), outline via drop-shadow */
+.d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile.is-selected::before {
+  content: ''; position: absolute; left: 50%; top: calc(-1 * var(--marker-h) - 3px); transform: translateX(-50%); width: 0; height: 0; pointer-events: none;
+  border-left: calc(var(--marker-w) / 2) solid transparent; border-right: calc(var(--marker-w) / 2) solid transparent; border-top: var(--marker-h) solid #F4FFFD;
+  filter: drop-shadow(0 1px 0 #052227) drop-shadow(0 0 1px #052227);
+}
 /* META3-R31 the "Soon" card: solid, recessed dark teal */
 .d4-chars.d4-mystic .d4-tile.is-soon, .d4-chars.d4-mystic .d4-tile.is-soon:disabled {
   display: grid; place-items: center; border: 2px solid #083238; background: linear-gradient(180deg, #0A3B42 0%, #082E34 100%);
