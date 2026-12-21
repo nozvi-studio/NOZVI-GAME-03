@@ -72,7 +72,7 @@ describe('D4-P4-R3 Loadout DOM screen', () => {
     const desc = q(root, 'loadout-desc-tailSnip')!;
     expect(desc.hasAttribute('hidden')).toBe(true);
     cardMain(root, 'tailSnip').click();
-    expect(q(root, 'loadout-card-tailSnip')!.getAttribute('aria-expanded')).toBe('true');
+    expect(cardMain(root, 'tailSnip').getAttribute('aria-expanded')).toBe('true');
     const open = q(root, 'loadout-desc-tailSnip')!;
     expect(open.hasAttribute('hidden')).toBe(false);
     const view = loadoutView(initEdit(session.loadoutModel()), loadBalance(), { level: 5, carried: 0 });
@@ -87,7 +87,7 @@ describe('D4-P4-R3 Loadout DOM screen', () => {
 
   it('META3-R23 one card expanded at a time', () => {
     const { root, cleanup } = mountLoadout();
-    const open = (id: string) => q(root, `loadout-card-${id}`)!.getAttribute('aria-expanded');
+    const open = (id: string) => cardMain(root, id).getAttribute('aria-expanded');
     cardMain(root, 'slowmo').click();
     cardMain(root, 'tailSnip').click();
     expect(open('slowmo')).toBe('false');
@@ -99,14 +99,28 @@ describe('D4-P4-R3 Loadout DOM screen', () => {
 
   it('META3-R23 EQUIP follows tapCard, saves in tab mode, and does not toggle expansion', () => {
     const { root, confirmSpy, cleanup } = mountLoadout();
-    expect(q(root, 'loadout-card-tailSnip')!.getAttribute('aria-expanded')).toBe('false');
+    expect(cardMain(root, 'tailSnip').getAttribute('aria-expanded')).toBe('false');
     click(root, 'loadout-slot-1'); // active slot 1 (empty)
     click(root, 'loadout-equip-tailSnip');
     expect(confirmSpy.mock.calls).toEqual([[['slowmo', 'tailSnip']]]);
     expect(q(root, 'loadout-inuse-tailSnip')).not.toBeNull();
     expect(q(root, 'loadout-equip-tailSnip')).toBeNull();
-    expect(q(root, 'loadout-card-tailSnip')!.getAttribute('aria-expanded')).toBe('false');
+    expect(cardMain(root, 'tailSnip').getAttribute('aria-expanded')).toBe('false');
     expect(root.querySelector('[data-qa="loadout-slot-1"] img')).not.toBeNull();
+    cleanup();
+  });
+
+  it('META3-R23 keyboard focus survives a re-render: EQUIP becomes IN USE and focus lands on the card main button; a toggled main stays focused', () => {
+    const { root, cleanup } = mountLoadout();
+    click(root, 'loadout-slot-1');
+    const equip = q(root, 'loadout-equip-tailSnip')!;
+    equip.focus();
+    expect(document.activeElement).toBe(equip);
+    equip.click();
+    expect(document.activeElement).toBe(cardMain(root, 'tailSnip'));
+    cardMain(root, 'slowmo').focus();
+    cardMain(root, 'slowmo').click();
+    expect(document.activeElement).toBe(cardMain(root, 'slowmo'));
     cleanup();
   });
 
@@ -126,7 +140,7 @@ describe('D4-P4-R3 Loadout DOM screen', () => {
     expect(q(root, 'loadout-equip-mangoRain')).toBeNull();
     expect(q(root, 'loadout-inuse-mangoRain')).toBeNull();
     cardMain(root, 'mangoRain').click();
-    expect(q(root, 'loadout-card-mangoRain')!.getAttribute('aria-expanded')).toBe('true');
+    expect(cardMain(root, 'mangoRain').getAttribute('aria-expanded')).toBe('true');
     expect(q(root, 'loadout-desc-mangoRain')!.textContent).toBe(t('loadout.unlocksAt', { level }));
     cleanup();
   });

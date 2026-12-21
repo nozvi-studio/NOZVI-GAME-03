@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { createLangPicker } from '../../../src/game/dom/screens/langPicker';
 import { describe, expect, it, vi } from 'vitest';
 import { memoryStore } from '../../../src/meta';
 import { createSession } from '../../../src/session';
@@ -225,6 +226,37 @@ describe('NAV-R12 Esc rules', () => {
     root.querySelector('[data-ui-active]')!.appendChild(dlg);
     inner.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(closed).toHaveBeenCalledTimes(1);
+  });
+
+  it('META3-R22 NAV-R12 Escape on an open language list closes only the list: Settings tab stays, then Escape leaves', () => {
+    const { bridge, root, startScene } = setup();
+    bridge.open('settings');
+    const picker = createLangPicker({ id: 'lp', qa: 'lp', label: 'Language', options: [{ id: 'en', endonym: 'English' }, { id: 'vi', endonym: 'Tiếng Việt' }], value: 'en', onChange: vi.fn() });
+    root.querySelector('[data-qa="ui-settings"]')!.appendChild(picker.el);
+    picker.button.click();
+    expect(picker.button.getAttribute('aria-expanded')).toBe('true');
+    picker.button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(picker.button.getAttribute('aria-expanded')).toBe('false');
+    expect(startScene).not.toHaveBeenCalled();
+    expect(root.querySelector('[data-qa="ui-settings"]')).not.toBeNull();
+    picker.button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(startScene).toHaveBeenCalledWith('Home');
+    picker.dispose();
+  });
+
+  it('META3-R22 NAV-R12 Escape on an open language list in the Settings overlay closes only the list', () => {
+    const { bridge, root } = setup();
+    const closed = vi.fn();
+    bridge.openSettingsOverlay(closed);
+    const picker = createLangPicker({ id: 'lp2', qa: 'lp2', label: 'Language', options: [{ id: 'en', endonym: 'English' }, { id: 'vi', endonym: 'Tiếng Việt' }], value: 'en', onChange: vi.fn() });
+    root.querySelector('[data-ui-active]')!.appendChild(picker.el);
+    picker.button.click();
+    picker.button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(picker.button.getAttribute('aria-expanded')).toBe('false');
+    expect(closed).not.toHaveBeenCalled();
+    picker.button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(closed).toHaveBeenCalledTimes(1);
+    picker.dispose();
   });
 
   it('NAV-R12 goLoadout(level, true) passes fromResults only when set', () => {

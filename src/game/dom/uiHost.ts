@@ -110,6 +110,8 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
     if (!active || e.key !== 'Escape') return;
     // NAV-R12 a screen-level dialog (Marble odds sheet, reveal) handles its own Escape: the screen's Escape rule stays out of its way.
     if (active.spec.kind === 'screen' && (e.target as Element | null)?.closest?.('[aria-modal="true"]')) return;
+    // META3-R22 an open language list owns Escape (it closes itself); the screen must not also close.
+    if ((e.target as Element | null)?.closest?.('.d4-lang')?.querySelector('[aria-haspopup="listbox"][aria-expanded="true"]')) return;
     if (active.spec.onEscape) {
       e.preventDefault();
       active.spec.onEscape();

@@ -34,8 +34,6 @@
   --nav-pill-font: 13px;
   --nav-pill-bottom: calc(var(--nav-pill-top) + var(--nav-pill-h)); /* bottom edge of the pill row */
   --nav-home-lift: 20px; /* Home hero rises by this much to balance the space above the capsule */
-  --coin-face: radial-gradient(circle at 38% 34%, #FFF380, #FFD43B 52%, #F08C00); /* the top bar coin, shared with the Skins BUY button */
-  --coin-rim: #9A4800;
   --nav-ink: #0A3E44;
   --nav-badge: #14B8E8;
   --nav-dot: #FF4D5E;
@@ -186,7 +184,7 @@
 #ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-footer .d4-cta { width: 100%; max-width: var(--nav-cta-w); margin-inline: auto; font-size: 18px; box-sizing: border-box; height: var(--nav-cta-h); }
 #ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-footer .d4-chars-buy-coin { width: 18px; height: 18px; }
 .d4-chars-id-row .d4-chip[hidden] { display: none; } /* META3-R26 */
-/* NAV-R8 the Skill tab scrolls inside .d4-loadout-scroll: it starts below the pill row (a scrolled title never passes under the pills, the screen's backdrop stays whole) and fades out just above the dock edge, so no half-clipped line of the note shows between the cards and the dock. Cards keep their approved size; the bottom padding is the dock reserve + clearance. */
+/* NAV-R8 the Skill tab scrolls inside .d4-loadout-scroll: it starts below the pill row (a scrolled title never passes under the pills, the screen's backdrop stays whole) and fades out just above the dock edge, so no half-clipped card row shows between the cards and the dock. Cards keep their approved size; the bottom padding is the dock reserve + clearance. */
 #ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll {
   position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--nav-pill-bottom) + 2px);
   display: flex; flex-direction: column; gap: 14px; box-sizing: border-box;
@@ -198,7 +196,7 @@
 #ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll::-webkit-scrollbar { display: none; }
 #ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll > * { flex-shrink: 0; }
 #ui-root.d4-nav-screen .d4-loadout.is-tab .d4-loadout-header { margin-top: calc(var(--nav-title-gap) - 2px); }
-/* META3-R8 short screens (360x640): tighter card gaps so the note fits fully above the dock at rest instead of peeking into the fade as a sliced line. */
+/* META3-R8 short screens (360x640): tighter card gaps so the cards fit fully above the dock at rest instead of peeking into the fade as a sliced line. */
 @media (max-height: 700px) {
   #ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll { gap: 8px; }
 }

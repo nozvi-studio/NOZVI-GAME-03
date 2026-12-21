@@ -82,7 +82,19 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
 
+  // META3-R23 keyboard focus survives a re-render: remember the focused card control, refocus it (EQUIP that became IN USE falls back to the card's main button).
   const render = (): void => {
+    const focused = grid.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
+    const focusCard = focused?.closest<HTMLElement>('[data-qa^="loadout-card-"]')?.getAttribute('data-qa') ?? null;
+    const focusEquip = !!focused?.classList.contains('d4-skill-equip');
+    draw();
+    if (focusCard) {
+      const card = grid.querySelector<HTMLElement>(`[data-qa="${focusCard}"]`);
+      const target = (focusEquip ? card?.querySelector<HTMLElement>('.d4-skill-equip') : null) ?? card?.querySelector<HTMLElement>('.d4-skill-row-main');
+      target?.focus();
+    }
+  };
+  const draw = (): void => {
     const view = loadoutView(edit, balance, { level: startLevel, carried: session.homeModel().carriedEnergy });
     titleSr.textContent = t(view.titleKey);
 
@@ -129,7 +141,7 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
     for (const c of view.cards) {
       const isOpen = expanded === c.id;
       const cls = `d4-skill-row${c.locked ? ' is-locked' : c.slot !== null ? ' is-selected' : ''}${isOpen ? ' is-open' : ''}`;
-      const row = el('div', cls, { role: 'group', 'data-qa': `loadout-card-${c.id}`, 'aria-expanded': isOpen ? 'true' : 'false' });
+      const row = el('div', cls, { role: 'group', 'data-qa': `loadout-card-${c.id}` });
       const descId = `loadout-desc-${c.id}`;
 
       const main = el('button', 'd4-skill-row-main', { type: 'button', 'aria-expanded': isOpen ? 'true' : 'false', 'aria-controls': descId });

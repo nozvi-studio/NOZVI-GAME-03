@@ -207,15 +207,6 @@
   pointer-events: none;
 }
 
-.d4-chars-footer {
-  padding: var(--sp-3) var(--sp-4) var(--sp-4);
-  flex: 0 0 auto;
-}
-
-.d4-chars-footer .d4-cta {
-  min-height: 52px;
-}
-
 .d4-cta.is-green {
   background: var(--d4-green-face);
   color: var(--d4-card);
@@ -558,42 +549,6 @@
   overflow-y: auto;
 }
 
-.d4-skill {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  width: 100%;
-  min-height: 68px;
-  padding: var(--sp-3);
-  border-radius: var(--radius-md);
-  border: 2px solid var(--d4-border);
-  background: var(--d4-card);
-  box-shadow: 0 3px 0 var(--d4-border);
-  color: var(--d4-ink);
-  font-family: var(--font-ui);
-  text-align: left;
-  cursor: pointer;
-}
-
-.d4-skill.is-selected {
-  border-color: var(--d4-sky-face);
-  background: var(--d4-sky-tint);
-  box-shadow: 0 3px 0 var(--d4-sky-lip);
-}
-
-.d4-skill.is-locked {
-  background: var(--d4-surface);
-  color: var(--d4-ink-muted);
-  box-shadow: none;
-}
-
-.d4-skill-copy {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 .d4-skill-name {
   font-size: 15px;
   font-weight: 900;
@@ -604,13 +559,6 @@
   font-weight: 700;
   color: var(--d4-ink-muted);
   text-wrap: balance;
-}
-
-.d4-skill-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--sp-1);
 }
 
 /* I18N-R8 Preserve inherited Lilita weight outside fallback locales. */
