@@ -623,9 +623,10 @@
 .d4-chars .d4-chars-stage { container-type: size; } /* META3-R12 the hero is sized from the stage height: extra height grows the hero, never a gap */
 .d4-chars .d4-chars-stage { flex: 100 1 auto; }
 /* pedestal: one bevelled stone disc directly under the hero's base (stays visible for a locked silhouette), tinted by the skin halo; it replaces the hero's own contact shadow. */
+.d4-chars { --ped-feet-gap: 8%; } /* META3-R27 1 - balance.ui.snakeRig.metaFeetFrac (0.92): the rig feet line, as a share of the slot height */
 .d4-chars .d4-chars-hero-wrap::after {
-  --ped-h: 26px;
-  content: ''; position: absolute; left: 50%; bottom: calc(var(--ped-h) / -2 + 2px); width: 84%; height: var(--ped-h); transform: translateX(-50%);
+  --ped-h: 26px; /* META3-R27 the pedestal is DOM, painted over the canvas rig: its top edge must not rise above the feet line */
+  content: ''; position: absolute; left: 50%; bottom: calc(var(--ped-feet-gap) - var(--ped-h)); width: 84%; height: var(--ped-h); transform: translateX(-50%);
   border-radius: 50%; box-sizing: border-box; border: 1.5px solid rgba(255, 255, 255, 0.28);
   background: radial-gradient(ellipse at 50% 30%, rgba(236, 255, 248, 0.75) 0%, var(--halo, var(--d4-sky-tint)) 58%, rgba(8, 60, 66, 0.55) 100%);
   box-shadow: 0 5px 0 rgba(8, 50, 56, 0.85), 0 11px 12px rgba(5, 34, 38, 0.5), inset 0 -3px 5px rgba(8, 50, 56, 0.35);

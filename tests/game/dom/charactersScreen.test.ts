@@ -195,6 +195,17 @@ describe('META3 Skins tab', () => {
     cleanup(); root.remove();
   });
 
+  it('META3-R26 default skin has no rarity chip; a common skin shows it', () => {
+    const { root, cleanup } = mountChars();
+    const chip = q(root, 'chars-rarity');
+    const def = [...root.querySelectorAll<HTMLElement>('.d4-tile')].find(tl => { click(tl); return chip.hidden; });
+    expect(def).toBeTruthy();
+    const common = [...root.querySelectorAll<HTMLElement>('.d4-tile')].find(tl => { click(tl); return chip.textContent === t('rarity.common'); });
+    expect(common).toBeTruthy();
+    expect(chip.hidden).toBe(false);
+    cleanup(); root.remove();
+  });
+
   it('META3-R8 the equipped skin shows a recessed badge that does nothing', () => {
     const { root, session, synth, cleanup } = mountChars();
     const equip = vi.spyOn(session, 'equipSkin');

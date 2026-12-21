@@ -201,6 +201,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     traitEl.hidden = !traitEl.textContent;
     rarityEl.className = rarityChipClass(v.rarity);
     rarityEl.textContent = t(`rarity.${v.rarity}`);
+    rarityEl.hidden = v.rarity === 'default'; // META3-R26 no "Default" chip
 
     for (const tok of v.tokens) {
       if (!isSkinId(tok.id)) continue;
