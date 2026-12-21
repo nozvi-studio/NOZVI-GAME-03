@@ -202,6 +202,7 @@ export const pt: Record<string, string> = {
   "characters.next": "Personagem seguinte",
   "characters.shelf": "TOQUE PARA VER · {n}/{total} SEUS",
   "characters.debugCoins": "+{n}",
+  "characters.debugUnlock": "Desbloquear tudo",
   "home.characters": "Personagens",
   "home.marble": "Máquina de bolinhas",
   "marble.title": "Máquina de bolinhas",

@@ -48,6 +48,15 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
       render();
     });
     coinsWrap.appendChild(dbg);
+    // MEC-011-R10 debug only: own every skin so the owner can check each one on the device.
+    const unlock = el('button', 'd4-btn d4-btn--gold d4-debug-pill', { type: 'button', 'data-qa': 'chars-debug-unlock' });
+    unlock.textContent = t('characters.debugUnlock');
+    unlock.addEventListener('click', () => {
+      session.debugUnlockAllSkins();
+      synth.play('uiTap');
+      render();
+    });
+    coinsWrap.appendChild(unlock);
   }
   top.append(spacer, title, coinsWrap);
 

@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(debug): Characters "Unlock all" debug pill (`?debug=1` only) owns every skin for device checks (MEC-011-R10).
 - feat(skins): wave 1 - 10 new skins from the lab (Common: duck, frog, panda, fox, pig; Rare: hamster, mangocat, axolotl, otter, envcat) with rig-render still heads (3 shared textures per skin), coloured Rare FX shapes (crumb, bubble, drop, coin), `patches` marking, fidget minimum per tier + `fidget_3`; capy gets its new rig with `fidget_1`; ginger uses the remade `ginger_v2` rig; shop now 15 skins (SKA-W1-R8..R16).
 - tune(logo): bigger logo on Loading (`ui.loading.logoWidth` 0.86 -> 0.98) and on Home (slot `min(360px, 96%)`), smaller loading mango (`ui.loading.mangoSize` 0.246 -> 0.17) (owner 2026-12-21).
 - feat(logo): owner-approved animated logo on Home (Rigby2D rig drawn by MetaBgScene in a 2:1 slot: intro once, loop, tap; static fallback; Reduce Motion shows the static image) and the new logo on Loading as a 720 px WebP derived from the byte-exact source; old loading logo and its exporter removed (LOGO-R1..R10).

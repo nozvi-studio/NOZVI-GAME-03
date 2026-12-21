@@ -89,6 +89,17 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     expect(clock.pending()).toBe(0);
   });
 
+  it('MEC-011-R10 debug unlock-all (debug only) owns every skin and refreshes the tiles', () => {
+    const plain = mountChars(false);
+    expect(plain.root.querySelector('[data-qa="chars-debug-unlock"]')).toBeNull();
+    plain.cleanup();
+    const { root, session, cleanup } = mountChars(true);
+    root.querySelector<HTMLButtonElement>('[data-qa="chars-debug-unlock"]')!.click();
+    expect(session.skinsModel().skins.every(s => s.owned)).toBe(true);
+    expect(root.querySelectorAll('.d4-tile.is-locked').length).toBe(0);
+    cleanup();
+  });
+
   it('D4-P3-R1 buy deducts coins, equips, plays unlock, celebrates and bursts confetti', () => {
     const burst = vi.fn(() => () => {});
     setCelebrationFx({ burst });

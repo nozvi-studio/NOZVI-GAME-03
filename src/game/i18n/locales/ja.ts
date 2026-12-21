@@ -202,6 +202,7 @@ export const ja: Record<string, string> = {
   "characters.next": "次のキャラクター",
   "characters.shelf": "タップで確認 · {n}/{total} 所持",
   "characters.debugCoins": "+{n}",
+  "characters.debugUnlock": "すべて解放",
   "home.characters": "キャラ",
   "home.marble": "ビー玉マシン",
   "marble.title": "ビー玉マシン",

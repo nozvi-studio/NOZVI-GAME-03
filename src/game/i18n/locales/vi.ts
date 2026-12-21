@@ -202,6 +202,7 @@ export const vi: Record<string, string> = {
   "characters.next": "Nhân vật sau",
   "characters.shelf": "CHẠM ĐỂ XEM THỬ · ĐÃ CÓ {n}/{total}",
   "characters.debugCoins": "+{n}",
+  "characters.debugUnlock": "Mở hết",
   "home.characters": "Nhân vật",
   "home.marble": "Máy bi",
   "marble.title": "Máy bi",

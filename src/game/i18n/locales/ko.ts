@@ -202,6 +202,7 @@ export const ko: Record<string, string> = {
   "characters.next": "다음 캐릭터",
   "characters.shelf": "탭해서 미리보기 · {n}/{total} 보유",
   "characters.debugCoins": "+{n}",
+  "characters.debugUnlock": "모두 해제",
   "home.characters": "캐릭터",
   "home.marble": "구슬 머신",
   "marble.title": "구슬 머신",

@@ -36,6 +36,8 @@ export interface Session {
   equipSkin(id: string): boolean;
   /** MEC-011-R10 debug only: the caller checks `?debug=1`. */
   debugAddCoins(): void;
+  /** MEC-011-R10 debug only: own every catalogue skin (equipped skin and coins unchanged). */
+  debugUnlockAllSkins(): void;
   marbleModel(): MarbleModel;
   /** MM-R13 saves before returning; seed drove the roll and supplies the S3 physics seed. */
   shoot(): SessionShot;
@@ -200,6 +202,7 @@ export function createSession(deps: SessionDeps): Session {
       return r.ok;
     },
     debugAddCoins() { persist({ ...data, ...addCoins(skinState(), b.skins.debugGrant) }); }, // MEC-011-R10
+    debugUnlockAllSkins() { persist({ ...data, ownedSkins: b.skins.list.map(s => s.id) }); }, // MEC-011-R10 debug: owner checks every skin
     marbleModel: () => ({ marbleUnlocked: data.marbleUnlocked, marbles: data.marbles, coins: data.coins, equipped: data.equippedSkin, odds: oddsTable(b.marbleMachine),
       rarityOdds: rarityOdds(b.marbleMachine), pityLimit: b.marbleMachine.pityLimit }),
     shoot() { // MEC-010-R13 / MM-R13 the result is saved before the caller animates it

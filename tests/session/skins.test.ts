@@ -20,6 +20,14 @@ describe('MEC-011 session skins', () => {
     session.debugAddCoins();
     expect(session.skinsModel().coins).toBe(balance.skins.debugGrant); expect(stored(store).coins).toBe(balance.skins.debugGrant);
   });
+  it('MEC-011-R10 debug unlock-all owns every skin, keeps the equipped one and coins, and saves', () => {
+    const { session, store, balance } = make();
+    session.debugUnlockAllSkins();
+    const m = session.skinsModel();
+    expect(m.skins.every(s => s.owned)).toBe(true);
+    expect([m.equipped, m.coins]).toEqual(['snake', 0]);
+    expect(stored(store).ownedSkins).toEqual(balance.skins.list.map(s => s.id));
+  });
   it('MEC-011-R6/R13 buy pays, owns, equips and saves at once; a second buy is refused', () => {
     const { session, store } = make();
     session.debugAddCoins();
