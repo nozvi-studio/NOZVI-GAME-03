@@ -170,10 +170,6 @@
 #ui-root.d4-nav-screen .mm-mascot { visibility: hidden; }
 #ui-root.d4-nav-screen .mm-screen.is-revealing .mm-mascot { visibility: visible; } /* MM-R63 / MM-R65 the reveal shows the mascot again; layout is unchanged */
 .d4-nav-spacer { display: block; width: 44px; height: 44px; }
-.d4-loadout.is-tab .d4-nav-note {
-  flex: 0 0 auto; margin: 0; padding: 4px 0 0; text-align: center;
-  font: 900 13px var(--font-ui); color: #DDF7F4; text-shadow: 0 2px 0 rgba(0, 0, 0, .3);
-}
 /* NAV-R5 Home: the hero (and the MetaBg rig that follows its slot) rises to balance the space above the coin. */
 #ui-root.d4-nav-screen .d4-home.d4-mystic .d4-home-hero-wrap { position: relative; top: calc(var(--nav-home-lift) * -1); }
 #ui-root.d4-nav-screen .d4-chars-top > .d4-nav-spacer,

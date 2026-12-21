@@ -1079,6 +1079,8 @@ body.d4-mystic-band {
    7. LOADOUT SCREEN (loadout.png + 4 skill icons)
    ========================================= */
 .d4-loadout.d4-mystic {
+  --slot-orb: 74px; /* META3-R23 slot row at ~80% of the old 92 px */
+  --slot-h: 74px;
   padding: max(14px, var(--safe-top, 0px)) 18px max(20px, var(--safe-bottom, 0px)); /* SAFE-R1 */
   gap: 14px;
   justify-content: space-between;
@@ -1095,14 +1097,9 @@ body.d4-mystic-band {
   width: min(230px, 100%);
 }
 
-.d4-loadout.d4-mystic .d4-loadout-hero-wrap {
-  width: 52px;
-  justify-self: end;
-}
-
 .d4-loadout.d4-mystic .d4-loadout-slots {
-  gap: 28px;
-  padding: 6px 0 4px;
+  gap: 24px;
+  padding: 6px 0 2px;
 }
 
 .d4-loadout.d4-mystic .d4-loadout-slot {
@@ -1111,8 +1108,8 @@ body.d4-mystic-band {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 92px;
-  height: 92px;
+  width: var(--slot-orb);
+  height: var(--slot-h);
   padding: 0;
   border-radius: 999px;
   border: 3px solid var(--ui-outline-dark);
@@ -1139,12 +1136,12 @@ body.d4-mystic-band {
   left: 50%;
   transform: translateX(-50%);
   z-index: 2;
-  padding: 2px 10px;
+  padding: 1px 9px;
   border-radius: 999px;
   background: var(--ui-surface);
   border: 2px solid var(--ui-outline-dark);
   color: var(--ui-text-dark);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -1159,7 +1156,7 @@ body.d4-mystic-band {
   height: 100%;
   border-radius: 999px;
   overflow: hidden;
-  padding: 10px;
+  padding: 8px;
 }
 
 .d4-loadout-slot.is-slowmo .d4-slot-orb {
@@ -1183,45 +1180,39 @@ body.d4-mystic-band {
 }
 
 .d4-slot-plus {
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 900;
   color: rgba(200, 240, 236, 0.7);
 }
 
-/* 2x2 Skill Card Grid */
+/* META3-R23 horizontal skill cards: one row per skill (medallion + name + cost | spare middle | EQUIP or IN USE), description opens below. */
 .d4-loadout.d4-mystic .d4-loadout-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   overflow: visible;
   align-content: center;
 }
 
-.d4-loadout.d4-mystic .d4-skill {
+.d4-loadout.d4-mystic .d4-skill-row {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 132px;
-  padding: 10px 10px 18px;
-  border-radius: 20px;
+  column-gap: 8px;
+  min-height: 64px;
+  padding: 0 12px 0 0;
+  border-radius: 18px;
   border: 2.5px solid var(--ui-outline-dark);
   background: var(--ui-surface);
   color: var(--ui-text-dark);
-  text-align: center;
   box-shadow:
     inset 0 -5px 0 var(--ui-surface-shadow),
     0 5px 0 rgba(5, 34, 38, 0.52);
-  transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.d4-loadout.d4-mystic .d4-skill:active {
-  transform: translateY(3px) scale(0.97);
-}
-
-.d4-loadout.d4-mystic .d4-skill.is-selected {
+.d4-loadout.d4-mystic .d4-skill-row.is-selected {
   border-color: var(--mystic-cyan-bright);
   background: #F4FEFF;
   box-shadow:
@@ -1230,22 +1221,93 @@ body.d4-mystic-band {
     0 0 16px rgba(24, 232, 255, 0.6);
 }
 
-.d4-loadout.d4-mystic .d4-skill.is-locked {
+.d4-loadout.d4-mystic .d4-skill-row.is-locked {
   border-color: rgba(10, 62, 68, 0.7);
   background: rgba(164, 186, 186, 0.82);
   color: var(--ui-text-dark);
   box-shadow: inset 0 -5px 0 rgba(112, 134, 136, 0.65), 0 4px 0 rgba(5, 34, 38, 0.42);
 }
 
+.d4-loadout.d4-mystic .d4-skill-row-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 7px 0 7px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.d4-skill-row-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.d4-skill-row-gap { flex: 1 1 0; min-width: 0; } /* META3-R23 reserved for skill-level bars (GDD Parking lot): empty for now */
+
+.d4-loadout.d4-mystic .d4-skill-equip {
+  position: relative;
+  min-width: 78px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ui-outline-dark);
+  background: linear-gradient(180deg, #7BE35A 0%, #2FB43A 100%);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 0 rgba(0, 60, 20, 0.45);
+  box-shadow: inset 0 -3px 0 rgba(0, 90, 30, 0.35), 0 3px 0 rgba(5, 34, 38, 0.45);
+  cursor: pointer;
+}
+.d4-loadout.d4-mystic .d4-skill-equip::after { content: ''; position: absolute; inset: 50% -4px auto -4px; height: 44px; transform: translateY(-50%); } /* touch target stays 44 px */
+.d4-loadout.d4-mystic .d4-skill-equip:active { transform: translateY(2px); }
+
+.d4-loadout.d4-mystic .d4-skill-inuse {
+  padding: 0 6px;
+  color: #2D7C80;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.d4-loadout.d4-mystic .d4-skill-desc {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-rows: 1fr;
+  padding: 0 14px 12px;
+  font: 800 13px var(--font-ui);
+  color: var(--ui-text-dark);
+  text-align: left;
+  text-wrap: pretty;
+}
+.d4-loadout.d4-mystic .d4-skill-desc[hidden] { display: none; }
+.d4-loadout.d4-mystic .d4-skill-desc-text { margin: 0; min-height: 0; overflow: hidden; }
+.d4-loadout.d4-mystic .d4-skill-row.is-open .d4-skill-desc { animation: d4-skill-desc-open 160ms ease-out; }
+@keyframes d4-skill-desc-open { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+.reduced-motion .d4-loadout.d4-mystic .d4-skill-row.is-open .d4-skill-desc { animation: none; }
+@media (prefers-reduced-motion: reduce) { .d4-loadout.d4-mystic .d4-skill-row.is-open .d4-skill-desc { animation: none; } }
+
 .d4-skill-medallion {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 66px;
-  height: 66px;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
   border-radius: 999px;
-  padding: 6px;
+  padding: 5px;
   border: 2.5px solid var(--ui-outline-dark);
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25), 0 3px 6px rgba(5, 34, 38, 0.22);
 }
@@ -1255,7 +1317,7 @@ body.d4-mystic-band {
 .d4-skill-medallion.is-shield { background: radial-gradient(circle at 35% 30%, #164C8F 0%, #09264E 100%); }
 .d4-skill-medallion.is-rain { background: radial-gradient(circle at 35% 30%, #7A4300 0%, #3E1F00 100%); }
 
-.d4-skill.is-locked .d4-skill-medallion {
+.d4-skill-row.is-locked .d4-skill-medallion {
   filter: saturate(0.45) brightness(0.85);
 }
 
@@ -1285,20 +1347,17 @@ body.d4-mystic-band {
   font-weight: 900;
   color: var(--ui-text-dark);
   line-height: 1.1;
+  text-align: left;
 }
 
 .d4-skill-pill {
-  position: absolute;
-  bottom: -11px;
-  left: 50%;
-  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  min-width: 58px;
-  height: 24px;
-  padding: 0 10px;
+  min-width: 52px;
+  height: 22px;
+  padding: 0 9px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 900;
