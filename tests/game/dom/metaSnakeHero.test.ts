@@ -92,7 +92,8 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'snake' }));
 
     // Tap snake hero -> poke
-    root.querySelector<HTMLElement>('[data-qa="hero-snake"]')?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    const heroEl = root.querySelector<HTMLElement>('[data-qa="hero-snake"]')!; // META3-R28 the poke fires on a real tap (down + up in place)
+    for (const type of ['pointerdown', 'pointerup']) heroEl.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: 5, clientY: 5 }));
     expect(play).toHaveBeenCalledWith('poke');
 
     // META3-R11 locked capy -> the rig slot is cleared (silhouette on the stage); clicking Need emits denied

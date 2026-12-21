@@ -25,6 +25,7 @@ function mountChars(debug = false, extra: Partial<UiBridge> = {}) {
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goMarble: vi.fn(), goHome,
     openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(),
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
+    balance,
     ...extra,
   };
   const cleanup = charactersScreen(root, { bridge, debug, clock }) || (() => {});
@@ -309,14 +310,20 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     cleanup(); root.remove();
   });
 
-  it('META3-R28 a hero tap still pokes and does not select', () => {
+  it('META3-R28 a hero tap pokes on pointerup and does not select; a swipe from the hero selects and never pokes', () => {
     const play = vi.fn();
     const { root, synth, cleanup } = mountChars(false, { metaHero: { setSlot: vi.fn(() => false), play, isLive: () => true, load: vi.fn() } });
     const hero = root.querySelector<HTMLElement>('[data-qa^="hero-"]')!;
-    ptr(hero, 'pointerdown', 200, 200); ptr(hero, 'pointerup', 200, 200);
+    ptr(hero, 'pointerdown', 200, 200);
+    expect(play).not.toHaveBeenCalled();
+    ptr(hero, 'pointerup', 200, 200);
     expect(play).toHaveBeenCalledWith('poke');
     expect(synth.play).toHaveBeenCalledWith('uiTap');
     expect(selected(root)).toBe('chars-token-snake');
+    play.mockClear();
+    ptr(hero, 'pointerdown', 200, 200); ptr(hero, 'pointerup', 90, 205);
+    expect(play).not.toHaveBeenCalled();
+    expect(selected(root)).toBe(owned(root)[1].dataset.qa);
     cleanup(); root.remove();
   });
 
@@ -339,6 +346,19 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     for (let i = 2; i < order.length; i++) click(q(root, 'chars-next')); // walk on to a locked skin
     expect(owned(root).at(-1)!.classList.contains('is-locked')).toBe(true);
     expect(setSlot.mock.calls.at(-1)![0]).toBeNull();
+    cleanup(); root.remove();
+  });
+
+  it('META3-R28 the strip centres the selected tile from rect deltas', () => {
+    const { root, cleanup } = mountChars();
+    const scroller = q(root, 'chars-scroll');
+    const scrollTo = vi.fn();
+    Object.assign(scroller, { scrollTo, scrollLeft: 30 });
+    Object.defineProperty(scroller, 'clientWidth', { value: 300 });
+    scroller.getBoundingClientRect = () => ({ left: 10, width: 300 }) as DOMRect;
+    q(root, 'chars-token-ginger').getBoundingClientRect = () => ({ left: 250, width: 70 }) as DOMRect;
+    click(q(root, 'chars-token-ginger'));
+    expect(scrollTo.mock.calls[0][0].left).toBe(250 - 10 + 30 - (300 - 70) / 2); // 125
     cleanup(); root.remove();
   });
 

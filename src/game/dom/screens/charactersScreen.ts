@@ -80,10 +80,8 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     if (loadTimer !== null) timers.clearTimeout(loadTimer);
     loadTimer = timers.setTimeout(() => { loadTimer = null; bridge.metaHero?.load?.(id); }, loadDebounceMs);
   };
-  hero.el.addEventListener('pointerdown', () => {
-    synth.play('uiTap');
-    bridge.metaHero?.play('poke');
-  });
+  let heroDown = false; // META3-R28 the poke fires on pointerup of a real tap, never at the start of a swipe
+  hero.el.addEventListener('pointerdown', () => { heroDown = true; });
 
   // Identity Block (clean name + rarity + one trait line)
   const identity = el('div', 'd4-chars-identity');
@@ -161,7 +159,9 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
       }
     }
     if (btn && typeof scroller.scrollTo === 'function') { // keep the selected tile centred in the strip
-      scroller.scrollTo({ left: btn.offsetLeft - (scroller.clientWidth - btn.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
+      const tr = btn.getBoundingClientRect();
+      const sr = scroller.getBoundingClientRect();
+      scroller.scrollTo({ left: tr.left - sr.left + scroller.scrollLeft - (scroller.clientWidth - tr.width) / 2, behavior: calm ? 'auto' : 'smooth' });
     }
     render();
   };
@@ -172,16 +172,20 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   prevBtn.addEventListener('click', () => step(-1));
   nextBtn.addEventListener('click', () => step(1));
   // META3-R28 horizontal swipe on the stage; a tap (small move) is left to the hero poke.
-  const swipeMin = bridge.balance?.ui.chars.swipeMinPx ?? 40;
+  const swipeMin = bridge.balance?.ui.chars.swipeMinPx;
   let swipeFrom: { x: number; y: number } | null = null;
   stage.addEventListener('pointerdown', e => { swipeFrom = { x: e.clientX, y: e.clientY }; });
-  stage.addEventListener('pointercancel', () => { swipeFrom = null; });
+  stage.addEventListener('pointercancel', () => { swipeFrom = null; heroDown = false; });
   stage.addEventListener('pointerup', e => {
     const from = swipeFrom;
+    const onHero = heroDown;
     swipeFrom = null;
+    heroDown = false;
     if (!from) return;
     const dx = e.clientX - from.x;
-    if (Math.abs(dx) >= swipeMin && Math.abs(dx) > Math.abs(e.clientY - from.y)) step(dx < 0 ? 1 : -1);
+    const dy = e.clientY - from.y;
+    if (swipeMin !== undefined && Math.abs(dx) >= swipeMin && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    else if (onHero && Math.hypot(dx, dy) < (swipeMin ?? Infinity)) { synth.play('uiTap'); bridge.metaHero?.play('poke'); }
   });
   // META3-R29 ArrowLeft / ArrowRight (not while typing in a field or a listbox).
   const onKey = (e: KeyboardEvent): void => {

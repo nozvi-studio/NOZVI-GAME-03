@@ -244,7 +244,7 @@
 }
 .d4-chars .d4-chars-grid[data-layout="strip"] { display: flex; flex-wrap: nowrap; gap: var(--strip-gap); width: max-content; padding: 0; }
 .d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile {
-  flex: 0 0 calc((100cqw - 3 * var(--strip-gap) - var(--strip-peek)) / 4); height: 96px; min-height: 0; aspect-ratio: auto; scroll-snap-align: start;
+  flex: 0 0 calc((100cqw - 3 * var(--strip-gap) - var(--strip-peek)) / 4); height: 96px; min-height: 0; aspect-ratio: auto; scroll-snap-align: center;
 }
 .d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile.is-selected { box-shadow: 0 0 0 3px #FFC21A; } /* no blur: nothing to clip */
 /* META3-R31 the "Soon" card: solid, recessed dark teal */
