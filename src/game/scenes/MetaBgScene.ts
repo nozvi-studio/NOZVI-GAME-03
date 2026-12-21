@@ -265,7 +265,7 @@ export class MetaBgScene extends Phaser.Scene {
     }
     const reduced = reduceMotion();
     if (reduced) {
-      // LOGO-R8 no intro, no tap: hold the first frame of `loop`.
+      // LOGO-R8 no intro, no tap: hold the first frame of `loop`. Defensive: under Reduce Motion uiHost turns the meta background off (static image shows); this only runs if the scene is live while reduced.
       if (this.logoState.anim !== 'loop' || this.logoState.time !== 0) {
         this.logoState = startLoopStill();
         this.playLogoClip(0);

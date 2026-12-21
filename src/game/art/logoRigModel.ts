@@ -46,7 +46,7 @@ export function requestTap(s: LogoPlayback, reduced: boolean): LogoPlayback | nu
 
 /** LOGO-R6 advance by dt seconds; intro/tap hand over to loop at exactly their end (loop time = remainder). */
 export function stepLogo(s: LogoPlayback, dt: number, timing: LogoTiming, reduced: boolean): LogoStep {
-  const d = Math.max(0, dt);
+  const d = Number.isFinite(dt) ? Math.max(0, dt) : 0;
   if (reduced || d === 0) return { state: s, switched: false };
   const t = s.time + d;
   if (s.anim === 'loop') return { state: { anim: 'loop', time: t % timing.loopS }, switched: false };

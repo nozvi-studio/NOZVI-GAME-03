@@ -109,3 +109,13 @@ describe('LOGO-R6 ui.logoRig balance', () => {
     }
   });
 });
+
+describe('LOGO-R6 non-finite dt', () => {
+  it('LOGO-R6 a non-finite dt does not advance or corrupt time', () => {
+    for (const dt of [NaN, Infinity, -Infinity]) {
+      const r = stepLogo({ anim: 'loop', time: 1.5 }, dt, T, false);
+      expect(r.state).toEqual({ anim: 'loop', time: 1.5 });
+      expect(r.switched).toBe(false);
+    }
+  });
+});
