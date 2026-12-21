@@ -471,7 +471,7 @@ export class MetaBgScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const canvasRect = this.game?.canvas?.getBoundingClientRect?.();
     const slotRect = this.heroSlot.readRect();
-    const place = metaHeroPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg);
+    const place = metaHeroPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg, this.activeRig.bounds);
     if (!place.visible) {
       this.activeRig.setVisible(false);
       this.hidePedestal();

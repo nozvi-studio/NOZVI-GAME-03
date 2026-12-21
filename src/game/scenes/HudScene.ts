@@ -188,7 +188,7 @@ export class HudScene extends Phaser.Scene {
     if (!this.deathRig || !this.deathSlot) return;
     const cam = this.cameras.main;
     const dt = Number.isFinite(delta) ? Math.min(Math.max(0, delta), this.balance.flow.maxFrameDeltaMs) : 0;
-    const place = metaHeroPlacement(this.deathSlot(), this.game.canvas?.getBoundingClientRect?.(), cam.width, cam.height, this.balance.ui.snakeRig);
+    const place = metaHeroPlacement(this.deathSlot(), this.game.canvas?.getBoundingClientRect?.(), cam.width, cam.height, this.balance.ui.snakeRig, this.deathRig.bounds);
     if (!place.visible) { this.deathRig.setVisible(false); return; }
     this.deathRig.setVisible(true);
     this.deathRig.updateOverlay(dt, place.x, place.feetY, place.scale);

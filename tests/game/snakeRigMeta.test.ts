@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { metaHeroPlacement, metaPedestalPlacement, resolveSkinRigConfig } from '../../src/game/art/snakeRigModel';
+import { fitScale, metaHeroPlacement, metaPedestalPlacement, resolveSkinRigConfig, rigBoundsOf } from '../../src/game/art/snakeRigModel';
 import { SNAKE_RIG_KEY, SnakeRig } from '../../src/game/art/snakeRig';
 import { SKIN_RIG_LOADER_KEY, SkinRigLoader, skinRigLoaderOf } from '../../src/game/art/skinRigLoader';
 import { setActiveSkin } from '../../src/game/art/skins';
@@ -220,6 +220,32 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
     expect(metaHeroPlacement(null, canvasRect, 540, 960, cfg).visible).toBe(false);
     expect(metaHeroPlacement({ left: 0, top: 0, width: 0, height: 100 }, canvasRect, 540, 960, cfg).visible).toBe(false);
     expect(metaHeroPlacement(slotRect, { left: 0, top: 0, width: 0, height: 640 }, 540, 960, cfg).visible).toBe(false);
+  });
+
+  it('META3-R39 fitScale: taller bounds shrink the scale, width-limited case, snake-like bounds unchanged', () => {
+    const cfg = loadBalance().ui.snakeRig;
+    const headPx = 221, slotW = 279;
+    const base = headPx / cfg.designHeight;
+    const snake = fitScale({ width: 219.71, height: 200 }, slotW, headPx, cfg.designHeight);
+    expect(Math.abs(snake - base) / base).toBeLessThan(0.02);
+    const fox = fitScale({ width: 353.92, height: 311.23 }, slotW, headPx, cfg.designHeight);
+    expect(fox).toBeLessThan(base);
+    expect(311.23 * fox).toBeLessThanOrEqual(headPx + 1e-6);
+    const wide = fitScale({ width: 600, height: 200 }, slotW, headPx, cfg.designHeight);
+    expect(wide).toBeCloseTo(slotW / 600);
+    expect(fitScale(null, slotW, headPx, cfg.designHeight)).toBeCloseTo(base);
+    expect(rigBoundsOf({ header: { width: 10, height: 20 } })).toEqual({ width: 10, height: 20 });
+    expect(rigBoundsOf({})).toBeNull();
+  });
+
+  it('META3-R39 metaHeroPlacement scales a taller rig smaller than the snake for the same slot', () => {
+    const cfg = loadBalance().ui.snakeRig;
+    const canvasRect = { left: 0, top: 0, width: 393, height: 873 };
+    const slotRect = { left: 57, top: 160, width: 279, height: 279 };
+    const snake = metaHeroPlacement(slotRect, canvasRect, 393, 873, cfg, { width: 219.71, height: 200 });
+    const fox = metaHeroPlacement(slotRect, canvasRect, 393, 873, cfg, { width: 353.92, height: 311.23 });
+    expect(fox.scale).toBeLessThan(snake.scale);
+    expect(fox.feetY).toBeCloseTo(snake.feetY);
   });
 
   it('META3-R38 metaPedestalPlacement puts the top edge metaPedestalOverlapFrac of the slot height above the feet line', () => {

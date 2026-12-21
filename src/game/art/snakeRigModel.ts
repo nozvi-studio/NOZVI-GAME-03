@@ -262,6 +262,7 @@ export function metaHeroPlacement(
   gameW: number,
   gameH: number,
   cfg: SnakeRigShared,
+  bounds?: RigBounds | null,
 ): MetaHeroPlacement {
   if (!slotRect || !canvasRect) return HIDDEN_PLACEMENT;
   if (
@@ -281,9 +282,31 @@ export function metaHeroPlacement(
   return {
     x,
     feetY,
-    scale: headPx / cfg.designHeight,
+    scale: fitScale(bounds, slotW, headPx, cfg.designHeight),
     visible: true,
   };
+}
+
+export interface RigBounds { readonly width: number; readonly height: number }
+
+/** META3-R39 setup-pose bounds from a loaded Rigby2D skeleton (`skeleton.header.width/height`, the JSON `skeleton` block); null when unreadable. */
+export function rigBoundsOf(skeleton: unknown): RigBounds | null {
+  const h = (skeleton as { header?: { width?: unknown; height?: unknown } } | null | undefined)?.header;
+  const width = h?.width, height = h?.height;
+  if (typeof width !== 'number' || typeof height !== 'number' || !(width > 0) || !(height > 0)) return null;
+  return { width, height };
+}
+
+/**
+ * META3-R39 contain-fit rig scale for a hero slot: the rig's own bounds must fit the head box (headPx tall) and the slot width.
+ * Bounds equal to the shared design size (snake: height = designHeight) give exactly headPx / designHeight.
+ * Unknown bounds fall back to the shared design height.
+ */
+export function fitScale(bounds: RigBounds | null | undefined, slotW: number, headPx: number, designHeight: number): number {
+  if (!bounds) return headPx / designHeight;
+  const byHeight = headPx / Math.max(bounds.height, designHeight);
+  const byWidth = slotW / bounds.width;
+  return Math.min(byHeight, byWidth);
 }
 
 export interface MetaPedestalPlacement {

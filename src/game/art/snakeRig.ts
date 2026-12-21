@@ -8,9 +8,11 @@ import {
   evalEatProps,
   headingRotationRad,
   resolveSkinRigConfig,
+  rigBoundsOf,
   rigWorldPoint,
   skinRigEntry,
   type FidgetClip,
+  type RigBounds,
   type RiggedSkinId,
   type SnakeRigClip,
   type SnakeRigConfig,
@@ -125,6 +127,7 @@ export class SnakeRig {
     const key = entry.key;
     this.rig = factory.rigby(0, 0, key, 'idle', true).setName(board ? `${skin}-rig-head` : `${skin}-rig-meta`);
     this.rig.timeScale = 0;
+    this.bounds = rigBoundsOf(this.rig.skeleton);
 
     if (board && afterLayer) {
       this.mango = scene.textures?.exists(SNAKE_MANGO_KEY)
@@ -154,6 +157,9 @@ export class SnakeRig {
     this.machine = createSnakeRigMachine(this.env);
     this.applyRigTime();
   }
+
+  /** META3-R39 setup-pose bounds, read once from the loaded skeleton header; null when unreadable. */
+  readonly bounds: RigBounds | null;
 
   get currentAnim(): SnakeRigClip { return this.machine.clip.anim; }
   get context(): SnakeRigContext { return this.env.context; }
