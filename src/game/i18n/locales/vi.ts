@@ -143,6 +143,8 @@ export const vi: Record<string, string> = {
   "settings.group.about": "GIỚI THIỆU",
   "settings.version": "Phiên bản {v}",
   "settings.contact": "Liên hệ",
+  "settings.privacy": "Chính sách bảo mật",
+  "settings.terms": "Điều khoản dịch vụ",
   "settings.autosave": "Thay đổi tự động lưu",
   "results.scoreLabel": "ĐIỂM",
   "results.levelLabel": "MÀN",

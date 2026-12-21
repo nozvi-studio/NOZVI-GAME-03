@@ -143,6 +143,8 @@ export const pt: Record<string, string> = {
   "settings.group.about": "SOBRE",
   "settings.version": "Versão {v}",
   "settings.contact": "Fale conosco",
+  "settings.privacy": "Privacidade",
+  "settings.terms": "Termos de uso",
   "settings.autosave": "Alterações salvas automaticamente",
   "results.scoreLabel": "PONTOS",
   "results.levelLabel": "NÍVEL",

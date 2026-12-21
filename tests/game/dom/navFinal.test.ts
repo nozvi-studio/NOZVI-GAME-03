@@ -196,9 +196,8 @@ describe('NAV-R1 the dock follows a Settings language change', () => {
     const { bridge, q } = setup();
     bridge.open('settings');
     expect(q('nav-settings').querySelector('.d4-nav-lbl')!.textContent).toBe('Settings');
-    const select = q('settings-language') as unknown as HTMLSelectElement;
-    select.value = 'de';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    q('settings-language').click();
+    document.querySelector<HTMLElement>('[role="option"][data-value="de"]')!.click();
     expect(q('nav-settings').querySelector('.d4-nav-lbl')!.textContent).toBe('Optionen');
     expect(q('nav-pills').getAttribute('aria-label')).not.toMatch(/coins,/);
   });

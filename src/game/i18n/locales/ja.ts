@@ -143,6 +143,8 @@ export const ja: Record<string, string> = {
   "settings.group.about": "情報",
   "settings.version": "バージョン {v}",
   "settings.contact": "お問い合わせ",
+  "settings.privacy": "プライバシー",
+  "settings.terms": "利用規約",
   "settings.autosave": "変更は自動で保存されます",
   "results.scoreLabel": "スコア",
   "results.levelLabel": "レベル",

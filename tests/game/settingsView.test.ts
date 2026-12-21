@@ -56,6 +56,11 @@ it('AUD-R13 volume rows expose separate labels and current values', () => {
 it('META3-R13 groups in order with Show Hints in gameplay', () => {
   const v = settingsView(defaultSettings(), { theme: 'light', reducedMotion: false });
   expect(v.groups.map(g => g.id)).toEqual(['audio', 'general', 'gameplay', 'about']);
-  expect(v.groups.map(g => g.rows)).toEqual([['musicVolume', 'sfxVolume'], ['language', 'reducedMotion'], ['haptics', 'dpad', 'showHints'], ['version', 'contact']]);
+  expect(v.groups.map(g => g.rows)).toEqual([['musicVolume', 'sfxVolume'], ['language', 'reducedMotion'], ['haptics', 'dpad', 'showHints'], ['legal', 'version', 'contact']]);
   expect(v.rows.find(r => r.id === 'showHints')!.on).toBe(true);
+});
+
+it('META3-R21 about group lists legal first', () => {
+  const v = settingsView(defaultSettings(), { theme: 'light', reducedMotion: false });
+  expect(v.groups.find(g => g.id === 'about')!.rows).toEqual(['legal', 'version', 'contact']);
 });

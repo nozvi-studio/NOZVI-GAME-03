@@ -143,6 +143,8 @@ export const es: Record<string, string> = {
   "settings.group.about": "ACERCA DE",
   "settings.version": "Versión {v}",
   "settings.contact": "Contáctanos",
+  "settings.privacy": "Privacidad",
+  "settings.terms": "Términos de uso",
   "settings.autosave": "Los cambios se guardan solos",
   "results.scoreLabel": "PUNTOS",
   "results.levelLabel": "NIVEL",

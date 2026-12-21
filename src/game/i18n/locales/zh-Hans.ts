@@ -143,6 +143,8 @@ export const zhHans: Record<string, string> = {
   "settings.group.about": "关于",
   "settings.version": "版本 {v}",
   "settings.contact": "联系我们",
+  "settings.privacy": "隐私政策",
+  "settings.terms": "服务条款",
   "settings.autosave": "更改会自动保存",
   "results.scoreLabel": "得分",
   "results.levelLabel": "关卡",

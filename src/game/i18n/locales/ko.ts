@@ -143,6 +143,8 @@ export const ko: Record<string, string> = {
   "settings.group.about": "정보",
   "settings.version": "버전 {v}",
   "settings.contact": "문의하기",
+  "settings.privacy": "개인정보처리방침",
+  "settings.terms": "이용약관",
   "settings.autosave": "변경 사항은 자동 저장돼요",
   "results.scoreLabel": "점수",
   "results.levelLabel": "레벨",

@@ -8,6 +8,13 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { activeLocale, LOCALES, setLocale } from '../../../src/game/i18n';
+import about from '../../../config/about.json';
+
+// META3-R22 open the custom language picker and click one option.
+const pick = (root: HTMLElement, id: string): void => {
+  root.querySelector<HTMLButtonElement>('[data-qa="settings-language"]')!.click();
+  root.querySelector<HTMLElement>(`[role="option"][data-value="${id}"]`)!.click();
+};
 
 beforeEach(() => { setLocale('en'); document.documentElement.lang = 'en'; });
 afterEach(() => { setLocale('en'); vi.restoreAllMocks(); });
@@ -49,25 +56,25 @@ describe('D4-P4-R2 Settings DOM screen', () => {
     catalogue['settings.title'] = 'Cài đặt';
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['pt-BR']);
     try {
-      const select = root.querySelector<HTMLSelectElement>('select[data-qa="settings-language"]')!;
+      const select = root.querySelector<HTMLButtonElement>('button[data-qa="settings-language"]')!;
       expect(select).not.toBeNull();
-      expect(select.value).toBe('en');
+      expect(select.textContent).toContain('English');
       expect(root.querySelector('#settings-language-after-run')).toBeNull();
-      expect(select.labels?.[0]?.textContent).toBe('Language');
-      expect([...select.options].map(option => option.textContent)).toEqual([
+      expect(document.getElementById(select.getAttribute('aria-labelledby')!.split(' ')[0])?.textContent).toBe('Language');
+      select.click();
+      expect([...root.querySelectorAll('[data-qa="settings-group-general"] [role="option"]')].map(option => option.textContent!.trim())).toEqual([
         'English', 'Español', 'Português', 'Français', 'Deutsch',
         '日本語', '한국어', '简体中文', 'Bahasa Indonesia', 'Tiếng Việt',
       ]);
       expect(select.closest('[data-qa="settings-group-general"]')?.previousElementSibling?.querySelector('input[data-qa="settings-sfxVolume"]')?.id).toBe('settings-sfxVolume'); // META3-R13 AUDIO group precedes GENERAL
-      select.value = 'vi';
-      select.dispatchEvent(new Event('change', { bubbles: true }));
+      root.querySelector<HTMLElement>('[role="option"][data-value="vi"]')!.click();
       expect(session.save().settings.language).toBe('vi');
       expect(load(store).settings.language).toBe('vi');
       expect(activeLocale).toBe('vi');
       expect(document.documentElement.lang).toBe('vi');
       expect(root.querySelector('[data-qa="settings-title"]')?.textContent).toBe('Cài đặt');
-      const rerendered = root.querySelector<HTMLSelectElement>('select[data-qa="settings-language"]')!;
-      expect(rerendered.value).toBe('vi');
+      const rerendered = root.querySelector<HTMLButtonElement>('button[data-qa="settings-language"]')!;
+      expect(rerendered.textContent).toContain('Tiếng Việt');
       catalogue['settings.title'] = oldTitle;
 
     } finally {
@@ -79,12 +86,11 @@ describe('D4-P4-R2 Settings DOM screen', () => {
   it('I18N-R6 overlay shows the after-run hint and saves language immediately without changing run text or html lang', () => {
     const onClosed = vi.fn();
     const { root, store, cleanup } = mountSettings({ overlay: true, onClosed });
-    const select = root.querySelector<HTMLSelectElement>('#settings-language')!;
+    const select = root.querySelector<HTMLButtonElement>('#settings-language')!;
     expect(root.querySelector('#settings-language-after-run')?.textContent).toBe('Applies after this run');
     expect(select.getAttribute('aria-describedby')).toBe('settings-language-after-run');
     for (const value of ['vi', 'ja']) {
-      select.value = value;
-      select.dispatchEvent(new Event('change', { bubbles: true }));
+      pick(root, value);
       expect(load(store).settings.language).toBe(value);
       expect(activeLocale).toBe('en');
       expect(document.documentElement.lang).toBe('en');
@@ -95,6 +101,21 @@ describe('D4-P4-R2 Settings DOM screen', () => {
     expect(onClosed).toHaveBeenCalledOnce();
     expect(activeLocale).toBe('en');
     cleanup(); root.remove();
+  });
+  it('META3-R21 legal links open Privacy and Terms in a new tab (tab only)', () => {
+    const { root, cleanup } = mountSettings({ overlay: false });
+    const priv = root.querySelector<HTMLAnchorElement>('a[data-qa="settings-privacy"]')!;
+    const terms = root.querySelector<HTMLAnchorElement>('a[data-qa="settings-terms"]')!;
+    expect(priv.getAttribute('href')).toBe(about.privacyUrl);
+    expect(terms.getAttribute('href')).toBe(about.termsUrl);
+    for (const a of [priv, terms]) { expect(a.target).toBe('_blank'); expect(a.rel).toContain('noopener'); }
+    expect(priv.textContent).toContain(t('settings.privacy'));
+    expect(terms.textContent).toContain(t('settings.terms'));
+    cleanup(); root.remove();
+    const o = mountSettings({ overlay: true });
+    expect(o.root.querySelector('[data-qa="settings-privacy"]')).toBeNull();
+    expect(o.root.querySelector('[data-qa="settings-terms"]')).toBeNull();
+    o.cleanup(); o.root.remove();
   });
   it('AUD-R13 D4-P4-R2 full screen renders 4 switches, persists toggles immediately, syncs reducedMotion and has no Back button (NAV-R9)', () => {
     // NAV-R9 the full screen has no Back; the dock is the way out

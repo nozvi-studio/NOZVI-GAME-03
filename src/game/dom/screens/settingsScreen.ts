@@ -17,6 +17,7 @@ import { resolveLocale } from '../../i18n/detect';
 // AUD-R13 the DOM layer owns the audio engine; flow/applySettings stays pure.
 const setVolumes = (music: number, sfx: number): void => getAudioEngine().setVolumes(music, sfx);
 import { el, roundIconBtn } from './screenParts';
+import { createLangPicker, type LangPicker } from './langPicker';
 
 // D4-P4-R2 Settings DOM screen over settingsView/togglePatch (full and overlay).
 export const settingsScreen: ScreenRender = (root, ctx) => {
@@ -44,7 +45,9 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
     for (const r of v.rows) switches.get(r.id)?.set(r.on);
   };
 
+  const pickers: LangPicker[] = [];
   const buildRows = (card: HTMLElement): void => {
+    for (const p of pickers.splice(0)) p.dispose();
     const s = session.save().settings;
     const d = resolveDisplay(s, osDisplay());
     const v = settingsView(s, d);
@@ -86,38 +89,36 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
     // I18N-R6 Persist immediately; an overlay keeps the run locale until Results/Home.
     const language = (card: HTMLElement): void => {
     const languageRow = el('div', 'd4-settings-row d4-settings-language');
-    const languageTitle = el('label', 'd4-settings-row-title', { for: 'settings-language' });
+    const languageTitle = el('span', 'd4-settings-row-title', { id: 'settings-language-label' });
     languageTitle.textContent = t(v.language.titleKey);
-    const select = document.createElement('select');
-    select.id = 'settings-language'; select.className = 'd4-settings-select';
-    select.setAttribute('data-qa', 'settings-language');
-    for (const locale of v.language.options) {
-      const option = document.createElement('option');
-      option.value = locale.id; option.textContent = locale.endonym; option.lang = locale.id;
-      select.append(option);
-    }
-    select.value = v.language.value ?? activeLocale;
-    select.addEventListener('change', () => {
-      session.updateSettings({ language: select.value });
-      if (entry.overlay) return;
-      setLocale(resolveLocale(session.save().settings.language, navigator.languages, navigator.language, location.search), location.search);
-      document.documentElement.lang = activeLocale;
-      bridge.refreshNav?.(); // NAV-R1 the dock labels, aria and toast follow the new language
-      renderTitle();
-      switches.clear(); rebuild();
-      root.querySelector<HTMLSelectElement>('#settings-language')?.focus();
+    // META3-R22 a custom dropdown replaces the native select (same save / locale-switch flow).
+    const picker = createLangPicker({
+      id: 'settings-language', qa: 'settings-language', label: t(v.language.titleKey),
+      options: v.language.options, value: v.language.value ?? activeLocale,
+      onChange: id => {
+        session.updateSettings({ language: id });
+        if (entry.overlay) return;
+        setLocale(resolveLocale(session.save().settings.language, navigator.languages, navigator.language, location.search), location.search);
+        document.documentElement.lang = activeLocale;
+        bridge.refreshNav?.(); // NAV-R1 the dock labels, aria and toast follow the new language
+        renderTitle();
+        switches.clear(); rebuild();
+        root.querySelector<HTMLButtonElement>('[data-qa="settings-language"]')?.focus();
+      },
     });
+    pickers.push(picker);
+    picker.button.removeAttribute('aria-label'); picker.button.setAttribute('aria-labelledby', 'settings-language-label settings-language');
     if (!entry.overlay) { // META3-R13 the tab keeps one leading-icon column on every row
       const langIcon = el('span', 'd4-settings-icon', { 'aria-hidden': 'true' });
       langIcon.innerHTML = mysticRowIcon('language');
       languageRow.append(langIcon);
     }
-    languageRow.append(languageTitle, select);
+    languageRow.append(languageTitle, picker.el);
     // I18N-R6 Explain the deferred choice while preserving the run's active locale.
     if (entry.overlay) {
       const hint = el('small', 'd4-settings-language-hint', { id: 'settings-language-after-run' });
       hint.textContent = t('settings.language.afterRun');
-      select.setAttribute('aria-describedby', hint.id);
+      picker.button.setAttribute('aria-describedby', hint.id);
       languageRow.append(hint);
     }
     card.append(languageRow);
@@ -162,7 +163,16 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
       for (const id of g.rows) {
         if (id === 'musicVolume' || id === 'sfxVolume') volume(v.volumes.find(x => x.id === id)!, body);
         else if (id === 'language') language(body);
-        else if (id === 'version') {
+        else if (id === 'legal') { // META3-R21 Privacy Policy / Terms of Service, half width each, in a new tab
+          const legal = el('div', 'd4-settings-legal');
+          for (const [key, url] of [['privacy', about.privacyUrl], ['terms', about.termsUrl]] as const) {
+            const a = el('a', 'd4-settings-legal-link', { href: url, target: '_blank', rel: 'noopener noreferrer', 'data-qa': `settings-${key}` });
+            const lbl = el('span'); lbl.textContent = t(`settings.${key}`);
+            const arrow = el('span', 'd4-settings-legal-arrow', { 'aria-hidden': 'true' }); arrow.textContent = '›';
+            a.append(lbl, arrow); legal.append(a);
+          }
+          body.append(legal);
+        } else if (id === 'version') {
           const ver = el('div', 'd4-settings-version', { 'data-qa': 'settings-version' });
           ver.textContent = t('settings.version', { v: about.version }); body.append(ver);
         } else if (id === 'contact') {
@@ -213,7 +223,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
     dlg.append(header, card);
     backdrop.appendChild(dlg);
     root.appendChild(backdrop);
-    return () => { backdrop.remove(); };
+    return () => { for (const p of pickers.splice(0)) p.dispose(); backdrop.remove(); };
   }
 
   const top = el('div', 'd4-settings-top'); // NAV-R9 no Back: the dock is the way out; the empty row keeps the header clear of the pill row
@@ -225,6 +235,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
   const cancelStagger = staggerEnter(screen, { clock });
 
   return () => {
+    for (const p of pickers.splice(0)) p.dispose();
     cancelStagger();
     disposeBackdrop();
     screen.remove();

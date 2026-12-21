@@ -143,6 +143,8 @@ export const de: Record<string, string> = {
   "settings.group.about": "INFO",
   "settings.version": "Version {v}",
   "settings.contact": "Kontakt",
+  "settings.privacy": "Datenschutz",
+  "settings.terms": "Nutzungsbedingungen",
   "settings.autosave": "Änderungen werden automatisch gespeichert",
   "results.scoreLabel": "PUNKTE",
   "results.levelLabel": "LEVEL",

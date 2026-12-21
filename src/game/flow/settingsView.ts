@@ -7,7 +7,7 @@ export type SettingsToggle = 'haptics' | 'dpad' | 'reducedMotion' | 'showHints';
 export interface SettingsRow { id: SettingsToggle; icon: IconId; titleKey: string; subKey: string; on: boolean; valueKey: 'settings.on' | 'settings.off' }
 export type VolumeSetting = 'musicVolume' | 'sfxVolume';
 export type SettingsGroupId = 'audio' | 'general' | 'gameplay' | 'about';
-export type SettingsGroupRow = VolumeSetting | 'language' | SettingsToggle | 'version' | 'contact';
+export type SettingsGroupRow = VolumeSetting | 'language' | SettingsToggle | 'version' | 'contact' | 'legal';
 export interface SettingsView {
   groups: { id: SettingsGroupId; rows: SettingsGroupRow[] }[];
   rows: SettingsRow[];
@@ -32,7 +32,7 @@ export function settingsView(s: Settings, d: DisplayPrefs): SettingsView {
     // META3-R13 Settings tab groups: Audio, General, Gameplay, About.
     groups: [
       { id: 'audio', rows: ['musicVolume', 'sfxVolume'] }, { id: 'general', rows: ['language', 'reducedMotion'] },
-      { id: 'gameplay', rows: ['haptics', 'dpad', 'showHints'] }, { id: 'about', rows: ['version', 'contact'] },
+      { id: 'gameplay', rows: ['haptics', 'dpad', 'showHints'] }, { id: 'about', rows: ['legal', 'version', 'contact'] },
     ],
     // I18N-R6 Language follows the two audio sliders; endonyms stay literal.
     language: { titleKey: 'settings.language', value: s.language,

@@ -1454,7 +1454,7 @@ body.d4-mystic-band {
   flex-shrink: 0; padding: var(--set-frame-pad); border-radius: var(--set-frame-r); box-sizing: border-box;
   background: linear-gradient(180deg, var(--set-frame-top) 0%, var(--set-frame-mid) 55%, var(--set-frame-bot) 100%);
   border: 1.5px solid var(--set-frame-line);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .22), inset 0 -3px 0 rgba(0, 0, 0, .25), 0 6px 14px rgba(2, 22, 26, .45), 0 2px 0 var(--set-frame-drop);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .22), inset 0 -3px 0 rgba(0, 0, 0, .25), 0 2px 0 var(--set-frame-drop); /* META3-R20 hard lip only, no blurred halo */
 }
 .d4-settings-group-head { display: flex; align-items: center; gap: 6px; padding: 6px 10px; color: var(--ui-text-light); font: 900 13px var(--font-ui); letter-spacing: .06em; }
 /* META3-R13 the header is a raised tab: lighter teal, top bevel, a lip below. */
@@ -1477,19 +1477,22 @@ body.d4-mystic-band {
 /* META3-R13 both slider rows share one grid: [icon] label | track | percent, so the two tracks start at the same X. */
 .d4-settings-noscroll .d4-settings-volume .d4-settings-copy { display: grid; grid-template-columns: var(--set-vol-label-w) minmax(0, 1fr) var(--set-pct-w); align-items: center; column-gap: 10px; }
 .d4-settings-noscroll .d4-settings-volume .d4-settings-percent { text-align: right; }
-/* the Language row uses the same label column, so its select starts at the sliders' X. */
+/* the Language row uses the same label column, so its picker starts at the sliders' X. */
 .d4-settings-noscroll .d4-settings-language { flex-wrap: nowrap; }
 .d4-settings-noscroll .d4-settings-language .d4-settings-row-title { flex: 0 0 var(--set-vol-label-w); min-width: 0; }
-.d4-settings-noscroll .d4-settings-language .d4-settings-select { flex: 1 1 0; min-width: 0; width: auto; }
+.d4-settings-noscroll .d4-settings-language .d4-lang { flex: 1 1 0; min-width: 0; }
 .d4-settings-noscroll .d4-settings-volume-heading { display: contents; }
 .d4-settings-noscroll .d4-settings-volume .d4-settings-percent { order: 3; }
-.d4-settings-noscroll [data-qa="settings-group-about"] .d4-settings-group-body { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--set-row-h); }
+.d4-settings-noscroll [data-qa="settings-group-about"] .d4-settings-group-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
+.d4-settings-noscroll [data-qa="settings-group-about"] .d4-settings-legal { grid-column: 1 / -1; }
+.d4-settings-noscroll [data-qa="settings-group-about"] .d4-settings-version,
+.d4-settings-noscroll [data-qa="settings-group-about"] .d4-settings-contact { min-height: var(--set-row-h); display: flex; align-items: center; box-sizing: border-box; }
+.d4-settings-noscroll [data-qa="settings-group-about"] .d4-settings-contact { min-height: 32px; margin-block: calc((var(--set-row-h) - 32px) / 2); }
 .d4-settings-noscroll .d4-settings-version { padding: 0; }
 .d4-settings-noscroll .d4-settings-contact { margin: 0; min-height: 32px; padding: 0 14px; }
 .d4-settings-noscroll .d4-settings-group-head { padding: 3px 10px; }
 .d4-settings.d4-mystic .d4-mystic-title-wrap svg { max-height: var(--set-title-h, 44px); width: auto; }
 .d4-settings-noscroll .d4-toggle-btn { position: relative; min-height: var(--set-ctl-h, 36px); }
-.d4-settings-noscroll .d4-settings-select { min-height: var(--set-ctl-h, 36px); padding-block: 2px; }
 .d4-settings-noscroll .d4-settings-icon { width: var(--set-icon); height: var(--set-icon); }
 /* META3-R14 touch targets: visuals stay 32-36 px, the hit area grows to --hit-min without changing row height. */
 .d4-settings-noscroll .d4-toggle-btn::after,
@@ -1499,14 +1502,38 @@ body.d4-mystic-band {
 .d4-settings.d4-mystic .d4-settings-noscroll { padding-block: var(--set-hit-pad); margin-block: calc(var(--set-hit-pad) * -1); }
 .d4-settings-noscroll .d4-settings-slider { box-sizing: border-box; height: var(--hit-min); min-height: var(--hit-min); }
 .d4-settings-noscroll .d4-settings-slider { margin-block: calc((var(--set-slider-h) - var(--hit-min)) / 2); }
-/* The select keeps its look: a transparent border carries the extra hit area, the visible 2 px border is an inset shadow. */
-.d4-settings-noscroll .d4-settings-select {
-  --set-sel-pad: calc((var(--hit-min) - var(--set-ctl-h, 36px)) / 2);
-  box-sizing: border-box; height: var(--hit-min); min-height: var(--hit-min);
-  border: var(--set-sel-pad) solid transparent; border-radius: calc(10px + var(--set-sel-pad)); background-clip: padding-box;
-  box-shadow: inset 0 0 0 2px var(--d4-border); padding: 0 calc(8px + 2px - var(--set-sel-pad));
-  margin: calc(var(--set-sel-pad) * -1);
+/* META3-R21 legal links: two half-width links, 36 px visual / 44 px hit, a separator below. */
+.d4-settings-legal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--set-sep); }
+.d4-settings-legal-link { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 36px; padding: 0 8px; box-sizing: border-box; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--set-frame-mid, #0C4A52), 0 2px 0 rgba(10, 62, 68, .18); color: var(--ui-text-dark); font: 800 12px/1.1 var(--font-ui); text-align: center; text-decoration: none; }
+.d4-settings-legal-link > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.d4-settings-legal-arrow { flex-shrink: 0; font-size: 16px; line-height: 1; }
+.d4-settings-legal-link::after { content: ''; position: absolute; inset: 50% 0 auto 0; height: var(--hit-min); transform: translateY(-50%); }
+/* META3-R22 custom language dropdown: the list is position: fixed (set in TS from the button rect) so the scrolling card never clips it. */
+.d4-lang { position: relative; min-width: 0; }
+.d4-lang-btn {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; box-sizing: border-box;
+  min-height: var(--set-ctl-h, 36px); padding: 0 10px; border-radius: 12px; cursor: pointer;
+  background: linear-gradient(180deg, #fff 0%, var(--set-mist, #EAF6F4) 100%); border: 1.5px solid var(--set-frame-mid, #0C4A52);
+  color: var(--ui-text-dark); font: 800 14px var(--font-ui); text-align: left;
 }
+.d4-lang-btn::after { content: ''; position: absolute; inset: 50% 0 auto 0; height: var(--hit-min); transform: translateY(-50%); }
+.d4-lang-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d4-lang-chev { display: inline-grid; place-items: center; flex-shrink: 0; }
+.d4-lang-btn[aria-expanded="true"] .d4-lang-chev { transform: rotate(180deg); }
+.d4-lang-list {
+  position: fixed; z-index: 60; margin: 6px 0 0; padding: 0; list-style: none; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+  max-height: min(50vh, 300px); background: #fff; border: 2px solid var(--set-frame-mid, #0C4A52); border-radius: 14px;
+  box-shadow: 0 2px 0 var(--set-frame-drop, #052227); color: var(--ui-text-dark);
+}
+.d4-lang-list[hidden] { display: none; }
+.d4-lang-list.is-up { margin: 0 0 6px; }
+.d4-lang-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--hit-min); padding: 0 12px; box-sizing: border-box; font: 800 14px var(--font-ui); cursor: pointer; }
+.d4-lang-option + .d4-lang-option { border-top: 1px solid var(--set-sep, rgba(10, 62, 68, .1)); }
+.d4-lang-option[aria-selected="true"] { background: rgba(88, 204, 2, .14); }
+.d4-lang-option.is-active { box-shadow: inset 0 0 0 2px var(--set-frame-mid, #0C4A52); }
+.d4-lang-check { visibility: hidden; display: inline-grid; place-items: center; color: #2F6E00; }
+.d4-lang-option[aria-selected="true"] .d4-lang-check { visibility: visible; }
+/* the Pause sheet shares the picker; it has no --set-* tokens, so the fallbacks above apply. */
 /* Compact sizing for short screens (360x640); >= 760 px tall keeps the roomy sizing above. */
 @media (max-height: 759px) {
   .d4-settings.d4-mystic { --set-title-h: 30px; --set-ctl-h: 34px; padding-bottom: calc(var(--nav-dock-h) + var(--sp-1)); }

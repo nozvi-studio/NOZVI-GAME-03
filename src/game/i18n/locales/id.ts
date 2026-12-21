@@ -143,6 +143,8 @@ export const id: Record<string, string> = {
   "settings.group.about": "TENTANG",
   "settings.version": "Versi {v}",
   "settings.contact": "Hubungi kami",
+  "settings.privacy": "Kebijakan Privasi",
+  "settings.terms": "Ketentuan Layanan",
   "settings.autosave": "Perubahan tersimpan otomatis",
   "results.scoreLabel": "SKOR",
   "results.levelLabel": "LEVEL",

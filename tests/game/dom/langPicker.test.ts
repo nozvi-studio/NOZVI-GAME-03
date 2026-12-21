@@ -1,0 +1,90 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createLangPicker } from '../../../src/game/dom/screens/langPicker';
+
+const options = [{ id: 'en', endonym: 'English' }, { id: 'vi', endonym: 'Tiếng Việt' }, { id: 'ja', endonym: '日本語' }];
+afterEach(() => { document.body.replaceChildren(); });
+
+function mount(value = 'en') {
+  const onChange = vi.fn();
+  const picker = createLangPicker({ id: 'settings-language', qa: 'settings-language', label: 'Language', options, value, onChange });
+  document.body.append(picker.el);
+  const list = (): HTMLElement => picker.el.querySelector<HTMLElement>('[role="listbox"]')!;
+  const opt = (id: string): HTMLElement => picker.el.querySelector<HTMLElement>(`[role="option"][data-value="${id}"]`)!;
+  return { picker, onChange, list, opt };
+}
+
+describe('META3-R22 custom language picker', () => {
+  it('META3-R22 renders a collapsed button with the current endonym', () => {
+    const { picker } = mount('vi');
+    expect(picker.button.getAttribute('aria-haspopup')).toBe('listbox');
+    expect(picker.button.getAttribute('aria-expanded')).toBe('false');
+    expect(picker.button.getAttribute('data-qa')).toBe('settings-language');
+    expect(picker.button.id).toBe('settings-language');
+    expect(picker.button.textContent).toContain('Tiếng Việt');
+  });
+  it('META3-R22 click opens a listbox with one option per language and marks the current one', () => {
+    const { picker, list } = mount('vi');
+    picker.button.click();
+    expect(picker.button.getAttribute('aria-expanded')).toBe('true');
+    expect(list().hidden).toBe(false);
+    const items = list().querySelectorAll('[role="option"]');
+    expect(items.length).toBe(3);
+    expect([...items].map(i => i.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false']);
+    expect((items[2] as HTMLElement).lang).toBe('ja');
+  });
+  it('META3-R22 picking an option calls onChange once, closes and updates the button', () => {
+    const { picker, onChange, opt } = mount();
+    picker.button.click();
+    opt('ja').click();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith('ja');
+    expect(picker.button.getAttribute('aria-expanded')).toBe('false');
+    expect(picker.button.textContent).toContain('日本語');
+  });
+  it('META3-R22 picking the current option closes without onChange', () => {
+    const { picker, onChange, opt } = mount();
+    picker.button.click();
+    opt('en').click();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(picker.button.getAttribute('aria-expanded')).toBe('false');
+  });
+  it('META3-R22 Escape closes and returns focus to the button', () => {
+    const { picker } = mount();
+    picker.button.click();
+    picker.button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(picker.button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(picker.button);
+  });
+  it('META3-R22 arrow keys move the active option and Enter picks it', () => {
+    const { picker, onChange, opt } = mount();
+    picker.button.click();
+    const key = (k: string): void => { picker.button.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); };
+    expect(picker.button.getAttribute('aria-activedescendant')).toBe(opt('en').id);
+    key('ArrowDown');
+    expect(picker.button.getAttribute('aria-activedescendant')).toBe(opt('vi').id);
+    key('ArrowDown'); key('ArrowUp');
+    expect(picker.button.getAttribute('aria-activedescendant')).toBe(opt('vi').id);
+    key('Enter');
+    expect(onChange).toHaveBeenCalledWith('vi');
+    expect(picker.button.getAttribute('aria-expanded')).toBe('false');
+  });
+  it('META3-R22 a pointerdown outside closes the list', () => {
+    const { picker } = mount();
+    picker.button.click();
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(picker.button.getAttribute('aria-expanded')).toBe('false');
+  });
+  it('META3-R22 dispose removes the document listeners', () => {
+    const { picker, onChange } = mount();
+    picker.button.click();
+    picker.dispose();
+    expect(() => document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))).not.toThrow();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+  it('META3-R22 set() updates the shown value', () => {
+    const { picker } = mount();
+    picker.set('ja');
+    expect(picker.button.textContent).toContain('日本語');
+  });
+});
