@@ -169,6 +169,7 @@ export interface Balance {
   ui: {
     board: { resizeMs: number };
     /** META3-R28 Characters carousel swipe threshold (CSS px). */ chars: { swipeMinPx: number };
+    /** LOGO-R6..R8 Home logo rig clip lengths (s), tap mix (s) and skeleton width (units). */ logoRig: { introS: number; loopS: number; tapS: number; tapMixS: number; unitsW: number };
     bannerMs: number; swipeMinPx: number; swipeBoardFactor: number; fontLoadTimeoutMs: number; minShrink: number;
     /** HUD-SKILL-R4 double-tap halves (CSS px, ms). */ doubleTap: { windowMs: number; tapMaxMs: number; tapMaxMovePx: number; maxGapPx: number; deadZonePx: number; turnGuardMs: number };
     terrainFadeInMs: number; hazardFlickerMs: number; invulnBlinkMs: number; invulnLowAlpha: number; terrainCrumbleMinScale: number;
@@ -389,6 +390,7 @@ const SPEC: Spec = {
   ui: {
     board: { resizeMs: 'int+' },
     chars: { swipeMinPx: 'num+' },
+    logoRig: { introS: 'num+', loopS: 'num+', tapS: 'num+', tapMixS: 'num+', unitsW: 'num+' },
     doubleTap: { windowMs: 'int+', tapMaxMs: 'int+', tapMaxMovePx: 'num+', maxGapPx: 'num+', deadZonePx: 'num0', turnGuardMs: 'int0' },
     bannerMs: 'int+', swipeMinPx: 'num+', swipeBoardFactor: 'prob', fontLoadTimeoutMs: 'int+', minShrink: 'prob',
     terrainFadeInMs: 'int+', hazardFlickerMs: 'int+', invulnBlinkMs: 'int+', invulnLowAlpha: 'prob', terrainCrumbleMinScale: 'prob',
