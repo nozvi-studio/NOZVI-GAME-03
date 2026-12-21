@@ -139,7 +139,7 @@ function fxSlots<K extends string>(v: unknown, slots: readonly K[], path: string
   for (const k of slots) {
     const x = v[k];
     if (x === undefined) continue;
-    if (isObj(x)) { if (!oneOf(FX_SHAPES, x.shape) || (x.colour !== null && typeof x.colour !== 'number')) fail(`${path}.${k}`, 'must be a parsed fx spec'); out[k] = { shape: x.shape, colour: x.colour }; continue; } // SKA-W1-R2 an already parsed slot passes through (re-parse of the parsed balance)
+    if (isObj(x)) { if (!oneOf(FX_SHAPES, x.shape) || (x.colour !== null && !(typeof x.colour === 'number' && Number.isInteger(x.colour) && x.colour >= 0 && x.colour <= 0xFFFFFF))) fail(`${path}.${k}`, 'must be a parsed fx spec'); out[k] = { shape: x.shape, colour: x.colour }; continue; } // SKA-W1-R2 an already parsed slot passes through (re-parse of the parsed balance)
     if (typeof x !== 'string' || x.length === 0) fail(`${path}.${k}`, 'must be a non-empty string');
     const [shape = '', colour, ...extra] = x.split(':');
     if (!oneOf(FX_SHAPES, shape)) fail(`${path}.${k}`, `unknown shape "${shape}" (allowed: ${FX_SHAPES.join(' | ')})`);
@@ -186,13 +186,17 @@ function parseRigSpec(v: unknown, fidgets: SkinFidgets | undefined, path: string
   noExtra(v.clips, [...RIG_CLIP_FIELDS, ...FIDGET_TIME_FIELDS], `${path}.clips`);
   const clips: Record<string, number> = {};
   for (const k of RIG_CLIP_FIELDS) clips[k] = posIntAt(v.clips[k], `${path}.clips.${k}`);
-  const timed: string[] = [];
   for (const k of FIDGET_TIME_FIELDS) {
     if (v.clips[k] === undefined) continue;
     clips[k] = posIntAt(v.clips[k], `${path}.clips.${k}`);
-    timed.push(k);
   }
-  if (fidgets !== undefined && timed.length > fidgets) fail(`${path}.clips.${timed[fidgets]}`, `a fidget time needs a fidget slot (fidgets is ${fidgets})`);
+  // SKA-W1-R2 fidget times for exactly k = 1..fidgets (R8 minimums need the clips to exist).
+  if (fidgets !== undefined) {
+    FIDGET_TIME_FIELDS.forEach((k, i) => {
+      if (i < fidgets && clips[k] === undefined) fail(`${path}.clips.${k}`, `is required (fidgets is ${fidgets})`);
+      if (i >= fidgets && clips[k] !== undefined) fail(`${path}.clips.${k}`, `a fidget time needs a fidget slot (fidgets is ${fidgets})`);
+    });
+  }
   let eatProp: Partial<RigEatPropBalance> | undefined;
   if (v.eatProp !== undefined) {
     if (!isObj(v.eatProp)) fail(`${path}.eatProp`, 'must be an object');

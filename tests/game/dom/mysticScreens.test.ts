@@ -110,7 +110,7 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     expect(root.querySelector('.d4-chars.d4-mystic')).not.toBeNull();
     expect(root.querySelector('[data-qa="chars-perk"]')).toBeNull();
     const tileImgs = root.querySelectorAll<HTMLImageElement>('.d4-tile-img');
-    expect(tileImgs.length).toBe(5);
+    expect(tileImgs.length).toBe(15); // SKA-W1 the whole catalogue is in the tray
     for (const img of tileImgs) {
       expect(img.getAttribute('src')).toMatch(/^\/skins\/[a-z]+\/portrait\.webp$/);
       expect(img.getAttribute('decoding')).toBe('async');

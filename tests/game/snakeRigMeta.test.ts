@@ -305,14 +305,14 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
       for (let left = total; left > 0; left -= 50) scene.update(0, Math.min(50, left));
     };
 
-    // Switch to ginger -> only ginger rig visible, denied duration is 520ms
+    // Switch to ginger -> only ginger rig visible, denied duration is 660ms (ginger_v2 rig)
     expect(scene.setHeroSlot({ skin: 'ginger', readRect: () => slotRect })).toBe(true);
     expect(gingerObj!.visible).toBe(true);
     expect(snakeObj!.visible).toBe(false);
     expect(tuxedoObj!.visible).toBe(false);
     scene.playHeroAnim('denied');
     expect(scene.currentHeroAnim()).toBe('denied');
-    stepMs(460);
+    stepMs(600);
     expect(scene.currentHeroAnim()).toBe('denied');
     stepMs(70);
     expect(scene.currentHeroAnim()).toBe('idle');

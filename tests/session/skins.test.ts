@@ -8,11 +8,11 @@ const make = () => { const store = memoryStore(), balance = loadBalance();
 const stored = (store: ReturnType<typeof memoryStore>) => JSON.parse(store.get(SAVE_KEY)!).data;
 
 describe('MEC-011 session skins', () => {
-  it('MEC-011-R5 a fresh session lists 5 skins in balance order, snake owned and equipped', () => {
+  it('MEC-011-R5 a fresh session lists 15 skins in balance order, snake owned and equipped', () => {
     const m = make().session.skinsModel();
     expect(m.coins).toBe(0); expect(m.equipped).toBe('snake');
-    expect(m.skins.map(s => s.id)).toEqual(['snake', 'ginger', 'pup', 'tuxedo', 'capy']);
-    expect(m.skins.map(s => s.owned)).toEqual([true, false, false, false, false]);
+    expect(m.skins.map(s => s.id)).toEqual(['snake', 'ginger', 'pup', 'tuxedo', 'capy', 'duck', 'frog', 'panda', 'fox', 'pig', 'hamster', 'mangocat', 'axolotl', 'otter', 'envcat']);
+    expect(m.skins.map(s => s.owned)).toEqual([true, ...Array(14).fill(false)]);
     expect(m.skins.find(s => s.id === 'capy')).toMatchObject({ rarity: 'rare', price: 800 });
   });
   it('MEC-011-R10 the debug grant adds balance.skins.debugGrant coins and saves', () => {

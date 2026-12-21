@@ -8,7 +8,7 @@ Copies one skin package from the animation lab (default `../rigby-animal-kit/ani
 |---|---|
 | `public/rigs/<id>/<id>.{json,atlas,png}` | `<id>.{json,atlas,png}` |
 | `public/skins/<id>.webp` | `portrait.webp` |
-| `qa/ska/rigs/<id>/stills/{idle,eat,dead}.webp` | `still-{idle,eat,dead}.webp` |
+| `public/rigs/<id>/<id>-head-{idle,eat,dead}.webp` (fallback `qa/ska/rigs/<id>/stills/{idle,eat,dead}.webp`) | `still-{idle,eat,dead}.webp` |
 
 - A missing lab file prints `MISSING`; the rest is still copied. No image conversion happens here.
 - `--check` copies nothing and prints `SYNCED` / `CHANGED` / `MISSING` per file against the repo copy.

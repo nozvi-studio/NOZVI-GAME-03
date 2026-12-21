@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DEFAULT_LAB = resolve(REPO, '..', 'rigby-animal-kit', 'animation-lab');
 const STILLS = ['idle', 'eat', 'dead'];
-const ID_PATTERN = /^[a-z][a-z0-9]*$/; // same rule as src/core/skinProfiles.ts SKIN_ID_PATTERN
+const ID_PATTERN = /^[a-z][a-z0-9]*$/; // same rule as src/core/skinProfiles.ts SKIN_ID_PATTERN (destination ids)
+const LAB_ID_PATTERN = /^[a-z][a-z0-9_]*$/; // lab folder names may carry a version suffix, e.g. ginger_v2
 
 /** SKA-W1-R5 largest keyframe time of one animation, in ms (copy of tests/support/rigJson.ts clipLengthMs). */
 export function clipLengthMs(json, clip) {
@@ -41,8 +42,8 @@ function parseArgs(argv) {
     else throw new Error(`unexpected argument ${a}`);
   }
   if (!o.id) throw new Error('usage: npm run skins:import -- <id> [--from <labDir>] [--check] [--rig-only] [--as <id>]');
-  for (const [label, v] of [['skin id', o.id], ['--as id', o.as]]) {
-    if (v !== null && !ID_PATTERN.test(v)) throw new Error(`invalid ${label} "${v}": use lowercase letters and digits, starting with a letter`);
+  for (const [label, v, pattern] of [['skin id', o.id, o.as ? LAB_ID_PATTERN : ID_PATTERN], ['--as id', o.as, ID_PATTERN]]) {
+    if (v !== null && !pattern.test(v)) throw new Error(`invalid ${label} "${v}": use lowercase letters and digits, starting with a letter`);
   }
   return o;
 }
@@ -57,7 +58,12 @@ function plan(o) {
   for (const ext of ['json', 'atlas', 'png']) files.push({ src: join(rigDir, `${o.id}.${ext}`), dst: join(out, `${dest}.${ext}`), atlas: ext === 'atlas' });
   if (!o.rigOnly) {
     files.push({ src: join(o.from, 'public', 'skins', `${o.id}.webp`), dst: join(out, 'portrait.webp') });
-    for (const s of STILLS) files.push({ src: join(o.from, 'qa', 'ska', 'rigs', o.id, 'stills', `${s}.webp`), dst: join(out, `still-${s}.webp`) });
+    for (const s of STILLS) {
+      // Lab ships the head renders as public/rigs/<id>/<id>-head-<s>.webp; qa/ska/rigs/<id>/stills/<s>.webp is the fallback.
+      const primary = join(rigDir, `${o.id}-head-${s}.webp`);
+      const fallback = join(o.from, 'qa', 'ska', 'rigs', o.id, 'stills', `${s}.webp`);
+      files.push({ src: existsSync(primary) || !existsSync(fallback) ? primary : fallback, dst: join(out, `still-${s}.webp`) });
+    }
   }
   return { dest, out, files };
 }

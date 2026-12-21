@@ -186,13 +186,13 @@ describe('ANIM-SNAKE balance config and state machine', () => {
     expect(shouldUseSnakeRig({ isWebGL: false, reduced: false, skin: 'snake', rigLoaded: true })).toBe(false);
     expect(shouldUseSnakeRig({ isWebGL: true, reduced: true, skin: 'snake', rigLoaded: true })).toBe(false);
     expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'capy', rigLoaded: true })).toBe(true);
-    expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'duck' as SkinId, rigLoaded: true })).toBe(false);
+    expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'dragon' as SkinId, rigLoaded: true })).toBe(false);
     expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'snake', rigLoaded: false })).toBe(false);
   });
 
-  it('ANIM-CAT-R1 ANIM-PUP-R1 ANIM-CAPY-R1 registry lists all five skins with rig/<skin> keys and skins/<skin> URLs', () => {
-    expect(RIGGED_SKINS).toEqual(['snake', 'ginger', 'pup', 'tuxedo', 'capy']);
-    for (const skin of ['snake', 'ginger', 'pup', 'tuxedo', 'capy']) {
+  it('ANIM-CAT-R1 ANIM-PUP-R1 ANIM-CAPY-R1 registry lists all 15 skins with rig/<skin> keys and skins/<skin> URLs', () => {
+    expect(RIGGED_SKINS).toEqual(['snake', 'ginger', 'pup', 'tuxedo', 'capy', 'duck', 'frog', 'panda', 'fox', 'pig', 'hamster', 'mangocat', 'axolotl', 'otter', 'envcat']);
+    for (const skin of ['snake', 'ginger', 'pup', 'tuxedo', 'capy', 'duck', 'frog', 'panda', 'fox', 'pig', 'hamster', 'mangocat', 'axolotl', 'otter', 'envcat']) {
       expect(isRiggedSkin(skin)).toBe(true);
       expect(SKIN_RIG_REGISTRY[skin]).toEqual({
         skin,
@@ -202,8 +202,8 @@ describe('ANIM-SNAKE balance config and state machine', () => {
       });
       expect(skinRigEntry(skin)).toEqual(SKIN_RIG_REGISTRY[skin]);
     }
-    expect(isRiggedSkin('duck' as SkinId)).toBe(false);
-    expect(skinRigEntry('duck' as SkinId)).toBeNull();
+    expect(isRiggedSkin('dragon' as SkinId)).toBe(false);
+    expect(skinRigEntry('dragon' as SkinId)).toBeNull();
   });
   it('SKA-R15 RIGGED_SKINS and SKIN_RIG_REGISTRY are derived from skins.list rig: true', () => {
     expect(RIGGED_SKINS).toEqual(SKIN_PROFILES.filter(p => p.rig).map(p => p.id));
@@ -225,12 +225,12 @@ describe('ANIM-SNAKE balance config and state machine', () => {
 
   it('ANIM-CAT-R2 resolveSkinRigConfig merges per-skin durations and eatProp overrides from balance and validates overrides', () => {
     const gingerCfg = resolveSkinRigConfig(cfg, 'ginger');
-    expect(animDurationMs('idle', gingerCfg)).toBe(3200);
-    expect(animDurationMs('eat', gingerCfg)).toBe(900);
+    expect(animDurationMs('idle', gingerCfg)).toBe(4200); // SKA-W1-R16 ginger_v2 clip lengths
+    expect(animDurationMs('eat', gingerCfg)).toBe(1000);
     expect(animDurationMs('dead', gingerCfg)).toBe(1400);
-    expect(animDurationMs('poke', gingerCfg)).toBe(500);
-    expect(animDurationMs('celebrate', gingerCfg)).toBe(670);
-    expect(animDurationMs('denied', gingerCfg)).toBe(520);
+    expect(animDurationMs('poke', gingerCfg)).toBe(600);
+    expect(animDurationMs('celebrate', gingerCfg)).toBe(900);
+    expect(animDurationMs('denied', gingerCfg)).toBe(660);
     expect(gingerCfg.eatProp.mouthOffsetY).toBe(64);
     expect(gingerCfg.eatProp.mangoWidthFrac).toBeCloseTo(0.40);
     expect(gingerCfg.eatProp.burstWidthFrac).toBeCloseTo(0.60);
@@ -262,7 +262,7 @@ describe('ANIM-SNAKE balance config and state machine', () => {
       expect(shouldUseSkinRig({ isWebGL: true, reduced: true, skin, rigLoaded: true })).toBe(false);
       expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin, rigLoaded: false })).toBe(false);
     }
-    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'duck' as SkinId, rigLoaded: true })).toBe(false);
+    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'dragon' as SkinId, rigLoaded: true })).toBe(false);
     expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'capy', rigLoaded: true })).toBe(true);
   });
 });
@@ -276,13 +276,16 @@ describe('SKA-R1 SKA-R6 SKA-R7 clip set and clock', () => {
   });
   it('SKA-R1 fidget durations come from the skins.list entry rig.clips; none configured means 0', () => {
     const clips = skinProfile('capy').rigSpec!.clips as { fidget1Ms?: number };
-    expect(animDurationMs('fidget_1', resolveSkinRigConfig(balance.ui.snakeRig, 'capy'))).toBe(0);
+    const shipped = clips.fidget1Ms;
+    expect(shipped).toBe(2200); // SKA-W1 capy's new rig
+    expect(animDurationMs('fidget_1', resolveSkinRigConfig(balance.ui.snakeRig, 'capy'))).toBe(2200);
     clips.fidget1Ms = 1800;
     try {
       const capy = resolveSkinRigConfig(balance.ui.snakeRig, 'capy');
       expect(animDurationMs('fidget_1', capy)).toBe(1800);
       expect(animDurationMs('fidget_2', capy)).toBe(0);
-    } finally { delete clips.fidget1Ms; }
+    } finally { clips.fidget1Ms = shipped; }
+    expect(animDurationMs('fidget_2', resolveSkinRigConfig(balance.ui.snakeRig, 'snake'))).toBe(0);
     expect(animDurationMs('fidget_1', cfg)).toBe(0);
   });
   it('SKA-R6 a fidget is a one-shot that returns to idle at t = 0', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ART, headLayersSvg } from '../../src/game/art/capyRig';
-import { HERO, bezierPoint, bezierTangent, heroHeadTransform, heroSvg, taperedRibbon, type Pt } from '../../src/game/art/heroSvg';
-import { SKIN_IDS } from '../../src/game/art/skins';
+import { HERO, bezierPoint, bezierTangent, heroHeadTransform, heroSvg, stillHeadImage, taperedRibbon, type Pt } from '../../src/game/art/heroSvg';
+import { SKIN_IDS, isStillsSkin } from '../../src/game/art/skins';
 
 function cross(a: Pt, b: Pt, c: Pt): number {
   return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
@@ -70,7 +70,7 @@ describe('D4-P2-R2 tapered ribbon', () => {
 
 describe('D4-P2-R2 hero svg', () => {
   for (const skin of SKIN_IDS) {
-    it(`D4-P2-R2 ${skin} hero has viewBox 0 0 220 150, ordered layers, and embeds headLayersSvg`, () => {
+    it(`D4-P2-R2 ${skin} hero has viewBox 0 0 220 150, ordered layers, and embeds its head (SVG layers, or the still image for stills skins)`, () => {
       const svg = heroSvg(skin, 'win');
       expect(svg).toContain('viewBox="0 0 220 150"');
       const iShadow = svg.indexOf('data-layer="shadow"');
@@ -79,7 +79,7 @@ describe('D4-P2-R2 hero svg', () => {
       expect(iShadow).toBeGreaterThan(-1);
       expect(iBody).toBeGreaterThan(iShadow);
       expect(iHead).toBeGreaterThan(iBody);
-      expect(svg).toContain(headLayersSvg(skin, 'win'));
+      expect(svg).toContain(isStillsSkin(skin) ? stillHeadImage(skin, 'win') : headLayersSvg(skin, 'win')); // SKA-W1-R13
       expect(svg).toContain(`transform-origin: ${HERO.neck.x}px ${HERO.neck.y}px`);
     });
   }

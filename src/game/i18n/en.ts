@@ -168,6 +168,16 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'skin.pup.name': 'Pup', 'skin.pup.perk': 'Good boy. Will chase every mango.', // MEC-011 provisional
   'skin.tuxedo.name': 'Tuxedo Cat', 'skin.tuxedo.perk': 'Dressed for dinner. Dinner is mango.', // MEC-011 provisional
   'skin.capy.name': 'Capybara', 'skin.capy.perk': 'Sparkle bite · Leaf trail', // MEC-011 provisional
+  'skin.duck.name': 'Duck', 'skin.duck.perk': 'Waddles in. Eats everything.', // SKA-W1-R4 provisional
+  'skin.frog.name': 'Frog', 'skin.frog.perk': 'Tongue on standby. Mangoes beware.', // SKA-W1-R4 provisional
+  'skin.panda.name': 'Panda', 'skin.panda.perk': 'Black, white and always snacking.', // SKA-W1-R4 provisional
+  'skin.fox.name': 'Fox', 'skin.fox.perk': 'Quick, clever, mango-minded.', // SKA-W1-R4 provisional
+  'skin.pig.name': 'Pig', 'skin.pig.perk': 'Snout first into every snack.', // SKA-W1-R4 provisional
+  'skin.hamster.name': 'Hamster', 'skin.hamster.perk': 'Sparkle bite · Crumb trail', // SKA-W1-R4 provisional
+  'skin.mangocat.name': 'Mango-cat', 'skin.mangocat.perk': 'Mango sparkle · Leaf trail', // SKA-W1-R4 provisional
+  'skin.axolotl.name': 'Axolotl', 'skin.axolotl.perk': 'Sparkle bite · Bubble trail', // SKA-W1-R4 provisional
+  'skin.otter.name': 'Otter', 'skin.otter.perk': 'Sparkle bite · Water-drop trail', // SKA-W1-R4 provisional
+  'skin.envcat.name': 'Red Envelope Cat', 'skin.envcat.perk': 'Coin sparkle · Coin trail', // SKA-W1-R4 provisional
   'rarity.default': 'Default', 'rarity.common': 'Common', 'rarity.rare': '★ Rare', // MEC-011 provisional
   'skill.pill.timed': '{skill} · {s} s left', 'skill.pill.wall': '{skill} · rock wall for {s} s',
   // HUD-TOP-R8 provisional: short top-bar messages (<= 20 chars worst case).
@@ -211,6 +221,16 @@ export const en: Record<string, string> = {
   // These accessible hero labels previously displayed the skin ids verbatim.
   'a11y.hero.snake': 'snake', 'a11y.hero.ginger': 'ginger', 'a11y.hero.pup': 'pup',
   'a11y.hero.tuxedo': 'tuxedo', 'a11y.hero.capy': 'capy',
+  'a11y.hero.duck': 'duck',
+  'a11y.hero.frog': 'frog',
+  'a11y.hero.panda': 'panda',
+  'a11y.hero.fox': 'fox',
+  'a11y.hero.pig': 'pig',
+  'a11y.hero.hamster': 'hamster',
+  'a11y.hero.mangocat': 'mango-cat',
+  'a11y.hero.axolotl': 'axolotl',
+  'a11y.hero.otter': 'otter',
+  'a11y.hero.envcat': 'red envelope cat',
   'biome.terrain.b1': 'Twin Stones', 'biome.terrain.b2': 'Field Corner',
   'biome.terrain.b3': 'Ice Channel', 'biome.terrain.b4': 'Avalanche Steps',
   'biome.terrain.b5': 'Backyard Pens', 'biome.terrain.b6': 'Final Garden',

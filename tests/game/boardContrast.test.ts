@@ -38,8 +38,8 @@ for (const skin of SKIN_IDS) it(`MEC-011-R4 D3-R2 ${skin}: the body outline keep
   }
 });
 
-it('D4-P5-R1 full 6 biomes x 5 skins x 11 hazards contrast matrix (>= 3:1 on both cells)', () => {
-  expect(SKIN_IDS.length).toBe(5);
+it('D4-P5-R1 full 6 biomes x 15 skins x 11 hazards contrast matrix (>= 3:1 on both cells)', () => {
+  expect(SKIN_IDS.length).toBe(15);
   expect(Object.keys(HAZARD_EDGES).length).toBe(11);
   for (let n = 1; n <= 6; n++) {
     for (const skin of SKIN_IDS) {
