@@ -198,6 +198,8 @@ export const ja: Record<string, string> = {
   "characters.soon": "近日",
   "characters.count": "{owned}/{total}",
   "characters.unknown": "???",
+  "characters.prev": "前のキャラクター",
+  "characters.next": "次のキャラクター",
   "characters.shelf": "タップで確認 · {n}/{total} 所持",
   "characters.debugCoins": "+{n}",
   "home.characters": "キャラ",

@@ -198,6 +198,8 @@ export const pt: Record<string, string> = {
   "characters.soon": "Em breve",
   "characters.count": "{owned}/{total}",
   "characters.unknown": "???",
+  "characters.prev": "Personagem anterior",
+  "characters.next": "Personagem seguinte",
   "characters.shelf": "TOQUE PARA VER · {n}/{total} SEUS",
   "characters.debugCoins": "+{n}",
   "home.characters": "Personagens",

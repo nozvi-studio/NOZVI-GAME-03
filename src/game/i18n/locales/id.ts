@@ -198,6 +198,8 @@ export const id: Record<string, string> = {
   "characters.soon": "Segera",
   "characters.count": "{owned}/{total}",
   "characters.unknown": "???",
+  "characters.prev": "Karakter sebelumnya",
+  "characters.next": "Karakter berikutnya",
   "characters.shelf": "KETUK UNTUK LIHAT · {n}/{total} DIMILIKI",
   "characters.debugCoins": "+{n}",
   "home.characters": "Karakter",

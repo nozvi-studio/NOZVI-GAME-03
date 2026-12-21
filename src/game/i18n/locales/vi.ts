@@ -198,6 +198,8 @@ export const vi: Record<string, string> = {
   "characters.soon": "Sắp có",
   "characters.count": "{owned}/{total}",
   "characters.unknown": "???",
+  "characters.prev": "Nhân vật trước",
+  "characters.next": "Nhân vật sau",
   "characters.shelf": "CHẠM ĐỂ XEM THỬ · ĐÃ CÓ {n}/{total}",
   "characters.debugCoins": "+{n}",
   "home.characters": "Nhân vật",

@@ -198,6 +198,8 @@ export const zhHans: Record<string, string> = {
   "characters.soon": "敬请期待",
   "characters.count": "{owned}/{total}",
   "characters.unknown": "???",
+  "characters.prev": "上一个角色",
+  "characters.next": "下一个角色",
   "characters.shelf": "点击预览 · 已拥有 {n}/{total}",
   "characters.debugCoins": "+{n}",
   "home.characters": "角色",

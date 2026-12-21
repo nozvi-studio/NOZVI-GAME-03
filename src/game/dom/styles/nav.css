@@ -200,3 +200,55 @@
 @media (max-height: 700px) {
   #ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll { gap: 8px; }
 }
+
+/* META3-R28..R31 Characters carousel trial: arrows on the stage, one fixed-height hero plate, a one-row snap strip. Loaded last (after mystic.css). */
+.d4-chars { --chars-arrow: 36px; --chars-arrow-edge: 6px; --chars-hero-w: min(var(--chars-hero-max), calc(100cqh - 28px), calc(100cqw - 2 * (var(--chars-arrow) + var(--chars-arrow-edge) + 8px))); } /* META3-R29 the hero never reaches under the arrows */
+.d4-chars .d4-chars-stage { touch-action: pan-y; } /* META3-R28 horizontal drags reach the swipe handler */
+.d4-chars-arrow {
+  position: absolute; top: 50%; width: var(--chars-arrow); height: var(--chars-arrow); margin-top: calc(var(--chars-arrow) / -2); padding: 0; z-index: 3;
+  display: grid; place-items: center; border-radius: 50%; box-sizing: border-box; cursor: pointer; color: #DFFBF6;
+  background: linear-gradient(180deg, #14606A 0%, #083238 100%); border: 1.5px solid rgba(190, 245, 238, 0.55); box-shadow: 0 2px 0 #052227; /* hard lip, no blur */
+  -webkit-tap-highlight-color: transparent;
+}
+.d4-chars-arrow.is-prev { left: var(--chars-arrow-edge); }
+.d4-chars-arrow.is-next { right: var(--chars-arrow-edge); }
+.d4-chars-arrow.is-next svg { transform: scaleX(-1); }
+.d4-chars-arrow::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; } /* 44 px hit area */
+.d4-chars-arrow:active { transform: translateY(1px); box-shadow: 0 1px 0 #052227; }
+.d4-chars-arrow.is-disabled { opacity: 0.35; cursor: default; }
+.d4-chars-arrow.is-disabled:active { transform: none; box-shadow: 0 2px 0 #052227; }
+/* the hero plate: the Settings frame finish, one fixed height so switching skins never moves anything */
+.d4-chars-plate {
+  flex: 0 0 auto; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 2px;
+  height: calc(72px + var(--nav-cta-h, 44px) + var(--nav-cta-lip, 6px)); padding: 8px 10px 10px; border-radius: 18px;
+  background: linear-gradient(180deg, #14606A 0%, #0C4A52 55%, #083238 100%); border: 1.5px solid rgba(120, 236, 228, 0.28);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.22), inset 0 -3px 0 rgba(0, 0, 0, 0.25), 0 2px 0 #052227;
+}
+#ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-plate .d4-chars-identity { flex: 0 0 auto; min-height: 0; height: 52px; padding: 0; justify-content: flex-start; gap: 2px; }
+.d4-chars-plate .d4-chars-id-row { min-height: 32px; }
+.d4-chars-plate .d4-chars-trait { min-height: 18px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d4-chars-trait.is-empty { visibility: hidden; }
+#ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-plate .d4-chars-footer { flex: 0 0 auto; padding: 0; }
+#ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-plate .d4-chars-footer .d4-cta { max-width: none; width: 100%; }
+/* META3-R31 locked action: dark teal with the coin, not light grey */
+.d4-chars.d4-mystic .d4-chars-plate .d4-cta.is-need {
+  background: linear-gradient(180deg, #14606A 0%, #0C4A52 100%); border: 2px solid #083238; color: #DFFBF6; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), inset 0 -4px 0 rgba(0, 0, 0, 0.28);
+}
+/* META3-R30 the collection: one row, scroll-snap, 4 tiles + a peek of the 5th */
+.d4-chars .d4-chars-tray { flex: 0 0 auto; min-height: 0; margin-top: 0; padding: 8px 10px 4px; }
+.d4-chars .d4-chars-tray-head { padding: 0 6px; }
+.d4-chars .d4-chars-scroll {
+  --strip-gap: 8px; --strip-peek: 22px; container-type: inline-size; flex: 0 0 auto; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--tray-pad-x); padding: 10px var(--tray-pad-x); -webkit-mask-image: none; mask-image: none; /* 10 px above and below: the selected ring never clips */
+}
+.d4-chars .d4-chars-grid[data-layout="strip"] { display: flex; flex-wrap: nowrap; gap: var(--strip-gap); width: max-content; padding: 0; }
+.d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile {
+  flex: 0 0 calc((100cqw - 3 * var(--strip-gap) - var(--strip-peek)) / 4); height: 96px; min-height: 0; aspect-ratio: auto; scroll-snap-align: start;
+}
+.d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile.is-selected { box-shadow: 0 0 0 3px #FFC21A; } /* no blur: nothing to clip */
+/* META3-R31 the "Soon" card: solid, recessed dark teal */
+.d4-chars.d4-mystic .d4-tile.is-soon, .d4-chars.d4-mystic .d4-tile.is-soon:disabled {
+  display: grid; place-items: center; border: 2px solid #083238; background: linear-gradient(180deg, #0A3B42 0%, #082E34 100%);
+  box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(120, 236, 228, 0.2); color: rgba(185, 226, 224, 0.7); font: 900 13px var(--font-ui); opacity: 1;
+}

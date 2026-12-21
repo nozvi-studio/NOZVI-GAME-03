@@ -198,6 +198,8 @@ export const de: Record<string, string> = {
   "characters.soon": "Bald",
   "characters.count": "{owned}/{total}",
   "characters.unknown": "???",
+  "characters.prev": "Vorheriger Charakter",
+  "characters.next": "Nächster Charakter",
   "characters.shelf": "TIPPEN FÜR VORSCHAU · {n}/{total} IM BESITZ",
   "characters.debugCoins": "+{n}",
   "home.characters": "Charaktere",
