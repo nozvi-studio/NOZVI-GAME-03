@@ -98,7 +98,7 @@ export class ArtPreviewScene extends Phaser.Scene {
     const onUpdate = (now: number): void => {
       const { state, pose } = capyPose(this.state, now, cfg, reduced, Math.random);
       this.state = state;
-      this.live.setTexture(headKey(this.skin, pose.expression, 'large')).setScale(base * pose.scaleX, base * pose.scaleY)
+      this.live.setTexture(headKey(this.skin, pose.expression, 'large')).setScale(base * (CAPY_SIZES.large / (this.live.width || CAPY_SIZES.large)) * pose.scaleX, base * (CAPY_SIZES.large / (this.live.width || CAPY_SIZES.large)) * pose.scaleY)
         .setAngle(pose.rotationDeg).setY(P.liveY + pose.dy * (P.bigSize / 48));
     };
     this.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);

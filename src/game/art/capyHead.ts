@@ -35,9 +35,10 @@ export class CapyHead {
     const { state, pose } = capyPose(this.state, now, this.cfg, this.reduced, rnd);
     this.state = state;
     const pt = snakeHeadPoint(s, cell);
-    this.image.setTexture(headKey(activeSkin(), pose.expression, 'board'))
-      .setPosition(pt.x, pt.y + pose.dy)
-      .setScale(this.base * pose.scaleX, this.base * pose.scaleY)
+    this.image.setTexture(headKey(activeSkin(), pose.expression, 'board'));
+    const k = CAPY_SIZES.board / (this.image.width || CAPY_SIZES.board); // SKA-W1-R13 a 512 px still draws at the same on-screen size as a 96 px svg head
+    this.image.setPosition(pt.x, pt.y + pose.dy)
+      .setScale(this.base * k * pose.scaleX, this.base * k * pose.scaleY)
       .setAngle(pose.rotationDeg + tiltDeg); // MOT-3-R12 turn tilt (0 when reduced: Effects never sets it)
   }
 }

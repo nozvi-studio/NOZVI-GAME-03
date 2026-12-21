@@ -42,25 +42,30 @@ describe('SKA-W1-R13 stillFor', () => {
       { file: 'stillEat', url: '/skins/duck/still-eat.webp' },
       { file: 'stillDead', url: '/skins/duck/still-dead.webp' }]);
   });
-  it('SKA-W1-R14 fallback chain is the still, still-idle, portrait', () => {
-    expect(stillFallbackUrls('duck', 'dead')).toEqual(['/skins/duck/still-dead.webp', '/skins/duck/still-idle.webp', '/skins/duck/portrait.webp']);
-    expect(stillFallbackUrls('duck', 'idle')).toEqual(['/skins/duck/still-idle.webp', '/skins/duck/portrait.webp']);
+  it('SKA-W1-R14 fallback chain is the file, still-idle, portrait', () => {
+    expect(stillFallbackUrls('duck', 'stillDead')).toEqual(['/skins/duck/still-dead.webp', '/skins/duck/still-idle.webp', '/skins/duck/portrait.webp']);
+    expect(stillFallbackUrls('duck', 'stillIdle')).toEqual(['/skins/duck/still-idle.webp', '/skins/duck/portrait.webp']);
   });
 });
 
 describe('SKA-W1-R13 preloadSkins', () => {
-  it('SKA-W1-R13 a stills skin loads an image per expression and size, no svg', () => {
+  it('SKA-W1-R13 a stills skin issues exactly 3 load.image calls and every expression and size shares them', () => {
     const l = run(['duck']);
     expect(l.svgs).toEqual([]);
-    for (const e of CAPY_EXPRESSIONS) for (const size of Object.keys(CAPY_SIZES) as (keyof typeof CAPY_SIZES)[]) {
-      expect(l.images.find(i => i.key === headKey('duck', e, size))?.url, `${e} ${size}`).toBe(`/skins/duck/${stillFor(e) === 'stillEat' ? 'still-eat' : stillFor(e) === 'stillDead' ? 'still-dead' : 'still-idle'}.webp`);
-    }
-    expect(l.images.length).toBe(CAPY_EXPRESSIONS.length * 2);
+    expect(l.images).toEqual([
+      { key: 'stillhead:duck:stillIdle', url: '/skins/duck/still-idle.webp' },
+      { key: 'stillhead:duck:stillEat', url: '/skins/duck/still-eat.webp' },
+      { key: 'stillhead:duck:stillDead', url: '/skins/duck/still-dead.webp' }]);
+    const keys = new Set(l.images.map(i => i.key));
+    for (const e of CAPY_EXPRESSIONS) for (const size of Object.keys(CAPY_SIZES) as (keyof typeof CAPY_SIZES)[])
+      expect(keys.has(headKey('duck', e, size)), `${e} ${size}`).toBe(true);
+    expect(headKey('duck', 'dead', 'large')).toBe(headKey('duck', 'hurt', 'board'));
     expect(skinExpressions('duck')).toEqual(CAPY_EXPRESSIONS);
   });
   it('SKA-W1-R13 an svg skin still loads svg heads and bodies', () => {
     const l = run(['ginger']);
     expect(l.images).toEqual([]);
+    expect(l.svgs.length).toBe(CAPY_EXPRESSIONS.length * 2 + 2);
     expect(l.svgs).toContain(headKey('ginger', 'idle', 'board'));
     expect(l.svgs).toContain(bodyKey('ginger', 'idle'));
     expect(svgDataUrl(headSvg('ginger', 'idle'))).toMatch(/^data:image\/svg\+xml/);
@@ -72,6 +77,7 @@ describe('SKA-W1-R13 preloadSkins', () => {
     const key = headKey('duck', 'eat_open', 'board');
     l.fail(key);
     expect(l.images.at(-1)).toEqual({ key, url: '/skins/duck/still-idle.webp' });
+    expect(l.images.length).toBe(4);
     l.fail(key);
     expect(l.images.at(-1)).toEqual({ key, url: '/skins/duck/portrait.webp' });
     const n = l.images.length;

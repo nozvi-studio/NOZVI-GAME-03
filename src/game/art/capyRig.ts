@@ -1,6 +1,7 @@
 // Pure skin SVG rig on the ART-001 48-unit anchors. No Phaser import.
 // ART-003 / D4-P2-R1: flat cel-shaded Duolingo vector rig with zero SVG ids/defs.
-import { SKIN_PALETTES, skinPalette, type SkinId, type SkinPalette } from './skins';
+import { stillFor, stillKey } from './skinStills';
+import { SKIN_PALETTES, isStillsSkin, skinPalette, type SkinId, type SkinPalette } from './skins';
 
 export type EyeVariant = 'open' | 'blink' | 'closed' | 'x' | 'half';
 export type MouthVariant = 'smile' | 'open' | 'chew' | 'flat' | 'o';
@@ -217,7 +218,9 @@ export const capyHeadSvg = (e: CapyExpression): string => headSvg('capy', e);
 export const capyBodySvg = (p: CapyBodyPose): string => bodySvg('capy', p);
 
 export const svgDataUrl = (svg: string): string => 'data:image/svg+xml;base64,' + btoa(svg);
-export const headKey = (skin: SkinId, e: CapyExpression, size: CapySize): string => `${skin}/head/${e}/${size}`;
+// SKA-W1-R13 a stills skin shares one texture per still file: every expression and size maps onto stillKey (3 GPU textures per skin).
+export const headKey = (skin: SkinId, e: CapyExpression, size: CapySize): string =>
+  isStillsSkin(skin) ? stillKey(skin, stillFor(e)) : `${skin}/head/${e}/${size}`;
 export const bodyKey = (skin: SkinId, p: CapyBodyPose): string => `${skin}/body/${p}/large`;
 export const capyHeadKey = (e: CapyExpression, size: CapySize): string => headKey('capy', e, size);
 export const capyBodyKey = (p: CapyBodyPose): string => bodyKey('capy', p);

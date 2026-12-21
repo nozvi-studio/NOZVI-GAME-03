@@ -18,8 +18,11 @@ const STILL_FILES: readonly StillFile[] = ['stillIdle', 'stillEat', 'stillDead']
 export const stillUrls = (id: string): readonly { file: StillFile; url: string }[] =>
   STILL_FILES.map(file => ({ file, url: skinAssetUrl(id, file) }));
 
-/** SKA-W1-R14 URLs to try for one expression, in order: its still, still-idle, portrait.webp (no duplicates). */
-export function stillFallbackUrls(id: string, e: CapyExpression): readonly string[] {
-  const urls = [skinAssetUrl(id, stillFor(e)), skinAssetUrl(id, 'stillIdle'), skinAssetUrl(id, 'portrait')];
+/** SKA-W1-R13 one shared texture key per still file of a skin (independent of expression and size). */
+export const stillKey = (id: string, file: StillFile): string => `stillhead:${id}:${file}`;
+
+/** SKA-W1-R14 URLs to try for one still file, in order: the file, still-idle, portrait.webp (no duplicates). */
+export function stillFallbackUrls(id: string, file: StillFile): readonly string[] {
+  const urls = [skinAssetUrl(id, file), skinAssetUrl(id, 'stillIdle'), skinAssetUrl(id, 'portrait')];
   return urls.filter((u, i) => urls.indexOf(u) === i);
 }

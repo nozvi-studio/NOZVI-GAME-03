@@ -1,18 +1,15 @@
 import type Phaser from 'phaser';
 import { BODY_POSES, CAPY_BODY_SIZE, CAPY_SIZES, bodyKey, bodySvg, headKey, headSvg, skinExpressions, svgDataUrl, type CapySize } from './capyRig';
 import { isStillsSkin, type SkinId } from './skins';
-import { stillFallbackUrls } from './skinStills';
+import { stillFallbackUrls, stillKey, stillUrls } from './skinStills';
 
 // SKA-W1-R13 / R14 stills skins load webp images; a failed file is re-queued with the next fallback URL (still-idle, then portrait.webp), no console error.
 function preloadStills(load: Phaser.Loader.LoaderPlugin, skin: SkinId): void {
   const pending = new Map<string, string[]>();
-  for (const e of skinExpressions(skin)) {
-    const chain = [...stillFallbackUrls(skin, e)];
-    for (const size of Object.keys(CAPY_SIZES) as CapySize[]) {
-      const key = headKey(skin, e, size);
-      load.image(key, chain[0]!);
-      pending.set(key, chain.slice(1));
-    }
+  for (const { file } of stillUrls(skin)) {
+    const chain = [...stillFallbackUrls(skin, file)], key = stillKey(skin, file);
+    load.image(key, chain[0]!);
+    pending.set(key, chain.slice(1));
   }
   const onError = (file: { key: string }): void => {
     const next = pending.get(file.key)?.shift();

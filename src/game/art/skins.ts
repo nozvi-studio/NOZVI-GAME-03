@@ -25,8 +25,10 @@ export type SkinPalette = SkinHeadPalette;
 export const SKIN_PALETTES: Readonly<Record<string, SkinPalette>> = Object.fromEntries(
   SKIN_PROFILES.flatMap(p => p.head.kind === 'svg' ? [[p.id, p.head.palette] as const] : []));
 /** SKA-R15 head palette lookup by id (from the skins.list entry); unknown ids get the default skin's palette. */
-export const skinPalette = (id: SkinId): SkinPalette =>
-  Object.hasOwn(SKIN_PALETTES, id) ? SKIN_PALETTES[id]! : SKIN_PALETTES[FALLBACK_SKIN]!;
+export const skinPalette = (id: SkinId): SkinPalette => {
+  if (import.meta.env?.DEV && isStillsSkin(id)) console.warn(`skinPalette called for stills skin "${id}" (SKA-W1-R13)`);
+  return Object.hasOwn(SKIN_PALETTES, id) ? SKIN_PALETTES[id]! : SKIN_PALETTES[FALLBACK_SKIN]!;
+};
 
 export interface SkinBodySpec extends SkinBodyArt {
   marking: SkinMarking;
