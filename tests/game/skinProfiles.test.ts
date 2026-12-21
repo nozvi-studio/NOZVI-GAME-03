@@ -30,14 +30,14 @@ describe('SKA S1 skin profiles on the shipped config', () => {
   });
   it('SKA-R15 every listed id has a head palette, body art, Characters halo and English name, perk and hero label', () => {
     const keys = new Set(Object.keys(en));
-    for (const { id } of list) {
-      expect([id, Object.hasOwn(SKIN_PALETTES, id), Object.hasOwn(SKIN_BODY, id), skinHalo(id).startsWith('var(--d4-')]).toEqual([id, true, true, true]);
+    for (const { id, head: { kind: head } } of list) { // SKA-W1-R13 only svg heads carry a palette
+      expect([id, Object.hasOwn(SKIN_PALETTES, id) === (head === 'svg'), Object.hasOwn(SKIN_BODY, id), skinHalo(id).startsWith('var(--d4-')]).toEqual([id, true, true, true]);
       for (const key of [`skin.${id}.name`, `skin.${id}.perk`, `a11y.hero.${id}`]) expect([key, keys.has(key)]).toEqual([key, true]);
     }
   });
   it('SKA-R15 the code tables hold no id that is missing from skins.list', () => {
     const ids = sorted(list.map(p => p.id));
-    expect(sorted(Object.keys(SKIN_PALETTES))).toEqual(ids);
+    expect(sorted(Object.keys(SKIN_PALETTES))).toEqual(sorted(list.filter(p => p.head.kind === 'svg').map(p => p.id)));
     expect(sorted(Object.keys(SKIN_BODY))).toEqual(ids);
   });
   it('SKA-R15 the Characters halo is a lookup by id; unknown ids fall back to snake', () => {

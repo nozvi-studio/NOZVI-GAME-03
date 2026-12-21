@@ -15,6 +15,9 @@ const PROFILE_BY_ID = new Map(SKIN_PROFILES.map(p => [p.id, p]));
 /** SKA-R15 the profile of a listed skin; unknown ids get the default skin's profile. */
 export const skinProfile = (id: SkinId): SkinEntry => PROFILE_BY_ID.get(id) ?? PROFILE_BY_ID.get(FALLBACK_SKIN)!;
 
+/** SKA-W1-R13 true when the skin's static head is rig-render stills (head.kind "stills"); such ids never reach skinPalette / headLayersSvg. */
+export const isStillsSkin = (id: SkinId): boolean => PROFILE_BY_ID.get(id)?.head.kind === 'stills';
+
 /** SKA-W1-R2 the SVG head palette: one skins.list entry's head.palette. */
 export type SkinPalette = SkinHeadPalette;
 

@@ -1,6 +1,8 @@
 // D4-P2-R2 pure full-body hero SVG generator: soft shadow, tapered S-curve body, embedded head on neck pivot. No Phaser/DOM.
 import { ART, fmt, headLayersSvg, type CapyExpression } from './capyRig';
-import { skinPalette, type SkinId } from './skins';
+import { isStillsSkin, skinBody, skinPalette, type SkinId } from './skins';
+import { skinAssetUrl } from './skinAssets';
+import { stillFor } from './skinStills';
 
 export interface Pt { x: number; y: number }
 export interface CubicCurve { p0: Pt; c1: Pt; c2: Pt; p3: Pt }
@@ -16,6 +18,7 @@ export const HERO = {
   widthTail: 16,
   samples: 24,
   belly: { ratio: 0.38 },
+  stillStroke: 2.6, // outline width of the jelly body drawn under a still head (stills skins carry no palette stroke)
   shadow: { cx: 120, cy: 138, rx: 86, ry: 8 },
 } as const;
 
@@ -100,9 +103,32 @@ function bodyMarkings(skin: SkinId): string {
   return '';
 }
 
+// SKA-W1-R13 the head of a stills skin: one 48 x 48 <image> in the head box (no palette, no svg face).
+export const stillHeadImage = (skin: SkinId, e: CapyExpression): string =>
+  `<image data-part="still" href="${skinAssetUrl(skin, stillFor(e))}" x="0" y="0" width="48" height="48"/>`;
+
+// SKA-W1-R13 hero of a stills skin: jelly body colours from skinBody, still image head on the same neck pivot.
+function stillsHeroSvg(skin: SkinId, expression: CapyExpression): string {
+  const B = skinBody(skin);
+  const body = taperedRibbon(HERO.spine, HERO.widthNeck, HERO.widthTail, HERO.samples);
+  const belly = taperedRibbon(HERO.spine, HERO.widthNeck * HERO.belly.ratio, HERO.widthTail * HERO.belly.ratio, HERO.samples);
+  const origin = `${HERO.neck.x}px ${HERO.neck.y}px`;
+  const sh = HERO.shadow;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HERO.viewBox.w} ${HERO.viewBox.h}" data-skin="${skin}" data-hero="1">`
+    + `<g data-layer="shadow"><ellipse cx="${sh.cx}" cy="${sh.cy}" rx="${sh.rx}" ry="${sh.ry}" fill="${B.outline}" opacity="0.14"/></g>`
+    + `<g data-layer="body" style="transform-origin: ${origin}">`
+    + `<path data-part="body" d="${body.path}" fill="${B.body}" stroke="${B.outline}" stroke-width="${fmt(HERO.stillStroke)}" stroke-linejoin="round"/>`
+    + `<path data-part="belly" d="${belly.path}" fill="${B.belly}" opacity="0.72"/>`
+    + '</g>'
+    + `<g data-layer="head" data-hero-head="1" style="transform-origin: ${origin}">`
+    + `<g transform="${heroHeadTransform()}">${stillHeadImage(skin, expression)}</g>`
+    + '</g></svg>';
+}
+
 // D4-P2-R2 unified hero: shadow, tapered body, head on the neck pivot.
 // Note: headLayersSvg emits an inner data-layer="head"; HeroStage selects the outer head group with [data-hero-head].
 export function heroSvg(skin: SkinId, expression: CapyExpression = 'idle'): string {
+  if (isStillsSkin(skin)) return stillsHeroSvg(skin, expression); // SKA-W1-R13 never reaches skinPalette
   const P = skinPalette(skin);
   const body = taperedRibbon(HERO.spine, HERO.widthNeck, HERO.widthTail, HERO.samples);
   const belly = taperedRibbon(HERO.spine, HERO.widthNeck * HERO.belly.ratio, HERO.widthTail * HERO.belly.ratio, HERO.samples);

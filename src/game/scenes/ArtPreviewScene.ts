@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { Balance } from '../../core';
 import { BODY_POSES, CAPY_BODY_SIZE, CAPY_EXPRESSIONS, CAPY_SIZES, bodyKey, headKey, skinExpressions } from '../art/capyRig';
-import { SKIN_IDS, activeSkin, type SkinId } from '../art/skins';
+import { SKIN_IDS, activeSkin, isStillsSkin, type SkinId } from '../art/skins';
 import { capyDie, capyEat, capyPose, createCapyAnim, type CapyAnimState } from '../art/capyPose';
 import { HEIGHT, WIDTH } from '../layout';
 import { reduceMotion } from '../render/palette';
@@ -74,12 +74,13 @@ export class ArtPreviewScene extends Phaser.Scene {
       this.add.image(sx + P.headSwatch / 2, P.headRowY + P.headSwatch / 2, headKey(this.skin, 'idle', 'large')).setDisplaySize(P.homeSize, P.homeSize);
     });
     this.extras(P);
-    BODY_POSES.forEach((pose, i) => [P.light, P.dark].forEach((color, k) => {
-      const sx = P.bodyPad + (i * 2 + k) * (P.bodySwatchW + P.bodyPad);
-      swatch(sx, P.bodyRowY, P.bodySwatchW, P.bodySwatchH, color);
-      this.add.image(sx + P.bodySwatchW / 2, P.bodyRowY + P.bodySwatchH / 2, bodyKey(this.skin, pose))
-        .setDisplaySize(P.bodyW, P.bodyW * CAPY_BODY_SIZE.h / CAPY_BODY_SIZE.w);
-    }));
+    BODY_POSES.filter(() => !isStillsSkin(this.skin)).forEach((pose, i) => // SKA-W1-R13 stills skins have no body-pose textures
+      [P.light, P.dark].forEach((color, k) => {
+        const sx = P.bodyPad + (i * 2 + k) * (P.bodySwatchW + P.bodyPad);
+        swatch(sx, P.bodyRowY, P.bodySwatchW, P.bodySwatchH, color);
+        this.add.image(sx + P.bodySwatchW / 2, P.bodyRowY + P.bodySwatchH / 2, bodyKey(this.skin, pose))
+          .setDisplaySize(P.bodyW, P.bodyW * CAPY_BODY_SIZE.h / CAPY_BODY_SIZE.w);
+      }));
     const liveBg = this.add.rectangle(0, P.liveTop, WIDTH, HEIGHT - P.liveTop, P.light).setOrigin(0);
     let lightBg = true;
     this.live = this.add.image(WIDTH / 2, P.liveY, headKey(this.skin, 'idle', 'large'));
