@@ -121,11 +121,22 @@ export function createNavDock(root: HTMLElement): NavDock {
       const centreLabel = s.centre === 'play' ? t('home.playBig') : t('nav.home');
       setText(centre.lbl, centreLabel);
       centre.btn.setAttribute('aria-label', centreLabel);
-      // META3-R3 the capsule sits under the active slot (Home = centre, green); hidden when nothing is active.
+      // META3-R3 the capsule sits under the active slot (Home = centre, green). It stays rendered (opacity 0 when nothing is active) and moves by --nav-i, so every slot pair slides.
       const activeSlot = (Object.keys(active) as NavSlot[]).find(k => active[k]);
-      dock.dataset.cap = activeSlot === undefined ? '0' : '1';
+      const capWas = dock.dataset.cap;
       dock.dataset.home = s.centre === 'play' ? '1' : '0';
-      if (activeSlot !== undefined) dock.style.setProperty('--nav-i', String(SLOT_INDEX[activeSlot]));
+      if (activeSlot === undefined) {
+        dock.dataset.cap = '0'; // keep --nav-i: the capsule fades out where it is
+      } else {
+        const appearing = capWas !== '1';
+        if (appearing) dock.classList.add('is-snap'); // fade in on the target slot instead of sliding from a stale index
+        dock.style.setProperty('--nav-i', String(SLOT_INDEX[activeSlot]));
+        dock.dataset.cap = '1';
+        if (appearing) {
+          void cap.offsetWidth; // flush so the snapped position is the transition's start; later --nav-i changes slide
+          dock.classList.remove('is-snap');
+        }
+      }
       const pillMarbles = s.marbles === 1 ? t('nav.marblesAria.one') : t('nav.marblesAria', { n: s.marbles });
       pills.setAttribute('aria-label', `${t('marble.odds.coins', { n: s.coins })}, ${pillMarbles}`); // coins stay announced on Skin, where the screen chip is hidden
       setText(coinsNum, String(s.coins));

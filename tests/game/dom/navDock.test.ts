@@ -209,3 +209,42 @@ describe('NAV-R6 taps and toast', () => {
     expect(q('nav-toast').textContent).toBe('');
   });
 });
+
+describe('META3-R3 the capsule always slides', () => {
+  const cap = (root: HTMLElement) => root.querySelector<HTMLElement>('.d4-nav-cap')!;
+  it('META3-R3 the capsule stays in the DOM, never display:none, and --nav-i follows each slot', () => {
+    const { root, dock } = mount();
+    const c = cap(root);
+    const order: [Partial<NavInput>, string][] = [
+      [{ screen: 'characters' }, '1'], [{ screen: 'marble' }, '0'], [{ screen: 'settings' }, '4'], [{ screen: 'loadout' }, '3'], [{ screen: 'home' }, '2'],
+    ];
+    for (const [o, i] of order) {
+      dock.update(state(o), t);
+      expect(cap(root)).toBe(c);
+      expect(c.style.display).toBe('');
+      expect(root.querySelector<HTMLElement>('.d4-nav')!.style.getPropertyValue('--nav-i')).toBe(i);
+    }
+  });
+  it('META3-R3 no active slot keeps the capsule rendered (data-cap 0, last --nav-i kept); a return snaps then fades in', () => {
+    const { root, dock } = mount();
+    const nav = root.querySelector<HTMLElement>('.d4-nav')!;
+    dock.update(state({ screen: 'settings' }), t);
+    dock.update({ ...state({ screen: 'settings' }), activeTab: null, centre: 'home' }, t);
+    expect(nav.dataset.cap).toBe('0');
+    expect(nav.style.getPropertyValue('--nav-i')).toBe('4');
+    expect(cap(root).isConnected).toBe(true);
+    dock.update(state({ screen: 'characters' }), t);
+    expect(nav.dataset.cap).toBe('1');
+    expect(nav.style.getPropertyValue('--nav-i')).toBe('1');
+    expect(nav.classList.contains('is-snap')).toBe(false);
+  });
+  it('META3-R3 a hidden dock keeps the capsule slot; META3-R4 the centre carries the play mode class hook', () => {
+    const { root, dock, q } = mount();
+    dock.update(state({ screen: 'characters' }), t);
+    dock.update(state({ screen: 'marble', marbleBusy: true }), t);
+    expect(q('nav-layer').hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>('.d4-nav')!.style.getPropertyValue('--nav-i')).toBe('1');
+    dock.update(state({ screen: 'home' }), t);
+    expect(q('nav-centre').dataset.mode).toBe('play');
+  });
+});

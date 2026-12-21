@@ -4,10 +4,16 @@
   --nav-r: 24px;
   --nav-m: 10px; /* dock side / bottom margin */
   --nav-ico: 34px;
-  --nav-play-ico: 42px; /* the PLAY triangle raster has padding: drawn larger so the white glyph reads on the green capsule */
+  --nav-play-optical-x: -.5px; /* META3-R4 optical centring nudge of the play raster */
+  --nav-play-lift: -9px;
+  --nav-play-lbl-bottom: 11px; /* PLAY label sits higher than the tab labels so glyph / label / capsule edges get equal gaps */
+  --nav-play-scale: 1;
+  --nav-play-ico: 38px; /* the PLAY triangle raster has padding: drawn larger so the white glyph reads on the green capsule */
   --nav-lbl-bottom: 8px;
   --nav-cap-w: 64px;
   --nav-cap-h: 58px;
+  --nav-slide-ms: 240ms; /* META3-R3 capsule slide duration */
+  --nav-slide-ease: cubic-bezier(.3, 1.3, .5, 1); /* slight overshoot */
   --os-inset-bottom: calc(env(safe-area-inset-bottom, 0px) / var(--stage-scale, 1)); /* the OS gesture / system-bar inset in design px (index.html has viewport-fit=cover) */
   --nav-dock-h: calc(var(--nav-h) + 2 * var(--nav-m) + var(--os-inset-bottom)); /* META3-R1 layout reserve: bar + margins + the OS inset the bar's bottom offset includes */
   --nav-coin-rise: 0px; /* META3-R1 no raised centre coin any more */
@@ -44,7 +50,7 @@
   transform-origin: top left;
   pointer-events: none;
 }
-.d4-nav-layer[hidden] { display: none; }
+.d4-nav-layer[hidden] { display: block; visibility: hidden; } /* META3-R3 hidden keeps the layer rendered (visibility), so the capsule keeps its computed style: a forced layout while hidden (a Shop screen mount) cannot drop it and turn the next slide into a jump */
 
 /* META3-R1..R4 five equal icon tabs on one raised bar; a capsule slides under the active slot. */
 .d4-nav {
@@ -55,18 +61,23 @@
   border: 1.5px solid rgba(120, 236, 228, .28);
   box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .22), inset 0 -3px 0 rgba(0, 0, 0, .25), 0 8px 18px rgba(2, 22, 26, .55), 0 2px 0 #052227;
 }
+/* META3-R3 the capsule is a full-slot track (20% wide) moved by transform (compositor, survives a busy main thread); its ::before is the visible pill. It is never display:none: it stays rendered so a hide / show keeps the old position to slide from. */
 .d4-nav-cap {
-  position: absolute; top: calc((var(--nav-h) - var(--nav-cap-h)) / 2 - 1.5px); width: var(--nav-cap-w); height: var(--nav-cap-h); box-sizing: border-box;
-  left: calc((100% / 5) * var(--nav-i, 2) + (100% / 5 - var(--nav-cap-w)) / 2);
+  position: absolute; top: calc((var(--nav-h) - var(--nav-cap-h)) / 2 - 1.5px); left: 0; width: 20%; height: var(--nav-cap-h); pointer-events: none;
+  transform: translateX(calc(var(--nav-i, 2) * 100%)); opacity: 1;
+  transition: transform var(--nav-slide-ms) var(--nav-slide-ease), opacity .16s;
+}
+.d4-nav-cap::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: calc((100% - var(--nav-cap-w)) / 2); width: var(--nav-cap-w); box-sizing: border-box;
   border-radius: 18px; background: linear-gradient(#FFE27A, #FFC21A); border: 2px solid #B07A00;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), 0 3px 0 #8A5E00;
-  transition: left .2s ease-out, background .2s; pointer-events: none;
 }
-.d4-nav[data-home="1"] .d4-nav-cap {
+.d4-nav[data-home="1"] .d4-nav-cap::before {
   background: linear-gradient(#8AF21E, #58C800); border-color: #2F6E00;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), 0 3px 0 #2F6E00, 0 0 14px rgba(138, 242, 30, .5);
 }
-.d4-nav[data-cap="0"] .d4-nav-cap { display: none; }
+.d4-nav[data-cap="0"] .d4-nav-cap { opacity: 0; }
+.d4-nav.is-snap .d4-nav-cap { transition: opacity .16s; } /* META3-R3 a 0 -> 1 appearance lands on its slot (fade in), no slide from a stale index */
 
 .d4-nav-tab {
   position: relative; appearance: none; border: 0; background: none; font: inherit; cursor: pointer; padding: 0; color: #fff;
@@ -79,7 +90,12 @@
 .d4-nav-ico { position: relative; width: var(--nav-ico); height: var(--nav-ico); display: grid; place-items: center; }
 .d4-nav-img { width: var(--nav-ico); height: var(--nav-ico); display: block; object-fit: contain; pointer-events: none; user-select: none; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .35)); transition: transform .16s; }
 .d4-nav-tab.is-on .d4-nav-img { transform: translateY(-6px) scale(1.1); }
-.d4-nav-tab.is-home-slot[data-mode="play"] .d4-nav-img { width: var(--nav-play-ico); height: var(--nav-play-ico); max-width: none; filter: none; } /* META3-R4 bare white triangle on the capsule, no inner box */
+/* META3-R4 bare white triangle on the capsule, no inner box. The icon cell itself is --nav-play-ico wide (an oversized img in the 34 px grid cell overflowed to the right, 4 px off the capsule centre) and the raster is nudged by --nav-play-optical-x: its glyph bbox sits right of the raster centre and its centroid left of it, so the optical centre is a few raster px right of the centre. */
+.d4-nav-tab.is-home-slot[data-mode="play"] .d4-nav-ico { width: var(--nav-play-ico); height: var(--nav-play-ico); }
+.d4-nav-tab.is-home-slot[data-mode="play"] .d4-nav-lbl { bottom: var(--nav-play-lbl-bottom); }
+.d4-nav-tab.is-home-slot[data-mode="play"] .d4-nav-img { width: 100%; height: 100%; filter: none; margin-left: var(--nav-play-optical-x); }
+.d4-nav-tab.is-home-slot[data-mode="play"].is-on .d4-nav-img { transform: translateY(var(--nav-play-lift)) scale(var(--nav-play-scale)); }
+.d4-nav-tab.is-home-slot[data-mode="play"].is-on:active .d4-nav-img { transform: translateY(calc(var(--nav-play-lift) + 1px)) scale(calc(var(--nav-play-scale) * .94)); }
 .d4-nav-tab.is-locked .d4-nav-img { filter: grayscale(1) brightness(.8); }
 .d4-nav-lbl { position: absolute; bottom: var(--nav-lbl-bottom); left: 0; right: 0; text-align: center; font: 900 11px/1 var(--font-ui); white-space: nowrap; color: #5A3A00; opacity: 0; transform: translateY(4px); transition: opacity .16s, transform .16s; pointer-events: none; }
 .d4-nav-tab.is-on .d4-nav-lbl { opacity: 1; transform: none; }

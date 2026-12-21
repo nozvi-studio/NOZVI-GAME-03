@@ -19,10 +19,12 @@ describe('NAV-R1 dock CSS contract', () => {
     expect(css).toMatch(/\.d4-nav \{[^}]*grid-template-columns: repeat\(5, 1fr\)/);
     expect(css).not.toContain('.d4-nav-play');
   });
-  it('META3-R3 the capsule slides by --nav-i, turns green on Home and hides with data-cap=0', () => {
-    expect(css).toMatch(/\.d4-nav-cap \{[^}]*--nav-i/);
-    expect(css).toMatch(/\.d4-nav\[data-home="1"\] \.d4-nav-cap/);
-    expect(css).toMatch(/\.d4-nav\[data-cap="0"\] \.d4-nav-cap \{ display: none/);
+  it('META3-R3 the capsule slides by transform from --nav-i, turns green on Home, fades (never display:none) at data-cap=0', () => {
+    expect(css).toMatch(/\.d4-nav-cap \{[^}]*transform: translateX\(calc\(var\(--nav-i/);
+    expect(css).toMatch(/\.d4-nav\[data-home="1"\] \.d4-nav-cap::before/);
+    expect(css).toMatch(/\.d4-nav\[data-cap="0"\] \.d4-nav-cap \{ opacity: 0/);
+    expect(css).not.toMatch(/\.d4-nav-cap[^{]*\{[^}]*display: none/);
+    expect(css).toMatch(/\.d4-nav-layer\[hidden\] \{ display: block; visibility: hidden/);
   });
   it('NAV-R1 screens clear the dock by the clearance token', () => {
     expect(css).toMatch(/--nav-clear-gap:\s*14px/);
