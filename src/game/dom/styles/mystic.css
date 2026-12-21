@@ -1509,7 +1509,7 @@ body.d4-mystic-band {
 .d4-settings-legal-arrow { flex-shrink: 0; font-size: 16px; line-height: 1; }
 .d4-settings-legal-link::after { content: ''; position: absolute; inset: 50% 0 auto 0; height: var(--hit-min); transform: translateY(-50%); }
 /* META3-R22 custom language dropdown: the list is position: fixed (set in TS from the button rect) so the scrolling card never clips it. */
-.d4-lang { position: relative; min-width: 0; }
+.d4-lang { position: relative; flex: 1 1 0; min-width: 0; }
 .d4-lang-btn {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; box-sizing: border-box;
   min-height: var(--set-ctl-h, 36px); padding: 0 10px; border-radius: 12px; cursor: pointer;

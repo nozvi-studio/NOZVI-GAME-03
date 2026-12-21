@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createLangPicker } from '../../../src/game/dom/screens/langPicker';
+import { createLangPicker, placeList } from '../../../src/game/dom/screens/langPicker';
 
 const options = [{ id: 'en', endonym: 'English' }, { id: 'vi', endonym: 'Tiếng Việt' }, { id: 'ja', endonym: '日本語' }];
 afterEach(() => { document.body.replaceChildren(); });
@@ -86,5 +86,24 @@ describe('META3-R22 custom language picker', () => {
     const { picker } = mount();
     picker.set('ja');
     expect(picker.button.textContent).toContain('日本語');
+  });
+});
+
+describe('META3-R22 list placement', () => {
+  const box = (left: number, top: number, width: number, height: number) => ({ left, top, width, height });
+  it('META3-R22 offsets are relative to the containing block and open below', () => {
+    expect(placeList(box(120, 150, 100, 36), box(20, 100, 360, 640), 200)).toEqual({ left: 100, width: 100, top: 86, bottom: null, up: false });
+  });
+  it('META3-R22 flips up using the block height, not the window', () => {
+    const p = placeList(box(120, 600, 100, 36), box(20, 100, 360, 560), 200);
+    expect(p).toEqual({ left: 100, width: 100, top: null, bottom: 560 - 500, up: true });
+  });
+  it('META3-R22 Home/End jump and Space picks once on keyup', () => {
+    const { picker, onChange } = mount();
+    picker.button.click();
+    const k = (type: string, key: string): void => { picker.button.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true })); };
+    k('keydown', 'End'); k('keydown', ' '); expect(onChange).not.toHaveBeenCalled();
+    k('keyup', ' ');
+    expect(onChange).toHaveBeenCalledTimes(1); expect(onChange).toHaveBeenCalledWith('ja');
   });
 });
