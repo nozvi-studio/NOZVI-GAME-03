@@ -99,7 +99,7 @@ Source: `docs/superpowers/specs/2026-12-20-ska-port-wave1-design.md` (incl. its 
 ## 3. Balance keys & tokens
 
 - `config/balance.json`:
-  - `skins`: `{ list: [ {id, tier, rig, marking, fx, sfx, fidgets, tailTip?} x5 ], prices: { common: 300, rare: 800, epic: 2000 }, debugGrant: 500 }`
+  - `skins`: `{ list: [ {id, tier, marking, fx, sfx, fidgets, tailTip?, rig, head, body, halo} x15 ], prices: { common: 300, rare: 800, epic: 2000 }, debugGrant: 500 }`
   - `skinAnim`: `{ fidget: { minIdleLoops: 2, maxIdleLoops: 4 }, load: { lruExtra: 2, previewDebounceMs: 150 }, fx: { maxBurst: 16, nonWebglCountScale: 0.5 }, eatPop: { ms: 220 } }` (SKA section 7; `maxBurst` / `eatPop` are read from S4); per skin `ui.snakeRig.skins.<id>.fidget1Ms` / `fidget2Ms` (optional)
   - `juice.skinFx`: `{ eat: { count: 6, lifeMs: 420, spreadCells: 0.9, sizeCells: 0.22 }, trail: { everyMs: 140, lifeMs: 700, max: 10, sizeCells: 0.2, driftCells: 0.25 } }`
 - `src/game/uiTokens.ts`:
