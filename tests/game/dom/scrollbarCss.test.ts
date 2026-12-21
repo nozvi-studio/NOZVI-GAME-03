@@ -18,8 +18,9 @@ describe('META3-R30 owner rule: scrollbars hidden everywhere, lists still scroll
     expect(n).toMatch(/\[data-layout="strip"\] \{[^}]*grid-auto-flow: column;[^}]*grid-template-rows: var\(--tile-h\) var\(--tile-h\)[^}]*row-gap: var\(--row-gap\)/);
     expect(n).not.toMatch(/d4-chars-tray-nav|--band-h/);
     expect(n).toMatch(/\.d4-chars-arrow \{\s*position: absolute;/);
-    expect(n).toMatch(/\.d4-chars-tray > \.d4-chars-arrow\.is-prev \{ left: calc\(var\(--chars-arrow\) \/ -2\)/);
-    expect(n).toMatch(/\.d4-chars-tray > \.d4-chars-arrow\.is-next \{ right: calc\(var\(--chars-arrow\) \/ -2\)/);
+    expect(n).toMatch(/\.d4-chars-tray > \.d4-chars-arrow\.is-prev \{ left: calc\(var\(--chars-arrow-out\) \* -1\)/);
+    expect(n).toMatch(/\.d4-chars-tray > \.d4-chars-arrow\.is-next \{ right: calc\(var\(--chars-arrow-out\) \* -1\)/);
+    expect(n).toMatch(/--chars-arrow-out: 12px;/); // the arrows stay inside the screen (tray is 16 px from the edge)
   });
   it('META3-R33 tier tokens + border rules; the old purple is-rare rule is gone', () => {
     const n = read('nav.css'); const m = read('mystic.css');

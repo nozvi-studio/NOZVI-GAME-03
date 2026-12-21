@@ -202,7 +202,7 @@
 }
 
 /* META3-R28..R31 Characters carousel trial: arrows under a one-row snap strip, trait slot reserved. Loaded last (after mystic.css). */
-.d4-chars { --chars-arrow: 36px; --chars-count-size: 11px; --tier-common: #3DDC84; --tier-rare: #A855F7; --tier-epic: #FFC21A; --marker-w: 10px; --marker-h: 8px; }
+.d4-chars { --chars-arrow: 36px; --chars-count-size: 11px; --tier-common: #3DDC84; --tier-rare: #A855F7; --tier-epic: #FFC21A; --marker-w: 10px; --marker-h: 8px; --chars-arrow-out: 12px; } /* META3-R32 arrows hang this far past the frame edge (the tray is 16 px from the screen edge, so they never touch it) */
 .d4-chars .d4-chars-stage { touch-action: pan-y; } /* META3-R28 horizontal drags reach the swipe handler */
 .d4-chars-arrow {
   position: absolute; flex: 0 0 auto; width: var(--chars-arrow); height: var(--chars-arrow); padding: 0;
@@ -212,8 +212,8 @@
 }
 /* META3-R32 the arrows sit on the tray frame's left / right edges, half over the border, centred between the two rows */
 .d4-chars-tray > .d4-chars-arrow { z-index: 2; top: calc(var(--tray-pt) + var(--strip-pad-y) + var(--tile-h) + var(--row-gap) / 2 - var(--chars-arrow) / 2); }
-.d4-chars-tray > .d4-chars-arrow.is-prev { left: calc(var(--chars-arrow) / -2); }
-.d4-chars-tray > .d4-chars-arrow.is-next { right: calc(var(--chars-arrow) / -2); }
+.d4-chars-tray > .d4-chars-arrow.is-prev { left: calc(var(--chars-arrow-out) * -1); }
+.d4-chars-tray > .d4-chars-arrow.is-next { right: calc(var(--chars-arrow-out) * -1); }
 /* META3-R35 the counter sits small in the tray's top-right corner and takes no row */
 .d4-chars-tray > .d4-chars-count { position: absolute; top: 3px; right: 16px; font-size: var(--chars-count-size); line-height: 1; pointer-events: none; }
 .d4-chars-arrow.is-next svg { transform: scaleX(-1); }
