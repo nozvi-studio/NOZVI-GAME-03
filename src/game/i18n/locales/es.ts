@@ -198,6 +198,8 @@ export const es: Record<string, string> = {
   "characters.soon": "Pronto",
   "characters.count": "{owned}/{total}",
   "characters.unknown": "???",
+  "characters.prev": "Personaje anterior",
+  "characters.next": "Personaje siguiente",
   "characters.shelf": "TOCA PARA VER · {n}/{total} TUYOS",
   "characters.debugCoins": "+{n}",
   "home.characters": "Personajes",

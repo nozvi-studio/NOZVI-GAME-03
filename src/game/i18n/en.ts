@@ -152,6 +152,7 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'banner.biomeTagline.5': 'Cats, chickens and bombs!', 'banner.biomeTagline.6': 'Everything at once. Good luck!',
   'characters.title': 'CHARACTERS', 'characters.equipped': 'Equipped', 'characters.owned': 'Owned', 'characters.equip': 'EQUIP', // MEC-011 provisional
   'characters.buy': 'BUY {n}', 'characters.need': 'Need {n} more', 'characters.soon': 'Soon', 'characters.count': '{owned}/{total}', 'characters.unknown': '???', // MEC-011 provisional + META3-R9 / R11
+  'characters.prev': 'Previous character', 'characters.next': 'Next character', // META3-R29 provisional
   'characters.shelf': 'TAP TO PREVIEW · {n}/{total} OWNED', 'characters.debugCoins': '+{n}', 'home.characters': 'Characters', // MEC-011 provisional
   'home.marble': 'Marble machine', 'marble.title': 'Marble machine', 'marble.push': 'PUSH', // MEC-010 provisional
   'marble.noMarbles': 'No marbles - play a run', 'marble.odds.title': 'Odds', 'marble.odds.close': 'Close', // MEC-010 provisional

@@ -67,3 +67,10 @@ The owner checks these on the device by eye (no frame captures, no agy critique 
 - **META3-R27 Stage overlap.** The snake head on the Skins stage must not be covered by any other element (root cause first).
 
 Parked (GDD Parking lot): skill levels with level bars on the card and an Upgrade button.
+
+## Characters carousel trial (2026-12-21, owner) - META3-R28..R31
+Owner approved Settings, Skills and Home after round 2, but found the Characters layout not right. Of three layout directions (`tmp/qa/chars-r2/agy-layout-review.md`; lead recommended A, a capped stage + horizontal card + 3-column grid) the owner chose to **try** C, a swipe carousel, on the trial branch `feat/chars-carousel`.
+- **META3-R28 Swipe stage.** A horizontal swipe on the stage selects the next / previous skin in tile order (no wrap; the soon tile is never selected); threshold `ui.chars.swipeMinPx`; a tap on the hero still pokes, a swipe never does. ArrowLeft / ArrowRight do the same.
+- **META3-R29 Arrow buttons.** Two small round arrows (36 px visual, >= 44 px hit) sit **under the roster strip** with the owned / total counter centred between them (owner correction: not on the stage); disabled at the ends.
+- **META3-R30 Layout.** Name + rarity chip, a reserved trait line and the compact 44 px action button sit directly on the background (owner: no framed card, it looked cramped); the collection is one horizontal scroll-snap row that centres the selected tile.
+- **META3-R31 Locked / soon look.** Locked silhouette with a soft teal rim glow; locked action in dark teal with the coin image; the soon tile is a solid card with "Soon".

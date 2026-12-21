@@ -59,6 +59,13 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   silhouette.hidden = true;
   const feetFrac = bridge.balance?.ui.snakeRig.metaFeetFrac;
   if (feetFrac !== undefined) heroWrap.style.setProperty('--ped-feet-gap', `${(1 - feetFrac) * 100}%`); // META3-R27 the DOM pedestal top edge sits on the rig feet line at every slot height
+  const arrow = (dir: 'prev' | 'next'): HTMLButtonElement => { // META3-R29 small round arrow under the roster strip
+    const b = el('button', `d4-chars-arrow is-${dir}`, { type: 'button', 'data-qa': `chars-${dir}`, 'aria-label': t(`characters.${dir}`) });
+    b.innerHTML = icon('back', { size: 18 });
+    return b;
+  };
+  const prevBtn = arrow('prev');
+  const nextBtn = arrow('next');
   stage.append(halo, heroWrap, silhouette);
   const hero = createHeroStage(heroWrap, { skin: preview, mode: 'portrait', clock });
   // ANIM-SNAKE-R11 sync Characters hero slot to MetaBgScene snake rig (idle / poke / celebrate / denied).
@@ -73,10 +80,8 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     if (loadTimer !== null) timers.clearTimeout(loadTimer);
     loadTimer = timers.setTimeout(() => { loadTimer = null; bridge.metaHero?.load?.(id); }, loadDebounceMs);
   };
-  hero.el.addEventListener('pointerdown', () => {
-    synth.play('uiTap');
-    bridge.metaHero?.play('poke');
-  });
+  let heroDown = false; // META3-R28 the poke fires on pointerup of a real tap, never at the start of a swipe
+  hero.el.addEventListener('pointerdown', () => { heroDown = true; });
 
   // Identity Block (clean name + rarity + one trait line)
   const identity = el('div', 'd4-chars-identity');
@@ -89,19 +94,21 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
 
   // META3-R9 the tray: a scrolling 4-column grid of avatar-only tiles
   const tray = el('section', 'd4-chars-tray', { 'data-qa': 'chars-tray' });
-  const trayHead = el('div', 'd4-chars-tray-head');
+  const trayNav = el('div', 'd4-chars-tray-nav'); // META3-R29 fixed middle band between the two rows: prev arrow left, counter centre, next arrow right
   const countEl = el('span', 'd4-chars-count', { 'data-qa': 'chars-count' });
-  trayHead.appendChild(countEl);
-  const grid = el('div', 'd4-chars-grid', { 'data-cols': '4' });
+  trayNav.append(prevBtn, countEl, nextBtn);
+  const grid = el('div', 'd4-chars-grid', { 'data-layout': 'strip' }); // META3-R30 two rows scrolling sideways together, filled column by column
   const scroller = el('div', 'd4-chars-scroll', { 'data-qa': 'chars-scroll' }); // META3-R9 only the grid scrolls; the counter header stays put
   scroller.appendChild(grid);
-  tray.append(trayHead, scroller);
+  tray.append(scroller, trayNav);
+  const order: SkinId[] = [];
   const rarityOf = new Map(session.skinsModel().skins.map(s => [s.id, s.rarity]));
   const tileBtns = new Map<SkinId, HTMLButtonElement>();
   const initial = charactersView(session.skinsModel(), preview);
   for (const tok of initial.tokens) {
     if (!isSkinId(tok.id)) continue;
     const id = tok.id;
+    order.push(id);
     const btn = el('button', 'd4-tile', {
       type: 'button',
       'data-qa': `chars-token-${id}`,
@@ -114,27 +121,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     const lock = el('span', 'd4-tile-lock', { 'aria-hidden': 'true' }); // META3-R10 muted lock glyph, shown on locked tiles only
     lock.innerHTML = icon('lock', { size: 12 });
     btn.append(badge, thumb, lock);
-    btn.addEventListener('click', () => {
-      if (preview === id) return;
-      preview = id;
-      synth.play('uiTap');
-      hero.setSkin(id); // stays in sync (hidden by CSS while locked) so the denied reaction still has a target
-      if (charactersView(session.skinsModel(), id).locked) {
-        bridge.metaHero?.setSlot(null); // META3-R11 a locked skin is a silhouette: no rig on the stage
-      } else {
-        syncMetaHero();
-        scheduleRigLoad(id);
-      }
-      if (!isReducedMotion(screen)) {
-        heroWrap.classList.remove('is-swap');
-        void heroWrap.offsetWidth;
-        heroWrap.classList.add('is-swap');
-        btn.classList.remove('is-pop');
-        void btn.offsetWidth;
-        btn.classList.add('is-pop');
-      }
-      render();
-    });
+    btn.addEventListener('click', () => select(id));
     tileBtns.set(id, btn);
     grid.appendChild(btn);
   }
@@ -144,16 +131,77 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     'aria-label': t('characters.soon'),
     disabled: '',
   });
-  const soonQ = el('span', 'd4-tile-thumb');
-  soonQ.textContent = '?';
-  soonBtn.append(soonQ);
+  soonBtn.textContent = t('characters.soon'); // META3-R31 a recessed "Soon" card, not a dashed outline
   grid.appendChild(soonBtn);
+
+  // META3-R28 one selection path for tile taps, swipes, arrows and keys.
+  const select = (id: SkinId): void => {
+    if (preview === id) return;
+    preview = id;
+    synth.play('uiTap');
+    hero.setSkin(id); // stays in sync (hidden by CSS while locked) so the denied reaction still has a target
+    if (charactersView(session.skinsModel(), id).locked) {
+      bridge.metaHero?.setSlot(null); // META3-R11 a locked skin is a silhouette: no rig on the stage
+    } else {
+      syncMetaHero();
+      scheduleRigLoad(id);
+    }
+    const btn = tileBtns.get(id);
+    const calm = isReducedMotion(screen);
+    if (!calm) {
+      heroWrap.classList.remove('is-swap');
+      void heroWrap.offsetWidth;
+      heroWrap.classList.add('is-swap');
+      if (btn) {
+        btn.classList.remove('is-pop');
+        void btn.offsetWidth;
+        btn.classList.add('is-pop');
+      }
+    }
+    if (btn && typeof scroller.scrollTo === 'function') { // keep the selected tile centred in the strip
+      const tr = btn.getBoundingClientRect();
+      const sr = scroller.getBoundingClientRect();
+      scroller.scrollTo({ left: tr.left - sr.left + scroller.scrollLeft - (scroller.clientWidth - tr.width) / 2, behavior: calm ? 'auto' : 'smooth' });
+    }
+    render();
+  };
+  const step = (dir: -1 | 1): void => {
+    const next = order[order.indexOf(preview) + dir];
+    if (next) select(next); // no wrap-around
+  };
+  prevBtn.addEventListener('click', () => step(-1));
+  nextBtn.addEventListener('click', () => step(1));
+  // META3-R28 horizontal swipe on the stage; a tap (small move) is left to the hero poke.
+  const swipeMin = bridge.balance?.ui.chars.swipeMinPx;
+  let swipeFrom: { x: number; y: number } | null = null;
+  stage.addEventListener('pointerdown', e => { swipeFrom = { x: e.clientX, y: e.clientY }; });
+  stage.addEventListener('pointercancel', () => { swipeFrom = null; heroDown = false; });
+  stage.addEventListener('pointerup', e => {
+    const from = swipeFrom;
+    const onHero = heroDown;
+    swipeFrom = null;
+    heroDown = false;
+    if (!from) return;
+    const dx = e.clientX - from.x;
+    const dy = e.clientY - from.y;
+    if (swipeMin !== undefined && Math.abs(dx) >= swipeMin && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    else if (onHero && Math.hypot(dx, dy) < (swipeMin ?? Infinity)) { synth.play('uiTap'); bridge.metaHero?.play('poke'); }
+  });
+  // META3-R29 ArrowLeft / ArrowRight (not while typing in a field or a listbox).
+  const onKey = (e: KeyboardEvent): void => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const tgt = e.target as Element | null;
+    if (tgt?.closest?.('input, textarea, select, [role="listbox"]')) return;
+    if (bridge.overlays.isModalOpen()) return;
+    step(e.key === 'ArrowRight' ? 1 : -1);
+  };
+  document.addEventListener('keydown', onKey);
 
   // Footer CTA
   const footer = el('footer', 'd4-chars-footer');
   let actionBtn: HTMLButtonElement | null = null;
 
-  screen.append(top, stage, identity, footer, tray); // META3-R7 the action sits under the preview, the tray last
+  screen.append(top, stage, identity, footer, tray); // META3-R7 the action sits under the preview, the strip last
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
 
@@ -200,7 +248,13 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     if (v.locked) silhouette.src = skinPortraitUrl(preview);
     countEl.textContent = t('characters.count', { owned: v.ownedCount, total: v.total });
     traitEl.textContent = !v.locked && v.rarity === 'rare' ? v.perk : '';
-    traitEl.hidden = !traitEl.textContent;
+    traitEl.classList.toggle('is-empty', !traitEl.textContent); // META3-R30 the slot keeps its height
+    const at = order.indexOf(preview);
+    for (const [b, off] of [[prevBtn, -1], [nextBtn, 1]] as const) { // META3-R28 no wrap: the end arrow is dimmed
+      const dis = order[at + off] === undefined;
+      b.setAttribute('aria-disabled', String(dis));
+      b.classList.toggle('is-disabled', dis);
+    }
     rarityEl.className = rarityChipClass(v.rarity);
     rarityEl.textContent = t(`rarity.${v.rarity}`);
     rarityEl.hidden = v.rarity === 'default'; // META3-R26 no "Default" chip
@@ -226,10 +280,11 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
         : a.kind === 'buy' ? t('characters.buy', { n: a.price })
           : t('characters.need', { n: a.missing });
     const tone = a.kind === 'buy' || a.kind === 'equip' ? 'green' : 'flat';
-    const ic = a.kind === 'equipped' ? 'check' : a.kind === 'need' ? 'lock' : a.kind === 'buy' ? 'coin' : undefined;
+    const ic = a.kind === 'equipped' ? 'check' : a.kind === 'buy' || a.kind === 'need' ? 'coin' : undefined;
     footer.innerHTML = '';
     actionBtn = ctaButton('chars-action', label, tone, onAction, ic);
-    if (a.kind === 'buy') actionBtn.querySelector('svg')?.replaceWith(el('i', 'd4-chars-buy-coin', { 'aria-hidden': 'true' })); // same coin as the top bar pill
+    if (a.kind === 'buy' || a.kind === 'need') actionBtn.querySelector('svg')?.replaceWith(el('i', 'd4-chars-buy-coin', { 'aria-hidden': 'true' })); // same coin as the top bar pill (META3-R31 also on the locked NEED button)
+    if (a.kind === 'need') actionBtn.classList.add('is-need'); // META3-R31 dark-teal, not light grey
     if (a.kind === 'equipped') {
       actionBtn.classList.add('is-equipped-badge');
       actionBtn.setAttribute('aria-disabled', 'true');
@@ -244,6 +299,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
 
   return () => {
     if (loadTimer !== null) timers.clearTimeout(loadTimer);
+    document.removeEventListener('keydown', onKey);
     cancelStagger();
     coins.cancel();
     bridge.metaHero?.setSlot(null);

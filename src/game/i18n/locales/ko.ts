@@ -198,6 +198,8 @@ export const ko: Record<string, string> = {
   "characters.soon": "준비 중",
   "characters.count": "{owned}/{total}",
   "characters.unknown": "???",
+  "characters.prev": "이전 캐릭터",
+  "characters.next": "다음 캐릭터",
   "characters.shelf": "탭해서 미리보기 · {n}/{total} 보유",
   "characters.debugCoins": "+{n}",
   "home.characters": "캐릭터",
