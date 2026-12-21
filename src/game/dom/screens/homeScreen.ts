@@ -73,8 +73,8 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     // I18N-R2 The brand wordmark stays English in every locale, including debug pseudo-localization.
     // RENAME-R4 the Home logo is the shared "Mango & Snake" logo image (same file as the loading screen, already cached at boot).
     // LOGO-R3 fixed 2:1 slot (stable box for the rig) holding the static logo image.
-    const logoSlot = el('div', 'd4-home-logo-slot', { 'data-qa': 'home-logo-slot' });
-    logoSlot.appendChild(el('img', 'd4-home-logo', { src: HOME_LOGO_URL, alt: t('text.header'), 'data-qa': 'home-logo', decoding: 'async', draggable: 'false' }));
+    const logoSlot = el('div', 'd4-home-logo-slot', { 'data-qa': 'home-logo-slot', role: 'img', 'aria-label': t('text.header') }); // LOGO-R7 the slot carries the name while the rig hides the img
+    logoSlot.appendChild(el('img', 'd4-home-logo', { src: HOME_LOGO_URL, alt: '', 'aria-hidden': 'true', 'data-qa': 'home-logo', decoding: 'async', draggable: 'false' }));
     // LOGO-R7 a click / tap on the slot nudges the live logo (the scene ignores it outside the loop clip and under Reduce Motion).
     logoSlot.addEventListener('click', () => bridge.metaLogo?.tap());
     wordmark.appendChild(logoSlot);

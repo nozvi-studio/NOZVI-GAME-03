@@ -36,7 +36,7 @@ class FakeRigObject extends DrawObject {
   };
   play(name: string, loop = true, mix = 0) {
     this.played.push({ name, loop, mix });
-    const entry = { time: 0, alpha: 1, loop };
+    const entry = { time: 0, alpha: 1, loop, mixTime: 0, mixDuration: mix, previous: (mix > 0 ? {} : null) as object | null };
     this.state.tracks[0] = entry;
     return entry;
   }
@@ -181,6 +181,32 @@ describe('LOGO-R4..R9 MetaBgScene logo overlay', () => {
     for (let left = tapMs; left > 0; left -= 50) scene.update(0, Math.min(50, left));
     expect(rig.last).toEqual({ name: 'loop', loop: true, mix: 0 });
     expect(rig.time).toBeCloseTo(0, 5);
+  });
+
+  it('LOGO-R7 the tap mix follows the model time and drops the previous entry at tapMixS', () => {
+    const { scene, logoRig, balance } = makeLogoHarness();
+    scene.create();
+    scene.setLogoSlot(slot());
+    for (let i = 0; i < 70; i++) scene.update(0, 50);
+    scene.tapLogo();
+    const e = () => logoRig()!.state.tracks[0] as unknown as { time: number; mixTime: number; mixDuration: number; previous: object | null };
+    expect(e().mixDuration).toBe(balance.ui.logoRig.tapMixS);
+    scene.update(0, 50);
+    expect(e().mixTime).toBeCloseTo(0.05, 5);
+    expect(e().previous).not.toBeNull();
+    for (let i = 0; i < 4; i++) scene.update(0, 50);
+    expect(e().mixTime).toBeCloseTo(0.25, 5);
+    expect(e().previous).toBeNull();
+  });
+
+  it('LOGO-R5 scene shutdown while live fires the live event and the logo is no longer live', () => {
+    const { scene, events } = makeLogoHarness();
+    scene.create();
+    scene.setLogoSlot(slot());
+    const n = events.length;
+    (scene as unknown as { onShutdown(): void }).onShutdown();
+    expect(scene.isLogoLive()).toBe(false);
+    expect(events.length).toBe(n + 1);
   });
 
   it('LOGO-R6 the per-frame step is capped like the hero (maxFrameDeltaMs)', () => {

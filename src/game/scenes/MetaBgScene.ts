@@ -454,7 +454,7 @@ export class MetaBgScene extends Phaser.Scene {
     this.activeRig = null;
     this.logoRig?.destroy();
     this.logoRig = null;
-    this.logoShown = false;
+    this.setLogoShown(false); // LOGO-R5 emit so the static image comes back
     this.heroCam = null;
     this.bgLoop = null;
   };
