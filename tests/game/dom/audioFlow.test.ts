@@ -86,7 +86,7 @@ function setup() {
     Object.defineProperty(document, 'hidden', { configurable: true, value: hidden });
     document.dispatchEvent(new Event('visibilitychange'));
   };
-  const play = () => { port.startScene('Home'); bridge.startRun(1); gameScene.apply(flowTick(gameScene.flow, balance, balance.flow.countdownMs)); };
+  const play = () => { port.startScene('Home'); bridge.startRun(1); clock.advance(balance.ui.runVeil.fadeInMs + 100); gameScene.apply(flowTick(gameScene.flow, balance, balance.flow.countdownMs)); };
   const musicCalls = () => f.calls.filter(c => !c.startsWith('sfx:') && c !== 'unlock');
   return { balance, bridge, port, gameScene, h, root, clock, pause, click, visibility, play, musicCalls, session };
 }
@@ -159,6 +159,7 @@ describe('A4 audio game flow', () => {
     // Real Phaser shuts the old HUD down before the replacement Game/Hud is launched.
     h.h.scene.events.emit('shutdown');
     events.emit('create');
+    h.clock.advance(h.balance.ui.runVeil.fadeInMs + 100); // META3-R4 the retry starts under the start veil
     expect(h.musicCalls()).toEqual(['menu', 'game', 'resume']);
   });
 

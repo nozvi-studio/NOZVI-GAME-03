@@ -133,7 +133,7 @@ describe('NAV-R15 tab taps use the existing navigation', () => {
   });
 
   it('NAV-R2 the centre coin runs the registered PLAY on Home, falls back to startRun, and goes Home elsewhere', () => {
-    const { bridge, startScene, q } = setup();
+    const { bridge, startScene, q, clock } = setup();
     const play = vi.fn();
     bridge.setNavPlay?.(play);
     bridge.open('home');
@@ -141,6 +141,7 @@ describe('NAV-R15 tab taps use the existing navigation', () => {
     expect(play).toHaveBeenCalledTimes(1);
     bridge.setNavPlay?.(null);
     q('nav-centre').click();
+    clock.advance(1000); // META3-R4 the run starts once the start veil is opaque
     expect(startScene).toHaveBeenCalledWith('Game', { level: 1, source: 'home', debug: false });
     startScene.mockClear();
     bridge.open('settings');
