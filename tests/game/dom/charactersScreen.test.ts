@@ -9,6 +9,7 @@ import type { UiBridge } from '../../../src/game/dom/uiBridge';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
+import { readRepoText } from './readText';
 
 function mountChars(debug = false, extra: Partial<UiBridge> = {}) {
   const root = document.createElement('div');
@@ -476,12 +477,89 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     root.remove();
   });
 
-  it('META3-R30 the trait slot is always in the layout; the soon tile says Soon', () => {
+  it('META3-R36 no trait line under the name; the soon tile says Soon', () => {
     const { root, cleanup } = mountChars();
-    const trait = q(root, 'chars-trait');
-    expect(trait.hidden).toBe(false);
-    expect(trait.classList.contains('is-empty')).toBe(true);
+    expect(root.querySelector('[data-qa="chars-trait"]')).toBeNull();
+    expect(root.querySelector('.d4-chars-trait')).toBeNull();
     expect(q(root, 'chars-token-soon').textContent).toBe(t('characters.soon'));
+    cleanup(); root.remove();
+  });
+
+  describe('META3-R37 double tap equips an owned skin', () => {
+    const ownedUnequipped = () => {
+      const m = mountChars();
+      for (let i = 0; i < 5; i++) m.session.debugAddCoins();
+      m.session.buySkin('ginger');
+      m.session.equipSkin('snake');
+      return m;
+    };
+    it('META3-R37 a dblclick on an owned unequipped tile selects and equips it', () => {
+      const m = ownedUnequipped();
+      q(m.root, 'chars-token-ginger').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      expect(m.session.skinsModel().equipped).toBe('ginger');
+      expect(activeSkin()).toBe('ginger');
+      expect(q(m.root, 'chars-token-ginger').classList.contains('is-equipped')).toBe(true);
+      m.cleanup(); m.root.remove();
+    });
+    it('META3-R37 two quick taps equip; one tap only selects', () => {
+      const m = ownedUnequipped();
+      const tile = q(m.root, 'chars-token-ginger');
+      click(tile);
+      expect(m.session.skinsModel().equipped).toBe('snake');
+      expect(q(m.root, 'chars-action').textContent).toBe(t('characters.equip'));
+      m.clock.advance(m.balance.ui.doubleTap.windowMs - 1);
+      click(tile);
+      expect(m.session.skinsModel().equipped).toBe('ginger');
+      expect(activeSkin()).toBe('ginger');
+      expect(q(m.root, 'chars-action').classList.contains('is-equipped-badge')).toBe(true);
+      m.cleanup(); m.root.remove();
+    });
+    it('META3-R37 taps further apart than the window do not equip; dblclick does', () => {
+      const m = ownedUnequipped();
+      const tile = q(m.root, 'chars-token-ginger');
+      click(tile);
+      m.clock.advance(m.balance.ui.doubleTap.windowMs + 1);
+      click(tile);
+      expect(m.session.skinsModel().equipped).toBe('snake');
+      tile.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      expect(m.session.skinsModel().equipped).toBe('ginger');
+      m.cleanup(); m.root.remove();
+    });
+    it('META3-R37 a double tap on a locked skin only selects: no purchase, no equip', () => {
+      const m = mountChars();
+      for (let i = 0; i < 5; i++) m.session.debugAddCoins();
+      const coins = m.session.skinsModel().coins;
+      const tile = q(m.root, 'chars-token-capy');
+      click(tile); click(tile);
+      tile.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      expect(m.session.skinsModel().equipped).toBe('snake');
+      expect(m.session.skinsModel().coins).toBe(coins);
+      expect(tile.classList.contains('is-selected')).toBe(true);
+      m.cleanup(); m.root.remove();
+    });
+  });
+
+  it('META3-R38 the slot asks for a canvas pedestal with the halo tint; Home-style slots have none', () => {
+    const setSlot = vi.fn((_s: { readPedestalTint?: () => number | null } | null) => false);
+    const { root, cleanup } = mountChars(false, { metaHero: { setSlot, play: vi.fn(), isLive: () => true } });
+    const slot = setSlot.mock.calls.find(c => c[0])![0]!;
+    expect(typeof slot.readPedestalTint?.()).toBe('number');
+    cleanup(); root.remove();
+  });
+
+  it('META3-R38 CSS: the DOM pedestal hides under a live rig; otherwise the portrait paints above it', async () => {
+    const css = await readRepoText('src/game/dom/styles/screens.css');
+    expect(css).toMatch(/#ui-root\.d4-live-any-hero \.d4-chars \.d4-chars-hero-wrap::after \{ display: none; \}/);
+    expect(css).toMatch(/\.d4-chars \.d4-chars-hero-wrap \.d4-hero \{[^}]*z-index: 1;/); // above the z-index: -1 pedestal
+    expect(css).toMatch(/\.d4-chars-hero-wrap::after \{[^}]*z-index: -1;/);
+    expect(css).toContain('var(--ped-overlap, 0%)');
+  });
+
+  it('META3-R38 the DOM pedestal overlap is computed from balance', () => {
+    const balance = loadBalance();
+    balance.ui.snakeRig.metaPedestalOverlapFrac = 0.2;
+    const { root, cleanup } = mountChars(false, { balance });
+    expect(root.querySelector<HTMLElement>('.d4-chars-hero-wrap')!.style.getPropertyValue('--ped-overlap')).toBe('20%');
     cleanup(); root.remove();
   });
 

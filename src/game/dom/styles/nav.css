@@ -221,9 +221,7 @@
 .d4-chars-arrow:active { transform: translateY(1px); box-shadow: 0 1px 0 #052227; }
 .d4-chars-arrow.is-disabled { opacity: 0.35; cursor: default; }
 .d4-chars-arrow.is-disabled:active { transform: none; box-shadow: 0 2px 0 #052227; }
-/* trait slot keeps its height so switching skins never moves the layout; the action stays the compact 44 px button (META3-R25) */
-.d4-chars-trait { min-height: 18px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.d4-chars-trait.is-empty { visibility: hidden; }
+/* META3-R36 no trait line; the action stays the compact 44 px button (META3-R25) */
 /* META3-R31 locked action: dark teal with the coin, not light grey */
 .d4-chars.d4-mystic .d4-chars-footer .d4-cta.is-need {
   background: linear-gradient(180deg, #14606A 0%, #0C4A52 100%); border: 2px solid #083238; color: #DFFBF6; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);

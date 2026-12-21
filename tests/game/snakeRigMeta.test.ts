@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { metaHeroPlacement, resolveSkinRigConfig } from '../../src/game/art/snakeRigModel';
+import { metaHeroPlacement, metaPedestalPlacement, resolveSkinRigConfig } from '../../src/game/art/snakeRigModel';
 import { SNAKE_RIG_KEY, SnakeRig } from '../../src/game/art/snakeRig';
 import { SKIN_RIG_LOADER_KEY, SkinRigLoader, skinRigLoaderOf } from '../../src/game/art/skinRigLoader';
 import { setActiveSkin } from '../../src/game/art/skins';
@@ -58,6 +58,13 @@ class FakeRigObject extends DrawObject {
   override destroy(): void { this.destroyed = true; }
 }
 
+class FakeGraphics extends DrawObject {
+  destroyed = false;
+  redraws = 0;
+  fillEllipse(..._a: unknown[]): this { this.redraws++; return this; }
+  destroy(): void { this.destroyed = true; }
+}
+
 function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readonly string[]; reduced?: boolean } = {}) {
   const { webgl = true, rigLoaded = true, reduced = false } = opts;
   setDisplaySettings({ ...defaultSettings(), reducedMotion: reduced });
@@ -72,6 +79,7 @@ function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readon
   const registryMap = new Map<string, unknown>([['balance', balance]]);
   harnessRegistries.push(registryMap);
   const rigObjs: FakeRigObject[] = [];
+  const graphicsObjs: FakeGraphics[] = [];
   const mainIgnored: unknown[] = [];
   const heroIgnored: unknown[] = [];
 
@@ -131,6 +139,7 @@ function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readon
       },
     },
     add: {
+      graphics: () => { const g = new FakeGraphics(); graphicsObjs.push(g); return g; },
       image: (x: number, y: number, key: string) => {
         const img = new DrawObject().setPosition(x, y).setTexture(key).setName(key);
         Object.assign(img, {
@@ -190,7 +199,7 @@ function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readon
     for (const [ev, fn] of calls) if (ev === 'complete') (fn as () => void)();
   };
 
-  return { scene, balance, gameEvents, sceneEvents, rigObjs, mainCam, heroCam, mainIgnored, heroIgnored, registryMap, loadedKeys, rigLoad, finish };
+  return { scene, balance, gameEvents, sceneEvents, rigObjs, graphicsObjs, mainCam, heroCam, mainIgnored, heroIgnored, registryMap, loadedKeys, rigLoad, finish };
 }
 
 describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and PhaserPort', () => {
@@ -211,6 +220,52 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
     expect(metaHeroPlacement(null, canvasRect, 540, 960, cfg).visible).toBe(false);
     expect(metaHeroPlacement({ left: 0, top: 0, width: 0, height: 100 }, canvasRect, 540, 960, cfg).visible).toBe(false);
     expect(metaHeroPlacement(slotRect, { left: 0, top: 0, width: 0, height: 640 }, 540, 960, cfg).visible).toBe(false);
+  });
+
+  it('META3-R38 metaPedestalPlacement puts the top edge metaPedestalOverlapFrac of the slot height above the feet line', () => {
+    const cfg = loadBalance().ui.snakeRig;
+    const canvasRect = { left: 100, top: 20, width: 360, height: 640 };
+    const slotRect = { left: 190, top: 220, width: 180, height: 180 };
+    const p = metaPedestalPlacement(slotRect, canvasRect, 540, 960, cfg);
+    expect(p.visible).toBe(true);
+    expect(p.x).toBeCloseTo(270);
+    expect(p.topY).toBeCloseTo(300 + 270 * cfg.metaFeetFrac - 270 * cfg.metaPedestalOverlapFrac);
+    expect(p.width).toBeCloseTo(270 * cfg.metaPedestalWidthFrac);
+    expect(p.height).toBeCloseTo(270 * cfg.metaPedestalHeightFrac);
+    expect(metaPedestalPlacement(null, canvasRect, 540, 960, cfg).visible).toBe(false);
+  });
+
+  it('META3-R38 the canvas pedestal sits under the rig only while a pedestal is requested and the rig is live; destroyed on shutdown', () => {
+    const { scene, sceneEvents, graphicsObjs, mainIgnored } = makeMetaBgHarness();
+    scene.create();
+    const slotRect = { left: 190, top: 220, width: 180, height: 180 };
+    // no pedestal requested (Home): nothing drawn
+    scene.setHeroSlot({ skin: 'snake', readRect: () => slotRect });
+    expect(graphicsObjs.filter(g => g.visible)).toHaveLength(0);
+    // requested + live rig: drawn once, on the hero camera only
+    let tint: number | null = 0x88ccee;
+    scene.setHeroSlot({ skin: 'snake', readRect: () => slotRect, readPedestalTint: () => tint });
+    expect(graphicsObjs).toHaveLength(1);
+    const g = graphicsObjs[0]!;
+    expect(g.visible).toBe(true);
+    expect(mainIgnored).toContain(g);
+    const draws = g.redraws;
+    scene.update(0, 16);
+    expect(g.redraws).toBe(draws); // unchanged size and tint: no redraw
+    tint = 0xaa6622;
+    scene.update(0, 16);
+    expect(g.redraws).toBeGreaterThan(draws); // halo changed: redrawn
+    // rig not live for the slot (locked / unrigged skin): pedestal hidden
+    scene.setHeroSlot({ skin: 'capy', readRect: () => slotRect, readPedestalTint: () => tint });
+    expect(g.visible).toBe(false);
+    scene.setHeroSlot({ skin: 'snake', readRect: () => slotRect, readPedestalTint: () => tint });
+    expect(g.visible).toBe(true);
+    // Reduce Motion: hidden on the next update
+    setDisplaySettings({ ...defaultSettings(), reducedMotion: true });
+    scene.update(0, 16);
+    expect(g.visible).toBe(false);
+    (scene as unknown as { onShutdown: () => void }).onShutdown(); // direct call: the fake BgLoop has no scene to unhook
+    expect(g.destroyed).toBe(true);
   });
 
   it('ANIM-SNAKE-R9 MetaBgScene renders snake rig on unzoomed hero camera, aligns to DOM rect, plays poke/celebrate/denied -> idle, and hides for non-snake or Reduce Motion', () => {

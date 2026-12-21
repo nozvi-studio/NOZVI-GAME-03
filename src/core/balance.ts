@@ -82,6 +82,8 @@ export interface MotionBalance {
 export interface SnakeRigShared {
   designHeight: number;
   metaHeadFrac: number; metaFeetFrac: number;
+  /** META3-R38 canvas pedestal behind the live meta hero: top edge this fraction of the slot height above the feet line; width / height as fractions of the slot width. */
+  metaPedestalOverlapFrac: number; metaPedestalWidthFrac: number; metaPedestalHeightFrac: number;
   /** ANIM-SNAKE-R13 Phaser dim drawn under the live DeathCard hero (replaces the DOM frost). */
   deathDimColor: number; deathDimAlpha: number;
   eatProp: RigEatPropBalance;
@@ -409,6 +411,7 @@ const SPEC: Spec = {
     snakeRig: {
       designHeight: 'num+',
       metaHeadFrac: 'prob', metaFeetFrac: 'prob',
+      metaPedestalOverlapFrac: 'prob', metaPedestalWidthFrac: 'prob', metaPedestalHeightFrac: 'prob',
       deathDimColor: 'int0', deathDimAlpha: 'prob',
       eatProp: RIG_EAT_PROP_KINDS,
     },

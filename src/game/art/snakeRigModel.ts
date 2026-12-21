@@ -285,3 +285,35 @@ export function metaHeroPlacement(
     visible: true,
   };
 }
+
+export interface MetaPedestalPlacement {
+  readonly x: number;
+  /** Top edge of the ellipse, game px. */
+  readonly topY: number;
+  readonly width: number;
+  readonly height: number;
+  readonly visible: boolean;
+}
+
+/** META3-R38 canvas pedestal behind the live hero: centred on the slot, top edge `metaPedestalOverlapFrac` of the slot height above the rig feet line. */
+export function metaPedestalPlacement(
+  slotRect: DomRectLike | null | undefined,
+  canvasRect: DomRectLike | null | undefined,
+  gameW: number,
+  gameH: number,
+  cfg: SnakeRigShared,
+): MetaPedestalPlacement {
+  const base = metaHeroPlacement(slotRect, canvasRect, gameW, gameH, cfg);
+  if (!base.visible || !slotRect || !canvasRect) return { x: 0, topY: 0, width: 0, height: 0, visible: false };
+  const scaleX = gameW / canvasRect.width;
+  const scaleY = gameH / canvasRect.height;
+  const slotW = slotRect.width * scaleX;
+  const slotH = slotRect.height * scaleY;
+  return {
+    x: base.x,
+    topY: base.feetY - slotH * cfg.metaPedestalOverlapFrac,
+    width: slotW * cfg.metaPedestalWidthFrac,
+    height: slotW * cfg.metaPedestalHeightFrac,
+    visible: true,
+  };
+}

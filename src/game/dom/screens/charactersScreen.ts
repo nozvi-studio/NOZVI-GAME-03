@@ -1,4 +1,5 @@
 // D4-P3-R1 Characters DOM screen over charactersView (MEC-011-R14..R21). Pure: no Phaser.
+import { cssColorToInt, PEDESTAL_TINT_FALLBACK } from '../../art/cssColor';
 import { isSkinId, setActiveSkin, skinHalo, type SkinId } from '../../art/skins';
 import { charactersView } from '../../flow/charactersView';
 import { isReducedMotion, shakeDenied, staggerEnter } from '../animate';
@@ -68,6 +69,8 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   silhouette.hidden = true;
   const feetFrac = bridge.balance?.ui.snakeRig.metaFeetFrac;
   if (feetFrac !== undefined) heroWrap.style.setProperty('--ped-feet-gap', `${(1 - feetFrac) * 100}%`); // META3-R27 the DOM pedestal top edge sits on the rig feet line at every slot height
+  const overlapFrac = bridge.balance?.ui.snakeRig.metaPedestalOverlapFrac;
+  if (overlapFrac !== undefined) heroWrap.style.setProperty('--ped-overlap', `${overlapFrac * 100}%`); // META3-R38 the head covers the pedestal's top corner
   const arrow = (dir: 'prev' | 'next'): HTMLButtonElement => { // META3-R29 small round arrow under the roster strip
     const b = el('button', `d4-chars-arrow is-${dir}`, { type: 'button', 'data-qa': `chars-${dir}`, 'aria-label': t(`characters.${dir}`) });
     b.innerHTML = icon('back', { size: 18 });
@@ -79,7 +82,11 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const hero = createHeroStage(heroWrap, { skin: preview, mode: 'portrait', clock });
   // ANIM-SNAKE-R11 sync Characters hero slot to MetaBgScene snake rig (idle / poke / celebrate / denied).
   const syncMetaHero = (): void => {
-    bridge.metaHero?.setSlot({ skin: preview, readRect: () => hero.el.getBoundingClientRect() });
+    bridge.metaHero?.setSlot({
+      skin: preview,
+      readRect: () => hero.el.getBoundingClientRect(),
+      readPedestalTint: () => cssColorToInt(getComputedStyle(stage).getPropertyValue('--halo')) ?? PEDESTAL_TINT_FALLBACK, // META3-R38 the canvas pedestal wears the skin halo
+    });
   };
   // SKA-R13 load only the focused skin's rig, after previewDebounceMs with no further taps; the static head shows until rigReady.
   const loadDebounceMs = bridge.balance?.skinAnim.load.previewDebounceMs ?? 0;
@@ -98,8 +105,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const nameEl = el('span', 'd4-chars-name', { 'data-qa': 'chars-name' });
   const rarityEl = el('span', 'd4-chip', { 'data-qa': 'chars-rarity' });
   idRow.append(nameEl, rarityEl);
-  const traitEl = el('div', 'd4-chars-trait', { 'data-qa': 'chars-trait' }); // META3-R11 a trait line for owned rare skins only
-  identity.append(idRow, traitEl);
+  identity.append(idRow); // META3-R36 no trait line under the name
 
   // META3-R9 the tray: a scrolling 4-column grid of avatar-only tiles
   const tray = el('section', 'd4-chars-tray', { 'data-qa': 'chars-tray' });
@@ -111,6 +117,9 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const order: SkinId[] = [];
   const rarityOf = new Map(session.skinsModel().skins.map(s => [s.id, s.rarity]));
   const tileBtns = new Map<SkinId, HTMLButtonElement>();
+  const dtCfg = bridge.balance?.ui.doubleTap;
+  let lastTap: { id: SkinId; t: number; x: number; y: number } | null = null; // META3-R37
+  let lastPointerUp = { x: 0, y: 0 };
   const initial = charactersView(session.skinsModel(), preview);
   for (const tok of initial.tokens) {
     if (!isSkinId(tok.id)) continue;
@@ -129,7 +138,20 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     const lock = el('span', 'd4-tile-lock', { 'aria-hidden': 'true' }); // META3-R10 muted lock glyph, shown on locked tiles only
     lock.innerHTML = icon('lock', { size: 12 });
     btn.append(badge, thumb, lock);
-    btn.addEventListener('click', () => select(id));
+    btn.addEventListener('click', () => {
+      const now = timers.now();
+      const prev = lastTap;
+      lastTap = { id, t: now, x: lastPointerUp.x, y: lastPointerUp.y };
+      select(id);
+      if (!dtCfg) return;
+      // META3-R37 two taps on the same tile within ui.doubleTap.windowMs (touch-safe; dblclick below covers a mouse) equip an owned skin
+      if (prev && prev.id === id && now - prev.t <= dtCfg.windowMs && Math.hypot(lastPointerUp.x - prev.x, lastPointerUp.y - prev.y) <= dtCfg.tapMaxMovePx) {
+        lastTap = null;
+        equipOwned(id);
+      }
+    });
+    btn.addEventListener('pointerup', e => { lastPointerUp = { x: e.clientX, y: e.clientY }; });
+    btn.addEventListener('dblclick', () => { lastTap = null; select(id); equipOwned(id); });
     tileBtns.set(id, btn);
     grid.appendChild(btn);
   }
@@ -141,6 +163,17 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   });
   soonBtn.textContent = t('characters.soon'); // META3-R31 a recessed "Soon" card, not a dashed outline
   grid.appendChild(soonBtn);
+
+  // META3-R37 double tap / double click on an OWNED tile equips it (same path as the EQUIP button); a locked tile only selects.
+  const equipOwned = (id: SkinId): void => {
+    const v = charactersView(session.skinsModel(), id);
+    if (v.locked || v.action.kind !== 'equip') return; // locked: no purchase; already equipped: nothing to do
+    if (session.equipSkin(id)) {
+      setActiveSkin(id);
+      synth.play('uiTap');
+      render();
+    }
+  };
 
   // META3-R28 one selection path for tile taps, swipes, arrows and keys.
   const select = (id: SkinId): void => {
@@ -281,8 +314,6 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     silhouette.hidden = !v.locked;
     if (v.locked) silhouette.src = skinPortraitUrl(preview);
     countEl.textContent = t('characters.count', { owned: v.ownedCount, total: v.total });
-    traitEl.textContent = !v.locked && v.rarity === 'rare' ? v.perk : '';
-    traitEl.classList.toggle('is-empty', !traitEl.textContent); // META3-R30 the slot keeps its height
     syncArrows(); // META3-R29 the arrows follow the strip's scroll position, not the selection
     rarityEl.className = rarityChipClass(v.rarity);
     rarityEl.textContent = t(`rarity.${v.rarity}`);

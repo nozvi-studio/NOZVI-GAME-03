@@ -18,6 +18,8 @@ export interface MetaHeroSlot {
   readonly readRect: () => StageRect;
   readonly initialAnim?: MetaHeroAnim;
   readonly loop?: boolean;
+  /** META3-R38 ask for a canvas pedestal behind the live rig; tint is 0xRRGGBB, read each frame (null = none). Absent = no pedestal. */
+  readonly readPedestalTint?: () => number | null;
 }
 
 /** ANIM-SNAKE-R10 Phaser-free port for syncing a DOM hero slot to the MetaBgScene Rigby2D snake rig. */
