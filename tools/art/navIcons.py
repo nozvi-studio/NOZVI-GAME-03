@@ -2,7 +2,8 @@
 import sys
 from pathlib import Path
 from PIL import Image
-NAMES = ["shop", "skins", "home", "play", "skills", "settings"]
+# play.webp is owned by tools/art/playIcon.mjs (white-triangle raster); do not export it here.
+NAMES = ["shop", "skins", "home", "skills", "settings"]
 src, dst = Path(sys.argv[1]), Path(sys.argv[2])
 dst.mkdir(parents=True, exist_ok=True)
 for n in NAMES:

@@ -207,16 +207,6 @@
   pointer-events: none;
 }
 
-.d4-tile-foot {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--d4-ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-
 .d4-chars-footer {
   padding: var(--sp-3) var(--sp-4) var(--sp-4);
   flex: 0 0 auto;

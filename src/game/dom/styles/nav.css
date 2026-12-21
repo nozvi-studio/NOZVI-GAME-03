@@ -22,7 +22,7 @@
   --nav-pill-top: calc(var(--safe-top, 0px) + 22px); /* top edge of the pill row */
   --nav-pill-h: 34px;
   --nav-pill-bottom: calc(var(--nav-pill-top) + var(--nav-pill-h)); /* bottom edge of the pill row */
-  --nav-home-lift: 20px; /* Home hero rises by this much to balance the space above the coin */
+  --nav-home-lift: 20px; /* Home hero rises by this much to balance the space above the capsule */
   --nav-pill-clear: 56px; /* header offset under the pill row */
   --coin-face: radial-gradient(circle at 38% 34%, #FFF380, #FFD43B 52%, #F08C00); /* the top bar coin, shared with the Skins BUY button */
   --coin-rim: #9A4800;

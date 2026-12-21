@@ -76,7 +76,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     bridge.metaHero?.play('poke');
   });
 
-  // Identity Block (clean name + rarity only, no perk subtitle)
+  // Identity Block (clean name + rarity + one trait line)
   const identity = el('div', 'd4-chars-identity');
   const idRow = el('div', 'd4-chars-id-row');
   const nameEl = el('span', 'd4-chars-name', { 'data-qa': 'chars-name' });

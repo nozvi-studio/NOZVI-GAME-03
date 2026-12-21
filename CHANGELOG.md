@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(meta): final review wave for meta r3 - Settings fit measured in all 10 locales, navIcons.py no longer overwrites the play icon, WebP wording in docs, dead .d4-tile-foot CSS removed (META3-R14).
 - feat(skins): r3 Skins tab - EQUIP / BUY directly under the hero preview, 4-column scrolling avatar tray with a fixed owned / total counter, owned in colour, locked as a slate silhouette with a lock glyph, locked selection shows the silhouette + BUY, hero sized from the stage height (META3-R7..R12).
 - fix(meta): r3 visual QA wave after a strict agy design critique on real frames (critique 1 NOT READY -> critique 2 READY FOR OWNER): white PLAY triangle on the dock capsule, Shop badge nudged, opaque recessed EQUIPPED badge, one pedestal disc, padded and faded tray edges, Settings header tabs with white icons, aligned styled sliders, Contact Us envelope, 48 px hit areas, roomy Settings layout from 760 px height, Skills note clears the dock at 360x640.
 - docs(spec): meta r3 spec (GAMEPLAY includes the D-pad toggle; Show Hints needs no save version bump), bottom-nav spec amendment note pointing to META3, CODEMAP dock row.
