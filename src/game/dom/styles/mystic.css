@@ -336,7 +336,7 @@ body.d4-mystic-band {
 
 /* LOGO-R3 Home logo slot: fixed 2:1 box (owner 2026-12-21: larger than the old wordmark); the image (rig fallback) fills it. */
 .d4-home-logo-slot {
-  width: min(320px, 90%);
+  width: min(360px, 96%);
   aspect-ratio: 2 / 1;
   margin: 0 auto;
   position: relative;
