@@ -227,15 +227,16 @@
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), inset 0 -4px 0 rgba(0, 0, 0, 0.28);
 }
 /* META3-R30 the collection: one row, scroll-snap, 4 tiles + a peek of the 5th */
-.d4-chars .d4-chars-tray { --tray-pt: 8px; --strip-pad-y: 6px; --tile-h: 64px; --band-h: 36px; position: relative; flex: 0 0 auto; min-height: 0; margin-top: 0; padding: var(--tray-pt) 10px 4px; }
+.d4-chars .d4-chars-tray { --tray-pt: 8px; --strip-pad-y: 6px; --tile-h: 64px; --tile-img: 48px; --band-h: 36px; position: relative; flex: 0 0 auto; min-height: 0; margin-top: 0; padding: var(--tray-pt) 10px 4px; }
 .d4-chars .d4-chars-scroll {
   --strip-gap: 8px; --strip-peek: 22px; container-type: inline-size; flex: 0 0 auto; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory; scroll-padding-inline: var(--tray-pad-x); padding: var(--strip-pad-y) var(--tray-pad-x); -webkit-mask-image: none; mask-image: none; /* the ring (3 px) never clips vertically */
 }
-.d4-chars .d4-chars-grid[data-layout="strip"] { display: grid; grid-auto-flow: column; grid-template-rows: var(--tile-h) var(--tile-h); grid-auto-columns: calc((100cqw - 3 * var(--strip-gap) - var(--strip-peek)) / 4); column-gap: var(--strip-gap); row-gap: var(--band-h); width: max-content; padding: 0; }
+.d4-chars .d4-chars-grid[data-layout="strip"] { display: grid; grid-auto-flow: column; grid-template-columns: none; /* root cause of the 316 px columns: the old 3-column grid rule (screens.css .d4-chars-grid) still gave three 1fr columns */ grid-template-rows: var(--tile-h) var(--tile-h); grid-auto-columns: calc((100cqw - 3 * var(--strip-gap) - var(--strip-peek)) / 4); column-gap: var(--strip-gap); row-gap: var(--band-h); width: max-content; padding: 0; }
 .d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile {
   width: auto; height: var(--tile-h); min-height: 0; aspect-ratio: auto; scroll-snap-align: center;
 }
+.d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile .d4-tile-thumb, .d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile .d4-tile-img { width: var(--tile-img); height: var(--tile-img); max-width: 100%; max-height: 100%; object-fit: contain; }
 .d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile.is-selected { box-shadow: 0 0 0 3px #FFC21A; } /* no blur: nothing to clip */
 /* META3-R31 the "Soon" card: solid, recessed dark teal */
 .d4-chars.d4-mystic .d4-tile.is-soon, .d4-chars.d4-mystic .d4-tile.is-soon:disabled {
