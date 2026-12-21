@@ -180,7 +180,7 @@ describe('SKA-W1-R2 facade lookups are derived from the skins.list entries', () 
   it('SKA-W1-R2 resolveSkinRigConfig merges shared tuning with the skin clips', () => {
     const b = parseBalance(structuredClone(json));
     const ginger = resolveSkinRigConfig(b.ui.snakeRig, 'ginger');
-    expect(ginger.eatMs).toBe(1000); // SKA-W1-R16 ginger_v2 rig expect(ginger.eatProp.mouthOffsetY).toBe(64); expect(ginger.designHeight).toBe(200);
+    expect(ginger.eatMs).toBe(1000); expect(ginger.eatProp.mouthOffsetY).toBe(64); expect(ginger.designHeight).toBe(200); // SKA-W1-R16 ginger_v2 rig
     expect(resolveSkinRigConfig(b.ui.snakeRig, 'snake').eatMs).toBe(740);
     expect(resolveSkinRigConfig(b.ui.snakeRig, 'nope').eatMs).toBe(740); // unknown -> default skin
   });
