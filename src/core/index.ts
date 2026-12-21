@@ -1,6 +1,6 @@
 // src/core/index.ts — the only public entry of src/core
 export { parseBalance } from './balance';
-export { SKIN_TIERS, SIMPLE_MARKINGS, EPIC_MARKINGS, SKIN_FX_SLOTS, SKIN_SFX_SLOTS, TAIL_TIP_FIELDS, TIER_FIDGETS, RIG_CLIP_FIELDS, FIDGET_TIME_FIELDS, parseSkinList, skinTierProblems } from './skinProfiles';
+export { SKIN_TIERS, SIMPLE_MARKINGS, EPIC_MARKINGS, SKIN_FX_SLOTS, SKIN_SFX_SLOTS, TAIL_TIP_FIELDS, TIER_MIN_FIDGETS, MAX_FIDGETS, RIG_CLIP_FIELDS, FIDGET_TIME_FIELDS, parseSkinList, skinTierProblems } from './skinProfiles';
 export type { SkinTier, SkinMarking, SkinFxSlot, SkinSfxSlot, SkinTailTip, SkinFidgets, SkinProfile, SkinEntry, SkinRigClips, SkinRigSpec, SkinHead, SkinHeadPalette, SkinBodyArt, RigEatPropBalance } from './skinProfiles';
 export { seedRng, rngFrom } from './rng';
 export type { Rng, RngState } from './rng';

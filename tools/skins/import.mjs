@@ -97,7 +97,7 @@ function main() {
   if (o.check) return;
   const clips = {};
   if (rigJson) {
-    const map = { idle: 'idleMs', eat: 'eatMs', dead: 'deadMs', poke: 'pokeMs', celebrate: 'celebrateMs', denied: 'deniedMs', fidget_1: 'fidget1Ms', fidget_2: 'fidget2Ms' };
+    const map = { idle: 'idleMs', eat: 'eatMs', dead: 'deadMs', poke: 'pokeMs', celebrate: 'celebrateMs', denied: 'deniedMs', fidget_1: 'fidget1Ms', fidget_2: 'fidget2Ms', fidget_3: 'fidget3Ms' };
     for (const [clip, field] of Object.entries(map)) if (rigJson.animations?.[clip]) clips[field] = clipLengthMs(rigJson, clip);
   }
   const skeleton = { id: dest, rig: { clips }, head: { kind: o.rigOnly ? 'svg' : 'stills' } };

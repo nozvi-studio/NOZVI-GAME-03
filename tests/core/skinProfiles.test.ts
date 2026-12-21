@@ -30,7 +30,7 @@ describe('SKA-R15 skin profile shape', () => {
     expect(one({ fx: { eat: '', trail: 'leaf' } }, RARE_FIXTURE)).toThrow(/\.fx\.eat must be a non-empty string/);
     expect(one({ sfx: { roar: 'x' } })).toThrow(/\.sfx\.roar unknown field/);
     expect(one({ rig: 'yes' })).toThrow(/\.rig must be an object or null/);
-    expect(one({ fidgets: 3 })).toThrow(/\.fidgets must be 0, 1 or 2/);
+    expect(one({ fidgets: 4 })).toThrow(/\.fidgets must be 0, 1, 2 or 3/);
   });
   it('SKA-R15 tailTip is optional; when present all seven fields are positive numbers', () => {
     expect(one({ tailTip: { ...EPIC_FIXTURE.tailTip, swayHz: 0 } }, EPIC_FIXTURE)).toThrow(/\.tailTip\.swayHz must be a positive number/);
@@ -53,10 +53,10 @@ describe('SKA-R16 tier rules', () => {
     expect(problems(COMMON_FIXTURE, { sfx: { eat: 'skinDuckEat' } })).toEqual(['common skins have no own sfx']);
     expect(problems(COMMON_FIXTURE, { fidgets: 1 })).toEqual(['fidgets must be 0 for tier common']);
   });
-  it('SKA-R16 a Rare skin has fx.eat, fx.trail and exactly 1 fidget', () => {
+  it('SKA-R16 a Rare skin has fx.eat, fx.trail and at least 1 fidget', () => {
     expect(skinTierProblems(P(RARE_FIXTURE))).toEqual([]);
     expect(problems(RARE_FIXTURE, { fx: { eat: 'star4' } })).toEqual(['rare skins need fx.trail']);
-    expect(problems(RARE_FIXTURE, { fx: {}, fidgets: 2 })).toEqual(['fidgets must be 1 for tier rare', 'rare skins need fx.eat', 'rare skins need fx.trail']);
+    expect(problems(RARE_FIXTURE, { fx: {}, fidgets: 0 })).toEqual(['fidgets must be at least 1 for tier rare', 'rare skins need fx.eat', 'rare skins need fx.trail']);
   });
   it('SKA-R16 a Rare skin has no tail tip, Epic marking, own sfx or Epic-only fx (spec section 5 ladder)', () => {
     expect(problems(RARE_FIXTURE, { tailTip: EPIC_FIXTURE.tailTip })).toEqual(['rare skins have no tailTip']);
@@ -65,12 +65,18 @@ describe('SKA-R16 tier rules', () => {
     expect(problems(RARE_FIXTURE, { fx: EPIC_FIXTURE.fx }))
       .toEqual(['rare skins have no fx.death', 'rare skins have no fx.eatPop', 'rare skins have no fx.unlock']);
   });
-  it('SKA-R16 an Epic skin has all five fx, a tail tip, an Epic marking, both sfx and exactly 2 fidgets', () => {
+  it('SKA-R16 an Epic skin has all five fx, a tail tip, an Epic marking, both sfx and at least 2 fidgets', () => {
     expect(skinTierProblems(P(EPIC_FIXTURE))).toEqual([]);
     expect(problems(EPIC_FIXTURE, { fx: { eat: 'star4', trail: 'ring' } }))
       .toEqual(['epic skins need fx.death', 'epic skins need fx.eatPop', 'epic skins need fx.unlock']);
     expect(problems(EPIC_FIXTURE, { tailTip: undefined, marking: 'spots', sfx: { eat: 'skinKoiEat' }, fidgets: 1 }))
-      .toEqual(['fidgets must be 2 for tier epic', 'epic skins need tailTip', 'epic skins need an Epic marking', 'epic skins need sfx.death']);
+      .toEqual(['fidgets must be at least 2 for tier epic', 'epic skins need tailTip', 'epic skins need an Epic marking', 'epic skins need sfx.death']);
+  });
+  it('SKA-W1-R8 tier sets a minimum: common exactly 0, rare >= 1, epic >= 2, all <= 3', () => {
+    expect(skinTierProblems(P({ ...RARE_FIXTURE, fidgets: 3, rig: { clips: { ...RARE_FIXTURE.rig.clips, fidget2Ms: 1, fidget3Ms: 1 } } }))).toEqual([]);
+    expect(problems(RARE_FIXTURE, { fidgets: 0 })).toContain('fidgets must be at least 1 for tier rare');
+    expect(problems(COMMON_FIXTURE, { fidgets: 1 })).toContain('fidgets must be 0 for tier common');
+    expect(() => P({ ...EPIC_FIXTURE, fidgets: 4 })).toThrow(/fidgets must be 0, 1, 2 or 3/);
   });
   it('SKA-R16 parseSkinList rejects a profile that breaks its tier rules', () => {
     expect(() => parseSkinList([{ ...COMMON_FIXTURE, fidgets: 1 }], 'skins.list'))

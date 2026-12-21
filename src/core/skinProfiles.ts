@@ -12,7 +12,7 @@ export const SKIN_SFX_SLOTS = ['eat', 'death'] as const;
 export type SkinSfxSlot = (typeof SKIN_SFX_SLOTS)[number];
 export const TAIL_TIP_FIELDS = ['sizeCells', 'swayDeg', 'swayHz', 'flickDeg', 'flickMs', 'droopDeg', 'droopMs'] as const;
 export type SkinTailTip = Record<(typeof TAIL_TIP_FIELDS)[number], number>;
-export const SKIN_FIDGET_COUNTS = [0, 1, 2] as const;
+export const SKIN_FIDGET_COUNTS = [0, 1, 2, 3] as const;
 export type SkinFidgets = (typeof SKIN_FIDGET_COUNTS)[number];
 
 /** ANIM-SNAKE-R1 eat-prop sync tuning (shared defaults in ui.snakeRig.eatProp; a skin entry may override fields). */
@@ -34,7 +34,7 @@ export const RIG_EAT_PROP_KINDS: Readonly<Record<keyof RigEatPropBalance, NumKin
 
 /** SKA-W1-R1 the six base clip lengths every rigged skin sets, plus optional menu fidget lengths (SKA-R7). */
 export const RIG_CLIP_FIELDS = ['idleMs', 'eatMs', 'deadMs', 'pokeMs', 'celebrateMs', 'deniedMs'] as const;
-export const FIDGET_TIME_FIELDS = ['fidget1Ms', 'fidget2Ms'] as const;
+export const FIDGET_TIME_FIELDS = ['fidget1Ms', 'fidget2Ms', 'fidget3Ms'] as const;
 export type SkinRigClips = Record<(typeof RIG_CLIP_FIELDS)[number], number> & Partial<Record<(typeof FIDGET_TIME_FIELDS)[number], number>>;
 export interface SkinRigSpec { readonly clips: Readonly<SkinRigClips>; readonly eatProp?: Readonly<Partial<RigEatPropBalance>> }
 
@@ -83,8 +83,9 @@ const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => type
 const isMarking = (v: unknown): v is SkinMarking => oneOf(SIMPLE_MARKINGS, v) || oneOf(EPIC_MARKINGS, v);
 const isFidgets = (v: unknown): v is SkinFidgets => (SKIN_FIDGET_COUNTS as readonly unknown[]).includes(v);
 
-/** SKA-R16 fidget clips per tier (spec section 5): Common 0, Rare 1, Epic 2. */
-export const TIER_FIDGETS: Readonly<Record<SkinTier, SkinFidgets>> = { common: 0, rare: 1, epic: 2 };
+/** SKA-W1-R8 minimum fidget clips per tier: Common exactly 0, Rare at least 1, Epic at least 2; every tier at most MAX_FIDGETS. */
+export const TIER_MIN_FIDGETS: Readonly<Record<SkinTier, SkinFidgets>> = { common: 0, rare: 1, epic: 2 };
+export const MAX_FIDGETS: SkinFidgets = 3;
 /** SKA-R16 the two fx slots a Rare skin has; the other slots are Epic-only (spec section 5 ladder). */
 const RARE_FX: readonly SkinFxSlot[] = ['eat', 'trail'];
 
@@ -93,7 +94,9 @@ export function skinTierProblems(p: SkinProfile): string[] {
   const out: string[] = [];
   const epicMarking = oneOf(EPIC_MARKINGS, p.marking);
   const hasSfx = Object.keys(p.sfx).length > 0;
-  if (p.fidgets !== TIER_FIDGETS[p.tier]) out.push(`fidgets must be ${TIER_FIDGETS[p.tier]} for tier ${p.tier}`);
+  // SKA-W1-R8 Common is exactly 0; Rare and Epic have a minimum (the parser caps at MAX_FIDGETS).
+  if (p.tier === 'common') { if (p.fidgets !== 0) out.push('fidgets must be 0 for tier common'); }
+  else if (p.fidgets < TIER_MIN_FIDGETS[p.tier]) out.push(`fidgets must be at least ${TIER_MIN_FIDGETS[p.tier]} for tier ${p.tier}`);
   if (p.tier === 'common') {
     if (Object.keys(p.fx).length > 0) out.push('common skins have no fx');
     if (p.tailTip !== undefined) out.push('common skins have no tailTip');
@@ -223,7 +226,7 @@ export function parseSkinList(v: unknown, path: string): SkinEntry[] {
     seen.add(id);
     if (!oneOf(SKIN_TIERS, tier)) fail(`${at}.tier`, `must be ${SKIN_TIERS.join(' | ')}`);
     if (!isMarking(marking)) fail(`${at}.marking`, `must be ${[...SIMPLE_MARKINGS, ...EPIC_MARKINGS].join(' | ')}`);
-    if (!isFidgets(fidgets)) fail(`${at}.fidgets`, 'must be 0, 1 or 2');
+    if (!isFidgets(fidgets)) fail(`${at}.fidgets`, 'must be 0, 1, 2 or 3');
     // SKA-W1-R2 raw JSON has `rig` (clips or null); only the parsed form carries `rigSpec` (with `rig` as a boolean). Both given in raw form is ambiguous.
     if (Object.hasOwn(raw, 'rigSpec') && typeof rig !== 'boolean' && rig !== undefined) fail(`${at}.rigSpec`, 'not allowed together with rig: give the clips in rig only');
     const rigSpec = Object.hasOwn(raw, 'rigSpec') ? parseRigSpec(raw.rigSpec, fidgets, `${at}.rigSpec`) : parseRigSpec(rig, fidgets, `${at}.rig`);

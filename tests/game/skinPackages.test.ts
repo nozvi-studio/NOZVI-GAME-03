@@ -7,7 +7,7 @@ import { clipLengthMs } from '../support/rigJson';
 import { listRepoDirs, readRepoText, repoFileExists } from './dom/readText';
 
 const BASE_CLIPS = ['idle', 'eat', 'dead', 'poke', 'celebrate', 'denied'] as const;
-const CLIP_TIME = { idle: 'idleMs', eat: 'eatMs', dead: 'deadMs', poke: 'pokeMs', celebrate: 'celebrateMs', denied: 'deniedMs', fidget_1: 'fidget1Ms', fidget_2: 'fidget2Ms' } as const;
+const CLIP_TIME = { idle: 'idleMs', eat: 'eatMs', dead: 'deadMs', poke: 'pokeMs', celebrate: 'celebrateMs', denied: 'deniedMs', fidget_1: 'fidget1Ms', fidget_2: 'fidget2Ms', fidget_3: 'fidget3Ms' } as const;
 
 // Known config vs rig JSON clip-length differences, kept for the lead to rule on (key `skin/clip`).
 // Value = [configured ms, JSON ms]. Today's in-game timing is what the owner approved, so config is unchanged.

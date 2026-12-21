@@ -5,8 +5,8 @@ import { skinAssetPath } from './skinAssets';
 
 export const SNAKE_RIG_ANIMS = ['idle', 'eat', 'dead', 'poke', 'celebrate', 'denied'] as const;
 export type SnakeRigAnim = (typeof SNAKE_RIG_ANIMS)[number];
-/** SKA-R1 menu-only fidget clips in the same skeleton JSON: fidget_1 (Rare, Epic), fidget_2 (Epic). */
-export const FIDGET_CLIPS = ['fidget_1', 'fidget_2'] as const;
+/** SKA-R1 menu-only fidget clips in the same skeleton JSON: fidget_1 (Rare, Epic), fidget_2 (Epic), fidget_3 (any skin with three fidgets; SKA-W1-R9). */
+export const FIDGET_CLIPS = ['fidget_1', 'fidget_2', 'fidget_3'] as const;
 export type FidgetClip = (typeof FIDGET_CLIPS)[number];
 /** SKA-R1 every clip the state machine can play: the 6 base clips plus the fidgets. */
 export type SnakeRigClip = SnakeRigAnim | FidgetClip;
@@ -118,6 +118,7 @@ export function animDurationMs(anim: SnakeRigClip, cfg: SnakeRigConfig): number 
     case 'denied': return cfg.deniedMs;
     case 'fidget_1': return cfg.fidget1Ms ?? 0; // SKA-R7 absent = the fidget is unavailable
     case 'fidget_2': return cfg.fidget2Ms ?? 0;
+    case 'fidget_3': return cfg.fidget3Ms ?? 0;
   }
 }
 

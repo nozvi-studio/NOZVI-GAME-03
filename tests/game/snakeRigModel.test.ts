@@ -268,8 +268,8 @@ describe('ANIM-SNAKE balance config and state machine', () => {
 });
 
 describe('SKA-R1 SKA-R6 SKA-R7 clip set and clock', () => {
-  it('SKA-R1 fidget clips are fidget_1 and fidget_2; no clip is named hurt (SKA-R17)', () => {
-    expect(FIDGET_CLIPS).toEqual(['fidget_1', 'fidget_2']);
+  it('SKA-R1 fidget clips are fidget_1, fidget_2 and fidget_3; no clip is named hurt (SKA-R17)', () => {
+    expect(FIDGET_CLIPS).toEqual(['fidget_1', 'fidget_2', 'fidget_3']);
     expect([...SNAKE_RIG_ANIMS, ...FIDGET_CLIPS]).not.toContain('hurt');
     expect(isFidgetClip('fidget_2')).toBe(true);
     expect(isFidgetClip('idle')).toBe(false);
@@ -409,6 +409,11 @@ describe('SKA-R7 SKA-R16 fidget cadence (fake clip list)', () => {
     expect(pickFidget(['fidget_1', 'fidget_2'], 'fidget_2', () => 0.99)).toBe('fidget_1');
     expect(pickFidget(['fidget_1'], 'fidget_1', () => 0.5)).toBe('fidget_1');
     expect(pickFidget([], null, () => 0)).toBeNull();
+  });
+  it('SKA-W1-R9 with three fidgets the next one is random and never repeats the last', () => {
+    const all = ['fidget_1', 'fidget_2', 'fidget_3'] as const;
+    for (let i = 0; i < 50; i++) expect(pickFidget(all, 'fidget_2', Math.random)).not.toBe('fidget_2');
+    expect(availableFidgets(3, ['idle', 'fidget_1', 'fidget_2', 'fidget_3'], { ...cfg, fidget1Ms: 1, fidget2Ms: 1, fidget3Ms: 1 })).toEqual(all);
   });
   it('SKA-R1 SKA-R16 available fidgets = profile count, clip in the skeleton, duration configured; a missing clip is inert', () => {
     const clips = [...SNAKE_RIG_ANIMS, 'fidget_1', 'fidget_2'];
