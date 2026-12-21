@@ -57,7 +57,8 @@ describe('D4-P3-R2 Simplified Home DOM screen', () => {
     expect(root.querySelector('[data-qa="home-play"]')).toBeNull(); // NAV-R4
     // RENAME-R4 the Home logo is the shared "Mango & Snake" logo image (same as the loading screen), not the old SVG wordmark.
     const logo = root.querySelector<HTMLImageElement>('[data-qa="home-logo"]')!;
-    expect([logo.getAttribute('src'), logo.getAttribute('alt')]).toEqual(['/loading/logo.png', 'Mango & Snake']);
+    expect([logo.getAttribute('src'), logo.getAttribute('alt')]).toEqual(['/ui/logo/logo.webp', 'Mango & Snake']);
+    expect(logo.parentElement?.getAttribute('data-qa')).toBe('home-logo-slot'); // LOGO-R3 stable 2:1 slot around the image
     expect(root.querySelector('.d4-mystic-wordmark-svg')).toBeNull();
     for (const removed of ['home-bubble', 'home-mango', 'home-status', 'home-prev', 'home-next', 'home-l1', 'home-loadout', 'home-best']) {
       expect(root.querySelector(`[data-qa="${removed}"]`)).toBeNull();
