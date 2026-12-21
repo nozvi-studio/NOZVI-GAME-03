@@ -20,7 +20,7 @@ import { el, roundIconBtn } from './screenParts';
 
 // D4-P4-R2 Settings DOM screen over settingsView/togglePatch (full and overlay).
 // META3-R13 header icons per group.
-const GROUP_ICON: Record<SettingsGroupId, Parameters<typeof mysticSettingIcon>[0]> = { audio: 'sound', general: 'reducedMotion', gameplay: 'haptics', about: 'showHints' };
+const GROUP_ICON: Record<SettingsGroupId, Parameters<typeof mysticSettingIcon>[0]> = { audio: 'sound', general: 'reducedMotion', gameplay: 'haptics', about: 'info' };
 export const settingsScreen: ScreenRender = (root, ctx) => {
   const { bridge, params, clock } = ctx;
   const { session, synth, t, balance } = bridge;

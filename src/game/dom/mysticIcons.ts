@@ -92,7 +92,7 @@ export function mysticPageTitleSvg(text: string, tone: 'white' | 'gold' | 'green
   ].join('');
 }
 
-const SETTING_ICONS: Record<SettingsToggle | 'sound', string> = {
+const SETTING_ICONS: Record<SettingsToggle | 'sound' | 'info', string> = {
   sound: [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">',
     '<defs>',
@@ -136,6 +136,14 @@ const SETTING_ICONS: Record<SettingsToggle | 'sound', string> = {
     '<path d="M31.5 20l-4-2.8v5.6Z" fill="#0A3E44"/>',
     '</svg>',
   ].join(''),
+  info: [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">',
+    '<defs><linearGradient id="ms-info-disc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8FE3EA"/><stop offset="100%" stop-color="#3FB0BC"/></linearGradient></defs>',
+    '<circle cx="20" cy="20" r="14" fill="url(#ms-info-disc)" stroke="#0A3E44" stroke-width="2.4"/>',
+    '<circle cx="20" cy="13.5" r="2.2" fill="#0A3E44"/>',
+    '<path d="M20 18.5v9" stroke="#0A3E44" stroke-width="3.2" stroke-linecap="round"/>',
+    '</svg>',
+  ].join(''),
   showHints: [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">',
     '<defs><linearGradient id="ms-hint-bulb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE866"/><stop offset="100%" stop-color="#FFA928"/></linearGradient></defs>',
@@ -155,7 +163,7 @@ const SETTING_ICONS: Record<SettingsToggle | 'sound', string> = {
   ].join(''),
 };
 
-export function mysticSettingIcon(id: SettingsToggle | 'sound'): string {
+export function mysticSettingIcon(id: SettingsToggle | 'sound' | 'info'): string {
   return SETTING_ICONS[id];
 }
 

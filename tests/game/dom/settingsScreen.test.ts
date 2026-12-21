@@ -193,6 +193,14 @@ describe('META3 grouped Settings tab', () => {
     cleanup(); root.remove();
   });
 
+  it('META3-R13 the tab card drops the old outlined card class and About has its own icon', () => {
+    const { root, cleanup } = mountSettings();
+    expect(root.querySelector('.d4-settings-card')?.classList.contains('d4-card')).toBe(false);
+    expect(root.querySelectorAll('#ms-hint-bulb').length).toBe(1); // only the Show Hints row owns the bulb
+    expect(root.querySelector('[data-qa="settings-group-about"] .d4-settings-group-icon')?.innerHTML).toContain('ms-info-disc');
+    cleanup(); root.remove();
+  });
+
   it('META3-R14 the tab scroll container hides its scrollbar', () => {
     const { root, cleanup } = mountSettings();
     expect(root.querySelector('.d4-settings-card')?.classList.contains('d4-settings-noscroll')).toBe(true);
