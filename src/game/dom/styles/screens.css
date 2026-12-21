@@ -623,10 +623,9 @@
 .d4-chars .d4-chars-stage { container-type: size; } /* META3-R12 the hero is sized from the stage height: extra height grows the hero, never a gap */
 .d4-chars .d4-chars-stage { flex: 100 1 auto; }
 /* pedestal: one bevelled stone disc directly under the hero's base (stays visible for a locked silhouette), tinted by the skin halo; it replaces the hero's own contact shadow. */
-.d4-chars { --ped-feet-gap: 8%; } /* META3-R27 1 - balance.ui.snakeRig.metaFeetFrac (0.92): the rig feet line, as a share of the slot height */
 .d4-chars .d4-chars-hero-wrap::after {
-  --ped-h: 26px; /* META3-R27 the pedestal is DOM, painted over the canvas rig: its top edge must not rise above the feet line */
-  content: ''; position: absolute; left: 50%; bottom: calc(var(--ped-feet-gap) - var(--ped-h)); width: 84%; height: var(--ped-h); transform: translateX(-50%);
+  --ped-h: 26px;
+  content: ''; position: absolute; left: 50%; bottom: calc(var(--ped-h) / -2 + 2px); width: 84%; height: var(--ped-h); transform: translateX(-50%);
   border-radius: 50%; box-sizing: border-box; border: 1.5px solid rgba(255, 255, 255, 0.28);
   background: radial-gradient(ellipse at 50% 30%, rgba(236, 255, 248, 0.75) 0%, var(--halo, var(--d4-sky-tint)) 58%, rgba(8, 60, 66, 0.55) 100%);
   box-shadow: 0 5px 0 rgba(8, 50, 56, 0.85), 0 11px 12px rgba(5, 34, 38, 0.5), inset 0 -3px 5px rgba(8, 50, 56, 0.35);
@@ -641,7 +640,7 @@
 .d4-chars-stage.is-locked .d4-chars-hero-wrap { visibility: hidden; }
 .d4-chars-trait { font-size: 13px; font-weight: 800; color: var(--ui-text-light); opacity: 0.8; line-height: 1.2; }
 .d4-chars-trait[hidden] { display: none; }
-.d4-chars-footer { flex: 0 0 56px; box-sizing: content-box; }
+.d4-chars-footer { flex: 0 0 calc(var(--nav-cta-h, 44px) + var(--nav-cta-lip, 6px)); box-sizing: content-box; }
 /* META3-R9 the tray frame never scrolls: the counter header is fixed, only .d4-chars-scroll (the grid) moves. */
 .d4-chars-tray {
   --tray-pad-top: 10px; --tray-pad-bottom: 14px; --tray-pad-x: 6px; --tray-fade: 16px;

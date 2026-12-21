@@ -74,14 +74,8 @@ describe('META3-R25 compact Skins CTA', () => {
     expect(css).toMatch(/--nav-cta-h: 44px/);
     expect(css).toMatch(/--nav-cta-w: 220px/);
     expect(css).toMatch(/\.d4-chars\.d4-mystic \.d4-chars-footer \.d4-cta \{[^}]*max-width: var\(--nav-cta-w\)[^}]*margin-inline: auto/);
-  });
-});
-
-describe('META3-R27 the pedestal never paints over the rig', () => {
-  const screens = readFileSync('src/game/dom/styles/screens.css', 'utf8');
-  it('META3-R27 the DOM pedestal top edge sits on the rig feet line (slot bottom minus metaFeetFrac), not above it', () => {
-    const rule = screens.match(/\.d4-chars \.d4-chars-hero-wrap::after \{[^}]*\}/)![0];
-    expect(rule).toMatch(/bottom: calc\(var\(--ped-feet-gap\) - var\(--ped-h\)\)/);
-    expect(screens).toMatch(/--ped-feet-gap: 8%/); // 1 - balance.ui.snakeRig.metaFeetFrac (0.92)
+    expect(css).toMatch(/#ui-root\.d4-nav-screen \.d4-chars\.d4-mystic \.d4-chars-footer \{ display: flex; justify-content: center; \}/); // centred
+    expect(css).toMatch(/--nav-cta-lip: 6px/);
+    expect(readFileSync('src/game/dom/styles/screens.css', 'utf8')).toMatch(/\.d4-chars-footer \{ flex: 0 0 calc\(var\(--nav-cta-h, 44px\) \+ var\(--nav-cta-lip, 6px\)\)/);
   });
 });

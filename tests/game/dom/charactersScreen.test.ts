@@ -198,11 +198,13 @@ describe('META3 Skins tab', () => {
   it('META3-R26 default skin has no rarity chip; a common skin shows it', () => {
     const { root, cleanup } = mountChars();
     const chip = q(root, 'chars-rarity');
-    const def = [...root.querySelectorAll<HTMLElement>('.d4-tile')].find(tl => { click(tl); return chip.hidden; });
-    expect(def).toBeTruthy();
-    const common = [...root.querySelectorAll<HTMLElement>('.d4-tile')].find(tl => { click(tl); return chip.textContent === t('rarity.common'); });
-    expect(common).toBeTruthy();
-    expect(chip.hidden).toBe(false);
+    const seen = new Map<string, boolean>();
+    for (const tl of root.querySelectorAll<HTMLElement>('.d4-tile:not(.is-soon)')) {
+      click(tl);
+      seen.set(chip.textContent ?? "", !!chip.hidden);
+    }
+    expect(seen.get(t('rarity.default'))).toBe(true);
+    expect(seen.get(t('rarity.common'))).toBe(false);
     cleanup(); root.remove();
   });
 
