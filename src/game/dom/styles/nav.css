@@ -27,10 +27,11 @@
   --nav-cta-h: 56px; /* Skin BUY / EQUIPPED button height (60 px for BUY by default), same reason */
   --nav-title-gap: 8px; /* gap between the pill row and a screen title */
   --nav-pill-top: calc(var(--safe-top, 0px) + 22px); /* top edge of the pill row */
-  --nav-pill-h: 34px;
+  --nav-pill-h: 28px; /* META3-R18 */
+  --nav-pill-ico: 22px;
+  --nav-pill-font: 13px;
   --nav-pill-bottom: calc(var(--nav-pill-top) + var(--nav-pill-h)); /* bottom edge of the pill row */
   --nav-home-lift: 20px; /* Home hero rises by this much to balance the space above the capsule */
-  --nav-pill-clear: 56px; /* header offset under the pill row */
   --coin-face: radial-gradient(circle at 38% 34%, #FFF380, #FFD43B 52%, #F08C00); /* the top bar coin, shared with the Skins BUY button */
   --coin-rim: #9A4800;
   --nav-ink: #0A3E44;
@@ -130,10 +131,10 @@
 
 .d4-nav-pills { position: absolute; top: var(--nav-pill-top); left: 14px; display: flex; gap: 8px; pointer-events: none; }
 .d4-nav-pill {
-  display: inline-flex; align-items: center; gap: 6px; height: var(--nav-pill-h); padding: 0 12px 0 4px; border-radius: calc(var(--nav-pill-h) / 2);
-  background: var(--nav-pill-bg); border: 2px solid var(--nav-pill-ring); font: 900 15px var(--font-ui); color: #fff;
+  display: inline-flex; align-items: center; gap: 5px; height: var(--nav-pill-h); padding: 0 10px 0 3px; border-radius: calc(var(--nav-pill-h) / 2);
+  background: var(--nav-pill-bg); border: 2px solid var(--nav-pill-ring); font: 900 var(--nav-pill-font) var(--font-ui); color: #fff;
 }
-.d4-nav-pill-ico { width: 28px; height: 28px; border-radius: 50%; display: block; }
+.d4-nav-pill-ico { width: var(--nav-pill-ico); height: var(--nav-pill-ico); border-radius: 50%; display: block; }
 .d4-nav-pill-ico.is-coin { background: var(--coin-face); border: 2.5px solid var(--coin-rim); }
 .d4-nav-pill-ico.is-mrb { background: url(/marble/marble.png) center / 120% no-repeat; }
 
@@ -152,7 +153,9 @@
 #ui-root.d4-nav-screen .d4-loadout-header { margin-top: max(0px, calc(var(--nav-pill-bottom) + var(--nav-title-gap) - max(14px, var(--safe-top, 0px)))); }
 /* NAV-R7 the Skin footer's own bottom padding is dead space above the dock: drop it so EQUIPPED / BUY clears the coin. */
 #ui-root.d4-nav-screen .d4-chars-footer { padding-top: var(--nav-footer-pad-top); padding-bottom: 0; }
-#ui-root.d4-nav-screen .d4-settings-top { min-height: var(--nav-pill-clear); }
+/* META3-R18 the empty top row collapses; the title takes the same gap below the pill row as the other titles. The flex gap (--set-screen-gap, 6 px) still sits between the empty row and the title, so it is subtracted. */
+#ui-root.d4-nav-screen .d4-settings-top { min-height: 0; height: 0; }
+#ui-root.d4-nav-screen .d4-settings.d4-mystic > .d4-settings-title { margin-top: max(0px, calc(var(--nav-pill-bottom) + var(--nav-title-gap) - max(14px, var(--safe-top, 0px)) - var(--set-screen-gap, 6px))); }
 /* NAV-R3 the shared pills replace the per-screen currency chips while the dock is shown (the Marble chips return during a shot, NAV-R10). */
 #ui-root.d4-nav-on .mm-currencies > .mm-marbles,
 #ui-root.d4-nav-on .mm-currencies > [data-qa="marble-coins"] { display: none; }

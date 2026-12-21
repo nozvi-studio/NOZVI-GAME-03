@@ -53,3 +53,18 @@ describe('NAV-R1 dock CSS contract', () => {
     expect(css).toMatch(/\.d4-nav-layer\[hidden\] \.d4-nav-tab\.is-breathe \.d4-nav-ico[^{]*\{ animation: none; \}/);
   });
 });
+
+describe('META3-R18 smaller pill row', () => {
+  it('META3-R18 pill tokens', () => {
+    expect(css).toMatch(/--nav-pill-h: 28px/);
+    expect(css).toMatch(/--nav-pill-ico: 22px/);
+    expect(css).toMatch(/--nav-pill-font: 13px/);
+    expect(css).toMatch(/\.d4-nav-pill-ico \{[^}]*width: var\(--nav-pill-ico\); height: var\(--nav-pill-ico\)/);
+    expect(css).toMatch(/\.d4-nav-pill \{[^}]*font: 900 var\(--nav-pill-font\)/);
+  });
+  it('META3-R18 settings title follows the pill row', () => {
+    expect(css).not.toContain('--nav-pill-clear');
+    expect(css).toMatch(/\.d4-settings-top \{ min-height: 0; height: 0; \}/);
+    expect(css).toMatch(/\.d4-settings\.d4-mystic > \.d4-settings-title \{ margin-top: max\(0px, calc\(var\(--nav-pill-bottom\) \+ var\(--nav-title-gap\)/);
+  });
+});
