@@ -115,8 +115,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
         } }, deps.clock, hero),
       });
     },
-    hideAll(): void {
-      veil?.drop();
+    hideAll(): void { // META3-R4 teardown never touches the start veil (an old Hud shutting down must not cancel a pending start)
       if (pauseToken) { deps.host.close(pauseToken); pauseToken = null; }
       if (deathToken) { deps.host.close(deathToken); deathToken = null; }
       if (settingsOverlayToken) { deps.host.close(settingsOverlayToken); settingsOverlayToken = null; }
@@ -172,21 +171,28 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
       return closed;
     },
     startRun(level?: number, debugRun = false, source: 'home' | 'results' = 'home'): void {
-      // META3-R4 TI-54 ignore taps while starting / veiled; the veil is opaque BEFORE the synchronous run build starts.
+      // META3-R4 TI-54 (the ?level=N deep link goes through scenes/ui.ts beginRun, un-veiled by design) ignore taps while starting / veiled; the veil is opaque BEFORE the synchronous run build starts.
       if (starting || veil?.isUp()) return;
       starting = true;
       deps.synth.unlock();
       const targetLevel = level ?? homeView(deps.session.homeModel()).playLevel;
       const go = (): void => {
-        deps.port.ensureSkins([deps.activeSkin()], () => {
+        try {
+          deps.port.ensureSkins([deps.activeSkin()], () => {
           starting = false;
+          veil?.started();
           try {
             deps.port.startScene('Game', { level: targetLevel, source, debug: debugRun });
           } catch (e) {
             veil?.drop();
             throw e;
           }
-        });
+          });
+        } catch (e) {
+          starting = false; // an error re-enables taps and removes the veil
+          veil?.drop();
+          throw e;
+        }
       };
       if (veil) veil.cover(go);
       else go();
@@ -246,6 +252,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     resume(): void {},
     quitToHome(): void {
       overlays.hideAll();
+      veil?.drop(); // explicit cancel
       deps.port.startScene('Home');
     },
   };

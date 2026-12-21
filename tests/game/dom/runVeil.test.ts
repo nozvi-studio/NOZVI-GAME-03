@@ -53,6 +53,9 @@ describe('META3-R4 TI-54 run veil unit', () => {
     const { clock, veil, el } = unit();
     veil.cover(() => {});
     clock.advance(cfg.maxMs + 1);
+    expect(el()).not.toBeNull(); // never drops before the run has begun
+    veil.started();
+    clock.advance(cfg.maxMs + 1);
     expect(el()).toBeNull();
   });
 
@@ -75,7 +78,7 @@ describe('META3-R4 TI-54 run veil unit', () => {
   });
 });
 
-function bridgeSetup() {
+function bridgeSetup(ensure?: PhaserPort['ensureSkins']) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const host = createUiHost(root, hooks());
@@ -85,10 +88,10 @@ function bridgeSetup() {
   const clock = new FakeClock();
   let veilUpAtStart: boolean | null = null;
   const startScene = vi.fn(() => { veilUpAtStart = root.querySelector('[data-qa="run-veil"]')?.classList.contains('is-opaque') ?? false; });
-  const port: PhaserPort = { ensureSkins: (_s, d) => d(), startScene };
+  const port: PhaserPort = { ensureSkins: ensure ?? ((_s, d) => d()), startScene };
   const screens = Object.fromEntries((['home', 'characters', 'loadout', 'results', 'settings', 'marble'] as ScreenId[]).map(id => [id, () => {}]));
   const bridge = createUiBridge({ host, root, session, balance, synth, t, port, screens, activeSkin: () => 'snake', debug: false, clock });
-  return { root, bridge, startScene, clock, veilUpAtStart: () => veilUpAtStart };
+  return { root, bridge, startScene, clock, host, veilUpAtStart: () => veilUpAtStart };
 }
 
 describe('META3-R4 TI-54 run veil in the bridge', () => {
@@ -130,5 +133,49 @@ describe('META3-R4 TI-54 run veil in the bridge', () => {
     expect(startScene).not.toHaveBeenCalled();
     clock.advance(1000);
     expect(startScene).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('META3-R4 TI-54 the veil never cancels or outlives a pending start', () => {
+  it('META3-R4 teardown (hideAll) between cover() and the opaque point does not cancel the start', () => {
+    const { bridge, startScene, clock, root } = bridgeSetup();
+    bridge.startRun(1, false, 'results');
+    clock.advance(20); // after cover(), before the veil is opaque
+    bridge.overlays.hideAll(); // an old Hud shutting down
+    expect(root.querySelector('[data-qa="run-veil"]')).not.toBeNull();
+    clock.advance(1000);
+    expect(startScene).toHaveBeenCalledTimes(1);
+  });
+
+  it('META3-R4 a slow async ensureSkins cannot lose the veil before the run starts', () => {
+    let done: (() => void) | null = null;
+    const { bridge, startScene, clock, root } = bridgeSetup((_s, d) => { done = d; });
+    bridge.startRun(1);
+    clock.advance(cfg.maxMs * 3);
+    expect(root.querySelector('[data-qa="run-veil"]')).not.toBeNull();
+    expect(startScene).not.toHaveBeenCalled();
+    done!();
+    expect(startScene).toHaveBeenCalledTimes(1);
+    clock.advance(cfg.maxMs + 1); // fallback armed afresh from the start, no countdown signal
+    expect(root.querySelector('[data-qa="run-veil"]')).toBeNull();
+  });
+
+  it('META3-R4 an error in the run start removes the veil and re-enables taps', () => {
+    const { bridge, startScene, clock, root } = bridgeSetup();
+    startScene.mockImplementationOnce(() => { throw new Error('boom'); });
+    bridge.startRun(1);
+    expect(() => clock.advance(1000)).toThrow('boom');
+    expect(root.querySelector('[data-qa="run-veil"]')).toBeNull();
+    bridge.startRun(1);
+    clock.advance(1000);
+    expect(startScene).toHaveBeenCalledTimes(2);
+  });
+
+  it('META3-R4 the Loadout start path goes through the veil', () => {
+    const { bridge, startScene, clock, root } = bridgeSetup();
+    bridge.startRun(1, false, 'home'); // loadoutScreen calls bridge.startRun(startLevel, debugRun, 'home')
+    expect(root.querySelector('[data-qa="run-veil"]')).not.toBeNull();
+    clock.advance(1000);
+    expect(startScene).toHaveBeenCalledWith('Game', { level: 1, source: 'home', debug: false });
   });
 });

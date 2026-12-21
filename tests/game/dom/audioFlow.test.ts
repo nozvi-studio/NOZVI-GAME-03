@@ -151,6 +151,7 @@ describe('A4 audio game flow', () => {
     h.gameScene.events.emit('sim-events', [{ type: 'died', cause: 'wall', x: 0, y: 0 }]);
     const events = new Signals();
     const results = Object.assign(new ResultsScene(), { registry: h.h.scene.registry, events });
+    h.clock.advance(h.balance.ui.runVeil.fadeOutMs + 1); // the first run's veil is long gone by the time Results shows
     const again = vi.spyOn(h.bridge, 'playAgain');
     f.calls.length = 0;
     results.create({ again: true });
