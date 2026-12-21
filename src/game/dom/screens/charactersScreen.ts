@@ -91,7 +91,9 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const countEl = el('span', 'd4-chars-count', { 'data-qa': 'chars-count' });
   trayHead.appendChild(countEl);
   const grid = el('div', 'd4-chars-grid', { 'data-cols': '4' });
-  tray.append(trayHead, grid);
+  const scroller = el('div', 'd4-chars-scroll', { 'data-qa': 'chars-scroll' }); // META3-R9 only the grid scrolls; the counter header stays put
+  scroller.appendChild(grid);
+  tray.append(trayHead, scroller);
   const rarityOf = new Map(session.skinsModel().skins.map(s => [s.id, s.rarity]));
   const tileBtns = new Map<SkinId, HTMLButtonElement>();
   const initial = charactersView(session.skinsModel(), preview);
@@ -107,7 +109,9 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     const badge = el('span', 'd4-tile-badge');
     const thumb = el('span', 'd4-tile-thumb');
     thumb.appendChild(el('img', 'd4-tile-img', { src: skinPortraitUrl(id), alt: '', decoding: 'async', draggable: 'false' }));
-    btn.append(badge, thumb);
+    const lock = el('span', 'd4-tile-lock', { 'aria-hidden': 'true' }); // META3-R10 muted lock glyph, shown on locked tiles only
+    lock.innerHTML = icon('lock', { size: 12 });
+    btn.append(badge, thumb, lock);
     btn.addEventListener('click', () => {
       if (preview === id) return;
       preview = id;
@@ -222,6 +226,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     const ic = a.kind === 'equipped' ? 'check' : a.kind === 'need' ? 'lock' : a.kind === 'buy' ? 'coin' : undefined;
     footer.innerHTML = '';
     actionBtn = ctaButton('chars-action', label, tone, onAction, ic);
+    if (a.kind === 'buy') actionBtn.querySelector('svg')?.replaceWith(el('i', 'd4-chars-buy-coin', { 'aria-hidden': 'true' })); // same coin as the top bar pill
     if (a.kind === 'equipped') {
       actionBtn.classList.add('is-equipped-badge');
       actionBtn.setAttribute('aria-disabled', 'true');

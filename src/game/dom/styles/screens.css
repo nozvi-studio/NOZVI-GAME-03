@@ -645,11 +645,16 @@
 .d4-chars { --chars-hero-max: 220px; --chars-hero-w: min(var(--chars-hero-max), calc(100cqh - 28px)); }
 .d4-chars .d4-chars-stage { container-type: size; } /* META3-R12 the hero is sized from the stage height: extra height grows the hero, never a gap */
 .d4-chars .d4-chars-stage { flex: 100 1 auto; }
-.d4-chars .d4-chars-hero-wrap::after { /* pedestal under the hero (stays visible for a locked silhouette), tinted by the skin halo */
-  content: ''; position: absolute; left: 50%; bottom: -10px; width: 78%; height: 18px; transform: translateX(-50%);
-  border-radius: 50%; background: var(--halo, var(--d4-sky-tint)); opacity: 0.6; box-shadow: 0 5px 8px rgba(5, 34, 38, 0.45);
+/* pedestal: one bevelled stone disc directly under the hero's base (stays visible for a locked silhouette), tinted by the skin halo; it replaces the hero's own contact shadow. */
+.d4-chars .d4-chars-hero-wrap::after {
+  --ped-h: 26px;
+  content: ''; position: absolute; left: 50%; bottom: calc(var(--ped-h) / -2 + 2px); width: 84%; height: var(--ped-h); transform: translateX(-50%);
+  border-radius: 50%; box-sizing: border-box; border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: radial-gradient(ellipse at 50% 30%, rgba(236, 255, 248, 0.75) 0%, var(--halo, var(--d4-sky-tint)) 58%, rgba(8, 60, 66, 0.55) 100%);
+  box-shadow: 0 5px 0 rgba(8, 50, 56, 0.85), 0 11px 12px rgba(5, 34, 38, 0.5), inset 0 -3px 5px rgba(8, 50, 56, 0.35);
   pointer-events: none; z-index: -1; visibility: visible;
 }
+.d4-chars .d4-hero-shadow { display: none; }
 .d4-chars-silhouette {
   position: absolute; left: 50%; top: 50%; width: var(--chars-hero-w); max-height: 100%; object-fit: contain; transform: translate(-50%, -50%);
   filter: brightness(0) opacity(0.85) drop-shadow(0 0 14px rgba(120, 236, 228, 0.3)); z-index: 1; pointer-events: none; user-select: none;
@@ -659,12 +664,19 @@
 .d4-chars-trait { font-size: 13px; font-weight: 800; color: var(--ui-text-light); opacity: 0.8; line-height: 1.2; }
 .d4-chars-trait[hidden] { display: none; }
 .d4-chars-footer { flex: 0 0 56px; box-sizing: content-box; }
+/* META3-R9 the tray frame never scrolls: the counter header is fixed, only .d4-chars-scroll (the grid) moves. */
 .d4-chars-tray {
-  flex: 1 1 0; min-height: 150px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  box-sizing: border-box; margin-top: 4px; padding: 8px 10px; background: rgba(6, 38, 43, 0.72);
+  --tray-pad-top: 10px; --tray-pad-bottom: 14px; --tray-pad-x: 6px; --tray-fade: 16px;
+  flex: 1 1 0; min-height: 150px; display: flex; flex-direction: column; overflow: hidden;
+  box-sizing: border-box; margin-top: 4px; padding: 8px 10px 0; background: rgba(6, 38, 43, 0.72);
   border: 1.5px solid rgba(120, 236, 228, 0.22); border-radius: 18px;
 }
-.d4-chars-tray::-webkit-scrollbar { display: none; }
-.d4-chars-tray-head { display: flex; justify-content: flex-end; padding: 0 2px 6px; }
+.d4-chars-scroll {
+  flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  box-sizing: border-box; padding: var(--tray-pad-top) var(--tray-pad-x) var(--tray-pad-bottom); margin-inline: calc(var(--tray-pad-x) * -1);
+  -webkit-mask-image: linear-gradient(black, black calc(100% - var(--tray-fade)), transparent); mask-image: linear-gradient(black, black calc(100% - var(--tray-fade)), transparent);
+}
+.d4-chars-scroll::-webkit-scrollbar { display: none; }
+.d4-chars-tray-head { flex: 0 0 auto; display: flex; justify-content: flex-end; padding: 0 2px 0; }
 .d4-chars-count { font-size: 12px; font-weight: 900; color: rgba(185, 226, 224, 0.85); font-variant-numeric: tabular-nums; }
 .d4-chars-grid[data-cols="4"] { grid-template-columns: repeat(4, 1fr); }

@@ -207,6 +207,27 @@ describe('META3 Skins tab', () => {
     cleanup(); root.remove();
   });
 
+  it('META3-R9 the owned/total counter sits in the fixed tray header, outside the scrolling grid', () => {
+    const { root, cleanup } = mountChars();
+    const tray = q(root, 'chars-tray');
+    const scroll = q(root, 'chars-scroll');
+    expect(scroll.parentElement).toBe(tray);
+    expect(scroll.contains(q(root, 'chars-count'))).toBe(false);
+    expect(tray.querySelector('.d4-chars-tray-head')?.contains(q(root, 'chars-count'))).toBe(true);
+    expect(scroll.querySelector('.d4-chars-grid')).not.toBeNull();
+    cleanup(); root.remove();
+  });
+
+  it('META3-R10 every tile carries a lock glyph (CSS shows it on locked tiles only) and BUY uses the coin chip', () => {
+    const { root, session, cleanup } = mountChars();
+    session.debugAddCoins(); session.debugAddCoins();
+    expect(q(root, 'chars-token-capy').querySelector('.d4-tile-lock svg')).not.toBeNull();
+    click(q(root, 'chars-token-capy'));
+    expect(q(root, 'chars-action').querySelector('.d4-chars-buy-coin')).not.toBeNull();
+    expect(q(root, 'chars-action').querySelector('svg')).toBeNull();
+    cleanup(); root.remove();
+  });
+
   it('META3-R9 the tray scrolls a 4-column grid and shows owned/total', () => {
     const { root, session, cleanup } = mountChars();
     const tray = q(root, 'chars-tray');
