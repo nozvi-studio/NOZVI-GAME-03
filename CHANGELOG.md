@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(skins): Characters carousel trial on `feat/chars-carousel` - swipe the stage or tap the round arrows under the roster strip to change skin, one-row scroll-snap roster, no framed plate, teal locked look (META3-R28..R31, owner trial).
 - feat(meta): owner feedback round 2 (META3-R18..R27) - smaller coin / marble pills with new raster icons (gold coin with an engraved mango, glass marble; also the Skins BUY coin) and every dock title one gap below them; Settings frames without the soft halo, Privacy Policy / Terms of Service links (URLs in `config/about.json`), custom language picker for the tab and the Pause sheet; Skills tab as horizontal cards (EQUIP / IN USE, tap to expand the description, smaller slots, no portrait or note); Skins: 44 px centred EQUIP / BUY, no "Default" chip, pedestal top on the rig feet line at every stage height (it covered the head on short stages).
 - feat(nav): dock tap feedback - press squash, select pop with the label after it, slow PLAY breathe on Home (stops while the dock is hidden), locked-Shop shake; all off under Reduce Motion (META3-R3, owner 2026-12-21).
 - fix(nav): the dock capsule always slides (root cause: the layer was display:none during tab switches and screens that read layout while hidden dropped its style; now visibility:hidden + translateX); PLAY triangle optically centred on the capsule (META3-R3, R4).
