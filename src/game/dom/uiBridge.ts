@@ -31,6 +31,15 @@ export interface MetaHeroPort {
   setContext?(context: 'menu' | 'reveal'): void;
 }
 
+/** LOGO-R4 / LOGO-R7 Phaser-free port: bind the Home logo slot to the MetaBgScene logo rig and forward taps. */
+export interface MetaLogoSlot {
+  readonly readRect: () => StageRect;
+}
+export interface MetaLogoPort {
+  setSlot(slot: MetaLogoSlot | null): void;
+  tap(): void;
+}
+
 export interface LoopHooks {
   sleep(): void;
   wake(): void;
@@ -45,6 +54,10 @@ export interface LoopHooks {
   liveHeroSkins?(): readonly string[];
   /** SKA-R13 subscribe to liveHeroSkins changes; returns unsubscribe. */
   onLiveHeroChange?(fn: () => void): () => void;
+  /** LOGO-R5 true while the live logo rig is shown in the Home slot (the static image hides). */
+  isLogoLive?(): boolean;
+  /** LOGO-R5 subscribe to isLogoLive changes; returns unsubscribe. */
+  onLogoLiveChange?(fn: () => void): () => void;
 }
 
 export interface PhaserPort {
@@ -52,6 +65,7 @@ export interface PhaserPort {
   startScene(key: 'Game' | 'Settings' | 'Home' | 'Characters' | 'Results' | 'Loadout' | 'Marble', data?: Record<string, unknown>): void;
   emit?(event: string): void;
   metaHero?: MetaHeroPort;
+  metaLogo?: MetaLogoPort;
 }
 
 export interface PauseHandlers {
@@ -86,6 +100,7 @@ export interface UiBridge {
   t: (key: string, vars?: Record<string, string | number>) => string;
   overlays: OverlayPort;
   metaHero?: MetaHeroPort;
+  metaLogo?: MetaLogoPort;
   open(id: ScreenId, params?: Record<string, unknown>): symbol;
   close(token: symbol): boolean;
   startRun(level?: number, debugRun?: boolean, source?: 'home' | 'results'): void;

@@ -3,7 +3,16 @@
 import Phaser from 'phaser';
 import type { Balance, SnakeRigShared } from '../../core';
 import { SnakeRig } from '../art/snakeRig';
-import { skinRigLoaderOf, type SkinRigLoader } from '../art/skinRigLoader';
+import {
+  logoPlacement,
+  requestTap,
+  startIntro,
+  startLoopStill,
+  stepLogo,
+  type LogoPlayback,
+  type LogoTiming,
+} from '../art/logoRigModel';
+import { rigPagesLoaded, skinRigLoaderOf, type RigbyCacheEntry, type SkinRigLoader } from '../art/skinRigLoader';
 import type { FidgetCadence, SnakeRigContext } from '../art/snakeRigMachine';
 import { skinProfile } from '../art/skins';
 import {
@@ -14,7 +23,7 @@ import {
 } from '../art/snakeRigModel';
 import { BgLoop } from '../bg/bgLoop';
 import { coverCamera } from '../bg/coverFit';
-import type { MetaHeroAnim, MetaHeroSlot } from '../dom/uiBridge';
+import type { MetaHeroAnim, MetaHeroSlot, MetaLogoSlot } from '../dom/uiBridge';
 import { reduceMotion } from '../render/palette';
 
 export const META_BG_KEY = 'MetaBg';
@@ -22,12 +31,33 @@ export const META_BG_READY_EVENT = 'meta-bg-ready';
 export const META_BG_FAILED_EVENT = 'meta-bg-failed';
 /** SKA-R13 game event: liveHeroSkins() changed (rig ready / evicted, slot or context change). */
 export const META_HERO_LIVE_EVENT = 'meta-hero-live';
+/** LOGO-R5 game event: isLogoLive() changed (the live logo rig shown / hidden in the Home slot). */
+export const META_LOGO_LIVE_EVENT = 'meta-logo-live';
 
 const ASSET_KEY = 'marsh-bg';
 const SKELETON_URL = '/bg/marsh-loop/bg.json';
 const ATLAS_URL = '/bg/marsh-loop/bg.atlas';
+const LOGO_KEY = 'logo';
+const LOGO_SKELETON_URL = '/rigs/logo/logo.json';
+const LOGO_ATLAS_URL = '/rigs/logo/logo.atlas';
+/** The vendored Rigby2D loader names every file of a rig `rigby2d:<key>:...` (skeleton, atlas, pages). */
+const LOGO_FILE_PREFIX = `rigby2d:${LOGO_KEY}:`;
 const DEFAULT_WIND = 1.15;
 const FALLBACK_BG_HEX = '#043c44';
+
+interface LogoRigObject {
+  timeScale: number;
+  skeleton: unknown;
+  pose: unknown;
+  state: { tracks: ({ time: number } | null | undefined)[]; apply(skeleton: unknown, pose: unknown): void };
+  play(anim: string, loop?: boolean, mix?: number): unknown;
+  setVisible(v: boolean): unknown;
+  setPosition(x: number, y: number): unknown;
+  setScale(s: number): unknown;
+  destroy(): void;
+}
+interface RigbyLoaderPlugin { rigby?: (key: string, skeletonUrl: string, atlasUrl: string) => void }
+interface RigbyFactoryPlugin { rigby?: (x: number, y: number, key: string, anim: string, loop: boolean) => LogoRigObject }
 
 export class MetaBgScene extends Phaser.Scene {
   private bgLoop: BgLoop | null = null;
@@ -45,6 +75,14 @@ export class MetaBgScene extends Phaser.Scene {
   /** SKA-R14 skins with a ready overlay rig when the reveal began (null outside a reveal). */
   private revealReady: ReadonlySet<string> | null = null;
   private liveKey = '';
+  // LOGO-R4..R9 the Home logo overlay: own fields, visibility and failure path (never touches the hero or `failed`).
+  private logoRig: LogoRigObject | null = null;
+  private logoSlot: MetaLogoSlot | null = null;
+  private logoState: LogoPlayback = startIntro();
+  private logoTiming: LogoTiming | null = null;
+  private logoUnitsW = 1;
+  private logoFailed = false;
+  private logoShown = false;
 
   constructor() {
     super(META_BG_KEY);
@@ -52,6 +90,7 @@ export class MetaBgScene extends Phaser.Scene {
 
   preload(): void {
     this.failed = false;
+    this.logoFailed = false;
     if (this.game.renderer.type !== Phaser.WEBGL) {
       this.failed = true;
       return;
@@ -62,6 +101,8 @@ export class MetaBgScene extends Phaser.Scene {
     }
     SnakeRig.preloadProps(this);
     skinRigLoaderOf(this)?.preloadInto(this); // SKA-R12 the equipped rig only
+    // LOGO-R4 the Home logo rig; its load errors stay on the logo path (see onLoadError).
+    (this.load as unknown as RigbyLoaderPlugin).rigby?.(LOGO_KEY, LOGO_SKELETON_URL, LOGO_ATLAS_URL);
   }
 
   create(): void {
@@ -75,6 +116,7 @@ export class MetaBgScene extends Phaser.Scene {
       this.cameras.main.setBackgroundColor(FALLBACK_BG_HEX);
       this.bgLoop = BgLoop.create(this, ASSET_KEY).setWind(DEFAULT_WIND);
       this.initSnakeHeroOverlay();
+      this.initLogoOverlay();
       this.fitCamera();
       this.scene.sendToBack();
       this.scale.on(Phaser.Scale.Events.RESIZE, this.fitCamera, this);
@@ -125,14 +167,153 @@ export class MetaBgScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
+    const dt = Number.isFinite(delta) ? Math.min(Math.max(0, delta), this.maxFrameDeltaMs) : 0;
+    this.updateLogo(dt);
     if (!this.activeRig || !this.rigCfg || !this.heroSlot) return;
     if (!this.canShowRig(this.heroSlot)) {
       this.activeRig.setVisible(false);
       this.emitLive();
       return;
     }
-    const dt = Number.isFinite(delta) ? Math.min(Math.max(0, delta), this.maxFrameDeltaMs) : 0;
     this.syncHeroTransform(dt);
+  }
+
+  /** LOGO-R4 / LOGO-R6 / LOGO-R9 bind or clear the Home logo slot; every bind restarts at `intro` (Reduce Motion: the still loop frame). */
+  setLogoSlot(slot: MetaLogoSlot | null): void {
+    this.logoSlot = slot;
+    if (!slot || !this.logoRig) {
+      this.hideLogo();
+      return;
+    }
+    if (!this.canShowLogo()) {
+      this.hideLogo();
+      return;
+    }
+    this.logoState = reduceMotion() ? startLoopStill() : startIntro();
+    this.playLogoClip(0);
+    this.syncLogo();
+  }
+
+  /** LOGO-R7 a tap while `loop` plays mixes into `tap`; ignored during intro / tap and under Reduce Motion. */
+  tapLogo(): void {
+    if (!this.logoRig || !this.logoSlot || !this.logoTiming || !this.canShowLogo()) return;
+    const next = requestTap(this.logoState, reduceMotion());
+    if (!next) return;
+    this.logoState = next;
+    this.playLogoClip(this.logoTiming.tapMixS);
+    this.syncLogo();
+  }
+
+  /** LOGO-R5 true while the live logo rig is drawn in the Home slot (the static image hides). */
+  isLogoLive(): boolean {
+    return this.logoShown;
+  }
+
+  /** LOGO-R4 the logo rig is created after load on the overlay camera only; any failure leaves it not live (never fails the background). */
+  private initLogoOverlay(): void {
+    const balance = this.registry?.get('balance') as Balance | undefined;
+    const cfg = balance?.ui?.logoRig;
+    if (!balance || !cfg || this.logoFailed || !SnakeRig.isWebGL(this)) return;
+    const cache = this.cache?.custom?.['rigby2d'] as { get?: (k: string) => RigbyCacheEntry | undefined } | undefined;
+    const textures = this.textures as { exists?(key: string): boolean } | undefined;
+    if (!rigPagesLoaded(cache?.get?.(LOGO_KEY), textures?.exists ? k => textures.exists!(k) : undefined)) return;
+    const factory = this.add as unknown as RigbyFactoryPlugin;
+    if (typeof factory.rigby !== 'function') return;
+    try {
+      const cam = this.ensureHeroCam();
+      if (!cam) return;
+      const rig = factory.rigby(0, 0, LOGO_KEY, 'intro', false);
+      rig.timeScale = 0; // the scene clock drives the clip time by hand (as the hero rigs do)
+      rig.setVisible(false);
+      this.cameras.main.ignore(rig as unknown as Phaser.GameObjects.GameObject);
+      this.logoRig = rig;
+      this.logoTiming = { introS: cfg.introS, loopS: cfg.loopS, tapS: cfg.tapS, tapMixS: cfg.tapMixS };
+      this.logoUnitsW = cfg.unitsW;
+      this.maxFrameDeltaMs = balance.flow.maxFrameDeltaMs;
+      if (this.logoSlot) this.setLogoSlot(this.logoSlot);
+    } catch {
+      this.logoRig = null; // logo only: the background stays healthy
+    }
+  }
+
+  /** LOGO-R4 the unzoomed overlay camera shared with the hero rigs (created once). */
+  private ensureHeroCam(): Phaser.Cameras.Scene2D.Camera | null {
+    if (this.heroCam) return this.heroCam;
+    const cam = this.cameras?.main;
+    if (!cam) return null;
+    this.heroCam = this.cameras.add(0, 0, cam.width, cam.height);
+    if (this.bgLoop) this.heroCam.ignore(this.bgLoop.objects as Phaser.GameObjects.GameObject[]);
+    return this.heroCam;
+  }
+
+  private canShowLogo(): boolean {
+    return Boolean(this.logoRig && this.logoTiming && SnakeRig.isWebGL(this));
+  }
+
+  /** LOGO-R6 the model decides the clip; the Rigby2D object only plays it (loop only for `loop`). */
+  private playLogoClip(mix: number): void {
+    if (!this.logoRig) return;
+    this.logoRig.play(this.logoState.anim, this.logoState.anim === 'loop', mix);
+    this.logoRig.timeScale = 0;
+  }
+
+  private updateLogo(dtMs: number): void {
+    if (!this.logoRig || !this.logoSlot || !this.logoTiming) return;
+    if (!this.canShowLogo()) {
+      this.hideLogo();
+      return;
+    }
+    const reduced = reduceMotion();
+    if (reduced) {
+      // LOGO-R8 no intro, no tap: hold the first frame of `loop`. Defensive: under Reduce Motion uiHost turns the meta background off (static image shows); this only runs if the scene is live while reduced.
+      if (this.logoState.anim !== 'loop' || this.logoState.time !== 0) {
+        this.logoState = startLoopStill();
+        this.playLogoClip(0);
+      }
+    } else {
+      const step = stepLogo(this.logoState, dtMs / 1000, this.logoTiming, false);
+      this.logoState = step.state;
+      if (step.switched) this.playLogoClip(0); // intro / tap end -> loop (mix 0, loop = true)
+    }
+    this.syncLogo();
+  }
+
+  /** LOGO-R4 place on the overlay camera from the slot rect and write the model time into the clip. */
+  private syncLogo(): void {
+    const rig = this.logoRig;
+    if (!rig || !this.logoSlot || !this.cameras?.main) return;
+    const cam = this.cameras.main;
+    const place = logoPlacement(this.logoSlot.readRect(), this.game?.canvas?.getBoundingClientRect?.(), cam.width, cam.height, this.logoUnitsW);
+    if (!place.visible) {
+      this.hideLogo();
+      return;
+    }
+    rig.setVisible(true);
+    rig.setPosition(place.x, place.y);
+    rig.setScale(place.scale);
+    const entry = rig.state.tracks[0];
+    if (entry) {
+      entry.time = this.logoState.time;
+      // the scene clock drives time by hand: drive the mix time too (same as the lab study)
+      const m = entry as unknown as { mixTime?: number; mixDuration?: number; previous?: unknown };
+      if (typeof m.mixTime === 'number') {
+        m.mixTime = this.logoState.time;
+        if (m.previous && typeof m.mixDuration === 'number' && m.mixTime >= m.mixDuration) m.previous = null;
+      }
+    }
+    rig.state.apply(rig.skeleton, rig.pose);
+    this.setLogoShown(true);
+  }
+
+  private hideLogo(): void {
+    this.logoRig?.setVisible(false);
+    this.setLogoShown(false);
+  }
+
+  private setLogoShown(on: boolean): void {
+    if (on === this.logoShown) return;
+    this.logoShown = on;
+    this.game?.events?.emit(META_LOGO_LIVE_EVENT);
   }
 
   /** SKA-R12b overlay rigs come and go with the shared loader: create one per ready rig, then on rigReady; destroy on eviction. */
@@ -146,9 +327,7 @@ export class MetaBgScene extends Phaser.Scene {
     this.rigCfg = cfg;
     this.fidgetCadence = balance.skinAnim.fidget;
     this.maxFrameDeltaMs = balance.flow.maxFrameDeltaMs;
-    const cam = this.cameras.main;
-    this.heroCam = this.cameras.add(0, 0, cam.width, cam.height);
-    if (this.bgLoop) this.heroCam.ignore(this.bgLoop.objects as Phaser.GameObjects.GameObject[]);
+    this.ensureHeroCam();
     for (const skin of RIGGED_SKINS) if (loader.isReady(skin)) this.addOverlayRig(skin);
     // SKA-R12b only reacts to rigReady / evict: downloads run on the persistent RigLoaderScene, so sleep / wake never touch them.
     this.offLoader = [loader.onReady(id => this.onRigReady(id)), loader.onEvict(id => this.dropOverlayRig(id))];
@@ -253,7 +432,12 @@ export class MetaBgScene extends Phaser.Scene {
     if (this.heroSlot && this.activeRig) this.syncHeroTransform(0);
   };
 
-  private onLoadError = (): void => {
+  private onLoadError = (file?: { key?: string }): void => {
+    // LOGO-R5 a logo file error only leaves the logo not live; any other file still fails the background.
+    if (typeof file?.key === 'string' && file.key.startsWith(LOGO_FILE_PREFIX)) {
+      this.logoFailed = true;
+      return;
+    }
     this.failed = true;
   };
 
@@ -268,6 +452,9 @@ export class MetaBgScene extends Phaser.Scene {
     for (const rig of this.skinRigs.values()) rig.destroy();
     this.skinRigs.clear();
     this.activeRig = null;
+    this.logoRig?.destroy();
+    this.logoRig = null;
+    this.setLogoShown(false); // LOGO-R5 emit so the static image comes back
     this.heroCam = null;
     this.bgLoop = null;
   };

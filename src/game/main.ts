@@ -19,7 +19,7 @@ import { HomeScene } from './scenes/HomeScene';
 import { HudScene } from './scenes/HudScene';
 import { LoadoutScene } from './scenes/LoadoutScene';
 import { MarbleScene } from './scenes/MarbleScene';
-import { META_BG_FAILED_EVENT, META_BG_KEY, META_BG_READY_EVENT, META_HERO_LIVE_EVENT, MetaBgScene } from './scenes/MetaBgScene';
+import { META_BG_FAILED_EVENT, META_BG_KEY, META_BG_READY_EVENT, META_HERO_LIVE_EVENT, META_LOGO_LIVE_EVENT, MetaBgScene } from './scenes/MetaBgScene';
 import { ResultsScene } from './scenes/ResultsScene';
 import { RigLoaderScene } from './scenes/RigLoaderScene';
 import { SettingsScene } from './scenes/SettingsScene';
@@ -131,6 +131,12 @@ new Phaser.Game({
         onLiveHeroChange: fn => {
           game.events.on(META_HERO_LIVE_EVENT, fn);
           return () => { game.events.off(META_HERO_LIVE_EVENT, fn); };
+        },
+        // LOGO-R5 the Home logo rig is independent of the hero: its own live flag and event.
+        isLogoLive: () => (game.scene.getScene(META_BG_KEY) as MetaBgScene | null)?.isLogoLive?.() ?? false,
+        onLogoLiveChange: fn => {
+          game.events.on(META_LOGO_LIVE_EVENT, fn);
+          return () => { game.events.off(META_LOGO_LIVE_EVENT, fn); };
         },
       };
       startStageSync({

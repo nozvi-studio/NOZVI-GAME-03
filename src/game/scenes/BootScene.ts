@@ -44,7 +44,7 @@ export class BootScene extends Phaser.Scene {
   // LOAD-R1 stage 1: only what the loading screen shows (background, logo, the mango rig and its static fallback).
   preload(): void {
     this.load.image(LOADING_BG, 'loading/bg.webp');
-    this.load.image(LOADING_LOGO, 'loading/logo.png');
+    this.load.image(LOADING_LOGO, 'ui/logo/logo.webp');
     this.load.image(LOADING_MANGO, 'items/mango.png');
     BoardRigLayer.preload(this, ['mango']); // LOAD-R5 the in-game mango rig leads the bar
   }

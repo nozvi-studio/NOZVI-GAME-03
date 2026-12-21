@@ -9,7 +9,7 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 
-function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoints?: number[]; coins?: number; marbleUnlocked?: boolean; marbles?: number } = {}) {
+function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoints?: number[]; coins?: number; marbleUnlocked?: boolean; marbles?: number; metaLogo?: UiBridge['metaLogo'] } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
@@ -37,6 +37,7 @@ function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoi
     openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(),
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
     setNavPlay,
+    ...(opts.metaLogo ? { metaLogo: opts.metaLogo } : {}),
   };
   const screen = createHomeScreen({
     debugLevel: () => opts.debugLevel ?? null,
@@ -50,6 +51,24 @@ function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoi
 describe('D4-P3-R2 Simplified Home DOM screen', () => {
   afterEach(() => setActiveSkin('snake'));
 
+  it('LOGO-R4 / LOGO-R7 / LOGO-R9 Home binds the logo slot on mount, forwards a click as a tap and clears the slot on unmount', () => {
+    const setSlot = vi.fn();
+    const tap = vi.fn();
+    const { root, cleanup } = mountHome({ metaLogo: { setSlot, tap } });
+    const slotEl = root.querySelector<HTMLElement>('[data-qa="home-logo-slot"]')!;
+    expect(setSlot).toHaveBeenCalledTimes(1);
+    const bound = setSlot.mock.calls[0]![0] as { readRect(): unknown };
+    expect(typeof bound.readRect).toBe('function');
+    slotEl.getBoundingClientRect = () => ({ left: 5, top: 6, width: 250, height: 125 }) as DOMRect;
+    expect(bound.readRect()).toMatchObject({ left: 5, width: 250 });
+    expect(tap).not.toHaveBeenCalled();
+    slotEl.click();
+    expect(tap).toHaveBeenCalledTimes(1);
+    cleanup();
+    expect(setSlot).toHaveBeenLastCalledWith(null);
+    root.remove();
+  });
+
   it('D4-P3-R2 shows wordmark, equipped hero and PLAY only; no bubble, mango, status pill or removed controls', () => {
     setActiveSkin('capy');
     const { root, clock, cleanup } = mountHome();
@@ -57,7 +76,10 @@ describe('D4-P3-R2 Simplified Home DOM screen', () => {
     expect(root.querySelector('[data-qa="home-play"]')).toBeNull(); // NAV-R4
     // RENAME-R4 the Home logo is the shared "Mango & Snake" logo image (same as the loading screen), not the old SVG wordmark.
     const logo = root.querySelector<HTMLImageElement>('[data-qa="home-logo"]')!;
-    expect([logo.getAttribute('src'), logo.getAttribute('alt')]).toEqual(['/loading/logo.png', 'Mango & Snake']);
+    expect([logo.getAttribute('src'), logo.getAttribute('alt'), logo.getAttribute('aria-hidden')]).toEqual(['/ui/logo/logo.webp', '', 'true']);
+    const slotA = logo.parentElement!;
+    expect([slotA.getAttribute('role'), slotA.getAttribute('aria-label')]).toEqual(['img', 'Mango & Snake']); // LOGO-R7
+    expect(logo.parentElement?.getAttribute('data-qa')).toBe('home-logo-slot'); // LOGO-R3 stable 2:1 slot around the image
     expect(root.querySelector('.d4-mystic-wordmark-svg')).toBeNull();
     for (const removed of ['home-bubble', 'home-mango', 'home-status', 'home-prev', 'home-next', 'home-l1', 'home-loadout', 'home-best']) {
       expect(root.querySelector(`[data-qa="${removed}"]`)).toBeNull();

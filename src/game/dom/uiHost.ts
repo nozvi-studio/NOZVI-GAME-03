@@ -52,6 +52,14 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
     const live = new Set<string>(liveRig ? hooks.liveHeroSkins?.() ?? RIGGED_SKINS : []);
     for (const skin of RIGGED_SKINS) root.classList.toggle(`d4-live-${skin}-hero`, live.has(skin));
   };
+  // LOGO-R5 the static Home logo hides only while the live logo rig is shown (and the live background is on).
+  const applyLiveLogo = (liveBg: boolean): void => {
+    root.classList.toggle('d4-live-logo', liveBg && (hooks.isLogoLive?.() ?? false));
+  };
+  const offLiveLogo = hooks.onLogoLiveChange?.(() => {
+    if (disposed || active?.spec.kind !== 'screen' || !root.classList.contains('d4-live-bg')) return;
+    applyLiveLogo(true);
+  });
   const offLiveHero = hooks.onLiveHeroChange?.(() => {
     if (disposed || active?.spec.kind !== 'screen' || !root.classList.contains('d4-live-bg')) return;
     applyLiveHeroClasses(hooks.isSnakeRigReady?.() ?? false);
@@ -65,6 +73,7 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       const liveRig = live && (hooks.isSnakeRigReady?.() ?? false);
       root.classList.toggle('d4-live-bg', live);
       applyLiveHeroClasses(liveRig);
+      applyLiveLogo(live);
       if (live) {
         hooks.canvasVisible(true);
         hooks.wake();
@@ -76,7 +85,7 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       bandLock?.(true);
     } else {
       hooks.setMetaBg?.(false);
-      root.classList.remove('d4-live-bg', ...LIVE_HERO_CLASSES);
+      root.classList.remove('d4-live-bg', 'd4-live-logo', ...LIVE_HERO_CLASSES);
       bandLock?.(false);
       hooks.canvasVisible(true);
       hooks.wake();
@@ -141,7 +150,10 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       const cleanup = spec.render(el) || undefined;
       active = { token, spec, el, cleanup };
       // SKA-R13 render() binds the hero slot and the live-hero change fires before `active` is set: re-apply now.
-      if (spec.kind === 'screen' && root.classList.contains('d4-live-bg')) applyLiveHeroClasses(hooks.isSnakeRigReady?.() ?? false);
+      if (spec.kind === 'screen' && root.classList.contains('d4-live-bg')) {
+        applyLiveHeroClasses(hooks.isSnakeRigReady?.() ?? false);
+        applyLiveLogo(true);
+      }
       return token;
     },
     close(token: symbol): boolean {
@@ -161,6 +173,7 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       if (disposed) return;
       disposed = true;
       offLiveHero?.();
+      offLiveLogo?.();
       unmountCurrent();
       dock.dispose();
       doc?.removeEventListener('keydown', onKeyDown, true);

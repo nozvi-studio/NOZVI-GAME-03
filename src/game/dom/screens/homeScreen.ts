@@ -9,8 +9,8 @@ import { mountMysticBackdrop } from '../mysticBackdrop';
 import type { ScreenRender } from '../uiBridge';
 import { el } from './screenParts';
 
-/** RENAME-R4 loading-screen logo (public/loading/logo.png). */
-const HOME_LOGO_URL = '/loading/logo.png';
+/** LOGO-R3 derived Home / Loading logo (static fallback of the rig). */
+const HOME_LOGO_URL = '/ui/logo/logo.webp';
 
 export interface HomeScreenDeps {
   debugLevel?: () => number | null;
@@ -72,7 +72,12 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     const wordmark = el('div', 'd4-home-wordmark');
     // I18N-R2 The brand wordmark stays English in every locale, including debug pseudo-localization.
     // RENAME-R4 the Home logo is the shared "Mango & Snake" logo image (same file as the loading screen, already cached at boot).
-    wordmark.appendChild(el('img', 'd4-home-logo', { src: HOME_LOGO_URL, alt: t('text.header'), 'data-qa': 'home-logo', decoding: 'async', draggable: 'false' }));
+    // LOGO-R3 fixed 2:1 slot (stable box for the rig) holding the static logo image.
+    const logoSlot = el('div', 'd4-home-logo-slot', { 'data-qa': 'home-logo-slot', role: 'img', 'aria-label': t('text.header') }); // LOGO-R7 the slot carries the name while the rig hides the img
+    logoSlot.appendChild(el('img', 'd4-home-logo', { src: HOME_LOGO_URL, alt: '', 'aria-hidden': 'true', 'data-qa': 'home-logo', decoding: 'async', draggable: 'false' }));
+    // LOGO-R7 a click / tap on the slot nudges the live logo (the scene ignores it outside the loop clip and under Reduce Motion).
+    logoSlot.addEventListener('click', () => bridge.metaLogo?.tap());
+    wordmark.appendChild(logoSlot);
 
     // Hero Center (clean mascot portrait only — no bubble, no mango)
     const heroSection = el('section', 'd4-home-hero');
@@ -101,6 +106,7 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     const disposeBackdrop = mountMysticBackdrop(screen);
     root.appendChild(screen);
     bridge.metaHero?.setSlot({ skin, readRect: () => hero.el.getBoundingClientRect() });
+    bridge.metaLogo?.setSlot({ readRect: () => logoSlot.getBoundingClientRect() }); // LOGO-R4 / LOGO-R9
 
     // Enter / Space starts a run only when focus is not on a button (prevents double-fire)
     const onKeyDown = (e: KeyboardEvent): void => {
@@ -119,6 +125,7 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
       document.removeEventListener('keydown', onKeyDown);
       fallbackBox?.remove();
       bridge.metaHero?.setSlot(null);
+      bridge.metaLogo?.setSlot(null); // LOGO-R9
       hero.destroy();
       disposeBackdrop();
       screen.remove();
