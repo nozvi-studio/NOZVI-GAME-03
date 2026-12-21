@@ -94,10 +94,10 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
 
   // META3-R9 the tray: a scrolling 4-column grid of avatar-only tiles
   const tray = el('section', 'd4-chars-tray', { 'data-qa': 'chars-tray' });
-  const trayNav = el('div', 'd4-chars-tray-nav'); // META3-R29 arrows left / right of the owned/total counter, under the strip
+  const trayNav = el('div', 'd4-chars-tray-nav'); // META3-R29 fixed middle band between the two rows: prev arrow left, counter centre, next arrow right
   const countEl = el('span', 'd4-chars-count', { 'data-qa': 'chars-count' });
   trayNav.append(prevBtn, countEl, nextBtn);
-  const grid = el('div', 'd4-chars-grid', { 'data-layout': 'strip' }); // META3-R30 one horizontal snap-scrolling row
+  const grid = el('div', 'd4-chars-grid', { 'data-layout': 'strip' }); // META3-R30 two rows scrolling sideways together, filled column by column
   const scroller = el('div', 'd4-chars-scroll', { 'data-qa': 'chars-scroll' }); // META3-R9 only the grid scrolls; the counter header stays put
   scroller.appendChild(grid);
   tray.append(scroller, trayNav);
