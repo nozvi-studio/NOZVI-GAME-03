@@ -1002,3 +1002,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 ## 2026-12-21 - Home logo rig port (owner + lead)
 - **Decision (owner):** the Loading screen uses the new logo as a static image and the old logo is removed; the game loads a lighter WebP derived from the source PNG (resize only, `tools/art/logoImage.py`, 720 px).
 - **Decision (lead):** rig and source image are kept byte-exact (sha256 from the lab handoff) with `.gitattributes -text`; the static image lives in `public/ui/logo/` because `Logo.png` and the atlas page `logo.png` collide on case-insensitive file systems. The playback model is the single source of truth (rig timeScale 0, clip times written each frame). A logo load error is recognised by the Rigby2D file-key prefix `rigby2d:logo:` and never fails the background.
+
+## 2026-12-21 - Skin wave 1 Part B rulings (lead)
+- **Pager dropped:** SKA-W1-R15 (paged 3x2 shelf) is superseded by the owner-approved two-row carousel tray (META3-R28..R31), which holds 15+ skins.
+- **Stills source:** the lab already ships the rig-render head stills (`public/rigs/<id>/<id>-head-*.webp`, 512 px, owner-approved lab commit `2e8f196`); no new render job; `tools/skins/import.mjs` reads them there first.
+- **One texture per still:** a stills skin loads 3 shared textures (idle / eat / dead) that every expression and size maps to (`headKey` returns `stillhead:<id>:<file>`), not 24 copies; otherwise the Characters screen would hold ~240 MB of head textures.
+- **Colours:** belly / pattern tones not given by the research doc were picked by the implementer; otter belly lightened to #EBCFAC so the board outline keeps 3:1 contrast on biome 1. ginger keeps its old `eatProp` with the `ginger_v2` rig (no lab game-config for it).
