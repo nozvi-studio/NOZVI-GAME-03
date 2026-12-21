@@ -74,3 +74,9 @@ Owner approved Settings, Skills and Home after round 2, but found the Characters
 - **META3-R29 Arrow buttons.** Two small round arrows (36 px visual, >= 44 px hit) sit **under the roster strip** with the owned / total counter centred between them (owner correction: not on the stage); disabled at the ends.
 - **META3-R30 Layout.** Name + rarity chip, a reserved trait line and the compact 44 px action button sit directly on the background (owner: no framed card, it looked cramped); the collection is one horizontal scroll-snap row that centres the selected tile.
 - **META3-R31 Locked / soon look.** Locked silhouette with a soft teal rim glow; locked action in dark teal with the coin image; the soon tile is a solid card with "Soon".
+
+## Characters tray redesign (2026-12-21, owner mock `docs/design/mockups/image.png`) - META3-R32..R35
+- **META3-R32 Tray frame.** The two-row tray sits inside one rounded frame; the rows are close together (only the gap the selection marker needs). The prev / next round arrows sit ON the frame's left and right edges, vertically centred between the rows (half over the frame border). The middle band is removed.
+- **META3-R33 Tier borders.** Every tile's border shows its tier: Common green, Rare purple, Epic gold (tokens, also on locked silhouettes). No stars are drawn (owner: border colour only).
+- **META3-R34 Selection marker.** The selected tile is marked by a small downward arrow just above it; its tier border stays (the old thick gold selection border is removed, because gold now means Epic). The equipped check badge stays.
+- **META3-R35 Counter.** The owned / total counter sits small in the tray's top-right corner, not on its own row.
