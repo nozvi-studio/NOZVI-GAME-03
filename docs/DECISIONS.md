@@ -992,3 +992,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 
 ## 2026-12-21 - Meta r3 build choices (lead)
 - **Decision:** dock icons are raster WebPs (128 px, play 256 px) in `public/ui/nav/` made with agy and `tools/art/navIcons.py`, not hand-drawn SVG (owner 2026-12-20). The Contact Us address and the shown version live in `config/about.json`, not in code (META3-R16). Show Hints is a plain settings field with a sanitizer default, no save version bump. The Skins tray keeps the half-cut last row as the scroll cue (META3-R9) even though the design critic asked for full rows; the counter stays fixed in the tray header instead. Settings tab controls keep 48 px hit areas while the visual rows stay compact so the tab fits 360x640 without scrolling.
+
+## 2026-12-21 - Meta r3 feedback round 2 (owner + lead)
+- **Context:** owner per-screen feedback on the device (META3-R18..R27).
+- **Decision (owner):** Skills cards have EQUIP and, for a skill already in a slot, a disabled IN USE label; no remove, so MEC-007-R8 (slots always full) stays. Skill levels / Upgrade are parked in the GDD. Coin icon = flat engraved mango (no 3D relief); marble matches the machine marble.
+- **Decision (lead):** legal URLs live in `config/about.json` next to the support e-mail. One custom language picker serves the Settings tab and the Pause sheet; its open list is `position: fixed` and measures its containing block with a probe (the Pause frost scrim has a backdrop-filter, so the viewport is not the block; `offsetParent` is null for fixed elements). The Skins pedestal top follows the rig feet line, `(1 - balance.ui.snakeRig.metaFeetFrac)` of the slot height, set from TS: the DOM pedestal paints over the canvas rig, so a fixed 15 px edge covered the head on stages shorter than ~187 px.
+- **Consequence:** the Results -> Loadout flow gets the same cards; titles on every dock screen rise with the smaller pill row.
