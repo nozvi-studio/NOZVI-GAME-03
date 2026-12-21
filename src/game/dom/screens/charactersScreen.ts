@@ -59,14 +59,14 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   silhouette.hidden = true;
   const feetFrac = bridge.balance?.ui.snakeRig.metaFeetFrac;
   if (feetFrac !== undefined) heroWrap.style.setProperty('--ped-feet-gap', `${(1 - feetFrac) * 100}%`); // META3-R27 the DOM pedestal top edge sits on the rig feet line at every slot height
-  const arrow = (dir: 'prev' | 'next'): HTMLButtonElement => { // META3-R29 small round arrow at the stage edge (never over the hero rect)
+  const arrow = (dir: 'prev' | 'next'): HTMLButtonElement => { // META3-R29 small round arrow under the roster strip
     const b = el('button', `d4-chars-arrow is-${dir}`, { type: 'button', 'data-qa': `chars-${dir}`, 'aria-label': t(`characters.${dir}`) });
     b.innerHTML = icon('back', { size: 18 });
     return b;
   };
   const prevBtn = arrow('prev');
   const nextBtn = arrow('next');
-  stage.append(halo, heroWrap, silhouette, prevBtn, nextBtn);
+  stage.append(halo, heroWrap, silhouette);
   const hero = createHeroStage(heroWrap, { skin: preview, mode: 'portrait', clock });
   // ANIM-SNAKE-R11 sync Characters hero slot to MetaBgScene snake rig (idle / poke / celebrate / denied).
   const syncMetaHero = (): void => {
@@ -94,13 +94,13 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
 
   // META3-R9 the tray: a scrolling 4-column grid of avatar-only tiles
   const tray = el('section', 'd4-chars-tray', { 'data-qa': 'chars-tray' });
-  const trayHead = el('div', 'd4-chars-tray-head');
+  const trayNav = el('div', 'd4-chars-tray-nav'); // META3-R29 arrows left / right of the owned/total counter, under the strip
   const countEl = el('span', 'd4-chars-count', { 'data-qa': 'chars-count' });
-  trayHead.appendChild(countEl);
+  trayNav.append(prevBtn, countEl, nextBtn);
   const grid = el('div', 'd4-chars-grid', { 'data-layout': 'strip' }); // META3-R30 one horizontal snap-scrolling row
   const scroller = el('div', 'd4-chars-scroll', { 'data-qa': 'chars-scroll' }); // META3-R9 only the grid scrolls; the counter header stays put
   scroller.appendChild(grid);
-  tray.append(trayHead, scroller);
+  tray.append(scroller, trayNav);
   const order: SkinId[] = [];
   const rarityOf = new Map(session.skinsModel().skins.map(s => [s.id, s.rarity]));
   const tileBtns = new Map<SkinId, HTMLButtonElement>();
@@ -199,11 +199,9 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
 
   // Footer CTA
   const footer = el('footer', 'd4-chars-footer');
-  const plate = el('div', 'd4-chars-plate'); // META3-R30 one fixed-height card: name + chip, trait slot, action
-  plate.append(identity, footer);
   let actionBtn: HTMLButtonElement | null = null;
 
-  screen.append(top, stage, plate, tray); // META3-R7 / R30 the plate (action) under the stage, the strip last
+  screen.append(top, stage, identity, footer, tray); // META3-R7 the action sits under the preview, the strip last
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
 

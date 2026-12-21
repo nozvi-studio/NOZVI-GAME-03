@@ -143,13 +143,12 @@ describe('META3 Skins tab', () => {
   const q = (root: HTMLElement, qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`)!;
   const click = (el: HTMLElement) => el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
-  it('META3-R7 META3-R30 order: top, stage, plate (identity + action), strip tray', () => {
+  it('META3-R7 META3-R30 order: top, stage, identity, footer (action), strip tray; no plate card', () => {
     const { root, cleanup } = mountChars();
     const kids = [...root.querySelector('.d4-chars')!.children].filter(k => k.className.startsWith('d4-chars-'));
-    expect(kids.map(k => k.className.split(' ')[0])).toEqual(['d4-chars-top', 'd4-chars-stage', 'd4-chars-plate', 'd4-chars-tray']);
-    const plate = kids[2];
-    expect([...plate.children].map(k => k.className.split(' ')[0])).toEqual(['d4-chars-identity', 'd4-chars-footer']);
-    expect(plate.contains(q(root, 'chars-action'))).toBe(true);
+    expect(kids.map(k => k.className.split(' ')[0])).toEqual(['d4-chars-top', 'd4-chars-stage', 'd4-chars-identity', 'd4-chars-footer', 'd4-chars-tray']);
+    expect(kids[3].contains(q(root, 'chars-action'))).toBe(true);
+    expect(root.querySelector('.d4-chars-plate')).toBeNull();
     cleanup(); root.remove();
   });
 
@@ -233,13 +232,16 @@ describe('META3 Skins tab', () => {
     cleanup(); root.remove();
   });
 
-  it('META3-R9 the owned/total counter sits in the fixed tray header, outside the scrolling grid', () => {
+  it('META3-R29 the counter sits between the arrows in the tray nav row under the strip, outside the scrolling grid', () => {
     const { root, cleanup } = mountChars();
     const tray = q(root, 'chars-tray');
     const scroll = q(root, 'chars-scroll');
     expect(scroll.parentElement).toBe(tray);
     expect(scroll.contains(q(root, 'chars-count'))).toBe(false);
-    expect(tray.querySelector('.d4-chars-tray-head')?.contains(q(root, 'chars-count'))).toBe(true);
+    expect(tray.querySelector('.d4-chars-tray-head')).toBeNull();
+    const nav = tray.querySelector('.d4-chars-tray-nav')!;
+    expect([...nav.children]).toEqual([q(root, 'chars-prev'), q(root, 'chars-count'), q(root, 'chars-next')]);
+    expect(scroll.nextElementSibling).toBe(nav);
     expect(scroll.querySelector('.d4-chars-grid')).not.toBeNull();
     cleanup(); root.remove();
   });
@@ -362,11 +364,13 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     cleanup(); root.remove();
   });
 
-  it('META3-R29 arrows live in the stage, carry i18n aria-labels', () => {
+  it('META3-R29 arrows live in the tray (not the stage) and carry i18n aria-labels', () => {
     const { root, cleanup } = mountChars();
     const stage = q(root, 'chars-stage');
-    expect(stage.contains(q(root, 'chars-prev'))).toBe(true);
-    expect(stage.contains(q(root, 'chars-next'))).toBe(true);
+    expect(stage.contains(q(root, 'chars-prev'))).toBe(false);
+    expect(stage.contains(q(root, 'chars-next'))).toBe(false);
+    expect(q(root, 'chars-tray').contains(q(root, 'chars-prev'))).toBe(true);
+    expect(q(root, 'chars-tray').contains(q(root, 'chars-next'))).toBe(true);
     expect(q(root, 'chars-prev').getAttribute('aria-label')).toBe(t('characters.prev'));
     expect(t('characters.prev')).toBe('Previous character');
     expect(t('characters.next')).toBe('Next character');
