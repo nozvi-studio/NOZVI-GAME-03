@@ -67,9 +67,12 @@ export function createLangPicker(opts: LangPickerOptions): LangPicker {
   };
   // META3-R22 the list is position: fixed; coordinates are relative to its real containing block (a filtered scrim is not the viewport).
   const place = (): void => {
-    const cb = list.offsetParent as HTMLElement | null;
-    const viewport = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
-    const block = cb && cb !== document.body && cb !== document.documentElement ? cb.getBoundingClientRect() : viewport;
+    // Probe: a fixed box at left/top 0 reports its containing block's origin (viewport, or a filtered/transformed ancestor).
+    // The block size is taken as the window minus that origin (offsetParent is null for fixed elements, so it cannot be used).
+    list.style.margin = '0'; list.style.left = '0px'; list.style.top = '0px'; list.style.bottom = 'auto';
+    const o = list.getBoundingClientRect();
+    list.style.margin = '';
+    const block = { left: o.left, top: o.top, width: window.innerWidth - o.left, height: window.innerHeight - o.top };
     const pos = placeList(button.getBoundingClientRect(), block, list.offsetHeight);
     list.classList.toggle('is-up', pos.up);
     list.style.left = `${pos.left}px`; list.style.width = `${pos.width}px`;

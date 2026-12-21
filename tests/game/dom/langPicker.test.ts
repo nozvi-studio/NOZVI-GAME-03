@@ -107,3 +107,14 @@ describe('META3-R22 list placement', () => {
     expect(onChange).toHaveBeenCalledTimes(1); expect(onChange).toHaveBeenCalledWith('ja');
   });
 });
+
+it('META3-R22 the probe origin of the containing block offsets the final left/top', () => {
+  const { picker, list } = mount();
+  const ul = picker.el.querySelector<HTMLElement>('[role="listbox"]')!;
+  vi.spyOn(picker.button, 'getBoundingClientRect').mockReturnValue({ left: 150, top: 100, width: 120, height: 36, right: 270, bottom: 136, x: 150, y: 100, toJSON: () => ({}) });
+  vi.spyOn(ul, 'getBoundingClientRect').mockReturnValue({ left: 100, top: 40, width: 0, height: 0, right: 100, bottom: 40, x: 100, y: 40, toJSON: () => ({}) });
+  picker.button.click();
+  expect(list().style.left).toBe('50px');
+  expect(list().style.top).toBe('96px');
+  expect(list().style.width).toBe('120px');
+});
