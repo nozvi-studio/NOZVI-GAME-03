@@ -248,3 +248,52 @@ describe('META3-R3 the capsule always slides', () => {
     expect(q('nav-centre').dataset.mode).toBe('play');
   });
 });
+
+describe('META3-R3 tap feedback', () => {
+  const down = (n: HTMLElement, type: string) => n.dispatchEvent(new Event(type, { bubbles: true }));
+  it('META3-R3 the select pop restarts only when the active slot changes', () => {
+    const { dock, q } = mount();
+    dock.update(state({ screen: 'home' }), t);
+    expect(q('nav-centre').classList.contains('is-pop')).toBe(false); // first update just lands
+    dock.update(state({ screen: 'characters' }), t);
+    expect(q('nav-skin').classList.contains('is-pop')).toBe(true);
+    q('nav-skin').classList.remove('is-pop'); // as animationend would
+    dock.update(state({ screen: 'characters', coins: 5 }), t);
+    expect(q('nav-skin').classList.contains('is-pop')).toBe(false);
+    dock.update(state({ screen: 'home' }), t);
+    expect(q('nav-centre').classList.contains('is-pop')).toBe(true);
+  });
+  it('META3-R3 pointerdown adds is-pressed, pointerup / cancel / leave remove it', () => {
+    const { dock, q } = mount();
+    dock.update(state(), t);
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) {
+      down(q('nav-skill'), 'pointerdown');
+      expect(q('nav-skill').classList.contains('is-pressed')).toBe(true);
+      down(q('nav-skill'), ev);
+      expect(q('nav-skill').classList.contains('is-pressed')).toBe(false);
+    }
+  });
+  it('META3-R3 the PLAY breathe class is on the centre only in play mode', () => {
+    const { dock, q } = mount();
+    dock.update(state({ screen: 'home' }), t);
+    expect(q('nav-centre').classList.contains('is-breathe')).toBe(true);
+    dock.update(state({ screen: 'characters' }), t);
+    expect(q('nav-centre').classList.contains('is-breathe')).toBe(false);
+  });
+  it('META3-R3 a locked Shop tap shakes the icon', () => {
+    const { dock, q } = mount();
+    dock.update(state({ marbleUnlocked: false }), t);
+    q('nav-shop').click();
+    expect(q('nav-shop').querySelector('.d4-nav-ico')!.classList.contains('is-shake')).toBe(true);
+  });
+  it('META3-R3 Reduce Motion: no pop, press, breathe or shake classes', () => {
+    const { root, dock, q } = mount();
+    root.classList.add('reduced-motion');
+    dock.update(state({ screen: 'home', marbleUnlocked: false }), t);
+    dock.update(state({ screen: 'characters', marbleUnlocked: false }), t);
+    down(q('nav-skill'), 'pointerdown');
+    q('nav-shop').click();
+    dock.update(state({ screen: 'home' }), t);
+    expect(root.querySelectorAll('.is-pop, .is-pressed, .is-breathe, .is-shake').length).toBe(0);
+  });
+});
