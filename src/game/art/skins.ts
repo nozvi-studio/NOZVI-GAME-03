@@ -1,6 +1,6 @@
 // ART-003 skin layer: ids and palettes. A skin changes shapes and colours, never the ART-001 anchors. Pure, no Phaser.
 import balanceJson from '../../../config/balance.json';
-import { parseSkinList, type SkinBodyArt as SkinBodyArtData, type SkinEntry, type SkinHeadPalette, type SkinMarking } from '../../core';
+import { parseSkinList, type SkinBodyArt as SkinBodyArtData, type SkinEntry, type SkinFxSpec, type SkinHeadPalette, type SkinMarking } from '../../core';
 export type { SkinMarking } from '../../core';
 
 // SKA-R15 the skin list is data: ids, tiers and profiles come from config/balance.json skins.list (validated at import).
@@ -44,8 +44,8 @@ const BODY_BY_ID = new Map<SkinId, SkinBodySpec>(SKIN_PROFILES.map(p => [p.id, {
 export const skinBody = (id: SkinId): SkinBodySpec => BODY_BY_ID.get(id) ?? BODY_BY_ID.get(FALLBACK_SKIN)!;
 
 // MEC-011-R25 / SKA-R15 presentation effect flags derive from the profile fx (Common skins have none).
-const EFFECTS_BY_ID = new Map(SKIN_PROFILES.map(p => [p.id, { eat: p.fx.eat !== undefined, trail: p.fx.trail !== undefined }]));
-export const skinEffects = (id: SkinId): { eat: boolean; trail: boolean } => EFFECTS_BY_ID.get(id) ?? EFFECTS_BY_ID.get(FALLBACK_SKIN)!;
+const EFFECTS_BY_ID = new Map(SKIN_PROFILES.map(p => [p.id, { eat: p.fx.eat ?? null, trail: p.fx.trail ?? null }]));
+export const skinEffects = (id: SkinId): { eat: SkinFxSpec | null; trail: SkinFxSpec | null } => EFFECTS_BY_ID.get(id) ?? EFFECTS_BY_ID.get(FALLBACK_SKIN)!;
 
 /** SKA-W1-R2 Characters stage halo per skin (the entry's halo); unknown ids (and Object prototype keys) fall back to the default skin's halo. */
 export const skinHalo = (id: SkinId): string => skinProfile(id).halo;

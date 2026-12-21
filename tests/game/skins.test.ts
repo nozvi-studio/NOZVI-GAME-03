@@ -44,8 +44,8 @@ describe('ART-003 skins', () => {
     for (const skin of ['ginger', 'pup', 'tuxedo'] as const) expect(skinExpressions(skin)).toEqual(skinExpressions('capy'));
   });
   it('MEC-011-R25 SKA-R15 only the rare skin has effects (from its fx profile)', () => {
-    expect(skinEffects('capy')).toEqual({ eat: true, trail: true });
-    for (const skin of ['snake', 'ginger', 'pup', 'tuxedo']) expect(skinEffects(skin)).toEqual({ eat: false, trail: false });
+    expect(skinEffects('capy')).toEqual({ eat: { shape: 'star4', colour: null }, trail: { shape: 'leaf', colour: null } });
+    for (const skin of ['snake', 'ginger', 'pup', 'tuxedo']) expect(skinEffects(skin)).toEqual({ eat: null, trail: null });
   });
   it('SKA-R15 skin ids and profiles come from config skins.list', () => {
     expect(SKIN_PROFILES).toEqual(parseBalance(structuredClone(json)).skins.list);
@@ -63,7 +63,7 @@ describe('ART-003 skins', () => {
     expect(skinBody('dragon')).toBe(skinBody('snake'));
     expect(skinBody('constructor')).toBe(skinBody('snake'));
     expect(skinBody('pup')).toBe(skinBody('pup')); // cached: no allocation per frame
-    expect(skinEffects('dragon')).toEqual({ eat: false, trail: false });
+    expect(skinEffects('dragon')).toEqual({ eat: null, trail: null });
   });
 
   it('ART-003 D4-P2-R1 capy skin svg output matches the approved D4 baseline', () => {

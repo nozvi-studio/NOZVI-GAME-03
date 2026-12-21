@@ -33,16 +33,16 @@ describe('SKA-R9 SKA-R10 fallback matrix (Reduce Motion x WebGL)', () => {
   });
   it('SKA-R10 capy eat sparks and the trail cap follow fxCountScale on non-WebGL', () => {
     const mode = skinAnimMode({ reduced: false, webgl: false }, cfg);
-    const eat = createSkinFx(fx, { eat: true, trail: false }, !mode.fx, mode.fxCountScale);
+    const eat = createSkinFx(fx, { eat: { shape: 'star4', colour: null }, trail: null }, !mode.fx, mode.fxCountScale);
     skinFxEat(eat, 0, { x: 1, y: 1 }, () => 0.5);
     expect(eat.live).toHaveLength(Math.max(1, Math.round(fx.eat.count * cfg.fx.nonWebglCountScale)));
-    const trail = createSkinFx(fx, { eat: false, trail: true }, !mode.fx, mode.fxCountScale);
+    const trail = createSkinFx(fx, { eat: null, trail: { shape: 'leaf', colour: null } }, !mode.fx, mode.fxCountScale);
     for (let i = 0; i < fx.trail.max * 2; i++) skinFxTrail(trail, i * fx.trail.everyMs, { x: 0, y: 0 }, true, () => 0.5);
-    expect(trail.live.filter(p => p.kind === 'leaf')).toHaveLength(Math.max(1, Math.round(fx.trail.max * cfg.fx.nonWebglCountScale)));
+    expect(trail.live.filter(p => p.shape === 'leaf')).toHaveLength(Math.max(1, Math.round(fx.trail.max * cfg.fx.nonWebglCountScale)));
   });
   it('SKA-R9 Reduce Motion spawns no particles', () => {
     const mode = skinAnimMode({ reduced: true, webgl: true }, cfg);
-    const s = createSkinFx(fx, { eat: true, trail: true }, !mode.fx, mode.fxCountScale);
+    const s = createSkinFx(fx, { eat: { shape: 'star4', colour: null }, trail: { shape: 'leaf', colour: null } }, !mode.fx, mode.fxCountScale);
     skinFxEat(s, 0, { x: 1, y: 1 }, () => 0.5);
     skinFxTrail(s, 0, { x: 0, y: 0 }, true, () => 0.5);
     expect(s.live).toHaveLength(0);

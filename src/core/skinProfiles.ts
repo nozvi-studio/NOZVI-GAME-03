@@ -58,12 +58,17 @@ const BODY_NUM_KEYS = ['wagFreq', 'wagAmpFrac'] as const;
 const HALO_PATTERN = /^var\(--d4-[a-z-]+\)$/;
 const COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/;
 
+export const FX_SHAPES = ['star4', 'leaf', 'crumb', 'bubble', 'drop', 'ring', 'glowDot', 'coin', 'spark', 'bat', 'petal'] as const;
+export type FxShape = (typeof FX_SHAPES)[number];
+/** SKA-W1-R10 one fx slot: a shape and an optional colour (null = today's token colours). */
+export interface SkinFxSpec { readonly shape: FxShape; readonly colour: number | null }
+
 export interface SkinProfile {
   readonly id: string;
   readonly tier: SkinTier;
   readonly rig: boolean;
   readonly marking: SkinMarking;
-  readonly fx: Readonly<Partial<Record<SkinFxSlot, string>>>;
+  readonly fx: Readonly<Partial<Record<SkinFxSlot, SkinFxSpec>>>;
   readonly tailTip?: Readonly<SkinTailTip>;
   readonly sfx: Readonly<Partial<Record<SkinSfxSlot, string>>>;
   readonly fidgets: SkinFidgets;
@@ -124,6 +129,24 @@ function stringSlots<K extends string>(v: unknown, slots: readonly K[], path: st
     if (typeof x !== 'string' || x.length === 0) fail(`${path}.${k}`, 'must be a non-empty string');
   }
   return v as Partial<Record<K, string>>;
+}
+
+// SKA-W1-R10 an fx slot is "<shape>" or "<shape>:#RRGGBB".
+function fxSlots<K extends string>(v: unknown, slots: readonly K[], path: string): Partial<Record<K, SkinFxSpec>> {
+  if (!isObj(v)) fail(path, 'must be an object');
+  for (const [k] of Object.entries(v)) if (!oneOf(slots, k)) fail(`${path}.${k}`, `unknown field (allowed: ${slots.join(' | ')})`);
+  const out: Partial<Record<K, SkinFxSpec>> = {};
+  for (const k of slots) {
+    const x = v[k];
+    if (x === undefined) continue;
+    if (isObj(x)) { if (!oneOf(FX_SHAPES, x.shape) || (x.colour !== null && typeof x.colour !== 'number')) fail(`${path}.${k}`, 'must be a parsed fx spec'); out[k] = { shape: x.shape, colour: x.colour }; continue; } // SKA-W1-R2 an already parsed slot passes through (re-parse of the parsed balance)
+    if (typeof x !== 'string' || x.length === 0) fail(`${path}.${k}`, 'must be a non-empty string');
+    const [shape = '', colour, ...extra] = x.split(':');
+    if (!oneOf(FX_SHAPES, shape)) fail(`${path}.${k}`, `unknown shape "${shape}" (allowed: ${FX_SHAPES.join(' | ')})`);
+    if (extra.length > 0 || (colour !== undefined && !COLOR_PATTERN.test(colour))) fail(`${path}.${k}`, 'colour must be #RRGGBB');
+    out[k] = { shape, colour: colour === undefined ? null : parseInt(colour.slice(1), 16) };
+  }
+  return out;
 }
 
 function parseTailTip(v: unknown, path: string): SkinTailTip {
@@ -235,7 +258,7 @@ export function parseSkinList(v: unknown, path: string): SkinEntry[] {
     if (typeof raw.halo !== 'string' || !HALO_PATTERN.test(raw.halo)) fail(`${at}.halo`, 'must be a var(--d4-...) token');
     const profile: SkinProfile = {
       id, tier, rig: rigSpec !== null, marking, fidgets,
-      fx: stringSlots(raw.fx, SKIN_FX_SLOTS, `${at}.fx`),
+      fx: fxSlots(raw.fx, SKIN_FX_SLOTS, `${at}.fx`),
       sfx: stringSlots(raw.sfx, SKIN_SFX_SLOTS, `${at}.sfx`),
       ...(raw.tailTip === undefined ? {} : { tailTip: parseTailTip(raw.tailTip, `${at}.tailTip`) }),
     };

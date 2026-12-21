@@ -127,7 +127,7 @@ describe('SKA-R15 SKA-R18 skins.list in the balance', () => {
       ['snake', 'common', true, 'none', 0], ['ginger', 'common', true, 'tabby', 0], ['pup', 'common', true, 'spots', 0],
       ['tuxedo', 'common', true, 'none', 0], ['capy', 'rare', true, 'spineDots', 1],
     ]);
-    expect(list.find(p => p.id === 'capy')!.fx).toEqual({ eat: 'star4', trail: 'leaf' });
+    expect(list.find(p => p.id === 'capy')!.fx).toEqual({ eat: { shape: 'star4', colour: null }, trail: { shape: 'leaf', colour: null } });
   });
   it('SKA-R15 parseBalance rejects a bad profile, a duplicate id and a price field in skins.list', () => {
     expect(() => loadBalance(j => { j.skins.list[1].tier = 'legendary'; })).toThrow(/skins\.list\[1\]\.tier/);
@@ -148,5 +148,10 @@ describe('SKA-R15 SKA-R18 skins.list in the balance', () => {
     expect(Object.keys(b.marbleMachine.rarityWeights).sort()).toEqual(['common', 'rare']);
     expect(Object.keys(b.marbleMachine.duplicateCoins).sort()).toEqual(['common', 'rare']);
     expect(() => loadBalance(j => { delete j.skins.prices.epic; })).toThrow(/skins\.prices\.epic/);
+  });
+  it('SKA-W1-R10 fx slot is "<shape>" or "<shape>:#RRGGBB"', () => {
+    expect(P({ ...RARE_FIXTURE, fx: { eat: 'star4:#FF9BA8', trail: 'crumb' } }).fx).toEqual({ eat: { shape: 'star4', colour: 0xFF9BA8 }, trail: { shape: 'crumb', colour: null } });
+    expect(() => P({ ...RARE_FIXTURE, fx: { eat: 'heart', trail: 'crumb' } })).toThrow(/fx\.eat unknown shape "heart"/);
+    expect(() => P({ ...RARE_FIXTURE, fx: { eat: 'star4:#FF9', trail: 'crumb' } })).toThrow(/fx\.eat colour must be #RRGGBB/);
   });
 });
