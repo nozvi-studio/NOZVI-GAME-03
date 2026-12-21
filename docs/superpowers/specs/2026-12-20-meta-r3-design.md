@@ -2,7 +2,7 @@
 
 **Status:** Approved by the owner 2026-12-20. **Milestone:** v0.5. **Branch:** `feat/meta-r3` (prototype in the real game, not merged until the owner approves it on the device).
 **Amends:** NAV-R1 (dock layout, labels, centre coin), NAV-R7 (Skin tab inside), NAV-R9 (Settings tab inside), MEC-011-R14..R21 where they describe the Characters grid and footer. Skills tab and Shop (Marble machine) are **out of scope** (owner: "khoan hãy làm màn hình skill").
-**References:** owner images `docs/design/mockups/d4/meta-redesign/image.png`, `image copy.png`; mockups r3 `docs/design/mockups/d4/meta-redesign-r3/` (Style B only); external feedback discussion `docs/design/mockups/d4/meta-redesign/reviews/agy-external-feedback-r1.md`.
+**References:** visual target = the owner images `docs/design/mockups/d4/meta-redesign/image.png`, `image copy.png` and the live build (the r3 dock and Skins tab). Mockups r3 `docs/design/mockups/d4/meta-redesign-r3/` are a **layout map only** (group order, names, row content): never copy their colours, shading or drawn details (owner 2026-12-21: the mockups looked far worse than the build); external feedback discussion `docs/design/mockups/d4/meta-redesign/reviews/agy-external-feedback-r1.md`.
 
 ## Owner decisions (2026-12-20)
 - Mockups r3 looked far worse than the live build; the next round is a **prototype in the game** (real DOM, fonts, assets), shown on the dev server / phone.
@@ -32,7 +32,7 @@
 - **META3-R12 Tall screens.** Fixed: pill row, title, action button, dock. Flexible: the stage grows up to a max (hero <= 220 px). Content-driven: the tray. Extra height goes to the stage first, then to the tray; never into empty gaps.
 
 ### Settings tab
-- **META3-R13 Groups.** Panels with a header tab and a white icon, in order: AUDIO (Music, Sound Effects sliders with %), GENERAL (Language dropdown, Reduced Motion toggle), GAMEPLAY (Haptics toggle, Show Hints toggle), ABOUT (version, Contact Us button). Style B: light mist cards inside a dark teal frame, as in mockup r3.
+- **META3-R13 Groups.** Panels with a header tab and a white icon, in order: AUDIO (Music, Sound Effects sliders with %), GENERAL (Language dropdown, Reduced Motion toggle), GAMEPLAY (Haptics toggle, Show Hints toggle), ABOUT (version, Contact Us button). Style B: light mist cards inside a dark teal frame, matching the finish of the r3 dock and Skins tab (bevel, shading, real fonts and icons) and the owner references; mockup r3 gives the group order only (owner 2026-12-21).
 - **META3-R14 No scroll.** The tab fits without scrolling and never shows a scrollbar from 360x640 up. This fixes today's visible vertical scrollbar on the Settings screen (owner report 2026-12-20). If a long language still overflows on a short screen, the list may scroll by touch with the scrollbar hidden.
 - **META3-R15 Show Hints.** New saved setting, default on. Off = the in-run finger hint (`fingerShown`, HUD) is never shown. Save version bump with a default for old saves.
 - **META3-R16 Contact Us.** Opens `mailto:support@alpaca-solutions.com` (owner 2026-12-20). The address lives in config, not in code.
