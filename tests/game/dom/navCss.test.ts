@@ -49,4 +49,7 @@ describe('NAV-R1 dock CSS contract', () => {
     expect(css).toMatch(/\.d4-loadout\.is-tab > .d4-loadout-scroll \{[^}]*overflow-y: auto/);
     expect(css).not.toContain('--nav-skill-card');
   });
+  it('PLAY-STUTTER the PLAY breathe loop stops while the dock layer is hidden (a run)', () => {
+    expect(css).toMatch(/\.d4-nav-layer\[hidden\] \.d4-nav-tab\.is-breathe \.d4-nav-ico[^{]*\{ animation: none; \}/);
+  });
 });

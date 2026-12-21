@@ -105,6 +105,7 @@
 /* the one idle loop: PLAY breathes while the centre is in PLAY mode (transform only) */
 .d4-nav-tab.is-breathe .d4-nav-ico, .d4-nav[data-home="1"] .d4-nav-cap::before { animation: d4-nav-breathe var(--nav-breathe-ms) ease-in-out infinite; }
 @keyframes d4-nav-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(var(--nav-breathe-scale)); } }
+.d4-nav-layer[hidden] .d4-nav-tab.is-breathe .d4-nav-ico, .d4-nav-layer[hidden] .d4-nav[data-home="1"] .d4-nav-cap::before { animation: none; } /* META3-R3 no idle loop while the dock is hidden (a run): no compositor work during play */
 /* META3-R4 bare white triangle on the capsule, no inner box. The icon cell itself is --nav-play-ico wide (an oversized img in the 34 px grid cell overflowed to the right, 4 px off the capsule centre) and the raster is nudged by --nav-play-optical-x: its glyph bbox sits right of the raster centre and its centroid left of it, so the optical centre is a few raster px right of the centre. */
 .d4-nav-tab.is-home-slot[data-mode="play"] .d4-nav-ico { width: var(--nav-play-ico); height: var(--nav-play-ico); }
 .d4-nav-tab.is-home-slot[data-mode="play"] .d4-nav-lbl { bottom: var(--nav-play-lbl-bottom); }

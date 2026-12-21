@@ -19,12 +19,23 @@ const IDS: readonly PauseButtonId[] = ['resume', 'settings', 'quit'];
 export class PauseOverlay {
   readonly root: Phaser.GameObjects.Container;
   private panel: Phaser.GameObjects.Container | null = null; private chipC: Phaser.GameObjects.Container | null = null;
-  private readonly title: Phaser.GameObjects.Text; private readonly subtitle: Phaser.GameObjects.Text; private readonly gear: Phaser.GameObjects.Graphics;
-  private readonly btn: Record<PauseButtonId, ReturnType<typeof pillButton>>;
+  private title!: Phaser.GameObjects.Text; private subtitle!: Phaser.GameObjects.Text; private gear!: Phaser.GameObjects.Graphics;
+  private btn!: Record<PauseButtonId, ReturnType<typeof pillButton>>;
   private shown = new Set<PauseButtonId>();
+  private built = false;
 
-  constructor(private readonly scene: Phaser.Scene, cb: { onResume(): void; onSettings(): void; onQuit(): void }) {
-    const m = PAUSE_MOCK;
+  // PLAY-STUTTER: the dialog body (scrim, texts, 3 pill buttons) is built on the first show(), not while the run scene is created, so the run's first frame does not pay for it.
+  constructor(private readonly scene: Phaser.Scene, private readonly cb: { onResume(): void; onSettings(): void; onQuit(): void }) {
+    this.root = scene.add.container(0, 0).setName('overlay').setVisible(false);
+    // Handoff 3: the Settings overlay sits on top; its buttons come back when it closes (Hud re-reads settings itself).
+    const reopen = (): void => this.setEnabled(true);
+    scene.game.events.on(SETTINGS_CLOSED, reopen);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.game.events.off(SETTINGS_CLOSED, reopen));
+  }
+
+  private build(): void {
+    this.built = true;
+    const scene = this.scene, cb = this.cb, m = PAUSE_MOCK;
     const scrim = scene.add.graphics().fillStyle(toInt(TOKENS.d3.inkDeep), TOKENS.hud.pauseScrimAlpha).fillRect(0, 0, WIDTH, HEIGHT);
     const block = scene.add.zone(0, 0, WIDTH, HEIGHT).setOrigin(0).setInteractive(); // swallows taps behind the dialog
     this.title = titleText(scene, WIDTH / 2, 0, '', d3m(m.titleSize)).setOrigin(0.5, 0).setName('overlay-title');
@@ -40,14 +51,11 @@ export class PauseOverlay {
     this.gear = scene.add.graphics(); drawIcon(this.gear, 'sliders', d3(M.gearIcon), toInt(TOKENS.d3.text)); // navy like the board
     settings.c.add(this.gear);
     this.btn = { resume, settings, quit };
-    this.root = scene.add.container(0, 0, [scrim, block, this.title, this.subtitle, resume.c, settings.c, quit.c]).setName('overlay').setVisible(false);
-    // Handoff 3: the Settings overlay sits on top; its buttons come back when it closes (Hud re-reads settings itself).
-    const reopen = (): void => this.setEnabled(true);
-    scene.game.events.on(SETTINGS_CLOSED, reopen);
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.game.events.off(SETTINGS_CLOSED, reopen));
+    this.root.add([scrim, block, this.title, this.subtitle, resume.c, settings.c, quit.c]);
   }
 
   private setEnabled(on: boolean): void {
+    if (!this.built) return;
     for (const id of IDS) {
       const c = this.btn[id].c, live = on && this.shown.has(id);
       if (c.input) c.input.enabled = live;
@@ -56,6 +64,7 @@ export class PauseOverlay {
   }
 
   show(v: PauseView): void {
+    if (!this.built) this.build();
     const m = PAUSE_MOCK, lay = pauseLayout(v), h = d3(lay.height), y0 = (HEIGHT - h) / 2;
     this.panel?.destroy(); this.chipC?.destroy(); this.chipC = null; // height depends on the chip, so the card is rebuilt
     this.panel = card(this.scene, (WIDTH - d3(m.w)) / 2, y0, d3m(m.w), d3m(lay.height));
