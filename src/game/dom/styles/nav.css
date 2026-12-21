@@ -4,6 +4,8 @@
   --nav-r: 24px;
   --nav-m: 10px; /* dock side / bottom margin */
   --nav-ico: 34px;
+  --nav-play-ico: 42px; /* the PLAY triangle raster has padding: drawn larger so the white glyph reads on the green capsule */
+  --nav-lbl-bottom: 8px;
   --nav-cap-w: 64px;
   --nav-cap-h: 58px;
   --os-inset-bottom: calc(env(safe-area-inset-bottom, 0px) / var(--stage-scale, 1)); /* the OS gesture / system-bar inset in design px (index.html has viewport-fit=cover) */
@@ -22,6 +24,8 @@
   --nav-pill-bottom: calc(var(--nav-pill-top) + var(--nav-pill-h)); /* bottom edge of the pill row */
   --nav-home-lift: 20px; /* Home hero rises by this much to balance the space above the coin */
   --nav-pill-clear: 56px; /* header offset under the pill row */
+  --coin-face: radial-gradient(circle at 38% 34%, #FFF380, #FFD43B 52%, #F08C00); /* the top bar coin, shared with the Skins BUY button */
+  --coin-rim: #9A4800;
   --nav-ink: #0A3E44;
   --nav-badge: #14B8E8;
   --nav-dot: #FF4D5E;
@@ -75,15 +79,16 @@
 .d4-nav-ico { position: relative; width: var(--nav-ico); height: var(--nav-ico); display: grid; place-items: center; }
 .d4-nav-img { width: var(--nav-ico); height: var(--nav-ico); display: block; object-fit: contain; pointer-events: none; user-select: none; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .35)); transition: transform .16s; }
 .d4-nav-tab.is-on .d4-nav-img { transform: translateY(-6px) scale(1.1); }
+.d4-nav-tab.is-home-slot[data-mode="play"] .d4-nav-img { width: var(--nav-play-ico); height: var(--nav-play-ico); max-width: none; filter: none; } /* META3-R4 bare white triangle on the capsule, no inner box */
 .d4-nav-tab.is-locked .d4-nav-img { filter: grayscale(1) brightness(.8); }
-.d4-nav-lbl { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font: 900 11px/1 var(--font-ui); white-space: nowrap; color: #5A3A00; opacity: 0; transform: translateY(4px); transition: opacity .16s, transform .16s; pointer-events: none; }
+.d4-nav-lbl { position: absolute; bottom: var(--nav-lbl-bottom); left: 0; right: 0; text-align: center; font: 900 11px/1 var(--font-ui); white-space: nowrap; color: #5A3A00; opacity: 0; transform: translateY(4px); transition: opacity .16s, transform .16s; pointer-events: none; }
 .d4-nav-tab.is-on .d4-nav-lbl { opacity: 1; transform: none; }
 .d4-nav-tab.is-home-slot.is-on .d4-nav-lbl { color: #fff; -webkit-text-stroke: 2px #1E5200; paint-order: stroke; }
 .reduced-motion .d4-nav-cap, .reduced-motion .d4-nav-img, .reduced-motion .d4-nav-lbl { transition: none; }
 @media (prefers-reduced-motion: reduce) { .d4-nav-cap, .d4-nav-img, .d4-nav-lbl { transition: none; } }
 
 .d4-nav-badge {
-  position: absolute; top: -6px; right: -10px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px;
+  position: absolute; top: -8px; right: -16px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; box-shadow: 0 2px 0 rgba(2, 22, 26, .5);
   background: var(--nav-badge); border: 2.5px solid var(--nav-ink); color: #fff;
   font: 900 12px/17px var(--font-ui); text-align: center;
 }
@@ -98,7 +103,7 @@
   background: var(--nav-pill-bg); border: 2px solid var(--nav-pill-ring); font: 900 15px var(--font-ui); color: #fff;
 }
 .d4-nav-pill-ico { width: 28px; height: 28px; border-radius: 50%; display: block; }
-.d4-nav-pill-ico.is-coin { background: radial-gradient(circle at 38% 34%, #FFF380, #FFD43B 52%, #F08C00); border: 2.5px solid #9A4800; }
+.d4-nav-pill-ico.is-coin { background: var(--coin-face); border: 2.5px solid var(--coin-rim); }
 .d4-nav-pill-ico.is-mrb { background: url(/marble/marble.png) center / 120% no-repeat; }
 
 .d4-nav-toast {
@@ -156,3 +161,7 @@
 #ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll::-webkit-scrollbar { display: none; }
 #ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll > * { flex-shrink: 0; }
 #ui-root.d4-nav-screen .d4-loadout.is-tab .d4-loadout-header { margin-top: calc(var(--nav-title-gap) - 2px); }
+/* META3-R8 short screens (360x640): tighter card gaps so the note fits fully above the dock at rest instead of peeking into the fade as a sliced line. */
+@media (max-height: 700px) {
+  #ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll { gap: 8px; }
+}
