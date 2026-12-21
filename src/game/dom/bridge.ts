@@ -7,11 +7,12 @@ import { canAffordUnowned, homeView } from '../flow/homeModel';
 import { NAV_HIDDEN, navState, type NavInput, type NavScreen, type NavState } from '../flow/navModel';
 import { preloadMarbleAssets } from '../marble/marbleAssets';
 import { SETTINGS_CLOSED } from '../flow/settingsView';
-import type { MotionClock } from './clock';
+import { systemClock, type MotionClock } from './clock';
 import type { NavSlot } from './navDock';
 import { renderCountdown } from './overlays/countdownOverlay';
 import { renderDeathCard } from './overlays/deathCardOverlay';
 import { renderPause } from './overlays/pauseOverlay';
+import { createRunVeil, type RunVeil } from './runVeil';
 import type { OverlayPort, PauseHandlers, PhaserPort, ScreenCtx, ScreenId, ScreenRender, UiBridge } from './uiBridge';
 import type { UiHost } from './uiHost';
 
@@ -56,6 +57,13 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     if (navCurrent.visible && !navCurrent.shopLocked) preloadMarbleAssets(); // MM-R3 moved here from Home (MEC-009-R6)
   };
 
+  // META3-R4 TI-54 the start veil hides the run-build freeze; absent without a DOM root or the config (starts at once then).
+  const veilRoot = deps.root ?? (typeof document !== 'undefined' ? document.getElementById('ui-root') : null);
+  const veilCfg = deps.balance?.ui.runVeil;
+  const veil: RunVeil | null = veilRoot && veilCfg
+    ? createRunVeil(veilRoot, deps.clock ?? systemClock, veilCfg, () => veilRoot.classList.contains('reduced-motion'))
+    : null;
+
   const ensureCountdownLayer = (): HTMLElement | null => {
     if (countdownLayer && countdownLayer.isConnected) return countdownLayer;
     const hostRoot = deps.root ?? (typeof document !== 'undefined' ? document.getElementById('ui-root') : null);
@@ -88,6 +96,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
       pauseToken = null;
     },
     countdown(n, card): void {
+      if (n !== null) veil?.release(); // META3-R4 the run is on screen: the countdown starts as the veil fades under it
       if (n === null && !countdownLayer) return;
       const layer = ensureCountdownLayer();
       if (!layer) return;
@@ -106,7 +115,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
         } }, deps.clock, hero),
       });
     },
-    hideAll(): void {
+    hideAll(): void { // META3-R4 teardown never touches the start veil (an old Hud shutting down must not cancel a pending start)
       if (pauseToken) { deps.host.close(pauseToken); pauseToken = null; }
       if (deathToken) { deps.host.close(deathToken); deathToken = null; }
       if (settingsOverlayToken) { deps.host.close(settingsOverlayToken); settingsOverlayToken = null; }
@@ -162,14 +171,31 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
       return closed;
     },
     startRun(level?: number, debugRun = false, source: 'home' | 'results' = 'home'): void {
-      if (starting) return;
+      // META3-R4 TI-54 (the ?level=N deep link goes through scenes/ui.ts beginRun, un-veiled by design) ignore taps while starting / veiled; the veil is opaque BEFORE the synchronous run build starts.
+      if (starting || veil?.isUp()) return;
       starting = true;
       deps.synth.unlock();
       const targetLevel = level ?? homeView(deps.session.homeModel()).playLevel;
-      deps.port.ensureSkins([deps.activeSkin()], () => {
-        starting = false;
-        deps.port.startScene('Game', { level: targetLevel, source, debug: debugRun });
-      });
+      const go = (): void => {
+        try {
+          deps.port.ensureSkins([deps.activeSkin()], () => {
+          starting = false;
+          veil?.started();
+          try {
+            deps.port.startScene('Game', { level: targetLevel, source, debug: debugRun });
+          } catch (e) {
+            veil?.drop();
+            throw e;
+          }
+          });
+        } catch (e) {
+          starting = false; // an error re-enables taps and removes the veil
+          veil?.drop();
+          throw e;
+        }
+      };
+      if (veil) veil.cover(go);
+      else go();
     },
     playAgain(): void {
       const lvl = deps.session.lastStartLevel() ?? homeView(deps.session.homeModel()).playLevel;
@@ -226,6 +252,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     resume(): void {},
     quitToHome(): void {
       overlays.hideAll();
+      veil?.drop(); // explicit cancel
       deps.port.startScene('Home');
     },
   };

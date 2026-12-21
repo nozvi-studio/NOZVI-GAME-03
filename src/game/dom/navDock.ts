@@ -2,7 +2,7 @@
 import type { NavState } from '../flow/navModel';
 import type { MotionClock } from './clock';
 import { icon } from './icons';
-import { NAV_ICONS } from './navIcons';
+import { NAV_ICON_URL, type NavIconName } from './navIcons';
 import { el } from './screens/screenParts';
 
 export type NavSlot = 'shop' | 'skin' | 'centre' | 'skill' | 'settings';
@@ -18,12 +18,27 @@ export interface NavDock {
 }
 
 type TabSlot = Exclude<NavSlot, 'centre'>;
+const SLOT_INDEX: Record<NavSlot, number> = { shop: 0, skin: 1, centre: 2, skill: 3, settings: 4 };
 
 // NAV-R14 creates the dock once; UiHost appends it to #ui-root and never re-mounts it.
 export function createNavDock(root: HTMLElement): NavDock {
   let handler: ((slot: NavSlot) => void) | null = null;
   let toastTimer: { clock: MotionClock; id: number } | null = null;
   let centreMode: 'play' | 'home' | null = null;
+
+  // META3-R3 Reduce Motion (app setting class on the host root, or the OS media query): no tap-feedback animation classes at all.
+  const reduced = (): boolean => root.classList.contains('reduced-motion')
+    || (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // restart a one-shot CSS animation class (removed again when it ends)
+  const restart = (node: HTMLElement, cls: string): void => {
+    if (reduced()) return;
+    node.classList.remove(cls);
+    void node.offsetWidth;
+    node.classList.add(cls);
+    node.addEventListener('animationend', () => node.classList.remove(cls), { once: true });
+  };
+  let lastActive: NavSlot | null | undefined; // undefined: no update yet
+  const slotBtn: Record<NavSlot, HTMLElement> = {} as Record<NavSlot, HTMLElement>;
 
   const layer = el('div', 'd4-nav-layer', { 'data-qa': 'nav-layer' });
   layer.hidden = true;
@@ -41,35 +56,42 @@ export function createNavDock(root: HTMLElement): NavDock {
   const marblesNum = pill('mrb', 'nav-marbles');
 
   const dock = el('nav', 'd4-nav', { 'data-qa': 'nav-dock' });
-  const tab = (slot: TabSlot, iconHtml: string) => {
+  // META3-R1 / META3-R2 every slot is the same icon tab (raster icon + label shown only while active).
+  const tab = (slot: NavSlot, iconKey: NavIconName) => {
     const btn = el('button', 'd4-nav-tab', { type: 'button', 'data-qa': `nav-${slot}` });
     const ico = el('span', 'd4-nav-ico');
-    ico.innerHTML = iconHtml;
+    const img = el('img', 'd4-nav-img', { src: NAV_ICON_URL[iconKey], alt: '', draggable: 'false', decoding: 'async' });
+    ico.appendChild(img);
     const lbl = el('span', 'd4-nav-lbl');
     btn.append(ico, lbl);
-    btn.addEventListener('click', () => handler?.(slot));
-    return { btn, ico, lbl };
+    btn.addEventListener('click', () => {
+      if (slot === 'shop' && btn.classList.contains('is-locked')) restart(ico, 'is-shake'); // META3-R3 locked Shop shakes
+      handler?.(slot);
+    });
+    // META3-R3 press feedback: class while the pointer is down on the slot.
+    btn.addEventListener('pointerdown', () => { if (!reduced()) btn.classList.add('is-pressed'); });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) btn.addEventListener(ev, () => btn.classList.remove('is-pressed'));
+    return { btn, ico, lbl, img };
   };
-  const shop = tab('shop', NAV_ICONS.cart);
+  const shop = tab('shop', 'shop');
   const shopBadge = el('span', 'd4-nav-badge', { 'data-qa': 'nav-shop-badge', 'aria-hidden': 'true' });
   const shopLock = el('span', 'd4-nav-lock', { 'data-qa': 'nav-shop-lock', 'aria-hidden': 'true' });
   shopLock.innerHTML = icon('lock', { size: 16 });
   shopBadge.hidden = true;
   shopLock.hidden = true;
   shop.ico.append(shopBadge, shopLock);
-  const skin = tab('skin', NAV_ICONS.crown);
+  const skin = tab('skin', 'skins');
   const skinDot = el('span', 'd4-nav-dot', { 'data-qa': 'nav-skin-dot', 'aria-hidden': 'true' });
   skinDot.hidden = true;
   skin.ico.appendChild(skinDot);
-  const skill = tab('skill', `<span class="d4-nav-chip">${NAV_ICONS.bolt}</span>`);
-  const settings = tab('settings', NAV_ICONS.gear);
+  const skill = tab('skill', 'skills');
+  const settings = tab('settings', 'settings');
+  const centre = tab('centre', 'home');
+  centre.btn.classList.add('is-home-slot');
 
-  const centre = el('div', 'd4-nav-center');
-  const play = el('button', 'd4-nav-play', { type: 'button', 'data-qa': 'nav-centre' });
-  play.addEventListener('click', () => handler?.('centre'));
-  centre.appendChild(play);
-
-  dock.append(shop.btn, skin.btn, centre, skill.btn, settings.btn);
+  Object.assign(slotBtn, { shop: shop.btn, skin: skin.btn, centre: centre.btn, skill: skill.btn, settings: settings.btn });
+  const cap = el('span', 'd4-nav-cap', { 'aria-hidden': 'true' });
+  dock.append(cap, shop.btn, skin.btn, centre.btn, skill.btn, settings.btn);
   const toastEl = el('div', 'd4-nav-toast', { 'data-qa': 'nav-toast', role: 'status' });
   layer.append(pills, toastEl, dock);
   root.appendChild(layer);
@@ -102,20 +124,44 @@ export function createNavDock(root: HTMLElement): NavDock {
       shopBadge.hidden = s.shopBadge === null;
       setText(shopBadge, s.shopBadge ?? '');
       skinDot.hidden = !s.skinDot;
-      const active: Record<TabSlot, boolean> = {
-        shop: s.activeTab === 'shop', skin: s.activeTab === 'skin', skill: s.activeTab === 'skill', settings: s.activeTab === 'settings',
+      const active: Record<NavSlot, boolean> = {
+        shop: s.activeTab === 'shop', skin: s.activeTab === 'skin', centre: s.centre === 'play', skill: s.activeTab === 'skill', settings: s.activeTab === 'settings',
       };
       for (const [slot, t2] of [['shop', shop], ['skin', skin], ['skill', skill], ['settings', settings]] as const) {
         t2.btn.classList.toggle('is-on', active[slot]);
+        if (slot !== 'shop') t2.btn.setAttribute('aria-label', t2.lbl.textContent ?? ''); // Shop's aria-label carries badge / lock text
         if (active[slot]) t2.btn.setAttribute('aria-current', 'page'); else t2.btn.removeAttribute('aria-current');
       }
+      // NAV-R16 swap the centre icon only when the mode changes (no per-update DOM churn).
       if (centreMode !== s.centre) {
         centreMode = s.centre;
-        play.innerHTML = s.centre === 'play' ? NAV_ICONS.play : NAV_ICONS.home;
-        play.dataset.mode = s.centre;
-        play.classList.toggle('is-home', s.centre === 'home');
+        centre.img.src = NAV_ICON_URL[s.centre === 'play' ? 'play' : 'home'];
+        centre.btn.dataset.mode = s.centre;
       }
-      play.setAttribute('aria-label', s.centre === 'play' ? t('home.playBig') : t('nav.home'));
+      centre.btn.classList.toggle('is-on', active.centre);
+      const centreLabel = s.centre === 'play' ? t('home.playBig') : t('nav.home');
+      setText(centre.lbl, centreLabel);
+      centre.btn.setAttribute('aria-label', centreLabel);
+      // META3-R3 the capsule sits under the active slot (Home = centre, green). It stays rendered (opacity 0 when nothing is active) and moves by --nav-i, so every slot pair slides.
+      const activeSlot = (Object.keys(active) as NavSlot[]).find(k => active[k]);
+      // META3-R3 the select pop runs only when the active slot changes (never on a repeat update()); the first update just lands.
+      if (lastActive !== undefined && activeSlot !== lastActive && activeSlot !== undefined) restart(slotBtn[activeSlot], 'is-pop');
+      lastActive = activeSlot ?? null;
+      centre.btn.classList.toggle('is-breathe', s.centre === 'play' && !reduced()); // META3-R3 PLAY breathe (the only idle loop)
+      const capWas = dock.dataset.cap;
+      dock.dataset.home = s.centre === 'play' ? '1' : '0';
+      if (activeSlot === undefined) {
+        dock.dataset.cap = '0'; // keep --nav-i: the capsule fades out where it is
+      } else {
+        const appearing = capWas !== '1';
+        if (appearing) dock.classList.add('is-snap'); // fade in on the target slot instead of sliding from a stale index
+        dock.style.setProperty('--nav-i', String(SLOT_INDEX[activeSlot]));
+        dock.dataset.cap = '1';
+        if (appearing) {
+          void cap.offsetWidth; // flush so the snapped position is the transition's start; later --nav-i changes slide
+          dock.classList.remove('is-snap');
+        }
+      }
       const pillMarbles = s.marbles === 1 ? t('nav.marblesAria.one') : t('nav.marblesAria', { n: s.marbles });
       pills.setAttribute('aria-label', `${t('marble.odds.coins', { n: s.coins })}, ${pillMarbles}`); // coins stay announced on Skin, where the screen chip is hidden
       setText(coinsNum, String(s.coins));

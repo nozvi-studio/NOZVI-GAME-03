@@ -20,11 +20,11 @@ it('I18N-R5 I18N-R10 validates saved language ids and round-trips without a save
   expect(SAVE_VERSION).toBe(6);
 });
 it('AUD-R12 P3-0-R4 defaults follow the OS for theme and motion', () => {
-  expect(defaultSettings()).toEqual({ musicVolume: 0.65, sfxVolume: 0.95, haptics: true, dpad: false, reducedMotion: null, boardTheme: null, language: null });
+  expect(defaultSettings()).toEqual({ musicVolume: 0.65, sfxVolume: 0.95, haptics: true, dpad: false, showHints: true, reducedMotion: null, boardTheme: null, language: null });
 });
 it('AUD-R12 P3-0-R4 invalid fields fall back one by one', () => {
   expect(validSettings({ sound: false, haptics: 'x', dpad: true, reducedMotion: true, boardTheme: 'neon' }))
-    .toEqual({ musicVolume: 0, sfxVolume: 0, haptics: true, dpad: true, reducedMotion: true, boardTheme: null, language: null });
+    .toEqual({ musicVolume: 0, sfxVolume: 0, haptics: true, dpad: true, showHints: true, reducedMotion: true, boardTheme: null, language: null });
   expect(validSettings(null)).toEqual(defaultSettings());
 });
 it('AUD-R12 P3-0-R4 resolveDisplay: explicit choice wins, null follows the OS', () => {
@@ -68,4 +68,9 @@ it('AUD-R12 session compatibility mute and volume edits persist through reload w
   expect(load(store).settings).toMatchObject({ musicVolume: 0.45, sfxVolume: 1 });
   expect(load(store).settings).not.toHaveProperty('sound');
   expect(SAVE_VERSION).toBe(6);
+});
+it('META3-R15 showHints defaults on and survives old saves without a version bump', () => {
+  expect(defaultSettings().showHints).toBe(true);
+  expect(validSettings({ haptics: false }).showHints).toBe(true);
+  expect(validSettings({ showHints: false }).showHints).toBe(false);
 });

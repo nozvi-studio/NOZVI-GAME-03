@@ -25,6 +25,7 @@ function mountChars(debug = false, extra: Partial<UiBridge> = {}) {
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goMarble: vi.fn(), goHome,
     openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(),
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
+    balance,
     ...extra,
   };
   const cleanup = charactersScreen(root, { bridge, debug, clock }) || (() => {});
@@ -57,7 +58,9 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     const balance = loadBalance();
     const load = vi.fn();
     const setSlot = vi.fn((_slot: { skin: string } | null) => false);
-    const { root, clock, cleanup } = mountChars(false, { balance, metaHero: { setSlot, play: vi.fn(), isLive: () => true, load } });
+    const { root, session, clock, cleanup } = mountChars(false, { balance, metaHero: { setSlot, play: vi.fn(), isLive: () => true, load } });
+    for (let i = 0; i < 5; i++) session.debugAddCoins(); // META3-R11 only owned skins load a rig: own the three previewed
+    for (const id of ['ginger', 'pup', 'capy']) session.buySkin(id);
     const wait = balance.skinAnim.load.previewDebounceMs;
     for (const id of ['ginger', 'pup', 'capy']) {
       root.querySelector<HTMLButtonElement>(`[data-qa="chars-token-${id}"]`)!.click();
@@ -72,7 +75,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     expect(clock.pending()).toBe(0);
   });
 
-  it('D4-P3-R1 renders header, stage hero, identity, 6 tiles and equipped action', () => {
+  it('D4-P3-R1 renders header, stage hero, identity, tiles and equipped action', () => {
     const { root, clock, cleanup } = mountChars();
     expect(root.querySelector('[data-qa="chars-title"]')?.textContent).toBe('CHARACTERS');
     expect(root.querySelector('[data-qa="chars-name"]')?.textContent).toBe('Snake'); // RENAME-R3
@@ -132,5 +135,285 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     cleanup();
     root.remove();
     expect(clock.pending()).toBe(0);
+  });
+});
+
+describe('META3 Skins tab', () => {
+  afterEach(() => setActiveSkin('snake'));
+  const q = (root: HTMLElement, qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`)!;
+  const click = (el: HTMLElement) => el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+  it('META3-R7 META3-R30 order: top, stage, identity, footer (action), strip tray; no plate card', () => {
+    const { root, cleanup } = mountChars();
+    const kids = [...root.querySelector('.d4-chars')!.children].filter(k => k.className.startsWith('d4-chars-'));
+    expect(kids.map(k => k.className.split(' ')[0])).toEqual(['d4-chars-top', 'd4-chars-stage', 'd4-chars-identity', 'd4-chars-footer', 'd4-chars-tray']);
+    expect(kids[3].contains(q(root, 'chars-action'))).toBe(true);
+    expect(root.querySelector('.d4-chars-plate')).toBeNull();
+    cleanup(); root.remove();
+  });
+
+  it('META3-R10 tiles are avatar-only: no text but the Soon "?"; aria-label kept; state classes', () => {
+    const { root, session, cleanup } = mountChars();
+    session.debugAddCoins();
+    for (const tile of root.querySelectorAll<HTMLElement>('.d4-tile')) {
+      expect(tile.getAttribute('aria-label')).toBeTruthy();
+      expect(tile.textContent).toBe(tile.dataset.qa === 'chars-token-soon' ? t('characters.soon') : ''); // META3-R31
+    }
+    expect(q(root, 'chars-token-capy').classList.contains('is-locked')).toBe(true);
+    expect(q(root, 'chars-token-capy').classList.contains('is-rare')).toBe(true);
+    expect(q(root, 'chars-token-ginger').classList.contains('is-rare')).toBe(false);
+    expect(q(root, 'chars-token-snake').classList.contains('is-equipped')).toBe(true);
+    expect(q(root, 'chars-token-snake').querySelector('.d4-tile-badge svg')).not.toBeNull();
+    expect(q(root, 'chars-token-soon').classList.contains('is-soon')).toBe(true);
+    cleanup(); root.remove();
+  });
+
+  it('META3-R11 a locked preview shows the silhouette, ??? and the buy/need action; an owned skin restores', () => {
+    const setSlot = vi.fn((_s: unknown) => false);
+    const { root, cleanup } = mountChars(false, { metaHero: { setSlot, play: vi.fn(), isLive: () => true, load: vi.fn() } });
+    expect(q(root, 'chars-silhouette').hidden).toBe(true);
+    click(q(root, 'chars-token-capy'));
+    expect(q(root, 'chars-name').textContent).toBe(t('characters.unknown'));
+    expect(q(root, 'chars-silhouette').hidden).toBe(false);
+    expect(q(root, 'chars-stage').classList.contains('is-locked')).toBe(true);
+    expect(q(root, 'chars-action').textContent).toContain(t('characters.need', { n: 800 }));
+    expect(root.querySelector('.d4-chars-perk')).toBeNull();
+    expect(setSlot.mock.calls.at(-1)![0]).toBeNull();
+    click(q(root, 'chars-token-snake'));
+    expect(q(root, 'chars-silhouette').hidden).toBe(true);
+    expect(q(root, 'chars-name').textContent).toBe('Snake');
+    expect(setSlot.mock.calls.at(-1)![0]).toMatchObject({ skin: 'snake' });
+    cleanup(); root.remove();
+  });
+
+  it('META3-R11 a rich player sees BUY on a locked skin and one click buys once', () => {
+    const { root, session, cleanup } = mountChars();
+    session.debugAddCoins(); session.debugAddCoins();
+    const buy = vi.spyOn(session, 'buySkin');
+    click(q(root, 'chars-token-capy'));
+    expect(q(root, 'chars-action').textContent).toContain(t('characters.buy', { n: 800 }));
+    click(q(root, 'chars-action'));
+    expect(buy).toHaveBeenCalledTimes(1);
+    cleanup(); root.remove();
+  });
+
+  it('META3-R26 default skin has no rarity chip; a common skin shows it', () => {
+    const { root, cleanup } = mountChars();
+    const chip = q(root, 'chars-rarity');
+    const seen = new Map<string, boolean>();
+    for (const tl of root.querySelectorAll<HTMLElement>('.d4-tile:not(.is-soon)')) {
+      click(tl);
+      seen.set(chip.textContent ?? "", !!chip.hidden);
+    }
+    expect(seen.get(t('rarity.default'))).toBe(true);
+    expect(seen.get(t('rarity.common'))).toBe(false);
+    cleanup(); root.remove();
+  });
+
+  it('META3-R27 the pedestal gap is computed from balance metaFeetFrac, not a literal', () => {
+    const balance = loadBalance();
+    balance.ui.snakeRig.metaFeetFrac = 0.8;
+    const { root, cleanup } = mountChars(false, { balance });
+    const wrap = root.querySelector<HTMLElement>('.d4-chars-hero-wrap')!;
+    expect(parseFloat(wrap.style.getPropertyValue('--ped-feet-gap'))).toBeCloseTo(20, 5);
+    expect(wrap.style.getPropertyValue('--ped-feet-gap')).toMatch(/%$/);
+    cleanup(); root.remove();
+  });
+
+  it('META3-R8 the equipped skin shows a recessed badge that does nothing', () => {
+    const { root, session, synth, cleanup } = mountChars();
+    const equip = vi.spyOn(session, 'equipSkin');
+    const btn = q(root, 'chars-action');
+    expect(btn.classList.contains('is-equipped-badge')).toBe(true);
+    expect(btn.getAttribute('aria-disabled')).toBe('true');
+    click(btn);
+    expect(equip).not.toHaveBeenCalled();
+    expect(synth.play).not.toHaveBeenCalled();
+    cleanup(); root.remove();
+  });
+
+  it('META3-R29 the counter sits between the arrows in the tray nav row under the strip, outside the scrolling grid', () => {
+    const { root, cleanup } = mountChars();
+    const tray = q(root, 'chars-tray');
+    const scroll = q(root, 'chars-scroll');
+    expect(scroll.parentElement).toBe(tray);
+    expect(scroll.contains(q(root, 'chars-count'))).toBe(false);
+    expect(tray.querySelector('.d4-chars-tray-head')).toBeNull();
+    const nav = tray.querySelector('.d4-chars-tray-nav')!;
+    expect([...nav.children]).toEqual([q(root, 'chars-prev'), q(root, 'chars-count'), q(root, 'chars-next')]);
+    expect(scroll.nextElementSibling).toBe(nav);
+    expect(scroll.querySelector('.d4-chars-grid')).not.toBeNull();
+    cleanup(); root.remove();
+  });
+
+  it('META3-R10 every tile carries a lock glyph (CSS shows it on locked tiles only) and BUY uses the coin chip', () => {
+    const { root, session, cleanup } = mountChars();
+    session.debugAddCoins(); session.debugAddCoins();
+    expect(q(root, 'chars-token-capy').querySelector('.d4-tile-lock svg')).not.toBeNull();
+    click(q(root, 'chars-token-capy'));
+    expect(q(root, 'chars-action').querySelector('.d4-chars-buy-coin')).not.toBeNull();
+    expect(q(root, 'chars-action').querySelector('svg')).toBeNull();
+    cleanup(); root.remove();
+  });
+
+  it('META3-R30 the collection is one horizontal strip (no grid columns) and shows owned/total', () => {
+    const { root, session, cleanup } = mountChars();
+    const tray = q(root, 'chars-tray');
+    expect(tray.classList.contains('d4-chars-tray')).toBe(true);
+    expect(tray.querySelector('.d4-chars-grid')?.getAttribute('data-cols')).toBeNull();
+    expect(tray.querySelector('.d4-chars-grid')?.getAttribute('data-layout')).toBe('strip');
+    const m = session.skinsModel();
+    expect(q(root, 'chars-count').textContent).toBe(`${m.skins.filter(s => s.owned).length}/${m.skins.length}`);
+    cleanup(); root.remove();
+  });
+});
+
+describe('META3-R28..R31 Characters carousel (trial)', () => {
+  afterEach(() => setActiveSkin('snake'));
+  const q = (root: HTMLElement, qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`)!;
+  const click = (el: HTMLElement) => el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  const ptr = (el: HTMLElement, type: string, x: number, y: number) =>
+    el.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }));
+  const swipe = (el: HTMLElement, dx: number, dy = 0) => { ptr(el, 'pointerdown', 200, 200); ptr(el, 'pointerup', 200 + dx, 200 + dy); };
+  const selected = (root: HTMLElement) => root.querySelector<HTMLElement>('.d4-tile.is-selected')?.dataset.qa;
+  const owned = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('.d4-tile:not(.is-soon)')];
+
+  it('META3-R28 swiping left / right on the stage selects the next / previous skin; short, vertical or tap moves do nothing', () => {
+    const { root, balance, cleanup } = mountChars();
+    const min = balance.ui.chars.swipeMinPx;
+    expect(min).toBe(40);
+    const stage = q(root, 'chars-stage');
+    expect(selected(root)).toBe('chars-token-snake');
+    swipe(stage, -(min - 1));
+    swipe(stage, -min, min + 20); // more vertical than horizontal
+    swipe(stage, 0); // a tap
+    expect(selected(root)).toBe('chars-token-snake');
+    swipe(stage, -min);
+    expect(selected(root)).toBe(owned(root)[1].dataset.qa);
+    swipe(stage, min);
+    expect(selected(root)).toBe('chars-token-snake');
+    cleanup(); root.remove();
+  });
+
+  it('META3-R28 no wrap-around: first / last skin ignore the swipe, the arrow is aria-disabled, never the "?" tile', () => {
+    const { root, cleanup } = mountChars();
+    const stage = q(root, 'chars-stage');
+    const tiles = owned(root);
+    expect(q(root, 'chars-prev').getAttribute('aria-disabled')).toBe('true');
+    expect(q(root, 'chars-next').getAttribute('aria-disabled')).toBe('false');
+    swipe(stage, 80);
+    expect(selected(root)).toBe(tiles[0].dataset.qa);
+    for (let i = 0; i < tiles.length + 2; i++) swipe(stage, -80);
+    expect(selected(root)).toBe(tiles[tiles.length - 1].dataset.qa);
+    expect(q(root, 'chars-next').getAttribute('aria-disabled')).toBe('true');
+    expect(q(root, 'chars-prev').getAttribute('aria-disabled')).toBe('false');
+    click(q(root, 'chars-next'));
+    expect(selected(root)).toBe(tiles[tiles.length - 1].dataset.qa);
+    cleanup(); root.remove();
+  });
+
+  it('META3-R28 a hero tap pokes on pointerup and does not select; a swipe from the hero selects and never pokes', () => {
+    const play = vi.fn();
+    const { root, synth, cleanup } = mountChars(false, { metaHero: { setSlot: vi.fn(() => false), play, isLive: () => true, load: vi.fn() } });
+    const hero = root.querySelector<HTMLElement>('[data-qa^="hero-"]')!;
+    ptr(hero, 'pointerdown', 200, 200);
+    expect(play).not.toHaveBeenCalled();
+    ptr(hero, 'pointerup', 200, 200);
+    expect(play).toHaveBeenCalledWith('poke');
+    expect(synth.play).toHaveBeenCalledWith('uiTap');
+    expect(selected(root)).toBe('chars-token-snake');
+    play.mockClear();
+    ptr(hero, 'pointerdown', 200, 200); ptr(hero, 'pointerup', 90, 205);
+    expect(play).not.toHaveBeenCalled();
+    expect(selected(root)).toBe(owned(root)[1].dataset.qa);
+    cleanup(); root.remove();
+  });
+
+  it('META3-R28 arrow = tile tap path: slot follows, debounced rig load, strip scrolls, locked slot is null', () => {
+    const load = vi.fn();
+    const setSlot = vi.fn((_s: unknown) => false);
+    const { root, session, clock, balance, cleanup } = mountChars(false, { metaHero: { setSlot, play: vi.fn(), isLive: () => true, load } });
+    const scrollTo = vi.fn();
+    (q(root, 'chars-scroll') as unknown as { scrollTo: unknown }).scrollTo = scrollTo;
+    session.debugAddCoins();
+    session.buySkin('ginger');
+    const order = owned(root).map(t => t.dataset.qa!.replace('chars-token-', ''));
+    expect(order[1]).toBe('ginger');
+    click(q(root, 'chars-next'));
+    expect(selected(root)).toBe('chars-token-ginger');
+    expect(setSlot.mock.calls.at(-1)![0]).toMatchObject({ skin: 'ginger' });
+    expect(scrollTo).toHaveBeenCalled();
+    clock.advance(balance.skinAnim.load.previewDebounceMs);
+    expect(load).toHaveBeenCalledWith('ginger');
+    for (let i = 2; i < order.length; i++) click(q(root, 'chars-next')); // walk on to a locked skin
+    expect(owned(root).at(-1)!.classList.contains('is-locked')).toBe(true);
+    expect(setSlot.mock.calls.at(-1)![0]).toBeNull();
+    cleanup(); root.remove();
+  });
+
+  it('META3-R28 the strip centres the selected tile from rect deltas', () => {
+    const { root, cleanup } = mountChars();
+    const scroller = q(root, 'chars-scroll');
+    const scrollTo = vi.fn();
+    Object.assign(scroller, { scrollTo, scrollLeft: 30 });
+    Object.defineProperty(scroller, 'clientWidth', { value: 300 });
+    scroller.getBoundingClientRect = () => ({ left: 10, width: 300 }) as DOMRect;
+    q(root, 'chars-token-ginger').getBoundingClientRect = () => ({ left: 250, width: 70 }) as DOMRect;
+    click(q(root, 'chars-token-ginger'));
+    expect(scrollTo.mock.calls[0][0].left).toBe(250 - 10 + 30 - (300 - 70) / 2); // 125
+    cleanup(); root.remove();
+  });
+
+  it('META3-R29 arrows live in the tray (not the stage) and carry i18n aria-labels', () => {
+    const { root, cleanup } = mountChars();
+    const stage = q(root, 'chars-stage');
+    expect(stage.contains(q(root, 'chars-prev'))).toBe(false);
+    expect(stage.contains(q(root, 'chars-next'))).toBe(false);
+    expect(q(root, 'chars-tray').contains(q(root, 'chars-prev'))).toBe(true);
+    expect(q(root, 'chars-tray').contains(q(root, 'chars-next'))).toBe(true);
+    expect(q(root, 'chars-prev').getAttribute('aria-label')).toBe(t('characters.prev'));
+    expect(t('characters.prev')).toBe('Previous character');
+    expect(t('characters.next')).toBe('Next character');
+    cleanup(); root.remove();
+  });
+
+  it('META3-R29 ArrowRight / ArrowLeft select next / prev, ignored while an input has focus and after dispose', () => {
+    const { root, cleanup } = mountChars();
+    const key = (target: EventTarget, k: string) => target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+    key(document, 'ArrowRight');
+    expect(selected(root)).toBe(owned(root)[1].dataset.qa);
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    key(input, 'ArrowLeft');
+    expect(selected(root)).toBe(owned(root)[1].dataset.qa);
+    input.remove();
+    key(document, 'ArrowLeft');
+    expect(selected(root)).toBe('chars-token-snake');
+    const [first, second] = owned(root);
+    cleanup();
+    key(document, 'ArrowRight');
+    expect(first.classList.contains('is-selected')).toBe(true);
+    expect(second.classList.contains('is-selected')).toBe(false);
+    root.remove();
+  });
+
+  it('META3-R30 the trait slot is always in the layout; the soon tile says Soon', () => {
+    const { root, cleanup } = mountChars();
+    const trait = q(root, 'chars-trait');
+    expect(trait.hidden).toBe(false);
+    expect(trait.classList.contains('is-empty')).toBe(true);
+    expect(q(root, 'chars-token-soon').textContent).toBe(t('characters.soon'));
+    cleanup(); root.remove();
+  });
+
+  it('META3-R31 the locked CTA is the dark-teal need button with the coin image', () => {
+    const { root, cleanup } = mountChars();
+    click(q(root, 'chars-token-capy'));
+    const a = q(root, 'chars-action');
+    expect(a.classList.contains('is-need')).toBe(true);
+    expect(a.querySelector('.d4-chars-buy-coin')).not.toBeNull();
+    expect(a.querySelector('svg')).toBeNull();
+    expect(a.getAttribute('aria-disabled')).toBe('true');
+    cleanup(); root.remove();
   });
 });

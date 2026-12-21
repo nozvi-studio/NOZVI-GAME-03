@@ -13,6 +13,8 @@ Menu screens are reached today through round buttons that differ per screen (Hom
 - 2026-12-20 (lead): the dock is one persistent DOM layer owned by `UiHost`.
 
 ## Player-facing rules
+> **Amended by META3 (2026-12-21, `docs/superpowers/specs/2026-12-20-meta-r3-design.md`):** NAV-R1 / R2 (five equal icon-only raster slots, label only on the active slot, no centre coin; the Home slot becomes PLAY on Home), NAV-R7 (Skins tab: action under the preview, 4-column scrolling tray) and NAV-R9 (grouped Settings tab; the Pause overlay is unchanged).
+
 - **NAV-R1 Dock layout.** Five slots, in order: Shop, Skin, centre coin, Skill, Settings. Labels "Shop", "Skin", "Skill", "Settings"; the centre coin has no label. Icons as in the approved mockup (cart, crown, bolt in a cyan chip, gear; raised centre coin 92 px). The active tab has the gold highlight. Dock height 96 px, padding `10 8 22` (design px). Bottom padding = `max(22px, OS bottom inset)` (22 px = the mockup's gesture clearance; the OS inset is `env(safe-area-inset-bottom)` in design px, `viewport-fit=cover`), so the dock never sits under a system gesture bar. The SAFE-R1 comfort margin is for screens only. Every dock screen keeps 14 px above the centre coin's outer ring.
 - **NAV-R2 Centre coin.** On Home it is the green PLAY: it starts a run with the saved loadout (same action as today's `home-play`, `bridge.startRun`). On every other dock tab it shows a house; a tap goes to Home (`bridge.goHome`).
 - **NAV-R3 Shared currency row.** One pill row (coins + marbles) at top-left on every dock tab (Home included). It replaces the per-screen currency chips on those screens.

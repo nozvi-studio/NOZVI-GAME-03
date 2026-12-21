@@ -123,6 +123,9 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   // I18N-R9 Keep D-pad together when the Settings label wraps.
   'settings.dpad': 'On-screen D‑pad', 'settings.dpad.sub': 'Show arrows between the skill buttons',
   'settings.motion': 'Reduced motion', 'settings.motion.sub': 'No shaking, softer flashes',
+  'settings.hints': 'Show Hints', 'settings.hints.sub': 'Show the finger guide at the start of a run',
+  'settings.group.audio': 'AUDIO', 'settings.group.general': 'GENERAL', 'settings.group.gameplay': 'GAMEPLAY', 'settings.group.about': 'ABOUT',
+  'settings.version': 'Version {v}', 'settings.contact': 'Contact Us', 'settings.privacy': 'Privacy Policy', 'settings.terms': 'Terms of Service',
   'settings.autosave': 'Changes save automatically',
   'results.scoreLabel': 'SCORE', 'results.levelLabel': 'LEVEL', 'results.eatenLabel': 'EATEN', 'results.biomeLabel': 'BIOME',
   'results.biomeOf': '{b}/{n}', 'results.nextCp': 'L{level}', 'results.nextCpClear': 'Clear L{level}', 'results.gameOver': 'GAME OVER',
@@ -148,7 +151,8 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'banner.biomeTagline.3': 'Ice is slippery. Plan your turns.', 'banner.biomeTagline.4': 'Coconuts roll and spikes pop.',
   'banner.biomeTagline.5': 'Cats, chickens and bombs!', 'banner.biomeTagline.6': 'Everything at once. Good luck!',
   'characters.title': 'CHARACTERS', 'characters.equipped': 'Equipped', 'characters.owned': 'Owned', 'characters.equip': 'EQUIP', // MEC-011 provisional
-  'characters.buy': 'BUY {n}', 'characters.need': 'Need {n} more', 'characters.soon': 'Soon', // MEC-011 provisional
+  'characters.buy': 'BUY {n}', 'characters.need': 'Need {n} more', 'characters.soon': 'Soon', 'characters.count': '{owned}/{total}', 'characters.unknown': '???', // MEC-011 provisional + META3-R9 / R11
+  'characters.prev': 'Previous character', 'characters.next': 'Next character', // META3-R29 provisional
   'characters.shelf': 'TAP TO PREVIEW · {n}/{total} OWNED', 'characters.debugCoins': '+{n}', 'home.characters': 'Characters', // MEC-011 provisional
   'home.marble': 'Marble machine', 'marble.title': 'Marble machine', 'marble.push': 'PUSH', // MEC-010 provisional
   'marble.noMarbles': 'No marbles - play a run', 'marble.odds.title': 'Odds', 'marble.odds.close': 'Close', // MEC-010 provisional
@@ -214,8 +218,8 @@ export const en: Record<string, string> = {
   "home.marbleAria": "Marble machine, {n} marbles",
   "home.marbleAria.one": "Marble machine, 1 marble",
   "nav.shop": "Shop",
-  "nav.skin": "Skin",
-  "nav.skill": "Skill",
+  "nav.skin": "Skins",
+  "nav.skill": "Skills",
   "nav.settings": "Settings",
   "nav.home": "Home",
   "nav.shopLocked": "Play 1 run to unlock",
@@ -223,7 +227,8 @@ export const en: Record<string, string> = {
   "nav.shopAria.one": "Shop, 1 marble",
   "nav.marblesAria": "{n} marbles",
   "nav.marblesAria.one": "1 marble",
-  "nav.skillNote": "These skills go with you on your next run",
+  "loadout.equip": "EQUIP",
+  "loadout.inUse": "IN USE",
   "results.marbles": "+{n} marbles",
   "results.marbles.one": "+1 marble",
   "results.marbleBtn": "Marble machine \u00b7 {n}",

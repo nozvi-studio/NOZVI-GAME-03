@@ -92,12 +92,13 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'snake' }));
 
     // Tap snake hero -> poke
-    root.querySelector<HTMLElement>('[data-qa="hero-snake"]')?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    const heroEl = root.querySelector<HTMLElement>('[data-qa="hero-snake"]')!; // META3-R28 the poke fires on a real tap (down + up in place)
+    for (const type of ['pointerdown', 'pointerup']) heroEl.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: 5, clientY: 5 }));
     expect(play).toHaveBeenCalledWith('poke');
 
-    // Switch to locked capy -> updates slot skin to capy; clicking Need emits denied
+    // META3-R11 locked capy -> the rig slot is cleared (silhouette on the stage); clicking Need emits denied
     root.querySelector<HTMLButtonElement>('[data-qa="chars-token-capy"]')?.click();
-    expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'capy' }));
+    expect(setSlot).toHaveBeenLastCalledWith(null);
     root.querySelector<HTMLButtonElement>('[data-qa="chars-action"]')?.click();
     expect(play).toHaveBeenCalledWith('denied');
 
@@ -147,32 +148,19 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     root.remove();
   });
 
-  it('ANIM-SNAKE-R11 ANIM-CAT-R6 Loadout mounts the idle hero slot for rigged skins only (snake, ginger, pup; ANIM-PUP-R4)', () => {
+  it('META3-R24 Loadout no longer mounts a hero slot (snake, ginger or pup)', () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
     const { metaHero, setSlot } = makeMetaHeroSpy();
     const { bridge } = makeBridge(metaHero);
     const clock = new FakeClock();
-
-    const cleanSnake = loadoutScreen(root, { bridge, debug: false, clock, params: { level: 5 } }) || (() => {});
-    expect(root.querySelector('.d4-loadout-hero-wrap [data-qa="hero-snake"]')).not.toBeNull();
-    expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'snake' }));
-    cleanSnake();
-    expect(setSlot).toHaveBeenLastCalledWith(null);
-
-    setActiveSkin('ginger');
-    setSlot.mockClear();
-    const cleanGinger = loadoutScreen(root, { bridge, debug: false, clock, params: { level: 5 } }) || (() => {});
-    expect(root.querySelector('.d4-loadout-hero-wrap [data-qa="hero-ginger"]')).not.toBeNull();
-    expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'ginger' }));
-    cleanGinger();
-
-    setActiveSkin('pup');
-    setSlot.mockClear();
-    const cleanPup = loadoutScreen(root, { bridge, debug: false, clock, params: { level: 5 } }) || (() => {});
-    expect(root.querySelector('.d4-loadout-hero-wrap [data-qa="hero-pup"]')).not.toBeNull();
-    expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'pup' }));
-    cleanPup();
+    for (const skin of ['snake', 'ginger', 'pup'] as const) {
+      setActiveSkin(skin);
+      const clean = loadoutScreen(root, { bridge, debug: false, clock, params: { level: 5 } }) || (() => {});
+      expect(root.querySelector('.d4-loadout-hero-wrap')).toBeNull();
+      clean();
+    }
+    expect(setSlot).not.toHaveBeenCalled();
     root.remove();
   });
 

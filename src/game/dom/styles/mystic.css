@@ -579,19 +579,19 @@ body.d4-mystic-band {
 }
 
 .d4-chars.d4-mystic .d4-chars-stage {
-  min-height: 120px;
-  max-height: 256px;
-  margin: auto 0;
+  min-height: 140px;
+  max-height: calc(var(--chars-hero-max) + 60px); /* META3-R12 */
+  margin: 0;
 }
 
 .d4-chars.d4-mystic .d4-chars-halo {
-  width: 214px;
-  height: 214px;
+  width: calc(var(--chars-hero-w) + 32px);
+  height: calc(var(--chars-hero-w) + 32px);
   background: radial-gradient(circle, rgba(215, 255, 240, 0.36) 0%, rgba(120, 240, 220, 0.12) 48%, rgba(120, 240, 220, 0) 72%);
 }
 
 .d4-chars.d4-mystic .d4-chars-hero-wrap {
-  width: 182px;
+  width: var(--chars-hero-w);
   margin-top: 0;
 }
 
@@ -641,43 +641,36 @@ body.d4-mystic-band {
   box-shadow: inset 0 -2px 0 var(--mystic-purple-lip);
 }
 
+/* META3-R9 / R10 the tray grid and avatar-only tiles (structure in screens.css; Mystic skin here). */
 .d4-chars.d4-mystic .d4-chars-grid {
-  grid-auto-rows: 84px;
-  gap: 10px;
+  grid-auto-rows: auto;
+  gap: 8px;
   padding: 0;
 }
 
 .d4-chars.d4-mystic .d4-tile {
-  height: 84px;
-  padding: 4px 6px 6px;
-  border-radius: 16px;
-  border: 2.5px solid var(--ui-outline-dark);
-  background: var(--ui-surface);
-  color: var(--ui-text-dark);
-  box-shadow:
-    inset 0 -4px 0 var(--ui-surface-shadow),
-    0 4px 0 rgba(5, 34, 38, 0.55);
+  height: auto;
+  min-height: 56px;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 14px;
+  border: 2px solid rgba(120, 236, 228, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ui-text-light);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
 }
 
 .d4-chars.d4-mystic .d4-tile-img,
 .d4-chars.d4-mystic .d4-tile-thumb {
-  width: 46px;
-  height: 46px;
-}
-
-.d4-chars.d4-mystic .d4-tile-foot {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--ui-text-dark);
+  width: 78%;
+  height: 78%;
 }
 
 .d4-chars.d4-mystic .d4-tile-badge {
-  top: 5px;
-  right: 5px;
-  width: 20px;
-  height: 20px;
-  background: #DCE6E8;
-  color: #526A70;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
 }
 
 .d4-chars.d4-mystic .d4-tile-badge.is-equipped {
@@ -686,34 +679,47 @@ body.d4-mystic-band {
   box-shadow: 0 1px 0 var(--cta-primary-shadow);
 }
 
+.d4-chars.d4-mystic .d4-tile.is-rare { border-color: #A855F7; }
+
 .d4-chars.d4-mystic .d4-tile.is-selected {
-  border-color: var(--mystic-cyan-bright);
-  background: var(--mystic-cyan-tint);
-  box-shadow:
-    inset 0 -4px 0 #95ECFA,
-    0 0 0 2px rgba(24, 232, 255, 0.45),
-    0 0 16px rgba(24, 232, 255, 0.65);
+  border-color: #FFC21A;
+  background: rgba(255, 194, 26, 0.14);
+  box-shadow: 0 0 0 3px #FFC21A, 0 0 14px rgba(255, 194, 26, 0.45);
 }
 
-.d4-chars.d4-mystic .d4-tile:disabled {
-  border: 2px solid rgba(10, 62, 68, 0.65);
-  background: rgba(8, 52, 58, 0.55);
-  color: rgba(185, 226, 224, 0.65);
+/* META3-R10 locked tiles: a dark but lighter slate-teal silhouette with a soft rim, plus a small muted lock glyph (top-right). */
+.d4-chars.d4-mystic .d4-tile.is-locked { background: rgba(255, 255, 255, 0.05); }
+.d4-chars.d4-mystic .d4-tile.is-locked .d4-tile-img { filter: brightness(0) invert(0.2) sepia(1) hue-rotate(125deg) saturate(1.3) drop-shadow(0 0 1px rgba(150, 240, 230, 0.55)); }
+.d4-tile-lock { display: none; }
+.d4-chars.d4-mystic .d4-tile.is-locked .d4-tile-lock { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; display: grid; place-items: center; color: rgba(185, 226, 224, 0.62); pointer-events: none; }
+.d4-chars.d4-mystic .d4-tile-lock svg { width: 13px; height: 13px; stroke-width: 2.8; }
+.d4-chars-buy-coin { width: 22px; height: 22px; flex: none; background: url(/ui/currency/coin.webp) center / contain no-repeat; } /* META3-R19 */
+
+.d4-chars.d4-mystic .d4-tile:disabled,
+.d4-chars.d4-mystic .d4-tile.is-soon {
+  border: 2px dashed rgba(120, 236, 228, 0.3);
+  background: rgba(8, 52, 58, 0.45);
   box-shadow: none;
 }
 
-.d4-chars.d4-mystic .d4-tile:disabled .d4-tile-thumb {
-  font-size: 24px;
+.d4-chars.d4-mystic .d4-tile.is-soon .d4-tile-thumb {
+  width: 100%;
+  height: 100%;
+  font-size: 26px;
   font-weight: 900;
   color: rgba(185, 226, 224, 0.72);
 }
 
-.d4-chars.d4-mystic .d4-tile:disabled .d4-tile-foot {
-  color: rgba(185, 226, 224, 0.72);
+.d4-chars.d4-mystic .d4-chars-footer {
+  padding: 4px 0 2px;
 }
 
-.d4-chars.d4-mystic .d4-chars-footer {
-  padding: 10px 0 2px;
+/* META3-R8 the equipped badge: a flat recessed green pill, not a button. */
+/* Opaque (nothing bleeds through), inset depth, a duller green than the bright EQUIP button. */
+.d4-cta.is-equipped-badge, .d4-chars.d4-mystic .d4-cta.is-equipped-badge {
+  background: linear-gradient(180deg, #0F4A33 0%, #176343 100%); border: 2px solid #0B3324; cursor: default; color: #C9F7A5;
+  box-shadow: inset 0 4px 7px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.14), 0 1px 0 rgba(120, 236, 228, 0.25);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
 }
 
 .d4-chars.d4-mystic .d4-chars-footer .d4-cta.is-green::after {
@@ -1073,6 +1079,8 @@ body.d4-mystic-band {
    7. LOADOUT SCREEN (loadout.png + 4 skill icons)
    ========================================= */
 .d4-loadout.d4-mystic {
+  --slot-orb: 74px; /* META3-R23 slot row at ~80% of the old 92 px */
+  --slot-h: 74px;
   padding: max(14px, var(--safe-top, 0px)) 18px max(20px, var(--safe-bottom, 0px)); /* SAFE-R1 */
   gap: 14px;
   justify-content: space-between;
@@ -1089,14 +1097,9 @@ body.d4-mystic-band {
   width: min(230px, 100%);
 }
 
-.d4-loadout.d4-mystic .d4-loadout-hero-wrap {
-  width: 52px;
-  justify-self: end;
-}
-
 .d4-loadout.d4-mystic .d4-loadout-slots {
-  gap: 28px;
-  padding: 6px 0 4px;
+  gap: 24px;
+  padding: 6px 0 2px;
 }
 
 .d4-loadout.d4-mystic .d4-loadout-slot {
@@ -1105,8 +1108,8 @@ body.d4-mystic-band {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 92px;
-  height: 92px;
+  width: var(--slot-orb);
+  height: var(--slot-h);
   padding: 0;
   border-radius: 999px;
   border: 3px solid var(--ui-outline-dark);
@@ -1133,12 +1136,12 @@ body.d4-mystic-band {
   left: 50%;
   transform: translateX(-50%);
   z-index: 2;
-  padding: 2px 10px;
+  padding: 1px 9px;
   border-radius: 999px;
   background: var(--ui-surface);
   border: 2px solid var(--ui-outline-dark);
   color: var(--ui-text-dark);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -1153,7 +1156,7 @@ body.d4-mystic-band {
   height: 100%;
   border-radius: 999px;
   overflow: hidden;
-  padding: 10px;
+  padding: 8px;
 }
 
 .d4-loadout-slot.is-slowmo .d4-slot-orb {
@@ -1177,45 +1180,39 @@ body.d4-mystic-band {
 }
 
 .d4-slot-plus {
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 900;
   color: rgba(200, 240, 236, 0.7);
 }
 
-/* 2x2 Skill Card Grid */
+/* META3-R23 horizontal skill cards: one row per skill (medallion + name + cost | spare middle | EQUIP or IN USE), description opens below. */
 .d4-loadout.d4-mystic .d4-loadout-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   overflow: visible;
   align-content: center;
 }
 
-.d4-loadout.d4-mystic .d4-skill {
+.d4-loadout.d4-mystic .d4-skill-row {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 132px;
-  padding: 10px 10px 18px;
-  border-radius: 20px;
+  column-gap: 8px;
+  min-height: 64px;
+  padding: 0 12px 0 0;
+  border-radius: 18px;
   border: 2.5px solid var(--ui-outline-dark);
   background: var(--ui-surface);
   color: var(--ui-text-dark);
-  text-align: center;
   box-shadow:
     inset 0 -5px 0 var(--ui-surface-shadow),
     0 5px 0 rgba(5, 34, 38, 0.52);
-  transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.d4-loadout.d4-mystic .d4-skill:active {
-  transform: translateY(3px) scale(0.97);
-}
-
-.d4-loadout.d4-mystic .d4-skill.is-selected {
+.d4-loadout.d4-mystic .d4-skill-row.is-selected {
   border-color: var(--mystic-cyan-bright);
   background: #F4FEFF;
   box-shadow:
@@ -1224,22 +1221,93 @@ body.d4-mystic-band {
     0 0 16px rgba(24, 232, 255, 0.6);
 }
 
-.d4-loadout.d4-mystic .d4-skill.is-locked {
+.d4-loadout.d4-mystic .d4-skill-row.is-locked {
   border-color: rgba(10, 62, 68, 0.7);
   background: rgba(164, 186, 186, 0.82);
   color: var(--ui-text-dark);
   box-shadow: inset 0 -5px 0 rgba(112, 134, 136, 0.65), 0 4px 0 rgba(5, 34, 38, 0.42);
 }
 
+.d4-loadout.d4-mystic .d4-skill-row-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 7px 0 7px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.d4-skill-row-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.d4-skill-row-gap { flex: 1 1 0; min-width: 0; } /* META3-R23 reserved for skill-level bars (GDD Parking lot): empty for now */
+
+.d4-loadout.d4-mystic .d4-skill-equip {
+  position: relative;
+  min-width: 78px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ui-outline-dark);
+  background: linear-gradient(180deg, #7BE35A 0%, #2FB43A 100%);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 0 rgba(0, 60, 20, 0.45);
+  box-shadow: inset 0 -3px 0 rgba(0, 90, 30, 0.35), 0 3px 0 rgba(5, 34, 38, 0.45);
+  cursor: pointer;
+}
+.d4-loadout.d4-mystic .d4-skill-equip::after { content: ''; position: absolute; inset: 50% -4px auto -4px; height: 44px; transform: translateY(-50%); } /* touch target stays 44 px */
+.d4-loadout.d4-mystic .d4-skill-equip:active { transform: translateY(2px); }
+
+.d4-loadout.d4-mystic .d4-skill-inuse {
+  padding: 0 6px;
+  color: #2D7C80;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.d4-loadout.d4-mystic .d4-skill-desc {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-rows: 1fr;
+  padding: 0 14px 12px;
+  font: 800 13px var(--font-ui);
+  color: var(--ui-text-dark);
+  text-align: left;
+  text-wrap: pretty;
+}
+.d4-loadout.d4-mystic .d4-skill-desc[hidden] { display: none; }
+.d4-loadout.d4-mystic .d4-skill-desc-text { margin: 0; min-height: 0; overflow: hidden; }
+.d4-loadout.d4-mystic .d4-skill-row.is-open .d4-skill-desc { animation: d4-skill-desc-open 160ms ease-out; }
+@keyframes d4-skill-desc-open { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+.reduced-motion .d4-loadout.d4-mystic .d4-skill-row.is-open .d4-skill-desc { animation: none; }
+@media (prefers-reduced-motion: reduce) { .d4-loadout.d4-mystic .d4-skill-row.is-open .d4-skill-desc { animation: none; } }
+
 .d4-skill-medallion {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 66px;
-  height: 66px;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
   border-radius: 999px;
-  padding: 6px;
+  padding: 5px;
   border: 2.5px solid var(--ui-outline-dark);
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25), 0 3px 6px rgba(5, 34, 38, 0.22);
 }
@@ -1249,7 +1317,7 @@ body.d4-mystic-band {
 .d4-skill-medallion.is-shield { background: radial-gradient(circle at 35% 30%, #164C8F 0%, #09264E 100%); }
 .d4-skill-medallion.is-rain { background: radial-gradient(circle at 35% 30%, #7A4300 0%, #3E1F00 100%); }
 
-.d4-skill.is-locked .d4-skill-medallion {
+.d4-skill-row.is-locked .d4-skill-medallion {
   filter: saturate(0.45) brightness(0.85);
 }
 
@@ -1279,20 +1347,17 @@ body.d4-mystic-band {
   font-weight: 900;
   color: var(--ui-text-dark);
   line-height: 1.1;
+  text-align: left;
 }
 
 .d4-skill-pill {
-  position: absolute;
-  bottom: -11px;
-  left: 50%;
-  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  min-width: 58px;
-  height: 24px;
-  padding: 0 10px;
+  min-width: 52px;
+  height: 22px;
+  padding: 0 9px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 900;
@@ -1434,3 +1499,122 @@ body.d4-mystic-band {
 /* I18N-R9 Preserve display sizes; long CTA copy is shortened in the catalogue. */
 .d4-mystic .d4-cta > span { white-space: nowrap; }
 .d4-settings-percent { flex-shrink: 0; }
+
+/* META3-R13/R14 grouped Settings tab: dark teal frame (same finish as the dock) around a light mist card. */
+.d4-settings.d4-mystic .d4-settings-noscroll {
+  --set-row-h: 46px; --set-gap: 10px; --set-frame-pad: 4px; --set-frame-r: 18px; --set-body-r: 14px; --set-body-pad: 12px; --set-icon: 30px; --set-head-icon: 18px; --set-slider-h: 32px; --set-hit-pad: 8px; --set-vol-label-w: 108px; --set-pct-w: 36px; --set-track-h: 10px; --set-thumb: 22px; --set-fill: #58CC02; --set-track: rgba(10, 62, 68, .2);
+  --set-frame-top: #14606A; --set-frame-mid: #0C4A52; --set-frame-bot: #083238; --set-frame-line: rgba(120, 236, 228, .28); --set-frame-drop: #052227;
+  --set-mist: #EAF6F4; --set-sep: rgba(10, 62, 68, .1); --set-ink-soft: rgba(10, 62, 68, .55);
+  overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: var(--set-gap); min-height: 0; max-height: 100%;
+  margin-top: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.d4-settings-noscroll::-webkit-scrollbar { display: none; }
+.d4-settings-group {
+  flex-shrink: 0; padding: var(--set-frame-pad); border-radius: var(--set-frame-r); box-sizing: border-box;
+  background: linear-gradient(180deg, var(--set-frame-top) 0%, var(--set-frame-mid) 55%, var(--set-frame-bot) 100%);
+  border: 1.5px solid var(--set-frame-line);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .22), inset 0 -3px 0 rgba(0, 0, 0, .25), 0 2px 0 var(--set-frame-drop); /* META3-R20 hard lip only, no blurred halo */
+}
+.d4-settings-group-head { display: flex; align-items: center; gap: 6px; padding: 6px 10px; color: var(--ui-text-light); font: 900 13px var(--font-ui); letter-spacing: .06em; }
+/* META3-R13 the header is a raised tab: lighter teal, top bevel, a lip below. */
+.d4-settings-noscroll .d4-settings-group-head {
+  border-radius: 12px 12px 5px 5px; box-sizing: border-box;
+  background: linear-gradient(180deg, #2A8A92 0%, #1B6A72 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .34), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 2px 0 rgba(3, 26, 30, .55);
+}
+.d4-settings-group-icon { width: var(--set-head-icon); height: var(--set-head-icon); display: inline-grid; place-items: center; flex-shrink: 0; }
+.d4-settings-group-icon .d4-mystic-svg { width: var(--set-head-icon); height: var(--set-head-icon); filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .35)); }
+.d4-settings-group-title { min-width: 0; overflow-wrap: anywhere; text-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
+.d4-settings-group-body { background: var(--set-mist); border-radius: var(--set-body-r); padding: 0 var(--set-body-pad); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(10, 62, 68, .08); }
+.d4-settings.d4-mystic .d4-settings-group-body .d4-settings-row { min-height: var(--set-row-h); padding: 2px 0; gap: 10px; box-sizing: border-box; }
+.d4-settings.d4-mystic .d4-settings-group-body .d4-settings-row + .d4-settings-row { border-top: 1px solid var(--set-sep); }
+.d4-settings-group-body .d4-settings-icon .d4-mystic-svg { width: var(--set-icon); height: var(--set-icon); }
+.d4-settings-version { padding: 8px 0 2px; text-align: center; font: 800 12px var(--font-ui); color: var(--set-ink-soft); }
+.d4-settings-contact { display: flex; align-items: center; justify-content: center; margin: 6px 0 8px; min-height: 40px; text-decoration: none; }
+/* META3-R14 compact tab: one-line volume rows, one-line About, smaller title so the groups fit 360x640 without scrolling. */
+.d4-settings.d4-mystic { gap: var(--set-screen-gap, 6px); }
+/* META3-R13 both slider rows share one grid: [icon] label | track | percent, so the two tracks start at the same X. */
+.d4-settings-noscroll .d4-settings-volume .d4-settings-copy { display: grid; grid-template-columns: var(--set-vol-label-w) minmax(0, 1fr) var(--set-pct-w); align-items: center; column-gap: 10px; }
+.d4-settings-noscroll .d4-settings-volume .d4-settings-percent { text-align: right; }
+/* the Language row uses the same label column, so its picker starts at the sliders' X. */
+.d4-settings-noscroll .d4-settings-language { flex-wrap: nowrap; }
+.d4-settings-noscroll .d4-settings-language .d4-settings-row-title { flex: 0 0 var(--set-vol-label-w); min-width: 0; }
+.d4-settings-noscroll .d4-settings-language .d4-lang { flex: 1 1 0; min-width: 0; }
+.d4-settings-noscroll .d4-settings-volume-heading { display: contents; }
+.d4-settings-noscroll .d4-settings-volume .d4-settings-percent { order: 3; }
+.d4-settings-noscroll [data-qa="settings-group-about"] .d4-settings-group-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
+.d4-settings-noscroll [data-qa="settings-group-about"] .d4-settings-legal { grid-column: 1 / -1; }
+.d4-settings-noscroll [data-qa="settings-group-about"] .d4-settings-version,
+.d4-settings-noscroll [data-qa="settings-group-about"] .d4-settings-contact { min-height: var(--set-row-h); display: flex; align-items: center; box-sizing: border-box; }
+.d4-settings-noscroll [data-qa="settings-group-about"] .d4-settings-contact { min-height: 32px; margin-block: calc((var(--set-row-h) - 32px) / 2); }
+.d4-settings-noscroll .d4-settings-version { padding: 0; }
+.d4-settings-noscroll .d4-settings-contact { margin: 0; min-height: 32px; padding: 0 14px; }
+.d4-settings-noscroll .d4-settings-group-head { padding: 3px 10px; }
+.d4-settings.d4-mystic .d4-mystic-title-wrap svg { max-height: var(--set-title-h, 44px); width: auto; }
+.d4-settings-noscroll .d4-toggle-btn { position: relative; min-height: var(--set-ctl-h, 36px); }
+.d4-settings-noscroll .d4-settings-icon { width: var(--set-icon); height: var(--set-icon); }
+/* META3-R14 touch targets: visuals stay 32-36 px, the hit area grows to --hit-min without changing row height. */
+.d4-settings-noscroll .d4-toggle-btn::after,
+.d4-settings-noscroll .d4-settings-contact::after { content: ''; position: absolute; inset: 50% 0 auto 0; height: var(--hit-min); transform: translateY(-50%); }
+.d4-settings-noscroll .d4-settings-contact { position: relative; }
+/* The hit-area overhang must not count as scrollable overflow: pad the scroller by the overhang and pull it back with a negative margin. */
+.d4-settings.d4-mystic .d4-settings-noscroll { padding-block: var(--set-hit-pad); margin-block: calc(var(--set-hit-pad) * -1); }
+.d4-settings-noscroll .d4-settings-slider { box-sizing: border-box; height: var(--hit-min); min-height: var(--hit-min); }
+.d4-settings-noscroll .d4-settings-slider { margin-block: calc((var(--set-slider-h) - var(--hit-min)) / 2); }
+/* META3-R21 legal links: two half-width links, 36 px visual / 44 px hit, a separator below. */
+.d4-settings-legal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--set-sep); }
+.d4-settings-legal-link { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 36px; padding: 0 8px; box-sizing: border-box; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--set-frame-mid, #0C4A52), 0 2px 0 rgba(10, 62, 68, .18); color: var(--ui-text-dark); font: 800 12px/1.1 var(--font-ui); text-align: center; text-decoration: none; }
+.d4-settings-legal-link > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.d4-settings-legal-arrow { flex-shrink: 0; font-size: 16px; line-height: 1; }
+.d4-settings-legal-link::after { content: ''; position: absolute; inset: 50% 0 auto 0; height: var(--hit-min); transform: translateY(-50%); }
+/* META3-R22 custom language dropdown: the list is position: fixed (set in TS from the button rect) so the scrolling card never clips it. */
+.d4-lang { position: relative; flex: 1 1 0; min-width: 0; }
+.d4-lang-btn {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; box-sizing: border-box;
+  min-height: var(--set-ctl-h, 36px); padding: 0 10px; border-radius: 12px; cursor: pointer;
+  background: linear-gradient(180deg, #fff 0%, var(--set-mist, #EAF6F4) 100%); border: 1.5px solid var(--set-frame-mid, #0C4A52);
+  color: var(--ui-text-dark); font: 800 14px var(--font-ui); text-align: left;
+}
+.d4-lang-btn::after { content: ''; position: absolute; inset: 50% 0 auto 0; height: var(--hit-min); transform: translateY(-50%); }
+.d4-lang-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d4-lang-chev { display: inline-grid; place-items: center; flex-shrink: 0; }
+.d4-lang-btn[aria-expanded="true"] .d4-lang-chev { transform: rotate(180deg); }
+.d4-lang-list {
+  position: fixed; z-index: 60; margin: 6px 0 0; padding: 0; list-style: none; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+  max-height: min(50vh, 300px); background: #fff; border: 2px solid var(--set-frame-mid, #0C4A52); border-radius: 14px;
+  box-shadow: 0 2px 0 var(--set-frame-drop, #052227); color: var(--ui-text-dark);
+}
+.d4-lang-list[hidden] { display: none; }
+.d4-lang-list.is-up { margin: 0 0 6px; }
+.d4-lang-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--hit-min); padding: 0 12px; box-sizing: border-box; font: 800 14px var(--font-ui); cursor: pointer; }
+.d4-lang-option + .d4-lang-option { border-top: 1px solid var(--set-sep, rgba(10, 62, 68, .1)); }
+.d4-lang-option[aria-selected="true"] { background: rgba(88, 204, 2, .14); }
+.d4-lang-option.is-active { box-shadow: inset 0 0 0 2px var(--set-frame-mid, #0C4A52); }
+.d4-lang-check { visibility: hidden; display: inline-grid; place-items: center; color: #2F6E00; }
+.d4-lang-option[aria-selected="true"] .d4-lang-check { visibility: visible; }
+/* the Pause sheet shares the picker; it has no --set-* tokens, so the fallbacks above apply. */
+/* Compact sizing for short screens (360x640); >= 760 px tall keeps the roomy sizing above. */
+@media (max-height: 759px) {
+  .d4-settings.d4-mystic { --set-title-h: 30px; --set-ctl-h: 34px; padding-bottom: calc(var(--nav-dock-h) + var(--sp-1)); }
+  .d4-settings.d4-mystic .d4-settings-top { min-height: 30px; }
+  .d4-settings.d4-mystic .d4-settings-noscroll { --set-row-h: 38px; --set-gap: 4px; --set-frame-pad: 2px; --set-icon: 28px; }
+  .d4-settings-noscroll .d4-settings-group-head { padding: 2px 10px; font-size: 12px; line-height: 1.2; }
+  .d4-settings.d4-mystic .d4-settings-group-body .d4-settings-row { padding: 0; }
+  #ui-root.d4-nav-screen .d4-screen.d4-settings { padding-bottom: calc(var(--nav-dock-h) + var(--sp-2)); }
+}
+/* Row titles keep one size on every height, so a label that fits at 360x640 never wraps at 390x844. */
+.d4-settings.d4-mystic .d4-settings-noscroll .d4-settings-row-title { font-size: 16px; line-height: 1.05; }
+/* META3-R13 styled sliders (tab only; the Pause overlay keeps the native look): green fill, white outlined thumb. */
+.d4-settings-noscroll .d4-settings-slider { -webkit-appearance: none; appearance: none; background: transparent; accent-color: var(--set-fill); }
+.d4-settings-noscroll .d4-settings-slider::-webkit-slider-runnable-track { height: var(--set-track-h); border-radius: 999px; background: linear-gradient(90deg, var(--set-fill) var(--fill, 0%), var(--set-track) var(--fill, 0%)); box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, .25), 0 1px 0 #fff; }
+.d4-settings-noscroll .d4-settings-slider::-webkit-slider-thumb { -webkit-appearance: none; width: var(--set-thumb); height: var(--set-thumb); margin-top: calc((var(--set-track-h) - var(--set-thumb)) / 2); border-radius: 50%; background: #fff; border: 3px solid #0A3E44; box-sizing: border-box; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.d4-settings-noscroll .d4-settings-slider::-moz-range-track { height: var(--set-track-h); border-radius: 999px; background: var(--set-track); box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, .25); }
+.d4-settings-noscroll .d4-settings-slider::-moz-range-progress { height: var(--set-track-h); border-radius: 999px; background: var(--set-fill); }
+.d4-settings-noscroll .d4-settings-slider::-moz-range-thumb { width: var(--set-thumb); height: var(--set-thumb); border-radius: 50%; background: #fff; border: 3px solid #0A3E44; box-sizing: border-box; }
+.d4-contact-ico { display: inline-grid; place-items: center; margin-right: 6px; }
+.d4-settings-noscroll .d4-settings-contact { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(0, 0, 0, .18), 0 3px 0 var(--cta-primary-shadow, #2F6E00); }
+/* Tall screens: roomy rows, trimmed just enough to fit without scrolling (844 px). */
+@media (min-height: 760px) {
+  .d4-settings.d4-mystic { --set-title-h: 40px; }
+  .d4-settings.d4-mystic .d4-settings-noscroll { --set-row-h: 44px; --set-gap: 8px; }
+}

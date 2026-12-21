@@ -207,25 +207,6 @@
   pointer-events: none;
 }
 
-.d4-tile-foot {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--d4-ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.d4-chars-footer {
-  padding: var(--sp-3) var(--sp-4) var(--sp-4);
-  flex: 0 0 auto;
-}
-
-.d4-chars-footer .d4-cta {
-  min-height: 52px;
-}
-
 .d4-cta.is-green {
   background: var(--d4-green-face);
   color: var(--d4-card);
@@ -504,19 +485,6 @@
   line-height: 1.4;
   color: var(--d4-ink-muted);
 }
-.d4-settings-language > label { flex: 0 1 auto; } /* I18N-R9 the select gets the room: "Bahasa Indonesia" must fit (layout sweep 2026-12-20). */
-.d4-settings-select {
-  min-width: 0;
-  max-width: 100%;
-  flex: 1 1 180px;
-  min-height: var(--hit-min);
-  padding: 6px 8px;
-  border: 2px solid var(--d4-border);
-  border-radius: 10px;
-  background: var(--d4-surface);
-  color: var(--d4-ink);
-  font: inherit;
-}
 
 .d4-settings-sheet {
   max-width: 340px;
@@ -581,42 +549,6 @@
   overflow-y: auto;
 }
 
-.d4-skill {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  width: 100%;
-  min-height: 68px;
-  padding: var(--sp-3);
-  border-radius: var(--radius-md);
-  border: 2px solid var(--d4-border);
-  background: var(--d4-card);
-  box-shadow: 0 3px 0 var(--d4-border);
-  color: var(--d4-ink);
-  font-family: var(--font-ui);
-  text-align: left;
-  cursor: pointer;
-}
-
-.d4-skill.is-selected {
-  border-color: var(--d4-sky-face);
-  background: var(--d4-sky-tint);
-  box-shadow: 0 3px 0 var(--d4-sky-lip);
-}
-
-.d4-skill.is-locked {
-  background: var(--d4-surface);
-  color: var(--d4-ink-muted);
-  box-shadow: none;
-}
-
-.d4-skill-copy {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 .d4-skill-name {
   font-size: 15px;
   font-weight: 900;
@@ -629,14 +561,43 @@
   text-wrap: balance;
 }
 
-.d4-skill-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--sp-1);
-}
-
 /* I18N-R8 Preserve inherited Lilita weight outside fallback locales. */
 :is(:lang(vi), :lang(ja), :lang(ko), :lang(zh-Hans)) .d4-results-title {
   font-weight: var(--font-display-weight);
 }
+
+/* META3-R7..R12 Skins tab: stage, action under the preview, a scrolling 4-column tray. */
+.d4-chars { --chars-hero-max: 220px; --chars-hero-w: min(var(--chars-hero-max), calc(100cqh - 28px)); }
+.d4-chars .d4-chars-stage { container-type: size; } /* META3-R12 the hero is sized from the stage height: extra height grows the hero, never a gap */
+.d4-chars .d4-chars-stage { flex: 100 1 auto; }
+/* pedestal: one bevelled stone disc directly under the hero's base (stays visible for a locked silhouette), tinted by the skin halo; it replaces the hero's own contact shadow. */
+.d4-chars .d4-chars-hero-wrap::after {
+  --ped-h: 26px;
+  content: ''; position: absolute; left: 50%; bottom: calc(var(--ped-feet-gap, 8%) - var(--ped-h)); /* META3-R27 top edge on the rig feet line; --ped-feet-gap is set from balance.ui.snakeRig.metaFeetFrac in charactersScreen.ts */ width: 84%; height: var(--ped-h); transform: translateX(-50%);
+  border-radius: 50%; box-sizing: border-box; border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: radial-gradient(ellipse at 50% 30%, rgba(236, 255, 248, 0.75) 0%, var(--halo, var(--d4-sky-tint)) 58%, rgba(8, 60, 66, 0.55) 100%);
+  box-shadow: 0 5px 0 rgba(8, 50, 56, 0.85), 0 11px 12px rgba(5, 34, 38, 0.5), inset 0 -3px 5px rgba(8, 50, 56, 0.35);
+  pointer-events: none; z-index: -1; visibility: visible;
+}
+.d4-chars .d4-hero-shadow { display: none; }
+.d4-chars-silhouette {
+  position: absolute; left: 50%; top: 50%; width: var(--chars-hero-w); max-height: 100%; object-fit: contain; transform: translate(-50%, -50%);
+  filter: brightness(0) opacity(0.9) drop-shadow(0 0 2px rgba(150, 240, 230, 0.75)) drop-shadow(0 0 12px rgba(120, 236, 228, 0.45)); /* META3-R31 soft teal rim glow */ z-index: 1; pointer-events: none; user-select: none;
+}
+.d4-chars-silhouette[hidden] { display: none; }
+.d4-chars-stage.is-locked .d4-chars-hero-wrap { visibility: hidden; }
+.d4-chars-trait { font-size: 13px; font-weight: 800; color: var(--ui-text-light); opacity: 0.8; line-height: 1.2; }
+.d4-chars-footer { flex: 0 0 calc(var(--nav-cta-h, 44px) + var(--nav-cta-lip, 6px)); box-sizing: content-box; }
+/* META3-R9 the tray frame never scrolls: the counter header is fixed, only .d4-chars-scroll (the grid) moves. */
+.d4-chars-tray {
+  --tray-pad-top: 10px; --tray-pad-bottom: 14px; --tray-pad-x: 6px; --tray-fade: 16px;
+  flex: 1 1 0; min-height: 150px; display: flex; flex-direction: column; overflow: hidden;
+  box-sizing: border-box; margin-top: 4px; padding: 8px 10px 0; background: rgba(6, 38, 43, 0.72);
+  border: 1.5px solid rgba(120, 236, 228, 0.22); border-radius: 18px;
+}
+.d4-chars-scroll {
+  flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  box-sizing: border-box; padding: var(--tray-pad-top) var(--tray-pad-x) var(--tray-pad-bottom); margin-inline: calc(var(--tray-pad-x) * -1);
+  -webkit-mask-image: linear-gradient(transparent, black var(--tray-pad-top), black calc(100% - var(--tray-fade)), transparent); mask-image: linear-gradient(transparent, black var(--tray-pad-top), black calc(100% - var(--tray-fade)), transparent);
+}
+.d4-chars-count { font-size: 12px; font-weight: 900; color: rgba(185, 226, 224, 0.85); font-variant-numeric: tabular-nums; }

@@ -39,7 +39,7 @@ function rawLiterals(expression: string): string[] {
   const literals: string[] = [];
   for (let i = 0; i < expression.length; i++) {
     // Catalogue arguments, layout lookups, icon identifiers and Phaser object names are not display text.
-    const lookup = /^(?:(?:[\w$]+\.)?t|at|icon|mysticButtonIcon|mysticSettingIcon|\.setName)\s*\(/.exec(expression.slice(i));
+    const lookup = /^(?:(?:[\w$]+\.)?t|at|icon|mysticButtonIcon|mysticSettingIcon|mysticRowIcon|mysticGroupIcon|\.setName)\s*\(/.exec(expression.slice(i));
     if (lookup && (i === 0 || !/[\w$]/.test(expression[i - 1]!))) {
       i = expressionEnd(expression, i + lookup[0].length, /\)/);
       continue;
