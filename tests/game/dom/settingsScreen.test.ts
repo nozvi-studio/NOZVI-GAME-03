@@ -197,7 +197,17 @@ describe('META3 grouped Settings tab', () => {
     const { root, cleanup } = mountSettings();
     expect(root.querySelector('.d4-settings-card')?.classList.contains('d4-card')).toBe(false);
     expect(root.querySelectorAll('#ms-hint-bulb').length).toBe(1); // only the Show Hints row owns the bulb
-    expect(root.querySelector('[data-qa="settings-group-about"] .d4-settings-group-icon')?.innerHTML).toContain('ms-info-disc');
+    cleanup(); root.remove();
+  });
+
+  it('META3-R13 each group header carries its own single-colour white glyph; every row has a leading icon; Contact Us has an envelope', () => {
+    const { root, cleanup } = mountSettings();
+    const heads = ['audio', 'general', 'gameplay', 'about'].map(g => root.querySelector(`[data-qa="settings-group-${g}"] .d4-settings-group-icon`)!.innerHTML);
+    expect(new Set(heads).size).toBe(4);
+    for (const h of heads) { expect(h).toContain('d4-group-glyph'); expect(h).toContain('stroke="#fff"'); expect(h).not.toContain('Gradient'); }
+    expect(root.querySelectorAll('[data-qa^="settings-group-"] .d4-settings-volume > .d4-settings-icon').length).toBe(2);
+    expect(root.querySelector('.d4-settings-language > .d4-settings-icon')).not.toBeNull();
+    expect(root.querySelector('[data-qa="settings-contact"] .d4-contact-glyph')).not.toBeNull();
     cleanup(); root.remove();
   });
 

@@ -183,3 +183,28 @@ export function mysticMangoIcon(): string {
     '</svg>',
   ].join('');
 }
+
+// META3-R13 Settings group header icons: crisp single-colour WHITE glyphs (24 px grid) for the dark teal header tab.
+export type MysticGroupIconId = 'audio' | 'general' | 'gameplay' | 'about';
+const GROUP_GLYPH: Record<MysticGroupIconId, string> = {
+  audio: '<path d="M9 17.5V6.2l9-2v11.3"/><circle cx="6.8" cy="17.5" r="2.7"/><circle cx="15.8" cy="15.5" r="2.7"/>',
+  general: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3.2 3.4-3.2 13.6 0 17M12 3.5c3.2 3.4 3.2 13.6 0 17"/>',
+  gameplay: '<path d="M7.2 7.5h9.6a4.2 4.2 0 0 1 4 3.1l1 4.2a2.8 2.8 0 0 1-4.8 2.4l-1.6-2.2H8.6l-1.6 2.2a2.8 2.8 0 0 1-4.8-2.4l1-4.2a4.2 4.2 0 0 1 4-3.1Z"/><path d="M8 10.2v3M6.5 11.7h3"/><circle cx="15.6" cy="10.9" r=".6"/><circle cx="17.6" cy="12.6" r=".6"/>',
+  about: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.4"/><circle cx="12" cy="7.9" r=".7"/>',
+};
+export function mysticGroupIcon(id: MysticGroupIconId): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" class="d4-mystic-svg d4-group-glyph" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GROUP_GLYPH[id]}</svg>`;
+}
+
+// META3-R13 white envelope for the Contact Us button.
+export function mysticMailIcon(): string {
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" class="d4-mystic-svg d4-contact-glyph" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m4.5 8 7.5 5.5L19.5 8"/></svg>';
+}
+
+// META3-R13 leading row icons for Music and Language, in the same coloured chunky style as the other row icons.
+export function mysticRowIcon(id: 'music' | 'language'): string {
+  const body = id === 'music'
+    ? '<path d="M15 9.5v14.5" stroke="#0A3E44" stroke-width="2.4" stroke-linecap="round"/><path d="M15 9.5l11-2.5v5.5l-11 2.5Z" fill="#FFB02E" stroke="#0A3E44" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="11.5" cy="25" rx="5" ry="4" fill="#5CE1E6" stroke="#0A3E44" stroke-width="2.4"/><path d="M26 7v14" stroke="#0A3E44" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="22.5" cy="22.5" rx="4.3" ry="3.5" fill="#5CE1E6" stroke="#0A3E44" stroke-width="2.4"/>'
+    : '<circle cx="20" cy="20" r="14" fill="#5CE1E6" stroke="#0A3E44" stroke-width="2.4"/><path d="M6.5 20h27M20 6.5c-5 5.5-5 21.5 0 27M20 6.5c5 5.5 5 21.5 0 27" fill="none" stroke="#0A3E44" stroke-width="2.2" stroke-linecap="round"/>';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">${body}</svg>`;
+}

@@ -7,7 +7,7 @@ import { applySettings, settingsExit, settingsView, togglePatch, type SettingsEn
 import { osDisplay } from '../../render/palette';
 import { isReducedMotion, staggerEnter } from '../animate';
 import { mountMysticBackdrop } from '../mysticBackdrop';
-import { mysticButtonIcon, mysticPageTitleSvg, mysticSettingIcon } from '../mysticIcons';
+import { mysticButtonIcon, mysticGroupIcon, mysticMailIcon, mysticPageTitleSvg, mysticRowIcon, mysticSettingIcon } from '../mysticIcons';
 import { scrim, sheet, toggle } from '../overlays/overlayParts';
 import type { ScreenRender } from '../uiBridge';
 import { getAudioEngine } from '../../audio/engine';
@@ -19,8 +19,6 @@ const setVolumes = (music: number, sfx: number): void => getAudioEngine().setVol
 import { el, roundIconBtn } from './screenParts';
 
 // D4-P4-R2 Settings DOM screen over settingsView/togglePatch (full and overlay).
-// META3-R13 header icons per group.
-const GROUP_ICON: Record<SettingsGroupId, Parameters<typeof mysticSettingIcon>[0]> = { audio: 'sound', general: 'reducedMotion', gameplay: 'haptics', about: 'info' };
 export const settingsScreen: ScreenRender = (root, ctx) => {
   const { bridge, params, clock } = ctx;
   const { session, synth, t, balance } = bridge;
@@ -54,7 +52,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
     const volume = (r: (typeof v.volumes)[number], card: HTMLElement): void => {
       const row = el('div', 'd4-settings-row d4-settings-volume');
       const icon = el('span', 'd4-settings-icon', { 'aria-hidden': 'true' });
-      icon.innerHTML = mysticSettingIcon('sound');
+      icon.innerHTML = !entry.overlay && r.id === 'musicVolume' ? mysticRowIcon('music') : mysticSettingIcon('sound'); // META3-R13 tab: a leading icon on every row
       const copy = el('div', 'd4-settings-copy');
       const heading = el('div', 'd4-settings-volume-heading');
       const title = el('label', 'd4-settings-row-title', { for: `settings-${r.id}` });
@@ -70,6 +68,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
         slider.value = String(value);
         const text = t('settings.percent', { n: Math.round(value * 100) });
         percent.textContent = text; slider.setAttribute('aria-valuetext', text);
+        slider.style.setProperty('--fill', `${Math.round(value * 100)}%`); // META3-R13 the track's green fill
       };
       const saveVolume = (): void => {
         applySettings(session, { [r.id]: slider.valueAsNumber }, osDisplay(), setVolumes);
@@ -108,6 +107,11 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
       switches.clear(); rebuild();
       root.querySelector<HTMLSelectElement>('#settings-language')?.focus();
     });
+    if (!entry.overlay) { // META3-R13 the tab keeps one leading-icon column on every row
+      const langIcon = el('span', 'd4-settings-icon', { 'aria-hidden': 'true' });
+      langIcon.innerHTML = mysticRowIcon('language');
+      languageRow.append(langIcon);
+    }
     languageRow.append(languageTitle, select);
     // I18N-R6 Explain the deferred choice while preserving the run's active locale.
     if (entry.overlay) {
@@ -163,7 +167,8 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
           ver.textContent = t('settings.version', { v: about.version }); body.append(ver);
         } else if (id === 'contact') {
           const a = el('a', 'd4-btn d4-btn--ghost d4-settings-contact', { href: `mailto:${about.supportEmail}`, 'data-qa': 'settings-contact' });
-          a.textContent = t('settings.contact'); body.append(a);
+          const mail = el('span', 'd4-contact-ico', { 'aria-hidden': 'true' }); mail.innerHTML = mysticMailIcon();
+          const txt = el('span'); txt.textContent = t('settings.contact'); a.append(mail, txt); body.append(a);
         } else toggleRow(rowById.get(id)!, body);
       }
       card.append(groupSection(g.id, body));
@@ -174,7 +179,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
     const sec = el('section', 'd4-settings-group', { 'data-qa': `settings-group-${id}` });
     const head = el('header', 'd4-settings-group-head');
     const ic = el('span', 'd4-settings-group-icon', { 'aria-hidden': 'true' });
-    ic.innerHTML = mysticSettingIcon(GROUP_ICON[id]);
+    ic.innerHTML = mysticGroupIcon(id); // META3-R13 white glyph per group: audio note, general globe, gameplay gamepad, about info
     const ttl = el('span', 'd4-settings-group-title'); ttl.textContent = t(`settings.group.${id}`);
     head.append(ic, ttl); sec.append(head, body); return sec;
   };

@@ -687,7 +687,13 @@ body.d4-mystic-band {
   box-shadow: 0 0 0 3px #FFC21A, 0 0 14px rgba(255, 194, 26, 0.45);
 }
 
-.d4-chars.d4-mystic .d4-tile.is-locked .d4-tile-img { filter: brightness(0) opacity(0.85) drop-shadow(0 0 0 #0A2E33); }
+/* META3-R10 locked tiles: a dark but lighter slate-teal silhouette with a soft rim, plus a small muted lock glyph (top-right). */
+.d4-chars.d4-mystic .d4-tile.is-locked { background: rgba(255, 255, 255, 0.05); }
+.d4-chars.d4-mystic .d4-tile.is-locked .d4-tile-img { filter: brightness(0) invert(0.2) sepia(1) hue-rotate(125deg) saturate(1.3) drop-shadow(0 0 1px rgba(150, 240, 230, 0.55)); }
+.d4-tile-lock { display: none; }
+.d4-chars.d4-mystic .d4-tile.is-locked .d4-tile-lock { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; display: grid; place-items: center; color: rgba(185, 226, 224, 0.62); pointer-events: none; }
+.d4-chars.d4-mystic .d4-tile-lock svg { width: 13px; height: 13px; stroke-width: 2.8; }
+.d4-chars-buy-coin { width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--coin-face); border: 2.5px solid var(--coin-rim); box-sizing: border-box; }
 
 .d4-chars.d4-mystic .d4-tile:disabled,
 .d4-chars.d4-mystic .d4-tile.is-soon {
@@ -709,8 +715,11 @@ body.d4-mystic-band {
 }
 
 /* META3-R8 the equipped badge: a flat recessed green pill, not a button. */
+/* Opaque (nothing bleeds through), inset depth, a duller green than the bright EQUIP button. */
 .d4-cta.is-equipped-badge, .d4-chars.d4-mystic .d4-cta.is-equipped-badge {
-  background: rgba(88, 204, 2, 0.18); border: 2px solid #49A800; box-shadow: none; color: #BFF58A; cursor: default;
+  background: linear-gradient(180deg, #0F4A33 0%, #176343 100%); border: 2px solid #0B3324; cursor: default; color: #C9F7A5;
+  box-shadow: inset 0 4px 7px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.14), 0 1px 0 rgba(120, 236, 228, 0.25);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
 }
 
 .d4-chars.d4-mystic .d4-chars-footer .d4-cta.is-green::after {
@@ -1434,7 +1443,7 @@ body.d4-mystic-band {
 
 /* META3-R13/R14 grouped Settings tab: dark teal frame (same finish as the dock) around a light mist card. */
 .d4-settings.d4-mystic .d4-settings-noscroll {
-  --set-row-h: 46px; --set-gap: 10px; --set-frame-pad: 4px; --set-frame-r: 18px; --set-body-r: 14px; --set-body-pad: 12px; --set-icon: 30px; --set-head-icon: 18px; --set-slider-h: 32px; --set-hit-pad: 8px;
+  --set-row-h: 46px; --set-gap: 10px; --set-frame-pad: 4px; --set-frame-r: 18px; --set-body-r: 14px; --set-body-pad: 12px; --set-icon: 30px; --set-head-icon: 18px; --set-slider-h: 32px; --set-hit-pad: 8px; --set-vol-label-w: 108px; --set-pct-w: 36px; --set-track-h: 10px; --set-thumb: 22px; --set-fill: #58CC02; --set-track: rgba(10, 62, 68, .2);
   --set-frame-top: #14606A; --set-frame-mid: #0C4A52; --set-frame-bot: #083238; --set-frame-line: rgba(120, 236, 228, .28); --set-frame-drop: #052227;
   --set-mist: #EAF6F4; --set-sep: rgba(10, 62, 68, .1); --set-ink-soft: rgba(10, 62, 68, .55);
   overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: var(--set-gap); min-height: 0; max-height: 100%;
@@ -1448,8 +1457,14 @@ body.d4-mystic-band {
   box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .22), inset 0 -3px 0 rgba(0, 0, 0, .25), 0 6px 14px rgba(2, 22, 26, .45), 0 2px 0 var(--set-frame-drop);
 }
 .d4-settings-group-head { display: flex; align-items: center; gap: 6px; padding: 6px 10px; color: var(--ui-text-light); font: 900 13px var(--font-ui); letter-spacing: .06em; }
+/* META3-R13 the header is a raised tab: lighter teal, top bevel, a lip below. */
+.d4-settings-noscroll .d4-settings-group-head {
+  border-radius: 12px 12px 5px 5px; box-sizing: border-box;
+  background: linear-gradient(180deg, #2A8A92 0%, #1B6A72 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .34), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 2px 0 rgba(3, 26, 30, .55);
+}
 .d4-settings-group-icon { width: var(--set-head-icon); height: var(--set-head-icon); display: inline-grid; place-items: center; flex-shrink: 0; }
-.d4-settings-group-icon .d4-mystic-svg { width: var(--set-head-icon); height: var(--set-head-icon); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+.d4-settings-group-icon .d4-mystic-svg { width: var(--set-head-icon); height: var(--set-head-icon); filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .35)); }
 .d4-settings-group-title { min-width: 0; overflow-wrap: anywhere; text-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
 .d4-settings-group-body { background: var(--set-mist); border-radius: var(--set-body-r); padding: 0 var(--set-body-pad); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(10, 62, 68, .08); }
 .d4-settings.d4-mystic .d4-settings-group-body .d4-settings-row { min-height: var(--set-row-h); padding: 2px 0; gap: 10px; box-sizing: border-box; }
@@ -1459,8 +1474,13 @@ body.d4-mystic-band {
 .d4-settings-contact { display: flex; align-items: center; justify-content: center; margin: 6px 0 8px; min-height: 40px; text-decoration: none; }
 /* META3-R14 compact tab: one-line volume rows, one-line About, smaller title so the groups fit 360x640 without scrolling. */
 .d4-settings.d4-mystic { gap: var(--set-screen-gap, 6px); }
-.d4-settings-noscroll .d4-settings-volume .d4-settings-icon { display: none; }
-.d4-settings-noscroll .d4-settings-volume .d4-settings-copy { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
+/* META3-R13 both slider rows share one grid: [icon] label | track | percent, so the two tracks start at the same X. */
+.d4-settings-noscroll .d4-settings-volume .d4-settings-copy { display: grid; grid-template-columns: var(--set-vol-label-w) minmax(0, 1fr) var(--set-pct-w); align-items: center; column-gap: 10px; }
+.d4-settings-noscroll .d4-settings-volume .d4-settings-percent { text-align: right; }
+/* the Language row uses the same label column, so its select starts at the sliders' X. */
+.d4-settings-noscroll .d4-settings-language { flex-wrap: nowrap; }
+.d4-settings-noscroll .d4-settings-language .d4-settings-row-title { flex: 0 0 var(--set-vol-label-w); min-width: 0; }
+.d4-settings-noscroll .d4-settings-language .d4-settings-select { flex: 1 1 0; min-width: 0; width: auto; }
 .d4-settings-noscroll .d4-settings-volume-heading { display: contents; }
 .d4-settings-noscroll .d4-settings-volume .d4-settings-percent { order: 3; }
 .d4-settings-noscroll [data-qa="settings-group-about"] .d4-settings-group-body { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--set-row-h); }
@@ -1494,9 +1514,19 @@ body.d4-mystic-band {
   .d4-settings.d4-mystic .d4-settings-noscroll { --set-row-h: 38px; --set-gap: 4px; --set-frame-pad: 2px; --set-icon: 28px; }
   .d4-settings-noscroll .d4-settings-group-head { padding: 2px 10px; font-size: 12px; line-height: 1.2; }
   .d4-settings.d4-mystic .d4-settings-group-body .d4-settings-row { padding: 0; }
-  .d4-settings.d4-mystic .d4-settings-noscroll .d4-settings-row-title { font-size: 16px; line-height: 1.05; }
   #ui-root.d4-nav-screen .d4-screen.d4-settings { padding-bottom: calc(var(--nav-dock-h) + var(--sp-2)); }
 }
+/* Row titles keep one size on every height, so a label that fits at 360x640 never wraps at 390x844. */
+.d4-settings.d4-mystic .d4-settings-noscroll .d4-settings-row-title { font-size: 16px; line-height: 1.05; }
+/* META3-R13 styled sliders (tab only; the Pause overlay keeps the native look): green fill, white outlined thumb. */
+.d4-settings-noscroll .d4-settings-slider { -webkit-appearance: none; appearance: none; background: transparent; accent-color: var(--set-fill); }
+.d4-settings-noscroll .d4-settings-slider::-webkit-slider-runnable-track { height: var(--set-track-h); border-radius: 999px; background: linear-gradient(90deg, var(--set-fill) var(--fill, 0%), var(--set-track) var(--fill, 0%)); box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, .25), 0 1px 0 #fff; }
+.d4-settings-noscroll .d4-settings-slider::-webkit-slider-thumb { -webkit-appearance: none; width: var(--set-thumb); height: var(--set-thumb); margin-top: calc((var(--set-track-h) - var(--set-thumb)) / 2); border-radius: 50%; background: #fff; border: 3px solid #0A3E44; box-sizing: border-box; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.d4-settings-noscroll .d4-settings-slider::-moz-range-track { height: var(--set-track-h); border-radius: 999px; background: var(--set-track); box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, .25); }
+.d4-settings-noscroll .d4-settings-slider::-moz-range-progress { height: var(--set-track-h); border-radius: 999px; background: var(--set-fill); }
+.d4-settings-noscroll .d4-settings-slider::-moz-range-thumb { width: var(--set-thumb); height: var(--set-thumb); border-radius: 50%; background: #fff; border: 3px solid #0A3E44; box-sizing: border-box; }
+.d4-contact-ico { display: inline-grid; place-items: center; margin-right: 6px; }
+.d4-settings-noscroll .d4-settings-contact { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(0, 0, 0, .18), 0 3px 0 var(--cta-primary-shadow, #2F6E00); }
 /* Tall screens: roomy rows, trimmed just enough to fit without scrolling (844 px). */
 @media (min-height: 760px) {
   .d4-settings.d4-mystic { --set-title-h: 40px; }
