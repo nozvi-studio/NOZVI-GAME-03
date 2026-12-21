@@ -1477,10 +1477,16 @@ body.d4-mystic-band {
 .d4-settings-noscroll .d4-settings-contact { position: relative; }
 /* The hit-area overhang must not count as scrollable overflow: pad the scroller by the overhang and pull it back with a negative margin. */
 .d4-settings.d4-mystic .d4-settings-noscroll { padding-block: var(--set-hit-pad); margin-block: calc(var(--set-hit-pad) * -1); }
-.d4-settings-noscroll .d4-settings-slider,
-.d4-settings-noscroll .d4-settings-select { box-sizing: border-box; height: var(--hit-min); min-height: var(--hit-min); }
+.d4-settings-noscroll .d4-settings-slider { box-sizing: border-box; height: var(--hit-min); min-height: var(--hit-min); }
 .d4-settings-noscroll .d4-settings-slider { margin-block: calc((var(--set-slider-h) - var(--hit-min)) / 2); }
-.d4-settings-noscroll .d4-settings-select { margin-block: calc((var(--set-ctl-h, 36px) - var(--hit-min)) / 2); }
+/* The select keeps its look: a transparent border carries the extra hit area, the visible 2 px border is an inset shadow. */
+.d4-settings-noscroll .d4-settings-select {
+  --set-sel-pad: calc((var(--hit-min) - var(--set-ctl-h, 36px)) / 2);
+  box-sizing: border-box; height: var(--hit-min); min-height: var(--hit-min);
+  border: var(--set-sel-pad) solid transparent; border-radius: calc(10px + var(--set-sel-pad)); background-clip: padding-box;
+  box-shadow: inset 0 0 0 2px var(--d4-border); padding: 0 calc(8px + 2px - var(--set-sel-pad));
+  margin: calc(var(--set-sel-pad) * -1);
+}
 /* Compact sizing for short screens (360x640); >= 760 px tall keeps the roomy sizing above. */
 @media (max-height: 759px) {
   .d4-settings.d4-mystic { --set-title-h: 30px; --set-ctl-h: 34px; padding-bottom: calc(var(--nav-dock-h) + var(--sp-1)); }
