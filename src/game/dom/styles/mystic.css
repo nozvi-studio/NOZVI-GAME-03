@@ -82,23 +82,15 @@ body.d4-mystic-band {
   display: none;
 }
 
-/* ANIM-SNAKE-R10 / ANIM-CAT-R6: hide the DOM portrait image while the aligned Phaser Rigby2D rig is active,
- * keeping the clickable hero box and ground shadow intact. */
-#ui-root.d4-live-bg.d4-live-snake-hero .d4-hero[data-qa="hero-snake"] .d4-hero-img,
-#ui-root.d4-live-bg.d4-live-ginger-hero .d4-hero[data-qa="hero-ginger"] .d4-hero-img,
-#ui-root.d4-live-bg.d4-live-tuxedo-hero .d4-hero[data-qa="hero-tuxedo"] .d4-hero-img,
-#ui-root.d4-live-bg.d4-live-pup-hero .d4-hero[data-qa="hero-pup"] .d4-hero-img,
-#ui-root.d4-live-bg.d4-live-capy-hero .d4-hero[data-qa="hero-capy"] .d4-hero-img {
+/* ANIM-SNAKE-R10 / ANIM-CAT-R6 / SKA-W1-R13: hide the DOM portrait image while the aligned Phaser Rigby2D rig is active,
+ * keeping the clickable hero box and ground shadow intact. uiHost marks every hero with a live rig `is-rig-live` (any skin). */
+#ui-root.d4-live-bg .d4-hero.is-rig-live .d4-hero-img {
   opacity: 0;
 }
 
-/* ANIM-CAT-R7: the Phaser canvas sits below every DOM layer, so the Characters halo would paint a pale wash
- * over the live rig (a webp portrait sits above it instead). Hide the halo while a rig is live. */
-#ui-root.d4-live-bg.d4-live-snake-hero .d4-chars-halo,
-#ui-root.d4-live-bg.d4-live-ginger-hero .d4-chars-halo,
-#ui-root.d4-live-bg.d4-live-tuxedo-hero .d4-chars-halo,
-#ui-root.d4-live-bg.d4-live-pup-hero .d4-chars-halo,
-#ui-root.d4-live-bg.d4-live-capy-hero .d4-chars-halo {
+/* ANIM-CAT-R7 / SKA-W1-R13: the Phaser canvas sits below every DOM layer, so the Characters halo would paint a pale wash
+ * over the live rig (a webp portrait sits above it instead). Hide the halo while any rig is live. */
+#ui-root.d4-live-bg.d4-live-any-hero .d4-chars-halo {
   opacity: 0;
 }
 
