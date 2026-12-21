@@ -349,6 +349,11 @@ body.d4-mystic-band {
   filter: drop-shadow(0 4px 0 rgba(7, 44, 49, 0.35));
 }
 
+/* LOGO-R5 the live Phaser logo rig replaces the static image: hide it (visibility keeps the slot size); the slot stays the tap target. */
+#ui-root.d4-live-bg.d4-live-logo .d4-home-logo {
+  visibility: hidden;
+}
+
 .d4-home.d4-mystic .d4-home-hero-wrap {
   width: min(176px, 49vw);
   margin-top: 0;

@@ -133,6 +133,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     t: deps.t,
     overlays,
     metaHero: deps.port.metaHero,
+    metaLogo: deps.port.metaLogo,
     open(id: ScreenId, params?: Record<string, unknown>): symbol {
       const render = deps.screens[id];
       if (!render) throw new Error(`no screen: ${id}`);

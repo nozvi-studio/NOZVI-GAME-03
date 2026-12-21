@@ -75,6 +75,8 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     // LOGO-R3 fixed 2:1 slot (stable box for the rig) holding the static logo image.
     const logoSlot = el('div', 'd4-home-logo-slot', { 'data-qa': 'home-logo-slot' });
     logoSlot.appendChild(el('img', 'd4-home-logo', { src: HOME_LOGO_URL, alt: t('text.header'), 'data-qa': 'home-logo', decoding: 'async', draggable: 'false' }));
+    // LOGO-R7 a click / tap on the slot nudges the live logo (the scene ignores it outside the loop clip and under Reduce Motion).
+    logoSlot.addEventListener('click', () => bridge.metaLogo?.tap());
     wordmark.appendChild(logoSlot);
 
     // Hero Center (clean mascot portrait only — no bubble, no mango)
@@ -104,6 +106,7 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     const disposeBackdrop = mountMysticBackdrop(screen);
     root.appendChild(screen);
     bridge.metaHero?.setSlot({ skin, readRect: () => hero.el.getBoundingClientRect() });
+    bridge.metaLogo?.setSlot({ readRect: () => logoSlot.getBoundingClientRect() }); // LOGO-R4 / LOGO-R9
 
     // Enter / Space starts a run only when focus is not on a button (prevents double-fire)
     const onKeyDown = (e: KeyboardEvent): void => {
@@ -122,6 +125,7 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
       document.removeEventListener('keydown', onKeyDown);
       fallbackBox?.remove();
       bridge.metaHero?.setSlot(null);
+      bridge.metaLogo?.setSlot(null); // LOGO-R9
       hero.destroy();
       disposeBackdrop();
       screen.remove();

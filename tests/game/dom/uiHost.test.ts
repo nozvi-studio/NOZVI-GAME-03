@@ -185,6 +185,38 @@ describe('D4-P1-R6 uiHost', () => {
     host.dispose();
   });
 
+  it('LOGO-R5 uiHost hides the static logo only while isLogoLive and the live background is on', () => {
+    let logoLive = false;
+    let notify = (): void => {};
+    const root = document.createElement('div');
+    const host = createUiHost(root, {
+      sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
+      setMetaBg: () => true, isSnakeRigReady: () => true, liveHeroSkins: () => [],
+      isLogoLive: () => logoLive, onLogoLiveChange: fn => { notify = fn; return () => { notify = () => {}; }; },
+    }, { reduceMotion: () => false });
+    host.mount({ id: 'home', kind: 'screen', render: () => {} });
+    expect(root.classList.contains('d4-live-logo')).toBe(false); // static image visible while the rig is not live
+    logoLive = true; notify();
+    expect(root.classList.contains('d4-live-logo')).toBe(true);
+    logoLive = false; notify();
+    expect(root.classList.contains('d4-live-logo')).toBe(false);
+    logoLive = true; notify();
+    host.mount({ id: 'home', kind: 'screen', render: () => { logoLive = false; } });
+    expect(root.classList.contains('d4-live-logo')).toBe(false); // a screen that left it not live re-applies on mount
+    host.dispose();
+  });
+
+  it('LOGO-R5 reduced motion or no live background: the static logo stays visible', () => {
+    const root = document.createElement('div');
+    const host = createUiHost(root, {
+      sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
+      setMetaBg: () => true, isSnakeRigReady: () => true, isLogoLive: () => true, onLogoLiveChange: () => () => {},
+    }, { reduceMotion: () => true });
+    host.mount({ id: 'home', kind: 'screen', render: () => {} });
+    expect(root.classList.contains('d4-live-logo')).toBe(false);
+    host.dispose();
+  });
+
   it('D4-P1-R6 src/game/dom never imports phaser', () => {
     const entries = Object.entries(domSources);
     expect(entries.length).toBeGreaterThan(0);

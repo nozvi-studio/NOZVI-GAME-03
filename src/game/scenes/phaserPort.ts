@@ -14,7 +14,7 @@ import { loadoutScreen } from '../dom/screens/loadoutScreen';
 import { marbleScreen } from '../dom/screens/marbleScreen';
 import { resultsScreen } from '../dom/screens/resultsScreen';
 import { settingsScreen } from '../dom/screens/settingsScreen';
-import type { MetaHeroAnim, MetaHeroPort, MetaHeroSlot, PhaserPort, UiBridge } from '../dom/uiBridge';
+import type { MetaHeroAnim, MetaHeroPort, MetaHeroSlot, MetaLogoPort, MetaLogoSlot, PhaserPort, UiBridge } from '../dom/uiBridge';
 import type { UiHost } from '../dom/uiHost';
 import { debugStartLevel, isDebug } from '../flow/debugFlag';
 import { installSummarize } from '../flow/installSummarize';
@@ -44,6 +44,21 @@ export function createPhaserPort(game: Phaser.Game): PhaserPort {
   game.events?.on?.(META_BG_READY_EVENT, () => {
     if (pendingSlot) metaBgOf()?.setHeroSlot(pendingSlot);
   });
+
+  // LOGO-R4 / LOGO-R7 the Home logo slot is independent of the hero slot; replay it when the scene becomes ready.
+  let pendingLogoSlot: MetaLogoSlot | null = null;
+  game.events?.on?.(META_BG_READY_EVENT, () => {
+    if (pendingLogoSlot) metaBgOf()?.setLogoSlot(pendingLogoSlot);
+  });
+  const metaLogo: MetaLogoPort = {
+    setSlot(slot: MetaLogoSlot | null): void {
+      pendingLogoSlot = slot;
+      metaBgOf()?.setLogoSlot(slot);
+    },
+    tap(): void {
+      metaBgOf()?.tapLogo();
+    },
+  };
 
   const metaHero: MetaHeroPort = {
     setSlot(slot: MetaHeroSlot | null): boolean {
@@ -90,6 +105,7 @@ export function createPhaserPort(game: Phaser.Game): PhaserPort {
       game.events.emit(event);
     },
     metaHero,
+    metaLogo,
   };
 }
 
