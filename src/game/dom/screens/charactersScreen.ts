@@ -177,8 +177,34 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     const next = order[order.indexOf(preview) + dir];
     if (next) select(next); // no wrap-around
   };
-  prevBtn.addEventListener('click', () => step(-1));
-  nextBtn.addEventListener('click', () => step(1));
+  // META3-R29 (owner 2026-12-21) arrows page the list: scroll the strip one page (visible width minus one column), selection untouched.
+  const columnWidth = (): number => {
+    const tiles = [...tileBtns.values()];
+    const a = tiles[0]?.getBoundingClientRect();
+    const c = tiles[2]?.getBoundingClientRect(); // the strip fills two rows column by column, so tile 2 starts the next column
+    const pitch = a && c ? c.left - a.left : 0;
+    return pitch > 0 ? pitch : (a?.width ?? 0);
+  };
+  const syncArrows = (): void => {
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    for (const [b, dis] of [[prevBtn, scroller.scrollLeft <= 1], [nextBtn, scroller.scrollLeft >= max - 1]] as const) {
+      b.setAttribute('aria-disabled', String(dis));
+      b.classList.toggle('is-disabled', dis);
+    }
+  };
+  const page = (dir: -1 | 1): void => {
+    const col = columnWidth();
+    const max = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    if (col > 0 && typeof scroller.scrollTo === 'function') {
+      const cols = Math.max(1, Math.floor((scroller.clientWidth - col) / col));
+      const left = Math.min(max, Math.max(0, scroller.scrollLeft + dir * cols * col));
+      scroller.scrollTo({ left, behavior: isReducedMotion(screen) ? 'auto' : 'smooth' });
+    }
+    syncArrows();
+  };
+  prevBtn.addEventListener('click', () => page(-1));
+  nextBtn.addEventListener('click', () => page(1));
+  scroller.addEventListener('scroll', syncArrows, { passive: true });
   // META3-R28 horizontal swipe on the stage; a tap (small move) is left to the hero poke.
   const swipeMin = bridge.balance?.ui.chars.swipeMinPx;
   let swipeFrom: { x: number; y: number } | null = null;
@@ -257,12 +283,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     countEl.textContent = t('characters.count', { owned: v.ownedCount, total: v.total });
     traitEl.textContent = !v.locked && v.rarity === 'rare' ? v.perk : '';
     traitEl.classList.toggle('is-empty', !traitEl.textContent); // META3-R30 the slot keeps its height
-    const at = order.indexOf(preview);
-    for (const [b, off] of [[prevBtn, -1], [nextBtn, 1]] as const) { // META3-R28 no wrap: the end arrow is dimmed
-      const dis = order[at + off] === undefined;
-      b.setAttribute('aria-disabled', String(dis));
-      b.classList.toggle('is-disabled', dis);
-    }
+    syncArrows(); // META3-R29 the arrows follow the strip's scroll position, not the selection
     rarityEl.className = rarityChipClass(v.rarity);
     rarityEl.textContent = t(`rarity.${v.rarity}`);
     rarityEl.hidden = v.rarity === 'default'; // META3-R26 no "Default" chip
@@ -303,11 +324,14 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
 
   render();
   syncMetaHero();
+  const rafArrows = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(syncArrows) : 0; // after layout on mount
   const cancelStagger = staggerEnter(screen, { clock });
 
   return () => {
     if (loadTimer !== null) timers.clearTimeout(loadTimer);
     document.removeEventListener('keydown', onKey);
+    scroller.removeEventListener('scroll', syncArrows);
+    if (rafArrows && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafArrows);
     cancelStagger();
     coins.cancel();
     bridge.metaHero?.setSlot(null);

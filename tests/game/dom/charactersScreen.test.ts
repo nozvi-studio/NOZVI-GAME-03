@@ -317,21 +317,66 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     cleanup(); root.remove();
   });
 
-  it('META3-R28 no wrap-around: first / last skin ignore the swipe, the arrow is aria-disabled, never the "?" tile', () => {
+  it('META3-R28 no wrap-around: first / last skin ignore the swipe, never the "?" tile', () => {
     const { root, cleanup } = mountChars();
     const stage = q(root, 'chars-stage');
     const tiles = owned(root);
-    expect(q(root, 'chars-prev').getAttribute('aria-disabled')).toBe('true');
-    expect(q(root, 'chars-next').getAttribute('aria-disabled')).toBe('false');
     swipe(stage, 80);
     expect(selected(root)).toBe(tiles[0].dataset.qa);
     for (let i = 0; i < tiles.length + 2; i++) swipe(stage, -80);
     expect(selected(root)).toBe(tiles[tiles.length - 1].dataset.qa);
-    expect(q(root, 'chars-next').getAttribute('aria-disabled')).toBe('true');
-    expect(q(root, 'chars-prev').getAttribute('aria-disabled')).toBe('false');
-    click(q(root, 'chars-next'));
-    expect(selected(root)).toBe(tiles[tiles.length - 1].dataset.qa);
     cleanup(); root.remove();
+  });
+
+  // META3-R29 (owner 2026-12-21) arrows page the list
+  const stubStrip = (root: HTMLElement, m: { clientWidth: number; scrollWidth: number; scrollLeft: number; col: number }) => {
+    const scroller = q(root, 'chars-scroll');
+    const scrollTo = vi.fn();
+    Object.assign(scroller, { scrollTo });
+    for (const k of ['clientWidth', 'scrollWidth', 'scrollLeft'] as const) Object.defineProperty(scroller, k, { value: m[k], writable: true, configurable: true });
+    const tiles = owned(root);
+    tiles[0].getBoundingClientRect = () => ({ left: 0, width: m.col - 10 }) as DOMRect;
+    tiles[2].getBoundingClientRect = () => ({ left: m.col, width: m.col - 10 }) as DOMRect;
+    return { scroller, scrollTo };
+  };
+  const arrowState = (root: HTMLElement) => [q(root, 'chars-prev'), q(root, 'chars-next')].map(b => b.getAttribute('aria-disabled'));
+
+  it('META3-R29 next pages forward by clientWidth minus one column, prev back, clamped; selection is untouched', () => {
+    const { root, cleanup } = mountChars();
+    const { scroller, scrollTo } = stubStrip(root, { clientWidth: 330, scrollWidth: 1000, scrollLeft: 100, col: 80 });
+    const name = q(root, 'chars-name').textContent;
+    click(q(root, 'chars-next'));
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 100 + 3 * 80, behavior: 'smooth' }); // (330 - 80) / 80 -> 3 whole columns
+    click(q(root, 'chars-prev'));
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: 'smooth' }); // 100 - 240 clamped to 0
+    Object.defineProperty(scroller, 'scrollLeft', { value: 500, writable: true, configurable: true });
+    click(q(root, 'chars-prev'));
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 260, behavior: 'smooth' });
+    Object.defineProperty(scroller, 'scrollLeft', { value: 600, writable: true, configurable: true });
+    click(q(root, 'chars-next'));
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 670, behavior: 'smooth' }); // clamped to scrollWidth - clientWidth
+    expect(selected(root)).toBe('chars-token-snake');
+    expect(q(root, 'chars-name').textContent).toBe(name);
+    expect(root.querySelectorAll('.d4-tile[aria-pressed="true"]').length).toBe(1);
+    cleanup(); root.remove();
+  });
+
+  it('META3-R29 arrows are aria-disabled at the strip ends, follow the scroll event, and the listener goes on dispose', () => {
+    const { root, cleanup } = mountChars();
+    const { scroller } = stubStrip(root, { clientWidth: 300, scrollWidth: 900, scrollLeft: 0, col: 80 });
+    const scrolled = (left: number) => { Object.defineProperty(scroller, 'scrollLeft', { value: left, writable: true, configurable: true }); scroller.dispatchEvent(new Event('scroll')); };
+    scrolled(0);
+    expect(arrowState(root)).toEqual(['true', 'false']);
+    scrolled(300);
+    expect(arrowState(root)).toEqual(['false', 'false']);
+    scrolled(600);
+    expect(arrowState(root)).toEqual(['false', 'true']);
+    expect(q(root, 'chars-next').classList.contains('is-disabled')).toBe(true);
+    const next = q(root, 'chars-next');
+    cleanup();
+    scrolled(0);
+    expect(next.getAttribute('aria-disabled')).toBe('true'); // no longer updated
+    root.remove();
   });
 
   it('META3-R28 a hero tap pokes on pointerup and does not select; a swipe from the hero selects and never pokes', () => {
@@ -351,7 +396,7 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     cleanup(); root.remove();
   });
 
-  it('META3-R28 arrow = tile tap path: slot follows, debounced rig load, strip scrolls, locked slot is null', () => {
+  it('META3-R28 tile tap path: slot follows, debounced rig load, strip scrolls, locked slot is null', () => {
     const load = vi.fn();
     const setSlot = vi.fn((_s: unknown) => false);
     const { root, session, clock, balance, cleanup } = mountChars(false, { metaHero: { setSlot, play: vi.fn(), isLive: () => true, load } });
@@ -361,13 +406,13 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     session.buySkin('ginger');
     const order = owned(root).map(t => t.dataset.qa!.replace('chars-token-', ''));
     expect(order[1]).toBe('ginger');
-    click(q(root, 'chars-next'));
+    click(q(root, 'chars-token-ginger'));
     expect(selected(root)).toBe('chars-token-ginger');
     expect(setSlot.mock.calls.at(-1)![0]).toMatchObject({ skin: 'ginger' });
     expect(scrollTo).toHaveBeenCalled();
     clock.advance(balance.skinAnim.load.previewDebounceMs);
     expect(load).toHaveBeenCalledWith('ginger');
-    for (let i = 2; i < order.length; i++) click(q(root, 'chars-next')); // walk on to a locked skin
+    for (let i = 2; i < order.length; i++) click(q(root, `chars-token-${order[i]}`)); // walk on to a locked skin
     expect(owned(root).at(-1)!.classList.contains('is-locked')).toBe(true);
     expect(setSlot.mock.calls.at(-1)![0]).toBeNull();
     cleanup(); root.remove();
@@ -404,7 +449,7 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     const sel = () => [...root.querySelectorAll<HTMLElement>('.d4-tile.is-selected')];
     expect(sel().length).toBe(1);
     expect(sel()[0].getAttribute('aria-pressed')).toBe('true');
-    click(q(root, 'chars-next'));
+    click(owned(root)[1]);
     expect(sel().length).toBe(1);
     expect(sel()[0].dataset.qa).toBe(owned(root)[1].dataset.qa);
     expect(root.querySelectorAll('.d4-tile[aria-pressed="true"]').length).toBe(1);
