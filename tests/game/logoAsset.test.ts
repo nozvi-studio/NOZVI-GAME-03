@@ -37,9 +37,9 @@ describe('LOGO-R2 Boot loads the new logo', () => {
   it('LOGO-R2 BootScene loads ui/logo/logo.webp and nothing references loading/logo.png', () => {
     expect(readFileSync(join(ROOT, 'src/game/scenes/BootScene.ts'), 'utf8')).toContain("this.load.image(LOADING_LOGO, 'ui/logo/logo.webp')");
     expect(existsSync(join(ROOT, 'public/loading/logo.png'))).toBe(false);
-    const needle = ['loading', 'logo.png'].join('/');
-    const hits = [...walk(join(ROOT, 'src'), []), ...walk(join(ROOT, 'tests'), []), join(ROOT, 'index.html')]
-      .filter(f => !f.endsWith('logoAsset.test.ts') && /\.(ts|css|html)$/.test(f) && readFileSync(f, 'utf8').includes(needle));
+    const needles = [['loading', 'logo.png'].join('/'), ['export', 'loading', 'logo'].join('-')];
+    const hits = [...walk(join(ROOT, 'src'), []), ...walk(join(ROOT, 'tests'), []), ...walk(join(ROOT, 'tools'), []), join(ROOT, 'index.html')]
+      .filter(f => !f.endsWith('logoAsset.test.ts') && /\.(ts|css|html|mjs|py)$/.test(f) && needles.some(n => readFileSync(f, 'utf8').includes(n)));
     expect(hits).toEqual([]);
   });
 });
