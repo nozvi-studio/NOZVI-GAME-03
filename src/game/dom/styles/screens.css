@@ -625,7 +625,7 @@
 /* pedestal: one bevelled stone disc directly under the hero's base (stays visible for a locked silhouette), tinted by the skin halo; it replaces the hero's own contact shadow. */
 .d4-chars .d4-chars-hero-wrap::after {
   --ped-h: 26px;
-  content: ''; position: absolute; left: 50%; bottom: calc(var(--ped-h) / -2 + 2px); width: 84%; height: var(--ped-h); transform: translateX(-50%);
+  content: ''; position: absolute; left: 50%; bottom: calc(var(--ped-feet-gap, 8%) - var(--ped-h)); /* META3-R27 top edge on the rig feet line; --ped-feet-gap is set from balance.ui.snakeRig.metaFeetFrac in charactersScreen.ts */ width: 84%; height: var(--ped-h); transform: translateX(-50%);
   border-radius: 50%; box-sizing: border-box; border: 1.5px solid rgba(255, 255, 255, 0.28);
   background: radial-gradient(ellipse at 50% 30%, rgba(236, 255, 248, 0.75) 0%, var(--halo, var(--d4-sky-tint)) 58%, rgba(8, 60, 66, 0.55) 100%);
   box-shadow: 0 5px 0 rgba(8, 50, 56, 0.85), 0 11px 12px rgba(5, 34, 38, 0.5), inset 0 -3px 5px rgba(8, 50, 56, 0.35);

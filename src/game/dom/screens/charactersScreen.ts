@@ -57,6 +57,8 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const heroWrap = el('div', 'd4-chars-hero-wrap');
   const silhouette = el('img', 'd4-chars-silhouette', { 'data-qa': 'chars-silhouette', alt: '', draggable: 'false' }) as HTMLImageElement; // META3-R11 locked preview: the shadow only
   silhouette.hidden = true;
+  const feetFrac = bridge.balance?.ui.snakeRig.metaFeetFrac;
+  if (feetFrac !== undefined) heroWrap.style.setProperty('--ped-feet-gap', `${(1 - feetFrac) * 100}%`); // META3-R27 the DOM pedestal top edge sits on the rig feet line at every slot height
   stage.append(halo, heroWrap, silhouette);
   const hero = createHeroStage(heroWrap, { skin: preview, mode: 'portrait', clock });
   // ANIM-SNAKE-R11 sync Characters hero slot to MetaBgScene snake rig (idle / poke / celebrate / denied).

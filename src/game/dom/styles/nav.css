@@ -187,7 +187,7 @@
 #ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-footer .d4-cta { min-height: var(--nav-cta-h); }
 /* META3-R25 compact: capped width, centred, smaller label and coin glyph */
 #ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-footer { display: flex; justify-content: center; }
-#ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-footer .d4-cta { width: 100%; max-width: var(--nav-cta-w); margin-inline: auto; font-size: 18px; }
+#ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-footer .d4-cta { width: 100%; max-width: var(--nav-cta-w); margin-inline: auto; font-size: 18px; box-sizing: border-box; height: var(--nav-cta-h); }
 #ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-footer .d4-chars-buy-coin { width: 18px; height: 18px; }
 .d4-chars-id-row .d4-chip[hidden] { display: none; } /* META3-R26 */
 /* NAV-R8 the Skill tab scrolls inside .d4-loadout-scroll: it starts below the pill row (a scrolled title never passes under the pills, the screen's backdrop stays whole) and fades out just above the dock edge, so no half-clipped line of the note shows between the cards and the dock. Cards keep their approved size; the bottom padding is the dock reserve + clearance. */

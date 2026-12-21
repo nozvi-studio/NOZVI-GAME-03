@@ -208,6 +208,16 @@ describe('META3 Skins tab', () => {
     cleanup(); root.remove();
   });
 
+  it('META3-R27 the pedestal gap is computed from balance metaFeetFrac, not a literal', () => {
+    const balance = loadBalance();
+    balance.ui.snakeRig.metaFeetFrac = 0.8;
+    const { root, cleanup } = mountChars(false, { balance });
+    const wrap = root.querySelector<HTMLElement>('.d4-chars-hero-wrap')!;
+    expect(parseFloat(wrap.style.getPropertyValue('--ped-feet-gap'))).toBeCloseTo(20, 5);
+    expect(wrap.style.getPropertyValue('--ped-feet-gap')).toMatch(/%$/);
+    cleanup(); root.remove();
+  });
+
   it('META3-R8 the equipped skin shows a recessed badge that does nothing', () => {
     const { root, session, synth, cleanup } = mountChars();
     const equip = vi.spyOn(session, 'equipSkin');

@@ -76,6 +76,8 @@ describe('META3-R25 compact Skins CTA', () => {
     expect(css).toMatch(/\.d4-chars\.d4-mystic \.d4-chars-footer \.d4-cta \{[^}]*max-width: var\(--nav-cta-w\)[^}]*margin-inline: auto/);
     expect(css).toMatch(/#ui-root\.d4-nav-screen \.d4-chars\.d4-mystic \.d4-chars-footer \{ display: flex; justify-content: center; \}/); // centred
     expect(css).toMatch(/--nav-cta-lip: 6px/);
+    expect(css).toMatch(/\.d4-chars-footer \.d4-cta \{[^}]*box-sizing: border-box; height: var\(--nav-cta-h\)/);
+    expect(readFileSync('src/game/dom/styles/screens.css', 'utf8')).toMatch(/bottom: calc\(var\(--ped-feet-gap/); // META3-R27
     expect(readFileSync('src/game/dom/styles/screens.css', 'utf8')).toMatch(/\.d4-chars-footer \{ flex: 0 0 calc\(var\(--nav-cta-h, 44px\) \+ var\(--nav-cta-lip, 6px\)\)/);
   });
 });
