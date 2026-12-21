@@ -2,6 +2,9 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(skins): r3 Skins tab - EQUIP / BUY directly under the hero preview, 4-column scrolling avatar tray with a fixed owned / total counter, owned in colour, locked as a slate silhouette with a lock glyph, locked selection shows the silhouette + BUY, hero sized from the stage height (META3-R7..R12).
+- fix(meta): r3 visual QA wave after a strict agy design critique on real frames (critique 1 NOT READY -> critique 2 READY FOR OWNER): white PLAY triangle on the dock capsule, Shop badge nudged, opaque recessed EQUIPPED badge, one pedestal disc, padded and faded tray edges, Settings header tabs with white icons, aligned styled sliders, Contact Us envelope, 48 px hit areas, roomy Settings layout from 760 px height, Skills note clears the dock at 360x640.
+- docs(spec): meta r3 spec (GAMEPLAY includes the D-pad toggle; Show Hints needs no save version bump), bottom-nav spec amendment note pointing to META3, CODEMAP dock row.
 - feat(settings): grouped Settings tab (Audio / General / Gameplay / About) with Contact Us and no scrollbar; new Show Hints setting gates the in-run finger hint (META3-R13..R17).
 - docs(spec): meta r3 Settings follows the owner references and the r3 dock / Skins finish; mockup r3 is a layout map only (META3-R13, owner 2026-12-21).
 - feat(nav): r3 dock - five equal raster-icon tabs on a raised teal bar, sliding capsule, Home becomes PLAY, plural Skins / Skills labels; old SVG nav icons removed (META3-R1..R6).

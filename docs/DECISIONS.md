@@ -989,3 +989,6 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 
 ## 2026-12-21 - Meta r3: mockup r3 is a layout map, not a visual target (owner)
 - **Decision:** the r3 Settings tab (and any later r3 screen) takes its look from the owner reference images and the finish of the live r3 dock / Skins tab; mockup r3 gives only the group order, names and row content. Visual QA compares real frames with the references and the build, never with the mockup. Spec META3-R13 and the References line amended.
+
+## 2026-12-21 - Meta r3 build choices (lead)
+- **Decision:** dock icons are raster PNGs in `public/ui/nav/` made with agy and `tools/art/navIcons.py`, not hand-drawn SVG (owner 2026-12-20). The Contact Us address and the shown version live in `config/about.json`, not in code (META3-R16). Show Hints is a plain settings field with a sanitizer default, no save version bump. The Skins tray keeps the half-cut last row as the scroll cue (META3-R9) even though the design critic asked for full rows; the counter stays fixed in the tray header instead. Settings tab controls keep 48 px hit areas while the visual rows stay compact so the tab fits 360x640 without scrolling.
