@@ -140,6 +140,7 @@
       "bellyScaleX": 0.68, "bellyScaleY": 0.56, "bellyAlpha": 0.4,
       "markingMinRadiusFrac": 0.125, "stripeWidthFrac": 0.117, "stripeHeightScale": 0.84, "stripeAlpha": 0.72,
       "spotOffsetScale": 0.28, "spotRxFrac": 0.111, "spotRyFrac": 0.078, "spotRotRad": 0.25, "spotAlpha": 0.65,
+      "patchRxFrac": 0.16, "patchRyFrac": 0.12, "patchOffsetScale": 0.2, "patchAlpha": 0.85,
       "spineDotMinFrac": 0.042, "spineDotScale": 0.23, "spineDotFreq": 4.5, "spineDotPhase": 8.0,
       "spineDotMinAlpha": 0.35, "spineDotAmpAlpha": 0.55, "spineDotReducedAlpha": 0.55,
       "manaSpeed": 0.9, "manaPeriod": 1.35, "manaHalfWidth": 0.14, "manaAlpha": 0.75, "manaScaleX": 0.85, "manaScaleY": 0.72,

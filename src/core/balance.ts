@@ -56,6 +56,7 @@ export interface JellyBodyBalance {
   bellyScaleX: number; bellyScaleY: number; bellyAlpha: number;
   markingMinRadiusFrac: number; stripeWidthFrac: number; stripeHeightScale: number; stripeAlpha: number;
   spotOffsetScale: number; spotRxFrac: number; spotRyFrac: number; spotRotRad: number; spotAlpha: number;
+  patchRxFrac: number; patchRyFrac: number; patchOffsetScale: number; patchAlpha: number;
   spineDotMinFrac: number; spineDotScale: number; spineDotFreq: number; spineDotPhase: number;
   spineDotMinAlpha: number; spineDotAmpAlpha: number; spineDotReducedAlpha: number;
   manaSpeed: number; manaPeriod: number; manaHalfWidth: number; manaAlpha: number; manaScaleX: number; manaScaleY: number;
@@ -429,6 +430,7 @@ const SPEC: Spec = {
       bellyScaleX: 'num+', bellyScaleY: 'num+', bellyAlpha: 'prob',
       markingMinRadiusFrac: 'num0', stripeWidthFrac: 'num+', stripeHeightScale: 'num+', stripeAlpha: 'prob',
       spotOffsetScale: 'num0', spotRxFrac: 'num+', spotRyFrac: 'num+', spotRotRad: 'num', spotAlpha: 'prob',
+      patchRxFrac: 'num+', patchRyFrac: 'num+', patchOffsetScale: 'num0', patchAlpha: 'prob',
       spineDotMinFrac: 'num0', spineDotScale: 'num+', spineDotFreq: 'num+', spineDotPhase: 'num0',
       spineDotMinAlpha: 'prob', spineDotAmpAlpha: 'prob', spineDotReducedAlpha: 'prob',
       manaSpeed: 'num+', manaPeriod: 'num+', manaHalfWidth: 'prob', manaAlpha: 'prob', manaScaleX: 'num+', manaScaleY: 'num+',

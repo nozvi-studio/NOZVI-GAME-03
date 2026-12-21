@@ -2,7 +2,7 @@
 export const SKIN_TIERS = ['common', 'rare', 'epic'] as const;
 export type SkinTier = (typeof SKIN_TIERS)[number];
 /** Spec section 8.4 simple markings (one fill per marked bead); allowed for every tier. */
-export const SIMPLE_MARKINGS = ['none', 'tabby', 'spots', 'spineDots'] as const;
+export const SIMPLE_MARKINGS = ['none', 'tabby', 'spots', 'spineDots', 'patches'] as const;
 /** SKA-R22 Epic markings: names accepted from S1, drawn from S4. */
 export const EPIC_MARKINGS = ['koiPatches', 'glowDots', 'goldScales'] as const;
 export type SkinMarking = (typeof SIMPLE_MARKINGS)[number] | (typeof EPIC_MARKINGS)[number];

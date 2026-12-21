@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SimSnapshot } from '../../src/core';
-import { SKIN_IDS } from '../../src/game/art/skins';
+import { SKIN_IDS, skinBody } from '../../src/game/art/skins';
 import { boardLook } from '../../src/game/render/biomePalette';
 import { createJellyBodyState, triggerGulp } from '../../src/game/render/jellyBodyModel';
 import { drawSnake } from '../../src/game/render/snake';
@@ -87,5 +87,31 @@ describe('BODY-JELLY-R8/R9 capsule renderer', () => {
     const b = gfx();
     drawSnake(b.g, snap, 36, look, 0, 1.6, false, 0, { state: createJellyBodyState(), cfg, timeMs: 400, reduced: true, manaReady: false });
     expect(a.count('fillCircle')).toBeGreaterThan(b.count('fillCircle'));
+  });
+});
+
+describe('SKA-W1-R12 patches marking', () => {
+  it('SKA-W1-R12 patches adds exactly one pattern-coloured fillEllipse on odd beads 1, 3, 5 only', () => {
+    const snap = makeSnap(6);
+    const spec = skinBody('ginger') as { marking: string };
+    const orig = spec.marking;
+    const render = (): { ellipses: number; patches: number } => {
+      const look = boardLook(1, 'ginger');
+      const { g, calls } = gfx();
+      drawSnake(g, snap, 36, look, 0, 1.6, false, 0, { state: createJellyBodyState(), cfg, timeMs: 500, reduced: false, manaReady: false });
+      const patches = calls.filter((c, i) => c[0] === 'fillStyle' && c[1] === look.snake.pattern && c[2] === cfg.patchAlpha && calls[i + 1]![0] === 'fillEllipse').length;
+      return { ellipses: calls.filter(c => c[0] === 'fillEllipse').length, patches };
+    };
+    try {
+      spec.marking = 'none';
+      const base = render();
+      spec.marking = 'patches';
+      const withP = render();
+      expect(base.patches).toBe(0);
+      expect(withP.patches).toBe(3);
+      expect(withP.ellipses - base.ellipses).toBe(3);
+    } finally {
+      spec.marking = orig;
+    }
   });
 });
