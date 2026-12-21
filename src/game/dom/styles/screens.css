@@ -600,6 +600,4 @@
   box-sizing: border-box; padding: var(--tray-pad-top) var(--tray-pad-x) var(--tray-pad-bottom); margin-inline: calc(var(--tray-pad-x) * -1);
   -webkit-mask-image: linear-gradient(transparent, black var(--tray-pad-top), black calc(100% - var(--tray-fade)), transparent); mask-image: linear-gradient(transparent, black var(--tray-pad-top), black calc(100% - var(--tray-fade)), transparent);
 }
-.d4-chars-scroll::-webkit-scrollbar { display: none; }
-.d4-chars-tray-head { flex: 0 0 auto; display: flex; justify-content: flex-end; padding: 0 2px 0; }
 .d4-chars-count { font-size: 12px; font-weight: 900; color: rgba(185, 226, 224, 0.85); font-variant-numeric: tabular-nums; }
