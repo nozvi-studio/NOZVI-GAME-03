@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const css = readFileSync('src/game/dom/styles/nav.css', 'utf8');
@@ -79,5 +79,15 @@ describe('META3-R25 compact Skins CTA', () => {
     expect(css).toMatch(/\.d4-chars-footer \.d4-cta \{[^}]*box-sizing: border-box; height: var\(--nav-cta-h\)/);
     expect(readFileSync('src/game/dom/styles/screens.css', 'utf8')).toMatch(/bottom: calc\(var\(--ped-feet-gap/); // META3-R27
     expect(readFileSync('src/game/dom/styles/screens.css', 'utf8')).toMatch(/\.d4-chars-footer \{ flex: 0 0 calc\(var\(--nav-cta-h, 44px\) \+ var\(--nav-cta-lip, 6px\)\)/);
+  });
+});
+
+describe('META3-R19 currency icons', () => {
+  it('META3-R19 pill icons use the currency art', () => {
+    expect(css).toMatch(/\.d4-nav-pill-ico\.is-coin \{[^}]*url\(\/ui\/currency\/coin\.webp\)/);
+    expect(css).toMatch(/\.d4-nav-pill-ico\.is-mrb \{[^}]*url\(\/ui\/currency\/marble\.webp\)/);
+    expect(existsSync('public/ui/currency/coin.webp')).toBe(true);
+    expect(existsSync('public/ui/currency/marble.webp')).toBe(true);
+    expect(readFileSync('src/game/dom/styles/mystic.css', 'utf8')).toMatch(/\.d4-chars-buy-coin \{[^}]*url\(\/ui\/currency\/coin\.webp\)/);
   });
 });

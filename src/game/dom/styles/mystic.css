@@ -693,7 +693,7 @@ body.d4-mystic-band {
 .d4-tile-lock { display: none; }
 .d4-chars.d4-mystic .d4-tile.is-locked .d4-tile-lock { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; display: grid; place-items: center; color: rgba(185, 226, 224, 0.62); pointer-events: none; }
 .d4-chars.d4-mystic .d4-tile-lock svg { width: 13px; height: 13px; stroke-width: 2.8; }
-.d4-chars-buy-coin { width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--coin-face); border: 2.5px solid var(--coin-rim); box-sizing: border-box; }
+.d4-chars-buy-coin { width: 22px; height: 22px; flex: none; background: url(/ui/currency/coin.webp) center / contain no-repeat; } /* META3-R19 */
 
 .d4-chars.d4-mystic .d4-tile:disabled,
 .d4-chars.d4-mystic .d4-tile.is-soon {

@@ -137,8 +137,8 @@
   background: var(--nav-pill-bg); border: 2px solid var(--nav-pill-ring); font: 900 var(--nav-pill-font) var(--font-ui); color: #fff;
 }
 .d4-nav-pill-ico { width: var(--nav-pill-ico); height: var(--nav-pill-ico); border-radius: 50%; display: block; }
-.d4-nav-pill-ico.is-coin { background: var(--coin-face); border: 2.5px solid var(--coin-rim); }
-.d4-nav-pill-ico.is-mrb { background: url(/marble/marble.png) center / 120% no-repeat; }
+.d4-nav-pill-ico.is-coin { background: url(/ui/currency/coin.webp) center / contain no-repeat; border: 0; } /* META3-R19 */
+.d4-nav-pill-ico.is-mrb { background: url(/ui/currency/marble.webp) center / contain no-repeat; }
 
 .d4-nav-toast {
   position: absolute; left: 24px; right: 24px; bottom: calc(var(--nav-dock-h) + var(--nav-clear-gap)); text-align: center;
