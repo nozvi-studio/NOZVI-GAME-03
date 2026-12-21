@@ -76,7 +76,7 @@ export class HudScene extends Phaser.Scene {
     this.input.setGlobalTopOnly(true);
     const d3l = d3HudLayout(d3Height(), save.settings.dpad);
     this.top = new HudTop(this, d3l, () => this.gameScene.apply(flowTogglePause(this.gameScene.flow, this.balance)));
-    this.bottom = new BottomGroup(this, d3l); this.bottom.setTouch(this.touch, reduceMotion());
+    this.bottom = new BottomGroup(this, d3l); this.bottom.setTouch(this.touch, reduceMotion()); this.bottom.setHints(save.settings.showHints);
     this.row = new SkillRow(this, d3l, slot => this.useSkill(slot), this.balance, slot => this.skillDenied(slot));
     this.createDebugButtons(); // created before the tint and overlays so those sit above them
     this.dpadOn = save.settings.dpad;
@@ -141,7 +141,7 @@ export class HudScene extends Phaser.Scene {
   /** Settings that can change while paused (Settings overlay, P3b-3): sound, haptics and D-pad. Read on create, Resume and settings-closed. */
   private applySettings(): void {
     const s = this.session.save().settings;
-    this.bottom.setTouch(this.touch, reduceMotion()); this.synth.setOn(true);
+    this.bottom.setTouch(this.touch, reduceMotion()); this.bottom.setHints(s.showHints); this.synth.setOn(true);
     // AUD-R12 refresh saved volumes on create, resume and Settings close.
     getAudioEngine().setVolumes(s.musicVolume, s.sfxVolume);
     this.haptics = s.haptics; this.pad.setVisible(s.dpad);

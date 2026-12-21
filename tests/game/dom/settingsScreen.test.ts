@@ -58,7 +58,7 @@ describe('D4-P4-R2 Settings DOM screen', () => {
         'English', 'Español', 'Português', 'Français', 'Deutsch',
         '日本語', '한국어', '简体中文', 'Bahasa Indonesia', 'Tiếng Việt',
       ]);
-      expect(select.closest('.d4-settings-row')?.previousElementSibling?.querySelector('input')?.id).toBe('settings-sfxVolume');
+      expect(select.closest('[data-qa="settings-group-general"]')?.previousElementSibling?.querySelector('input[data-qa="settings-sfxVolume"]')?.id).toBe('settings-sfxVolume'); // META3-R13 AUDIO group precedes GENERAL
       select.value = 'vi';
       select.dispatchEvent(new Event('change', { bubbles: true }));
       expect(session.save().settings.language).toBe('vi');
@@ -96,12 +96,12 @@ describe('D4-P4-R2 Settings DOM screen', () => {
     expect(activeLocale).toBe('en');
     cleanup(); root.remove();
   });
-  it('AUD-R13 D4-P4-R2 full screen renders 3 switches, persists toggles immediately, syncs reducedMotion and has no Back button (NAV-R9)', () => {
+  it('AUD-R13 D4-P4-R2 full screen renders 4 switches, persists toggles immediately, syncs reducedMotion and has no Back button (NAV-R9)', () => {
     // NAV-R9 the full screen has no Back; the dock is the way out
     const { root, syncReducedMotion, clock, cleanup } = mountSettings({ returnTo: 'Home' });
     expect(root.querySelector('[data-qa="settings-title"]')?.textContent).toBe('Settings');
     const switches = root.querySelectorAll('[role="switch"]');
-    expect(switches.length).toBe(3);
+    expect(switches.length).toBe(4);
 
     root.querySelector<HTMLButtonElement>('[data-qa="settings-reducedMotion"]')?.click();
     expect(syncReducedMotion).toHaveBeenCalledTimes(1);
@@ -158,4 +158,44 @@ it('AUD-R13 real slider events save and apply live volume without replacing focu
   expect(synth.play).toHaveBeenCalledExactlyOnceWith('uiTap');
   expect(root.querySelector('[data-qa="settings-sfxVolume"]')).toBe(sfx);
   cleanup(); root.remove();
+});
+
+describe('META3 grouped Settings tab', () => {
+  it('META3-R13 renders four groups in order with titles; clicking Show Hints saves false', () => {
+    const { root, session, cleanup } = mountSettings();
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-qa^="settings-group-"]')];
+    expect(groups.map(g => g.getAttribute('data-qa'))).toEqual(['settings-group-audio', 'settings-group-general', 'settings-group-gameplay', 'settings-group-about']);
+    groups.forEach((g, i) => expect(g.querySelector('.d4-settings-group-title')?.textContent).toBe(t(`settings.group.${['audio', 'general', 'gameplay', 'about'][i]}`)));
+    const gameplay = groups[2];
+    const sw = gameplay.querySelector<HTMLElement>('[data-qa="settings-showHints"]')!;
+    expect(sw).not.toBeNull();
+    expect(session.save().settings.showHints).toBe(true);
+    sw.click();
+    expect(session.save().settings.showHints).toBe(false);
+    cleanup(); root.remove();
+  });
+
+  it('META3-R16 Contact link is a mailto anchor and the version line is localized', () => {
+    const { root, cleanup } = mountSettings();
+    const a = root.querySelector<HTMLAnchorElement>('[data-qa="settings-contact"]')!;
+    expect(a.tagName).toBe('A');
+    expect(a.getAttribute('href')).toBe('mailto:support@alpaca-solutions.com');
+    expect(root.querySelector('[data-qa="settings-version"]')?.textContent).toBe(t('settings.version', { v: '0.5.0' }));
+    cleanup(); root.remove();
+  });
+
+  it('META3-R17 overlay keeps the flat list with Show Hints and no groups or contact', () => {
+    const { root, session, cleanup } = mountSettings({ overlay: true });
+    expect(root.querySelector('[data-qa^="settings-group-"]')).toBeNull();
+    expect(root.querySelector('[data-qa="settings-contact"]')).toBeNull();
+    root.querySelector<HTMLElement>('[data-qa="settings-showHints"]')!.click();
+    expect(session.save().settings.showHints).toBe(false);
+    cleanup(); root.remove();
+  });
+
+  it('META3-R14 the tab scroll container hides its scrollbar', () => {
+    const { root, cleanup } = mountSettings();
+    expect(root.querySelector('.d4-settings-card')?.classList.contains('d4-settings-noscroll')).toBe(true);
+    cleanup(); root.remove();
+  });
 });

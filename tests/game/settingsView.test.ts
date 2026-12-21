@@ -12,6 +12,7 @@ it('AUD-R13 P3b3-R6 rows list haptics, dpad and reduced motion with mockup keys'
     ['haptics', 'settings.haptics', 'settings.haptics.sub', true, 'settings.on'],
     ['dpad', 'settings.dpad', 'settings.dpad.sub', false, 'settings.off'],
     ['reducedMotion', 'settings.motion', 'settings.motion.sub', false, 'settings.off'],
+    ['showHints', 'settings.hints', 'settings.hints.sub', true, 'settings.on'],
   ]);
 });
 it('AUD-R13 P3b3-R6 reduced motion shows the resolved (OS-following) value', () => {
@@ -43,7 +44,7 @@ it('AUD-R13 P3b3-R7 applySettings saves immediately; D3-R3 the palette stays lig
   expect(currentPalette()).toBe(LIGHT);
 });
 it('AUD-R13 D3-R3 settings rows contain no theme row', () => {
-  expect(settingsView(defaultSettings(), disp).rows.map(r => r.id)).toEqual(['haptics', 'dpad', 'reducedMotion']);
+  expect(settingsView(defaultSettings(), disp).rows.map(r => r.id)).toEqual(['haptics', 'dpad', 'reducedMotion', 'showHints']);
 });
 
 it('AUD-R13 volume rows expose separate labels and current values', () => {
@@ -51,4 +52,10 @@ it('AUD-R13 volume rows expose separate labels and current values', () => {
     { id: 'musicVolume', titleKey: 'settings.music', value: 0.65 },
     { id: 'sfxVolume', titleKey: 'settings.sfx', value: 0.95 },
   ]);
+});
+it('META3-R13 groups in order with Show Hints in gameplay', () => {
+  const v = settingsView(defaultSettings(), { theme: 'light', reducedMotion: false });
+  expect(v.groups.map(g => g.id)).toEqual(['audio', 'general', 'gameplay', 'about']);
+  expect(v.groups.map(g => g.rows)).toEqual([['musicVolume', 'sfxVolume'], ['language', 'reducedMotion'], ['haptics', 'dpad', 'showHints'], ['version', 'contact']]);
+  expect(v.rows.find(r => r.id === 'showHints')!.on).toBe(true);
 });

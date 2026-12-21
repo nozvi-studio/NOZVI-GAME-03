@@ -1,5 +1,6 @@
 import tuning from '../../../../config/balance.json';
-import type { VolumeSetting } from '../../flow/settingsView';
+import about from '../../../../config/about.json';
+import type { SettingsGroupId, VolumeSetting } from '../../flow/settingsView';
 // D4-P4-R2 Settings DOM screen over settingsView/togglePatch (full-screen and overlay sheet). Pure: no Phaser.
 import { resolveDisplay } from '../../../meta';
 import { applySettings, settingsExit, settingsView, togglePatch, type SettingsEntry, type SettingsToggle } from '../../flow/settingsView';
@@ -18,6 +19,8 @@ const setVolumes = (music: number, sfx: number): void => getAudioEngine().setVol
 import { el, roundIconBtn } from './screenParts';
 
 // D4-P4-R2 Settings DOM screen over settingsView/togglePatch (full and overlay).
+// META3-R13 header icons per group.
+const GROUP_ICON: Record<SettingsGroupId, Parameters<typeof mysticSettingIcon>[0]> = { audio: 'sound', general: 'reducedMotion', gameplay: 'haptics', about: 'showHints' };
 export const settingsScreen: ScreenRender = (root, ctx) => {
   const { bridge, params, clock } = ctx;
   const { session, synth, t, balance } = bridge;
@@ -48,7 +51,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
     const d = resolveDisplay(s, osDisplay());
     const v = settingsView(s, d);
     // AUD-R13 create native sliders once; input only mutates values and labels under the pointer.
-    for (const r of v.volumes) {
+    const volume = (r: (typeof v.volumes)[number], card: HTMLElement): void => {
       const row = el('div', 'd4-settings-row d4-settings-volume');
       const icon = el('span', 'd4-settings-icon', { 'aria-hidden': 'true' });
       icon.innerHTML = mysticSettingIcon('sound');
@@ -80,8 +83,9 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
       });
       syncVolume(r.id);
       heading.append(title, percent); copy.append(heading, slider); row.append(icon, copy); card.append(row);
-    }
+    };
     // I18N-R6 Persist immediately; an overlay keeps the run locale until Results/Home.
+    const language = (card: HTMLElement): void => {
     const languageRow = el('div', 'd4-settings-row d4-settings-language');
     const languageTitle = el('label', 'd4-settings-row-title', { for: 'settings-language' });
     languageTitle.textContent = t(v.language.titleKey);
@@ -101,8 +105,8 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
       document.documentElement.lang = activeLocale;
       bridge.refreshNav?.(); // NAV-R1 the dock labels, aria and toast follow the new language
       renderTitle();
-      switches.clear(); card.replaceChildren(); buildRows(card);
-      card.querySelector<HTMLSelectElement>('#settings-language')?.focus();
+      switches.clear(); rebuild();
+      root.querySelector<HTMLSelectElement>('#settings-language')?.focus();
     });
     languageRow.append(languageTitle, select);
     // I18N-R6 Explain the deferred choice while preserving the run's active locale.
@@ -113,7 +117,8 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
       languageRow.append(hint);
     }
     card.append(languageRow);
-    for (const r of v.rows) {
+    };
+    const toggleRow = (r: (typeof v.rows)[number], card: HTMLElement): void => {
       const row = el('div', 'd4-settings-row', { 'data-qa': `settings-row-${r.id}` });
       const iconWrap = el('span', 'd4-settings-icon');
       iconWrap.innerHTML = mysticSettingIcon(r.id);
@@ -139,7 +144,39 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
       switches.set(r.id, sw);
       row.append(iconWrap, copy, sw.el);
       card.appendChild(row);
+    };
+    const rowById = new Map(v.rows.map(r => [r.id as string, r]));
+    if (entry.overlay) { // META3-R17 the Pause overlay keeps the flat list (Show Hints last)
+      for (const r of v.volumes) volume(r, card);
+      language(card);
+      for (const r of v.rows) toggleRow(r, card);
+      return;
     }
+    // META3-R13 grouped tab: AUDIO, GENERAL, GAMEPLAY, ABOUT.
+    for (const g of v.groups) {
+      const body = el('div', 'd4-settings-group-body');
+      for (const id of g.rows) {
+        if (id === 'musicVolume' || id === 'sfxVolume') volume(v.volumes.find(x => x.id === id)!, body);
+        else if (id === 'language') language(body);
+        else if (id === 'version') {
+          const ver = el('div', 'd4-settings-version', { 'data-qa': 'settings-version' });
+          ver.textContent = t('settings.version', { v: about.version }); body.append(ver);
+        } else if (id === 'contact') {
+          const a = el('a', 'd4-btn d4-btn--ghost d4-settings-contact', { href: `mailto:${about.supportEmail}`, 'data-qa': 'settings-contact' });
+          a.textContent = t('settings.contact'); body.append(a);
+        } else toggleRow(rowById.get(id)!, body);
+      }
+      card.append(groupSection(g.id, body));
+    }
+  };
+  // META3-R13 a dark teal frame with a header tab (white icon + title) around a light card.
+  const groupSection = (id: SettingsGroupId, body: HTMLElement): HTMLElement => {
+    const sec = el('section', 'd4-settings-group', { 'data-qa': `settings-group-${id}` });
+    const head = el('header', 'd4-settings-group-head');
+    const ic = el('span', 'd4-settings-group-icon', { 'aria-hidden': 'true' });
+    ic.innerHTML = mysticSettingIcon(GROUP_ICON[id]);
+    const ttl = el('span', 'd4-settings-group-title'); ttl.textContent = t(`settings.group.${id}`);
+    head.append(ic, ttl); sec.append(head, body); return sec;
   };
 
   const titleEl = el('h1', entry.overlay ? 'd4-settings-title' : 'd4-settings-title d4-mystic-title-wrap',
@@ -156,7 +193,8 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
   };
   renderTitle();
 
-  const card = el('div', 'd4-card d4-settings-card');
+  const card = el('div', entry.overlay ? 'd4-card d4-settings-card' : 'd4-settings-card d4-settings-noscroll');
+  const rebuild = (): void => { card.replaceChildren(); buildRows(card); };
   buildRows(card);
 
   if (entry.overlay) {

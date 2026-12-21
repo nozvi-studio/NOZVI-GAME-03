@@ -136,6 +136,14 @@ const SETTING_ICONS: Record<SettingsToggle | 'sound', string> = {
     '<path d="M31.5 20l-4-2.8v5.6Z" fill="#0A3E44"/>',
     '</svg>',
   ].join(''),
+  showHints: [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">',
+    '<defs><linearGradient id="ms-hint-bulb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE866"/><stop offset="100%" stop-color="#FFA928"/></linearGradient></defs>',
+    '<path d="M20 4.5a10.5 10.5 0 0 0-6 19.1c1 .8 1.5 1.8 1.5 3V28h9v-1.4c0-1.2.5-2.2 1.5-3A10.5 10.5 0 0 0 20 4.5Z" fill="url(#ms-hint-bulb)" stroke="#0A3E44" stroke-width="2.4" stroke-linejoin="round"/>',
+    '<path d="M16 10.5a6 6 0 0 1 4-2" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7"/>',
+    '<rect x="15.5" y="29.5" width="9" height="5" rx="2" fill="#6BA4AA" stroke="#0A3E44" stroke-width="2.2"/>',
+    '</svg>',
+  ].join(''),
   reducedMotion: [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">',
     '<path d="M14 9l1.8 4.7L20.5 15.5l-4.7 1.8L14 22l-1.8-4.7-4.7-1.8 4.7-1.8Z" fill="#FFD43B" stroke="#9A4800" stroke-width="1.8" stroke-linejoin="round"/>',

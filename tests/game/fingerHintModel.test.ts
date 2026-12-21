@@ -25,3 +25,7 @@ describe('D3-R26 Direction A stacked swipe-rail hand hint', () => {
     for (const t of [0, 300, 720, 960]) expect(fingerPose(t, true, c)).toEqual({ dx: 0, alpha: 1, press: false });
   });
 });
+it('META3-R15 Show Hints off hides the finger hint', () => {
+  expect(fingerShown(true, true, true, false)).toBe(false);
+  expect(fingerShown(true, true, true)).toBe(true);
+});
