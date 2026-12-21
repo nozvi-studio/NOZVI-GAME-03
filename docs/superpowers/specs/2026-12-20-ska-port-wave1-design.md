@@ -83,3 +83,7 @@ Out of scope: koi, sprite, dragon; tail tips; Epic eat-pop / death / unlock burs
 
 ## 6. Delivery
 Two task branches from `version/v0.5`, merged in order: (1) `refactor/skin-packages` - R1-R7 with the five existing skins, no visible change; (2) `feat/ska-wave1` - R8-R15 and the 10 new skins + capy. Each: plan -> worker implementation with TDD -> lead verification -> review -> merge; visual review and owner review on (2).
+
+## Amendments at Part B start (2026-12-21, lead)
+- **SKA-W1-R15 (Characters pager) is superseded** by the owner-approved two-row carousel tray (META3-R28..R31 in `docs/superpowers/specs/2026-12-20-meta-r3-design.md`): the tray scrolls sideways and already holds 15+ skins, so no pager is built (plan Task B5 dropped).
+- **Stills source (R13 / plan Task B6):** the lab already ships the rig-render head stills as `animation-lab/public/rigs/<id>/<id>-head-{idle,eat,dead}.webp` (512 px RGBA, owner-approved lab commit `2e8f196`); no new render job runs. `tools/skins/import.mjs` reads them from there (falling back to `qa/ska/rigs/<id>/stills/{idle,eat,dead}.webp`) and writes `still-{idle,eat,dead}.webp` as before.
