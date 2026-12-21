@@ -2,6 +2,9 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(nav): dock tap feedback - press squash, select pop with the label after it, slow PLAY breathe on Home (stops while the dock is hidden), locked-Shop shake; all off under Reduce Motion (META3-R3, owner 2026-12-21).
+- fix(nav): the dock capsule always slides (root cause: the layer was display:none during tab switches and screens that read layout while hidden dropped its style; now visibility:hidden + translateX); PLAY triangle optically centred on the capsule (META3-R3, R4).
+- fix(run): the Pause dialog is built on first show instead of at every run start (~20 % shorter run-start freeze, TI-54).
 - feat(run): short start veil (page-band colour, `ui.runVeil` in balance.json) hides the synchronous run-build freeze when a run starts from Home / Results / Loadout; the run starts only once the veil is opaque and the veil fades out under the countdown; Reduce Motion = instant veil; max-time fallback (META3-R4, TI-54).
 - fix(meta): final review wave for meta r3 - Settings fit measured in all 10 locales, navIcons.py no longer overwrites the play icon, WebP wording in docs, dead .d4-tile-foot CSS removed (META3-R14).
 - feat(skins): r3 Skins tab - EQUIP / BUY directly under the hero preview, 4-column scrolling avatar tray with a fixed owned / total counter, owned in colour, locked as a slate silhouette with a lock glyph, locked selection shows the silhouette + BUY, hero sized from the stage height (META3-R7..R12).
