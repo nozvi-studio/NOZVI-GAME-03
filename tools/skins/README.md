@@ -16,3 +16,4 @@ Copies one skin package from the animation lab (default `../rigby-animal-kit/ani
 - `--as <id>` imports a lab rig under another id (renames the three files, rewrites the atlas page line); e.g. `ginger_v2 --as ginger --rig-only`.
 - Each file prints its sha256; a real import also prints a `skins.list` entry skeleton with the clip lengths from the rig JSON.
 - It never writes to the lab, `config/` or the locale catalogues: add the `skins.list` entry and the `skin.<id>.name/perk` strings by hand. `tests/game/skinPackages.test.ts` then checks the package.
+- Ginger hash check: `npm run skins:import -- ginger_v2 --as ginger --rig-only --check` (plain `ginger --check` compares against the lab's old ginger rig).

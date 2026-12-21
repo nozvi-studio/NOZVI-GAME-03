@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { drawSkinFx } from '../../src/game/render/skinFx';
 import type { Particle } from '../../src/game/render/skinFxModel';
 import type { FxShape } from '../../src/core';
+import { TOKENS, toInt } from '../../src/game/uiTokens';
 
 function fakeGraphics() {
   const g = { calls: [] as string[], fillCalls: 0 } as Record<string, unknown> & { calls: string[]; fillCalls: number };
@@ -22,6 +23,13 @@ describe('SKA-W1-R11 skin fx shapes', () => {
     const ring = fakeGraphics(), star = fakeGraphics();
     drawSkinFx(ring as never, [particle('ring')], 0, 32); drawSkinFx(star as never, [particle('star4')], 0, 32);
     expect(ring.calls).toEqual(star.calls);
+  });
+  it('SKA-W1-R11 capy unchanged: null colour draws with the token colours', () => {
+    const t = TOKENS.d3.skinFx;
+    const leaf = fakeGraphics(); drawSkinFx(leaf as never, [particle('leaf', null)], 0, 32);
+    expect(leaf.calls.filter(c => c.startsWith('fillStyle'))).toEqual([`fillStyle(${toInt(t.leafEdge)},1)`, `fillStyle(${toInt(t.leaf)},1)`]);
+    const star = fakeGraphics(); drawSkinFx(star as never, [particle('star4', null)], 0, 32);
+    expect(star.calls.filter(c => c.startsWith('fillStyle'))).toEqual([`fillStyle(${toInt(t.spark)},1)`]);
   });
   it('SKA-W1-R11 the coin inner disc is the slot colour x 0.75 per channel and alpha fades with age', () => {
     const g = fakeGraphics(); drawSkinFx(g as never, [particle('coin', 0xFFD84A)], 500, 32);
