@@ -301,5 +301,6 @@ Big phases; each phase gets **one spec set + one plan** (Superpowers `brainstorm
 ## Parking lot (ideas not in scope)
 - Random director families, patrol NPCs (cat/chicken), mango-thief bird and rotten-mango rocks are parked while `director.enabled` is false (BP-R8); dynamic blueprint placement is S4.
 - **Owner wants (2026-11-07), after core gameplay + UI are done:** leaderboard and play streak (daily streak) as the reason to come back (§8). Not scheduled; needs brainstorming + a GDD change when picked up.
+- **Owner wants (2026-12-21):** skill levels (upgrade a skill; higher level = stronger) shown as level bars in the middle of each Skills-tab card, plus an Upgrade button next to EQUIP (META3-R23 keeps the space empty). Needs brainstorming + a MEC-007 change when picked up.
 - Wrap zones (MEC-005), teleport portals, one-way arrow tiles, rival AI snake competing for mangoes, fake mango with a learnable tell, banana peel, lawnmower sweep.
 - Endless mode after L30, daily seeded run, online leaderboard, seasonal skin sets, voiced death lines, Vietnamese localization.
