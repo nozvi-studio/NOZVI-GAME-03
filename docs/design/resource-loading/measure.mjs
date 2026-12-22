@@ -1,4 +1,4 @@
-// Boot / Home / PLAY profile of the game tab on the phone. Setup in README.md. Env: PORT, X (spike switches), HOME_ONLY=1, TAP_MS, NET4G=1. Usage: node measure.mjs OUT_DIR LABEL cold|warm [marble]
+// Boot / Home / PLAY profile of the game tab on the phone. Setup in README.md. Env: PORT, X (spike switches), HOME_ONLY=1, NONET=1, TAP_MS, NET4G=1. Usage: node measure.mjs OUT_DIR LABEL cold|warm [marble]
 import fs from 'node:fs';
 const [,,out,label,cache='cold',marble='']=process.argv;const base=`http://localhost:${process.env.PORT??5191}/`,X=process.env.X??'',HOME_ONLY=!!process.env.HOME_ONLY,TAP_MS=+(process.env.TAP_MS??1500);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -11,10 +11,11 @@ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id){pend.get(d.id)?.(d);return}
  if(d.method==='Network.loadingFinished'){const r=reqs.get(p.requestId);if(r){r.e=p.timestamp-ts0;r.b=p.encodedDataLength}}
  if(d.method==='Runtime.exceptionThrown')exc.push(p.exceptionDetails.exception?.description?.slice(0,200))};
 const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description);return r.result.value};
-await send('Page.enable');await send('Network.enable');await send('Runtime.enable');
+const NONET=!!process.env.NONET; // control run: no Network domain, so DevTools does not observe the requests
+await send('Page.enable');if(!NONET)await send('Network.enable');if(!NONET)await send('Runtime.enable');
 if(process.env.NET4G)await send('Network.emulateNetworkConditions',{offline:false,latency:85,downloadThroughput:9e6/8,uploadThroughput:1.5e6/8});
-await send('Network.setCacheDisabled',{cacheDisabled:cache==='cold'});
-if(!marble)await send('Network.setBlockedURLs',{urls:['f','b','p','e','c','s','m','t','h'].map(c=>`*/marble/${c}*`).concat('*/marble/rail.png','*/marble/ribbon*')}); // debug=1 unlocks the machine; a new player never loads it
+if(!NONET)await send('Network.setCacheDisabled',{cacheDisabled:cache==='cold'});
+if(!marble&&!NONET)await send('Network.setBlockedURLs',{urls:['f','b','p','e','c','s','m','t','h'].map(c=>`*/marble/${c}*`).concat('*/marble/rail.png','*/marble/ribbon*')}); // debug=1 unlocks the machine; a new player never loads it
 // in-page recorder: phases, frame gaps, long tasks (page clock, no polling over adb)
 await send('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{const R=window.__r={m:{},f:[],lt:[]};let last=performance.now();const mk=n=>{if(!(n in R.m))R.m[n]=Math.round(performance.now())};
 new PerformanceObserver(l=>{for(const e of l.getEntries())R.lt.push([Math.round(e.startTime),Math.round(e.duration)])}).observe({type:'longtask',buffered:true});

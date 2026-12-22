@@ -53,7 +53,9 @@ export class BootScene extends Phaser.Scene {
   // LOAD-R1 stage 2: everything Boot loaded before v2. ART-001 capy textures are ready before any scene draws.
   queueGameAssets(): void {
     this.preloaded = isArtPreview(typeof location === 'undefined' ? '' : location.search) ? SKIN_IDS : [activeSkin()];
-    preloadSkins(this.load, this.preloaded); preloadHudIcons(this.load); SnakeRig.preloadProps(this); HazardRigLayer.preload(this); // SKA-R12 boot loads no skin rig; the equipped one loads in MetaBgScene / GameScene preload
+    preloadSkins(this.load, this.preloaded); SnakeRig.preloadProps(this);
+    if (x('lean')) { if (x('home') && BoardRigLayer.isWebGL(this)) queueHomeAssets(this); return; }
+    preloadHudIcons(this.load); HazardRigLayer.preload(this); // SKA-R12 boot loads no skin rig; the equipped one loads in MetaBgScene / GameScene preload
     BoardRigLayer.preload(this, PICKUP_KINDS); // RIG-BOARD-R10 (mango already loaded by stage 1 is skipped)
     if (x('home') && BoardRigLayer.isWebGL(this)) queueHomeAssets(this);
   }
