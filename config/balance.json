@@ -18,8 +18,6 @@
       "skillShield": "audio/sfx/skill-shield.wav",
       "shieldBreak": "audio/sfx/shield-break.wav",
       "skillSlowmo": "audio/sfx/skill-slowmo.wav",
-      "victory": "audio/sfx/victory.wav",
-      "newBest": "audio/sfx/new-best.wav",
       "eggTap1": "audio/sfx/egg-tap-1.wav",
       "eggTap2": "audio/sfx/egg-tap-2.wav",
       "eggTap3": "audio/sfx/egg-tap-3.wav",

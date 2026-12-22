@@ -21,5 +21,3 @@ prep skillSlowmo.wav "$OUT/skill-slowmo.wav" 0 0.95 0.25 -4
 prep Dead_v1.wav "$TMP/hit.wav" 0 0.40 0.12 -4
 prep "RunLost/A_cute,_cheeky_carto_#4-1797050012670.wav" "$TMP/lost.wav" 0.085 1.825 0.30 -6
 "$PY" tools/audio/layerSfx.py "$OUT/die.wav" "$TMP/hit.wav@0@-4" "$TMP/lost.wav@0.30@-6"
-prep endgame/3.wav "$OUT/victory.wav" 0 1.95 0.40 -4
-prep endgame/2.wav "$OUT/new-best.wav" 0 1.95 0.40 -4

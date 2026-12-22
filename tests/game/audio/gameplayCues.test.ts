@@ -5,7 +5,7 @@ import { readRepoBytes } from '../dom/readText';
 
 const CUES = {
   go: 'go', land: 'land', level: 'level-up', biome: 'biome', checkpoint: 'checkpoint', skillShield: 'skill-shield',
-  shieldBreak: 'shield-break', skillSlowmo: 'skill-slowmo', victory: 'victory', newBest: 'new-best',
+  shieldBreak: 'shield-break', skillSlowmo: 'skill-slowmo',
 } as const;
 const audio = loadBalance().audio;
 /** 10 ms peaks (0..1) of a 16-bit WAV. */
