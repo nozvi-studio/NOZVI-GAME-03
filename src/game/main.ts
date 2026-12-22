@@ -9,7 +9,8 @@ import './dom/styles/mystic.css';
 import './dom/styles/nav.css';
 import { installAudioUnlock } from './audio/synth';
 import { startStageSync } from './dom/stageSync';
-import type { LoopHooks } from './dom/uiBridge';
+import type { LoopHooks, UiBridge } from './dom/uiBridge';
+import type { Session } from '../session';
 import { createUiHost } from './dom/uiHost';
 import { BOARD, HEIGHT, WIDTH } from './layout';
 import { ArtPreviewScene } from './scenes/ArtPreviewScene';
@@ -166,6 +167,12 @@ new Phaser.Game({
         uiHost.syncReducedMotion();
       });
       game.registry.set('uiHost', uiHost);
+      // DBG-R2 the only door into src/debug: dev server with ?debug=1; a production build drops the whole branch.
+      if (import.meta.env.DEV && isDebug(window.location.search)) {
+        void import('../debug/index').then(m => m.installDebug({ root, store: localStore(), balance: localeBalance,
+          session: () => game.registry.get('session') as Session | undefined,
+          refresh: () => { (game.registry.get('uiBridge') as UiBridge | undefined)?.refresh?.(); } }));
+      }
     },
   },
 });

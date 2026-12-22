@@ -185,6 +185,39 @@ describe('D4-P1-R6 uiHost', () => {
     host.dispose();
   });
 
+  it('SKA-W1-R13 a live NEW skin marks its hero is-rig-live and the root d4-live-any-hero; other heroes and a cleared set do not', () => {
+    let live: string[] = ['mangocat'];
+    let notify = (): void => {};
+    const root = document.createElement('div');
+    const host = createUiHost(root, {
+      sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
+      setMetaBg: () => true, isSnakeRigReady: () => true, liveHeroSkins: () => live,
+      onLiveHeroChange: fn => { notify = fn; return () => { notify = () => {}; }; },
+    }, { reduceMotion: () => false });
+    host.mount({
+      id: 'chars', kind: 'screen',
+      render: el => { el.innerHTML = '<div class="d4-hero" data-qa="hero-mangocat"></div><div class="d4-hero" data-qa="hero-duck"></div>'; },
+    });
+    const cat = root.querySelector('[data-qa="hero-mangocat"]')!;
+    const duck = root.querySelector('[data-qa="hero-duck"]')!;
+    expect(cat.classList.contains('is-rig-live')).toBe(true);
+    expect(duck.classList.contains('is-rig-live')).toBe(false);
+    expect(root.classList.contains('d4-live-any-hero')).toBe(true);
+    live = ['duck']; notify();
+    expect(cat.classList.contains('is-rig-live')).toBe(false);
+    expect(duck.classList.contains('is-rig-live')).toBe(true);
+    live = []; notify();
+    expect(duck.classList.contains('is-rig-live')).toBe(false);
+    expect(root.classList.contains('d4-live-any-hero')).toBe(false);
+    host.dispose();
+  });
+
+  it('SKA-W1-R13 mystic.css hides portraits and halo data-driven: no per-skin hero-<id> / d4-live-<id>-hero selector remains', async () => {
+    const css = (await import('node:fs')).readFileSync('src/game/dom/styles/mystic.css', 'utf8');
+    expect(css).not.toMatch(/data-qa="hero-[a-z]+"/);
+    expect(css).not.toMatch(/d4-live-(?!any-)[a-z]+-hero/);
+  });
+
   it('LOGO-R5 uiHost hides the static logo only while isLogoLive and the live background is on', () => {
     let logoLive = false;
     let notify = (): void => {};

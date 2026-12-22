@@ -17,6 +17,7 @@ export interface EggFx {
   tap(n: number): void; // MM-R58 one tap: shake (stronger each tap), chips from the crack, ray leak grows, backdrop dims a step
   preBoom(): void; // MM-R59 hard shake while the egg glows white-hot (Rare: full-screen white overlay, MM-R65)
   boom(): void; // MM-R59 flash + shockwave + rarity ray fan + particle burst + strong shake
+  anchor(p: { x: number; y: number }): void; // META3-R43 move the rays / glow / rings to the egg (or revealed head) centre, in layer pixels
   burst(): void; // MM-R60 / MM-R63 colour burst: sparkle ring, RARE ribbon, gold radial burst confetti and extra particles for a rare skin
   relayout(origin: { x: number; y: number } | null): void; // MM-R41 the screen was resized: re-measure the slot, move the pocket anchor
   settle(): void; // MM-R26 snapOpen: drop every transient node, keep the RARE ribbon
@@ -40,7 +41,7 @@ const RING_MIN = 0.75; // MM-R63 ring radius >= 0.75 slot-widths (>= 140 px on a
 const RING_RANGE = 0.45;
 const BURST_MIX: readonly (readonly Asset[])[] = [STARS, CONFETTI];
 
-export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock: MotionClock; cfg: EggFxCfg; rarity: EggFxRarity; owned?: boolean }): EggFx {
+export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock: MotionClock; cfg: EggFxCfg; rarity: EggFxRarity; owned?: boolean; ribbon?: boolean }): EggFx {
   const { overlay, spot, clock, cfg } = o;
   const timers = new Set<number>();
   const free: HTMLImageElement[] = [];
@@ -62,11 +63,13 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
     if (kind === 'back') { back = node; overlay.insertBefore(node, overlay.firstChild); } else { front = node; overlay.appendChild(node); }
     return node;
   };
+  let light: { x: number; y: number } | null = null; // META3-R43 the egg / head centre, set every frame by the reveal; it wins over the slot centre
+  const aim = (l: HTMLElement | null): void => { if (l && light) { l.style.setProperty('--mm-fx-x', `${light.x}px`); l.style.setProperty('--mm-fx-y', `${light.y}px`); } };
   // the slot centre and width in layer pixels; the sprites position from these variables (zero sized in a test DOM: the CSS fallback applies)
   const place = (): void => {
     if (!metrics) {
       const s = spot.getBoundingClientRect(), r = overlay.getBoundingClientRect();
-      if (s.width <= 0) return;
+      if (s.width <= 0) { aim(back); aim(front); return; }
       const k = overlay.offsetWidth > 0 ? r.width / overlay.offsetWidth : 1; // the UI host scales the stage: convert on-screen pixels to layout pixels
       metrics = { x: (s.left - r.left + s.width / 2) / k, y: (s.top - r.top + s.height / 2) / k, s: s.width / k };
     }
@@ -74,6 +77,7 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
       l?.style.setProperty('--mm-fx-x', `${metrics.x}px`);
       l?.style.setProperty('--mm-fx-y', `${metrics.y}px`);
       l?.style.setProperty('--mm-fx-s', `${metrics.s}px`);
+      aim(l);
     }
   };
   let pocket: { x: number; y: number } | null = null; // MM-R62 the Mystery pocket centre; each layer gets it as --mm-pk-x / --mm-pk-y
@@ -132,11 +136,22 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
   const ring = (count: number, life: number, where: 'back' | 'front' = 'front'): void => spawn(count, [SPARKS], RING_MIN, RING_RANGE, { kind: 'ring', where, life });
   const drop = (qa: string): void => { back?.querySelector(`[data-qa="${qa}"]`)?.remove(); };
   const ribbon = (): void => {
-    if (o.rarity !== 'rare' || o.owned || front?.querySelector('[data-qa="marble-fx-ribbon"]')) return;
-    add('front', fxEl('mm-fx-ribbon', 'marble-fx-ribbon', 'ribbonRare', cfg.nameSlamMs + cfg.nameSlamMs), 0); // MM-R65 enters from the side, clear of the skin and below the header band
+    if (o.rarity !== 'rare' || o.owned || o.ribbon === false || front?.querySelector('[data-qa="marble-fx-ribbon"]')) return;
+    const wrap = fxEl('mm-fx-ribbon', 'marble-fx-ribbon', undefined, cfg.nameSlamMs + cfg.nameSlamMs); // the wrapper stays centred; only the art animates
+    wrap.appendChild(el('img', 'mm-fx-ribbon-art', { src: marbleAsset('ribbonRare'), alt: '', draggable: 'false' }));
+    add('front', wrap, 0); // MM-R65 clear of the skin and below the header band
   };
   const white = (): HTMLElement | null => front?.querySelector<HTMLElement>('[data-qa="marble-fx-white"]') ?? null;
   const rare = o.rarity === 'rare';
+  const WAVE_RING = ['mm-fx-shockwave', 'marble-fx-shockwave', 'shockwave' as Asset] as const;
+  const WAVE_CORE = ['mm-fx-shockcore', 'marble-fx-shockcore', undefined] as const;
+  const wave = (delay: number, parts: readonly (readonly [string, string, Asset | undefined])[]): void => {
+    for (const [cls, qa, src] of parts) {
+      const n = fxEl(cls, qa, src, cfg.shockwaveMs);
+      n.style.setProperty('--mm-fx-delay', `${delay}ms`);
+      add('back', n, cfg.shockwaveMs + delay);
+    }
+  };
   return {
     relayout(p) { metrics = null; place(); if (p) origin(p); },
     landing(p) {
@@ -173,20 +188,14 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
       const w = white();
       if (w) { w.classList.add('is-out'); w.style.setProperty('--mm-fx-ms', `${cfg.flashMs}ms`); later(() => w.remove(), cfg.flashMs); } // the white overlay fades out as the BOOM goes off
       else add('front', fxEl('mm-fx-flash', 'marble-fx-flash', undefined, cfg.flashMs), cfg.flashMs);
-      const wave = (delay: number): void => {
-        for (const [cls, qa, src] of [['mm-fx-shockcore', 'marble-fx-shockcore', undefined], ['mm-fx-shockwave', 'marble-fx-shockwave', 'shockwave' as Asset]] as const) {
-          const n = fxEl(cls, qa, src, cfg.shockwaveMs);
-          n.style.setProperty('--mm-fx-delay', `${delay}ms`);
-          add('back', n, cfg.shockwaveMs + delay);
-        }
-      };
-      wave(0);
-      if (rare) wave(cfg.doubleShockDelayMs); // MM-R65 double shockwave
-      if (!o.owned) add('back', fxEl(`mm-fx-rays is-${o.rarity}`, 'marble-fx-rays', rare ? 'raysGold' : 'raysBlue', cfg.raysMs), 0); // the fan keeps turning behind the skin until the reveal closes (a duplicate: a soft halo only)
-      if (rare && !o.owned) add('back', fxEl('mm-fx-rays is-rare is-counter', 'marble-fx-rays', 'raysPurple', cfg.raysMs), 0); // counter-rotating second fan
+      wave(0, [WAVE_CORE, WAVE_RING]);
+      if (rare) wave(cfg.doubleShockDelayMs, [WAVE_CORE, WAVE_RING]); // MM-R65 double shockwave
+      if (!o.owned) add('back', fxEl(`mm-fx-rays is-spinning is-${o.rarity}`, 'marble-fx-rays', rare ? 'raysGold' : 'raysBlue', cfg.raysMs), 0); // the fan keeps turning behind the skin until the reveal closes (a duplicate: a soft halo only)
+      if (rare && !o.owned) add('back', fxEl('mm-fx-rays is-spinning is-rare is-counter', 'marble-fx-rays', 'raysPurple', cfg.raysMs), 0); // counter-rotating second fan
       spawn(cfg.particleCount, MIX, BOOM_SPREAD_MIN, BOOM_SPREAD_RANGE);
       shake(rare ? cfg.rareBoomShakePx : cfg.boomShakePx * 2, cfg.boomShakeMs);
     },
+    anchor(p) { light = p; aim(back); aim(front); },
     burst() {
       if (o.owned) return; // MM-R64 a duplicate has no sparkle ring, ribbon or confetti: the coins carry it
       ribbon();

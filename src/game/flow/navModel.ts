@@ -7,7 +7,7 @@ export interface NavInput {
   /** null: no menu screen is mounted (run, Pause, countdown, Game Over card, in-run Settings overlay). */
   screen: NavScreen | null;
   loadoutMode: LoadoutMode;
-  /** The Marble machine is shooting or revealing (PUSH until the reveal is dismissed). */
+  /** The Marble machine is shooting or revealing (PUSH until the reveal is dismissed), or Characters shows a skin reveal. */
   marbleBusy: boolean;
   marbleUnlocked: boolean;
   marbles: number;
@@ -49,7 +49,7 @@ export function navState(i: NavInput): NavState {
   const screen = i.screen;
   if (screen === null || screen === 'results') return NAV_HIDDEN;
   if (screen === 'loadout' && i.loadoutMode === 'fromResults') return NAV_HIDDEN;
-  if (screen === 'marble' && i.marbleBusy) return { ...NAV_HIDDEN, dockScreen: true };
+  if ((screen === 'marble' || screen === 'characters') && i.marbleBusy) return { ...NAV_HIDDEN, dockScreen: true }; // META3-R41 a skin reveal on Characters hides the dock too
   const shopLocked = !i.marbleUnlocked && !i.debug; // NAV-R6 (?debug=1 unlocks, as MEC-009-R6 did)
   return {
     visible: true,

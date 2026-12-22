@@ -134,3 +134,19 @@ describe('D4-P3-R3 ui bridge', () => {
     root.remove();
   });
 });
+
+describe('DBG-R3 refresh after an external save change', () => {
+  it('DBG-R3 refresh re-renders the active screen under the same token', () => {
+    const { root, host, bridge } = makeDeps();
+    const token = bridge.open('characters');
+    const before = root.querySelector('[data-qa="s-characters"]');
+    bridge.refresh!();
+    expect(root.querySelectorAll('[data-qa="s-characters"]')).toHaveLength(1);
+    expect(root.querySelector('[data-qa="s-characters"]')).not.toBe(before);
+    expect(bridge.close(token)).toBe(true); // the scene's token still closes the screen
+    bridge.refresh!(); // nothing mounted: no-op
+    expect(root.querySelector('[data-qa="s-characters"]')).toBeNull();
+    host.dispose();
+    root.remove();
+  });
+});

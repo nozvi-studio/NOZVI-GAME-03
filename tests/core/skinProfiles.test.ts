@@ -30,7 +30,7 @@ describe('SKA-R15 skin profile shape', () => {
     expect(one({ fx: { eat: '', trail: 'leaf' } }, RARE_FIXTURE)).toThrow(/\.fx\.eat must be a non-empty string/);
     expect(one({ sfx: { roar: 'x' } })).toThrow(/\.sfx\.roar unknown field/);
     expect(one({ rig: 'yes' })).toThrow(/\.rig must be an object or null/);
-    expect(one({ fidgets: 3 })).toThrow(/\.fidgets must be 0, 1 or 2/);
+    expect(one({ fidgets: 4 })).toThrow(/\.fidgets must be 0, 1, 2 or 3/);
   });
   it('SKA-R15 tailTip is optional; when present all seven fields are positive numbers', () => {
     expect(one({ tailTip: { ...EPIC_FIXTURE.tailTip, swayHz: 0 } }, EPIC_FIXTURE)).toThrow(/\.tailTip\.swayHz must be a positive number/);
@@ -53,10 +53,10 @@ describe('SKA-R16 tier rules', () => {
     expect(problems(COMMON_FIXTURE, { sfx: { eat: 'skinDuckEat' } })).toEqual(['common skins have no own sfx']);
     expect(problems(COMMON_FIXTURE, { fidgets: 1 })).toEqual(['fidgets must be 0 for tier common']);
   });
-  it('SKA-R16 a Rare skin has fx.eat, fx.trail and exactly 1 fidget', () => {
+  it('SKA-R16 a Rare skin has fx.eat, fx.trail and at least 1 fidget', () => {
     expect(skinTierProblems(P(RARE_FIXTURE))).toEqual([]);
     expect(problems(RARE_FIXTURE, { fx: { eat: 'star4' } })).toEqual(['rare skins need fx.trail']);
-    expect(problems(RARE_FIXTURE, { fx: {}, fidgets: 2 })).toEqual(['fidgets must be 1 for tier rare', 'rare skins need fx.eat', 'rare skins need fx.trail']);
+    expect(problems(RARE_FIXTURE, { fx: {}, fidgets: 0 })).toEqual(['fidgets must be at least 1 for tier rare', 'rare skins need fx.eat', 'rare skins need fx.trail']);
   });
   it('SKA-R16 a Rare skin has no tail tip, Epic marking, own sfx or Epic-only fx (spec section 5 ladder)', () => {
     expect(problems(RARE_FIXTURE, { tailTip: EPIC_FIXTURE.tailTip })).toEqual(['rare skins have no tailTip']);
@@ -65,15 +65,21 @@ describe('SKA-R16 tier rules', () => {
     expect(problems(RARE_FIXTURE, { fx: EPIC_FIXTURE.fx }))
       .toEqual(['rare skins have no fx.death', 'rare skins have no fx.eatPop', 'rare skins have no fx.unlock']);
   });
-  it('SKA-R16 an Epic skin has all five fx, a tail tip, an Epic marking, both sfx and exactly 2 fidgets', () => {
+  it('SKA-R16 an Epic skin has all five fx, a tail tip, an Epic marking, both sfx and at least 2 fidgets', () => {
     expect(skinTierProblems(P(EPIC_FIXTURE))).toEqual([]);
     expect(problems(EPIC_FIXTURE, { fx: { eat: 'star4', trail: 'ring' } }))
       .toEqual(['epic skins need fx.death', 'epic skins need fx.eatPop', 'epic skins need fx.unlock']);
     expect(problems(EPIC_FIXTURE, { tailTip: undefined, marking: 'spots', sfx: { eat: 'skinKoiEat' }, fidgets: 1 }))
-      .toEqual(['fidgets must be 2 for tier epic', 'epic skins need tailTip', 'epic skins need an Epic marking', 'epic skins need sfx.death']);
+      .toEqual(['fidgets must be at least 2 for tier epic', 'epic skins need tailTip', 'epic skins need an Epic marking', 'epic skins need sfx.death']);
+  });
+  it('SKA-W1-R8 tier sets a minimum: common exactly 0, rare >= 1, epic >= 2, all <= 3', () => {
+    expect(skinTierProblems(P({ ...RARE_FIXTURE, fidgets: 3, rig: { clips: { ...RARE_FIXTURE.rig.clips, fidget2Ms: 1, fidget3Ms: 1 } } }))).toEqual([]);
+    expect(problems(RARE_FIXTURE, { fidgets: 0 })).toContain('fidgets must be at least 1 for tier rare');
+    expect(problems(COMMON_FIXTURE, { fidgets: 1 })).toContain('fidgets must be 0 for tier common');
+    expect(() => P({ ...EPIC_FIXTURE, fidgets: 4 })).toThrow(/fidgets must be 0, 1, 2 or 3/);
   });
   it('SKA-R16 parseSkinList rejects a profile that breaks its tier rules', () => {
-    expect(() => parseSkinList([{ ...COMMON_FIXTURE, fidgets: 1 }], 'skins.list'))
+    expect(() => parseSkinList([{ ...COMMON_FIXTURE, fidgets: 1, rig: RARE_FIXTURE.rig }], 'skins.list'))
       .toThrow('balance: skins.list[0] (duck, SKA-R16) fidgets must be 0 for tier common');
   });
 });
@@ -108,6 +114,12 @@ describe('SKA-W1-R1 SKA-W1-R2 skin entries', () => {
     expect(() => parseSkinList([{ ...COMMON_FIXTURE, halo: '' }], 'skins.list')).toThrow(/skins\.list\[0\]\.halo/);
     expect(() => parseSkinList([{ ...COMMON_FIXTURE, extra: 1 }], 'skins.list')).toThrow(/skins\.list\[0\]\.extra unknown field/);
   });
+  it('SKA-W1-R2 fidget times exist for exactly k = 1..fidgets', () => {
+    const { fidget1Ms: _f, ...clips } = RARE_FIXTURE.rig.clips;
+    expect(() => parseSkinList([{ ...RARE_FIXTURE, rig: { clips } }], 'skins.list')).toThrow(/skins\.list\[0\]\.rig\.clips\.fidget1Ms is required/);
+    expect(() => parseSkinList([{ ...RARE_FIXTURE, rig: { clips: { ...clips, fidget2Ms: 1500 } } }], 'skins.list')).toThrow(/fidget1Ms is required/);
+    expect(() => parseSkinList([{ ...RARE_FIXTURE, rig: { clips: { ...RARE_FIXTURE.rig.clips, fidget3Ms: 1500 } } }], 'skins.list')).toThrow(/fidget3Ms a fidget time needs a fidget slot/);
+  });
   it('SKA-W1-R2 a fidget time needs a fidget slot: no more times than fidgets', () => {
     expect(() => parseSkinList([{ ...COMMON_FIXTURE, rig: { clips: { ...COMMON_FIXTURE.rig.clips, fidget1Ms: 1500 } } }], 'skins.list'))
       .toThrow(/fidget1Ms/);
@@ -115,22 +127,26 @@ describe('SKA-W1-R1 SKA-W1-R2 skin entries', () => {
 });
 
 describe('SKA-R15 SKA-R18 skins.list in the balance', () => {
-  it('SKA-R15 parseBalance reads skins.list: the five shipped skins in shop order with their tiers', () => {
+  it('SKA-R15 SKA-W1 parseBalance reads skins.list: the 15 shipped skins in shop order with their tiers', () => {
     const list = loadBalance().skins.list;
     expect(list.map(p => [p.id, p.tier, p.rig, p.marking, p.fidgets])).toEqual([
       ['snake', 'common', true, 'none', 0], ['ginger', 'common', true, 'tabby', 0], ['pup', 'common', true, 'spots', 0],
       ['tuxedo', 'common', true, 'none', 0], ['capy', 'rare', true, 'spineDots', 1],
+      ['duck', 'common', true, 'none', 0], ['frog', 'common', true, 'spots', 0], ['panda', 'common', true, 'patches', 0],
+      ['fox', 'common', true, 'none', 0], ['pig', 'common', true, 'none', 0],
+      ['hamster', 'rare', true, 'spots', 1], ['mangocat', 'rare', true, 'tabby', 1], ['axolotl', 'rare', true, 'spineDots', 3],
+      ['otter', 'rare', true, 'none', 1], ['envcat', 'rare', true, 'none', 1],
     ]);
-    expect(list.find(p => p.id === 'capy')!.fx).toEqual({ eat: 'star4', trail: 'leaf' });
+    expect(list.find(p => p.id === 'capy')!.fx).toEqual({ eat: { shape: 'star4', colour: null }, trail: { shape: 'leaf', colour: null } });
   });
   it('SKA-R15 parseBalance rejects a bad profile, a duplicate id and a price field in skins.list', () => {
     expect(() => loadBalance(j => { j.skins.list[1].tier = 'legendary'; })).toThrow(/skins\.list\[1\]\.tier/);
     expect(() => loadBalance(j => { j.skins.list.push({ ...j.skins.list[1] }); })).toThrow(/duplicate skin id "ginger"/);
     expect(() => loadBalance(j => { j.skins.list[1].price = 300; })).toThrow(/price comes from the tier/);
-    expect(() => loadBalance(j => { j.skins.list[4].fidgets = 0; })).toThrow(/capy, SKA-R16/);
+    expect(() => loadBalance(j => { j.skins.list[4].fidgets = 0; delete j.skins.list[4].rig.clips.fidget1Ms; })).toThrow(/capy, SKA-R16/);
   });
   it('SKA-W1-R1 ui.snakeRig holds only shared rig tuning', () => {
-    expect(Object.keys(loadBalance().ui.snakeRig).sort()).toEqual(['deathDimAlpha', 'deathDimColor', 'designHeight', 'eatProp', 'metaFeetFrac', 'metaHeadFrac']);
+    expect(Object.keys(loadBalance().ui.snakeRig).sort()).toEqual(['deathDimAlpha', 'deathDimColor', 'designHeight', 'eatProp', 'metaFeetFrac', 'metaHeadFrac', 'metaPedestalHeightFrac', 'metaPedestalOverlapFrac', 'metaPedestalWidthFrac']);
     expect(() => loadBalance(j => { j.ui.snakeRig.skins = {}; })).toThrow(/ui\.snakeRig\.skins/);
   });
   it('SKA-W1-R2 the eat-prop window is checked per entry', () => {
@@ -142,5 +158,15 @@ describe('SKA-R15 SKA-R18 skins.list in the balance', () => {
     expect(Object.keys(b.marbleMachine.rarityWeights).sort()).toEqual(['common', 'rare']);
     expect(Object.keys(b.marbleMachine.duplicateCoins).sort()).toEqual(['common', 'rare']);
     expect(() => loadBalance(j => { delete j.skins.prices.epic; })).toThrow(/skins\.prices\.epic/);
+  });
+  it('SKA-W1-R2 an already parsed fx colour must be an integer 0..0xFFFFFF or null', () => {
+    const parsed = (colour: unknown) => ({ ...RARE_FIXTURE, fx: { eat: { shape: 'star4', colour }, trail: { shape: 'crumb', colour: null } } });
+    for (const ok of [null, 0, 0xFFFFFF]) expect(P(parsed(ok)).fx.eat!.colour).toBe(ok);
+    for (const bad of [-1, 0x1000000, 1.5, NaN, '#FF0000']) expect(() => P(parsed(bad))).toThrow(/fx\.eat must be a parsed fx spec/);
+  });
+  it('SKA-W1-R10 fx slot is "<shape>" or "<shape>:#RRGGBB"', () => {
+    expect(P({ ...RARE_FIXTURE, fx: { eat: 'star4:#FF9BA8', trail: 'crumb' } }).fx).toEqual({ eat: { shape: 'star4', colour: 0xFF9BA8 }, trail: { shape: 'crumb', colour: null } });
+    expect(() => P({ ...RARE_FIXTURE, fx: { eat: 'heart', trail: 'crumb' } })).toThrow(/fx\.eat unknown shape "heart"/);
+    expect(() => P({ ...RARE_FIXTURE, fx: { eat: 'star4:#FF9', trail: 'crumb' } })).toThrow(/fx\.eat colour must be #RRGGBB/);
   });
 });

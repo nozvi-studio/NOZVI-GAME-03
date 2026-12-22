@@ -41,13 +41,6 @@
   gap: var(--sp-2);
 }
 
-.d4-chars-coins-wrap .d4-debug-pill {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 2;
-}
-
 .d4-chars-stage {
   position: relative;
   flex: 1 1 auto;
@@ -567,18 +560,21 @@
 }
 
 /* META3-R7..R12 Skins tab: stage, action under the preview, a scrolling 4-column tray. */
-.d4-chars { --chars-hero-max: 220px; --chars-hero-w: min(var(--chars-hero-max), calc(100cqh - 28px)); }
+.d4-chars { --chars-hero-max: 264px; --chars-hero-w: min(var(--chars-hero-max), calc(100cqh - 16px)); } /* META3-R38 bigger hero: max +20% (220 -> 264), stage padding 28 -> 16 */
 .d4-chars .d4-chars-stage { container-type: size; } /* META3-R12 the hero is sized from the stage height: extra height grows the hero, never a gap */
 .d4-chars .d4-chars-stage { flex: 100 1 auto; }
 /* pedestal: one bevelled stone disc directly under the hero's base (stays visible for a locked silhouette), tinted by the skin halo; it replaces the hero's own contact shadow. */
 .d4-chars .d4-chars-hero-wrap::after {
   --ped-h: 26px;
-  content: ''; position: absolute; left: 50%; bottom: calc(var(--ped-feet-gap, 8%) - var(--ped-h)); /* META3-R27 top edge on the rig feet line; --ped-feet-gap is set from balance.ui.snakeRig.metaFeetFrac in charactersScreen.ts */ width: 84%; height: var(--ped-h); transform: translateX(-50%);
+  content: ''; position: absolute; left: 50%; bottom: calc(var(--ped-feet-gap, 8%) - var(--ped-h) + var(--ped-overlap, 0%)); /* META3-R27 / R38 top edge sits --ped-overlap above the rig feet line; both vars are set from balance.ui.snakeRig in charactersScreen.ts */ width: 84%; height: var(--ped-h); transform: translateX(-50%);
   border-radius: 50%; box-sizing: border-box; border: 1.5px solid rgba(255, 255, 255, 0.28);
   background: radial-gradient(ellipse at 50% 30%, rgba(236, 255, 248, 0.75) 0%, var(--halo, var(--d4-sky-tint)) 58%, rgba(8, 60, 66, 0.55) 100%);
   box-shadow: 0 5px 0 rgba(8, 50, 56, 0.85), 0 11px 12px rgba(5, 34, 38, 0.5), inset 0 -3px 5px rgba(8, 50, 56, 0.35);
   pointer-events: none; z-index: -1; visibility: visible;
 }
+/* META3-R38 a live rig is drawn on the canvas UNDER the DOM, so MetaBgScene draws the pedestal behind it and the DOM disc steps aside; without a live rig the DOM disc stays and the portrait / silhouette paint above it. */
+#ui-root.d4-live-any-hero .d4-chars .d4-chars-hero-wrap::after { display: none; }
+.d4-chars .d4-chars-hero-wrap .d4-hero { position: relative; z-index: 1; }
 .d4-chars .d4-hero-shadow { display: none; }
 .d4-chars-silhouette {
   position: absolute; left: 50%; top: 50%; width: var(--chars-hero-w); max-height: 100%; object-fit: contain; transform: translate(-50%, -50%);
@@ -586,7 +582,6 @@
 }
 .d4-chars-silhouette[hidden] { display: none; }
 .d4-chars-stage.is-locked .d4-chars-hero-wrap { visibility: hidden; }
-.d4-chars-trait { font-size: 13px; font-weight: 800; color: var(--ui-text-light); opacity: 0.8; line-height: 1.2; }
 .d4-chars-footer { flex: 0 0 calc(var(--nav-cta-h, 44px) + var(--nav-cta-lip, 6px)); box-sizing: content-box; }
 /* META3-R9 the tray frame never scrolls: the counter header is fixed, only .d4-chars-scroll (the grid) moves. */
 .d4-chars-tray {

@@ -21,6 +21,8 @@ export interface UiHost {
   isModalOpen(): boolean;
   activeId(): string | null;
   syncReducedMotion(): void;
+  /** DBG-R3 render the active screen again in place (same token), after the data behind it changed; modals are left alone. */
+  refresh(): void;
   dispose(): void;
   readonly dock: NavDock;
 }
@@ -51,6 +53,11 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
   const applyLiveHeroClasses = (liveRig: boolean): void => {
     const live = new Set<string>(liveRig ? hooks.liveHeroSkins?.() ?? RIGGED_SKINS : []);
     for (const skin of RIGGED_SKINS) root.classList.toggle(`d4-live-${skin}-hero`, live.has(skin));
+    // SKA-W1-R13 data-driven hooks for CSS: any live rig, and each hero whose skin has a live rig (no per-skin CSS).
+    root.classList.toggle('d4-live-any-hero', live.size > 0);
+    for (const hero of Array.from(root.querySelectorAll<HTMLElement>('.d4-hero[data-qa^="hero-"]'))) {
+      hero.classList.toggle('is-rig-live', live.has((hero.dataset.qa ?? '').slice('hero-'.length)));
+    }
   };
   // LOGO-R5 the static Home logo hides only while the live logo rig is shown (and the live background is on).
   const applyLiveLogo = (liveBg: boolean): void => {
@@ -85,7 +92,7 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       bandLock?.(true);
     } else {
       hooks.setMetaBg?.(false);
-      root.classList.remove('d4-live-bg', 'd4-live-logo', ...LIVE_HERO_CLASSES);
+      root.classList.remove('d4-live-bg', 'd4-live-logo', 'd4-live-any-hero', ...LIVE_HERO_CLASSES);
       bandLock?.(false);
       hooks.canvasVisible(true);
       hooks.wake();
@@ -136,6 +143,13 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
   mq?.addEventListener?.('change', onMediaChange);
   syncReducedMotion();
 
+  // SKA-R13 render() binds the hero slot and the live-hero change fires before the view is ready: apply the live classes again.
+  const reapplyLive = (spec: MountSpec): void => {
+    if (spec.kind !== 'screen' || !root.classList.contains('d4-live-bg')) return;
+    applyLiveHeroClasses(hooks.isSnakeRigReady?.() ?? false);
+    applyLiveLogo(true);
+  };
+
   return {
     mount(spec: MountSpec): symbol {
       if (disposed) return Symbol('disposed');
@@ -149,12 +163,16 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       applyKind(spec.kind, true);
       const cleanup = spec.render(el) || undefined;
       active = { token, spec, el, cleanup };
-      // SKA-R13 render() binds the hero slot and the live-hero change fires before `active` is set: re-apply now.
-      if (spec.kind === 'screen' && root.classList.contains('d4-live-bg')) {
-        applyLiveHeroClasses(hooks.isSnakeRigReady?.() ?? false);
-        applyLiveLogo(true);
-      }
+      reapplyLive(spec);
       return token;
+    },
+    refresh(): void {
+      if (!active || active.spec.kind !== 'screen') return;
+      const view = active;
+      view.cleanup?.();
+      view.el.replaceChildren();
+      view.cleanup = view.spec.render(view.el) || undefined;
+      reapplyLive(view.spec);
     },
     close(token: symbol): boolean {
       if (!active || active.token !== token) return false;

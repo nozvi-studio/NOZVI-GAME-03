@@ -44,12 +44,12 @@ describe('ART-003 skins', () => {
     for (const skin of ['ginger', 'pup', 'tuxedo'] as const) expect(skinExpressions(skin)).toEqual(skinExpressions('capy'));
   });
   it('MEC-011-R25 SKA-R15 only the rare skin has effects (from its fx profile)', () => {
-    expect(skinEffects('capy')).toEqual({ eat: true, trail: true });
-    for (const skin of ['snake', 'ginger', 'pup', 'tuxedo']) expect(skinEffects(skin)).toEqual({ eat: false, trail: false });
+    expect(skinEffects('capy')).toEqual({ eat: { shape: 'star4', colour: null }, trail: { shape: 'leaf', colour: null } });
+    for (const skin of ['snake', 'ginger', 'pup', 'tuxedo']) expect(skinEffects(skin)).toEqual({ eat: null, trail: null });
   });
   it('SKA-R15 skin ids and profiles come from config skins.list', () => {
     expect(SKIN_PROFILES).toEqual(parseBalance(structuredClone(json)).skins.list);
-    expect([...SKIN_IDS]).toEqual(['snake', 'ginger', 'pup', 'tuxedo', 'capy']);
+    expect([...SKIN_IDS]).toEqual(['snake', 'ginger', 'pup', 'tuxedo', 'capy', 'duck', 'frog', 'panda', 'fox', 'pig', 'hamster', 'mangocat', 'axolotl', 'otter', 'envcat']);
     expect(isSkinId('capy')).toBe(true); expect(isSkinId('dragon')).toBe(false);
     expect(skinProfile('capy').fidgets).toBe(1);
     expect(skinProfile('dragon').id).toBe('snake');
@@ -63,7 +63,7 @@ describe('ART-003 skins', () => {
     expect(skinBody('dragon')).toBe(skinBody('snake'));
     expect(skinBody('constructor')).toBe(skinBody('snake'));
     expect(skinBody('pup')).toBe(skinBody('pup')); // cached: no allocation per frame
-    expect(skinEffects('dragon')).toEqual({ eat: false, trail: false });
+    expect(skinEffects('dragon')).toEqual({ eat: null, trail: null });
   });
 
   it('ART-003 D4-P2-R1 capy skin svg output matches the approved D4 baseline', () => {
@@ -180,7 +180,7 @@ describe('SKA-W1-R2 facade lookups are derived from the skins.list entries', () 
   it('SKA-W1-R2 resolveSkinRigConfig merges shared tuning with the skin clips', () => {
     const b = parseBalance(structuredClone(json));
     const ginger = resolveSkinRigConfig(b.ui.snakeRig, 'ginger');
-    expect(ginger.eatMs).toBe(900); expect(ginger.eatProp.mouthOffsetY).toBe(64); expect(ginger.designHeight).toBe(200);
+    expect(ginger.eatMs).toBe(1000); expect(ginger.eatProp.mouthOffsetY).toBe(64); expect(ginger.designHeight).toBe(200); // SKA-W1-R16 ginger_v2 rig
     expect(resolveSkinRigConfig(b.ui.snakeRig, 'snake').eatMs).toBe(740);
     expect(resolveSkinRigConfig(b.ui.snakeRig, 'nope').eatMs).toBe(740); // unknown -> default skin
   });

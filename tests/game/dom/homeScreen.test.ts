@@ -7,14 +7,20 @@ import { createHomeScreen } from '../../../src/game/dom/screens/homeScreen';
 import type { UiBridge } from '../../../src/game/dom/uiBridge';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
+import { grantCoins } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
+
+const stores = new WeakMap<object, ReturnType<typeof memoryStore>>();
+const grant = (session: Parameters<typeof grantCoins>[0]): void => grantCoins(session, stores.get(session)!);
 
 function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoints?: number[]; coins?: number; marbleUnlocked?: boolean; marbles?: number; metaLogo?: UiBridge['metaLogo'] } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
-  if (opts.coins) { for (let i = 0; i < Math.ceil(opts.coins / 500); i++) session.debugAddCoins(); }
+  const store = memoryStore();
+  const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
+  stores.set(session, store);
+  if (opts.coins) { for (let i = 0; i < Math.ceil(opts.coins / 500); i++) grant(session); }
   if (opts.checkpoints?.length) {
     const orig = session.homeModel.bind(session);
     session.homeModel = () => ({ ...orig(), checkpoints: opts.checkpoints!, defaultStart: Math.max(...opts.checkpoints!) });

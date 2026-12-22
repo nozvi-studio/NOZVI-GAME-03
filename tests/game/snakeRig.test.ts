@@ -239,7 +239,7 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
   });
 
   it('ANIM-CAT-R5 GameScene ANIM-PUP-R3 ANIM-CAPY-R3 activates ginger, tuxedo, pup and capy rigs with per-skin durations', () => {
-    for (const [skin, expectedEatMs, expectedDeadSec] of [['ginger', 900, 1.4], ['tuxedo', 1200, 1.8], ['pup', 1000, 1.5], ['capy', 1300, 1.6]] as const) {
+    for (const [skin, expectedEatMs, expectedDeadSec] of [['ginger', 1000, 1.4], ['tuxedo', 1200, 1.8], ['pup', 1000, 1.5], ['capy', 1300, 1.6]] as const) {
       const { game, h, rigObjs, balance } = makeGameHarness({ webgl: true, rigLoaded: true, reduced: false, skin });
       game.create();
       expect(rigObjs).toHaveLength(1);

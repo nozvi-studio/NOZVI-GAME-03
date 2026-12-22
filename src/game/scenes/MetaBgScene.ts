@@ -17,13 +17,17 @@ import type { FidgetCadence, SnakeRigContext } from '../art/snakeRigMachine';
 import { skinProfile } from '../art/skins';
 import {
   RIGGED_SKINS,
+  metaDrawnRect,
   metaHeroPlacement,
+  metaPedestalPlacement,
   shouldUseSkinRig,
+  type MetaPedestalPlacement,
   type RiggedSkinId,
 } from '../art/snakeRigModel';
 import { BgLoop } from '../bg/bgLoop';
 import { coverCamera } from '../bg/coverFit';
-import type { MetaHeroAnim, MetaHeroSlot, MetaLogoSlot } from '../dom/uiBridge';
+import { REVEAL_RAY_TEXTURES } from '../dom/screens/revealBackdrop';
+import type { BackdropLayer, MetaHeroAnim, MetaHeroSlot, MetaLogoSlot } from '../dom/uiBridge';
 import { reduceMotion } from '../render/palette';
 
 export const META_BG_KEY = 'MetaBg';
@@ -44,6 +48,19 @@ const LOGO_ATLAS_URL = '/rigs/logo/logo.atlas';
 const LOGO_FILE_PREFIX = `rigby2d:${LOGO_KEY}:`;
 const DEFAULT_WIND = 1.15;
 const FALLBACK_BG_HEX = '#043c44';
+// META3-R38 canvas pedestal look (mirrors the DOM disc in screens.css): lip / rim colours and fractions of the ellipse.
+const PEDESTAL_DEPTH = -1;
+const BACKDROP_DEPTH = -10; // META3-R48 dim, then its layers: all under the pedestal and the rig
+const BACKDROP_TEXTURE_PX = 512; // side of a painted halo texture (the ray art is 512 too)
+const DEG_PER_MS_PER_RPM = 360 / 60000;
+const PEDESTAL_LIP_COLOR = 0x083236;
+const PEDESTAL_RIM_COLOR = 0x0a4a50;
+const PEDESTAL_LIGHT_COLOR = 0xecfff8;
+const PEDESTAL_LIGHT_ALPHA = 0.6;
+const PEDESTAL_LIP_FRAC = 0.35;
+const PEDESTAL_BODY_FRAC = 0.94;
+const PEDESTAL_LIGHT_FRAC = 0.55;
+const PEDESTAL_LIGHT_LIFT_FRAC = 0.12;
 
 interface LogoRigObject {
   timeScale: number;
@@ -83,6 +100,14 @@ export class MetaBgScene extends Phaser.Scene {
   private logoUnitsW = 1;
   private logoFailed = false;
   private logoShown = false;
+  /** META3-R38 canvas pedestal behind the live hero (created once, redrawn only when size or tint change). */
+  private pedestal: Phaser.GameObjects.Graphics | null = null;
+  private pedestalKey = '';
+  /** META3-R48 canvas dim + halo / ray layers behind the live hero, only while the slot asks for them. */
+  private backdropDim: Phaser.GameObjects.Graphics | null = null;
+  private backdropKey = '';
+  private backdropSpec: MetaHeroSlot['backdrop'] | null = null;
+  private backdropLayers: { layer: BackdropLayer; image: Phaser.GameObjects.Image; angle: number }[] = [];
 
   constructor() {
     super(META_BG_KEY);
@@ -100,6 +125,7 @@ export class MetaBgScene extends Phaser.Scene {
       this.failed = true;
     }
     SnakeRig.preloadProps(this);
+    for (const url of REVEAL_RAY_TEXTURES) this.load.image(url, url); // META3-R47 the reveal's ray fans
     skinRigLoaderOf(this)?.preloadInto(this); // SKA-R12 the equipped rig only
     // LOGO-R4 the Home logo rig; its load errors stay on the logo path (see onLoadError).
     (this.load as unknown as RigbyLoaderPlugin).rigby?.(LOGO_KEY, LOGO_SKELETON_URL, LOGO_ATLAS_URL);
@@ -144,7 +170,12 @@ export class MetaBgScene extends Phaser.Scene {
     this.activeRig = rig;
     this.loader?.touch(slot.skin); // SKA-R11 the shown rig stays most recently used
     if (slot.initialAnim) rig.play(slot.initialAnim, { loop: slot.loop });
-    else if (fresh || prevSkin !== slot.skin || prevRig !== rig) rig.reset(); // SKA-R4 / SKA-R12b idle at t = 0
+    else if (fresh || prevSkin !== slot.skin || prevRig !== rig || slot.fit === 'box') rig.reset(); // SKA-R4 / SKA-R12b idle at t = 0
+    if (slot.fit === 'box' && !rig.visibleBounds()) { // META3-R48 it cannot be sized to the portrait: the portrait stays, never a smaller animal
+      this.hideAllRigs();
+      this.emitLive();
+      return false;
+    }
     this.syncHeroTransform(0);
     this.emitLive();
     return true;
@@ -154,6 +185,23 @@ export class MetaBgScene extends Phaser.Scene {
   playHeroAnim(anim: MetaHeroAnim, opts?: { loop?: boolean }): void {
     if (!this.activeRig || !this.heroSlot || !this.canShowRig(this.heroSlot)) return;
     this.activeRig.play(anim, opts);
+  }
+
+  /** SKA-R16 the fidget clips the shown rig can play. */
+  heroFidgets(): SnakeRig['availableFidgets'] {
+    return this.activeRig?.availableFidgets ?? [];
+  }
+
+  /** META3-R48 where the shown rig is drawn (viewport CSS px); null when nothing is shown. */
+  heroDrawnRect(): ReturnType<typeof metaDrawnRect> {
+    const cam = this.cameras?.main;
+    if (!this.activeRig || !this.rigCfg || !this.heroSlot || !cam) return null;
+    return metaDrawnRect(this.heroSlot.readRect(), this.game?.canvas?.getBoundingClientRect?.(), cam.width, cam.height, this.rigCfg, this.boundsFor(this.activeRig, this.heroSlot), this.heroSlot.fit);
+  }
+
+  /** META3-R48 a box-fitted rig (the reveal) is sized by what it draws; every other slot by its skeleton header. */
+  private boundsFor(rig: SnakeRig, slot: MetaHeroSlot): SnakeRig['bounds'] {
+    return slot.fit === 'box' ? rig.visibleBounds() : rig.bounds;
   }
 
   /** ANIM-SNAKE-R9 current active rig clip name (used by tests and QA). */
@@ -172,6 +220,8 @@ export class MetaBgScene extends Phaser.Scene {
     if (!this.activeRig || !this.rigCfg || !this.heroSlot) return;
     if (!this.canShowRig(this.heroSlot)) {
       this.activeRig.setVisible(false);
+      this.hidePedestal();
+      this.hideBackdrop();
       this.emitLive();
       return;
     }
@@ -395,6 +445,111 @@ export class MetaBgScene extends Phaser.Scene {
   private hideAllRigs(): void {
     for (const rig of this.skinRigs.values()) rig.setVisible(false);
     this.activeRig = null;
+    this.hidePedestal();
+    this.hideBackdrop();
+  }
+
+  private hidePedestal(): void {
+    this.pedestal?.setVisible(false);
+  }
+
+  private hideBackdrop(): void {
+    this.backdropDim?.destroy();
+    this.backdropDim = null;
+    this.backdropKey = '';
+    for (const l of this.backdropLayers.splice(0)) l.image.destroy();
+    this.backdropSpec = null;
+  }
+
+  /** META3-R47 / R48 the reveal's dim, halo and spinning rays behind the live rig (the DOM drops its own while the rig shows). */
+  private syncBackdrop(dtMs: number, canvasRect: DOMRect | undefined, gameW: number, gameH: number): void {
+    const want = this.heroSlot?.backdrop;
+    const rect = want?.readRect();
+    if (!want || !rect || !canvasRect || !(canvasRect.width > 0) || !(canvasRect.height > 0) || !(rect.width > 0) || typeof this.add?.graphics !== 'function') {
+      this.hideBackdrop();
+      return;
+    }
+    if (this.backdropSpec !== want) {
+      this.hideBackdrop();
+      this.backdropSpec = want;
+      const dim = this.add.graphics();
+      dim.setDepth(BACKDROP_DEPTH);
+      this.cameras.main.ignore(dim as unknown as Phaser.GameObjects.GameObject);
+      this.backdropDim = dim;
+      want.layers.forEach((layer, i) => {
+        if (!this.ensureBackdropTexture(layer)) return;
+        const image = this.add.image(0, 0, layer.key);
+        image.setDepth(BACKDROP_DEPTH + 1 + i);
+        this.cameras.main.ignore(image as unknown as Phaser.GameObjects.GameObject);
+        this.backdropLayers.push({ layer, image, angle: layer.angleDeg ?? 0 });
+      });
+    }
+    const key = `${gameW}x${gameH}:${want.dimColor}:${want.dimAlpha}`;
+    if (this.backdropDim && key !== this.backdropKey) {
+      this.backdropKey = key;
+      this.backdropDim.clear();
+      this.backdropDim.fillStyle(want.dimColor, want.dimAlpha);
+      this.backdropDim.fillRect(0, 0, gameW, gameH);
+    }
+    const k = gameW / canvasRect.width;
+    const x = (rect.left + rect.width / 2 - canvasRect.left) * k;
+    const y = (rect.top + rect.height / 2 - canvasRect.top) * k;
+    for (const l of this.backdropLayers) {
+      const side = l.layer.sizeFrac * rect.width * k;
+      l.angle = (l.angle + l.layer.rpm * DEG_PER_MS_PER_RPM * dtMs) % 360;
+      l.image.setPosition(x, y);
+      l.image.setDisplaySize(side, side);
+      l.image.setAlpha(l.layer.alpha);
+      l.image.setAngle(l.angle);
+    }
+  }
+
+  /** META3-R47 a layer's texture: preloaded art, or painted once. */
+  private ensureBackdropTexture(layer: BackdropLayer): boolean {
+    if (this.textures?.exists(layer.key)) return true;
+    if (!layer.paint) return false;
+    const texture = this.textures?.createCanvas(layer.key, BACKDROP_TEXTURE_PX, BACKDROP_TEXTURE_PX);
+    if (!texture) return false;
+    layer.paint(texture.context, BACKDROP_TEXTURE_PX);
+    texture.refresh();
+    return true;
+  }
+
+  /** META3-R38 draw / place the pedestal behind the live rig; only while the slot asks for one (Home asks for none). */
+  private syncPedestal(place: MetaPedestalPlacement): void {
+    const tint = this.heroSlot?.readPedestalTint?.() ?? null;
+    if (tint === null || !place.visible || typeof this.add?.graphics !== 'function') {
+      this.hidePedestal();
+      return;
+    }
+    if (!this.pedestal) {
+      const g = this.add.graphics();
+      g.setDepth(PEDESTAL_DEPTH); // below the rig (depth 0)
+      this.cameras.main.ignore(g as unknown as Phaser.GameObjects.GameObject); // drawn by the unzoomed hero camera only
+      this.pedestal = g;
+      this.pedestalKey = '';
+    }
+    const key = `${Math.round(place.width)}x${Math.round(place.height)}:${tint}`;
+    if (key !== this.pedestalKey) {
+      this.pedestalKey = key;
+      this.drawPedestal(this.pedestal, place.width, place.height, tint);
+    }
+    this.pedestal.setPosition(place.x, place.topY + place.height / 2);
+    this.pedestal.setVisible(true);
+  }
+
+  /** META3-R38 same look as the DOM disc: hard lower lip, rim, tinted body, light top. Local origin = the ellipse centre. */
+  private drawPedestal(g: Phaser.GameObjects.Graphics, w: number, h: number, tint: number): void {
+    const lip = h * PEDESTAL_LIP_FRAC;
+    g.clear();
+    g.fillStyle(PEDESTAL_LIP_COLOR, 1);
+    g.fillEllipse(0, lip, w, h);
+    g.fillStyle(PEDESTAL_RIM_COLOR, 1);
+    g.fillEllipse(0, 0, w, h);
+    g.fillStyle(tint, 1);
+    g.fillEllipse(0, 0, w * PEDESTAL_BODY_FRAC, h * PEDESTAL_BODY_FRAC);
+    g.fillStyle(PEDESTAL_LIGHT_COLOR, PEDESTAL_LIGHT_ALPHA);
+    g.fillEllipse(0, -h * PEDESTAL_LIGHT_LIFT_FRAC, w * PEDESTAL_LIGHT_FRAC, h * PEDESTAL_LIGHT_FRAC);
   }
 
   private canShowRig(slot: MetaHeroSlot): boolean {
@@ -413,13 +568,17 @@ export class MetaBgScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const canvasRect = this.game?.canvas?.getBoundingClientRect?.();
     const slotRect = this.heroSlot.readRect();
-    const place = metaHeroPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg);
+    const place = metaHeroPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg, this.boundsFor(this.activeRig, this.heroSlot), this.heroSlot.fit);
     if (!place.visible) {
       this.activeRig.setVisible(false);
+      this.hidePedestal();
+      this.hideBackdrop();
       return;
     }
     this.activeRig.setVisible(true);
     this.activeRig.updateOverlay(dtMs, place.x, place.feetY, place.scale);
+    this.syncBackdrop(dtMs, canvasRect, cam.width, cam.height);
+    this.syncPedestal(metaPedestalPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg));
   }
 
   private fitCamera = (): void => {
@@ -438,6 +597,7 @@ export class MetaBgScene extends Phaser.Scene {
       this.logoFailed = true;
       return;
     }
+    if (typeof file?.key === 'string' && REVEAL_RAY_TEXTURES.includes(file.key)) return; // META3-R47 a missing ray fan only drops that layer
     this.failed = true;
   };
 
@@ -454,6 +614,10 @@ export class MetaBgScene extends Phaser.Scene {
     this.activeRig = null;
     this.logoRig?.destroy();
     this.logoRig = null;
+    this.hideBackdrop(); // META3-R48
+    this.pedestal?.destroy(); // META3-R38
+    this.pedestal = null;
+    this.pedestalKey = '';
     this.setLogoShown(false); // LOGO-R5 emit so the static image comes back
     this.heroCam = null;
     this.bgLoop = null;

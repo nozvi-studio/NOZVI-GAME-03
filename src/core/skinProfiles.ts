@@ -2,7 +2,7 @@
 export const SKIN_TIERS = ['common', 'rare', 'epic'] as const;
 export type SkinTier = (typeof SKIN_TIERS)[number];
 /** Spec section 8.4 simple markings (one fill per marked bead); allowed for every tier. */
-export const SIMPLE_MARKINGS = ['none', 'tabby', 'spots', 'spineDots'] as const;
+export const SIMPLE_MARKINGS = ['none', 'tabby', 'spots', 'spineDots', 'patches'] as const;
 /** SKA-R22 Epic markings: names accepted from S1, drawn from S4. */
 export const EPIC_MARKINGS = ['koiPatches', 'glowDots', 'goldScales'] as const;
 export type SkinMarking = (typeof SIMPLE_MARKINGS)[number] | (typeof EPIC_MARKINGS)[number];
@@ -12,7 +12,7 @@ export const SKIN_SFX_SLOTS = ['eat', 'death'] as const;
 export type SkinSfxSlot = (typeof SKIN_SFX_SLOTS)[number];
 export const TAIL_TIP_FIELDS = ['sizeCells', 'swayDeg', 'swayHz', 'flickDeg', 'flickMs', 'droopDeg', 'droopMs'] as const;
 export type SkinTailTip = Record<(typeof TAIL_TIP_FIELDS)[number], number>;
-export const SKIN_FIDGET_COUNTS = [0, 1, 2] as const;
+export const SKIN_FIDGET_COUNTS = [0, 1, 2, 3] as const;
 export type SkinFidgets = (typeof SKIN_FIDGET_COUNTS)[number];
 
 /** ANIM-SNAKE-R1 eat-prop sync tuning (shared defaults in ui.snakeRig.eatProp; a skin entry may override fields). */
@@ -34,7 +34,7 @@ export const RIG_EAT_PROP_KINDS: Readonly<Record<keyof RigEatPropBalance, NumKin
 
 /** SKA-W1-R1 the six base clip lengths every rigged skin sets, plus optional menu fidget lengths (SKA-R7). */
 export const RIG_CLIP_FIELDS = ['idleMs', 'eatMs', 'deadMs', 'pokeMs', 'celebrateMs', 'deniedMs'] as const;
-export const FIDGET_TIME_FIELDS = ['fidget1Ms', 'fidget2Ms'] as const;
+export const FIDGET_TIME_FIELDS = ['fidget1Ms', 'fidget2Ms', 'fidget3Ms'] as const;
 export type SkinRigClips = Record<(typeof RIG_CLIP_FIELDS)[number], number> & Partial<Record<(typeof FIDGET_TIME_FIELDS)[number], number>>;
 export interface SkinRigSpec { readonly clips: Readonly<SkinRigClips>; readonly eatProp?: Readonly<Partial<RigEatPropBalance>> }
 
@@ -58,12 +58,17 @@ const BODY_NUM_KEYS = ['wagFreq', 'wagAmpFrac'] as const;
 const HALO_PATTERN = /^var\(--d4-[a-z-]+\)$/;
 const COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/;
 
+export const FX_SHAPES = ['star4', 'leaf', 'crumb', 'bubble', 'drop', 'ring', 'glowDot', 'coin', 'spark', 'bat', 'petal'] as const;
+export type FxShape = (typeof FX_SHAPES)[number];
+/** SKA-W1-R10 one fx slot: a shape and an optional colour (null = today's token colours). */
+export interface SkinFxSpec { readonly shape: FxShape; readonly colour: number | null }
+
 export interface SkinProfile {
   readonly id: string;
   readonly tier: SkinTier;
   readonly rig: boolean;
   readonly marking: SkinMarking;
-  readonly fx: Readonly<Partial<Record<SkinFxSlot, string>>>;
+  readonly fx: Readonly<Partial<Record<SkinFxSlot, SkinFxSpec>>>;
   readonly tailTip?: Readonly<SkinTailTip>;
   readonly sfx: Readonly<Partial<Record<SkinSfxSlot, string>>>;
   readonly fidgets: SkinFidgets;
@@ -83,8 +88,9 @@ const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => type
 const isMarking = (v: unknown): v is SkinMarking => oneOf(SIMPLE_MARKINGS, v) || oneOf(EPIC_MARKINGS, v);
 const isFidgets = (v: unknown): v is SkinFidgets => (SKIN_FIDGET_COUNTS as readonly unknown[]).includes(v);
 
-/** SKA-R16 fidget clips per tier (spec section 5): Common 0, Rare 1, Epic 2. */
-export const TIER_FIDGETS: Readonly<Record<SkinTier, SkinFidgets>> = { common: 0, rare: 1, epic: 2 };
+/** SKA-W1-R8 minimum fidget clips per tier: Common exactly 0, Rare at least 1, Epic at least 2; every tier at most MAX_FIDGETS. */
+export const TIER_MIN_FIDGETS: Readonly<Record<SkinTier, SkinFidgets>> = { common: 0, rare: 1, epic: 2 };
+export const MAX_FIDGETS: SkinFidgets = 3;
 /** SKA-R16 the two fx slots a Rare skin has; the other slots are Epic-only (spec section 5 ladder). */
 const RARE_FX: readonly SkinFxSlot[] = ['eat', 'trail'];
 
@@ -93,7 +99,9 @@ export function skinTierProblems(p: SkinProfile): string[] {
   const out: string[] = [];
   const epicMarking = oneOf(EPIC_MARKINGS, p.marking);
   const hasSfx = Object.keys(p.sfx).length > 0;
-  if (p.fidgets !== TIER_FIDGETS[p.tier]) out.push(`fidgets must be ${TIER_FIDGETS[p.tier]} for tier ${p.tier}`);
+  // SKA-W1-R8 Common is exactly 0; Rare and Epic have a minimum (the parser caps at MAX_FIDGETS).
+  if (p.tier === 'common') { if (p.fidgets !== 0) out.push('fidgets must be 0 for tier common'); }
+  else if (p.fidgets < TIER_MIN_FIDGETS[p.tier]) out.push(`fidgets must be at least ${TIER_MIN_FIDGETS[p.tier]} for tier ${p.tier}`);
   if (p.tier === 'common') {
     if (Object.keys(p.fx).length > 0) out.push('common skins have no fx');
     if (p.tailTip !== undefined) out.push('common skins have no tailTip');
@@ -121,6 +129,24 @@ function stringSlots<K extends string>(v: unknown, slots: readonly K[], path: st
     if (typeof x !== 'string' || x.length === 0) fail(`${path}.${k}`, 'must be a non-empty string');
   }
   return v as Partial<Record<K, string>>;
+}
+
+// SKA-W1-R10 an fx slot is "<shape>" or "<shape>:#RRGGBB".
+function fxSlots<K extends string>(v: unknown, slots: readonly K[], path: string): Partial<Record<K, SkinFxSpec>> {
+  if (!isObj(v)) fail(path, 'must be an object');
+  for (const [k] of Object.entries(v)) if (!oneOf(slots, k)) fail(`${path}.${k}`, `unknown field (allowed: ${slots.join(' | ')})`);
+  const out: Partial<Record<K, SkinFxSpec>> = {};
+  for (const k of slots) {
+    const x = v[k];
+    if (x === undefined) continue;
+    if (isObj(x)) { if (!oneOf(FX_SHAPES, x.shape) || (x.colour !== null && !(typeof x.colour === 'number' && Number.isInteger(x.colour) && x.colour >= 0 && x.colour <= 0xFFFFFF))) fail(`${path}.${k}`, 'must be a parsed fx spec'); out[k] = { shape: x.shape, colour: x.colour }; continue; } // SKA-W1-R2 an already parsed slot passes through (re-parse of the parsed balance)
+    if (typeof x !== 'string' || x.length === 0) fail(`${path}.${k}`, 'must be a non-empty string');
+    const [shape = '', colour, ...extra] = x.split(':');
+    if (!oneOf(FX_SHAPES, shape)) fail(`${path}.${k}`, `unknown shape "${shape}" (allowed: ${FX_SHAPES.join(' | ')})`);
+    if (extra.length > 0 || (colour !== undefined && !COLOR_PATTERN.test(colour))) fail(`${path}.${k}`, 'colour must be #RRGGBB');
+    out[k] = { shape, colour: colour === undefined ? null : parseInt(colour.slice(1), 16) };
+  }
+  return out;
 }
 
 function parseTailTip(v: unknown, path: string): SkinTailTip {
@@ -160,13 +186,17 @@ function parseRigSpec(v: unknown, fidgets: SkinFidgets | undefined, path: string
   noExtra(v.clips, [...RIG_CLIP_FIELDS, ...FIDGET_TIME_FIELDS], `${path}.clips`);
   const clips: Record<string, number> = {};
   for (const k of RIG_CLIP_FIELDS) clips[k] = posIntAt(v.clips[k], `${path}.clips.${k}`);
-  const timed: string[] = [];
   for (const k of FIDGET_TIME_FIELDS) {
     if (v.clips[k] === undefined) continue;
     clips[k] = posIntAt(v.clips[k], `${path}.clips.${k}`);
-    timed.push(k);
   }
-  if (fidgets !== undefined && timed.length > fidgets) fail(`${path}.clips.${timed[fidgets]}`, `a fidget time needs a fidget slot (fidgets is ${fidgets})`);
+  // SKA-W1-R2 fidget times for exactly k = 1..fidgets (R8 minimums need the clips to exist).
+  if (fidgets !== undefined) {
+    FIDGET_TIME_FIELDS.forEach((k, i) => {
+      if (i < fidgets && clips[k] === undefined) fail(`${path}.clips.${k}`, `is required (fidgets is ${fidgets})`);
+      if (i >= fidgets && clips[k] !== undefined) fail(`${path}.clips.${k}`, `a fidget time needs a fidget slot (fidgets is ${fidgets})`);
+    });
+  }
   let eatProp: Partial<RigEatPropBalance> | undefined;
   if (v.eatProp !== undefined) {
     if (!isObj(v.eatProp)) fail(`${path}.eatProp`, 'must be an object');
@@ -223,7 +253,7 @@ export function parseSkinList(v: unknown, path: string): SkinEntry[] {
     seen.add(id);
     if (!oneOf(SKIN_TIERS, tier)) fail(`${at}.tier`, `must be ${SKIN_TIERS.join(' | ')}`);
     if (!isMarking(marking)) fail(`${at}.marking`, `must be ${[...SIMPLE_MARKINGS, ...EPIC_MARKINGS].join(' | ')}`);
-    if (!isFidgets(fidgets)) fail(`${at}.fidgets`, 'must be 0, 1 or 2');
+    if (!isFidgets(fidgets)) fail(`${at}.fidgets`, 'must be 0, 1, 2 or 3');
     // SKA-W1-R2 raw JSON has `rig` (clips or null); only the parsed form carries `rigSpec` (with `rig` as a boolean). Both given in raw form is ambiguous.
     if (Object.hasOwn(raw, 'rigSpec') && typeof rig !== 'boolean' && rig !== undefined) fail(`${at}.rigSpec`, 'not allowed together with rig: give the clips in rig only');
     const rigSpec = Object.hasOwn(raw, 'rigSpec') ? parseRigSpec(raw.rigSpec, fidgets, `${at}.rigSpec`) : parseRigSpec(rig, fidgets, `${at}.rig`);
@@ -232,7 +262,7 @@ export function parseSkinList(v: unknown, path: string): SkinEntry[] {
     if (typeof raw.halo !== 'string' || !HALO_PATTERN.test(raw.halo)) fail(`${at}.halo`, 'must be a var(--d4-...) token');
     const profile: SkinProfile = {
       id, tier, rig: rigSpec !== null, marking, fidgets,
-      fx: stringSlots(raw.fx, SKIN_FX_SLOTS, `${at}.fx`),
+      fx: fxSlots(raw.fx, SKIN_FX_SLOTS, `${at}.fx`),
       sfx: stringSlots(raw.sfx, SKIN_SFX_SLOTS, `${at}.sfx`),
       ...(raw.tailTip === undefined ? {} : { tailTip: parseTailTip(raw.tailTip, `${at}.tailTip`) }),
     };

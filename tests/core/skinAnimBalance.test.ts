@@ -23,7 +23,7 @@ describe('SKA section 7 balance.skinAnim', () => {
   });
   it('SKA-R7 SKA-W1-R2 per-skin fidget clip durations are optional positive integers in the skin entry', () => {
     expect(loadBalance(j => { entryOf(j, 'capy').rig.clips.fidget1Ms = 1800; }).skins.list.find(s => s.id === 'capy')!.rigSpec!.clips.fidget1Ms).toBe(1800);
-    expect(loadBalance().skins.list.find(s => s.id === 'capy')!.rigSpec!.clips.fidget1Ms).toBeUndefined();
+    expect(loadBalance().skins.list.find(s => s.id === 'capy')!.rigSpec!.clips.fidget1Ms).toBe(2200); // SKA-W1 capy's new rig fidget_1
     expect(() => loadBalance(j => { entryOf(j, 'capy').rig.clips.fidget2Ms = 0; })).toThrow(/skins\.list\[\d\]\.rig\.clips\.fidget2Ms must be a positive integer/);
   });
 });

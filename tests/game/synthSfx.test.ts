@@ -4,7 +4,7 @@ const end = (n: SfxName) => Math.max(...SFX_TONES[n].map(([, dur, , , , delay]) 
 describe('P3a-R3/R5/R6 new SFX', () => {
   it('every sound id has at least one tone and ends within 1.2 s', () => {
     for (const name of Object.keys(SFX_TONES) as SfxName[]) {
-      expect(SFX_TONES[name].length, name).toBeGreaterThan(0);
+      if (name !== 'skinVoice') expect(SFX_TONES[name].length, name).toBeGreaterThan(0); // META3-R52 silent until a skin voice file exists
       expect(end(name), name).toBeLessThanOrEqual(1.2);
       for (const [f, d, , v] of SFX_TONES[name]) { expect(f).toBeGreaterThan(0); expect(d).toBeGreaterThan(0); expect(v).toBeGreaterThan(0); expect(v).toBeLessThanOrEqual(0.15); }
     }

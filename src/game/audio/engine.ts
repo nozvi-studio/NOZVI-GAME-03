@@ -1,11 +1,11 @@
 import balance from '../../../config/balance.json';
 import type { AudioBalance } from '../../core/balance';
 import { canStart, createMixState, mixOutput, reduceMix, type LiveVoice, type MixEvent, type Ramp, type Track } from './mixModel';
-import { audioContext, startSynthVoice, type SfxName } from './synth';
+import { audioContext, startSynthVoice, SFX_TONES, type SfxName } from './synth';
 
 export interface AudioEngine {
   unlock(): void;
-  play(name: SfxName): void;
+  play(name: SfxName, variant?: string): void;
   /** Events use the performance.now() clock, in milliseconds. */
   dispatch(event: MixEvent): void;
   /** AUD-R12 apply saved slider values on the engine clock. */
@@ -163,7 +163,7 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
   function preload(): void {
     if (loading || !graph) return;
     loading = true;
-    for (const path of new Set(Object.values(config.samples))) {
+    for (const path of new Set([...Object.values(config.samples), ...Object.values(config.cueSamples)])) {
       void (async () => {
         try {
           const response = await fetch(assetUrl(path));
@@ -201,8 +201,11 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
     hidden() { dispatch({ type: 'hidden', atMs: now() }); },
     visible() { dispatch({ type: 'visible', atMs: now() }); },
     died() { dispatch({ type: 'died', atMs: now() }); },
-    play(name) {
+    play(name, variant) {
       if (!unlocked || state.hidden || state.sfx === 0) return;
+      // META3-R52 a data-only sound file: `cueSamples["<cue>:<variant>"]`, else `cueSamples["<cue>"]`; a toneless cue without one is silent.
+      const file = (variant === undefined ? undefined : config.cueSamples[`${name}:${variant}`]) ?? config.cueSamples[name];
+      if (!file && SFX_TONES[name].length === 0) return;
       audioContext(); // D4-P1-R6 resume an 'interrupted' (iOS call / Siri) or auto-suspended context on each cue
       const g = graph;
       if (!g) { // AUD-R2 no bus graph (partial Web Audio): legacy synth tone straight to the destination
@@ -212,7 +215,7 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
       }
       // AUD-R10 ordinary cues leave music automation untouched.
       if (config.duckCues.some(cue => cue === name)) dispatch({ type: 'duck', cue: name, atMs: now() });
-      const sample = (config.samples as Partial<Record<SfxName, string>>)[name] ?? name;
+      const sample = file ?? (config.samples as Partial<Record<SfxName, string>>)[name] ?? name;
       const admission = canStart(sample, [...voices.values()], config);
       if (admission.steal) stopVoice(voices.get(admission.steal)!);
       const gain = g.context.createGain(); gain.connect(g.sfxBus);

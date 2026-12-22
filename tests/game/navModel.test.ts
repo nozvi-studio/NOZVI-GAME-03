@@ -13,6 +13,7 @@ describe('NAV-R2 NAV-R10 NAV-R11 visibility matrix', () => {
     ['marble idle', { screen: 'marble' }, true, 'shop', 'home'],
     ['marble shooting or revealing', { screen: 'marble', marbleBusy: true }, false, null, 'home'],
     ['characters', { screen: 'characters' }, true, 'skin', 'home'],
+    ['characters skin reveal (META3-R41)', { screen: 'characters', marbleBusy: true }, false, null, 'home'],
     ['loadout tab mode', { screen: 'loadout', loadoutMode: 'tab' }, true, 'skill', 'home'],
     ['loadout from Results', { screen: 'loadout', loadoutMode: 'fromResults' }, false, null, 'home'],
     ['settings full screen', { screen: 'settings' }, true, 'settings', 'home'],

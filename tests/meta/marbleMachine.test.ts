@@ -39,9 +39,9 @@ describe('MEC-010 rollShot', () => {
     expect(r).toMatchObject({ reward: { kind: 'skin', skinId: 'pup' } });
   });
   it('MEC-010-R11 a full set of the rolled rarity converts to duplicate coins and still resets pity', () => {
-    const r = rollShot(st(10, cfg.pityLimit - 1, ['snake', 'ginger', 'pup', 'tuxedo']), cfg, skins, fixed(0));
+    const r = rollShot(st(10, cfg.pityLimit - 1, ['snake', 'ginger', 'pup', 'tuxedo', 'duck', 'frog', 'panda', 'fox', 'pig']), cfg, skins, fixed(0));
     expect(r).toEqual({ ok: true, slot: 2, reward: { kind: 'duplicate', rarity: 'common', amount: cfg.duplicateCoins.common },
-      state: { coins: cfg.duplicateCoins.common, ownedSkins: ['snake', 'ginger', 'pup', 'tuxedo'], equippedSkin: 'snake', marbles: 9, pity: 0 } });
+      state: { coins: cfg.duplicateCoins.common, ownedSkins: ['snake', 'ginger', 'pup', 'tuxedo', 'duck', 'frog', 'panda', 'fox', 'pig'], equippedSkin: 'snake', marbles: 9, pity: 0 } });
   });
   it('MEC-010-R10 the same seed gives the same 200 shots', () => {
     const run = (seed: number) => { const rng = live(seed); let s = st(200); const out: unknown[] = [];
@@ -81,12 +81,12 @@ describe('MM-R54 forcedShot / simulateOdds', () => {
     expect(r.ok && r.state).toMatchObject({ pity: 0, marbles: 9, ownedSkins: ['snake', 'ginger'] });
   });
   it('MM-R54 mystery/skin gives an unowned skin and falls back to another rarity when the rolled one is owned', () => {
-    const r = forcedShot(st(10, 5, ['snake', 'ginger', 'pup', 'tuxedo']), cfg, skins, { kind: 'mystery', outcome: 'skin' }, fixed(0, 0));
+    const r = forcedShot(st(10, 5, ['snake', 'ginger', 'pup', 'tuxedo', 'duck', 'frog', 'panda', 'fox', 'pig']), cfg, skins, { kind: 'mystery', outcome: 'skin' }, fixed(0, 0));
     expect(r).toMatchObject({ ok: true, slot: 2, reward: { kind: 'skin', skinId: 'capy', rarity: 'rare' } });
     expect(r.ok && r.state.pity).toBe(0);
   });
   it('MM-R54 mystery/skin with every skin owned returns the duplicate', () => {
-    const r = forcedShot(st(10, 5, ['snake', 'ginger', 'pup', 'tuxedo', 'capy']), cfg, skins, { kind: 'mystery', outcome: 'skin' }, fixed(0));
+    const r = forcedShot(st(10, 5, skins.list.map(p => p.id)), cfg, skins, { kind: 'mystery', outcome: 'skin' }, fixed(0));
     expect(r).toMatchObject({ ok: true, reward: { kind: 'duplicate', rarity: 'common', amount: cfg.duplicateCoins.common } });
   });
   it('MM-R54 mystery/duplicate pays duplicate coins, keeps ownership and resets pity', () => {
@@ -122,7 +122,7 @@ describe('MM-R54 forcedShot / simulateOdds', () => {
 
 describe('SKA-R18 Epic skins are shop-only', () => {
   const epicSkins = loadBalance(j => { j.skins.list.push(EPIC_FIXTURE); }).skins;
-  const allButEpic = ['snake', 'ginger', 'pup', 'tuxedo', 'capy'];
+  const allButEpic = skins.list.map(p => p.id); // every shipped skin (wave 1: 15, none Epic)
   it('SKA-R18 a Mystery with every common and rare skin owned pays duplicate coins, never the Epic skin', () => {
     const common = rollShot(st(10, cfg.pityLimit - 1, allButEpic), cfg, epicSkins, fixed(0));
     expect(common).toMatchObject({ ok: true, reward: { kind: 'duplicate', rarity: 'common', amount: cfg.duplicateCoins.common } });
@@ -143,5 +143,21 @@ describe('SKA-R18 Epic skins are shop-only', () => {
       s = r.state;
     }
     expect(s.ownedSkins).not.toContain('koi');
+  });
+});
+
+describe('SKA-W1 shipped shop', () => {
+  it('SKA-W1 the shop lists 15 skins and the marble machine never awards an Epic', () => {
+    expect(skins.list).toHaveLength(15);
+    expect(skins.list.filter(p => p.tier === 'epic')).toEqual([]);
+    const ids = new Set(skins.list.map(p => p.id));
+    let s = st(3000, 0, ['snake']); const rng = live(7);
+    for (let i = 0; i < 3000; i++) {
+      const r = rollShot(s, cfg, skins, rng);
+      if (!r.ok) break;
+      if (r.reward.kind === 'skin') { expect(ids.has(r.reward.skinId)).toBe(true); expect(r.reward.rarity).not.toBe('epic'); }
+      s = r.state;
+    }
+    expect(s.ownedSkins.length).toBe(15);
   });
 });

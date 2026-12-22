@@ -99,7 +99,7 @@ describe('NAV-R5 no live mascot rig on the Shop tab', () => {
   });
 });
 
-describe('NAV-R5 / MM-R63 / MM-R65 the reveal keeps the mascot and the hero slot on the Shop tab', () => {
+describe('NAV-R5 / META3-R42 no mascot during a reveal on the Shop tab', () => {
   afterEach(() => { document.body.innerHTML = ''; }); // the reveal overlay must not leak into later document-wide queries
   const openSkinReveal = () => {
     const ctx = setup();
@@ -112,35 +112,15 @@ describe('NAV-R5 / MM-R63 / MM-R65 the reveal keeps the mascot and the hero slot
     return { ...ctx, mascot };
   };
 
-  it('MM-R63 NAV-R5 while a reveal is open the slot reader returns the real rect, the screen is is-revealing and the hole vars are set', () => {
-    const { root, slots } = openSkinReveal();
-    expect(root.querySelector('[data-qa="marble-reveal"]')).not.toBeNull();
-    expect(root.querySelector('.mm-screen')!.classList.contains('is-revealing')).toBe(true);
-    expect(slots.filter(s => s !== null)[0]!.readRect()).toMatchObject({ width: 100, height: 100 });
-    expect((root.querySelector('[data-qa="marble-reveal"]') as HTMLElement).style.getPropertyValue('--mm-hole-w')).not.toBe('');
-  });
-
-  it('MM-R63 NAV-R5 the new skin hero slot gets its real rect on Equip, and the zero rect returns when the reveal closes', () => {
+  it('META3-R42 while a reveal is open the slot reader returns a zero rect and the CSS hides the mascot', () => {
     const { root, slots, clock, q } = openSkinReveal();
-    for (let i = 0; i < 80; i++) { q('marble-reveal-egg-btn')?.click(); clock.advance(100); } // taps, BOOM, then the hint goes live
-    expect(q('marble-reveal-equip')).not.toBeNull();
+    expect(root.querySelector('.mm-screen')!.classList.contains('is-revealing')).toBe(true);
+    expect(slots.filter(s => s !== null)[0]!.readRect()).toMatchObject({ width: 0, height: 0 });
+    for (let i = 0; i < 80; i++) { q('marble-reveal-egg-btn')?.click(); clock.advance(100); }
     q('marble-reveal-equip').click();
-    const hero = slots.filter(s => s !== null).at(-1)!;
-    expect(hero.readRect()).toMatchObject({ width: 100, height: 100 });
-    for (let i = 0; i < 100 && root.querySelector('[data-qa="marble-reveal"]'); i++) {
-      const ov = root.querySelector<HTMLElement>('[data-qa="marble-reveal"]')!;
-      ov.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-      ov.click();
-      clock.advance(600);
-    }
-    expect(root.querySelector('[data-qa="marble-reveal"]')).toBeNull();
-    expect(root.querySelector('.mm-screen')!.classList.contains('is-revealing')).toBe(false);
-    expect(hero.readRect()).toMatchObject({ width: 0, height: 0 });
-  });
-
-  it('MM-R63 the mascot is made visible while is-revealing (CSS) and stays laid out', () => {
-    const css = readFileSync('src/game/dom/styles/nav.css', 'utf8');
-    expect(css).toMatch(/#ui-root\.d4-nav-screen \.mm-screen\.is-revealing \.mm-mascot \{ visibility: visible/);
+    expect(slots.filter(s => s !== null).at(-1)!.readRect()).toMatchObject({ width: 0, height: 0 });
+    expect(readFileSync('src/game/dom/styles/marble.css', 'utf8')).toMatch(/\.mm-screen\.is-revealing \.mm-mascot \{ visibility: hidden; \}/);
+    expect(readFileSync('src/game/dom/styles/nav.css', 'utf8')).not.toMatch(/is-revealing \.mm-mascot/);
   });
 });
 
