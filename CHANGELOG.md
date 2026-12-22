@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(audio): the owner's gameplay sounds are in - GO, hazard landing, level up, biome change, checkpoint, shield, shield break, slow-mo, a hit before the run-lost jingle, and own cues for the win and a new best; the countdown has one hit per number (AUD-R15).
 - fix(audio): skipping the burst of a new skin no longer delays its first call (SKV-R4).
 - feat(audio): a bought skin's shaking silhouette has a build-up sound - one thump, faster and louder with the shake, a short silence, then the BOOM; it stops at once on a skip (SKV-R15, owner 2026-12-22).
 - feat(audio): the BOOM of the egg and of a bought skin is a round cartoon pop instead of the synth thump (SKV-R14, owner 2026-12-22).

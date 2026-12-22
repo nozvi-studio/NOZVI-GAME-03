@@ -144,7 +144,7 @@ export function mapJuice(ev: JuiceInput, ctx: JuiceCtx): JuiceCue {
         board({ kind: 'snakePop', ms: j.level.popMs });
         screen({ kind: 'flash', color: 'gold', alpha: j.skill.flashAlpha, ms: j.skill.flashMs });
       }
-      cue.sounds = ['biome']; break;
+      cue.sounds = ['victory']; break; // AUD-R15
     }
     case 'landedAt': // MOT-3-R9 cells were derived from the snapshot (derived.ts landedCells); the 'land' sound is on the sim event
       if (!r) {

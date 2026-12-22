@@ -344,11 +344,11 @@ describe('AUD-R14 Web Audio adapter', () => {
   it('AUD-R11 applies the overall cap to synth fallback voices as well as samples', async () => {
     const c = config(); c.maxVoicesPerSample = 3; c.maxVoices = 3;
     const engine = getAudioEngine(c); engine.unlock(); await flush();
-    engine.play('eat'); engine.play('golden'); engine.play('skillShield'); engine.play('tick');
+    engine.play('eat'); engine.play('golden'); engine.play('skillRain'); engine.play('tick'); // skillRain, nope, rot: still synth
     expect(context().sources[0]!.stop).toHaveBeenCalledWith(0.01);
     expect(debug()!.voices).toBe(3);
     const synth = context().createOscillator.mock.results[0]!.value;
-    engine.play('land');
+    engine.play('nope');
     engine.play('rot');
     expect(synth.stop).toHaveBeenLastCalledWith(0.01);
     expect(debug()!.voices).toBe(3);

@@ -4,6 +4,7 @@ export type SfxName = 'eat' | 'golden' | 'level' | 'land' | 'rot' | 'tick' | 'go
   | 'orb' | 'skillSlowmo' | 'skillSnip' | 'skillShield' | 'skillRain' | 'shieldBreak' | 'nope' | 'uiTap' | 'uiGo' | 'unlock'
   | 'biome' | 'checkpoint' | 'marbleLaunch' | 'marblePeg' | 'marbleBumper' | 'marbleWin' | 'marbleSkin'
   | 'eggTap1' | 'eggTap2' | 'eggTap3' | 'eggBoom'
+  | 'victory' | 'newBest'
   | 'skinShake' | 'skinGet' | 'skinVoice';
 export interface Synth {
   unlock(): void;
@@ -39,6 +40,9 @@ export const SFX_TONES: Record<SfxName, Tone[]> = {
   // P3a: biome jingle (GDD §10.2); checkpoint fanfare starts after the level arpeggio (ends at .38 s).
   biome: [392, 523, 659, 784, 1046, 1318].map((f, i): Tone => [f, .16, 'triangle', .07, 0, i * .1]),
   checkpoint: [523, 659, 784, 1046, 784, 1046].map((f, i): Tone => [f, i === 5 ? .3 : .12, 'square', .05, 0, .4 + i * .09]),
+  // AUD-R15 tones only until the files are loaded: the win borrows `biome`, a new best borrows `unlock`.
+  victory: [392, 523, 659, 784, 1046, 1318].map((f, i): Tone => [f, .16, 'triangle', .07, 0, i * .1]),
+  newBest: UNLOCK_TONES,
   // MM-R27 marble machine replay cues (GDD §10).
   marbleLaunch: [[180, .12, 'triangle', .1, 520], [520, .08, 'sine', .06, 900, .1]],
   marblePeg: [[1500, .035, 'sine', .05, 1200]],
