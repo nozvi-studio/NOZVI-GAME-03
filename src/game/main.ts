@@ -116,7 +116,8 @@ new Phaser.Game({
               metaBgLoading = true;
               game.loop.wake();
               game.scene.start(META_BG_KEY);
-              return false;
+              // SPIKE with every asset already loaded the scene is ready inside start(): its ready event fires before the screen is active.
+              if (!game.registry.get('metaBgReady')) return false;
             }
             if (!game.registry.get('metaBgReady')) return false;
             if (game.scene.isSleeping(META_BG_KEY)) game.scene.wake(META_BG_KEY);
