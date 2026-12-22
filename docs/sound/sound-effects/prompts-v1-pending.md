@@ -2,6 +2,21 @@
 
 Draft v1 prompts for cues missing from [sound-effects/README.md](README.md). All cues follow the **Tropical Acoustic Cartoon** palette, anti-clash rules, and prep workflow in [docs/sound/README.md](../README.md) (looping off, 48 kHz WAV, trim leading silence `<5 ms`, normalize reference peaks near `-4 dBFS`).
 
+## OPEN - Results screen phrases (needs a fresh research pass; parked by the owner 2026-12-22)
+
+**Wanted (owner's words, translated):** the Results screen needs one *phrase*, not one note: short, short, short, then a long ringing note ("tung tung tung tunggggg"). Two versions: score below the best, and a new best (rises, ends high and long). Today a normal Results screen is silent; a new best plays the `unlock` synth tones through the `newBest` cue.
+
+**Fixed points**
+- The death sound (hit + run-lost jingle, `die`) is approved: do not change it. It lasts 2.04 s; Results appears 1.4 s after the death (`juice.death.totalMs`) and the score finishes counting 0.56 s later (`MOTION.countUpMs`), so a phrase that starts when the count ends does not overlap it. The menu music fades in around then (AUD-R8): the phrase must sit over `Glowing Marsh Menu`.
+- Code: `newBest` fires at the end of the count in `resultsScreen.ts`; the below-best case needs a new cue at the same point. Leaving a run from Pause stays silent (proposal, not confirmed). `victory` (run won) is also still synth.
+
+**Tried and rejected**
+- `gameplay/endgame/1..3.wav`: three takes of one losing phrase; they fall in pitch and the last note dies in about 0.4 s.
+- ElevenLabs "Four-note marimba melody: three short notes, then one long low note..." and its rising "new best" twin (3 s, influence 60-70 %): the owner found the results bad.
+- A single "ding" when the score lands: not what the owner wants.
+
+**Not tried yet:** composing the phrase from one good long-ringing note pitched to a melody (exact notes and rhythm, only the timbre has to be found); licensed game-UI jingle packs; a music generator instead of a sound-effect generator. Audition at the real timing, in a folder under Downloads, before coding.
+
 ## Marble machine & Egg reveal (over `Glowing Marsh Menu`)
 
 | Cue (`SfxName` or proposed name) | Category / Family | Target after trim | Influence | Prompt |
