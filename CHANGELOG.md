@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- chore(android): Capacitor 8.5.2 wrapper (`android/`, `capacitor.config.ts`, `npm run android:sync`) for test APKs; runs on a Xiaomi 11T Pro.
 - docs: v0.5 closed and merged into `dev`; open items moved to v0.6; Android application id decided.
 - docs: `version/v0.6` opened for the technical debt; the GDD platform line now includes an Android APK (owner).
 - docs(perf): resource loading research, Redmi 12 boot baseline and experiment log (`docs/design/resource-loading/`); no game code changed.
