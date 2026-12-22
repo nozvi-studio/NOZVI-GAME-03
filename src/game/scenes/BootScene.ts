@@ -22,6 +22,8 @@ import { UI_FONT_SPECS, waitForFonts } from '../ui/fonts';
 import { loadingBar } from '../ui/loadingBar';
 import { coverScale, loadingLayout, loadingMangoMode, mangoX, shownProgress, type LoadingCfg } from '../ui/loadingLayout';
 import { FONT_UI, TOKENS } from '../uiTokens';
+import { x } from '../lab/x';
+import { queueHomeAssets } from './MetaBgScene';
 
 type BootRender = (v: ReturnType<typeof bootView>) => void;
 type RigbyFactory = { rigby(x: number, y: number, key: string, anim: string, loop: boolean): { x: number; setX(x: number): unknown; setScale(s: number): { x: number; setX(x: number): unknown } } };
@@ -53,6 +55,7 @@ export class BootScene extends Phaser.Scene {
     this.preloaded = isArtPreview(typeof location === 'undefined' ? '' : location.search) ? SKIN_IDS : [activeSkin()];
     preloadSkins(this.load, this.preloaded); preloadHudIcons(this.load); SnakeRig.preloadProps(this); HazardRigLayer.preload(this); // SKA-R12 boot loads no skin rig; the equipped one loads in MetaBgScene / GameScene preload
     BoardRigLayer.preload(this, PICKUP_KINDS); // RIG-BOARD-R10 (mango already loaded by stage 1 is skipped)
+    if (x('home') && BoardRigLayer.isWebGL(this)) queueHomeAssets(this);
   }
   private setProgress = (p: number): void => { this.view?.(bootView(p)); };
   private onLoadProgress = (p: number): void => { this.real = p; };

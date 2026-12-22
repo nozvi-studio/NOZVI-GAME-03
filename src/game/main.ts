@@ -37,6 +37,7 @@ import { localStore } from './platform/localStore';
 import { activeLocale, setLocale } from './i18n';
 import { detectLocale, resolveLocale } from './i18n/detect';
 import { GAME_BOOTED_EVENT } from './boot/bootEvents';
+import { installLab } from './lab/install';
 
 const localeBalance = parseBalance(json);
 const localeSaveRules = { skillIds: localeBalance.loadout.order, maxLevel: localeBalance.level.maxLevel,
@@ -65,6 +66,7 @@ window.addEventListener('unhandledrejection', e => { const r = e.reason as Error
 initViewport();
 // AUD-R5 AUD-R7 capture the first gesture for music and track visibility across every screen.
 installAudioUnlock();
+installLab();
 const { RigbyPlugin } = rigbyPhaser(Phaser);
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -159,6 +161,7 @@ new Phaser.Game({
       });
       const uiHost = createUiHost(root, hooks, { bandLock: on => setBandLock(on, TOKENS.d4.bg) });
       game.events.once(META_BG_READY_EVENT, () => {
+        window.dispatchEvent(new Event('lab:home-live'));
         metaBgLoading = false;
         uiHost.syncReducedMotion();
       });

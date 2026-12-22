@@ -29,6 +29,7 @@ import { coverCamera } from '../bg/coverFit';
 import { REVEAL_RAY_TEXTURES } from '../dom/screens/revealBackdrop';
 import type { BackdropLayer, MetaHeroAnim, MetaHeroSlot, MetaLogoSlot } from '../dom/uiBridge';
 import { reduceMotion } from '../render/palette';
+import { x } from '../lab/x';
 
 export const META_BG_KEY = 'MetaBg';
 export const META_BG_READY_EVENT = 'meta-bg-ready';
@@ -76,6 +77,17 @@ interface LogoRigObject {
 interface RigbyLoaderPlugin { rigby?: (key: string, skeletonUrl: string, atlasUrl: string) => void }
 interface RigbyFactoryPlugin { rigby?: (x: number, y: number, key: string, anim: string, loop: boolean) => LogoRigObject }
 
+/** SPIKE everything Home's live layer needs (Boot queues it with ?x=home). */
+export function queueHomeAssets(scene: Phaser.Scene): boolean {
+  const ok = BgLoop.preload(scene, ASSET_KEY, SKELETON_URL, ATLAS_URL);
+  SnakeRig.preloadProps(scene);
+  for (const url of REVEAL_RAY_TEXTURES) scene.load.image(url, url); // META3-R47 the reveal's ray fans
+  skinRigLoaderOf(scene)?.preloadInto(scene); // SKA-R12 the equipped rig only
+  // LOGO-R4 the Home logo rig; its load errors stay on the logo path (see onLoadError).
+  (scene.load as unknown as RigbyLoaderPlugin).rigby?.(LOGO_KEY, LOGO_SKELETON_URL, LOGO_ATLAS_URL);
+  return ok;
+}
+
 export class MetaBgScene extends Phaser.Scene {
   private bgLoop: BgLoop | null = null;
   private heroCam: Phaser.Cameras.Scene2D.Camera | null = null;
@@ -121,14 +133,8 @@ export class MetaBgScene extends Phaser.Scene {
       return;
     }
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, this.onLoadError, this);
-    if (!BgLoop.preload(this, ASSET_KEY, SKELETON_URL, ATLAS_URL)) {
-      this.failed = true;
-    }
-    SnakeRig.preloadProps(this);
-    for (const url of REVEAL_RAY_TEXTURES) this.load.image(url, url); // META3-R47 the reveal's ray fans
-    skinRigLoaderOf(this)?.preloadInto(this); // SKA-R12 the equipped rig only
-    // LOGO-R4 the Home logo rig; its load errors stay on the logo path (see onLoadError).
-    (this.load as unknown as RigbyLoaderPlugin).rigby?.(LOGO_KEY, LOGO_SKELETON_URL, LOGO_ATLAS_URL);
+    if (x('home') && this.cache.json.exists(`${ASSET_KEY}:fx`)) return;
+    if (!queueHomeAssets(this)) this.failed = true;
   }
 
   create(): void {
