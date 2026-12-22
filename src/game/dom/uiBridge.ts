@@ -21,6 +21,8 @@ export interface MetaHeroSlot {
   readonly loop?: boolean;
   /** META3-R38 ask for a canvas pedestal behind the live rig; tint is 0xRRGGBB, read each frame (null = none). Absent = no pedestal. */
   readonly readPedestalTint?: () => number | null;
+  /** META3-R48 ask for a canvas disc behind the live rig (inscribed in `readRect()`, viewport CSS px; colour 0xRRGGBB). Absent = no disc. */
+  readonly backdrop?: { readonly color: number; readonly alpha: number; readonly readRect: () => StageRect };
 }
 
 /** ANIM-SNAKE-R10 Phaser-free port for syncing a DOM hero slot to the MetaBgScene Rigby2D snake rig. */
@@ -30,6 +32,8 @@ export interface MetaHeroPort {
   isLive(): boolean;
   /** SKA-R16 the fidget clips the bound rig can play (empty / absent: none). */
   fidgets?(): readonly FidgetClip[];
+  /** META3-R48 where the bound rig is drawn (setup-pose box, viewport CSS px); null when nothing is shown. */
+  readDrawnRect?(): StageRect | null;
   /** SKA-R13 / SKA-R14 make a skin's rig resident (load on demand); no-op without a live meta scene. */
   load?(skin: SkinId): void;
   /** SKA-R2 / SKA-R14 hero context: reveal around the Marble reveal, menu otherwise. */

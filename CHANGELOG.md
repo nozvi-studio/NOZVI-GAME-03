@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(skins): skin reveal follow-up - the approved halo / rays look is back (still spinning), the live animal is centred in it, the hole in the dim is filled by a canvas disc, short pauses between the effects, compact Equip button (META3-R46..R50)
 - feat(skins): skin reveal polish - buying starts on a shaking silhouette that builds up to the boom, endless rays, the revealed rig performs a fidget, name only, shared CTA button, blinking hint, `skinGet` / `skinVoice` sound slots (`audio.cueSamples`); `skinGet` replaces the `marbleSkin` fanfare (META3-R46..R52).
 - feat(skins): one shared skin reveal for the marble egg and buying a skin (silhouette, boom, name, tier chip, button, centred hint; no mascot; light follows the egg; fitted portrait head); replaces the Characters unlock moment (META3-R41..R45).
 - refactor(debug): the Characters debug pills became a floating, draggable debug bubble in `src/debug/` (+500 coins, unlock all skins, reset skins), loaded by one guarded dynamic import on the dev server with `?debug=1` and absent from production builds; neutral seams `session.reload()` and `bridge.refresh()`; `skins.debugGrant` left the balance (DBG-R1..R4, R9, first slice; owner 2026-12-22).

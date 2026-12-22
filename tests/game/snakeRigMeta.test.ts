@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fitScale, metaHeroPlacement, metaPedestalPlacement, resolveSkinRigConfig, rigBoundsOf } from '../../src/game/art/snakeRigModel';
+import { fitScale, metaDrawnRect, metaHeroPlacement, metaPedestalPlacement, resolveSkinRigConfig, rigBoundsOf } from '../../src/game/art/snakeRigModel';
 import { SNAKE_RIG_KEY, SnakeRig } from '../../src/game/art/snakeRig';
 import { SKIN_RIG_LOADER_KEY, SkinRigLoader, skinRigLoaderOf } from '../../src/game/art/skinRigLoader';
 import { setActiveSkin } from '../../src/game/art/skins';
@@ -62,6 +62,8 @@ class FakeGraphics extends DrawObject {
   destroyed = false;
   redraws = 0;
   fillEllipse(..._a: unknown[]): this { this.redraws++; return this; }
+  radius = 0;
+  fillCircle(_x: number, _y: number, r: number): this { this.radius = r; return this; }
   destroy(): void { this.destroyed = true; }
 }
 
@@ -291,6 +293,33 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
     scene.update(0, 16);
     expect(g.visible).toBe(false);
     (scene as unknown as { onShutdown: () => void }).onShutdown(); // direct call: the fake BgLoop has no scene to unhook
+    expect(g.destroyed).toBe(true);
+  });
+
+  it('META3-R48 the backdrop disc shows while a bound slot asks for it, is hidden when cleared and destroyed on shutdown', () => {
+    const { scene, graphicsObjs, mainIgnored, balance } = makeMetaBgHarness();
+    scene.create();
+    const slotRect = { left: 190, top: 220, width: 180, height: 180 };
+    const hole = { left: 172, top: 202, width: 216, height: 216 };
+    expect(scene.heroDrawnRect()).toBeNull();
+    scene.setHeroSlot({ skin: 'snake', readRect: () => slotRect, backdrop: { color: 0x080414, alpha: 0.87, readRect: () => hole } });
+    expect(graphicsObjs).toHaveLength(1);
+    const g = graphicsObjs[0]!;
+    expect(g.visible).toBe(true);
+    expect(mainIgnored).toContain(g);
+    expect(g.radius).toBeCloseTo(108 * 1.5); // canvas 360 css px -> 540 game px
+    expect([g.x, g.y]).toEqual([270, (310 - 20) * 1.5]);
+    // the drawn rect: the snake's setup box (standing on the feet line) back in viewport px
+    const cfg = balance.ui.snakeRig;
+    const drawn = metaDrawnRect(slotRect, { left: 100, top: 20, width: 360, height: 640 }, 540, 960, cfg, { width: 220, height: cfg.designHeight, x: -110, y: 0 })!;
+    expect(drawn.left + drawn.width / 2).toBeCloseTo(280);
+    expect(drawn.top + drawn.height).toBeCloseTo(220 + 180 * cfg.metaFeetFrac);
+    expect(drawn.height).toBeCloseTo(180 * cfg.metaHeadFrac);
+    scene.setHeroSlot(null);
+    expect(g.visible).toBe(false);
+    scene.setHeroSlot({ skin: 'snake', readRect: () => slotRect });
+    expect(g.visible).toBe(false); // a slot without a backdrop asks for none
+    (scene as unknown as { onShutdown: () => void }).onShutdown();
     expect(g.destroyed).toBe(true);
   });
 

@@ -80,13 +80,13 @@ function mount(opts: { marbles?: number; debug?: boolean } = {}) {
   return { root, session, synth, goHome, setSlot, play, clock, cleanup, balance, load, setContext, setNavBusy };
 }
 const q = (r: HTMLElement, qa: string) => r.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
-// MM-R62 the landing beat, then the MM-R55 Mystery egg opens on taps (each tap, then its shake); the third BOOMs and the skin pops (no card, MM-R63); the hint is live after hintDelayMs.
-type Fx = { ui: { marble: { eggTapShakeMs: number; eggTaps: number; preBoomMs: number; silhouetteMs: number; landEggDelayMs: number; landEggMs: number; hintDelayMs: number; closeFadeMs: number; rarePreBoomMs: number; hitStopMs: number } } };
+// MM-R62 the landing beat, then the MM-R55 Mystery egg opens on taps (each tap, then its shake); the third BOOMs and the skin pops (no card, MM-R63); the hint is live after namePauseMs.
+type Fx = { ui: { skinReveal: { boomPauseMs: number; namePauseMs: number }; marble: { eggTapShakeMs: number; eggTaps: number; preBoomMs: number; landEggDelayMs: number; landEggMs: number; closeFadeMs: number; rarePreBoomMs: number; hitStopMs: number } } };
 const tapEggOpen = (r: HTMLElement, clock: FakeClock, b: Fx, rare = false): void => {
   const m = b.ui.marble;
   clock.advance(m.landEggDelayMs + m.landEggMs);
   for (let i = 0; i < m.eggTaps; i++) { q(r, 'marble-reveal-egg-btn')?.click(); clock.advance(m.eggTapShakeMs); }
-  clock.advance((rare ? m.rarePreBoomMs + m.hitStopMs : m.preBoomMs) + m.silhouetteMs + m.hintDelayMs); // MM-R59 pre-BOOM + BOOM, MM-R60 silhouette: the skin pops, the fanfare plays, name / Equip / hint arrive
+  clock.advance((rare ? m.rarePreBoomMs + m.hitStopMs : m.preBoomMs) + b.ui.skinReveal.boomPauseMs + b.ui.skinReveal.namePauseMs); // MM-R59 pre-BOOM + BOOM, MM-R60 silhouette: the skin pops, the fanfare plays, name / Equip / hint arrive
 };
 // MM-R63 tap anywhere closes after the fade.
 const closeReveal = (r: HTMLElement, clock: FakeClock, b: Fx): void => { q(r, 'marble-reveal')?.click(); clock.advance(b.ui.marble.closeFadeMs); };
@@ -952,6 +952,7 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
   it('MM-R63 Equip equips the skin and moves the mascot slot to it, without closing the reveal', () => {
     const ctx = landWith(skinReward);
     openCard(ctx);
+    ctx.clock.advance(ctx.balance.ui.skinReveal.performDelayMs); // the live rig holds the slot
     vi.spyOn(ctx.session, 'equipSkin').mockReturnValue(true);
     q(ctx.root, 'marble-reveal-equip')?.click();
     expect(ctx.session.equipSkin).toHaveBeenCalledWith('ginger');
@@ -999,7 +1000,7 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
     expect(ctx.root.classList.contains('is-revealing') || ctx.root.querySelector('.mm-screen.is-revealing, .is-revealing') !== null).toBe(true);
     ctx.clock.advance(m.landEggDelayMs + m.landEggMs);
     for (let i = 0; i < m.eggTaps; i++) { q(ctx.root, 'marble-reveal-egg-btn')?.click(); ctx.clock.advance(m.eggTapShakeMs); }
-    ctx.clock.advance(m.preBoomMs + m.silhouetteMs + m.dupHoldMs + m.dupCoinFlyMs + 400); // the first coins have landed
+    ctx.clock.advance(m.preBoomMs + ctx.balance.ui.skinReveal.boomPauseMs + m.dupHoldMs + m.dupCoinFlyMs + 400); // the first coins have landed
     const mid = Number(chip()?.querySelector('.d4-num')?.textContent);
     expect(mid).toBeGreaterThan(shown);
     expect(mid).toBeLessThanOrEqual(after);

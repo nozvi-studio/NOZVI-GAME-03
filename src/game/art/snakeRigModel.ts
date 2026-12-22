@@ -287,14 +287,37 @@ export function metaHeroPlacement(
   };
 }
 
-export interface RigBounds { readonly width: number; readonly height: number }
+/** Setup-pose box in skeleton units: `x` / `y` = lower-left corner from the feet origin, y up (absent: centred on x, standing on the origin). */
+export interface RigBounds { readonly width: number; readonly height: number; readonly x?: number; readonly y?: number }
 
-/** META3-R39 setup-pose bounds from a loaded Rigby2D skeleton (`skeleton.header.width/height`, the JSON `skeleton` block); null when unreadable. */
+/** META3-R39 setup-pose bounds from a loaded Rigby2D skeleton (`skeleton.header`, the JSON `skeleton` block); null when unreadable. */
 export function rigBoundsOf(skeleton: unknown): RigBounds | null {
-  const h = (skeleton as { header?: { width?: unknown; height?: unknown } } | null | undefined)?.header;
-  const width = h?.width, height = h?.height;
+  const h = (skeleton as { header?: { x?: unknown; y?: unknown; width?: unknown; height?: unknown } } | null | undefined)?.header;
+  const width = h?.width, height = h?.height, x = h?.x, y = h?.y;
   if (typeof width !== 'number' || typeof height !== 'number' || !(width > 0) || !(height > 0)) return null;
-  return { width, height };
+  return { width, height, ...(typeof x === 'number' && typeof y === 'number' ? { x, y } : {}) };
+}
+
+/** META3-R48 where the rig is drawn for a hero slot, back in viewport CSS px; null when hidden or the bounds are unknown. */
+export function metaDrawnRect(
+  slotRect: DomRectLike | null | undefined,
+  canvasRect: DomRectLike | null | undefined,
+  gameW: number,
+  gameH: number,
+  cfg: SnakeRigShared,
+  bounds: RigBounds | null | undefined,
+): DomRectLike | null {
+  const place = metaHeroPlacement(slotRect, canvasRect, gameW, gameH, cfg, bounds);
+  if (!place.visible || !canvasRect || !bounds) return null;
+  const scaleX = gameW / canvasRect.width;
+  const scaleY = gameH / canvasRect.height;
+  const x = bounds.x ?? -bounds.width / 2, y = bounds.y ?? 0;
+  return {
+    left: canvasRect.left + (place.x + x * place.scale) / scaleX,
+    top: canvasRect.top + (place.feetY - (y + bounds.height) * place.scale) / scaleY,
+    width: (bounds.width * place.scale) / scaleX,
+    height: (bounds.height * place.scale) / scaleY,
+  };
 }
 
 /**

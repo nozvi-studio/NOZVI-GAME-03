@@ -89,7 +89,7 @@ describe('NAV-R10 real bridge + real Marble screen', () => {
     expect(q('nav-layer').hidden).toBe(true);
     clock.advance(b.landEggDelayMs + b.landEggMs);
     for (let i = 0; i < b.eggTaps; i++) { document.querySelector<HTMLElement>('[data-qa="marble-reveal-egg-btn"]')?.click(); clock.advance(b.eggTapShakeMs); }
-    clock.advance(b.preBoomMs + b.silhouetteMs + b.hintDelayMs);
+    clock.advance(b.preBoomMs + loadBalance().ui.skinReveal.boomPauseMs + loadBalance().ui.skinReveal.namePauseMs);
     document.querySelector<HTMLElement>('[data-qa="marble-reveal"]')?.click();
     clock.advance(b.closeFadeMs);
     expect(document.querySelector('[data-qa="marble-reveal"]')).toBeNull();
