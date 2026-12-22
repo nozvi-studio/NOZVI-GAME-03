@@ -1,6 +1,6 @@
 # STATUS - project memory
 
-**Updated:** 2026-12-20 **Milestone:** v0.4 authored biomes + lab rigs + marble machine + audio + i18n. **Current version branch:** `version/v0.5` (main checkout; opened 2026-12-19 from v0.4). **Older:** `version/v0.4` (owner declared done 2026-12-19, merged into `dev`), `version/v0.3.1`, `version/v0.3`, `version/v0.2`.
+**Updated:** 2026-12-22 **Milestone:** v0.4 authored biomes + lab rigs + marble machine + audio + i18n. **Current version branch:** `version/v0.6` (technical debt; opened 2026-12-22 from v0.5, first task `perf/resource-loading`); `version/v0.5` still has open items and is not in `dev`. **Older:** `version/v0.4` (owner declared done 2026-12-19, merged into `dev`), `version/v0.3.1`, `version/v0.3`, `version/v0.2`.
 
 **Project completion handoff:** When the owner declares the project done, open [POST-PROJECT-IMPROVEMENTS.md](POST-PROJECT-IMPROVEMENTS.md) and surface its pending items in the handoff.
 **Card-by-card log of the 2026-12-13 batch:** `.git/ledger-overnight-2026-12-13.md` (git common dir, not committed).

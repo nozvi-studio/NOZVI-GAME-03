@@ -1016,3 +1016,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Decision (owner):** every skin, Common included, has one call, used when the player gets the skin (after the shared sting, never over it) and on a menu tap. No other per-skin sounds for Common / Rare; locked skins do not call.
 - **Why:** the animal is large and touched on purpose in menus, while in a run the head is 24-40 px and the eat cue repeats constantly. One file per skin keeps the cost at 15 files instead of about 90.
 - **Rejected:** Epic-only voices (duck, frog and pig, the most recognisable calls, are Common); binding the sound to the `poke` clip (it also plays without a tap, and not at all without a rig).
+
+## 2026-12-22 - Open v0.6; resource loading done properly; Android APK (owner)
+- **v0.6 opened** from `version/v0.5` (7911ade) for the technical debt; `perf/resource-loading` is its first task branch. v0.5 is not declared done and not merged into `dev` yet.
+- **Resource loading:** no hurry, the proper fix instead of a patch: clean code, one owner of all resources, nothing loaded twice, less CPU and GPU work. The loading screen keeps its 2.5 s minimum. Evidence: `docs/design/resource-loading/EXPERIMENTS.md`. The lessons go into `docs/POST-PROJECT-IMPROVEMENTS.md` when the fix is finished.
+- **Android APK is certain**, the web version stays. The owner approved adding Capacitor on `perf/resource-loading` for test APKs (the way NOZVI-GAME-01 uses it): phone numbers so far come from Chrome, not from the app's WebView.
