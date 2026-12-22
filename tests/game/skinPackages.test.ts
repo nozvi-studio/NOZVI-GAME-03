@@ -1,5 +1,6 @@
 // SKA-W1-R5 every skins.list entry is a complete package on disk; SKA-W1-R4 every locale names it.
 import { describe, expect, it } from 'vitest';
+import { buildUpPose } from '../../src/game/dom/screens/skinReveal';
 import { SKIN_IDS, SKIN_PROFILES } from '../../src/game/art/skins';
 import { skinAssetPath } from '../../src/game/art/skinAssets';
 import { LOCALES } from '../../src/game/i18n/locales';
@@ -63,6 +64,16 @@ it('SKV-R15 the build-up sound ends in a short silence before the BOOM', async (
   const ms = (wav.length - 44) / (wav[28]! + wav[29]! * 256 + wav[30]! * 65536) * 1000; // data bytes / byte rate
   expect(b.ui.skinReveal.buildUpMs - ms).toBeGreaterThanOrEqual(80);
   expect(b.ui.skinReveal.buildUpMs - ms).toBeLessThanOrEqual(150);
+});
+it('SKV-R15 the baked thumps sit on the swings of the shake (rebuild the file when the shake changes)', async () => {
+  const c = loadBalance().ui.skinReveal;
+  const wav = await readRepoBytes('public/audio/sfx/skin-shake.wav');
+  const v = new DataView(wav.buffer, wav.byteOffset, wav.byteLength), rate = v.getUint32(24, true);
+  const loud = (from: number, to: number): number => { let m = 0; for (let i = Math.round(from * rate / 1000); i < to * rate / 1000; i++) m = Math.max(m, Math.abs(v.getInt16(44 + 2 * i, true))); return m; };
+  const swings: number[] = [];
+  for (let t = 1; t < 1200; t++) if (buildUpPose(t, c).x / buildUpPose(t, c).px > 0.9 && buildUpPose(t, c).deg >= buildUpPose(t - 1, c).deg && buildUpPose(t, c).deg > buildUpPose(t + 1, c).deg) swings.push(t);
+  expect(swings).toHaveLength(8);
+  for (const t of swings.slice(0, 5)) expect(loud(t, t + 25), `swing at ${t} ms`).toBeGreaterThan(2 * loud(t - 30, t - 5)); // later thumps overlap
 });
 it('SKV-R14 the BOOM shared by the egg and the bought skin has its own file', () => {
   expect(loadBalance().audio.cueSamples.eggBoom).toBe('audio/sfx/egg-boom.wav');

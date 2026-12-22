@@ -19,7 +19,7 @@ Every skin has one short signature call. The player hears it for the first time 
 - **SKV-R2 Tap.** Tapping the hero on Home, or an owned skin's hero on Characters, plays that skin's voice instead of `uiTap`. The trigger is the tap, not the `poke` clip.
 - **SKV-R3 Locked skins stay secret.** Tapping a locked silhouette plays `uiTap` only. The first call is part of the reward.
 - **SKV-R4 Getting a skin.** In the shared reveal (buy and egg), `skinGet` plays at the colour burst and the new skin's voice plays once, `voiceDelayMs` later, so the call lands after the body of the sting, over its fading tail. The sting has one file per tier (`skinGet:common`, `:rare`, `:epic`; owner files). This sets the timing of the second META3-R52 slot. It is always the skin just won, never the equipped one.
-- **SKV-R5 Leaving early.** If the player continues past the reveal before the voice has started, it plays at once. If the screen is disposed (navigation), the pending voice is cancelled.
+- **SKV-R5 Leaving early.** A tap that only skips the burst keeps the voice at `voiceDelayMs` after the sting. If the player continues past the reveal before the voice has started, it plays at once. If the screen is disposed (navigation), the pending voice is cancelled.
 - **SKV-R6 Silent cases.** No voice for a duplicate, selecting / swiping / paging skins, equipping, `denied`, fidgets, automatic `poke` clips, or anything in a run.
 
 ### Playback
@@ -33,7 +33,7 @@ Every skin has one short signature call. The player hears it for the first time 
 
 ### Data and loading
 - **SKV-R9 Data-only files.** The file is `public/audio/sfx/voice-<id>.wav`, declared as `audio.cueSamples["skinVoice:<id>"]` in `config/balance.json`. A skin without an entry is valid, so voices can arrive one by one with no code change.
-- **SKV-R10 Loading.** Voices load with the other SFX after the first gesture. At 35-55 KB each, 15 voices stay under about 0.8 MB; lazy loading is not worth a second loading path.
+- **SKV-R10 Loading.** Voices load with the other SFX after the first gesture. At 30-94 KB each (12 voices: about 636 KB), 15 voices stay at about 0.8 MB; lazy loading is not worth a second loading path.
 - **SKV-R11 Fallback.** Voice undeclared, still loading or failed: a tap plays `uiTap`; the reveal stays silent in that slot. No console error, no retry loop.
 - **SKV-R12 Tuning.** `voiceDelayMs` lives in balance with the other reveal timings; 900 ms (`ui.skinReveal.voiceDelayMs`), when all three stings have dropped about 18 dB or more below their peak. It is also about when the revealed skin starts its fidget.
 
@@ -54,6 +54,8 @@ The rig state machine does not change, and `skins.list[].sfx` stays reserved for
 - Engine: undeclared or still loading plays the fallback and leaves no empty voice; a second voice stops the first.
 - Screens: owned tap plays the voice and not `uiTap`; locked tap plays `uiTap`; selecting and equipping play no voice.
 - Reveal: `skinGet` then one voice after the delay, for the won skin; early continue plays it at once; dispose cancels; a duplicate is silent; Reduce Motion still plays both.
+
+**Known limit (accepted for now):** if the app goes to the background within `voiceDelayMs` of the sting, that first call is lost; a tap on the skin still plays it.
 
 ## 6. Acceptance
 Owner listens on the device over `Glowing Marsh Menu`: each animal is recognisable with eyes closed, ten quick taps are not tiring, and the sting and the call are clearly separate.

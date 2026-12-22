@@ -4,7 +4,7 @@ One call per skin, used when the player gets the skin and when they tap it in a 
 
 **Settings:** ElevenLabs Sound Effects (SFX v3), looping off, prompt influence 40-50 %, WAV 48 kHz. Set the shortest duration offered; the file is trimmed afterwards. Generate a few takes and keep the one you recognise with eyes closed. **Duration matters:** a long duration makes the tool repeat the call to fill the time; use 0.5 s for pig and otter, at most 1 s for the others.
 **Prep:** trim leading silence (< 5 ms), fade out to the target length, peak near -4 dBFS, mono.
-**Drop raw takes here** as `<id>_v1.wav`, `<id>_v2.wav`. The approved take is prepared with `tools/audio/prepSfx.py` into `public/audio/sfx/voice-<id>.wav` and declared in `audio.cueSamples`.
+**Drop raw takes here** as `<id>_v1.wav`, `<id>_v2.wav`. The approved take (convert an MP3 to 16-bit WAV first) is prepared with `tools/audio/prepSfx.py` into `public/audio/sfx/voice-<id>.wav` and declared in `audio.cueSamples`.
 **Status 2026-12-22:** in the game: duck (`v2`), capy, snake, ginger (`v2`), pup (`v2`), frog (`v3`), fox, hamster, axolotl, envcat (`v1`), tuxedo (`v2`), otter (`v2`) and the three `skinGet` tiers. Open: panda, pig (v2 prompts below) and mangocat.
 
 **Stock sounds (not ElevenLabs), files supplied by the owner; confirm the licence of each before release:**

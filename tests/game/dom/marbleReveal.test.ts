@@ -595,6 +595,17 @@ describe('META3-R41..R45 shared skin reveal', () => {
     return { slots, port, restore, live: { port: port as unknown as MetaHeroPort, restore } };
   };
   const PERFORM = BUILD + TUNE.boomPauseMs + TUNE.namePauseMs + TUNE.buttonPauseMs + TUNE.performDelayMs;
+  it('SKV-R4 a tap that skips the burst does not push the voice back: it still comes voiceDelayMs after the sting', () => {
+    const r = openBought();
+    r.clock.advance(TUNE.boomPauseMs);
+    expect(r.onSound.mock.calls.map(c => c[0])).toEqual(['skinGet']);
+    r.clock.advance(300);
+    r.q('marble-reveal')!.click(); // skips to the final state
+    r.clock.advance(TUNE.voiceDelayMs - 301);
+    expect(r.onSound).toHaveBeenCalledTimes(1);
+    r.clock.advance(1);
+    expect(r.onSound.mock.calls.map(c => c[0])).toEqual(['skinGet', 'skinVoice']);
+  });
   it('SKV-R15 the shake sound starts with the shake and stops before the BOOM, on a skip, on a snap and on dispose', () => {
     const start = TUNE.introPauseMs + TUNE.shakePauseMs;
     const full = openSilhouette();
