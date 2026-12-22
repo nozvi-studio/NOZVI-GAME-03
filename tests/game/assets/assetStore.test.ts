@@ -1,0 +1,136 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+import { createAssetStore, type AssetBackend } from '../../../src/game/assets/assetStore';
+import type { AssetEntry } from '../../../src/game/assets/manifest';
+
+const image = (key: string, kb: number): AssetEntry => ({ kind: 'image', key, url: `${key}.webp`, kb });
+const BUNDLES = { home: [image('bg', 30), image('logo', 10), image('mango', 10)], run: [image('hud', 5), image('mango', 10)], marble: [image('frame', 100)] };
+
+function setup() {
+  const loads: string[][] = [], released: string[] = [];
+  const pending = new Map<string, (ok: boolean) => void>();
+  const backend: AssetBackend = {
+    load(entries, settle) { loads.push(entries.map(e => e.key)); for (const e of entries) pending.set(e.key, ok => { pending.delete(e.key); settle(e.key, ok); }); },
+    release(entries) { released.push(...entries.map(e => e.key)); },
+  };
+  const finish = (ok: boolean, ...keys: string[]): void => { for (const k of keys) pending.get(k)?.(ok); };
+  return { store: createAssetStore(BUNDLES, backend), loads, released, finish };
+}
+const settled = async (p: Promise<void>): Promise<boolean> => { let done = false; void p.then(() => { done = true; }); await Promise.resolve(); await Promise.resolve(); return done; };
+
+describe('ASSET-R2 one load per bundle', () => {
+  it('ASSET-R2 ten callers share one load and one promise', () => {
+    const { store, loads } = setup();
+    const first = store.ensure('home');
+    for (let i = 0; i < 9; i++) expect(store.ensure('home')).toBe(first);
+    expect(loads).toEqual([['bg', 'logo', 'mango']]);
+  });
+  it('ASSET-R2 resolves when the last file is in, and never loads again', async () => {
+    const { store, loads, finish } = setup();
+    const p = store.ensure('home');
+    finish(true, 'bg', 'logo');
+    expect(store.state('home')).toBe('loading');
+    expect(await settled(p)).toBe(false);
+    finish(true, 'mango');
+    await p;
+    expect(store.state('home')).toBe('ready');
+    await store.ensure('home');
+    expect(loads).toHaveLength(1);
+  });
+  it('ASSET-R2 a file shared by two bundles loads once, whether it is ready or still on its way', async () => {
+    const { store, loads, finish } = setup();
+    const home = store.ensure('home');
+    const run = store.ensure('run');
+    expect(loads).toEqual([['bg', 'logo', 'mango'], ['hud']]);
+    finish(true, 'hud');
+    expect(store.state('run')).toBe('loading'); // mango is still on its way
+    finish(true, 'mango');
+    await run;
+    finish(true, 'bg', 'logo');
+    await home;
+  });
+  it('ASSET-R2 a bundle whose files are all there is ready at once', async () => {
+    const store = createAssetStore({ a: [image('x', 1)], b: [image('x', 1)], empty: [] }, { load: (es, settle) => { for (const e of es) settle(e.key, true); }, release: () => undefined });
+    await store.ensure('a');
+    void store.ensure('b'); void store.ensure('empty');
+    expect([store.state('b'), store.state('empty')]).toEqual(['ready', 'ready']);
+  });
+});
+
+describe('ASSET-R3 failures', () => {
+  it('ASSET-R3 a failed file never blocks: the bundle ends as gaps', async () => {
+    const { store, finish } = setup();
+    const p = store.ensure('home');
+    finish(true, 'bg', 'mango'); finish(false, 'logo');
+    await p;
+    expect(store.state('home')).toBe('gaps');
+  });
+  it('ASSET-R3 a later request asks only for the missing files', async () => {
+    const { store, loads, finish } = setup();
+    const p = store.ensure('home');
+    finish(true, 'bg', 'mango'); finish(false, 'logo');
+    await p;
+    const again = store.ensure('home');
+    expect(loads[1]).toEqual(['logo']);
+    finish(true, 'logo');
+    await again;
+    expect(store.state('home')).toBe('ready');
+  });
+});
+
+describe('ASSET-R4 progress by size', () => {
+  it('ASSET-R4 weighs files by size, counts shared files once and never goes back', () => {
+    const { store, finish } = setup();
+    expect(store.progress(['home', 'run'])).toBe(0);
+    void store.ensure('home'); void store.ensure('run');
+    finish(true, 'bg');
+    expect(store.progress(['home', 'run'])).toBeCloseTo(30 / 55);
+    finish(false, 'logo'); // a failed file is over too: the bar must reach the end
+    expect(store.progress(['home', 'run'])).toBeCloseTo(40 / 55);
+    void store.ensure('marble');
+    expect(store.progress(['home', 'run'])).toBeCloseTo(40 / 55);
+    finish(true, 'mango', 'hud');
+    expect(store.progress(['home', 'run'])).toBe(1);
+  });
+});
+
+describe('ASSET release: owners', () => {
+  it('releases after the last owner lets go, and loads again when asked', async () => {
+    const { store, released, loads, finish } = setup();
+    const a = store.hold('marble'), b = store.hold('marble');
+    finish(true, 'frame'); await a.ready;
+    a.drop(); a.drop(); // dropping twice counts once
+    expect(released).toEqual([]);
+    b.drop();
+    expect(released).toEqual(['frame']);
+    expect(store.state('marble')).toBe('idle');
+    void store.ensure('marble');
+    expect(loads).toHaveLength(2);
+  });
+  it('keeps a file that another held bundle still uses', async () => {
+    const { store, released, finish } = setup();
+    void store.ensure('home');
+    const run = store.hold('run');
+    finish(true, 'bg', 'logo', 'mango', 'hud'); await run.ready;
+    run.drop();
+    expect(released).toEqual(['hud']);
+  });
+  it('a bundle dropped while it loads is released when the load ends', async () => {
+    const { store, released, finish } = setup();
+    const m = store.hold('marble');
+    m.drop();
+    expect(released).toEqual([]);
+    finish(true, 'frame'); await m.ready;
+    expect(released).toEqual(['frame']);
+    expect(store.state('marble')).toBe('idle');
+  });
+  it('a bundle taken again before its load ends is kept', async () => {
+    const { store, released, loads, finish } = setup();
+    store.hold('marble').drop();
+    const p = store.ensure('marble');
+    finish(true, 'frame'); await p;
+    expect(released).toEqual([]);
+    expect(loads).toHaveLength(1);
+    expect(store.state('marble')).toBe('ready');
+  });
+});

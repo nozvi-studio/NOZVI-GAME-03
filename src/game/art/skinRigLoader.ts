@@ -1,5 +1,6 @@
 // SKA-R11..R14 / SKA-R12b thin Phaser adapter over the pure rig LRU: one loader per game (registry), shared by MetaBgScene and GameScene.
 import type { Balance } from '../../core';
+import { RIGBY_CACHE, dropPartialRig, rigPagesLoaded, type RigCaches, type RigbyCacheEntry } from '../assets/rigCache';
 import { activeSkin, onActiveSkinChange } from './skins';
 import {
   adoptRig, createRigLru, isRigReady, pinRig, requestRig, residentRigs, rigFailed, rigLoaded, touchRig, type RigLru, type RigLruStep,
@@ -9,29 +10,13 @@ import { RIGGED_SKINS, isRiggedSkin, skinRigEntry } from './snakeRigModel';
 export const SKIN_RIG_LOADER_KEY = 'skinRigLoader';
 /** SKA-R12b Phaser key of the persistent RigLoaderScene that runs every runtime rig download (kept here: importers need no scene module). */
 export const RIG_LOADER_KEY = 'RigLoader';
-/** Vendored Rigby2D cache name (`game.cache.custom.rigby2d`). */
-const RIGBY_CACHE = 'rigby2d';
 /** Phaser.Loader.Events.COMPLETE (string kept here so the adapter needs no Phaser import). */
 const LOADER_COMPLETE = 'complete';
 /** Phaser.Core.Events.DESTROY. */
 const GAME_DESTROY = 'destroy';
 
-/** One Rigby2D cache value (vendored loader): page name -> Phaser texture key, atlas regions, and the renderer's lazily built GL lookup. */
-export interface RigbyCacheEntry {
-  readonly pages?: ReadonlyMap<string, string>;
-  readonly atlas?: { readonly pages?: readonly { readonly regions?: readonly { readonly name: string; readonly index: number }[] }[] };
-  readonly textures?: ((region: string) => { readonly tex?: unknown } | null) | null;
-}
-interface RigbyCache { get(key: string): RigbyCacheEntry | undefined; remove?(key: string): unknown }
 /** The parts of a Phaser scene the adapter uses (cache, textures and registry are the game-wide managers). */
-export interface RigLoaderScene {
-  readonly cache?: {
-    readonly custom?: Record<string, RigbyCache | undefined>;
-    /** Vendored Rigby2D parks the skeleton JSON / atlas text here until both land (`rigby2d:<key>:skeleton|atlas`). */
-    readonly binary?: { remove?(key: string): unknown };
-    readonly text?: { remove?(key: string): unknown };
-  };
-  readonly textures?: { remove(key: string): unknown; exists?(key: string): boolean };
+export interface RigLoaderScene extends RigCaches {
   readonly registry: { get(key: string): unknown; set(key: string, value: unknown): unknown };
   readonly load?: {
     rigby?(key: string, skeleton: string, atlas: string): void;
@@ -43,15 +28,6 @@ export interface RigLoaderScene {
   readonly game?: { readonly renderer?: unknown; readonly events?: { once?(event: string, fn: () => void): unknown } };
 }
 type Listener = (id: string) => void;
-
-/** SKA-R16 the vendored loader caches a rig once its JSON and atlas land, before (or without) the page PNGs: usable only when every page texture exists. */
-export function rigPagesLoaded(data: RigbyCacheEntry | undefined, exists: ((key: string) => boolean) | undefined): boolean {
-  if (!data) return false;
-  if (!data.pages || !exists) return true;
-  if (data.pages.size === 0) return false;   // an empty or corrupt atlas lists no page
-  for (const key of data.pages.values()) if (!exists(key)) return false;
-  return true;
-}
 
 /** SKA-R11 the vendored Rigby2D renderer (`renderer.rigby2d`) uploads its own GL copy of each atlas page into `entry.textures`; delete it with the page. */
 export function freeRigbyGlTextures(renderer: unknown, data: RigbyCacheEntry): number {
@@ -154,18 +130,10 @@ export class SkinRigLoader {
     return rigPagesLoaded(this.cached(id), textures?.exists ? k => textures.exists!(k) : undefined);
   }
 
-  /** SKA-R16 drop a partial cache entry (a page PNG failed) and the page textures that did land, so a later request reloads cleanly. */
+  /** SKA-R16 a failed download leaves nothing behind, so a later request reloads cleanly. */
   private dropPartial(id: string): void {
     const entry = skinRigEntry(id);
-    if (!entry) return;
-    // A split failure (JSON landed, atlas failed) builds no entry but leaves the temp key: Phaser would skip it on retry.
-    this.home.cache?.binary?.remove?.(`${RIGBY_CACHE}:${entry.key}:skeleton`);
-    this.home.cache?.text?.remove?.(`${RIGBY_CACHE}:${entry.key}:atlas`);
-    const data = this.cached(id);
-    if (!data) return;
-    const textures = this.home.textures;
-    for (const key of data.pages?.values() ?? []) if (textures?.exists?.(key)) textures.remove(key);
-    this.home.cache?.custom?.[RIGBY_CACHE]?.remove?.(entry.key);
+    if (entry) dropPartialRig(this.home, entry.key);
   }
 
   private apply(step: RigLruStep, scene: RigLoaderScene | null): void {

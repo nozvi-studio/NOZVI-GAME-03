@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SKIN_RIG_LOADER_KEY, SkinRigLoader, freeRigbyGlTextures, rigPagesLoaded, skinRigLoaderOf, type RigLoaderScene } from '../../src/game/art/skinRigLoader';
+import { SKIN_RIG_LOADER_KEY, SkinRigLoader, freeRigbyGlTextures, skinRigLoaderOf, type RigLoaderScene } from '../../src/game/art/skinRigLoader';
+import { rigPagesLoaded } from '../../src/game/assets/rigCache';
 import { setActiveSkin } from '../../src/game/art/skins';
 import { loadBalance } from '../support/balance';
 import { Signals } from '../support/scene';

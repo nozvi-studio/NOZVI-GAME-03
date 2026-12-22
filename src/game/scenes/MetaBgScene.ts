@@ -12,7 +12,8 @@ import {
   type LogoPlayback,
   type LogoTiming,
 } from '../art/logoRigModel';
-import { rigPagesLoaded, skinRigLoaderOf, type RigbyCacheEntry, type SkinRigLoader } from '../art/skinRigLoader';
+import { skinRigLoaderOf, type SkinRigLoader } from '../art/skinRigLoader';
+import { rigPagesLoaded, type RigbyCacheEntry } from '../assets/rigCache';
 import type { FidgetCadence, SnakeRigContext } from '../art/snakeRigMachine';
 import { skinProfile } from '../art/skins';
 import {

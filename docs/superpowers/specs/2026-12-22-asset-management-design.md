@@ -1,6 +1,6 @@
 # Asset management - design
 
-**Status:** proposed, waiting for the owner's approval. No game code before that.
+**Status:** approved by the owner in chat, 2026-12-22.
 **Evidence:** [EXPERIMENTS.md](../../design/resource-loading/EXPERIMENTS.md) (T0-T12), [README.md](../../design/resource-loading/README.md). **Branch:** `perf/resource-loading` -> `version/v0.6`.
 **Requirement IDs:** ASSET-R1..R16.
 

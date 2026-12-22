@@ -24,7 +24,7 @@ import {
   type FidgetCadence, type SnakeRigContext, type SnakeRigMachine, type SnakeRigMachineEnv,
 } from './snakeRigMachine';
 import type { SkinId } from './skins';
-import { rigPagesLoaded, type RigbyCacheEntry } from './skinRigLoader';
+import { rigPagesLoaded, type RigbyCacheEntry } from '../assets/rigCache';
 
 /** SKA-R2 / SKA-R7 instance options: context (default menu) and, for the MetaBgScene hero only, the skin's fidgets. */
 export interface SnakeRigOptions {
