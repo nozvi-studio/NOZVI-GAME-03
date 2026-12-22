@@ -14,7 +14,15 @@
       "skinGet:rare": "audio/sfx/skin-get-rare.wav",
       "skinGet:epic": "audio/sfx/skin-get-epic.wav",
       "skinVoice:duck": "audio/sfx/voice-duck.wav",
-      "skinVoice:capy": "audio/sfx/voice-capy.wav"
+      "skinVoice:capy": "audio/sfx/voice-capy.wav",
+      "skinVoice:snake": "audio/sfx/voice-snake.wav",
+      "skinVoice:ginger": "audio/sfx/voice-ginger.wav",
+      "skinVoice:pup": "audio/sfx/voice-pup.wav",
+      "skinVoice:frog": "audio/sfx/voice-frog.wav",
+      "skinVoice:fox": "audio/sfx/voice-fox.wav",
+      "skinVoice:hamster": "audio/sfx/voice-hamster.wav",
+      "skinVoice:axolotl": "audio/sfx/voice-axolotl.wav",
+      "skinVoice:envcat": "audio/sfx/voice-envcat.wav"
     },
     "maxVoicesPerSample": 3, "maxVoices": 12, "defaults": { "music": 0.65, "sfx": 0.95 }
   },

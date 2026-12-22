@@ -2,7 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
-- feat(audio): skin voices - tapping an owned skin on Home / Skins plays its own call (duck and capy first, others keep the tap sound), getting a skin plays a per-tier sting then the call; a new call stops the old one, leaving the reveal early no longer loses it, and a sound still loading no longer holds an empty voice; `tools/audio/prepSfx.py` (SKV-R1..R12).
+- feat(audio): skin voices - tapping an owned skin on Home / Skins plays its own call (10 of 15 skins; tuxedo, panda, pig, otter and mangocat keep the tap sound for now), getting a skin plays a per-tier sting then the call; a new call stops the old one, leaving the reveal early no longer loses it, and a sound still loading no longer holds an empty voice; `tools/audio/prepSfx.py` (SKV-R1..R12).
 - docs(audio): skin voices spec (SKV-R1..R12) and ElevenLabs prompts for 15 skin calls + the shared `skinGet` sting; GDD 8.3 gives every tier one menu call (owner 2026-12-22).
 - fix(skins): skin reveal follow-up - the approved halo / rays look is back (still spinning), the live animal is centred in it, the hole in the dim is filled by a canvas disc, short pauses between the effects, compact Equip button (META3-R46..R50)
 - feat(skins): skin reveal polish - buying starts on a shaking silhouette that builds up to the boom, endless rays, the revealed rig performs a fidget, name only, shared CTA button, blinking hint, `skinGet` / `skinVoice` sound slots (`audio.cueSamples`); `skinGet` replaces the `marbleSkin` fanfare (META3-R46..R52).
