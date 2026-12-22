@@ -3977,14 +3977,10 @@ function fi(e = globalThis.Phaser) {
 		e.bindBuffer(e.ARRAY_BUFFER, t.arrayBuffer), e.bindBuffer(e.ELEMENT_ARRAY_BUFFER, t.elementBuffer), e.useProgram(t.program), e.activeTexture(e.TEXTURE0), e.bindTexture(e.TEXTURE_2D, t.texture), e.activeTexture(t.active), t.blend || e.disable(e.BLEND);
 	}
 	function a(e, t, n) {
-		let r = /* @__PURE__ */ new Map(), gl = /* @__PURE__ */ new Map();
+		let r = /* @__PURE__ */ new Map();
 		for (let [e, i] of t.pages) {
 			let t = n.textures.get(i), a = t?.getSourceImage?.();
-			a && t.key !== "__MISSING" && r.set(e, a), a && gl.set(a, t.source[0]?.glTexture?.webGLTexture);
-		}
-		if (/[?&]x=[^&]*\bonce\b/.test(globalThis.location?.search ?? "")) { // SPIKE reuse the texture Phaser already uploaded (premultiplied)
-			let q = { createTexture: (i) => ({ texture: gl.get(i), width: i.width, height: i.height, pma: !0 }) };
-			return e.atlasTextures.call(Object.assign(Object.create(e), q), t.atlas, r);
+			a && t.key !== "__MISSING" && r.set(e, a);
 		}
 		return e.atlasTextures(t.atlas, r);
 	}

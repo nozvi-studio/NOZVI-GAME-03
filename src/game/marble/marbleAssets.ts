@@ -1,4 +1,3 @@
-import { x } from '../lab/x';
 // MM-R30 marble art published under public/marble (copied from docs/design/marble-machine/v1, owner decisions D1/D2).
 export const MARBLE_ASSETS = {
   frame: 'frame.png', backdrop: 'backdrop.png', push: 'push.png', pushPressed: 'push-pressed.png',
@@ -22,10 +21,6 @@ let preloaded = false;
 export function preloadMarbleAssets(): void {
   if (preloaded) return;
   preloaded = true;
-  if (x('marble')) { window.addEventListener('lab:home-live', () => { window.setTimeout(warm, 2000); }, { once: true }); return; }
-  warm();
-}
-function warm(): void {
   try {
     for (const name of Object.keys(MARBLE_ASSETS) as (keyof typeof MARBLE_ASSETS)[]) new Image().src = marbleAsset(name);
   } catch { /* preload is best effort */ }

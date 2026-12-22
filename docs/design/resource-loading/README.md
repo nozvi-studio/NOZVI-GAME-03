@@ -1,6 +1,6 @@
 # Resource loading and cleanup: research and device baseline
 
-**Date:** 2026-12-22. **Status:** research, no design approved, no game code changed.
+**Date:** 2026-12-22. **Status:** research, trials done (see [EXPERIMENTS.md](EXPERIMENTS.md)), no design approved, no game code changed.
 **Goal (owner):** clean the code and manage game resources properly, so that the loading screen does real work.
 
 ## Owner decisions
@@ -48,4 +48,4 @@ Full reports: [agy-phaser.md](agy-phaser.md), [agy-react.md](agy-react.md). **Tr
 One asset manifest with bundles `loading`, `home`, `run`, `marble`, `skin`; start the download during the intro; load `home` inside the 2.5 s with the work spread over frames; `run` in the background after Home; `marble` when idle or opened; explicit release; keep the skin rig loader. Then smaller files, then dead code.
 
 ## Measure again
-[measure.mjs](measure.mjs) (CDP, phone tab on port 5191): build, `vite preview --host 127.0.0.1 --port 5191 --strictPort`, `adb reverse tcp:5191 tcp:5191`, `adb forward tcp:9333 localabstract:chrome_devtools_remote`, open `http://localhost:5191/fonts/OFL.txt` on the phone, then `node measure.mjs OUT_DIR LABEL cold|warm [marble]`; `NET4G=1` adds the 4G emulation. `--host 127.0.0.1` is needed: by default Vite listened on `::1` only and the phone could not connect.
+[measure.mjs](measure.mjs) (CDP, phone tab on port 5191): build, `vite preview --host 127.0.0.1 --port 5191 --strictPort`, `adb reverse tcp:5191 tcp:5191`, `adb forward tcp:9333 localabstract:chrome_devtools_remote`, open `http://localhost:5191/fonts/OFL.txt` on the phone, then `node measure.mjs OUT_DIR LABEL-1 cold|warm [marble]` (env options in its header) and `node summary.mjs OUT_DIR`. `bootTrace.mjs` shows where the time goes, `uploads.mjs` lists texture uploads. `--host 127.0.0.1` is needed: by default Vite listened on `::1` only and the phone could not connect.

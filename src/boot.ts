@@ -111,8 +111,6 @@ const afterPaint = (): Promise<void> => new Promise<void>(resolve => {
 
 if (typeof document !== 'undefined' && !import.meta.env.VITEST) {
   const start = (): void => {
-    const main = document.querySelector<HTMLMetaElement>('meta[name="lab-main"]')?.content; // SPIKE ?x=early
-    if (main && /[?&]x=[^&]*\bearly\b/.test(window.location.search)) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: main }));
     initBoot({
       search: window.location.search,
       dev: import.meta.env.DEV,

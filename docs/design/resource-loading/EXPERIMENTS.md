@@ -3,7 +3,7 @@
 One entry per trial, including failed ones. Only measured facts; anything not proven is marked **not proven**.
 Setup: Redmi 12, Chrome 159, production build, files over USB unless "4G" (9 Mbps, 85 ms emulated), HTTP cache off, new player (marble art blocked) unless "marble", intro tapped 1.5 s after it appears. Runs are interleaved so heat affects every variant alike. Values: median (min-max) ms.
 "live" = the animated Home layer is really shown (`d4-live-bg` on `#ui-root` and the hero rig ready). "frozen" = sum of the part of each frame gap above 50 ms.
-Switches: `?x=a,b` in the spike commits on `perf/resource-loading` (do not merge).
+Switches: `?x=a,b`, code on the local branch `spike/resource-loading` (never merge).
 
 | Switch | Idea from | What it does |
 |---|---|---|
@@ -17,6 +17,7 @@ Switches: `?x=a,b` in the spike commits on `perf/resource-loading` (do not merge
 | trim | lead | skip 17 SVG textures that only the debug ArtPreview scene uses |
 | lean | lead | in-run assets load after Home is live, not in the loading screen |
 | marble | lead | marble art waits until 2 s after Home is live |
+| gate | lead (principle from the React research) | PLAY and the HUD wait for the run load already in flight instead of loading again; texture work then runs at full speed |
 
 ## T0 - Where the time goes (2026-12-22, trace + upload recorder, no change)
 Tools: `bootTrace.mjs` (1 run per window), `uploads.mjs` (2 runs, same picture).
@@ -49,6 +50,77 @@ Reading:
 - `home`: loading exit to live Home falls from 1466 to about 540-635 ms in every variant that has it (ranges do not overlap).
 - `one` (agy) gives the best frame rate during the real load, 20.7 against 6.5 fps; `budget` (lead) gives 11.1. Worst freeze in loading: 1202 -> about 610 ms with either.
 - `one` + `decode` and `budget` + `bitmap` (agy) are **not** better than the same variant without them: 16.0 against 20.7 fps, and 8.5 against 10.3 fps.
-- `once` shows no gain in these numbers. Its memory effect was not measured here.
+- `once`: exit to live falls from 627 (601-640) to 542 (537-543) between `home+budget` and `home+budget+once`; confirmed in T4. No clear effect on the loading screen itself.
 - `early` shows no clear gain over USB when the intro is skipped at 1.5 s (2571 against 2718 ms, ranges overlap). 4G is in the next trial.
 - Total time is not clearly better in any variant: `tap->live` ranges overlap with the base (8054-9505).
+
+## T4 - Combinations (3 runs each)
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| base | 3 | 2840 (2640-2845) | 2282 (2082-2446) | 6.3 (6.1-6.5) | 1105.9 (1090.8-1235.6) | 4472 (4267-4611) | 16 (14-17) | 1322 (1309-1384) | 256 (255.9-256) | 8496 (8434-8760) | 3748 (3715-3981) |
+| early+home+one+once+trim+lean+marble | 3 | 1744 (1715-1956) | 1303 (1195-1520) | 20.8 (18.3-22.9) | 188.2 (176.9-198.8) | 3325 (3211-3512) | 3 (2-3) | 433 (430-436) | 122.6 (122.4-133.5) | 5502 (5362-5898) | 1579 (1467-1873) |
+| home+one+trim+lean+once | 3 | 2222 (1985-2251) | 1375 (1269-1558) | 19.9 (17.9-22.3) | 186.6 (164-188.1) | 3389 (3274-3567) | 4 (3-7) | 526 (508-533) | 200.2 (133.4-211.5) | 6033 (5900-6322) | 1846 (1707-2036) |
+| home+one+trim+lean | 3 | 2026 (1989-2057) | 1362 (1357-1793) | 20 (16.5-20.7) | 233.8 (221.2-264.7) | 3378 (3368-3772) | 4 (3-7) | 634 (629-638) | 209.5 (208.5-222.5) | 6063 (6001-6427) | 1867 (1795-2125) |
+| home+one+trim+once | 3 | 2307 (2222-2573) | 3188 (2891-3741) | 18.9 (16.6-20.7) | 413.5 (401.1-454.1) | 4644 (4352-5220) | 12 (9-15) | 539 (533-545) | 221 (178-233.7) | 7496 (7113-8326) | 2730 (2431-3340) |
+| home+one+trim | 3 | 2584 (2358-3058) | 2946 (2913-4036) | 19.1 (15.5-20.7) | 515.1 (457.3-658.6) | 4436 (4384-5443) | 10 (9-19) | 625 (625-631) | 198.7 (198.6-209.7) | 7651 (7367-9126) | 2922 (2612-3945) |
+| home+one | 3 | 2664 (2643-2675) | 4027 (3807-4110) | 18.8 (18.3-19.7) | 638.2 (607-680.6) | 5199 (5003-5303) | 14 (12-16) | 625 (620-642) | 220.9 (219.9-265.1) | 8494 (8292-8588) | 3450 (3385-3639) |
+
+Reading (pairs that differ by one switch):
+- `lean` is the largest step: `home+one+trim` to `home+one+trim+lean`, tap to live 7651 (7367-9126) -> 6063 (6001-6427).
+- `trim`: 8494 (8292-8588) -> 7651 (7367-9126); the ranges overlap, so the size of the gain is **not proven** (one slow run). The upload work saved is measured in T0.
+- `once`: exit to live 634 (629-638) -> 526 (508-533), and 625 (625-631) -> 539 (533-545). About 0.1 s, ranges do not overlap.
+- `early` (last pair also has `marble`, which does nothing here because the art is blocked): tap to loading 2222 (1985-2251) -> 1744 (1715-1956).
+- All together against the base: tap to live 8496 -> 5502, worst loading freeze 1106 -> 188 ms. The 2.5 s minimum was active in every run.
+- The real load still runs at about 20 fps; its length falls from about 2.3 s to 1.3 s.
+
+## T5 - 4G with the marble machine unlocked (3 runs each)
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all4g | 3 | 2390 (2218-2413) | 2608 (2479-2999) | 11.7 (9.8-12.2) | 199.3 (196.5-222.3) | 4555 (4429-5062) | 12 (12-19) | 443 (434-444) | 155.7 (155.7-167) | 7389 (7276-7723) | 2855 (2758-3112) |
+| base4g | 3 | 3716 (3634-4451) | 3293 (3168-3403) | 6.3 (6.3-6.7) | 1046.4 (1021.1-1269.2) | 5347 (5329-5660) | 26 (25-29) | 10526 (10387-11981) | 556.6 (556.6-600.9) | 20637 (19368-21026) | 12044 (11185-12722) |
+
+Tap to live 20637 -> 7389. Home opens to live 10526 -> 443.
+
+## T6 - PLAY about 9 s after Home is live (3 runs each)
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | Home idle fps |
+|---|---|---|---|---|
+| base | 1392 (1216-1524) | 21.7 (19.2-23.5) | 400.6 (400.6-523.1) | 84.1 (77.1-84.5) |
+| all | 1221 (1181-1268) | 24 (22.9-24.2) | 378.3 (367.2-400.9) | 81.9 (80.1-88.3) |
+
+No regression; the ranges overlap, so no gain is claimed. Starting a run is still slow in both.
+
+## T7 - PLAY tapped as soon as Home is live (3 runs each)
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | console errors per run |
+|---|---|---|---|---|---|
+| base | 1294 (1253-1413) | 22.7 (19.5-23.3) | 400.6 (400.6-422.9) | 9682 (9121-9801) | 0 |
+| all (no gate) | **5059 (4639-5705)** | 7.8 (7.5-11.4) | 489.6 (422.9-601) | 11309 (10199-11548) | 36 |
+| all + gate | 1552 (1550-1561) | 18.3 (13.5-18.8) | 500.7 (489.8-500.8) | 8336 (8222-8691) | 0 |
+
+- Background loading without sharing the in-flight load is **worse than today**: every run asset is loaded twice ("Texture key already in use").
+- `gate` fixes that. PLAY itself is still about 0.26 s slower than the base, but the player reaches the run 1.3 s earlier overall.
+- Cost of `gate` as built: the run load starts the moment Home is live, and Home suffers: exit to live 806 (610-836) against 438 (432-446), worst Home gap 401 against 134 ms. The final design should start it a little later, or at once when PLAY is tapped. **Not tested yet.**
+- First `gate` build was wrong: HUD icons were missing (HudScene is created in parallel and did not wait). Seen in the screenshot, fixed, then measured.
+
+## T8 - WebP instead of PNG, 4G, marble unlocked, all switches (3 runs each)
+Every PNG re-encoded as WebP q90 (alpha 100) under the same file name: 14.85 -> 3.06 MB in total, 3.04 -> 1.67 MB until Home.
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| png4g | 3 | 2416 (2298-2963) | 2578 (2342-3366) | 11.1 (9.1-12.5) | 208.9 (186.7-286.8) | 4557 (4315-5323) | 15 (12-23) | 446 (437-469) | 144.7 (144.6-178) | 7989 (7177-8058) | 3359 (2646-3553) |
+| webp4g | 3 | 2041 (1997-2739) | 1761 (1700-1898) | 15.8 (15.2-16.8) | 200.3 (199.2-218.5) | 3759 (3672-3891) | 7 (5-9) | 448 (431-473) | 166.9 (166.7-167.1) | 6363 (6117-6971) | 2124 (1921-2774) |
+
+Real load 2578 (2342-3366) -> 1761 (1700-1898). Tap to live 7989 (7177-8058) -> 6363 (6117-6971). No difference seen in one side-by-side Home screenshot; **art quality has not been reviewed** (other skins, marble, board).
+
+## T9 - Texture uploads until Home is live (1 run each)
+| variant | uploads | main-thread ms | RGBA MB uploaded | of which Rigby2D second copies |
+|---|---|---|---|---|
+| base | 202 | 864 | 62.1 | 7 uploads, 12.7 MB |
+| all | 142 | 406 | 28.3 | 0 |
+
+Part of the drop is work moved to after Home (`lean`), not removed. 81-87 of the uploads are the "Loading N%" text redrawn while the bar moves (31-38 ms). GPU memory of the process was not measured.
+
+## Verdict
+| Keep | Drop | Open |
+|---|---|---|
+| home, one, lean + gate, marble, once, early, trim, WebP | decode, bitmap, budget | when to start the run load; the 1.5 s of browser work before the loading screen; why frames take about 120 ms early in the load; a cool phone; the first 3.5 s of a run; WebP art review |
+
+Limits: one phone, thermal status 2 in every run, 3 runs per variant, emulated 4G, Chrome rather than the Android WebView, only the default skin equipped.
