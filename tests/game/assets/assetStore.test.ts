@@ -78,6 +78,18 @@ describe('ASSET-R3 failures', () => {
   });
 });
 
+describe('state follows the files', () => {
+  it('a bundle with a missing file is loading again while any bundle retries that file', async () => {
+    const { store, finish } = setup();
+    const p = store.ensure('home');
+    finish(true, 'bg', 'logo'); finish(false, 'mango'); await p;
+    void store.ensure('run');
+    expect(store.state('home')).toBe('loading');
+    finish(true, 'mango', 'hud');
+    expect(store.state('home')).toBe('ready');
+  });
+});
+
 describe('ASSET-R4 progress by size', () => {
   it('ASSET-R4 weighs files by size, counts shared files once and never goes back', () => {
     const { store, finish } = setup();
@@ -91,6 +103,14 @@ describe('ASSET-R4 progress by size', () => {
     expect(store.progress(['home', 'run'])).toBeCloseTo(40 / 55);
     finish(true, 'mango', 'hud');
     expect(store.progress(['home', 'run'])).toBe(1);
+  });
+  it('ASSET-R4 does not go back while a failed file is tried again', () => {
+    const { store, finish } = setup();
+    void store.ensure('home');
+    finish(true, 'bg', 'logo'); finish(false, 'mango');
+    expect(store.progress(['home'])).toBe(1);
+    void store.ensure('run'); // shares mango: asks for it again
+    expect(store.progress(['home'])).toBe(1);
   });
 });
 
@@ -114,6 +134,24 @@ describe('ASSET release: owners', () => {
     finish(true, 'bg', 'logo', 'mango', 'hud'); await run.ready;
     run.drop();
     expect(released).toEqual(['hud']);
+  });
+  it('keeps a file that another bundle is still loading', async () => {
+    const { store, released, finish } = setup();
+    const home = store.hold('home'), run = store.hold('run');
+    finish(true, 'mango', 'hud'); await run.ready;
+    home.drop(); // nobody owns home now, but its load still runs
+    run.drop();
+    expect(released).toEqual(['hud']);
+    finish(true, 'bg', 'logo'); await home.ready;
+    expect(released).toEqual(['hud', 'bg', 'logo', 'mango']);
+  });
+  it('a release that throws never leaves a caller waiting', async () => {
+    let settle: (key: string, ok: boolean) => void = () => undefined;
+    const store = createAssetStore({ a: [image('x', 1)] }, { load: (_e, s) => { settle = s; }, release: () => { throw new Error('gpu'); } });
+    const a = store.hold('a');
+    a.drop();
+    expect(() => settle('x', true)).toThrow('gpu');
+    await a.ready;
   });
   it('a bundle dropped while it loads is released when the load ends', async () => {
     const { store, released, finish } = setup();

@@ -5,7 +5,6 @@ export interface UploadPacer {
   push(job: () => void): void;
   /** True while a cover hides the screen: nothing visible can stutter, so the queue runs without a limit. */
   cover(on: boolean): void;
-  readonly waiting: number;
 }
 
 export function createUploadPacer(nextFrame: (fn: () => void) => void): UploadPacer {
@@ -30,6 +29,5 @@ export function createUploadPacer(nextFrame: (fn: () => void) => void): UploadPa
   return {
     push(job) { jobs.push(job); arm(); },
     cover(on) { covered = on; },
-    get waiting() { return jobs.length; },
   };
 }

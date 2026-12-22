@@ -17,10 +17,10 @@
 
 ## Tasks
 - [x] **1. Upload pacer** - `src/game/assets/uploadPacer.ts`, test `tests/game/assets/uploadPacer.test.ts`.
-  `createUploadPacer(nextFrame): UploadPacer` with `push(job)`, `cover(on)`, `waiting`.
+  `createUploadPacer(nextFrame): UploadPacer` with `push(job)`, `cover(on)`.
 - [x] **2. Asset store** - `manifest.ts` (entry types), `assetStore.ts`, test `assetStore.test.ts`.
   `createAssetStore(bundles, backend): AssetStore` with `ensure(id)`, `hold(id)`, `state(id)`, `progress(ids)`.
 - [x] **3. Phaser adapter** - `phaserAssets.ts`, test `phaserAssets.test.ts`; `dropPartialRig` extracted from `SkinRigLoader` (blast radius: private method, behaviour kept, its tests stay green).
   `createPhaserAssets(scene, pacer): AssetBackend`.
 - [x] **4. Clean-code guard** - `tests/game/assets/loaderGuard.test.ts`: the list of files that still load by themselves may only shrink.
-- [ ] **5. Close** - full suite, typecheck, CODEMAP / CHANGELOG / STATUS, commit, reviewer.
+- [x] **5. Close** - full suite, typecheck, CODEMAP / CHANGELOG / STATUS, commit, reviewer.

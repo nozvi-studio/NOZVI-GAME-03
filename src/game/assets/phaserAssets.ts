@@ -1,7 +1,7 @@
 // ASSET-R2 ASSET-R3 ASSET-R6 runs the asset store on one Phaser loader. The scene must live as long as the game (RigLoaderScene).
 import type { AssetBackend } from './assetStore';
 import type { AssetEntry } from './manifest';
-import { RIGBY_CACHE, dropPartialRig, rigPagesLoaded, type RigCaches } from './rigCache';
+import { RIGBY_CACHE, dropPartialRig, rigFilePrefix, rigPagesLoaded, type RigCaches } from './rigCache';
 import type { UploadPacer } from './uploadPacer';
 
 // Phaser.Loader.Events, kept as strings so this module needs no Phaser import.
@@ -43,6 +43,7 @@ function paceImages(load: PhaserLoader, pacer: UploadPacer): void {
 export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: { readonly webgl: boolean }): AssetBackend {
   const { load, textures, cache } = scene;
   const open = new Map<string, { readonly entry: AssetEntry; readonly settle: (key: string, ok: boolean) => void }>();
+  const brokenRigs = new Set<string>(); // rigs whose last try failed and may have left files behind
   paceImages(load, pacer);
 
   const present = (e: AssetEntry): boolean => {
@@ -56,6 +57,7 @@ export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: 
     const o = open.get(key);
     if (!o) return;
     open.delete(key);
+    if (!ok && o.entry.kind === 'rig') brokenRigs.add(key);
     o.settle(key, ok);
   };
   const closePresent = (): void => { for (const { entry } of [...open.values()]) if (present(entry)) close(entry.key, true); };
@@ -64,16 +66,23 @@ export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: 
       case 'image': load.image(e.key, e.url); return;
       case 'svg': load.svg(e.key, e.url, { width: e.width, height: e.height }); return;
       case 'json': load.json(e.key, e.url); return;
-      case 'rig': dropPartialRig(scene, e.key); load.rigby(e.key, e.skeleton, e.atlas); return;
+      case 'rig':
+        if (brokenRigs.delete(e.key)) dropPartialRig(scene, e.key);
+        load.rigby(e.key, e.skeleton, e.atlas);
+        return;
     }
   };
 
   load.on(FILE_COMPLETE, closePresent);
   load.on(FILE_ERROR, (file: LoadedFile) => {
-    for (const key of [...open.keys()]) if (file.key === key || file.key.startsWith(`${RIGBY_CACHE}:${key}:`)) close(key, false);
+    for (const key of [...open.keys()]) if (file.key === key || file.key.startsWith(rigFilePrefix(key))) close(key, false);
   });
   // A file can end without an event of its own (an image that does not decode): the loader's end closes what is left.
-  load.on(LOADER_COMPLETE, () => { closePresent(); for (const key of [...open.keys()]) close(key, false); });
+  load.on(LOADER_COMPLETE, () => {
+    if (load.isLoading()) return; // another listener of this event already started the next load
+    closePresent();
+    for (const key of [...open.keys()]) close(key, false);
+  });
 
   return {
     load(entries, settle) {
@@ -88,9 +97,8 @@ export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: 
     },
     release(entries) {
       for (const e of entries) {
-        if (e.kind === 'rig') throw new Error(`ASSET-R10 rig "${e.key}" cannot be released by the store yet`);
         if (e.kind === 'json') cache.json.remove(e.key);
-        else textures.remove(e.key);
+        else if (e.kind !== 'rig') textures.remove(e.key); // a rig stays: Rigby2D holds its own GPU copy until ASSET-R10
       }
     },
   };

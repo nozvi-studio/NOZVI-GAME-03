@@ -44,9 +44,4 @@ describe('ASSET-R6 upload pacer', () => {
     frame();
     expect(done).toEqual(['b']);
   });
-  it('reports how many images wait', () => {
-    const { pacer, add, frame } = setup();
-    add('a'); add('b'); frame();
-    expect(pacer.waiting).toBe(1);
-  });
 });

@@ -21,8 +21,9 @@ export interface AssetStore<Id extends string> {
   ensure(id: Id): Promise<void>;
   /** Load a bundle for as long as the caller holds it. */
   hold(id: Id): Hold;
+  /** Read from the bundle's files, so a file shared with another bundle counts for both. */
   state(id: Id): BundleState;
-  /** 0..1 by file size over these bundles; failed files count as done. */
+  /** 0..1 by file size over these bundles. Failed files count as done; a retry does not take the bar back. */
   progress(ids: readonly Id[]): number;
 }
 
@@ -35,6 +36,7 @@ interface Bundle {
 
 export function createAssetStore<Id extends string>(manifest: Record<Id, readonly AssetEntry[]>, backend: AssetBackend): AssetStore<Id> {
   const files = new Map<string, 'loading' | 'ready' | 'failed'>(); // absent = never asked for, or released
+  const finished = new Set<string>(); // files whose first try is over
   const bundles = new Map<Id, Bundle>();
   for (const id of Object.keys(manifest) as Id[]) bundles.set(id, { entries: manifest[id], owners: 0, pinned: false, load: null });
 
@@ -44,7 +46,7 @@ export function createAssetStore<Id extends string>(manifest: Record<Id, readonl
     const kept = new Set([...bundles.values()].filter(o => o !== b && (inUse(o) || o.load)).flatMap(o => o.entries.map(e => e.key)));
     const free = b.entries.filter(e => !kept.has(e.key));
     const loaded = free.filter(e => files.get(e.key) === 'ready');
-    for (const e of free) files.delete(e.key);
+    for (const e of free) { files.delete(e.key); finished.delete(e.key); }
     if (loaded.length > 0) backend.release(loaded);
   };
 
@@ -52,12 +54,13 @@ export function createAssetStore<Id extends string>(manifest: Record<Id, readonl
     if (!b.load || b.entries.some(e => files.get(e.key) === 'loading')) return;
     const { resolve } = b.load;
     b.load = null;
+    resolve(); // before the release: a release that throws must not leave a caller waiting
     if (!inUse(b)) release(b);
-    resolve();
   };
 
   const settle = (key: string, ok: boolean): void => {
     files.set(key, ok ? 'ready' : 'failed');
+    finished.add(key);
     for (const b of bundles.values()) finishIfDone(b);
   };
 
@@ -97,18 +100,17 @@ export function createAssetStore<Id extends string>(manifest: Record<Id, readonl
       };
     },
     state(id) {
-      const b = get(id);
-      if (b.load) return 'loading';
-      if (b.entries.every(e => files.get(e.key) === 'ready')) return 'ready';
-      return b.entries.some(e => files.get(e.key) === 'failed') ? 'gaps' : 'idle';
+      const states = get(id).entries.map(e => files.get(e.key));
+      if (states.includes('loading')) return 'loading';
+      if (states.every(s => s === 'ready')) return 'ready';
+      return states.includes('failed') ? 'gaps' : 'idle';
     },
     progress(ids) {
       const entries = new Map(ids.flatMap(id => get(id).entries.map(e => [e.key, e] as const)));
       let total = 0, done = 0;
       for (const e of entries.values()) {
         total += e.kb;
-        const f = files.get(e.key);
-        if (f === 'ready' || f === 'failed') done += e.kb;
+        if (finished.has(e.key)) done += e.kb;
       }
       return total === 0 ? 1 : done / total;
     },

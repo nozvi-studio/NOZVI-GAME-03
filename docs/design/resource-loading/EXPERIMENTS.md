@@ -230,6 +230,35 @@ All switches + gate, 5 rounds:
 - JS heap goes from 17.9 (round 2) to 19.6 MB (round 15). Small; whether it keeps growing is **not proven**.
 - With all switches: 42.4 instead of 59.6 MB of images uploaded at start-up; after 5 rounds graphics 132 instead of 167 MB, app PSS 240 instead of 282 MB.
 
+## T13 - Inside the Android app, Redmi 12 (3 runs each)
+Same APK as T11, files inside the app. Battery 37-38 C, thermal status 2 before every run. One warm-up run was discarded.
+
+PLAY about 9 s after Home is live:
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all+gate | 3 | 1434 (1417-1489) | 862 (820-907) | 31.7 (30.3-32.9) | 132.7 (121.6-133.5) | 2914 (2884-2925) | 1 (1-2) | 722 (697-763) | 300.5 (278.3-356.1) | 5100 (5023-5122) | 1463 (1348-1508) |
+| base | 3 | 2059 (2022-2090) | 1086 (969-1131) | 7.6 (7.5-8.1) | 835.6 (788.8-856.9) | 3393 (3291-3422) | 6 (6-6) | 1032 (1012-1033) | 189.1 (166.9-200.6) | 6476 (6383-6495) | 2101 (2026-2133) |
+
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| base | 838 (789-980) | 38.1 (35.5-38.5) | 278.2 (267.1-389.6) | 15973 (15901-16009) | 88.7 (88-89.1) |
+| all+gate | 743 (727-1137) | 38.8 (31.5-39.6) | 244.7 (222.7-300.5) | 14568 (14261-14944) | 87.9 (87.7-89.3) |
+
+PLAY as soon as Home is live:
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all+gate | 3 | 1459 (1439-1464) | 809 (741-814) | 34 (33.3-36.4) | 133.5 (132.6-133.7) | 2861 (2797-2878) | 1 (1-1) | 818 (814-864) | 400.7 (400.7-456.6) | 5135 (5070-5189) | 1458 (1442-1460) |
+| base | 3 | 2081 (2037-2168) | 1051 (1005-1059) | 7.8 (7.2-7.9) | 879.1 (844-932.1) | 3338 (3334-3350) | 6 (5-6) | 1015 (1009-1045) | 189.2 (155.8-200.2) | 6446 (6384-6547) | 2169 (2155-2263) |
+
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| base | 818 (800-838) | 37.8 (36.5-38.5) | 267.2 (244.8-278.2) | 7547 (7455-7620) | - |
+| all+gate | 939 (938-960) | 34.1 (33.7-34.3) | 322.7 (311.8-333.9) | 6426 (6363-6464) | - |
+
+- Better: tap to live 6476 (6383-6495) -> 5100 (5023-5122); longest freeze in the loading screen 836 -> 133 ms; frame rate while loading 7.6 -> 31.7 fps.
+- **Worse:** the longest freeze when Home opens, 189 (167-201) -> 301 (278-356) ms, and 401 ms when PLAY is tapped at once. PLAY at once: 818 (800-838) -> 939 (938-960) ms. Both come with `gate`, which starts the run load the moment Home is live (as in T7). ASSET-R9 has to solve this.
+- On this phone the app is faster than Chrome was (base: 6476 against 8496 ms in T4, PLAY 838 against 1392 ms in T6). The runs were made at different times and the cause was **not investigated**; on the 11T Pro there was no such difference (T11).
+
 ## Verdict
 | Keep | Drop | Open |
 |---|---|---|

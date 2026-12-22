@@ -3,6 +3,9 @@
 /** Vendored Rigby2D cache name (`game.cache.custom.rigby2d`). */
 export const RIGBY_CACHE = 'rigby2d';
 
+/** Start of the loader key of every file of one rig: `rigby2d:<rig>:skeleton`, `:atlas`, `:page:<name>`. */
+export const rigFilePrefix = (rig: string): string => `${RIGBY_CACHE}:${rig}:`;
+
 /** One Rigby2D cache value (vendored loader): page name -> Phaser texture key, atlas regions, and the renderer's lazily built GL lookup. */
 export interface RigbyCacheEntry {
   readonly pages?: ReadonlyMap<string, string>;
@@ -33,8 +36,8 @@ export function rigPagesLoaded(data: RigbyCacheEntry | undefined, exists: ((key:
 /** SKA-R16 forget a half-loaded rig (a page image failed) and the pages that did land, so a later request reloads cleanly. */
 export function dropPartialRig(home: RigCaches, key: string): void {
   // A split failure (JSON landed, atlas failed) builds no entry but leaves the temp key: Phaser would skip it on retry.
-  home.cache?.binary?.remove?.(`${RIGBY_CACHE}:${key}:skeleton`);
-  home.cache?.text?.remove?.(`${RIGBY_CACHE}:${key}:atlas`);
+  home.cache?.binary?.remove?.(`${rigFilePrefix(key)}skeleton`);
+  home.cache?.text?.remove?.(`${rigFilePrefix(key)}atlas`);
   const rigs = home.cache?.custom?.[RIGBY_CACHE];
   const data = rigs?.get(key);
   if (!data) return;

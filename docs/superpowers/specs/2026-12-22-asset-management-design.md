@@ -86,10 +86,19 @@ Redmi 12, Chrome, new player, files over USB, median of 3 runs, unless stated.
 | PLAY at once to the run | 1.29 s | 1.55 s | 1.55 s or less |
 | Image uploads repeated when changing screens | 0 | 0 | 0 |
 
+Inside the Android app on the Redmi 12 (T13):
+
+| | Today | Trial | Target |
+|---|---|---|---|
+| Intro tap to Home complete | 6.5 s | 5.1 s | 5.3 s or less |
+| Longest freeze in the loading screen | 0.84 s | 0.13 s | 0.25 s or less |
+| Longest freeze when Home opens | 0.19 s | 0.30 s | 0.20 s or less |
+| PLAY at once to the run | 0.82 s | 0.94 s | 0.94 s or less |
+
 Also: the Xiaomi 11T Pro is not slower than today, memory settles over 15 rounds, all tests pass.
 
 ## 9. Risks
 - **Wide change:** GitNexus rates `SkinRigLoader` critical (25 dependents, 5 flows). Its rules stay; only the way it downloads changes, in its own step.
 - **Phaser internals:** pacing overrides one loader method. It is set on our single loader instance, not on Phaser's prototype, and a test fails if a Phaser update changes the method.
 - **Vendored Rigby2D:** R10 changes the local patch; screenshots of every rig are compared.
-- **Not known yet:** about 1.5 s of browser work before the loading screen on the Redmi 12, and the numbers inside the app on that phone.
+- **Not known yet:** about 1.5 s of browser work before the loading screen on the Redmi 12.

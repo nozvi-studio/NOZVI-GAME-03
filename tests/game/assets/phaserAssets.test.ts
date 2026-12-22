@@ -45,10 +45,17 @@ describe('ASSET-R6 pacing on the loader', () => {
     s.frame(); expect(s.settled).toEqual([['fx', true], ['a', true]]);
     s.frame(); expect(s.settled).toHaveLength(3);
   });
-  it('ASSET-R6 paces this loader only: Phaser itself still has the method we override', () => {
+  it('ASSET-R6 the installed Phaser still ends every file through the method we override', () => {
     const source = readFileSync('node_modules/phaser/src/loader/LoaderPlugin.js', 'utf8');
     expect(source).toMatch(/fileProcessComplete: function \(file\)/);
     expect(readFileSync('node_modules/phaser/src/loader/File.js', 'utf8')).toMatch(/this\.loader\.fileProcessComplete\(this\)/);
+  });
+  it('ASSET-R6 paces this loader only: the shared prototype is untouched', () => {
+    const s = setup(), shared = s.scene.load, own = Object.create(shared) as typeof shared;
+    const before = shared.fileProcessComplete;
+    createPhaserAssets({ ...s.scene, load: own } as unknown as AssetScene, createUploadPacer(() => undefined), { webgl: true });
+    expect(shared.fileProcessComplete).toBe(before);
+    expect(own.fileProcessComplete).not.toBe(before);
   });
   it('fails loudly when a Phaser update removes that method', () => {
     const s = setup();
@@ -102,6 +109,26 @@ describe('ASSET-R2 ASSET-R3 loading through Phaser', () => {
     expect(s.rigs.has('rig/rock')).toBe(false);
     expect(s.queued).toEqual(['rig/rock', 'rig/rock']);
   });
+  it('SKA-R16 a rig someone else is loading on the same loader is left alone', () => {
+    const s = setup();
+    s.rigs.set('rig/rock', { pages: new Map([['rock.png', PAGE]]) }); // JSON and atlas are in, the page is on its way
+    s.load(rock);
+    expect(s.rigs.has('rig/rock')).toBe(true);
+  });
+  it('a failing rig file never fails another rig whose name starts the same', () => {
+    const s = setup();
+    s.load(rock, { ...rock, key: 'rig/rock2' });
+    s.events.emit('loaderror', { key: 'rigby2d:rig/rock2:atlas' });
+    expect(s.settled).toEqual([['rig/rock2', false]]);
+  });
+  it('ASSET-R3 files queued by another listener of the same end event are not closed with the old ones', () => {
+    const s = setup();
+    s.load(image('a'));
+    s.arrive('a'); s.frame();
+    s.load(image('b')); // the fake loader is running again: the next load started before our own end handler ran
+    s.events.emit('complete');
+    expect(s.settled).toEqual([['a', true]]);
+  });
   it('SKA-R10 without WebGL rigs are never downloaded and never block a bundle', () => {
     const s = setup(false);
     s.load(rock);
@@ -117,7 +144,10 @@ describe('ASSET release through Phaser', () => {
     s.assets.release([image('a'), { kind: 'json', key: 'fx', url: 'fx.json', kb: 1 }]);
     expect(s.removed).toEqual(['a', 'fx']);
   });
-  it('refuses to free a rig until one owner deletes its GPU copies (ASSET-R10)', () => {
-    expect(() => setup().assets.release([rock])).toThrow(/ASSET-R10/);
+  it('keeps a rig in memory, and frees the rest of its bundle', () => {
+    const s = setup();
+    s.rigs.set('rig/rock', { pages: new Map([['rock.png', PAGE]]) });
+    s.assets.release([rock, image('a')]);
+    expect(s.removed).toEqual(['a']);
   });
 });

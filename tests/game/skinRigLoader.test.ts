@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SKIN_RIG_LOADER_KEY, SkinRigLoader, freeRigbyGlTextures, skinRigLoaderOf, type RigLoaderScene } from '../../src/game/art/skinRigLoader';
-import { rigPagesLoaded } from '../../src/game/assets/rigCache';
 import { setActiveSkin } from '../../src/game/art/skins';
 import { loadBalance } from '../support/balance';
 import { Signals } from '../support/scene';
@@ -278,10 +277,6 @@ describe('SKA-R11 SKA-R12 SKA-R12b SkinRigLoader adapter', () => {
     g.queued.length = 0;
     loader.request('ginger');
     expect(g.queued).toEqual(['rig/ginger']);
-  });
-  it('SKA-R16 a rig whose atlas lists no page is not loaded (empty pages map)', () => {
-    expect(rigPagesLoaded({ pages: new Map() }, () => true)).toBe(false);
-    expect(rigPagesLoaded({ pages: new Map([['a.png', 'k']]) }, () => true)).toBe(true);
   });
   it('SKA-R11 detaching a scene drops the partial cache entry of each of its in-flight loads', () => {
     const g = fakeGame(['snake']);
