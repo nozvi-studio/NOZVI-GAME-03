@@ -71,6 +71,12 @@ export function createPhaserPort(game: Phaser.Game): PhaserPort {
     isLive(): boolean {
       return metaBgOf()?.isSnakeRigReady() ?? false;
     },
+    fidgets() {
+      return metaBgOf()?.heroFidgets() ?? [];
+    },
+    readDrawnRect() {
+      return metaBgOf()?.heroDrawnRect() ?? null;
+    },
     load(skin: SkinId): void {
       if (reduceMotion()) return; // SKA-R9 static heads only: no rig load, the slept loop stays asleep
       const loader = game.registry.get(SKIN_RIG_LOADER_KEY) as SkinRigLoader | undefined;

@@ -17,6 +17,7 @@ import type { FidgetCadence, SnakeRigContext } from '../art/snakeRigMachine';
 import { skinProfile } from '../art/skins';
 import {
   RIGGED_SKINS,
+  metaDrawnRect,
   metaHeroPlacement,
   metaPedestalPlacement,
   shouldUseSkinRig,
@@ -48,6 +49,7 @@ const DEFAULT_WIND = 1.15;
 const FALLBACK_BG_HEX = '#043c44';
 // META3-R38 canvas pedestal look (mirrors the DOM disc in screens.css): lip / rim colours and fractions of the ellipse.
 const PEDESTAL_DEPTH = -1;
+const BACKDROP_DEPTH = -2; // META3-R48 under the pedestal and the rig
 const PEDESTAL_LIP_COLOR = 0x083236;
 const PEDESTAL_RIM_COLOR = 0x0a4a50;
 const PEDESTAL_LIGHT_COLOR = 0xecfff8;
@@ -98,6 +100,9 @@ export class MetaBgScene extends Phaser.Scene {
   /** META3-R38 canvas pedestal behind the live hero (created once, redrawn only when size or tint change). */
   private pedestal: Phaser.GameObjects.Graphics | null = null;
   private pedestalKey = '';
+  /** META3-R48 canvas disc behind the live hero, only while the slot asks for one. */
+  private backdrop: Phaser.GameObjects.Graphics | null = null;
+  private backdropKey = '';
 
   constructor() {
     super(META_BG_KEY);
@@ -171,6 +176,18 @@ export class MetaBgScene extends Phaser.Scene {
     this.activeRig.play(anim, opts);
   }
 
+  /** SKA-R16 the fidget clips the shown rig can play. */
+  heroFidgets(): SnakeRig['availableFidgets'] {
+    return this.activeRig?.availableFidgets ?? [];
+  }
+
+  /** META3-R48 where the shown rig is drawn (viewport CSS px); null when nothing is shown. */
+  heroDrawnRect(): ReturnType<typeof metaDrawnRect> {
+    const cam = this.cameras?.main;
+    if (!this.activeRig || !this.rigCfg || !this.heroSlot || !cam) return null;
+    return metaDrawnRect(this.heroSlot.readRect(), this.game?.canvas?.getBoundingClientRect?.(), cam.width, cam.height, this.rigCfg, this.activeRig.bounds);
+  }
+
   /** ANIM-SNAKE-R9 current active rig clip name (used by tests and QA). */
   currentHeroAnim(): string | null {
     return this.activeRig?.currentAnim ?? this.skinRigs.values().next().value?.currentAnim ?? null;
@@ -188,6 +205,7 @@ export class MetaBgScene extends Phaser.Scene {
     if (!this.canShowRig(this.heroSlot)) {
       this.activeRig.setVisible(false);
       this.hidePedestal();
+      this.hideBackdrop();
       this.emitLive();
       return;
     }
@@ -412,10 +430,43 @@ export class MetaBgScene extends Phaser.Scene {
     for (const rig of this.skinRigs.values()) rig.setVisible(false);
     this.activeRig = null;
     this.hidePedestal();
+    this.hideBackdrop();
   }
 
   private hidePedestal(): void {
     this.pedestal?.setVisible(false);
+  }
+
+  private hideBackdrop(): void {
+    this.backdrop?.setVisible(false);
+  }
+
+  /** META3-R48 the disc behind the rig, so a hole in the DOM dim looks like the dim around it. */
+  private syncBackdrop(canvasRect: DOMRect | undefined, gameW: number): void {
+    const want = this.heroSlot?.backdrop;
+    const rect = want?.readRect();
+    if (!want || !rect || !canvasRect || !(canvasRect.width > 0) || !(canvasRect.height > 0) || !(rect.width > 0) || typeof this.add?.graphics !== 'function') {
+      this.hideBackdrop();
+      return;
+    }
+    if (!this.backdrop) {
+      const g = this.add.graphics();
+      g.setDepth(BACKDROP_DEPTH);
+      this.cameras.main.ignore(g as unknown as Phaser.GameObjects.GameObject);
+      this.backdrop = g;
+      this.backdropKey = '';
+    }
+    const k = gameW / canvasRect.width;
+    const radius = (rect.width / 2) * k;
+    const key = `${Math.round(radius)}:${want.color}:${want.alpha}`;
+    if (key !== this.backdropKey) {
+      this.backdropKey = key;
+      this.backdrop.clear();
+      this.backdrop.fillStyle(want.color, want.alpha);
+      this.backdrop.fillCircle(0, 0, radius);
+    }
+    this.backdrop.setPosition((rect.left + rect.width / 2 - canvasRect.left) * k, (rect.top + rect.height / 2 - canvasRect.top) * k);
+    this.backdrop.setVisible(true);
   }
 
   /** META3-R38 draw / place the pedestal behind the live rig; only while the slot asks for one (Home asks for none). */
@@ -475,10 +526,12 @@ export class MetaBgScene extends Phaser.Scene {
     if (!place.visible) {
       this.activeRig.setVisible(false);
       this.hidePedestal();
+      this.hideBackdrop();
       return;
     }
     this.activeRig.setVisible(true);
     this.activeRig.updateOverlay(dtMs, place.x, place.feetY, place.scale);
+    this.syncBackdrop(canvasRect, cam.width);
     this.syncPedestal(metaPedestalPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg));
   }
 
@@ -514,6 +567,9 @@ export class MetaBgScene extends Phaser.Scene {
     this.activeRig = null;
     this.logoRig?.destroy();
     this.logoRig = null;
+    this.backdrop?.destroy(); // META3-R48
+    this.backdrop = null;
+    this.backdropKey = '';
     this.pedestal?.destroy(); // META3-R38
     this.pedestal = null;
     this.pedestalKey = '';

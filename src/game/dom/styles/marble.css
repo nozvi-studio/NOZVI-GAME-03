@@ -270,11 +270,7 @@
 .d4-screen.mm-screen > .mm-reveal { container-type: size; --mm-top: calc(var(--mm-hud, 96px) + 8px); display: grid; align-content: stretch; justify-items: center; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: var(--mm-top) 8px max(72px, env(safe-area-inset-bottom)); } /* a grid so Equip and the hint are always inside the frame: ribbon gap, the slot (egg, then skin) in the free middle, then name / Equip / hint; the top padding clears the HUD row, the bottom padding keeps >= 72 px */
 .mm-reveal-ribbon-gap { grid-row: 1; height: calc(min(70cqw, 62cqh) * .3); } /* MM-R68 room for the RARE ribbon between the HUD and the skin */
 .mm-reveal-spot { grid-row: 2; }
-.mm-reveal-below { grid-row: 3; align-self: end; display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1cqh, 10px); min-width: 0; width: 100%; box-sizing: border-box; } /* META3-R44 one centred column under the head: name, tier chip, button, hint */
-.mm-reveal-tier { position: relative; z-index: 6; --tier: var(--tier-common); background: var(--tier); border-color: rgba(0, 0, 0, .35); color: #12051f; }
-.mm-reveal-tier.is-tier-rare { --tier: var(--tier-rare); color: #fff; }
-.mm-reveal-tier.is-tier-epic { --tier: var(--tier-epic); }
-.mm-reveal-tier.is-pending { visibility: hidden; }
+.mm-reveal-below { grid-row: 3; align-self: end; display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1cqh, 10px); min-width: 0; width: 100%; box-sizing: border-box; } /* META3-R44 one centred column under the head: name, button, hint */
 .mm-reveal-equip.is-close.is-done { cursor: pointer; } /* META3-R41 the equipped button closes a bought skin's reveal */
 .mm-reveal.is-leaving { pointer-events: none; animation: mm-rv-out var(--mm-leave-ms, 250ms) ease-out forwards; }
 @keyframes mm-rv-out { from { opacity: 1; } to { opacity: 0; } }
@@ -306,8 +302,19 @@
 .mm-reveal-continue:not(.is-in) { visibility: hidden; }
 .mm-reveal-continue:focus { outline: none; }
 .mm-reveal-continue:focus-visible { outline: 2px solid #fff4d0; outline-offset: 4px; border-radius: 6px; }
+.mm-reveal-continue.is-in.is-blink { animation: mm-hint-blink 1200ms ease-in-out infinite; } /* META3-R51 */
+@keyframes mm-hint-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.is-reveal-cover > :not(.mm-reveal) { opacity: 0; pointer-events: none; } /* META3-R46 / R48 nothing of the screen behind the silhouette or through the live hole */
+.mm-reveal.is-live .mm-reveal-portrait { visibility: hidden; } /* META3-R48 the rig replaces the portrait */
+.mm-reveal.is-live :is(.mm-rv-scrim, .mm-rv-blur) { -webkit-mask-image: radial-gradient(circle at var(--mm-hole-x, -999px) var(--mm-hole-y, -999px), transparent calc(var(--mm-hole-r, 0px) - 1px), #000 var(--mm-hole-r, 0px)); mask-image: radial-gradient(circle at var(--mm-hole-x, -999px) var(--mm-hole-y, -999px), transparent calc(var(--mm-hole-r, 0px) - 1px), #000 var(--mm-hole-r, 0px)); } /* META3-R48 the rig is on the canvas under the DOM; a hard edge: MetaBgScene draws the same dim as a disc of the same radius */
+/* META3-R47 / R48 the halo, rays and back VFX keep their look and size; only the animal's own shape (the portrait, 93% of the head box) is cut out, so the live rig below stays in front of them as the portrait was */
+.mm-reveal.is-live .mm-reveal-halo { -webkit-mask: var(--mm-portrait) center / 62% 62% no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: var(--mm-portrait) center / 62% 62% no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; } /* 93% of the box / the 150% halo */
+.mm-reveal.is-live .mm-reveal-halo.is-gold { -webkit-mask-size: 44.71% 44.71%, auto; mask-size: 44.71% 44.71%, auto; } /* 93 / 208 */
+.mm-reveal.is-live .mm-fx-layer.is-back { -webkit-mask: var(--mm-portrait) calc(var(--mm-hole-x, 0px) - var(--mm-hole-s, 0px) * .465) calc(var(--mm-hole-y, 0px) - var(--mm-hole-s, 0px) * .465) / calc(var(--mm-hole-s, 0px) * .93) calc(var(--mm-hole-s, 0px) * .93) no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: var(--mm-portrait) calc(var(--mm-hole-x, 0px) - var(--mm-hole-s, 0px) * .465) calc(var(--mm-hole-y, 0px) - var(--mm-hole-s, 0px) * .465) / calc(var(--mm-hole-s, 0px) * .93) calc(var(--mm-hole-s, 0px) * .93) no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; }
+.mm-reveal.is-bought .mm-rv-scrim { animation: none; } /* a bought skin: the dim is immediate */
+.mm-reveal.is-bought.is-blur .mm-rv-blur { transition: none; }
+.mm-reveal.is-bought .mm-reveal-hero.is-silhouette .mm-reveal-portrait { animation: mm-rv-in 200ms ease-out both; } /* the silhouette fades in */
 /* MM-R66 the endless ray / halo spins pause once the final state has been visible ~3 s; the layers are contained */
-.mm-reveal.is-calm .mm-reveal-halo-rays, .mm-reveal.is-calm .mm-reveal-halo, .mm-reveal.is-calm .mm-fx-rays { animation-play-state: paused; }
 .d4-screen.d4-chars > .mm-reveal, .d4-screen.mm-screen > .mm-reveal, .mm-rv-scrim, .mm-rv-blur { contain: layout paint; }
 @keyframes mm-hint-in { from { opacity: .6; } to { opacity: 1; } }
 @keyframes mm-hint-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
@@ -365,9 +372,9 @@
 .mm-reveal-name.is-fade { animation: mm-rv-in var(--mm-slam-ms, 380ms) ease-out both; } /* MM-R68 the Rare name fades in by opacity */
 @keyframes mm-fx-slam { from { opacity: 0; transform: scale(1.7); } to { opacity: 1; transform: scale(1); } }
 .mm-reveal-name.is-pending, .mm-reveal-equip.is-pending { visibility: hidden; } /* keeps the space (no layout jump), invisible and unfocusable */
-.mm-reveal-equip { position: relative; z-index: 8; min-width: 100px; min-height: clamp(40px, 6.5cqh, 56px); margin-top: 4px; padding: 0 22px; border: 2px solid #8a5a00; border-radius: 22px; background: #ffd24a; color: #3a2500; font: 800 14px/1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; animation: mm-rv-in 300ms ease-out both; } /* MM-R63 a small pill centred under the name */
-.mm-reveal-equip::after { content: ''; position: absolute; inset: -4px; } /* a 48 px touch target */
-.mm-reveal-equip.is-done { background: #9be37a; cursor: default; }
+.mm-reveal-equip { position: relative; z-index: 8; margin-top: 4px; box-sizing: border-box; cursor: pointer; touch-action: manipulation; animation: mm-rv-in 300ms ease-out both; } /* META3-R50 look = the shared CTA (d4-btn d4-cta); only placement and size here */
+.mm-reveal { --mm-cta-h: 44px; --mm-cta-w: 220px; } /* META3-R50 the compact Characters CTA size (nav.css --nav-cta-h / --nav-cta-w, which are not in scope here) */
+.mm-reveal .mm-reveal-equip.d4-cta { width: min(100%, var(--mm-cta-w)); min-height: var(--mm-cta-h); height: var(--mm-cta-h); font-size: 18px; } /* beats .d4-mystic .d4-cta.is-green (60 px, 32 px type) */
 .mm-reveal-equip:focus, .mm-reveal-equip:focus-visible { outline: none; }
 .mm-reveal-equip:focus-visible { box-shadow: 0 0 0 3px #fff4d0, 0 0 14px 4px rgba(255, 210, 74, .85); }
 .mm-reveal-plus { position: absolute; left: 0; right: 0; top: 18%; z-index: 10; margin: 0; text-align: center; font-family: 'Lilita One', sans-serif; font-size: 28px; color: #ffd24a; -webkit-text-stroke: 3px #3a2000; paint-order: stroke fill; pointer-events: none; opacity: 0; } /* MM-R64 bold +N above the coin path */

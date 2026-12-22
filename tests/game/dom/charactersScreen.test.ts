@@ -96,7 +96,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     expect(clock.pending()).toBe(0);
   });
 
-  it('D4-P3-R1 buy deducts coins, equips, plays unlock, celebrates without the old confetti', () => {
+  it('D4-P3-R1 buy deducts coins, equips, plays skinGet, celebrates without the old confetti', () => {
     const burst = vi.fn(() => () => {});
     setCelebrationFx({ burst });
     const { root, session, synth, clock, cleanup } = mountChars(true);
@@ -109,10 +109,11 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     expect(root.querySelector('[data-qa^="hero-"]')).toBe(heroBefore);
 
     root.querySelector<HTMLButtonElement>('[data-qa="chars-action"]')?.click();
-    clock.advance(400);
+    clock.advance(3000); // past the pauses, the build-up and the BOOM
     expect(session.skinsModel()).toMatchObject({ coins: 200, equipped: 'ginger' });
     expect(activeSkin()).toBe('ginger');
-    expect(synth.play).toHaveBeenCalledWith('unlock');
+    expect(synth.play).toHaveBeenCalledWith('skinGet', 'ginger');
+    expect(synth.play).not.toHaveBeenCalledWith('unlock'); // META3-R52 no double sting
     expect(burst).not.toHaveBeenCalled(); // META3-R40 replaced
     expect(root.querySelector('[data-qa="chars-coins"] .d4-num')?.textContent).toBe('200');
     cleanup();
@@ -583,20 +584,23 @@ describe('META3-R41 buying a skin opens the shared reveal', () => {
   };
   const plays = (m: ReturnType<typeof buy>, cue: string) => m.synth.play.mock.calls.filter(c => c[0] === cue).length;
 
-  it.each([['ginger', 'common'], ['capy', 'rare']])('buying %s opens the reveal at the BOOM with its name, %s chip and the equipped button; a tap closes it', (id, tier) => {
+  it.each([['ginger', 'common'], ['capy', 'rare']])('buying %s opens the reveal (%s) on a silhouette, then its name and the equipped button; a tap closes it', (id, tier) => {
     const setNavBusy = vi.fn();
     const m = buy(id, { extra: { setNavBusy } });
     expect(q(m.root, 'marble-reveal')).not.toBeNull();
     expect(q(m.root, 'marble-reveal-egg-btn')).toBeNull();
+    m.clock.advance(m.balance.ui.skinReveal.introPauseMs); // META3-R46 the dim alone first
     expect(m.root.querySelector('.mm-reveal-hero.is-silhouette')).not.toBeNull();
     expect(m.session.skinsModel().equipped).toBe(id); // saved before the animation
-    expect(plays(m, 'unlock')).toBe(1);
+    expect(plays(m, 'eggBoom')).toBe(0);
+    m.clock.advance(m.balance.ui.skinReveal.shakePauseMs + m.balance.ui.skinReveal.buildUpMs);
     expect(plays(m, 'eggBoom')).toBe(1);
     expect(setNavBusy).toHaveBeenLastCalledWith(true);
     expect(q(m.root, 'chars-scroll')!.closest<HTMLElement>('.d4-chars-tray')!.inert).toBe(true);
-    m.clock.advance(m.balance.ui.marble.silhouetteMs + m.balance.ui.marble.hintDelayMs);
+    m.clock.advance(m.balance.ui.skinReveal.boomPauseMs + m.balance.ui.skinReveal.namePauseMs);
+    expect(plays(m, 'skinGet')).toBe(1);
     expect(q(m.root, 'marble-reveal-name')!.textContent).toBe(t(`skin.${id}.name`));
-    expect(q(m.root, 'marble-reveal-tier')!.classList.contains(`is-tier-${tier}`)).toBe(true);
+    expect(q(m.root, 'marble-reveal')!.classList.contains(`is-tier-${tier}`)).toBe(true);
     expect(q(m.root, 'marble-reveal-equip')!.textContent).toBe(t('marble.reveal.equipped'));
     q(m.root, 'marble-reveal')!.click();
     m.clock.advance(m.balance.ui.marble.closeFadeMs);

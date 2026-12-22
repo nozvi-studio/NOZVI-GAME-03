@@ -1,13 +1,13 @@
-// META3-R41..R45 the shared skin reveal (Marble egg and Characters buy) on top of MM-R40 / MM-R62..R68: landing beat (MM-R62), tap-to-open egg (MM-R55) with build-up (MM-R58), white-hot pre-BOOM and BOOM (MM-R59), split (MM-R52), skin silhouette then colour burst (MM-R60), then NO card: big skin + name + tier chip + button + "Tap anywhere" (MM-R63), a duplicate melts into coins and auto-closes (MM-R64), a Rare skin is golden (MM-R65). No mascot (META3-R42). A bought skin starts at the BOOM. VFX live in eggFx.ts (MM-R61). No Phaser.
+// META3-R41..R45 the shared skin reveal (Marble egg and Characters buy) on top of MM-R40 / MM-R62..R68: landing beat (MM-R62), tap-to-open egg (MM-R55) with build-up (MM-R58), white-hot pre-BOOM and BOOM (MM-R59), split (MM-R52), skin silhouette then colour burst (MM-R60), then NO card: big skin + name + tier chip + button + "Tap anywhere" (MM-R63), a duplicate melts into coins and auto-closes (MM-R64), a Rare skin is golden (MM-R65). No mascot (META3-R42). A bought skin starts as a shaking silhouette that builds up to the BOOM (META3-R46), then the live rig performs (META3-R48). VFX live in eggFx.ts (MM-R61). No Phaser.
 import type { SkinId } from '../../art/skins';
 import type { SkinRarity, WonRarity } from '../../../meta';
 import { marbleAsset } from '../../marble/marbleAssets';
 import type { MotionClock } from '../clock';
 import { skinPortraitUrl } from '../heroStage';
 import { scrim } from '../overlays/overlayParts';
-import type { UiBridge } from '../uiBridge';
+import type { MetaHeroPort, UiBridge } from '../uiBridge';
 import { createEggFx, type EggFx, type EggFxTuning } from './eggFx';
-import { el } from './screenParts';
+import { ctaButton, el } from './screenParts';
 
 export type RevealTier = WonRarity | 'epic';
 export type RevealCard =
@@ -15,33 +15,57 @@ export type RevealCard =
   | { kind: 'duplicate'; skinId: SkinId | null; rarity: WonRarity; amount: number };
 export type RevealCue = 'eggTap1' | 'eggTap2' | 'eggTap3' | 'eggBoom';
 export interface RevealTiming { // the `ui.marble` keys the reveal sequences read (MM-R62..R65)
-  silhouetteMs: number; landEggDelayMs: number; landEggMs: number; blurDelayMs: number; blurMs: number; nameDelayMs: number; equipDelayMs: number; hintDelayMs: number;
+  landEggDelayMs: number; landEggMs: number; blurDelayMs: number; blurMs: number;
   closeFadeMs: number; rarePreBoomMs: number; hitStopMs: number;
   dupHoldMs: number; dupCoinCount: number; dupCoinStaggerMs: number; dupCoinFlyMs: number; dupPlusMs: number; dupAutoCloseMs: number; dupFadeMs: number; skipFadeMs: number;
 }
 export type RevealFx = EggFxTuning & RevealTiming;
+/** META3-R46 / R48 / R52 the `ui.skinReveal` balance block. */
+export interface SkinRevealTuning {
+  buildUpMs: number; shakeStartHz: number; shakeEndHz: number; shakeStartPx: number; shakeEndPx: number; shakeStartDeg: number; shakeEndDeg: number;
+  performDelayMs: number; voiceDelayMs: number;
+  /** the pauses between the effects: dim -> silhouette -> shake; BOOM -> colour + name -> button + hint (then `performDelayMs`). */
+  introPauseMs: number; shakePauseMs: number; boomPauseMs: number; namePauseMs: number;
+  /** META3-R48 the canvas disc behind the live rig (the dim's colour) and the hole radius in head-box widths. */
+  backdropColor: number; backdropAlpha: number; holeFrac: number;
+}
+export type RevealSound = 'skinGet' | 'skinVoice';
+/** META3-R48 the live rig behind the DOM: the meta hero port and the screen's own slot, put back when the reveal closes. */
+export interface RevealLive { port: MetaHeroPort; restore(): void }
+/** META3-R46 the build-up wobble `elapsed` ms in: frequency rises quadratically, amplitude linearly; the phase is the integral of the frequency. */
+export function buildUpPose(elapsed: number, c: SkinRevealTuning): { x: number; deg: number; hz: number; px: number } {
+  const t = Math.max(0, Math.min(elapsed, c.buildUpMs));
+  const p = t / c.buildUpMs;
+  const dHz = c.shakeEndHz - c.shakeStartHz;
+  const cycles = (c.shakeStartHz * t + dHz * t * p * p / 3) / 1000;
+  const px = c.shakeStartPx + (c.shakeEndPx - c.shakeStartPx) * p;
+  const swing = Math.sin(2 * Math.PI * cycles);
+  return { x: px * swing, deg: (c.shakeStartDeg + (c.shakeEndDeg - c.shakeStartDeg) * p) * swing, hz: c.shakeStartHz + dHz * p * p, px };
+}
 export interface Point { x: number; y: number }
 export interface RevealOpts {
   host: HTMLElement; card: RevealCard; reduced: boolean; clock: MotionClock; t: UiBridge['t']; splitMs: number; haloSpinMs: number;
   eggTapShakeMs: number; boomMs: number; eggIdleBobMs: number; eggTaps: number;
   fx: RevealFx; onCue(cue: RevealCue): void;
+  tune: SkinRevealTuning; onSound(cue: RevealSound, skinId: SkinId): void; live?: RevealLive;
   origin?(): Point | null; // MM-R62 the Mystery pocket centre in reveal pixels (null / absent: bottom centre)
   coinTarget?(): Point | null; // MM-R64 the coin counter centre in reveal pixels (null / absent: top right)
   hudBottom?(): number | null; // the bottom of the HUD row in reveal pixels: the reveal content starts 8 px under it
   onPop(): void; onCoins(fraction: number, snap: boolean): void; // MM-R64 the counter value for `fraction` of the coins; snap = final, no count-up
   onEquip(): void; onClose(): void;
 }
-/** META3-R41 a bought skin: already owned and equipped; the reveal starts at the BOOM. */
+/** META3-R41 / R46 a bought skin: already owned and equipped; the reveal starts with its silhouette. */
 export interface SkinRevealOpts {
   host: HTMLElement; skinId: SkinId; rarity: SkinRarity; reduced: boolean; clock: MotionClock; t: UiBridge['t'];
   haloSpinMs: number; boomMs: number; eggTapShakeMs: number; eggTaps: number; fx: RevealFx;
   onCue(cue: RevealCue): void; onClose(): void;
+  tune: SkinRevealTuning; onSound(cue: RevealSound, skinId: SkinId): void; live?: RevealLive;
 }
 export interface RevealHandle { snapOpen(): void; dispose(): void }
 
 const CRACK_FRAMES = ['eggCrack1', 'eggCrack2', 'eggCrack3'] as const; // MM-R55 one frame per tap (the last one repeats if eggTaps is larger)
 const CUES = ['eggTap1', 'eggTap2', 'eggTap3'] as const satisfies readonly RevealCue[]; // MM-R58 one rising cue per tap (the last one repeats if eggTaps is larger)
-const CALM_MS = 3000; // MM-R66 the endless ray / halo spins pause this long after the final state shows (Redmi 12 budget)
+const FOLLOW_STOP_MS = 3000; // MM-R66 the per-frame light anchoring stops this long after the final state shows (META3-R47: the CSS spins go on)
 const COIN_SPREAD = 0.6; // MM-R64 coins start in a row this many slot-widths wide, ...
 const COIN_TOP_GAP = 40; // ... and this many px above the skin top: they never cross the face, even on short screens
 const SKIN_HALF = 0.465; // the portrait is 93% of the slot: its half-height in slot-widths
@@ -51,7 +75,7 @@ const FALLBACK_ORIGIN = { dx: '0px', dy: '42vh' }; // MM-R62 no measured geometr
 /** Entry for the full egg flow (Marble). */
 export function openReveal(o: RevealOpts): RevealHandle { return mount(o, false); }
 
-/** META3-R41 entry at the BOOM for a bought skin (Characters). */
+/** META3-R41 / R46 entry for a bought skin (Characters). */
 export function openSkinReveal(o: SkinRevealOpts): RevealHandle {
   const rarity: RevealTier = o.rarity === 'default' ? 'common' : o.rarity;
   return mount({ ...o, card: { kind: 'skin', skinId: o.skinId, rarity }, splitMs: 0, eggIdleBobMs: 0, onPop: () => {}, onCoins: () => {}, onEquip: () => {} }, true);
@@ -100,7 +124,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     hero.hidden = true;
     const halo = el('div', `mm-reveal-halo is-${rare ? 'gold' : 'blue'}`, { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-halo' }); // MM-R63 soft single-hue blue glow; MM-R65 gold glow with 16 rays
     halo.style.setProperty('--mm-halo-ms', `${o.haloSpinMs}ms`);
-    if (rare) halo.append(el('div', 'mm-reveal-halo-rays'));
+    if (rare) halo.append(el('div', `mm-reveal-halo-rays${o.reduced ? '' : ' is-spinning'}`)); // META3-R47
     hero.appendChild(halo);
     hero.append(el('img', 'mm-reveal-portrait', { src: skinPortraitUrl(card.skinId), alt: '', 'data-qa': 'marble-reveal-portrait' }));
     if (card.kind === 'duplicate') { // MM-R64 dimmed with an OWNED stamp in the lower third
@@ -115,14 +139,13 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
   else if (!card.skinId) name.textContent = t('marble.reveal.allOwned', { rarity: t(`rarity.${card.rarity}`) });
   name.classList.add('is-pending');
   name.id = 'mm-reveal-name';
-  const tier = el('span', `d4-chip mm-reveal-tier is-tier-${card.rarity} is-pending`, { id: 'mm-reveal-rarity', 'data-qa': 'marble-reveal-tier' }); // META3-R41 tier chip (META3-R33 colours)
-  tier.textContent = t(`rarity.${card.rarity}`);
-  const describedBy = ['mm-reveal-name', 'mm-reveal-rarity'];
+  const describedBy = ['mm-reveal-name']; // META3-R49 name only
   if (stamp) { stamp.id = 'mm-reveal-owned'; describedBy.push('mm-reveal-owned'); }
   let equipBtn: HTMLButtonElement | null = null;
   if (card.kind === 'skin') { // MM-R63 a small pill under the name: equips without closing, secondary to the whole-screen tap
-    equipBtn = el('button', `mm-reveal-equip is-pending${bought ? ' is-done is-close' : ''}`, { type: 'button', 'data-qa': 'marble-reveal-equip' });
-    equipBtn.textContent = t(bought ? 'marble.reveal.equipped' : 'marble.reveal.equip'); // META3-R41 a bought skin is already equipped
+    equipBtn = ctaButton('marble-reveal-equip', t(bought ? 'marble.reveal.equipped' : 'marble.reveal.equip'), 'green', () => {}); // META3-R50 the shared CTA; META3-R41 a bought skin is already equipped
+    equipBtn.classList.add('mm-reveal-equip', 'is-pending');
+    if (bought) equipBtn.classList.add('is-done', 'is-close');
   }
   const spot = el('div', 'mm-reveal-spot'); // MM-R52 egg and skin share one grid cell: the skin pops where the egg was, removing the halves reflows nothing
   spot.append(stage);
@@ -134,10 +157,10 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     plus.textContent = t('marble.reveal.plus', { n: card.amount });
     plus.id = 'mm-reveal-plus'; describedBy.push('mm-reveal-plus');
   }
-  const below = el('div', 'mm-reveal-below'); // META3-R44 one centred column: name, tier chip, button, hint
+  const below = el('div', 'mm-reveal-below'); // META3-R44 / R49 one centred column: name, button, hint
   const ribboned = card.rarity === 'rare'; // the ribbon art reads RARE: no other tier gets it
   if (ribboned && card.kind === 'skin') overlay.appendChild(el('div', 'mm-reveal-ribbon-gap', { 'aria-hidden': 'true' }));
-  below.append(name, tier);
+  below.append(name);
   if (equipBtn) below.appendChild(equipBtn);
   below.appendChild(cont);
   overlay.append(dim, blur, spot, below);
@@ -165,6 +188,13 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
   let dupActive = false; // MM-R64 a duplicate's coin sequence is running (a tap skips it)
   let dupFinal = false;
   let coins: HTMLElement[] = [];
+  let building = false; // META3-R46 a bought skin's silhouette is shaking
+  let shakeRaf: number | null = null;
+  let got = false; // META3-R52 the sound cues fire once per reveal
+  let voiced = false;
+  let slotTaken = false; // META3-R48 the meta hero slot is not the screen's own
+  let liveOn = false; // META3-R48 the rig is drawn behind the head box, through the hole
+  const newSkin = card.kind === 'skin' ? card.skinId : null;
   const clearTimers = (): void => { for (const id of timers) o.clock.clearTimeout(id); timers.clear(); };
   const removeEgg = (): void => { stage.replaceChildren(); stage.classList.remove('is-arc'); };
   const removeCues = (): void => { hint.remove(); spot.querySelector('.mm-reveal-boom')?.remove(); hero?.classList.remove('is-silhouette'); };
@@ -194,22 +224,88 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     name.classList.remove('is-pending');
     name.style.setProperty('--mm-slam-ms', `${o.fx.nameSlamMs}ms`);
     name.classList.add(rare ? 'is-fade' : 'is-slam'); // MM-R65 the Rare name fades in by opacity (no scale slam)
-    tier.classList.remove('is-pending');
   };
   const showEquip = (): void => { equipBtn?.classList.remove('is-pending'); focusTop(); };
-  const showCont = (): void => { cont.classList.add('is-in'); ready = true; };
-  // MM-R63 the name / chip / button / hint sequence after the skin pops.
-  const calmLater = (): void => { later(() => { overlay.classList.add('is-calm'); follow(); stopFollow(); }, CALM_MS); }; // the ray / halo spins stop once the final state has been visible a while
+  const showCont = (): void => { cont.classList.add('is-in'); if (!o.reduced) cont.classList.add('is-blink'); ready = true; }; // META3-R51
+  // META3-R52 the get-a-skin sting at the reveal moment, the skin's own voice shortly after.
+  const sounds = (): void => {
+    if (!newSkin) return;
+    if (!got) { got = true; o.onSound('skinGet', newSkin); }
+    if (!voiced) later(() => { if (!voiced) { voiced = true; o.onSound('skinVoice', newSkin); } }, o.tune.voiceDelayMs);
+  };
+  // META3-R48 the transparent hole in the dim and blur, centred on the head box like the halo, rays and glow (layout px). `s` = head box, `r` = hole radius.
+  const aimHole = (): void => {
+    if (!liveOn || !hero) return;
+    const p = centre(hero);
+    const size = hero.offsetWidth || hero.getBoundingClientRect().width;
+    overlay.style.setProperty('--mm-hole-x', `${p?.x ?? 0}px`);
+    overlay.style.setProperty('--mm-hole-y', `${p?.y ?? 0}px`);
+    overlay.style.setProperty('--mm-hole-s', `${size}px`);
+    overlay.style.setProperty('--mm-hole-r', `${size * o.tune.holeFrac}px`);
+  };
+  // META3-R48 bind the meta rig to the head box and let it perform; a rig that is not ready leaves the portrait.
+  const perform = (): void => {
+    const live = o.live, head = hero;
+    if (!live || !head || !newSkin || o.reduced || liveOn) return;
+    live.port.setContext?.('menu'); // SKA-R7 fidgets play in the menu context only (the Marble reveal sets 'reveal')
+    slotTaken = true;
+    // The rig is placed by its feet line and its own bounds: shift its slot (in head-box widths) so the animal as drawn sits on the head box centre, where the portrait and the light already are.
+    let shiftX = 0, shiftY = 0;
+    const readRect = (): { left: number; top: number; width: number; height: number } => {
+      const r = head.getBoundingClientRect();
+      return shiftX || shiftY ? { left: r.left + shiftX * r.width, top: r.top + shiftY * r.height, width: r.width, height: r.height } : r;
+    };
+    const readHole = (): { left: number; top: number; width: number; height: number } => {
+      const r = head.getBoundingClientRect(), d = r.width * o.tune.holeFrac * 2;
+      return { left: r.left + (r.width - d) / 2, top: r.top + (r.height - d) / 2, width: d, height: d };
+    };
+    if (!live.port.setSlot({ skin: newSkin, readRect, backdrop: { color: o.tune.backdropColor, alpha: o.tune.backdropAlpha, readRect: readHole } })) { live.port.setSlot(null); return; }
+    const drawn = live.port.readDrawnRect?.(), box = head.getBoundingClientRect();
+    if (drawn && box.width > 0 && box.height > 0) {
+      shiftX = (box.left + box.width / 2 - drawn.left - drawn.width / 2) / box.width;
+      shiftY = (box.top + box.height / 2 - drawn.top - drawn.height / 2) / box.height;
+    }
+    liveOn = true;
+    o.host.classList.add('is-reveal-cover'); // the screen under the dim would show through the hole
+    overlay.style.setProperty('--mm-portrait', `url("${skinPortraitUrl(newSkin)}")`); // the animal's shape: the halo and back VFX stay behind it
+    overlay.classList.add('is-live');
+    aimHole();
+    live.port.play(live.port.fidgets?.()[0] ?? 'idle');
+  };
+  // META3-R48 remove the hole and hand the slot back to the screen (`restore` false: the screen itself is being torn down).
+  const releaseLive = (restore: boolean): void => {
+    liveOn = false;
+    overlay.classList.remove('is-live');
+    for (const k of ['x', 'y', 's', 'r']) overlay.style.removeProperty(`--mm-hole-${k}`);
+    overlay.style.removeProperty('--mm-portrait');
+    o.host.classList.remove('is-reveal-cover');
+    if (!o.live) return;
+    if (restore) o.live.restore();
+    else if (slotTaken) o.live.port.setSlot(null);
+    slotTaken = false;
+  };
+  const stopShake = (): void => {
+    if (shakeRaf !== null) o.clock.cancelRaf(shakeRaf);
+    shakeRaf = null;
+    building = false;
+    if (hero) hero.style.transform = '';
+  };
+  // MM-R63 after the skin pops: the name with the colour, a pause, the button + hint, another pause, then the performance (META3-R48).
+  const calmLater = (): void => { later(() => { follow(); stopFollow(); }, FOLLOW_STOP_MS); };
   const sequenceText = (): void => {
     calmLater();
-    if (card.kind === 'skin' || !card.skinId) later(showName, o.fx.nameDelayMs);
-    else tier.classList.remove('is-pending');
-    if (card.kind === 'skin') { later(showEquip, o.fx.nameDelayMs + o.fx.equipDelayMs); later(showCont, o.fx.hintDelayMs); }
+    if (card.kind === 'skin' || !card.skinId) showName();
+    if (card.kind === 'skin') later(() => {
+      showEquip();
+      showCont();
+      if (o.live && newSkin) later(perform, o.tune.performDelayMs);
+    }, o.tune.namePauseMs);
   };
   const leave = (ms: number): void => {
     if (closed || leaving) return;
     leaving = true; ready = false;
     clearTimers();
+    releaseLive(true); // META3-R48 the portrait is back for the fade
     overlay.style.setProperty('--mm-leave-ms', `${ms}ms`);
     overlay.classList.add('is-leaving');
     later(close, ms);
@@ -259,7 +355,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
   const split = (): void => {
     const top = part('mm-reveal-egg-half is-top', 'eggTop', 'marble-reveal-egg-top');
     const bottom = part('mm-reveal-egg-half is-bottom', 'eggBottom', 'marble-reveal-egg-bottom');
-    const fade = Math.min(o.splitMs, o.fx.silhouetteMs); // MM-R60 the halves are gone before the silhouette ends
+    const fade = Math.min(o.splitMs, o.tune.boomPauseMs); // MM-R60 the halves are gone before the silhouette ends
     for (const h of [top, bottom]) h.style.setProperty('--mm-split-ms', `${fade}ms`);
     stage.replaceChildren(top, bottom);
     later(removeEgg, fade);
@@ -271,10 +367,11 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     hero?.classList.add('is-burst');
     fx?.burst();
     sequenceText();
+    sounds();
     if (card.kind === 'duplicate') startDup();
     o.onPop();
   };
-  // MM-R55 / MM-R59 BOOM: flash sprite + the eggFx burst, the halves fly apart, the skin shows as a dark silhouette for silhouetteMs (MM-R60); the blur + dim fade in 120 ms later (MM-R63).
+  // MM-R55 / MM-R59 BOOM: flash sprite + the eggFx burst, the halves fly apart, the skin shows as a dark silhouette for boomPauseMs (MM-R60); the blur + dim fade in 120 ms later (MM-R63).
   const boom = (): void => {
     hot = false; booming = true;
     later(blurIn, o.fx.blurDelayMs); // MM-R63 the dim scrim covers the landing and the egg; the backdrop blur starts blurDelayMs after the BOOM
@@ -289,7 +386,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     if (!bought) split();
     if (hero) { hero.classList.add('is-silhouette'); hero.hidden = false; }
     overlay.focus(); // the egg button is gone: keep keyboard focus (and the Tab trap) inside the dialog
-    later(colour, o.fx.silhouetteMs);
+    later(colour, o.tune.boomPauseMs);
   };
   // MM-R59 after the third shake the egg glows white-hot and shakes hard for preBoomMs, then BOOM (MM-R65 Rare: a longer white-hot overlay and an ~80 ms hit-stop first).
   const preBoom = (): void => {
@@ -329,6 +426,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
   const advance = (): void => {
     if (closed || leaving) return;
     if (dupActive) skipDup();
+    else if (building) { clearTimers(); stopShake(); boom(); startFollow(); } // META3-R46 a tap skips the build-up to the BOOM
     else if (ready) leave(o.fx.closeFadeMs);
     else if (bought) showFinal(); // META3-R41 a tap skips a bought skin's burst to the final state
   };
@@ -339,17 +437,20 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     if (!equipBtn || equipBtn.dataset.done === '1') return;
     equipBtn.dataset.done = '1';
     equipBtn.classList.add('is-done');
-    equipBtn.textContent = t('marble.reveal.equipped');
+    const label = equipBtn.querySelector('span');
+    if (label) label.textContent = t('marble.reveal.equipped');
     o.onEquip();
   });
   // MM-R26 / MM-R63 jump to the final state: skin, name, Equip and hint on screen, no VFX left (the RARE ribbon stays), a duplicate's coins settled.
   const showFinal = (): void => {
-    clearTimers(); stopFollow(); fx?.settle(); removeEgg(); removeCues();
+    clearTimers(); stopFollow(); stopShake(); fx?.settle(); removeEgg(); removeCues();
     shown = true; booming = false; hot = false; shaking = false; landing = false;
     if (hero) hero.hidden = false;
     blurIn();
-    name.classList.remove('is-pending'); tier.classList.remove('is-pending'); showEquip();
+    name.classList.remove('is-pending'); showEquip();
     follow();
+    sounds();
+    if (o.live && newSkin && !liveOn) later(perform, o.tune.performDelayMs);
     if (card.kind === 'skin') showCont();
     else { finishDup(); later(() => leave(o.fx.dupFadeMs), o.fx.dupAutoCloseMs); } // MM-R64 a duplicate still closes itself
     calmLater();
@@ -363,6 +464,8 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
   };
   const dispose = (): void => {
     clearTimers();
+    stopShake();
+    if (!closed) releaseLive(false);
     stopFollow();
     stopWatching();
     fx?.dispose();
@@ -390,12 +493,37 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
       } else (!shown && eggBtn.isConnected ? eggBtn : overlay).focus(); // MM-R55 the egg button is the only stop before the BOOM
     }
   });
+  // META3-R46 a bought skin: the dim at once, a pause, the silhouette alone, a pause, shaking faster and harder, then the BOOM.
+  const buildUp = (): void => {
+    building = true;
+    overlay.classList.add('is-bought'); // the dim and blur are there on the first frame, the silhouette fades in
+    blurIn();
+    overlay.focus();
+    const shake = (): void => {
+      const from = o.clock.now();
+      const frame = (): void => {
+        const p = buildUpPose(o.clock.now() - from, o.tune);
+        if (hero) hero.style.transform = `translateX(${p.x.toFixed(2)}px) rotate(${p.deg.toFixed(2)}deg)`;
+        shakeRaf = o.clock.raf(frame);
+      };
+      frame();
+      later(() => { stopShake(); boom(); startFollow(); }, o.tune.buildUpMs);
+    };
+    later(() => {
+      if (hero) { hero.classList.add('is-silhouette'); hero.hidden = false; }
+      later(shake, o.tune.shakePauseMs);
+    }, o.tune.introPauseMs);
+  };
+  if (bought && o.live) { // META3-R46 / R48 the stage rig and the screen's colour portrait never show behind the silhouette
+    slotTaken = true;
+    o.live.port.setSlot(null);
+  }
+  if (bought) o.host.classList.add('is-reveal-cover');
   if (o.reduced) { // MM-R67 no beam, shake, particles or bounce: the skin, static halo, name, Equip and hint show at once
     showFinal();
     o.onPop();
-  } else if (bought) { // META3-R41 no egg, no landing, no taps: straight to the BOOM
-    boom();
-    startFollow();
+  } else if (bought) { // META3-R41 no egg, no landing, no taps
+    buildUp();
   } else { // MM-R62 landing beat, then the egg idles and waits for taps; nothing auto-opens
     landing = true;
     const spotAt = centre(spot), at = o.origin?.() ?? null;
@@ -420,6 +548,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     }
     fx?.relayout(at);
     follow();
+    aimHole();
     if (plus && dupActive) placePlus();
   };
   let frame = 0;
@@ -439,7 +568,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
   const snapOpen = (): void => {
     if (closed || leaving) return;
     if (landing) { clearTimers(); fx?.settle(); landing = false; finishLanding(); return; } // MM-R62 a hidden tab skips the beat: the egg idles, waiting for taps
-    if (!shown && !shaking && !hot && !booming) return; // MM-R55 the idle egg waits for taps: nothing to catch up
+    if (!shown && !shaking && !hot && !booming && !building) return; // MM-R55 the idle egg waits for taps: nothing to catch up
     showFinal();
   };
   return { snapOpen, dispose };
