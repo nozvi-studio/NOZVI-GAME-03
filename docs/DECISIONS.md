@@ -1018,6 +1018,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Rejected:** Epic-only voices (duck, frog and pig, the most recognisable calls, are Common); binding the sound to the `poke` clip (it also plays without a tap, and not at all without a rig).
 
 ## 2026-12-22 - Open v0.6; resource loading done properly; Android APK (owner)
-- **v0.6 opened** from `version/v0.5` (7911ade) for the technical debt; `perf/resource-loading` is its first task branch. v0.5 is not declared done and not merged into `dev` yet.
+- **v0.6 opened** from `version/v0.5` (7911ade) for the technical debt; `perf/resource-loading` is its first task branch. **v0.5 closed the same day (owner):** merged into `dev`; its four open items move to v0.6 (Results screen phrases; purchase / insufficient coins / collision sounds; the Results "+marble" flight; debug isolation).
 - **Resource loading:** no hurry, the proper fix instead of a patch: clean code, one owner of all resources, nothing loaded twice, less CPU and GPU work. The loading screen keeps its 2.5 s minimum. Evidence: `docs/design/resource-loading/EXPERIMENTS.md`. The lessons go into `docs/POST-PROJECT-IMPROVEMENTS.md` when the fix is finished.
 - **Android APK is certain**, the web version stays. The owner approved adding Capacitor on `perf/resource-loading` for test APKs (the way NOZVI-GAME-01 uses it): phone numbers so far come from Chrome, not from the app's WebView.
+- **Android application id:** `com.nozvi.mangosnake` (owner). It cannot change after the first Google Play release.
