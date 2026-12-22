@@ -11,4 +11,4 @@
 - [x] **V2 Taps.** Home and owned Characters hero: `play('skinVoice', id, 'uiTap')`; locked: `uiTap`. (SKV-R2, R3)
 - [x] **V3 Reveal.** Leaving after the sting but before the voice plays the voice at once; `skinGet` passes the tier. (SKV-R4, R5)
 - [x] **V4 Files.** `tools/audio/prepSfx.py` trims, fades, levels and mixes to mono; duck, capy, `skinGet` x3; config keys; a test that every declared file exists. (SKV-R9, R12)
-- [ ] **V5 Remaining voices.** 10 of 15 done; tuxedo, panda, pig, otter (v2 prompts) and mangocat open: one file + one config line each.
+- [ ] **V5 Remaining voices.** 12 of 15 done; panda, pig (v2 prompts) and mangocat open: one file + one config line each.

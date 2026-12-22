@@ -2,7 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
-- feat(audio): skin voices - tapping an owned skin on Home / Skins plays its own call (10 of 15 skins; tuxedo, panda, pig, otter and mangocat keep the tap sound for now), getting a skin plays a per-tier sting then the call; a new call stops the old one, leaving the reveal early no longer loses it, and a sound still loading no longer holds an empty voice; `tools/audio/prepSfx.py` (SKV-R1..R12).
+- feat(audio): skin voices - tapping an owned skin on Home / Skins plays its own call (12 of 15 skins; panda, pig and mangocat keep the tap sound for now), getting a skin plays a per-tier sting then the call; a new call stops the old one, leaving the reveal early no longer loses it, and a sound still loading no longer holds an empty voice; `tools/audio/prepSfx.py` (SKV-R1..R12).
 - docs(audio): skin voices spec (SKV-R1..R12) and ElevenLabs prompts for 15 skin calls + the shared `skinGet` sting; GDD 8.3 gives every tier one menu call (owner 2026-12-22).
 - fix(skins): the reveal dim is one colour and alpha for DOM and canvas (no step on the live handoff), the screen behind is hidden from the first frame of every reveal, and the RARE ribbon sits at the same height in the egg and buy flows (META3-R43 / R48)
 - fix(skins): the live reveal rig no longer shrinks or shifts - it is fitted to the portrait's measured opaque box (portrait kept if it cannot be measured); one head box for egg and buy, name and button 400 ms apart, 44 px button, opaque live backdrop (META3-R43, R46, R48, R50).

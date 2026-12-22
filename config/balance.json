@@ -22,7 +22,9 @@
       "skinVoice:fox": "audio/sfx/voice-fox.wav",
       "skinVoice:hamster": "audio/sfx/voice-hamster.wav",
       "skinVoice:axolotl": "audio/sfx/voice-axolotl.wav",
-      "skinVoice:envcat": "audio/sfx/voice-envcat.wav"
+      "skinVoice:envcat": "audio/sfx/voice-envcat.wav",
+      "skinVoice:tuxedo": "audio/sfx/voice-tuxedo.wav",
+      "skinVoice:otter": "audio/sfx/voice-otter.wav"
     },
     "maxVoicesPerSample": 3, "maxVoices": 12, "defaults": { "music": 0.65, "sfx": 0.95 }
   },
