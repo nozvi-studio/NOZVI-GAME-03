@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import type { Balance, BoardSize, SimEvent, SimSnapshot, Step } from '../../core';
 import type { Session } from '../../session';
 import { CapyHead } from '../art/capyHead';
-import { x } from '../lab/x';
+import { run, x } from '../lab/x';
+import { waitFor } from '../lab/install';
 import { hudIconKey, preloadHudIcons } from '../hud/hudIcons';
 import { SnakeRig } from '../art/snakeRig';
 import { skinRigLoaderOf } from '../art/skinRigLoader';
@@ -97,6 +98,7 @@ export class GameScene extends Phaser.Scene {
 
   // ANIM-SNAKE-R1 idempotent preload guard if GameScene starts without BootScene preload.
   preload(): void {
+    if (x('gate') && run.pending && !run.ready) { run.fast = true; waitFor(this, 'run-assets', run.pending); return; }
     SnakeRig.preloadProps(this);
     if (SnakeRig.isWebGL(this)) skinRigLoaderOf(this)?.preloadInto(this); // SKA-R12 the equipped rig only; SKA-R10 never on Canvas
     HazardRigLayer.preload(this);

@@ -5,7 +5,7 @@ import { SnakeRig } from '../art/snakeRig';
 import { BoardRigLayer, PICKUP_KINDS } from '../art/boardRig';
 import { HazardRigLayer } from '../art/hazardRig';
 import { hudIconKey, preloadHudIcons } from '../hud/hudIcons';
-import { x } from '../lab/x';
+import { run, x } from '../lab/x';
 import { RIG_LOADER_KEY, skinRigLoaderOf } from '../art/skinRigLoader';
 
 export { RIG_LOADER_KEY };
@@ -29,7 +29,7 @@ export class RigLoaderScene extends Phaser.Scene {
     const loader = skinRigLoaderOf(this);
     if (!loader) return;
     loader.attach(this);
-    if (x('lean')) window.addEventListener('lab:home-live', () => { window.setTimeout(() => { performance.mark('run-start'); queueRunAssets(this); this.load.once('complete', () => { (window as unknown as { __runReady?: number }).__runReady = Math.round(performance.now()); }); this.load.start(); }, 1000); }, { once: true });
+    if (x('lean')) window.addEventListener('lab:home-live', () => { window.setTimeout(() => { if (x('gate')) run.pending = new Promise(done => { this.load.once('complete', () => { run.ready = true; done(); }); }); queueRunAssets(this); this.load.once('complete', () => { (window as unknown as { __runReady?: number }).__runReady = Math.round(performance.now()); }); this.load.start(); }, x('gate') ? 0 : 1000); }, { once: true });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => loader.detach(this));
   }
 }

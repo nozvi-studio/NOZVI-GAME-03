@@ -1,3 +1,5 @@
+import { run, x } from '../lab/x';
+import { waitFor } from '../lab/install';
 import { getAudioEngine } from '../audio/engine';
 import Phaser from 'phaser';
 import { nextKeyLevel } from '../../core';
@@ -63,6 +65,7 @@ export class HudScene extends Phaser.Scene {
 
   constructor() { super('Hud'); }
 
+  preload(): void { if (x('gate') && run.pending && !run.ready) waitFor(this, 'run-assets-hud', run.pending); } // SPIKE
   create(): void {
     this.gameScene = this.scene.get('Game') as GameScene;
     this.session = this.registry.get('session') as Session; this.balance = this.registry.get('balance') as Balance;

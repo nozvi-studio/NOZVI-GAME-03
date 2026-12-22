@@ -1,5 +1,5 @@
 // Every texImage2D call until Home is complete: source, size, main-thread ms, and which boot phase it falls in. Setup in README.md.
-// Usage: node uploads.mjs PORT OUT.json
+// Usage: node uploads.mjs PORT OUT.json   (env X = spike switches)
 import fs from 'node:fs';
 const [, , port, out] = process.argv, base = `http://localhost:${port}/`, sleep = ms => new Promise(r => setTimeout(r, ms));
 const tab = (await (await fetch('http://127.0.0.1:9333/json/list')).json()).find(t => t.type === 'page' && t.url.startsWith('http://localhost:519'));
@@ -14,7 +14,7 @@ const co=URL.createObjectURL;const kind=new Map();URL.createObjectURL=b=>{const 
 for(const P of [window.WebGLRenderingContext,window.WebGL2RenderingContext]){if(!P)continue;const o=P.prototype.texImage2D;P.prototype.texImage2D=function(...a){const s=a.at(-1),t=performance.now();const r=o.apply(this,a);const d=performance.now()-t;
 if(s&&typeof s==='object'&&!ArrayBuffer.isView(s))U.push({t:Math.round(t),ms:+d.toFixed(2),w:s.width,h:s.height,k:s.constructor.name,src:kind.get(s.src)??(s.src??'').slice(0,40),st:new Error().stack.split('\\n').slice(2,5).map(x=>x.trim().replace(/https?:.*assets\\//,'')).join(' < ')});return r}}
 const k=()=>{const g=window.__game;if(g){const B=g.scene.getScene('Boot');if(B?.showing)mk('loadingShown');if(B?.realDone)mk('realLoadDone');if(B?.left)mk('loadingLeft');if(g.registry.get('metaSnakeRigReady'))mk('heroRig')}requestAnimationFrame(k)};requestAnimationFrame(k)})()` });
-await send('Page.navigate', { url: base + '?debug=1' });
+await send('Page.navigate', { url: base + '?debug=1' + (process.env.X ? '&x=' + process.env.X : '') });
 const until = async (x, s) => { const a = Date.now(); while (Date.now() - a < s * 1000) { if (await ev(x).catch(() => 0)) return true; await sleep(200); } return false; };
 await until(`document.body?.dataset.bootState==='intro'`, 20); await sleep(1200);
 for (const type of ['touchStart', 'touchEnd']) { await send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchStart' ? [{ x: 150, y: 300 }] : [] }); await sleep(50); }
