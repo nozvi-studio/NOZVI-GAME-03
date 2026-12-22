@@ -87,7 +87,7 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     const hero = createHeroStage(heroWrap, { skin, mode: 'portrait', clock });
     // ANIM-SNAKE-R11 sync Home hero slot to MetaBgScene snake rig (idle loop, tap -> poke).
     hero.el.addEventListener('pointerdown', () => {
-      synth.play('uiTap');
+      synth.play('skinVoice', skin, 'uiTap'); // SKV-R2
       bridge.metaHero?.play('poke');
     });
     stageRow.append(heroWrap);

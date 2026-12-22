@@ -66,11 +66,12 @@ export interface SkinRevealOpts {
   haloSpinMs: number; boomMs: number; eggTapShakeMs: number; eggTaps: number; fx: RevealFx;
   onCue(cue: RevealCue): void; onClose(): void;
   tune: SkinRevealTuning; onSound(cue: RevealSound, skinId: SkinId): void; live?: RevealLive;
+  onShake?(on: boolean): void; // SKV-R15 the build-up sound: on with the shake, off however it ends
 }
 export interface RevealHandle { snapOpen(): void; dispose(): void }
 
 const CRACK_FRAMES = ['eggCrack1', 'eggCrack2', 'eggCrack3'] as const; // MM-R55 one frame per tap (the last one repeats if eggTaps is larger)
-const CUES = ['eggTap1', 'eggTap2', 'eggTap3'] as const satisfies readonly RevealCue[]; // MM-R58 one rising cue per tap (the last one repeats if eggTaps is larger)
+const CUES = ['eggTap1', 'eggTap2', 'eggTap3'] as const satisfies readonly RevealCue[]; // SKV-R13 one cue per tap, louder each time (the last one repeats if eggTaps is larger)
 const FOLLOW_STOP_MS = 3000; // MM-R66 the per-frame light anchoring stops this long after the final state shows (META3-R47: the CSS spins go on)
 const COIN_SPREAD = 0.6; // MM-R64 coins start in a row this many slot-widths wide, ...
 const COIN_TOP_GAP = 40; // ... and this many px above the skin top: they never cross the face, even on short screens
@@ -87,7 +88,7 @@ export function openSkinReveal(o: SkinRevealOpts): RevealHandle {
   return mount({ ...o, card: { kind: 'skin', skinId: o.skinId, rarity }, splitMs: 0, eggIdleBobMs: 0, onPop: () => {}, onCoins: () => {}, onEquip: () => {} }, true);
 }
 
-function mount(o: RevealOpts, bought: boolean): RevealHandle {
+function mount(o: RevealOpts & Pick<SkinRevealOpts, 'onShake'>, bought: boolean): RevealHandle {
   const { card, t } = o;
   const rare = card.rarity !== 'common';
   const overlay = scrim('is-frost');
@@ -207,7 +208,9 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
   let coins: HTMLElement[] = [];
   let building = false; // META3-R46 a bought skin's silhouette is shaking
   let shakeRaf: number | null = null;
+  let shakeSound = false; // SKV-R15
   let got = false; // META3-R52 the sound cues fire once per reveal
+  let gotAt = 0; // SKV-R4 the voice is timed from the sting, also after a skip
   let voiced = false;
   let slotTaken = false; // META3-R48 the meta hero slot is not the screen's own
   let liveOn = false; // META3-R48 the rig, its dim, halo and rays are on the canvas
@@ -248,8 +251,8 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
   // META3-R52 the get-a-skin sting at the reveal moment, the skin's own voice shortly after.
   const sounds = (): void => {
     if (!newSkin) return;
-    if (!got) { got = true; o.onSound('skinGet', newSkin); }
-    if (!voiced) later(() => { if (!voiced) { voiced = true; o.onSound('skinVoice', newSkin); } }, o.tune.voiceDelayMs);
+    if (!got) { got = true; gotAt = o.clock.now(); o.onSound('skinGet', newSkin); }
+    if (!voiced) later(() => { if (!voiced) { voiced = true; o.onSound('skinVoice', newSkin); } }, Math.max(0, gotAt + o.tune.voiceDelayMs - o.clock.now()));
   };
   // META3-R48 bind the meta rig to the portrait's opaque rect and let it perform; a rig that is not ready, or a portrait that cannot be measured, keeps the DOM halo and portrait (never a smaller animal).
   let art: Frac | null = null;
@@ -295,6 +298,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     if (shakeRaf !== null) o.clock.cancelRaf(shakeRaf);
     shakeRaf = null;
     building = false;
+    if (shakeSound) { shakeSound = false; o.onShake?.(false); }
     if (hero) hero.style.transform = '';
   };
   // MM-R63 after the skin pops: a pause, the name, a pause, the button + hint, another pause, then the performance (META3-R48).
@@ -314,6 +318,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     if (closed || leaving) return;
     leaving = true; ready = false;
     clearTimers();
+    if (got && !voiced && newSkin) { voiced = true; o.onSound('skinVoice', newSkin); } // SKV-R5 leaving early does not lose the first call
     releaseLive(true); // META3-R48 the portrait is back for the fade
     overlay.style.setProperty('--mm-leave-ms', `${ms}ms`);
     overlay.classList.add('is-leaving');
@@ -510,6 +515,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     overlay.focus();
     const shake = (): void => {
       const from = o.clock.now();
+      shakeSound = true; o.onShake?.(true);
       const frame = (): void => {
         const p = buildUpPose(o.clock.now() - from, o.tune);
         if (hero) hero.style.transform = `translateX(${p.x.toFixed(2)}px) rotate(${p.deg.toFixed(2)}deg)`;

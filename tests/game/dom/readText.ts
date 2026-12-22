@@ -27,6 +27,12 @@ export async function repoFileExists(relPath: string): Promise<boolean> {
   return fs.existsSync(relPath);
 }
 
+/** SKV-R15 a repo file's raw bytes. */
+export async function readRepoBytes(relPath: string): Promise<Uint8Array> {
+  const fs = (await import(/* @vite-ignore */ FS_MOD)) as { readFileSync(p: string): Uint8Array };
+  return fs.readFileSync(relPath);
+}
+
 /** SKA-W1-R5 names of the direct sub-folders of `relDir`. */
 export async function listRepoDirs(relDir: string): Promise<string[]> {
   const fs = (await import(/* @vite-ignore */ FS_MOD)) as {

@@ -22,7 +22,7 @@ function mountChars(debug = false, extra: Partial<UiBridge> = {}) {
   const store = memoryStore();
   const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
   stores.set(session, store);
-  const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
+  const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), stop: vi.fn(), buzz: vi.fn() };
   const goHome = vi.fn();
   const clock = new FakeClock();
   const bridge: UiBridge = {
@@ -112,7 +112,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     clock.advance(3000); // past the pauses, the build-up and the BOOM
     expect(session.skinsModel()).toMatchObject({ coins: 200, equipped: 'ginger' });
     expect(activeSkin()).toBe('ginger');
-    expect(synth.play).toHaveBeenCalledWith('skinGet', 'ginger');
+    expect(synth.play).toHaveBeenCalledWith('skinGet', 'common');
     expect(synth.play).not.toHaveBeenCalledWith('unlock'); // META3-R52 no double sting
     expect(burst).not.toHaveBeenCalled(); // META3-R40 replaced
     expect(root.querySelector('[data-qa="chars-coins"] .d4-num')?.textContent).toBe('200');
@@ -376,6 +376,16 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     root.remove();
   });
 
+  it('SKV-R3 SKV-R6 a locked silhouette only taps; selecting a skin plays no voice', () => {
+    const { root, synth, cleanup } = mountChars();
+    q(root, 'chars-token-capy').click();
+    const hero = root.querySelector<HTMLElement>('[data-qa^="hero-"]')!;
+    ptr(hero, 'pointerdown', 200, 200); ptr(hero, 'pointerup', 200, 200);
+    expect(synth.play.mock.calls).toEqual([['uiTap'], ['uiTap']]); // select, then the hero tap
+    if (typeof cleanup === 'function') cleanup();
+    root.remove();
+  });
+
   it('META3-R28 a hero tap pokes on pointerup and does not select; a swipe from the hero selects and never pokes', () => {
     const play = vi.fn();
     const { root, synth, cleanup } = mountChars(false, { metaHero: { setSlot: vi.fn(() => false), play, isLive: () => true, load: vi.fn() } });
@@ -384,7 +394,7 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     expect(play).not.toHaveBeenCalled();
     ptr(hero, 'pointerup', 200, 200);
     expect(play).toHaveBeenCalledWith('poke');
-    expect(synth.play).toHaveBeenCalledWith('uiTap');
+    expect(synth.play.mock.calls).toEqual([['skinVoice', 'snake', 'uiTap']]); // SKV-R2
     expect(selected(root)).toBe('chars-token-snake');
     play.mockClear();
     ptr(hero, 'pointerdown', 200, 200); ptr(hero, 'pointerup', 90, 205);
@@ -593,7 +603,10 @@ describe('META3-R41 buying a skin opens the shared reveal', () => {
     expect(m.root.querySelector('.mm-reveal-hero.is-silhouette')).not.toBeNull();
     expect(m.session.skinsModel().equipped).toBe(id); // saved before the animation
     expect(plays(m, 'eggBoom')).toBe(0);
-    m.clock.advance(m.balance.ui.skinReveal.shakePauseMs + m.balance.ui.skinReveal.buildUpMs);
+    m.clock.advance(m.balance.ui.skinReveal.shakePauseMs);
+    expect(plays(m, 'skinShake')).toBe(1); // SKV-R15
+    m.clock.advance(m.balance.ui.skinReveal.buildUpMs);
+    expect(m.synth.stop).toHaveBeenCalledWith('skinShake');
     expect(plays(m, 'eggBoom')).toBe(1);
     expect(setNavBusy).toHaveBeenLastCalledWith(true);
     expect(q(m.root, 'chars-scroll')!.closest<HTMLElement>('.d4-chars-tray')!.inert).toBe(true);

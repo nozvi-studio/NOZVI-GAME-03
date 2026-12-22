@@ -943,7 +943,7 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
     q(ctx.root, 'marble-push')?.click();
     expect(ctx.session.marbleModel().marbles).toBe(before);
     openCard(ctx);
-    expect(ctx.synth.play).toHaveBeenCalledWith('skinGet', expect.any(String));
+    expect(ctx.synth.play).toHaveBeenCalledWith('skinGet', expect.stringMatching(/^(common|rare|epic)$/)); // SKV-R4 the tier, not the skin id
     expect(ctx.play).not.toHaveBeenCalledWith('celebrate'); // META3-R42 no mascot in the reveal
     closeReveal(ctx.root, ctx.clock, ctx.balance);
     expect(q(ctx.root, 'marble-reveal')).toBeNull();

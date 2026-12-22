@@ -499,11 +499,11 @@ describe('META3-R41..R45 shared skin reveal', () => {
   function openSilhouette(rarity: 'common' | 'rare' | 'epic' = 'common', reduced = false, live?: RevealLive, skinId: SkinId = 'ginger') {
     const host = document.createElement('div'); document.body.appendChild(host);
     const clock = new FakeClock();
-    const onCue = vi.fn(), onClose = vi.fn(), onSound = vi.fn();
-    const h = openSkinReveal({ host, skinId, rarity, reduced, clock, t, haloSpinMs: FX.haloSpinMs, boomMs: FX.boomMs, eggTapShakeMs: SHAKE, eggTaps: TAPS, fx: FX, tune: TUNE, onSound, live, onCue, onClose });
+    const onCue = vi.fn(), onClose = vi.fn(), onSound = vi.fn(), onShake = vi.fn();
+    const h = openSkinReveal({ onShake, host, skinId, rarity, reduced, clock, t, haloSpinMs: FX.haloSpinMs, boomMs: FX.boomMs, eggTapShakeMs: SHAKE, eggTaps: TAPS, fx: FX, tune: TUNE, onSound, live, onCue, onClose });
     const q = (qa: string) => host.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
     const hero = () => host.querySelector<HTMLElement>('.mm-reveal-hero')!;
-    return { host, clock, onCue, onClose, onSound, h, q, hero };
+    return { host, clock, onCue, onClose, onSound, onShake, h, q, hero };
   }
   it('META3-R42 no mascot element, hole or mascot mask in a reveal', () => {
     const r = open(rareSkin); r.tapOpen(); r.ready();
@@ -595,6 +595,39 @@ describe('META3-R41..R45 shared skin reveal', () => {
     return { slots, port, restore, live: { port: port as unknown as MetaHeroPort, restore } };
   };
   const PERFORM = BUILD + TUNE.boomPauseMs + TUNE.namePauseMs + TUNE.buttonPauseMs + TUNE.performDelayMs;
+  it('SKV-R4 a tap that skips the burst does not push the voice back: it still comes voiceDelayMs after the sting', () => {
+    const r = openBought();
+    r.clock.advance(TUNE.boomPauseMs);
+    expect(r.onSound.mock.calls.map(c => c[0])).toEqual(['skinGet']);
+    r.clock.advance(300);
+    r.q('marble-reveal')!.click(); // skips to the final state
+    r.clock.advance(TUNE.voiceDelayMs - 301);
+    expect(r.onSound).toHaveBeenCalledTimes(1);
+    r.clock.advance(1);
+    expect(r.onSound.mock.calls.map(c => c[0])).toEqual(['skinGet', 'skinVoice']);
+  });
+  it('SKV-R15 the shake sound starts with the shake and stops before the BOOM, on a skip, on a snap and on dispose', () => {
+    const start = TUNE.introPauseMs + TUNE.shakePauseMs;
+    const full = openSilhouette();
+    full.clock.advance(start - 1);
+    expect(full.onShake).not.toHaveBeenCalled();
+    full.clock.advance(1);
+    expect(full.onShake.mock.calls).toEqual([[true]]);
+    full.clock.advance(TUNE.buildUpMs);
+    expect(full.onShake.mock.calls).toEqual([[true], [false]]);
+    expect(full.onShake.mock.invocationCallOrder[1]!).toBeLessThan(full.onCue.mock.invocationCallOrder[0]!);
+    for (const end of [(r: ReturnType<typeof openSilhouette>) => r.q('marble-reveal')!.click(), (r: ReturnType<typeof openSilhouette>) => r.h.snapOpen(), (r: ReturnType<typeof openSilhouette>) => r.h.dispose()]) {
+      const r = openSilhouette();
+      r.clock.advance(start + 300); end(r);
+      expect(r.onShake.mock.calls).toEqual([[true], [false]]);
+      const early = openSilhouette();
+      early.clock.advance(start - 50); end(early); early.clock.advance(TUNE.buildUpMs);
+      expect(early.onShake).not.toHaveBeenCalled(); // left before the shake: no sound at all
+    }
+    const still = openSilhouette('common', true);
+    still.clock.advance(5000);
+    expect(still.onShake).not.toHaveBeenCalled(); // Reduce Motion has no build-up
+  });
   it('META3-R46 the silhouette alone shakes faster and harder, then BOOMs at buildUpMs', () => {
     const r = openSilhouette();
     r.clock.advance(TUNE.introPauseMs + TUNE.shakePauseMs);
@@ -875,6 +908,19 @@ describe('META3-R41..R45 shared skin reveal', () => {
       expect(r.onSound.mock.calls).toEqual([['skinGet', 'ginger'], ['skinVoice', 'ginger']]);
       r.h.dispose();
     }
+  });
+  it('SKV-R5 leaving before the voice plays it at once, exactly once; a disposed reveal stays silent', () => {
+    const r = openSilhouette();
+    r.clock.advance(BUILD + TUNE.boomPauseMs + TUNE.namePauseMs + TUNE.buttonPauseMs);
+    expect(r.onSound.mock.calls).toEqual([['skinGet', 'ginger']]);
+    r.q('marble-reveal')!.click();
+    expect(r.onSound.mock.calls).toEqual([['skinGet', 'ginger'], ['skinVoice', 'ginger']]);
+    r.clock.advance(5000);
+    expect(r.onSound).toHaveBeenCalledTimes(2);
+    const d = openSilhouette();
+    d.clock.advance(BUILD + TUNE.boomPauseMs);
+    d.h.dispose(); d.clock.advance(5000);
+    expect(d.onSound.mock.calls).toEqual([['skinGet', 'ginger']]);
   });
   it('META3-R46 META3-R48 META3-R51 Reduce Motion: no shake, no rig, static rays and hint', () => {
     const f = fakeLive();
