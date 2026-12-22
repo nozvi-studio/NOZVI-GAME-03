@@ -96,3 +96,12 @@ Owner: the buy effect was "far too weak - make it like the egg opening", and the
 - **META3-R43 Light follows the egg.** The glow, halo and rays are anchored to the egg's current position every frame (during the landing arc too) and to the revealed head afterwards; nothing glows at a fixed screen centre while the egg is elsewhere.
 - **META3-R44 Layout.** "Tap anywhere to continue" is centred; name, tier chip, action button and hint are one centred column under the head; the coin counter is shown above the dim only for a duplicate (coin arc), not for a new skin.
 - **META3-R45 Head.** The revealed head is the skin's portrait, fitted to the reveal box by its own bounds (no oversize for tall-eared skins), identical for old and new skins.
+
+## Skin reveal polish (2026-12-22, owner) - META3-R46..R52
+- **META3-R46 Buy build-up.** Buying a skin first shows only the skin's silhouette; it shakes slowly, then faster and faster (accelerating build-up, ~1.2-1.6 s, balance `ui.marble` / reveal keys), then BOOM: the skin is revealed in colour. The egg flow keeps its tap build-up.
+- **META3-R47 Endless halo.** The halo / rays behind the revealed head rotate continuously at a steady speed until the reveal closes (no spin-then-stop). Reduce Motion: static.
+- **META3-R48 Live performance.** After the colour burst settles and a short pause (balance key), the revealed skin performs its `fidget_1` on the live rig (any rig fidget available; none -> `idle`). The live rig is drawn on the canvas under the DOM, so the reveal's dim and blur get a transparent hole over the head box (the technique the old mascot hole used) and the meta hero slot points at that box; the portrait is hidden while the rig is live. Not loaded yet / Reduce Motion / no WebGL: the portrait stays (no performance).
+- **META3-R49 Layout.** Name only under the head (the tier chip is removed); then the action button; then the hint.
+- **META3-R50 Button style.** The reveal's Equip / Equipped button uses the game's shared CTA style (the same component and tone family as the Characters EQUIP / BUY button).
+- **META3-R51 Blinking hint.** "Tap anywhere to continue" blinks (gentle opacity pulse; static under Reduce Motion).
+- **META3-R52 Sound slots.** The reveal fires two named sound cues at the boom / reveal: `skinGet` (the get-a-skin sting) and the skin's own voice (`skinVoice:<id>`); until the files exist they map to the current synth `unlock` cue and silence respectively, so adding the files later needs no code change in the reveal.
