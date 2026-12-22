@@ -172,6 +172,7 @@ export interface Balance {
   ui: {
     board: { resizeMs: number };
     /** META3-R28 Characters carousel swipe threshold (CSS px). */ chars: { swipeMinPx: number };
+    /** META3-R40 skin unlock moment (ms; sizes in hero-slot widths). */ unlockFx: { durationMs: number; bannerMs: number; raysSpinMs: number; raysSizeFrac: number; holeFrac: number; dimAlpha: number; popScale: number; popMs: number; shockwaveMs: number; chips: number; chipLifeMs: number };
     /** LOGO-R6..R8 Home logo rig clip lengths (s), tap mix (s) and skeleton width (units). */ logoRig: { introS: number; loopS: number; tapS: number; tapMixS: number; unitsW: number };
     bannerMs: number; swipeMinPx: number; swipeBoardFactor: number; fontLoadTimeoutMs: number; minShrink: number;
     /** HUD-SKILL-R4 double-tap halves (CSS px, ms). */ doubleTap: { windowMs: number; tapMaxMs: number; tapMaxMovePx: number; maxGapPx: number; deadZonePx: number; turnGuardMs: number };
@@ -393,6 +394,7 @@ const SPEC: Spec = {
   ui: {
     board: { resizeMs: 'int+' },
     chars: { swipeMinPx: 'num+' },
+    unlockFx: { durationMs: 'int+', bannerMs: 'int+', raysSpinMs: 'int+', raysSizeFrac: 'num+', holeFrac: 'num+', dimAlpha: 'prob', popScale: 'num+', popMs: 'int+', shockwaveMs: 'int+', chips: 'int+', chipLifeMs: 'int+' },
     logoRig: { introS: 'num+', loopS: 'num+', tapS: 'num+', tapMixS: 'num+', unitsW: 'num+' },
     doubleTap: { windowMs: 'int+', tapMaxMs: 'int+', tapMaxMovePx: 'num+', maxGapPx: 'num+', deadZonePx: 'num0', turnGuardMs: 'int0' },
     bannerMs: 'int+', swipeMinPx: 'num+', swipeBoardFactor: 'prob', fontLoadTimeoutMs: 'int+', minShrink: 'prob',
@@ -628,6 +630,7 @@ export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[]
     if (ep.burstPeakFrac <= 0 || ep.burstPeakFrac >= 1) fail(`${prefix}.burstPeakFrac`, 'must be in (0, 1)');
   };
   // SKA-W1-R2 eat-prop window per skin entry: its own eatMs, shared eatProp merged with the entry's overrides.
+  if (2 * b.ui.unlockFx.holeFrac >= b.ui.unlockFx.raysSizeFrac) fail('ui.unlockFx.holeFrac', 'the hole must be smaller than the rays (2 * holeFrac < raysSizeFrac)');
   const sr = b.ui.snakeRig;
   if (Object.hasOwn(sr, 'skins')) fail('ui.snakeRig.skins', 'not allowed: per-skin rig tuning lives in skins.list[].rig');
   const skinList = parseSkinList(b.skins.list, 'skins.list');

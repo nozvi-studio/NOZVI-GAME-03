@@ -196,6 +196,7 @@ export const ja: Record<string, string> = {
   "characters.buy": "{n}で購入",
   "characters.need": "あと{n}必要",
   "characters.soon": "近日",
+  "characters.newSkin": "新しいスキン！", // provisional
   "characters.count": "{owned}/{total}",
   "characters.unknown": "???",
   "characters.prev": "前のキャラクター",

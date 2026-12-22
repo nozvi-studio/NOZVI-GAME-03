@@ -17,6 +17,7 @@ export interface EggFx {
   tap(n: number): void; // MM-R58 one tap: shake (stronger each tap), chips from the crack, ray leak grows, backdrop dims a step
   preBoom(): void; // MM-R59 hard shake while the egg glows white-hot (Rare: full-screen white overlay, MM-R65)
   boom(): void; // MM-R59 flash + shockwave + rarity ray fan + particle burst + strong shake
+  pop(): void; // META3-R40 shockwave ring(s) + particle burst only: no flash, core, rays or shake (nothing sits over the skin for long)
   burst(): void; // MM-R60 / MM-R63 colour burst: sparkle ring, RARE ribbon, gold radial burst confetti and extra particles for a rare skin
   relayout(origin: { x: number; y: number } | null): void; // MM-R41 the screen was resized: re-measure the slot, move the pocket anchor
   settle(): void; // MM-R26 snapOpen: drop every transient node, keep the RARE ribbon
@@ -137,6 +138,15 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
   };
   const white = (): HTMLElement | null => front?.querySelector<HTMLElement>('[data-qa="marble-fx-white"]') ?? null;
   const rare = o.rarity === 'rare';
+  const WAVE_RING = ['mm-fx-shockwave', 'marble-fx-shockwave', 'shockwave' as Asset] as const;
+  const WAVE_CORE = ['mm-fx-shockcore', 'marble-fx-shockcore', undefined] as const;
+  const wave = (delay: number, parts: readonly (readonly [string, string, Asset | undefined])[]): void => {
+    for (const [cls, qa, src] of parts) {
+      const n = fxEl(cls, qa, src, cfg.shockwaveMs);
+      n.style.setProperty('--mm-fx-delay', `${delay}ms`);
+      add('back', n, cfg.shockwaveMs + delay);
+    }
+  };
   return {
     relayout(p) { metrics = null; place(); if (p) origin(p); },
     landing(p) {
@@ -173,19 +183,17 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
       const w = white();
       if (w) { w.classList.add('is-out'); w.style.setProperty('--mm-fx-ms', `${cfg.flashMs}ms`); later(() => w.remove(), cfg.flashMs); } // the white overlay fades out as the BOOM goes off
       else add('front', fxEl('mm-fx-flash', 'marble-fx-flash', undefined, cfg.flashMs), cfg.flashMs);
-      const wave = (delay: number): void => {
-        for (const [cls, qa, src] of [['mm-fx-shockcore', 'marble-fx-shockcore', undefined], ['mm-fx-shockwave', 'marble-fx-shockwave', 'shockwave' as Asset]] as const) {
-          const n = fxEl(cls, qa, src, cfg.shockwaveMs);
-          n.style.setProperty('--mm-fx-delay', `${delay}ms`);
-          add('back', n, cfg.shockwaveMs + delay);
-        }
-      };
-      wave(0);
-      if (rare) wave(cfg.doubleShockDelayMs); // MM-R65 double shockwave
+      wave(0, [WAVE_CORE, WAVE_RING]);
+      if (rare) wave(cfg.doubleShockDelayMs, [WAVE_CORE, WAVE_RING]); // MM-R65 double shockwave
       if (!o.owned) add('back', fxEl(`mm-fx-rays is-${o.rarity}`, 'marble-fx-rays', rare ? 'raysGold' : 'raysBlue', cfg.raysMs), 0); // the fan keeps turning behind the skin until the reveal closes (a duplicate: a soft halo only)
       if (rare && !o.owned) add('back', fxEl('mm-fx-rays is-rare is-counter', 'marble-fx-rays', 'raysPurple', cfg.raysMs), 0); // counter-rotating second fan
       spawn(cfg.particleCount, MIX, BOOM_SPREAD_MIN, BOOM_SPREAD_RANGE);
       shake(rare ? cfg.rareBoomShakePx : cfg.boomShakePx * 2, cfg.boomShakeMs);
+    },
+    pop() {
+      wave(0, [WAVE_RING]);
+      if (rare) wave(cfg.doubleShockDelayMs, [WAVE_RING]);
+      spawn(cfg.particleCount, MIX, BOOM_SPREAD_MIN, BOOM_SPREAD_RANGE);
     },
     burst() {
       if (o.owned) return; // MM-R64 a duplicate has no sparkle ring, ribbon or confetti: the coins carry it

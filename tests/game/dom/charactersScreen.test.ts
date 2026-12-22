@@ -101,7 +101,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     cleanup();
   });
 
-  it('D4-P3-R1 buy deducts coins, equips, plays unlock, celebrates and bursts confetti', () => {
+  it('D4-P3-R1 buy deducts coins, equips, plays unlock, celebrates without the old confetti', () => {
     const burst = vi.fn(() => () => {});
     setCelebrationFx({ burst });
     const { root, session, synth, clock, cleanup } = mountChars(true);
@@ -118,7 +118,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     expect(session.skinsModel()).toMatchObject({ coins: 200, equipped: 'ginger' });
     expect(activeSkin()).toBe('ginger');
     expect(synth.play).toHaveBeenCalledWith('unlock');
-    expect(burst).toHaveBeenCalledTimes(1);
+    expect(burst).not.toHaveBeenCalled(); // META3-R40 replaced
     expect(root.querySelector('[data-qa="chars-coins"] .d4-num')?.textContent).toBe('200');
     cleanup();
     root.remove();
@@ -572,5 +572,76 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     expect(a.querySelector('svg')).toBeNull();
     expect(a.getAttribute('aria-disabled')).toBe('true');
     cleanup(); root.remove();
+  });
+});
+
+describe('META3-R40 skin unlock moment', () => {
+  afterEach(() => setActiveSkin('snake'));
+  const q = (root: HTMLElement, qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
+  const buy = (id: string, opts: { reduced?: boolean } = {}) => {
+    const m = mountChars(true);
+    if (opts.reduced) m.root.classList.add('reduced-motion');
+    for (let i = 0; i < 5; i++) m.session.debugAddCoins();
+    q(m.root, `chars-token-${id}`)!.click();
+    q(m.root, 'chars-action')!.click();
+    return m;
+  };
+  const unlockPlays = (m: ReturnType<typeof buy>) => m.synth.play.mock.calls.filter(c => c[0] === 'unlock').length;
+
+  it.each([['ginger', 'is-tier-common'], ['capy', 'is-tier-rare']])('META3-R40 buying %s mounts the layer with %s, banner and sound once; gone after durationMs', (id, tier) => {
+    const m = buy(id);
+    const layer = q(m.root, 'chars-unlock')!;
+    expect(layer.classList.contains(tier)).toBe(true);
+    expect(q(m.root, 'chars-unlock-banner')!.textContent).toBe(t('characters.newSkin'));
+    expect(q(m.root, 'chars-unlock-rays')).not.toBeNull();
+    expect(layer.querySelector('[data-qa="marble-fx-shockwave"]')).not.toBeNull();
+    expect(layer.querySelectorAll('[data-qa="marble-fx-particle"]').length).toBe(m.balance.ui.unlockFx.chips);
+    expect(layer.querySelector('[data-qa="marble-fx-rays"], [data-qa="marble-fx-flash"], [data-qa="marble-fx-shockcore"]')).toBeNull(); // nothing painted over the head
+    expect(m.session.skinsModel().equipped).toBe(id); // saved before the animation
+    expect(q(m.root, 'chars-action')!.classList.contains('is-equipped-badge')).toBe(true);
+    expect(unlockPlays(m)).toBe(1);
+    m.clock.advance(m.balance.ui.unlockFx.durationMs - 1);
+    expect(q(m.root, 'chars-unlock')).not.toBeNull();
+    m.clock.advance(1);
+    expect(q(m.root, 'chars-unlock')).toBeNull();
+    m.cleanup(); m.root.remove();
+  });
+
+  it('META3-R40 a tap skips the moment at once', () => {
+    const m = buy('ginger');
+    q(m.root, 'chars-unlock')!.click();
+    expect(q(m.root, 'chars-unlock')).toBeNull();
+    expect(m.root.querySelector('.is-unlock-pop')).toBeNull();
+    m.cleanup(); m.root.remove();
+    expect(m.clock.pending()).toBe(0);
+  });
+
+  it('META3-R40 Reduce Motion mounts only the banner for bannerMs', () => {
+    const m = buy('ginger', { reduced: true });
+    const layer = q(m.root, 'chars-unlock')!;
+    expect(layer.children.length).toBe(1);
+    expect(q(m.root, 'chars-unlock-banner')).not.toBeNull();
+    expect(m.root.querySelector('.is-unlock-pop')).toBeNull();
+    expect(unlockPlays(m)).toBe(1);
+    m.clock.advance(m.balance.ui.unlockFx.bannerMs);
+    expect(q(m.root, 'chars-unlock')).toBeNull();
+    m.cleanup(); m.root.remove();
+  });
+
+  it('META3-R40 disposing mid-moment cleans up', () => {
+    const m = buy('capy');
+    m.clock.advance(100);
+    m.cleanup();
+    expect(m.root.querySelector('[data-qa="chars-unlock"]')).toBeNull();
+    expect(m.clock.pending()).toBe(0);
+    m.root.remove();
+  });
+
+  it('META3-R40 debug unlock-all never plays it', () => {
+    const m = mountChars(true);
+    q(m.root, 'chars-debug-unlock')!.click();
+    expect(q(m.root, 'chars-unlock')).toBeNull();
+    expect(m.synth.play).not.toHaveBeenCalledWith('unlock');
+    m.cleanup(); m.root.remove();
   });
 });

@@ -4,13 +4,13 @@ import { isSkinId, setActiveSkin, skinHalo, type SkinId } from '../../art/skins'
 import { charactersView } from '../../flow/charactersView';
 import { isReducedMotion, shakeDenied, staggerEnter } from '../animate';
 import { systemClock } from '../clock';
-import { burstConfetti } from '../confetti';
 import { createHeroStage, skinPortraitUrl } from '../heroStage';
 import { icon } from '../icons';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticPageTitleSvg } from '../mysticIcons';
 import type { ScreenRender } from '../uiBridge';
 import { coinPill, ctaButton, el, rarityChipClass } from './screenParts';
+import { playUnlockFx } from './unlockFx';
 
 /** SKA-W1-R2 the Characters stage halo now lives in the skins.list entry (src/game/art/skins.ts); re-exported for current importers. */
 export { skinHalo };
@@ -21,7 +21,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const { session, synth, t } = bridge;
   const eq = session.skinsModel().equipped;
   let preview: SkinId = isSkinId(eq) ? eq : 'snake';
-  const confettiDisposers: (() => void)[] = [];
+  let endUnlock: (() => void) | null = null; // META3-R40
 
   const screen = el('div', 'd4-screen d4-chars d4-backdrop-pattern');
 
@@ -178,6 +178,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   // META3-R28 one selection path for tile taps, swipes, arrows and keys.
   const select = (id: SkinId): void => {
     if (preview === id) return;
+    endUnlock?.(); // META3-R40 keyboard selection skips the moment (taps are caught by its layer)
     preview = id;
     synth.play('uiTap');
     hero.setSkin(id); // stays in sync (hidden by CSS while locked) so the denied reaction still has a target
@@ -272,6 +273,19 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
 
+  // META3-R40 the moment starts after the buy is saved and rendered; debug unlock-all never comes here.
+  const playUnlock = (rarity: string): void => {
+    const b = bridge.balance;
+    if (!b) return;
+    endUnlock?.();
+    endUnlock = playUnlockFx({
+      screen, spot: heroWrap, anchor: identity, clock: timers, cfg: b.ui.unlockFx, fx: b.ui.marble,
+      tier: rarity === 'rare' || rarity === 'epic' ? rarity : 'common',
+      text: t('characters.newSkin'),
+      portrait: hero.el.classList.contains('is-rig-live') ? null : hero.el.querySelector<HTMLElement>('.d4-hero-portrait'),
+    });
+  };
+
   const onAction = (): void => {
     const v = charactersView(session.skinsModel(), preview);
     if (v.action.kind === 'equipped') return; // META3-R8 the badge is not a button
@@ -283,9 +297,8 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
         synth.play('unlock');
         hero.react('celebrate');
         bridge.metaHero?.play('celebrate');
-        const r = stage.getBoundingClientRect();
-        confettiDisposers.push(burstConfetti(stage, r.width / 2 || 160, r.height / 2 || 100));
         render();
+        playUnlock(v.rarity);
       }
       return;
     }
@@ -367,7 +380,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     coins.cancel();
     bridge.metaHero?.setSlot(null);
     hero.destroy();
-    for (const d of confettiDisposers) d();
+    endUnlock?.();
     disposeBackdrop();
     screen.remove();
   };

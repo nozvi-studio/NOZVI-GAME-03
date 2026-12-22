@@ -196,6 +196,7 @@ export const es: Record<string, string> = {
   "characters.buy": "COMPRAR {n}",
   "characters.need": "Faltan {n}",
   "characters.soon": "Pronto",
+  "characters.newSkin": "¡NUEVA SKIN!", // provisional
   "characters.count": "{owned}/{total}",
   "characters.unknown": "???",
   "characters.prev": "Personaje anterior",

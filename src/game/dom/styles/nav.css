@@ -249,3 +249,18 @@
   display: grid; place-items: center; border: 2px solid #083238; background: linear-gradient(180deg, #0A3B42 0%, #082E34 100%);
   box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(120, 236, 228, 0.2); color: rgba(185, 226, 224, 0.7); font: 900 13px var(--font-ui); opacity: 1;
 }
+
+/* META3-R40 skin unlock moment: dim and rays leave a transparent disc at the hero slot (the live rig is on the canvas under the DOM) */
+.d4-chars.d4-mystic > .d4-unlock-fx { position: absolute; inset: 0; z-index: 20; overflow: hidden; cursor: pointer; --ufx-x: 50%; --ufx-y: 30%; --ufx-s: 264px; --ufx-banner-y: 55%; --ufx-tier: var(--tier-common); -webkit-tap-highlight-color: transparent; }
+.d4-chars.d4-mystic > .d4-unlock-fx.is-tier-rare { --ufx-tier: var(--tier-rare); }
+.d4-chars.d4-mystic > .d4-unlock-fx.is-tier-epic { --ufx-tier: var(--tier-epic); }
+.d4-unlock-dim { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--ufx-x) var(--ufx-y), rgba(2, 20, 24, 0) calc(var(--ufx-s) * var(--ufx-hole-frac, .56)), rgba(2, 20, 24, var(--ufx-dim, .6)) calc(var(--ufx-s) * var(--ufx-hole-frac, .56) + var(--ufx-s) * .3)); animation: ufx-fade var(--ufx-ms, 1200ms) linear both; }
+.d4-unlock-rays { position: absolute; pointer-events: none; left: var(--ufx-x); top: var(--ufx-y); width: calc(var(--ufx-s) * var(--ufx-rays-size, 2.2)); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: repeating-conic-gradient(from 0deg, var(--ufx-tier) 0deg 9deg, transparent 9deg 24deg); -webkit-mask-image: radial-gradient(circle closest-side, transparent var(--ufx-hole-pct, 50%), #000 calc(var(--ufx-hole-pct, 50%) + 8%), transparent 100%); mask-image: radial-gradient(circle closest-side, transparent var(--ufx-hole-pct, 50%), #000 calc(var(--ufx-hole-pct, 50%) + 8%), transparent 100%); animation: ufx-spin var(--ufx-spin-ms, 6000ms) linear infinite, ufx-fade var(--ufx-ms, 1200ms) linear both; }
+.d4-unlock-burst { position: absolute; inset: 0; pointer-events: none; }
+.d4-unlock-banner { position: absolute; z-index: 10; left: 50%; top: var(--ufx-banner-y); transform: translate(-50%, -100%); white-space: nowrap; pointer-events: none; padding: 6px 18px; border-radius: 999px; border: 2.5px solid var(--ufx-tier); background: #083238; color: #fff; font: 900 20px var(--font-ui); letter-spacing: 1px; box-shadow: 0 3px 0 rgba(5, 34, 38, 0.6); animation: ufx-banner 260ms cubic-bezier(.2, 1.5, .4, 1) both; }
+.d4-hero-portrait.is-unlock-pop { animation: ufx-pop var(--ufx-pop-ms, 450ms) cubic-bezier(.34, 1.56, .64, 1) both; }
+.reduced-motion .d4-unlock-banner { animation: none; }
+@keyframes ufx-fade { 0% { opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ufx-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(120deg); } }
+@keyframes ufx-banner { from { opacity: 0; transform: translate(-50%, -100%) scale(1.6); } to { opacity: 1; transform: translate(-50%, -100%) scale(1); } }
+@keyframes ufx-pop { 0% { transform: scale(1); } 45% { transform: scale(var(--ufx-pop, 1.15)); } 100% { transform: scale(1); } }
