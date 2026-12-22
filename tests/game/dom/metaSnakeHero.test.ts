@@ -70,7 +70,7 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
     const { metaHero, setSlot, play } = makeMetaHeroSpy();
-    const { bridge } = makeBridge(metaHero);
+    const { bridge, synth } = makeBridge(metaHero);
     const clock = new FakeClock();
 
     const cleanup = createHomeScreen()(root, { bridge, debug: false, clock }) || (() => {});
@@ -80,6 +80,7 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     const heroEl = root.querySelector<HTMLElement>('[data-qa="hero-snake"]')!;
     heroEl.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(play).toHaveBeenCalledWith('poke');
+    expect(synth.play.mock.calls).toEqual([['skinVoice', 'snake', 'uiTap']]); // SKV-R2
 
     cleanup();
     expect(setSlot).toHaveBeenLastCalledWith(null);

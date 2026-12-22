@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SKIN_IDS, SKIN_PROFILES } from '../../src/game/art/skins';
 import { skinAssetPath } from '../../src/game/art/skinAssets';
 import { LOCALES } from '../../src/game/i18n/locales';
+import { loadBalance } from '../support/balance';
 import { clipLengthMs } from '../support/rigJson';
 import { listRepoDirs, readRepoText, repoFileExists } from './dom/readText';
 
@@ -41,4 +42,12 @@ for (const e of SKIN_PROFILES) describe(`SKA-W1-R5 package ${e.id}`, () => {
 });
 it('SKA-W1-R5 every folder in public/skins has a skins.list entry', async () => {
   expect((await listRepoDirs('public/skins')).sort()).toEqual([...SKIN_IDS].sort());
+});
+it('SKV-R9 every declared cue file exists and names a real skin; every tier has a sting', async () => {
+  const cues = loadBalance().audio.cueSamples;
+  for (const [key, path] of Object.entries(cues)) {
+    expect([key, await repoFileExists(`public/${path}`)]).toEqual([key, true]);
+    if (key.startsWith('skinVoice:')) expect(SKIN_IDS).toContain(key.slice('skinVoice:'.length));
+  }
+  expect(Object.keys(cues)).toEqual(expect.arrayContaining(['skinGet:common', 'skinGet:rare', 'skinGet:epic']));
 });

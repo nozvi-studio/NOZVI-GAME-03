@@ -451,7 +451,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       host: screen, card, reduced: reduced(), clock, t, splitMs: cfg.revealSplitMs, haloSpinMs: cfg.haloSpinMs,
       eggTapShakeMs: cfg.eggTapShakeMs, boomMs: cfg.boomMs, eggIdleBobMs: cfg.eggIdleBobMs, eggTaps: cfg.eggTaps,
       fx: cfg, onCue: cue => synth.play(cue),
-      tune: ctx.bridge.balance!.ui.skinReveal, onSound: (cue, id) => synth.play(cue, id), // META3-R46 / R52
+      tune: ctx.bridge.balance!.ui.skinReveal, onSound: (cue, id) => synth.play(cue, cue === 'skinGet' ? card.rarity : id), // META3-R46 / R52, SKV-R4 one sting per tier
       live: bridge.metaHero && { port: bridge.metaHero, restore: () => { const id = session.marbleModel().equipped; bridge.metaHero?.setSlot({ skin: isSkinId(id) ? id : 'snake', readRect: slotRect }); } }, // META3-R48
       origin: () => { const p = pockets[shot.slot]; return p ? rel(p) : null; }, // MM-R62
       coinTarget: () => rel(coins.el), // MM-R64

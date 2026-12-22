@@ -8,8 +8,8 @@ export type SfxName = 'eat' | 'golden' | 'level' | 'land' | 'rot' | 'tick' | 'go
 export interface Synth {
   unlock(): void;
   setOn(on: boolean): void;
-  /** `variant`: the skin id of a per-skin cue (`skinVoice:<id>`). */
-  play(name: SfxName, variant?: string): void;
+  /** `variant`: the skin id of `skinVoice`, the tier of `skinGet`. `fallback`: played when the cue has nothing to play yet (SKV-R11). */
+  play(name: SfxName, variant?: string, fallback?: SfxName): void;
   buzz(pattern: number | number[]): void;
 }
 export type Tone = [freq: number, dur: number, type: OscillatorType, vol: number, slideTo?: number, delay?: number];
@@ -119,7 +119,7 @@ export function startSynthVoice(name: SfxName, a: AudioContext, output: AudioNod
 export function createSynth(): Synth {
   return {
     unlock: () => { getAudioEngine().unlock(); }, setOn: value => { on = value; },
-    play: (name, variant) => { if (on) getAudioEngine().play(name, variant); },
+    play: (name, variant, fallback) => { if (on) getAudioEngine().play(name, variant, fallback); },
     buzz: pattern => { try { navigator.vibrate?.(pattern); } catch { /* Haptics unavailable. */ } },
   };
 }

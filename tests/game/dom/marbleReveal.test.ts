@@ -738,6 +738,19 @@ describe('META3-R41..R45 shared skin reveal', () => {
       r.h.dispose();
     }
   });
+  it('SKV-R5 leaving before the voice plays it at once, exactly once; a disposed reveal stays silent', () => {
+    const r = openSilhouette();
+    r.clock.advance(BUILD + TUNE.boomPauseMs + TUNE.namePauseMs);
+    expect(r.onSound.mock.calls).toEqual([['skinGet', 'ginger']]);
+    r.q('marble-reveal')!.click();
+    expect(r.onSound.mock.calls).toEqual([['skinGet', 'ginger'], ['skinVoice', 'ginger']]);
+    r.clock.advance(5000);
+    expect(r.onSound).toHaveBeenCalledTimes(2);
+    const d = openSilhouette();
+    d.clock.advance(BUILD + TUNE.boomPauseMs);
+    d.h.dispose(); d.clock.advance(5000);
+    expect(d.onSound.mock.calls).toEqual([['skinGet', 'ginger']]);
+  });
   it('META3-R46 META3-R48 META3-R51 Reduce Motion: no shake, no rig, static rays and hint', () => {
     const f = fakeLive();
     const r = openSilhouette('rare', true, f.live);

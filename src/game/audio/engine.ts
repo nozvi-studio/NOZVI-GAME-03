@@ -5,7 +5,8 @@ import { audioContext, startSynthVoice, SFX_TONES, type SfxName } from './synth'
 
 export interface AudioEngine {
   unlock(): void;
-  play(name: SfxName, variant?: string): void;
+  /** `fallback` plays instead when the cue has no tones and no decoded file (SKV-R11). */
+  play(name: SfxName, variant?: string, fallback?: SfxName): void;
   /** Events use the performance.now() clock, in milliseconds. */
   dispatch(event: MixEvent): void;
   /** AUD-R12 apply saved slider values on the engine clock. */
@@ -19,7 +20,7 @@ export interface AudioEngine {
 }
 interface Music { element: HTMLAudioElement; source: MediaElementAudioSourceNode; gain: GainNode; starts: number; pending: boolean; blocked: boolean; pauseAt: number | null }
 interface Graph { context: AudioContext; musicBus: GainNode; sfxBus: GainNode; master: DynamicsCompressorNode; masterGain: GainNode; tracks: Record<Track, Music> }
-interface Voice extends LiveVoice { gain: GainNode; sources: AudioScheduledSourceNode[] }
+interface Voice extends LiveVoice { cue: SfxName; gain: GainNode; sources: AudioScheduledSourceNode[] }
 interface AudioDebug {
   readonly track: Track | null; readonly playing: boolean; readonly musicGain: number; readonly sfxGain: number; readonly voices: number;
   events: { t: number; type: string; detail: unknown }[];
@@ -201,11 +202,14 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
     hidden() { dispatch({ type: 'hidden', atMs: now() }); },
     visible() { dispatch({ type: 'visible', atMs: now() }); },
     died() { dispatch({ type: 'died', atMs: now() }); },
-    play(name, variant) {
+    play(name, variant, fallback) {
       if (!unlocked || state.hidden || state.sfx === 0) return;
       // META3-R52 a data-only sound file: `cueSamples["<cue>:<variant>"]`, else `cueSamples["<cue>"]`; a toneless cue without one is silent.
       const file = (variant === undefined ? undefined : config.cueSamples[`${name}:${variant}`]) ?? config.cueSamples[name];
-      if (!file && SFX_TONES[name].length === 0) return;
+      if (SFX_TONES[name].length === 0 && !(graph && file && buffers.has(file))) { // SKV-R11 undeclared, still loading or failed
+        if (fallback) engine.play(fallback);
+        return;
+      }
       audioContext(); // D4-P1-R6 resume an 'interrupted' (iOS call / Siri) or auto-suspended context on each cue
       const g = graph;
       if (!g) { // AUD-R2 no bus graph (partial Web Audio): legacy synth tone straight to the destination
@@ -216,10 +220,11 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
       // AUD-R10 ordinary cues leave music automation untouched.
       if (config.duckCues.some(cue => cue === name)) dispatch({ type: 'duck', cue: name, atMs: now() });
       const sample = file ?? (config.samples as Partial<Record<SfxName, string>>)[name] ?? name;
+      if (name === 'skinVoice') for (const v of [...voices.values()]) if (v.cue === name) stopVoice(v); // SKV-R7 one animal at a time
       const admission = canStart(sample, [...voices.values()], config);
       if (admission.steal) stopVoice(voices.get(admission.steal)!);
       const gain = g.context.createGain(); gain.connect(g.sfxBus);
-      const voice: Voice = { id: String(++serial), sample, startedAtMs: now(), gain, sources: [] };
+      const voice: Voice = { id: String(++serial), cue: name, sample, startedAtMs: now(), gain, sources: [] };
       const buffer = buffers.get(sample);
       try {
         if (buffer) {

@@ -14,7 +14,7 @@ export interface AudioBalance {
   masterGain: number;
   samples: Record<typeof AUDIO_SAMPLE_NAMES[number], string>;
   music: Record<'menu' | 'gameplay', string>;
-  /** META3-R52 optional files by cue (`skinGet`) or cue and skin (`skinVoice:<id>`). */
+  /** META3-R52 / SKV-R9 optional files: `skinGet` (or `skinGet:<tier>`) and `skinVoice:<id>`. */
   cueSamples: Record<string, string>;
   crossfadeMs: number; pauseFadeMs: number; resumeFadeMs: number; deathFadeMs: number; resultsMusicDelayMs: number;
   hiddenFadeMs: number; voiceStealFadeMs: number;
@@ -292,7 +292,7 @@ const audioPaths = (keys: readonly string[], folder: string, extension: string):
 const cueSamplePaths: Check = (v, path) => {
   if (!isObj(v)) fail(path, 'must be an object');
   for (const [key, value] of Object.entries(v)) {
-    if (!/^(skinGet|skinVoice:[a-zA-Z0-9_-]+)$/.test(key)) fail(`${path}.${key}`, 'must be "skinGet" or "skinVoice:<skin id>"');
+    if (!/^(skinGet(:(common|rare|epic))?|skinVoice:[a-zA-Z0-9_-]+)$/.test(key)) fail(`${path}.${key}`, 'must be "skinGet", "skinGet:<tier>" or "skinVoice:<skin id>"');
     if (typeof value !== 'string' || !/^audio\/sfx\/[a-zA-Z0-9_-]+\.wav$/.test(value)) fail(`${path}.${key}`, 'must be a served audio asset path');
   }
 };

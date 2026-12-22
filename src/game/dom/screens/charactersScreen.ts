@@ -230,7 +230,11 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     const dx = e.clientX - from.x;
     const dy = e.clientY - from.y;
     if (swipeMin !== undefined && Math.abs(dx) >= swipeMin && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
-    else if (onHero && Math.hypot(dx, dy) < (swipeMin ?? Infinity)) { synth.play('uiTap'); bridge.metaHero?.play('poke'); }
+    else if (onHero && Math.hypot(dx, dy) < (swipeMin ?? Infinity)) {
+      if (charactersView(session.skinsModel(), preview).locked) synth.play('uiTap'); // SKV-R3 a locked skin keeps its voice secret
+      else synth.play('skinVoice', preview, 'uiTap'); // SKV-R2
+      bridge.metaHero?.play('poke');
+    }
   });
   // META3-R29 ArrowLeft / ArrowRight (not while typing in a field or a listbox).
   const onKey = (e: KeyboardEvent): void => {
@@ -263,7 +267,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
       host: screen, skinId, rarity, reduced: isReducedMotion(screen), clock: timers, t,
       haloSpinMs: m.haloSpinMs, boomMs: m.boomMs, eggTapShakeMs: m.eggTapShakeMs, eggTaps: m.eggTaps, fx: m,
       onCue: cue => synth.play(cue),
-      tune: bridge.balance!.ui.skinReveal, onSound: (cue, id) => synth.play(cue, id), // META3-R46 / R52
+      tune: bridge.balance!.ui.skinReveal, onSound: (cue, id) => synth.play(cue, cue === 'skinGet' ? rarity : id), // META3-R46 / R52, SKV-R4 one sting per tier
       live: bridge.metaHero && { port: bridge.metaHero, restore: () => { // META3-R48 the stage slot comes back
         if (charactersView(session.skinsModel(), preview).locked) bridge.metaHero?.setSlot(null);
         else syncMetaHero();

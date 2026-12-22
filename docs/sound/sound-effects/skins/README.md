@@ -4,15 +4,16 @@ One call per skin, used when the player gets the skin and when they tap it in a 
 
 **Settings:** ElevenLabs Sound Effects (SFX v3), looping off, prompt influence 40-50 %, WAV 48 kHz. Set the shortest duration offered; the file is trimmed afterwards. Generate a few takes and keep the one you recognise with eyes closed.
 **Prep:** trim leading silence (< 5 ms), fade out to the target length, peak near -4 dBFS, mono.
-**Drop raw takes here** as `<id>_v1.wav`, `<id>_v2.wav`. The approved, trimmed file goes to `public/skins/<id>/voice.wav`.
-**Order:** duck, frog, capy and `skinGet` first. Make the rest after the style is approved.
+**Drop raw takes here** as `<id>_v1.wav`, `<id>_v2.wav`. The approved take is prepared with `tools/audio/prepSfx.py` into `public/audio/sfx/voice-<id>.wav` and declared in `audio.cueSamples`.
+**Status 2026-12-22:** duck (`duck_v2`), capy (`capy_v1`, second call of the take) and the three `skinGet` tiers are approved and in the game. Frog v1 was rejected: use the v2 prompts. The other 12 are open.
 
 ## Pilot
 
 | id | Target | Prompt |
 |---|---:|---|
 | duck | 300-450 ms | `One single cute cartoon duckling quack, short and squeaky with a cheeky upward flick at the end. Rounded rubber-toy character, bright, funny and friendly, close and dry, instant clean stop. Isolated one-shot for a cozy mobile game, one quack only, no flock, no water, no realistic harsh honk, no reverb, no human voice, no music.` |
-| frog | 350-500 ms | `One single cute cartoon tree frog ribbit, two quick bouncy syllables, the second one higher. Rubbery and bubbly like a squeezed toy, round warm tone, playful, close and dry, clean stop. Isolated one-shot for a cozy mobile game, no swamp ambience, no crickets, no deep realistic croak, no reverb, no human voice, no music.` |
+| frog (v2 A) | 300-450 ms | `One single playful rasp from a small carved wooden frog instrument, a quick rising ridged "krrrip" stroke ending in a tiny hollow pop. Warm toy-like percussion that clearly sounds like a happy little frog, close and dry, clean stop. Isolated one-shot for a cozy mobile game, one stroke only, no swamp ambience, no reverb, no human voice, no music.` |
+| frog (v2 B) | 250-400 ms | `One single tiny cartoon baby frog "ribbit", light, high and squeaky-cute, two very short syllables that hop upward. Small smiling character, soft rounded tone, close and dry, instant clean stop. Isolated one-shot for a cozy mobile game, one call only, no burp, no deep croak, no gargle, no wet sound, no swamp ambience, no reverb, no human voice, no music.` |
 | capy | 400-600 ms | `One single tiny cartoon capybara call: a soft, sleepy, contented little squeak-purr that drifts gently upward, like a very relaxed chubby guinea pig. Warm, round, calm and adorable, close and dry, soft clean stop. Isolated one-shot for a cozy mobile game, no shrill whistle, no growl, no reverb, no human voice, no music.` |
 
 ### `skinGet` - shared "you got a skin" sting

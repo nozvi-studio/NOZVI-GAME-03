@@ -305,6 +305,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     if (closed || leaving) return;
     leaving = true; ready = false;
     clearTimers();
+    if (got && !voiced && newSkin) { voiced = true; o.onSound('skinVoice', newSkin); } // SKV-R5 leaving early does not lose the first call
     releaseLive(true); // META3-R48 the portrait is back for the fade
     overlay.style.setProperty('--mm-leave-ms', `${ms}ms`);
     overlay.classList.add('is-leaving');
