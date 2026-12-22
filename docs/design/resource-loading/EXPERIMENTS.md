@@ -1,4 +1,4 @@
-# Experiment log: resource loading on the Redmi 12
+# Experiment log: resource loading on the Redmi 12 and the Xiaomi 11T Pro
 
 One entry per trial, including failed ones. Only measured facts; anything not proven is marked **not proven**.
 Setup: Redmi 12, Chrome 159, production build, files over USB unless "4G" (9 Mbps, 85 ms emulated), HTTP cache off, new player (marble art blocked) unless "marble", intro tapped 1.5 s after it appears. Runs are interleaved so heat affects every variant alike. Values: median (min-max) ms.
@@ -118,9 +118,40 @@ Real load 2578 (2342-3366) -> 1761 (1700-1898). Tap to live 7989 (7177-8058) -> 
 
 Part of the drop is work moved to after Home (`lean`), not removed. 81-87 of the uploads are the "Loading N%" text redrawn while the bar moves (31-38 ms). GPU memory of the process was not measured.
 
+## T10 - A fast phone: Xiaomi 11T Pro (3 runs each)
+Snapdragon 888 (SM8350), 11.5 GB RAM, Android 14, Chrome 159, display set to 60 Hz, files over USB, new player. Its battery is worn (owner) and reports a fixed 15 % / 50.0 C, so those values are ignored. Board sensor 38.3 C before the runs; the per-run temperature check failed (Git Bash rewrote the `/sys` path), so heat during the runs is **unknown**.
+
+PLAY about 9 s after Home is live:
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all+gate | 3 | 571 (549-626) | 577 (560-619) | 50.6 (45.5-53.7) | 65.8 (49.5-65.9) | 2568 (2565-2620) | 0 (0-0) | 503 (439-511) | 131.8 (82.4-131.9) | 3620 (3575-3757) | 246 (244-310) |
+| base | 3 | 659 (658-802) | 502 (288-615) | 20.2 (20.2-27.2) | 230.7 (181.6-280.2) | 2776 (2588-2870) | 2 (1-2) | 664 (587-674) | 99 (82.5-115.4) | 4203 (3833-4242) | 507 (377-540) |
+
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| base | 455 (445-464) | 59.3 (58.9-59.5) | 82.5 (82.4-82.6) | 13553 (12970-13591) | 60.7 (60.7-60.7) |
+| all+gate | 450 (437-476) | 58.9 (57.5-59.5) | 98.8 (82.5-99) | 12852 (12838-12921) | 60.7 (60.7-60.7) |
+
+PLAY as soon as Home is live:
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all+gate | 3 | 602 (581-733) | 579 (530-598) | 52 (44.4-53.7) | 66 (49.5-98.9) | 2565 (2535-2598) | 0 (0-0) | 436 (423-442) | 82.4 (82.4-99) | 3609 (3552-3754) | 261 (196-392) |
+| base | 3 | 797 (765-851) | 490 (452-523) | 21.1 (18.9-21.6) | 280.3 (280.2-329.6) | 2732 (2731-2764) | 1 (1-2) | 668 (646-713) | 115.3 (98.9-115.4) | 4228 (4165-4274) | 557 (525-607) |
+
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| base | 466 (433-553) | 59.2 (57.8-59.3) | 98.9 (82.4-148.4) | 4814 (4766-4859) | - |
+| all+gate | 491 (485-493) | 58.4 (58.1-58.4) | 98.9 (98.6-115.4) | 4401 (4302-4528) | - |
+
+- The changes do not slow a fast phone down: tap to live 4203 (3833-4242) -> 3620 (3575-3757) and 4228 -> 3609; worst loading freeze 231 -> 66 ms.
+- Finishing one image per frame does not lengthen the load here in a way the player can see: real load 502 -> 577 ms, inside the 2.5 s minimum.
+- Without the 2.5 s minimum the loading screen would be up for about half a second on this phone. The owner's minimum is what makes it visible.
+- PLAY is the same within the ranges (455 / 450 ms; 466 / 491 ms).
+- The in-run frame rate problem is specific to the slow phone: 59 fps here against 22 fps on the Redmi 12.
+
 ## Verdict
 | Keep | Drop | Open |
 |---|---|---|
 | home, one, lean + gate, marble, once, early, trim, WebP | decode, bitmap, budget | when to start the run load; the 1.5 s of browser work before the loading screen; why frames take about 120 ms early in the load; a cool phone; the first 3.5 s of a run; WebP art review |
 
-Limits: one phone, thermal status 2 in every run, 3 runs per variant, emulated 4G, Chrome rather than the Android WebView, only the default skin equipped.
+Limits: two phones, the Redmi 12 at thermal status 2 in every run, 3 runs per variant, emulated 4G, Chrome rather than the Android WebView, only the default skin equipped.

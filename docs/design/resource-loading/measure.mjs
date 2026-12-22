@@ -1,8 +1,8 @@
-// Boot / Home / PLAY profile of the game tab on the phone. Setup in README.md. Env: PORT, X (spike switches), HOME_ONLY=1, QUICK_PLAY=1 (tap PLAY as soon as Home is live), NONET=1, TAP_MS, NET4G=1. Usage: node measure.mjs OUT_DIR LABEL cold|warm [marble]
+// Boot / Home / PLAY profile of the game tab on the phone. Setup in README.md. Env: PORT, BASE (https://localhost/ = the APK's WebView), X (spike switches), HOME_ONLY=1, QUICK_PLAY=1 (tap PLAY as soon as Home is live), NONET=1, TAP_MS, NET4G=1. Usage: node measure.mjs OUT_DIR LABEL cold|warm [marble]
 import fs from 'node:fs';
-const [,,out,label,cache='cold',marble='']=process.argv;const base=`http://localhost:${process.env.PORT??5191}/`,X=process.env.X??'',HOME_ONLY=!!process.env.HOME_ONLY,TAP_MS=+(process.env.TAP_MS??1500);
+const [,,out,label,cache='cold',marble='']=process.argv;const base=process.env.BASE??`http://localhost:${process.env.PORT??5191}/`,X=process.env.X??'',HOME_ONLY=!!process.env.HOME_ONLY,TAP_MS=+(process.env.TAP_MS??1500);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const tab=(await(await fetch('http://127.0.0.1:9333/json/list')).json()).find(t=>t.type==='page'&&t.url.startsWith('http://localhost:519'));if(!tab){console.error('no game tab');process.exit(1)}
+const tab=(await(await fetch('http://127.0.0.1:9333/json/list')).json()).find(t=>t.type==='page'&&t.url.startsWith(process.env.BASE??'http://localhost:519'));if(!tab){console.error('no game tab');process.exit(1)}
 const ws=new WebSocket(tab.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
 let id=0,ts0=0;const pend=new Map(),reqs=new Map(),exc=[];
 const send=(m,p={})=>new Promise((r,j)=>{pend.set(++id,d=>d.error?j(new Error(m+' '+d.error.message)):r(d.result));ws.send(JSON.stringify({id,method:m,params:p}))});
