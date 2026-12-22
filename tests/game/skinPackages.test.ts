@@ -51,3 +51,8 @@ it('SKV-R9 every declared cue file exists and names a real skin; every tier has 
   }
   expect(Object.keys(cues)).toEqual(expect.arrayContaining(['skinGet:common', 'skinGet:rare', 'skinGet:epic']));
 });
+it('SKV-R13 every egg tap has its own click + crack file', () => {
+  const cues = loadBalance().audio.cueSamples;
+  const files = ['eggTap1', 'eggTap2', 'eggTap3'].map(k => cues[k]);
+  expect(files).toEqual([1, 2, 3].map(i => `audio/sfx/egg-tap-${i}.wav`));
+});

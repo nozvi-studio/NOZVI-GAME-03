@@ -10,6 +10,9 @@
     "duckLevel": 0.5, "duckAttackMs": 50, "duckHoldMs": 800, "duckReleaseMs": 300,
     "duckCues": ["checkpoint", "unlock", "marbleSkin", "biome", "marbleWin", "skinGet"],
     "cueSamples": {
+      "eggTap1": "audio/sfx/egg-tap-1.wav",
+      "eggTap2": "audio/sfx/egg-tap-2.wav",
+      "eggTap3": "audio/sfx/egg-tap-3.wav",
       "skinGet:common": "audio/sfx/skin-get-common.wav",
       "skinGet:rare": "audio/sfx/skin-get-rare.wav",
       "skinGet:epic": "audio/sfx/skin-get-epic.wav",

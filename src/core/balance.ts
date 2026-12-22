@@ -288,11 +288,11 @@ const audioPaths = (keys: readonly string[], folder: string, extension: string):
       fail(`${path}.${key}`, 'must be a served audio asset path');
   }
 };
-// META3-R52 optional per-cue files; the keys name the reveal's sound slots.
+// META3-R52 optional per-cue files; the keys name the reveal's sound slots (SKV-R13 egg taps included).
 const cueSamplePaths: Check = (v, path) => {
   if (!isObj(v)) fail(path, 'must be an object');
   for (const [key, value] of Object.entries(v)) {
-    if (!/^(skinGet(:(common|rare|epic))?|skinVoice:[a-zA-Z0-9_-]+)$/.test(key)) fail(`${path}.${key}`, 'must be "skinGet", "skinGet:<tier>" or "skinVoice:<skin id>"');
+    if (!/^(eggTap[123]|skinGet(:(common|rare|epic))?|skinVoice:[a-zA-Z0-9_-]+)$/.test(key)) fail(`${path}.${key}`, 'must be "eggTap1..3", "skinGet", "skinGet:<tier>" or "skinVoice:<skin id>"');
     if (typeof value !== 'string' || !/^audio\/sfx\/[a-zA-Z0-9_-]+\.wav$/.test(value)) fail(`${path}.${key}`, 'must be a served audio asset path');
   }
 };

@@ -15,6 +15,19 @@ One call per skin, used when the player gets the skin and when they tap it in a 
 | `tuxedo_v2.mp3` | `freesound_community-cat-89108.mp3` |
 | `otter_v2.mp3` (a dolphin call) | `sondangsirait419-lumba-lumba-220055.mp3` |
 
+## Egg crack (SKV-R13)
+
+In the game: `eggCrack_v1.wav` (ElevenLabs, 0.5 s, influence 60-70 %). Prompt: `A single crisp eggshell crack, close-up, dry and clean, very short. One crack only.`
+
+Rebuild the three taps from the repo root (`crack.wav` is a temporary file):
+
+```
+python tools/audio/prepSfx.py docs/sound/sound-effects/skins/eggCrack_v1.wav crack.wav --start 0.300 --end 0.425
+python tools/audio/layerSfx.py public/audio/sfx/egg-tap-1.wav public/audio/sfx/ui-tap.wav@0@-8 crack.wav@0.03@-14.5
+python tools/audio/layerSfx.py public/audio/sfx/egg-tap-2.wav public/audio/sfx/ui-tap.wav@0@-8 crack.wav@0.03@-8.7
+python tools/audio/layerSfx.py public/audio/sfx/egg-tap-3.wav public/audio/sfx/ui-tap.wav@0@-8 crack.wav@0.03@-4
+```
+
 ## Pilot
 
 | id | Target | Prompt |
