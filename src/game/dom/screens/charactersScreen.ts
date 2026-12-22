@@ -17,7 +17,7 @@ export { skinHalo };
 
 // D4-P3-R1 Characters DOM screen over charactersView (MEC-011-R14..R21).
 export const charactersScreen: ScreenRender = (root, ctx) => {
-  const { bridge, debug, clock } = ctx;
+  const { bridge, clock } = ctx;
   const { session, synth, t } = bridge;
   const eq = session.skinsModel().equipped;
   let preview: SkinId = isSkinId(eq) ? eq : 'snake';
@@ -36,29 +36,6 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const coinsWrap = el('div', 'd4-chars-coins-wrap');
   const coins = coinPill('chars-coins', session.skinsModel().coins);
   coinsWrap.appendChild(coins.el);
-  if (debug) {
-    const dbg = el('button', 'd4-btn d4-btn--gold d4-debug-pill', {
-      type: 'button',
-      'data-qa': 'chars-debug-coins',
-      'aria-label': 'Add debug coins',
-    });
-    dbg.textContent = t('characters.debugCoins', { n: 500 });
-    dbg.addEventListener('click', () => {
-      session.debugAddCoins();
-      synth.play('uiTap');
-      render();
-    });
-    coinsWrap.appendChild(dbg);
-    // MEC-011-R10 debug only: own every skin so the owner can check each one on the device.
-    const unlock = el('button', 'd4-btn d4-btn--gold d4-debug-pill', { type: 'button', 'data-qa': 'chars-debug-unlock' });
-    unlock.textContent = t('characters.debugUnlock');
-    unlock.addEventListener('click', () => {
-      session.debugUnlockAllSkins();
-      synth.play('uiTap');
-      render();
-    });
-    coinsWrap.appendChild(unlock);
-  }
   top.append(spacer, title, coinsWrap);
 
   // Adaptive Showcase Stage
@@ -273,7 +250,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
 
-  // META3-R40 the moment starts after the buy is saved and rendered; debug unlock-all never comes here.
+  // META3-R40 the moment starts after the buy is saved and rendered; an owned skin never comes here.
   const playUnlock = (rarity: string): void => {
     const b = bridge.balance;
     if (!b) return;
@@ -363,7 +340,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
       actionBtn.setAttribute('aria-disabled', 'true');
     }
     footer.appendChild(actionBtn);
-    bridge.refreshNav?.(); // NAV-R3 / NAV-R7 the shared pills and the Skin dot follow buys and debug coins
+    bridge.refreshNav?.(); // NAV-R3 / NAV-R7 the shared pills and the Skin dot follow buys
   };
 
   render();

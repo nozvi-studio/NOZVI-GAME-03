@@ -373,7 +373,7 @@ const SPEC: Spec = {
     mangoRain: { cost: 'int+', durationMs: 'int+', dropsMin: 'int+', dropsMax: 'int+', barCapFraction: 'prob', mangoLifeMs: 'int+', mangoBlinkMs: 'int+', unlockLevel: 'int+' },
   },
   loadout: { slots: 'int+', secondSlotLevel: 'int+', order: namesOf(['slowmo', 'tailSnip', 'shield', 'mangoRain']) },
-  skins: { list: (v, path) => { parseSkinList(v, path); }, prices: { common: 'int+', rare: 'int+', epic: 'int+' }, debugGrant: 'int+' },
+  skins: { list: (v, path) => { parseSkinList(v, path); }, prices: { common: 'int+', rare: 'int+', epic: 'int+' } },
   skinAnim: {
     fidget: { minIdleLoops: 'int+', maxIdleLoops: 'int+' },
     load: { lruExtra: 'int0', previewDebounceMs: 'int0' },

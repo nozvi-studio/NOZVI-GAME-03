@@ -203,7 +203,6 @@ export const zhHans: Record<string, string> = {
   "characters.next": "下一个角色",
   "characters.shelf": "点击预览 · 已拥有 {n}/{total}",
   "characters.debugCoins": "+{n}",
-  "characters.debugUnlock": "全部解锁",
   "home.characters": "角色",
   "home.marble": "弹珠机",
   "marble.title": "弹珠机",

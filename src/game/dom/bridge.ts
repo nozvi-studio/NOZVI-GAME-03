@@ -258,6 +258,11 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     },
   };
   bridge.refreshNav = applyNav;
+  bridge.refresh = (): void => { // DBG-R3 the save changed outside the screens: re-render the active one, then the dock
+    navBusy = false; // a re-rendered screen starts idle
+    deps.host.refresh();
+    applyNav();
+  };
   bridge.setNavBusy = (busy: boolean): void => {
     if (navBusy === busy) return;
     navBusy = busy;

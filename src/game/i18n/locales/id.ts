@@ -203,7 +203,6 @@ export const id: Record<string, string> = {
   "characters.next": "Karakter berikutnya",
   "characters.shelf": "KETUK UNTUK LIHAT · {n}/{total} DIMILIKI",
   "characters.debugCoins": "+{n}",
-  "characters.debugUnlock": "Buka semua",
   "home.characters": "Karakter",
   "home.marble": "Mesin kelereng",
   "marble.title": "Mesin kelereng",

@@ -203,7 +203,6 @@ export const fr: Record<string, string> = {
   "characters.next": "Personnage suivant",
   "characters.shelf": "TOUCHE POUR VOIR · {n}/{total} POSSÉDÉS",
   "characters.debugCoins": "+{n}",
-  "characters.debugUnlock": "Tout débloquer",
   "home.characters": "Personnages",
   "home.marble": "Machine à billes",
   "marble.title": "Machine à billes",

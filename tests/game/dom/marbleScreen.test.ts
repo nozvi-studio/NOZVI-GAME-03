@@ -6,6 +6,7 @@ import { marbleScreen } from '../../../src/game/dom/screens/marbleScreen';
 import type { UiBridge } from '../../../src/game/dom/uiBridge';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
+import { grantCoins } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
 import { launchSeed } from '../../../src/game/marble/launchTable';
@@ -48,11 +49,16 @@ afterEach(() => {
   Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
 });
 
+const stores = new WeakMap<object, ReturnType<typeof memoryStore>>();
+const grant = (session: Parameters<typeof grantCoins>[0]): void => grantCoins(session, stores.get(session)!);
+
 function mount(opts: { marbles?: number; debug?: boolean } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 7, now: () => 0 });
+  const store = memoryStore();
+  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0 });
+  stores.set(session, store);
   if ((opts.marbles ?? 0) > 0) session.debugAddMarbles();
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const goHome = vi.fn();
@@ -967,7 +973,7 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
   });
   it('MM-R64 a duplicate defers the coin chip and the burst until the coins have landed and the reveal closes (a tap skips and snaps)', () => {
     let after = 0;
-    const ctx = landWith(dupReward, { bump: sess => { sess.debugAddCoins(); after = sess.marbleModel().coins; } });
+    const ctx = landWith(dupReward, { bump: sess => { grant(sess); after = sess.marbleModel().coins; } });
     const chip = () => q(ctx.root, 'marble-coins')?.querySelector('.d4-num')?.textContent;
     const shown = chip();
     expect(after).toBeGreaterThan(Number(shown)); // the session really paid the coins
@@ -986,7 +992,7 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
   });
   it('MM-R64 the counter ticks up as the coins land (pulse class), then holds the final value after the auto-close', () => {
     let after = 0;
-    const ctx = landWith(dupReward, { bump: sess => { sess.debugAddCoins(); after = sess.marbleModel().coins; } });
+    const ctx = landWith(dupReward, { bump: sess => { grant(sess); after = sess.marbleModel().coins; } });
     const m = ctx.balance.ui.marble;
     const chip = () => q(ctx.root, 'marble-coins');
     const shown = Number(chip()?.querySelector('.d4-num')?.textContent);

@@ -21,6 +21,8 @@ export interface UiHost {
   isModalOpen(): boolean;
   activeId(): string | null;
   syncReducedMotion(): void;
+  /** DBG-R3 render the active screen again in place (same token), after the data behind it changed; modals are left alone. */
+  refresh(): void;
   dispose(): void;
   readonly dock: NavDock;
 }
@@ -141,6 +143,13 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
   mq?.addEventListener?.('change', onMediaChange);
   syncReducedMotion();
 
+  // SKA-R13 render() binds the hero slot and the live-hero change fires before the view is ready: apply the live classes again.
+  const reapplyLive = (spec: MountSpec): void => {
+    if (spec.kind !== 'screen' || !root.classList.contains('d4-live-bg')) return;
+    applyLiveHeroClasses(hooks.isSnakeRigReady?.() ?? false);
+    applyLiveLogo(true);
+  };
+
   return {
     mount(spec: MountSpec): symbol {
       if (disposed) return Symbol('disposed');
@@ -154,12 +163,16 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       applyKind(spec.kind, true);
       const cleanup = spec.render(el) || undefined;
       active = { token, spec, el, cleanup };
-      // SKA-R13 render() binds the hero slot and the live-hero change fires before `active` is set: re-apply now.
-      if (spec.kind === 'screen' && root.classList.contains('d4-live-bg')) {
-        applyLiveHeroClasses(hooks.isSnakeRigReady?.() ?? false);
-        applyLiveLogo(true);
-      }
+      reapplyLive(spec);
       return token;
+    },
+    refresh(): void {
+      if (!active || active.spec.kind !== 'screen') return;
+      const view = active;
+      view.cleanup?.();
+      view.el.replaceChildren();
+      view.cleanup = view.spec.render(view.el) || undefined;
+      reapplyLive(view.spec);
     },
     close(token: symbol): boolean {
       if (!active || active.token !== token) return false;

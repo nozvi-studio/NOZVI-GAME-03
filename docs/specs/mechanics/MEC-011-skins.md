@@ -35,7 +35,7 @@
 | **MEC-011-R7** | `equipSkin(state, id)`: allowed only for an owned id. Equipping the already-equipped skin is a no-op. | `src/meta/skins.ts` (`equipSkin`), `src/session/session.ts` (`equipSkin`), `tests/meta/skins.test.ts`, `tests/session/skins.test.ts`, `tests/game/charactersScene.test.ts` |
 | **MEC-011-R8** | No confirm dialog on buy: coins are earned only by play and there is no real money (GDD §9). | `src/game/scenes/CharactersScene.ts` (`act`), `tests/game/charactersScene.test.ts` |
 | **MEC-011-R9** | The equipped skin is applied at boot and on buy/equip (`setActiveSkin`), and read when a run starts. Changing it never affects a run in progress (Characters is unreachable from a run). | `src/game/art/skins.ts` (`activeSkin`, `setActiveSkin`), `src/game/scenes/BootScene.ts`, `src/game/scenes/GameScene.ts`, `tests/game/boot.test.ts` |
-| **MEC-011-R10** | `?debug=1` only: a `+{debugGrant}` control on Characters adds coins (`balance.skins.debugGrant`). Without `debug=1` no code path adds coins in P4a. | `src/meta/skins.ts` (`addCoins`), `src/session/session.ts` (`debugAddCoins`), `src/game/scenes/CharactersScene.ts`, `tests/meta/skins.test.ts`, `tests/session/skins.test.ts`, `tests/game/charactersScene.test.ts` |
+| **MEC-011-R10** | Debug only (DBG-R1..R4): the debug bubble (`src/debug/`, dev server with `?debug=1`) adds coins (`DEBUG_COINS` in `src/debug/config.ts`), unlocks every skin or resets to the default one. Real code has no path that adds coins outside the Marble machine. | `src/debug/`, `src/session/session.ts` (`reload`), `tests/debug/`, `tests/session/skins.test.ts` |
 | **MEC-011-R11** | Save version 4 adds `coins`, `ownedSkins`, `equippedSkin`. Migration 3 to 4 sets 0 coins, `['snake']`, `'snake'`. Existing newer-save guard and one-time backup rules stay. | `src/meta/save.ts` (`SAVE_VERSION = 4`, `MIGRATIONS[3]`), `tests/meta/save.test.ts` |
 | **MEC-011-R12** | Load sanitises: unknown skin ids are dropped, `snake` is always owned (first, `skins.list` order), unowned `equippedSkin` falls back to `snake`, `coins` is clamped to integer >= 0. | `src/meta/skins.ts` (`sanitizeSkins`), `src/meta/save.ts` (`validated`), `tests/meta/skins.test.ts`, `tests/meta/save.test.ts` |
 | **MEC-011-R13** | Every buy and equip persists to storage immediately. | `src/session/session.ts` (`buySkin`, `equipSkin`), `tests/session/skins.test.ts` |
@@ -99,7 +99,7 @@ Source: `docs/superpowers/specs/2026-12-20-ska-port-wave1-design.md` (incl. its 
 ## 3. Balance keys & tokens
 
 - `config/balance.json`:
-  - `skins`: `{ list: [ {id, tier, marking, fx, sfx, fidgets, tailTip?, rig, head, body, halo} x15 ], prices: { common: 300, rare: 800, epic: 2000 }, debugGrant: 500 }`
+  - `skins`: `{ list: [ {id, tier, marking, fx, sfx, fidgets, tailTip?, rig, head, body, halo} x15 ], prices: { common: 300, rare: 800, epic: 2000 } }`
   - `skinAnim`: `{ fidget: { minIdleLoops: 2, maxIdleLoops: 4 }, load: { lruExtra: 2, previewDebounceMs: 150 }, fx: { maxBurst: 16, nonWebglCountScale: 0.5 }, eatPop: { ms: 220 } }` (SKA section 7; `maxBurst` / `eatPop` are read from S4); per skin `ui.snakeRig.skins.<id>.fidget1Ms` / `fidget2Ms` (optional)
   - `juice.skinFx`: `{ eat: { count: 6, lifeMs: 420, spreadCells: 0.9, sizeCells: 0.22 }, trail: { everyMs: 140, lifeMs: 700, max: 10, sizeCells: 0.2, driftCells: 0.25 } }`
 - `src/game/uiTokens.ts`:

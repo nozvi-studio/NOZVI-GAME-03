@@ -203,7 +203,6 @@ export const de: Record<string, string> = {
   "characters.next": "Nächster Charakter",
   "characters.shelf": "TIPPEN FÜR VORSCHAU · {n}/{total} IM BESITZ",
   "characters.debugCoins": "+{n}",
-  "characters.debugUnlock": "Alle freischalten",
   "home.characters": "Charaktere",
   "home.marble": "Murmelmaschine",
   "marble.title": "Murmelmaschine",

@@ -8,16 +8,22 @@ import type { LoopHooks, PhaserPort, ScreenId } from '../../../src/game/dom/uiBr
 import { createUiHost } from '../../../src/game/dom/uiHost';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
+import { grantCoins } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
 
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() });
+
+const stores = new WeakMap<object, ReturnType<typeof memoryStore>>();
+const grant = (session: Parameters<typeof grantCoins>[0]): void => grantCoins(session, stores.get(session)!);
 
 function setup(opts: { debug?: boolean; marbleUnlocked?: boolean } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const host = createUiHost(root, hooks());
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
+  const store = memoryStore();
+  const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
+  stores.set(session, store);
   if (opts.marbleUnlocked) {
     const orig = session.homeModel.bind(session);
     session.homeModel = () => ({ ...orig(), marbleUnlocked: true, marbles: 7 });
@@ -102,7 +108,7 @@ describe('NAV-R10 NAV-R11 visibility follows the screen', () => {
     const { bridge, session, q } = setup({ debug: true });
     bridge.open('characters');
     expect(q('nav-coins').textContent).toBe('0');
-    session.debugAddCoins();
+    grant(session);
     bridge.refreshNav?.();
     expect(q('nav-coins').textContent).toBe('500');
     expect(q('nav-skin-dot').hidden).toBe(false);

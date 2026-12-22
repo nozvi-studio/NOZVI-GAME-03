@@ -279,8 +279,7 @@
         "body": { "body": "#E5384B", "bodyB": "#E74859", "head": "#E5384B", "belly": "#FFD84A", "tip": "#FFD84A", "pattern": "#FFD84A", "stripe": "#FFFFFF", "outline": "#4A2E1B", "outlineStorm": "#FFD84A", "wagFreq": 9.5, "wagAmpFrac": 0.111, "tipBelly": true },
         "halo": "var(--d4-red-tint)" }
     ],
-    "prices": { "common": 300, "rare": 800, "epic": 2000 },
-    "debugGrant": 500
+    "prices": { "common": 300, "rare": 800, "epic": 2000 }
   },
   "skinAnim": {
     "fidget": { "minIdleLoops": 2, "maxIdleLoops": 4 },

@@ -8,14 +8,20 @@ import { charactersScreen } from '../../../src/game/dom/screens/charactersScreen
 import type { UiBridge } from '../../../src/game/dom/uiBridge';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
+import { grantCoins } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
 import { readRepoText } from './readText';
+
+const stores = new WeakMap<object, ReturnType<typeof memoryStore>>();
+const grant = (session: Parameters<typeof grantCoins>[0]): void => grantCoins(session, stores.get(session)!);
 
 function mountChars(debug = false, extra: Partial<UiBridge> = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
+  const store = memoryStore();
+  const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
+  stores.set(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const goHome = vi.fn();
   const clock = new FakeClock();
@@ -40,7 +46,7 @@ describe('NAV-R7 Characters has no Back', () => {
     expect(root.querySelector('[data-qa="chars-back"]')).toBeNull();
     expect(refreshNav).toHaveBeenCalled();
     const before = refreshNav.mock.calls.length;
-    session.debugAddCoins();
+    grant(session);
     root.querySelector<HTMLButtonElement>('[data-qa="chars-token-pup"]')?.click();
     root.querySelector<HTMLButtonElement>('[data-qa="chars-action"]')?.click();
     expect(refreshNav.mock.calls.length).toBeGreaterThan(before);
@@ -60,7 +66,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     const load = vi.fn();
     const setSlot = vi.fn((_slot: { skin: string } | null) => false);
     const { root, session, clock, cleanup } = mountChars(false, { balance, metaHero: { setSlot, play: vi.fn(), isLive: () => true, load } });
-    for (let i = 0; i < 5; i++) session.debugAddCoins(); // META3-R11 only owned skins load a rig: own the three previewed
+    for (let i = 0; i < 5; i++) grant(session); // META3-R11 only owned skins load a rig: own the three previewed
     for (const id of ['ginger', 'pup', 'capy']) session.buySkin(id);
     const wait = balance.skinAnim.load.previewDebounceMs;
     for (const id of ['ginger', 'pup', 'capy']) {
@@ -90,22 +96,11 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     expect(clock.pending()).toBe(0);
   });
 
-  it('MEC-011-R10 debug unlock-all (debug only) owns every skin and refreshes the tiles', () => {
-    const plain = mountChars(false);
-    expect(plain.root.querySelector('[data-qa="chars-debug-unlock"]')).toBeNull();
-    plain.cleanup();
-    const { root, session, cleanup } = mountChars(true);
-    root.querySelector<HTMLButtonElement>('[data-qa="chars-debug-unlock"]')!.click();
-    expect(session.skinsModel().skins.every(s => s.owned)).toBe(true);
-    expect(root.querySelectorAll('.d4-tile.is-locked').length).toBe(0);
-    cleanup();
-  });
-
   it('D4-P3-R1 buy deducts coins, equips, plays unlock, celebrates without the old confetti', () => {
     const burst = vi.fn(() => () => {});
     setCelebrationFx({ burst });
     const { root, session, synth, clock, cleanup } = mountChars(true);
-    root.querySelector<HTMLButtonElement>('[data-qa="chars-debug-coins"]')?.click();
+    grant(session);
     clock.advance(400);
     expect(session.skinsModel().coins).toBe(500);
 
@@ -134,7 +129,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     expect(root.querySelector<HTMLElement>('[data-qa="hero-capy"]')?.dataset.reaction).toBe('denied');
     expect(session.skinsModel().coins).toBe(0);
 
-    session.debugAddCoins();
+    grant(session);
     session.buySkin('pup');
     session.equipSkin('snake');
     root.querySelector<HTMLButtonElement>('[data-qa="chars-token-pup"]')?.click();
@@ -166,7 +161,7 @@ describe('META3 Skins tab', () => {
 
   it('META3-R10 tiles are avatar-only: no text but the Soon "?"; aria-label kept; state classes', () => {
     const { root, session, cleanup } = mountChars();
-    session.debugAddCoins();
+    grant(session);
     for (const tile of root.querySelectorAll<HTMLElement>('.d4-tile')) {
       expect(tile.getAttribute('aria-label')).toBeTruthy();
       expect(tile.textContent).toBe(tile.dataset.qa === 'chars-token-soon' ? t('characters.soon') : ''); // META3-R31
@@ -200,7 +195,7 @@ describe('META3 Skins tab', () => {
 
   it('META3-R11 a rich player sees BUY on a locked skin and one click buys once', () => {
     const { root, session, cleanup } = mountChars();
-    session.debugAddCoins(); session.debugAddCoins();
+    grant(session); grant(session);
     const buy = vi.spyOn(session, 'buySkin');
     click(q(root, 'chars-token-capy'));
     expect(q(root, 'chars-action').textContent).toContain(t('characters.buy', { n: 800 }));
@@ -271,7 +266,7 @@ describe('META3 Skins tab', () => {
 
   it('META3-R10 every tile carries a lock glyph (CSS shows it on locked tiles only) and BUY uses the coin chip', () => {
     const { root, session, cleanup } = mountChars();
-    session.debugAddCoins(); session.debugAddCoins();
+    grant(session); grant(session);
     expect(q(root, 'chars-token-capy').querySelector('.d4-tile-lock svg')).not.toBeNull();
     click(q(root, 'chars-token-capy'));
     expect(q(root, 'chars-action').querySelector('.d4-chars-buy-coin')).not.toBeNull();
@@ -403,7 +398,7 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     const { root, session, clock, balance, cleanup } = mountChars(false, { metaHero: { setSlot, play: vi.fn(), isLive: () => true, load } });
     const scrollTo = vi.fn();
     (q(root, 'chars-scroll') as unknown as { scrollTo: unknown }).scrollTo = scrollTo;
-    session.debugAddCoins();
+    grant(session);
     session.buySkin('ginger');
     const order = owned(root).map(t => t.dataset.qa!.replace('chars-token-', ''));
     expect(order[1]).toBe('ginger');
@@ -488,7 +483,7 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
   describe('META3-R37 double tap equips an owned skin', () => {
     const ownedUnequipped = () => {
       const m = mountChars();
-      for (let i = 0; i < 5; i++) m.session.debugAddCoins();
+      for (let i = 0; i < 5; i++) grant(m.session);
       m.session.buySkin('ginger');
       m.session.equipSkin('snake');
       return m;
@@ -527,7 +522,7 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     });
     it('META3-R37 a double tap on a locked skin only selects: no purchase, no equip', () => {
       const m = mountChars();
-      for (let i = 0; i < 5; i++) m.session.debugAddCoins();
+      for (let i = 0; i < 5; i++) grant(m.session);
       const coins = m.session.skinsModel().coins;
       const tile = q(m.root, 'chars-token-capy');
       click(tile); click(tile);
@@ -581,7 +576,7 @@ describe('META3-R40 skin unlock moment', () => {
   const buy = (id: string, opts: { reduced?: boolean } = {}) => {
     const m = mountChars(true);
     if (opts.reduced) m.root.classList.add('reduced-motion');
-    for (let i = 0; i < 5; i++) m.session.debugAddCoins();
+    for (let i = 0; i < 5; i++) grant(m.session);
     q(m.root, `chars-token-${id}`)!.click();
     q(m.root, 'chars-action')!.click();
     return m;
@@ -637,11 +632,4 @@ describe('META3-R40 skin unlock moment', () => {
     m.root.remove();
   });
 
-  it('META3-R40 debug unlock-all never plays it', () => {
-    const m = mountChars(true);
-    q(m.root, 'chars-debug-unlock')!.click();
-    expect(q(m.root, 'chars-unlock')).toBeNull();
-    expect(m.synth.play).not.toHaveBeenCalledWith('unlock');
-    m.cleanup(); m.root.remove();
-  });
 });

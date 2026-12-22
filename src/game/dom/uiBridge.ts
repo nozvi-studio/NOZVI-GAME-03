@@ -119,6 +119,8 @@ export interface UiBridge {
   quitToHome(): void;
   /** NAV-R3 / NAV-R7 recompute the persistent dock from the save (coins, marbles, skin dot) after a screen changed them. */
   refreshNav?(): void;
+  /** DBG-R3 re-render the active screen and the dock after the save was rewritten from outside (same screen token). */
+  refresh?(): void;
   /** NAV-R10 the Marble machine is shooting or revealing: hide the dock and ignore Esc until it reports false. */
   setNavBusy?(busy: boolean): void;
   /** NAV-R2 Home registers its PLAY action for the centre coin (null on unmount). */

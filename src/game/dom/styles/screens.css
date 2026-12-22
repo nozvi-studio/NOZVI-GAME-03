@@ -41,14 +41,6 @@
   gap: var(--sp-2);
 }
 
-.d4-chars-coins-wrap .d4-debug-pill {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 2;
-}
-.d4-chars-coins-wrap .d4-debug-pill + .d4-debug-pill { top: calc(100% + 50px); } /* MEC-011-R10 debug unlock-all sits under the +coins pill */
-
 .d4-chars-stage {
   position: relative;
   flex: 1 1 auto;

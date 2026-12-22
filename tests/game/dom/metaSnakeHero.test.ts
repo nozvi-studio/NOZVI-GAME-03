@@ -12,8 +12,12 @@ import type { LoopHooks, MetaHeroPort, MetaHeroSlot, UiBridge } from '../../../s
 import { createUiHost } from '../../../src/game/dom/uiHost';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
+import { grantCoins } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
 import { readRepoText } from './readText';
+
+const stores = new WeakMap<object, ReturnType<typeof memoryStore>>();
+const grant = (session: Parameters<typeof grantCoins>[0]): void => grantCoins(session, stores.get(session)!);
 
 function makeMetaHeroSpy() {
   const setSlot = vi.fn((_slot: MetaHeroSlot | null) => true);
@@ -28,7 +32,9 @@ function makeMetaHeroSpy() {
 
 function makeBridge(metaHero: MetaHeroPort) {
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
+  const store = memoryStore();
+  const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
+  stores.set(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const bridge: UiBridge = {
     session,
@@ -103,7 +109,7 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     expect(play).toHaveBeenCalledWith('denied');
 
     // Grant coins & buy ginger -> emits celebrate
-    session.debugAddCoins();
+    grant(session);
     root.querySelector<HTMLButtonElement>('[data-qa="chars-token-ginger"]')?.click();
     root.querySelector<HTMLButtonElement>('[data-qa="chars-action"]')?.click();
     expect(play).toHaveBeenCalledWith('celebrate');
