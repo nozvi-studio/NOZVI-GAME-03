@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(skins): the reveal dim is one colour and alpha for DOM and canvas (no step on the live handoff), the screen behind is hidden from the first frame of every reveal, and the RARE ribbon sits at the same height in the egg and buy flows (META3-R43 / R48)
 - fix(skins): the live reveal rig no longer shrinks or shifts - it is fitted to the portrait's measured opaque box (portrait kept if it cannot be measured); one head box for egg and buy, name and button 400 ms apart, 44 px button, opaque live backdrop (META3-R43, R46, R48, R50).
 - fix(skins): with a live rig the reveal dim, halo and spinning rays are drawn on the canvas behind it (no DOM hole or silhouette), the rig fills the same box as the portrait, centred RARE ribbon, compact button (META3-R43, R47, R48, R50).
 - fix(skins): skin reveal follow-up - the approved halo / rays look is back (still spinning), the live animal is centred in it, the hole in the dim is filled by a canvas disc, short pauses between the effects, compact Equip button (META3-R46..R50)

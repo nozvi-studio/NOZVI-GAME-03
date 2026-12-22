@@ -340,7 +340,7 @@ describe('MM-R66 / MM-R68 layer order and carried minors', () => {
     expect(CSS).toMatch(/\.mm-reveal-hint, \.mm-reveal-continue \{[^}]*font-size: max\(15px, 3\.8cqw\)/);
     expect(CSS).toMatch(/\.mm-reveal-continue \{[^}]*margin: 14px 0 0;/);
     expect(CSS).toMatch(/\.mm-fx-beam \{[^}]*mask-image: linear-gradient\(to right, transparent/);
-    expect(CSS).toMatch(/\.mm-rv-scrim \{[^}]*rgba\(6, 3, 16, \.9\)/);
+    expect(CSS).toMatch(/\.mm-rv-scrim \{[^}]*background: var\(--mm-rv-dim\)/);
     expect(CSS).toMatch(/\.mm-reveal-egg-half \{ z-index: 5; \}/);
   });
   it('MM-R63 / MM-R67 no @keyframes animates filter; the only backdrop filter is the static blur', () => {
@@ -744,7 +744,7 @@ describe('META3-R41..R45 shared skin reveal', () => {
     };
     expect(overlay.classList.contains('is-bought')).toBe(true);
     expect(overlay.classList.contains('is-blur')).toBe(true); // t = 0
-    expect(CSS).toMatch(/\.mm-reveal\.is-bought \.mm-rv-scrim \{ animation: none; \}/);
+    expect(CSS).not.toMatch(/\.mm-rv-scrim \{[^}]*animation/);
     expect(CSS).toMatch(/\.mm-reveal\.is-bought\.is-blur \.mm-rv-blur \{ transition: none; \}/);
     step(TUNE.introPauseMs, () => r.hero().classList.contains('is-silhouette') && !r.hero().hidden, 'silhouette');
     step(TUNE.shakePauseMs, () => r.hero().style.transform !== '', 'shake');
@@ -772,6 +772,33 @@ describe('META3-R41..R45 shared skin reveal', () => {
     r.clock.advance(1);
     expect(r.q('marble-reveal-equip')!.classList.contains('is-pending')).toBe(false);
     expect(r.q('marble-reveal-continue')!.classList.contains('is-in')).toBe(true);
+  });
+  it('META3-R48 the DOM dim and the canvas dim are one balance colour and alpha, and the screen is hidden for the whole reveal', () => {
+    const f = fakeLive();
+    const r = openSilhouette('rare', false, f.live);
+    const c = TUNE.backdropColor;
+    expect(r.q('marble-reveal')!.style.getPropertyValue('--mm-rv-dim')).toBe(`rgba(${(c >> 16) & 255}, ${(c >> 8) & 255}, ${c & 255}, ${TUNE.backdropAlpha})`);
+    expect(CSS).toMatch(/\.mm-rv-scrim \{[^}]*background: var\(--mm-rv-dim\)/);
+    expect(CSS).not.toMatch(/\.mm-rv-blur \{[^}]*background/); // no second darkness on top of the dim
+    expect(CSS).toMatch(/\.is-reveal-cover > :not\(\.mm-reveal\) \{ visibility: hidden;/);
+    r.clock.advance(PERFORM);
+    expect(f.slots.at(-1)!.backdrop).toMatchObject({ dimColor: c, dimAlpha: TUNE.backdropAlpha });
+    expect(r.host.classList.contains('is-reveal-cover')).toBe(true);
+    const egg = open(skin);
+    expect(egg.host.classList.contains('is-reveal-cover')).toBe(true); // from the landing beat on
+    egg.tapOpen();
+    expect(egg.host.classList.contains('is-reveal-cover')).toBe(true);
+  });
+  it.each([[393, 873], [360, 640]])('META3-R43 the RARE ribbon has one top for a bought skin and an egg at %ix%i', (w, h) => {
+    const width = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(w);
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(h);
+    try {
+      const tops = [openSilhouette('rare', false, fakeLive().live), open(rareSkin)].map(r => r.q('marble-reveal')!.style.getPropertyValue('--mm-ribbon-top'));
+      expect(tops).toEqual([`${TUNE.ribbonTopPx}px`, `${TUNE.ribbonTopPx}px`]);
+      expect(CSS).toMatch(/\.mm-fx-ribbon \{[^}]*top: var\(--mm-ribbon-top, 104px\)/);
+    } finally {
+      width.mockRestore(); height.mockRestore();
+    }
   });
   it('META3-R47 the DOM halo keeps its approved rules (the path without a live rig)', () => {
     const rule = (sel: string): string => CSS.split('\n').find(l => l.startsWith(sel + ' {'))?.replace(/ \/\*.*/, '') ?? '';

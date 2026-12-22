@@ -28,8 +28,10 @@ export interface SkinRevealTuning {
   performDelayMs: number; voiceDelayMs: number;
   /** the pauses between the effects: dim -> silhouette -> shake -> BOOM -> colour -> name -> button + hint (then `performDelayMs`). */
   introPauseMs: number; shakePauseMs: number; boomPauseMs: number; namePauseMs: number; buttonPauseMs: number;
-  /** META3-R48 the canvas dim behind the live rig, and the alpha above which a portrait pixel counts as the animal. */
+  /** META3-R48 the reveal dim (DOM and canvas), and the alpha above which a portrait pixel counts as the animal. */
   backdropColor: number; backdropAlpha: number; portraitAlphaThreshold: number;
+  /** META3-R43 the RARE ribbon's top, in reveal layout px. */
+  ribbonTopPx: number;
   /** META3-R43 the shared head box (`revealHeadBox`). */
   headCenterFrac: number; headWidthFrac: number; headHeightFrac: number; belowPx: number;
 }
@@ -98,6 +100,10 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
   overlay.tabIndex = -1;
   overlay.style.setProperty('--mm-blur-ms', `${o.fx.blurMs}ms`);
   overlay.style.setProperty('--mm-leave-ms', `${o.fx.closeFadeMs}ms`);
+  // META3-R48 the DOM dim is the canvas dim (one balance colour + alpha): no luminance step when the live rig takes over.
+  const dimRgb = [16, 8, 0].map(shift => (o.tune.backdropColor >> shift) & 255).join(', ');
+  overlay.style.setProperty('--mm-rv-dim', `rgba(${dimRgb}, ${o.tune.backdropAlpha})`);
+  overlay.style.setProperty('--mm-ribbon-top', `${o.tune.ribbonTopPx}px`); // META3-R43 one ribbon offset for both entries, whatever the HUD measures
   const applyGeometry = (): void => { // MM-R41 the HUD bottom, re-read on every resize
     const hud = o.hudBottom?.() ?? null;
     if (hud !== null) overlay.style.setProperty('--mm-hud', `${hud}px`);
@@ -271,7 +277,6 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     const backdrop = { dimColor: o.tune.backdropColor, dimAlpha: o.tune.backdropAlpha, readRect: lightRect, layers: revealLayers(rare, o.fx.raysMs, o.haloSpinMs, o.clock.now() - boomAt) };
     if (!live.port.setSlot({ skin: newSkin, readRect, fit: 'box', backdrop })) { live.port.setSlot(null); return; }
     liveOn = true;
-    o.host.classList.add('is-reveal-cover'); // the DOM dim is gone: nothing of the screen may show over the canvas
     overlay.classList.add('is-live');
     live.port.play(live.port.fidgets?.()[0] ?? 'idle');
   };
@@ -522,7 +527,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     slotTaken = true;
     o.live.port.setSlot(null);
   }
-  if (bought) o.host.classList.add('is-reveal-cover');
+  o.host.classList.add('is-reveal-cover'); // META3-R48 the screen behind is hidden for every phase of every reveal
   if (o.reduced) { // MM-R67 no beam, shake, particles or bounce: the skin, static halo, name, Equip and hint show at once
     showFinal();
     o.onPop();
