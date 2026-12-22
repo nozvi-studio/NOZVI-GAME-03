@@ -56,3 +56,6 @@ it('SKV-R13 every egg tap has its own click + crack file', () => {
   const files = ['eggTap1', 'eggTap2', 'eggTap3'].map(k => cues[k]);
   expect(files).toEqual([1, 2, 3].map(i => `audio/sfx/egg-tap-${i}.wav`));
 });
+it('SKV-R14 the BOOM shared by the egg and the bought skin has its own file', () => {
+  expect(loadBalance().audio.cueSamples.eggBoom).toBe('audio/sfx/egg-boom.wav');
+});

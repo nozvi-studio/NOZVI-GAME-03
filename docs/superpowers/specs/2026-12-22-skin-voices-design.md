@@ -1,4 +1,4 @@
-# Skin voices and egg taps (SKV-R1..R13)
+# Skin voices, egg taps and BOOM (SKV-R1..R14)
 
 **Status:** Design approved by the owner in chat 2026-12-22; spec accepted and pilot sounds approved except frog, 2026-12-22. **Milestone:** v0.5. **Branch:** `feat/skin-voices` (from `feat/ska-wave1`). Amended during the build to use the `audio.cueSamples` slots that META3-R52 added (R4, R9, R10, R12).
 **Prompts:** [skin voice prompts](../../sound/sound-effects/skins/README.md). **Builds on:** [SKA](2026-12-13-skin-anim-tiers-design.md), [audio v1](2026-12-13-audio-v1-design.md), [meta r3](2026-12-20-meta-r3-design.md) META3-R41 (one shared reveal) and META3-R52 (sound slots).
@@ -27,7 +27,8 @@ Every skin has one short signature call. The player hears it for the first time 
 - **SKV-R8 Reduce Motion / no WebGL.** Voices still play (same rule as SKA-R9: SFX unchanged).
 
 ### Egg taps
-- **SKV-R13 Click, then crack.** Each of the three egg taps plays the default UI click followed 30 ms later by one eggshell crack: the same take and pitch every time, louder on each tap (about 6, then 5 dB). It replaces the rising synth tings of MM-R58. Baked as `egg-tap-1..3.wav` (`eggTap1..3` in `audio.cueSamples`). Owner approved by ear 2026-12-22. Open: the white-hot beat before the BOOM, the BOOM itself, and the silent build-up of a bought skin.
+- **SKV-R13 Click, then crack.** Each of the three egg taps plays the default UI click followed 30 ms later by one eggshell crack: the same take and pitch every time, louder on each tap (about 6, then 5 dB). It replaces the rising synth tings of MM-R58. Baked as `egg-tap-1..3.wav` (`eggTap1..3` in `audio.cueSamples`). Owner approved by ear 2026-12-22. Open: the white-hot beat before the BOOM (silent) and the build-up of a bought skin (silent).
+- **SKV-R14 BOOM.** One round cartoon pop at the BOOM of both reveals (egg and bought skin), with no bell in it: the bright part belongs to `skinGet`, 250 ms later. File `egg-boom.wav` (`eggBoom`), peak -2 dBFS. Take chosen by the owner 2026-12-22.
 
 ### Data and loading
 - **SKV-R9 Data-only files.** The file is `public/audio/sfx/voice-<id>.wav`, declared as `audio.cueSamples["skinVoice:<id>"]` in `config/balance.json`. A skin without an entry is valid, so voices can arrive one by one with no code change.

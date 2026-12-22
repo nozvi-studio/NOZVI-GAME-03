@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(audio): the BOOM of the egg and of a bought skin is a round cartoon pop instead of the synth thump (SKV-R14, owner 2026-12-22).
 - feat(audio): egg taps play the default click followed by an eggshell crack that gets louder on each of the three taps, instead of the synth tings; `tools/audio/layerSfx.py` (SKV-R13, owner 2026-12-22).
 - feat(audio): skin voices - tapping an owned skin on Home / Skins plays its own call (12 of 15 skins; panda, pig and mangocat keep the tap sound for now), getting a skin plays a per-tier sting then the call; a new call stops the old one, leaving the reveal early no longer loses it, and a sound still loading no longer holds an empty voice; `tools/audio/prepSfx.py` (SKV-R1..R12).
 - docs(audio): skin voices spec (SKV-R1..R12) and ElevenLabs prompts for 15 skin calls + the shared `skinGet` sting; GDD 8.3 gives every tier one menu call (owner 2026-12-22).

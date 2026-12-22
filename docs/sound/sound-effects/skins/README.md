@@ -28,6 +28,10 @@ python tools/audio/layerSfx.py public/audio/sfx/egg-tap-2.wav public/audio/sfx/u
 python tools/audio/layerSfx.py public/audio/sfx/egg-tap-3.wav public/audio/sfx/ui-tap.wav@0@-8 crack.wav@0.03@-4
 ```
 
+## BOOM (SKV-R14)
+
+In the game: `eggBoom_v1.wav` (ElevenLabs, 0.5 s, influence 60-70 %), cut with `prepSfx.py --start 0.086 --end 0.28 --fade 0.06 --peak -2`. Prompt: `A single round cartoon pop, deep and bouncy, like a big balloon toy bursting open. Dry, clean, very short. One pop only.`
+
 ## Pilot
 
 | id | Target | Prompt |
