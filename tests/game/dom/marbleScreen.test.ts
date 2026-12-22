@@ -81,12 +81,12 @@ function mount(opts: { marbles?: number; debug?: boolean } = {}) {
 }
 const q = (r: HTMLElement, qa: string) => r.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
 // MM-R62 the landing beat, then the MM-R55 Mystery egg opens on taps (each tap, then its shake); the third BOOMs and the skin pops (no card, MM-R63); the hint is live after namePauseMs.
-type Fx = { ui: { skinReveal: { boomPauseMs: number; namePauseMs: number }; marble: { eggTapShakeMs: number; eggTaps: number; preBoomMs: number; landEggDelayMs: number; landEggMs: number; closeFadeMs: number; rarePreBoomMs: number; hitStopMs: number } } };
+type Fx = { ui: { skinReveal: { boomPauseMs: number; namePauseMs: number; buttonPauseMs: number }; marble: { eggTapShakeMs: number; eggTaps: number; preBoomMs: number; landEggDelayMs: number; landEggMs: number; closeFadeMs: number; rarePreBoomMs: number; hitStopMs: number } } };
 const tapEggOpen = (r: HTMLElement, clock: FakeClock, b: Fx, rare = false): void => {
   const m = b.ui.marble;
   clock.advance(m.landEggDelayMs + m.landEggMs);
   for (let i = 0; i < m.eggTaps; i++) { q(r, 'marble-reveal-egg-btn')?.click(); clock.advance(m.eggTapShakeMs); }
-  clock.advance((rare ? m.rarePreBoomMs + m.hitStopMs : m.preBoomMs) + b.ui.skinReveal.boomPauseMs + b.ui.skinReveal.namePauseMs); // MM-R59 pre-BOOM + BOOM, MM-R60 silhouette: the skin pops, the fanfare plays, name / Equip / hint arrive
+  clock.advance((rare ? m.rarePreBoomMs + m.hitStopMs : m.preBoomMs) + b.ui.skinReveal.boomPauseMs + b.ui.skinReveal.namePauseMs + b.ui.skinReveal.buttonPauseMs); // MM-R59 pre-BOOM + BOOM, MM-R60 silhouette: the skin pops, the fanfare plays, name / Equip / hint arrive
 };
 // MM-R63 tap anywhere closes after the fade.
 const closeReveal = (r: HTMLElement, clock: FakeClock, b: Fx): void => { q(r, 'marble-reveal')?.click(); clock.advance(b.ui.marble.closeFadeMs); };
@@ -950,9 +950,17 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
     expect(q(ctx.root, 'marble-push')?.getAttribute('aria-disabled')).toBe('false');
   });
   it('MM-R63 Equip equips the skin and moves the mascot slot to it, without closing the reveal', () => {
+    // META3-R48 the reveal binds the rig only to a portrait it can measure; happy-dom has no image decoding or canvas
+    const opaque = { drawImage: () => {}, getImageData: () => ({ data: new Uint8ClampedArray(128 * 128 * 4).fill(255) }) };
+    const spies = [
+      vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(512),
+      vi.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(512),
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(opaque as unknown as CanvasRenderingContext2D),
+    ];
     const ctx = landWith(skinReward);
     openCard(ctx);
     ctx.clock.advance(ctx.balance.ui.skinReveal.performDelayMs); // the live rig holds the slot
+    for (const s of spies) s.mockRestore();
     vi.spyOn(ctx.session, 'equipSkin').mockReturnValue(true);
     q(ctx.root, 'marble-reveal-equip')?.click();
     expect(ctx.session.equipSkin).toHaveBeenCalledWith('ginger');

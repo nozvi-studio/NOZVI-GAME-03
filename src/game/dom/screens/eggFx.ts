@@ -137,7 +137,9 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
   const drop = (qa: string): void => { back?.querySelector(`[data-qa="${qa}"]`)?.remove(); };
   const ribbon = (): void => {
     if (o.rarity !== 'rare' || o.owned || o.ribbon === false || front?.querySelector('[data-qa="marble-fx-ribbon"]')) return;
-    add('front', fxEl('mm-fx-ribbon', 'marble-fx-ribbon', 'ribbonRare', cfg.nameSlamMs + cfg.nameSlamMs), 0); // MM-R65 enters from the side, clear of the skin and below the header band
+    const wrap = fxEl('mm-fx-ribbon', 'marble-fx-ribbon', undefined, cfg.nameSlamMs + cfg.nameSlamMs); // the wrapper stays centred; only the art animates
+    wrap.appendChild(el('img', 'mm-fx-ribbon-art', { src: marbleAsset('ribbonRare'), alt: '', draggable: 'false' }));
+    add('front', wrap, 0); // MM-R65 clear of the skin and below the header band
   };
   const white = (): HTMLElement | null => front?.querySelector<HTMLElement>('[data-qa="marble-fx-white"]') ?? null;
   const rare = o.rarity === 'rare';

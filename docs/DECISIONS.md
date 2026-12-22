@@ -1009,6 +1009,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **One texture per still:** a stills skin loads 3 shared textures (idle / eat / dead) that every expression and size maps to (`headKey` returns `stillhead:<id>:<file>`), not 24 copies; otherwise the Characters screen would hold ~240 MB of head textures.
 - **Colours:** belly / pattern tones not given by the research doc were picked by the implementer; otter belly lightened to #EBCFAC so the board outline keeps 3:1 contrast on biome 1. ginger keeps its old `eatProp` with the `ginger_v2` rig (no lab game-config for it).
 
+## 2026-12-22 - Skin reveal architecture (owner approved the result)
+- **Decision (lead, owner approved 2026-12-22):** during a reveal the dim, halo and rotating rays are painted on the Phaser canvas behind the live rig (not a hole in a DOM dim, which always showed a seam and left the DOM silhouette behind the rig); the DOM overlay keeps only foreground UI. The live rig is fitted to the portrait's measured opaque rect (alpha bounds) with the rig's idle drawn bounds, so the portrait -> rig swap never changes size; if either cannot be measured the portrait stays. One dim value (`ui.skinReveal.backdropColor/Alpha`, alpha 1) for DOM and canvas. Buying and the egg share one reveal and one head box.
+
 ## 2026-12-22 - One voice per skin (owner)
 - **Decision (owner):** every skin, Common included, has one call, used when the player gets the skin (after the shared sting, never over it) and on a menu tap. No other per-skin sounds for Common / Rare; locked skins do not call.
 - **Why:** the animal is large and touched on purpose in menus, while in a run the head is 24-40 px and the eat cue repeats constantly. One file per skin keeps the cost at 15 files instead of about 90.

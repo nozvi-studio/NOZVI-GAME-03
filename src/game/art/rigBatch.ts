@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { rigbyPhaser } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 import type { RigbyBatchRenderer, RigbyEmit, RigbyGameObject, RigbyPhaserExports } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
+import { boundsOfDraw, type DrawWalk, type RigBounds } from './snakeRigModel';
 
 export interface BatchPass { pass: number; skip: ((slot: number) => boolean) | null }
 
@@ -99,6 +100,15 @@ export interface RigBatch extends Phaser.GameObjects.Extern {
 }
 
 let RigBatchClass: (new (scene: Phaser.Scene) => RigBatch) | null = null;
+
+/** META3-R48 the box of what a skeleton really draws in its current pose (the header box is much larger); null when the runtime cannot walk it. */
+export function visibleBoundsOf(skeleton: unknown, pose: unknown): RigBounds | null {
+  try {
+    return boundsOfDraw(rigby().internals.drawSkeleton as unknown as DrawWalk, skeleton, pose);
+  } catch {
+    return null;
+  }
+}
 
 /** PERF-RIG-R1 create the batch object (the class is built on first use so modules importing this stay loadable under a mocked Phaser). */
 export function createRigBatch(scene: Phaser.Scene): RigBatch {
