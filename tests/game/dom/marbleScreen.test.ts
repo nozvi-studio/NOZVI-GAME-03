@@ -944,7 +944,7 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
     expect(ctx.session.marbleModel().marbles).toBe(before);
     openCard(ctx);
     expect(ctx.synth.play).toHaveBeenCalledWith('marbleSkin');
-    expect(ctx.play).toHaveBeenCalledWith('celebrate');
+    expect(ctx.play).not.toHaveBeenCalledWith('celebrate'); // META3-R42 no mascot in the reveal
     closeReveal(ctx.root, ctx.clock, ctx.balance);
     expect(q(ctx.root, 'marble-reveal')).toBeNull();
     expect(q(ctx.root, 'marble-push')?.getAttribute('aria-disabled')).toBe('false');
@@ -964,12 +964,12 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
     expect(q(ctx.root, 'marble-reveal')).toBeNull();
     expect(q(ctx.root, 'marble-push')?.getAttribute('aria-disabled')).toBe('false');
   });
-  it('MM-R65 a Rare skin: the mascot celebrates twice and the reveal is golden', () => {
+  it('MM-R65 META3-R42 a Rare skin: the reveal is golden and no mascot celebrates', () => {
     const ctx = landWith({ kind: 'skin', skinId: 'ginger', rarity: 'rare' });
     expect(q(ctx.root, 'marble-reveal')?.classList.contains('is-rare')).toBe(true);
     tapEggOpen(ctx.root, ctx.clock, ctx.balance, true);
-    ctx.clock.advance(ctx.balance.ui.marble.celebrateGapMs);
-    expect(ctx.play.mock.calls.filter(c => c[0] === 'celebrate')).toHaveLength(2);
+    ctx.clock.advance(2000);
+    expect(ctx.play.mock.calls.filter(c => c[0] === 'celebrate')).toHaveLength(0);
   });
   it('MM-R64 a duplicate defers the coin chip and the burst until the coins have landed and the reveal closes (a tap skips and snaps)', () => {
     let after = 0;
@@ -1083,12 +1083,12 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     expect(q(ctx.root, 'marble-reveal-egg-btn')).toBeNull();
     expect(ctx.synth.play).toHaveBeenCalledWith('marbleSkin');
   });
-  it('MM-R40 the mascot celebrates exactly once per reveal', () => {
+  it('META3-R42 the mascot never celebrates during a reveal', () => {
     const ctx = landWith(skinReward);
     tapEggOpen(ctx.root, ctx.clock, ctx.balance);
     ctx.clock.advance(1000);
     closeReveal(ctx.root, ctx.clock, ctx.balance);
-    expect(ctx.play.mock.calls.filter(c => c[0] === 'celebrate')).toHaveLength(1);
+    expect(ctx.play.mock.calls.filter(c => c[0] === 'celebrate')).toHaveLength(0);
   });
   it('MM-R44 a held PUSH that lands on Mystery does not repeat while open or after close', () => {
     const ctx = mount({ marbles: 1 });

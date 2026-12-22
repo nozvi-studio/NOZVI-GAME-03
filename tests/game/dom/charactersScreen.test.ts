@@ -570,66 +570,65 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
   });
 });
 
-describe('META3-R40 skin unlock moment', () => {
+describe('META3-R41 buying a skin opens the shared reveal', () => {
   afterEach(() => setActiveSkin('snake'));
   const q = (root: HTMLElement, qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
-  const buy = (id: string, opts: { reduced?: boolean } = {}) => {
-    const m = mountChars(true);
+  const buy = (id: string, opts: { reduced?: boolean; extra?: Partial<UiBridge> } = {}) => {
+    const m = mountChars(true, opts.extra);
     if (opts.reduced) m.root.classList.add('reduced-motion');
     for (let i = 0; i < 5; i++) grant(m.session);
     q(m.root, `chars-token-${id}`)!.click();
     q(m.root, 'chars-action')!.click();
     return m;
   };
-  const unlockPlays = (m: ReturnType<typeof buy>) => m.synth.play.mock.calls.filter(c => c[0] === 'unlock').length;
+  const plays = (m: ReturnType<typeof buy>, cue: string) => m.synth.play.mock.calls.filter(c => c[0] === cue).length;
 
-  it.each([['ginger', 'is-tier-common'], ['capy', 'is-tier-rare']])('META3-R40 buying %s mounts the layer with %s, banner and sound once; gone after durationMs', (id, tier) => {
-    const m = buy(id);
-    const layer = q(m.root, 'chars-unlock')!;
-    expect(layer.classList.contains(tier)).toBe(true);
-    expect(q(m.root, 'chars-unlock-banner')!.textContent).toBe(t('characters.newSkin'));
-    expect(q(m.root, 'chars-unlock-rays')).not.toBeNull();
-    expect(layer.querySelector('[data-qa="marble-fx-shockwave"]')).not.toBeNull();
-    expect(layer.querySelectorAll('[data-qa="marble-fx-particle"]').length).toBe(m.balance.ui.unlockFx.chips);
-    expect(layer.querySelector('[data-qa="marble-fx-rays"], [data-qa="marble-fx-flash"], [data-qa="marble-fx-shockcore"]')).toBeNull(); // nothing painted over the head
+  it.each([['ginger', 'common'], ['capy', 'rare']])('buying %s opens the reveal at the BOOM with its name, %s chip and the equipped button; a tap closes it', (id, tier) => {
+    const setNavBusy = vi.fn();
+    const m = buy(id, { extra: { setNavBusy } });
+    expect(q(m.root, 'marble-reveal')).not.toBeNull();
+    expect(q(m.root, 'marble-reveal-egg-btn')).toBeNull();
+    expect(m.root.querySelector('.mm-reveal-hero.is-silhouette')).not.toBeNull();
     expect(m.session.skinsModel().equipped).toBe(id); // saved before the animation
-    expect(q(m.root, 'chars-action')!.classList.contains('is-equipped-badge')).toBe(true);
-    expect(unlockPlays(m)).toBe(1);
-    m.clock.advance(m.balance.ui.unlockFx.durationMs - 1);
-    expect(q(m.root, 'chars-unlock')).not.toBeNull();
-    m.clock.advance(1);
-    expect(q(m.root, 'chars-unlock')).toBeNull();
+    expect(plays(m, 'unlock')).toBe(1);
+    expect(plays(m, 'eggBoom')).toBe(1);
+    expect(setNavBusy).toHaveBeenLastCalledWith(true);
+    expect(q(m.root, 'chars-scroll')!.closest<HTMLElement>('.d4-chars-tray')!.inert).toBe(true);
+    m.clock.advance(m.balance.ui.marble.silhouetteMs + m.balance.ui.marble.hintDelayMs);
+    expect(q(m.root, 'marble-reveal-name')!.textContent).toBe(t(`skin.${id}.name`));
+    expect(q(m.root, 'marble-reveal-tier')!.classList.contains(`is-tier-${tier}`)).toBe(true);
+    expect(q(m.root, 'marble-reveal-equip')!.textContent).toBe(t('marble.reveal.equipped'));
+    q(m.root, 'marble-reveal')!.click();
+    m.clock.advance(m.balance.ui.marble.closeFadeMs);
+    expect(q(m.root, 'marble-reveal')).toBeNull();
+    expect(setNavBusy).toHaveBeenLastCalledWith(false);
+    expect(m.root.querySelector<HTMLElement>('.d4-chars-tray')!.inert).toBe(false);
     m.cleanup(); m.root.remove();
   });
 
-  it('META3-R40 a tap skips the moment at once', () => {
+  it('arrow keys do not change the selection under the reveal', () => {
     const m = buy('ginger');
-    q(m.root, 'chars-unlock')!.click();
-    expect(q(m.root, 'chars-unlock')).toBeNull();
-    expect(m.root.querySelector('.is-unlock-pop')).toBeNull();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    expect(q(m.root, 'chars-token-ginger')!.getAttribute('aria-pressed')).toBe('true');
+    m.cleanup(); m.root.remove();
+  });
+
+  it('Reduce Motion shows the final state with no VFX', () => {
+    const m = buy('ginger', { reduced: true });
+    expect(m.root.querySelector('[data-qa^="marble-fx"]')).toBeNull();
+    expect(q(m.root, 'marble-reveal-continue')!.classList.contains('is-in')).toBe(true);
     m.cleanup(); m.root.remove();
     expect(m.clock.pending()).toBe(0);
   });
 
-  it('META3-R40 Reduce Motion mounts only the banner for bannerMs', () => {
-    const m = buy('ginger', { reduced: true });
-    const layer = q(m.root, 'chars-unlock')!;
-    expect(layer.children.length).toBe(1);
-    expect(q(m.root, 'chars-unlock-banner')).not.toBeNull();
-    expect(m.root.querySelector('.is-unlock-pop')).toBeNull();
-    expect(unlockPlays(m)).toBe(1);
-    m.clock.advance(m.balance.ui.unlockFx.bannerMs);
-    expect(q(m.root, 'chars-unlock')).toBeNull();
-    m.cleanup(); m.root.remove();
-  });
-
-  it('META3-R40 disposing mid-moment cleans up', () => {
-    const m = buy('capy');
+  it('disposing mid-reveal cleans up', () => {
+    const setNavBusy = vi.fn();
+    const m = buy('capy', { extra: { setNavBusy } });
     m.clock.advance(100);
     m.cleanup();
-    expect(m.root.querySelector('[data-qa="chars-unlock"]')).toBeNull();
+    expect(m.root.querySelector('[data-qa="marble-reveal"]')).toBeNull();
+    expect(setNavBusy).toHaveBeenLastCalledWith(false);
     expect(m.clock.pending()).toBe(0);
     m.root.remove();
   });
-
 });

@@ -10,7 +10,8 @@ import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticPageTitleSvg } from '../mysticIcons';
 import type { ScreenRender } from '../uiBridge';
 import { coinPill, ctaButton, el, rarityChipClass } from './screenParts';
-import { playUnlockFx } from './unlockFx';
+import { openSkinReveal, type RevealHandle } from './skinReveal';
+import type { SkinRarity } from '../../../meta';
 
 /** SKA-W1-R2 the Characters stage halo now lives in the skins.list entry (src/game/art/skins.ts); re-exported for current importers. */
 export { skinHalo };
@@ -21,7 +22,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const { session, synth, t } = bridge;
   const eq = session.skinsModel().equipped;
   let preview: SkinId = isSkinId(eq) ? eq : 'snake';
-  let endUnlock: (() => void) | null = null; // META3-R40
+  let reveal: RevealHandle | null = null; // META3-R41
 
   const screen = el('div', 'd4-screen d4-chars d4-backdrop-pattern');
 
@@ -155,7 +156,6 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   // META3-R28 one selection path for tile taps, swipes, arrows and keys.
   const select = (id: SkinId): void => {
     if (preview === id) return;
-    endUnlock?.(); // META3-R40 keyboard selection skips the moment (taps are caught by its layer)
     preview = id;
     synth.play('uiTap');
     hero.setSkin(id); // stays in sync (hidden by CSS while locked) so the denied reaction still has a target
@@ -237,7 +237,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     const tgt = e.target as Element | null;
     if (tgt?.closest?.('input, textarea, select, [role="listbox"]')) return;
-    if (bridge.overlays.isModalOpen()) return;
+    if (reveal || bridge.overlays.isModalOpen()) return;
     step(e.key === 'ArrowRight' ? 1 : -1);
   };
   document.addEventListener('keydown', onKey);
@@ -250,16 +250,24 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
 
-  // META3-R40 the moment starts after the buy is saved and rendered; an owned skin never comes here.
-  const playUnlock = (rarity: string): void => {
-    const b = bridge.balance;
-    if (!b) return;
-    endUnlock?.();
-    endUnlock = playUnlockFx({
-      screen, spot: heroWrap, anchor: identity, clock: timers, cfg: b.ui.unlockFx, fx: b.ui.marble,
-      tier: rarity === 'rare' || rarity === 'epic' ? rarity : 'common',
-      text: t('characters.newSkin'),
-      portrait: hero.el.classList.contains('is-rig-live') ? null : hero.el.querySelector<HTMLElement>('.d4-hero-portrait'),
+  // META3-R41 the shared reveal starts at the BOOM, after the buy is saved and rendered; an owned skin never comes here.
+  const setRevealing = (on: boolean): void => {
+    for (const n of [top, stage, identity, footer, tray]) n.inert = on;
+    bridge.setNavBusy?.(on); // the dock and its pills hide under the reveal
+  };
+  const playReveal = (skinId: SkinId, rarity: SkinRarity): void => {
+    const m = bridge.balance?.ui.marble;
+    if (!m) return;
+    setRevealing(true);
+    reveal = openSkinReveal({
+      host: screen, skinId, rarity, reduced: isReducedMotion(screen), clock: timers, t,
+      haloSpinMs: m.haloSpinMs, boomMs: m.boomMs, eggTapShakeMs: m.eggTapShakeMs, eggTaps: m.eggTaps, fx: m,
+      onCue: cue => synth.play(cue),
+      onClose: () => {
+        reveal = null;
+        setRevealing(false);
+        actionBtn?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+      },
     });
   };
 
@@ -275,7 +283,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
         hero.react('celebrate');
         bridge.metaHero?.play('celebrate');
         render();
-        playUnlock(v.rarity);
+        playReveal(v.preview as SkinId, v.rarity);
       }
       return;
     }
@@ -357,7 +365,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     coins.cancel();
     bridge.metaHero?.setSlot(null);
     hero.destroy();
-    endUnlock?.();
+    if (reveal) { reveal.dispose(); reveal = null; setRevealing(false); }
     disposeBackdrop();
     screen.remove();
   };
