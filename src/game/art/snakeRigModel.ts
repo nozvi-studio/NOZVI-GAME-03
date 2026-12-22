@@ -263,6 +263,7 @@ export function metaHeroPlacement(
   gameH: number,
   cfg: SnakeRigShared,
   bounds?: RigBounds | null,
+  fit?: 'box',
 ): MetaHeroPlacement {
   if (!slotRect || !canvasRect) return HIDDEN_PLACEMENT;
   if (
@@ -277,6 +278,12 @@ export function metaHeroPlacement(
   const slotW = slotRect.width * scaleX;
   const slotH = slotRect.height * scaleY;
   const x = (slotRect.left + slotRect.width * 0.5 - canvasRect.left) * scaleX;
+  if (fit === 'box' && bounds) { // META3-R48 the rig's own bounds contain-fitted and centred in the slot
+    const scale = fitScale(bounds, slotW, slotH, 0);
+    const centreY = (slotRect.top + slotRect.height * 0.5 - canvasRect.top) * scaleY;
+    const bx = bounds.x ?? -bounds.width / 2, by = bounds.y ?? 0;
+    return { x: x - (bx + bounds.width / 2) * scale, feetY: centreY + (by + bounds.height / 2) * scale, scale, visible: true };
+  }
   const feetY = (slotRect.top - canvasRect.top) * scaleY + slotH * cfg.metaFeetFrac;
   const headPx = Math.min(slotW, slotH) * cfg.metaHeadFrac;
   return {
@@ -306,8 +313,9 @@ export function metaDrawnRect(
   gameH: number,
   cfg: SnakeRigShared,
   bounds: RigBounds | null | undefined,
+  fit?: 'box',
 ): DomRectLike | null {
-  const place = metaHeroPlacement(slotRect, canvasRect, gameW, gameH, cfg, bounds);
+  const place = metaHeroPlacement(slotRect, canvasRect, gameW, gameH, cfg, bounds, fit);
   if (!place.visible || !canvasRect || !bounds) return null;
   const scaleX = gameW / canvasRect.width;
   const scaleY = gameH / canvasRect.height;

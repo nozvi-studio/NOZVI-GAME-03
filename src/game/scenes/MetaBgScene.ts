@@ -26,7 +26,8 @@ import {
 } from '../art/snakeRigModel';
 import { BgLoop } from '../bg/bgLoop';
 import { coverCamera } from '../bg/coverFit';
-import type { MetaHeroAnim, MetaHeroSlot, MetaLogoSlot } from '../dom/uiBridge';
+import { REVEAL_RAY_TEXTURES } from '../dom/screens/revealBackdrop';
+import type { BackdropLayer, MetaHeroAnim, MetaHeroSlot, MetaLogoSlot } from '../dom/uiBridge';
 import { reduceMotion } from '../render/palette';
 
 export const META_BG_KEY = 'MetaBg';
@@ -49,7 +50,9 @@ const DEFAULT_WIND = 1.15;
 const FALLBACK_BG_HEX = '#043c44';
 // META3-R38 canvas pedestal look (mirrors the DOM disc in screens.css): lip / rim colours and fractions of the ellipse.
 const PEDESTAL_DEPTH = -1;
-const BACKDROP_DEPTH = -2; // META3-R48 under the pedestal and the rig
+const BACKDROP_DEPTH = -10; // META3-R48 dim, then its layers: all under the pedestal and the rig
+const BACKDROP_TEXTURE_PX = 512; // side of a painted halo texture (the ray art is 512 too)
+const DEG_PER_MS_PER_RPM = 360 / 60000;
 const PEDESTAL_LIP_COLOR = 0x083236;
 const PEDESTAL_RIM_COLOR = 0x0a4a50;
 const PEDESTAL_LIGHT_COLOR = 0xecfff8;
@@ -100,9 +103,11 @@ export class MetaBgScene extends Phaser.Scene {
   /** META3-R38 canvas pedestal behind the live hero (created once, redrawn only when size or tint change). */
   private pedestal: Phaser.GameObjects.Graphics | null = null;
   private pedestalKey = '';
-  /** META3-R48 canvas disc behind the live hero, only while the slot asks for one. */
-  private backdrop: Phaser.GameObjects.Graphics | null = null;
+  /** META3-R48 canvas dim + halo / ray layers behind the live hero, only while the slot asks for them. */
+  private backdropDim: Phaser.GameObjects.Graphics | null = null;
   private backdropKey = '';
+  private backdropSpec: MetaHeroSlot['backdrop'] | null = null;
+  private backdropLayers: { layer: BackdropLayer; image: Phaser.GameObjects.Image; angle: number }[] = [];
 
   constructor() {
     super(META_BG_KEY);
@@ -120,6 +125,7 @@ export class MetaBgScene extends Phaser.Scene {
       this.failed = true;
     }
     SnakeRig.preloadProps(this);
+    for (const url of REVEAL_RAY_TEXTURES) this.load.image(url, url); // META3-R47 the reveal's ray fans
     skinRigLoaderOf(this)?.preloadInto(this); // SKA-R12 the equipped rig only
     // LOGO-R4 the Home logo rig; its load errors stay on the logo path (see onLoadError).
     (this.load as unknown as RigbyLoaderPlugin).rigby?.(LOGO_KEY, LOGO_SKELETON_URL, LOGO_ATLAS_URL);
@@ -185,7 +191,7 @@ export class MetaBgScene extends Phaser.Scene {
   heroDrawnRect(): ReturnType<typeof metaDrawnRect> {
     const cam = this.cameras?.main;
     if (!this.activeRig || !this.rigCfg || !this.heroSlot || !cam) return null;
-    return metaDrawnRect(this.heroSlot.readRect(), this.game?.canvas?.getBoundingClientRect?.(), cam.width, cam.height, this.rigCfg, this.activeRig.bounds);
+    return metaDrawnRect(this.heroSlot.readRect(), this.game?.canvas?.getBoundingClientRect?.(), cam.width, cam.height, this.rigCfg, this.activeRig.bounds, this.heroSlot.fit);
   }
 
   /** ANIM-SNAKE-R9 current active rig clip name (used by tests and QA). */
@@ -438,35 +444,65 @@ export class MetaBgScene extends Phaser.Scene {
   }
 
   private hideBackdrop(): void {
-    this.backdrop?.setVisible(false);
+    this.backdropDim?.destroy();
+    this.backdropDim = null;
+    this.backdropKey = '';
+    for (const l of this.backdropLayers.splice(0)) l.image.destroy();
+    this.backdropSpec = null;
   }
 
-  /** META3-R48 the disc behind the rig, so a hole in the DOM dim looks like the dim around it. */
-  private syncBackdrop(canvasRect: DOMRect | undefined, gameW: number): void {
+  /** META3-R47 / R48 the reveal's dim, halo and spinning rays behind the live rig (the DOM drops its own while the rig shows). */
+  private syncBackdrop(dtMs: number, canvasRect: DOMRect | undefined, gameW: number, gameH: number): void {
     const want = this.heroSlot?.backdrop;
     const rect = want?.readRect();
     if (!want || !rect || !canvasRect || !(canvasRect.width > 0) || !(canvasRect.height > 0) || !(rect.width > 0) || typeof this.add?.graphics !== 'function') {
       this.hideBackdrop();
       return;
     }
-    if (!this.backdrop) {
-      const g = this.add.graphics();
-      g.setDepth(BACKDROP_DEPTH);
-      this.cameras.main.ignore(g as unknown as Phaser.GameObjects.GameObject);
-      this.backdrop = g;
-      this.backdropKey = '';
+    if (this.backdropSpec !== want) {
+      this.hideBackdrop();
+      this.backdropSpec = want;
+      const dim = this.add.graphics();
+      dim.setDepth(BACKDROP_DEPTH);
+      this.cameras.main.ignore(dim as unknown as Phaser.GameObjects.GameObject);
+      this.backdropDim = dim;
+      want.layers.forEach((layer, i) => {
+        if (!this.ensureBackdropTexture(layer)) return;
+        const image = this.add.image(0, 0, layer.key);
+        image.setDepth(BACKDROP_DEPTH + 1 + i);
+        this.cameras.main.ignore(image as unknown as Phaser.GameObjects.GameObject);
+        this.backdropLayers.push({ layer, image, angle: layer.angleDeg ?? 0 });
+      });
+    }
+    const key = `${gameW}x${gameH}:${want.dimColor}:${want.dimAlpha}`;
+    if (this.backdropDim && key !== this.backdropKey) {
+      this.backdropKey = key;
+      this.backdropDim.clear();
+      this.backdropDim.fillStyle(want.dimColor, want.dimAlpha);
+      this.backdropDim.fillRect(0, 0, gameW, gameH);
     }
     const k = gameW / canvasRect.width;
-    const radius = (rect.width / 2) * k;
-    const key = `${Math.round(radius)}:${want.color}:${want.alpha}`;
-    if (key !== this.backdropKey) {
-      this.backdropKey = key;
-      this.backdrop.clear();
-      this.backdrop.fillStyle(want.color, want.alpha);
-      this.backdrop.fillCircle(0, 0, radius);
+    const x = (rect.left + rect.width / 2 - canvasRect.left) * k;
+    const y = (rect.top + rect.height / 2 - canvasRect.top) * k;
+    for (const l of this.backdropLayers) {
+      const side = l.layer.sizeFrac * rect.width * k;
+      l.angle = (l.angle + l.layer.rpm * DEG_PER_MS_PER_RPM * dtMs) % 360;
+      l.image.setPosition(x, y);
+      l.image.setDisplaySize(side, side);
+      l.image.setAlpha(l.layer.alpha);
+      l.image.setAngle(l.angle);
     }
-    this.backdrop.setPosition((rect.left + rect.width / 2 - canvasRect.left) * k, (rect.top + rect.height / 2 - canvasRect.top) * k);
-    this.backdrop.setVisible(true);
+  }
+
+  /** META3-R47 a layer's texture: preloaded art, or painted once. */
+  private ensureBackdropTexture(layer: BackdropLayer): boolean {
+    if (this.textures?.exists(layer.key)) return true;
+    if (!layer.paint) return false;
+    const texture = this.textures?.createCanvas(layer.key, BACKDROP_TEXTURE_PX, BACKDROP_TEXTURE_PX);
+    if (!texture) return false;
+    layer.paint(texture.context, BACKDROP_TEXTURE_PX);
+    texture.refresh();
+    return true;
   }
 
   /** META3-R38 draw / place the pedestal behind the live rig; only while the slot asks for one (Home asks for none). */
@@ -522,7 +558,7 @@ export class MetaBgScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const canvasRect = this.game?.canvas?.getBoundingClientRect?.();
     const slotRect = this.heroSlot.readRect();
-    const place = metaHeroPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg, this.activeRig.bounds);
+    const place = metaHeroPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg, this.activeRig.bounds, this.heroSlot.fit);
     if (!place.visible) {
       this.activeRig.setVisible(false);
       this.hidePedestal();
@@ -531,7 +567,7 @@ export class MetaBgScene extends Phaser.Scene {
     }
     this.activeRig.setVisible(true);
     this.activeRig.updateOverlay(dtMs, place.x, place.feetY, place.scale);
-    this.syncBackdrop(canvasRect, cam.width);
+    this.syncBackdrop(dtMs, canvasRect, cam.width, cam.height);
     this.syncPedestal(metaPedestalPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg));
   }
 
@@ -551,6 +587,7 @@ export class MetaBgScene extends Phaser.Scene {
       this.logoFailed = true;
       return;
     }
+    if (typeof file?.key === 'string' && REVEAL_RAY_TEXTURES.includes(file.key)) return; // META3-R47 a missing ray fan only drops that layer
     this.failed = true;
   };
 
@@ -567,9 +604,7 @@ export class MetaBgScene extends Phaser.Scene {
     this.activeRig = null;
     this.logoRig?.destroy();
     this.logoRig = null;
-    this.backdrop?.destroy(); // META3-R48
-    this.backdrop = null;
-    this.backdropKey = '';
+    this.hideBackdrop(); // META3-R48
     this.pedestal?.destroy(); // META3-R38
     this.pedestal = null;
     this.pedestalKey = '';

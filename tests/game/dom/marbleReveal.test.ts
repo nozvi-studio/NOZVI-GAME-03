@@ -612,7 +612,7 @@ describe('META3-R41..R45 shared skin reveal', () => {
     r.h.dispose();
     expect(r.clock.pending()).toBe(0);
   });
-  it('META3-R48 after performDelayMs the rig is bound to the head box with a hole and plays fidget_1; close restores the slot', () => {
+  it('META3-R48 after performDelayMs the rig is bound to the portrait box with a canvas backdrop and plays fidget_1; close restores the slot', () => {
     const f = fakeLive();
     const r = openSilhouette('common', false, f.live);
     expect(f.slots).toEqual([null]); // the screen's own rig is off during the build-up
@@ -623,18 +623,18 @@ describe('META3-R41..R45 shared skin reveal', () => {
     vi.spyOn(r.hero(), 'getBoundingClientRect').mockReturnValue(head);
     r.clock.advance(1);
     expect(f.slots.at(-1)!.skin).toBe('ginger');
-    expect(f.slots.at(-1)!.readRect()).toBe(head);
+    expect(f.slots.at(-1)!.fit).toBe('box');
     expect(f.port.play).toHaveBeenCalledWith('fidget_1');
     const overlay = r.q('marble-reveal')!;
     expect(overlay.classList.contains('is-live')).toBe(true);
-    expect(overlay.style.getPropertyValue('--mm-hole-s')).toBe('200px');
-    expect(CSS).toMatch(/\.mm-reveal\.is-live :is\(\.mm-rv-scrim, \.mm-rv-blur[^{]*\{[^}]*mask-image: radial-gradient/);
-    expect(CSS).toMatch(/\.mm-reveal\.is-live \.mm-reveal-portrait \{ visibility: hidden; \}/);
+    // no DOM dim, halo, portrait or ray fan over the stage: one rule takes them all out, and no hole or mask is left
+    expect(CSS).toMatch(/\.mm-reveal\.is-live :is\(\.mm-rv-scrim, \.mm-rv-blur, \.mm-reveal-halo, \.mm-reveal-portrait, \.mm-fx-rays, \.mm-fx-leak, \.mm-fx-dim\) \{ display: none; \}/);
+    expect(CSS).not.toMatch(/--mm-hole|--mm-portrait\b/);
     r.clock.advance(TUNE.namePauseMs);
     overlay.click();
     expect(f.restore).toHaveBeenCalledTimes(1);
     expect(overlay.classList.contains('is-live')).toBe(false);
-    expect(overlay.style.getPropertyValue('--mm-hole-s')).toBe('');
+    expect(overlay.classList.contains('is-released')).toBe(true);
     expect(r.host.classList.contains('is-reveal-cover')).toBe(false);
     r.clock.advance(FX.closeFadeMs);
     expect(f.restore).toHaveBeenCalledTimes(1);
@@ -648,7 +648,8 @@ describe('META3-R41..R45 shared skin reveal', () => {
     r.clock.advance(PERFORM);
     expect(cold.port.play).not.toHaveBeenCalled();
     expect(cold.slots.at(-1)).toBeNull();
-    expect(r.q('marble-reveal')!.classList.contains('is-live')).toBe(false);
+    expect(r.q('marble-reveal')!.classList.contains('is-live')).toBe(false); // the DOM halo and portrait stay
+    expect(r.q('marble-reveal-halo')).not.toBeNull();
     r.h.dispose();
     expect(cold.restore).not.toHaveBeenCalled();
     expect(r.host.classList.contains('is-reveal-cover')).toBe(false);
@@ -688,36 +689,54 @@ describe('META3-R41..R45 shared skin reveal', () => {
     expect(r.q('marble-reveal-equip')!.classList.contains('is-pending')).toBe(false);
     expect(r.q('marble-reveal-continue')!.classList.contains('is-in')).toBe(true);
   });
-  it('META3-R47 the halo and rays keep their approved rules; live, only the animal shape is cut out of them', () => {
+  it('META3-R47 the DOM halo keeps its approved rules (the path without a live rig)', () => {
     const rule = (sel: string): string => CSS.split('\n').find(l => l.startsWith(sel + ' {'))?.replace(/ \/\*.*/, '') ?? '';
     expect(rule('.mm-reveal-halo')).toContain('position: absolute; inset: -25%; width: 150%; height: 150%; z-index: 3; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(150, 200, 255, .85) 0, rgba(110, 160, 255, .4) 42%, rgba(110, 160, 255, 0) 70%); animation: mm-halo-in 500ms ease-out 200ms both;');
     expect(rule('.mm-reveal-halo.is-gold')).toBe('.mm-reveal-halo.is-gold { inset: -54%; width: 208%; height: 208%; background: radial-gradient(circle, rgba(255, 236, 150, .95) 0, rgba(255, 200, 70, .55) 32%, rgba(255, 170, 30, 0) 62%); }');
     expect(rule('.mm-reveal-halo-rays')).toContain('position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg, rgba(255, 222, 110, .95) 0 5deg, rgba(255, 222, 110, 0) 5deg 22.5deg); -webkit-mask-image: radial-gradient(circle, #000 14%, transparent 70%); mask-image: radial-gradient(circle, #000 14%, transparent 70%); animation: mm-halo-spin var(--mm-halo-ms, 12000ms) linear infinite;');
-    expect(CSS).not.toMatch(/\.is-live \.mm-reveal-halo[^{]*\{[^}]*radial-gradient/); // no donut mask
-    expect(CSS).toMatch(/\.mm-reveal\.is-live \.mm-reveal-halo \{[^}]*mask: var\(--mm-portrait\) center \/ 62% 62% no-repeat/);
-    expect(CSS).toMatch(/\.mm-reveal\.is-live \.mm-fx-layer\.is-back \{[^}]*mask: var\(--mm-portrait\)/);
   });
-  it('META3-R48 the rig is shifted so the drawn animal sits on the head box centre, where the light and the hole are; the disc covers the hole', () => {
-    const f = fakeLive();
-    const port = f.port as unknown as { readDrawnRect?: () => unknown };
-    port.readDrawnRect = () => ({ left: 30, top: 60, width: 180, height: 180 }); // drawn centre (120, 150)
-    const r = openSilhouette('common', false, f.live);
-    vi.spyOn(r.hero(), 'getBoundingClientRect').mockReturnValue({ left: 10, top: 20, width: 200, height: 200 } as DOMRect); // head centre (110, 120)
+  it('META3-R48 the rig box and the canvas layers share the head box centre, the same for a bought skin and an egg', () => {
+    const rect = { left: 10, top: 20, width: 200, height: 200 } as DOMRect;
+    const d = 200 * TUNE.boxFrac;
+    const box = { left: 10 + (200 - d) / 2, top: 20 + (200 - d) / 2, width: d, height: d };
+    const bought = fakeLive();
+    const r = openSilhouette('rare', false, bought.live);
+    vi.spyOn(r.hero(), 'getBoundingClientRect').mockReturnValue(rect);
     r.clock.advance(PERFORM);
-    const slot = f.slots.at(-1)!;
-    expect(slot.readRect()).toEqual({ left: 0, top: -10, width: 200, height: 200 });
-    const overlay = r.q('marble-reveal')!;
-    expect(overlay.style.getPropertyValue('--mm-hole-r')).toBe(`${200 * TUNE.holeFrac}px`);
-    expect(overlay.style.getPropertyValue('--mm-portrait')).toContain('/skins/ginger/portrait');
-    expect(slot.backdrop).toMatchObject({ color: TUNE.backdropColor, alpha: TUNE.backdropAlpha });
-    const d = 200 * TUNE.holeFrac * 2;
-    expect(slot.backdrop!.readRect()).toEqual({ left: 110 - d / 2, top: 120 - d / 2, width: d, height: d });
+    const slot = bought.slots.at(-1)!;
+    expect(slot.readRect()).toEqual(box);
+    expect(slot.backdrop).toMatchObject({ dimColor: TUNE.backdropColor, dimAlpha: TUNE.backdropAlpha });
+    expect(slot.backdrop!.readRect()).toBe(rect);
+    expect(slot.backdrop!.layers.map(l => l.sizeFrac)).toEqual([2.2, 2.2, 2.08, 2.08]); // the two fans, the gold glow, its 16 rays
+    expect(slot.backdrop!.layers[1]!.rpm).toBeLessThan(0);
+
+    const egg = fakeLive();
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const clock = new FakeClock();
+    const h = openReveal({ host, card: skin, reduced: false, clock, t, splitMs: 500, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: 1800, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), live: egg.live, onCue: vi.fn(), onPop: vi.fn(), onCoins: vi.fn(), onEquip: vi.fn(), onClose: vi.fn() });
+    vi.spyOn(host.querySelector<HTMLElement>('.mm-reveal-hero')!, 'getBoundingClientRect').mockReturnValue(rect);
+    h.snapOpen(); // still landing: the egg idles
+    host.querySelector<HTMLElement>('[data-qa="marble-reveal-egg-btn"]')!.click();
+    h.snapOpen();
+    clock.advance(TUNE.performDelayMs);
+    expect(egg.slots.at(-1)!.readRect()).toEqual(box);
+    expect(egg.slots.at(-1)!.backdrop!.layers).toHaveLength(2); // common: one fan and the blue glow
+    h.dispose();
   });
-  it('META3-R50 the button has the compact Characters size', () => {
-    expect(CSS).toMatch(/\.mm-reveal \{ --mm-cta-h: 44px; --mm-cta-w: 220px; \}/);
-    expect(CSS).toMatch(/\.mm-reveal \.mm-reveal-equip\.d4-cta \{ width: min\(100%, var\(--mm-cta-w\)\); min-height: var\(--mm-cta-h\); height: var\(--mm-cta-h\)/);
+  it('META3-R50 the button is compact', () => {
+    expect(CSS).toMatch(/\.mm-reveal \{ --mm-cta-h: 44px; --mm-cta-min-w: 140px; --mm-cta-max-w: 176px; \}/);
+    expect(CSS).toMatch(/\.mm-reveal \.mm-reveal-equip\.d4-cta \{ width: auto; min-width: var\(--mm-cta-min-w\); max-width: var\(--mm-cta-max-w\); min-height: var\(--mm-cta-h\); height: var\(--mm-cta-h\); padding: 0 24px; font-size: 17px; \}/);
     const r = openBought();
     for (const cls of ['mm-reveal-equip', 'd4-cta']) expect(r.q('marble-reveal-equip')!.classList.contains(cls)).toBe(true);
+  });
+  it('META3-R43 the RARE ribbon wrapper stays centred; only its art animates', () => {
+    expect(CSS).toMatch(/\.mm-fx-ribbon \{[^}]*left: 50%;[^}]*transform: translateX\(-50%\); \}/);
+    expect(CSS).not.toMatch(/\.mm-fx-ribbon \{[^}]*animation/);
+    expect(CSS).toMatch(/\.mm-fx-ribbon-art \{[^}]*animation: mm-fx-ribbon /);
+    expect(CSS).toMatch(/@keyframes mm-fx-ribbon \{ from \{ opacity: 0; transform: translateY\(-30%\) scale\(\.8\); \}/);
+    const r = openBought('rare');
+    r.clock.advance(TUNE.boomPauseMs);
+    expect(r.q('marble-fx-ribbon')!.querySelector('img.mm-fx-ribbon-art')).not.toBeNull();
   });
   it('META3-R50 META3-R51 the button is the shared CTA and the hint blinks', () => {
     const r = openBought(); r.clock.advance(TUNE.boomPauseMs + TUNE.namePauseMs);

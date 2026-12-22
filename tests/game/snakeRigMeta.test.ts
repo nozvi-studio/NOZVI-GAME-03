@@ -61,9 +61,9 @@ class FakeRigObject extends DrawObject {
 class FakeGraphics extends DrawObject {
   destroyed = false;
   redraws = 0;
+  rect: unknown[] = [];
+  override fillRect(...a: unknown[]): this { this.rect = a; return this; }
   fillEllipse(..._a: unknown[]): this { this.redraws++; return this; }
-  radius = 0;
-  fillCircle(_x: number, _y: number, r: number): this { this.radius = r; return this; }
   destroy(): void { this.destroyed = true; }
 }
 
@@ -296,31 +296,58 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
     expect(g.destroyed).toBe(true);
   });
 
-  it('META3-R48 the backdrop disc shows while a bound slot asks for it, is hidden when cleared and destroyed on shutdown', () => {
+  it('META3-R48 the canvas dim and rays are created with the bound slot, spin in update and are destroyed on clear / shutdown', () => {
     const { scene, graphicsObjs, mainIgnored, balance } = makeMetaBgHarness();
+    const images: (DrawObject & { angle: number; side: number; destroyed: boolean })[] = [];
+    const painted: string[] = [];
     scene.create();
-    const slotRect = { left: 190, top: 220, width: 180, height: 180 };
-    const hole = { left: 172, top: 202, width: 216, height: 216 };
+    Object.assign((scene as unknown as { add: object }).add, {
+      image: (_x: number, _y: number, key: string) => {
+        const img = Object.assign(new DrawObject(), { angle: 0, side: 0, destroyed: false });
+        img.setTexture(key);
+        Object.assign(img, {
+          setAngle: (a: number) => { img.angle = a; return img; },
+          setDisplaySize: (w: number) => { img.side = w; return img; },
+          destroy: () => { img.destroyed = true; },
+        });
+        images.push(img);
+        return img;
+      },
+    });
+    Object.assign(scene, { textures: { exists: (k: string) => k === 'fan', createCanvas: (k: string) => ({ context: {}, refresh: () => painted.push(k) }) } });
+    const slotRect = { left: 205, top: 235, width: 150, height: 150 };
+    const head = { left: 190, top: 220, width: 180, height: 180 };
+    const backdrop = { dimColor: 0x080414, dimAlpha: 0.87, readRect: () => head, layers: [{ key: 'fan', sizeFrac: 2.2, rpm: 5, alpha: 0.9 }, { key: 'glow', sizeFrac: 1.5, rpm: 0, alpha: 1, paint: () => {} }] };
     expect(scene.heroDrawnRect()).toBeNull();
-    scene.setHeroSlot({ skin: 'snake', readRect: () => slotRect, backdrop: { color: 0x080414, alpha: 0.87, readRect: () => hole } });
+    scene.setHeroSlot({ skin: 'snake', readRect: () => slotRect, fit: 'box', backdrop });
     expect(graphicsObjs).toHaveLength(1);
-    const g = graphicsObjs[0]!;
-    expect(g.visible).toBe(true);
-    expect(mainIgnored).toContain(g);
-    expect(g.radius).toBeCloseTo(108 * 1.5); // canvas 360 css px -> 540 game px
-    expect([g.x, g.y]).toEqual([270, (310 - 20) * 1.5]);
-    // the drawn rect: the snake's setup box (standing on the feet line) back in viewport px
-    const cfg = balance.ui.snakeRig;
-    const drawn = metaDrawnRect(slotRect, { left: 100, top: 20, width: 360, height: 640 }, 540, 960, cfg, { width: 220, height: cfg.designHeight, x: -110, y: 0 })!;
+    const dim = graphicsObjs[0]!;
+    expect(dim.rect).toEqual([0, 0, 540, 960]); // the whole stage
+    expect(mainIgnored).toContain(dim);
+    expect(painted).toEqual(['glow']);
+    expect(images.map(i => i.texture)).toEqual(['fan', 'glow']);
+    for (const img of images) expect(mainIgnored).toContain(img);
+    expect([images[0]!.x, images[0]!.y]).toEqual([270, (310 - 20) * 1.5]); // canvas 360 css px -> 540 game px
+    expect(images[0]!.side).toBeCloseTo(2.2 * 180 * 1.5);
+    scene.update(0, 100);
+    scene.update(100, 100);
+    expect(images[0]!.angle).toBeCloseTo(6); // 5 rpm = 30 deg/s
+    expect(images).toHaveLength(2);
+    // the rig's own bounds are contain-fitted and centred in the slot
+    const bounds = { width: 220, height: balance.ui.snakeRig.designHeight, x: -110, y: 0 };
+    const drawn = metaDrawnRect(slotRect, { left: 100, top: 20, width: 360, height: 640 }, 540, 960, balance.ui.snakeRig, bounds, 'box')!;
+    expect(drawn.width).toBeCloseTo(150);
     expect(drawn.left + drawn.width / 2).toBeCloseTo(280);
-    expect(drawn.top + drawn.height).toBeCloseTo(220 + 180 * cfg.metaFeetFrac);
-    expect(drawn.height).toBeCloseTo(180 * cfg.metaHeadFrac);
+    expect(drawn.top + drawn.height / 2).toBeCloseTo(310);
     scene.setHeroSlot(null);
-    expect(g.visible).toBe(false);
+    expect(dim.destroyed).toBe(true);
+    expect(images.every(i => i.destroyed)).toBe(true);
     scene.setHeroSlot({ skin: 'snake', readRect: () => slotRect });
-    expect(g.visible).toBe(false); // a slot without a backdrop asks for none
+    expect(graphicsObjs).toHaveLength(1); // a slot without a backdrop asks for none
+    scene.setHeroSlot({ skin: 'snake', readRect: () => slotRect, backdrop });
     (scene as unknown as { onShutdown: () => void }).onShutdown();
-    expect(g.destroyed).toBe(true);
+    expect(graphicsObjs[1]!.destroyed).toBe(true);
+    expect(images.every(i => i.destroyed)).toBe(true);
   });
 
   it('ANIM-SNAKE-R9 MetaBgScene renders snake rig on unzoomed hero camera, aligns to DOM rect, plays poke/celebrate/denied -> idle, and hides for non-snake or Reduce Motion', () => {
