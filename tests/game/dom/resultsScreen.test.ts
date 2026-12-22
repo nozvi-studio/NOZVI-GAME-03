@@ -256,8 +256,9 @@ describe('RES-V5 Results screen "B revised"', () => {
   it('RES-V5-R3 new-best path: gold Best pill and the confetti layer lands inside the card', () => {
     const bursts: HTMLElement[] = [];
     setCelebrationFx({ burst: c => { bursts.push(c); return () => {}; } });
-    const { root, cleanup } = mountResults({ reduced: true, over: { newBest: true, firstRun: false, score: 50, bestScore: 50 } });
+    const { root, cleanup, synth } = mountResults({ reduced: true, over: { newBest: true, firstRun: false, score: 50, bestScore: 50 } });
     try {
+      expect(synth.play).toHaveBeenCalledWith('newBest'); // AUD-R15
       expect(qa(root, 'results-best')!.classList.contains('is-gold')).toBe(true);
       expect(bursts).toHaveLength(1);
       expect(bursts[0]!.getAttribute('data-qa')).toBe('results-card');

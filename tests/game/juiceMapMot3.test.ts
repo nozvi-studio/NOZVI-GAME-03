@@ -62,7 +62,7 @@ describe('MOT-3-R8 run won', () => {
     expect(corners).toEqual([[0, 0], [b.board.cols - 1, 0], [0, b.board.rows - 1], [b.board.cols - 1, b.board.rows - 1]]);
     expect(c.board.filter(v => v.kind === 'burst').reduce((n, v) => n + (v as { count: number }).count, 0)).toBeLessThanOrEqual(j.perf.maxParticles);
     expect(c.screen).toEqual([{ kind: 'flash', color: 'gold', alpha: j.skill.flashAlpha, ms: j.skill.flashMs }]);
-    expect(e.winGlowMs).toBeLessThanOrEqual(j.death.totalMs); expect(c.sounds).toEqual(['biome']);
+    expect(e.winGlowMs).toBeLessThanOrEqual(j.death.totalMs); expect(c.sounds).toEqual(['victory']);
   });
   it('without a head the head burst is skipped', () => {
     expect(mapJuice(won, on).board.filter(v => v.kind === 'burst').length).toBe(4);

@@ -1,0 +1,36 @@
+// AUD-R15 the in-run and Results cues play the owner's takes (files declared in `audio.cueSamples` / `audio.samples`).
+import { describe, expect, it } from 'vitest';
+import { loadBalance } from '../../support/balance';
+import { readRepoBytes } from '../dom/readText';
+
+const CUES = {
+  go: 'go', land: 'land', level: 'level-up', biome: 'biome', checkpoint: 'checkpoint', skillShield: 'skill-shield',
+  shieldBreak: 'shield-break', skillSlowmo: 'skill-slowmo',
+} as const;
+const audio = loadBalance().audio;
+/** 10 ms peaks (0..1) of a 16-bit WAV. */
+async function peaks(path: string): Promise<number[]> {
+  const b = await readRepoBytes(`public/${path}`), v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const step = v.getUint32(28, true) / 100, out: number[] = [];
+  for (let at = 44; at + step <= b.length; at += step) { let m = 0; for (let i = at; i < at + step; i += 2) m = Math.max(m, Math.abs(v.getInt16(i, true))); out.push(m / 32768); }
+  return out;
+}
+/** Hits: windows near full level that rise out of a much quieter one. */
+const hits = (p: number[]): number => p.filter((x, i) => x > 0.3 && (i === 0 || p[i - 1]! < x / 3)).length;
+
+describe('AUD-R15 gameplay cue files', () => {
+  it.each(Object.entries(CUES))('AUD-R15 %s has its own file that starts at once', async (cue, file) => {
+    expect(audio.cueSamples[cue]).toBe(`audio/sfx/${file}.wav`);
+    const p = await peaks(audio.cueSamples[cue]!);
+    const onset = p.findIndex(x => x > 0.05) * 10;
+    if (cue === 'checkpoint') { expect(onset).toBeGreaterThanOrEqual(550); expect(onset).toBeLessThanOrEqual(700); } // after the level / biome cue of the same moment
+    else { expect(onset).toBeGreaterThanOrEqual(0); expect(onset).toBeLessThanOrEqual(30); }
+  });
+  it('AUD-R15 the countdown has one hit per number and one for GO', async () => {
+    expect(hits(await peaks(audio.samples.tick))).toBe(1);
+    expect(hits(await peaks(audio.cueSamples.go!))).toBe(1);
+  });
+  it('AUD-R15 the big moments duck the music', () => {
+    expect(audio.duckCues).toEqual(expect.arrayContaining(['victory', 'newBest', 'biome', 'checkpoint']));
+  });
+});

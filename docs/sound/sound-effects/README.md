@@ -12,6 +12,7 @@ This library follows the music sonic reference, anti-clash rules, and v1 iterati
 | [gameplay/EnergyOrb.wav](gameplay/EnergyOrb.wav) | Energy orb pickup (`orb`). | v1 audition WAV added. Over-music check & integration pending. |
 | [gameplay/CountdownTick.wav](gameplay/CountdownTick.wav) | 3-2-1 countdown tick (`tick`). | v1 audition WAV added. Anchor for `Countdown GO` woodblock family. |
 | [gameplay/RunLost/](gameplay/RunLost/) | Run lost (`die`) — variants `#1`, `#2`, `#4`. | v1 audition candidates added (`#1` cheekiest, `#4` cleanest). Final pick pending. |
+| `gameplay/` Go, Land, LevelUp, BiomeChange, Checkpiont, skillShield, shieldBreak, skillSlowmo, Dead_v1 | See AUD-R15 | In the game 2026-12-22 via `tools/audio/bakeGameplay.sh`. Spare takes: Dead_v2, endgame 1-3 (falling, losing phrases), Woodblock. |
 | `character-unlock.wav` | New character purchase succeeds. | Pending v1 generation. |
 | `shop-not-enough-coins.wav` | Insufficient coins in shop. | Pending v1 generation (revised to 2 light downward woodblock beats). |
 

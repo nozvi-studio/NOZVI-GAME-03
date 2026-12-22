@@ -187,7 +187,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   }
   if (isGold) {
     const fireGold = (): void => {
-      synth.play('unlock');
+      synth.play('newBest'); // AUD-R15
       const r = card.getBoundingClientRect();
       confettiDisposers.push(burstConfetti(card, r.width / 2 || 140, 40));
     };

@@ -153,7 +153,7 @@ describe('legacy sounds keep their mapping', () => {
     expect(mapJuice({ type: 'rampEnded', level: 1 }, on).sounds).toEqual(['go']);
     expect(mapJuice({ type: 'shieldBroke', x: 1, y: 1, family: 'rock' }, on).sounds).toEqual(['shieldBreak']);
     expect(mapJuice({ type: 'skillUnlocked', skill: 'slowmo', slot: 0 }, on).sounds).toEqual(['unlock']);
-    expect(mapJuice({ type: 'runWon', score: 1, timeMs: 1 }, on).sounds).toEqual(['biome']);
+    expect(mapJuice({ type: 'runWon', score: 1, timeMs: 1 }, on).sounds).toEqual(['victory']);
     expect(mapJuice({ type: 'mangoDeferred' }, on)).toEqual({ board: [], screen: [], sounds: [], haptic: null, death: null });
   });
 });
