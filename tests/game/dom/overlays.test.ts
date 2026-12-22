@@ -62,7 +62,7 @@ describe('D4-P4-R4 DOM overlays & overlays.css', () => {
     expect(tap).toHaveBeenCalledTimes(3);
 
     cleanup();
-    expect(root.children.length).toBe(0);
+    expect(root.querySelectorAll('[data-ui-active], .d4-countdown-layer')).toHaveLength(0);
     root.remove();
   });
 

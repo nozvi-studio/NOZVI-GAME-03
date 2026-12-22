@@ -77,7 +77,7 @@ describe('GRID-R3 GRID-R6 the biome-change frame', () => {
     frame(s0, []);                    // settle: first mango seen, grid 11
     fx.reset();
     const skin = (game as unknown as { skinFx: SkinFxState }).skinFx;
-    skin.live.push({ x: 4.5, y: 6.5, vx: 0, vy: 0, born: 2000, life: 1000, size: 0.1, kind: 'leaf', rot: 0 });
+    skin.live.push({ x: 4.5, y: 6.5, vx: 0, vy: 0, born: 2000, life: 1000, size: 0.1, shape: 'leaf', colour: null, slot: 'trail', rot: 0 });
     const ate: SimEvent = { type: 'ate', x: 2, y: 3, golden: false, points: 1, progressGain: 1, source: 'mango' } as SimEvent;
     frame(s1, [ate, ...grow]);        // one frame: eat on 11, grow to 13, new mango placed on 13
     const cell = cellPx(13), px = (c: number): number => (c + 0.5) * cell;

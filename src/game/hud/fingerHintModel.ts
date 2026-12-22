@@ -26,5 +26,5 @@ export function fingerPose(t: number, reduced: boolean, c: Pick<MotionD3Balance,
   const k = clamp01((u - PH.outEnd) / (1 - PH.outEnd));
   return { dx: half - c.hintTravelPx * k, alpha: END_ALPHA, press: false };
 }
-/** D3-R26 C3: touch devices, only where the hint text has a slot, only while the run waits. */
-export const fingerShown = (touch: boolean, hasHintSlot: boolean, waiting: boolean): boolean => touch && hasHintSlot && waiting;
+/** D3-R26 C3: touch devices, only where the hint text has a slot, only while the run waits; META3-R15 off when Show Hints is off. */
+export const fingerShown = (touch: boolean, hasHintSlot: boolean, waiting: boolean, hintsOn = true): boolean => hintsOn && touch && hasHintSlot && waiting;

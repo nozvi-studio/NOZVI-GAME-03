@@ -12,7 +12,7 @@ export const DEFAULT_RIG_CONTEXT: SnakeRigContext = 'menu';
 
 /** SKA-R3 priority, high to low: dead > celebrate > eat > poke / denied > fidget > idle (spec rule ranks, not tuning). */
 export const CLIP_PRIORITY: Readonly<Record<SnakeRigClip, number>> = {
-  dead: 5, celebrate: 4, eat: 3, poke: 2, denied: 2, fidget_1: 1, fidget_2: 1, idle: 0,
+  dead: 5, celebrate: 4, eat: 3, poke: 2, denied: 2, fidget_1: 1, fidget_2: 1, fidget_3: 1, idle: 0,
 };
 
 /** SKA-R2..R5 start `anim` at t = 0 (mix 0) or drop the request; a dropped request returns the same state object. */

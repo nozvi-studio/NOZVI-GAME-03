@@ -26,3 +26,13 @@ it('I18N-R9 German Results and death-card replay labels use compact copy', () =>
   expect(de['text.playAgain']).toBe('Nochmal!');
   expect(de['death.results']).toBe('Ergebnis');
 });
+
+// I18N-R9 layout sweep 2026-12-20 (docs/i18n/layout-2026-12-20.md): the death-card replay button is half the row wide at
+// 360 px, so its label stays compact in every locale (Latin <= 10 chars, CJK <= 5 chars).
+it('I18N-R9 death-card replay labels fit the half-width button in every locale', () => {
+  for (const { id, catalogue } of LOCALES) {
+    const label = catalogue['death.again']!;
+    const cjk = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(label);
+    expect([id, label, [...label].length <= (cjk ? 5 : 10)]).toEqual([id, label, true]);
+  }
+});

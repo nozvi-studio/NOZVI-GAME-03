@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="560" viewBox="0 0 560 560" font-family="Arial,sans-serif" font-size="9">
+<rect width="560" height="560" fill="#0f0a24"/>
+<text x="280" y="16" fill="#fff" font-size="11" text-anchor="middle">Arcade background 1080x2340: what each phone shows (cover, bottom-centre). Percent = of the delivered canvas.</text>
+<g transform="translate(24,36)"><rect width="216" height="468" fill="#1E1B4B" stroke="#888"/>
+<rect width="216" height="84.0" fill="#000" opacity=".6"/><text x="6" y="45.0" fill="#ff8">cropped top 17.9% (140 px on screen)</text>
+<rect x="13.0" y="118.8" width="190.1" height="288.0" fill="#ffd43b" fill-opacity="0.12" stroke="#ffd43b" stroke-width="1.2"/><text x="16.0" y="128.8" fill="#ffd43b">cabinet 6.0-94.0% x, 25.4-86.9% y</text>
+<rect x="9.6" y="91.2" width="196.8" height="20.4" fill="none" fill-opacity="1" stroke="#5cf" stroke-width="1.2"/><text x="12.6" y="101.2" fill="#5cf">pills/(i)</text>
+<rect x="0.0" y="414.0" width="216.0" height="54.0" fill="#fff" fill-opacity="0.12" stroke="#fff" stroke-width="1.2"/><text x="3.0" y="424.0" fill="#fff">dock 88.5-100%</text>
+<rect x="84.0" y="411.6" width="48.0" height="48.0" fill="none" fill-opacity="1" stroke="#4f4" stroke-width="1.2"/><text x="87.0" y="421.6" fill="#4f4">coin 87.9-98.2%</text>
+<line x1="0" x2="216" y1="392.4" y2="392.4" stroke="#f6f" stroke-dasharray="4 3"/><text x="212" y="389.4" fill="#f6f" text-anchor="end">floor shelf line 83.8%</text>
+<ellipse cx="108.0" cy="117.0" rx="90.7" ry="37.4" fill="#FFD43B" opacity=".18"/><text x="108.0" y="120.0" fill="#FFD43B" text-anchor="middle">rim glow (y 17-33%)</text>
+<text x="0" y="482" fill="#fff" font-size="10">360x640: side strips visible x 0-6.0% and 94.0-100%</text></g>
+<g transform="translate(300,36)"><rect width="216" height="468" fill="#1E1B4B" stroke="#888"/>
+<rect width="216" height="0.6" fill="#000" opacity=".6"/><text x="6" y="9" fill="#ff8">cropped top 0.1% (1 px on screen)</text>
+<rect x="6.6" y="84.4" width="202.7" height="307.2" fill="#ffd43b" fill-opacity="0.12" stroke="#ffd43b" stroke-width="1.2"/><text x="9.6" y="94.4" fill="#ffd43b">cabinet 3.1-96.9% x, 18.0-83.7% y</text>
+<rect x="8.9" y="7.2" width="198.3" height="18.8" fill="none" fill-opacity="1" stroke="#5cf" stroke-width="1.2"/><text x="11.9" y="17.2" fill="#5cf">pills/(i)</text>
+<rect x="0.0" y="418.2" width="216.0" height="49.8" fill="#fff" fill-opacity="0.12" stroke="#fff" stroke-width="1.2"/><text x="3.0" y="428.2" fill="#fff">dock 89.3-100%</text>
+<rect x="85.8" y="415.9" width="44.3" height="44.3" fill="none" fill-opacity="1" stroke="#4f4" stroke-width="1.2"/><text x="88.8" y="425.9" fill="#4f4">coin 88.9-98.3%</text>
+<line x1="0" x2="216" y1="378.3" y2="378.3" stroke="#f6f" stroke-dasharray="4 3"/><text x="212" y="375.3" fill="#f6f" text-anchor="end">floor shelf line 80.8%</text>
+<ellipse cx="108.0" cy="117.0" rx="90.7" ry="37.4" fill="#FFD43B" opacity=".18"/><text x="108.0" y="120.0" fill="#FFD43B" text-anchor="middle">rim glow (y 17-33%)</text>
+<text x="0" y="482" fill="#fff" font-size="10">390x844: side strips visible x 0-3.1% and 96.9-100%</text></g>
+</svg>

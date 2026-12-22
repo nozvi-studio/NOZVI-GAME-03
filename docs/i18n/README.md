@@ -15,7 +15,9 @@ I18N-R1, I18N-R4, I18N-R10 and I18N-R11: English (`src/game/i18n/en.ts`) is the 
 | id | AI provisional - needs native review | Perisai / Hujan Mangga / Mesin kelereng / Pengaturan / Main |
 | vi | AI provisional - needs native review | Khiên / Mưa Xoài / Máy bi / Cài đặt / Chơi |
 
-The terms shown are read from the shipped catalogues. Native review is still pending for every locale; the independent back-translation check is done (meaning fixes applied).
+The terms shown are read from the shipped catalogues. 2026-12-20: one agy review session against this glossary and store conventions, fixes applied after lead triage: [review-2026-12-20.md](review-2026-12-20.md). Native review is still pending for every locale; the independent back-translation check is done (meaning fixes applied).
+
+**SKA-W1 skin names (2026-12-21).** `skin.<id>.name`, `skin.<id>.perk` and `a11y.hero.<id>` for the ten wave-1 skins (duck, frog, panda, fox, pig, hamster, mangocat, axolotl, otter, envcat) exist in all ten catalogues. Vietnamese is written for owner review; es, pt, fr, de, ja, ko, zh-Hans and id are AI-provisional (Sonnet 5.5) and need native review, like the rest of their catalogue. Rare perks name their FX, as capy's does.
 
 ## How to add a language
 

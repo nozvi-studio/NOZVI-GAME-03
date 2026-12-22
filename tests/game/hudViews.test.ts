@@ -95,7 +95,7 @@ it('P3b2-R12 PauseOverlay: Resume / Quit always, Settings only when offered; but
   expect(h.find('overlay').visible).toBe(false);
   p.show(pauseView({ level: 7, biome: 2, hint: { key: 'hud.nextCheckpoint', level: 10 }, settingsAvailable: false }, t));
   expect(h.find('overlay').visible).toBe(true); expect(h.find('overlay-title').text).toBe('Paused');
-  expect(h.find('overlay-subtitle').text).toBe('Level 7 · Rice Paddy');
+  expect(h.find('overlay-subtitle').text).toBe('Level 7 · Berry Jelly');
   expect(h.find('overlay-settings').visible).toBe(false);
   for (const n of ['overlay-action', 'overlay-quit']) { h.find(n).emit('pointerdown'); h.find(n).emit('pointerup'); }
   expect(calls).toEqual(['resume', 'quit']);
@@ -104,6 +104,16 @@ it('P3b2-R12 PauseOverlay: Resume / Quit always, Settings only when offered; but
   h.find('overlay-settings').emit('pointerdown'); h.find('overlay-settings').emit('pointerup'); expect(calls.at(-1)).toBe('settings');
   expect(h.objects.some(o => /marble/i.test(o.text))).toBe(false);
   p.hide(); expect(h.find('overlay').visible).toBe(false);
+});
+it('PLAY-STUTTER PauseOverlay builds its body on the first show, not in the constructor', () => {
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+  const h = sceneHarness();
+  const p = new PauseOverlay(h.scene as unknown as Phaser.Scene, { onResume() {}, onSettings() {}, onQuit() {} });
+  const before = h.objects.length;
+  expect(h.objects.some(o => /overlay-(title|action|quit)/.test(String((o as { name?: string }).name)))).toBe(false);
+  h.scene.game.events.emit('settings-closed'); p.hide(); // safe before the first show
+  p.show(pauseView({ level: 7, biome: 2, hint: null, settingsAvailable: true }, t));
+  expect(h.objects.length).toBeGreaterThan(before); expect(h.find('overlay-title').text).toBe('Paused');
 });
 it('P3b2-R12 PauseOverlay locks its buttons while Settings is open and re-enables them on settings-closed (handoff 3)', () => {
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });

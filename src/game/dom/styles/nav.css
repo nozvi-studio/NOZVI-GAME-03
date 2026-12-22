@@ -1,0 +1,251 @@
+/* NAV-R1..R3 / NAV-R14 / NAV-R16 bottom dock + shared pill row. Sizes are tokens; the layer scales like every screen (360 px logical width). */
+#ui-root {
+  --nav-h: 68px; /* META3-R1 dock bar height */
+  --nav-r: 24px;
+  --nav-m: 10px; /* dock side / bottom margin */
+  --nav-ico: 34px;
+  --nav-play-optical-x: -.5px; /* META3-R4 optical centring nudge of the play raster */
+  --nav-play-lift: -9px;
+  --nav-play-lbl-bottom: 11px; /* PLAY label sits higher than the tab labels so glyph / label / capsule edges get equal gaps */
+  --nav-play-scale: 1;
+  --nav-play-ico: 38px; /* the PLAY triangle raster has padding: drawn larger so the white glyph reads on the green capsule */
+  --nav-lbl-bottom: 8px;
+  --nav-cap-w: 64px;
+  --nav-cap-h: 58px;
+  --nav-press-scale: .9; --nav-press-ms: 80ms; --nav-pop-ms: 300ms; --nav-lbl-delay: 90ms; --nav-shake-ms: 300ms; --nav-breathe-ms: 1600ms; --nav-breathe-scale: 1.05; /* META3-R3 tap feedback tokens */
+  --nav-slide-ms: 240ms; /* META3-R3 capsule slide duration */
+  --nav-slide-ease: cubic-bezier(.3, 1.3, .5, 1); /* slight overshoot */
+  --os-inset-bottom: calc(env(safe-area-inset-bottom, 0px) / var(--stage-scale, 1)); /* the OS gesture / system-bar inset in design px (index.html has viewport-fit=cover) */
+  --nav-dock-h: calc(var(--nav-h) + 2 * var(--nav-m) + var(--os-inset-bottom)); /* META3-R1 layout reserve: bar + margins + the OS inset the bar's bottom offset includes */
+  --nav-coin-rise: 0px; /* META3-R1 no raised centre coin any more */
+  --nav-shadow-allow: 6px; /* NAV-R7 room for the lowest content shadow (CTA lip 6 px, Settings card 7 px) */
+  --nav-clear-gap: 14px; /* NAV-R1 content keeps this gap above the dock on every dock screen */
+  --nav-chars-top-h: 36px; /* Skin title row (56 px by default): shorter so EQUIPPED / BUY keeps the clearance gap at 360x640 */
+  --nav-footer-pad-top: 0px; /* Skin footer top padding (8 px by default): trimmed so EQUIPPED / BUY keeps the clearance gap at 360x640 */
+  --nav-identity-pad-b: 0px; /* Skin name / rarity row bottom padding (8 px by default): trimmed so a BUY lip still keeps 12 px above the ring at 360x640 */
+  --nav-chars-gap: 4px; /* Skin section gap (6 px by default), same reason */
+  --nav-cta-h: 44px; /* META3-R25 Skin BUY / EQUIP button height */
+  --nav-cta-lip: 6px; /* META3-R25 the button's bottom lip, kept inside the footer */
+  --nav-cta-w: 220px; /* META3-R25 button max width, centred */
+  --nav-title-gap: 8px; /* gap between the pill row and a screen title */
+  --nav-pill-top: calc(var(--safe-top, 0px) + 22px); /* top edge of the pill row */
+  --nav-pill-h: 28px; /* META3-R18 */
+  --nav-pill-ico: 22px;
+  --nav-pill-font: 13px;
+  --nav-pill-bottom: calc(var(--nav-pill-top) + var(--nav-pill-h)); /* bottom edge of the pill row */
+  --nav-home-lift: 20px; /* Home hero rises by this much to balance the space above the capsule */
+  --nav-ink: #0A3E44;
+  --nav-badge: #14B8E8;
+  --nav-dot: #FF4D5E;
+  --nav-pill-bg: rgba(7, 44, 49, .78);
+  --nav-pill-ring: rgba(92, 234, 226, .35);
+}
+
+.d4-nav-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  width: 360px;
+  height: calc(var(--stage-h, 640px) / var(--stage-scale, 1));
+  transform: scale(var(--stage-scale, 1));
+  transform-origin: top left;
+  pointer-events: none;
+}
+.d4-nav-layer[hidden] { display: block; visibility: hidden; } /* META3-R3 hidden keeps the layer rendered (visibility), so the capsule keeps its computed style: a forced layout while hidden (a Shop screen mount) cannot drop it and turn the next slide into a jump */
+
+/* META3-R1..R4 five equal icon tabs on one raised bar; a capsule slides under the active slot. */
+.d4-nav {
+  position: absolute; left: var(--nav-m); right: var(--nav-m); bottom: calc(var(--nav-m) + var(--os-inset-bottom));
+  height: var(--nav-h); display: grid; grid-template-columns: repeat(5, 1fr); box-sizing: border-box;
+  border-radius: var(--nav-r); pointer-events: auto; font-family: var(--font-display);
+  background: linear-gradient(180deg, #14606A 0%, #0C4A52 55%, #083238 100%);
+  border: 1.5px solid rgba(120, 236, 228, .28);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .22), inset 0 -3px 0 rgba(0, 0, 0, .25), 0 8px 18px rgba(2, 22, 26, .55), 0 2px 0 #052227;
+}
+/* META3-R3 the capsule is a full-slot track (20% wide) moved by transform (compositor, survives a busy main thread); its ::before is the visible pill. It is never display:none: it stays rendered so a hide / show keeps the old position to slide from. */
+.d4-nav-cap {
+  position: absolute; top: calc((var(--nav-h) - var(--nav-cap-h)) / 2 - 1.5px); left: 0; width: 20%; height: var(--nav-cap-h); pointer-events: none;
+  transform: translateX(calc(var(--nav-i, 2) * 100%)); opacity: 1;
+  transition: transform var(--nav-slide-ms) var(--nav-slide-ease), opacity .16s;
+}
+.d4-nav-cap::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: calc((100% - var(--nav-cap-w)) / 2); width: var(--nav-cap-w); box-sizing: border-box;
+  border-radius: 18px; background: linear-gradient(#FFE27A, #FFC21A); border: 2px solid #B07A00;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), 0 3px 0 #8A5E00;
+}
+.d4-nav[data-home="1"] .d4-nav-cap::before {
+  background: linear-gradient(#8AF21E, #58C800); border-color: #2F6E00;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), 0 3px 0 #2F6E00, 0 0 14px rgba(138, 242, 30, .5);
+}
+.d4-nav[data-cap="0"] .d4-nav-cap { opacity: 0; }
+.d4-nav.is-snap .d4-nav-cap { transition: opacity .16s; } /* META3-R3 a 0 -> 1 appearance lands on its slot (fade in), no slide from a stale index */
+
+.d4-nav-tab {
+  position: relative; appearance: none; border: 0; background: none; font: inherit; cursor: pointer; padding: 0; color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent;
+}
+.d4-nav-tab + .d4-nav-tab::before { content: ''; position: absolute; left: 0; top: 30%; height: 40%; width: 1px; background: rgba(255, 255, 255, .08); }
+
+.d4-nav-ico { position: relative; width: var(--nav-ico); height: var(--nav-ico); display: grid; place-items: center; }
+.d4-nav-img { width: var(--nav-ico); height: var(--nav-ico); display: block; object-fit: contain; pointer-events: none; user-select: none; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .35)); transition: transform .16s; }
+/* META3-R3 tap feedback. The icon pose comes from --tab-lift / --tab-scale; press and the select pop only change those (transform only, no filter / shadow animation). */
+.d4-nav-tab { --tab-lift: 0px; --tab-scale: 1; }
+.d4-nav-tab.is-on { --tab-lift: -6px; --tab-scale: 1.1; }
+.d4-nav-tab.is-home-slot[data-mode="play"].is-on { --tab-lift: var(--nav-play-lift); --tab-scale: var(--nav-play-scale); }
+.d4-nav-tab .d4-nav-img { transform: translateY(var(--tab-lift)) scale(var(--tab-scale)); }
+.d4-nav-tab.is-pressed .d4-nav-img { transform: translateY(var(--tab-lift)) scale(calc(var(--tab-scale) * var(--nav-press-scale))); transition-duration: var(--nav-press-ms); }
+.d4-nav-tab.is-pop .d4-nav-img { animation: d4-nav-pop var(--nav-pop-ms) cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes d4-nav-pop {
+  0% { transform: translateY(0) scale(1); }
+  55% { transform: translateY(calc(var(--tab-lift) - 4px)) scale(calc(var(--tab-scale) + .1)); }
+  100% { transform: translateY(var(--tab-lift)) scale(var(--tab-scale)); }
+}
+.d4-nav-ico.is-shake { animation: d4-nav-shake var(--nav-shake-ms) linear; }
+@keyframes d4-nav-shake { 0%, 100% { transform: none; } 15% { transform: translateX(-5px); } 35% { transform: translateX(5px); } 55% { transform: translateX(-4px); } 75% { transform: translateX(3px); } 90% { transform: translateX(-1px); } }
+/* the one idle loop: PLAY breathes while the centre is in PLAY mode (transform only) */
+.d4-nav-tab.is-breathe .d4-nav-ico, .d4-nav[data-home="1"] .d4-nav-cap::before { animation: d4-nav-breathe var(--nav-breathe-ms) ease-in-out infinite; }
+@keyframes d4-nav-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(var(--nav-breathe-scale)); } }
+.d4-nav-layer[hidden] .d4-nav-tab.is-breathe .d4-nav-ico, .d4-nav-layer[hidden] .d4-nav[data-home="1"] .d4-nav-cap::before { animation: none; } /* META3-R3 no idle loop while the dock is hidden (a run): no compositor work during play */
+/* META3-R4 bare white triangle on the capsule, no inner box. The icon cell itself is --nav-play-ico wide (an oversized img in the 34 px grid cell overflowed to the right, 4 px off the capsule centre) and the raster is nudged by --nav-play-optical-x: its glyph bbox sits right of the raster centre and its centroid left of it, so the optical centre is a few raster px right of the centre. */
+.d4-nav-tab.is-home-slot[data-mode="play"] .d4-nav-ico { width: var(--nav-play-ico); height: var(--nav-play-ico); }
+.d4-nav-tab.is-home-slot[data-mode="play"] .d4-nav-lbl { bottom: var(--nav-play-lbl-bottom); }
+.d4-nav-tab.is-home-slot[data-mode="play"] .d4-nav-img { width: 100%; height: 100%; filter: none; margin-left: var(--nav-play-optical-x); }
+.d4-nav-tab.is-locked .d4-nav-img { filter: grayscale(1) brightness(.8); }
+.d4-nav-lbl { position: absolute; bottom: var(--nav-lbl-bottom); left: 0; right: 0; text-align: center; font: 900 11px/1 var(--font-ui); white-space: nowrap; color: #5A3A00; opacity: 0; transform: translateY(4px); transition: opacity .16s, transform .16s; pointer-events: none; }
+.d4-nav-tab.is-on .d4-nav-lbl { opacity: 1; transform: none; transition-delay: var(--nav-lbl-delay); } /* the label follows the icon pop */
+.d4-nav-tab.is-home-slot.is-on .d4-nav-lbl { color: #fff; -webkit-text-stroke: 2px #1E5200; paint-order: stroke; }
+.reduced-motion .d4-nav-cap, .reduced-motion .d4-nav-img, .reduced-motion .d4-nav-lbl { transition: none; }
+.reduced-motion .d4-nav-img, .reduced-motion .d4-nav-ico, .reduced-motion .d4-nav-cap::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .d4-nav-cap, .d4-nav-img, .d4-nav-lbl { transition: none; } .d4-nav-img, .d4-nav-ico, .d4-nav-cap::before { animation: none !important; } }
+
+.d4-nav-badge {
+  position: absolute; top: -8px; right: -16px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; box-shadow: 0 2px 0 rgba(2, 22, 26, .5);
+  background: var(--nav-badge); border: 2.5px solid var(--nav-ink); color: #fff;
+  font: 900 12px/17px var(--font-ui); text-align: center;
+}
+.d4-nav-dot { position: absolute; top: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--nav-dot); border: 2.5px solid var(--nav-ink); }
+.d4-nav-badge[hidden], .d4-nav-dot[hidden], .d4-nav-lock[hidden] { display: none; }
+.d4-nav-lock { position: absolute; top: -6px; right: -10px; width: 22px; height: 22px; box-sizing: border-box; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 2.5px solid var(--nav-ink); color: var(--nav-ink); } /* NAV-R6 lock chip: the badge's slot (the badge is hidden while locked) */
+.d4-nav-lock svg { width: 12px; height: 12px; }
+
+.d4-nav-pills { position: absolute; top: var(--nav-pill-top); left: 14px; display: flex; gap: 8px; pointer-events: none; }
+.d4-nav-pill {
+  display: inline-flex; align-items: center; gap: 5px; height: var(--nav-pill-h); padding: 0 10px 0 3px; border-radius: calc(var(--nav-pill-h) / 2);
+  background: var(--nav-pill-bg); border: 2px solid var(--nav-pill-ring); font: 900 var(--nav-pill-font) var(--font-ui); color: #fff;
+}
+.d4-nav-pill-ico { width: var(--nav-pill-ico); height: var(--nav-pill-ico); border-radius: 50%; display: block; }
+.d4-nav-pill-ico.is-coin { background: url(/ui/currency/coin.webp) center / contain no-repeat; border: 0; } /* META3-R19 */
+.d4-nav-pill-ico.is-mrb { background: url(/ui/currency/marble.webp) center / contain no-repeat; }
+
+.d4-nav-toast {
+  position: absolute; left: 24px; right: 24px; bottom: calc(var(--nav-dock-h) + var(--nav-clear-gap)); text-align: center;
+  padding: 8px 14px; border-radius: 16px; background: var(--nav-pill-bg); border: 2px solid var(--nav-pill-ring);
+  font: 900 14px var(--font-ui); color: #fff; pointer-events: none;
+}
+.d4-nav-toast:empty { display: none; }
+
+/* NAV-R1 / NAV-R15 screens clear the dock and the pill row while it is shown; the id selector beats every per-screen padding rule. */
+#ui-root.d4-nav-screen .d4-screen { padding-bottom: calc(var(--nav-dock-h) + var(--nav-coin-rise) + var(--nav-clear-gap) + var(--nav-shadow-allow)); }
+/* NAV-R3 titles sit --nav-title-gap below the pill row: margin = pill bottom + gap - the screen's own top padding (14 px, 12 px, --sp-3). */
+#ui-root.d4-nav-screen .mm-top { margin-top: max(0px, calc(var(--nav-pill-bottom) + var(--nav-title-gap) - max(var(--sp-3), var(--safe-top, 0px)))); }
+#ui-root.d4-nav-screen .d4-chars-top { margin-top: max(0px, calc(var(--nav-pill-bottom) - max(12px, var(--safe-top, 0px)))); min-height: var(--nav-chars-top-h); } /* the Skin title row has its own top padding: no extra gap */
+#ui-root.d4-nav-screen .d4-loadout-header { margin-top: max(0px, calc(var(--nav-pill-bottom) + var(--nav-title-gap) - max(14px, var(--safe-top, 0px)))); }
+/* NAV-R7 the Skin footer's own bottom padding is dead space above the dock: drop it so EQUIPPED / BUY clears the coin. */
+#ui-root.d4-nav-screen .d4-chars-footer { padding-top: var(--nav-footer-pad-top); padding-bottom: 0; }
+/* META3-R18 the empty top row collapses; the title takes the same gap below the pill row as the other titles. The flex gap (--set-screen-gap, 6 px) still sits between the empty row and the title, so it is subtracted. */
+#ui-root.d4-nav-screen .d4-settings-top { min-height: 0; height: 0; }
+#ui-root.d4-nav-screen .d4-settings.d4-mystic > .d4-settings-title { margin-top: max(0px, calc(var(--nav-pill-bottom) + var(--nav-title-gap) - max(14px, var(--safe-top, 0px)) - var(--set-screen-gap, 6px))); }
+/* NAV-R3 the shared pills replace the per-screen currency chips while the dock is shown (the Marble chips return during a shot, NAV-R10). */
+#ui-root.d4-nav-on .mm-currencies > .mm-marbles,
+#ui-root.d4-nav-on .mm-currencies > [data-qa="marble-coins"] { display: none; }
+/* NAV-R10 the Marble chip row is out of flow on every dock screen, so .mm-top keeps one height whether the dock layer is shown (chips hidden) or hidden during a shot (chips back, in the pill-row slot). .mm-top sits --nav-pill-h + --nav-title-gap below the pill row and 16 px (--sp-4) inside the screen edge. */
+#ui-root.d4-nav-screen .mm-top { position: relative; padding-bottom: var(--sp-2); }
+#ui-root.d4-nav-screen .mm-currencies { position: absolute; left: calc(14px - var(--sp-4)); top: calc(-1 * (var(--nav-pill-h) + var(--nav-title-gap))); height: var(--nav-pill-h); gap: 8px; pointer-events: none; }
+#ui-root.d4-nav-screen .mm-currencies > [data-qa="marble-coins"] { order: -1; } /* same order as the dock pills: coins, then marbles */
+#ui-root.d4-nav-on .d4-chars-coins-wrap > [data-qa="chars-coins"] { visibility: hidden; }
+/* NAV-R5 no mascot corner on the Shop tab (visibility keeps the rig slot rect valid). */
+#ui-root.d4-nav-screen .mm-mascot { visibility: hidden; }
+.d4-nav-spacer { display: block; width: 44px; height: 44px; }
+/* NAV-R5 Home: the hero (and the MetaBg rig that follows its slot) rises to balance the space above the coin. */
+#ui-root.d4-nav-screen .d4-home.d4-mystic .d4-home-hero-wrap { position: relative; top: calc(var(--nav-home-lift) * -1); }
+#ui-root.d4-nav-screen .d4-chars-top > .d4-nav-spacer,
+#ui-root.d4-nav-screen .d4-chars-top > .d4-chars-coins-wrap { height: 0; overflow: visible; } /* NAV-R3 the Skin title row shrinks to its title: the spacer / hidden chip no longer set its height */
+/* NAV-R7 the Skin title is centred: both side cells are one spacer wide (the hidden coin chip no longer widens the right cell). */
+#ui-root.d4-nav-screen .d4-chars-top { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+#ui-root.d4-nav-screen .d4-chars-top > .d4-chars-coins-wrap { width: 44px; }
+
+#ui-root.d4-nav-screen .d4-chars.d4-mystic { gap: var(--nav-chars-gap); }
+#ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-identity { padding-bottom: var(--nav-identity-pad-b); }
+#ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-footer .d4-cta { min-height: var(--nav-cta-h); }
+/* META3-R25 compact: capped width, centred, smaller label and coin glyph */
+#ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-footer { display: flex; justify-content: center; }
+#ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-footer .d4-cta { width: 100%; max-width: var(--nav-cta-w); margin-inline: auto; font-size: 18px; box-sizing: border-box; height: var(--nav-cta-h); }
+#ui-root.d4-nav-screen .d4-chars.d4-mystic .d4-chars-footer .d4-chars-buy-coin { width: 18px; height: 18px; }
+.d4-chars-id-row .d4-chip[hidden] { display: none; } /* META3-R26 */
+/* NAV-R8 the Skill tab scrolls inside .d4-loadout-scroll: it starts below the pill row (a scrolled title never passes under the pills, the screen's backdrop stays whole) and fades out just above the dock edge, so no half-clipped card row shows between the cards and the dock. Cards keep their approved size; the bottom padding is the dock reserve + clearance. */
+#ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll {
+  position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--nav-pill-bottom) + 2px);
+  display: flex; flex-direction: column; gap: 14px; box-sizing: border-box;
+  padding: 0 18px calc(var(--nav-dock-h) + var(--nav-coin-rise) + var(--nav-clear-gap) + var(--nav-shadow-allow));
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(#000, #000 calc(100% - var(--nav-dock-h) - 16px), transparent calc(100% - var(--nav-dock-h) - 4px));
+  mask-image: linear-gradient(#000, #000 calc(100% - var(--nav-dock-h) - 16px), transparent calc(100% - var(--nav-dock-h) - 4px));
+}
+#ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll::-webkit-scrollbar { display: none; }
+#ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll > * { flex-shrink: 0; }
+#ui-root.d4-nav-screen .d4-loadout.is-tab .d4-loadout-header { margin-top: calc(var(--nav-title-gap) - 2px); }
+/* META3-R8 short screens (360x640): tighter card gaps so the cards fit fully above the dock at rest instead of peeking into the fade as a sliced line. */
+@media (max-height: 700px) {
+  #ui-root.d4-nav-screen .d4-loadout.is-tab > .d4-loadout-scroll { gap: 8px; }
+}
+
+/* META3-R28..R31 Characters carousel trial: arrows under a one-row snap strip, trait slot reserved. Loaded last (after mystic.css). */
+.d4-chars, .mm-reveal { --tier-common: #3DDC84; --tier-rare: #A855F7; --tier-epic: #FFC21A; } /* META3-R33 tier colours of the tiles */
+.d4-chars { --chars-arrow: 36px; --chars-count-size: 11px; --marker-w: 10px; --marker-h: 8px; --chars-arrow-out: 12px; } /* META3-R32 arrows hang this far past the frame edge (the tray is 16 px from the screen edge, so they never touch it) */
+.d4-chars .d4-chars-stage { touch-action: pan-y; } /* META3-R28 horizontal drags reach the swipe handler */
+.d4-chars-arrow {
+  position: absolute; flex: 0 0 auto; width: var(--chars-arrow); height: var(--chars-arrow); padding: 0;
+  display: grid; place-items: center; border-radius: 50%; box-sizing: border-box; cursor: pointer; color: #DFFBF6;
+  background: linear-gradient(180deg, #14606A 0%, #083238 100%); border: 1.5px solid rgba(190, 245, 238, 0.55); box-shadow: 0 2px 0 #052227; /* hard lip, no blur */
+  -webkit-tap-highlight-color: transparent;
+}
+/* META3-R32 the arrows sit on the tray frame's left / right edges, half over the border, centred between the two rows */
+.d4-chars-tray > .d4-chars-arrow { z-index: 2; top: calc(var(--tray-pt) + var(--strip-pad-y) + var(--tile-h) + var(--row-gap) / 2 - var(--chars-arrow) / 2); }
+.d4-chars-tray > .d4-chars-arrow.is-prev { left: calc(var(--chars-arrow-out) * -1); }
+.d4-chars-tray > .d4-chars-arrow.is-next { right: calc(var(--chars-arrow-out) * -1); }
+/* META3-R35 the counter sits small in the tray's top-right corner and takes no row */
+.d4-chars-tray > .d4-chars-count { position: absolute; top: 3px; right: 16px; font-size: var(--chars-count-size); line-height: 1; pointer-events: none; }
+.d4-chars-arrow.is-next svg { transform: scaleX(-1); }
+.d4-chars-arrow::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; } /* 44 px hit area */
+.d4-chars-arrow:active { transform: translateY(1px); box-shadow: 0 1px 0 #052227; }
+.d4-chars-arrow.is-disabled { opacity: 0.35; cursor: default; }
+.d4-chars-arrow.is-disabled:active { transform: none; box-shadow: 0 2px 0 #052227; }
+/* META3-R36 no trait line; the action stays the compact 44 px button (META3-R25) */
+/* META3-R31 locked action: dark teal with the coin, not light grey */
+.d4-chars.d4-mystic .d4-chars-footer .d4-cta.is-need {
+  background: linear-gradient(180deg, #14606A 0%, #0C4A52 100%); border: 2px solid #083238; color: #DFFBF6; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), inset 0 -4px 0 rgba(0, 0, 0, 0.28);
+}
+/* META3-R30 the collection: a two-row tray scrolling sideways, snap per column; arrows + counter in the middle band */
+.d4-chars .d4-chars-tray { --tray-pt: 14px; --strip-pad-y: 12px; --tile-h: 64px; --tile-img: 48px; --row-gap: 12px; position: relative; overflow: visible; /* the arrows hang over the frame border */ flex: 0 0 auto; min-height: 0; margin-top: 0; padding: var(--tray-pt) 14px 4px; }
+.d4-chars .d4-chars-scroll {
+  --strip-gap: 8px; --strip-peek: 22px; container-type: inline-size; flex: 0 0 auto; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--tray-pad-x); padding: var(--strip-pad-y) var(--tray-pad-x); -webkit-mask-image: none; mask-image: none; /* the ring (3 px) never clips vertically */
+}
+.d4-chars .d4-chars-grid[data-layout="strip"] { display: grid; grid-auto-flow: column; grid-template-columns: none; /* root cause of the 316 px columns: the old 3-column grid rule (screens.css .d4-chars-grid) still gave three 1fr columns */ grid-template-rows: var(--tile-h) var(--tile-h); grid-auto-columns: calc((100cqw - 3 * var(--strip-gap) - var(--strip-peek)) / 4); column-gap: var(--strip-gap); row-gap: var(--row-gap); width: max-content; padding: 0; }
+.d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile {
+  width: auto; height: var(--tile-h); min-height: 0; aspect-ratio: auto; scroll-snap-align: center;
+}
+.d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile .d4-tile-thumb, .d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile .d4-tile-img { width: var(--tile-img); height: var(--tile-img); max-width: 100%; max-height: 100%; object-fit: contain; }
+/* META3-R34 selection marker: a small downward arrow just above the selected tile (padding / row gap), outline via drop-shadow */
+.d4-chars.d4-mystic .d4-chars-grid[data-layout="strip"] .d4-tile.is-selected::before {
+  content: ''; position: absolute; left: 50%; top: calc(-1 * var(--marker-h) - 3px); transform: translateX(-50%); width: 0; height: 0; pointer-events: none;
+  border-left: calc(var(--marker-w) / 2) solid transparent; border-right: calc(var(--marker-w) / 2) solid transparent; border-top: var(--marker-h) solid #F4FFFD;
+  filter: drop-shadow(0 1px 0 #052227) drop-shadow(0 0 1px #052227);
+}
+/* META3-R31 the "Soon" card: solid, recessed dark teal */
+.d4-chars.d4-mystic .d4-tile.is-soon, .d4-chars.d4-mystic .d4-tile.is-soon:disabled {
+  display: grid; place-items: center; border: 2px solid #083238; background: linear-gradient(180deg, #0A3B42 0%, #082E34 100%);
+  box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(120, 236, 228, 0.2); color: rgba(185, 226, 224, 0.7); font: 900 13px var(--font-ui); opacity: 1;
+}

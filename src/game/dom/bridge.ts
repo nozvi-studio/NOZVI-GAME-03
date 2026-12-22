@@ -3,12 +3,16 @@ import type { Balance } from '../../core';
 import type { Session } from '../../session';
 import type { SkinId } from '../art/skins';
 import type { Synth } from '../audio/synth';
-import { homeView } from '../flow/homeModel';
+import { canAffordUnowned, homeView } from '../flow/homeModel';
+import { NAV_HIDDEN, navState, type NavInput, type NavScreen, type NavState } from '../flow/navModel';
+import { preloadMarbleAssets } from '../marble/marbleAssets';
 import { SETTINGS_CLOSED } from '../flow/settingsView';
-import type { MotionClock } from './clock';
+import { systemClock, type MotionClock } from './clock';
+import type { NavSlot } from './navDock';
 import { renderCountdown } from './overlays/countdownOverlay';
 import { renderDeathCard } from './overlays/deathCardOverlay';
 import { renderPause } from './overlays/pauseOverlay';
+import { createRunVeil, type RunVeil } from './runVeil';
 import type { OverlayPort, PauseHandlers, PhaserPort, ScreenCtx, ScreenId, ScreenRender, UiBridge } from './uiBridge';
 import type { UiHost } from './uiHost';
 
@@ -33,6 +37,32 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
   let deathToken: symbol | null = null;
   let settingsOverlayToken: symbol | null = null;
   let countdownLayer: HTMLElement | null = null;
+  let navScreen: NavScreen | null = null;
+  let navFromResults = false;
+  let navBusy = false;
+  let navPlay: (() => void) | null = null;
+  let navCurrent: NavState = NAV_HIDDEN;
+
+  // NAV-R15 recompute the dock from the active screen and the save, then update the one persistent dock in place.
+  const applyNav = (): void => {
+    const home = deps.session.homeModel();
+    const skins = deps.session.skinsModel();
+    const input: NavInput = {
+      screen: navScreen, loadoutMode: navFromResults ? 'fromResults' : 'tab', marbleBusy: navBusy,
+      marbleUnlocked: home.marbleUnlocked, marbles: home.marbles, coins: skins.coins,
+      skinAffordable: canAffordUnowned(skins), debug: deps.debug,
+    };
+    navCurrent = navState(input);
+    deps.host.dock.update(navCurrent, deps.t);
+    if (navCurrent.visible && !navCurrent.shopLocked) preloadMarbleAssets(); // MM-R3 moved here from Home (MEC-009-R6)
+  };
+
+  // META3-R4 TI-54 the start veil hides the run-build freeze; absent without a DOM root or the config (starts at once then).
+  const veilRoot = deps.root ?? (typeof document !== 'undefined' ? document.getElementById('ui-root') : null);
+  const veilCfg = deps.balance?.ui.runVeil;
+  const veil: RunVeil | null = veilRoot && veilCfg
+    ? createRunVeil(veilRoot, deps.clock ?? systemClock, veilCfg, () => veilRoot.classList.contains('reduced-motion'))
+    : null;
 
   const ensureCountdownLayer = (): HTMLElement | null => {
     if (countdownLayer && countdownLayer.isConnected) return countdownLayer;
@@ -66,6 +96,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
       pauseToken = null;
     },
     countdown(n, card): void {
+      if (n !== null) veil?.release(); // META3-R4 the run is on screen: the countdown starts as the veil fades under it
       if (n === null && !countdownLayer) return;
       const layer = ensureCountdownLayer();
       if (!layer) return;
@@ -84,7 +115,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
         } }, deps.clock, hero),
       });
     },
-    hideAll(): void {
+    hideAll(): void { // META3-R4 teardown never touches the start veil (an old Hud shutting down must not cancel a pending start)
       if (pauseToken) { deps.host.close(pauseToken); pauseToken = null; }
       if (deathToken) { deps.host.close(deathToken); deathToken = null; }
       if (settingsOverlayToken) { deps.host.close(settingsOverlayToken); settingsOverlayToken = null; }
@@ -102,37 +133,70 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     t: deps.t,
     overlays,
     metaHero: deps.port.metaHero,
+    metaLogo: deps.port.metaLogo,
     open(id: ScreenId, params?: Record<string, unknown>): symbol {
       const render = deps.screens[id];
       if (!render) throw new Error(`no screen: ${id}`);
       const ctx: ScreenCtx = { bridge, debug: deps.debug, clock: deps.clock, params };
+      // NAV-R12 Esc on a non-Home dock tab goes Home; the Marble machine ignores it while it shoots; Home has none.
       const onEscape = id === 'characters' || id === 'results' || id === 'loadout'
         ? () => bridge.goHome()
-        : id === 'settings'
-          ? () => {
-            const ret = typeof params?.returnTo === 'string' ? params.returnTo : 'Home';
-            deps.port.startScene(ret as 'Home');
-          }
-          : undefined;
-      return deps.host.mount({
+        : id === 'marble'
+          ? () => { if (!navBusy) bridge.goHome(); }
+          : id === 'settings'
+            ? () => {
+              const ret = typeof params?.returnTo === 'string' ? params.returnTo : 'Home';
+              deps.port.startScene(ret as 'Home');
+            }
+            : undefined;
+      navScreen = id;
+      navFromResults = id === 'loadout' && params?.fromResults === true;
+      navBusy = false;
+      const token = deps.host.mount({
         id,
         kind: 'screen',
         render: el => render(el, ctx),
         onEscape,
       });
+      applyNav();
+      return token;
     },
     close(token: symbol): boolean {
-      return deps.host.close(token);
+      const closed = deps.host.close(token);
+      if (closed) { // NAV-R10 the active screen went away (a run starts): hide the dock; a stale token changes nothing
+        navScreen = null;
+        navFromResults = false;
+        navBusy = false;
+        applyNav();
+      }
+      return closed;
     },
     startRun(level?: number, debugRun = false, source: 'home' | 'results' = 'home'): void {
-      if (starting) return;
+      // META3-R4 TI-54 (the ?level=N deep link goes through scenes/ui.ts beginRun, un-veiled by design) ignore taps while starting / veiled; the veil is opaque BEFORE the synchronous run build starts.
+      if (starting || veil?.isUp()) return;
       starting = true;
       deps.synth.unlock();
       const targetLevel = level ?? homeView(deps.session.homeModel()).playLevel;
-      deps.port.ensureSkins([deps.activeSkin()], () => {
-        starting = false;
-        deps.port.startScene('Game', { level: targetLevel, source, debug: debugRun });
-      });
+      const go = (): void => {
+        try {
+          deps.port.ensureSkins([deps.activeSkin()], () => {
+          starting = false;
+          veil?.started();
+          try {
+            deps.port.startScene('Game', { level: targetLevel, source, debug: debugRun });
+          } catch (e) {
+            veil?.drop();
+            throw e;
+          }
+          });
+        } catch (e) {
+          starting = false; // an error re-enables taps and removes the veil
+          veil?.drop();
+          throw e;
+        }
+      };
+      if (veil) veil.cover(go);
+      else go();
     },
     playAgain(): void {
       const lvl = deps.session.lastStartLevel() ?? homeView(deps.session.homeModel()).playLevel;
@@ -144,9 +208,9 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     goSettings(): void {
       deps.port.startScene('Settings', { returnTo: 'Home' });
     },
-    goLoadout(level?: number): void {
+    goLoadout(level?: number, fromResults = false): void {
       const lvl = level ?? deps.session.lastStartLevel() ?? homeView(deps.session.homeModel()).playLevel;
-      deps.port.startScene('Loadout', { level: lvl, debug: deps.debug });
+      deps.port.startScene('Loadout', { level: lvl, debug: deps.debug, ...(fromResults ? { fromResults: true } : {}) });
     },
     goHome(): void {
       deps.port.startScene('Home');
@@ -189,8 +253,38 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     resume(): void {},
     quitToHome(): void {
       overlays.hideAll();
+      veil?.drop(); // explicit cancel
       deps.port.startScene('Home');
     },
   };
+  bridge.refreshNav = applyNav;
+  bridge.refresh = (): void => { // DBG-R3 the save changed outside the screens: re-render the active one, then the dock
+    navBusy = false; // a re-rendered screen starts idle
+    deps.host.refresh();
+    applyNav();
+  };
+  bridge.setNavBusy = (busy: boolean): void => {
+    if (navBusy === busy) return;
+    navBusy = busy;
+    applyNav();
+  };
+  bridge.setNavPlay = (fn: (() => void) | null): void => { navPlay = fn; };
+
+  // NAV-R2 NAV-R6 NAV-R15 dock taps: lock toast, no-op on the active tab, otherwise the existing go* / startRun.
+  deps.host.dock.onTap((slot: NavSlot): void => {
+    if (slot === 'shop' && navCurrent.shopLocked) {
+      deps.synth.play('nope');
+      deps.host.dock.toast(deps.t('nav.shopLocked'), deps.balance?.ui.nav.toastMs, deps.clock);
+      return;
+    }
+    if (slot !== 'centre' && navCurrent.activeTab === slot) return;
+    deps.synth.play('uiTap');
+    if (slot === 'shop') bridge.goMarble();
+    else if (slot === 'skin') bridge.goCharacters();
+    else if (slot === 'skill') bridge.goLoadout();
+    else if (slot === 'settings') bridge.goSettings();
+    else if (navCurrent.centre === 'play') (navPlay ?? (() => bridge.startRun()))();
+    else bridge.goHome();
+  });
   return bridge;
 }

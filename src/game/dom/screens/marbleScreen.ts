@@ -12,15 +12,16 @@ import { launchSeed } from '../../marble/launchTable';
 import { hitContactPoint, hitsBetween, planReplay, replayAt, type ReplayFrame, type ReplayGeometry, type ReplayPlan, type ReplayTiming } from '../../marble/replayModel';
 import { systemClock } from '../clock';
 import { attachPushGesture } from './pushGesture';
-import { openReveal, type RevealCard, type RevealHandle } from './marbleReveal';
+import { openReveal, type RevealCard, type RevealHandle } from './skinReveal';
 import { buildDebugSheet, type ForceBox } from './marbleDebug';
 import { createHeroStage } from '../heroStage';
 import { icon } from '../icons';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticButtonIcon, mysticPageTitleSvg } from '../mysticIcons';
 import { scrim, sheet } from '../overlays/overlayParts';
+import type { StageRect } from '../stageSync';
 import type { ScreenRender } from '../uiBridge';
-import { coinPill, el, roundIconBtn } from './screenParts';
+import { coinPill, el } from './screenParts';
 
 const { width: W, height: H } = CANVAS_SIZE;
 
@@ -36,6 +37,10 @@ type OkShot = Extract<SessionShot, { ok: true }>;
 interface Flight { sim: ShotResult; plan: ReplayPlan; shot: OkShot; start: number; prev: number; raf: number | null; lastPeg: number }
 
 // MM-R2..R8 / MM-R13 the shot is saved at the tap; MM-R20..R27 replay it before the reward shows. Auto-fire belongs to S4.
+/** I18N-R9 PUSH labels longer than 6 letters (de SCHIEBEN, pt EMPURRAR, fr POUSSER) get the compact pill so it stays on the button face. */
+const PUSH_LABEL_MAX = 6;
+export const pushLabelIsLong = (label: string): boolean => [...label].length > PUSH_LABEL_MAX;
+
 export const marbleScreen: ScreenRender = (root, ctx) => {
   const { bridge } = ctx;
   const { session, synth, t, balance } = bridge;
@@ -45,6 +50,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   let model = session.marbleModel();
   let disposed = false;
   let landingTimer: number | null = null;
+  let settling = false; // NAV-R10 true from a landing until its landing light ends: a Reduce Motion / no-simulation shot lands at once and has no flight
   let toastTimer: number | null = null;
   let oddsBackdrop: HTMLElement | null = null;
   let flight: Flight | null = null;
@@ -71,11 +77,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   screen.style.setProperty('--mm-canvas-width', String(W));
   screen.style.setProperty('--mm-canvas-height', String(H));
   const top = el('header', 'mm-top');
-  const back = roundIconBtn('back', 'marble-back', t('marble.back'), () => {
-    synth.play('uiTap');
-    bridge.goHome();
-  });
-  back.innerHTML = mysticButtonIcon('back');
+  const spacer = el('span', 'd4-nav-spacer', { 'aria-hidden': 'true' }); // NAV-R5 no Back: the dock is the way out, the spacer keeps the header grid
   const title = el('h1', 'mm-title d4-mystic-title-wrap');
   title.innerHTML = mysticPageTitleSvg(t('marble.title'));
   const titleSr = el('span', 'd4-sr-only', { 'data-qa': 'marble-title' });
@@ -91,7 +93,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   info.innerHTML = mysticButtonIcon('info');
   const currencies = el('div', 'mm-currencies');
   currencies.append(marbles, coins.el);
-  top.append(back, title, info, currencies);
+  top.append(spacer, title, info, currencies);
   // MM-R13 debug-only marble grant until MEC-009 pays marbles (S5).
   const forceBox: ForceBox = { force: null }; // MM-R54 the pending forced shot (also held by the session)
   let modalOpener: HTMLElement = info; // the button that gets focus back when the odds / debug sheet closes
@@ -125,6 +127,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       modalOpener = debugOpen;
       oddsBackdrop = built.overlay;
       screen.appendChild(built.overlay);
+      updatePush(); // NAV-R10 the dock hides while the sheet is open
       built.first.focus();
     });
   }
@@ -206,6 +209,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const pushImage = image('push', 'mm-push-image');
   const pushLabel = el('span', 'mm-push-label', { 'aria-hidden': 'true' });
   pushLabel.textContent = t('marble.push');
+  pushLabel.classList.toggle('is-long', pushLabelIsLong(pushLabel.textContent));
   push.append(pushImage, pushLabel);
   const [pushX, pushY] = PUSH_CRADLE.center;
   const [pushW, pushH] = PUSH_CRADLE.size;
@@ -231,9 +235,13 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   screen.append(top, stage);
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
+  // NAV-R5 no mascot on the Shop dock tab: a zero rect tells MetaBgScene not to draw the live rig (visibility:hidden alone keeps the slot's rect).
+  const NO_RECT: StageRect = { left: 0, top: 0, width: 0, height: 0 };
+  // META3-R42 no mascot during a reveal either (it replaces the MM-R63 / MM-R65 reveal mascot).
+  const slotRect = (): StageRect => (screen.closest('.d4-nav-screen') || screen.classList.contains('is-revealing') ? NO_RECT : slot.getBoundingClientRect());
   // MM-R5 the live Rigby2D rig is drawn on the canvas under the DOM, so its slot sits in the band below
   // the cabinet (never under it); the portrait is the fallback when the rig is not live.
-  bridge.metaHero?.setSlot({ skin, readRect: () => slot.getBoundingClientRect() });
+  bridge.metaHero?.setSlot({ skin, readRect: slotRect });
 
   // MM-R3 keep the machine hidden until the big frame and backdrop are decoded, so it does not pop in; a timer bounds the wait.
   let artTimer: number | null = null;
@@ -251,7 +259,9 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
 
   const updatePush = (pressed = false): void => {
     // MM-R25 while a marble is in flight PUSH reads as pressed and disabled (no idle pulse).
-    const busy = flight !== null || reveal !== null;
+    const busy = flight !== null || reveal !== null || settling;
+    bridge.setNavBusy?.(busy || oddsBackdrop !== null); // NAV-R10 the dock hides from PUSH until the reveal is dismissed; an open odds / debug sheet hides it too
+    bridge.refreshNav?.(); // NAV-R3 marbles and coins spent / won show in the dock pills
     const state = busy ? 'pressed' : pushState(model, pressed);
     push.dataset.state = state;
     push.setAttribute('aria-disabled', String(state === 'disabled' || busy));
@@ -396,7 +406,9 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     pockets[shot.slot]?.classList.add('is-lit');
     landingTimer = clock.setTimeout(() => {
       landingTimer = null;
+      settling = false;
       for (const pocket of pockets) pocket.classList.remove('is-lit');
+      updatePush(); // NAV-R10 the dock returns once the landing light is out
     }, cfg.landingLightMs);
     const reward = shot.reward;
     // MM-R40 a Mystery result is announced only when the reveal closes, so a screen reader does not spoil it.
@@ -439,12 +451,12 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       host: screen, card, reduced: reduced(), clock, t, splitMs: cfg.revealSplitMs, haloSpinMs: cfg.haloSpinMs,
       eggTapShakeMs: cfg.eggTapShakeMs, boomMs: cfg.boomMs, eggIdleBobMs: cfg.eggIdleBobMs, eggTaps: cfg.eggTaps,
       fx: cfg, onCue: cue => synth.play(cue),
+      tune: ctx.bridge.balance!.ui.skinReveal, onSound: (cue, id) => synth.play(cue, cue === 'skinGet' ? card.rarity : id), // META3-R46 / R52, SKV-R4 one sting per tier
+      live: bridge.metaHero && { port: bridge.metaHero, restore: () => { const id = session.marbleModel().equipped; bridge.metaHero?.setSlot({ skin: isSkinId(id) ? id : 'snake', readRect: slotRect }); } }, // META3-R48
       origin: () => { const p = pockets[shot.slot]; return p ? rel(p) : null; }, // MM-R62
       coinTarget: () => rel(coins.el), // MM-R64
       hudBottom: () => { const r = coins.el.getBoundingClientRect(), b = screen.getBoundingClientRect(); return r.height > 0 ? (r.bottom - b.top) / kOf() : null; },
-      mascotRect: () => { const r = slot.getBoundingClientRect(), b = screen.getBoundingClientRect(); const k = kOf(); return r.width > 0 ? { x: (r.left - b.left + r.width / 2) / k, y: (r.top - b.top + r.height / 2) / k, w: r.width / k, h: r.height / k } : null; }, // the live mascot is drawn under the DOM: the dim gets a hole there
-      onPop: () => { synth.play(card.kind === 'skin' ? 'marbleSkin' : 'marbleWin'); },
-      onCelebrate: () => react('celebrate'), // MM-R63 / MM-R65 the Rigby2D mascot plays its celebrate action (twice for a Rare skin)
+      onPop: () => { if (card.kind !== 'skin') synth.play('marbleWin'); }, // META3-R52 a new skin's sting is the reveal's skinGet
       onCoins: (fraction, snap) => {
         const shownNow = Number(coins.el.querySelector('.d4-num')?.textContent ?? shownCoins); // the count-up starts from what the counter shows now, never from the previous target // MM-R64 per landing the counter ticks up and pulses; the final value snaps
         const base = card.kind === 'duplicate' ? shownCoins : model.coins;
@@ -455,8 +467,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       onEquip: () => {
         if (card.kind !== 'skin' || !session.equipSkin(card.skinId)) return;
         setActiveSkin(card.skinId);
-        hero.setSkin(card.skinId);
-        bridge.metaHero?.setSlot({ skin: card.skinId, readRect: () => slot.getBoundingClientRect() });
+        hero.setSkin(card.skinId); // META3-R48 the live slot follows on close (the reveal holds it until then)
         synth.play('uiTap');
       },
       onClose: () => {
@@ -546,6 +557,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     toast.textContent = '';
     if (landingTimer !== null) clock.clearTimeout(landingTimer);
     landingTimer = null;
+    settling = false;
     for (const pocket of pockets) pocket.classList.remove('is-lit');
     result.textContent = '';
     result.classList.remove('d4-sr-only'); // a later result line is visible again after a duplicate's screen-reader-only one
@@ -553,7 +565,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     const reducedShot = reduced(); // MM-R45 Reduce Motion: no flight, no simulation, landing at once
     lastReduced = reducedShot;
     const sim = reducedShot ? null : solveShot(shot);
-    if (!sim?.ok) { ball.hidden = true; land(shot); return; }
+    if (!sim?.ok) { ball.hidden = true; settling = true; land(shot); return; } // NAV-R10 no flight: the dock stays hidden through the landing light
     push.dataset.flight = 'true';
     const plan = planReplay(sim, timing, geo); // MM-R22 once per shot: bent lane, speed profile and totals
     flight = { sim, plan, shot, start: clock.now(), prev: -1, raf: null, lastPeg: -Infinity };
@@ -566,6 +578,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const closeOdds = (): void => {
     oddsBackdrop?.remove();
     oddsBackdrop = null;
+    updatePush(); // NAV-R10 busy = shot || sheet
     modalOpener.focus();
   };
   // MM-R54 debug sheet: shares the odds sheet's modal slot, so it blocks PUSH and excludes the odds sheet and the reveal.
@@ -574,7 +587,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     const next: SkinId = isSkinId(model.equipped) ? model.equipped : 'snake';
     setActiveSkin(next);
     hero.setSkin(next);
-    bridge.metaHero?.setSlot({ skin: next, readRect: () => slot.getBoundingClientRect() });
+    bridge.metaHero?.setSlot({ skin: next, readRect: slotRect });
     updatePush();
     coins.set(model.coins, clock);
     react('poke');
@@ -620,6 +633,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     });
     oddsBackdrop = overlay;
     screen.appendChild(overlay);
+    updatePush(); // NAV-R10 the dock hides while the sheet is open
     close.focus();
   });
 

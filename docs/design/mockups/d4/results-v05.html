@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results Screen v0.5 — Direction B revised (before / after)</title>
+<script>
+(() => {
+  const base = location.protocol === 'file:' ? '../../../../public/' : '/';
+  window.__ASSET_BASE = base;
+  const s = document.createElement('style');
+  s.textContent = `
+    @font-face { font-family: 'Lilita One'; font-weight: 400; src: url(${base}fonts/lilita-one-latin-400.woff2) format('woff2'); }
+    @font-face { font-family: 'Nunito'; font-weight: 700; src: url(${base}fonts/nunito-latin-700.woff2) format('woff2'); }
+    @font-face { font-family: 'Nunito'; font-weight: 800; src: url(${base}fonts/nunito-latin-800.woff2) format('woff2'); }
+    @font-face { font-family: 'Nunito'; font-weight: 900; src: url(${base}fonts/nunito-latin-900.woff2) format('woff2'); }
+    :root { --bg-marsh-url: url(${base}bg/aqua-marsh.webp); --rays-gold-url: url(${base}marble/rays-gold.png); }
+  `;
+  document.head.appendChild(s);
+})();
+</script>
+<style>
+
+:root {
+  --bg-outer-bottom: #083D42;
+  --ui-surface: #FFFFFF;
+  --ui-surface-soft: #E6F7F5;
+  --ui-surface-shadow: #B8DCDA;
+  --ui-outline-dark: #0A3E44;
+  --ui-outline-deep: #072C31;
+  --ui-text-dark: #0D3B42;
+  --ui-text-muted: #4A7A7F;
+  --ui-text-light: #FFFFFF;
+  --cta-primary-bg: #5AC800;
+  --cta-primary-top: #8AF21E;
+  --cta-primary-shadow: #398A00;
+  --cta-primary-outline: #164400;
+  --gold-top: #FFE45E;
+  --gold-mid: #FFC800;
+  --gold-bot: #F59F00;
+  --gold-ink: #6B4400;
+  --gold-tint: #FFF5CC;
+  --sky-bright: #18E8FF;
+  --sky-mid: #14B8E8;
+  --sky-ink: #0B78B0;
+  --sky-tint: #DDF4FF;
+  --sky-shadow: #9ED6F0;
+  --mint-bg: #D7F8E8;
+  --mint-ink: #0E6B47;
+  --font-display: 'Lilita One', 'Nunito', sans-serif;
+  --font-ui: 'Nunito', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  background: #071E22;
+  color: #EAF7F5;
+  font-family: var(--font-ui);
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+
+/* Sticky Review Toolbar */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(7, 30, 34, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(130, 220, 215, 0.2);
+  padding: 10px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+}
+
+.tb-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.tb-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8FC4C2;
+  padding: 0 6px;
+}
+
+.tb-btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 800;
+  color: #CFEAE8;
+  background: transparent;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.tb-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.tb-btn.is-active { background: #14B8E8; color: #05262B; }
+.tb-btn.is-replay { background: #5AC800; color: #FFFFFF; }
+.tb-btn.is-replay:hover { filter: brightness(1.1); }
+
+/* Stage Grid */
+.board {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 28px;
+  padding: 22px 18px 0;
+}
+
+.col {
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.col-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.col-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: #FFE45E;
+}
+
+.col-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: #8FC4C2;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.cap {
+  font-size: 12px;
+  line-height: 1.48;
+  color: #BFE3E0;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(130, 220, 215, 0.14);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.cap b { color: #FFFFFF; }
+.cap ul { margin: 5px 0 0 16px; padding: 0; }
+.cap li { margin-bottom: 3px; }
+
+/* Phone Frame */
+.phone {
+  width: 360px;
+  height: 640px;
+  border-radius: 26px;
+  border: 3px solid rgba(160, 240, 235, 0.25);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 18px 16px;
+  background-color: var(--bg-outer-bottom);
+  background-image: var(--bg-marsh-url);
+  background-size: cover;
+  background-position: center;
+  transition: height 220ms ease;
+}
+
+body.is-tall .phone {
+  height: 780px;
+  padding: 16px 18px 22px;
+}
+
+/* Subtle dark scrim for contrast over animated Aqua Marsh */
+.phone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 36, 40, 0.36) 0%, rgba(6, 36, 40, 0.14) 48%, rgba(6, 36, 40, 0.44) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.phone > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Gold aura on Victory / New Best */
+.phone.is-gold::after,
+.phone.is-win::after {
+  content: '';
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  height: 340px;
+  background: var(--rays-gold-url) center / contain no-repeat;
+  opacity: 0.24;
+  pointer-events: none;
+  z-index: 0;
+  animation: spinRays 24s linear infinite;
+}
+
+.phone.is-win::after { opacity: 0.36; }
+
+@keyframes spinRays {
+  from { transform: translateX(-50%) rotate(0deg); }
+  to { transform: translateX(-50%) rotate(360deg); }
+}
+
+/* Top Nav Bar (Keep Characters + Settings as requested) */
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  flex: 0 0 auto;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.icon-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  border: 3px solid var(--ui-outline-dark);
+  background: radial-gradient(circle at 50% 24%, #FFFFFF 0%, #FFFFFF 48%, #B8EFEF 82%, #7CD8D8 100%);
+  color: var(--ui-outline-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -4px 0 rgba(95, 198, 198, 0.72),
+    0 4px 0 rgba(5, 34, 38, 0.55);
+  cursor: pointer;
+}
+
+.icon-btn svg { width: 22px; height: 22px; display: block; }
+
+.state-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ui-outline-dark);
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 3px 0 rgba(5, 34, 38, 0.45);
+  white-space: nowrap;
+}
+
+.state-pill.is-gold {
+  background: linear-gradient(180deg, #FFE870 0%, #FFB700 100%);
+  color: #5A2E00;
+  border-color: #6B3B00;
+}
+
+.state-pill.is-win {
+  background: linear-gradient(180deg, #FFE870 0%, #FF9F1A 100%);
+  color: #5A2E00;
+  border-color: #6B3B00;
+}
+
+.state-pill.is-hidden { visibility: hidden; }
+
+/* Shared Mystic White Card */
+.card {
+  width: 100%;
+  border-radius: 24px;
+  border: 3px solid var(--ui-outline-dark);
+  background: var(--ui-surface);
+  color: var(--ui-text-dark);
+  box-shadow:
+    inset 0 -5px 0 var(--ui-surface-shadow),
+    0 6px 0 rgba(5, 34, 38, 0.52);
+  position: relative;
+}
+
+.phone.is-gold .card,
+.phone.is-win .card {
+  border-color: #8C5200;
+  box-shadow:
+    inset 0 -5px 0 #F0D99A,
+    0 0 0 2px rgba(255, 224, 94, 0.45),
+    0 6px 0 rgba(5, 34, 38, 0.55);
+}
+
+.score-num {
+  font-family: var(--font-display);
+  line-height: 0.96;
+  color: var(--gold-mid);
+  -webkit-text-stroke: 3px var(--gold-ink);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 3px 0 var(--gold-ink));
+  font-variant-numeric: tabular-nums;
+}
+
+.best-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #EEF8F6;
+  color: var(--ui-text-dark);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.best-pill.is-gold {
+  background: var(--gold-tint);
+  color: var(--gold-ink);
+  box-shadow: inset 0 0 0 1.5px #F2B705;
+}
+
+/* Shared Footer (PLAY AGAIN + Machine + Home + Skills Orb) */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 0 0 auto;
+}
+
+.cta-play {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 56px;
+  border-radius: 20px;
+  border: 3.5px solid var(--cta-primary-outline);
+  background: linear-gradient(180deg, var(--cta-primary-top) 0%, #6EDB06 38%, var(--cta-primary-bg) 78%, #4EB500 100%);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 27px;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  -webkit-text-stroke: 2px var(--cta-primary-outline);
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 var(--cta-primary-outline);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.56),
+    inset 0 -6px 0 var(--cta-primary-shadow),
+    0 5px 0 rgba(5, 32, 36, 0.6);
+  cursor: pointer;
+}
+
+.cta-play::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 12px;
+  right: 12px;
+  height: 12px;
+  border-radius: 12px 12px 999px 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.06) 100%);
+  pointer-events: none;
+}
+
+.sub-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sec-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  border-radius: 17px;
+  border: 2.5px solid var(--ui-outline-dark);
+  background: linear-gradient(180deg, #FFFFFF 0%, #EDF8F7 100%);
+  color: var(--ui-text-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 6px;
+  font-family: var(--font-ui);
+  font-weight: 900;
+  box-shadow: inset 0 -4px 0 var(--ui-surface-shadow), 0 4px 0 rgba(5, 34, 38, 0.5);
+  cursor: pointer;
+  position: relative;
+}
+
+.sec-btn.is-machine {
+  flex: 1.8 1 0;
+}
+
+.sec-btn.is-machine.has-marbles {
+  background: linear-gradient(180deg, #F0FBFF 0%, #D5F1FF 100%);
+  border-color: #0B699A;
+  box-shadow:
+    inset 0 -4px 0 var(--sky-shadow),
+    0 0 12px rgba(24, 232, 255, 0.35),
+    0 4px 0 rgba(5, 34, 38, 0.5);
+}
+
+.sec-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.sec-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ui-text-muted);
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.sec-btn.is-machine.has-marbles .sec-lbl { color: #0B699A; }
+
+.marble-img {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  display: block;
+  flex: none;
+}
+
+.ready-dot {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  background: #FF5A5F;
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  animation: bob 1.8s ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.skills-orb {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 3px solid #005B78;
+  background: radial-gradient(circle at 38% 26%, #7EF6FF 0%, #1ED2FF 55%, #0095D6 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -5px 0 #0074AA,
+    0 4px 0 rgba(5, 34, 38, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Progress Track (shared) */
+.prog-wrap {
+  width: 100%;
+  background: #EEF8F6;
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+
+.prog-wrap.is-unlocked {
+  background: var(--mint-bg);
+  box-shadow: inset 0 0 0 1.5px #4FD19B;
+}
+
+.prog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--ui-text-muted);
+  margin-bottom: 5px;
+}
+
+.prog-wrap.is-unlocked .prog-head { color: var(--mint-ink); }
+
+.prog-target { color: var(--ui-text-dark); }
+
+.prog-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: #D2E8E5;
+  overflow: hidden;
+  box-shadow: inset 0 1.5px 2px rgba(7, 44, 49, 0.18);
+}
+
+.prog-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #18C8F5 0%, #5AC800 100%);
+  transition: width 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prog-wrap.is-unlocked .prog-fill {
+  background: linear-gradient(90deg, #27C97A 0%, #FFC800 100%);
+}
+
+/* ===================================================
+   DIRECTION A: HERO + REWARD CARD
+   =================================================== */
+.dir-a .mid {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dir-a .hero-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px;
+}
+
+.dir-a .hero-box {
+  width: 80px;
+  height: 80px;
+  flex: 0 0 auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.is-tall .dir-a .hero-box {
+  width: 98px;
+  height: 98px;
+}
+
+.dir-a .hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 8px rgba(4, 28, 32, 0.45));
+  animation: heroIdle 2.6s ease-in-out infinite;
+}
+
+@keyframes heroIdle {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.02); }
+}
+
+.dir-a .bubble {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ui-text-dark);
+  border: 2.5px solid var(--ui-outline-dark);
+  border-radius: 16px;
+  padding: 8px 11px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  box-shadow: 0 4px 0 rgba(5, 34, 38, 0.4);
+}
+
+.dir-a .bubble::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 12px;
+  height: 12px;
+  background: #FFFFFF;
+  border-left: 2.5px solid var(--ui-outline-dark);
+  border-bottom: 2.5px solid var(--ui-outline-dark);
+}
+
+.dir-a .card-a {
+  padding: 13px 13px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.dir-a .score-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dir-a .score-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.dir-a .score-lbl {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--ui-text-muted);
+}
+
+.dir-a .score-num { font-size: 56px; }
+
+.dir-a .score-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.dir-a .lv-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #EEF8F6;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ui-text-muted);
+}
+
+.dir-a .lv-badge b {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--ui-text-dark);
+}
+
+.dir-a .reward-strip {
+  display: flex;
+  gap: 7px;
+}
+
+.dir-a .marble-pill {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--sky-tint);
+  color: var(--sky-ink);
+  font-weight: 900;
+  font-size: 14px;
+  box-shadow: inset 0 -2px 0 rgba(11, 120, 176, 0.18);
+}
+
+.dir-a .marble-pill.is-dim {
+  background: #EEF4F5;
+  color: #6B8A90;
+  box-shadow: none;
+}
+
+.dir-a .marble-pill b {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.dir-a .energy-pill {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: #FFF6D6;
+  color: #8A5200;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+/* ===================================================
+   DIRECTION B: TROPHY SHOWCASE (NO MASCOT REPEAT)
+   =================================================== */
+.dir-b .mid {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.dir-b .banner {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.dir-b .banner-title {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  -webkit-text-stroke: 3.5px var(--ui-outline-dark);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 4px 0 var(--ui-outline-deep));
+}
+
+.phone.is-gold .dir-b .banner-title,
+.phone.is-win .dir-b .banner-title {
+  color: #FFE45E;
+  -webkit-text-stroke: 3.5px #6B3B00;
+  filter: drop-shadow(0 4px 0 #4A2500);
+}
+
+.dir-b .banner-sub {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(6, 38, 42, 0.58);
+  border: 1.5px solid rgba(190, 245, 240, 0.25);
+  color: #EAFBF8;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.dir-b .card-b {
+  padding: 13px 12px 11px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.dir-b .score-num { font-size: 64px; }
+
+.dir-b .mini-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.dir-b .mini-stat {
+  background: #EEF8F6;
+  border-radius: 12px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.dir-b .mini-stat span {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ui-text-muted);
+  text-transform: uppercase;
+}
+
+.dir-b .mini-stat b {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--ui-text-dark);
+  line-height: 1.1;
+}
+
+.dir-b .payout-bar {
+  width: 100%;
+  border-radius: 20px;
+  border: 2.5px solid #0B699A;
+  background: linear-gradient(180deg, #E8F8FF 0%, #CBEFFF 100%);
+  box-shadow: inset 0 -4px 0 var(--sky-shadow), 0 5px 0 rgba(5, 34, 38, 0.48);
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dir-b .payout-bar.is-dim {
+  border-color: var(--ui-outline-dark);
+  background: linear-gradient(180deg, #F4F9F9 0%, #E1EEEF 100%);
+  box-shadow: inset 0 -4px 0 #C4D8DA, 0 5px 0 rgba(5, 34, 38, 0.45);
+}
+
+.dir-b .payout-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dir-b .payout-left .marble-img { width: 26px; height: 26px; }
+
+.dir-b .payout-val {
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: var(--sky-ink);
+  line-height: 1;
+}
+
+.dir-b .payout-bar.is-dim .payout-val { color: #6B8A90; }
+
+.dir-b .payout-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: #2B6D8E;
+}
+
+.dir-b .perks-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.dir-b .perk-tag {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.dir-b .perk-tag.is-cp { background: var(--mint-bg); color: var(--mint-ink); border: 1.5px solid #3CC489; }
+.dir-b .perk-tag.is-en { background: #FFF6D6; color: #8A5200; border: 1.5px solid #EAB308; }
+
+/* ===================================================
+   DIRECTION C: CLEAN CARD V2 (REFINED RESULTS B)
+   =================================================== */
+.dir-c .mid {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.dir-c .reason-chip {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(6, 38, 42, 0.56);
+  border: 1.5px solid rgba(190, 245, 240, 0.22);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.dir-c .card-c {
+  padding: 15px 12px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dir-c .score-lbl {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--ui-text-muted);
+}
+
+.dir-c .score-num { font-size: 74px; margin-top: 2px; }
+
+.dir-c .best-pill { margin: 6px 0 12px; }
+
+.dir-c .chips {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+}
+
+.dir-c .chip {
+  flex: 1 1 0;
+  min-width: 0;
+  background: #EEF8F6;
+  border-radius: 15px;
+  padding: 8px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.dir-c .chip.is-sky { background: var(--sky-tint); }
+.dir-c .chip.is-dim { opacity: 0.68; }
+
+.dir-c .chip-lbl {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: var(--ui-text-muted);
+  text-transform: uppercase;
+}
+
+.dir-c .chip-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.05;
+  color: var(--ui-text-dark);
+}
+
+.dir-c .chip.is-sky .chip-val { color: var(--sky-ink); }
+.dir-c .chip-val .marble-img { width: 16px; height: 16px; }
+
+.dir-c .chip-sub {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ui-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.dir-c .mini-bar {
+  width: 82%;
+  height: 5px;
+  border-radius: 999px;
+  background: #CEE5E2;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.dir-c .mini-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #18C8F5 0%, #5AC800 100%);
+  transition: width 600ms ease;
+}
+
+.dir-c .saved-row {
+  width: 100%;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1.5px dashed #CBE4E0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.dir-c .saved-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.dir-c .saved-pill.is-cp { background: var(--mint-bg); color: var(--mint-ink); }
+.dir-c .saved-pill.is-en { background: #FFF6D6; color: #8A5200; }
+
+/* Entrance pulse helper */
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.is-animating .mid {
+  animation: popIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ===== v0.5: Direction B revised ===== */
+.v5-marble-btn { position: relative; color: #0A7EA8; }
+.v5-marble-btn svg { width: 24px; height: 24px; }
+.v5-badge {
+  position: absolute; top: -5px; right: -7px; min-width: 22px; padding: 2px 5px;
+  border: 2px solid #FFFFFF; border-radius: 999px; background: #1CB0F6; color: #FFFFFF;
+  font: 900 11px/1.2 Nunito, sans-serif; text-align: center;
+}
+.v5-badge.is-hidden { display: none; }
+.v5-dot { position: absolute; top: 1px; right: 1px; width: 12px; height: 12px; border-radius: 999px; background: #1CB0F6; border: 2px solid #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
+.v5-dot.is-hidden { display: none; }
+.dir-v5 .mini-stats { grid-template-columns: 1fr 1fr; }
+.v5-sub-row { display: flex; gap: 10px; }
+.v5-sub-row .sec-btn { flex: 1 1 0; flex-direction: row; gap: 8px; justify-content: center; }
+.v5-sub-row .sec-btn .sec-lbl { font-size: 15px; }
+.v5-sub-row .sec-btn.is-skill { color: #005B78; }
+.v5-sub-row .sec-btn.is-skill .bolt {
+  width: 30px; height: 30px; border-radius: 999px; border: 2px solid #005B78;
+  background: radial-gradient(circle at 38% 26%, #7EF6FF 0%, #1ED2FF 55%, #0095D6 100%);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.v5-sub-row .sec-btn.is-skill .bolt svg { width: 17px; height: 17px; }
+.v5-toast {
+  position: absolute; left: 50%; bottom: 138px; transform: translate(-50%, -8px); z-index: 5;
+  display: flex; flex-direction: column; gap: 4px; align-items: center; opacity: 0; pointer-events: none;
+  animation: v5-toast 2.9s ease-out 0.35s forwards;
+}
+.v5-toast span {
+  white-space: nowrap; padding: 6px 12px; border-radius: 999px; border: 2.5px solid #0A3E44;
+  background: #FFFFFF; color: #0D3B42; font: 900 13px/1.2 Nunito, sans-serif; box-shadow: 0 3px 0 #072C31;
+}
+@keyframes v5-toast {
+  0% { opacity: 0; transform: translate(-50%, -8px); }
+  10%, 85% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -4px); }
+}
+.col-tag.is-new { background: #58CC02; color: #FFFFFF; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="tb-group" data-group="scenario">
+    <span class="tb-label">State</span>
+    <button class="tb-btn is-active" data-val="normal">Normal Run</button>
+    <button class="tb-btn" data-val="newBest">New Best + CP</button>
+    <button class="tb-btn" data-val="victory">Victory (L30)</button>
+    <button class="tb-btn" data-val="quit">Quit (0 Marbles)</button>
+  </div>
+  <div class="tb-group" data-group="size">
+    <span class="tb-label">Viewport</span>
+    <button class="tb-btn is-active" data-val="640">360×640</button>
+    <button class="tb-btn" data-val="780">360×780</button>
+  </div>
+  <div class="tb-group" data-group="skin">
+    <span class="tb-label">Skin</span>
+    <button class="tb-btn is-active" data-val="snake">Snake</button>
+    <button class="tb-btn" data-val="capy">Capy</button>
+    <button class="tb-btn" data-val="ginger">Ginger</button>
+    <button class="tb-btn" data-val="pup">Pup</button>
+    <button class="tb-btn" data-val="tuxedo">Tuxedo</button>
+  </div>
+  <div class="tb-group" data-group="skills">
+    <span class="tb-label">Skills</span>
+    <button class="tb-btn is-active" data-val="yes">Unlocked</button>
+    <button class="tb-btn" data-val="no">None yet</button>
+  </div>
+  <div class="tb-group" data-group="lang">
+    <span class="tb-label">i18n</span>
+    <button class="tb-btn is-active" data-val="en">EN</button>
+    <button class="tb-btn" data-val="de">DE (Long)</button>
+    <button class="tb-btn" data-val="vi">VI</button>
+  </div>
+  <button class="tb-btn is-replay" id="replayBtn">↻ Replay Motion</button>
+</div>
+
+<main class="board" id="board"></main>
+
+<script>
+const SCENARIOS = {
+  normal: {
+    won: false, newBest: false, score: 42, best: 57, level: 7, biome: 2, biomeName: 'Rice Paddy',
+    eaten: 18, marblesEarned: 18, marblesTotal: 42, carriedEnergy: 35, newCheckpoint: null,
+    nextCp: 10, nextPct: 70,
+    reason: { en: 'You bonked the fence!', de: 'Gegen den Zaun geknallt!', vi: 'Đập mặt vào hàng rào rồi!' }
+  },
+  newBest: {
+    won: false, newBest: true, score: 128, best: 128, level: 11, biome: 3, biomeName: 'Frozen Pond',
+    eaten: 54, marblesEarned: 54, marblesTotal: 96, carriedEnergy: 60, newCheckpoint: 10,
+    nextCp: 15, nextPct: 73,
+    reason: { en: 'Slid right into an ice rock!', de: 'Auf Eis in einen Felsen gerutscht!', vi: 'Trượt băng đâm thẳng vào đá!' }
+  },
+  victory: {
+    won: true, newBest: true, score: 340, best: 340, level: 30, biome: 6, biomeName: 'Storm Garden',
+    eaten: 255, marblesEarned: 255, marblesTotal: 312, carriedEnergy: 0, newCheckpoint: 30,
+    nextCp: null, nextPct: 100,
+    reason: { en: 'All 30 levels cleared — Mango Legend!', de: 'Alle 30 Level geschafft — Mango-Legende!', vi: 'Phá đảo đủ 30 màn — Huyền thoại Xoài!' }
+  },
+  quit: {
+    won: false, newBest: false, score: 15, best: 57, level: 3, biome: 1, biomeName: 'Mango Orchard',
+    eaten: 7, marblesEarned: 0, marblesTotal: 24, carriedEnergy: 0, newCheckpoint: null,
+    nextCp: 10, nextPct: 30,
+    reason: { en: 'Run ended early (quit pays 0 marbles).', de: 'Lauf abgebrochen (0 Murmeln).', vi: 'Đã thoát giữa ván (không nhận bi).' }
+  }
+};
+
+const TEXT = {
+  en: {
+    score: 'SCORE', best: 'Best', newBest: 'NEW BEST!', victory: 'VICTORY!', runOver: 'RUN OVER',
+    level: 'LEVEL', biome: 'BIOME', mangoes: 'MANGOES', marbles: 'MARBLES', next: 'NEXT',
+    nextCp: 'Next Checkpoint', cpUnlocked: 'Checkpoint Unlocked!', allClear: 'All 30 Levels Cleared!',
+    energySaved: 'Energy saved', playAgain: 'PLAY AGAIN', machine: 'Machine', home: 'Home', ready: 'READY', skills: 'Skills'
+  },
+  de: {
+    score: 'PUNKTE', best: 'Rekord', newBest: 'NEUER REKORD!', victory: 'SIEG!', runOver: 'LAUF VORBEI',
+    level: 'LEVEL', biome: 'BIOM', mangoes: 'MANGOS', marbles: 'MURMELN', next: 'NÄCHSTER',
+    nextCp: 'Nächster Checkpoint', cpUnlocked: 'Checkpoint frei!', allClear: 'Alle 30 Level geschafft!',
+    energySaved: 'Energie gesichert', playAgain: 'NOCHMAL', machine: 'Automat', home: 'Start', ready: 'BEREIT', skills: 'Fähigkeiten'
+  },
+  vi: {
+    score: 'ĐIỂM SỐ', best: 'Kỷ lục', newBest: 'KỶ LỤC MỚI!', victory: 'CHIẾN THẮNG!', runOver: 'KẾT THÚC',
+    level: 'MÀN', biome: 'VÙNG', mangoes: 'XOÀI', marbles: 'BI THƯỞNG', next: 'MỐC TỚI',
+    nextCp: 'Mốc lưu tiếp theo', cpUnlocked: 'Đã mở mốc lưu!', allClear: 'Hoàn thành 30 màn!',
+    energySaved: 'Giữ năng lượng', playAgain: 'CHƠI LẠI', machine: 'Máy bi', home: 'Trang chủ', ready: 'QUAY!', skills: 'Kỹ năng'
+  }
+};
+
+const ICON_CROWN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l2-9 5 4 2-6 2 6 5-4 2 9z" fill="#FFD43B"/><path d="M4 20h16"/></svg>`;
+const ICON_GEAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
+const ICON_PLAY = `<svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#164400" stroke-width="2" stroke-linejoin="round"><polygon points="6,4 20,12 6,20"/></svg>`;
+const ICON_HOME = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>`;
+const ICON_BOLT = `<svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#005B78" stroke-width="1.8" stroke-linejoin="round"><polygon points="13,2 4,14 11,14 10,22 20,10 13,10"/></svg>`;
+
+const state = { scenario: 'normal', size: '640', skin: 'snake', lang: 'en', skills: 'yes' };
+// ?scenario=newBest&skills=no&lang=vi&size=780 deep links for review screenshots.
+for (const [k, v] of new URLSearchParams(location.search)) if (k in state) state[k] = v;
+document.querySelectorAll('.tb-group').forEach(g => g.querySelectorAll('.tb-btn').forEach(b => b.classList.toggle('is-active', b.dataset.val === state[g.dataset.group])));
+const BASE = window.__ASSET_BASE || '/';
+const MARBLE_SRC = `${BASE}marble/marble.png`;
+
+function skinSrc(id) { return `${BASE}skins/${id}/portrait.webp`; }
+
+function navHtml(s, tr, showStatePill) {
+  const pillCls = s.won ? 'state-pill is-win' : s.newBest ? 'state-pill is-gold' : 'state-pill is-hidden';
+  const pillTxt = s.won ? `★ ${tr.victory}` : s.newBest ? `★ ${tr.newBest}` : '';
+  return `
+    <header class="nav">
+      <div class="nav-left">${showStatePill ? `<span class="${pillCls}">${pillTxt}</span>` : ''}</div>
+      <div class="nav-right">
+        <button class="icon-btn" title="Characters">${ICON_CROWN}</button>
+        <button class="icon-btn" title="Settings">${ICON_GEAR}</button>
+      </div>
+    </header>
+  `;
+}
+
+function footerHtml(s, tr) {
+  const hasMarbles = s.marblesTotal > 0;
+  return `
+    <footer class="footer">
+      <button class="cta-play">${ICON_PLAY}<span>${tr.playAgain}</span></button>
+      <div class="sub-row">
+        <button class="sec-btn is-machine ${hasMarbles ? 'has-marbles' : ''}">
+          ${hasMarbles ? `<span class="ready-dot">${tr.ready}</span>` : ''}
+          <span class="sec-top"><img class="marble-img" src="${MARBLE_SRC}" alt=""><span>${s.marblesTotal}</span></span>
+          <span class="sec-lbl">${tr.machine}</span>
+        </button>
+        <button class="sec-btn">
+          <span class="sec-top">${ICON_HOME}</span>
+          <span class="sec-lbl">${tr.home}</span>
+        </button>
+        <button class="skills-orb" title="Skills">${ICON_BOLT}</button>
+      </div>
+    </footer>
+  `;
+}
+
+function progressBlock(s, tr) {
+  if (s.won) {
+    return `
+      <div class="prog-wrap is-unlocked">
+        <div class="prog-head"><span>🏆 ${tr.allClear}</span><span class="prog-target">30 / 30</span></div>
+        <div class="prog-track"><div class="prog-fill" data-target="100" style="width:0%"></div></div>
+      </div>
+    `;
+  }
+  if (s.newCheckpoint) {
+    return `
+      <div class="prog-wrap is-unlocked">
+        <div class="prog-head"><span>🏁 ${tr.cpUnlocked} L${s.newCheckpoint}</span><span class="prog-target">→ L${s.nextCp}</span></div>
+        <div class="prog-track"><div class="prog-fill" data-target="${s.nextPct}" style="width:0%"></div></div>
+      </div>
+    `;
+  }
+  return `
+    <div class="prog-wrap">
+      <div class="prog-head"><span>${tr.nextCp}</span><span class="prog-target">L${s.level} / L${s.nextCp}</span></div>
+      <div class="prog-track"><div class="prog-fill" data-target="${s.nextPct}" style="width:0%"></div></div>
+    </div>
+  `;
+}
+
+function renderDirA(s, tr) {
+  const phoneCls = s.won ? 'phone dir-a is-win' : s.newBest ? 'phone dir-a is-gold' : 'phone dir-a';
+  const bestCls = (s.newBest || s.won) ? 'best-pill is-gold' : 'best-pill';
+  const bestTxt = (s.newBest || s.won) ? `🏆 ${tr.newBest}` : `🏆 ${tr.best} ${s.best}`;
+  const marbleCls = s.marblesEarned > 0 ? 'marble-pill' : 'marble-pill is-dim';
+  return `
+    <section class="col">
+      <div class="col-head">
+        <span class="col-title">A. Hero + Reward Card</span>
+        <span class="col-tag">Recommended · Live Rig</span>
+      </div>
+      <div class="${phoneCls}">
+        ${navHtml(s, tr, true)}
+        <div class="mid">
+          <div class="hero-row">
+            <div class="hero-box">
+              <img class="hero-img" src="${skinSrc(state.skin)}" alt="">
+            </div>
+            <div class="bubble">${s.reason[state.lang]}</div>
+          </div>
+          <div class="card card-a">
+            <div class="score-band">
+              <div class="score-left">
+                <span class="score-lbl">${tr.score}</span>
+                <div class="score-num" data-count="${s.score}">0</div>
+              </div>
+              <div class="score-right">
+                <span class="${bestCls}">${bestTxt}</span>
+                <span class="lv-badge">${tr.level} <b>${s.level}</b></span>
+              </div>
+            </div>
+            ${progressBlock(s, tr)}
+            <div class="reward-strip">
+              <div class="${marbleCls}">
+                <img class="marble-img" src="${MARBLE_SRC}" alt="">
+                <b data-count-plus="${s.marblesEarned}">+0</b>
+                <span>${tr.marbles}</span>
+              </div>
+              ${s.carriedEnergy > 0 ? `<div class="energy-pill">⚡ +${s.carriedEnergy}</div>` : ''}
+            </div>
+          </div>
+        </div>
+        ${footerHtml(s, tr)}
+      </div>
+      <div class="cap">
+        <b>Why Direction A works:</b>
+        <ul>
+          <li>Brings back the pet personality via the pinned Rigby2D rig in <code>MetaBgScene</code> (0 extra texture RAM) + cheeky speech bubble.</li>
+          <li>Replaces the vanishing 2.5s toast with permanent in-card Checkpoint bar + Energy badge.</li>
+          <li>Strong visual bridge from the sky-blue <b>Marbles</b> payout strip to the glowing <b>Machine</b> button.</li>
+        </ul>
+      </div>
+    </section>
+  `;
+}
+
+function renderDirB(s, tr) {
+  const phoneCls = s.won ? 'phone dir-b is-win' : s.newBest ? 'phone dir-b is-gold' : 'phone dir-b';
+  const titleTxt = s.won ? tr.victory : s.newBest ? tr.newBest : tr.runOver;
+  const bestCls = (s.newBest || s.won) ? 'best-pill is-gold' : 'best-pill';
+  const bestTxt = (s.newBest || s.won) ? `🏆 ${tr.newBest}` : `🏆 ${tr.best} ${s.best}`;
+  const perks = [];
+  if (s.newCheckpoint) perks.push(`<span class="perk-tag is-cp">🏁 CP L${s.newCheckpoint}</span>`);
+  if (s.carriedEnergy > 0) perks.push(`<span class="perk-tag is-en">⚡ ${s.carriedEnergy}</span>`);
+  return `
+    <section class="col">
+      <div class="col-head">
+        <span class="col-title">B. Trophy Showcase</span>
+        <span class="col-tag">No Mascot Repeat</span>
+      </div>
+      <div class="${phoneCls}">
+        ${navHtml(s, tr, false)}
+        <div class="mid">
+          <div class="banner">
+            <div class="banner-title">${titleTxt}</div>
+            <div class="banner-sub">${s.reason[state.lang]}</div>
+          </div>
+          <div class="card card-b">
+            <div class="score-num" data-count="${s.score}">0</div>
+            <span class="${bestCls}">${bestTxt}</span>
+            <div class="mini-stats">
+              <div class="mini-stat"><span>${tr.level}</span><b>${s.level}</b></div>
+              <div class="mini-stat"><span>${tr.biome}</span><b>${s.biome}/6</b></div>
+              <div class="mini-stat"><span>${tr.mangoes}</span><b>${s.eaten}</b></div>
+            </div>
+            ${progressBlock(s, tr)}
+          </div>
+          <div class="payout-bar ${s.marblesEarned === 0 ? 'is-dim' : ''}">
+            <div class="payout-left">
+              <img class="marble-img" src="${MARBLE_SRC}" alt="">
+              <div>
+                <div class="payout-val" data-count-plus="${s.marblesEarned}">+0</div>
+                <div class="payout-lbl">${tr.marbles}</div>
+              </div>
+            </div>
+            <div class="perks-col">${perks.join('')}</div>
+          </div>
+        </div>
+        ${footerHtml(s, tr)}
+      </div>
+      <div class="cap">
+        <b>Why Direction B works:</b>
+        <ul>
+          <li>Avoids repeating the pet right after <code>DeathCard</code>; uses the space for a bold, unmistakable state header.</li>
+          <li>Separates <b>Run Stats</b> (white card) from <b>Meta Rewards</b> (sky-blue Marble Payout banner).</li>
+          <li>Shows Mangoes eaten &amp; Biome alongside Level, rewarding exploration across the 6 biomes.</li>
+        </ul>
+      </div>
+    </section>
+  `;
+}
+
+function renderDirC(s, tr) {
+  const phoneCls = s.won ? 'phone dir-c is-win' : s.newBest ? 'phone dir-c is-gold' : 'phone dir-c';
+  const bestCls = (s.newBest || s.won) ? 'best-pill is-gold' : 'best-pill';
+  const bestTxt = (s.newBest || s.won) ? `🏆 ${tr.newBest}` : `🏆 ${tr.best} ${s.best}`;
+  const savedPills = [];
+  if (s.newCheckpoint) savedPills.push(`<span class="saved-pill is-cp">🏁 ${tr.cpUnlocked} L${s.newCheckpoint}</span>`);
+  if (s.carriedEnergy > 0) savedPills.push(`<span class="saved-pill is-en">⚡ ${tr.energySaved}: ${s.carriedEnergy}</span>`);
+  return `
+    <section class="col">
+      <div class="col-head">
+        <span class="col-title">C. Clean Card v2</span>
+        <span class="col-tag">Refined Results B</span>
+      </div>
+      <div class="${phoneCls}">
+        ${navHtml(s, tr, true)}
+        <div class="mid">
+          <div class="reason-chip">${s.reason[state.lang]}</div>
+          <div class="card card-c">
+            <div class="score-lbl">${tr.score}</div>
+            <div class="score-num" data-count="${s.score}">0</div>
+            <span class="${bestCls}">${bestTxt}</span>
+            <div class="chips">
+              <div class="chip">
+                <span class="chip-lbl">${tr.level}</span>
+                <span class="chip-val">${s.level}</span>
+                <span class="chip-sub">${s.biomeName}</span>
+              </div>
+              <div class="chip ${s.marblesEarned > 0 ? 'is-sky' : 'is-dim'}">
+                <span class="chip-lbl">${tr.marbles}</span>
+                <span class="chip-val"><img class="marble-img" src="${MARBLE_SRC}" alt=""><span data-count-plus="${s.marblesEarned}">+0</span></span>
+                <span class="chip-sub">&nbsp;</span>
+              </div>
+              <div class="chip">
+                <span class="chip-lbl">${tr.next}</span>
+                <span class="chip-val">${s.nextCp ? `L${s.nextCp}` : '★'}</span>
+                <span class="mini-bar"><i data-target="${s.nextPct}" style="width:0%"></i></span>
+              </div>
+            </div>
+            ${savedPills.length ? `<div class="saved-row">${savedPills.join('')}</div>` : ''}
+          </div>
+        </div>
+        ${footerHtml(s, tr)}
+      </div>
+      <div class="cap">
+        <b>Why Direction C works:</b>
+        <ul>
+          <li>Smallest diff from current Results B — keeps the iconic single-card silhouette &amp; huge 74px score.</li>
+          <li>Adds real marble icon, embedded mini checkpoint bar inside <b>NEXT</b>, and biome sub-label under <b>LEVEL</b>.</li>
+          <li>Promotes Checkpoint &amp; Energy from the disappearing toast into clean persistent footer pills inside the card.</li>
+        </ul>
+      </div>
+    </section>
+  `;
+}
+
+const ICON_STAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17.1 6.6 20l1-6.1-4.4-4.3 6.1-.9L12 3.2Z" fill="#FFD43B"/></svg>`;
+
+// v0.5: same top bar as Home (Characters, Marble machine star with total badge, Settings).
+function navV5(s, tr) {
+  return `
+    <header class="nav">
+      <div class="nav-left"></div>
+      <div class="nav-right">
+        <button class="icon-btn" title="Characters">${ICON_CROWN}</button>
+        <button class="icon-btn v5-marble-btn" title="Marble machine">${ICON_STAR}<span class="v5-dot ${s.marblesTotal ? '' : 'is-hidden'}"></span></button>
+        <button class="icon-btn" title="Settings">${ICON_GEAR}</button>
+      </div>
+    </header>
+  `;
+}
+
+function footerV5(s, tr) {
+  const skill = state.skills === 'yes'
+    ? `<button class="sec-btn is-skill"><span class="bolt">${ICON_BOLT}</span><span class="sec-lbl">${tr.skills}</span></button>`
+    : '';
+  return `
+    <footer class="footer">
+      <button class="cta-play">${ICON_PLAY}<span>${tr.playAgain}</span></button>
+      <div class="v5-sub-row">
+        <button class="sec-btn"><span class="sec-top">${ICON_HOME}</span><span class="sec-lbl">${tr.home}</span></button>
+        ${skill}
+      </div>
+    </footer>
+  `;
+}
+
+function toastV5(s, tr) {
+  const lines = [];
+  // Checkpoint unlocked already shows in the card's progress block, so only Energy saved is a toast.
+  if (s.carriedEnergy > 0) lines.push(`⚡ ${tr.energySaved}: ${s.carriedEnergy}`);
+  return lines.length ? `<div class="v5-toast">${lines.map(l => `<span>${l}</span>`).join('')}</div>` : '';
+}
+
+function renderV5(s, tr) {
+  const phoneCls = s.won ? 'phone dir-b dir-v5 is-win' : s.newBest ? 'phone dir-b dir-v5 is-gold' : 'phone dir-b dir-v5';
+  const titleTxt = s.won ? tr.victory : s.newBest ? tr.newBest : tr.runOver;
+  const bestCls = (s.newBest || s.won) ? 'best-pill is-gold' : 'best-pill';
+  const bestTxt = (s.newBest || s.won) ? `🏆 ${tr.newBest}` : `🏆 ${tr.best} ${s.best}`;
+  return `
+    <section class="col">
+      <div class="col-head">
+        <span class="col-title">v0.5 · B revised</span>
+        <span class="col-tag is-new">Proposal</span>
+      </div>
+      <div class="${phoneCls}">
+        ${navV5(s, tr)}
+        ${toastV5(s, tr)}
+        <div class="mid">
+          <div class="banner">
+            <div class="banner-title">${titleTxt}</div>
+            <div class="banner-sub">${s.reason[state.lang]}</div>
+          </div>
+          <div class="card card-b">
+            <div class="score-num" data-count="${s.score}">0</div>
+            <span class="${bestCls}">${bestTxt}</span>
+            <div class="mini-stats">
+              <div class="mini-stat"><span>${tr.level}</span><b>${s.level}</b></div>
+              <div class="mini-stat"><span>${tr.mangoes}</span><b>${s.eaten}</b></div>
+            </div>
+            ${progressBlock(s, tr)}
+          </div>
+        </div>
+        ${footerV5(s, tr)}
+      </div>
+      <div class="cap">
+        <b>Changes from B (left):</b>
+        <ul>
+          <li>Removed: BIOME chip, the +marbles payout strip, the Machine button at the bottom.</li>
+          <li>Marble machine = star button top right (same as Home) with a dot when you own marbles (no number); shown only once the machine is unlocked.</li>
+          <li>PLAY AGAIN, then Home | Skills as two equal cards; with no skill unlocked, Home fills the row.</li>
+          <li>Checkpoint unlocked shows in the card's progress bar; Energy saved is a short toast (~2.5 s) above PLAY AGAIN.</li>
+          <li>Later: a "+marble" animation flying from MANGOES to the star (not in this mockup).</li>
+        </ul>
+      </div>
+    </section>
+  `;
+}
+
+function animateNumbers(root) {
+  const dur = 520;
+  const start = performance.now();
+  const counters = [...root.querySelectorAll('[data-count], [data-count-plus]')];
+  const bars = [...root.querySelectorAll('[data-target]')];
+
+  requestAnimationFrame(() => {
+    for (const b of bars) b.style.width = `${b.dataset.target}%`;
+  });
+
+  function step(now) {
+    const t = Math.min(1, (now - start) / dur);
+    const ease = 1 - Math.pow(1 - t, 3);
+    for (const el of counters) {
+      const isPlus = el.hasAttribute('data-count-plus');
+      const target = Number(isPlus ? el.dataset.countPlus : el.dataset.count);
+      const val = Math.round(target * ease);
+      el.textContent = isPlus ? `+${val}` : String(val);
+    }
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function render() {
+  document.body.classList.toggle('is-tall', state.size === '780');
+  const s = SCENARIOS[state.scenario];
+  const tr = TEXT[state.lang];
+  const board = document.getElementById('board');
+  board.innerHTML = renderDirB(s, tr) + renderV5(s, tr);
+  for (const p of board.querySelectorAll('.phone')) p.classList.add('is-animating');
+  animateNumbers(board);
+}
+
+document.querySelectorAll('.tb-group').forEach(g => {
+  const key = g.dataset.group;
+  g.querySelectorAll('.tb-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      g.querySelectorAll('.tb-btn').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      state[key] = btn.dataset.val;
+      render();
+    });
+  });
+});
+
+document.getElementById('replayBtn').addEventListener('click', render);
+render();
+</script>
+</body>
+</html>

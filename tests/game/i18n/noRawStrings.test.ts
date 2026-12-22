@@ -6,7 +6,6 @@ const sources = import.meta.glob('../../../src/game/{dom,hud,juice,scenes,ui,flo
 
 // I18N-R10 Exceptions are exact strings at exact files, never whole directories.
 const DEBUG_LABELS: Record<string, readonly string[]> = {
-  'dom/screens/charactersScreen.ts': ['Add debug coins'], // Only rendered behind ?debug=1.
   'dom/screens/marbleScreen.ts': ['Add debug marbles'], // Only rendered behind ?debug=1.
 };
 const sinks = /\.(?:textContent|innerText|ariaLabel|title|placeholder)\s*=(?!=)|\[\s*['"](?:textContent|innerText|aria-label|title|placeholder)['"]\s*\]\s*=(?!=)|['"](?:aria-label|title|placeholder)['"]\s*:|\b(?:ariaLabel|title|placeholder)\s*:|\.setAttribute\(\s*['"](?:aria-label|title|placeholder)['"]\s*,|\.add\.text\(|\.setText\(|\b(?:mysticPageTitleSvg|mysticWordmarkSvg|hudLabel|roundIconBtn|ctaButton)\(|\.innerHTML\s*=/g;
@@ -39,7 +38,7 @@ function rawLiterals(expression: string): string[] {
   const literals: string[] = [];
   for (let i = 0; i < expression.length; i++) {
     // Catalogue arguments, layout lookups, icon identifiers and Phaser object names are not display text.
-    const lookup = /^(?:(?:[\w$]+\.)?t|at|icon|mysticButtonIcon|mysticSettingIcon|\.setName)\s*\(/.exec(expression.slice(i));
+    const lookup = /^(?:(?:[\w$]+\.)?t|at|icon|mysticButtonIcon|mysticSettingIcon|mysticRowIcon|mysticGroupIcon|\.setName)\s*\(/.exec(expression.slice(i));
     if (lookup && (i === 0 || !/[\w$]/.test(expression[i - 1]!))) {
       i = expressionEnd(expression, i + lookup[0].length, /\)/);
       continue;
@@ -161,8 +160,8 @@ it('I18N-R10 permits catalogue lookups, brand, numeric/symbol text, and exact de
     "// node.textContent = 'Comment';",
   ].join('\n');
   expect(violations(code, 'dom/screens/example.ts')).toEqual([]);
-  expect(violations("node.title = 'Add debug coins';", 'dom/screens/charactersScreen.ts')).toEqual([]);
-  expect(violations("node.title = 'Add debug coins';", 'dom/screens/example.ts')).toHaveLength(1);
+  expect(violations("node.title = 'Add debug marbles';", 'dom/screens/marbleScreen.ts')).toEqual([]);
+  expect(violations("node.title = 'Add debug marbles';", 'dom/screens/example.ts')).toHaveLength(1);
 });
 
 it('I18N-R10 confines debug exemptions to the exact scene or FPS receiver', () => {

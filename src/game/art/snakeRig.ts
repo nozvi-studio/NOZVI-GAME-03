@@ -1,16 +1,19 @@
 // ANIM-SNAKE-R1..R7 typed Phaser wrapper for the Rigby2D snake head + synchronized mango/eat_burst props.
 import Phaser from 'phaser';
-import type { SimSnapshot } from '../../core';
+import type { SimSnapshot, SnakeRigShared } from '../../core';
 import { snakeHeadPoint } from '../render/snake';
+import { visibleBoundsOf } from './rigBatch';
 import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 import {
   SKIN_RIG_REGISTRY,
   evalEatProps,
   headingRotationRad,
   resolveSkinRigConfig,
+  rigBoundsOf,
   rigWorldPoint,
   skinRigEntry,
   type FidgetClip,
+  type RigBounds,
   type RiggedSkinId,
   type SnakeRigClip,
   type SnakeRigConfig,
@@ -91,7 +94,7 @@ export class SnakeRig {
     scene: Phaser.Scene,
     board: Phaser.GameObjects.Container,
     afterLayer: Phaser.GameObjects.GameObject,
-    cfg: SnakeRigConfig,
+    cfg: SnakeRigShared,
     headCellScale: number,
     skin: RiggedSkinId = 'snake',
     opts: SnakeRigOptions = {},
@@ -100,7 +103,7 @@ export class SnakeRig {
   }
 
   /** ANIM-SNAKE-R9 / ANIM-CAT-R4 create a standalone overlay rig (no board container or gameplay eat props) for meta/death screens. */
-  static createOverlay(scene: Phaser.Scene, cfg: SnakeRigConfig, skin: RiggedSkinId = 'snake', opts: SnakeRigOptions = {}): SnakeRig {
+  static createOverlay(scene: Phaser.Scene, cfg: SnakeRigShared, skin: RiggedSkinId = 'snake', opts: SnakeRigOptions = {}): SnakeRig {
     return new SnakeRig(scene, null, null, cfg, 1, skin, opts);
   }
 
@@ -108,7 +111,7 @@ export class SnakeRig {
     scene: Phaser.Scene,
     board: Phaser.GameObjects.Container | null,
     afterLayer: Phaser.GameObjects.GameObject | null,
-    cfg: SnakeRigConfig,
+    cfg: SnakeRigShared,
     private readonly headCellScale: number,
     skin: RiggedSkinId,
     opts: SnakeRigOptions,
@@ -125,6 +128,7 @@ export class SnakeRig {
     const key = entry.key;
     this.rig = factory.rigby(0, 0, key, 'idle', true).setName(board ? `${skin}-rig-head` : `${skin}-rig-meta`);
     this.rig.timeScale = 0;
+    this.bounds = rigBoundsOf(this.rig.skeleton);
 
     if (board && afterLayer) {
       this.mango = scene.textures?.exists(SNAKE_MANGO_KEY)
@@ -154,6 +158,16 @@ export class SnakeRig {
     this.machine = createSnakeRigMachine(this.env);
     this.applyRigTime();
   }
+
+  private drawnBounds: RigBounds | null = null;
+
+  /** META3-R48 what the rig draws in its current pose, measured once (call it right after `reset`); null when it cannot be measured. */
+  visibleBounds(): RigBounds | null {
+    return (this.drawnBounds ??= visibleBoundsOf(this.rig.skeleton, this.rig.pose));
+  }
+
+  /** META3-R39 setup-pose bounds, read once from the loaded skeleton header; null when unreadable. */
+  readonly bounds: RigBounds | null;
 
   get currentAnim(): SnakeRigClip { return this.machine.clip.anim; }
   get context(): SnakeRigContext { return this.env.context; }

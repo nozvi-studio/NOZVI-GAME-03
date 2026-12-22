@@ -1,0 +1,68 @@
+logo.png
+size: 1024,1024
+filter: Linear,Linear
+pma: false
+A
+bounds: 894,0,98,118
+A2
+bounds: 425,374,104,108
+E
+bounds: 800,0,92,119
+G
+bounds: 531,374,91,107
+K
+bounds: 327,374,96,110
+M
+bounds: 529,0,160,156
+N
+bounds: 0,374,102,116
+N2
+bounds: 214,374,111,112
+O
+bounds: 104,374,108,113
+S
+bounds: 691,0,107,137
+amp
+bounds: 624,374,102,103
+leaf_bl_1
+bounds: 796,492,67,55
+leaf_br_1
+bounds: 402,492,68,61
+leaf_br_2
+bounds: 50,557,69,42
+leaf_l_1
+bounds: 931,492,73,48
+leaf_l_2
+bounds: 472,492,77,61
+leaf_l_3
+bounds: 282,492,52,62
+leaf_r_1
+bounds: 635,492,66,58
+leaf_r_2
+bounds: 551,492,82,60
+leaf_r_3
+bounds: 865,492,64,55
+leaf_r_4
+bounds: 336,492,64,62
+leaf_tl_1
+bounds: 703,492,91,56
+leaf_tl_2
+bounds: 728,374,81,90
+mango
+bounds: 811,374,104,85
+mango_leaf_l
+bounds: 179,557,64,34
+mango_leaf_r
+bounds: 121,557,56,42
+mango_stem
+bounds: 245,557,30,31
+plate
+bounds: 0,0,527,372
+plate_rim_mango
+bounds: 277,557,55,15
+spark_l
+bounds: 0,557,48,46
+spark_tr
+bounds: 917,374,75,69
+vine
+bounds: 0,492,280,63

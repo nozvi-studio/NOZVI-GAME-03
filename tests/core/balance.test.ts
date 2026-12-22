@@ -247,3 +247,8 @@ it('RIG-BOARD-R11 ui.boardRig and ui.pickupRig are declared and validated', () =
     urgentLeft: 0.3, orbBlinkLeft: 0.25, mixInMs: 150, mixOutMs: 120, expireMs: 450, expireMixMs: 200 });
   expect(() => parseBalance(mutate(j => { j.ui.pickupRig.urgentLeft = 2; }))).toThrow(/ui\.pickupRig\.urgentLeft/);
 });
+
+it('NAV-R6 ui.nav.toastMs is a positive integer', () => {
+  expect(loadBalance().ui.nav.toastMs).toBe(1600);
+  expect(() => loadBalance(j => { j.ui.nav.toastMs = 0; })).toThrow(/ui\.nav\.toastMs/);
+});

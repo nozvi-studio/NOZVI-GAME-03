@@ -3,10 +3,13 @@ import type { IconId } from '../ui/icons';
 import { LOCALES } from '../i18n/locales';
 export { applySettings } from './settingsApply';
 
-export type SettingsToggle = 'haptics' | 'dpad' | 'reducedMotion';
+export type SettingsToggle = 'haptics' | 'dpad' | 'reducedMotion' | 'showHints';
 export interface SettingsRow { id: SettingsToggle; icon: IconId; titleKey: string; subKey: string; on: boolean; valueKey: 'settings.on' | 'settings.off' }
 export type VolumeSetting = 'musicVolume' | 'sfxVolume';
+export type SettingsGroupId = 'audio' | 'general' | 'gameplay' | 'about';
+export type SettingsGroupRow = VolumeSetting | 'language' | SettingsToggle | 'version' | 'contact' | 'legal';
 export interface SettingsView {
+  groups: { id: SettingsGroupId; rows: SettingsGroupRow[] }[];
   rows: SettingsRow[];
   volumes: { id: VolumeSetting; titleKey: string; value: number }[];
   language: { titleKey: string; value: string | null; options: { id: string; endonym: string }[] };
@@ -18,6 +21,7 @@ export type SettingsExit = { action: 'start'; scene: string } | { action: 'close
 const ROWS: { id: SettingsToggle; icon: IconId; key: string }[] = [
   { id: 'haptics', icon: 'haptics', key: 'haptics' },
   { id: 'dpad', icon: 'dpad', key: 'dpad' }, { id: 'reducedMotion', icon: 'motion', key: 'motion' },
+  { id: 'showHints', icon: 'hint', key: 'hints' },
 ];
 
 // P3b3-R6 Settings rows; reduced motion shows the resolved display value (null = follows the OS).
@@ -25,6 +29,11 @@ export function settingsView(s: Settings, d: DisplayPrefs): SettingsView {
   const on = (id: SettingsToggle): boolean => id === 'reducedMotion' ? d.reducedMotion : s[id];
   // AUD-R13 separate audio controls leave haptics independent.
   return {
+    // META3-R13 Settings tab groups: Audio, General, Gameplay, About.
+    groups: [
+      { id: 'audio', rows: ['musicVolume', 'sfxVolume'] }, { id: 'general', rows: ['language', 'reducedMotion'] },
+      { id: 'gameplay', rows: ['haptics', 'dpad', 'showHints'] }, { id: 'about', rows: ['legal', 'version', 'contact'] },
+    ],
     // I18N-R6 Language follows the two audio sliders; endonyms stay literal.
     language: { titleKey: 'settings.language', value: s.language,
       options: LOCALES.map(({ id, endonym }) => ({ id, endonym })) },

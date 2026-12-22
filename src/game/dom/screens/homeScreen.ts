@@ -1,15 +1,16 @@
-// D4-P3-R2 simplified Home DOM screen: PLAY only (owner ruling 2026-11-23). Pure: no Phaser.
+// D4-P3-R2 NAV-R4 simplified Home: logo + hero; PLAY and the meta buttons moved to the bottom dock. Pure: no Phaser.
 import { activeSkin } from '../../art/skins';
-import { preloadMarbleAssets } from '../../marble/marbleAssets';
 import { debugStartLevel } from '../../flow/debugFlag';
-import { canAffordUnowned, homeView } from '../../flow/homeModel';
-import { isReducedMotion, staggerEnter } from '../animate';
+import { homeView } from '../../flow/homeModel';
+import { staggerEnter } from '../animate';
 import { systemClock } from '../clock';
 import { createHeroStage } from '../heroStage';
 import { mountMysticBackdrop } from '../mysticBackdrop';
-import { mysticButtonIcon, mysticPlayIcon, mysticWordmarkSvg } from '../mysticIcons';
 import type { ScreenRender } from '../uiBridge';
-import { ctaButton, el, roundIconBtn } from './screenParts';
+import { el } from './screenParts';
+
+/** LOGO-R3 derived Home / Loading logo (static fallback of the rig). */
+const HOME_LOGO_URL = '/ui/logo/logo.webp';
 
 export interface HomeScreenDeps {
   debugLevel?: () => number | null;
@@ -67,43 +68,16 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
       top.appendChild(expBtn);
     }
 
-    const topRight = el('div', 'd4-home-top-right');
-    const charsBtn = roundIconBtn('characters', 'home-characters', t('home.characters'), () => {
-      synth.play('uiTap');
-      bridge.goCharacters();
-    });
-    charsBtn.innerHTML = mysticButtonIcon('crown');
-    charsBtn.classList.add('d4-home-chars-btn');
-    if (canAffordUnowned(skins)) {
-      charsBtn.appendChild(el('span', 'd4-dot', { 'data-qa': 'home-chars-dot', 'aria-hidden': 'true' }));
-    }
-    const settingsBtn = roundIconBtn('settings', 'home-settings', t('home.settings'), () => {
-      synth.play('uiTap');
-      bridge.goSettings();
-    });
-    settingsBtn.innerHTML = mysticButtonIcon('settings');
-    topRight.appendChild(charsBtn);
-    // MEC-009-R6 unlock the Marble entry after a run; debug can preview it early.
-    if (m.marbleUnlocked || debug) {
-      preloadMarbleAssets();
-      const marbleBtn = roundIconBtn('star', 'home-marble', t(m.marbles === 1 ? 'home.marbleAria.one' : 'home.marbleAria', { n: m.marbles }), () => {
-        synth.play('uiTap');
-        bridge.goMarble();
-      });
-      marbleBtn.classList.add('d4-home-marble-btn');
-      const badge = el('span', 'd4-home-marble-badge', { 'data-qa': 'home-marble-badge', 'aria-hidden': 'true' });
-      badge.textContent = m.marbles > 99 ? '99+' : String(m.marbles);
-      badge.hidden = m.marbles === 0;
-      marbleBtn.appendChild(badge);
-      topRight.appendChild(marbleBtn);
-    }
-    topRight.appendChild(settingsBtn);
-    top.appendChild(topRight);
-
     // Wordmark (chunky rounded-stroke SVG matching main-menu.png)
     const wordmark = el('div', 'd4-home-wordmark');
     // I18N-R2 The brand wordmark stays English in every locale, including debug pseudo-localization.
-    wordmark.innerHTML = mysticWordmarkSvg('MANGO', 'SNAKE');
+    // RENAME-R4 the Home logo is the shared "Mango & Snake" logo image (same file as the loading screen, already cached at boot).
+    // LOGO-R3 fixed 2:1 slot (stable box for the rig) holding the static logo image.
+    const logoSlot = el('div', 'd4-home-logo-slot', { 'data-qa': 'home-logo-slot', role: 'img', 'aria-label': t('text.header') }); // LOGO-R7 the slot carries the name while the rig hides the img
+    logoSlot.appendChild(el('img', 'd4-home-logo', { src: HOME_LOGO_URL, alt: '', 'aria-hidden': 'true', 'data-qa': 'home-logo', decoding: 'async', draggable: 'false' }));
+    // LOGO-R7 a click / tap on the slot nudges the live logo (the scene ignores it outside the loop clip and under Reduce Motion).
+    logoSlot.addEventListener('click', () => bridge.metaLogo?.tap());
+    wordmark.appendChild(logoSlot);
 
     // Hero Center (clean mascot portrait only — no bubble, no mango)
     const heroSection = el('section', 'd4-home-hero');
@@ -113,14 +87,12 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     const hero = createHeroStage(heroWrap, { skin, mode: 'portrait', clock });
     // ANIM-SNAKE-R11 sync Home hero slot to MetaBgScene snake rig (idle loop, tap -> poke).
     hero.el.addEventListener('pointerdown', () => {
-      synth.play('uiTap');
+      synth.play('skinVoice', skin, 'uiTap'); // SKV-R2
       bridge.metaHero?.play('poke');
     });
     stageRow.append(heroWrap);
     heroSection.append(stageRow);
 
-    // Primary PLAY CTA only (no checkpoint pill)
-    const actions = el('div', 'd4-home-actions');
     const play = (): void => {
       const dbgLvl = deps.debugLevel
         ? deps.debugLevel()
@@ -128,16 +100,13 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
       if (dbgLvl !== null) bridge.startRun(dbgLvl, true);
       else bridge.startRun(v.playLevel, false);
     };
-    const playBtn = ctaButton('home-play', t('home.playBig'), 'green', play);
-    playBtn.insertAdjacentHTML('afterbegin', mysticPlayIcon());
-    playBtn.classList.add('d4-home-play');
-    if (!isReducedMotion(root)) playBtn.classList.add('is-idle');
-    actions.append(playBtn);
+    bridge.setNavPlay?.(play); // NAV-R2 the dock centre coin is the green PLAY on Home (same action as the removed PLAY bar)
 
-    screen.append(top, wordmark, heroSection, actions);
+    screen.append(top, wordmark, heroSection);
     const disposeBackdrop = mountMysticBackdrop(screen);
     root.appendChild(screen);
     bridge.metaHero?.setSlot({ skin, readRect: () => hero.el.getBoundingClientRect() });
+    bridge.metaLogo?.setSlot({ readRect: () => logoSlot.getBoundingClientRect() }); // LOGO-R4 / LOGO-R9
 
     // Enter / Space starts a run only when focus is not on a button (prevents double-fire)
     const onKeyDown = (e: KeyboardEvent): void => {
@@ -151,10 +120,12 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     const cancelStagger = staggerEnter(screen, { clock });
 
     return () => {
+      bridge.setNavPlay?.(null);
       cancelStagger();
       document.removeEventListener('keydown', onKeyDown);
       fallbackBox?.remove();
       bridge.metaHero?.setSlot(null);
+      bridge.metaLogo?.setSlot(null); // LOGO-R9
       hero.destroy();
       disposeBackdrop();
       screen.remove();

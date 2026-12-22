@@ -309,6 +309,8 @@
   font-size: 20px;
   border-radius: 18px;
 }
+/* I18N-R9 a label that is still too long wraps to two lines instead of being clipped (layout sweep 2026-12-20). */
+.d4-mystic .d4-cta.is-green.d4-death-btn .d4-death-btn-label { white-space: normal; line-height: 1.05; text-align: center; }
 .d4-death-btn .d4-mystic-play-svg {
   width: 20px;
   height: 20px;
@@ -341,3 +343,17 @@
 :is(:lang(vi), :lang(ja), :lang(ko), :lang(zh-Hans)) .d4-countdown-n {
   font-weight: var(--font-display-weight);
 }
+
+/* META3-R4 / TI-54 start veil: opaque page-band colour over the run-build freeze; fades come from --run-veil-in / --run-veil-out (ui.runVeil in balance.json) */
+.d4-run-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg-outer-bottom);
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity var(--run-veil-in) ease-out;
+}
+.d4-run-veil.is-opaque { opacity: 1; }
+.d4-run-veil.is-instant { transition: none; }
+.d4-run-veil.is-out { z-index: 0; opacity: 0; pointer-events: none; transition: opacity var(--run-veil-out) ease-in; } /* below .d4-countdown-layer (z-index 1) */

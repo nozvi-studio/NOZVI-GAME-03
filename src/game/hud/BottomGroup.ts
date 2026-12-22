@@ -26,7 +26,7 @@ export class BottomGroup {
   private readonly cfg: Balance['motion'];
   private last: HudView | null = null;
   private touch = false; private reduced = false; private fingerOn = false;
-  private stormKey: boolean | null = null;
+  private stormKey: boolean | null = null; private hintsOn = true;
 
   constructor(private readonly scene: Phaser.Scene, private l: D3HudLayout) {
     const H = D3_RUN.hint, S = TOKENS.d4run.steer;
@@ -81,6 +81,9 @@ export class BottomGroup {
   /** D3-R26 C3: touch only; reduced motion makes the hand static at centre. */
   setTouch(touch: boolean, reduced: boolean): void { this.touch = touch; this.reduced = reduced; this.syncHint(this.last); }
 
+  /** META3-R15 Show Hints setting gates the finger guide. */
+  setHints(on: boolean): void { this.hintsOn = on; this.syncHint(this.last); }
+
   /** D3-R26 per-frame hand glide along the swipe rail; early-outs while hidden. */
   tick(now: number): void {
     if (!this.fingerOn) return;
@@ -101,7 +104,7 @@ export class BottomGroup {
     const wait = this.l.hint ? v?.wait ?? null : null, show = wait !== null;
     if (this.hint.visible !== show) this.hint.setVisible(show);
     if (show && wait !== this.hint.text) this.hint.setText(wait);
-    this.fingerOn = fingerShown(this.touch, !!this.l.hint, show);
+    this.fingerOn = fingerShown(this.touch, !!this.l.hint, show, this.hintsOn);
     if (this.track.visible !== this.fingerOn) this.track.setVisible(this.fingerOn);
   }
 }

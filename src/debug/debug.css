@@ -1,0 +1,65 @@
+/* DBG-R5 debug bubble: floats above screens and the dock; only its own small boxes take taps (#ui-root is pointer-events: none). */
+.dbg-layer { --dbg-size: 44px; --dbg-menu-w: 168px; }
+/* modal sheets stay on top */
+#ui-root:has([aria-modal="true"]) > .dbg-layer { display: none; }
+
+.dbg-bubble,
+.dbg-menu {
+  position: absolute;
+  z-index: 30; /* above screens and the dock (20), below the start veil (100) and the language list (60) */
+  pointer-events: auto;
+}
+.dbg-bubble {
+  right: 8px;
+  bottom: calc((var(--safe-bottom, 0px) + 104px) * var(--stage-scale, 1)); /* above the dock */
+  width: var(--dbg-size);
+  height: var(--dbg-size);
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgba(190, 40, 140, 0.9);
+  color: #fff;
+  font: 900 12px var(--font-ui, sans-serif);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.dbg-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: var(--dbg-menu-w);
+  padding: 6px;
+  right: 8px;
+  bottom: calc((var(--safe-bottom, 0px) + 104px) * var(--stage-scale, 1) + var(--dbg-size) + 6px);
+  border-radius: 12px;
+  background: rgba(8, 30, 34, 0.95);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.dbg-menu[hidden] { display: none; }
+.dbg-item {
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: #14606a;
+  color: #fff;
+  font: 800 13px var(--font-ui, sans-serif);
+  cursor: pointer;
+}
+
+/* dragged: the remembered spot, kept inside the viewport on resize */
+.dbg-layer.is-moved > .dbg-bubble {
+  right: auto;
+  bottom: auto;
+  left: clamp(0px, var(--dbg-x), calc(100% - var(--dbg-size)));
+  top: clamp(0px, var(--dbg-y), calc(100% - var(--dbg-size)));
+}
+.dbg-layer.is-moved > .dbg-menu {
+  right: auto;
+  left: clamp(0px, calc(var(--dbg-x) + var(--dbg-size) - var(--dbg-menu-w)), calc(100% - var(--dbg-menu-w)));
+  top: auto;
+  bottom: calc(100% - var(--dbg-y) + 6px);
+}
+.dbg-layer.is-moved.is-right > .dbg-menu { left: clamp(0px, var(--dbg-x), calc(100% - var(--dbg-menu-w))); }
+.dbg-layer.is-moved.is-below > .dbg-menu { bottom: auto; top: calc(var(--dbg-y) + var(--dbg-size) + 6px); }

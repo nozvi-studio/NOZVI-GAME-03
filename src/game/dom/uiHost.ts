@@ -1,6 +1,7 @@
 // D4-P1-R6 DOM overlay host: token-based mount/unmount, modal state, Escape, reduced-motion, Phaser loop/input hooks. Pure: no Phaser.
 import { RIGGED_SKINS } from '../art/snakeRigModel';
 import { reduceMotion as defaultReduceMotion } from '../render/palette';
+import { createNavDock, type NavDock } from './navDock';
 import type { LoopHooks } from './uiBridge';
 
 const LIVE_HERO_CLASSES = RIGGED_SKINS.map(skin => `d4-live-${skin}-hero`);
@@ -20,7 +21,10 @@ export interface UiHost {
   isModalOpen(): boolean;
   activeId(): string | null;
   syncReducedMotion(): void;
+  /** DBG-R3 render the active screen again in place (same token), after the data behind it changed; modals are left alone. */
+  refresh(): void;
   dispose(): void;
+  readonly dock: NavDock;
 }
 
 export interface UiHostDeps {
@@ -43,12 +47,26 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
   const bandLock = deps.bandLock;
   let active: ActiveView | null = null;
   let disposed = false;
+  const dock = createNavDock(root); // NAV-R14 one persistent dock, mounted here and never re-mounted
 
   // ANIM-CAT-R6 / SKA-R13 hide only the DOM portraits a live rig replaces right now (a static head shows until its rig is ready).
   const applyLiveHeroClasses = (liveRig: boolean): void => {
     const live = new Set<string>(liveRig ? hooks.liveHeroSkins?.() ?? RIGGED_SKINS : []);
     for (const skin of RIGGED_SKINS) root.classList.toggle(`d4-live-${skin}-hero`, live.has(skin));
+    // SKA-W1-R13 data-driven hooks for CSS: any live rig, and each hero whose skin has a live rig (no per-skin CSS).
+    root.classList.toggle('d4-live-any-hero', live.size > 0);
+    for (const hero of Array.from(root.querySelectorAll<HTMLElement>('.d4-hero[data-qa^="hero-"]'))) {
+      hero.classList.toggle('is-rig-live', live.has((hero.dataset.qa ?? '').slice('hero-'.length)));
+    }
   };
+  // LOGO-R5 the static Home logo hides only while the live logo rig is shown (and the live background is on).
+  const applyLiveLogo = (liveBg: boolean): void => {
+    root.classList.toggle('d4-live-logo', liveBg && (hooks.isLogoLive?.() ?? false));
+  };
+  const offLiveLogo = hooks.onLogoLiveChange?.(() => {
+    if (disposed || active?.spec.kind !== 'screen' || !root.classList.contains('d4-live-bg')) return;
+    applyLiveLogo(true);
+  });
   const offLiveHero = hooks.onLiveHeroChange?.(() => {
     if (disposed || active?.spec.kind !== 'screen' || !root.classList.contains('d4-live-bg')) return;
     applyLiveHeroClasses(hooks.isSnakeRigReady?.() ?? false);
@@ -62,6 +80,7 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       const liveRig = live && (hooks.isSnakeRigReady?.() ?? false);
       root.classList.toggle('d4-live-bg', live);
       applyLiveHeroClasses(liveRig);
+      applyLiveLogo(live);
       if (live) {
         hooks.canvasVisible(true);
         hooks.wake();
@@ -73,7 +92,7 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       bandLock?.(true);
     } else {
       hooks.setMetaBg?.(false);
-      root.classList.remove('d4-live-bg', ...LIVE_HERO_CLASSES);
+      root.classList.remove('d4-live-bg', 'd4-live-logo', 'd4-live-any-hero', ...LIVE_HERO_CLASSES);
       bandLock?.(false);
       hooks.canvasVisible(true);
       hooks.wake();
@@ -105,6 +124,10 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
 
   const onKeyDown = (e: KeyboardEvent): void => {
     if (!active || e.key !== 'Escape') return;
+    // NAV-R12 a screen-level dialog (Marble odds sheet, reveal) handles its own Escape: the screen's Escape rule stays out of its way.
+    if (active.spec.kind === 'screen' && (e.target as Element | null)?.closest?.('[aria-modal="true"]')) return;
+    // META3-R22 an open language list owns Escape (it closes itself); the screen must not also close.
+    if ((e.target as Element | null)?.closest?.('.d4-lang')?.querySelector('[aria-haspopup="listbox"][aria-expanded="true"]')) return;
     if (active.spec.onEscape) {
       e.preventDefault();
       active.spec.onEscape();
@@ -120,6 +143,13 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
   mq?.addEventListener?.('change', onMediaChange);
   syncReducedMotion();
 
+  // SKA-R13 render() binds the hero slot and the live-hero change fires before the view is ready: apply the live classes again.
+  const reapplyLive = (spec: MountSpec): void => {
+    if (spec.kind !== 'screen' || !root.classList.contains('d4-live-bg')) return;
+    applyLiveHeroClasses(hooks.isSnakeRigReady?.() ?? false);
+    applyLiveLogo(true);
+  };
+
   return {
     mount(spec: MountSpec): symbol {
       if (disposed) return Symbol('disposed');
@@ -133,9 +163,16 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       applyKind(spec.kind, true);
       const cleanup = spec.render(el) || undefined;
       active = { token, spec, el, cleanup };
-      // SKA-R13 render() binds the hero slot and the live-hero change fires before `active` is set: re-apply now.
-      if (spec.kind === 'screen' && root.classList.contains('d4-live-bg')) applyLiveHeroClasses(hooks.isSnakeRigReady?.() ?? false);
+      reapplyLive(spec);
       return token;
+    },
+    refresh(): void {
+      if (!active || active.spec.kind !== 'screen') return;
+      const view = active;
+      view.cleanup?.();
+      view.el.replaceChildren();
+      view.cleanup = view.spec.render(view.el) || undefined;
+      reapplyLive(view.spec);
     },
     close(token: symbol): boolean {
       if (!active || active.token !== token) return false;
@@ -149,11 +186,14 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       return active ? active.spec.id : null;
     },
     syncReducedMotion,
+    dock,
     dispose(): void {
       if (disposed) return;
       disposed = true;
       offLiveHero?.();
+      offLiveLogo?.();
       unmountCurrent();
+      dock.dispose();
       doc?.removeEventListener('keydown', onKeyDown, true);
       mq?.removeEventListener?.('change', onMediaChange);
     },

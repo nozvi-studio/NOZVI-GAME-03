@@ -6,9 +6,11 @@ import './dom/styles/screens.css';
 import './dom/styles/marble.css';
 import './dom/styles/overlays.css';
 import './dom/styles/mystic.css';
+import './dom/styles/nav.css';
 import { installAudioUnlock } from './audio/synth';
 import { startStageSync } from './dom/stageSync';
-import type { LoopHooks } from './dom/uiBridge';
+import type { LoopHooks, UiBridge } from './dom/uiBridge';
+import type { Session } from '../session';
 import { createUiHost } from './dom/uiHost';
 import { BOARD, HEIGHT, WIDTH } from './layout';
 import { ArtPreviewScene } from './scenes/ArtPreviewScene';
@@ -18,7 +20,7 @@ import { HomeScene } from './scenes/HomeScene';
 import { HudScene } from './scenes/HudScene';
 import { LoadoutScene } from './scenes/LoadoutScene';
 import { MarbleScene } from './scenes/MarbleScene';
-import { META_BG_FAILED_EVENT, META_BG_KEY, META_BG_READY_EVENT, META_HERO_LIVE_EVENT, MetaBgScene } from './scenes/MetaBgScene';
+import { META_BG_FAILED_EVENT, META_BG_KEY, META_BG_READY_EVENT, META_HERO_LIVE_EVENT, META_LOGO_LIVE_EVENT, MetaBgScene } from './scenes/MetaBgScene';
 import { ResultsScene } from './scenes/ResultsScene';
 import { RigLoaderScene } from './scenes/RigLoaderScene';
 import { SettingsScene } from './scenes/SettingsScene';
@@ -71,8 +73,8 @@ new Phaser.Game({
   height: HEIGHT,
   // D4-P1-R6 single AudioContext lives in synth.ts
   audio: { noAudio: true },
-  // D4-P3-R3 first frame matches the D4 DOM background (no blue flash)
-  backgroundColor: TOKENS.d4.bg,
+  // D4-P3-R3 amended 2026-12-19 (LOAD-R2): the first frame is the dark band, matching the loading screen (no cream flash)
+  backgroundColor: TOKENS.surface.marshDeep,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   plugins: { scene: [{ key: 'RigbyPlugin', plugin: RigbyPlugin, mapping: 'rigby' }] },
   scene: [BootScene, RigLoaderScene, MetaBgScene, HomeScene, LoadoutScene, GameScene, HudScene, ResultsScene, SettingsScene, CharactersScene, MarbleScene, ArtPreviewScene],
@@ -131,6 +133,12 @@ new Phaser.Game({
           game.events.on(META_HERO_LIVE_EVENT, fn);
           return () => { game.events.off(META_HERO_LIVE_EVENT, fn); };
         },
+        // LOGO-R5 the Home logo rig is independent of the hero: its own live flag and event.
+        isLogoLive: () => (game.scene.getScene(META_BG_KEY) as MetaBgScene | null)?.isLogoLive?.() ?? false,
+        onLogoLiveChange: fn => {
+          game.events.on(META_LOGO_LIVE_EVENT, fn);
+          return () => { game.events.off(META_LOGO_LIVE_EVENT, fn); };
+        },
       };
       startStageSync({
         root,
@@ -159,6 +167,12 @@ new Phaser.Game({
         uiHost.syncReducedMotion();
       });
       game.registry.set('uiHost', uiHost);
+      // DBG-R2 the only door into src/debug: dev server with ?debug=1; a production build drops the whole branch.
+      if (import.meta.env.DEV && isDebug(window.location.search)) {
+        void import('../debug/index').then(m => m.installDebug({ root, store: localStore(), balance: localeBalance,
+          session: () => game.registry.get('session') as Session | undefined,
+          refresh: () => { (game.registry.get('uiBridge') as UiBridge | undefined)?.refresh?.(); } }));
+      }
     },
   },
 });

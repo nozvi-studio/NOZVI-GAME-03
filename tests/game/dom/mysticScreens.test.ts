@@ -91,7 +91,7 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     // Settings full-screen: clean rows without subtitles or autosave note; toggles update in-place for smooth CSS transitions
     const cleanSettings = settingsScreen(root, { bridge, debug: false, clock }) || (() => {});
     expect(root.querySelector('.d4-settings.d4-mystic')).not.toBeNull();
-    expect(root.querySelectorAll('.d4-settings-icon svg').length).toBe(5); // AUD-R13 Music + Sound effects replace the single Sound row
+    expect(root.querySelectorAll('.d4-settings-icon svg').length).toBe(7); // AUD-R13 Music + Sound effects + META3-R13 Language each lead with an icon, plus the toggle rows
     expect(root.querySelector('.d4-settings-row-sub')).toBeNull();
     expect(root.querySelector('.d4-settings-note')).toBeNull();
     const hapticsBtn = root.querySelector<HTMLButtonElement>('[data-qa="settings-haptics"]')!;
@@ -110,9 +110,9 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     expect(root.querySelector('.d4-chars.d4-mystic')).not.toBeNull();
     expect(root.querySelector('[data-qa="chars-perk"]')).toBeNull();
     const tileImgs = root.querySelectorAll<HTMLImageElement>('.d4-tile-img');
-    expect(tileImgs.length).toBe(5);
+    expect(tileImgs.length).toBe(15); // SKA-W1 the whole catalogue is in the tray
     for (const img of tileImgs) {
-      expect(img.getAttribute('src')).toMatch(/^\/skins\/[a-z]+\.webp$/);
+      expect(img.getAttribute('src')).toMatch(/^\/skins\/[a-z]+\/portrait\.webp$/);
       expect(img.getAttribute('decoding')).toBe('async');
     }
     cleanChars();

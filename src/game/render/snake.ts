@@ -118,6 +118,8 @@ export function drawSnake(
   const stripeW = cfg.stripeWidthFrac * cell;
   const spotW = 2 * cfg.spotRxFrac * cell;
   const spotH = 2 * cfg.spotRyFrac * cell;
+  const patchW = 2 * cfg.patchRxFrac * cell;
+  const patchH = 2 * cfg.patchRyFrac * cell;
   const spineDotMinR = cfg.spineDotMinFrac * cell;
 
   for (let i = count - 1; i >= 0; i--) {
@@ -147,6 +149,10 @@ export function drawSnake(
         g.rotateCanvas(cfg.spotRotRad);
         g.fillStyle(look.snake.pattern, cfg.spotAlpha).fillEllipse(0, 0, spotW, spotH);
         g.restore();
+      } else if (skinSpec.marking === 'patches' && bd.b % 2 === 1) {
+        // SKA-W1-R12 panda patches: an off-spine pattern ellipse on odd beads, alternating sides.
+        const py = bd.r * cfg.patchOffsetScale * (bd.b % 4 === 1 ? 1 : -1);
+        g.fillStyle(look.snake.pattern, cfg.patchAlpha).fillEllipse(0, py, patchW, patchH);
       } else if (skinSpec.marking === 'spineDots' && bd.b % 2 === 1) {
         const alpha = reduced
           ? cfg.spineDotReducedAlpha

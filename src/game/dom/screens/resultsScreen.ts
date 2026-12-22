@@ -1,7 +1,6 @@
-// D4-P4-R1 / RES-B-R1..R6 Results DOM screen over resultsView (one-card layout, odometer, confetti, toast). Pure: no Phaser.
+// D4-P4-R1 / RES-V5-R1..R7 Results DOM screen over resultsView (v0.5 B revised: banner, card, progress, toast). Pure: no Phaser.
 import { getAudioEngine } from '../../audio/engine';
 import { resultsView } from '../../flow/resultsView';
-import { marbleAsset } from '../../marble/marbleAssets';
 import { countUp, isReducedMotion, staggerEnter } from '../animate';
 import { systemClock } from '../clock';
 import { burstConfetti } from '../confetti';
@@ -12,8 +11,7 @@ import { mysticBoltIcon, mysticButtonIcon, mysticPlayIcon } from '../mysticIcons
 import type { ScreenRender } from '../uiBridge';
 import { ctaButton, el, roundIconBtn } from './screenParts';
 
-// D4-P4-R1 Results DOM screen over resultsView (stats-focused Mystic layout).
-const LONG_CHIP_VALUE = 8; // RES-B-R7 chip values longer than this use the smaller wrapping style
+// RES-V5-R1..R7 Results DOM screen over resultsView.
 
 export const resultsScreen: ScreenRender = (root, ctx) => {
   // AUD-R8 start the configured Results delay on mount; the engine cancels it on a new run.
@@ -25,10 +23,13 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   const v = summary ? resultsView(summary, home.nextMilestone) : null;
   const confettiDisposers: (() => void)[] = [];
 
-  const screen = el('div', 'd4-screen d4-results d4-backdrop-pattern');
+  const isWin = v?.titleKey === 'results.youWin';
+  const isGold = v?.bestChip.gold === true;
+  const screen = el('div', `d4-screen d4-results d4-backdrop-pattern${isWin ? ' is-win' : isGold ? ' is-gold' : ''}`);
+  const reduced = isReducedMotion(root);
 
-  // Top-right quick buttons (Characters crown + Settings gear, matching Home)
-  const navBar = el('div', 'd4-results-nav');
+  // RES-V5-R1 top bar as on Home: Characters, Marble machine star (dot, no number), Settings.
+  const navBar = el('div', 'd4-results-nav', { 'data-qa': 'results-nav' });
   const charsBtn = roundIconBtn('characters', 'results-characters', t('home.characters'), () => {
     synth.play('uiTap');
     bridge.goCharacters();
@@ -39,13 +40,25 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
     bridge.goSettings();
   });
   settingsBtn.innerHTML = mysticButtonIcon('settings');
-  navBar.append(charsBtn, settingsBtn);
+  navBar.appendChild(charsBtn);
+  if (home.marbleUnlocked) {
+    const total = summary?.marblesTotal ?? home.marbles;
+    const marbleBtn = roundIconBtn('star', 'results-marble', t(total === 1 ? 'home.marbleAria.one' : 'home.marbleAria', { n: total }), () => {
+      synth.play('uiTap');
+      bridge.goMarble();
+    });
+    marbleBtn.classList.add('d4-results-marble-star');
+    if (total > 0) marbleBtn.appendChild(el('span', 'd4-results-marble-dot', { 'data-qa': 'results-marble-dot', 'aria-hidden': 'true' }));
+    navBar.appendChild(marbleBtn);
+  }
+  navBar.appendChild(settingsBtn);
 
+  // RES-V5-R2 visible title banner + reason pill (gold rays on new best / victory come from CSS).
   const top = el('div', 'd4-results-top');
-  const isWin = v?.titleKey === 'results.youWin';
-  const isGold = v?.bestChip.gold === true;
-
-  // RES-B-R1 one small reason line (death cause or win line); the big title stays as an sr-only heading.
+  const banner = el('div', 'd4-results-banner');
+  const titleText = isWin ? t('results.d4.victory') : isGold ? t('results.d4.newBest') : t('results.d4.gameOver');
+  const titleEl = el('h1', 'd4-results-title', { 'data-qa': 'results-title' });
+  titleEl.textContent = titleText;
   const reason = el('p', 'd4-results-reason', { 'data-qa': 'results-bubble' });
   if (v) {
     // I18N-R2 Keep the cause/context relationship in one translatable template.
@@ -55,15 +68,10 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   } else {
     reason.textContent = t('results.gameOver');
   }
-  const titleText = isWin ? t('results.d4.victory') : isGold ? t('results.d4.newBest') : t('results.d4.gameOver');
-  const titleEl = el('h1', 'd4-sr-only', { 'data-qa': 'results-title' });
-  titleEl.textContent = titleText;
-  top.append(reason, titleEl);
+  banner.append(titleEl, reason);
 
-  // RES-B-R2 one white card: SCORE, odometer score, Best pill, then LEVEL / MARBLES / NEXT chips.
+  // RES-V5-R3 score card: odometer score, Best pill, LEVEL | MANGOES tiles.
   const card = el('section', 'd4-results-card', { 'data-qa': 'results-card' });
-  const scoreLbl = el('div', 'd4-results-card-label');
-  scoreLbl.textContent = t('results.scoreLabel');
   const scoreEl = el('div', 'd4-results-score', { 'data-qa': 'results-score' });
   scoreEl.textContent = '0';
   const bestPill = el('div', isGold ? 'd4-results-best is-gold' : 'd4-results-best', { 'data-qa': 'results-best' });
@@ -71,45 +79,64 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   const bestTxt = el('span');
   bestTxt.textContent = v ? t(v.bestChip.key, v.bestChip.vars) : '';
   bestPill.appendChild(bestTxt);
-
-  const makeChip = (qa: string, label: string, value: string, cls = ''): { chip: HTMLElement; val: HTMLElement } => {
-    const chip = el('div', `d4-results-chip ${cls}`.trim(), { 'data-qa': qa });
-    const lbl = el('span', 'd4-results-chip-label');
+  const makeTile = (qa: string, label: string, value: string): HTMLElement => {
+    const tile = el('div', 'd4-results-tile', { 'data-qa': qa });
+    const lbl = el('span', 'd4-results-tile-label');
     lbl.textContent = label;
-    const val = el('b', 'd4-results-chip-val');
+    const val = el('b', 'd4-results-tile-val');
     val.textContent = value;
-    chip.append(lbl, val);
-    return { chip, val };
+    tile.append(lbl, val);
+    return tile;
   };
-  const nextRow = v?.rows.find(r => r.kind === 'next');
-  const nextText = nextRow && nextRow.kind === 'next'
-    ? t(nextRow.requiresClear ? 'results.nextCpClear' : 'results.nextCp', { level: nextRow.level })
-    : '-'; // RES-B-R2 no next checkpoint
-  const earned = summary?.marblesEarned ?? 0;
-  const levelChip = makeChip('results-chip-level', t('results.levelLabel'), String(summary?.level ?? 0));
-  // MEC-009-R7 the payout counts up inside the MARBLES chip; +0 is dimmed.
-  const marblesChip = makeChip('results-marbles', t('results.marblesLabel'), '+0', earned > 0 ? 'is-sky' : 'is-dim');
-  const nextChip = makeChip('results-chip-next', t('results.nextLabel'), nextText);
-  if (nextText.length > LONG_CHIP_VALUE) nextChip.val.classList.add('is-long'); // RES-B-R7 long values wrap, never clip
-  const chips = el('div', 'd4-results-chips');
-  chips.append(levelChip.chip, marblesChip.chip, nextChip.chip);
-  card.append(scoreLbl, scoreEl, bestPill, chips);
-  const marbleText: HTMLElement | null = earned > 0 ? marblesChip.val : null;
+  const tiles = el('div', 'd4-results-tiles');
+  tiles.append(
+    makeTile('results-tile-level', t('results.levelLabel'), String(summary?.level ?? 0)),
+    makeTile('results-tile-mangoes', t('results.mangoesLabel'), String(summary?.eaten ?? 0)),
+  );
+  card.append(scoreEl, bestPill, tiles);
 
-  // RES-B-R6 checkpoint / carried energy move to one short toast in the top bar.
-  const toastParts: string[] = [];
+  // RES-V5-R4 checkpoint progress: next / unlocked / all clear; hidden when there is nothing ahead.
+  const nextRow = v?.rows.find(r => r.kind === 'next');
   const cp = v?.rows.find(r => r.kind === 'checkpoint');
-  if (cp && cp.kind === 'checkpoint') toastParts.push(t('results.toast.checkpoint', { level: cp.level }));
+  let progress: { cls: string; head: string; target: string; fill: number } | null = null;
+  if (summary?.won) {
+    const maxLevel = balance?.level.maxLevel ?? summary.level;
+    progress = { cls: 'is-win', head: t('results.allClear', { n: maxLevel }), target: `${maxLevel} / ${maxLevel}`, fill: 1 }; // RES-V5-R4 plain count, as in the mockup
+  } else if (nextRow && nextRow.kind === 'next') {
+    progress = cp && cp.kind === 'checkpoint'
+      ? { cls: 'is-unlocked', head: t('results.cpUnlocked', { level: cp.level }), target: `→ ${t('results.nextCp', { level: nextRow.level })}`, fill: nextRow.fill }
+      : { cls: '', head: t('results.cpNext'), fill: nextRow.fill,
+        // MEC-008-R2 a requiresClear milestone needs a win, not just reaching the level.
+        target: nextRow.requiresClear ? t('results.nextCpClear', { level: nextRow.level }) : t('results.cpProgress', { level: summary?.level ?? 0, next: nextRow.level }) };
+  }
+  let fillEl: HTMLElement | null = null;
+  if (progress) {
+    const wrap = el('div', `d4-results-progress ${progress.cls}`.trim(), { 'data-qa': 'results-progress' });
+    const head = el('div', 'd4-results-progress-head');
+    const headTxt = el('span');
+    headTxt.textContent = progress.head;
+    const target = el('span', 'd4-results-progress-target');
+    target.textContent = progress.target;
+    head.append(headTxt, target);
+    const track = el('div', 'd4-results-progress-track');
+    fillEl = el('div', 'd4-results-progress-fill', { 'data-qa': 'results-progress-fill' });
+    fillEl.style.width = reduced ? `${Math.round(progress.fill * 100)}%` : '0%';
+    track.appendChild(fillEl);
+    wrap.append(head, track);
+    card.appendChild(wrap);
+  }
+
+  // RES-V5-R6 only carried energy is a toast (the checkpoint lives in the card), above PLAY AGAIN.
+  const toastParts: string[] = [];
   const en = v?.rows.find(r => r.kind === 'energy');
   if (en && en.kind === 'energy') toastParts.push(t('results.carryValue', { n: en.value }));
   let toast: HTMLElement | null = null;
   if (toastParts.length > 0) {
     toast = el('div', 'd4-results-toast', { 'data-qa': 'results-toast', role: 'status' });
-    if (!isReducedMotion(root)) toast.classList.add('is-slide');
-    navBar.prepend(toast);
+    if (!reduced) toast.classList.add('is-slide');
   }
 
-  // Footer Actions: Play Again + Home + Cyan Skills Orb (when any skill unlocked)
+  // RES-V5-R7 footer: PLAY AGAIN, then Home | Skills as equal cards (Home alone without skills).
   const footer = el('footer', 'd4-results-footer');
   const again = (): void => {
     synth.play('uiTap');
@@ -118,86 +145,67 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   const againBtn = ctaButton('results-again', t('playAgain'), 'green', again);
   againBtn.insertAdjacentHTML('afterbegin', mysticPlayIcon());
   againBtn.classList.add('d4-home-play');
-  if (!isReducedMotion(root)) againBtn.classList.add('is-idle');
-
-  const homeBtn = el('button', 'd4-btn d4-btn--neutral d4-results-home-btn', {
-    type: 'button',
-    'data-qa': 'results-home',
-  });
-  homeBtn.className += ' d4-results-sec-btn';
-  homeBtn.innerHTML = `<span class="d4-results-sec-top">${icon('home', { size: 20 })}</span><span class="d4-results-sec-label">${t('results.home')}</span>`;
-  homeBtn.addEventListener('click', () => {
-    synth.play('uiTap');
-    bridge.goHome();
-  });
-  let skillsBtn: HTMLButtonElement | null = null;
+  if (!reduced) againBtn.classList.add('is-idle');
+  const secBtn = (qa: string, iconHtml: string, label: string, onTap: () => void): HTMLButtonElement => {
+    const b = el('button', 'd4-btn d4-btn--neutral d4-results-sec-btn', { type: 'button', 'data-qa': qa }) as HTMLButtonElement;
+    const ic = el('span', 'd4-results-sec-icon');
+    ic.innerHTML = iconHtml;
+    const lab = el('span', 'd4-results-sec-label');
+    lab.textContent = label;
+    b.append(ic, lab);
+    b.addEventListener('click', () => { synth.play('uiTap'); onTap(); });
+    return b;
+  };
+  const subRow = el('div', 'd4-results-sub-actions', { 'data-qa': 'results-sub-actions' });
+  subRow.appendChild(secBtn('results-home', icon('home', { size: 20 }), t('results.home'), () => bridge.goHome()));
   const lm = session.loadoutModel();
   if (lm.slotCount >= 1 && lm.unlocked.length > 0) {
-    skillsBtn = roundIconBtn('bolt', 'results-skills', t('results.skills'), () => {
-      synth.play('uiTap');
-      bridge.goLoadout();
-    });
-    skillsBtn.innerHTML = mysticBoltIcon();
-    skillsBtn.classList.add('d4-results-skills-orb');
+    const skillsBtn = secBtn('results-skills', mysticBoltIcon(), t('results.skills'), () => bridge.goLoadout(undefined, true));
+    skillsBtn.classList.add('is-skill');
+    subRow.appendChild(skillsBtn);
   }
-  footer.appendChild(againBtn);
-  // RES-B-R4 secondary row: Machine (MEC-009-R8), Home, Skills orb.
-  const subRow = el('div', 'd4-results-sub-actions');
-  if (home.marbleUnlocked) {
-    const marbleBtn = el('button', 'd4-btn d4-btn--neutral d4-results-marble-btn d4-results-sec-btn', {
-      type: 'button', 'data-qa': 'results-marble',
-    });
-    const total = summary?.marblesTotal ?? home.marbles;
-    const top1 = el('span', 'd4-results-sec-top');
-    top1.append(el('img', 'd4-results-marble-icon', { src: marbleAsset('marble'), alt: '', 'aria-hidden': 'true' }));
-    const totalEl = el('span');
-    totalEl.textContent = String(total);
-    top1.appendChild(totalEl);
-    const lab = el('span', 'd4-results-sec-label');
-    lab.textContent = t('results.machine');
-    marbleBtn.append(top1, lab);
-    marbleBtn.setAttribute('aria-label', t(total === 1 ? 'home.marbleAria.one' : 'home.marbleAria', { n: total })); // MEC-009-R8 unit for screen readers
-    marbleBtn.addEventListener('click', () => {
-      synth.play('uiTap');
-      bridge.goMarble();
-    });
-    subRow.appendChild(marbleBtn);
-  }
-  subRow.appendChild(homeBtn);
-  if (skillsBtn) subRow.appendChild(skillsBtn);
-  footer.appendChild(subRow);
+  if (toast) footer.appendChild(toast);
+  footer.append(againBtn, subRow);
 
-  top.appendChild(card); // RES-B layout: reason + card centre as one group
+  top.append(banner, card);
   screen.append(navBar, top, footer);
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
   const targetScore = v?.score ?? 0;
   let confettiTimer: number | null = null;
   const cancelCount = countUp(scoreEl, 0, targetScore, MOTION.countUpMs, clock);
-  const cancelMarbles = marbleText ? countUp(
-    marbleText, 0, summary!.marblesEarned, balance?.ui.marble.payoutCountMs ?? MOTION.countUpMs,
-    clock, n => `+${n}`,
-  ) : () => {};
+  // RES-V5-R4 the bar fills from 0 after mount (CSS transition); Reduce Motion set it above.
+  let fillTimer: number | null = null;
+  if (fillEl && progress && !reduced) {
+    const f = fillEl;
+    const pct = `${Math.round(progress.fill * 100)}%`;
+    fillTimer = clock.setTimeout(() => {
+      fillTimer = null;
+      void f.offsetWidth; // commit the 0% layout first so the width transition actually runs
+      f.style.width = pct;
+    }, 0);
+  }
   if (isGold) {
     const fireGold = (): void => {
-      synth.play('unlock');
+      synth.play('newBest'); // AUD-R15
       const r = card.getBoundingClientRect();
       confettiDisposers.push(burstConfetti(card, r.width / 2 || 140, 40));
     };
     if (isReducedMotion(screen) || targetScore === 0) fireGold();
     else confettiTimer = clock.setTimeout(fireGold, MOTION.countUpMs);
   }
-  // RES-B-R6 the toast shows for balance.ui.results.toastMs after the screen appears.
+  // RES-V5-R6 the toast shows for balance.ui.results.toastMs after the screen appears.
   let toastTimer: number | null = null;
   let toastFillTimer: number | null = null;
   if (toast) {
     const tt = toast;
-    // RES-B-R6 a role=status region is filled after insertion so screen readers announce it.
+    // A role=status region is filled after insertion so screen readers announce it.
     toastFillTimer = clock.setTimeout(() => {
       toastFillTimer = null;
-      for (const part of toastParts) { const sp = el('span', 'd4-results-toast-part'); sp.textContent = part; tt.appendChild(sp); } // separator is CSS
+      for (const part of toastParts) { const sp = el('span', 'd4-results-toast-part'); sp.textContent = part; tt.appendChild(sp); }
     }, 0);
-    toastTimer = clock.setTimeout(() => { tt.remove(); toastTimer = null; }, balance?.ui.results.toastMs ?? MOTION.countUpMs);
+    // RES-V5-R6 fade out but keep the space, so the card above does not jump when it ends.
+    toastTimer = clock.setTimeout(() => { tt.classList.add('is-done'); tt.setAttribute('aria-hidden', 'true'); toastTimer = null; }, balance?.ui.results.toastMs ?? MOTION.countUpMs);
   }
 
   const onKeyDown = (e: KeyboardEvent): void => {
@@ -212,7 +220,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   return () => {
     cancelStagger();
     cancelCount();
-    cancelMarbles();
+    if (fillTimer !== null) clock.clearTimeout(fillTimer);
     if (confettiTimer !== null) clock.clearTimeout(confettiTimer);
     if (toastTimer !== null) clock.clearTimeout(toastTimer);
     if (toastFillTimer !== null) clock.clearTimeout(toastFillTimer);

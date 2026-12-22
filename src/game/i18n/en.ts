@@ -1,7 +1,7 @@
 import type { CauseKey, IntroKey, UnlockKey } from '../../core';
 
 export const TEXT = {
-  title: 'Mango Snake: Hard', header: 'Mango Snake', hard: 'hard', score: 'score', best: 'best',
+  title: 'Mango & Snake', header: 'Mango & Snake', hard: 'hard', score: 'score', best: 'best',
   start: 'Fill the bar with mangoes to level up. Each level brings new obstacles.',
   play: 'Play', resume: 'Resume', playAgain: 'Play again', paused: 'Paused',
   // pinned by P0 design §7.5; not shown by the D2 pause overlay
@@ -51,15 +51,15 @@ export const DEATH_LINES: Record<CauseKey, readonly string[]> = {
   spike: ['Spikes: pointy and rude.', 'Ouch. Spikes up.'],
   cat: ['The cat is not impressed.', 'Cat 1, snake 0.'],
   chicken: ['Cluck. You lost.', 'The chicken stood its ground.'],
-  bomb: ['Boom. You missed the cross.', 'Did not dodge the blast.'],
+  bomb: ['Boom. You stood in the cross.', 'Did not dodge the blast.'],
   shrink: ['The edge closed in on you.', 'Squeezed by the shrinking board.'],
 };
 // P1 keyed strings: MEC-003/006/007/008 §8 plus cause.* (MEC-003-R20 quit, clear).
 export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'banner.levelUp': 'Level {n}', 'banner.terrain': 'Map: {name}', // MEC-019 provisional
   'banner.freshStart': 'Fresh start!',
-  'banner.biome.1': 'Mango Orchard', 'banner.biome.2': 'Rice Paddy', 'banner.biome.3': 'Frozen Pond',
-  'banner.biome.4': 'Rocky Hills', 'banner.biome.5': 'Backyard', 'banner.biome.6': 'Storm Garden',
+  'banner.biome.1': 'Aqua Marsh', 'banner.biome.2': 'Berry Jelly', 'banner.biome.3': 'Mint Frost',
+  'banner.biome.4': 'Sunny Pop', 'banner.biome.5': 'Indigo Plaza', 'banner.biome.6': 'Cosmic Fruit',
   'banner.new.rock': 'Rocks unlocked', 'banner.new.rottenRock': 'Rotten mangoes turn to rock!',
   'banner.new.fence': 'Fences unlocked', 'banner.new.terrain': 'Rising ground unlocked', 'banner.new.maze': 'Hedge mazes unlocked',
   'banner.new.mud': 'Mud! You slow down while your head is in it.',
@@ -123,6 +123,9 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   // I18N-R9 Keep D-pad together when the Settings label wraps.
   'settings.dpad': 'On-screen D‑pad', 'settings.dpad.sub': 'Show arrows between the skill buttons',
   'settings.motion': 'Reduced motion', 'settings.motion.sub': 'No shaking, softer flashes',
+  'settings.hints': 'Show Hints', 'settings.hints.sub': 'Show the finger guide at the start of a run',
+  'settings.group.audio': 'AUDIO', 'settings.group.general': 'GENERAL', 'settings.group.gameplay': 'GAMEPLAY', 'settings.group.about': 'ABOUT',
+  'settings.version': 'Version {v}', 'settings.contact': 'Contact Us', 'settings.privacy': 'Privacy Policy', 'settings.terms': 'Terms of Service',
   'settings.autosave': 'Changes save automatically',
   'results.scoreLabel': 'SCORE', 'results.levelLabel': 'LEVEL', 'results.eatenLabel': 'EATEN', 'results.biomeLabel': 'BIOME',
   'results.biomeOf': '{b}/{n}', 'results.nextCp': 'L{level}', 'results.nextCpClear': 'Clear L{level}', 'results.gameOver': 'GAME OVER',
@@ -131,6 +134,9 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'results.nextRunAt': 'Next run starts at L{level}!', 'results.home': 'Home',
   'results.d4.victory': 'VICTORY!', 'results.d4.newBest': 'NEW BEST!', 'results.d4.gameOver': 'GAME OVER',
   'results.d4.newRecord': 'New record!', 'results.skills': 'Skills',
+  // RES-V5-R3/R4 Results v0.5 card tiles and checkpoint progress.
+  'results.mangoesLabel': 'MANGOES', 'results.cpNext': 'Next checkpoint', 'results.cpUnlocked': 'Checkpoint unlocked! L{level}',
+  'results.allClear': 'All {n} levels cleared!', 'results.cpProgress': 'L{level} / L{next}',
   'countdown.go': 'GO!', 'death.tapContinue': 'Tap to continue',
   'death.again': 'Play again', 'death.continue': 'Continue', 'death.results': 'Result', // GAMEOVER-R3..R5
   'logo.mango': 'MANGO', 'logo.snake': 'SNAKE', 'home.prev': '◀', 'home.next': '▶',
@@ -145,9 +151,10 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'banner.biomeTagline.3': 'Ice is slippery. Plan your turns.', 'banner.biomeTagline.4': 'Coconuts roll and spikes pop.',
   'banner.biomeTagline.5': 'Cats, chickens and bombs!', 'banner.biomeTagline.6': 'Everything at once. Good luck!',
   'characters.title': 'CHARACTERS', 'characters.equipped': 'Equipped', 'characters.owned': 'Owned', 'characters.equip': 'EQUIP', // MEC-011 provisional
-  'characters.buy': 'BUY {n}', 'characters.need': 'Need {n} more', 'characters.soon': 'Soon', // MEC-011 provisional
+  'characters.buy': 'BUY {n}', 'characters.need': 'Need {n} more', 'characters.soon': 'Soon', 'characters.count': '{owned}/{total}', 'characters.unknown': '???', // MEC-011 provisional + META3-R9 / R11
+  'characters.prev': 'Previous character', 'characters.next': 'Next character', // META3-R29 provisional
   'characters.shelf': 'TAP TO PREVIEW · {n}/{total} OWNED', 'characters.debugCoins': '+{n}', 'home.characters': 'Characters', // MEC-011 provisional
-  'home.marble': 'Marble machine', 'marble.title': 'Marble machine', 'marble.back': 'Back', 'marble.push': 'PUSH', // MEC-010 provisional
+  'home.marble': 'Marble machine', 'marble.title': 'Marble machine', 'marble.push': 'PUSH', // MEC-010 provisional
   'marble.noMarbles': 'No marbles - play a run', 'marble.odds.title': 'Odds', 'marble.odds.close': 'Close', // MEC-010 provisional
   'marble.odds.coins': '{n} coins', 'marble.odds.mystery': 'Mystery skin', // MEC-010 provisional
   'marble.odds.rarity': 'Mystery skin rarity: Common {common}% · Rare {rare}%', // MEC-010 provisional
@@ -156,11 +163,21 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'marble.reveal.title': 'Mystery capsule', 'marble.reveal.equip': 'Equip', // MEC-010 provisional
   'marble.reveal.owned': 'OWNED', 'marble.reveal.continue': 'Tap anywhere to continue', 'marble.reveal.equipped': 'Equipped', 'marble.reveal.plus': '+{n}', // MEC-010 provisional
   'marble.reveal.allOwned': 'Every {rarity} skin collected', // MEC-010 provisional
-  'skin.snake.name': 'Mango Snake', 'skin.snake.perk': 'The classic. Eyes follow the food.', // MEC-011 provisional
+  'skin.snake.name': 'Snake', 'skin.snake.perk': 'The classic. Eyes follow the food.', // MEC-011 provisional
   'skin.ginger.name': 'Ginger Cat', 'skin.ginger.perk': 'Orange cat energy. One brain cell.', // MEC-011 provisional
   'skin.pup.name': 'Pup', 'skin.pup.perk': 'Good boy. Will chase every mango.', // MEC-011 provisional
   'skin.tuxedo.name': 'Tuxedo Cat', 'skin.tuxedo.perk': 'Dressed for dinner. Dinner is mango.', // MEC-011 provisional
   'skin.capy.name': 'Capybara', 'skin.capy.perk': 'Sparkle bite · Leaf trail', // MEC-011 provisional
+  'skin.duck.name': 'Duck', 'skin.duck.perk': 'Waddles in. Eats everything.', // SKA-W1-R4 provisional
+  'skin.frog.name': 'Frog', 'skin.frog.perk': 'Tongue on standby. Mangoes beware.', // SKA-W1-R4 provisional
+  'skin.panda.name': 'Panda', 'skin.panda.perk': 'Black, white and always snacking.', // SKA-W1-R4 provisional
+  'skin.fox.name': 'Fox', 'skin.fox.perk': 'Quick, clever, mango-minded.', // SKA-W1-R4 provisional
+  'skin.pig.name': 'Pig', 'skin.pig.perk': 'Snout first into every snack.', // SKA-W1-R4 provisional
+  'skin.hamster.name': 'Hamster', 'skin.hamster.perk': 'Sparkle bite · Crumb trail', // SKA-W1-R4 provisional
+  'skin.mangocat.name': 'Mango-cat', 'skin.mangocat.perk': 'Mango sparkle · Leaf trail', // SKA-W1-R4 provisional
+  'skin.axolotl.name': 'Axolotl', 'skin.axolotl.perk': 'Sparkle bite · Bubble trail', // SKA-W1-R4 provisional
+  'skin.otter.name': 'Otter', 'skin.otter.perk': 'Sparkle bite · Water-drop trail', // SKA-W1-R4 provisional
+  'skin.envcat.name': 'Red Envelope Cat', 'skin.envcat.perk': 'Coin sparkle · Coin trail', // SKA-W1-R4 provisional
   'rarity.default': 'Default', 'rarity.common': 'Common', 'rarity.rare': '★ Rare', // MEC-011 provisional
   'skill.pill.timed': '{skill} · {s} s left', 'skill.pill.wall': '{skill} · rock wall for {s} s',
   // HUD-TOP-R8 provisional: short top-bar messages (<= 20 chars worst case).
@@ -204,12 +221,34 @@ export const en: Record<string, string> = {
   // These accessible hero labels previously displayed the skin ids verbatim.
   'a11y.hero.snake': 'snake', 'a11y.hero.ginger': 'ginger', 'a11y.hero.pup': 'pup',
   'a11y.hero.tuxedo': 'tuxedo', 'a11y.hero.capy': 'capy',
+  'a11y.hero.duck': 'duck',
+  'a11y.hero.frog': 'frog',
+  'a11y.hero.panda': 'panda',
+  'a11y.hero.fox': 'fox',
+  'a11y.hero.pig': 'pig',
+  'a11y.hero.hamster': 'hamster',
+  'a11y.hero.mangocat': 'mango-cat',
+  'a11y.hero.axolotl': 'axolotl',
+  'a11y.hero.otter': 'otter',
+  'a11y.hero.envcat': 'red envelope cat',
   'biome.terrain.b1': 'Twin Stones', 'biome.terrain.b2': 'Field Corner',
   'biome.terrain.b3': 'Ice Channel', 'biome.terrain.b4': 'Avalanche Steps',
   'biome.terrain.b5': 'Backyard Pens', 'biome.terrain.b6': 'Final Garden',
   // F4 marble merge: preserve English copy while translations are pending.
   "home.marbleAria": "Marble machine, {n} marbles",
   "home.marbleAria.one": "Marble machine, 1 marble",
+  "nav.shop": "Shop",
+  "nav.skin": "Skins",
+  "nav.skill": "Skills",
+  "nav.settings": "Settings",
+  "nav.home": "Home",
+  "nav.shopLocked": "Play 1 run to unlock",
+  "nav.shopAria": "Shop, {n} marbles",
+  "nav.shopAria.one": "Shop, 1 marble",
+  "nav.marblesAria": "{n} marbles",
+  "nav.marblesAria.one": "1 marble",
+  "loadout.equip": "EQUIP",
+  "loadout.inUse": "IN USE",
   "results.marbles": "+{n} marbles",
   "results.marbles.one": "+1 marble",
   "results.marbleBtn": "Marble machine \u00b7 {n}",

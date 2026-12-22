@@ -3,7 +3,7 @@ import { createSim, unlockedSkills, slotCount, unlockTable, rngFrom, seedRng } f
 import type { Balance, CauseKey, Loadout, Sim, SimEvent, SimSnapshot, SkillId, TileKind } from '../core/index';
 import {
   load, save as writeSave, validSettings, applyLevelReached, applyRunWon, carryEnergy, nextMilestone, sanitizeLoadout,
-  loadLog, nextRun, appendRecord, flushLog, buySkin as buy, equipSkin as equip, addCoins, skinPrice, skinRarity,
+  loadLog, nextRun, appendRecord, flushLog, buySkin as buy, equipSkin as equip, skinPrice, skinRarity,
   rollShot, oddsTable, rarityOdds, forcedShot, simulateOdds, DEFAULT_SKIN, defaultSettings,
 } from '../meta/index';
 import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinRarity, SkinState, MarbleState, OddsRow, ShotResult, ShotForce, OddsReport } from '../meta/index';
@@ -34,8 +34,8 @@ export interface Session {
   skinsModel(): SkinsModel;
   buySkin(id: string): { ok: boolean; reason?: 'owned' | 'coins' | 'unknown' };
   equipSkin(id: string): boolean;
-  /** MEC-011-R10 debug only: the caller checks `?debug=1`. */
-  debugAddCoins(): void;
+  /** DBG-R3 re-reads the save from the store after something outside the session rewrote it. */
+  reload(): void;
   marbleModel(): MarbleModel;
   /** MM-R13 saves before returning; seed drove the roll and supplies the S3 physics seed. */
   shoot(): SessionShot;
@@ -199,7 +199,11 @@ export function createSession(deps: SessionDeps): Session {
       if (r.ok && r.state.equippedSkin !== data.equippedSkin) persist({ ...data, ...r.state });
       return r.ok;
     },
-    debugAddCoins() { persist({ ...data, ...addCoins(skinState(), b.skins.debugGrant) }); }, // MEC-011-R10
+    reload() { // DBG-R3
+      data = load(deps.store, rules);
+      if (data.settings.musicVolume > 0) lastMusic = data.settings.musicVolume;
+      if (data.settings.sfxVolume > 0) lastSfx = data.settings.sfxVolume;
+    },
     marbleModel: () => ({ marbleUnlocked: data.marbleUnlocked, marbles: data.marbles, coins: data.coins, equipped: data.equippedSkin, odds: oddsTable(b.marbleMachine),
       rarityOdds: rarityOdds(b.marbleMachine), pityLimit: b.marbleMachine.pityLimit }),
     shoot() { // MEC-010-R13 / MM-R13 the result is saved before the caller animates it

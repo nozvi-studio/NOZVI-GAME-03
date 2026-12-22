@@ -1,7 +1,9 @@
 // D4-P2-R3 live SVG hero stage: breathing, auto-blink, eye tracking, tap-to-poke and emotional reactions. Pure: no Phaser.
 import { EXPRESSIONS, deadFace, headLayersSvg, type CapyExpression } from '../art/capyRig';
 import { heroSvg } from '../art/heroSvg';
-import type { SkinId } from '../art/skins';
+import { isStillsSkin, type SkinId } from '../art/skins';
+import { skinAssetUrl } from '../art/skinAssets';
+import { stillFor } from '../art/skinStills';
 import { systemClock, type MotionClock } from './clock';
 import { MOTION } from './motionTokens';
 import { t } from '../i18n';
@@ -21,9 +23,9 @@ export interface HeroStageOpts {
 
 export type HeroMode = 'portrait' | 'svg';
 
-// D4-P3 mascot head portrait asset (public/skins/<skin>.webp).
+// D4-P3 mascot head portrait asset (public/skins/<skin>/portrait.webp).
 export function skinPortraitUrl(skin: SkinId): string {
-  return '/skins/' + skin + '.webp';
+  return skinAssetUrl(skin, 'portrait');
 }
 
 const PORTRAIT_REACT_CLS: Record<HeroReaction, string> = {
@@ -108,7 +110,9 @@ export function createHeroStage(container: HTMLElement, opts: HeroStageOpts): He
   const swapFace = (e: CapyExpression): void => {
     currentFace = e;
     const headInner = el.querySelector<SVGGElement>('[data-hero-head] > g');
-    if (headInner) {
+    if (isStillsSkin(skin)) { // SKA-W1-R13 a stills head swaps the image, never an svg face
+      headInner?.querySelector('image')?.setAttribute('href', skinAssetUrl(skin, stillFor(e)));
+    } else if (headInner) {
       headInner.innerHTML = headLayersSvg(skin, e);
       applyPupils();
     }
@@ -117,7 +121,7 @@ export function createHeroStage(container: HTMLElement, opts: HeroStageOpts): He
   const scheduleBlink = (): void => {
     clearBlink();
     if (destroyed || isReduced() || activeReaction !== null) return;
-    if (EXPRESSIONS[resting].eyes !== 'open') return;
+    if (EXPRESSIONS[resting].eyes !== 'open' || isStillsSkin(skin)) return; // SKA-W1-R13 stills have no blink frame
     const delay = MOTION.blinkMinMs + clock.random() * (MOTION.blinkMaxMs - MOTION.blinkMinMs);
     blinkWaitId = clock.setTimeout(() => {
       blinkWaitId = null;

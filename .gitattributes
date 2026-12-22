@@ -1,0 +1,4 @@
+# Approved logo rig and image from rigby-animal-kit (HANDOFF sha256): keep bytes exact, no EOL conversion.
+/public/rigs/logo/** -text
+/public/ui/logo/** -text
+*.sh text eol=lf

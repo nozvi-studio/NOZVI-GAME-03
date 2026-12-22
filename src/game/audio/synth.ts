@@ -3,15 +3,21 @@ import { getAudioEngine, __resetAudioEngineForTests } from './engine';
 export type SfxName = 'eat' | 'golden' | 'level' | 'land' | 'rot' | 'tick' | 'go' | 'die'
   | 'orb' | 'skillSlowmo' | 'skillSnip' | 'skillShield' | 'skillRain' | 'shieldBreak' | 'nope' | 'uiTap' | 'uiGo' | 'unlock'
   | 'biome' | 'checkpoint' | 'marbleLaunch' | 'marblePeg' | 'marbleBumper' | 'marbleWin' | 'marbleSkin'
-  | 'eggTap1' | 'eggTap2' | 'eggTap3' | 'eggBoom';
+  | 'eggTap1' | 'eggTap2' | 'eggTap3' | 'eggBoom'
+  | 'victory' | 'newBest'
+  | 'skinShake' | 'skinGet' | 'skinVoice';
 export interface Synth {
   unlock(): void;
   setOn(on: boolean): void;
-  play(name: SfxName): void;
+  /** `variant`: the skin id of `skinVoice`, the tier of `skinGet`. `fallback`: played when the cue has nothing to play yet (SKV-R11). */
+  play(name: SfxName, variant?: string, fallback?: SfxName): void;
+  /** SKV-R15 fades out every playing voice of one cue. */
+  stop?(name: SfxName): void;
   buzz(pattern: number | number[]): void;
 }
 export type Tone = [freq: number, dur: number, type: OscillatorType, vol: number, slideTo?: number, delay?: number];
 // Prototype L254–262, including the original per-tone delays and envelope values.
+const UNLOCK_TONES: Tone[] = [659, 784, 988, 1318].map((f, i) => [f, .12, 'triangle', .07, 0, i * .07]);
 export const SFX_TONES: Record<SfxName, Tone[]> = {
   eat: [[520, .09, 'triangle', .14, 880]],
   golden: [[660, .1, 'triangle', .14, 990], [990, .14, 'triangle', .12, 1480, .07]],
@@ -26,10 +32,17 @@ export const SFX_TONES: Record<SfxName, Tone[]> = {
   skillRain: [[700, .1, 'sine', .08, 1000], [1000, .1, 'sine', .08, 1400, .08], [1400, .12, 'sine', .07, 1900, .16]],
   shieldBreak: [[200, .18, 'sawtooth', .08, 80]], nope: [[140, .12, 'square', .05]],
   uiTap: [[800, .04, 'triangle', .06]], uiGo: [[660, .1, 'triangle', .08, 1100]],
-  unlock: [659, 784, 988, 1318].map((f, i) => [f, .12, 'triangle', .07, 0, i * .07]),
+  unlock: UNLOCK_TONES,
+  // META3-R52 sound slots until the files exist (`audio.cueSamples`): the sting borrows `unlock`, a skin voice is silent.
+  skinGet: UNLOCK_TONES,
+  skinVoice: [],
+  skinShake: [], // SKV-R15 file only
   // P3a: biome jingle (GDD §10.2); checkpoint fanfare starts after the level arpeggio (ends at .38 s).
   biome: [392, 523, 659, 784, 1046, 1318].map((f, i): Tone => [f, .16, 'triangle', .07, 0, i * .1]),
   checkpoint: [523, 659, 784, 1046, 784, 1046].map((f, i): Tone => [f, i === 5 ? .3 : .12, 'square', .05, 0, .4 + i * .09]),
+  // AUD-R15 tones only until the files are loaded: the win borrows `biome`, a new best borrows `unlock`.
+  victory: [392, 523, 659, 784, 1046, 1318].map((f, i): Tone => [f, .16, 'triangle', .07, 0, i * .1]),
+  newBest: UNLOCK_TONES,
   // MM-R27 marble machine replay cues (GDD §10).
   marbleLaunch: [[180, .12, 'triangle', .1, 520], [520, .08, 'sine', .06, 900, .1]],
   marblePeg: [[1500, .035, 'sine', .05, 1200]],
@@ -113,7 +126,8 @@ export function startSynthVoice(name: SfxName, a: AudioContext, output: AudioNod
 export function createSynth(): Synth {
   return {
     unlock: () => { getAudioEngine().unlock(); }, setOn: value => { on = value; },
-    play: name => { if (on) getAudioEngine().play(name); },
+    play: (name, variant, fallback) => { if (on) getAudioEngine().play(name, variant, fallback); },
+    stop: name => { getAudioEngine().stop(name); },
     buzz: pattern => { try { navigator.vibrate?.(pattern); } catch { /* Haptics unavailable. */ } },
   };
 }

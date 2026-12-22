@@ -64,6 +64,7 @@ const music = (track: 'menu' | 'gameplay') => Media.all.find(m => m.src.endsWith
 const trackGain = (track: 'menu' | 'gameplay') => context().media.find(m => m.element === music(track))!.node.connections[0] as Gain;
 const flush = () => vi.advanceTimersByTimeAsync(0);
 const config = () => structuredClone(loadBalance().audio);
+const sfxFiles = () => new Set([...Object.values(config().samples), ...Object.values(config().cueSamples)]).size; // each file once
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -237,9 +238,9 @@ describe('AUD-R14 Web Audio adapter', () => {
     window.dispatchEvent(new Event('pointerdown'));
     window.dispatchEvent(new Event('keydown'));
     await flush();
-    expect(fetch).toHaveBeenCalledTimes(6);
+    expect(fetch).toHaveBeenCalledTimes(sfxFiles());
     expect(fetch).toHaveBeenCalledWith('/game/audio/sfx/eat.wav');
-    expect(context().decodeAudioData).toHaveBeenCalledTimes(6);
+    expect(context().decodeAudioData).toHaveBeenCalledTimes(sfxFiles());
     expect(Media.all.map(m => m.src)).toEqual(['/game/audio/music/menu.m4a', '/game/audio/music/gameplay.m4a']);
     expect(Media.all.every(m => m.loop)).toBe(true);
     expect(music('menu').preload).toBe('auto');
@@ -271,7 +272,7 @@ describe('AUD-R14 Web Audio adapter', () => {
     expect(context().createOscillator).toHaveBeenCalledTimes(2);
     expect(context().createBufferSource).not.toHaveBeenCalled();
     expect(warn.mock.calls.filter(args => String(args[0]).includes('audio/sfx/eat.wav'))).toHaveLength(1);
-    expect(fetch).toHaveBeenCalledTimes(6);
+    expect(fetch).toHaveBeenCalledTimes(sfxFiles());
   });
 
   it('AUD-R11 steals the oldest sample voice with a 10 ms ramp and admits the newest', async () => {
@@ -289,14 +290,65 @@ describe('AUD-R14 Web Audio adapter', () => {
     expect(ctx.sources[9]!.disconnect).toHaveBeenCalled();
   });
 
+  it('SKV-R15 stop fades out every voice of one cue and leaves the others', async () => {
+    const c = config(); c.cueSamples = { skinShake: 'audio/sfx/a.wav' };
+    const engine = getAudioEngine(c); engine.unlock(); await flush();
+    engine.play('eat'); engine.play('skinShake');
+    engine.stop('skinShake'); engine.stop('skinShake');
+    const [eat, shake] = context().sources;
+    expect(shake!.stop).toHaveBeenCalledWith(0.01);
+    expect(eat!.stop).not.toHaveBeenCalled();
+    expect(debug()!.voices).toBe(1);
+  });
+
+  describe('SKV skin voices', () => {
+    const voiced = () => { const c = config(); c.cueSamples = { 'skinVoice:duck': 'audio/sfx/a.wav', 'skinVoice:capy': 'audio/sfx/b.wav' }; return c; };
+    const last = () => debug()!.events.at(-1);
+
+    it('SKV-R7 a new voice stops the current one, other cues keep playing', async () => {
+      const engine = getAudioEngine(voiced()); engine.unlock(); await flush();
+      engine.play('eat'); engine.play('skinVoice', 'duck'); engine.play('skinVoice', 'duck'); engine.play('skinVoice', 'capy');
+      const [eat, a, b, c] = context().sources;
+      expect(eat!.stop).not.toHaveBeenCalled();
+      expect(a!.stop).toHaveBeenCalledWith(0.01);
+      expect(b!.stop).toHaveBeenCalledWith(0.01);
+      expect(c!.stop).not.toHaveBeenCalled();
+      expect(debug()!.voices).toBe(2);
+    });
+
+    it('SKV-R11 an undeclared voice plays the fallback, or nothing without one', async () => {
+      const engine = getAudioEngine(voiced()); engine.unlock(); await flush();
+      engine.play('skinVoice', 'frog');
+      expect(debug()!.voices).toBe(0);
+      engine.play('skinVoice', 'frog', 'uiTap');
+      expect(last()).toMatchObject({ type: 'sample', detail: 'uiTap' });
+    });
+
+    it('SKV-R11 a voice that is still loading plays the fallback and leaves no empty voice behind', () => {
+      vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+      const engine = getAudioEngine(voiced()); engine.unlock();
+      engine.play('skinVoice', 'duck');
+      expect(debug()!.voices).toBe(0);
+      engine.play('skinVoice', 'duck', 'uiTap');
+      expect(last()).toMatchObject({ type: 'synth', detail: 'uiTap' });
+    });
+
+    it('SKV-R11 a loaded voice ignores the fallback', async () => {
+      const engine = getAudioEngine(voiced()); engine.unlock(); await flush();
+      engine.play('skinVoice', 'duck', 'uiTap');
+      expect(context().sources).toHaveLength(1);
+      expect(last()).toMatchObject({ type: 'sample', detail: 'skinVoice' });
+    });
+  });
+
   it('AUD-R11 applies the overall cap to synth fallback voices as well as samples', async () => {
     const c = config(); c.maxVoicesPerSample = 3; c.maxVoices = 3;
     const engine = getAudioEngine(c); engine.unlock(); await flush();
-    engine.play('eat'); engine.play('golden'); engine.play('skillShield'); engine.play('tick');
+    engine.play('eat'); engine.play('golden'); engine.play('skillRain'); engine.play('tick'); // skillRain, nope, rot: still synth
     expect(context().sources[0]!.stop).toHaveBeenCalledWith(0.01);
     expect(debug()!.voices).toBe(3);
     const synth = context().createOscillator.mock.results[0]!.value;
-    engine.play('land');
+    engine.play('nope');
     engine.play('rot');
     expect(synth.stop).toHaveBeenLastCalledWith(0.01);
     expect(debug()!.voices).toBe(3);

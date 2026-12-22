@@ -61,27 +61,6 @@ export function mysticPlayIcon(): string {
   ].join('');
 }
 
-// Chunky rounded-stroke SVG wordmark (MANGO / SNAKE) matching main-menu.png
-export function mysticWordmarkSvg(top: string, bot: string): string {
-  const tTop = esc(top);
-  const tBot = esc(bot);
-  return [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 132" class="d4-mystic-wordmark-svg" role="img" aria-label="', tTop, ' ', tBot, '">',
-    '<defs>',
-    '<linearGradient id="ms-wm-gold" x1="0" y1="0" x2="0" y2="1">',
-    '<stop offset="0%" stop-color="#FFF275"/>',
-    '<stop offset="48%" stop-color="#FFD028"/>',
-    '<stop offset="100%" stop-color="#F59700"/>',
-    '</linearGradient>',
-    '</defs>',
-    '<text x="170" y="69" text-anchor="middle" font-family="Lilita One, Nunito, sans-serif" font-size="74" letter-spacing="1" fill="#073238" stroke="#073238" stroke-width="16" stroke-linejoin="round" paint-order="stroke fill">', tTop, '</text>',
-    '<text x="170" y="124" text-anchor="middle" font-family="Lilita One, Nunito, sans-serif" font-size="66" letter-spacing="1.5" fill="#073238" stroke="#073238" stroke-width="15" stroke-linejoin="round" paint-order="stroke fill">', tBot, '</text>',
-    '<text x="170" y="63" text-anchor="middle" font-family="Lilita One, Nunito, sans-serif" font-size="74" letter-spacing="1" fill="url(#ms-wm-gold)" stroke="#0A3E44" stroke-width="15" stroke-linejoin="round" paint-order="stroke fill">', tTop, '</text>',
-    '<text x="170" y="118" text-anchor="middle" font-family="Lilita One, Nunito, sans-serif" font-size="66" letter-spacing="1.5" fill="#FFFFFF" stroke="#0A3E44" stroke-width="14" stroke-linejoin="round" paint-order="stroke fill">', tBot, '</text>',
-    '</svg>',
-  ].join('');
-}
-
 export function mysticBoltIcon(): string {
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="26" height="26" class="d4-mystic-btn-svg" aria-hidden="true">',
@@ -113,7 +92,7 @@ export function mysticPageTitleSvg(text: string, tone: 'white' | 'gold' | 'green
   ].join('');
 }
 
-const SETTING_ICONS: Record<SettingsToggle | 'sound', string> = {
+const SETTING_ICONS: Record<SettingsToggle | 'sound' | 'info', string> = {
   sound: [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">',
     '<defs>',
@@ -157,6 +136,22 @@ const SETTING_ICONS: Record<SettingsToggle | 'sound', string> = {
     '<path d="M31.5 20l-4-2.8v5.6Z" fill="#0A3E44"/>',
     '</svg>',
   ].join(''),
+  info: [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">',
+    '<defs><linearGradient id="ms-info-disc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8FE3EA"/><stop offset="100%" stop-color="#3FB0BC"/></linearGradient></defs>',
+    '<circle cx="20" cy="20" r="14" fill="url(#ms-info-disc)" stroke="#0A3E44" stroke-width="2.4"/>',
+    '<circle cx="20" cy="13.5" r="2.2" fill="#0A3E44"/>',
+    '<path d="M20 18.5v9" stroke="#0A3E44" stroke-width="3.2" stroke-linecap="round"/>',
+    '</svg>',
+  ].join(''),
+  showHints: [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">',
+    '<defs><linearGradient id="ms-hint-bulb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE866"/><stop offset="100%" stop-color="#FFA928"/></linearGradient></defs>',
+    '<path d="M20 4.5a10.5 10.5 0 0 0-6 19.1c1 .8 1.5 1.8 1.5 3V28h9v-1.4c0-1.2.5-2.2 1.5-3A10.5 10.5 0 0 0 20 4.5Z" fill="url(#ms-hint-bulb)" stroke="#0A3E44" stroke-width="2.4" stroke-linejoin="round"/>',
+    '<path d="M16 10.5a6 6 0 0 1 4-2" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7"/>',
+    '<rect x="15.5" y="29.5" width="9" height="5" rx="2" fill="#6BA4AA" stroke="#0A3E44" stroke-width="2.2"/>',
+    '</svg>',
+  ].join(''),
   reducedMotion: [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">',
     '<path d="M14 9l1.8 4.7L20.5 15.5l-4.7 1.8L14 22l-1.8-4.7-4.7-1.8 4.7-1.8Z" fill="#FFD43B" stroke="#9A4800" stroke-width="1.8" stroke-linejoin="round"/>',
@@ -168,7 +163,7 @@ const SETTING_ICONS: Record<SettingsToggle | 'sound', string> = {
   ].join(''),
 };
 
-export function mysticSettingIcon(id: SettingsToggle | 'sound'): string {
+export function mysticSettingIcon(id: SettingsToggle | 'sound' | 'info'): string {
   return SETTING_ICONS[id];
 }
 
@@ -187,4 +182,29 @@ export function mysticMangoIcon(): string {
     '<circle cx="11" cy="33" r="1.8" fill="#FFE66D"/>',
     '</svg>',
   ].join('');
+}
+
+// META3-R13 Settings group header icons: crisp single-colour WHITE glyphs (24 px grid) for the dark teal header tab.
+export type MysticGroupIconId = 'audio' | 'general' | 'gameplay' | 'about';
+const GROUP_GLYPH: Record<MysticGroupIconId, string> = {
+  audio: '<path d="M9 17.5V6.2l9-2v11.3"/><circle cx="6.8" cy="17.5" r="2.7"/><circle cx="15.8" cy="15.5" r="2.7"/>',
+  general: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3.2 3.4-3.2 13.6 0 17M12 3.5c3.2 3.4 3.2 13.6 0 17"/>',
+  gameplay: '<path d="M7.2 7.5h9.6a4.2 4.2 0 0 1 4 3.1l1 4.2a2.8 2.8 0 0 1-4.8 2.4l-1.6-2.2H8.6l-1.6 2.2a2.8 2.8 0 0 1-4.8-2.4l1-4.2a4.2 4.2 0 0 1 4-3.1Z"/><path d="M8 10.2v3M6.5 11.7h3"/><circle cx="15.6" cy="10.9" r=".6"/><circle cx="17.6" cy="12.6" r=".6"/>',
+  about: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.4"/><circle cx="12" cy="7.9" r=".7"/>',
+};
+export function mysticGroupIcon(id: MysticGroupIconId): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" class="d4-mystic-svg d4-group-glyph" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GROUP_GLYPH[id]}</svg>`;
+}
+
+// META3-R13 white envelope for the Contact Us button.
+export function mysticMailIcon(): string {
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" class="d4-mystic-svg d4-contact-glyph" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m4.5 8 7.5 5.5L19.5 8"/></svg>';
+}
+
+// META3-R13 leading row icons for Music and Language, in the same coloured chunky style as the other row icons.
+export function mysticRowIcon(id: 'music' | 'language'): string {
+  const body = id === 'music'
+    ? '<path d="M15 9.5v14.5" stroke="#0A3E44" stroke-width="2.4" stroke-linecap="round"/><path d="M15 9.5l11-2.5v5.5l-11 2.5Z" fill="#FFB02E" stroke="#0A3E44" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="11.5" cy="25" rx="5" ry="4" fill="#5CE1E6" stroke="#0A3E44" stroke-width="2.4"/><path d="M26 7v14" stroke="#0A3E44" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="22.5" cy="22.5" rx="4.3" ry="3.5" fill="#5CE1E6" stroke="#0A3E44" stroke-width="2.4"/>'
+    : '<circle cx="20" cy="20" r="14" fill="#5CE1E6" stroke="#0A3E44" stroke-width="2.4"/><path d="M6.5 20h27M20 6.5c-5 5.5-5 21.5 0 27M20 6.5c5 5.5 5 21.5 0 27" fill="none" stroke="#0A3E44" stroke-width="2.2" stroke-linecap="round"/>';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">${body}</svg>`;
 }

@@ -316,3 +316,7 @@
 :is(:lang(ja), :lang(ko), :lang(zh-Hans)) :is(.d4-btn, .d4-title, .d4-pause-title, .d4-results-title, .mm-push-label) {
   line-height: var(--font-line-height);
 }
+
+/* Owner rule 2026-12-21: no scrollbar on any scrollable list in the DOM UI (lists still scroll). */
+#ui-root * { scrollbar-width: none; }
+#ui-root *::-webkit-scrollbar { display: none; }

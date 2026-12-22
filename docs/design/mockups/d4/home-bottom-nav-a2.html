@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home bottom navigation - direction A v2</title>
+<!--
+  Owner idea 2026-12-20: move the Home feature buttons into a bottom bar with 5 items: Shop, Skin, Play, Skill, Settings
+  (reference: docs/design/image.png, a store-style casual game nav with a raised centre button).
+  Assumptions (lead): Shop = today's Marble machine (the only thing to spend marbles on; coin packs come with M4);
+  Skin = Characters; Skill = Loadout; Play = start a run; Settings = today's gear. The top row now carries currencies
+  (coins, marbles) because the buttons leave it. Real game assets only (Aqua Marsh backdrop, Lilita / Nunito, mystic icons,
+  marble capsule, snake portrait). Frames are 360 x 780 design px (Redmi 12 ratio).
+-->
+<script>
+(() => {
+  const base = location.protocol === 'file:' ? '../../../../public/' : '/';
+  const s = document.createElement('style');
+  s.textContent = `
+    @font-face { font-family: 'Lilita One'; font-weight: 400; src: url(${base}fonts/lilita-one-latin-400.woff2) format('woff2'); }
+    @font-face { font-family: 'Nunito'; font-weight: 800; src: url(${base}fonts/nunito-latin-800.woff2) format('woff2'); }
+    @font-face { font-family: 'Nunito'; font-weight: 900; src: url(${base}fonts/nunito-latin-900.woff2) format('woff2'); }
+    :root { --bg: url(${base}bg/aqua-marsh.webp); --hero: url(${base}skins/snake/portrait.webp); --capsule: url(${base}marble/capsule.png); --marble: url(${base}marble/marble.png); --star: url(${base}marble/star.png); }
+  `;
+  document.head.appendChild(s);
+})();
+</script>
+<style>
+:root {
+  --outline: #0A3E44; --outline-deep: #072C31; --text-dark: #0D3B42; --text-muted: #4A7A7F;
+  --surface: #FFFFFF; --surface-soft: #E6F7F5; --surface-shadow: #B8DCDA;
+  --green-top: #8AF21E; --green: #5AC800; --green-shadow: #398A00; --green-ink: #164400;
+  --gold-top: #FFE45E; --gold: #FFC800; --gold-bot: #F59F00; --gold-tint: #FFF5CC;
+  --sky: #14B8E8; --sky-bright: #18E8FF; --red: #FF4D5E;
+  --font-display: 'Lilita One', 'Nunito', sans-serif; --font-ui: 'Nunito', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: #071E22; color: #EAF7F5; font-family: var(--font-ui); padding: 24px 16px 48px; }
+h1 { font: 400 26px var(--font-display); text-align: center; letter-spacing: .5px; }
+.lede { max-width: 860px; margin: 8px auto 22px; text-align: center; color: #9FC9C6; font-weight: 800; font-size: 14px; line-height: 1.5; }
+.board { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
+.col { width: 360px; display: flex; flex-direction: column; gap: 12px; }
+.col-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px; }
+.col-title { font: 400 20px var(--font-display); }
+.col-tag { font-size: 12px; font-weight: 900; color: #071E22; background: #5CEAE2; border-radius: 8px; padding: 2px 8px; }
+.col-tag.cur { background: #8FA9A7; }
+.notes { font-size: 13.5px; font-weight: 800; line-height: 1.5; color: #CFE7E5; }
+.notes b { color: #fff; } .notes .pro { color: #9BE35A; } .notes .con { color: #FFB27A; }
+
+/* ---------- phone ---------- */
+.phone { position: relative; width: 360px; height: 780px; overflow: hidden; border-radius: 28px; box-shadow: 0 0 0 3px #0E3237, 0 18px 40px rgba(0,0,0,.45);
+  background: var(--bg) center / cover no-repeat, #0B4C52; }
+.phone::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 34% at 50% 46%, rgba(120,255,220,.22), transparent 70%); }
+.gesture { position: absolute; left: 50%; bottom: 6px; width: 112px; height: 4px; margin-left: -56px; border-radius: 2px; background: rgba(255,255,255,.75); z-index: 9; }
+
+/* top row: currencies */
+.top { position: absolute; top: 34px; left: 14px; right: 14px; display: flex; gap: 8px; align-items: center; z-index: 3; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 4px; border-radius: 17px; background: rgba(7,44,49,.78); border: 2px solid rgba(92,234,226,.35); font: 900 15px var(--font-ui); color: #fff; }
+.pill i { width: 28px; height: 28px; border-radius: 50%; display: block; }
+.pill .coin { background: radial-gradient(circle at 38% 34%, #FFF380, #FFD43B 52%, #F08C00); border: 2.5px solid #9A4800; box-shadow: inset 0 0 0 3px rgba(255,255,255,.25); }
+.pill .mrb { background: var(--marble) center / 120% no-repeat; }
+.top .gear { margin-left: auto; }
+.round { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(#FFFFFF, var(--surface-soft)); border: 3px solid var(--outline); box-shadow: 0 4px 0 var(--outline-deep); }
+
+.wordmark { position: absolute; top: 92px; left: 50%; width: 250px; margin-left: -125px; z-index: 2; }
+.hero { position: absolute; left: 50%; width: 230px; height: 230px; margin-left: -115px; background: var(--hero) center / contain no-repeat; z-index: 2; filter: drop-shadow(0 14px 10px rgba(0,0,0,.25)); }
+.hero-shadow { position: absolute; left: 50%; width: 150px; height: 18px; margin-left: -75px; border-radius: 50%; background: rgba(0,30,30,.28); z-index: 1; }
+
+/* shared nav pieces */
+.badge { position: absolute; top: -6px; right: -8px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--sky); border: 2.5px solid var(--outline); color: #fff; font: 900 12px/17px var(--font-ui); text-align: center; }
+.dot { position: absolute; top: -3px; right: -3px; width: 14px; height: 14px; border-radius: 50%; background: var(--red); border: 2.5px solid var(--outline); }
+.ico { position: relative; width: 40px; height: 40px; display: grid; place-items: center; }
+.ico svg { width: 34px; height: 34px; }
+.ico.capsule { background: var(--capsule) center / 100% no-repeat; }
+.ico.star { width: 32px; height: 32px; background: var(--star) center / contain no-repeat; }
+.bolt-chip { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(var(--sky-bright), #0B9AD0); border: 2.5px solid var(--outline); }
+.bolt-chip svg { width: 24px; height: 24px; }
+.lbl { font: 400 13px var(--font-display); letter-spacing: .3px; color: var(--text-dark); }
+.play-ico { width: 34px; height: 34px; }
+
+/* ---------- A: arcade dock (raised centre PLAY) ---------- */
+.A .hero { top: 262px; width: 270px; height: 270px; margin-left: -135px; } .A .hero-shadow { top: 528px; width: 170px; margin-left: -85px; }
+.A .dock { position: absolute; left: 0; right: 0; bottom: 0; height: 96px; padding: 10px 8px 22px; z-index: 5;
+  background: linear-gradient(#FFFFFF, var(--surface-soft)); border-top: 3px solid var(--outline); border-radius: 24px 24px 0 0; box-shadow: 0 -6px 0 rgba(7,44,49,.25);
+  display: grid; grid-template-columns: 1fr 1fr 104px 1fr 1fr; align-items: end; }
+.A .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.A .center { position: relative; height: 100%; }
+.A .play { position: absolute; left: 50%; bottom: 4px; width: 92px; height: 92px; margin-left: -46px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 30%, var(--green-top), var(--green) 62%); border: 4px solid var(--green-ink); box-shadow: 0 6px 0 var(--green-shadow), 0 0 0 6px #fff, 0 0 0 9px var(--outline); }
+.A .play svg { width: 44px; height: 44px; margin-left: 5px; }
+
+
+/* ---------- B: floating pill dock ---------- */
+.B .wordmark { top: 96px; } .B .hero { top: 268px; width: 270px; height: 270px; margin-left: -135px; } .B .hero-shadow { top: 534px; width: 170px; margin-left: -85px; }
+.B .dock { position: absolute; left: 12px; right: 12px; bottom: 22px; height: 76px; border-radius: 38px; z-index: 5; padding: 0 8px;
+  background: rgba(7,44,49,.9); border: 2.5px solid rgba(92,234,226,.45); box-shadow: 0 10px 24px rgba(0,0,0,.35);
+  display: grid; grid-template-columns: 1fr 1fr 118px 1fr 1fr; align-items: center; }
+.B .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.B .tab .chip { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(#FFFFFF, var(--surface-soft)); border: 2.5px solid var(--outline); }
+.B .tab .chip .ico { width: 34px; height: 34px; } .B .tab .chip svg { width: 28px; height: 28px; }
+.B .tab .chip .bolt-chip { width: 30px; height: 30px; } .B .tab .chip .bolt-chip svg { width: 20px; height: 20px; }
+.B .lbl { color: #DDF7F4; font-size: 11.5px; }
+.B .play { height: 60px; border-radius: 30px; display: flex; align-items: center; justify-content: center; gap: 4px;
+  background: linear-gradient(var(--green-top), var(--green) 60%); border: 3px solid var(--green-ink); box-shadow: 0 5px 0 var(--green-shadow);
+  font: 400 24px var(--font-display); color: #fff; -webkit-text-stroke: 1.5px var(--green-ink); paint-order: stroke fill; letter-spacing: .5px; }
+.B .play svg { width: 24px; height: 24px; }
+
+/* ---------- C: tab bar + Home keeps the big PLAY ---------- */
+.C .hero { top: 232px; width: 210px; height: 210px; margin-left: -105px; } .C .hero-shadow { top: 432px; }
+.C .cta { position: absolute; left: 34px; right: 34px; top: 488px; height: 74px; border-radius: 22px; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: linear-gradient(var(--green-top), var(--green) 58%); border: 4px solid var(--green-ink); box-shadow: 0 7px 0 var(--green-shadow);
+  font: 400 36px var(--font-display); color: #fff; -webkit-text-stroke: 2px var(--green-ink); paint-order: stroke fill; letter-spacing: 1px; }
+.C .cta svg { width: 32px; height: 32px; }
+.C .lvl { position: absolute; left: 0; right: 0; top: 578px; text-align: center; font: 900 14px var(--font-ui); color: #DDF7F4; z-index: 4; text-shadow: 0 2px 0 rgba(0,0,0,.3); }
+.C .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; padding: 8px 6px 22px; z-index: 5;
+  background: var(--outline); border-top: 3px solid #5CEAE2; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.C .tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 16px; }
+.C .tab .lbl { color: #BFE6E3; font-size: 12px; }
+.C .tab.on { background: linear-gradient(var(--gold-tint), #FFE9A0); border: 2.5px solid var(--gold-bot); transform: translateY(-14px); box-shadow: 0 5px 0 #B86E00; }
+.C .tab.on .lbl { color: var(--text-dark); }
+.C .tab .ico { width: 36px; height: 36px; } .C .tab .ico svg { width: 30px; height: 30px; }
+.C .tab .bolt-chip { width: 32px; height: 32px; } .C .tab .bolt-chip svg { width: 21px; height: 21px; }
+
+
+/* ---------- A v2: soft rounded dock ---------- */
+.A2 .wordmark { top: 96px; width: 230px; margin-left: -115px; }
+.A2 .hero { top: 292px; width: 196px; height: 196px; margin-left: -98px; } .A2 .hero-shadow { top: 486px; width: 124px; height: 14px; margin-left: -62px; }
+.A2 .dock { position: absolute; left: 10px; right: 10px; bottom: 20px; height: 74px; padding: 0 6px; z-index: 5; border-radius: 30px;
+  background: linear-gradient(#FFFFFF, #EEF9F7); border: 2px solid rgba(10,62,68,.85); box-shadow: 0 4px 0 rgba(7,44,49,.55), 0 12px 24px rgba(0,0,0,.22);
+  display: grid; grid-template-columns: 1fr 1fr 92px 1fr 1fr; align-items: center; }
+.A2 .tab { position: relative; height: 62px; margin: 0 2px; padding-top: 8px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; }
+.A2 .tab .ico { width: 28px; height: 28px; } .A2 .tab .ico svg { width: 26px; height: 26px; }
+.A2 .tab .ico.capsule { width: 28px; height: 28px; }
+.A2 .tab .bolt-chip { width: 26px; height: 26px; border-width: 2px; } .A2 .tab .bolt-chip svg { width: 16px; height: 16px; }
+.A2 .lbl { font: 400 12px/1 var(--font-display); letter-spacing: .2px; color: #2A5F64; text-align: center; }
+.A2 .badge { top: -5px; right: -12px; min-width: 18px; height: 18px; border-radius: 9px; border-width: 2px; font-size: 10.5px; line-height: 14px; padding: 0 4px; }
+.A2 .dot { width: 11px; height: 11px; border-width: 2px; top: -2px; right: -4px; }
+.A2 .center { position: relative; height: 100%; }
+.A2 .play { position: absolute; left: 50%; bottom: 14px; width: 76px; height: 76px; margin-left: -38px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 28%, #A6F74A, var(--green) 66%); border: 2.5px solid var(--green-ink);
+  box-shadow: inset 0 -5px 0 rgba(57,138,0,.55), inset 0 4px 0 rgba(255,255,255,.35), 0 0 0 4px #FFFFFF, 0 0 0 6px rgba(10,62,68,.85), 0 8px 14px rgba(0,0,0,.25); }
+.A2 .play svg { width: 32px; height: 32px; margin-left: 4px; }
+.A2 .pill { height: 32px; border-radius: 16px; border-width: 1.5px; font-size: 14px; }
+.A2 .pill i { width: 24px; height: 24px; } .A2 .pill .coin { border-width: 2px; }
+
+/* ---------- current (reference) ---------- */
+.CUR .top-btns { position: absolute; top: 34px; right: 14px; display: flex; gap: 10px; z-index: 3; }
+.CUR .hero { top: 258px; } .CUR .hero-shadow { top: 478px; }
+.CUR .cta { position: absolute; left: 46px; right: 46px; bottom: 62px; height: 66px; border-radius: 22px; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: linear-gradient(var(--green-top), var(--green) 58%); border: 4px solid var(--green-ink); box-shadow: 0 7px 0 var(--green-shadow);
+  font: 400 34px var(--font-display); color: #fff; -webkit-text-stroke: 2px var(--green-ink); paint-order: stroke fill; }
+.CUR .cta svg { width: 28px; height: 28px; }
+</style>
+</head>
+<body>
+<h1>Home bottom navigation · Direction A v2</h1>
+<p class="lede">Owner picked A (2026-12-20) and asked: Shop becomes Marble Machine, smaller icons, softer rounded buttons that match the Lilita / Nunito type, a smaller snake head. v1 kept in the middle for comparison.</p>
+
+<template id="svg-crown"><svg viewBox="0 0 32 32"><defs><linearGradient id="g-cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE45E"/><stop offset="55%" stop-color="#FFB800"/><stop offset="100%" stop-color="#E68600"/></linearGradient></defs><path d="M5.5 22.5L4.2 11.8c-.2-1.4 1.3-2.3 2.5-1.5l4.8 3.5L14.6 8c.6-1.2 2.2-1.2 2.8 0l3.1 5.8 4.8-3.5c1.2-.8 2.7.1 2.5 1.5l-1.3 10.7a2.5 2.5 0 0 1-2.5 2.2H8a2.5 2.5 0 0 1-2.5-2.2Z" fill="url(#g-cr)" stroke="#093E43" stroke-width="2.4" stroke-linejoin="round"/><path d="M8.5 21.5h15" stroke="#FFF4B0" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="16" cy="17.2" r="2.1" fill="#2DD4CF" stroke="#093E43" stroke-width="1.6"/><circle cx="10.2" cy="18.2" r="1.4" fill="#FF6B8B"/><circle cx="21.8" cy="18.2" r="1.4" fill="#FF6B8B"/></svg></template>
+<template id="svg-gear"><svg viewBox="0 0 32 32"><defs><linearGradient id="g-gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5CEAE2"/><stop offset="60%" stop-color="#26B8B4"/><stop offset="100%" stop-color="#14858A"/></linearGradient></defs><path d="M13.3 4.6c.4-1.3 1.4-1.8 2.7-1.8s2.3.5 2.7 1.8l.4 1.5c.8.2 1.5.5 2.2.9l1.4-.7c1.2-.6 2.3-.3 3.2.6s1.2 2 .6 3.2l-.7 1.4c.4.7.7 1.4.9 2.2l1.5.4c1.3.4 1.8 1.4 1.8 2.7s-.5 2.3-1.8 2.7l-1.5.4c-.2.8-.5 1.5-.9 2.2l.7 1.4c.6 1.2.3 2.3-.6 3.2s-2 1.2-3.2.6l-1.4-.7c-.7.4-1.4.7-2.2.9l-.4 1.5c-.4 1.3-1.4 1.8-2.7 1.8s-2.3-.5-2.7-1.8l-.4-1.5c-.8-.2-1.5-.5-2.2-.9l-1.4.7c-1.2.6-2.3.3-3.2-.6s-1.2-2-.6-3.2l.7-1.4c-.4-.7-.7-1.4-.9-2.2l-1.5-.4C3.3 18.3 2.8 17.3 2.8 16s.5-2.3 1.8-2.7l1.5-.4c.2-.8.5-1.5.9-2.2l-.7-1.4c-.6-1.2-.3-2.3.6-3.2s2-1.2 3.2-.6l1.4.7c.7-.4 1.4-.7 2.2-.9Z" fill="url(#g-gr)" stroke="#093E43" stroke-width="2.3" stroke-linejoin="round"/><circle cx="16" cy="16" r="4.6" fill="#E8FAF9" stroke="#093E43" stroke-width="2.3"/></svg></template>
+<template id="svg-bolt"><svg viewBox="0 0 28 28"><path d="M16 3.5L6.5 15.5h6.5L11.5 24.5 21.5 12.5H15L16 3.5Z" fill="#FFFFFF" stroke="#006B8F" stroke-width="2.2" stroke-linejoin="round"/></svg></template>
+<template id="svg-play"><svg viewBox="0 0 28 28"><path d="M7 5.2L22.5 14 7 22.8c-1.3.7-2.8-.2-2.8-1.7V6.9C4.2 5.4 5.7 4.5 7 5.2Z" fill="#FFFFFF" stroke="#164400" stroke-width="2.8" stroke-linejoin="round"/></svg></template>
+<template id="svg-home"><svg viewBox="0 0 32 32"><path d="M5 15.5L16 6l11 9.5V26a2 2 0 0 1-2 2h-5.5v-7h-7v7H7a2 2 0 0 1-2-2Z" fill="#5AC800" stroke="#093E43" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 15l7-6" stroke="#C9FF8A" stroke-width="2" stroke-linecap="round"/></svg></template>
+<template id="svg-wordmark"><svg viewBox="0 0 340 132"><defs><linearGradient id="g-wm" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF275"/><stop offset="48%" stop-color="#FFD028"/><stop offset="100%" stop-color="#F59700"/></linearGradient></defs><text x="170" y="69" text-anchor="middle" font-family="Lilita One" font-size="74" fill="#073238" stroke="#073238" stroke-width="16" stroke-linejoin="round" paint-order="stroke fill">MANGO</text><text x="170" y="124" text-anchor="middle" font-family="Lilita One" font-size="66" fill="#073238" stroke="#073238" stroke-width="15" stroke-linejoin="round" paint-order="stroke fill">SNAKE</text><text x="170" y="63" text-anchor="middle" font-family="Lilita One" font-size="74" fill="url(#g-wm)" stroke="#0A3E44" stroke-width="15" stroke-linejoin="round" paint-order="stroke fill">MANGO</text><text x="170" y="118" text-anchor="middle" font-family="Lilita One" font-size="66" fill="#FFFFFF" stroke="#0A3E44" stroke-width="14" stroke-linejoin="round" paint-order="stroke fill">SNAKE</text></svg></template>
+
+<div class="board">
+  <!-- CURRENT -->
+  <div class="col">
+    <div class="col-head"><span class="col-title">Today</span><span class="col-tag cur">current build</span></div>
+    <div class="phone CUR">
+      <div class="top-btns">
+        <div class="round"><div class="ico" data-svg="crown"><span class="dot"></span></div></div>
+        <div class="round"><div class="ico star"><span class="badge">46</span></div></div>
+        <div class="round"><div class="ico" data-svg="gear"></div></div>
+      </div>
+      <div class="wordmark" data-svg="wordmark"></div>
+      <div class="hero"></div><div class="hero-shadow"></div>
+      <div class="cta"><span data-svg="play"></span>PLAY</div>
+      <div class="gesture"></div>
+    </div>
+    <p class="notes">Three icons top right (Skins, Marble, Settings) out of thumb reach on a 6.7" phone; Skills only reachable from Results.</p>
+  </div>
+
+  <!-- A -->
+  <div class="col">
+    <div class="col-head"><span class="col-title">A v1</span><span class="col-tag cur">first draft</span></div>
+    <div class="phone A">
+      <div class="top"><span class="pill"><i class="coin"></i>1,250</span><span class="pill"><i class="mrb"></i>46</span></div>
+      <div class="wordmark" data-svg="wordmark"></div>
+      <div class="hero"></div><div class="hero-shadow"></div>
+      <nav class="dock">
+        <div class="tab"><div class="ico capsule"><span class="badge">46</span></div><span class="lbl">Shop</span></div>
+        <div class="tab"><div class="ico" data-svg="crown"><span class="dot"></span></div><span class="lbl">Skin</span></div>
+        <div class="center"><div class="play" data-svg="play" aria-label="Play"></div></div>
+        <div class="tab"><div class="ico"><span class="bolt-chip" data-svg="bolt"></span></div><span class="lbl">Skill</span></div>
+        <div class="tab"><div class="ico" data-svg="gear"></div><span class="lbl">Settings</span></div>
+      </nav>
+      <div class="gesture"></div>
+    </div>
+    <p class="notes">First draft: square-ish dock, 40 px icons, thick 3-4 px outlines, 270 px head.</p>
+  </div>
+
+
+  <!-- A v2 -->
+  <div class="col">
+    <div class="col-head"><span class="col-title">A v2 · soft dock</span><span class="col-tag">owner feedback</span></div>
+    <div class="phone A2">
+      <div class="top"><span class="pill"><i class="coin"></i>1,250</span><span class="pill"><i class="mrb"></i>46</span></div>
+      <div class="wordmark" data-svg="wordmark"></div>
+      <div class="hero"></div><div class="hero-shadow"></div>
+      <nav class="dock">
+        <div class="tab"><div class="ico capsule"><span class="badge">46</span></div><span class="lbl">Marble<br>Machine</span></div>
+        <div class="tab"><div class="ico" data-svg="crown"><span class="dot"></span></div><span class="lbl">Skin</span></div>
+        <div class="center"><div class="play" data-svg="play" aria-label="Play"></div></div>
+        <div class="tab"><div class="ico"><span class="bolt-chip" data-svg="bolt"></span></div><span class="lbl">Skill</span></div>
+        <div class="tab"><div class="ico" data-svg="gear"></div><span class="lbl">Settings</span></div>
+      </nav>
+      <div class="gesture"></div>
+    </div>
+    <p class="notes"><b>Rounded floating dock (30 px corners, 2 px outline), 26-28 px icons, Lilita 11 px labels, a 76 px PLAY coin with a soft inner bevel instead of hard rings; head 196 px (v1 270 px, today 230 px).</b> "Marble Machine" takes two lines; the other labels sit on the same baseline.</p>
+  </div>
+</div>
+
+<script>
+for (const el of document.querySelectorAll('[data-svg]')) {
+  const t = document.getElementById('svg-' + el.dataset.svg);
+  el.insertAdjacentHTML('afterbegin', t.innerHTML);
+}
+</script>
+</body>
+</html>

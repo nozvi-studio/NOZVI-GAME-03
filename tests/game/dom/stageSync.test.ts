@@ -18,6 +18,16 @@ describe('D4-P1-R1 stageSync', () => {
     expect(desk['--board-h']).toBe('50%');
   });
 
+  it('SAFE-R1 stageVars exposes the menu safe margins in design px (0 on a 640-tall stage)', () => {
+    const short = stageVars({ left: 0, top: 0, width: 360, height: 640 }, { top: 100, size: 320, height: 640 }, 360);
+    expect(short['--safe-top']).toBe('0px');
+    expect(short['--safe-bottom']).toBe('0px');
+    // Redmi 12: 392 x 801 CSS px -> 735 design px tall (approved mockup: ~30 / ~62)
+    const redmi = stageVars({ left: 0, top: 0, width: 392, height: 801 }, { top: 100, size: 320, height: 801 }, 360);
+    expect(parseFloat(redmi['--safe-top']!)).toBeCloseTo(30, 0);
+    expect(parseFloat(redmi['--safe-bottom']!)).toBeCloseTo(62, 0);
+  });
+
   it('D4-P1-R1 phones 360x640 through 430x932 keep #ui-root equal to the canvas rect', () => {
     const sizes: [number, number][] = [[360, 640], [375, 667], [390, 844], [412, 915], [430, 932]];
     for (const [w, h] of sizes) {

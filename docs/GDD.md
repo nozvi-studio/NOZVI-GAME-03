@@ -1,4 +1,4 @@
-# GDD — Mango Snake (working title)
+# GDD — Mango & Snake
 
 > Casual-game GDD. Sections marked **[REQUIRED]** must be filled (no `TBD`) before any gameplay code.
 > This GDD is intentionally longer than a typical casual GDD because it is the **master overview** from which per-phase specs (`docs/specs/mechanics/MEC-xxx.md`) and plans are generated with Superpowers. The GDD owns intent, scope and phases; exact rules and edge cases belong in MEC specs and win over this file once written.
@@ -57,11 +57,11 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 - **Touch (primary):** swipe anywhere on the board or the empty area below it to turn (excluding HUD buttons and D-pad keys; HUD-SKILL-R4); optional on-screen D-pad (setting): press a key, or keep the finger down and slide to another key to turn again (DPAD-R1..R4). Up to 3 buffered turns; no instant reverse.
 - **Skills:** 2 skill pods welded to a segmented centre-out energy conduit above the board (left = slot 1, right = slot 2). Cast by tapping a pod or by double-tapping the left/right half of the play area (the board + the area below it; HUD-SKILL-R4; ignored while the row is hidden at L1; same gating as a pod tap). Each pod shows its icon and an energy-cost pill (bright pale cyan = affordable, dark recessed teal = not). A skill that is not affordable gives a short "nope" shake + sound when tapped.
 - **Keyboard (desktop web):** arrows / WASD to steer; `J` / `K` (also `Q` / `E`) for skill slots 1 / 2; `P` / `Esc` / `Space` pause; `M` toggles sound; on Home, `Enter` / `Space` starts a run. The game auto-pauses when the window loses focus or the tab is hidden.
-- **Launch to first input:** ≤ 5 s on a mid-range phone. Home PLAY starts a run directly with the last saved loadout (no loadout step; the loadout is edited from Results, §10.3) → 3-2-1-GO countdown → the snake waits for the first direction input (MEC-001-R2).
+- **Launch to first input:** ≤ 5 s on a mid-range phone. The Home centre PLAY coin starts a run directly with the last saved loadout (no loadout step; the loadout is edited from the Skill tab, §10.3) → 3-2-1-GO countdown → the snake waits for the first direction input (MEC-001-R2).
 - **Accessibility:** reduced-motion setting disables shake and big flashes; warnings never rely on color alone (blink + icon + shape).
 
 ## 3b. First-time user experience (first 60 s) [REQUIRED]
-- **Second 0–5:** Home shows the animated hero (default skin) and one big PLAY button (owner ruling 2026-11-23: Home = PLAY only).
+- **Second 0–5:** Home shows the animated hero (default skin) and the centre PLAY coin of the bottom dock (bottom navigation, owner 2026-12-20, supersedes the 2026-11-23 "Home = PLAY only" ruling).
 - **Teaching steering:** Level 1 = rocks only, quota 4 mangoes; the first mango spawns within reach and never next to the head.
 - **First success:** first mango within ~5 s; level 1 cleared within ~30 s; the level-up shrink is shown by the top bar sequence (fill, "Level N!", challenge, biome, shrink, checkpoint, first-checkpoint tip, hazard intro, drain; HUD-TOP-R6).
 - **First failure and retry:** crash → shake + death line naming the cause → Game Over card → "Play again" (1 tap) or Results. The first Results screen shows a one-line tip ("Fill the bar with mangoes to level up…"). Pointing to the marble machine is deferred to P4b (no machine screen yet).
@@ -79,12 +79,12 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 30 levels in 6 biomes of 5 levels. Each biome introduces 1–3 obstacle families (biomes 4–5 have 3, one new family per level; owner 2026-11-04) and has its own palette; its 5th level is a **challenge level** (denser director, mixes the biome's families). Only one big terrain event (maze or rising ground) is active at a time.
 | Biome | Levels | Palette idea | New obstacle families (details §5.4) | Challenge level |
 |---|---|---|---|---|
-| 1. Mango Orchard | 1–5 | green / mango yellow | Falling pebbles & rocks | L5 "Rock rain" |
-| 2. Rice Paddy | 6–10 | light green / straw | Simple fences (straight → L-shape), mud tiles | L10 "Fence field" |
-| 3. Frozen Pond | 11–15 | ice blue / white | Rise-and-sink stone tiles, ice tiles, rotten mangoes turn into rocks | L15 "Thin ice" |
-| 4. Rocky Hills | 16–20 | sand / brown | Rolling coconuts, complex fences (U-traps, gates), spike traps | L20 "Avalanche" |
-| 5. Backyard | 21–25 | warm orange / brick | Patrolling cat & chicken, mango-thief bird, timed bombs | L25 "Pet chaos" |
-| 6. Storm Garden | 26–30 | dark violet / neon | Hedge mazes, shrinking board, mixes of all families | L30 "Final storm" |
+| 1. Aqua Marsh | 1–5 | green / mango yellow | Falling pebbles & rocks | L5 "Rock rain" |
+| 2. Berry Jelly | 6–10 | light green / straw | Simple fences (straight → L-shape), mud tiles | L10 "Fence field" |
+| 3. Mint Frost | 11–15 | ice blue / white | Rise-and-sink stone tiles, ice tiles, rotten mangoes turn into rocks | L15 "Thin ice" |
+| 4. Sunny Pop | 16–20 | sand / brown | Rolling coconuts, complex fences (U-traps, gates), spike traps | L20 "Avalanche" |
+| 5. Indigo Plaza | 21–25 | warm orange / brick | Patrolling cat & chicken, mango-thief bird, timed bombs | L25 "Pet chaos" |
+| 6. Cosmic Fruit | 26–30 | dark violet / neon | Hedge mazes, shrinking board, mixes of all families | L30 "Final storm" |
 
 ### 5.2 Per-level rules
 - **Quota:** mangoes needed to clear level *n* (1-based) = `4 + floor((n − 1) / 3)` → L1 = 4, L30 = 13; 255 mangoes for a full clear.
@@ -207,7 +207,7 @@ All meta currency is earned by playing. **No real-money purchases** (owner decis
 
 ### 8.3 Skins & coins (MEC-011)
 - **Skin = chibi head icon + body made of same-colored blocks** that grows like the snake (cheap to produce: one head drawing per skin + a color). First batch (owner 2026-11-16, P4a): Snake (default), Ginger Cat, Pup, Tuxedo Cat (Common), Capybara (Rare). Later batches: e.g. Duck, Frog, Panda, Fox, Pig, Axolotl, Hamster, Mango-cat.
-- Rarity shows in presentation, not power (skins never change gameplay): Common = head + color · Rare = + eat effect / trail particles · Epic = + animated head, **its own tail tip** and a patterned body, custom death reaction and sound (owner 2026-12-13; Rare and below keep the plain tail). Every rigged skin has the 6 base clips (Common: simple motion); higher tiers add menu-only fidgets and visuals, never in-run head reaction states: [skin animation tiers spec](superpowers/specs/2026-12-13-skin-anim-tiers-design.md) (SKA, owner 2026-12-13). Skin concepts approved 2026-12-13: [`docs/design/skins-research.md`](design/skins-research.md) (14 concepts, 3 batches).
+- Rarity shows in presentation, not power (skins never change gameplay): Common = head + color · Rare = + eat effect / trail particles · Epic = + animated head, **its own tail tip** and a patterned body, custom death reaction and sound (owner 2026-12-13; Rare and below keep the plain tail). Every skin of every tier also has one signature call, heard when the player gets it and when they tap it in a menu, never in a run ([skin voices](superpowers/specs/2026-12-22-skin-voices-design.md), SKV, owner 2026-12-22). Every rigged skin has the 6 base clips (Common: simple motion); higher tiers add menu-only fidgets and visuals, never in-run head reaction states: [skin animation tiers spec](superpowers/specs/2026-12-13-skin-anim-tiers-design.md) (SKA, owner 2026-12-13). Skin concepts approved 2026-12-13: [`docs/design/skins-research.md`](design/skins-research.md) (14 concepts, 3 batches).
 - **Coins** buy any skin directly in the shop (Common 300, Rare 800, Epic 2000), so the player always has a deterministic path to the skin they want.
 - Equip from the Characters screen (implemented): preview hero with name + rarity chip and a perk line, coin pill, tile shelf "TAP TO PREVIEW · n/total OWNED" plus a "?" Soon tile; one action button by state: `Equipped` / `EQUIP` / `BUY n` (confetti + celebrate) / `Need n more` (denied reaction). Home's Characters button shows a red dot when an unowned skin is affordable. The equipped skin is shown on Home. Buying a skin equips it at once, with no confirm dialog (MEC-011). Exact rules: `docs/specs/mechanics/MEC-011-skins.md`.
 - **Reason to come back tomorrow:** **OPEN (owner)** — candidates: daily seeded run with a marble bonus, daily free marbles, endless mode after L30, new skin sets per season.
@@ -238,11 +238,12 @@ Best level, best score, unlocked checkpoints, carried energy, marbles, coins, ow
 Implemented flow (D4 hybrid UI, DECISIONS 2026-11-23: meta screens and overlays are DOM, board and HUD are Phaser):
 
     Boot (Loading… n%) → Home ─PLAY→ Game + HUD ─death→ Game Over card ─→ Results
-    Home → Characters | Settings          Results → Play again | Home | Characters | Settings | Skills → Loadout
-    Loadout → PLAY (saves loadout, starts run) | Back → Home
+    Dock tabs (Home, Shop, Skin, Skill, Settings) → any other tab; centre coin = PLAY on Home, house → Home elsewhere
+    Results → Play again | Home | Characters | Settings | Marble | Skills → Loadout (from Results: own PLAY, Back → Home)
     HUD pause → Pause overlay → Resume | Settings (sheet) | Quit run → Results
 
-- **Home:** wordmark, animated hero (tap = poke reaction), one big PLAY button (idle pulse), round Characters (crown) and Settings (gear) buttons top-right.
+- **Bottom navigation (NAV-R1..R16, `docs/superpowers/specs/2026-12-20-bottom-nav-design.md`):** a persistent dock on the menu screens: Shop (Marble machine, locked until the first run ends) · Skin (Characters) · centre coin (PLAY on Home, house elsewhere) · Skill (Loadout, no PLAY) · Settings. Hidden in a run, overlays, Results and while the Marble machine shoots.
+- **Home:** logo, animated hero (tap = poke reaction), the shared coins + marbles row; PLAY is the dock centre coin (no top-right buttons, no PLAY bar).
 - **Loadout:** "LOADOUT" title, SLOT 1 / SLOT 2 orbs, 2×2 skill cards (Slow-mo, Tail Snip, Shield, Mango Rain) with energy-cost pills; locked cards show a lock and `L{n}`; footer PLAY.
 - **Game HUD (HUD-TOP-R1..R13, HUD-SKILL-R1..R8):** one top row = pause button (left), merged level/progress bar (centre: "LV n" cap, mango progress, "Max" at the cap; it also plays the timed bar messages for level-up, biome, challenge, shrink, checkpoint, tips, hazard intros), fixed score (right). Below it the Direction A Unified Conduit Pill skill row (hidden at L1): two skill pods welded to a segmented centre-out energy conduit and anchored centre medallion, above the board (sizes: HUD-TOP-R13 and `d3HudLayout`). Bottom = Direction A stacked swipe-rail steer hint ("Swipe to steer!", static hand on Reduce Motion) only. There is no banner band, status chip, NEW tag, pills or tooltip; ramp info is on the Countdown card, next checkpoint in Pause.
 - **Overlays on the board:** countdown (3-2-1-GO, optional "Starting at L_" card), Pause ("Paused", "Level n · biome", checkpoint chip), Game Over card (§4).
@@ -300,5 +301,6 @@ Big phases; each phase gets **one spec set + one plan** (Superpowers `brainstorm
 ## Parking lot (ideas not in scope)
 - Random director families, patrol NPCs (cat/chicken), mango-thief bird and rotten-mango rocks are parked while `director.enabled` is false (BP-R8); dynamic blueprint placement is S4.
 - **Owner wants (2026-11-07), after core gameplay + UI are done:** leaderboard and play streak (daily streak) as the reason to come back (§8). Not scheduled; needs brainstorming + a GDD change when picked up.
+- **Owner wants (2026-12-21):** skill levels (upgrade a skill; higher level = stronger) shown as level bars in the middle of each Skills-tab card, plus an Upgrade button next to EQUIP (META3-R23 keeps the space empty). Needs brainstorming + a MEC-007 change when picked up.
 - Wrap zones (MEC-005), teleport portals, one-way arrow tiles, rival AI snake competing for mangoes, fake mango with a learnable tell, banana peel, lawnmower sweep.
 - Endless mode after L30, daily seeded run, online leaderboard, seasonal skin sets, voiced death lines, Vietnamese localization.

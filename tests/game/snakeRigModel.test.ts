@@ -20,7 +20,8 @@ import {
   stepSnakeRig,
 } from '../../src/game/art/snakeRigModel';
 import { loadBalance } from '../support/balance';
-import { SKIN_PROFILES, type SkinId } from '../../src/game/art/skins';
+import { entryOf } from '../support/skins';
+import { SKIN_PROFILES, skinProfile, type SkinId } from '../../src/game/art/skins';
 import { readRepoText } from './dom/readText';
 import {
   CLIP_PRIORITY, availableFidgets, createSnakeRigMachine, pickFidget, requestRigClip, requestSnakeRig, resetRigMachine,
@@ -29,7 +30,7 @@ import {
 import type { SnakeRigClip } from '../../src/game/art/snakeRigModel';
 
 const balance = loadBalance();
-const cfg = balance.ui.snakeRig;
+const cfg = resolveSkinRigConfig(balance.ui.snakeRig, 'snake');
 
 describe('ANIM-SNAKE balance config and state machine', () => {
   it('ANIM-SNAKE-R1 balance.ui.snakeRig validates all 6 clip durations and eatProp bounds', () => {
@@ -42,7 +43,7 @@ describe('ANIM-SNAKE balance config and state machine', () => {
     expect(animDurationMs('denied', cfg)).toBe(430);
     expect(SNAKE_RIG_ANIMS).toHaveLength(6);
 
-    expect(() => loadBalance(j => { j.ui.snakeRig.eatMs = 0; })).toThrow(/ui\.snakeRig\.eatMs/);
+    expect(() => loadBalance(j => { entryOf(j, 'snake').rig.clips.eatMs = 0; })).toThrow(/skins\.list\[0\]\.rig\.clips\.eatMs/);
     expect(() => loadBalance(j => { j.ui.snakeRig.eatProp.mangoPullStartMs = 140; })).toThrow(/mangoPullStartMs/);
     expect(() => loadBalance(j => { j.ui.snakeRig.eatProp.mangoFadeStartMs = 140; })).toThrow(/mangoFadeStartMs/);
     expect(() => loadBalance(j => { j.ui.snakeRig.eatProp.mangoEndMs = 800; })).toThrow(/mangoEndMs/);
@@ -185,29 +186,29 @@ describe('ANIM-SNAKE balance config and state machine', () => {
     expect(shouldUseSnakeRig({ isWebGL: false, reduced: false, skin: 'snake', rigLoaded: true })).toBe(false);
     expect(shouldUseSnakeRig({ isWebGL: true, reduced: true, skin: 'snake', rigLoaded: true })).toBe(false);
     expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'capy', rigLoaded: true })).toBe(true);
-    expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'duck' as SkinId, rigLoaded: true })).toBe(false);
+    expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'dragon' as SkinId, rigLoaded: true })).toBe(false);
     expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'snake', rigLoaded: false })).toBe(false);
   });
 
-  it('ANIM-CAT-R1 ANIM-PUP-R1 ANIM-CAPY-R1 registry lists all five skins with rig/<skin> keys and rigs/<skin> URLs', () => {
-    expect(RIGGED_SKINS).toEqual(['snake', 'ginger', 'pup', 'tuxedo', 'capy']);
-    for (const skin of ['snake', 'ginger', 'pup', 'tuxedo', 'capy']) {
+  it('ANIM-CAT-R1 ANIM-PUP-R1 ANIM-CAPY-R1 registry lists all 15 skins with rig/<skin> keys and skins/<skin> URLs', () => {
+    expect(RIGGED_SKINS).toEqual(['snake', 'ginger', 'pup', 'tuxedo', 'capy', 'duck', 'frog', 'panda', 'fox', 'pig', 'hamster', 'mangocat', 'axolotl', 'otter', 'envcat']);
+    for (const skin of ['snake', 'ginger', 'pup', 'tuxedo', 'capy', 'duck', 'frog', 'panda', 'fox', 'pig', 'hamster', 'mangocat', 'axolotl', 'otter', 'envcat']) {
       expect(isRiggedSkin(skin)).toBe(true);
       expect(SKIN_RIG_REGISTRY[skin]).toEqual({
         skin,
         key: `rig/${skin}`,
-        skeleton: `rigs/${skin}/${skin}.json`,
-        atlas: `rigs/${skin}/${skin}.atlas`,
+        skeleton: `skins/${skin}/${skin}.json`,
+        atlas: `skins/${skin}/${skin}.atlas`,
       });
       expect(skinRigEntry(skin)).toEqual(SKIN_RIG_REGISTRY[skin]);
     }
-    expect(isRiggedSkin('duck' as SkinId)).toBe(false);
-    expect(skinRigEntry('duck' as SkinId)).toBeNull();
+    expect(isRiggedSkin('dragon' as SkinId)).toBe(false);
+    expect(skinRigEntry('dragon' as SkinId)).toBeNull();
   });
   it('SKA-R15 RIGGED_SKINS and SKIN_RIG_REGISTRY are derived from skins.list rig: true', () => {
     expect(RIGGED_SKINS).toEqual(SKIN_PROFILES.filter(p => p.rig).map(p => p.id));
     expect(Object.keys(SKIN_RIG_REGISTRY)).toEqual([...RIGGED_SKINS]);
-    expect(rigEntryFor('koi')).toEqual({ skin: 'koi', key: 'rig/koi', skeleton: 'rigs/koi/koi.json', atlas: 'rigs/koi/koi.atlas' });
+    expect(rigEntryFor('koi')).toEqual({ skin: 'koi', key: 'rig/koi', skeleton: 'skins/koi/koi.json', atlas: 'skins/koi/koi.atlas' });
     expect(isRiggedSkin('dragon')).toBe(false);
     expect(skinRigEntry('dragon')).toBeNull();
     expect(skinRigEntry('constructor')).toBeNull();
@@ -224,12 +225,12 @@ describe('ANIM-SNAKE balance config and state machine', () => {
 
   it('ANIM-CAT-R2 resolveSkinRigConfig merges per-skin durations and eatProp overrides from balance and validates overrides', () => {
     const gingerCfg = resolveSkinRigConfig(cfg, 'ginger');
-    expect(animDurationMs('idle', gingerCfg)).toBe(3200);
-    expect(animDurationMs('eat', gingerCfg)).toBe(900);
+    expect(animDurationMs('idle', gingerCfg)).toBe(4200); // SKA-W1-R16 ginger_v2 clip lengths
+    expect(animDurationMs('eat', gingerCfg)).toBe(1000);
     expect(animDurationMs('dead', gingerCfg)).toBe(1400);
-    expect(animDurationMs('poke', gingerCfg)).toBe(500);
-    expect(animDurationMs('celebrate', gingerCfg)).toBe(670);
-    expect(animDurationMs('denied', gingerCfg)).toBe(520);
+    expect(animDurationMs('poke', gingerCfg)).toBe(600);
+    expect(animDurationMs('celebrate', gingerCfg)).toBe(900);
+    expect(animDurationMs('denied', gingerCfg)).toBe(660);
     expect(gingerCfg.eatProp.mouthOffsetY).toBe(64);
     expect(gingerCfg.eatProp.mangoWidthFrac).toBeCloseTo(0.40);
     expect(gingerCfg.eatProp.burstWidthFrac).toBeCloseTo(0.60);
@@ -250,8 +251,8 @@ describe('ANIM-SNAKE balance config and state machine', () => {
     expect(snakeCfg.idleMs).toBe(cfg.idleMs);
     expect(snakeCfg.eatProp.mouthOffsetY).toBe(54);
 
-    expect(() => loadBalance(j => { j.ui.snakeRig.skins.ginger.eatMs = 0; })).toThrow(/ginger\.eatMs/);
-    expect(() => loadBalance(j => { j.ui.snakeRig.skins.tuxedo.eatMs = 100; })).toThrow(/tuxedo.*(mangoEndMs|burstEndMs)/);
+    expect(() => loadBalance(j => { entryOf(j, 'ginger').rig.clips.eatMs = 0; })).toThrow(/skins\.list\[1\]\.rig\.clips\.eatMs/);
+    expect(() => loadBalance(j => { entryOf(j, 'tuxedo').rig.clips.eatMs = 100; })).toThrow(/skins\.list\[3\]\.rig\.eatProp\.(mangoEndMs|burstEndMs)/);
   });
 
   it('ANIM-CAT-R3 shouldUseSkinRig enables ginger and tuxedo when loaded, and rejects pup, capy, reduced motion, and non-WebGL', () => {
@@ -261,23 +262,30 @@ describe('ANIM-SNAKE balance config and state machine', () => {
       expect(shouldUseSkinRig({ isWebGL: true, reduced: true, skin, rigLoaded: true })).toBe(false);
       expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin, rigLoaded: false })).toBe(false);
     }
-    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'duck' as SkinId, rigLoaded: true })).toBe(false);
+    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'dragon' as SkinId, rigLoaded: true })).toBe(false);
     expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'capy', rigLoaded: true })).toBe(true);
   });
 });
 
 describe('SKA-R1 SKA-R6 SKA-R7 clip set and clock', () => {
-  it('SKA-R1 fidget clips are fidget_1 and fidget_2; no clip is named hurt (SKA-R17)', () => {
-    expect(FIDGET_CLIPS).toEqual(['fidget_1', 'fidget_2']);
+  it('SKA-R1 fidget clips are fidget_1, fidget_2 and fidget_3; no clip is named hurt (SKA-R17)', () => {
+    expect(FIDGET_CLIPS).toEqual(['fidget_1', 'fidget_2', 'fidget_3']);
     expect([...SNAKE_RIG_ANIMS, ...FIDGET_CLIPS]).not.toContain('hurt');
     expect(isFidgetClip('fidget_2')).toBe(true);
     expect(isFidgetClip('idle')).toBe(false);
   });
-  it('SKA-R1 fidget durations come from ui.snakeRig.skins.<id>; none configured means 0', () => {
-    const b = loadBalance(j => { j.ui.snakeRig.skins.capy.fidget1Ms = 1800; });
-    const capy = resolveSkinRigConfig(b.ui.snakeRig, 'capy');
-    expect(animDurationMs('fidget_1', capy)).toBe(1800);
-    expect(animDurationMs('fidget_2', capy)).toBe(0);
+  it('SKA-R1 fidget durations come from the skins.list entry rig.clips; none configured means 0', () => {
+    const clips = skinProfile('capy').rigSpec!.clips as { fidget1Ms?: number };
+    const shipped = clips.fidget1Ms;
+    expect(shipped).toBe(2200); // SKA-W1 capy's new rig
+    expect(animDurationMs('fidget_1', resolveSkinRigConfig(balance.ui.snakeRig, 'capy'))).toBe(2200);
+    clips.fidget1Ms = 1800;
+    try {
+      const capy = resolveSkinRigConfig(balance.ui.snakeRig, 'capy');
+      expect(animDurationMs('fidget_1', capy)).toBe(1800);
+      expect(animDurationMs('fidget_2', capy)).toBe(0);
+    } finally { clips.fidget1Ms = shipped; }
+    expect(animDurationMs('fidget_2', resolveSkinRigConfig(balance.ui.snakeRig, 'snake'))).toBe(0);
     expect(animDurationMs('fidget_1', cfg)).toBe(0);
   });
   it('SKA-R6 a fidget is a one-shot that returns to idle at t = 0', () => {
@@ -316,7 +324,7 @@ function clipLengthMs(clip: unknown): number {
 describe('SKA-R1 SKA-R7 configured clip durations match the rig JSON (lead decision D3)', () => {
   it('SKA-R1 SKA-R7 every configured base clip and fidget duration of each rigged skin equals its JSON clip length within 1 ms', async () => {
     for (const id of RIGGED_SKINS) {
-      const rig = JSON.parse(await readRepoText(`public/rigs/${id}/${id}.json`)) as { animations?: Record<string, unknown> };
+      const rig = JSON.parse(await readRepoText(`public/skins/${id}/${id}.json`)) as { animations?: Record<string, unknown> };
       const skinCfg = resolveSkinRigConfig(cfg, id);
       for (const clip of [...SNAKE_RIG_ANIMS, ...FIDGET_CLIPS]) {
         const configured = animDurationMs(clip, skinCfg);
@@ -404,6 +412,11 @@ describe('SKA-R7 SKA-R16 fidget cadence (fake clip list)', () => {
     expect(pickFidget(['fidget_1', 'fidget_2'], 'fidget_2', () => 0.99)).toBe('fidget_1');
     expect(pickFidget(['fidget_1'], 'fidget_1', () => 0.5)).toBe('fidget_1');
     expect(pickFidget([], null, () => 0)).toBeNull();
+  });
+  it('SKA-W1-R9 with three fidgets the next one is random and never repeats the last', () => {
+    const all = ['fidget_1', 'fidget_2', 'fidget_3'] as const;
+    for (let i = 0; i < 50; i++) expect(pickFidget(all, 'fidget_2', Math.random)).not.toBe('fidget_2');
+    expect(availableFidgets(3, ['idle', 'fidget_1', 'fidget_2', 'fidget_3'], { ...cfg, fidget1Ms: 1, fidget2Ms: 1, fidget3Ms: 1 })).toEqual(all);
   });
   it('SKA-R1 SKA-R16 available fidgets = profile count, clip in the skeleton, duration configured; a missing clip is inert', () => {
     const clips = [...SNAKE_RIG_ANIMS, 'fidget_1', 'fidget_2'];

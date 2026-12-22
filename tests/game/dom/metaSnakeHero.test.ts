@@ -12,8 +12,12 @@ import type { LoopHooks, MetaHeroPort, MetaHeroSlot, UiBridge } from '../../../s
 import { createUiHost } from '../../../src/game/dom/uiHost';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
+import { grantCoins } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
 import { readRepoText } from './readText';
+
+const stores = new WeakMap<object, ReturnType<typeof memoryStore>>();
+const grant = (session: Parameters<typeof grantCoins>[0]): void => grantCoins(session, stores.get(session)!);
 
 function makeMetaHeroSpy() {
   const setSlot = vi.fn((_slot: MetaHeroSlot | null) => true);
@@ -28,7 +32,9 @@ function makeMetaHeroSpy() {
 
 function makeBridge(metaHero: MetaHeroPort) {
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
+  const store = memoryStore();
+  const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
+  stores.set(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const bridge: UiBridge = {
     session,
@@ -64,7 +70,7 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
     const { metaHero, setSlot, play } = makeMetaHeroSpy();
-    const { bridge } = makeBridge(metaHero);
+    const { bridge, synth } = makeBridge(metaHero);
     const clock = new FakeClock();
 
     const cleanup = createHomeScreen()(root, { bridge, debug: false, clock }) || (() => {});
@@ -74,6 +80,7 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     const heroEl = root.querySelector<HTMLElement>('[data-qa="hero-snake"]')!;
     heroEl.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(play).toHaveBeenCalledWith('poke');
+    expect(synth.play.mock.calls).toEqual([['skinVoice', 'snake', 'uiTap']]); // SKV-R2
 
     cleanup();
     expect(setSlot).toHaveBeenLastCalledWith(null);
@@ -92,17 +99,18 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'snake' }));
 
     // Tap snake hero -> poke
-    root.querySelector<HTMLElement>('[data-qa="hero-snake"]')?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    const heroEl = root.querySelector<HTMLElement>('[data-qa="hero-snake"]')!; // META3-R28 the poke fires on a real tap (down + up in place)
+    for (const type of ['pointerdown', 'pointerup']) heroEl.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: 5, clientY: 5 }));
     expect(play).toHaveBeenCalledWith('poke');
 
-    // Switch to locked capy -> updates slot skin to capy; clicking Need emits denied
+    // META3-R11 locked capy -> the rig slot is cleared (silhouette on the stage); clicking Need emits denied
     root.querySelector<HTMLButtonElement>('[data-qa="chars-token-capy"]')?.click();
-    expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'capy' }));
+    expect(setSlot).toHaveBeenLastCalledWith(null);
     root.querySelector<HTMLButtonElement>('[data-qa="chars-action"]')?.click();
     expect(play).toHaveBeenCalledWith('denied');
 
     // Grant coins & buy ginger -> emits celebrate
-    session.debugAddCoins();
+    grant(session);
     root.querySelector<HTMLButtonElement>('[data-qa="chars-token-ginger"]')?.click();
     root.querySelector<HTMLButtonElement>('[data-qa="chars-action"]')?.click();
     expect(play).toHaveBeenCalledWith('celebrate');
@@ -147,32 +155,19 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     root.remove();
   });
 
-  it('ANIM-SNAKE-R11 ANIM-CAT-R6 Loadout mounts the idle hero slot for rigged skins only (snake, ginger, pup; ANIM-PUP-R4)', () => {
+  it('META3-R24 Loadout no longer mounts a hero slot (snake, ginger or pup)', () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
     const { metaHero, setSlot } = makeMetaHeroSpy();
     const { bridge } = makeBridge(metaHero);
     const clock = new FakeClock();
-
-    const cleanSnake = loadoutScreen(root, { bridge, debug: false, clock, params: { level: 5 } }) || (() => {});
-    expect(root.querySelector('.d4-loadout-hero-wrap [data-qa="hero-snake"]')).not.toBeNull();
-    expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'snake' }));
-    cleanSnake();
-    expect(setSlot).toHaveBeenLastCalledWith(null);
-
-    setActiveSkin('ginger');
-    setSlot.mockClear();
-    const cleanGinger = loadoutScreen(root, { bridge, debug: false, clock, params: { level: 5 } }) || (() => {});
-    expect(root.querySelector('.d4-loadout-hero-wrap [data-qa="hero-ginger"]')).not.toBeNull();
-    expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'ginger' }));
-    cleanGinger();
-
-    setActiveSkin('pup');
-    setSlot.mockClear();
-    const cleanPup = loadoutScreen(root, { bridge, debug: false, clock, params: { level: 5 } }) || (() => {});
-    expect(root.querySelector('.d4-loadout-hero-wrap [data-qa="hero-pup"]')).not.toBeNull();
-    expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'pup' }));
-    cleanPup();
+    for (const skin of ['snake', 'ginger', 'pup'] as const) {
+      setActiveSkin(skin);
+      const clean = loadoutScreen(root, { bridge, debug: false, clock, params: { level: 5 } }) || (() => {});
+      expect(root.querySelector('.d4-loadout-hero-wrap')).toBeNull();
+      clean();
+    }
+    expect(setSlot).not.toHaveBeenCalled();
     root.remove();
   });
 
@@ -211,14 +206,12 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     host.dispose();
 
     const css = await readRepoText('src/game/dom/styles/mystic.css');
-    expect(css).toContain('#ui-root.d4-live-bg.d4-live-snake-hero .d4-hero[data-qa="hero-snake"] .d4-hero-img');
+    expect(css).toContain('#ui-root.d4-live-bg .d4-hero.is-rig-live .d4-hero-img');
   });
 
   it('ANIM-CAT-R7 Characters halo is hidden while a live rig is shown (DOM halo would wash out the Phaser rig drawn below it)', async () => {
     const css = await readRepoText('src/game/dom/styles/mystic.css');
-    for (const skin of ['snake', 'ginger', 'tuxedo']) {
-      expect(css).toContain(`#ui-root.d4-live-bg.d4-live-${skin}-hero .d4-chars-halo`);
-    }
+    expect(css).toContain('#ui-root.d4-live-bg.d4-live-any-hero .d4-chars-halo');
   });
 
   it('ANIM-CAT-R6 uiHost toggles live hero classes for ginger and tuxedo and mystic.css hides their DOM portraits only', async () => {
@@ -262,9 +255,6 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     host.dispose();
 
     const css = await readRepoText('src/game/dom/styles/mystic.css');
-    expect(css).toContain('#ui-root.d4-live-bg.d4-live-ginger-hero .d4-hero[data-qa="hero-ginger"] .d4-hero-img');
-    expect(css).toContain('#ui-root.d4-live-bg.d4-live-tuxedo-hero .d4-hero[data-qa="hero-tuxedo"] .d4-hero-img');
-    expect(css).toContain('#ui-root.d4-live-bg.d4-live-pup-hero .d4-hero[data-qa="hero-pup"] .d4-hero-img');
-    expect(css).toContain('#ui-root.d4-live-bg.d4-live-capy-hero .d4-hero[data-qa="hero-capy"] .d4-hero-img');
+    expect(css).toContain('#ui-root.d4-live-bg .d4-hero.is-rig-live .d4-hero-img');
   });
 });

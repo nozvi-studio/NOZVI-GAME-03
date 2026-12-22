@@ -928,3 +928,91 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Why:** the intro paints at once with no Phaser download or parse in the way, and the long import happens on a still frame (orbit spin paused), the same pattern as GAME-01, so studio branding is shared across Nozvi games. `main.ts` only adds one `GAME_BOOTED_EVENT` dispatch in `postBoot`; the intro fades out on it (6 s fallback).
 - **Trade-off:** about 8 s more before the game on every launch (owner accepted; tap skips). Dev deep links `?level=N` / `?skipSplash=1` skip the intro so QA drivers keep their timings. The retry button is an icon only because i18n is not loaded yet. The stage scale is a JS-set `--boot-scale` number: `scale(min(100vw / 390, ...))` is a length, not a number, and invalidates the transform.
 
+
+## 2026-12-19 - Open v0.5 with the Results screen "B revised" (owner decision)
+- The owner opened `version/v0.5` (from `version/v0.4`) for the Results redesign: mockup direction B revised (`docs/design/mockups/d4/results-v05.html`), spec `docs/superpowers/specs/2026-12-19-results-v05-design.md` (RES-V5-R1..R10).
+- Marbles leave the Results body: no MARBLES chip, no Machine button; the Marble machine entry is the top-bar star, as on Home, with a dot instead of the count (owner). MEC-009-R7/R8 are superseded on Results; payout rules are unchanged.
+- v0.4 is not merged into `dev` yet (Redmi 12 gate still open); v0.5 work stacks on it.
+- **Update 2026-12-19 (owner):** v0.4 declared done; `version/v0.4` merged into `dev` (phase exit) without waiting for the Redmi 12 gate; the open device checks move to v0.5.
+
+## 2026-12-19 - Loading screen v2 and the desktop portrait column (owner approved)
+- **Name on the loading screen:** the owner chose "Mango & Snake" and the Sniglet font for the title. It ships as an image (`public/loading/logo.png`, re-export with `tools/art/export-loading-logo.html`), so no font file is added. Home's "MANGO SNAKE" logo and the page `<title>` are unchanged until the owner decides a game-wide rename. Superseded 2026-12-21 by LOGO-R1 (new logo, derived WebP via tools/art/logoImage.py).
+- **Approach A:** restyle `BootScene` with a two-stage load (loading assets first, then everything else with real progress) instead of a DOM overlay before the game import; reuses the Phaser `FIT` portrait frame, the loader progress and the i18n label. Trade-off: a short dark-teal moment while stage 1 loads.
+- **D4-P3-R3 amended:** the first canvas frame and the page band are `TOKENS.surface.marshDeep` (`#083D42`), not the cream D4 background, so intro -> loading -> Home share one frame colour (owner approved).
+- **Desktop:** the studio intro is narrowed to the canvas column (`frameWidth`), the owner's target being Home's look on a 1440x900 window.
+- **Minimum show time (owner, after trying it):** the loading screen was too fast to see, so it stays at least 2.5 s (`ui.loading.minShowMs`, LOAD-R10). The bar never runs ahead of the real load; a slow network still shows real progress.
+
+## 2026-12-19 - v0.5 scope rulings (owner)
+- **Game name:** the game is renamed "Mango & Snake" everywhere (Home logo, page `<title>`, store / portal text, every locale). Supersedes the "unchanged until the owner decides" note of the loading-screen entry above.
+- **Lab rigs slice 2 (ice + mud, `feat/lab-rigs-tiles` at `2ecda78`):** stopped for good, not merged. The owner has a separate plan for rig work; LAB-RIGS slice 2 tasks are dropped from the queue.
+- **v0.5 scope additions:** SKA S3 (themed Rare FX, skin batch 1, capy `fidget_1`), the pending sound effects (`docs/sound/sound-effects/README.md`), and the Results "+marble" flight from the MANGOES tile to the top-bar Marble star (moved out of the GDD parking lot; needs its own spec).
+- **Performance:** graphics re-tessellation work waits for the Redmi 12 measurements (USB debug session).
+
+## 2026-12-19 - Safe margins and the Nunito face fix (owner approved the mockup)
+- **Context:** the owner saw UI text in the phone's font and a layout pressed against the top and bottom edges (Redmi 12). Mockup with real frames: `docs/design/mockups/d4/safe-area-fonts.html` (approved; frames taken in debug mode, which the owner asked not to do again).
+- **FONT-R1 (root cause):** `index.html` declared the Nunito Vietnamese and Latin-ext subsets with a weight range (`font-weight: 700 900`). Chrome 159 on MIUI picked that range face for Latin text, found no glyphs in its `unicode-range`, and fell back to the system font ("Roam together") instead of the Latin Nunito file; Lilita One (one face) was fine. Fix: one face per fixed weight (700 / 800 / 900) for each subset, same files. Rejected: renaming the family (the name was not the cause; tested on the device).
+- **SAFE-R1..R3:** one pure `safeArea(designH)` gives extra margins that grow above 640 design px and are capped: menus padding floors (top ~30 / bottom ~62 at 735; DOM `--safe-top` / `--safe-bottom` from `stageVars`), in-run top group offset (`runTop`, replaces the old 0..28 short/tall lerp, amends HUD-SKILL-R8) and extra bottom pad (`runBottomExtra`). A 640-tall screen is unchanged.
+- **D-pad (lead, after the device check):** moving the board down made the optional D-pad touch the board frame; the cross now keeps `0.75 x runBottomExtra` (12 px at 735) above and below and its keys shrink instead (64 -> about 52 on the Redmi 12; 68 still reached on very tall screens). Swipe players (default) are not affected.
+- **SAFE-R4:** Results PLAY AGAIN to Home row gap 10 -> 18 px (independent review). Secondary labels stay at weight 700+ (no 600 file added).
+- Marble machine: the larger bottom padding scales the cabinet down ~4 % on tall screens (accepted).
+- **Update 2026-12-19 (owner, after playing it): SAFE-R2/R3 reverted.** The in-run screen felt cramped with the top group moved down, so the run goes back to the old layout (0..28 px top offset, 12 px bottom pad, D-pad without the frame gap; HUD-SKILL-R8 / DPAD-R1 as before). `safeArea()` now only serves the menus (SAFE-R1); FONT-R1 and SAFE-R4 stay.
+
+## 2026-12-20 - SKA port wave 1 (owner)
+- **Context:** the lab (`rigby-animal-kit/animation-lab`) finished and the owner approved 13 skin rigs on 2026-12-19; the owner asked to bring them into the game. Spec: `docs/superpowers/specs/2026-12-20-ska-port-wave1-design.md` (SKA-W1).
+- **Two waves instead of S3/S4/S5:** wave 1 = 10 Common / Rare skins (duck, frog, panda, fox, pig, hamster, mangocat, axolotl, otter, envcat) + capy `fidget_1`; wave 2 = koi, sprite, dragon with the Epic pipeline. Reason: an Epic at 2000 coins without its tail, eat-pop and own sounds would look underwhelming; those assets are not ready.
+- **Fidget count is a tier minimum** (Common 0, Rare >= 1, Epic >= 2, max 3; new clip `fidget_3`). Reason: the owner approved 3 fidgets for axolotl (Rare) and dragon (Epic) in the lab. Rejected: drop the extra clips; per-skin exceptions in config.
+- **Static fallback heads of new skins are rig renders** (idle / eat / dead stills from the lab), not hand-built SVG layers. Reason: identical to the rig, no code drawing per animal. The five existing skins keep their SVG heads.
+- **Capy:** the lab rig with `fidget_1` ships in wave 1 and the owner reviews it in the game (revert to the old rig if rejected).
+- **envcat** ships in wave 1 without a seasonal window; **pumpkin** is dropped (lab, 2026-12-15).
+- **Skin packages (lead, owner asked for one clean shared format):** all per-skin data moves into one `balance.json` `skins.list` entry per skin (profile, rig clip times, head palette or stills, body art, halo) validated by the one skin parser in `src/core/skinProfiles.ts`, and every skin file to `public/skins/<id>/`; `ui.snakeRig` keeps only shared rig tuning, names stay in the locale files. One folder per skin so wave 2 tails / sounds have a fixed home. Rejected: a separate `config/skins.json` (first draft; `parseBalance` already owns `skins.list` and is called from 4 runtime and ~90 test sites, so a second file needs plumbing everywhere); one JSON file per skin (shop order would need a second list); keeping `public/rigs/<id>/` for skin rigs (the split is what made skins hard to manage; the lab sync tool is updated instead). Done as a no-visible-change refactor branch before the new skins.
+
+## 2026-12-20 - Bottom navigation approved (owner)
+- **Decision:** the meta screens get a persistent bottom dock (direction A v1 of `docs/design/mockups/d4/home-bottom-nav.html`): Shop (cart icon; opens the Marble machine until a real shop exists) / Skin / centre coin / Skill / Settings. Tab screens are the existing Marble, Characters, Loadout and Settings screens without Back buttons; one shared coins + marbles row on every tab; Loadout loses its own PLAY (the saved loadout goes with the next PLAY). Centre coin = PLAY on Home, a house (back to Home) on the other tabs, as shown in the approved mockup `nav-tabs/index.html`.
+- **Supersedes:** the 2026-11-23 owner ruling "Home = PLAY only" and the GDD 10.3 screen flow, once the spec lands.
+- Rejected: A v2 (softer, smaller dock), B (floating pill), C (tab bar + big PLAY on Home).
+
+## 2026-12-20 - Owner rulings: rigs, translations, cleanup, order
+- **Rigs:** today's rig speed stays (no slowing of the 13 lab rigs). **`ginger_v2` replaces `ginger`** under the id `ginger` (SKA-W1-R16).
+- **Translations:** no native reviewers are available; translate to the approved glossary (`docs/i18n/README.md`) and run one agy research session that checks the 9 AI locales against it and against store / game conventions per language (queued after the rename, so the new name is in every locale). Locales stay "AI provisional" in the docs.
+- **Cleanup (done 2026-12-20):** worktrees `NOZVI-GAME-03-ska-s2`, `.claude/worktrees/marble-s2`, `.claude/worktrees/s2` removed (junctions unlinked first); merged branches deleted; `feat/lab-rigs-tiles` deleted (slice 2 stopped for good); `docs/design/image.png` reference deleted. `feat/p2c-shrink-tuning` (unmerged, 2026-11-05) kept.
+- **Order (owner approved the lead's proposal):** rename "Mango & Snake" -> agy translation check -> SKA-W1 Part A -> bottom navigation (spec + plan + build) -> SKA-W1 Part B -> "+marble" flight, then SFX when the files exist -> SKA wave 2 when its assets exist. TECH-ISSUES fixes and testing move to v0.6.
+- **Later the same day:** blueprint **S4 (dynamic families at fixed positions) moves to v0.7**; no spec or code exists yet (S1-S3 merged, S5 biomes 4-6 drafts only). **Biome names follow the art direction** (option a): Aqua Marsh, Berry Jelly, Mint Frost, Sunny Pop, Indigo Plaza, Cosmic Fruit replace Mango Orchard, Rice Paddy, Frozen Pond, Rocky Hills, Backyard, Storm Garden; done in the rename task, then checked in the agy translation session.
+- **Rename task (owner approved the lead's design, 2026-12-20, RENAME-R1..R4):** the Home logo is the loading-screen "Mango & Snake" logo image (the old SVG wordmark is removed); page title and the brand strings read "Mango & Snake" in every locale (not translated); the default skin is renamed "Snake" (translated like the other skin names); biome names are translated by meaning in each locale and go to the agy translation check.
+
+## 2026-12-20 - Bottom navigation rules (owner)
+- **Decision:** spec `docs/superpowers/specs/2026-12-20-bottom-nav-design.md` (NAV-R1..R16). The Shop tab is shown **locked** (greyed + lock, toast "Play 1 run to unlock") before the first run ends; rejected: hidden, always open. Results stays unchanged with the dock hidden (its own buttons remain). Loadout reached from Results keeps its PLAY and Back (Back keeps today's target, Home); the Skill tab has no PLAY.
+- **Technical (lead):** the dock is one persistent DOM layer in `UiHost`, mounted once, so tab switches never re-mount it (TI-15 screen-switch cost). Pure model `src/game/flow/navModel.ts`. MEC-009-R6 is amended (Home star button -> Shop tab).
+
+## 2026-12-20 - Bottom navigation: approvals after real-frame review (owner)
+- **Decision:** after reviewing real frames, the owner approved: Characters shelf tiles 84 -> 74 px and the EQUIPPED / BUY CTA 56 px so both sit above the dock; dock labels 12 px (was 13) so long locale labels ("Cửa hàng", "Optionen") fit; the Skill tab scrolls on 360x640 while the skill cards keep the approved size; the Skill note (`nav.skillNote`) reads "These skills go with you on your next run" (NAV-R8), because the centre PLAY coin has no text any more. Locales re-translated, AI-provisional (I18N-R4).
+- **Technical (lead):** dock bottom padding = max(22px, OS inset) instead of the SAFE-R1 comfort margin. The layout class `d4-nav-screen` is separate from dock visibility, so the Marble cabinet never re-lays out when the dock hides. The mascot is hidden on the idle Shop tab but shown during the egg reveal (MM-R63 / MM-R65 kept).
+
+## 2026-12-21 - Meta r3: mockup r3 is a layout map, not a visual target (owner)
+- **Decision:** the r3 Settings tab (and any later r3 screen) takes its look from the owner reference images and the finish of the live r3 dock / Skins tab; mockup r3 gives only the group order, names and row content. Visual QA compares real frames with the references and the build, never with the mockup. Spec META3-R13 and the References line amended.
+
+## 2026-12-21 - Meta r3 build choices (lead)
+- **Decision:** dock icons are raster WebPs (128 px, play 256 px) in `public/ui/nav/` made with agy and `tools/art/navIcons.py`, not hand-drawn SVG (owner 2026-12-20). The Contact Us address and the shown version live in `config/about.json`, not in code (META3-R16). Show Hints is a plain settings field with a sanitizer default, no save version bump. The Skins tray keeps the half-cut last row as the scroll cue (META3-R9) even though the design critic asked for full rows; the counter stays fixed in the tray header instead. Settings tab controls keep 48 px hit areas while the visual rows stay compact so the tab fits 360x640 without scrolling.
+
+## 2026-12-21 - Meta r3 feedback round 2 (owner + lead)
+- **Context:** owner per-screen feedback on the device (META3-R18..R27).
+- **Decision (owner):** Skills cards have EQUIP and, for a skill already in a slot, a disabled IN USE label; no remove, so MEC-007-R8 (slots always full) stays. Skill levels / Upgrade are parked in the GDD. Coin icon = flat engraved mango (no 3D relief); marble matches the machine marble.
+- **Decision (lead):** legal URLs live in `config/about.json` next to the support e-mail. One custom language picker serves the Settings tab and the Pause sheet; its open list is `position: fixed` and measures its containing block with a probe (the Pause frost scrim has a backdrop-filter, so the viewport is not the block; `offsetParent` is null for fixed elements). The Skins pedestal top follows the rig feet line, `(1 - balance.ui.snakeRig.metaFeetFrac)` of the slot height, set from TS: the DOM pedestal paints over the canvas rig, so a fixed 15 px edge covered the head on stages shorter than ~187 px.
+- **Consequence:** the Results -> Loadout flow gets the same cards; titles on every dock screen rise with the smaller pill row.
+
+## 2026-12-21 - Home logo rig port (owner + lead)
+- **Decision (owner):** the Loading screen uses the new logo as a static image and the old logo is removed; the game loads a lighter WebP derived from the source PNG (resize only, `tools/art/logoImage.py`, 720 px).
+- **Decision (lead):** rig and source image are kept byte-exact (sha256 from the lab handoff) with `.gitattributes -text`; the static image lives in `public/ui/logo/` because `Logo.png` and the atlas page `logo.png` collide on case-insensitive file systems. The playback model is the single source of truth (rig timeScale 0, clip times written each frame). A logo load error is recognised by the Rigby2D file-key prefix `rigby2d:logo:` and never fails the background.
+
+## 2026-12-21 - Skin wave 1 Part B rulings (lead)
+- **Pager dropped:** SKA-W1-R15 (paged 3x2 shelf) is superseded by the owner-approved two-row carousel tray (META3-R28..R31), which holds 15+ skins.
+- **Stills source:** the lab already ships the rig-render head stills (`public/rigs/<id>/<id>-head-*.webp`, 512 px, owner-approved lab commit `2e8f196`); no new render job; `tools/skins/import.mjs` reads them there first.
+- **One texture per still:** a stills skin loads 3 shared textures (idle / eat / dead) that every expression and size maps to (`headKey` returns `stillhead:<id>:<file>`), not 24 copies; otherwise the Characters screen would hold ~240 MB of head textures.
+- **Colours:** belly / pattern tones not given by the research doc were picked by the implementer; otter belly lightened to #EBCFAC so the board outline keeps 3:1 contrast on biome 1. ginger keeps its old `eatProp` with the `ginger_v2` rig (no lab game-config for it).
+
+## 2026-12-22 - Skin reveal architecture (owner approved the result)
+- **Decision (lead, owner approved 2026-12-22):** during a reveal the dim, halo and rotating rays are painted on the Phaser canvas behind the live rig (not a hole in a DOM dim, which always showed a seam and left the DOM silhouette behind the rig); the DOM overlay keeps only foreground UI. The live rig is fitted to the portrait's measured opaque rect (alpha bounds) with the rig's idle drawn bounds, so the portrait -> rig swap never changes size; if either cannot be measured the portrait stays. One dim value (`ui.skinReveal.backdropColor/Alpha`, alpha 1) for DOM and canvas. Buying and the egg share one reveal and one head box.
+
+## 2026-12-22 - One voice per skin (owner)
+- **Decision (owner):** every skin, Common included, has one call, used when the player gets the skin (after the shared sting, never over it) and on a menu tap. No other per-skin sounds for Common / Rare; locked skins do not call.
+- **Why:** the animal is large and touched on purpose in menus, while in a run the head is 24-40 px and the eat cue repeats constantly. One file per skin keeps the cost at 15 files instead of about 90.
+- **Rejected:** Epic-only voices (duck, frog and pig, the most recognisable calls, are Common); binding the sound to the `poke` clip (it also plays without a tap, and not at all without a rig).

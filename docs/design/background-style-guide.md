@@ -40,14 +40,14 @@ Use the outer pair as the background gradient (top -> bottom), the cell pair onl
 
 | Biome | Art name (art direction) | In-game name (`en.ts`) | Outer top -> bottom | Cells A / B | Frame | Mood |
 |---|---|---|---|---|---|---|
-| 1 | Aqua Marsh | Mango Orchard | `#0A4D53` -> `#083D42` | `#0F665E` / `#14776E` | `#093F43` | Deep teal, warm fireflies |
-| 2 | Berry Jelly | Rice Paddy | `#3B1254` -> `#240938` | `#4E1C6B` / `#5B227C` | `#2F0D45` | Glossy plum, neon jelly candy |
-| 3 | Mint Frost | Frozen Pond | `#0B3B5B` -> `#07273E` | `#125875` / `#186787` | `#09324A` | Deep sea blue, cool mint |
-| 4 | Sunny Pop | Rocky Hills | `#6E2E10` -> `#4A1D08` | `#7E3B12` / `#8E4417` | `#54210A` | Warm earth orange, honey |
-| 5 | Indigo Plaza | Backyard | `#1E1B4B` -> `#110E33` | `#2B2873` / `#343187` | `#181540` | Modern indigo, neon lights |
-| 6 | Cosmic Fruit | Storm Garden | `#13092B` -> `#090418` | `#24144D` / `#2E1A61` | `#120829` | Night-space purple, max contrast |
+| 1 | Aqua Marsh | Aqua Marsh | `#0A4D53` -> `#083D42` | `#0F665E` / `#14776E` | `#093F43` | Deep teal, warm fireflies |
+| 2 | Berry Jelly | Berry Jelly | `#3B1254` -> `#240938` | `#4E1C6B` / `#5B227C` | `#2F0D45` | Glossy plum, neon jelly candy |
+| 3 | Mint Frost | Mint Frost | `#0B3B5B` -> `#07273E` | `#125875` / `#186787` | `#09324A` | Deep sea blue, cool mint |
+| 4 | Sunny Pop | Sunny Pop | `#6E2E10` -> `#4A1D08` | `#7E3B12` / `#8E4417` | `#54210A` | Warm earth orange, honey |
+| 5 | Indigo Plaza | Indigo Plaza | `#1E1B4B` -> `#110E33` | `#2B2873` / `#343187` | `#181540` | Modern indigo, neon lights |
+| 6 | Cosmic Fruit | Cosmic Fruit | `#13092B` -> `#090418` | `#24144D` / `#2E1A61` | `#120829` | Night-space purple, max contrast |
 
-> **Open question for the owner:** the art-direction names and the player-facing names differ (e.g. "Aqua Marsh" vs "Mango Orchard"). Backgrounds should follow the *palette* above; which name and which foliage theme (marsh plants vs orchard trees, ice, rocks...) each biome shows is not decided yet. Only Aqua Marsh has finished art.
+> **Resolved (owner 2026-12-20):** the in-game biome names follow the art-direction names (Aqua Marsh, Berry Jelly, Mint Frost, Sunny Pop, Indigo Plaza, Cosmic Fruit); the in-game column above now shows them (rename task, 2026-12-20). Only Aqua Marsh has finished art.
 
 For biomes 2-6 keep the Aqua Marsh recipe (§3) and swap: gradient = that biome's pair, light pool = the gradient hue lifted about 25-30% lightness, foliage = 2-3 tones of the same hue, fireflies stay warm yellow (`#FFE66D`) on every biome except where they clash; then use pale cyan `#DDFBFF`.
 

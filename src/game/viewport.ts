@@ -1,14 +1,12 @@
 // D3-R7 adaptive canvas height: 540 wide, height from the viewport aspect, set before new Phaser.Game.
-import { setBoard, setHeight, VIEW, WIDTH } from './layout';
+import { setBoard, setHeight, VIEW } from './layout';
 import { boardRect } from './hud/d3HudLayout';
 import { d3, d3Height } from './ui/layout';
+import { viewHeight } from './viewHeight';
+
+export { viewHeight };
 
 let bandLocked = false;
-
-export function viewHeight(vw: number, vh: number): number {
-  if (!(vw > 0) || !(vh > 0)) return VIEW.minH;
-  return Math.min(VIEW.maxH, Math.max(VIEW.minH, Math.round(WIDTH * vh / vw)));
-}
 
 export function initViewport(win: { innerWidth: number; innerHeight: number } | undefined =
   typeof window !== 'undefined' ? window : undefined): number {

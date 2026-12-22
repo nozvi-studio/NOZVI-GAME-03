@@ -41,7 +41,7 @@ it('MM-R21 / MM-R22 replay timings are positive and ordered', () => {
 describe('MM-R58..R61 egg wow tuning', () => {
   it('MM-R58..R61 ui.marble has positive integer egg-wow keys, the shake grows and the rare bonus exists', () => {
     const m = loadBalance().ui.marble;
-    for (const k of ['tapShakePx', 'boomShakePx', 'chipsPerTap', 'preBoomMs', 'flashMs', 'shockwaveMs', 'raysMs', 'particleCount', 'particleLifeMs', 'boomShakeMs', 'silhouetteMs', 'nameSlamMs', 'rareParticleBonus'] as const) {
+    for (const k of ['tapShakePx', 'boomShakePx', 'chipsPerTap', 'preBoomMs', 'flashMs', 'shockwaveMs', 'raysMs', 'particleCount', 'particleLifeMs', 'boomShakeMs', 'nameSlamMs', 'rareParticleBonus'] as const) {
       expect(Number.isInteger(m[k]), k).toBe(true);
       expect(m[k], k).toBeGreaterThan(0);
     }
