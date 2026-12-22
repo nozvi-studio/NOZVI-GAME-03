@@ -201,7 +201,7 @@
 }
 
 /* META3-R28..R31 Characters carousel trial: arrows under a one-row snap strip, trait slot reserved. Loaded last (after mystic.css). */
-.d4-chars, .mm-reveal { --tier-common: #3DDC84; --tier-rare: #A855F7; --tier-epic: #FFC21A; } /* META3-R33 tier colours: tiles and the reveal's tier chip (META3-R41) */
+.d4-chars, .mm-reveal { --tier-common: #3DDC84; --tier-rare: #A855F7; --tier-epic: #FFC21A; } /* META3-R33 tier colours of the tiles */
 .d4-chars { --chars-arrow: 36px; --chars-count-size: 11px; --marker-w: 10px; --marker-h: 8px; --chars-arrow-out: 12px; } /* META3-R32 arrows hang this far past the frame edge (the tray is 16 px from the screen edge, so they never touch it) */
 .d4-chars .d4-chars-stage { touch-action: pan-y; } /* META3-R28 horizontal drags reach the swipe handler */
 .d4-chars-arrow {

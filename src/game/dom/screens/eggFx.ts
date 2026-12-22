@@ -188,8 +188,8 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
       else add('front', fxEl('mm-fx-flash', 'marble-fx-flash', undefined, cfg.flashMs), cfg.flashMs);
       wave(0, [WAVE_CORE, WAVE_RING]);
       if (rare) wave(cfg.doubleShockDelayMs, [WAVE_CORE, WAVE_RING]); // MM-R65 double shockwave
-      if (!o.owned) add('back', fxEl(`mm-fx-rays is-${o.rarity}`, 'marble-fx-rays', rare ? 'raysGold' : 'raysBlue', cfg.raysMs), 0); // the fan keeps turning behind the skin until the reveal closes (a duplicate: a soft halo only)
-      if (rare && !o.owned) add('back', fxEl('mm-fx-rays is-rare is-counter', 'marble-fx-rays', 'raysPurple', cfg.raysMs), 0); // counter-rotating second fan
+      if (!o.owned) add('back', fxEl(`mm-fx-rays is-spinning is-${o.rarity}`, 'marble-fx-rays', rare ? 'raysGold' : 'raysBlue', cfg.raysMs), 0); // the fan keeps turning behind the skin until the reveal closes (a duplicate: a soft halo only)
+      if (rare && !o.owned) add('back', fxEl('mm-fx-rays is-spinning is-rare is-counter', 'marble-fx-rays', 'raysPurple', cfg.raysMs), 0); // counter-rotating second fan
       spawn(cfg.particleCount, MIX, BOOM_SPREAD_MIN, BOOM_SPREAD_RANGE);
       shake(rare ? cfg.rareBoomShakePx : cfg.boomShakePx * 2, cfg.boomShakeMs);
     },

@@ -451,10 +451,12 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       host: screen, card, reduced: reduced(), clock, t, splitMs: cfg.revealSplitMs, haloSpinMs: cfg.haloSpinMs,
       eggTapShakeMs: cfg.eggTapShakeMs, boomMs: cfg.boomMs, eggIdleBobMs: cfg.eggIdleBobMs, eggTaps: cfg.eggTaps,
       fx: cfg, onCue: cue => synth.play(cue),
+      tune: ctx.bridge.balance!.ui.skinReveal, onSound: (cue, id) => synth.play(cue, id), // META3-R46 / R52
+      live: bridge.metaHero && { port: bridge.metaHero, restore: () => { const id = session.marbleModel().equipped; bridge.metaHero?.setSlot({ skin: isSkinId(id) ? id : 'snake', readRect: slotRect }); } }, // META3-R48
       origin: () => { const p = pockets[shot.slot]; return p ? rel(p) : null; }, // MM-R62
       coinTarget: () => rel(coins.el), // MM-R64
       hudBottom: () => { const r = coins.el.getBoundingClientRect(), b = screen.getBoundingClientRect(); return r.height > 0 ? (r.bottom - b.top) / kOf() : null; },
-      onPop: () => { synth.play(card.kind === 'skin' ? 'marbleSkin' : 'marbleWin'); },
+      onPop: () => { if (card.kind !== 'skin') synth.play('marbleWin'); }, // META3-R52 a new skin's sting is the reveal's skinGet
       onCoins: (fraction, snap) => {
         const shownNow = Number(coins.el.querySelector('.d4-num')?.textContent ?? shownCoins); // the count-up starts from what the counter shows now, never from the previous target // MM-R64 per landing the counter ticks up and pulses; the final value snaps
         const base = card.kind === 'duplicate' ? shownCoins : model.coins;
@@ -465,8 +467,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       onEquip: () => {
         if (card.kind !== 'skin' || !session.equipSkin(card.skinId)) return;
         setActiveSkin(card.skinId);
-        hero.setSkin(card.skinId);
-        bridge.metaHero?.setSlot({ skin: card.skinId, readRect: slotRect });
+        hero.setSkin(card.skinId); // META3-R48 the live slot follows on close (the reveal holds it until then)
         synth.play('uiTap');
       },
       onClose: () => {

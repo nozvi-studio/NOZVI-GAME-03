@@ -171,6 +171,11 @@ export class MetaBgScene extends Phaser.Scene {
     this.activeRig.play(anim, opts);
   }
 
+  /** SKA-R16 the fidget clips the shown rig can play. */
+  heroFidgets(): SnakeRig['availableFidgets'] {
+    return this.activeRig?.availableFidgets ?? [];
+  }
+
   /** ANIM-SNAKE-R9 current active rig clip name (used by tests and QA). */
   currentHeroAnim(): string | null {
     return this.activeRig?.currentAnim ?? this.skinRigs.values().next().value?.currentAnim ?? null;

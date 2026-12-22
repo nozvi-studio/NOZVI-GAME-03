@@ -6,7 +6,7 @@ import { parseSkinList, RIG_EAT_PROP_KINDS, type RigEatPropBalance, type SkinEnt
 
 export type Pair = [number, number];
 export const AUDIO_SAMPLE_NAMES = ['uiTap', 'eat', 'golden', 'orb', 'tick', 'die'] as const;
-export const AUDIO_DUCK_CUES = ['checkpoint', 'unlock', 'marbleSkin', 'biome', 'marbleWin'] as const;
+export const AUDIO_DUCK_CUES = ['checkpoint', 'unlock', 'marbleSkin', 'biome', 'marbleWin', 'skinGet'] as const;
 export type DuckCue = typeof AUDIO_DUCK_CUES[number];
 export interface AudioBalance {
   volumeStep: number;
@@ -14,6 +14,8 @@ export interface AudioBalance {
   masterGain: number;
   samples: Record<typeof AUDIO_SAMPLE_NAMES[number], string>;
   music: Record<'menu' | 'gameplay', string>;
+  /** META3-R52 optional files by cue (`skinGet`) or cue and skin (`skinVoice:<id>`). */
+  cueSamples: Record<string, string>;
   crossfadeMs: number; pauseFadeMs: number; resumeFadeMs: number; deathFadeMs: number; resultsMusicDelayMs: number;
   hiddenFadeMs: number; voiceStealFadeMs: number;
   duckLevel: number; duckAttackMs: number; duckHoldMs: number; duckReleaseMs: number; duckCues: DuckCue[];
@@ -172,6 +174,8 @@ export interface Balance {
   ui: {
     board: { resizeMs: number };
     /** META3-R28 Characters carousel swipe threshold (CSS px). */ chars: { swipeMinPx: number };
+    /** META3-R46 / R48 / R52 skin reveal build-up, performance and sound timing. */
+    skinReveal: { buildUpMs: number; shakeStartHz: number; shakeEndHz: number; shakeStartPx: number; shakeEndPx: number; shakeStartDeg: number; shakeEndDeg: number; performDelayMs: number; voiceDelayMs: number };
     /** LOGO-R6..R8 Home logo rig clip lengths (s), tap mix (s) and skeleton width (units). */ logoRig: { introS: number; loopS: number; tapS: number; tapMixS: number; unitsW: number };
     bannerMs: number; swipeMinPx: number; swipeBoardFactor: number; fontLoadTimeoutMs: number; minShrink: number;
     /** HUD-SKILL-R4 double-tap halves (CSS px, ms). */ doubleTap: { windowMs: number; tapMaxMs: number; tapMaxMovePx: number; maxGapPx: number; deadZonePx: number; turnGuardMs: number };
@@ -284,6 +288,14 @@ const audioPaths = (keys: readonly string[], folder: string, extension: string):
       fail(`${path}.${key}`, 'must be a served audio asset path');
   }
 };
+// META3-R52 optional per-cue files; the keys name the reveal's sound slots.
+const cueSamplePaths: Check = (v, path) => {
+  if (!isObj(v)) fail(path, 'must be an object');
+  for (const [key, value] of Object.entries(v)) {
+    if (!/^(skinGet|skinVoice:[a-zA-Z0-9_-]+)$/.test(key)) fail(`${path}.${key}`, 'must be "skinGet" or "skinVoice:<skin id>"');
+    if (typeof value !== 'string' || !/^audio\/sfx\/[a-zA-Z0-9_-]+\.wav$/.test(value)) fail(`${path}.${key}`, 'must be a served audio asset path');
+  }
+};
 const MARBLE_SLOTS = 5; // MEC-010-R7 five prize pockets
 const slotKind = (v: unknown, path: string): void => { if (v !== 'coins' && v !== 'mystery') fail(path, 'must be "coins" or "mystery"'); };
 const timed: Spec = { warnMs: 'int+', lifeMs: 'int+', lifeRandMs: 'int0' };
@@ -308,6 +320,7 @@ const SPEC: Spec = {
       attackSec: 'prob',
     },
     masterGain: 'prob',
+    cueSamples: cueSamplePaths,
     samples: audioPaths(AUDIO_SAMPLE_NAMES, 'sfx', 'wav'), music: audioPaths(['menu', 'gameplay'], 'music', 'm4a'),
     crossfadeMs: 'int+', pauseFadeMs: 'int+', resumeFadeMs: 'int+', deathFadeMs: 'int+', resultsMusicDelayMs: 'int+',
     hiddenFadeMs: 'int+', voiceStealFadeMs: 'int+',
@@ -393,6 +406,7 @@ const SPEC: Spec = {
   ui: {
     board: { resizeMs: 'int+' },
     chars: { swipeMinPx: 'num+' },
+    skinReveal: { buildUpMs: 'int+', shakeStartHz: 'num+', shakeEndHz: 'num+', shakeStartPx: 'num0', shakeEndPx: 'num+', shakeStartDeg: 'num0', shakeEndDeg: 'num+', performDelayMs: 'int+', voiceDelayMs: 'int+' },
     logoRig: { introS: 'num+', loopS: 'num+', tapS: 'num+', tapMixS: 'num+', unitsW: 'num+' },
     doubleTap: { windowMs: 'int+', tapMaxMs: 'int+', tapMaxMovePx: 'num+', maxGapPx: 'num+', deadZonePx: 'num0', turnGuardMs: 'int0' },
     bannerMs: 'int+', swipeMinPx: 'num+', swipeBoardFactor: 'prob', fontLoadTimeoutMs: 'int+', minShrink: 'prob',

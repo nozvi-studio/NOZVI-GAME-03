@@ -263,6 +263,11 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
       host: screen, skinId, rarity, reduced: isReducedMotion(screen), clock: timers, t,
       haloSpinMs: m.haloSpinMs, boomMs: m.boomMs, eggTapShakeMs: m.eggTapShakeMs, eggTaps: m.eggTaps, fx: m,
       onCue: cue => synth.play(cue),
+      tune: bridge.balance!.ui.skinReveal, onSound: (cue, id) => synth.play(cue, id), // META3-R46 / R52
+      live: bridge.metaHero && { port: bridge.metaHero, restore: () => { // META3-R48 the stage slot comes back
+        if (charactersView(session.skinsModel(), preview).locked) bridge.metaHero?.setSlot(null);
+        else syncMetaHero();
+      } },
       onClose: () => {
         reveal = null;
         setRevealing(false);
@@ -279,7 +284,6 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
         setActiveSkin(v.preview);
         syncMetaHero();
         scheduleRigLoad(v.preview as SkinId);
-        synth.play('unlock');
         hero.react('celebrate');
         bridge.metaHero?.play('celebrate');
         render();

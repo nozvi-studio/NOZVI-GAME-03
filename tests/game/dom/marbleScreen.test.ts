@@ -935,7 +935,7 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
   const skinReward = { kind: 'skin', skinId: 'ginger', rarity: 'common' };
   const dupReward = { kind: 'duplicate', rarity: 'common', amount: 25 };
   const openCard = (ctx: ReturnType<typeof landWith>) => tapEggOpen(ctx.root, ctx.clock, ctx.balance);
-  it('MM-R40 a skin landing opens the reveal, plays marbleSkin at the pop and blocks PUSH until closed', () => {
+  it('MM-R40 a skin landing opens the reveal, plays skinGet at the pop and blocks PUSH until closed', () => {
     const ctx = landWith(skinReward);
     expect(q(ctx.root, 'marble-reveal')).not.toBeNull();
     expect(q(ctx.root, 'marble-push')?.getAttribute('aria-disabled')).toBe('true');
@@ -943,7 +943,7 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
     q(ctx.root, 'marble-push')?.click();
     expect(ctx.session.marbleModel().marbles).toBe(before);
     openCard(ctx);
-    expect(ctx.synth.play).toHaveBeenCalledWith('marbleSkin');
+    expect(ctx.synth.play).toHaveBeenCalledWith('skinGet', expect.any(String));
     expect(ctx.play).not.toHaveBeenCalledWith('celebrate'); // META3-R42 no mascot in the reveal
     closeReveal(ctx.root, ctx.clock, ctx.balance);
     expect(q(ctx.root, 'marble-reveal')).toBeNull();
@@ -982,7 +982,7 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
     openCard(ctx); // the egg opens: the owned skin shows, the counter still holds
     expect(ctx.burst()).toBeNull();
     expect(chip()).toBe(shown);
-    expect(ctx.synth.play).not.toHaveBeenCalledWith('marbleSkin');
+    expect(ctx.synth.play).not.toHaveBeenCalledWith('skinGet', expect.any(String));
     closeReveal(ctx.root, ctx.clock, ctx.balance); // tap skips: snapped to the final value, closes after the skip fade
     ctx.clock.advance(ctx.balance.ui.marble.skipFadeMs);
     expect(chip()).toBe(String(after));
@@ -1055,10 +1055,10 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     setVisibility('visible');
     expect(q(ctx.root, 'marble-reveal-egg-btn')).not.toBeNull();
     ctx.clock.advance(5000);
-    expect(ctx.synth.play).not.toHaveBeenCalledWith('marbleSkin');
+    expect(ctx.synth.play).not.toHaveBeenCalledWith('skinGet', expect.any(String));
     tapEggOpen(ctx.root, ctx.clock, ctx.balance);
     expect(q(ctx.root, 'marble-reveal-egg-btn')).toBeNull();
-    expect(ctx.synth.play).toHaveBeenCalledWith('marbleSkin');
+    expect(ctx.synth.play).toHaveBeenCalledWith('skinGet', expect.any(String));
   });
   it('MM-R26 a Mystery that lands while the tab is hidden gets its normal tap-to-open and pop when visible again', () => {
     const ctx = mount({ marbles: 1 });
@@ -1071,17 +1071,17 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     setVisibility('visible');
     expect(q(ctx.root, 'marble-reveal')).not.toBeNull();
     expect(q(ctx.root, 'marble-reveal-egg-btn')).not.toBeNull();
-    expect(ctx.synth.play).not.toHaveBeenCalledWith('marbleSkin');
+    expect(ctx.synth.play).not.toHaveBeenCalledWith('skinGet', expect.any(String));
     ctx.clock.advance(5000);
     expect(q(ctx.root, 'marble-reveal-egg-btn')).not.toBeNull(); // MM-R55 it waits for the taps
     tapEggOpen(ctx.root, ctx.clock, ctx.balance);
     expect(q(ctx.root, 'marble-reveal-egg-btn')).toBeNull();
-    expect(ctx.synth.play).toHaveBeenCalledWith('marbleSkin');
+    expect(ctx.synth.play).toHaveBeenCalledWith('skinGet', expect.any(String));
   });
   it('MM-R45 Reduce Motion shows the card at once, with the fanfare', () => {
     const ctx = landWith(skinReward, { reduced: true });
     expect(q(ctx.root, 'marble-reveal-egg-btn')).toBeNull();
-    expect(ctx.synth.play).toHaveBeenCalledWith('marbleSkin');
+    expect(ctx.synth.play).toHaveBeenCalledWith('skinGet', expect.any(String));
   });
   it('META3-R42 the mascot never celebrates during a reveal', () => {
     const ctx = landWith(skinReward);

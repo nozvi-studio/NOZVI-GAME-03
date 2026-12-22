@@ -2,6 +2,7 @@
 import type { Balance } from '../../core';
 import type { Session } from '../../session';
 import type { SkinId } from '../art/skins';
+import type { FidgetClip } from '../art/snakeRigModel';
 import type { Synth } from '../audio/synth';
 import type { PauseView } from '../hud/overlayModel';
 import type { MotionClock } from './clock';
@@ -11,7 +12,7 @@ import type { StageRect } from './stageSync';
 export type ScreenId = 'home' | 'characters' | 'loadout' | 'results' | 'settings' | 'marble';
 
 /** ANIM-SNAKE-R10 meta-screen snake rig animation clips driven from DOM events. */
-export type MetaHeroAnim = 'idle' | 'poke' | 'celebrate' | 'denied';
+export type MetaHeroAnim = 'idle' | 'poke' | 'celebrate' | 'denied' | FidgetClip;
 
 export interface MetaHeroSlot {
   readonly skin: SkinId;
@@ -27,6 +28,8 @@ export interface MetaHeroPort {
   setSlot(slot: MetaHeroSlot | null): boolean;
   play(anim: MetaHeroAnim, opts?: { loop?: boolean }): void;
   isLive(): boolean;
+  /** SKA-R16 the fidget clips the bound rig can play (empty / absent: none). */
+  fidgets?(): readonly FidgetClip[];
   /** SKA-R13 / SKA-R14 make a skin's rig resident (load on demand); no-op without a live meta scene. */
   load?(skin: SkinId): void;
   /** SKA-R2 / SKA-R14 hero context: reveal around the Marble reveal, menu otherwise. */
