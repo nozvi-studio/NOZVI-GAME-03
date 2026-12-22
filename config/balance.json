@@ -14,6 +14,7 @@
       "eggTap2": "audio/sfx/egg-tap-2.wav",
       "eggTap3": "audio/sfx/egg-tap-3.wav",
       "eggBoom": "audio/sfx/egg-boom.wav",
+      "skinShake": "audio/sfx/skin-shake.wav",
       "skinGet:common": "audio/sfx/skin-get-common.wav",
       "skinGet:rare": "audio/sfx/skin-get-rare.wav",
       "skinGet:epic": "audio/sfx/skin-get-epic.wav",

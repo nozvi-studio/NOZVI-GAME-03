@@ -7,6 +7,8 @@ export interface AudioEngine {
   unlock(): void;
   /** `fallback` plays instead when the cue has no tones and no decoded file (SKV-R11). */
   play(name: SfxName, variant?: string, fallback?: SfxName): void;
+  /** SKV-R15 fades out every playing voice of one cue. */
+  stop(name: SfxName): void;
   /** Events use the performance.now() clock, in milliseconds. */
   dispatch(event: MixEvent): void;
   /** AUD-R12 apply saved slider values on the engine clock. */
@@ -202,6 +204,7 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
     hidden() { dispatch({ type: 'hidden', atMs: now() }); },
     visible() { dispatch({ type: 'visible', atMs: now() }); },
     died() { dispatch({ type: 'died', atMs: now() }); },
+    stop(name) { for (const v of [...voices.values()]) if (v.cue === name) stopVoice(v); },
     play(name, variant, fallback) {
       if (!unlocked || state.hidden || state.sfx === 0) return;
       // META3-R52 a data-only sound file: `cueSamples["<cue>:<variant>"]`, else `cueSamples["<cue>"]`; a toneless cue without one is silent.
@@ -220,7 +223,7 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
       // AUD-R10 ordinary cues leave music automation untouched.
       if (config.duckCues.some(cue => cue === name)) dispatch({ type: 'duck', cue: name, atMs: now() });
       const sample = file ?? (config.samples as Partial<Record<SfxName, string>>)[name] ?? name;
-      if (name === 'skinVoice') for (const v of [...voices.values()]) if (v.cue === name) stopVoice(v); // SKV-R7 one animal at a time
+      if (name === 'skinVoice') engine.stop(name); // SKV-R7 one animal at a time
       const admission = canStart(sample, [...voices.values()], config);
       if (admission.steal) stopVoice(voices.get(admission.steal)!);
       const gain = g.context.createGain(); gain.connect(g.sfxBus);

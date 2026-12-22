@@ -290,6 +290,17 @@ describe('AUD-R14 Web Audio adapter', () => {
     expect(ctx.sources[9]!.disconnect).toHaveBeenCalled();
   });
 
+  it('SKV-R15 stop fades out every voice of one cue and leaves the others', async () => {
+    const c = config(); c.cueSamples = { skinShake: 'audio/sfx/a.wav' };
+    const engine = getAudioEngine(c); engine.unlock(); await flush();
+    engine.play('eat'); engine.play('skinShake');
+    engine.stop('skinShake'); engine.stop('skinShake');
+    const [eat, shake] = context().sources;
+    expect(shake!.stop).toHaveBeenCalledWith(0.01);
+    expect(eat!.stop).not.toHaveBeenCalled();
+    expect(debug()!.voices).toBe(1);
+  });
+
   describe('SKV skin voices', () => {
     const voiced = () => { const c = config(); c.cueSamples = { 'skinVoice:duck': 'audio/sfx/a.wav', 'skinVoice:capy': 'audio/sfx/b.wav' }; return c; };
     const last = () => debug()!.events.at(-1);

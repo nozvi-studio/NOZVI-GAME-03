@@ -268,6 +268,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
       haloSpinMs: m.haloSpinMs, boomMs: m.boomMs, eggTapShakeMs: m.eggTapShakeMs, eggTaps: m.eggTaps, fx: m,
       onCue: cue => synth.play(cue),
       tune: bridge.balance!.ui.skinReveal, onSound: (cue, id) => synth.play(cue, cue === 'skinGet' ? rarity : id), // META3-R46 / R52, SKV-R4 one sting per tier
+      onShake: on => { if (on) synth.play('skinShake'); else synth.stop?.('skinShake'); }, // SKV-R15
       live: bridge.metaHero && { port: bridge.metaHero, restore: () => { // META3-R48 the stage slot comes back
         if (charactersView(session.skinsModel(), preview).locked) bridge.metaHero?.setSlot(null);
         else syncMetaHero();

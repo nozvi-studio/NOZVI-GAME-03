@@ -66,6 +66,7 @@ export interface SkinRevealOpts {
   haloSpinMs: number; boomMs: number; eggTapShakeMs: number; eggTaps: number; fx: RevealFx;
   onCue(cue: RevealCue): void; onClose(): void;
   tune: SkinRevealTuning; onSound(cue: RevealSound, skinId: SkinId): void; live?: RevealLive;
+  onShake?(on: boolean): void; // SKV-R15 the build-up sound: on with the shake, off however it ends
 }
 export interface RevealHandle { snapOpen(): void; dispose(): void }
 
@@ -87,7 +88,7 @@ export function openSkinReveal(o: SkinRevealOpts): RevealHandle {
   return mount({ ...o, card: { kind: 'skin', skinId: o.skinId, rarity }, splitMs: 0, eggIdleBobMs: 0, onPop: () => {}, onCoins: () => {}, onEquip: () => {} }, true);
 }
 
-function mount(o: RevealOpts, bought: boolean): RevealHandle {
+function mount(o: RevealOpts & Pick<SkinRevealOpts, 'onShake'>, bought: boolean): RevealHandle {
   const { card, t } = o;
   const rare = card.rarity !== 'common';
   const overlay = scrim('is-frost');
@@ -207,6 +208,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
   let coins: HTMLElement[] = [];
   let building = false; // META3-R46 a bought skin's silhouette is shaking
   let shakeRaf: number | null = null;
+  let shakeSound = false; // SKV-R15
   let got = false; // META3-R52 the sound cues fire once per reveal
   let voiced = false;
   let slotTaken = false; // META3-R48 the meta hero slot is not the screen's own
@@ -295,6 +297,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     if (shakeRaf !== null) o.clock.cancelRaf(shakeRaf);
     shakeRaf = null;
     building = false;
+    if (shakeSound) { shakeSound = false; o.onShake?.(false); }
     if (hero) hero.style.transform = '';
   };
   // MM-R63 after the skin pops: a pause, the name, a pause, the button + hint, another pause, then the performance (META3-R48).
@@ -511,6 +514,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     overlay.focus();
     const shake = (): void => {
       const from = o.clock.now();
+      shakeSound = true; o.onShake?.(true);
       const frame = (): void => {
         const p = buildUpPose(o.clock.now() - from, o.tune);
         if (hero) hero.style.transform = `translateX(${p.x.toFixed(2)}px) rotate(${p.deg.toFixed(2)}deg)`;

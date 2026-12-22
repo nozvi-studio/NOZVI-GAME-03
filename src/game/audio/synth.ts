@@ -4,12 +4,14 @@ export type SfxName = 'eat' | 'golden' | 'level' | 'land' | 'rot' | 'tick' | 'go
   | 'orb' | 'skillSlowmo' | 'skillSnip' | 'skillShield' | 'skillRain' | 'shieldBreak' | 'nope' | 'uiTap' | 'uiGo' | 'unlock'
   | 'biome' | 'checkpoint' | 'marbleLaunch' | 'marblePeg' | 'marbleBumper' | 'marbleWin' | 'marbleSkin'
   | 'eggTap1' | 'eggTap2' | 'eggTap3' | 'eggBoom'
-  | 'skinGet' | 'skinVoice';
+  | 'skinShake' | 'skinGet' | 'skinVoice';
 export interface Synth {
   unlock(): void;
   setOn(on: boolean): void;
   /** `variant`: the skin id of `skinVoice`, the tier of `skinGet`. `fallback`: played when the cue has nothing to play yet (SKV-R11). */
   play(name: SfxName, variant?: string, fallback?: SfxName): void;
+  /** SKV-R15 fades out every playing voice of one cue. */
+  stop?(name: SfxName): void;
   buzz(pattern: number | number[]): void;
 }
 export type Tone = [freq: number, dur: number, type: OscillatorType, vol: number, slideTo?: number, delay?: number];
@@ -33,6 +35,7 @@ export const SFX_TONES: Record<SfxName, Tone[]> = {
   // META3-R52 sound slots until the files exist (`audio.cueSamples`): the sting borrows `unlock`, a skin voice is silent.
   skinGet: UNLOCK_TONES,
   skinVoice: [],
+  skinShake: [], // SKV-R15 file only
   // P3a: biome jingle (GDD §10.2); checkpoint fanfare starts after the level arpeggio (ends at .38 s).
   biome: [392, 523, 659, 784, 1046, 1318].map((f, i): Tone => [f, .16, 'triangle', .07, 0, i * .1]),
   checkpoint: [523, 659, 784, 1046, 784, 1046].map((f, i): Tone => [f, i === 5 ? .3 : .12, 'square', .05, 0, .4 + i * .09]),
@@ -120,6 +123,7 @@ export function createSynth(): Synth {
   return {
     unlock: () => { getAudioEngine().unlock(); }, setOn: value => { on = value; },
     play: (name, variant, fallback) => { if (on) getAudioEngine().play(name, variant, fallback); },
+    stop: name => { getAudioEngine().stop(name); },
     buzz: pattern => { try { navigator.vibrate?.(pattern); } catch { /* Haptics unavailable. */ } },
   };
 }

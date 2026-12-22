@@ -22,7 +22,7 @@ function mountChars(debug = false, extra: Partial<UiBridge> = {}) {
   const store = memoryStore();
   const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
   stores.set(session, store);
-  const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
+  const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), stop: vi.fn(), buzz: vi.fn() };
   const goHome = vi.fn();
   const clock = new FakeClock();
   const bridge: UiBridge = {
@@ -603,7 +603,10 @@ describe('META3-R41 buying a skin opens the shared reveal', () => {
     expect(m.root.querySelector('.mm-reveal-hero.is-silhouette')).not.toBeNull();
     expect(m.session.skinsModel().equipped).toBe(id); // saved before the animation
     expect(plays(m, 'eggBoom')).toBe(0);
-    m.clock.advance(m.balance.ui.skinReveal.shakePauseMs + m.balance.ui.skinReveal.buildUpMs);
+    m.clock.advance(m.balance.ui.skinReveal.shakePauseMs);
+    expect(plays(m, 'skinShake')).toBe(1); // SKV-R15
+    m.clock.advance(m.balance.ui.skinReveal.buildUpMs);
+    expect(m.synth.stop).toHaveBeenCalledWith('skinShake');
     expect(plays(m, 'eggBoom')).toBe(1);
     expect(setNavBusy).toHaveBeenLastCalledWith(true);
     expect(q(m.root, 'chars-scroll')!.closest<HTMLElement>('.d4-chars-tray')!.inert).toBe(true);

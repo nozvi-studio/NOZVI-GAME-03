@@ -1,4 +1,4 @@
-# Skin voices, egg taps and BOOM (SKV-R1..R14)
+# Skin voices and reveal sounds (SKV-R1..R15)
 
 **Status:** Design approved by the owner in chat 2026-12-22; spec accepted and pilot sounds approved except frog, 2026-12-22. **Milestone:** v0.5. **Branch:** `feat/skin-voices` (from `feat/ska-wave1`). Amended during the build to use the `audio.cueSamples` slots that META3-R52 added (R4, R9, R10, R12).
 **Prompts:** [skin voice prompts](../../sound/sound-effects/skins/README.md). **Builds on:** [SKA](2026-12-13-skin-anim-tiers-design.md), [audio v1](2026-12-13-audio-v1-design.md), [meta r3](2026-12-20-meta-r3-design.md) META3-R41 (one shared reveal) and META3-R52 (sound slots).
@@ -27,8 +27,9 @@ Every skin has one short signature call. The player hears it for the first time 
 - **SKV-R8 Reduce Motion / no WebGL.** Voices still play (same rule as SKA-R9: SFX unchanged).
 
 ### Egg taps
-- **SKV-R13 Click, then crack.** Each of the three egg taps plays the default UI click followed 30 ms later by one eggshell crack: the same take and pitch every time, louder on each tap (about 6, then 5 dB). It replaces the rising synth tings of MM-R58. Baked as `egg-tap-1..3.wav` (`eggTap1..3` in `audio.cueSamples`). Owner approved by ear 2026-12-22. Open: the white-hot beat before the BOOM (silent) and the build-up of a bought skin (silent).
+- **SKV-R13 Click, then crack.** Each of the three egg taps plays the default UI click followed 30 ms later by one eggshell crack: the same take and pitch every time, louder on each tap (about 6, then 5 dB). It replaces the rising synth tings of MM-R58. Baked as `egg-tap-1..3.wav` (`eggTap1..3` in `audio.cueSamples`). Owner approved by ear 2026-12-22. The white-hot beat before the BOOM stays silent: the pause is the suspense.
 - **SKV-R14 BOOM.** One round cartoon pop at the BOOM of both reveals (egg and bought skin), with no bell in it: the bright part belongs to `skinGet`, 250 ms later. File `egg-boom.wav` (`eggBoom`), peak -2 dBFS. Take chosen by the owner 2026-12-22.
+- **SKV-R15 Shake of a bought skin.** One soft thump repeated on eight swings of the silhouette's shake (META3-R46), closer and louder each time, same pitch, then about 100 ms of silence before the BOOM. One 1.3 s file, `skin-shake.wav` (`skinShake`), started with the shake and faded out at once when the build-up ends early (skip, hidden tab, leaving the screen). None with Reduce Motion, which has no build-up. The hits are baked: rebuild the file if `ui.skinReveal.buildUpMs`, `shakeStartHz` or `shakeEndHz` change. Owner picked version A 2026-12-22.
 
 ### Data and loading
 - **SKV-R9 Data-only files.** The file is `public/audio/sfx/voice-<id>.wav`, declared as `audio.cueSamples["skinVoice:<id>"]` in `config/balance.json`. A skin without an entry is valid, so voices can arrive one by one with no code change.
@@ -42,6 +43,7 @@ Every skin has one short signature call. The player hears it for the first time 
 | `src/game/audio/engine.ts`, `synth.ts` | `play(name, variant?, fallback?)`: fallback when a toneless cue has no decoded file; a new `skinVoice` stops the current one |
 | `homeScreen.ts`, `charactersScreen.ts` | Hero tap: `play('skinVoice', id, 'uiTap')`; locked: `uiTap` |
 | `skinReveal.ts` and its two callers | Voice on an early leave; the tier as the `skinGet` variant |
+| `engine.ts`, `synth.ts`, `skinReveal.ts`, `charactersScreen.ts` | SKV-R15 `stop(name)`; `onShake(on)` from the reveal |
 | `config/balance.json`, `src/core/balance.ts` | `audio.cueSamples` entries, `skinGet:<tier>` keys, `voiceDelayMs` |
 | `tools/audio/prepSfx.py` | Raw take -> trimmed, faded, levelled mono WAV |
 

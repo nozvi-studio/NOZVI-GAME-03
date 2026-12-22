@@ -5,7 +5,7 @@ import { skinAssetPath } from '../../src/game/art/skinAssets';
 import { LOCALES } from '../../src/game/i18n/locales';
 import { loadBalance } from '../support/balance';
 import { clipLengthMs } from '../support/rigJson';
-import { listRepoDirs, readRepoText, repoFileExists } from './dom/readText';
+import { listRepoDirs, readRepoBytes, readRepoText, repoFileExists } from './dom/readText';
 
 const BASE_CLIPS = ['idle', 'eat', 'dead', 'poke', 'celebrate', 'denied'] as const;
 const CLIP_TIME = { idle: 'idleMs', eat: 'eatMs', dead: 'deadMs', poke: 'pokeMs', celebrate: 'celebrateMs', denied: 'deniedMs', fidget_1: 'fidget1Ms', fidget_2: 'fidget2Ms', fidget_3: 'fidget3Ms' } as const;
@@ -55,6 +55,14 @@ it('SKV-R13 every egg tap has its own click + crack file', () => {
   const cues = loadBalance().audio.cueSamples;
   const files = ['eggTap1', 'eggTap2', 'eggTap3'].map(k => cues[k]);
   expect(files).toEqual([1, 2, 3].map(i => `audio/sfx/egg-tap-${i}.wav`));
+});
+it('SKV-R15 the build-up sound ends in a short silence before the BOOM', async () => {
+  const b = loadBalance();
+  expect(b.audio.cueSamples.skinShake).toBe('audio/sfx/skin-shake.wav');
+  const wav = await readRepoBytes('public/audio/sfx/skin-shake.wav');
+  const ms = (wav.length - 44) / (wav[28]! + wav[29]! * 256 + wav[30]! * 65536) * 1000; // data bytes / byte rate
+  expect(b.ui.skinReveal.buildUpMs - ms).toBeGreaterThanOrEqual(80);
+  expect(b.ui.skinReveal.buildUpMs - ms).toBeLessThanOrEqual(150);
 });
 it('SKV-R14 the BOOM shared by the egg and the bought skin has its own file', () => {
   expect(loadBalance().audio.cueSamples.eggBoom).toBe('audio/sfx/egg-boom.wav');

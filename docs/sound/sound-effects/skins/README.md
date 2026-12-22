@@ -32,6 +32,16 @@ python tools/audio/layerSfx.py public/audio/sfx/egg-tap-3.wav public/audio/sfx/u
 
 In the game: `eggBoom_v1.wav` (ElevenLabs, 0.5 s, influence 60-70 %), cut with `prepSfx.py --start 0.086 --end 0.28 --fade 0.06 --peak -2`. Prompt: `A single round cartoon pop, deep and bouncy, like a big balloon toy bursting open. Dry, clean, very short. One pop only.`
 
+## Shake of a bought skin (SKV-R15)
+
+In the game: `skinShake_v1.wav` (the owner's ElevenLabs "land" thump). Rebuild from the repo root (`thump.wav` and `raw.wav` are temporary; offsets are the swings of `buildUpPose`):
+
+```
+python tools/audio/prepSfx.py docs/sound/sound-effects/skins/skinShake_v1.wav thump.wav --start 0.021 --end 0.181
+python tools/audio/layerSfx.py raw.wav thump.wav@.083@-19 thump.wav@.378@-17.3 thump.wav@.595@-15.6 thump.wav@.760@-13.9 thump.wav@.893@-12.1 thump.wav@1.005@-10.4 thump.wav@1.101@-8.7 thump.wav@1.187@-7
+python tools/audio/prepSfx.py raw.wav public/audio/sfx/skin-shake.wav --start 0 --end 1.30 --fade 0.015 --peak -6.8
+```
+
 ## Pilot
 
 | id | Target | Prompt |
