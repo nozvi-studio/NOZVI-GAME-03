@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(audio): skin voices spec (SKV-R1..R12) and ElevenLabs prompts for 15 skin calls + the shared `skinGet` sting; GDD 8.3 gives every tier one menu call (owner 2026-12-22).
 - feat(skins): one shared skin reveal for the marble egg and buying a skin (silhouette, boom, name, tier chip, button, centred hint; no mascot; light follows the egg; fitted portrait head); replaces the Characters unlock moment (META3-R41..R45).
 - refactor(debug): the Characters debug pills became a floating, draggable debug bubble in `src/debug/` (+500 coins, unlock all skins, reset skins), loaded by one guarded dynamic import on the dev server with `?debug=1` and absent from production builds; neutral seams `session.reload()` and `bridge.refresh()`; `skins.debugGrant` left the balance (DBG-R1..R4, R9, first slice; owner 2026-12-22).
 - feat(debug): Characters "Unlock all" debug pill (`?debug=1` only) owns every skin for device checks (MEC-011-R10).

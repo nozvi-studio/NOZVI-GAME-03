@@ -38,3 +38,5 @@ Both approved music tracks define Mango Snake's **Tropical Acoustic Cartoon** so
 ## Sound effects
 
 See the [sound effect library](sound-effects/README.md) for the current WAV inventory, SFX taxonomy, Audio Families, and v1 ElevenLabs audition prompts for gameplay, Results, and rewards.
+
+Per-skin calls and the shared `skinGet` sting: [skin voice prompts](sound-effects/skins/README.md).

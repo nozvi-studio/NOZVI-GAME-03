@@ -3,6 +3,8 @@
 Status: Approved direction (owner 2026-12-13). v2: rewritten as an implementation handoff for an external team after an outsider review.
 **Amended 2026-12-20 by [SKA-W1](2026-12-20-ska-port-wave1-design.md):** delivery is now two waves (wave 1 = the 10 Common / Rare lab skins + capy `fidget_1`, wave 2 = koi, sprite, dragon with the Epic pipeline); pumpkin is dropped; envcat ships in wave 1 without a seasonal window; the fidget count is a tier minimum (Common 0, Rare >= 1, Epic >= 2, max 3, new clip `fidget_3`); fx slots may carry a colour (`"<shape>:#RRGGBB"`); static fallback heads of new skins are rig renders, not SVG layers. Where they differ, SKA-W1 wins.
 
+**Amended 2026-12-22 by [SKV](2026-12-22-skin-voices-design.md):** every tier may have one menu voice (`sfx.voice`); own `eat` / `death` sounds stay Epic-only.
+
 Process: lead proposal, two rounds of independent critique (Claude Sonnet + Gemini Neon via agy, both "accept with changes"), then an outsider-implementer review. Decision record: `docs/DECISIONS.md` (2026-12-13, skin animation tiers).
 
 ## 0. Handoff - read first
