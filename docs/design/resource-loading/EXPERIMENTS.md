@@ -149,6 +149,87 @@ PLAY as soon as Home is live:
 - PLAY is the same within the ranges (455 / 450 ms; 466 / 491 ms).
 - The in-run frame rate problem is specific to the slow phone: 59 fps here against 22 fps on the Redmi 12.
 
+## T11 - Inside the Android app (Capacitor WebView), Xiaomi 11T Pro (3 runs each)
+Debug APK, 31.8 MB, files inside the app, no network. Board sensor 40.4-43.1 C before each run. "marble" = the marble art is loaded.
+
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all+gate | 3 | 668 (480-1073) | 579 (544-635) | 48.2 (47.9-55.2) | 65.9 (49.5-66) | 2578 (2536-2617) | 0 (0-0) | 431 (430-437) | 49.5 (49.4-49.5) | 3676 (3447-4127) | 278 (114-607) |
+| base | 3 | 815 (723-832) | 390 (379-702) | 19.2 (15.7-21.2) | 296.4 (247.2-313.1) | 2678 (2673-2975) | 1 (1-2) | 616 (606-906) | 131.8 (98.9-164.8) | 4126 (4002-4696) | 509 (492-768) |
+| marble-all+gate | 3 | 588 (559-635) | 601 (521-603) | 50.8 (50.8-53.5) | 66 (66-66.1) | 2595 (2522-2612) | 0 (0-0) | 453 (429-597) | 66 (49.5-181.2) | 3683 (3510-3797) | 228 (163-506) |
+| marble-base | 3 | 905 (721-1731) | 423 (388-573) | 17.9 (10.9-20.8) | 346 (280.1-576.7) | 2718 (2690-2966) | 1 (1-1) | 676 (649-717) | 115.3 (82.5-115.3) | 4299 (4060-5414) | 688 (442-1443) |
+
+PLAY about 9 s after Home is live:
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| base | 407 (402-552) | 59.3 (39.8-59.5) | 98.7 (82.5-197.6) | 13025 (12853-13521) | 60.7 (60.3-60.7) |
+| all+gate | 373 (368-382) | 59.8 (59.5-59.8) | 66 (65.7-82.4) | 12408 (12103-12850) | 60.7 (60.7-60.7) |
+
+PLAY as soon as Home is live:
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all+gate | 3 | 591 (525-600) | 539 (521-540) | 52 (50.6-53.5) | 65.9 (65.8-66) | 2540 (2524-2548) | 0 (0-0) | 450 (426-454) | 65.9 (65.9-82.4) | 3574 (3503-3581) | 196 (195-229) |
+| base | 3 | 902 (572-1705) | 446 (430-465) | 18.3 (14-22.1) | 345.8 (164.9-428.4) | 2756 (2725-2867) | 1 (1-2) | 682 (569-1042) | 131.9 (98.9-164.8) | 4700 (3866-5254) | 802 (376-1330) |
+
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| base | 663 (399-716) | 47.2 (42.9-59.5) | 247.2 (82.4-263.7) | 5602 (4350-6100) | - |
+| all+gate | 465 (444-509) | 57.5 (57-57.8) | 131.8 (131.7-164.9) | 4202 (4195-4286) | - |
+
+- The app is not faster than Chrome on the same phone (base, tap to live: 4126 (4002-4696) in the app, 4203 (3833-4242) in Chrome): the work is on the CPU and GPU, not in the download.
+- All switches: tap to live 4126 -> 3676 (ranges overlap) and 4700 (3866-5254) -> 3574 (3503-3581); worst loading freeze 296 -> 66 ms and 346 -> 66 ms.
+- Home and a run looked right in real screenshots. DevTools screenshots of a run are blank in the WebView; use `adb exec-out screencap`.
+- Seen: the Android status and navigation bars are dark grey next to the green game. To fix with the APK work.
+- Installing over USB is refused on this phone without a SIM ("Install via USB" cannot be turned on); a download page on the phone works.
+
+## T12 - Repeated work and memory while changing screens (app, 11T Pro, 1 run each)
+`soak.mjs`: each round is Home, Skins, Skills, Settings, Home, PLAY, pause, quit, Results, Home. Requests = XHR (the Phaser loader); audio (`fetch`) and DOM images are not counted. Default skin; changing skins and opening the marble machine are **not covered**.
+
+Base, 15 rounds:
+| after round | JS heap MB | DOM nodes | listeners | textures | textures MB | requests | uploads | upload ms | of which images | images MB | app PSS MB | graphics MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| start | 15.9 | 1162 | 285 | 91 | 47 | 44 | 284 | 305 | 96 | 59.6 | 247 | 129 |
+| 1 | 17.8 | 1276 | 290 | 98 | 48.1 | 0 | 75 | 19 | 1 | 4.0 | 264 | 146 |
+| 2 | 17.9 | 1275 | 290 | 98 | 48.1 | 0 | 59 | 1 | 0 | 0.0 | 263 | 150 |
+| 3 | 18.4 | 1276 | 290 | 98 | 48.1 | 0 | 60 | 2 | 0 | 0.0 | 266 | 154 |
+| 4 | 18.3 | 1276 | 290 | 98 | 48.1 | 0 | 60 | 2 | 0 | 0.0 | 270 | 157 |
+| 5 | 18.7 | 1276 | 290 | 98 | 48.1 | 0 | 59 | 2 | 0 | 0.0 | 276 | 162 |
+| 6 | 18.7 | 1276 | 290 | 98 | 48.1 | 0 | 59 | 3 | 0 | 0.0 | 281 | 167 |
+| 7 | 18.5 | 1275 | 290 | 98 | 48.1 | 0 | 60 | 2 | 0 | 0.0 | 271 | 157 |
+| 8 | 18.9 | 1275 | 290 | 98 | 48.1 | 0 | 59 | 2 | 0 | 0.0 | 272 | 158 |
+| 9 | 19.1 | 1277 | 290 | 98 | 48.1 | 0 | 59 | 2 | 0 | 0.0 | 277 | 163 |
+| 10 | 19.4 | 1276 | 290 | 98 | 48.1 | 0 | 59 | 2 | 0 | 0.0 | 281 | 167 |
+| 11 | 19.4 | 1275 | 290 | 98 | 48.1 | 0 | 59 | 2 | 0 | 0.0 | 272 | 159 |
+| 12 | 19.8 | 1276 | 290 | 98 | 48.1 | 0 | 60 | 1 | 0 | 0.0 | 272 | 158 |
+| 13 | 19.5 | 1275 | 290 | 98 | 48.1 | 0 | 59 | 3 | 0 | 0.0 | 277 | 164 |
+| 14 | 19.6 | 1275 | 290 | 98 | 48.1 | 0 | 60 | 1 | 0 | 0.0 | 270 | 156 |
+| 15 | 19.6 | 1275 | 290 | 98 | 48.1 | 0 | 59 | 3 | 0 | 0.0 | 268 | 158 |
+
+Base, 5 rounds:
+| after round | JS heap MB | DOM nodes | listeners | textures | textures MB | requests | uploads | upload ms | of which images | images MB | app PSS MB | graphics MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| start | 15.8 | 2067 | 285 | 91 | 47 | 44 | 284 | 308 | 96 | 59.6 | 257 | 129 |
+| 1 | 17.2 | 1275 | 290 | 98 | 48.1 | 0 | 74 | 18 | 1 | 4.0 | 266 | 147 |
+| 2 | 17.8 | 1275 | 290 | 98 | 48.1 | 0 | 59 | 2 | 0 | 0.0 | 264 | 151 |
+| 3 | 18.1 | 1275 | 290 | 98 | 48.1 | 0 | 59 | 2 | 0 | 0.0 | 271 | 157 |
+| 4 | 18.6 | 1276 | 290 | 98 | 48.1 | 0 | 59 | 2 | 0 | 0.0 | 279 | 164 |
+| 5 | 18.5 | 1275 | 290 | 98 | 48.1 | 0 | 59 | 2 | 0 | 0.0 | 282 | 167 |
+
+All switches + gate, 5 rounds:
+| after round | JS heap MB | DOM nodes | listeners | textures | textures MB | requests | uploads | upload ms | of which images | images MB | app PSS MB | graphics MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| start | 15.5 | 717 | 252 | 74 | 42.5 | 44 | 260 | 246 | 72 | 42.4 | 214 | 106 |
+| 1 | 17.4 | 831 | 257 | 81 | 43.6 | 0 | 72 | 5 | 0 | 0.0 | 231 | 117 |
+| 2 | 17.8 | 831 | 257 | 81 | 43.6 | 0 | 59 | 2 | 0 | 0.0 | 233 | 124 |
+| 3 | 17.9 | 831 | 257 | 81 | 43.6 | 0 | 59 | 2 | 0 | 0.0 | 238 | 129 |
+| 4 | 18 | 833 | 257 | 81 | 43.6 | 0 | 59 | 2 | 0 | 0.0 | 240 | 130 |
+| 5 | 18.7 | 832 | 257 | 81 | 43.6 | 0 | 60 | 1 | 0 | 0.0 | 240 | 132 |
+
+- No game file is requested again after start-up and, from round 2, no image is uploaded again. What repeats is 59-60 small text uploads per round, 1-3 ms.
+- Graphics memory moves between 156 and 167 MB from round 5 to 15 and falls back by itself: no leak seen on this route.
+- JS heap goes from 17.9 (round 2) to 19.6 MB (round 15). Small; whether it keeps growing is **not proven**.
+- With all switches: 42.4 instead of 59.6 MB of images uploaded at start-up; after 5 rounds graphics 132 instead of 167 MB, app PSS 240 instead of 282 MB.
+
 ## Verdict
 | Keep | Drop | Open |
 |---|---|---|
