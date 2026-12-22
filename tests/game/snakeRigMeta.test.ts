@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fitScale, metaDrawnRect, metaHeroPlacement, metaPedestalPlacement, resolveSkinRigConfig, rigBoundsOf } from '../../src/game/art/snakeRigModel';
+import { fitScale, metaDrawnRect, metaHeroPlacement, metaPedestalPlacement, resolveSkinRigConfig, rigBoundsOf, boundsOfDraw, type DrawWalk } from '../../src/game/art/snakeRigModel';
 import { SNAKE_RIG_KEY, SnakeRig } from '../../src/game/art/snakeRig';
 import { SKIN_RIG_LOADER_KEY, SkinRigLoader, skinRigLoaderOf } from '../../src/game/art/skinRigLoader';
 import { setActiveSkin } from '../../src/game/art/skins';
@@ -296,6 +296,15 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
     expect(g.destroyed).toBe(true);
   });
 
+  it('META3-R48 boundsOfDraw boxes only what is drawn: hidden (alpha 0) attachments are ignored', () => {
+    const draw: DrawWalk = (_s, _p, _t, emit) => {
+      emit(null, 'normal', [-10, 0, 20, 30], null, null, [1, 1, 1, 1]);
+      emit(null, 'normal', [-100, -50, 100, 90], null, null, [1, 1, 1, 0]);
+    };
+    expect(boundsOfDraw(draw, {}, {})).toEqual({ x: -10, y: 0, width: 30, height: 30 });
+    expect(boundsOfDraw(() => {}, {}, {})).toBeNull();
+  });
+
   it('META3-R48 the canvas dim and rays are created with the bound slot, spin in update and are destroyed on clear / shutdown', () => {
     const { scene, graphicsObjs, mainIgnored, balance } = makeMetaBgHarness();
     const images: (DrawObject & { angle: number; side: number; destroyed: boolean })[] = [];
@@ -319,7 +328,13 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
     const head = { left: 190, top: 220, width: 180, height: 180 };
     const backdrop = { dimColor: 0x080414, dimAlpha: 0.87, readRect: () => head, layers: [{ key: 'fan', sizeFrac: 2.2, rpm: 5, alpha: 0.9 }, { key: 'glow', sizeFrac: 1.5, rpm: 0, alpha: 1, paint: () => {} }] };
     expect(scene.heroDrawnRect()).toBeNull();
-    scene.setHeroSlot({ skin: 'snake', readRect: () => slotRect, fit: 'box', backdrop });
+    // a box-fitted rig that cannot be measured is refused: the DOM keeps the portrait, never a smaller animal
+    const measure = vi.spyOn(SnakeRig.prototype, 'visibleBounds').mockReturnValue(null);
+    expect(scene.setHeroSlot({ skin: 'snake', readRect: () => slotRect, fit: 'box', backdrop })).toBe(false);
+    expect(graphicsObjs).toHaveLength(0);
+    measure.mockReturnValue({ x: -110, y: 0, width: 220, height: balance.ui.snakeRig.designHeight });
+    expect(scene.setHeroSlot({ skin: 'snake', readRect: () => slotRect, fit: 'box', backdrop })).toBe(true);
+    expect(scene.heroDrawnRect()!.width).toBeCloseTo(150);
     expect(graphicsObjs).toHaveLength(1);
     const dim = graphicsObjs[0]!;
     expect(dim.rect).toEqual([0, 0, 540, 960]); // the whole stage

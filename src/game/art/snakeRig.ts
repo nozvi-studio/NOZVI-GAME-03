@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import type { SimSnapshot, SnakeRigShared } from '../../core';
 import { snakeHeadPoint } from '../render/snake';
+import { visibleBoundsOf } from './rigBatch';
 import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 import {
   SKIN_RIG_REGISTRY,
@@ -156,6 +157,13 @@ export class SnakeRig {
     };
     this.machine = createSnakeRigMachine(this.env);
     this.applyRigTime();
+  }
+
+  private drawnBounds: RigBounds | null = null;
+
+  /** META3-R48 what the rig draws in its current pose, measured once (call it right after `reset`); null when it cannot be measured. */
+  visibleBounds(): RigBounds | null {
+    return (this.drawnBounds ??= visibleBoundsOf(this.rig.skeleton, this.rig.pose));
   }
 
   /** META3-R39 setup-pose bounds, read once from the loaded skeleton header; null when unreadable. */

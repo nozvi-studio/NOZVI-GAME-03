@@ -268,7 +268,6 @@
 .d4-screen.mm-screen > .mm-reveal { position: absolute; inset: 0; z-index: 40; overflow: hidden; box-sizing: border-box; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; } /* MM-R40 beats .d4-scrim position:relative, like the odds sheet; overflow-y is the MM-R41 safety net on very short screens; the scrim / blur layers below replace the frost */
 .d4-screen.d4-chars > .mm-reveal,
 .d4-screen.mm-screen > .mm-reveal { container-type: size; --mm-top: calc(var(--mm-hud, 96px) + 8px); display: grid; align-content: stretch; justify-items: center; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: var(--mm-top) 8px max(72px, env(safe-area-inset-bottom)); } /* a grid so Equip and the hint are always inside the frame: ribbon gap, the slot (egg, then skin) in the free middle, then name / Equip / hint; the top padding clears the HUD row, the bottom padding keeps >= 72 px */
-.mm-reveal-ribbon-gap { grid-row: 1; height: calc(min(70cqw, 62cqh) * .3); } /* MM-R68 room for the RARE ribbon between the HUD and the skin */
 .mm-reveal-spot { grid-row: 2; }
 .mm-reveal-below { grid-row: 3; align-self: end; display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1cqh, 10px); min-width: 0; width: 100%; box-sizing: border-box; } /* META3-R44 one centred column under the head: name, button, hint */
 .mm-reveal-equip.is-close.is-done { cursor: pointer; } /* META3-R41 the equipped button closes a bought skin's reveal */
@@ -369,8 +368,9 @@
 @keyframes mm-fx-slam { from { opacity: 0; transform: scale(1.7); } to { opacity: 1; transform: scale(1); } }
 .mm-reveal-name.is-pending, .mm-reveal-equip.is-pending { visibility: hidden; } /* keeps the space (no layout jump), invisible and unfocusable */
 .mm-reveal-equip { position: relative; z-index: 8; margin-top: 4px; box-sizing: border-box; cursor: pointer; touch-action: manipulation; animation: mm-rv-in 300ms ease-out both; } /* META3-R50 look = the shared CTA (d4-btn d4-cta); only placement and size here */
-.mm-reveal { --mm-cta-h: 44px; --mm-cta-min-w: 140px; --mm-cta-max-w: 176px; } /* META3-R50 a compact button */
-.mm-reveal .mm-reveal-equip.d4-cta { width: auto; min-width: var(--mm-cta-min-w); max-width: var(--mm-cta-max-w); min-height: var(--mm-cta-h); height: var(--mm-cta-h); padding: 0 24px; font-size: 17px; } /* beats .d4-mystic .d4-cta.is-green (60 px, 32 px type) */
+.mm-reveal { --mm-cta-h: 44px; --mm-cta-min-w: 128px; --mm-cta-max-w: 176px; } /* META3-R50 a compact button */
+.d4-screen .mm-reveal .mm-reveal-equip.d4-cta.is-green { box-sizing: border-box; width: auto; min-width: var(--mm-cta-min-w); max-width: var(--mm-cta-max-w); min-height: var(--mm-cta-h); height: var(--mm-cta-h); padding: 0 22px; font-size: 17px; line-height: 1; -webkit-text-stroke-width: 1px; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .58), inset 0 -4px 0 var(--cta-primary-shadow), 0 3px 0 rgba(5, 32, 36, .62); } /* (0,5,0) beats .d4-mystic .d4-cta.is-green (0,3,0, loaded later: 60 px, 32 px type, 6 px lip) */
+.d4-screen .mm-reveal .mm-reveal-equip.d4-cta.is-green:focus-visible { box-shadow: 0 0 0 3px #fff4d0, 0 0 14px 4px rgba(255, 210, 74, .85); }
 .mm-reveal-equip:focus, .mm-reveal-equip:focus-visible { outline: none; }
 .mm-reveal-equip:focus-visible { box-shadow: 0 0 0 3px #fff4d0, 0 0 14px 4px rgba(255, 210, 74, .85); }
 .mm-reveal-plus { position: absolute; left: 0; right: 0; top: 18%; z-index: 10; margin: 0; text-align: center; font-family: 'Lilita One', sans-serif; font-size: 28px; color: #ffd24a; -webkit-text-stroke: 3px #3a2000; paint-order: stroke fill; pointer-events: none; opacity: 0; } /* MM-R64 bold +N above the coin path */

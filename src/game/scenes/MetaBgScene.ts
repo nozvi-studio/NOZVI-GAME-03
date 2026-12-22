@@ -170,7 +170,12 @@ export class MetaBgScene extends Phaser.Scene {
     this.activeRig = rig;
     this.loader?.touch(slot.skin); // SKA-R11 the shown rig stays most recently used
     if (slot.initialAnim) rig.play(slot.initialAnim, { loop: slot.loop });
-    else if (fresh || prevSkin !== slot.skin || prevRig !== rig) rig.reset(); // SKA-R4 / SKA-R12b idle at t = 0
+    else if (fresh || prevSkin !== slot.skin || prevRig !== rig || slot.fit === 'box') rig.reset(); // SKA-R4 / SKA-R12b idle at t = 0
+    if (slot.fit === 'box' && !rig.visibleBounds()) { // META3-R48 it cannot be sized to the portrait: the portrait stays, never a smaller animal
+      this.hideAllRigs();
+      this.emitLive();
+      return false;
+    }
     this.syncHeroTransform(0);
     this.emitLive();
     return true;
@@ -191,7 +196,12 @@ export class MetaBgScene extends Phaser.Scene {
   heroDrawnRect(): ReturnType<typeof metaDrawnRect> {
     const cam = this.cameras?.main;
     if (!this.activeRig || !this.rigCfg || !this.heroSlot || !cam) return null;
-    return metaDrawnRect(this.heroSlot.readRect(), this.game?.canvas?.getBoundingClientRect?.(), cam.width, cam.height, this.rigCfg, this.activeRig.bounds, this.heroSlot.fit);
+    return metaDrawnRect(this.heroSlot.readRect(), this.game?.canvas?.getBoundingClientRect?.(), cam.width, cam.height, this.rigCfg, this.boundsFor(this.activeRig, this.heroSlot), this.heroSlot.fit);
+  }
+
+  /** META3-R48 a box-fitted rig (the reveal) is sized by what it draws; every other slot by its skeleton header. */
+  private boundsFor(rig: SnakeRig, slot: MetaHeroSlot): SnakeRig['bounds'] {
+    return slot.fit === 'box' ? rig.visibleBounds() : rig.bounds;
   }
 
   /** ANIM-SNAKE-R9 current active rig clip name (used by tests and QA). */
@@ -558,7 +568,7 @@ export class MetaBgScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const canvasRect = this.game?.canvas?.getBoundingClientRect?.();
     const slotRect = this.heroSlot.readRect();
-    const place = metaHeroPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg, this.activeRig.bounds, this.heroSlot.fit);
+    const place = metaHeroPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg, this.boundsFor(this.activeRig, this.heroSlot), this.heroSlot.fit);
     if (!place.visible) {
       this.activeRig.setVisible(false);
       this.hidePedestal();

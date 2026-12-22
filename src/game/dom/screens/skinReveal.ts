@@ -8,6 +8,7 @@ import { scrim } from '../overlays/overlayParts';
 import type { MetaHeroPort, UiBridge } from '../uiBridge';
 import { createEggFx, type EggFx, type EggFxTuning } from './eggFx';
 import { revealLayers } from './revealBackdrop';
+import { PORTRAIT_INSET, PORTRAIT_SIZE, portraitBounds, revealHeadBox, type Frac } from './revealFit';
 import { ctaButton, el } from './screenParts';
 
 export type RevealTier = WonRarity | 'epic';
@@ -25,10 +26,12 @@ export type RevealFx = EggFxTuning & RevealTiming;
 export interface SkinRevealTuning {
   buildUpMs: number; shakeStartHz: number; shakeEndHz: number; shakeStartPx: number; shakeEndPx: number; shakeStartDeg: number; shakeEndDeg: number;
   performDelayMs: number; voiceDelayMs: number;
-  /** the pauses between the effects: dim -> silhouette -> shake; BOOM -> colour + name -> button + hint (then `performDelayMs`). */
-  introPauseMs: number; shakePauseMs: number; boomPauseMs: number; namePauseMs: number;
-  /** META3-R48 the canvas dim behind the live rig, and the box (in head-box widths) the portrait's art fills and the rig is fitted to. */
-  backdropColor: number; backdropAlpha: number; boxFrac: number;
+  /** the pauses between the effects: dim -> silhouette -> shake -> BOOM -> colour -> name -> button + hint (then `performDelayMs`). */
+  introPauseMs: number; shakePauseMs: number; boomPauseMs: number; namePauseMs: number; buttonPauseMs: number;
+  /** META3-R48 the canvas dim behind the live rig, and the alpha above which a portrait pixel counts as the animal. */
+  backdropColor: number; backdropAlpha: number; portraitAlphaThreshold: number;
+  /** META3-R43 the shared head box (`revealHeadBox`). */
+  headCenterFrac: number; headWidthFrac: number; headHeightFrac: number; belowPx: number;
 }
 export type RevealSound = 'skinGet' | 'skinVoice';
 /** META3-R48 the live rig behind the DOM: the meta hero port and the screen's own slot, put back when the reveal closes. */
@@ -160,7 +163,6 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
   }
   const below = el('div', 'mm-reveal-below'); // META3-R44 / R49 one centred column: name, button, hint
   const ribboned = card.rarity === 'rare'; // the ribbon art reads RARE: no other tier gets it
-  if (ribboned && card.kind === 'skin') overlay.appendChild(el('div', 'mm-reveal-ribbon-gap', { 'aria-hidden': 'true' }));
   below.append(name);
   if (equipBtn) below.appendChild(equipBtn);
   below.appendChild(cont);
@@ -168,6 +170,14 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
   if (plus) overlay.appendChild(plus);
   overlay.setAttribute('aria-describedby', describedBy.join(' ')); // the outcome is announced with the dialog
   o.host.appendChild(overlay);
+  // META3-R43 one head box for both entries and every rarity; without layout (a test DOM) the stylesheet places the slot.
+  const placeSpot = (): void => {
+    const w = overlay.offsetWidth, h = overlay.offsetHeight;
+    if (!(w > 0) || !(h > 0)) return;
+    const box = revealHeadBox(w, h, o.hudBottom?.() ?? 0, o.tune);
+    Object.assign(spot.style, { position: 'absolute', gridRow: 'auto', margin: '0', left: `${box.left}px`, top: `${box.top}px`, width: `${box.size}px`, height: `${box.size}px` });
+  };
+  placeSpot();
 
   const fx: EggFx | null = o.reduced ? null : createEggFx({ overlay, spot, clock: o.clock, cfg: { ...o.fx, eggTaps: o.eggTaps, eggTapShakeMs: o.eggTapShakeMs, preBoomMs: rare ? o.fx.rarePreBoomMs : o.fx.preBoomMs }, rarity: rare ? 'rare' : 'common', owned: card.kind === 'duplicate', ribbon: ribboned }); // MM-R61 Reduce Motion creates none of the VFX
   const timers = new Set<number>();
@@ -235,18 +245,30 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     if (!got) { got = true; o.onSound('skinGet', newSkin); }
     if (!voiced) later(() => { if (!voiced) { voiced = true; o.onSound('skinVoice', newSkin); } }, o.tune.voiceDelayMs);
   };
-  // META3-R48 bind the meta rig to the head box and let it perform; a rig that is not ready leaves the DOM halo and portrait.
+  // META3-R48 bind the meta rig to the portrait's opaque rect and let it perform; a rig that is not ready, or a portrait that cannot be measured, keeps the DOM halo and portrait (never a smaller animal).
+  let art: Frac | null = null;
   const perform = (): void => {
     const live = o.live, head = hero;
     if (!live || !head || !newSkin || o.reduced || liveOn) return;
+    const img = head.querySelector<HTMLImageElement>('.mm-reveal-portrait');
+    art ??= img ? portraitBounds(img, o.tune.portraitAlphaThreshold) : null; // measured once per reveal
+    const b = art;
+    if (!b) return;
     live.port.setContext?.('menu'); // SKA-R7 fidgets play in the menu context only (the Marble reveal sets 'reveal')
     slotTaken = true;
-    // The rig is fitted to the box the portrait's art fills (same size, same centre); the dim, halo and rays go on the canvas behind it.
+    // The rig is fitted to the animal as the portrait shows it (same size, same centre); the dim, halo and rays go on the canvas centred on it.
     const readRect = (): { left: number; top: number; width: number; height: number } => {
-      const r = head.getBoundingClientRect(), d = r.width * o.tune.boxFrac;
-      return { left: r.left + (r.width - d) / 2, top: r.top + (r.height - d) / 2, width: d, height: d };
+      const r = head.getBoundingClientRect();
+      return {
+        left: r.left + r.width * (PORTRAIT_INSET + PORTRAIT_SIZE * b.x), top: r.top + r.height * (PORTRAIT_INSET + PORTRAIT_SIZE * b.y),
+        width: r.width * PORTRAIT_SIZE * b.width, height: r.height * PORTRAIT_SIZE * b.height,
+      };
     };
-    const backdrop = { dimColor: o.tune.backdropColor, dimAlpha: o.tune.backdropAlpha, readRect: () => head.getBoundingClientRect(), layers: revealLayers(rare, o.fx.raysMs, o.haloSpinMs, o.clock.now() - boomAt) };
+    const lightRect = (): { left: number; top: number; width: number; height: number } => {
+      const r = head.getBoundingClientRect(), a = readRect();
+      return { left: a.left + (a.width - r.width) / 2, top: a.top + (a.height - r.height) / 2, width: r.width, height: r.height };
+    };
+    const backdrop = { dimColor: o.tune.backdropColor, dimAlpha: o.tune.backdropAlpha, readRect: lightRect, layers: revealLayers(rare, o.fx.raysMs, o.haloSpinMs, o.clock.now() - boomAt) };
     if (!live.port.setSlot({ skin: newSkin, readRect, fit: 'box', backdrop })) { live.port.setSlot(null); return; }
     liveOn = true;
     o.host.classList.add('is-reveal-cover'); // the DOM dim is gone: nothing of the screen may show over the canvas
@@ -270,15 +292,17 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
     building = false;
     if (hero) hero.style.transform = '';
   };
-  // MM-R63 after the skin pops: the name with the colour, a pause, the button + hint, another pause, then the performance (META3-R48).
+  // MM-R63 after the skin pops: a pause, the name, a pause, the button + hint, another pause, then the performance (META3-R48).
   const calmLater = (): void => { later(() => { follow(); stopFollow(); }, FOLLOW_STOP_MS); };
   const sequenceText = (): void => {
     calmLater();
-    if (card.kind === 'skin' || !card.skinId) showName();
-    if (card.kind === 'skin') later(() => {
-      showEquip();
-      showCont();
-      if (o.live && newSkin) later(perform, o.tune.performDelayMs);
+    later(() => {
+      if (card.kind === 'skin' || !card.skinId) showName();
+      if (card.kind === 'skin') later(() => {
+        showEquip();
+        showCont();
+        if (o.live && newSkin) later(perform, o.tune.performDelayMs);
+      }, o.tune.buttonPauseMs);
     }, o.tune.namePauseMs);
   };
   const leave = (ms: number): void => {
@@ -521,6 +545,7 @@ function mount(o: RevealOpts, bought: boolean): RevealHandle {
   const relayout = (): void => {
     if (closed) return;
     applyGeometry();
+    placeSpot();
     const at = o.origin?.() ?? null;
     if (landing) {
       const spotAt = centre(spot);

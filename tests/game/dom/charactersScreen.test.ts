@@ -597,7 +597,7 @@ describe('META3-R41 buying a skin opens the shared reveal', () => {
     expect(plays(m, 'eggBoom')).toBe(1);
     expect(setNavBusy).toHaveBeenLastCalledWith(true);
     expect(q(m.root, 'chars-scroll')!.closest<HTMLElement>('.d4-chars-tray')!.inert).toBe(true);
-    m.clock.advance(m.balance.ui.skinReveal.boomPauseMs + m.balance.ui.skinReveal.namePauseMs);
+    m.clock.advance(m.balance.ui.skinReveal.boomPauseMs + m.balance.ui.skinReveal.namePauseMs + m.balance.ui.skinReveal.buttonPauseMs);
     expect(plays(m, 'skinGet')).toBe(1);
     expect(q(m.root, 'marble-reveal-name')!.textContent).toBe(t(`skin.${id}.name`));
     expect(q(m.root, 'marble-reveal')!.classList.contains(`is-tier-${tier}`)).toBe(true);

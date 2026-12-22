@@ -297,6 +297,27 @@ export function metaHeroPlacement(
 /** Setup-pose box in skeleton units: `x` / `y` = lower-left corner from the feet origin, y up (absent: centred on x, standing on the origin). */
 export interface RigBounds { readonly width: number; readonly height: number; readonly x?: number; readonly y?: number }
 
+/** The vendored `drawSkeleton`: one `emit` per drawable attachment (skeleton space, y up; `light[3]` = its alpha). */
+export type DrawWalk = (
+  skeleton: unknown, pose: unknown, textures: () => unknown,
+  emit: (tex: unknown, blend: string, positions: ArrayLike<number>, uvs: unknown, triangles: unknown, light: ArrayLike<number>) => void,
+) => void;
+
+const PLAIN_REGION = { tex: null, trim: [0, 0, 1, 1], map: (u: number, v: number, out: number[]): void => { out[0] = u; out[1] = v; } };
+
+/** META3-R48 the box around every visible (alpha > 0) attachment of the current pose; null when nothing is drawn. */
+export function boundsOfDraw(draw: DrawWalk, skeleton: unknown, pose: unknown): RigBounds | null {
+  let left = Infinity, bottom = Infinity, right = -Infinity, top = -Infinity;
+  draw(skeleton, pose, () => PLAIN_REGION, (_tex, _blend, pos, _uvs, _tris, light) => {
+    if (!((light[3] ?? 0) > 0)) return;
+    for (let i = 0; i + 1 < pos.length; i += 2) {
+      left = Math.min(left, pos[i]!); right = Math.max(right, pos[i]!);
+      bottom = Math.min(bottom, pos[i + 1]!); top = Math.max(top, pos[i + 1]!);
+    }
+  });
+  return right > left && top > bottom ? { x: left, y: bottom, width: right - left, height: top - bottom } : null;
+}
+
 /** META3-R39 setup-pose bounds from a loaded Rigby2D skeleton (`skeleton.header`, the JSON `skeleton` block); null when unreadable. */
 export function rigBoundsOf(skeleton: unknown): RigBounds | null {
   const h = (skeleton as { header?: { x?: unknown; y?: unknown; width?: unknown; height?: unknown } } | null | undefined)?.header;
