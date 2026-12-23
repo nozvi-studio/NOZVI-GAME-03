@@ -33,6 +33,11 @@ export function rigPagesLoaded(data: RigbyCacheEntry | undefined, exists: ((key:
   return true;
 }
 
+/** SKA-R16 RIG-BOARD-R8 a rig can be drawn: its JSON, its atlas and all its page images are in. */
+export function isRigLoaded(home: RigCaches, key: string): boolean {
+  return rigPagesLoaded(home.cache?.custom?.[RIGBY_CACHE]?.get(key), home.textures?.exists ? k => home.textures!.exists!(k) : undefined);
+}
+
 /** SKA-R16 forget a half-loaded rig (a page image failed) and the pages that did land, so a later request reloads cleanly. */
 export function dropPartialRig(home: RigCaches, key: string): void {
   // A split failure (JSON landed, atlas failed) builds no entry but leaves the temp key: Phaser would skip it on retry.

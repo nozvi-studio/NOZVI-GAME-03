@@ -87,7 +87,8 @@ export interface LoopHooks {
 }
 
 export interface PhaserPort {
-  ensureSkins(skins: readonly SkinId[], done: () => void): void;
+  /** ASSET-R8 calls back when everything a run draws is in, or the wait limit is over. */
+  prepareRun(done: () => void): void;
   startScene(key: 'Game' | 'Settings' | 'Home' | 'Characters' | 'Results' | 'Loadout' | 'Marble', data?: Record<string, unknown>): void;
   emit?(event: string): void;
   metaHero?: MetaHeroPort;

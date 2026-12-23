@@ -292,6 +292,105 @@ Inside the app, PLAY as soon as Home is live:
 - The intro keeps 60 fps in both builds.
 - **Not measured yet:** Redmi 12.
 
+## T15 - Real code, step 2 (Boot + Home), Redmi 12, 2026-12-23 (3 runs each)
+Same build as T14. Battery 32-34 C, thermal status 2 (as in every earlier run on this phone).
+
+Chrome, old and new build interleaved, intro tapped after 3 s:
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| base | 3 | 2833 (2727-3775) | 1502 (1178-2121) | 6.7 (5.7-7.6) | 1121.2 (1046.3-1190.7) | 3735 (3434-4307) | 10 (4-15) | 1213 (1103-1215) | 311.7 (289.3-333.8) | 8249 (7671-8422) | 3632 (3326-3986) |
+| step2 | 3 | 1900 (1695-2565) | 2755 (2410-3644) | 21.4 (16.1-24.4) | 255.2 (233.6-265.9) | 4378 (4041-5183) | 8 (6-13) | 626 (618-632) | 220.9 (209.8-222.7) | 7232 (6896-7510) | 2880 (2622-3081) |
+
+Inside the app, PLAY about 9 s after Home is live:
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| step2 | 3 | 1202 (1088-1240) | 1606 (1446-1729) | 35.6 (33.2-38.7) | 244.9 (167.1-267.1) | 3335 (3165-3443) | 3 (3-5) | 489 (473-493) | 111.3 (100-111.4) | 5026 (4726-5176) | 1230 (930-1319) |
+
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| step2 | 701 (700-819) | 42.5 (42.2-45.5) | 211.7 (211.5-311.5) | 14312 (14026-14481) | 89.7 (87.1-89.7) |
+
+Inside the app, PLAY as soon as Home is live:
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| step2 | 3 | 1200 (1160-1233) | 1675 (1614-1688) | 33.1 (33.1-35.1) | 267.2 (256-289.3) | 3387 (3314-3402) | 3 (3-4) | 491 (486-493) | 111.3 (111.2-111.3) | 5038 (5033-5095) | 1220 (1219-1258) |
+
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| step2 | 685 (682-767) | 43.8 (41.8-44.9) | 222.6 (222.5-233.9) | 6027 (5936-6118) | - |
+
+- Chrome, interleaved: tap to live 8249 (7671-8422) -> 7232 (6896-7510); longest freeze in the loading screen 1121 -> 255 ms; exit to live 1213 -> 626 ms; frame rate during the real load 6.7 -> 21.4 fps. The loading screen itself is up longer, 3735 (3434-4307) -> 4378 (4041-5183) ms, because it still carries the run assets.
+- App, against T13 (not interleaved, the evening before, battery 37-38 C then): tap to live 6476 -> 5026 ms; longest freeze when Home opens 189 -> 111 ms; PLAY 838 -> 701 and 818 -> 685 ms. A cooler phone may explain a part.
+- The intro keeps 89-90 fps.
+
+## T16 - Step 3, first build: PLAY became much slower (Redmi 12, Chrome, 3 runs each)
+The run bundle started 1.5 s after Home. **Labelling error:** two servers of an earlier run were still listening, so the variants meant as "0 ms" and "600 ms" were really the old build and the step 2 build. The tables below carry the right names. `measure.mjs` now records the build that answered, and `summary.mjs` prints it.
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | worst live+3s | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| base | 3 | 2634 (2555-2855) | 2006 (1072-2209) | 6.9 (5.9-7.6) | 1035.3 (890.2-1122.7) | 4162 (3349-4427) | 14 (6-15) | 1272 (927-1360) | 244.9 (200.4-267) | 222.6 (189.1-267) | 8077 (7131-8333) | 3399 (3057-3710) |
+| step2 | 3 | 1707 (1469-2046) | 3154 (2638-3851) | 18.7 (15-21.8) | 244.8 (233.8-376.3) | 4728 (4294-5411) | 10 (8-13) | 632 (628-633) | 220.9 (198.5-244.8) | 220.9 (198.5-244.8) | 6972 (6830-7746) | 2705 (2407-3120) |
+| step3-1500 | 3 | 1661 (1580-2218) | 980 (878-1104) | 18.2 (15.6-20.2) | 122.8 (111.4-211.4) | 3187 (3063-3378) | 1 (1-2) | 635 (608-640) | 209.8 (200.5-221) | 345.1 (334-411.8) | 5566 (5483-5921) | 1619 (1603-2080) |
+
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| base | 1496 (1160-2150) | 12.1 (8.4-20.1) | 478.6 (467.4-489.6) | 9987 (8193-11035) | - |
+| step2 | 1301 (1169-1667) | 21 (11.7-25.7) | 400.6 (356.1-411.9) | 8907 (8304-9212) | - |
+| step3-1500 | 3785 (3495-4080) | 8.6 (8.1-8.9) | 378.5 (378.3-423) | 9655 (8888-10010) | - |
+
+- PLAY at once: 1496 -> 3785 ms. Phaser starts at most 6 files per frame on Android, and while loading a frame takes about 120 ms here, so about 50 small files waited for one frame after another (each needs about 40 ms).
+- Home stuttered at 27-37 fps while the bundle loaded behind it.
+
+## T17 - How many files at a time (Redmi 12, Chrome, 3 runs each)
+Run bundle 600 ms after Home; every file at once under the PLAY veil. Variants: 1, 2, 6 files at a time while the player watches.
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | worst live+3s | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| par1 | 3 | 1603 (1576-2209) | 1441 (1186-1471) | 53.2 (50.7-63) | 100.2 (89-100.3) | 2889 (2754-2935) | 1 (0-1) | 605 (582-623) | 198.6 (197.9-200.3) | 333.9 (244.8-378.4) | 5143 (5088-5545) | 1234 (1226-1815) |
+| par2 | 3 | 1580 (1529-2323) | 1313 (974-1448) | 27.9 (24.1-37.8) | 100.2 (89-189.3) | 3220 (2904-3367) | 1 (0-2) | 587 (570-619) | 200.2 (155.9-242.9) | 333.8 (278.4-333.9) | 5566 (5319-5814) | 1513 (1258-2081) |
+| par6 | 3 | 1563 (1529-2196) | 887 (856-1186) | 19.6 (15.8-20.2) | 100.2 (100.2-154.1) | 3275 (3057-3362) | 1 (1-4) | 619 (592-646) | 198.8 (197.3-211.6) | 345 (311.7-400.9) | 5430 (5205-6204) | 1507 (1419-2384) |
+
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| par1 | 3301 (2554-3702) | 7.7 (7.4-11) | 422.8 (367.4-500.8) | 9086 (7442-9146) | - |
+| par2 | 3661 (2724-4014) | 8.1 (7.8-14) | 400.6 (389.4-400.7) | 9118 (7735-9492) | - |
+| par6 | 3642 (3566-4014) | 7.4 (7.2-8.2) | 400.6 (378.3-556.4) | 9406 (9073-9529) | - |
+
+- One file at a time is the smoothest loading screen measured on this phone: 53.2 fps against 19.6 fps with 6, and not longer.
+- PLAY at once stayed at 3.3-3.7 s in all three: the bundle is about 2 s of work and only started with the tap.
+
+## T18 - Run bundle in the unused part of the 2.5 s (Redmi 12, Chrome, 3 runs each)
+The bundle starts as soon as Home's files are in; Boot does not wait for it. new1 / new2 = 1 / 2 files at a time.
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | worst live+3s | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| base | 3 | 2964 (2552-3253) | 1916 (1048-2141) | 6.4 (6.3-7.1) | 1033.4 (1033-1091) | 4130 (3362-4364) | 12 (5-16) | 1228 (1030-1339) | 278.1 (233.7-278.2) | 278.1 (233.7-278.2) | 8021 (7645-8556) | 3434 (3423-3860) |
+| new1 | 3 | 1925 (1648-2628) | 2068 (1950-2141) | 42.8 (40.5-48.1) | 387.9 (331.3-432.3) | 4095 (3987-4243) | 6 (5-6) | 626 (622-639) | 211.3 (209.8-211.6) | 209.8 (143.7-211.3) | 6534 (6530-7349) | 2196 (2149-3180) |
+| new2 | 3 | 1610 (1601-2361) | 1665 (1661-2036) | 24.7 (19-26.4) | 354.8 (320.3-355) | 4815 (4641-4833) | 9 (7-9) | 633 (612-658) | 198.4 (197.7-211.7) | 198.4 (197.7-208.7) | 7046 (6884-7834) | 2399 (2303-3204) |
+
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| base | 1337 (1200-1371) | 16.4 (16-20.2) | 489.7 (478.6-500.7) | 9602 (8427-9903) | - |
+| new1 | 1272 (1271-1344) | 22.5 (20.7-23) | 400.5 (389.6-500.8) | 8113 (7593-8319) | - |
+| new2 | 1432 (1227-1641) | 20.1 (13.4-23.1) | 411.7 (389.7-501) | 8619 (8489-8749) | - |
+
+- PLAY at once is back at the old level and Home no longer stutters (longest frame 33 ms in the first 3 s).
+- Two problems found: the loading screen stayed 4.1 s instead of 2.5 s, because Phaser's `delta` is smoothed and counts slow frames short (the old build has the same fault); and a freeze of about 0.4 s when the bundle starts, because Phaser turns every inline SVG into a picture the moment it is queued, whatever the download limit.
+
+## T19 - Step 3 as committed (Redmi 12, Chrome, interleaved, 3 runs each)
+Minimum show time in real time; one inline drawing per frame; 1 file at a time.
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | worst live+3s | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| base | 3 | 2937 (2616-3175) | 2011 (1054-2106) | 6.6 (6.3-7.1) | 1013.2 (1012.8-1094.4) | 4190 (3343-4640) | 14 (6-16) | 1171 (1049-1348) | 278.2 (267.1-322.9) | 267.1 (233.9-322.9) | 8427 (7567-8475) | 3696 (3451-3850) |
+| step3 | 3 | 1701 (1582-2703) | 1534 (1398-1546) | 49.5 (45.2-59.7) | 122.4 (100.2-155.9) | 2681 (2569-2719) | 2 (1-2) | 705 (629-927) | 233.8 (222.7-277.7) | 233.6 (219.9-277.1) | 5087 (5078-6051) | 1737 (1660-2798) |
+
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| base | 1554 (1256-1634) | 15.5 (10.3-18.4) | 489.8 (489.7-523.2) | 10205 (8634-10248) | - |
+| step3 | 2057 (1913-2412) | 12.8 (11.4-15.5) | 489.8 (423-678.6) | 7979 (7763-8133) | - |
+
+- Tap to live 8427 (7567-8475) -> 5087 (5078-6051) ms. Longest freeze in the loading screen 1013 -> 122 ms. Loading screen 4190 -> 2681 ms. Frame rate during the real load 6.6 -> 49.5 fps.
+- Longest freeze as Home opens 278 (267-323) -> 234 (223-278) ms.
+- **Target missed:** PLAY as soon as Home is live 1554 (1256-1634) -> 2057 (1913-2412) ms. The shorter loading screen leaves part of the bundle for PLAY. From the intro tap the player still reaches the run 2.2 s earlier (10205 -> 7979 ms). The first tap also downloads 36 sounds and two music tracks; that is step 5 and may give the time back (**not proven**).
+- Desktop cases without console errors: rock page image missing (drawn rocks, no invisible ones), PLAY at once, stills missing, duck, capy, art preview. The wait limit of PLAY is covered by a unit test only.
+
 ## Verdict
 | Keep | Drop | Open |
 |---|---|---|

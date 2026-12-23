@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SKIN_RIG_LOADER_KEY, skinRigLoaderOf, type SkinRigLoader } from '../../src/game/art/skinRigLoader';
 import { setActiveSkin } from '../../src/game/art/skins';
 import { RIG_LOADER_KEY, RigLoaderScene } from '../../src/game/scenes/RigLoaderScene';
-import { createPhaserPort } from '../../src/game/scenes/phaserPort';
 import { loadBalance } from '../support/balance';
 import { Signals } from '../support/scene';
 
@@ -14,9 +13,6 @@ vi.mock('phaser', () => ({
     Scenes: { Events: { SHUTDOWN: 'shutdown' } },
   },
 }));
-
-const ensureSkinTextures = vi.hoisted(() => vi.fn());
-vi.mock('../../src/game/art/capyTextures', () => ({ ensureSkinTextures }));
 
 const registries: Map<string, unknown>[] = [];
 afterEach(() => {
@@ -74,17 +70,5 @@ describe('SKA-R11 SKA-R12b RigLoaderScene: the persistent scene that owns rig do
     scene.serveSkins();
     events.emit('shutdown');
     expect(loader().request('ginger')).toBe(false);
-  });
-  it('META-BG-R2 SKA-R12b the foreground scene for the DOM bridge is never the loader scene', () => {
-    const loaderScene = { scene: { key: RIG_LOADER_KEY } };
-    const home = { scene: { key: 'Home' } };
-    const game = {
-      scene: { getScenes: () => [loaderScene, home], getScene: () => null },
-      events: new Signals(),
-      registry: { get: () => undefined },
-      loop: { wake: vi.fn() },
-    };
-    createPhaserPort(game as never).ensureSkins(['ginger'], () => {});
-    expect(ensureSkinTextures.mock.calls[0]![0]).toBe(home);
   });
 });

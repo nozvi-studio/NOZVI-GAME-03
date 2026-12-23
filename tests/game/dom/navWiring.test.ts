@@ -30,11 +30,11 @@ function setup(opts: { debug?: boolean; marbleUnlocked?: boolean } = {}) {
   }
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const startScene = vi.fn();
-  const port: PhaserPort = { ensureSkins: (_s, d) => d(), startScene };
+  const port: PhaserPort = { prepareRun: d => d(), startScene };
   const clock = new FakeClock();
   const stub = (id: string) => (el: HTMLElement) => { el.innerHTML = `<p data-qa="s-${id}">${id}</p>`; };
   const screens = Object.fromEntries((['home', 'characters', 'loadout', 'results', 'settings', 'marble'] as ScreenId[]).map(id => [id, stub(id)]));
-  const bridge = createUiBridge({ host, root, session, balance, synth, t, port, screens, activeSkin: () => 'snake', debug: opts.debug === true, clock });
+  const bridge = createUiBridge({ host, root, session, balance, synth, t, port, screens, debug: opts.debug === true, clock });
   const q = (qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`)!;
   const esc = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   return { root, host, bridge, session, synth, startScene, clock, q, esc };

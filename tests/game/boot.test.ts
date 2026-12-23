@@ -3,6 +3,7 @@ import { activeSkin, setActiveSkin } from '../../src/game/art/skins';
 import { defaultSave, defaultSettings } from '../../src/meta';
 import { currentPalette, LIGHT, setDisplaySettings } from '../../src/game/render/palette';
 import { makeBoot } from '../support/boot';
+import { loadBalance } from '../support/balance';
 
 vi.mock('phaser', () => ({ default: { WEBGL: 2, Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } } } }));
 vi.mock('../../src/game/assets/gameAssets', async () => ({ installGameAssets: (await import('../support/fakeAssets')).installFakeAssets }));
@@ -27,19 +28,17 @@ it('D3-R3 Boot ignores the saved board theme: the palette stays light', () => {
   makeBoot({ raw: JSON.stringify({ version: 3, data }) }).scene.create();
   expect(currentPalette()).toBe(LIGHT);
 });
-it('MEC-011-R9 Boot sets the equipped skin from the save and loads its textures before leaving', async () => {
-  const { scene, assets, svgs, started, finish } = makeBoot({ raw: JSON.stringify({ version: 4, data: { ...defaultSave(), coins: 0, ownedSkins: ['snake', 'capy'], equippedSkin: 'capy' } }), heads: false });
+it('MEC-011-R9 Boot sets the equipped skin from the save and gives it to the asset store', async () => {
+  const { scene, assets, started, finish } = makeBoot({ raw: JSON.stringify({ version: 4, data: { ...defaultSave(), coins: 0, ownedSkins: ['snake', 'capy'], equippedSkin: 'capy' } }), heads: false });
   scene.create();
   expect(activeSkin()).toBe('capy');
-  expect(assets.opts).toMatchObject({ equippedSkin: 'capy', webgl: true });
+  expect(assets.opts).toMatchObject({ equippedSkin: 'capy', webgl: true, runWaitMs: loadBalance().ui.assets.runWaitMs });
   await finish();
-  expect(svgs).toContain('capy/head/idle/board');
   expect(started).toEqual(['Home']);
 });
-it('ASSET-R12 Boot loads no picture that only the debug art preview draws', async () => {
+it('ASSET-R9 ASSET-R12 Boot leaves without the heads of a run or of the debug art preview', async () => {
   const { scene, svgs, finish } = makeBoot({ heads: false });
   scene.create();
   await finish();
-  expect(svgs.length).toBeGreaterThan(0);
-  expect(svgs.filter(k => k.endsWith('/large'))).toEqual([]);
+  expect(svgs).toEqual([]);
 });

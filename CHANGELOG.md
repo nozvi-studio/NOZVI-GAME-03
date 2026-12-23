@@ -2,6 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(assets): in-run assets load behind the loading screen and Home, PLAY waits for that same load (ASSET-R8, R9); one file at a time while the player watches; the loading screen's 2.5 s are real time; a half-loaded rock, mango or orb is drawn instead of being invisible (TI-43).
+- docs: clean-up rule for temporary files in POST-PROJECT-IMPROVEMENTS (owner).
 - feat(assets): Boot and Home load through the asset store (ASSET-R4, R5, R7, R12): the loading bar covers Home's live layer, one image per frame, the game chunk downloads during the intro, Home opens live; four files no longer load by themselves.
 - feat(assets): asset store, upload pacer and Phaser adapter (`src/game/assets/`, ASSET-R1..R3, R6); not used by any screen yet; a test keeps new code from loading assets by itself.
 - docs(spec): asset management design (ASSET-R1..R16, proposed) and the in-app trials.

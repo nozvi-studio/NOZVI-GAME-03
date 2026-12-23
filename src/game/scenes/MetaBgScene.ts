@@ -14,7 +14,7 @@ import {
 } from '../art/logoRigModel';
 import { skinRigLoaderOf, type SkinRigLoader } from '../art/skinRigLoader';
 import { LOGO_RIG, MARSH_BG } from '../assets/bundles';
-import { rigPagesLoaded, type RigbyCacheEntry } from '../assets/rigCache';
+import { isRigLoaded } from '../assets/rigCache';
 import type { FidgetCadence, SnakeRigContext } from '../art/snakeRigMachine';
 import { skinProfile } from '../art/skins';
 import {
@@ -242,9 +242,7 @@ export class MetaBgScene extends Phaser.Scene {
     const balance = this.registry?.get('balance') as Balance | undefined;
     const cfg = balance?.ui?.logoRig;
     if (!balance || !cfg || !SnakeRig.isWebGL(this)) return;
-    const cache = this.cache?.custom?.['rigby2d'] as { get?: (k: string) => RigbyCacheEntry | undefined } | undefined;
-    const textures = this.textures as { exists?(key: string): boolean } | undefined;
-    if (!rigPagesLoaded(cache?.get?.(LOGO_RIG.key), textures?.exists ? k => textures.exists!(k) : undefined)) return;
+    if (!isRigLoaded(this, LOGO_RIG.key)) return;
     const factory = this.add as unknown as RigbyFactoryPlugin;
     if (typeof factory.rigby !== 'function') return;
     try {

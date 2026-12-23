@@ -27,12 +27,15 @@ export function makeBoot(opts: BootOptions = {}) {
     game: { renderer: { type: 2 } },
     scene: { start: (k: string) => started.push(k), get: () => ({ serveSkins }) },
   });
+  let clock = 1000;
+  /** Let real time pass, in one frame. */
+  const tick = (ms: number): void => { scene.update(clock); clock += ms; scene.update(clock); };
   /** Everything has landed and the minimum show time is over. */
   const finish = async (ms = 60_000): Promise<void> => {
-    await assets.land('loading', 'home', 'run');
+    await assets.land('loading', 'home');
     assets.value = 1;
-    scene.update(0, ms);
+    tick(ms);
     await flush(); h.flush();
   };
-  return { scene, assets, h, rigby, rigs, started, svgs, serveSkins, events, finish };
+  return { scene, assets, h, rigby, rigs, started, svgs, serveSkins, events, tick, finish };
 }

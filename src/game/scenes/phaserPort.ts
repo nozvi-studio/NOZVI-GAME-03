@@ -5,6 +5,7 @@ import type { Session } from '../../session';
 import { ensureSkinTextures } from '../art/capyTextures';
 import { RIG_LOADER_KEY, SKIN_RIG_LOADER_KEY, type SkinRigLoader } from '../art/skinRigLoader';
 import { activeSkin, type SkinId } from '../art/skins';
+import { runAssetsOf } from '../assets/gameAssets';
 import { getAudioEngine } from '../audio/engine';
 import { createSynth } from '../audio/synth';
 import { createUiBridge } from '../dom/bridge';
@@ -24,12 +25,21 @@ import { t } from '../text';
 import { META_BG_KEY, META_BG_READY_EVENT, type MetaBgScene } from './MetaBgScene';
 import { beginRun } from './ui';
 
+/** META-BG-R2 / SKA-R12b the screen the player is on: the parallel MetaBg and RigLoader scenes do not count. */
+const foregroundScene = (game: Phaser.Game): Phaser.Scene | undefined =>
+  game.scene.getScenes(true).find(s => s.scene?.key !== META_BG_KEY && s.scene?.key !== RIG_LOADER_KEY)
+    ?? game.scene.getScene('Home')
+    ?? game.scene.getScene('Boot');
+
+/** MEC-011 load the board heads of the skin equipped now, unless they are in. */
+export const loadActiveHeads = (game: Phaser.Game): Promise<void> => new Promise(done => {
+  const scene = foregroundScene(game);
+  if (scene) ensureSkinTextures(scene, [activeSkin()], done);
+  else done();
+});
+
 export function createPhaserPort(game: Phaser.Game): PhaserPort {
-  // META-BG-R2 / SKA-R12b ignore the parallel MetaBg and RigLoader scenes when resolving the foreground scene.
-  const activeScene = (): Phaser.Scene | undefined =>
-    game.scene.getScenes(true).find(s => s.scene?.key !== META_BG_KEY && s.scene?.key !== RIG_LOADER_KEY)
-      ?? game.scene.getScene('Home')
-      ?? game.scene.getScene('Boot');
+  const activeScene = (): Phaser.Scene | undefined => foregroundScene(game);
 
   // uiHost may sleep the Phaser loop while a DOM screen is up; loader and scene
   // transitions need ticks, so wake it before any Phaser work (else deadlock).
@@ -85,11 +95,11 @@ export function createPhaserPort(game: Phaser.Game): PhaserPort {
   };
 
   return {
-    ensureSkins(skins: readonly SkinId[], done: () => void): void {
-      wake();
-      const sc = activeScene();
-      if (!sc) { done(); return; }
-      ensureSkinTextures(sc, skins, done);
+    prepareRun(done: () => void): void {
+      wake(); // the loader needs ticks (uiHost may sleep the loop)
+      const run = runAssetsOf(game.registry);
+      if (run) void run.prepare().then(done);
+      else done();
     },
     startScene(key, data): void {
       wake();
@@ -149,8 +159,7 @@ export function bridgeOf(scene: { registry: { get(k: string): unknown; set?(k: s
       settings: settingsScreen,
       loadout: loadoutScreen,
       marble: marbleScreen,
-    },
-    activeSkin,
+    },
     debug,
   });
   scene.registry.set?.('uiBridge', bridge);

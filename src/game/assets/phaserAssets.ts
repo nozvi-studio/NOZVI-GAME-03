@@ -1,7 +1,7 @@
 // ASSET-R2 ASSET-R3 ASSET-R6 runs the asset store on one Phaser loader. The scene must live as long as the game (RigLoaderScene).
 import type { AssetBackend } from './assetStore';
 import type { AssetEntry } from './manifest';
-import { RIGBY_CACHE, dropPartialRig, rigFilePrefix, rigPagesLoaded, type RigCaches } from './rigCache';
+import { dropPartialRig, isRigLoaded, rigFilePrefix, type RigCaches } from './rigCache';
 import type { UploadPacer } from './uploadPacer';
 
 // Phaser.Loader.Events, kept as strings so this module needs no Phaser import.
@@ -19,6 +19,8 @@ interface PhaserLoader {
   rigby(key: string, skeleton: string, atlas: string): unknown;
   start(): void;
   isLoading(): boolean;
+  /** Phaser starts new downloads once per frame, up to this many at a time. */
+  maxParallelDownloads: number;
   /** Phaser's own last step for a file: put it in its cache (which uploads an image) and report it. */
   fileProcessComplete(file: LoadedFile): void;
 }
@@ -40,17 +42,31 @@ function paceImages(load: PhaserLoader, pacer: UploadPacer): void {
   };
 }
 
-export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: { readonly webgl: boolean }): AssetBackend {
+/** While a cover hides the screen every file goes out at once: with a limit, small files would wait for one slow frame after another. */
+const PARALLEL_COVERED = 64;
+
+export interface PhaserAssetsOptions {
+  readonly webgl: boolean;
+  /** Files on their way at the same time while the player watches the screen: fewer files, less work per frame. */
+  readonly parallelVisible: number;
+}
+export interface PhaserAssets extends AssetBackend {
+  /** ASSET-R6 true while a cover hides the screen: downloads and image work then run at full speed. */
+  cover(on: boolean): void;
+}
+
+export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: PhaserAssetsOptions): PhaserAssets {
   const { load, textures, cache } = scene;
-  const open = new Map<string, { readonly entry: AssetEntry; readonly settle: (key: string, ok: boolean) => void }>();
+  const open = new Map<string, { readonly entry: AssetEntry; readonly settle: (key: string, ok: boolean) => void; queued: boolean }>();
   const brokenRigs = new Set<string>(); // rigs whose last try failed and may have left files behind
   paceImages(load, pacer);
+  load.maxParallelDownloads = opts.parallelVisible;
 
   const present = (e: AssetEntry): boolean => {
     switch (e.kind) {
       case 'image': case 'svg': return textures.exists(e.key);
       case 'json': return cache.json.exists(e.key);
-      case 'rig': return !opts.webgl || rigPagesLoaded(cache.custom?.[RIGBY_CACHE]?.get(e.key), k => textures.exists(k)); // SKA-R10 rigs need WebGL
+      case 'rig': return !opts.webgl || isRigLoaded(scene, e.key); // SKA-R10 rigs need WebGL
     }
   };
   const close = (key: string, ok: boolean): void => {
@@ -62,6 +78,12 @@ export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: 
   };
   const closePresent = (): void => { for (const { entry } of [...open.values()]) if (present(entry)) close(entry.key, true); };
   const queue = (e: AssetEntry): void => {
+    const o = open.get(e.key);
+    if (o) o.queued = true;
+    add(e);
+    if (!load.isLoading()) load.start();
+  };
+  const add = (e: AssetEntry): void => {
     switch (e.kind) {
       case 'image': load.image(e.key, e.url); return;
       case 'svg': load.svg(e.key, e.url, { width: e.width, height: e.height }); return;
@@ -81,19 +103,22 @@ export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: 
   load.on(LOADER_COMPLETE, () => {
     if (load.isLoading()) return; // another listener of this event already started the next load
     closePresent();
-    for (const key of [...open.keys()]) close(key, false);
+    for (const [key, o] of [...open]) if (o.queued) close(key, false);
   });
 
   return {
+    cover(on) {
+      pacer.cover(on);
+      load.maxParallelDownloads = on ? PARALLEL_COVERED : opts.parallelVisible;
+    },
     load(entries, settle) {
-      let queued = false;
       for (const entry of entries) {
         if (present(entry)) { settle(entry.key, true); continue; }
-        open.set(entry.key, { entry, settle });
-        queue(entry);
-        queued = true;
+        open.set(entry.key, { entry, settle, queued: false });
+        // Phaser turns inline SVG into pictures the moment it is queued, whatever the download limit: one per frame, too.
+        if (entry.kind === 'svg') pacer.push(() => { queue(entry); });
+        else queue(entry);
       }
-      if (queued && !load.isLoading()) load.start();
     },
     release(entries) {
       for (const e of entries) {

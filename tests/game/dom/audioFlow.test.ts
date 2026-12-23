@@ -54,7 +54,7 @@ function setup() {
   const port = createPhaserPort({ events: h.scene.game.events, scene: { getScenes: () => [foreground], getScene: () => null } } as never);
   const bridge = createUiBridge({ host, root, session, balance, synth: createSynth(), t, port,
     screens: { home: () => {}, marble: () => {}, characters: () => {}, loadout: () => {}, settings: settingsScreen, results: resultsScreen },
-    activeSkin: () => 'snake', debug: false, clock });
+    debug: false, clock });
   h.registry.set('session', session); h.registry.set('balance', balance); h.registry.set('uiBridge', bridge);
   Object.assign(hud, h.scene, { scene: { get: (key: string) => key === 'Game' ? gameScene : null,
     isActive: () => false, stop() {} } });

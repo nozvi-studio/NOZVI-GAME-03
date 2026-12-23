@@ -152,15 +152,6 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     }
     expect(rigby).not.toHaveBeenCalled();
   });
-  it('SKA-R12 preloadProps queues only the mango and eat_burst props on WebGL (skin rigs load through SkinRigLoader) and skips on Canvas', () => {
-    const webgl = makeGameHarness({ webgl: true, rigLoaded: false });
-    expect(SnakeRig.preloadProps(webgl.game)).toBe(true);
-    expect(webgl.loadCalls).toEqual([{ kind: 'image', key: SNAKE_MANGO_KEY }, { kind: 'image', key: SNAKE_BURST_KEY }]);
-    const canvas = makeGameHarness({ webgl: false, rigLoaded: false });
-    expect(SnakeRig.preloadProps(canvas.game)).toBe(false);
-    expect(canvas.loadCalls).toEqual([]);
-  });
-
   it('SKA-R16 SnakeRig.isLoaded is false while a page texture of the cached rig is missing', () => {
     const page = 'rigby2d:rig/snake:page:snake.png';
     const have = new Set<string>();

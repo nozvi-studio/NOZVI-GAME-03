@@ -19,6 +19,7 @@ function setup(webgl = true) {
   const scene = {
     load: Object.assign(events, {
       image: queue, svg: queue, json: queue, rigby: queue,
+      maxParallelDownloads: 6,
       start: () => { starts++; loading = true; }, isLoading: () => loading,
       fileProcessComplete(file: { key: string; type?: string }) { (file.type === 'json' ? jsons : textures).add(file.key); events.emit('filecomplete', file.key); },
     }),
@@ -26,7 +27,7 @@ function setup(webgl = true) {
     cache: { json: { exists: (k: string) => jsons.has(k), remove: (k: string) => { jsons.delete(k); removed.push(k); } }, custom: { rigby2d: { get: (k: string) => rigs.get(k), remove: (k: string) => { rigs.delete(k); removed.push(k); } } }, binary: { remove: (k: string) => { removed.push(k); } }, text: { remove: (k: string) => { removed.push(k); } } },
   };
   const pacer = createUploadPacer(fn => { frames.push(fn); });
-  const assets = createPhaserAssets(scene as unknown as AssetScene, pacer, { webgl });
+  const assets = createPhaserAssets(scene as unknown as AssetScene, pacer, { webgl, parallelVisible: 2 });
   return {
     assets, events, settled, queued, removed, rigs, textures, scene, starts: () => starts,
     load: (...es: AssetEntry[]) => assets.load(es, (k, ok) => { settled.push([k, ok]); }),
@@ -45,6 +46,31 @@ describe('ASSET-R6 pacing on the loader', () => {
     s.frame(); expect(s.settled).toEqual([['fx', true], ['a', true]]);
     s.frame(); expect(s.settled).toHaveLength(3);
   });
+  it('ASSET-R6 few files at a time while the player watches; all at once, and every image in one frame, under a cover', () => {
+    const s = setup();
+    expect(s.scene.load.maxParallelDownloads).toBe(2);
+    s.load(image('a'), image('b'), image('c'));
+    s.assets.cover(true);
+    expect(s.scene.load.maxParallelDownloads).toBeGreaterThanOrEqual(50); // more than the run bundle holds
+    s.arrive('a'); s.arrive('b'); s.arrive('c');
+    s.frame();
+    expect(s.settled).toHaveLength(3);
+    s.assets.cover(false);
+    expect(s.scene.load.maxParallelDownloads).toBe(2);
+  });
+  it('ASSET-R6 drawings made in code are handed to Phaser one per frame: it would process all of them at once', () => {
+    const s = setup();
+    const svg = (key: string): AssetEntry => ({ kind: 'svg', key, url: 'data:image/svg+xml;base64,', width: 9, height: 9, kb: 1 });
+    s.load(svg('a'), svg('b'), image('photo'));
+    expect(s.queued).toEqual(['photo']);
+    s.frame(); expect(s.queued).toEqual(['photo', 'a']);
+    s.complete(); // the loader ran dry while b was still waiting for its frame
+    expect(s.settled.map(([k]) => k)).not.toContain('b');
+    s.frame(); expect(s.queued).toEqual(['photo', 'a', 'b']);
+    expect(s.starts()).toBe(2);
+    s.arrive('b'); s.frame();
+    expect(s.settled).toContainEqual(['b', true]);
+  });
   it('ASSET-R6 the installed Phaser still ends every file through the method we override', () => {
     const source = readFileSync('node_modules/phaser/src/loader/LoaderPlugin.js', 'utf8');
     expect(source).toMatch(/fileProcessComplete: function \(file\)/);
@@ -53,14 +79,14 @@ describe('ASSET-R6 pacing on the loader', () => {
   it('ASSET-R6 paces this loader only: the shared prototype is untouched', () => {
     const s = setup(), shared = s.scene.load, own = Object.create(shared) as typeof shared;
     const before = shared.fileProcessComplete;
-    createPhaserAssets({ ...s.scene, load: own } as unknown as AssetScene, createUploadPacer(() => undefined), { webgl: true });
+    createPhaserAssets({ ...s.scene, load: own } as unknown as AssetScene, createUploadPacer(() => undefined), { webgl: true, parallelVisible: 2 });
     expect(shared.fileProcessComplete).toBe(before);
     expect(own.fileProcessComplete).not.toBe(before);
   });
   it('fails loudly when a Phaser update removes that method', () => {
     const s = setup();
     delete (s.scene.load as { fileProcessComplete?: unknown }).fileProcessComplete;
-    expect(() => createPhaserAssets(s.scene as unknown as AssetScene, createUploadPacer(() => undefined), { webgl: true })).toThrow(/fileProcessComplete/);
+    expect(() => createPhaserAssets(s.scene as unknown as AssetScene, createUploadPacer(() => undefined), { webgl: true, parallelVisible: 2 })).toThrow(/fileProcessComplete/);
   });
 });
 

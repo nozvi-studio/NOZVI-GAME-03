@@ -24,38 +24,38 @@ async function shown(opts: Parameters<typeof makeBoot>[0] = {}) {
   return b;
 }
 
-it('LOAD-R1 ASSET-R4 the loading files come first, then Home, then the run; the skin loader starts after Home', async () => {
+it('LOAD-R1 ASSET-R4 the loading files come first, then Home; what is left of the time goes to the run, and Boot does not wait for it', async () => {
   const { scene, assets } = makeBoot();
   scene.create();
   expect(assets.asked).toEqual(['loading']);
   await assets.land('loading');
   expect(assets.asked).toEqual(['loading', 'home']);
   await assets.land('home');
-  expect(assets.asked).toEqual(['loading', 'home', '(serve skins)', 'run']);
+  expect(assets.asked).toEqual(['loading', 'home', '(run in the background)', '(serve skins)']);
 });
 
 it('LOAD-R1 nothing is drawn before the loading files are in', async () => {
-  const { scene, assets, h } = makeBoot();
+  const { scene, assets, h, tick } = makeBoot();
   scene.create();
-  scene.update(0, 16);
+  tick(16);
   expect(h.objects).toHaveLength(0);
   await assets.land('loading');
   expect(h.objects.some(o => o.text === t('boot.loading', { n: 0 }))).toBe(true);
 });
 
 it('LOAD-R1 bar and label follow the real progress', async () => {
-  const { scene, assets, h } = await shown();
+  const { assets, h, tick } = await shown();
   assets.value = 0.5;
-  scene.update(0, cfg.minShowMs); // LOAD-R10 the minimum show time has passed
+  tick(cfg.minShowMs); // LOAD-R10 the minimum show time has passed
   expect(h.objects.some(o => o.text === t('boot.loading', { n: 50 }))).toBe(true);
   expect(h.find('loading-bar-fill').crop?.[2]).toBeGreaterThan(0);
-  expect(assets.covered).toEqual(['loading', 'home', 'run']); // ASSET-R4 everything Boot waits for
+  expect(assets.covered).toEqual(['loading', 'home']); // ASSET-R4 everything Boot waits for
 });
 
 it('LOAD-R5 mango sits on the fill edge', async () => {
-  const { scene, assets, rigs } = await shown();
+  const { assets, rigs, tick } = await shown();
   assets.value = 0.5;
-  scene.update(0, cfg.minShowMs);
+  tick(cfg.minShowMs);
   expect(rigs[0].x).toBeCloseTo(mangoX(layout().bar, 0.5));
 });
 
@@ -72,10 +72,10 @@ it('LOAD-R6 static mango when in-game Reduce Motion is on', async () => {
 });
 
 it('LOAD-R8 leaves once', async () => {
-  const { scene, started, h, finish } = makeBoot();
+  const { scene, started, h, finish, tick } = makeBoot();
   scene.create();
   await finish();
-  scene.update(0, 16);
+  tick(16);
   await flush(); h.flush();
   expect(started).toEqual(['Home']);
 });
@@ -97,26 +97,36 @@ it('ASSET-R2 the loader scene comes before Boot: Boot uses its loader at once', 
 });
 
 it('LOAD-R10 the bar never runs ahead of the minimum show time', async () => {
-  const { scene, assets, h } = await shown();
+  const { assets, h, tick } = await shown();
   assets.value = 1;
-  scene.update(0, cfg.minShowMs / 2);
+  tick(cfg.minShowMs / 2);
   expect(h.objects.some(o => o.text === t('boot.loading', { n: 50 }))).toBe(true);
 });
 
+it('LOAD-R10 the minimum is real time: one slow frame counts in full', async () => {
+  const { scene, assets, started, h } = await shown();
+  await assets.land('home');
+  assets.value = 1;
+  scene.update(5000); // the first frame of the loading screen
+  scene.update(5000 + cfg.minShowMs); // Phaser would report a much shorter, smoothed delta for this frame
+  await flush(); h.flush();
+  expect(started).toEqual(['Home']);
+});
+
 it('LOAD-R10 leaves only after both the real load and the minimum show time', async () => {
-  const { scene, started, h, finish } = makeBoot();
+  const { scene, started, h, finish, tick } = makeBoot();
   scene.create();
   await finish(cfg.minShowMs / 2);
   expect(started).toEqual([]);
-  scene.update(0, cfg.minShowMs / 2);
+  tick(cfg.minShowMs / 2);
   await flush(); h.flush();
   expect(started).toEqual(['Home']);
 });
 
 it('LOAD-R10 a slow real load holds the bar at the real progress, and Boot stays', async () => {
-  const { scene, assets, started, h } = await shown();
+  const { assets, started, h, tick } = await shown();
   assets.value = 0.3;
-  scene.update(0, cfg.minShowMs * 2);
+  tick(cfg.minShowMs * 2);
   await flush(); h.flush();
   expect(h.objects.some(o => o.text === t('boot.loading', { n: 30 }))).toBe(true);
   expect(started).toEqual([]);

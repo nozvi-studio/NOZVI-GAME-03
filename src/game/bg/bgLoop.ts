@@ -1,6 +1,6 @@
 // META-BG-R1 typed Phaser wrapper for the Rigby2D animated Aqua Marsh background loop (ported from phaser/src/bg_loop.js).
 import Phaser from 'phaser';
-import { RIGBY_CACHE, rigPagesLoaded, type RigbyCacheEntry } from '../assets/rigCache';
+import { isRigLoaded } from '../assets/rigCache';
 import type { RigbyGameObject, RigbyTrackEntry } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 
 const FX_DEPTH = { bg: 0, glow: 1, foliage: 2, fireflies: 6, sparkle: 7 } as const;
@@ -76,9 +76,7 @@ export class BgLoop {
 
   /** True when the skeleton, its data and every picture are in; the files come with the `home` bundle (assets/bundles.ts). */
   static isLoaded(scene: Phaser.Scene, key: string): boolean {
-    const has = (texture: string): boolean => scene.textures.exists(texture);
-    const rig = (scene.cache.custom as Record<string, { get(k: string): RigbyCacheEntry | undefined } | undefined>)[RIGBY_CACHE]?.get(key);
-    return scene.cache.json.exists(`${key}:fx`) && ['bgTexture', 'firefly', 'sparkle'].every(part => has(`${key}:${part}`)) && rigPagesLoaded(rig, has);
+    return scene.cache.json.exists(`${key}:fx`) && ['bgTexture', 'firefly', 'sparkle'].every(part => scene.textures.exists(`${key}:${part}`)) && isRigLoaded(scene, key);
   }
 
   static create(scene: Phaser.Scene, key: string, x = 0, y = 0): BgLoop {

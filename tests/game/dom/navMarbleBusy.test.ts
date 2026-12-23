@@ -20,11 +20,11 @@ function setup(reduced = false) {
   const session = createSession({ balance, store: memoryStore(), newSeed: () => 7, now: () => 0 });
   session.debugAddMarbles();
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
-  const port: PhaserPort = { ensureSkins: (_s, d) => d(), startScene: vi.fn() };
+  const port: PhaserPort = { prepareRun: d => d(), startScene: vi.fn() };
   const clock = new FakeClock();
   const screens = Object.fromEntries((['home', 'characters', 'loadout', 'results', 'settings'] as ScreenId[]).map(id => [id, (el: HTMLElement) => { el.innerHTML = id; }]));
   const bridge = createUiBridge({
-    host, root, session, balance, synth, t, port, activeSkin: () => 'snake', debug: true, clock,
+    host, root, session, balance, synth, t, port, debug: true, clock,
     screens: { ...screens, marble: (el: HTMLElement, ctx: ScreenCtx) => marbleScreen(el, ctx) } as never,
   });
   const q = (qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`)!;

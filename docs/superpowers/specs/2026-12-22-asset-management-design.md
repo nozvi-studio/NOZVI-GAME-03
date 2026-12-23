@@ -46,10 +46,10 @@ A scene says `assets.ensure('run')` and gets a promise. It never calls `this.loa
 - **ASSET-R3** A failed file is retried by Phaser (2 times, as today). If it still fails the bundle finishes as "ready with gaps" and today's fallbacks apply (static logo, portrait, drawn hazards). A failure never blocks the game; a later request tries the missing files again.
 - **ASSET-R4** The loading bar shows progress by file size over `loading` + `home`, never goes backwards and never runs ahead of the real load. The 2.5 s minimum (LOAD-R10) stays.
 - **ASSET-R5** The game chunk is downloaded and compiled during the studio intro, not executed.
-- **ASSET-R6** While something is animating, at most one image per frame is finished and uploaded. When a cover hides the screen (the PLAY veil) there is no limit.
+- **ASSET-R6** While something is animating, at most one image per frame is finished and uploaded, one inline drawing per frame is prepared, and files are downloaded one at a time (`ui.assets.parallelVisible`). When a cover hides the screen (the PLAY veil) there is no limit.
 - **ASSET-R7** Home opens with its live layer in the first frame. When every asset is already loaded, `MetaBgScene` is ready inside `scene.start()`; the UI must handle that case (trial T1).
 - **ASSET-R8** PLAY waits for `run` behind the existing veil, before the run starts, so Game and HUD are both created with their textures (trial T7). The veil's 4 s limit still applies: after it the run starts with fallbacks.
-- **ASSET-R9** `run` starts loading a short, configured time after Home is live, or at once on PLAY. The delay lives in `balance.ui.assets` and is chosen by measurement.
+- **ASSET-R9** `run` starts as soon as Home's files are in, inside what is left of the 2.5 s; the loading screen does not wait for it and it goes on behind Home. (Changed by measurement, T16-T18: a delay after Home made PLAY slow and Home stutter.)
 - **ASSET-R10** Rigby2D uses the texture Phaser uploaded. One owner deletes it: eviction must not delete it twice or while it is in use.
 - **ASSET-R11** The marble art no longer loads with Home.
 - **ASSET-R12** Textures that only the debug art preview uses load in that page only.

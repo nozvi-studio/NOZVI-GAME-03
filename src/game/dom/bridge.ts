@@ -25,7 +25,6 @@ export interface UiBridgeDeps {
   t: UiBridge['t'];
   port: PhaserPort;
   screens: Partial<Record<ScreenId, ScreenRender>>;
-  activeSkin: () => SkinId;
   debug: boolean;
   clock?: MotionClock;
 }
@@ -179,7 +178,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
       const targetLevel = level ?? homeView(deps.session.homeModel()).playLevel;
       const go = (): void => {
         try {
-          deps.port.ensureSkins([deps.activeSkin()], () => {
+          deps.port.prepareRun(() => {
           starting = false;
           veil?.started();
           try {

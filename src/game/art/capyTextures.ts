@@ -43,7 +43,7 @@ export function preloadPreviewArt(load: Phaser.Loader.LoaderPlugin, skins: reado
 
 // MEC-011 load the board heads of skins that are not in the texture manager yet (Characters screen, equipped skin at boot).
 export function ensureSkinTextures(scene: Phaser.Scene, skins: readonly SkinId[], done: () => void): void {
-  const missing = skins.filter(s => !scene.textures.exists(headKey(s, 'idle', 'board')));
+  const missing = skins.filter(s => skinExpressions(s).some(e => !scene.textures.exists(headKey(s, e, 'board'))));
   if (missing.length === 0) { done(); return; }
   preloadSkins(scene.load, missing);
   scene.load.once('complete', done);

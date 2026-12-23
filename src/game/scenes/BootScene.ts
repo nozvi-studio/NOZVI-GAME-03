@@ -4,7 +4,6 @@ import terrainJson from '../../../config/terrain.json';
 import { parseBalance, withTerrain, type Balance } from '../../core';
 import { createSession } from '../../session';
 import { activeSkin, setActiveSkin } from '../art/skins';
-import { ensureSkinTextures } from '../art/capyTextures';
 import { RIG_LOADER_KEY } from '../art/skinRigLoader';
 import { BoardRigLayer } from '../art/boardRig';
 import { BOARD_RIG_REGISTRY } from '../art/boardRigModel';
@@ -25,30 +24,32 @@ import { UI_FONT_SPECS, waitForFonts } from '../ui/fonts';
 import { loadingBar } from '../ui/loadingBar';
 import { coverScale, loadingLayout, loadingMangoMode, mangoX, shownProgress, type LoadingCfg } from '../ui/loadingLayout';
 import { FONT_UI, TOKENS } from '../uiTokens';
+import { loadActiveHeads } from './phaserPort';
 import type { RigLoaderScene } from './RigLoaderScene';
 
 type BootRender = (v: ReturnType<typeof bootView>) => void;
 type RigbyFactory = { rigby(x: number, y: number, key: string, anim: string, loop: boolean): { x: number; setX(x: number): unknown; setScale(s: number): { x: number; setX(x: number): unknown } } };
 
-/** What the loading bar covers. `run` leaves it when PLAY can wait for its own bundle (ASSET-R8, step 3). */
-const COVERED: readonly BundleId[] = ['loading', 'home', 'run'];
+/** What the loading bar covers; the `run` bundle starts after them and goes on behind Home (ASSET-R9). */
+const COVERED: readonly BundleId[] = ['loading', 'home'];
 
 export class BootScene extends Phaser.Scene {
   private view?: BootRender;
   private assets?: AssetStore<BundleId>;
   private left = false;
-  // LOAD-R10 minimum show time: time on screen, and whether the real load is done.
-  private shownMs = 0;
+  // LOAD-R10 minimum show time: when the loading screen appeared, and whether the real load is done.
+  private shownAt?: number;
   private realDone = false;
   private minShowMs = 0;
   private balance?: Balance;
   constructor() { super({ key: 'Boot', active: true }); }
   private setProgress = (p: number): void => { this.view?.(bootView(p)); };
   // LOAD-R10 the bar runs at the slower of the real load and the minimum show time; Boot leaves when both are done.
-  update(_time: number, delta: number): void {
+  // Real time, not Phaser's delta: that is smoothed, so on a slow phone the 2.5 s took more than 4 s.
+  update(time: number): void {
     if (!this.view || !this.balance || !this.assets) return;
-    this.shownMs += delta;
-    const shown = shownProgress(this.assets.progress(COVERED), this.shownMs, this.minShowMs);
+    this.shownAt ??= time;
+    const shown = shownProgress(this.assets.progress(COVERED), time - this.shownAt, this.minShowMs);
     this.setProgress(shown);
     if (this.realDone && shown >= 1) this.leave(this.balance);
   }
@@ -105,15 +106,19 @@ export class BootScene extends Phaser.Scene {
   // LOAD-R1 ASSET-R4 first the loading screen's own files, then everything it stands for.
   private async loadBundles(balance: Balance): Promise<void> {
     const loaderScene = this.scene.get(RIG_LOADER_KEY) as RigLoaderScene;
-    const assets = installGameAssets(loaderScene as unknown as AssetScene, { equippedSkin: activeSkin(), webgl: BoardRigLayer.isWebGL(this) });
+    const { store: assets, run } = installGameAssets(this.registry, loaderScene as unknown as AssetScene, {
+      equippedSkin: activeSkin(), webgl: BoardRigLayer.isWebGL(this), 
+      parallelVisible: balance.ui.assets.parallelVisible, runWaitMs: balance.ui.assets.runWaitMs,
+      loadHeads: () => loadActiveHeads(this.game),
+    });
     this.assets = assets;
     const loading = assets.hold('loading');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { loading.drop(); }); // TI-24 the big background leaves the GPU with this screen
     await loading.ready;
     this.buildView(balance.ui.loading);
     await assets.ensure('home');
+    run.background(); // ASSET-R9 what is left of the minimum show time; Boot does not wait for it
     loaderScene.serveSkins(); // SKA-R12 from here on the skin loader owns the rigs; it adopts the equipped one
-    await Promise.all([assets.ensure('run'), new Promise<void>(done => { ensureSkinTextures(this, [activeSkin()], done); })]); // MEC-011-R9
     this.realDone = true;
   }
   // LOAD-R8 exit (fonts, MOT-2-R7 hold, fade to Home / ArtPreview), run once.
