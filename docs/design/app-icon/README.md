@@ -1,0 +1,50 @@
+# App icon: research and drafts
+
+**Date:** 2026-12-24. **Status:** drafts, the owner has not chosen one. Nothing in the app changed.
+**Today:** the Android app ships the Capacitor default icon (white background, blue logo) and the web page an inline SVG mango favicon.
+
+## Drafts
+`icon-a.svg` .. `icon-d.svg` are 1024 px vector masters; `sheet.png` shows them at 340 / 150 / 96 / 48 / 32 px, square and round, on light and dark. They are redrawn by hand in SVG from the default skin `public/skins/snake/portrait.webp`, because that picture is only 512 px. No image generator was used.
+
+| Draft | Idea | For | Against |
+|---|---|---|---|
+| A | Head + mango on the marsh teal | Matches the game, face is large | Head alone can read as a dinosaur |
+| B | Head on a mango-yellow sunburst | Strongest contrast | No mango, no snake body |
+| **C** | Head + beaded body + mango on teal | Says "mango" and "snake"; the body looks like the one in a run | Busiest at 32 px; the round mask cuts the mango |
+| **D** | Head + body on the sunburst | Clearly a snake, strong contrast | The mango is only a colour |
+
+**Lead's proposal:** pick C or D, then compare both with a few players. A blind choice between pictures is a weak signal, but it costs nothing.
+
+## Is there a skill for this?
+None worth installing as it is. The account's skill search found nothing; public skills were read, not run.
+
+| Candidate | Verdict |
+|---|---|
+| [android-replace-app-icon-skill](https://github.com/mobiledevpro/android-replace-app-icon-skill) (MIT, local) | Experiment on a clean branch only: it overwrites icon files without a backup, and its default art size is larger than the safe zone |
+| [nano-banana](https://github.com/buildatscale-tv/claude-code-plugins) (MIT) | Optional, for backgrounds: paid Gemini API, sends our pictures to Google, and it can read the project `.env`, which our rules forbid |
+| [icon-designer-skills](https://github.com/Paldom/icon-designer-skills) (MIT) | Do not install; its small-size check is a good idea and is used here |
+| Logo generators in the plugin catalogue | Not useful: they make new brand marks, and the game already has its own character |
+| `@capacitor/assets` 4.0.0 | Avoid: 5 known vulnerabilities in its dependencies, no monochrome layer |
+
+**Recommended:** keep the SVG master in the repo and export every size with one small script (`sharp`, Apache-2.0; a new dev dependency, needs approval).
+
+## Sizes to export after the choice
+| Target | Requirement |
+|---|---|
+| [Android adaptive](https://developer.android.com/develop/ui/views/launch/icon_design_adaptive) | Foreground, background and monochrome layers, 108 dp each (108 / 162 / 216 / 324 / 432 px); key art inside the central 66 dp. The current file has no monochrome layer |
+| Android legacy (minSdk 24) | 48 / 72 / 96 / 144 / 192 px, square and round |
+| [Google Play](https://developer.android.com/distribute/google-play/resources/icon-design-specifications) | 512 x 512 PNG, at most 1024 KB, full square: Play rounds the corners. No rank, price or award claims |
+| Web app | 192 and 512 px, plus a [maskable](https://web.dev/articles/maskable-icon) file with the key art inside a circle of 40 % radius; `apple-touch-icon` 180 px; favicon |
+| Portals | [Poki](https://developers.poki.com/guide/game-thumbnail) square, at least 628 px, no text; [CrazyGames](https://docs.crazygames.com/requirements/game-covers/) 1920 x 1080, 800 x 1200, 800 x 800 |
+
+The drafts are full pictures. For the adaptive icon the chosen one must be split into layers and its art moved inside the safe zone.
+
+## What makes an icon work
+- Evidence: Poki reports that its own tests favour pictures without text (no figures published). One published [icon test](https://android-developers.googleblog.com/2015/10/learn-top-tips-from-kongregate-to.html) gained 92 % installs, without explaining why. Character against object is mixed.
+- Opinion only: close-up face, open mouth, bright background.
+- Real test: [Play store listing experiments](https://support.google.com/googleplay/android-developer/answer/12053285) are free but need a published app; a small game can only detect large differences.
+
+## Next steps
+1. Owner picks a draft (or asks for changes).
+2. Approve `sharp`; write the export script and split the layers.
+3. Replace the Android icon and splash, add the web app icons, check on the Redmi 12.
