@@ -93,7 +93,7 @@ export class GameScene extends Phaser.Scene {
 
   constructor() { super('Game'); }
 
-  // ANIM-SNAKE-R1 idempotent preload guard if GameScene starts without BootScene preload.
+  // ANIM-SNAKE-R1 asks only for what the `run` and `home` bundles could not bring.
   preload(): void {
     SnakeRig.preloadProps(this);
     if (SnakeRig.isWebGL(this)) skinRigLoaderOf(this)?.preloadInto(this); // SKA-R12 the equipped rig only; SKA-R10 never on Canvas

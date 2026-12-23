@@ -266,6 +266,17 @@ describe('SKA-R11 SKA-R12 SKA-R12b SkinRigLoader adapter', () => {
     g.finish();
     expect(ready.mock.calls).toEqual([['ginger']]);
   });
+  it('SKA-R16 a rig half-loaded by someone else is cleared before the download, or Phaser would skip the cached half', () => {
+    const g = fakeGame(['snake']);
+    const steps: string[] = [];
+    const cache = g.scene.cache as unknown as Record<string, unknown>;
+    cache.binary = { remove: (k: string) => { steps.push(`drop ${k}`); } };
+    (g.scene.load as { rigby: (k: string) => void }).rigby = k => { steps.push(`load ${k}`); };
+    const loader = make(g, 2, 'snake');
+    loader.attach(g.scene);
+    loader.request('ginger');
+    expect(steps).toEqual(['drop rigby2d:rig/ginger:skeleton', 'load rig/ginger']);
+  });
   it('SKA-R11 detaching the live scene fails its in-flight loads so a later request retries', () => {
     const g = fakeGame(['snake']);
     const loader = make(g, 2, 'snake');

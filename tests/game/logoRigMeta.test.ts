@@ -71,14 +71,12 @@ function makeLogoHarness(opts: { webgl?: boolean; logoLoaded?: boolean; bgLoaded
       sparkle: { x: 100, y: 100, localX: 0, localY: 0, cycles: 1, scaleMin: 0.5, scaleMax: 1, rotDeg: 10 },
     },
   };
-  const loadHandlers = new Map<string, (...a: unknown[]) => void>();
-  const rigbyLoads: string[] = [];
   const scene = new MetaBgScene();
   Object.assign(scene, {
     load: {
-      on: vi.fn((ev: string, fn: (...a: unknown[]) => void) => { loadHandlers.set(ev, fn); }),
+      on: vi.fn(),
       off: vi.fn(), once: vi.fn(), reset: vi.fn(), json: vi.fn(), image: vi.fn(),
-      rigby: vi.fn((key: string) => { rigbyLoads.push(key); }),
+      rigby: vi.fn(),
     },
     textures: { exists: () => true },
     cache: {
@@ -113,7 +111,7 @@ function makeLogoHarness(opts: { webgl?: boolean; logoLoaded?: boolean; bgLoaded
   const events: string[] = [];
   gameEvents.on(META_LOGO_LIVE_EVENT, () => events.push('live'));
   gameEvents.on(META_BG_FAILED_EVENT, () => events.push('bg-failed'));
-  return { scene, balance, gameEvents, rigObjs, logoRig, heroIgnored, mainIgnored, events, loadHandlers, rigbyLoads, registryMap };
+  return { scene, balance, gameEvents, rigObjs, logoRig, heroIgnored, mainIgnored, events, registryMap };
 }
 
 const SLOT = { left: 190, top: 220, width: 180, height: 90 };

@@ -47,7 +47,7 @@ export function freeRigbyGlTextures(renderer: unknown, data: RigbyCacheEntry): n
 export class SkinRigLoader {
   private lru: RigLru;
   private runtime: RigLoaderScene | null = null;
-  /** Loads that wait for a scene (only the pinned rig before any scene preloads it). */
+  /** Loads that wait for a scene (the pinned rig, when the `home` bundle could not bring it). */
   private readonly waiting = new Set<string>();
   /** Loads queued on a Phaser loader, with the scene that owns it. */
   private readonly loading = new Map<string, RigLoaderScene>();
@@ -64,7 +64,7 @@ export class SkinRigLoader {
     this.offActive = onActiveSkinChange(id => this.pin(id));
   }
 
-  /** SKA-R12b the persistent RigLoaderScene whose loader serves runtime requests; the boot pin still waits for the first scene preload (Q9). */
+  /** SKA-R12b the persistent RigLoaderScene whose loader serves runtime requests. */
   attach(scene: RigLoaderScene): void {
     this.runtime = scene;
   }
@@ -160,6 +160,7 @@ export class SkinRigLoader {
     const entry = skinRigEntry(id);
     const load = scene.load;
     if (!entry || typeof load?.rigby !== 'function' || typeof load.once !== 'function') return false;
+    this.dropPartial(id); // SKA-R16 also what the `home` bundle left when only half of the rig arrived
     load.rigby(entry.key, entry.skeleton, entry.atlas);
     this.loading.set(id, scene);
     if (!this.armed.has(scene)) {

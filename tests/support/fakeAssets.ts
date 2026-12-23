@@ -7,14 +7,16 @@ export class FakeAssets {
   readonly dropped: string[] = [];
   opts: unknown;
   value = 0;
+  /** The bundles the loading bar was asked to cover. */
+  covered: readonly string[] = [];
   private readonly waiting = new Map<string, () => void>();
   private wait(id: string): Promise<void> { this.asked.push(id); return new Promise(done => { this.waiting.set(id, done); }); }
   ensure(id: string): Promise<void> { return this.wait(id); }
   hold(id: string): { ready: Promise<void>; drop(): void } { return { ready: this.wait(id), drop: () => { this.dropped.push(id); } }; }
-  progress(): number { return this.value; }
+  progress(ids: readonly string[]): number { this.covered = ids; return this.value; }
   async land(...ids: string[]): Promise<void> { for (const id of ids) { this.waiting.get(id)?.(); await flush(); } }
 }
 let current = new FakeAssets();
 export const newFakeAssets = (): FakeAssets => (current = new FakeAssets());
-export const installFakeAssets = (_registry: unknown, _scene: unknown, opts: unknown): FakeAssets => { current.opts = opts; return current; };
+export const installFakeAssets = (_scene: unknown, opts: unknown): FakeAssets => { current.opts = opts; return current; };
 

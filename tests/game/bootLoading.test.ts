@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import json from '../../config/balance.json';
 import { parseBalance } from '../../src/core';
@@ -48,6 +49,7 @@ it('LOAD-R1 bar and label follow the real progress', async () => {
   scene.update(0, cfg.minShowMs); // LOAD-R10 the minimum show time has passed
   expect(h.objects.some(o => o.text === t('boot.loading', { n: 50 }))).toBe(true);
   expect(h.find('loading-bar-fill').crop?.[2]).toBeGreaterThan(0);
+  expect(assets.covered).toEqual(['loading', 'home', 'run']); // ASSET-R4 everything Boot waits for
 });
 
 it('LOAD-R5 mango sits on the fill edge', async () => {
@@ -76,6 +78,22 @@ it('LOAD-R8 leaves once', async () => {
   scene.update(0, 16);
   await flush(); h.flush();
   expect(started).toEqual(['Home']);
+});
+
+it('LOAD-R8 an error while loading is reported and the player still reaches Home', async () => {
+  const report = vi.fn();
+  vi.stubGlobal('reportError', report);
+  const { scene, assets, serveSkins, started, h } = makeBoot();
+  serveSkins.mockImplementation(() => { throw new Error('boom'); });
+  scene.create();
+  await assets.land('loading', 'home');
+  await flush(); h.flush();
+  expect(report).toHaveBeenCalledWith(expect.objectContaining({ message: 'boom' }));
+  expect(started).toEqual(['Home']);
+});
+
+it('ASSET-R2 the loader scene comes before Boot: Boot uses its loader at once', () => {
+  expect(readFileSync('src/game/main.ts', 'utf8')).toMatch(/scene: \[RigLoaderScene, BootScene,/);
 });
 
 it('LOAD-R10 the bar never runs ahead of the minimum show time', async () => {

@@ -7,7 +7,9 @@ import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs
 import {
   SKIN_RIG_REGISTRY,
   SNAKE_BURST_KEY,
+  SNAKE_BURST_URL,
   SNAKE_MANGO_KEY,
+  SNAKE_MANGO_URL,
   evalEatProps,
   headingRotationRad,
   resolveSkinRigConfig,
@@ -44,13 +46,6 @@ export function rigClipNames(rig: { readonly skeleton: unknown }): readonly stri
 
 export const SNAKE_RIG_KEY = SKIN_RIG_REGISTRY.snake.key;
 
-export const SNAKE_RIG_URLS = {
-  skeleton: SKIN_RIG_REGISTRY.snake.skeleton,
-  atlas: SKIN_RIG_REGISTRY.snake.atlas,
-  mango: 'items/mango.png',
-  burst: 'items/eat_burst.png',
-} as const;
-
 const RIGBY_CACHE_KEY = 'rigby2d';
 
 interface RigbyFactory {
@@ -84,8 +79,8 @@ export class SnakeRig {
   /** ANIM-SNAKE-R5 / SKA-R12 shared mango / eat_burst props; skin rigs load on demand through SkinRigLoader. */
   static preloadProps(scene: Phaser.Scene): boolean {
     if (!SnakeRig.isWebGL(scene)) return false;
-    if (scene.textures && !scene.textures.exists(SNAKE_MANGO_KEY)) scene.load.image(SNAKE_MANGO_KEY, SNAKE_RIG_URLS.mango);
-    if (scene.textures && !scene.textures.exists(SNAKE_BURST_KEY)) scene.load.image(SNAKE_BURST_KEY, SNAKE_RIG_URLS.burst);
+    if (scene.textures && !scene.textures.exists(SNAKE_MANGO_KEY)) scene.load.image(SNAKE_MANGO_KEY, SNAKE_MANGO_URL);
+    if (scene.textures && !scene.textures.exists(SNAKE_BURST_KEY)) scene.load.image(SNAKE_BURST_KEY, SNAKE_BURST_URL);
     return true;
   }
 

@@ -572,7 +572,7 @@ export class MetaBgScene extends Phaser.Scene {
   private onShutdown = (): void => {
     this.scale.off(Phaser.Scale.Events.RESIZE, this.fitCamera, this);
     for (const off of this.offLoader.splice(0)) off();
-    this.loader?.detach(this); // SKA-R11 only a boot preload can still be queued on this scene's loader
+    this.loader?.detach(this); // SKA-R11 only this scene's own preload can still be queued on its loader
     this.loader = null;
     this.heroContext = 'menu';
     this.revealReady = null;

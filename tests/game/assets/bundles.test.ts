@@ -4,6 +4,7 @@ import { dirname } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { bundles, MARSH_BG } from '../../../src/game/assets/bundles';
 import type { AssetEntry } from '../../../src/game/assets/manifest';
+import { skinRigEntry } from '../../../src/game/art/snakeRigModel';
 import { ICON_TONES } from '../../../src/game/hud/hudIcons';
 import { SKIN_IDS } from '../../../src/game/art/skins';
 
@@ -32,7 +33,7 @@ describe('ASSET-R1 bundle contents', () => {
   it('ASSET-R2 one key is one file and one file is one key', () => {
     const byKey = new Map<string, string>(), byFile = new Map<string, string>();
     for (const e of entries) {
-      const id = `${e.kind} ${e.kind === 'rig' ? e.skeleton : e.url}`;
+      const id = (e.kind === 'rig' ? e.skeleton : e.url).replace(/^\//, ''); // without the kind: a rig and a JSON entry may not share a file either
       expect(byKey.get(e.key) ?? id, e.key).toBe(id);
       expect(byFile.get(id) ?? e.key, id).toBe(e.key);
       byKey.set(e.key, id); byFile.set(id, e.key);
@@ -40,6 +41,10 @@ describe('ASSET-R1 bundle contents', () => {
   });
   it('no bundle lists a key twice', () => {
     for (const [id, list] of Object.entries(all)) expect(new Set(list.map(e => e.key)).size, id).toBe(list.length);
+  });
+  it('ASSET-R2 fx.json is the x-bgfx block of the marsh skeleton', () => {
+    const read = (url: string): Record<string, unknown> => JSON.parse(readFileSync(pub(url), 'utf8')) as Record<string, unknown>;
+    expect(read(MARSH_BG.fx)).toEqual({ 'x-bgfx': read(MARSH_BG.skeleton)['x-bgfx'] });
   });
   it('the marsh pictures are the ones its own data names', () => {
     const fx = JSON.parse(readFileSync(pub(MARSH_BG.skeleton), 'utf8'))['x-bgfx'] as Record<string, string>;
@@ -56,11 +61,16 @@ describe('ASSET-R1 bundle contents', () => {
     const icons = Object.values(ICON_TONES).reduce((n, tones) => n + tones.length, 0);
     expect(all.run.filter(e => e.key.startsWith('hud-icon-'))).toHaveLength(icons);
   });
+  it.each([['snake', ['rig/snake']], ['duck', ['rig/duck']], ['no-such-skin', []]])('ASSET-R7 Home with %s brings the marsh, the logo, the props, the rays and its rig', (skin, rigs) => {
+    expect(bundles(skin).home.map(e => e.key).sort()).toEqual([
+      'item/eat_burst', 'item/mango', 'logo', '/marble/rays-blue.png', '/marble/rays-gold.png', '/marble/rays-purple.png',
+      'marsh-bg', 'marsh-bg:bgTexture', 'marsh-bg:firefly', 'marsh-bg:fx', 'marsh-bg:sparkle', ...rigs,
+    ].sort());
+  });
   it('SKA-R12 Home brings the rig of the equipped skin, and of no other', () => {
     for (const skin of SKIN_IDS) {
       const rigs = bundles(skin).home.filter(e => e.kind === 'rig' && e.key.startsWith('rig/')).map(e => e.key);
-      expect(rigs.length, skin).toBeLessThanOrEqual(1);
-      for (const k of rigs) expect(k).toBe(`rig/${skin}`);
+      expect(rigs, skin).toEqual(skinRigEntry(skin) ? [`rig/${skin}`] : []);
     }
   });
 });

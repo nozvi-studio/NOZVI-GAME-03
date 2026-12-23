@@ -59,7 +59,7 @@ export class BootScene extends Phaser.Scene {
     this.cameras?.main?.setBackgroundColor?.(band);
     setBandColor(band);
     const L = loadingLayout(WIDTH, HEIGHT, cfg);
-    const has = (key: string): boolean => this.textures.exists(key); // LOAD-R2 a failed stage-1 file draws nothing, never Phaser's missing-texture box
+    const has = (key: string): boolean => this.textures.exists(key); // LOAD-R2 a missing file draws nothing, never Phaser's missing-texture box
     if (has(LOADING_BG)) {
       const bg = this.add.image(WIDTH / 2, HEIGHT / 2, LOADING_BG);
       bg.setScale(coverScale(bg.width || 1, bg.height || 1, WIDTH, HEIGHT));
@@ -84,7 +84,7 @@ export class BootScene extends Phaser.Scene {
     this.view = v => { bar.set(v.fill); mango.setX(mangoX(L.bar, v.fill)); text.setText(t(v.textKey, { n: v.n })); };
     this.setProgress(0);
   }
-  // GDD-13 validate config, then create the run session (P1-D1); LOAD-R1 draw the loading screen and run stage 2; then open Home.
+  // GDD-13 validate config, then create the run session (P1-D1); then load (LOAD-R1).
   create(): void {
     const balance = withTerrain(parseBalance(structuredClone(json)), structuredClone(terrainJson));
     this.registry.set('balance', balance);
@@ -100,12 +100,12 @@ export class BootScene extends Phaser.Scene {
     setDisplaySettings(save.settings); // P3-0-R5 (LOAD-R6 reduceMotion() is known from here on)
     this.balance = balance;
     this.minShowMs = balance.ui.loading.minShowMs;
-    void this.loadBundles(balance);
+    this.loadBundles(balance).catch((error: unknown) => { reportError(error); this.leave(balance); }); // files never reject; anything else must not strand the player here
   }
   // LOAD-R1 ASSET-R4 first the loading screen's own files, then everything it stands for.
   private async loadBundles(balance: Balance): Promise<void> {
     const loaderScene = this.scene.get(RIG_LOADER_KEY) as RigLoaderScene;
-    const assets = installGameAssets(this.registry, loaderScene as unknown as AssetScene, { equippedSkin: activeSkin(), webgl: BoardRigLayer.isWebGL(this) });
+    const assets = installGameAssets(loaderScene as unknown as AssetScene, { equippedSkin: activeSkin(), webgl: BoardRigLayer.isWebGL(this) });
     this.assets = assets;
     const loading = assets.hold('loading');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { loading.drop(); }); // TI-24 the big background leaves the GPU with this screen

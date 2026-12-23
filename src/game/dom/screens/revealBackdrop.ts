@@ -2,9 +2,6 @@
 import { marbleAsset } from '../../marble/marbleAssets';
 import type { BackdropLayer } from '../uiBridge';
 
-/** The ray fan textures, preloaded by MetaBgScene (the layer key is the URL). */
-export const REVEAL_RAY_TEXTURES: readonly string[] = [marbleAsset('raysBlue'), marbleAsset('raysGold'), marbleAsset('raysPurple')];
-
 // Sizes are multiples of the head box width (the reveal's square slot), as in marble.css.
 const FAN_SIZE = 2.2; // .mm-fx-rays
 const FAN_ALPHA = 0.9;

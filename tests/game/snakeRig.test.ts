@@ -6,7 +6,6 @@ import { SNAKE_BURST_KEY, SNAKE_MANGO_KEY } from '../../src/game/art/snakeRigMod
 import { RIGGED_SKINS, SKIN_RIG_REGISTRY } from '../../src/game/art/snakeRigModel';
 import { SKIN_RIG_LOADER_KEY, type SkinRigLoader } from '../../src/game/art/skinRigLoader';
 import { setDisplaySettings } from '../../src/game/render/palette';
-import { BootScene } from '../../src/game/scenes/BootScene';
 import { GameScene } from '../../src/game/scenes/GameScene';
 import { defaultSettings } from '../../src/meta';
 import { loadBalance } from '../support/balance';

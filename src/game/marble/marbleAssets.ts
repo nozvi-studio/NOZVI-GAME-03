@@ -16,6 +16,9 @@ export const MARBLE_ASSETS = {
 export const marbleAsset = (name: keyof typeof MARBLE_ASSETS): string =>
   `${import.meta.env?.BASE_URL ?? '/'}marble/${MARBLE_ASSETS[name]}`;
 
+/** META3-R47 the reveal's ray fans are also drawn on the canvas (revealBackdrop.ts); their texture key is the URL. */
+export const REVEAL_RAY_TEXTURES: readonly string[] = [marbleAsset('raysBlue'), marbleAsset('raysGold'), marbleAsset('raysPurple')];
+
 let preloaded = false;
 // MM-R3 warm the browser cache once so the big frame / backdrop do not pop in on the first open.
 export function preloadMarbleAssets(): void {
