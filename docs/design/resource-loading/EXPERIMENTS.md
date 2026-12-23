@@ -469,6 +469,32 @@ The last loading frame is copied over the page, Home is built and drawn behind i
 - CPU slowed 4 times, 1 run: the limit of 1.5 s ended the wait.
 - **Not measured yet:** the phones. The numbers above say nothing about the time on a real GPU.
 
+## T24 - Why switching tabs is laggy (owner report 2026-12-23; Redmi 12, inside the app)
+Build b70e36e, `tabs.mjs`: Skins, Skills, Settings, Shop, Home, 3 rounds after a fresh start, one start per variant. Numbers are worst frame / frame time lost beyond 33 ms, in ms. "First" is one visit, "again" the median (upper) of two.
+
+| Variant | Skins first | Skins again | Skills again | Settings again | Shop first | Shop again | Home again |
+|---|---|---|---|---|---|---|---|
+| as shipped, run 1 | 289/559 | 67/92 | 45/13 | 111/136 | 323/470 | 100/112 | 89/124 |
+| as shipped, run 2 | 321/689 | 100/181 | 56/47 | 134/202 | 334/470 | 111/146 | 111/202 |
+| no entrance animation | 289/526 | 89/102 | 67/35 | 123/101 | 155/367 | 89/102 | 78/136 |
+| no CSS filter anywhere | 145/316 | 78/46 | 34/1 | 100/102 | 178/314 | 56/57 | 45/12 |
+| no filter, no shadow | 134/305 | 89/57 | 45/12 | 89/68 | 189/313 | 56/23 | 44/11 |
+| live background not drawn | 456/716 | 100/192 | 56/47 | 156/247 | 367/659 | 100/113 | 89/113 |
+| no filter, background not drawn | 189/482 | 89/68 | 34/2 | 156/158 | 211/368 | 56/46 | 45/23 |
+| no filter, no tile pictures | 178/506 | 89/69 | 34/2 | 123/169 | 212/403 | 67/56 | 45/24 |
+| only the dock's filters off | 367/713 | 100/135 | 34/2 | 122/158 | 389/569 | 122/146 | 89/158 |
+| only the Skins tiles' filters off | 200/469 | 89/80 | 78/103 | 145/237 | 378/658 | 123/135 | 89/158 |
+| no filter, no shadow, only inside Settings | - | - | - | 78/92 | - | - | - |
+
+- Between taps the screens run at about 80 to 90 fps: the lag is only the switch.
+- Trace (`tabTrace.mjs`, 1 run, 2 rounds): the Android UI and render threads are busy for 0.85 to 1.1 s of the 1.2 s after a tap; the long frames sit on the GPU thread (up to about 140 ms). The longest script-side task is 114 ms, on the first visit of Skins; the other switches 30 to 78 ms.
+- CSS filters are a main cost: without them the lost time falls by about half or more on Skins, Shop, Skills and Home. Not on Settings, where flat styles (no shadows either) gave 78/92 against 111/136 and 134/202; one start only.
+- Not the cause: the live background, the entrance animation, the dock icons' filters.
+- First visit of Skins decodes 11 pictures (150 ms on worker threads). Tiles are 48 CSS px, their pictures 512 x 512; locked tiles chain six filters.
+- Removing all filters makes the first visit of Settings much worse (801, 835, 946, 979 ms in four variants). Reason unknown: check it for every filter that is removed.
+- **Thrown away:** a run with the Phaser loop stopped showed no lag at all, but the screen never changed (scene changes run in that loop). The script now prints which screen each tap opened.
+- **Not known:** whether the new build is slower or faster than the old one here (the phone refused the old app's install: "canceled by user"); what costs time on Settings; how much is the rebuild of the DOM on every switch.
+
 ## Verdict
 | Keep | Drop | Open |
 |---|---|---|

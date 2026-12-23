@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(perf): why switching tabs is laggy on the Redmi 12 (T24), with `tabs.mjs` and `tabTrace.mjs`; no game code changed.
 - feat(boot): the loading picture dissolves straight into a finished Home; no empty screen in between (ASSET-R7).
 - perf(rigs): every rig atlas page is uploaded to the GPU once instead of twice (ASSET-R10).
 - feat(assets): in-run assets load behind the loading screen and Home, PLAY waits for that same load (ASSET-R8, R9); one file at a time while the player watches; the loading screen's 2.5 s are real time; a half-loaded rock, mango or orb is drawn instead of being invisible (TI-43).
