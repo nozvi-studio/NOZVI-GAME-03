@@ -1,136 +1,157 @@
 # Code architecture and clean-up: research
 
-**Date:** 2026-12-24. **Status:** research, not approved. No game code changed.
-**Goal (owner):** a cleanup co-worker reads the source, removes duplicated work, separates the engine from the game, uses OOP where it helps and one code format, in full stages, so that later features do not break old ones. Follows "Code conventions" and "Cleanup co-worker" in [POST-PROJECT-IMPROVEMENTS.md](../../POST-PROJECT-IMPROVEMENTS.md).
-**Base:** `version/v0.6` at `7911ade`. The same static scan was run on `perf/resource-loading` at `03b7b1c`, so findings already fixed there are not listed as work.
+**Date:** 2026-12-24, second version. **Status:** research, not approved. No game code changed.
+**Goal (owner):** a cleanup co-worker removes duplicated work, separates the engine from the game, uses OOP where it helps and one code format, in full stages, so that later features do not break old ones. Follows "Code conventions" and "Cleanup co-worker" in [POST-PROJECT-IMPROVEMENTS.md](../../POST-PROJECT-IMPROVEMENTS.md).
+**Base:** `perf/resource-loading` at `03b7b1c` (latest), merged into `refactor/code-architecture-research`.
 
 ## Summary
-1. The base is sound. `src/core` is pure, deterministic and tested; there is little copy-paste. This needs targeted refactoring, not a rewrite.
-2. The real problems are a few very large functions, a missing engine boundary inside `src/game`, UI code that production no longer reaches, and no automatic format or layer check.
-3. Clean code will not fix the frame rate by itself. The measured cost is drawing (TI-02, TI-03, TI-04); it stays a separate track.
-4. **Refactoring must wait for `perf/resource-loading` to merge.** That branch changes 76 files in `src`, including `GameScene`, `marbleScreen`, `heroStage` and `balance`.
+1. **The base is sound.** The rules are pure, there is little copy-paste, no player-facing leak was found. Targeted refactoring, not a rewrite.
+2. **The scenes have no real safety net.** With board drawing and the end-of-run signal both removed from `GameScene`, all 2,457 game and QA tests still pass. Tests come before any scene work.
+3. **The most likely frame-rate fix is small.** Phaser turns every rounded rectangle into about 400 points and triangulates it again on every frame. A low-point helper makes that step about 27 times cheaper on a desktop CPU. The phone effect is not measured yet.
+4. **Keep the engine small:** 14 files now; audio and motion only when a second game needs them.
+5. **Do now: R0 to R2.** Decide on the rest after the P2 playtest.
 
-## Method and limits
-- TypeScript AST scan (own scripts, vendor and generated code left out): imports, cycles, unused exports, function length, branch count, token clones, CSS selectors.
-- Read by hand: `Sim`, hazard registry and 6 families, `session`, `balance`, `GameScene`, `HudScene`, `marbleScreen`, `heroStage`, snake / tile / cycle renderers, scene shims, `phaserPort`. The other files were scanned, not read line by line.
-- Core benchmark in Node on a cloud desktop CPU. It compares costs with each other; it does not predict phone times.
-- **Not run:** `npm test`, `npm run typecheck`, the game itself, any phone. Dependencies are not installed in this session (AGENTS §8).
+## Method
+Six research agents, each with one area, using the GitNexus graph first (18,742 nodes). Risky ideas were tried in throwaway copies. The lead checked the findings that change the plan: marked **[L]**. Desktop times rank costs; they do not predict the phone.
 
-## What is good and must be kept
-| Fact | Why it matters |
+## R0 baseline (2026-12-24, Node 22.24, cloud machine)
+| Check | Result |
 |---|---|
-| `core`, `meta` and `session` never import `game`; `tests/boundary.test.ts` bans engine and browser APIs there | Rules can be tested without Phaser |
-| `SimState` is plain data; same seed + same inputs = same run | Clone, fuzz, bot and replay depend on it |
-| Hazards are descriptors in one registry (`HazardFamily`) | A new hazard is one module, not edits everywhere |
-| View models (`flow/*View`, `*Model`) are separate from drawing | Most UI logic is already testable |
-| All tracked source files use LF, single quotes and spaces; one explicit `any` in 28,610 lines | The style is close to uniform already |
+| `npm test` | 3,429 passed, 0 failed, 27 skipped, 12 todo, 83 s |
+| `npm run typecheck` | clean |
+| Production build | main JS 2,023 KB (594 KB gzip), CSS 114 KB, folder 34.2 MB (skins 15.6, marble 6.4, audio 5.6, rigs 3.3) |
+| Headless browser | 5 menu tabs, a run and Pause: no console error from the game |
+| 5 x Home -> run -> quit | listeners, textures and DOM nodes stay constant (death path not cycled) |
+| Still missing | golden states, scene contract tests, stored screenshots (below) |
 
 ## Findings
-Size: S < 1 day, M 1-3 days, L > 3 days (same scale as TECH-ISSUES).
+Size: S < 1 day, M 1-3 days, L > 3 days.
 
-### A. Structure
+### Bugs (each on its own `fix/` branch, not part of the refactor)
+| ID | Bug | Size |
+|---|---|---|
+| CR-01 **[L]** | **Crash records are lost.** `recordError` writes to storage, but the session keeps its own copy of the log and overwrites it at the next pause or run end. A crash in a playtest leaves no evidence. Fix before the playtest | S |
+| CR-02 | Escape on Pause resumes and pauses again (TI-41): the DOM listener and the Phaser keyboard listener both handle one key press | S |
+| CR-03 | Marble screen: a late `pointerleave` after closing can hide the dock. Reproduced only in a test, no known way for a player | S |
+
+### Structure
 | ID | Finding | Evidence | Size |
 |---|---|---|---|
-| CA-01 | Screens are single closures that hold state, DOM building, animation, input and clean-up | `marbleScreen` 626 lines, `skinReveal` `mount` 500, `charactersScreen` 362, `settingsScreen` 221, `resultsScreen` 217 (43 branches). `marbleScreen.ts` was committed 42 times since 2026-11-20 | L |
-| CA-02 | `GameScene` (41 fields, 28 methods, 47 imports) and `HudScene` (36, 29, 43) coordinate everything | Rig choice, board zoom / shake, effects, input and drawing sit in one class | L |
-| CA-03 | No engine boundary inside `src/game` | `ui/widgets` and `hud/HudTop` import `bindPress` from `scenes/ui`; `input/swipe` and `input/keyboard` import the `GameScene` type; `art` and `render` import each other, as do `ui` and `motion` | M |
-| CA-04 | `src/core/balance.ts` owns UI, audio, juice and motion settings too | 706 lines, committed 67 times since 2026-11-20 (the most of any file); `parseBalance` has 129 branches; `ui` alone is 18 % of the config. A UI change edits the core | M |
-| CA-05 | Import cycles in the core | One runtime cycle of 13 files around `registry` / `queries`, one of 6 around `transition` / `snake` / `skills`. `assertFamiliesDefined` exists only because import order can break the registry | M |
+| CA-01 | Screens are single closures | `marbleScreen` 626 lines, `skinReveal.mount` 500, `charactersScreen` 369 | L |
+| CA-02 | `GameScene`, `HudScene` and `MetaBgScene` do everything | 41 fields in `GameScene`; at least 8 real order rules live only in comments | L |
+| CA-03 | Few wrong-way imports, but nothing stops new ones | 4 upward imports (`HudTop`, `widgets`, `swipe`, `keyboard` -> `scenes`). No test stops `core` from importing `game` | S |
+| CA-04 | The core owns game settings | `ui`, `juice`, `motion`, `skinAnim`, `flow` are read only by the game (about 35 % of the config with audio). `core/skinProfiles.ts` is mostly art data. The config is parsed twice at start and read raw in 4 more files | M-L |
+| CA-05 | Import cycles | 13 + 6 core files; `audio/engine` with `audio/synth`. Breaking the core cycles was tried: 360 scenarios gave identical states | S each |
 
-### B. Duplicated or unreachable code
-| ID | Finding | Evidence | Size |
-|---|---|---|---|
-| CB-01 | The hero widget exists twice: SVG and portrait. All three production callers ask for `portrait`; only tests use SVG | About 230 lines in `heroStage.ts` plus `heroSvg.ts` (148). Look, pointer and clean-up code is copied between the two | S |
-| CB-02 | Pause, countdown and death card exist as DOM and as Phaser versions. The Phaser ones run only without a `UiBridge`, which production always creates when `#ui-root` exists | `PauseOverlay`, `CountdownOverlay`, `DeathCard` (181 lines) and the `if (this.bridge) ... else` pairs in `HudScene`. The first two are still constructed on every run | S |
-| CB-03 | `mulberry32` is copied into `marbleSim.ts`, `launchTable.ts` and a tool test | The copy and `core/rng.ts` gave the same output for 400,000 of 400,000 draws | S |
-| CB-04 | The "transform shape, measure it, try N origins, check" loop is repeated in fence, gate, spike and ground tiles; the `at(cell, x, y)` helper is repeated in 4 core files | Clone scan. Rock, terrain and bomb have their own variant of the loop | M |
-| CB-05 | Six DOM scene shims repeat the same open / close body; `fail` / `isObj` are copied between `balance` and `skinProfiles` | Clone scan | S |
-| CB-06 | Seven exports have no reader in source, tests or tools on either branch | `TerrainTile`, `CAPY`, `HazardRigConfig`, `homeScreen` (the constant), `WarnKind`, `SweepEdge`, `glossBand` | S |
-| CB-07 | CSS: 21 selectors are defined in more than one file; 27 classes look unused | `mystic.css` is 1,621 lines and overrides `overlays.css` 10 times. Candidates only: v0.6 scan, to be repeated after the merge and checked on screen | M |
+### Duplicated or unreachable
+| ID | Finding | Size |
+|---|---|---|
+| CB-01 | SVG hero: no production caller. Delete `heroSvg.ts`, the SVG half of `heroStage.ts`, `setExpression`, `hurt` and their CSS (keep `--breath-ms`) | S |
+| CB-02 | Phaser Pause / Countdown / DeathCard run only without a bridge, which production always has. With them go `hud/draw.ts`, `ui/menuWidgets.ts`, `ui/menuMetrics.ts` and an overlay branch in `SettingsScene`. **`hud.test.ts` tests only this old path (32 of 32), so port the tests first** | M |
+| CB-03 **[L]** | `mulberry32` copied three times; output identical to `core/rng.ts` over 400,000 draws | S |
+| CB-04 | Spawn loop: a shared helper fits only fence, gate, spike and ground tiles and saves 7 lines. **Optional** | S |
+| CB-05 | Six scene shims with the same body; `fail` / `isObj` copied | S |
+| CB-06 | Unused exports: `TerrainTile`, `CAPY`, `HazardRigConfig`, `homeScreen` (the constant), `WarnKind`, `SweepEdge`, `glossBand`, `UnlockKey` | S |
+| CB-07 | CSS: 18 classes and 5 modifiers never produced; 18 selectors defined in more than one file. Classes built from templates (`is-coin`, `is-tier-*`, ...) must stay | S, then M |
 
-The 236 exports used only inside their own file are mostly types. Removing `export` there is noise; it is not planned.
+### Safety
+| ID | Finding | Evidence |
+|---|---|---|
+| CC-01 **[L]** | High line coverage hides missing checks | Deliberate faults caught: `GameScene` 0 of 13 (85 % line coverage), `main.ts` 0 of 7, `HudScene` 3 of 12, `phaserPort` 3 of 6. Screens are good: marble 5 of 7, reveal 3 of 3, characters 4 of 4. `balance` 22 of 27 |
+| CC-02 | Random draw order is not protected everywhere | Swapping draws in `spike` and `bomb` was not noticed; `gate` only by luck |
+| CC-03 | The shipped config has `director.enabled: false` | A golden made only from it never touches the 13 random hazard families |
+| CC-04 | Moving files can silently disable tests | 44 `vi.mock` calls use path strings; a wrong path passes Vitest and typecheck. Some tests use fixed globs |
+| CC-05 | Clean-up by hand (38 `clearTimeout` in `dom`) | No live leak: this is maintenance work, not a bug |
+| CC-06 | `GameScene.snapshot()` turns every exception into "no run" | Hides real errors |
 
-### C. Safety and format
-| ID | Finding | Evidence | Size |
-|---|---|---|---|
-| CC-01 | No formatter or linter config | 824 source lines are longer than 140 characters (locales and vendor left out); the longest seen is 1,457 | S |
-| CC-02 | Clean-up is written by hand per timer and listener | `marbleScreen` has 14 `clearTimeout` calls. A forgotten one leaves a callback running on a closed screen | M |
-| CC-03 | 248 non-null `!` and 30+ `as unknown as` casts hide wrong assumptions from the compiler | AST scan. Fix them only in files a stage already touches | - |
-| CC-04 | `GameScene.snapshot()` turns every exception into "no run" | `try { ... } catch { return null; }` also hides real bugs in the snapshot code | S |
-
-### D. Performance: checked, so we do not fix the wrong thing
-| Question | Result |
+### Performance (separate track, never mixed with refactoring)
+| Fact | Evidence |
 |---|---|
-| Is the simulation slow? | No. 16 ms of game time costs 11-14 us (median, L1 / L15 / L26 / L30, desktop) |
-| Is the repeated snapshot the cause? | No. `GameScene.update` takes two and `HudScene.refresh` one per frame, but each costs 1-2 us and at most about 8 KB. One shared snapshot per frame is tidier, not a frame-rate fix |
-| Is TI-06 (`introducedAt` every frame) a player problem? | Very likely debug only. The per-frame caller is `nextKeyLevel` for the debug "Key" button (28 us per call on desktop); without `?debug=1` the button is null and the call is skipped. Confirm with one profile without `?debug=1`, then lower its priority |
-| What does cost time? | Phaser `Graphics` triangulating shapes every frame (17-20 % of samples on the Redmi 12, 2,956 commands for the snake), then rigs and the GPU driver (PLAYTEST 2026-12-19) |
+| Phaser draws every arc with a fixed step of 0.01, so a circle has about 100 points and a rounded rectangle about 400, at any size **[L]** | `GraphicsWebGLRenderer.js:70`; one rounded rectangle 113 us, the same shape with 8 segments per corner 4.2 us |
+| Every filled shape is triangulated again on every render, even if nothing changed **[L]** | `MultiPipeline.js:814` |
+| At the start length the snake is not the largest cost | Filled points per frame at L15: snake 1,093, ice tiles 4,090 (+4,100 line segments), HUD + frame + mask about 11,300. "2956 commands" counted array entries, not shapes |
+| Long snakes still matter | 15 cells: 185 fills; ginger doubles this because its stripes are rounded rectangles |
+| TI-06 happens only with `?debug=1` | The debug "Key" button is the only per-frame caller. Take phone profiles without `?debug=1` |
+| The simulation and repeated snapshots are not the problem **[L]** | 11-14 us per 16 ms of game time; 1-2 us per snapshot |
 
-## Proposed direction
+**Order:** (1) low-point rounded rectangle and circle helper; (2) cached texture for still ground tiles (TI-03); (3) stop drawing the board under Pause (TI-10); (4) baked bead pictures for the snake only if long snakes are still slow (TI-02). Measure on the Redmi 12 after each step.
+
+## Direction
 ### OOP where there is a lifecycle, functions where there are rules
-Turning all code into classes would be a mistake here. Classes with hidden state in the core would break cloning, seeded replay and the fuzz tests.
-
 | Kind of code | Style |
 |---|---|
-| Rules, economy, view models (`core`, `meta`, `flow`) | Pure functions over plain data (as today) |
-| Families of behaviour (hazards, skills) | An interface + one object per variant + a registry (as today). This is already polymorphism |
-| Things that are created, updated and destroyed (screens, board, rigs, overlays) | A class or controller with `update` and `destroy`, built from smaller parts |
-| Reuse | Composition. No inheritance beyond `Phaser.Scene` |
+| Rules, economy, view models | Pure functions over plain data (as today). Classes with hidden state would break cloning, seeded replay and the fuzz tests |
+| Hazards, skills | One interface, one object per variant, one registry (as today): this already is polymorphism |
+| Screens, board, rigs, overlays | Small parts with `update` and `destroy`, put together by composition |
+| Inheritance | Only `Phaser.Scene` |
 
 ### Layers
-```text
-app      main, scenes, ports: creates and connects everything
-game     board, hud, screens, juice, art: this game's look and flow
-session  one run + save + log
-meta     economy, save          core   rules (no Phaser, no DOM)
-engine   clock, disposer, tween core, audio player, asset store, input gestures, rig batch: no game words
-```
-- An import may only point down. `engine` never imports `core`, `meta`, `session` or `game`; `core` and `meta` import neither each other nor `engine`.
-- `engine` is a folder (`src/engine/`) with a boundary test, not an npm package. A package adds versioning work and pays off only when a second game uses it.
-- Test for "belongs in engine": it could move to another game unchanged and names no mango, snake, skin or biome.
-- The asset store from `perf/resource-loading` is a natural first member, after its game-specific bundle lists are kept outside.
+`app -> game -> session -> meta, core`, and `engine` at the bottom. Imports only point down; `core` and `meta` do not import each other; `engine` names no mango, snake, skin or biome and reads no `config/*.json`.
+
+**First engine cut (14 files, tried in a copy: typecheck clean, same bundle size):** asset store files (6), vendored Rigby2D, `rigBatch`, a new `rigBounds`, `clock`. Not worth moving: `ui`, `juice`, `render`, small helpers. Later, only for a second game: audio, motion core, swipe, i18n runtime. `main.ts` must never move (`vite.config.ts` needs its path).
+
+### Planned parts
+| File | Parts |
+|---|---|
+| `GameScene` | `BoardView`, `HeadView`, `BoardRigs`, `BoardPainter`, `BoardFx`; the scene keeps flow, clock, session, input |
+| `HudScene` | `RunHud`, `BarFeed`, `OverlayPort`, `DeathHero`, `DebugButtons` |
+| `MetaBgScene` | `MetaHero`, `MetaLogo`, `HeroBackdrop` |
+| `marbleScreen` | `cabinetView`, `marbleFx`, `pushButton`, `shotPlayer`, `marbleSheets`, `revealAdapter` |
+| `skinReveal` | `revealDom`, `eggPhase`, `dupCoins`, `liveRig`, `lightFollow`, one sequencer that owns the phase |
+
+Order rules that must become tests before the scenes are split: board sync before effects; rig events before rig sync; `died` before `sim-events` before `run-over`; board rigs before mango and skill drawing; the HUD updates **before** Game in Phaser, so it shows the previous frame; `showRunStart` stays; rig objects go before their textures.
 
 ### Conventions (draft)
 | Topic | Rule |
 |---|---|
-| Files | `camelCase.ts`; `PascalCase.ts` when the file's main export is a class |
-| Names | Types and classes `PascalCase`; functions and variables `camelCase`; constants `UPPER_SNAKE`; config keys `camelCase` with the unit at the end (`warnMs`, `sizePx`) |
-| Suffixes | `*Model` pure state / maths, `*View` pure data for a screen, `*Screen` DOM, `*Layer` board drawing, `*Scene` Phaser |
-| Size | File about 300 lines (CODEMAP), function about 60, one statement per line, 140 columns. Exceptions: data tables |
-| Clean-up | Timers, listeners and frames are registered with one disposer; `destroy()` can be called twice |
+| Files | `camelCase.ts`; `PascalCase.ts` when the main export is a class |
+| Names | Types and classes `PascalCase`; functions and variables `camelCase`; constants `UPPER_SNAKE`; config keys `camelCase` with the unit last (`warnMs`, `sizePx`) |
+| Suffixes | `*Model` pure state, `*View` pure screen data, `*Screen` DOM, `*Layer` board drawing, `*Scene` Phaser |
+| Size | Function about 60 lines, 140 columns, one statement per line. The "about 300 lines per file" rule needs a new number: formatting alone grows `src` from 27,600 to 37,100 lines |
+| Clean-up | One disposer per screen (`timeout`, `raf`, `on`, `child`, `dispose`), safe to call twice |
 | Comments | Keep requirement IDs; explain why, not what |
 
-A formatter (Prettier) is recommended, in one commit of its own listed in `.git-blame-ignore-revs`. It is a new dev dependency and needs approval. A type-aware linter waits until its support for the pinned TypeScript 7.0.2 has been checked.
+### Tools
+| Tool | Decision |
+|---|---|
+| Prettier 3.10.3 (MIT), exact version | **Adopt for TypeScript only**, in one commit listed in `.git-blame-ignore-revs`. It breaks 1 test on TypeScript, but 36 on CSS |
+| Layer test in Vitest (about 35 lines) | **Adopt.** The list of known violations may only shrink |
+| knip 6 (ISC) | **Adopt as a report**, never automatic fixing |
+| oxlint (MIT) | Experiment with a few rules |
+| typescript-eslint, dependency-cruiser | Not with the pinned TypeScript 7.0.2 (unsupported) |
+| Phaser 4 | Monitor. Custom pipelines must be rewritten; the vendored rig runtime depends on them |
+| GitNexus | Works here except concept search (`query`): its extension download returns 404. **Its licence is noncommercial**; the owner is checking this |
 
 ## Stages
-Each stage is one or more task branches with its own plan and owner approval. Structure changes never share a commit with behaviour changes.
+Structure and behaviour never change in the same commit. Each stage gets its own plan and approval.
 
-| Stage | Work | Exit check |
-|---|---|---|
-| **R0 Baseline** | Merge `perf/resource-loading` first, then bring this branch up to date. Record: tests, typecheck, build size, state hashes for fixed seeds and inputs over all 30 levels, reference screenshots | All green, numbers written here |
-| **R1 Guards** | Layer test (known violations listed and only allowed to shrink), formatter commit | Build output equivalent, tests green |
-| **R2 Remove** | CB-01, CB-02, CB-03, CB-05, CB-06 | State hashes and screenshots equal |
-| **R3 Core** | CA-05 cycles, CA-04 balance split, CB-04 spawn helper | State hashes equal; the order of RNG draws must not change |
-| **R4 Engine** | CA-03: create `src/engine/`, move modules one at a time, no logic edits | The list of known violations is empty |
-| **R5 Screens** | CA-01 and CC-02: disposer first, then marble, reveal, characters, results, settings; CB-07 with each screen | Screen tests and screenshots equal, owner looks at each screen |
-| **R6 Scenes** | CA-02: take board view, rig selection and overlays out of `GameScene` / `HudScene`; one snapshot per frame; CC-04 | Hashes and screenshots equal, Redmi fps not worse |
+| Stage | Work | Exit check | Size |
+|---|---|---|---|
+| **R0 Safety net** | (a) Merge `perf/resource-loading` into v0.6. (b) Golden states: 30 levels x 2 seeds x 2 profiles (shipped and director on), recorded inputs, frozen core config, plus `bird` and `shrink` runs. (c) About 25 scene contract tests on the bridge path. (d) Draw-order tests for gate, spike, bomb, coconut, npc. (e) `fullTable` limit 60 s; fix the two test files excluded from typecheck | The deliberate faults of CC-01 and CC-02 are caught | L |
+| **R1 Guards** | Layer test, a check that every mock path and source glob exists, Prettier for TypeScript | Tests green, same bundle size within 1 % | S |
+| **R2 Remove** | CB-01, CB-03, CB-05, CB-06, dead CSS; then port `hud.test.ts` and delete CB-02 | Golden and contract tests equal, owner looks at Pause, countdown and death | M |
+| *Stop: P2 exit playtest and decision* | | | |
+| **R3 Core** | CA-05, balance schema split | Golden equal, `npm run test:fuzz` | M |
+| **R4 Engine** | 4 upward imports, then the 14-file cut | Pure moves, layer list empty | S |
+| **R5 Screens** | Disposer, then results, settings, characters, marble, reveal; CSS merge last | Screenshots equal, owner looks at each screen | L |
+| **R6 Scenes** | `MetaBgScene`, `HudScene`, `GameScene`, in this order, after the performance track | Contract tests, screenshots, Redmi fps not worse | L |
+| **R7 Config** | Game settings and `skinProfiles` leave the core (CA-04) | Golden equal | M-L |
 
-**Pilot:** CB-03 (one RNG). It is small, provable and touches no screen, so it tests the process before anything larger.
+**Why a golden with a frozen config:** with the live one, a single balance change broke 59 of 120 recordings. Frozen, tuning never touches it; it is recorded again only in a commit that declares a rule change. A prototype replayed 78 minutes of play in 27 s and caught all 5 swapped random draws.
 
-**Rules for every batch:** a fixed list of files; tests for the current behaviour before the change; full suite and typecheck before the merge; a review by someone other than the author; no new feature in the same files while a batch is open; temporary files removed at the end.
-
-**Separate track:** TI-02 / TI-03 / TI-04 change how things are drawn, so they are performance tasks with their own phone measurements. Do them before R6, because they change the same renderers.
+**Rules for every batch:** a fixed list of files; `gitnexus impact` before and `detect-changes` after; tests for the current behaviour first; full suite and typecheck before the merge, with nothing else running on the machine; review by someone other than the author; no feature work in the same files while a batch is open; temporary files removed.
 
 ## Risks
 | Risk | Answer |
 |---|---|
-| Merge conflicts with open branches | R0 order; formatter commit only when no other branch is open |
-| A silent change in game rules | State hashes; same RNG draw order |
-| A visual change no unit test sees | Reference screenshots + the owner's eye on the phone |
-| Cleaning forever instead of learning if the game is fun | Stop after any stage. R0-R2 are the recommended part now; the P2 exit playtest should not wait for R3-R6 |
+| A silent change in the rules | Golden states with both profiles |
+| A silent change in the scenes | Contract tests before R2 and R6 |
+| Conflicts with open branches | R0 (a); the format commit only when no other branch is open |
+| Cleaning instead of learning whether the game is fun | The stop after R2 |
 
-## Owner decisions needed
-1. Merge `perf/resource-loading` before any refactor? (recommended: yes)
-2. CB-01 / CB-02: delete the SVG hero and the Phaser fallback overlays? (recommended: yes; without `#ui-root` the menus do not work either)
-3. Add Prettier as a dev dependency? (recommended: yes, at R1)
-4. Commit to R0-R2 now and decide on R3-R6 after the playtest? (recommended)
+## Owner decisions
+1. Start R0 to R2 as above? Superpowers is not installed here, so AGENTS §4 needs the owner's OK to do design, plan, tests and checks by hand.
+2. Merge `perf/resource-loading` into v0.6 first, although its Redmi checks (T23, T27, T28) still wait for a cable?
+3. Prettier as a dev dependency, TypeScript only?
+4. The death lines (`DEATH_LINES`) are shown nowhere after CB-02. Default: keep the texts.
+5. CR-01 and the low-point drawing helper first, each on its own branch? (recommended)

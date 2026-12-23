@@ -78,7 +78,7 @@ The Shop tab opens the machine today, and skins are bought on the Skins tab. Kee
 
 ## Rewarded ads
 - **Places:** Results ("+5 marbles") and one tile in the Shop. One shared limit of 3 a day, none in the first two runs, never a popup, never needed to open a prize.
-- **Amount:** 5 marbles under P1. With today's rules a 35 s ad is worth about 10 marbles of casual play per minute; P1 halves that. Above it, watching pays better than playing.
+- **Amount:** 5 marbles under P1. A 35 s ad (assumed length) takes as long as earning about 10 marbles with today's rules, or 5 under P1. Above that, watching pays a casual player better than playing.
 - **Offline:** show the button only when an ad is loaded. Pay only on the "rewarded" event. Everything else must work without internet.
 - **Code:** one small `AdProvider` interface (none, AdMob, portal SDKs). `@capacitor-community/admob` is a candidate for Android; its newest version needs Capacitor 9 and we use 8.5.2, so an 8.x version must be pinned.
 - **Portals:** [Poki](https://sdk.poki.com/requirements) and [CrazyGames](https://docs.crazygames.com/requirements/ads/) allow only their own ads.
