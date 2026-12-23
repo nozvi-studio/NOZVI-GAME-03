@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- perf(ui): Shop, Skills and Settings open with less GPU work: state colours and shadows are drawn into small pictures (`tools/art/stateImages.py`), Settings controls have hard shadows (TI-15).
 - feat(skins): every head is equally tall in one holder on Skins, Home and in the tray, locked or not, heads stand on the plate instead of hanging over it, Home's head is a little larger (HEAD-R1, R2); tray and locked pictures are ready-made small files instead of CSS filters (HEAD-R3, R4).
 - docs(perf): why switching tabs is laggy on the Redmi 12 (T24), with `tabs.mjs` and `tabTrace.mjs`; no game code changed.
 - feat(boot): the loading picture dissolves straight into a finished Home; no empty screen in between (ASSET-R7).

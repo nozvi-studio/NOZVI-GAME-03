@@ -135,7 +135,7 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     const skillImgs = root.querySelectorAll<HTMLImageElement>('.d4-skill-medallion .d4-skill-img');
     expect(skillImgs.length).toBe(4);
     for (const img of skillImgs) {
-      expect(img.getAttribute('src')).toMatch(/^\/skills\/[a-zA-Z]+\.webp$/);
+      expect(img.getAttribute('src')).toMatch(/^\/skills\/[a-zA-Z]+(-locked)?\.webp$/);
       expect(img.getAttribute('decoding')).toBe('async');
     }
     cleanLoadout();

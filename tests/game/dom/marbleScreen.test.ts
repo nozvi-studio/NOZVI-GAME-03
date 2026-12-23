@@ -160,7 +160,7 @@ describe('MM-R7 pockets', () => {
 describe('MM-R4 PUSH', () => {
   it('MM-R4 with 0 marbles the tap shows the toast and the denied reaction, state unchanged', () => {
     const { root, session, play } = mount({ marbles: 0 });
-    expect(q(root, 'marble-push')?.getAttribute('aria-disabled')).toBe('true');
+    expect(q(root, 'marble-push')?.getAttribute('aria-disabled')).toBe('true'); expect(root.querySelector('.mm-push-image')?.getAttribute('src')).toContain('push-disabled.webp'); // MM-R4 no marbles = grey
     q(root, 'marble-push')?.click();
     expect(q(root, 'marble-toast')?.textContent).toBe('No marbles - play a run');
     expect(play).toHaveBeenCalledWith('denied');
@@ -522,6 +522,7 @@ describe('MM-R21..R27 replay', () => {
     expect(shoot).toHaveBeenCalledTimes(1);
     expect(q(root, 'marble-push')?.dataset.flight).toBe('true');
     expect(q(root, 'marble-push')?.dataset.state).toBe('pressed');
+    expect(root.querySelector('.mm-push-image')?.getAttribute('src')).toContain('push-pressed-ready.webp'); // MM-R4 in flight it keeps its colour
     expect(q(root, 'marble-push')?.getAttribute('aria-disabled')).toBe('true');
     clock.advance(LAND_MS);
     expect(q(root, 'marble-push')?.dataset.flight).toBeUndefined();

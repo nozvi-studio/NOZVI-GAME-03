@@ -495,6 +495,24 @@ Build b70e36e, `tabs.mjs`: Skins, Skills, Settings, Shop, Home, 3 rounds after a
 - **Thrown away:** a run with the Phaser loop stopped showed no lag at all, but the screen never changed (scene changes run in that loop). The script now prints which screen each tap opened.
 - **Not known:** whether the new build is slower or faster than the old one here (the phone refused the old app's install: "canceled by user"); what costs time on Settings; how much is the rebuild of the DOM on every switch.
 
+## T25 - Lighter tabs, one screen at a time (Redmi 12, inside the app, 3 rounds per start)
+Lost frame time in ms (beyond 33 ms per frame, 1.3 s after the tap); one number per app start. "Before" is T24 "as shipped". Home comes right after Shop in the test.
+
+| Build | Skins first | Skins again | Skills first | Skills again | Settings again | Shop first | Shop again | Home again |
+|---|---|---|---|---|---|---|---|---|
+| before | 559, 689 | 92, 181 | 102, 125 | 13, 47 | 136, 202 | 470, 470 | 112, 146 | 124, 202 |
+| Skins: small ready-made pictures | 348, 348 | 57, 68 | 135, 102 | 2, 23 | 191, 169 | 491, 469 | 90, 102 | 135, 57 |
+| + Shop and Skills without filters | 359, 403 | 68, 79 | 158, 113 | 13, 47 | 180, 203 | 452, 436 | 56, 57 | 34, 13 |
+| + cabinet shadow as a picture, hard control shadows in Settings | 360, 459 | 57, 81 | 157, 136 | 24, 36 | 147, 103 | 324, 391 | 34, 57 | 35, 46 |
+
+- Later visits are down by about half on Skins and Shop, and Home after Shop by more. Settings is down by about a quarter (mean of two starts).
+- Skills did not change: its first visit still loses 0.11 to 0.16 s. Its filters were not the cost.
+- **First visits are still slow:** 0.32 to 0.46 s on Skins and Shop. What they still do is build the screen, decode its pictures and let the GPU draw everything for the first time.
+- Suspects tested one at a time (1 start each, Settings again): group shadows 192, text shadows 192, no entrance 168, **control shadows 114**, all flat 114. Shop: cabinet shadow alone 101 again / 470 first, all filters 45 / 313, so it only counts together with the others.
+- Guess that was wrong: the cabinet's shadow as the main cost of the Shop.
+- The freeze of 0.8 to 1 s on the first visit of Settings, seen when every filter in the page was removed, did not appear (34 to 57 ms).
+- Limits: one phone, 2 starts per build, builds not interleaved; the untouched tabs stayed the same from build to build.
+
 ## Verdict
 | Keep | Drop | Open |
 |---|---|---|

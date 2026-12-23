@@ -444,7 +444,7 @@ body.d4-mystic-band {
   border: 2.5px solid #6D7E87;
   background: linear-gradient(180deg, #A3B1B8 0%, #C6D1D7 58%, #DDE5EA 100%);
   box-shadow:
-    inset 0 3px 5px rgba(10, 30, 36, 0.26),
+    inset 0 2px 0 rgba(10, 30, 36, 0.16), /* TI-15 hard edges on every control: blurred shadows made this tab slow to open */
     inset 0 -2px 0 rgba(255, 255, 255, 0.45),
     0 2px 0 rgba(10, 62, 68, 0.14);
   transition: background 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
@@ -473,7 +473,7 @@ body.d4-mystic-band {
   background: radial-gradient(circle at 38% 30%, #FFFFFF 0%, #F1F5F8 55%, #C9D4DA 100%);
   box-shadow:
     inset 0 -3px 0 rgba(100, 118, 128, 0.35),
-    0 2px 4px rgba(0, 0, 0, 0.24);
+    0 1.5px 0 rgba(0, 0, 0, 0.2);
   transition:
     transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
     width 120ms ease,
@@ -499,9 +499,9 @@ body.d4-mystic-band {
   border-color: var(--cta-primary-outline);
   background: linear-gradient(180deg, #4AB800 0%, #6CE210 55%, #88F428 100%);
   box-shadow:
-    inset 0 3px 4px rgba(22, 68, 0, 0.28),
+    inset 0 2px 0 rgba(22, 68, 0, 0.18),
     inset 0 -2px 0 rgba(255, 255, 255, 0.35),
-    0 0 10px rgba(90, 200, 0, 0.38);
+    0 0 0 2px rgba(90, 200, 0, 0.2);
 }
 
 .d4-settings.d4-mystic .d4-toggle-btn[aria-checked='true'] .d4-toggle-knob,
@@ -511,7 +511,7 @@ body.d4-mystic-band {
   background: radial-gradient(circle at 38% 28%, #C4FF6B 0%, #7AE816 55%, #4CB800 100%);
   box-shadow:
     inset 0 -3px 0 rgba(29, 77, 0, 0.35),
-    0 2px 5px rgba(22, 68, 0, 0.32);
+    0 1.5px 0 rgba(22, 68, 0, 0.28);
 }
 
 .d4-settings.d4-mystic .d4-toggle-btn:active .d4-toggle-knob,
@@ -1317,9 +1317,12 @@ body.d4-mystic-band {
 .d4-skill-medallion.is-shield { background: radial-gradient(circle at 35% 30%, #164C8F 0%, #09264E 100%); }
 .d4-skill-medallion.is-rain { background: radial-gradient(circle at 35% 30%, #7A4300 0%, #3E1F00 100%); }
 
-.d4-skill-row.is-locked .d4-skill-medallion {
-  filter: saturate(0.45) brightness(0.85);
-}
+/* TI-15 the locked look (saturate .45, brightness .85) as plain colours and <id>-locked.webp files (tools/art/stateImages.py), no filter. */
+.d4-skill-row.is-locked .d4-skill-medallion { border-color: #1C3032; }
+.d4-skill-row.is-locked .d4-skill-medallion.is-slowmo { background: radial-gradient(circle at 35% 30%, #2E4A54 0%, #16252C 100%); }
+.d4-skill-row.is-locked .d4-skill-medallion.is-snip { background: radial-gradient(circle at 35% 30%, #342248 0%, #170E23 100%); }
+.d4-skill-row.is-locked .d4-skill-medallion.is-shield { background: radial-gradient(circle at 35% 30%, #293D57 0%, #141F2E 100%); }
+.d4-skill-row.is-locked .d4-skill-medallion.is-rain { background: radial-gradient(circle at 35% 30%, #513C23 0%, #281C11 100%); }
 
 .d4-skill-img {
   width: 100%;
@@ -1606,9 +1609,9 @@ body.d4-mystic-band {
 .d4-settings.d4-mystic .d4-settings-noscroll .d4-settings-row-title { font-size: 16px; line-height: 1.05; }
 /* META3-R13 styled sliders (tab only; the Pause overlay keeps the native look): green fill, white outlined thumb. */
 .d4-settings-noscroll .d4-settings-slider { -webkit-appearance: none; appearance: none; background: transparent; accent-color: var(--set-fill); }
-.d4-settings-noscroll .d4-settings-slider::-webkit-slider-runnable-track { height: var(--set-track-h); border-radius: 999px; background: linear-gradient(90deg, var(--set-fill) var(--fill, 0%), var(--set-track) var(--fill, 0%)); box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, .25), 0 1px 0 #fff; }
+.d4-settings-noscroll .d4-settings-slider::-webkit-slider-runnable-track { height: var(--set-track-h); border-radius: 999px; background: linear-gradient(90deg, var(--set-fill) var(--fill, 0%), var(--set-track) var(--fill, 0%)); box-shadow: inset 0 1.5px 0 rgba(0, 0, 0, .16), 0 1px 0 #fff; }
 .d4-settings-noscroll .d4-settings-slider::-webkit-slider-thumb { -webkit-appearance: none; width: var(--set-thumb); height: var(--set-thumb); margin-top: calc((var(--set-track-h) - var(--set-thumb)) / 2); border-radius: 50%; background: #fff; border: 3px solid #0A3E44; box-sizing: border-box; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
-.d4-settings-noscroll .d4-settings-slider::-moz-range-track { height: var(--set-track-h); border-radius: 999px; background: var(--set-track); box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, .25); }
+.d4-settings-noscroll .d4-settings-slider::-moz-range-track { height: var(--set-track-h); border-radius: 999px; background: var(--set-track); box-shadow: inset 0 1.5px 0 rgba(0, 0, 0, .16); }
 .d4-settings-noscroll .d4-settings-slider::-moz-range-progress { height: var(--set-track-h); border-radius: 999px; background: var(--set-fill); }
 .d4-settings-noscroll .d4-settings-slider::-moz-range-thumb { width: var(--set-thumb); height: var(--set-thumb); border-radius: 50%; background: #fff; border: 3px solid #0A3E44; box-sizing: border-box; }
 .d4-contact-ico { display: inline-grid; place-items: center; margin-right: 6px; }

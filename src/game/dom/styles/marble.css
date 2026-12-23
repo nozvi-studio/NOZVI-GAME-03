@@ -71,7 +71,6 @@
   width: 80%;
   height: 7%;
   background: radial-gradient(ellipse, rgb(2 26 29 / 70%), rgb(24 232 255 / 15%) 55%, transparent 72%);
-  filter: blur(6px);
 }
 
 /* Marble machine z stack: board marble 1 (S3), frame 2, pockets 3, plunger 4, push 5, marble above the frame 6 (S3), coin burst 7 (MM-R8), hit sparks 6 (MM-R42), star cut from the frame 6 after the marble in DOM order (MM-R50). */
@@ -89,7 +88,9 @@
 .mm-rail { pointer-events: none; } /* MM-R51 after the pegs in the DOM, below the frame (z 2) and the marble */
 .mm-backdrop, .mm-frame { inset: 0; width: 100%; height: 100%; }
 .mm-backdrop { object-fit: cover; }
-.mm-frame { z-index: 2; pointer-events: none; filter: drop-shadow(0 6px 8px rgb(2 26 29 / 35%)); }
+.mm-frame { z-index: 2; pointer-events: none; }
+/* TI-15 the cabinet's shadow as a small picture just under the frame; its canvas is 24 px (of 306 x 464) larger on every side. */
+.mm-machine .mm-frame-shadow { z-index: 2; left: -7.84%; top: -5.17%; width: 115.69%; height: 110.34%; max-width: none; pointer-events: none; }
 
 .mm-pocket {
   /* MM-R7: the frame includes opaque pocket wells; reward icons sit above them. */
@@ -99,12 +100,12 @@
   justify-content: center;
   pointer-events: none;
   opacity: .85;
-  filter: brightness(.94) drop-shadow(0 1px 1px var(--mystic-gold-outline));
   transition: filter 160ms ease, opacity 160ms ease;
 }
 
 .mm-pocket svg { width: 46%; height: 46%; }
-.mm-pocket.is-big svg { width: 72%; height: 72%; filter: drop-shadow(0 0 4px var(--mystic-gold-top)); }
+.mm-pocket.is-big svg { width: 72%; height: 72%; }
+.mm-pocket.is-big { background: radial-gradient(circle, rgb(255 228 94 / 55%) 0%, transparent 62%); } /* TI-15 the glow without a filter */
 .mm-pocket-icon { width: 80%; height: 80%; object-fit: contain; }
 .mm-pocket.is-lit {
   opacity: 1;
@@ -140,7 +141,6 @@
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
-  filter: drop-shadow(0 3px 2px var(--mystic-gold-outline));
   transition: transform 90ms ease-out;
 }
 /* MM-R4 squash while pressed, bounce on release, gold ripple on an accepted shot. */
@@ -161,7 +161,8 @@
   animation: mm-push-ripple var(--mm-ripple-ms, 480ms) ease-out forwards;
 }
 
-.mm-push-image { width: 100%; height: 100%; object-fit: contain; filter: saturate(1.15); }
+/* TI-15 colour and shadow are drawn into the push-*.webp files (tools/art/stateImages.py); the box is larger by their 16 px margin (258 x 158 -> 290 x 190). */
+.mm-machine .mm-push-image { position: absolute; left: -6.2%; top: -10.13%; width: 112.4%; height: 120.25%; max-width: none; object-fit: contain; }
 /* I18N-R9 PUSH translations remain a single line within the cradle. */
 .mm-push-label {
   white-space: nowrap;
@@ -179,7 +180,7 @@
   text-shadow: 0 2px 0 var(--ui-outline-deep);
   letter-spacing: .06em;
 }
-.mm-push[data-state="disabled"] { filter: saturate(.45) brightness(.82) drop-shadow(0 2px 2px var(--mystic-gold-outline)); }
+.mm-push[data-state="disabled"] .mm-push-label { background: #4D3720; -webkit-text-stroke-color: #4D3720; color: #D1D1D1; }
 .mm-push[data-state="idle"] .mm-push-image { animation: mm-push-pulse 2400ms ease-in-out infinite; }
 .mm-push:focus-visible { outline: 3px solid var(--ui-outline-dark); outline-offset: 3px; border-radius: var(--radius-pill); }
 /* MM-R5 (owner 2026-12-11): a big mascot at the bottom-right of the band under the cabinet, over the
