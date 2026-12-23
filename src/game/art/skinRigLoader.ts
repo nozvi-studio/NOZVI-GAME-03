@@ -25,24 +25,9 @@ export interface RigLoaderScene extends RigCaches {
     start?(): void;
     isLoading?(): boolean;
   };
-  readonly game?: { readonly renderer?: unknown; readonly events?: { once?(event: string, fn: () => void): unknown } };
+  readonly game?: { readonly events?: { once?(event: string, fn: () => void): unknown } };
 }
 type Listener = (id: string) => void;
-
-/** SKA-R11 the vendored Rigby2D renderer (`renderer.rigby2d`) uploads its own GL copy of each atlas page into `entry.textures`; delete it with the page. */
-export function freeRigbyGlTextures(renderer: unknown, data: RigbyCacheEntry): number {
-  const gl = (renderer as { rigby2d?: { deleteTexture?(t: unknown): void } } | null | undefined)?.rigby2d;
-  const lookup = data.textures;
-  if (!gl?.deleteTexture || typeof lookup !== 'function') return 0;
-  const seen = new Set<unknown>();
-  for (const page of data.atlas?.pages ?? []) {
-    for (const r of page.regions ?? []) {
-      const tex = lookup(r.index >= 0 ? `${r.name}${r.index}` : r.name)?.tex;
-      if (tex !== undefined && !seen.has(tex)) { seen.add(tex); gl.deleteTexture(tex); }
-    }
-  }
-  return seen.size;
-}
 
 export class SkinRigLoader {
   private lru: RigLru;
@@ -193,14 +178,13 @@ export class SkinRigLoader {
     this.apply(ok ? rigLoaded(this.lru, id) : rigFailed(this.lru, id), null);
   }
 
-  /** SKA-R11 evict: listeners destroy their rig objects first, then the Rigby2D GL textures, the Phaser page textures and the cache entry go. */
+  /** SKA-R11 evict: listeners destroy their rig objects first, then the page textures (their only GPU copy, ASSET-R10) and the cache entry go. */
   private free(id: string): void {
     for (const fn of [...this.evictFns]) fn(id);
     const entry = skinRigEntry(id);
     const cache = this.home.cache?.custom?.[RIGBY_CACHE];
     const data = entry ? cache?.get(entry.key) : undefined;
     if (!entry || !data) return;
-    freeRigbyGlTextures(this.home.game?.renderer, data);
     for (const key of data.pages?.values() ?? []) this.home.textures?.remove(key);
     cache?.remove?.(entry.key);
   }

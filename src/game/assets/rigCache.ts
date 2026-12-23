@@ -6,12 +6,8 @@ export const RIGBY_CACHE = 'rigby2d';
 /** Start of the loader key of every file of one rig: `rigby2d:<rig>:skeleton`, `:atlas`, `:page:<name>`. */
 export const rigFilePrefix = (rig: string): string => `${RIGBY_CACHE}:${rig}:`;
 
-/** One Rigby2D cache value (vendored loader): page name -> Phaser texture key, atlas regions, and the renderer's lazily built GL lookup. */
-export interface RigbyCacheEntry {
-  readonly pages?: ReadonlyMap<string, string>;
-  readonly atlas?: { readonly pages?: readonly { readonly regions?: readonly { readonly name: string; readonly index: number }[] }[] };
-  readonly textures?: ((region: string) => { readonly tex?: unknown } | null) | null;
-}
+/** The part of a Rigby2D cache value we read: page name -> Phaser texture key. */
+export interface RigbyCacheEntry { readonly pages?: ReadonlyMap<string, string> }
 interface RigbyCache { get(key: string): RigbyCacheEntry | undefined; remove?(key: string): unknown }
 /** The game-wide managers a rig lives in. */
 export interface RigCaches {

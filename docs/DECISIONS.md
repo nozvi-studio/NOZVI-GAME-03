@@ -1027,3 +1027,4 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 ## 2026-12-23 - The Android app comes first (owner)
 - The app is the priority; the web version stays but is not a priority for now. Performance is measured and accepted **inside the app** on the Redmi 12 and the Xiaomi 11T Pro; the web build only has to keep working.
 - Consequence for the asset work: CPU, GPU memory and app size matter most; download time on a slow network matters less.
+- **Vendored Rigby2D, second local patch (ASSET-R10):** rigs draw from the texture Phaser uploaded instead of uploading every atlas page again. Phaser owns and deletes it. Reason: half the GPU memory of the rigs, and no upload while a rig is drawn for the first time. Rejected: letting Rigby2D own the texture, because Phaser would then upload it anyway.

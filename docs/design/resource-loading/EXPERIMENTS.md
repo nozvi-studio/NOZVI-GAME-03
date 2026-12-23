@@ -407,6 +407,62 @@ Own loader scene for the store, board heads in their own bundle, error paths.
 - PLAY at once: 1316 (1084-1670) -> 1565 (1375-2007) ms, target 1550. The ranges overlap; it was 2057 ms in T19. Which of the changes helped was not measured.
 - The skin preview uses its own loader again, as in v0.5; its speed was not measured.
 
+## T21 - Step 3 inside the app (Redmi 12, two installed apps, interleaved, 3 runs each)
+old = the build of v0.5, new = commit 3a0751f. Files inside the app.
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | worst live+3s | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| new | 3 | 1842 (1800-1966) | 948 (919-1017) | 68.2 (63.5-69) | 100.1 (88.9-100.3) | 2508 (2507-2511) | 1 (0-1) | 522 (511-533) | 334.1 (334-378.5) | 334.1 (334-378.5) | 4872 (4818-5010) | 1720 (1704-1948) |
+| old | 3 | 2405 (2384-3353) | 731 (725-732) | 9.7 (9.3-10.1) | 666 (658.5-678.9) | 3038 (3011-3049) | 3 (2-4) | 1361 (1340-1368) | 345 (345-345) | 189.2 (178.6-200.3) | 6784 (6783-7742) | 2646 (2623-3656) |
+
+PLAY as soon as Home is live:
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| old | 952 (860-1255) | 35.8 (32.6-38.8) | 333.8 (311.6-434.1) | 7027 (6710-7112) | - |
+| new | 936 (887-938) | 36.6 (33.9-37.5) | 300.5 (300.5-356.1) | 5304 (5209-5448) | - |
+
+PLAY about 9 s after Home is live:
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| old | 791 (740-892) | 42.1 (37.3-43.5) | 222.5 (222.5-289.3) | 15555 (15530-15664) | 89.5 (88.1-89.7) |
+| new | 715 (689-797) | 42.8 (38.8-43.9) | 244.8 (244.7-244.9) | 13362 (13342-13833) | 89.5 (89.3-89.9) |
+
+- Tap to live 6784 (6783-7742) -> 4872 (4818-5010) ms; longest freeze in the loading screen 666 -> 100 ms; frame rate while loading 9.7 -> 68.2 fps; the loading screen is up 2508 ms, the owner's minimum.
+- PLAY is not slower in the app: 952 (860-1255) -> 936 (887-938) ms at once, 791 -> 715 ms later.
+- **Open:** one freeze of 334-379 ms about 0.36 s after Home is live (the old build: 179-200 ms at 0.1 s). Suspected: Rigby2D uploads the logo and the snake a second time at their first draw; **T22 shows that this is not the cause**.
+- A screen recording shows an empty dark screen for about 0.5 s between the faded loading screen and Home (one recording, new build; the old build was not recorded, but its Home also opened about 0.5 s after the loading screen left). Not solved yet.
+
+## T22 - One GPU copy per rig (ASSET-R10) inside the app (Redmi 12, interleaved, 3 runs each)
+step3 = commit 3a0751f, r10 = the same plus the single upload.
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | worst live+3s | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| r10 | 3 | 1976 (1963-2022) | 917 (889-927) | 62.9 (61-63.9) | 111.3 (100.2-111.4) | 2508 (2505-2511) | 1 (1-1) | 477 (473-477) | 367.5 (367.3-378.4) | 367.5 (367.3-378.4) | 4961 (4951-5000) | 1871 (1870-1891) |
+| step3 | 3 | 1965 (1938-2600) | 959 (848-960) | 62 (50.7-62.7) | 111.2 (100.1-111.3) | 2512 (2509-2525) | 1 (1-1) | 537 (535-541) | 367.4 (367.3-415.9) | 367.4 (367.3-415.9) | 5009 (4991-5662) | 1958 (1927-2562) |
+
+PLAY as soon as Home is live:
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| step3 | 927 (884-947) | 33.9 (33.9-37.8) | 344.9 (332.9-367.1) | 5559 (5307-5577) | - |
+| r10 | 905 (903-923) | 35.1 (34.5-35.5) | 322.7 (322.6-333.8) | 5402 (5324-5410) | - |
+
+PLAY about 9 s after Home is live:
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| step3 | 794 (763-798) | 39.4 (38.3-43.6) | 267.1 (249.5-278.2) | 13757 (13633-13855) | 89.5 (60-89.5) |
+| r10 | 762 (742-768) | 38.9 (38.2-40.1) | 244.9 (233.7-278.3) | 13595 (13439-13689) | 89.5 (89.5-89.7) |
+
+Memory (`dumpsys meminfo`, KB, two launches each):
+
+| | Home, graphics | Home, PSS | run, graphics | run, PSS |
+|---|---|---|---|---|
+| step3 | 261531 / 257391 | 400372 / 395751 | 277311 / 278847 | 432588 / 433594 |
+| r10 | 254119 / 238695 | 392704 / 373633 | 276155 / 259911 | 426822 / 406206 |
+
+- Exit to live 537 (535-541) -> 477 (473-477) ms. Graphics memory is 7 to 19 MB lower on Home, 1 to 19 MB in a run; two launches only, and they differ from each other.
+- Home and a run look the same in real screenshots of both apps.
+- **The suspicion of T21 was wrong:** the freeze about 0.4 s after Home appears is unchanged (367 ms in both).
+- Trace of that second (1 run): the main thread runs no task over 40 ms; the GPU thread is busy 460 ms with the first raster of Home's HTML layer (`RasterDecoderImpl::DoEndRaster...`), 71 ms of it creating Vulkan pipelines. The old build shows a freeze of the same size (345 ms) when Home opens. So the cost is the first drawing of the DOM interface, not the assets.
+- The app logs "Error injecting safe area CSS" (Capacitor) in 2 of 18 runs, when the script loads a new page; not seen in a normal start.
+
 ## Verdict
 | Keep | Drop | Open |
 |---|---|---|
