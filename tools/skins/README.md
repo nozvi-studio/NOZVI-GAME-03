@@ -20,4 +20,4 @@ Copies one skin package from the animation lab (default `../rigby-animal-kit/ani
 
 ## heads.py (HEAD-R2, HEAD-R3)
 
-`python tools/skins/heads.py [--check]` (needs Pillow) makes `thumb.webp`, `thumb-locked.webp` and `silhouette.webp` of every skin from its `portrait.webp`, and writes the head boxes to `src/game/art/skinHeads.json`. Run it after importing or changing a skin; `--check` only reports missing files or a stale table.
+`python tools/skins/heads.py [--check]` (needs Pillow) makes `thumb.webp`, `thumb-locked.webp` and `silhouette.webp` of every skin from its `portrait.webp`, and writes the head boxes to `src/game/art/skinHeads.json`. Run it after importing or changing a skin, then add the rig's drawn height to `src/game/art/skinRigHeights.json` (`tests/game/revealRigBounds.test.ts` checks it); `--check` only reports missing files or a stale table.

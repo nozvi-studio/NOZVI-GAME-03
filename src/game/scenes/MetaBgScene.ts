@@ -26,6 +26,7 @@ import {
   type MetaPedestalPlacement,
   type RiggedSkinId,
 } from '../art/snakeRigModel';
+import { rigHead } from '../art/headFit';
 import { BgLoop } from '../bg/bgLoop';
 import { coverCamera } from '../bg/coverFit';
 import type { BackdropLayer, MetaHeroAnim, MetaHeroSlot, MetaLogoSlot } from '../dom/uiBridge';
@@ -179,7 +180,8 @@ export class MetaBgScene extends Phaser.Scene {
 
   /** META3-R48 HEAD-R1 a slot with a fit sizes the rig by what it draws; the others by its skeleton header. */
   private boundsFor(rig: SnakeRig, slot: MetaHeroSlot): SnakeRig['bounds'] {
-    return slot.fit ? rig.visibleBounds() : rig.bounds;
+    if (!slot.fit) return rig.bounds;
+    return (slot.fit !== 'box' && rigHead(slot.skin)) || rig.visibleBounds();
   }
 
   /** ANIM-SNAKE-R9 current active rig clip name (used by tests and QA). */

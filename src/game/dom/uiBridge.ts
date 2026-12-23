@@ -21,7 +21,7 @@ export interface MetaHeroSlot {
   readonly loop?: boolean;
   /** META3-R38 ask for a canvas pedestal behind the live rig; tint is 0xRRGGBB, read each frame (null = none). Absent = no pedestal. */
   readonly readPedestalTint?: () => number | null;
-  /** META3-R48 `box`: contain-fit the rig's own bounds into `readRect()` and centre them; HEAD-R1 `even`: the shared visual head size (default: feet line and head size). */
+  /** META3-R48 `box`: contain-fit the rig's own bounds into `readRect()` and centre them; HEAD-R1 a HeadTuning: that screen's head size (default: feet line and head size). */
   readonly fit?: HeroFit;
   /** META3-R47 / R48 ask for a canvas backdrop behind the live rig: a full-screen dim plus layers centred on `readRect()` (viewport CSS px). Absent = none. */
   readonly backdrop?: {

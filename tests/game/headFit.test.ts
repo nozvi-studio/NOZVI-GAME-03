@@ -1,6 +1,6 @@
-// HEAD-R1..R4 every skin's head has the same visual size on Home and Skins, and stands on the feet line.
+// HEAD-R1..R4 head size and place on Home and Skins; the live rig, the portrait and the locked shape are the same size.
 import { describe, expect, it } from 'vitest';
-import { SILHOUETTE_MARGIN, evenHeadScale, portraitTransform } from '../../src/game/art/headFit';
+import { SILHOUETTE_MARGIN, headScale, portraitTransform, rigHead } from '../../src/game/art/headFit';
 import { metaHeroPlacement } from '../../src/game/art/snakeRigModel';
 import { skinAssetPath } from '../../src/game/art/skinAssets';
 import { SKIN_IDS } from '../../src/game/art/skins';
@@ -9,49 +9,51 @@ import { loadBalance } from '../support/balance';
 import { readRepoText, repoFileExists } from './dom/readText';
 
 const cfg = loadBalance().ui.snakeRig;
+const { home, skins } = cfg.heads;
 const canvas = { left: 0, top: 0, width: 400, height: 800 };
 const slot = { left: 100, top: 200, width: 200, height: 200 };
 const boxOf = (id: string) => (heads as Record<string, number[]>)[id]!;
-const drawn = (id: string) => { // the portrait's head box after its transform, in slot fractions
-  const m = /^translate\((-?[\d.]+)%, (-?[\d.]+)%\) scale\(([\d.]+)\)$/.exec(portraitTransform(id, cfg))!;
+const drawn = (id: string, t: typeof home) => { // the portrait's head box after its transform, in slot fractions
+  const m = /^translate\((-?[\d.]+)%, (-?[\d.]+)%\) scale\(([\d.]+)\)$/.exec(portraitTransform(id, t))!;
   const [tx, ty, s] = [Number(m[1]) / 100, Number(m[2]) / 100, Number(m[3])];
   const at = (v: number, t: number) => 0.5 + (v - 0.5) * s + t;
   const [x0, y0, x1, y1] = boxOf(id) as [number, number, number, number];
   return { left: at(x0, tx), top: at(y0, ty), right: at(x1, tx), bottom: at(y1, ty) };
 };
 
-describe('HEAD-R1 one visual size', () => {
-  it('scales two shapes with the same width x height area to the same size', () => {
-    const tall = evenHeadScale(140, 150, 200, cfg), square = evenHeadScale(144.914, 144.914, 200, cfg);
-    expect(Math.sqrt(140 * 150) * tall).toBeCloseTo(200 * cfg.evenHead.sizeFrac, 1);
+describe('HEAD-R1 HEAD-R2 head size and place', () => {
+  it('Home: two shapes with the same width x height area get the same visual size', () => {
+    const tall = headScale(140, 150, 200, home), square = headScale(144.914, 144.914, 200, home);
+    expect(Math.sqrt(140 * 150) * tall).toBeCloseTo(200 * home.sizeFrac, 1);
     expect(tall).toBeCloseTo(square, 3);
   });
   it('a very wide or very tall head stops at the limit', () => {
-    expect(400 * evenHeadScale(400, 50, 200, cfg)).toBeCloseTo(200 * cfg.evenHead.maxWidthFrac);
-    expect(400 * evenHeadScale(50, 400, 200, cfg)).toBeCloseTo(200 * cfg.evenHead.maxHeightFrac);
+    expect(400 * headScale(400, 50, 200, home)).toBeCloseTo(200 * home.maxWidthFrac);
+    expect(400 * headScale(50, 400, 200, home)).toBeCloseTo(200 * home.maxHeightFrac);
   });
-  it('the live rig: even fit, bottom of the drawn head on the feet line', () => {
-    const b = { x: -90, y: 12, width: 180, height: 90 };
-    const p = metaHeroPlacement(slot, canvas, 800, 1600, cfg, b, 'even');
-    expect(p.scale).toBeCloseTo(evenHeadScale(180, 90, 400, cfg));
-    expect(p.feetY - 12 * p.scale).toBeCloseTo((200 + 200 * cfg.metaFeetFrac) * 2);
-    expect(p.x).toBeCloseTo(400);
+  it.each(SKIN_IDS)('%s: portrait and live rig cover the same box on both screens', id => {
+    for (const t of [home, skins]) {
+      const d = drawn(id, t), rig = rigHead(id)!;
+      const p = metaHeroPlacement(slot, canvas, 800, 1600, cfg, rig, t); // the game is twice the page
+      expect((d.left + d.right) / 2).toBeCloseTo(0.5, 2);
+      expect(d.bottom).toBeCloseTo(t.feetFrac, 2);
+      expect((rig.width * p.scale) / 400).toBeCloseTo(d.right - d.left, 2);
+      expect((rig.height * p.scale) / 400).toBeCloseTo(d.bottom - d.top, 2);
+      expect(p.feetY / 2).toBeCloseTo(200 + 200 * t.feetFrac);
+    }
   });
-  it('an even slot whose bounds are unknown falls back to the header rule', () => {
-    expect(metaHeroPlacement(slot, canvas, 400, 800, cfg, null, 'even')).toEqual(metaHeroPlacement(slot, canvas, 400, 800, cfg, null));
+  it.each(SKIN_IDS)('Skins: %s keeps the size its portrait file gives it and its chin stays inside the plate', id => {
+    const d = drawn(id, skins), [x0, , x1] = boxOf(id) as [number, number, number];
+    expect(d.right - d.left).toBeCloseTo(x1 - x0, 1);
+    const plateTop = cfg.metaFeetFrac - cfg.metaPedestalOverlapFrac, plateH = cfg.metaPedestalHeightFrac;
+    expect(d.bottom).toBeGreaterThan(plateTop);
+    expect(d.bottom).toBeLessThan(plateTop + plateH * 0.6); // the front rim stays visible
   });
-});
-
-describe('HEAD-R2 the still portrait follows the same rule', () => {
-  it.each(SKIN_IDS)('%s', id => {
-    const d = drawn(id), w = d.right - d.left, h = d.bottom - d.top;
-    expect((d.left + d.right) / 2).toBeCloseTo(0.5, 2);
-    expect(d.bottom).toBeCloseTo(cfg.metaFeetFrac, 2);
-    const limited = w > cfg.evenHead.maxWidthFrac - 0.01 || h > cfg.evenHead.maxHeightFrac - 0.01;
-    if (!limited) expect(Math.sqrt(w * h)).toBeCloseTo(cfg.evenHead.sizeFrac, 2);
-    expect(Math.sqrt(w * h)).toBeGreaterThan(cfg.evenHead.sizeFrac * 0.9);
+  it('an unknown skin gets no transform and no box; unknown bounds fall back to the header rule', () => {
+    expect(portraitTransform('nobody', home)).toBe('');
+    expect(rigHead('nobody')).toBeNull();
+    expect(metaHeroPlacement(slot, canvas, 400, 800, cfg, null, home)).toEqual(metaHeroPlacement(slot, canvas, 400, 800, cfg, null));
   });
-  it('an unknown skin gets no transform', () => expect(portraitTransform('nobody', cfg)).toBe(''));
 });
 
 describe('HEAD-R3 ready-made pictures', () => {

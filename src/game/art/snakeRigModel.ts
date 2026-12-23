@@ -1,8 +1,8 @@
 // ANIM-SNAKE-R1..R7 pure Phaser-free state machine, eat-prop sync, heading transform, and fallback guard for the Rigby2D snake head.
-import type { SkinRigClips, SnakeRigShared } from '../../core';
+import type { HeadTuning, SkinRigClips, SnakeRigShared } from '../../core';
 import { SKIN_PROFILES, skinProfile, type SkinId } from './skins';
 import { skinAssetPath } from './skinAssets';
-import { evenHeadScale } from './headFit';
+import { headScale } from './headFit';
 
 export const SNAKE_RIG_ANIMS = ['idle', 'eat', 'dead', 'poke', 'celebrate', 'denied'] as const;
 export type SnakeRigAnim = (typeof SNAKE_RIG_ANIMS)[number];
@@ -292,9 +292,9 @@ export function metaHeroPlacement(
     return { x: x - (bx + bounds.width / 2) * scale, feetY: centreY + (by + bounds.height / 2) * scale, scale, visible: true };
   }
   const feetY = (slotRect.top - canvasRect.top) * scaleY + slotH * cfg.metaFeetFrac;
-  if (fit === 'even' && bounds) { // HEAD-R1 same visual size for every skin, the drawn chin on the feet line
-    const scale = evenHeadScale(bounds.width, bounds.height, Math.min(slotW, slotH), cfg);
-    return { x, feetY: feetY + (bounds.y ?? 0) * scale, scale, visible: true };
+  if (typeof fit === 'object' && bounds) { // HEAD-R1 the screen's own head size, the drawn chin at its feetFrac
+    const scale = headScale(bounds.width, bounds.height, Math.min(slotW, slotH), fit);
+    return { x, feetY: (slotRect.top - canvasRect.top) * scaleY + slotH * fit.feetFrac + (bounds.y ?? 0) * scale, scale, visible: true };
   }
   const headPx = Math.min(slotW, slotH) * cfg.metaHeadFrac;
   return {
@@ -305,8 +305,8 @@ export function metaHeroPlacement(
   };
 }
 
-/** How a hero slot sizes its rig: 'box' = contained and centred in the slot (the reveal), 'even' = one visual size for every skin (Home, Skins), absent = by the skeleton header. */
-export type HeroFit = 'box' | 'even';
+/** How a hero slot sizes its rig: 'box' = contained and centred in the slot (the reveal), a HeadTuning = the head size of that screen (Home, Skins), absent = by the skeleton header. */
+export type HeroFit = 'box' | HeadTuning;
 
 /** Setup-pose box in skeleton units: `x` / `y` = lower-left corner from the feet origin, y up (absent: centred on x, standing on the origin). */
 export interface RigBounds { readonly width: number; readonly height: number; readonly x?: number; readonly y?: number }

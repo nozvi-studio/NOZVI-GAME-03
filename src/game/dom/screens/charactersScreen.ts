@@ -60,13 +60,13 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const prevBtn = arrow('prev');
   const nextBtn = arrow('next');
   stage.append(halo, heroWrap, silhouette);
-  const hero = createHeroStage(heroWrap, { skin: preview, mode: 'portrait', clock, evenHead: rigTuning });
+  const hero = createHeroStage(heroWrap, { skin: preview, mode: 'portrait', clock, head: rigTuning?.heads.skins });
   // ANIM-SNAKE-R11 sync Characters hero slot to MetaBgScene snake rig (idle / poke / celebrate / denied).
   const syncMetaHero = (): void => {
     bridge.metaHero?.setSlot({
       skin: preview,
       readRect: () => hero.el.getBoundingClientRect(),
-      fit: 'even', // HEAD-R1
+      fit: rigTuning?.heads.skins, // HEAD-R1
       readPedestalTint: () => cssColorToInt(getComputedStyle(stage).getPropertyValue('--halo')) ?? PEDESTAL_TINT_FALLBACK, // META3-R38 the canvas pedestal wears the skin halo
     });
   };
@@ -325,7 +325,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     silhouette.hidden = !v.locked;
     if (v.locked) { // HEAD-R3 ready-made shape and glow, same size rule as the live head
       silhouette.src = skinAssetUrl(preview, 'silhouette');
-      if (rigTuning) silhouette.style.transform = `translate(-50%, -50%) ${portraitTransform(preview, rigTuning, SILHOUETTE_MARGIN)}`;
+      if (rigTuning) silhouette.style.transform = `translate(-50%, -50%) ${portraitTransform(preview, rigTuning.heads.skins, SILHOUETTE_MARGIN)}`;
     }
     countEl.textContent = t('characters.count', { owned: v.ownedCount, total: v.total });
     syncArrows(); // META3-R29 the arrows follow the strip's scroll position, not the selection

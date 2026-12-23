@@ -3,7 +3,7 @@
 
 Usage: python tools/skins/heads.py [--check]
 Reads  public/skins/<id>/portrait.webp (never changed)
-Writes public/skins/<id>/thumb.webp          the tray tile, every head the same visual size
+Writes public/skins/<id>/thumb.webp          the tray tile: the portrait, small
        public/skins/<id>/thumb-locked.webp   the same as a dark shape with a soft rim
        public/skins/<id>/silhouette.webp     the locked preview, portrait framing with a margin for the glow
        src/game/art/skinHeads.json           where the head sits inside its portrait (fractions)
@@ -20,8 +20,7 @@ REPO = Path(__file__).resolve().parents[2]
 SKINS = REPO / 'public' / 'skins'
 TABLE = REPO / 'src' / 'game' / 'art' / 'skinHeads.json'
 ALPHA_MIN = 24
-THUMB_PX, THUMB_CSS = 156, 52     # 3x the tray tile picture (--tile-img)
-THUMB_SIZE, THUMB_MAX = 0.80, 0.98  # sqrt(w * h) and the longest side, of the tile
+THUMB_PX, THUMB_CSS = 144, 48  # 3x the tray tile picture (--tile-img)
 SIL_PX, SIL_MARGIN, SIL_CSS = 480, 1.25, 330  # SIL_MARGIN = SILHOUETTE_MARGIN in src/game/art/headFit.ts
 
 
@@ -59,15 +58,6 @@ def glow(im, colour, opacity, blur_px):
     return Image.alpha_composite(g, im)
 
 
-def thumb(im, box):
-    w, h = box[2] - box[0], box[3] - box[1]
-    k = min(THUMB_SIZE / math.sqrt(w * h), THUMB_MAX / w, THUMB_MAX / h) * THUMB_PX
-    head = im.crop(box).resize((round(w * k), round(h * k)), Image.LANCZOS)
-    out = Image.new('RGBA', (THUMB_PX, THUMB_PX), (0, 0, 0, 0))
-    out.paste(head, ((THUMB_PX - head.width) // 2, (THUMB_PX - head.height) // 2))
-    return out
-
-
 def silhouette(im):
     inner = round(SIL_PX / SIL_MARGIN)
     out = Image.new('RGBA', (SIL_PX, SIL_PX), (0, 0, 0, 0))
@@ -86,7 +76,7 @@ def main():
         if check:
             bad += [f'{folder.name}/{n}' for n in ('thumb.webp', 'thumb-locked.webp', 'silhouette.webp') if not (folder / n).exists()]
             continue
-        t = thumb(im, box)
+        t = im.resize((THUMB_PX, THUMB_PX), Image.LANCZOS)
         t.save(folder / 'thumb.webp', quality=88, method=6)
         px = THUMB_PX / THUMB_CSS
         glow(flat(t, locked_colour()), (150, 240, 230), 0.55, px).save(folder / 'thumb-locked.webp', quality=88, method=6)
