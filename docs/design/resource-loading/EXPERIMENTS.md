@@ -526,6 +526,23 @@ Lost frame time in ms (beyond 33 ms per frame, 1.3 s after the tap); one number 
 
 - It works on this phone. **Not tried on the Redmi 12**, where the first visits are the problem (T25) and the price will be higher.
 
+## T27 - The same warm-up on the Redmi 12: NOT RUN YET (no USB cable at hand, 2026-12-23)
+**To do:** build and install the current branch, then per variant one fresh start of the app and `warmTabs.js` through `tabs.mjs` (the command is in the file's header):
+1. nothing (the baseline again, same day and temperature), twice;
+2. all tabs with 0, 40 and 120 ms per tab;
+3. only Skins and Shop with 120 ms: the two worst first visits (0.36-0.46 s and 0.32-0.39 s lost, T25) for less waiting.
+
+**Decide (owner):** it goes into the game when the first visits stop freezing and loading grows by about 1 s at most. If not, write the numbers here and look for another way.
+
+**Ideas to study if it fails; none of them tried:**
+- keep opened screens in the page and hide them, instead of building them again on every switch (costs memory);
+- open a tab in two steps: its frame at once, the heavy part (skin tray, Marble machine) a few frames later;
+- prepare one tab at a time while the player stands still on Home (risk: small freezes on Home);
+- decode the tab pictures ahead (`img.decode()`), without building the screens;
+- fewer elements and layers in the Marble machine: pegs, rails and bumpers drawn as one picture.
+
+Also still open on the Redmi: the loading picture over Home (T23).
+
 ## Verdict
 | Keep | Drop | Open |
 |---|---|---|
