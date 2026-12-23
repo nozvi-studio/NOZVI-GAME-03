@@ -22,14 +22,15 @@ const drawn = (id: string, t: typeof home) => { // the portrait's head box after
 };
 
 describe('HEAD-R1 HEAD-R2 head size and place', () => {
-  it('Home: two shapes with the same width x height area get the same visual size', () => {
-    const tall = headScale(140, 150, 200, home), square = headScale(144.914, 144.914, 200, home);
-    expect(Math.sqrt(140 * 150) * tall).toBeCloseTo(200 * home.sizeFrac, 1);
-    expect(tall).toBeCloseTo(square, 3);
-  });
-  it('a very wide or very tall head stops at the limit', () => {
-    expect(400 * headScale(400, 50, 200, home)).toBeCloseTo(200 * home.maxWidthFrac);
-    expect(400 * headScale(50, 400, 200, home)).toBeCloseTo(200 * home.maxHeightFrac);
+  it('every head is equally tall in the holder; only a skin too wide for it stays smaller', () => {
+    for (const t of [home, skins]) {
+      const short = SKIN_IDS.filter(id => {
+        const [x0, , x1, chin, top] = boxOf(id) as [number, number, number, number, number], s = headScale(x1 - x0, chin - top, 1, t);
+        expect((x1 - x0) * s).toBeLessThanOrEqual(t.maxWidthFrac + 1e-9);
+        return Math.abs((chin - top) * s - t.heightFrac) > 1e-6;
+      });
+      expect(short).toEqual(['axolotl']); // its gills would leave the screen
+    }
   });
   it.each(SKIN_IDS)('%s: portrait and live rig cover the same box on both screens', id => {
     for (const t of [home, skins]) {
@@ -42,12 +43,10 @@ describe('HEAD-R1 HEAD-R2 head size and place', () => {
       expect(p.feetY / 2).toBeCloseTo(200 + 200 * t.feetFrac);
     }
   });
-  it.each(SKIN_IDS)('Skins: %s keeps the size its portrait file gives it and its chin stays inside the plate', id => {
-    const d = drawn(id, skins), [x0, , x1] = boxOf(id) as [number, number, number];
-    expect(d.right - d.left).toBeCloseTo(x1 - x0, 1);
-    const plateTop = cfg.metaFeetFrac - cfg.metaPedestalOverlapFrac, plateH = cfg.metaPedestalHeightFrac;
-    expect(d.bottom).toBeGreaterThan(plateTop);
-    expect(d.bottom).toBeLessThan(plateTop + plateH * 0.6); // the front rim stays visible
+  it('Skins: the chin stands on the plate and leaves its front rim visible', () => {
+    const plateTop = cfg.metaFeetFrac - cfg.metaPedestalOverlapFrac;
+    expect(skins.feetFrac).toBeGreaterThan(plateTop);
+    expect(skins.feetFrac).toBeLessThan(plateTop + cfg.metaPedestalHeightFrac * 0.6);
   });
   it('an unknown skin gets no transform and no box; unknown bounds fall back to the header rule', () => {
     expect(portraitTransform('nobody', home)).toBe('');

@@ -8,25 +8,25 @@ export const SILHOUETTE_MARGIN = 1.25;
 
 const own = <T>(table: Record<string, T>, id: string): T | undefined => (Object.hasOwn(table, id) ? table[id] : undefined);
 
-/** HEAD-R1 scale of a width x height head in a slot: sqrt(width * height) = sizeFrac of the slot, never wider or taller than the limits. */
-export function headScale(width: number, height: number, slotPx: number, t: HeadTuning): number {
-  return slotPx * Math.min(t.sizeFrac / Math.sqrt(width * height), t.maxWidthFrac / width, t.maxHeightFrac / height);
+/** HEAD-R1 one holder for every skin: the scale that makes a head (headHeight, without leaf, tuft, gills) heightFrac of the slot tall; the whole drawing stops at maxWidthFrac. */
+export function headScale(width: number, headHeight: number, slotPx: number, t: HeadTuning): number {
+  return slotPx * Math.min(t.heightFrac / headHeight, t.maxWidthFrac / width);
 }
 
 /** HEAD-R2 CSS transform that puts a skin's portrait where its live rig stands: centred, chin at feetFrac. `margin` = canvas size over portrait size. */
 export function portraitTransform(skin: string, t: HeadTuning, margin = 1): string {
   const box = own(heads as Record<string, number[]>, skin);
   if (!box) return '';
-  const [x0, y0, x1, y1] = box as [number, number, number, number];
-  const s = headScale(x1 - x0, y1 - y0, 1, t);
+  const [x0, , x1, chin, top] = box as [number, number, number, number, number];
+  const s = headScale(x1 - x0, chin - top, 1, t);
   const pct = (v: number): string => `${((v * 100) / margin).toFixed(2)}%`;
-  return `translate(${pct(-((x0 + x1) / 2 - 0.5) * s)}, ${pct(t.feetFrac - 0.5 - (y1 - 0.5) * s)}) scale(${s.toFixed(4)})`;
+  return `translate(${pct(-((x0 + x1) / 2 - 0.5) * s)}, ${pct(t.feetFrac - 0.5 - (chin - 0.5) * s)}) scale(${s.toFixed(4)})`;
 }
 
 /** HEAD-R1 what the resting rig really shows, in skeleton units from its feet origin: its bounds would also count the clear margin of its pictures (2 to 6 %). */
-export function rigHead(skin: string): { x: number; y: number; width: number; height: number } | null {
+export function rigHead(skin: string): { x: number; y: number; width: number; height: number; headHeight: number } | null {
   const box = own(heads as Record<string, number[]>, skin), height = own(rigHeights as Record<string, number>, skin);
   if (!box || !height) return null;
-  const width = (height * (box[2]! - box[0]!)) / (box[3]! - box[1]!);
-  return { x: -width / 2, y: 0, width, height };
+  const [x0, y0, x1, chin, top] = box as [number, number, number, number, number], unit = height / (chin - y0);
+  return { x: (-(x1 - x0) * unit) / 2, y: 0, width: (x1 - x0) * unit, height, headHeight: (chin - top) * unit };
 }

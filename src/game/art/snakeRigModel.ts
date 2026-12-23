@@ -293,7 +293,7 @@ export function metaHeroPlacement(
   }
   const feetY = (slotRect.top - canvasRect.top) * scaleY + slotH * cfg.metaFeetFrac;
   if (typeof fit === 'object' && bounds) { // HEAD-R1 the screen's own head size, the drawn chin at its feetFrac
-    const scale = headScale(bounds.width, bounds.height, Math.min(slotW, slotH), fit);
+    const scale = headScale(bounds.width, bounds.headHeight ?? bounds.height, Math.min(slotW, slotH), fit);
     return { x, feetY: (slotRect.top - canvasRect.top) * scaleY + slotH * fit.feetFrac + (bounds.y ?? 0) * scale, scale, visible: true };
   }
   const headPx = Math.min(slotW, slotH) * cfg.metaHeadFrac;
@@ -309,7 +309,7 @@ export function metaHeroPlacement(
 export type HeroFit = 'box' | HeadTuning;
 
 /** Setup-pose box in skeleton units: `x` / `y` = lower-left corner from the feet origin, y up (absent: centred on x, standing on the origin). */
-export interface RigBounds { readonly width: number; readonly height: number; readonly x?: number; readonly y?: number }
+export interface RigBounds { readonly width: number; readonly height: number; readonly x?: number; readonly y?: number; /** HEAD-R1 the head alone, chin to crown. */ readonly headHeight?: number }
 
 /** The vendored `drawSkeleton`: one `emit` per drawable attachment (skeleton space, y up; `light[3]` = its alpha). */
 export type DrawWalk = (

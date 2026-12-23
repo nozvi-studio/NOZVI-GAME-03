@@ -3,10 +3,11 @@
 
 Usage: python tools/skins/heads.py [--check]
 Reads  public/skins/<id>/portrait.webp (never changed)
-Writes public/skins/<id>/thumb.webp          the tray tile: the portrait, small
+Writes public/skins/<id>/thumb.webp          the tray tile, every head equally tall
        public/skins/<id>/thumb-locked.webp   the same as a dark shape with a soft rim
        public/skins/<id>/silhouette.webp     the locked preview, portrait framing with a margin for the glow
-       src/game/art/skinHeads.json           where the head sits inside its portrait (fractions)
+       src/game/art/skinHeads.json           per skin, in fractions of the portrait: left, top, right, bottom of
+                                             everything drawn, then the top of the head itself (no leaf, tuft, gills)
 --check writes nothing and fails when a file is missing or the JSON is stale.
 """
 import json
@@ -14,18 +15,32 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageFilter
 
 REPO = Path(__file__).resolve().parents[2]
 SKINS = REPO / 'public' / 'skins'
 TABLE = REPO / 'src' / 'game' / 'art' / 'skinHeads.json'
 ALPHA_MIN = 24
-THUMB_PX, THUMB_CSS = 144, 48  # 3x the tray tile picture (--tile-img)
+THUMB_PX, THUMB_CSS = 162, 54       # 3x the tray tile picture (--tile-img)
+THUMB_HEAD, THUMB_WIDE = 0.70, 0.98  # head height and widest drawing, of the tile
+THIN_FRAC = 0.14                    # parts thinner than this are decoration, not head
 SIL_PX, SIL_MARGIN, SIL_CSS = 480, 1.25, 330  # SIL_MARGIN = SILHOUETTE_MARGIN in src/game/art/headFit.ts
 
 
 def head_box(im):
     return im.getchannel('A').point(lambda v: 255 if v > ALPHA_MIN else 0).getbbox()
+
+
+def head_top(im):
+    """Top row of the head: what is left of the shape when every part thinner than THIN_FRAC is taken off (a morphological opening)."""
+    a, k = np.asarray(im)[:, :, 3] > ALPHA_MIN, round(im.width * THIN_FRAC)
+
+    def count(m):  # filled pixels in every k x k square
+        c = np.pad(np.cumsum(np.cumsum(m.astype(np.int32), 0), 1), ((1, 0), (1, 0)))
+        return c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]
+    inside = count(np.pad(a, k)) == k * k
+    return int(np.nonzero(inside.any(1))[0][0]) - k
 
 
 def locked_colour():
@@ -58,6 +73,16 @@ def glow(im, colour, opacity, blur_px):
     return Image.alpha_composite(g, im)
 
 
+def thumb(im, box, top):
+    k = min(THUMB_HEAD / (box[3] - top), THUMB_WIDE / (box[2] - box[0])) * THUMB_PX
+    head = im.crop(box)
+    head = head.resize((round(head.width * k), round(head.height * k)), Image.LANCZOS)
+    out = Image.new('RGBA', (THUMB_PX, THUMB_PX), (0, 0, 0, 0))
+    chin = round(THUMB_PX * (1 + THUMB_HEAD) / 2)  # one chin line in every tile
+    out.paste(head, ((THUMB_PX - head.width) // 2, max(0, chin - head.height)))
+    return out
+
+
 def silhouette(im):
     inner = round(SIL_PX / SIL_MARGIN)
     out = Image.new('RGBA', (SIL_PX, SIL_PX), (0, 0, 0, 0))
@@ -72,11 +97,12 @@ def main():
     for folder in sorted(p for p in SKINS.iterdir() if p.is_dir()):
         im = Image.open(folder / 'portrait.webp').convert('RGBA')
         box = head_box(im)
-        boxes[folder.name] = [round(v / n, 4) for v, n in zip(box, im.size * 2)]
+        top = head_top(im)
+        boxes[folder.name] = [round(v / im.width, 4) for v in (*box, top)]
         if check:
             bad += [f'{folder.name}/{n}' for n in ('thumb.webp', 'thumb-locked.webp', 'silhouette.webp') if not (folder / n).exists()]
             continue
-        t = im.resize((THUMB_PX, THUMB_PX), Image.LANCZOS)
+        t = thumb(im, box, top)
         t.save(folder / 'thumb.webp', quality=88, method=6)
         px = THUMB_PX / THUMB_CSS
         glow(flat(t, locked_colour()), (150, 240, 230), 0.55, px).save(folder / 'thumb-locked.webp', quality=88, method=6)

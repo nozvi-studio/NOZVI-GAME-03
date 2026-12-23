@@ -145,8 +145,8 @@
       "designHeight": 200,
       "metaHeadFrac": 0.84, "metaFeetFrac": 0.92,
       "heads": {
-        "home": { "sizeFrac": 0.86, "maxWidthFrac": 1.12, "maxHeightFrac": 0.95, "feetFrac": 0.92 },
-        "skins": { "sizeFrac": 1, "maxWidthFrac": 0.895, "maxHeightFrac": 0.895, "feetFrac": 0.88 }
+        "home": { "heightFrac": 0.81, "maxWidthFrac": 1.2, "feetFrac": 0.92 },
+        "skins": { "heightFrac": 0.7, "maxWidthFrac": 1.2, "feetFrac": 0.88 }
       },
       "metaPedestalOverlapFrac": 0.1, "metaPedestalWidthFrac": 0.84, "metaPedestalHeightFrac": 0.12,
       "deathDimColor": 1317155, "deathDimAlpha": 0.8,
