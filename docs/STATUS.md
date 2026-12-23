@@ -41,12 +41,12 @@
 ## Known issues / tech debt
 - Windows Vitest needs `--configLoader native --pool threads --maxWorkers 2`; `tests/core/fairness/fullTable.test.ts` can time out under full-suite load. Never run bot and fuzz (or Chrome QA) at the same time.
 - `git checkout` / `git commit` / `npm install` may need the sandbox bypass on Windows; checkout may fail to write `.git/HEAD` (fix: `git symbolic-ref HEAD refs/heads/<branch>`).
-- Escape on Pause re-pauses at once on desktop (pre-existing). The page is 4 px taller than the viewport (pre-existing shell artefact). Unused i18n keys and the CJK `.d4-results-title` CSS rules are left for a cleanup.
+- Escape on Pause re-pauses at once on desktop (pre-existing). The page is 4 px taller than the viewport (pre-existing shell artefact). The CJK `.d4-results-title` CSS rules are left for a cleanup.
 - MEC-007-R9 Enter / Space "Go!" was never built in the DOM Loadout (pre-existing gap found 2026-12-21); if added, it must ignore keys on buttons / options.
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 
 ## Last session summary
-- 2026-12-23 (lead): asset step 4 (ASSET-R11) while the USB cable is missing: `reveal` and `marble` bundles, 3460 tests green, desktop Chrome check (T28). Then the clean-up: 1.4 MB fewer files in the app, old loading-screen code gone, a guard test for `public/`. Next with a cable: T27, T23, T28 on the Redmi 12; without: Android status bar colour.
+- 2026-12-23 (lead): asset step 4 (ASSET-R11) while the USB cable is missing: `reveal` and `marble` bundles, 3460 tests green, desktop Chrome check (T28). Then the clean-up: 1.4 MB fewer files in the app, old loading-screen code gone, a guard test for `public/`; 2026-12-24: 126 unused texts, dead helpers and the Remotion clip removed. Next with a cable: T27, T23, T28 on the Redmi 12; without: Android status bar colour.
 - 2026-12-22/23 (lead, resource loading): two phones measured in Chrome and in the app; steps 1-3, the single rig upload and the loading cover built, reviewed parts fixed with tests, 3398 tests green; old temp files removed. Redmi 12 in the app, old build -> step 3 (T21): tap to Home live 6.8 -> 4.9 s, loading 10 -> 68 fps, longest loading freeze 0.67 -> 0.10 s.
 - 2026-12-22 (skin sound session): 12 skin voices, then egg taps, BOOM and shake sounds built with the owner by ear (one single take per sound, louder per beat; layered drafts were rejected); Opus final review, small fixes, 3294 tests green; owner approved on the phone; merged. Then the gameplay sounds (AUD-R15) from the owner's takes, merged; Results phrases parked.
 - 2026-12-22 (lead): Characters tray from the owner mock, paging arrows, double-tap equip, bigger hero + canvas pedestal, per-rig fit, shared skin reveal (buy + egg) through 4 agy UI QA rounds, debug bubble; owner approved; merged feat/ska-wave1 into version/v0.5.

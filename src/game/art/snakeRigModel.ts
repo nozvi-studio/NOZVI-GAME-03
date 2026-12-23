@@ -240,8 +240,6 @@ export function shouldUseSkinRig(input: SnakeRigFallbackInput): boolean {
   return input.isWebGL && !input.reduced && isRiggedSkin(input.skin) && input.rigLoaded;
 }
 
-/** Backward-compatible alias for shouldUseSkinRig. */
-export const shouldUseSnakeRig = shouldUseSkinRig;
 
 export interface DomRectLike {
   readonly left: number;

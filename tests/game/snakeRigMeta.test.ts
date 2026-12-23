@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fitScale, metaDrawnRect, metaHeroPlacement, metaPedestalPlacement, resolveSkinRigConfig, rigBoundsOf, boundsOfDraw, type DrawWalk } from '../../src/game/art/snakeRigModel';
-import { SNAKE_RIG_KEY, SnakeRig } from '../../src/game/art/snakeRig';
+import { SnakeRig } from '../../src/game/art/snakeRig';
 import { SKIN_RIG_LOADER_KEY, SkinRigLoader, skinRigLoaderOf } from '../../src/game/art/skinRigLoader';
 import { setActiveSkin } from '../../src/game/art/skins';
 import { setDisplaySettings } from '../../src/game/render/palette';
@@ -120,7 +120,7 @@ function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readon
     },
   };
 
-  const loadedKeys = new Set<string>(Array.isArray(rigLoaded) ? rigLoaded : rigLoaded ? [SNAKE_RIG_KEY] : []);
+  const loadedKeys = new Set<string>(Array.isArray(rigLoaded) ? rigLoaded : rigLoaded ? ['rig/snake'] : []);
   Object.assign(scene, {
     load: {
       on: vi.fn(),

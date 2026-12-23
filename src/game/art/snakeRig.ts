@@ -42,8 +42,6 @@ export function rigClipNames(rig: { readonly skeleton: unknown }): readonly stri
   return raw && typeof raw === 'object' ? Object.keys(raw) : [];
 }
 
-export const SNAKE_RIG_KEY = SKIN_RIG_REGISTRY.snake.key;
-
 interface RigbyFactory {
   rigby?: (x: number, y: number, key: string, anim: string, loop: boolean) => RigbyGameObject;
 }

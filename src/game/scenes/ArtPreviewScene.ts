@@ -44,14 +44,12 @@ export class ArtPreviewScene extends Phaser.Scene {
   }
 
   preload(): void {
-    const P = PREVIEW;
     for (const skin of SKIN_IDS) {
       for (const e of boardHeads(skin)) if (e.kind === 'svg') this.load.svg(e.key, e.url, { width: e.width, height: e.height }); else this.load.image(e.key, e.url);
       if (isStillsSkin(skin)) continue; // its three pictures serve every size
       for (const e of skinExpressions(skin)) this.load.svg(headKey(skin, e, 'large'), svgDataUrl(headSvg(skin, e)), { width: CAPY_SIZES.large, height: CAPY_SIZES.large });
       for (const p of BODY_POSES) this.load.svg(bodyKey(skin, p), svgDataUrl(bodySvg(skin, p)), { width: CAPY_BODY_SIZE.w, height: CAPY_BODY_SIZE.h });
     }
-    this.load.spritesheet(P.rmKey, P.rmUrl, { frameWidth: P.rmFrame, frameHeight: P.rmFrame });
   }
 
   // ART-001 every expression at 24 and 40 px on light and dark backgrounds, plus a live 256 px head and body poses.
@@ -101,7 +99,6 @@ export class ArtPreviewScene extends Phaser.Scene {
     ];
     acts.forEach(([text, fn], i) => button(this, P.btnXs[i], P.btnY, P.btnW, P.btnH, text, `preview-${text.toLowerCase()}`, fn, P.btnSize));
     this.widgetRow();
-    this.remotionClip();
     const onUpdate = (now: number): void => {
       const { state, pose } = capyPose(this.state, now, cfg, reduced, Math.random);
       this.state = state;
@@ -110,17 +107,6 @@ export class ArtPreviewScene extends Phaser.Scene {
     };
     this.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.UPDATE, onUpdate));
-  }
-
-  // POC: compare a Remotion-rendered PNG sequence with the tween capy (not used in gameplay).
-  private remotionClip(): void {
-    const P = PREVIEW;
-    if (!this.textures.exists(P.rmKey)) return;
-    if (!this.anims.exists(P.rmKey)) {
-      this.anims.create({ key: P.rmKey, frames: this.anims.generateFrameNumbers(P.rmKey, { start: 0, end: P.rmFrames - 1 }), frameRate: P.rmFps, repeat: -1 });
-    }
-    this.add.sprite(P.rmX, P.rmY, P.rmKey).setDisplaySize(P.rmSize, P.rmSize).play(P.rmKey);
-    label(this, P.rmX, P.rmLabelY, P.rmLabel, P.labelSize);
   }
 
   // UIFIX-R11 widget column sits in the left margin of the live panel, clear of the live capy.

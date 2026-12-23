@@ -18,7 +18,7 @@ describe.each([960, 1170])('D3-R7 layouts at HEIGHT %i', (h) => {
   it(`D3-R7 art preview boxes stay inside the canvas at ${h}`, () => {
     setHeight(h);
     const r = previewRects();
-    for (const b of [...r.widgets, r.live, r.remotion]) {
+    for (const b of [...r.widgets, r.live]) {
       expect(b.x0).toBeGreaterThanOrEqual(0); expect(b.x1).toBeLessThanOrEqual(WIDTH);
       expect(b.y1).toBeLessThanOrEqual(HEIGHT);
     }

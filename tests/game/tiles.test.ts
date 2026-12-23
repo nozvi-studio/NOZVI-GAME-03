@@ -64,7 +64,7 @@ it('MEC-012-R2 reduced motion mud warning stays visible with a solid outline', (
 });
 
 it('MEC-012-R11 mud introduction and death context strings resolve', () => {
-  expect(t('banner.new.mud')).toBe('Mud! You slow down while your head is in it.');
+  expect(t('bar.new.mud')).toBe('Mud slows you');
   expect(t('death.context.mud')).not.toBe('death.context.mud');
 });
 
@@ -94,7 +94,7 @@ it('MEC-012-R9 head arrow appears only while the head is on active ice', () => {
 });
 
 it('MEC-012-R11 ice introduction and death context strings resolve', () => {
-  expect(t('banner.new.ice')).toBe("Ice! You slide straight until you're off it.");
+  expect(t('bar.new.ice')).toBe('Ice slides you');
   expect(t('death.context.ice')).not.toBe('death.context.ice');
 });
 

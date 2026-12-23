@@ -16,14 +16,6 @@ it('UIFIX-R11 widgets do not overlap each other and stay on the canvas', () => {
     widgets.slice(i + 1).forEach(b => expect(overlap(a, b), `${a.name} vs ${b.name}`).toBe(false));
   });
 });
-it('UIFIX-R11 the Remotion sprite stays on the canvas and clear of the capy and the widgets', () => {
-  const { widgets, live, remotion } = previewRects();
-  expect(remotion.x0).toBeGreaterThanOrEqual(0); expect(remotion.x1).toBeLessThanOrEqual(WIDTH);
-  expect(remotion.y0).toBeGreaterThanOrEqual(0); expect(remotion.y1).toBeLessThanOrEqual(HEIGHT);
-  expect(overlap(remotion, live)).toBe(false);
-  for (const w of widgets) expect(overlap(remotion, w), w.name).toBe(false);
-});
 it('UIFIX-R11 the live capy keeps its ART-001 size and position', () => {
   expect(PREVIEW.bigSize).toBe(256); expect(PREVIEW.liveY).toBe(828);
-  expect(PREVIEW.rmX).toBe(470); expect(PREVIEW.rmY).toBe(828);
 });

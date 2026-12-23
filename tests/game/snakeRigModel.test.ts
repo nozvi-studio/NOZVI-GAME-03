@@ -15,7 +15,6 @@ import {
   rigEntryFor,
   rigWorldPoint,
   shouldUseSkinRig,
-  shouldUseSnakeRig,
   skinRigEntry,
   stepSnakeRig,
 } from '../../src/game/art/snakeRigModel';
@@ -182,12 +181,12 @@ describe('ANIM-SNAKE balance config and state machine', () => {
   });
 
   it('ANIM-SNAKE-R7 fallback activates Rigby2D only for rigged skins on WebGL without Reduce Motion when loaded', () => {
-    expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'snake', rigLoaded: true })).toBe(true);
-    expect(shouldUseSnakeRig({ isWebGL: false, reduced: false, skin: 'snake', rigLoaded: true })).toBe(false);
-    expect(shouldUseSnakeRig({ isWebGL: true, reduced: true, skin: 'snake', rigLoaded: true })).toBe(false);
-    expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'capy', rigLoaded: true })).toBe(true);
-    expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'dragon' as SkinId, rigLoaded: true })).toBe(false);
-    expect(shouldUseSnakeRig({ isWebGL: true, reduced: false, skin: 'snake', rigLoaded: false })).toBe(false);
+    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'snake', rigLoaded: true })).toBe(true);
+    expect(shouldUseSkinRig({ isWebGL: false, reduced: false, skin: 'snake', rigLoaded: true })).toBe(false);
+    expect(shouldUseSkinRig({ isWebGL: true, reduced: true, skin: 'snake', rigLoaded: true })).toBe(false);
+    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'capy', rigLoaded: true })).toBe(true);
+    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'dragon' as SkinId, rigLoaded: true })).toBe(false);
+    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'snake', rigLoaded: false })).toBe(false);
   });
 
   it('ANIM-CAT-R1 ANIM-PUP-R1 ANIM-CAPY-R1 registry lists all 15 skins with rig/<skin> keys and skins/<skin> URLs', () => {

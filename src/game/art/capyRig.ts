@@ -214,13 +214,9 @@ export function bodySvg(skin: SkinId, p: CapyBodyPose): string {
   return wrap('0 0 48 72', body + headLayersSvg(skin, p === 'win' ? 'win' : 'idle'));
 }
 
-export const capyHeadSvg = (e: CapyExpression): string => headSvg('capy', e);
-export const capyBodySvg = (p: CapyBodyPose): string => bodySvg('capy', p);
-
 export const svgDataUrl = (svg: string): string => 'data:image/svg+xml;base64,' + btoa(svg);
 // SKA-W1-R13 a stills skin shares one texture per still file: every expression and size maps onto stillKey (3 GPU textures per skin).
 export const headKey = (skin: SkinId, e: CapyExpression, size: CapySize): string =>
   isStillsSkin(skin) ? stillKey(skin, stillFor(e)) : `${skin}/head/${e}/${size}`;
 export const bodyKey = (skin: SkinId, p: CapyBodyPose): string => `${skin}/body/${p}/large`;
-export const capyHeadKey = (e: CapyExpression, size: CapySize): string => headKey('capy', e, size);
-export const capyBodyKey = (p: CapyBodyPose): string => bodyKey('capy', p);
+

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { borderColor, feedbackScales, halfMotionCfg, hasHover, isRejected, type FeedbackKind } from '../../src/game/ui/feedbackModel';
+import { borderColor, feedbackScales, halfMotionCfg, hasHover, type FeedbackKind } from '../../src/game/ui/feedbackModel';
 import { loadBalance } from '../support/balance';
 
 const cfg = loadBalance().motion;
@@ -29,10 +29,6 @@ describe('MOT-1 feedback model', () => {
   });
   it('MOT-1-R8 borderColor steps at 0.5', () => {
     expect(borderColor(1, 2, 0.49)).toBe(1); expect(borderColor(1, 2, 0.5)).toBe(2);
-  });
-  it('MOT-1-R11 isRejected is true only for the same state object', () => {
-    const a = { n: 1 };
-    expect(isRejected(a, a)).toBe(true); expect(isRejected(a, { ...a })).toBe(false);
   });
   it('MOT-1 balance.motion carries the two keys this feature relies on', () => {
     expect(cfg.toggleSlideMs).toBe(160); expect(cfg.disabledAlpha).toBe(0.45);
