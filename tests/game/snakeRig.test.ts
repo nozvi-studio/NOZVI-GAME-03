@@ -127,7 +127,7 @@ function makeGameHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readonly
       },
     },
     textures: {
-      exists: (k: string) => textureKeys.has(k),
+      exists: (k: string) => textureKeys.has(k) || /\/head\/[a-z_]+\/board$|^stillhead:/.test(k),
       createCanvas: h.scene.textures.createCanvas,
     },
     children: { getByName: () => null },

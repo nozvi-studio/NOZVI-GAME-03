@@ -110,6 +110,17 @@ describe('ASSET-R2 ASSET-R3 loading through Phaser', () => {
     s.arrive('b'); s.frame();
     expect(s.settled).toEqual([['a', false], ['b', true]]);
   });
+  it('SKA-W1-R14 a picture that fails is tried again with its fallback files, and fails only after the last one', () => {
+    const s = setup();
+    const urls: string[] = [];
+    (s.scene.load as unknown as { image: (k: string, u: string) => void }).image = (_k, u) => { urls.push(u); };
+    s.load({ kind: 'image', key: 'eat', url: 'eat.webp', fallbacks: ['idle.webp', 'portrait.webp'], kb: 1 });
+    s.events.emit('loaderror', { key: 'eat' }); s.events.emit('loaderror', { key: 'eat' });
+    expect(urls).toEqual(['eat.webp', 'idle.webp', 'portrait.webp']);
+    expect(s.settled).toEqual([]);
+    s.events.emit('loaderror', { key: 'eat' });
+    expect(s.settled).toEqual([['eat', false]]);
+  });
   it('ASSET-R3 a file that never reports (a broken image) settles as failed when the loader ends', () => {
     const s = setup();
     s.load(image('a'));

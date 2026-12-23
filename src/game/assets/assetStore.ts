@@ -23,12 +23,14 @@ export interface AssetStore<Id extends string> {
   hold(id: Id): Hold;
   /** Read from the bundle's files, so a file shared with another bundle counts for both. */
   state(id: Id): BundleState;
+  /** Give a bundle other files. Whoever waits for it now waits for these; files of the old list stay. */
+  define(id: Id, entries: readonly AssetEntry[]): void;
   /** 0..1 by file size over these bundles. Failed files count as done; a retry does not take the bar back. */
   progress(ids: readonly Id[]): number;
 }
 
 interface Bundle {
-  readonly entries: readonly AssetEntry[];
+  entries: readonly AssetEntry[];
   owners: number;
   pinned: boolean;
   load: { readonly promise: Promise<void>; readonly resolve: () => void } | null;
@@ -64,15 +66,19 @@ export function createAssetStore<Id extends string>(manifest: Record<Id, readonl
     for (const b of bundles.values()) finishIfDone(b);
   };
 
+  const request = (b: Bundle): void => {
+    const wanted = b.entries.filter(e => { const f = files.get(e.key); return f !== 'ready' && f !== 'loading'; });
+    for (const e of wanted) files.set(e.key, 'loading');
+    if (wanted.length > 0) backend.load(wanted, settle);
+  };
+
   const start = (b: Bundle): Promise<void> => {
     if (b.load) return b.load.promise;
     if (b.entries.every(e => files.get(e.key) === 'ready')) return Promise.resolve();
     let resolve = (): void => undefined;
     const promise = new Promise<void>(done => { resolve = done; });
     b.load = { promise, resolve };
-    const wanted = b.entries.filter(e => { const f = files.get(e.key); return f !== 'ready' && f !== 'loading'; });
-    for (const e of wanted) files.set(e.key, 'loading');
-    if (wanted.length > 0) backend.load(wanted, settle);
+    request(b);
     return promise;
   };
 
@@ -98,6 +104,13 @@ export function createAssetStore<Id extends string>(manifest: Record<Id, readonl
           if (!inUse(b) && !b.load) release(b);
         },
       };
+    },
+    define(id, entries) {
+      const b = get(id);
+      b.entries = entries;
+      if (!b.load) return;
+      request(b);
+      finishIfDone(b);
     },
     state(id) {
       const states = get(id).entries.map(e => files.get(e.key));

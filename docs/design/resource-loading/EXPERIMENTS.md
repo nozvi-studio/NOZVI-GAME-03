@@ -391,6 +391,22 @@ Minimum show time in real time; one inline drawing per frame; 1 file at a time.
 - **Target missed:** PLAY as soon as Home is live 1554 (1256-1634) -> 2057 (1913-2412) ms. The shorter loading screen leaves part of the bundle for PLAY. From the intro tap the player still reaches the run 2.2 s earlier (10205 -> 7979 ms). The first tap also downloads 36 sounds and two music tracks; that is step 5 and may give the time back (**not proven**).
 - Desktop cases without console errors: rock page image missing (drawn rocks, no invisible ones), PLAY at once, stills missing, duck, capy, art preview. The wait limit of PLAY is covered by a unit test only.
 
+## T20 - Step 3 after the review (Redmi 12, Chrome, interleaved, 3 runs each)
+Own loader scene for the store, board heads in their own bundle, error paths.
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | worst live+3s | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| base | 3 | 2568 (2517-2750) | 2120 (913-2196) | 6.5 (6.4-8.7) | 1068.3 (910.3-1203.3) | 4267 (3183-4417) | 14 (3-14) | 1169 (928-1360) | 222.7 (222.6-244.7) | 222.6 (222.5-222.7) | 7953 (6861-8345) | 3359 (2745-3583) |
+| step3 | 3 | 1918 (1523-2070) | 1486 (1109-1574) | 51.6 (43.7-71.7) | 100.2 (100.2-100.2) | 2654 (2575-2667) | 1 (1-1) | 580 (520-705) | 222.5 (200.3-222.7) | 188 (99.3-222.5) | 5165 (4770-5277) | 1769 (1592-1930) |
+
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| base | 1316 (1084-1670) | 17.7 (12.5-24.3) | 456.3 (434-656.7) | 9865 (7628-10204) | - |
+| step3 | 1565 (1375-2007) | 19.7 (15.4-23.7) | 389.5 (378.4-433.9) | 7405 (6732-7549) | - |
+
+- Tap to live 7953 (6861-8345) -> 5165 (4770-5277) ms; longest freeze in the loading screen 1068 -> 100 ms.
+- PLAY at once: 1316 (1084-1670) -> 1565 (1375-2007) ms, target 1550. The ranges overlap; it was 2057 ms in T19. Which of the changes helped was not measured.
+- The skin preview uses its own loader again, as in v0.5; its speed was not measured.
+
 ## Verdict
 | Keep | Drop | Open |
 |---|---|---|

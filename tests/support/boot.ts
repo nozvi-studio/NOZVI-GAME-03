@@ -14,7 +14,7 @@ export function makeBoot(opts: BootOptions = {}) {
   const h = sceneHarness();
   const rigs: DrawObject[] = [], started: string[] = [], svgs: string[] = [];
   const rigby = vi.fn((x: number, y: number) => { const o = new DrawObject().setPosition(x, y).setName('rig'); rigs.push(o); return o; });
-  const serveSkins = vi.fn(() => { assets.asked.push('(serve skins)'); });
+  const launch = vi.fn((key: string) => { assets.asked.push(`(launch ${key})`); });
   const events = new Signals();
   const scene = new BootScene();
   const inCache = (k: string): boolean => ['loading-bg', 'loading-logo', 'item/mango'].includes(k) ? !(opts.missing ?? []).includes(k) : k.includes('/head/') ? opts.heads ?? true : h.scene.textures.exists(k);
@@ -25,7 +25,7 @@ export function makeBoot(opts: BootOptions = {}) {
     cache: { custom: { rigby2d: { get: (k: string) => (opts.rigCached ?? true) && k === 'rig/mango' ? {} : undefined } } },
     cameras: { main: { setBackgroundColor: vi.fn(), once: (_e: string, fn: () => void) => { fn(); }, fadeOut: vi.fn(), fadeIn: vi.fn() } },
     game: { renderer: { type: 2 } },
-    scene: { start: (k: string) => started.push(k), get: () => ({ serveSkins }) },
+    scene: { start: (k: string) => started.push(k), get: () => ({}), launch },
   });
   let clock = 1000;
   /** Let real time pass, in one frame. */
@@ -37,5 +37,5 @@ export function makeBoot(opts: BootOptions = {}) {
     tick(ms);
     await flush(); h.flush();
   };
-  return { scene, assets, h, rigby, rigs, started, svgs, serveSkins, events, tick, finish };
+  return { scene, assets, h, rigby, rigs, started, svgs, launch, events, tick, finish };
 }

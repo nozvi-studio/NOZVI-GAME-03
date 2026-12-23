@@ -2,14 +2,14 @@
 import { BOARD_RIG_REGISTRY } from '../art/boardRigModel';
 import { HAZARD_RIG_REGISTRY } from '../art/hazardRigModel';
 import { SNAKE_BURST_KEY, SNAKE_BURST_URL, SNAKE_MANGO_KEY, SNAKE_MANGO_URL, skinRigEntry } from '../art/snakeRigModel';
-import { CAPY_SIZES, headKey, headSvg, skinExpressions, svgDataUrl } from '../art/capyRig';
-import { stillKey, stillUrls } from '../art/skinStills';
-import { isStillsSkin } from '../art/skins';
+import { boardHeads } from '../art/boardHeads';
+import { svgDataUrl } from '../art/capyRig';
 import { BG_AQUA_MARSH_KEY, HUD_ICON_PX, ICON_TONES, hudIconKey, hudIconSvg, skillArtKey, type IconName } from '../hud/hudIcons';
 import { REVEAL_RAY_TEXTURES } from '../marble/marbleAssets';
 import type { AssetEntry, ImageEntry, RigEntry, SvgEntry } from './manifest';
 
-export type BundleId = 'loading' | 'home' | 'run';
+/** `heads` follows the equipped skin (gameAssets.ts); a run needs `heads` and `run`. */
+export type BundleId = 'loading' | 'home' | 'heads' | 'run';
 
 export const LOADING_BG = 'loading-bg';
 export const LOADING_LOGO = 'loading-logo';
@@ -39,12 +39,6 @@ function skinRig(skin: string): RigEntry[] {
   return entry ? [rig(entry, SKIN_RIG_KB)] : [];
 }
 
-/** ANIM-CAT-R4 the static board heads: a run shows them while, or when, the rig is missing. */
-function boardHeads(skin: string): (ImageEntry | SvgEntry)[] {
-  if (isStillsSkin(skin)) return stillUrls(skin).map(({ file, url }) => image(stillKey(skin, file), url, 20));
-  return skinExpressions(skin).map(e => ({ kind: 'svg' as const, key: headKey(skin, e, 'board'), url: svgDataUrl(headSvg(skin, e)), width: CAPY_SIZES.board, height: CAPY_SIZES.board, kb: 2 }));
-}
-
 export function bundles(equippedSkin: string): Record<BundleId, readonly AssetEntry[]> {
   return {
     loading: [image(LOADING_BG, 'loading/bg.webp', 36), image(LOADING_LOGO, 'ui/logo/logo.webp', 50), mangoProp, mangoRig],
@@ -60,9 +54,9 @@ export function bundles(equippedSkin: string): Record<BundleId, readonly AssetEn
       image(SNAKE_BURST_KEY, SNAKE_BURST_URL, 45),
       ...REVEAL_RAY_TEXTURES.map(url => image(url, url, 150)), // META3-R47 the reveal's ray fans, drawn by the same scene
     ],
+    heads: boardHeads(equippedSkin),
     run: [
-      ...hudIcons(), // first: the HUD has no other picture for them (ASSET-R8)
-      ...boardHeads(equippedSkin),
+      ...hudIcons(),
       mangoRig, rig(BOARD_RIG_REGISTRY.golden, 436), rig(BOARD_RIG_REGISTRY.orb, 357),
       rig(HAZARD_RIG_REGISTRY.rock, 621), rig(HAZARD_RIG_REGISTRY.fence, 524),
       image(BG_AQUA_MARSH_KEY, '/bg/aqua-marsh.webp', 21),

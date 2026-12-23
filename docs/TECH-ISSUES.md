@@ -37,7 +37,7 @@ Effort: S (< 1 day) · M (1-3 days) · L (> 3 days, needs a spec). One row per i
 | TI-21 | P2 | Loading screen v2: first ~1.1 s runs at ~9 fps while stage 2 decodes, so the bar and mango rig stutter | Frames 89-122 ms from 10.5 s to 11.6 s | Spread decodes (`img.decode()`, fewer files per tick), start the bar animation after the first decode burst, or let stage 2 start during the intro | S-M |
 | TI-22 | P2 | Initial download is ~8.5 MB before Home (GDD proposal ≤ 5 MB); full build 18.7 MB (marble 6.4, rigs 4.8, audio 3.9, JS 2.0) | Resource timing on the phone (decoded sizes) | Lazy-load marble art (only when the machine unlocks / opens), stream music after Home, WebP / AVIF for big PNG pages, audit rig pages | M |
 | TI-23 | P3 | Main JS chunk is 2.0 MB (579 KB gzip), parsed in one 669 ms task | Build output; boot trace | Split Phaser / marble / editor code; dynamic-import the marble machine | M |
-| TI-24 | P3 | `loading-bg` (6 MB GPU), `loading-logo` (2 MB) stay resident after Home | Texture sizes in `__game.textures` | Remove those textures when Boot hands over | S |
+| TI-24 | FIXED 2026-12-23 (asset store) | `loading-bg` (6 MB GPU), `loading-logo` (2 MB) stay resident after Home | Texture sizes in `__game.textures` | Remove those textures when Boot hands over | S |
 
 ## 4. Memory
 
@@ -54,7 +54,7 @@ Effort: S (< 1 day) · M (1-3 days) · L (> 3 days, needs a spec). One row per i
 | TI-40 | P2 | Page band below the canvas column is cream `#FAF9F5` on Home, Results and the Marble machine; loading and the run use dark teal. LOADING-V2 amended D4-P3-R3 to `#083D42` | Device screenshots | Set the band colour once for all screens (or per screen from tokens) | S |
 | TI-41 | P3 | Escape on Pause re-pauses at once on desktop | STATUS known issue | Debounce / consume the key on resume | S |
 | TI-42 | P3 | Page is 4 px taller than the viewport | STATUS known issue | Shell CSS height (`100dvh`) | S |
-| TI-43 | P3 | Loading v2 minors: a half-loaded mango rig counts as loaded (same as RIG-BOARD-R8); `frameWidth` uses `innerHeight`, not `100dvh` | Review notes | Fix with TI-21 | S |
+| TI-43 | P3 | Loading v2 minors: ~~a half-loaded mango rig counts as loaded (same as RIG-BOARD-R8)~~ fixed 2026-12-23; `frameWidth` uses `innerHeight`, not `100dvh` | Review notes | Fix with TI-21 | S |
 
 ## 6. Verified OK in the device passes (no action)
 - Results v0.5 (RES-V5): 90 fps after entry; gold rays + bar fill p95 11.2 ms.

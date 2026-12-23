@@ -28,7 +28,7 @@ One place owns every game asset: when it loads, that it loads and uploads once, 
 | `manifest.ts` | Lists the entries of each bundle: key, kind (image, svg, json, rig), URL, size | no |
 | `assetStore.ts` | State of each bundle (idle, loading, ready, failed), one shared promise per bundle, priority, owners, release | no |
 | `uploadPacer.ts` | Decides how many finished images may be handed to the GPU this frame | no |
-| `phaserAssets.ts` | Runs the store on the loader of one persistent scene (today's `RigLoaderScene`) | yes |
+| `phaserAssets.ts` | Runs the store on the loader of one persistent scene (`AssetLoaderScene`) | yes |
 
 A scene says `assets.ensure('run')` and gets a promise. It never calls `this.load`.
 

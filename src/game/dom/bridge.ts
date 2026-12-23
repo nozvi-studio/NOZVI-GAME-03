@@ -171,7 +171,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
       return closed;
     },
     startRun(level?: number, debugRun = false, source: 'home' | 'results' = 'home'): void {
-      // META3-R4 TI-54 (the ?level=N deep link goes through scenes/ui.ts beginRun, un-veiled by design) ignore taps while starting / veiled; the veil is opaque BEFORE the synchronous run build starts.
+      // META3-R4 TI-54 ignore taps while starting / veiled; the veil is opaque BEFORE the synchronous run build starts.
       if (starting || veil?.isUp()) return;
       starting = true;
       deps.synth.unlock();
@@ -212,6 +212,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
       deps.port.startScene('Loadout', { level: lvl, debug: deps.debug, ...(fromResults ? { fromResults: true } : {}) });
     },
     goHome(): void {
+      if (starting) return; // Escape under the veil: the run is on its way
       deps.port.startScene('Home');
     },
     goMarble(): void {

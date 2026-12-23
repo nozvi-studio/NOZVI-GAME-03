@@ -114,6 +114,37 @@ describe('ASSET-R4 progress by size', () => {
   });
 });
 
+describe('MEC-011 a bundle can change its files', () => {
+  it('loads only the new files, and nothing again when it changes back', async () => {
+    const { store, loads, finish } = setup();
+    const p = store.ensure('run'); finish(true, 'hud', 'mango'); await p;
+    store.define('run', [image('hud2', 1), image('mango', 10)]);
+    const next = store.ensure('run');
+    expect(loads.at(-1)).toEqual(['hud2']);
+    finish(true, 'hud2'); await next;
+    store.define('run', BUNDLES.run);
+    await store.ensure('run');
+    expect(loads).toHaveLength(2);
+  });
+  it('whoever waits during the change waits for the new files', async () => {
+    const { store, loads, finish } = setup();
+    const p = store.ensure('run');
+    store.define('run', [image('hud2', 1)]);
+    expect(loads.at(-1)).toEqual(['hud2']);
+    finish(true, 'hud', 'mango');
+    expect(await settled(p)).toBe(false);
+    finish(true, 'hud2'); await p;
+    expect(store.state('run')).toBe('ready');
+  });
+  it('a change to files that are all there ends the wait', async () => {
+    const { store, finish } = setup();
+    const home = store.ensure('home'); finish(true, 'bg', 'logo', 'mango'); await home;
+    const p = store.ensure('run');
+    store.define('run', [image('mango', 10)]);
+    await p;
+  });
+});
+
 describe('ASSET release: owners', () => {
   it('releases after the last owner lets go, and loads again when asked', async () => {
     const { store, released, loads, finish } = setup();

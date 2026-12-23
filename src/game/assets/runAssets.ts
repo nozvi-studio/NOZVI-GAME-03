@@ -1,9 +1,7 @@
 // ASSET-R8 ASSET-R9 brings the in-run assets in behind Home, and lets PLAY wait for that same load.
 export interface RunAssetsDeps {
-  /** The `run` bundle; every call joins the load that is already running. */
-  loadBundle(): Promise<void>;
-  /** MEC-011 the board heads of the skin equipped now, when the player changed it after the bundle was put together. */
-  loadHeads(): Promise<void>;
+  /** Everything a run draws; every call joins the load that is already running. */
+  load(): Promise<unknown>;
   /** Tell the loader that a cover hides the screen. */
   cover(on: boolean): void;
   /** PLAY never waits longer than this; the run then starts on its drawn fallbacks. */
@@ -18,13 +16,16 @@ export interface RunAssets {
   prepare(): Promise<void>;
 }
 
-export function createRunAssets({ loadBundle, loadHeads, cover, waitMs, wait }: RunAssetsDeps): RunAssets {
+export function createRunAssets({ load, cover, waitMs, wait }: RunAssetsDeps): RunAssets {
   return {
-    background() { void loadBundle(); },
+    background() { void load(); },
     async prepare() {
       cover(true);
-      await Promise.race([loadBundle().then(loadHeads), wait(waitMs)]);
-      cover(false);
+      try {
+        await Promise.race([load(), wait(waitMs)]);
+      } finally {
+        cover(false);
+      }
     },
   };
 }

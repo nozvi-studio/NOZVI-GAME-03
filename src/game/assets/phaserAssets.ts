@@ -57,7 +57,7 @@ export interface PhaserAssets extends AssetBackend {
 
 export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: PhaserAssetsOptions): PhaserAssets {
   const { load, textures, cache } = scene;
-  const open = new Map<string, { readonly entry: AssetEntry; readonly settle: (key: string, ok: boolean) => void; queued: boolean }>();
+  const open = new Map<string, { readonly entry: AssetEntry; readonly settle: (key: string, ok: boolean) => void; queued: boolean; readonly fallbacks: string[] }>();
   const brokenRigs = new Set<string>(); // rigs whose last try failed and may have left files behind
   paceImages(load, pacer);
   load.maxParallelDownloads = opts.parallelVisible;
@@ -97,7 +97,12 @@ export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: 
 
   load.on(FILE_COMPLETE, closePresent);
   load.on(FILE_ERROR, (file: LoadedFile) => {
-    for (const key of [...open.keys()]) if (file.key === key || file.key.startsWith(rigFilePrefix(key))) close(key, false);
+    for (const [key, o] of [...open]) {
+      if (file.key !== key && !file.key.startsWith(rigFilePrefix(key))) continue;
+      const next = o.fallbacks.shift();
+      if (next !== undefined) load.image(key, next);
+      else close(key, false);
+    }
   });
   // A file can end without an event of its own (an image that does not decode): the loader's end closes what is left.
   load.on(LOADER_COMPLETE, () => {
@@ -114,7 +119,7 @@ export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: 
     load(entries, settle) {
       for (const entry of entries) {
         if (present(entry)) { settle(entry.key, true); continue; }
-        open.set(entry.key, { entry, settle, queued: false });
+        open.set(entry.key, { entry, settle, queued: false, fallbacks: [...(entry.kind === 'image' && entry.fallbacks || [])] });
         // Phaser turns inline SVG into pictures the moment it is queued, whatever the download limit: one per frame, too.
         if (entry.kind === 'svg') pacer.push(() => { queue(entry); });
         else queue(entry);

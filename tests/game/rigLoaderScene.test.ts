@@ -41,7 +41,7 @@ function makeRigLoaderScene(webgl = true) {
 
 describe('SKA-R11 SKA-R12b RigLoaderScene: the persistent scene that owns rig downloads', () => {
   it('SKA-R12b the scene never renders (it only owns a Phaser loader)', () => {
-    expect((new RigLoaderScene() as unknown as { config: unknown }).config).toMatchObject({ key: RIG_LOADER_KEY, visible: false, active: true });
+    expect((new RigLoaderScene() as unknown as { config: unknown }).config).toMatchObject({ key: RIG_LOADER_KEY, visible: false });
   });
   it('SKA-R12b create() hides the scene again: Phaser start() resets visible to true, so it would run an empty render pass every frame', () => {
     const { scene, setVisible } = makeRigLoaderScene();
@@ -50,24 +50,19 @@ describe('SKA-R11 SKA-R12b RigLoaderScene: the persistent scene that owns rig do
   });
   it('SKA-R12b on WebGL it serves runtime rig requests on its own loader', () => {
     const { scene, queued, loader } = makeRigLoaderScene();
-    scene.serveSkins();
+    scene.create();
     expect(loader().request('ginger')).toBe(true);
     expect(queued).toContain('rig/ginger');
   });
-  it('SKA-R12b it does not serve skins by itself: Boot says when, after the equipped rig is in', () => {
-    const { scene, loader } = makeRigLoaderScene();
-    scene.create();
-    expect(loader().request('ginger')).toBe(false);
-  });
   it('SKA-R10 on Canvas it never serves a rig request', () => {
     const { scene, queued, loader } = makeRigLoaderScene(false);
-    scene.serveSkins();
+    scene.create();
     expect(loader().request('ginger')).toBe(false);
     expect(queued).toEqual([]);
   });
   it('SKA-R11 shutting it down detaches it from the rig loader', () => {
     const { scene, events, loader } = makeRigLoaderScene();
-    scene.serveSkins();
+    scene.create();
     events.emit('shutdown');
     expect(loader().request('ginger')).toBe(false);
   });

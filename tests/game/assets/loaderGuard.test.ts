@@ -5,7 +5,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const LEGACY = [
-  'src/game/art/capyTextures.ts',
   'src/game/art/skinRigLoader.ts',
   'src/game/audio/engine.ts',
   'src/game/audio/synth.ts',

@@ -1,16 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { setActiveSkin } from '../../src/game/art/skins';
 
-const h = vi.hoisted(() => ({ goTo: vi.fn(), ensureCalls: [] as { scene: unknown; skins: readonly string[]; done: () => void }[] }));
+const h = vi.hoisted(() => ({ goTo: vi.fn() }));
+vi.mock('../../src/game/platform/reportLater', () => ({ reportLater: vi.fn() }));
 vi.mock('phaser', () => ({ default: { Scene: class {} } }));
 vi.mock('../../src/game/motion', () => ({ goTo: h.goTo }));
-vi.mock('../../src/game/art/capyTextures', () => ({
-  ensureSkinTextures: (scene: unknown, skins: readonly string[], done: () => void) => {
-    h.ensureCalls.push({ scene, skins, done });
-  },
-}));
 
-import { createPhaserPort, loadActiveHeads } from '../../src/game/scenes/phaserPort';
+import { reportLater } from '../../src/game/platform/reportLater';
+import { createPhaserPort } from '../../src/game/scenes/phaserPort';
 import { beginRun } from '../../src/game/scenes/ui';
 
 const flush = (): Promise<void> => new Promise(r => setTimeout(r, 0));
@@ -18,8 +14,6 @@ const flush = (): Promise<void> => new Promise(r => setTimeout(r, 0));
 describe('ASSET-R8 PhaserPort.prepareRun and beginRun', () => {
   afterEach(() => {
     h.goTo.mockReset();
-    h.ensureCalls.length = 0;
-    setActiveSkin('snake');
   });
 
   it('ASSET-R8 prepareRun wakes a slept loop, then calls back when the run assets are in', async () => {
@@ -47,15 +41,21 @@ describe('ASSET-R8 PhaserPort.prepareRun and beginRun', () => {
     expect(order).toEqual(['wake', 'getScenes', 'goTo']);
   });
 
-  it('MEC-011 loadActiveHeads loads the heads of the skin equipped now, on the screen the player is on', async () => {
-    setActiveSkin('ginger');
+  it('META-BG-R2 SKA-R12b the parallel background and loader scenes are never the screen the player is on', () => {
     const home = { scene: { key: 'Home' } };
-    const game = { scene: { getScenes: () => [{ scene: { key: 'RigLoader' } }, { scene: { key: 'MetaBg' } }, home], getScene: () => null } };
-    const loaded = vi.fn();
-    void loadActiveHeads(game as never).then(loaded);
-    expect(h.ensureCalls[0]).toMatchObject({ scene: home, skins: ['ginger'] });
-    h.ensureCalls[0]!.done(); await flush();
-    expect(loaded).toHaveBeenCalledTimes(1);
+    const others = ['AssetLoader', 'RigLoader', 'MetaBg'].map(key => ({ scene: { key } }));
+    createPhaserPort({ scene: { getScenes: () => [...others, home], getScene: () => null } } as never).startScene('Characters');
+    expect(h.goTo.mock.calls[0]![0]).toBe(home);
+  });
+
+  it('ASSET-R8 when preparing a run fails, the error is reported and the run still starts', async () => {
+    const boom = new Error('boom');
+    const game = { registry: { get: () => ({ prepare: () => Promise.reject(boom) }) }, scene: { getScenes: () => [], getScene: () => null } };
+    const done = vi.fn();
+    createPhaserPort(game as never).prepareRun(done);
+    await flush();
+    expect(reportLater).toHaveBeenCalledWith(boom);
+    expect(done).toHaveBeenCalledTimes(1);
   });
 
   it('MOT-2-R11 beginRun starts the session run, then opens Game', () => {

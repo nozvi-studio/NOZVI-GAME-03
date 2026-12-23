@@ -4,13 +4,13 @@ import terrainJson from '../../../config/terrain.json';
 import { parseBalance, withTerrain, type Balance } from '../../core';
 import { createSession } from '../../session';
 import { activeSkin, setActiveSkin } from '../art/skins';
-import { RIG_LOADER_KEY } from '../art/skinRigLoader';
+import { RIG_LOADER_KEY, skinRigLoaderOf } from '../art/skinRigLoader';
 import { BoardRigLayer } from '../art/boardRig';
 import { BOARD_RIG_REGISTRY } from '../art/boardRigModel';
 import { SNAKE_MANGO_KEY } from '../art/snakeRigModel';
 import type { AssetStore } from '../assets/assetStore';
 import { LOADING_BG, LOADING_LOGO, type BundleId } from '../assets/bundles';
-import { installGameAssets } from '../assets/gameAssets';
+import { ASSET_LOADER_KEY, installGameAssets } from '../assets/gameAssets';
 import type { AssetScene } from '../assets/phaserAssets';
 import { bootView } from '../flow/bootView';
 import { isArtPreview } from '../flow/debugFlag';
@@ -18,14 +18,13 @@ import { HEIGHT, WIDTH } from '../layout';
 import { setBandColor } from '../viewport';
 import { bootHoldMs, goTo } from '../motion';
 import { localStore } from '../platform/localStore';
+import { reportLater } from '../platform/reportLater';
 import { reduceMotion, setDisplaySettings } from '../render/palette';
 import { t } from '../text';
 import { UI_FONT_SPECS, waitForFonts } from '../ui/fonts';
 import { loadingBar } from '../ui/loadingBar';
 import { coverScale, loadingLayout, loadingMangoMode, mangoX, shownProgress, type LoadingCfg } from '../ui/loadingLayout';
 import { FONT_UI, TOKENS } from '../uiTokens';
-import { loadActiveHeads } from './phaserPort';
-import type { RigLoaderScene } from './RigLoaderScene';
 
 type BootRender = (v: ReturnType<typeof bootView>) => void;
 type RigbyFactory = { rigby(x: number, y: number, key: string, anim: string, loop: boolean): { x: number; setX(x: number): unknown; setScale(s: number): { x: number; setX(x: number): unknown } } };
@@ -101,15 +100,13 @@ export class BootScene extends Phaser.Scene {
     setDisplaySettings(save.settings); // P3-0-R5 (LOAD-R6 reduceMotion() is known from here on)
     this.balance = balance;
     this.minShowMs = balance.ui.loading.minShowMs;
-    this.loadBundles(balance).catch((error: unknown) => { reportError(error); this.leave(balance); }); // files never reject; anything else must not strand the player here
+    this.loadBundles(balance).catch((error: unknown) => { reportLater(error); this.leave(balance); }); // files never reject; anything else must not strand the player here
   }
   // LOAD-R1 ASSET-R4 first the loading screen's own files, then everything it stands for.
   private async loadBundles(balance: Balance): Promise<void> {
-    const loaderScene = this.scene.get(RIG_LOADER_KEY) as RigLoaderScene;
-    const { store: assets, run } = installGameAssets(this.registry, loaderScene as unknown as AssetScene, {
+    const { store: assets, run } = installGameAssets(this.registry, this.scene.get(ASSET_LOADER_KEY) as unknown as AssetScene, {
       equippedSkin: activeSkin(), webgl: BoardRigLayer.isWebGL(this), 
-      parallelVisible: balance.ui.assets.parallelVisible, runWaitMs: balance.ui.assets.runWaitMs,
-      loadHeads: () => loadActiveHeads(this.game),
+      parallelVisible: balance.ui.assets.parallelVisible, runWaitMs: balance.ui.runVeil.maxMs, // the veil hides the wait
     });
     this.assets = assets;
     const loading = assets.hold('loading');
@@ -118,7 +115,8 @@ export class BootScene extends Phaser.Scene {
     this.buildView(balance.ui.loading);
     await assets.ensure('home');
     run.background(); // ASSET-R9 what is left of the minimum show time; Boot does not wait for it
-    loaderScene.serveSkins(); // SKA-R12 from here on the skin loader owns the rigs; it adopts the equipped one
+    skinRigLoaderOf(this); // SKA-R12 one rig loader per game: it adopts the equipped rig that came with `home`
+    this.scene.launch(RIG_LOADER_KEY); // SKA-R12b the persistent scene that runs every runtime rig download
     this.realDone = true;
   }
   // LOAD-R8 exit (fonts, MOT-2-R7 hold, fade to Home / ArtPreview), run once.

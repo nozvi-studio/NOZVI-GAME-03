@@ -160,6 +160,14 @@ describe('META3-R4 TI-54 the veil never cancels or outlives a pending start', ()
     expect(root.querySelector('[data-qa="run-veil"]')).toBeNull();
   });
 
+  it('ASSET-R8 Escape while the run assets load does not send the player Home under the veil', () => {
+    const { bridge, startScene, clock } = bridgeSetup(() => undefined);
+    bridge.startRun(1);
+    clock.advance(1000);
+    bridge.goHome();
+    expect(startScene).not.toHaveBeenCalled();
+  });
+
   it('META3-R4 an error in the run start removes the veil and re-enables taps', () => {
     const { bridge, startScene, clock, root } = bridgeSetup();
     startScene.mockImplementationOnce(() => { throw new Error('boom'); });

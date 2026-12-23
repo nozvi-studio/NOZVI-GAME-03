@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import type { Balance } from '../../core';
-import { BODY_POSES, CAPY_BODY_SIZE, CAPY_EXPRESSIONS, CAPY_SIZES, bodyKey, headKey, skinExpressions } from '../art/capyRig';
+import { BODY_POSES, CAPY_BODY_SIZE, CAPY_EXPRESSIONS, CAPY_SIZES, bodyKey, bodySvg, headKey, headSvg, skinExpressions, svgDataUrl } from '../art/capyRig';
 import { SKIN_IDS, activeSkin, isStillsSkin, type SkinId } from '../art/skins';
-import { preloadPreviewArt, preloadSkins } from '../art/capyTextures';
+import { boardHeads } from '../art/boardHeads';
 import { capyDie, capyEat, capyPose, createCapyAnim, type CapyAnimState } from '../art/capyPose';
 import { HEIGHT, WIDTH } from '../layout';
 import { reduceMotion } from '../render/palette';
@@ -45,8 +45,12 @@ export class ArtPreviewScene extends Phaser.Scene {
 
   preload(): void {
     const P = PREVIEW;
-    preloadSkins(this.load, SKIN_IDS);
-    preloadPreviewArt(this.load, SKIN_IDS);
+    for (const skin of SKIN_IDS) {
+      for (const e of boardHeads(skin)) if (e.kind === 'svg') this.load.svg(e.key, e.url, { width: e.width, height: e.height }); else this.load.image(e.key, e.url);
+      if (isStillsSkin(skin)) continue; // its three pictures serve every size
+      for (const e of skinExpressions(skin)) this.load.svg(headKey(skin, e, 'large'), svgDataUrl(headSvg(skin, e)), { width: CAPY_SIZES.large, height: CAPY_SIZES.large });
+      for (const p of BODY_POSES) this.load.svg(bodyKey(skin, p), svgDataUrl(bodySvg(skin, p)), { width: CAPY_BODY_SIZE.w, height: CAPY_BODY_SIZE.h });
+    }
     this.load.spritesheet(P.rmKey, P.rmUrl, { frameWidth: P.rmFrame, frameHeight: P.rmFrame });
   }
 

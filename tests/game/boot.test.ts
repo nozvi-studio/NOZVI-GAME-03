@@ -6,7 +6,7 @@ import { makeBoot } from '../support/boot';
 import { loadBalance } from '../support/balance';
 
 vi.mock('phaser', () => ({ default: { WEBGL: 2, Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } } } }));
-vi.mock('../../src/game/assets/gameAssets', async () => ({ installGameAssets: (await import('../support/fakeAssets')).installFakeAssets }));
+vi.mock('../../src/game/assets/gameAssets', async () => ({ ASSET_LOADER_KEY: 'AssetLoader', installGameAssets: (await import('../support/fakeAssets')).installFakeAssets }));
 afterEach(() => { vi.unstubAllGlobals(); setDisplaySettings(null); setActiveSkin('snake'); });
 
 it('MEC-008-R12 Boot passes balance rules so v2 progress survives loading', () => {
@@ -32,7 +32,7 @@ it('MEC-011-R9 Boot sets the equipped skin from the save and gives it to the ass
   const { scene, assets, started, finish } = makeBoot({ raw: JSON.stringify({ version: 4, data: { ...defaultSave(), coins: 0, ownedSkins: ['snake', 'capy'], equippedSkin: 'capy' } }), heads: false });
   scene.create();
   expect(activeSkin()).toBe('capy');
-  expect(assets.opts).toMatchObject({ equippedSkin: 'capy', webgl: true, runWaitMs: loadBalance().ui.assets.runWaitMs });
+  expect(assets.opts).toMatchObject({ equippedSkin: 'capy', webgl: true, runWaitMs: loadBalance().ui.runVeil.maxMs });
   await finish();
   expect(started).toEqual(['Home']);
 });

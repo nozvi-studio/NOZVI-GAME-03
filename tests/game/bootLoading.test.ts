@@ -9,9 +9,11 @@ import { t } from '../../src/game/text';
 import { defaultSettings } from '../../src/meta';
 import { makeBoot } from '../support/boot';
 import { flush } from '../support/fakeAssets';
+import { reportLater } from '../../src/game/platform/reportLater';
 
+vi.mock('../../src/game/platform/reportLater', () => ({ reportLater: vi.fn() }));
 vi.mock('phaser', () => ({ default: { WEBGL: 2, Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } } } }));
-vi.mock('../../src/game/assets/gameAssets', async () => ({ installGameAssets: (await import('../support/fakeAssets')).installFakeAssets }));
+vi.mock('../../src/game/assets/gameAssets', async () => ({ ASSET_LOADER_KEY: 'AssetLoader', installGameAssets: (await import('../support/fakeAssets')).installFakeAssets }));
 afterEach(() => { vi.unstubAllGlobals(); setDisplaySettings(null); });
 
 const cfg = parseBalance(structuredClone(json)).ui.loading;
@@ -31,7 +33,7 @@ it('LOAD-R1 ASSET-R4 the loading files come first, then Home; what is left of th
   await assets.land('loading');
   expect(assets.asked).toEqual(['loading', 'home']);
   await assets.land('home');
-  expect(assets.asked).toEqual(['loading', 'home', '(run in the background)', '(serve skins)']);
+  expect(assets.asked).toEqual(['loading', 'home', '(run in the background)', '(launch RigLoader)']);
 });
 
 it('LOAD-R1 nothing is drawn before the loading files are in', async () => {
@@ -81,19 +83,17 @@ it('LOAD-R8 leaves once', async () => {
 });
 
 it('LOAD-R8 an error while loading is reported and the player still reaches Home', async () => {
-  const report = vi.fn();
-  vi.stubGlobal('reportError', report);
-  const { scene, assets, serveSkins, started, h } = makeBoot();
-  serveSkins.mockImplementation(() => { throw new Error('boom'); });
+  const { scene, assets, launch, started, h } = makeBoot();
+  launch.mockImplementation(() => { throw new Error('boom'); });
   scene.create();
   await assets.land('loading', 'home');
   await flush(); h.flush();
-  expect(report).toHaveBeenCalledWith(expect.objectContaining({ message: 'boom' }));
+  expect(reportLater).toHaveBeenCalledWith(expect.objectContaining({ message: 'boom' }));
   expect(started).toEqual(['Home']);
 });
 
 it('ASSET-R2 the loader scene comes before Boot: Boot uses its loader at once', () => {
-  expect(readFileSync('src/game/main.ts', 'utf8')).toMatch(/scene: \[RigLoaderScene, BootScene,/);
+  expect(readFileSync('src/game/main.ts', 'utf8')).toMatch(/scene: \[AssetLoaderScene, BootScene,/);
 });
 
 it('LOAD-R10 the bar never runs ahead of the minimum show time', async () => {

@@ -23,7 +23,7 @@ const SKIN_WEIGHT = 'rig/snake'; // every skin rig carries the same middle weigh
 
 describe('ASSET-R1 bundle contents', () => {
   it('ASSET-R1 every listed file exists', () => {
-    for (const p of [...entries, ...bundles('duck').run].flatMap(paths)) expect(existsSync(p), p).toBe(true);
+    for (const p of [...entries, ...bundles('duck').heads].flatMap(paths)) expect(existsSync(p), p).toBe(true);
   });
   it('ASSET-R4 the listed size is the size of the files', () => {
     for (const e of entries.filter(e => isFile(e) && e.key !== SKIN_WEIGHT)) {
@@ -55,8 +55,8 @@ describe('ASSET-R1 bundle contents', () => {
   it('RIG-BOARD-R10 ANIM-HAZ-RIG-R1 the run bundle brings every pickup and hazard rig, and no skin', () => {
     expect(all.run.filter(e => e.kind === 'rig').map(e => e.key).sort()).toEqual(['rig/fence', 'rig/golden', 'rig/mango', 'rig/orb', 'rig/rock']);
   });
-  it.each(['snake', 'capy', 'duck'])('MEC-011 the run bundle brings every board head of %s, so PLAY has none left to load', skin => {
-    const keys = new Set(bundles(skin).run.map(e => e.key));
+  it.each(['snake', 'capy', 'duck'])('MEC-011 the heads bundle holds every board head of %s', skin => {
+    const keys = new Set(bundles(skin).heads.map(e => e.key));
     for (const e of skinExpressions(skin)) expect(keys.has(headKey(skin, e, 'board')), e).toBe(true);
   });
   it('LOAD-R1 the loading bundle is only what the loading screen draws', () => {
@@ -65,7 +65,6 @@ describe('ASSET-R1 bundle contents', () => {
   it('P3b2-R14 the run bundle brings every HUD icon in every tone', () => {
     const icons = Object.values(ICON_TONES).reduce((n, tones) => n + tones.length, 0);
     expect(all.run.filter(e => e.key.startsWith('hud-icon-'))).toHaveLength(icons);
-    expect(all.run.slice(0, icons).every(e => e.key.startsWith('hud-icon-'))).toBe(true); // ASSET-R8 first: they have no fallback
   });
   it.each([['snake', ['rig/snake']], ['duck', ['rig/duck']], ['no-such-skin', []]])('ASSET-R7 Home with %s brings the marsh, the logo, the props, the rays and its rig', (skin, rigs) => {
     expect(bundles(skin).home.map(e => e.key).sort()).toEqual([

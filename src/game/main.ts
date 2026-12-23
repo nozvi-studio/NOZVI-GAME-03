@@ -14,6 +14,7 @@ import type { LoopHooks, UiBridge } from './dom/uiBridge';
 import type { Session } from '../session';
 import { createUiHost } from './dom/uiHost';
 import { BOARD, HEIGHT, WIDTH } from './layout';
+import { AssetLoaderScene } from './scenes/AssetLoaderScene';
 import { ArtPreviewScene } from './scenes/ArtPreviewScene';
 import { BootScene } from './scenes/BootScene';
 import { GameScene } from './scenes/GameScene';
@@ -78,7 +79,7 @@ new Phaser.Game({
   backgroundColor: TOKENS.surface.marshDeep,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   plugins: { scene: [{ key: 'RigbyPlugin', plugin: RigbyPlugin, mapping: 'rigby' }] },
-  scene: [RigLoaderScene, BootScene, MetaBgScene, HomeScene, LoadoutScene, GameScene, HudScene, ResultsScene, SettingsScene, CharactersScene, MarbleScene, ArtPreviewScene],
+  scene: [AssetLoaderScene, BootScene, RigLoaderScene, MetaBgScene, HomeScene, LoadoutScene, GameScene, HudScene, ResultsScene, SettingsScene, CharactersScene, MarbleScene, ArtPreviewScene],
   input: { activePointers: 2 },
   render: { antialias: true },
   // MEC-003-R21 ?debug=1 only: QA handle for headless drivers (tools/qa/shot.mjs `eval:`), e.g. __game.registry.get('session').debugSkipTo(8).

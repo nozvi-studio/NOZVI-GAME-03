@@ -194,7 +194,6 @@ function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readon
     game: (scene as unknown as { game: unknown }).game,
   });
   rigLoaderScene.create();
-  rigLoaderScene.serveSkins();
   /** Land the runtime loads: the keys enter the fake Rigby2D cache, then the loader scene's 'complete' callbacks run. */
   const finish = (keys: readonly string[]): void => {
     for (const k of keys) loadedKeys.add(k);
