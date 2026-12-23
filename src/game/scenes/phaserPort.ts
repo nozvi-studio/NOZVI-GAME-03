@@ -2,9 +2,9 @@
 import Phaser from 'phaser';
 import type { Balance } from '../../core';
 import type { Session } from '../../session';
-import { ensureSkinTextures } from '../art/capyTextures';
 import { RIG_LOADER_KEY, SKIN_RIG_LOADER_KEY, type SkinRigLoader } from '../art/skinRigLoader';
-import { activeSkin, type SkinId } from '../art/skins';
+import type { SkinId } from '../art/skins';
+import { ASSET_LOADER_KEY, menuArtOf, runAssetsOf } from '../assets/gameAssets';
 import { getAudioEngine } from '../audio/engine';
 import { createSynth } from '../audio/synth';
 import { createUiBridge } from '../dom/bridge';
@@ -19,15 +19,17 @@ import type { UiHost } from '../dom/uiHost';
 import { debugStartLevel, isDebug } from '../flow/debugFlag';
 import { installSummarize } from '../flow/installSummarize';
 import { goTo } from '../motion';
+import { reportLater } from '../platform/reportLater';
 import { reduceMotion } from '../render/palette';
 import { t } from '../text';
 import { META_BG_KEY, META_BG_READY_EVENT, type MetaBgScene } from './MetaBgScene';
 import { beginRun } from './ui';
 
 export function createPhaserPort(game: Phaser.Game): PhaserPort {
-  // META-BG-R2 / SKA-R12b ignore the parallel MetaBg and RigLoader scenes when resolving the foreground scene.
+  // META-BG-R2 / SKA-R12b ignore the parallel MetaBg and loader scenes when resolving the foreground scene.
+  const parallel: readonly string[] = [META_BG_KEY, RIG_LOADER_KEY, ASSET_LOADER_KEY];
   const activeScene = (): Phaser.Scene | undefined =>
-    game.scene.getScenes(true).find(s => s.scene?.key !== META_BG_KEY && s.scene?.key !== RIG_LOADER_KEY)
+    game.scene.getScenes(true).find(s => !parallel.includes(s.scene?.key))
       ?? game.scene.getScene('Home')
       ?? game.scene.getScene('Boot');
 
@@ -85,11 +87,15 @@ export function createPhaserPort(game: Phaser.Game): PhaserPort {
   };
 
   return {
-    ensureSkins(skins: readonly SkinId[], done: () => void): void {
-      wake();
-      const sc = activeScene();
-      if (!sc) { done(); return; }
-      ensureSkinTextures(sc, skins, done);
+    prepareRun(done: () => void): void {
+      wake(); // the loader needs ticks (uiHost may sleep the loop)
+      const run = runAssetsOf(game.registry);
+      if (run) void run.prepare().catch(reportLater).then(done); // an error must not leave the player behind the veil
+      else done();
+    },
+    warmMarble(): void {
+      const menu = menuArtOf(game.registry);
+      if (menu) void menu.warmMarble().catch(reportLater);
     },
     startScene(key, data): void {
       wake();
@@ -150,7 +156,7 @@ export function bridgeOf(scene: { registry: { get(k: string): unknown; set?(k: s
       loadout: loadoutScreen,
       marble: marbleScreen,
     },
-    activeSkin,
+
     debug,
   });
   scene.registry.set?.('uiBridge', bridge);

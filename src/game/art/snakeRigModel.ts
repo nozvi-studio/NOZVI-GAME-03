@@ -1,7 +1,8 @@
 // ANIM-SNAKE-R1..R7 pure Phaser-free state machine, eat-prop sync, heading transform, and fallback guard for the Rigby2D snake head.
-import type { SkinRigClips, SnakeRigShared } from '../../core';
+import type { HeadTuning, SkinRigClips, SnakeRigShared } from '../../core';
 import { SKIN_PROFILES, skinProfile, type SkinId } from './skins';
 import { skinAssetPath } from './skinAssets';
+import { headScale } from './headFit';
 
 export const SNAKE_RIG_ANIMS = ['idle', 'eat', 'dead', 'poke', 'celebrate', 'denied'] as const;
 export type SnakeRigAnim = (typeof SNAKE_RIG_ANIMS)[number];
@@ -35,6 +36,12 @@ export function rigEntryFor(id: string): SkinRigEntry {
 /** ANIM-CAT-R1 / SKA-R15 per-skin Rigby2D cache keys and asset URLs, derived from the list. */
 export const SKIN_RIG_REGISTRY: Readonly<Record<string, SkinRigEntry>> =
   Object.fromEntries(RIGGED_SKINS.map(id => [id, rigEntryFor(id)]));
+
+/** ANIM-SNAKE-R5 the eat props every rigged head shares: texture key and file. */
+export const SNAKE_MANGO_KEY = 'item/mango';
+export const SNAKE_MANGO_URL = 'items/mango.png';
+export const SNAKE_BURST_KEY = 'item/eat_burst';
+export const SNAKE_BURST_URL = 'items/eat_burst.png';
 
 /** ANIM-CAT-R1 true when a skin has a registered Rigby2D rig. */
 export function isRiggedSkin(skin: SkinId): boolean {
@@ -233,8 +240,6 @@ export function shouldUseSkinRig(input: SnakeRigFallbackInput): boolean {
   return input.isWebGL && !input.reduced && isRiggedSkin(input.skin) && input.rigLoaded;
 }
 
-/** Backward-compatible alias for shouldUseSkinRig. */
-export const shouldUseSnakeRig = shouldUseSkinRig;
 
 export interface DomRectLike {
   readonly left: number;
@@ -263,7 +268,7 @@ export function metaHeroPlacement(
   gameH: number,
   cfg: SnakeRigShared,
   bounds?: RigBounds | null,
-  fit?: 'box',
+  fit?: HeroFit,
 ): MetaHeroPlacement {
   if (!slotRect || !canvasRect) return HIDDEN_PLACEMENT;
   if (
@@ -285,6 +290,10 @@ export function metaHeroPlacement(
     return { x: x - (bx + bounds.width / 2) * scale, feetY: centreY + (by + bounds.height / 2) * scale, scale, visible: true };
   }
   const feetY = (slotRect.top - canvasRect.top) * scaleY + slotH * cfg.metaFeetFrac;
+  if (typeof fit === 'object' && bounds) { // HEAD-R1 the screen's own head size, the drawn chin at its feetFrac
+    const scale = headScale(bounds.width, bounds.headHeight ?? bounds.height, Math.min(slotW, slotH), fit);
+    return { x, feetY: (slotRect.top - canvasRect.top) * scaleY + slotH * fit.feetFrac + (bounds.y ?? 0) * scale, scale, visible: true };
+  }
   const headPx = Math.min(slotW, slotH) * cfg.metaHeadFrac;
   return {
     x,
@@ -294,8 +303,11 @@ export function metaHeroPlacement(
   };
 }
 
+/** How a hero slot sizes its rig: 'box' = contained and centred in the slot (the reveal), a HeadTuning = the head size of that screen (Home, Skins), absent = by the skeleton header. */
+export type HeroFit = 'box' | HeadTuning;
+
 /** Setup-pose box in skeleton units: `x` / `y` = lower-left corner from the feet origin, y up (absent: centred on x, standing on the origin). */
-export interface RigBounds { readonly width: number; readonly height: number; readonly x?: number; readonly y?: number }
+export interface RigBounds { readonly width: number; readonly height: number; readonly x?: number; readonly y?: number; /** HEAD-R1 the head alone, chin to crown. */ readonly headHeight?: number }
 
 /** The vendored `drawSkeleton`: one `emit` per drawable attachment (skeleton space, y up; `light[3]` = its alpha). */
 export type DrawWalk = (
@@ -334,7 +346,7 @@ export function metaDrawnRect(
   gameH: number,
   cfg: SnakeRigShared,
   bounds: RigBounds | null | undefined,
-  fit?: 'box',
+  fit?: HeroFit,
 ): DomRectLike | null {
   const place = metaHeroPlacement(slotRect, canvasRect, gameW, gameH, cfg, bounds, fit);
   if (!place.visible || !canvasRect || !bounds) return null;

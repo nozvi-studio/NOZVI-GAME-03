@@ -2,7 +2,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { initEdit, tapCard, tapSlot } from '../../src/game/flow/loadoutEdit';
 import type { LoadoutModel } from '../../src/session';
-import { isRejected } from '../../src/game/ui/feedbackModel';
 vi.mock('phaser', () => ({ default: { Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } }, Scale: { Events: { RESIZE: 'resize' } } } }));
 const m: LoadoutModel = { unlocked: ['slowmo', 'tailSnip', 'shield'], slotCount: 2, selection: ['slowmo', 'tailSnip'] };
 describe('loadoutEdit', () => {
@@ -31,8 +30,8 @@ describe('loadoutEdit', () => {
   });
   it('MOT-1-R11 a locked card or a slot beyond slotCount returns the same state object (rejected)', () => {
     const one = initEdit({ unlocked: ['slowmo'], slotCount: 1, selection: ['slowmo', null] });
-    expect(isRejected(one, tapCard(one, 'mangoRain'))).toBe(true);
-    expect(isRejected(one, tapSlot(one, 1))).toBe(true);
-    expect(isRejected(one, tapSlot(one, 0))).toBe(false);
+    expect(tapCard(one, 'mangoRain')).toBe(one);
+    expect(tapSlot(one, 1)).toBe(one);
+    expect(tapSlot(one, 0)).not.toBe(one);
   });
 });

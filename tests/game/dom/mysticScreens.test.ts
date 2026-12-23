@@ -5,7 +5,7 @@ import { memoryStore } from '../../../src/meta';
 import { createSession } from '../../../src/session';
 import { icon } from '../../../src/game/dom/icons';
 import { mountMysticBackdrop } from '../../../src/game/dom/mysticBackdrop';
-import { mysticMangoIcon, mysticSettingIcon } from '../../../src/game/dom/mysticIcons';
+import { mysticSettingIcon } from '../../../src/game/dom/mysticIcons';
 import { charactersScreen } from '../../../src/game/dom/screens/charactersScreen';
 import { createHomeScreen } from '../../../src/game/dom/screens/homeScreen';
 import { loadoutScreen } from '../../../src/game/dom/screens/loadoutScreen';
@@ -46,7 +46,6 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
       mysticSettingIcon('haptics'),
       mysticSettingIcon('dpad'),
       mysticSettingIcon('reducedMotion'),
-      mysticMangoIcon(),
     ];
     const host = document.createElement('div');
     for (const markup of samples) {
@@ -112,7 +111,7 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     const tileImgs = root.querySelectorAll<HTMLImageElement>('.d4-tile-img');
     expect(tileImgs.length).toBe(15); // SKA-W1 the whole catalogue is in the tray
     for (const img of tileImgs) {
-      expect(img.getAttribute('src')).toMatch(/^\/skins\/[a-z]+\/portrait\.webp$/);
+      expect(img.getAttribute('src')).toMatch(/^\/skins\/[a-z]+\/(thumb|thumb-locked)\.webp$/);
       expect(img.getAttribute('decoding')).toBe('async');
     }
     cleanChars();
@@ -135,7 +134,7 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     const skillImgs = root.querySelectorAll<HTMLImageElement>('.d4-skill-medallion .d4-skill-img');
     expect(skillImgs.length).toBe(4);
     for (const img of skillImgs) {
-      expect(img.getAttribute('src')).toMatch(/^\/skills\/[a-zA-Z]+\.webp$/);
+      expect(img.getAttribute('src')).toMatch(/^\/skills\/[a-zA-Z]+(-locked)?\.webp$/);
       expect(img.getAttribute('decoding')).toBe('async');
     }
     cleanLoadout();

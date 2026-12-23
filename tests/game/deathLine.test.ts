@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CAUSE_TEXT, DEATH_LINES, t } from '../../src/game/text';
+import { CAUSE_TEXT } from '../../src/game/i18n/en';
+import { DEATH_LINES, t } from '../../src/game/text';
 import { deathSeed, pickDeathLine } from '../../src/game/juice/deathLine';
 describe('P3a-R10 death lines', () => {
   it('every death cause has at least one non-empty line (CauseKey is the source list)', () => {

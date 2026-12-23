@@ -84,7 +84,8 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     const stageRow = el('div', 'd4-home-stage-row');
     const heroWrap = el('div', 'd4-home-hero-wrap');
     const skin = activeSkin();
-    const hero = createHeroStage(heroWrap, { skin, mode: 'portrait', clock });
+    const head = bridge.balance?.ui.snakeRig.heads.home; // HEAD-R1
+    const hero = createHeroStage(heroWrap, { skin, mode: 'portrait', clock, head });
     // ANIM-SNAKE-R11 sync Home hero slot to MetaBgScene snake rig (idle loop, tap -> poke).
     hero.el.addEventListener('pointerdown', () => {
       synth.play('skinVoice', skin, 'uiTap'); // SKV-R2
@@ -105,7 +106,7 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     screen.append(top, wordmark, heroSection);
     const disposeBackdrop = mountMysticBackdrop(screen);
     root.appendChild(screen);
-    bridge.metaHero?.setSlot({ skin, readRect: () => hero.el.getBoundingClientRect() });
+    bridge.metaHero?.setSlot({ skin, readRect: () => hero.el.getBoundingClientRect(), fit: head });
     bridge.metaLogo?.setSlot({ readRect: () => logoSlot.getBoundingClientRect() }); // LOGO-R4 / LOGO-R9
 
     // Enter / Space starts a run only when focus is not on a button (prevents double-fire)

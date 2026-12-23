@@ -107,9 +107,9 @@ it('MEC-017 §8 bomb: warn pulses, count shows circle, digit and dashed outline,
 });
 
 it('MEC-013..017 §8 banners, death texts and the stolen-mango toast resolve', () => {
-  for (const k of ['coconut', 'gate', 'spike', 'npc', 'bird', 'bomb']) expect(t(`banner.new.${k}`)).not.toMatch(/^banner\./);
-  for (const c of ['coconut', 'gate', 'spike', 'cat', 'chicken', 'bomb']) expect(t(`death.${c}`)).not.toMatch(/^death\./);
-  expect(t('toast.mangoStolen')).toBe('The bird took your mango!');
+  for (const k of ['coconut', 'gate', 'spike', 'npc', 'bird', 'bomb']) expect(t(`bar.new.${k}`)).not.toMatch(/^bar\./);
+  for (const c of ['coconut', 'gate', 'spike', 'cat', 'chicken', 'bomb']) expect(t(`cause.${c}`)).not.toMatch(/^cause\./);
+  expect(t('bar.tip.stolen')).toBe('Bird stole a mango!');
 });
 
 it('MEC-018 §8 drawShrink pulses the warn outline, hatches closed cells, and keeps a solid outline in reduced motion', () => {

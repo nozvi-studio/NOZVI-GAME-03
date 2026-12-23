@@ -26,7 +26,7 @@ Effort: S (< 1 day) · M (1-3 days) · L (> 3 days, needs a spec). One row per i
 | TI-12 | P2 | Marble reveal (egg BOOM + skin card) drops to ~22 fps for ~3 s under the backdrop blur | Frames 45-245 ms during BOOM; final idle 57 fps (p95 33 ms) | Planned fallback: opaque dim instead of `backdrop-filter` while the rig is live; or pre-blurred backdrop image | S |
 | TI-13 | P2 | Marble screen is GPU-bound: DOM layers are rasterised over a live WebGL background | Trace: GPU main thread busy ~60 % of the window (DOM raster ~0.7 s + WebGL ~0.85 s in 3 s) | Pause / lower MetaBg while the marble screen is open; flatten static DOM art into fewer layers | M |
 | TI-14 | P2 | PUSH sometimes freezes one frame for 0.65-0.9 s (new-skin shot) | Seen twice in pass 1, not reproduced in pass 2 (max 145 ms on a cold load). Mostly native time, not JS | Trace again with the screen just opened; suspects: first decode of reveal / skin art, first Matter world build. Preload / `decode()` reveal images when the screen opens | S (investigate) |
-| TI-15 | P3 | Screen switches cost one 100-180 ms frame (Home entry, Results entry, MetaBg wake); dock Shop tab switch once 214 ms (2026-12-20, 60 Hz, PLAYTEST) | Boot and Results traces; bottom-nav fps check | Pre-warm MetaBg; defer non-visible work a frame | S |
+| TI-15 | P3 | Screen switches cost one 100-180 ms frame (Home entry, Results entry, MetaBg wake); dock Shop tab switch once 214 ms (2026-12-20, 60 Hz, PLAYTEST) | Boot and Results traces; bottom-nav fps check | Pre-warm MetaBg; defer non-visible work a frame. 2026-12-23: filters and blurred shadows removed from the tabs (T25); first visits remain | S |
 | TI-54 | P2 | Starting a run from Home blocks one long task (~1.0 s at 4x CPU throttle after the lazy Pause build; was 1.24-1.42 s): GameScene.create + HudScene.create run synchronously - rig atlas first draw ~133 ms, HUD widgets 50-100 ms each, board texture 50-80 ms; first-gesture AudioContext +210 ms (2026-12-21, desktop Chrome, `.superpowers/sdd/2026-12-20-meta-r3/play-stutter-report.md`) | Chrome trace, PLAY tap vs Skins tab control | Pre-warm rig atlas + board textures while Home is idle; split HUD construction across frames; measure on the Redmi. v0.5 masks it with a short start veil (owner 2026-12-21) | M |
 
 ## 3. Boot and loading
@@ -37,7 +37,7 @@ Effort: S (< 1 day) · M (1-3 days) · L (> 3 days, needs a spec). One row per i
 | TI-21 | P2 | Loading screen v2: first ~1.1 s runs at ~9 fps while stage 2 decodes, so the bar and mango rig stutter | Frames 89-122 ms from 10.5 s to 11.6 s | Spread decodes (`img.decode()`, fewer files per tick), start the bar animation after the first decode burst, or let stage 2 start during the intro | S-M |
 | TI-22 | P2 | Initial download is ~8.5 MB before Home (GDD proposal ≤ 5 MB); full build 18.7 MB (marble 6.4, rigs 4.8, audio 3.9, JS 2.0) | Resource timing on the phone (decoded sizes) | Lazy-load marble art (only when the machine unlocks / opens), stream music after Home, WebP / AVIF for big PNG pages, audit rig pages | M |
 | TI-23 | P3 | Main JS chunk is 2.0 MB (579 KB gzip), parsed in one 669 ms task | Build output; boot trace | Split Phaser / marble / editor code; dynamic-import the marble machine | M |
-| TI-24 | P3 | `loading-bg` (6 MB GPU), `loading-logo` (2 MB) stay resident after Home | Texture sizes in `__game.textures` | Remove those textures when Boot hands over | S |
+| TI-24 | FIXED 2026-12-23 (asset store) | `loading-bg` (6 MB GPU), `loading-logo` (2 MB) stay resident after Home | Texture sizes in `__game.textures` | Remove those textures when Boot hands over | S |
 
 ## 4. Memory
 
@@ -54,7 +54,7 @@ Effort: S (< 1 day) · M (1-3 days) · L (> 3 days, needs a spec). One row per i
 | TI-40 | P2 | Page band below the canvas column is cream `#FAF9F5` on Home, Results and the Marble machine; loading and the run use dark teal. LOADING-V2 amended D4-P3-R3 to `#083D42` | Device screenshots | Set the band colour once for all screens (or per screen from tokens) | S |
 | TI-41 | P3 | Escape on Pause re-pauses at once on desktop | STATUS known issue | Debounce / consume the key on resume | S |
 | TI-42 | P3 | Page is 4 px taller than the viewport | STATUS known issue | Shell CSS height (`100dvh`) | S |
-| TI-43 | P3 | Loading v2 minors: a half-loaded mango rig counts as loaded (same as RIG-BOARD-R8); `frameWidth` uses `innerHeight`, not `100dvh` | Review notes | Fix with TI-21 | S |
+| TI-43 | P3 | Loading v2 minors: ~~a half-loaded mango rig counts as loaded (same as RIG-BOARD-R8)~~ fixed 2026-12-23; `frameWidth` uses `innerHeight`, not `100dvh` | Review notes | Fix with TI-21 | S |
 
 ## 6. Verified OK in the device passes (no action)
 - Results v0.5 (RES-V5): 90 fps after entry; gold rays + bar fill p95 11.2 ms.

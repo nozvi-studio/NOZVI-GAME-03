@@ -30,15 +30,28 @@ function setup(opts: { debug?: boolean; marbleUnlocked?: boolean } = {}) {
   }
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const startScene = vi.fn();
-  const port: PhaserPort = { ensureSkins: (_s, d) => d(), startScene };
+  const warmMarble = vi.fn();
+  const port: PhaserPort = { prepareRun: d => d(), startScene, warmMarble };
   const clock = new FakeClock();
   const stub = (id: string) => (el: HTMLElement) => { el.innerHTML = `<p data-qa="s-${id}">${id}</p>`; };
   const screens = Object.fromEntries((['home', 'characters', 'loadout', 'results', 'settings', 'marble'] as ScreenId[]).map(id => [id, stub(id)]));
-  const bridge = createUiBridge({ host, root, session, balance, synth, t, port, screens, activeSkin: () => 'snake', debug: opts.debug === true, clock });
+  const bridge = createUiBridge({ host, root, session, balance, synth, t, port, screens, debug: opts.debug === true, clock });
   const q = (qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`)!;
   const esc = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  return { root, host, bridge, session, synth, startScene, clock, q, esc };
+  return { root, host, bridge, session, synth, startScene, warmMarble, clock, q, esc };
 }
+
+describe('ASSET-R11 marble art', () => {
+  it('ASSET-R11 is asked for once the dock shows an open Shop tab, and not while the machine is locked', () => {
+    const locked = setup();
+    locked.bridge.open('home');
+    expect(locked.warmMarble).not.toHaveBeenCalled();
+    const open = setup({ marbleUnlocked: true });
+    expect(open.warmMarble).not.toHaveBeenCalled();
+    open.bridge.open('home');
+    expect(open.warmMarble).toHaveBeenCalled();
+  });
+});
 
 describe('NAV-R14 persistent layer', () => {
   it('NAV-R14 the dock is mounted once and is the same node across tab switches and a run', () => {

@@ -31,12 +31,12 @@ function setup(opts: { reduced?: boolean } = {}) {
   const startScene = vi.fn();
   const slots: (MetaHeroSlot | null)[] = [];
   const metaHero = { setSlot: (s: MetaHeroSlot | null) => { slots.push(s); return true; }, play: vi.fn(), isLive: () => true, load: vi.fn(), setContext: vi.fn() };
-  const port: PhaserPort = { ensureSkins: (_s: unknown, d: () => void) => d(), startScene, metaHero } as unknown as PhaserPort;
+  const port: PhaserPort = { prepareRun: (d: () => void) => d(), startScene, metaHero } as unknown as PhaserPort;
   const clock = new FakeClock();
   const stub = (id: string) => (el: HTMLElement) => { el.innerHTML = id; };
   const screens = Object.fromEntries((['home', 'characters', 'loadout', 'results'] as ScreenId[]).map(id => [id, stub(id)]));
   const bridge = createUiBridge({
-    host, root, session, balance, synth, t, port, activeSkin: () => 'snake', debug: true, clock,
+    host, root, session, balance, synth, t, port, debug: true, clock,
     screens: { ...screens, marble: (el: HTMLElement, ctx: ScreenCtx) => marbleScreen(el, ctx), settings: (el: HTMLElement, ctx: ScreenCtx) => settingsScreen(el, ctx) } as never,
   });
   const q = (qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`)!;

@@ -29,6 +29,8 @@ vi.mock('phaser', () => {
 });
 
 import Phaser from 'phaser';
+import { rigHead } from '../../src/game/art/headFit';
+import heads from '../../src/game/art/skinHeads.json';
 import { visibleBoundsOf } from '../../src/game/art/rigBatch';
 import { rigbyPhaser } from '../../src/game/vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 
@@ -80,8 +82,8 @@ function png(path: string): { w: number; h: number; a: Uint8Array } {
   for (let i = 0; i < w * h; i++) al[i] = type === 6 ? px[i * 4 + 3]! : trns?.[px[i]!] ?? 255;
   return { w, h, a: al };
 }
-/** Left and right edge (skeleton units) of the pixels with alpha above 24 that the posed rig draws from its real atlas. */
-function alphaSpan(id: string, atlas: string, rig: { skeleton: unknown; pose: unknown }): [number, number] {
+/** Left, right, bottom and top edge (skeleton units) of the pixels with alpha above 24 that the posed rig draws from its real atlas. */
+function alphaSpan(id: string, atlas: string, rig: { skeleton: unknown; pose: unknown }): [number, number, number, number] {
   const regions = new Map<string, unknown>();
   let page: ReturnType<typeof png> | null = null, name = '';
   for (const line of atlas.split(/\r?\n/)) {
@@ -92,7 +94,7 @@ function alphaSpan(id: string, atlas: string, rig: { skeleton: unknown; pose: un
       regions.set(name, { tex: p, trim: [0, 0, 1, 1], map: (u: number, v: number, out: number[]) => { out[0] = (x + u * w) / p.w; out[1] = (y + v * h) / p.h; return out; } });
     } else if (line && !line.includes(':')) name = line;
   }
-  let left = Infinity, right = -Infinity;
+  let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
   const draw = rigbyPhaser(Phaser).internals.drawSkeleton as unknown as (s: unknown, p: unknown, t: (n: string) => unknown, emit: (tex: ReturnType<typeof png>, blend: string, pos: number[], uvs: number[], tris: number[], light: number[]) => void) => void;
   draw(rig.skeleton, rig.pose, n => regions.get(n) ?? null, (tex, blend, pos, uvs, tris, light) => {
     if (!((light[3] ?? 0) > 0) || blend !== 'normal') return;
@@ -112,11 +114,13 @@ function alphaSpan(id: string, atlas: string, rig: { skeleton: unknown; pose: un
           if (tex.a[Math.min(tex.h - 1, Math.floor(v * tex.h)) * tex.w + Math.min(tex.w - 1, Math.floor(u * tex.w))]! <= 24) continue;
           left = Math.min(left, x);
           right = Math.max(right, x);
+          bottom = Math.min(bottom, y);
+          top = Math.max(top, y);
         }
       }
     }
   });
-  return [left, right];
+  return [left, right, bottom, top];
 }
 
 describe('META3-R48 drawn rig bounds vs portrait', () => {
@@ -145,5 +149,21 @@ describe('META3-R48 drawn rig bounds vs portrait', () => {
       const [left, right] = alphaSpan(id, readFileSync(`public/skins/${id}/${id}.atlas`, 'utf8'), rig);
       expect(Math.abs(b.x! + b.width / 2 - (left + right) / 2) / (right - left), id).toBeLessThan(0.015);
     }
+  });
+});
+
+describe('HEAD-R1 the head box of every rig', () => {
+  it.each(Object.keys(heads))('%s: rigHead() is what the resting rig really draws (within 2 units)', id => {
+    const { skeleton } = load(id);
+    const Skeleton = rigbyPhaser(Phaser).RigbySkeleton;
+    const scene = { cache: { custom: { rigby2d: { get: () => ({ skeleton, atlas: { pages: [] }, pages: new Map(), textures: null }) } } } };
+    const rig = new Skeleton(scene as never, 0, 0, id, 'idle', true);
+    rig.state.apply(rig.skeleton, rig.pose);
+    const [left, right, bottom, top] = alphaSpan(id, readFileSync(`public/skins/${id}/${id}.atlas`, 'utf8'), rig);
+    const head = rigHead(id)!;
+    expect(head).not.toBeNull(); // a new skin: add its height (top - bottom) to src/game/art/skinRigHeights.json
+    expect(Math.abs(head.height - (top - bottom))).toBeLessThanOrEqual(2);
+    expect(Math.abs(bottom)).toBeLessThanOrEqual(2);
+    expect(Math.abs(head.width - (right - left))).toBeLessThanOrEqual(5);
   });
 });

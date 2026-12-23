@@ -2,6 +2,8 @@
 import { EXPRESSIONS, deadFace, headLayersSvg, type CapyExpression } from '../art/capyRig';
 import { heroSvg } from '../art/heroSvg';
 import { isStillsSkin, type SkinId } from '../art/skins';
+import type { HeadTuning } from '../../core';
+import { portraitTransform } from '../art/headFit';
 import { skinAssetUrl } from '../art/skinAssets';
 import { stillFor } from '../art/skinStills';
 import { systemClock, type MotionClock } from './clock';
@@ -19,6 +21,8 @@ export interface HeroStageOpts {
   label?: string;
   /** 'svg' (default) = D4-P2 live vector rig; 'portrait' = D4-P3 WebP mascot head portrait. */
   mode?: HeroMode;
+  /** HEAD-R2 portrait mode: size and place the head like the live rig of this screen. */
+  head?: HeadTuning;
 }
 
 export type HeroMode = 'portrait' | 'svg';
@@ -323,6 +327,7 @@ function createPortraitStage(container: HTMLElement, opts: HeroStageOpts): HeroS
     el.setAttribute('aria-label', opts.label ?? t(`a11y.hero.${skin}`));
     el.classList.toggle('is-live', !isReduced());
     img.setAttribute('src', skinPortraitUrl(skin));
+    if (opts.head) portrait.style.transform = portraitTransform(skin, opts.head);
   };
 
   const applyLean = (): void => {

@@ -26,9 +26,9 @@ it('P3b3-R7 / D4-P4-R2 a double Back tap on the overlay emits settings-closed an
     host, root, session,
     synth: { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() },
     t,
-    port: { ensureSkins: (_s, d) => d(), startScene: vi.fn(), emit },
+    port: { prepareRun: d => d(), startScene: vi.fn(), emit },
     screens: { settings: settingsScreen },
-    activeSkin: () => 'snake', debug: false,
+    debug: false,
   });
 
   const scene = new SettingsScene();

@@ -93,12 +93,9 @@ export class GameScene extends Phaser.Scene {
 
   constructor() { super('Game'); }
 
-  // ANIM-SNAKE-R1 idempotent preload guard if GameScene starts without BootScene preload.
+  // SKA-R12 the equipped rig, when it is not in yet; SKA-R10 never on Canvas. Everything else came with the `run` bundle.
   preload(): void {
-    SnakeRig.preloadProps(this);
-    if (SnakeRig.isWebGL(this)) skinRigLoaderOf(this)?.preloadInto(this); // SKA-R12 the equipped rig only; SKA-R10 never on Canvas
-    HazardRigLayer.preload(this);
-    BoardRigLayer.preload(this, PICKUP_KINDS); // RIG-BOARD-R10
+    if (SnakeRig.isWebGL(this)) skinRigLoaderOf(this)?.preloadInto(this);
   }
 
   // GDD-13 scene owns presentation, frame time and input; core owns all rules.

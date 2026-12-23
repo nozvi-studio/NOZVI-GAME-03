@@ -2,24 +2,17 @@
 import Phaser from 'phaser';
 import type { Balance, SimEvent, SimSnapshot } from '../../core';
 import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
-import { admitPoses, type BoardRigGroup, type BoardRigKind, type BoardRigPose } from './boardRigModel';
+import { isRigLoaded } from '../assets/rigCache';
+import { BOARD_RIG_REGISTRY, admitPoses, type BoardRigGroup, type BoardRigKind, type BoardRigPose } from './boardRigModel';
 import {
   ghostPose, ghostsFromEvents, livePickupPose, pickupItems, shiftItems,
   type PickupGhost, type PickupItem,
 } from './pickupRigModel';
 import { createRigBatch, type BatchRig, type RigBatch } from './rigBatch';
 
-export const BOARD_RIG_REGISTRY: Record<BoardRigKind, { key: string; skeleton: string; atlas: string }> = {
-  mango: { key: 'rig/mango', skeleton: 'rigs/mango/mango.json', atlas: 'rigs/mango/mango.atlas' },
-  golden: { key: 'rig/golden', skeleton: 'rigs/golden/golden.json', atlas: 'rigs/golden/golden.atlas' },
-  orb: { key: 'rig/orb', skeleton: 'rigs/orb/orb.json', atlas: 'rigs/orb/orb.atlas' },
-};
-
 // RIG-BOARD-R10 Slice 1 ships the pickup rigs.
 export const PICKUP_KINDS: readonly BoardRigKind[] = ['mango', 'golden', 'orb'];
 
-const RIGBY_CACHE_KEY = 'rigby2d';
-interface RigbyLoader { rigby?: (key: string, skeletonUrl: string, atlasUrl: string) => void }
 interface Slot {
   rig: RigbyGameObject & Pick<BatchRig, 'group'>;
   kind: BoardRigKind;
@@ -91,22 +84,7 @@ export class BoardRigLayer {
   // RIG-BOARD-R8 Report the requested kinds whose assets are available on WebGL.
   static loadedKinds(scene: Phaser.Scene, kinds: readonly BoardRigKind[]): Set<BoardRigKind> {
     if (!BoardRigLayer.isWebGL(scene)) return new Set();
-    const cache = scene.cache?.custom?.[RIGBY_CACHE_KEY] as { get?: (key: string) => unknown } | undefined;
-    return new Set(kinds.filter(kind => Boolean(cache?.get?.(BOARD_RIG_REGISTRY[kind].key))));
-  }
-
-  // RIG-BOARD-R10 Queue only the shipped kinds that are not already cached.
-  static preload(scene: Phaser.Scene, kinds: readonly BoardRigKind[]): boolean {
-    if (!BoardRigLayer.isWebGL(scene)) return false;
-    const loader = scene.load as unknown as RigbyLoader | undefined;
-    if (typeof loader?.rigby !== 'function') return false;
-    const loaded = BoardRigLayer.loadedKinds(scene, kinds);
-    for (const kind of new Set(kinds)) {
-      if (loaded.has(kind)) continue;
-      const { key, skeleton, atlas } = BOARD_RIG_REGISTRY[kind];
-      loader.rigby(key, skeleton, atlas);
-    }
-    return true;
+    return new Set(kinds.filter(kind => isRigLoaded(scene, BOARD_RIG_REGISTRY[kind].key)));
   }
 
   constructor(

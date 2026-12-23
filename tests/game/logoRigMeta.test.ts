@@ -48,8 +48,8 @@ class FakeRigObject extends DrawObject {
   get time() { return this.state.tracks[0]?.time ?? -1; }
 }
 
-function makeLogoHarness(opts: { webgl?: boolean; logoLoaded?: boolean; reduced?: boolean } = {}) {
-  const { webgl = true, logoLoaded = true, reduced = false } = opts;
+function makeLogoHarness(opts: { webgl?: boolean; logoLoaded?: boolean; bgLoaded?: boolean; reduced?: boolean } = {}) {
+  const { webgl = true, logoLoaded = true, bgLoaded = true, reduced = false } = opts;
   setDisplaySettings({ ...defaultSettings(), reducedMotion: reduced });
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) });
   const balance = loadBalance();
@@ -71,18 +71,17 @@ function makeLogoHarness(opts: { webgl?: boolean; logoLoaded?: boolean; reduced?
       sparkle: { x: 100, y: 100, localX: 0, localY: 0, cycles: 1, scaleMin: 0.5, scaleMax: 1, rotDeg: 10 },
     },
   };
-  const loadHandlers = new Map<string, (...a: unknown[]) => void>();
-  const rigbyLoads: string[] = [];
   const scene = new MetaBgScene();
   Object.assign(scene, {
     load: {
-      on: vi.fn((ev: string, fn: (...a: unknown[]) => void) => { loadHandlers.set(ev, fn); }),
+      on: vi.fn(),
       off: vi.fn(), once: vi.fn(), reset: vi.fn(), json: vi.fn(), image: vi.fn(),
-      rigby: vi.fn((key: string) => { rigbyLoads.push(key); }),
+      rigby: vi.fn(),
     },
+    textures: { exists: () => true },
     cache: {
       json: { exists: (k: string) => k === 'marsh-bg:fx', get: (k: string) => (k === 'marsh-bg:fx' ? fxData : undefined) },
-      custom: { rigby2d: { get: (k: string) => (k === 'logo' && logoLoaded ? { skeleton: {} } : undefined) } },
+      custom: { rigby2d: { get: (k: string) => (k === 'marsh-bg' && bgLoaded || k === 'logo' && logoLoaded ? { skeleton: {} } : undefined) } },
     },
     add: {
       image: (x: number, y: number, key: string) => {
@@ -112,17 +111,15 @@ function makeLogoHarness(opts: { webgl?: boolean; logoLoaded?: boolean; reduced?
   const events: string[] = [];
   gameEvents.on(META_LOGO_LIVE_EVENT, () => events.push('live'));
   gameEvents.on(META_BG_FAILED_EVENT, () => events.push('bg-failed'));
-  return { scene, balance, gameEvents, rigObjs, logoRig, heroIgnored, mainIgnored, events, loadHandlers, rigbyLoads, registryMap };
+  return { scene, balance, gameEvents, rigObjs, logoRig, heroIgnored, mainIgnored, events, registryMap };
 }
 
 const SLOT = { left: 190, top: 220, width: 180, height: 90 };
 const slot = (rect = SLOT) => ({ readRect: () => rect });
 
 describe('LOGO-R4..R9 MetaBgScene logo overlay', () => {
-  it('LOGO-R4 preload loads the logo rig; create draws it on the hero camera only, hidden until a slot is bound', () => {
+  it('LOGO-R4 create draws the logo rig on the hero camera only, hidden until a slot is bound', () => {
     const h = makeLogoHarness();
-    h.scene.preload();
-    expect(h.rigbyLoads).toContain('logo');
     h.scene.create();
     const rig = h.logoRig()!;
     expect(rig).toBeDefined();
@@ -270,8 +267,8 @@ describe('LOGO-R4..R9 MetaBgScene logo overlay', () => {
     a.scene.tapLogo(); // no throw
 
     const b = makeLogoHarness({ webgl: false });
-    b.scene.preload();
-    expect(b.rigbyLoads).not.toContain('logo');
+    b.scene.create();
+    expect(b.events).toContain('bg-failed');
     b.scene.setLogoSlot(slot());
     expect(b.scene.isLogoLive()).toBe(false);
   });
@@ -286,23 +283,19 @@ describe('LOGO-R4..R9 MetaBgScene logo overlay', () => {
     expect(logoRig()!.last.name).toBe('intro');
   });
 
-  it('LOGO-R5 a logo load error stays on the logo path: the background is not failed', () => {
+  it('LOGO-R5 a missing logo rig stays on the logo path: the background is not failed', () => {
     const h = makeLogoHarness({ logoLoaded: false });
-    h.scene.preload();
-    const onError = h.loadHandlers.get('loaderror')!;
-    onError({ key: 'rigby2d:logo:skeleton' });
     h.scene.create();
     expect(h.events).not.toContain('bg-failed');
     expect(h.registryMap.get('metaBgReady')).toBe(true);
     expect(h.scene.isLogoLive()).toBe(false);
   });
 
-  it('LOGO-R5 a non-logo load error still fails the background', () => {
-    const h = makeLogoHarness();
-    h.scene.preload();
-    h.loadHandlers.get('loaderror')!({ key: 'marsh-bg:fx' });
+  it('LOGO-R5 ASSET-R3 a missing background file fails the background: the static one stays', () => {
+    const h = makeLogoHarness({ bgLoaded: false });
     h.scene.create();
     expect(h.events).toContain('bg-failed');
+    expect(h.registryMap.get('metaBgReady')).toBeUndefined();
   });
 
   it('LOGO-R4 createPhaserPort forwards metaLogo slot (replayed on ready) and taps to the scene', () => {

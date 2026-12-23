@@ -147,7 +147,7 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
       const main = el('button', 'd4-skill-row-main', { type: 'button', 'aria-expanded': isOpen ? 'true' : 'false', 'aria-controls': descId });
       const media = el('span', `d4-skill-medallion ${SKILL_TONE[c.id]}`);
       media.appendChild(el('img', 'd4-skill-img', {
-        src: SKILL_ART[c.id],
+        src: c.locked ? SKILL_ART[c.id].replace('.webp', '-locked.webp') : SKILL_ART[c.id],
         alt: '',
         decoding: 'async',
         draggable: 'false',

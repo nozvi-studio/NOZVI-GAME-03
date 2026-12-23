@@ -3,6 +3,23 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 - docs: code architecture and clean-up research - audit findings, engine boundary, draft conventions and stages R0..R6 (`docs/design/code-architecture/README.md`); no code changed.
+- chore(i18n): 126 texts no screen shows any more are gone from all ten languages (443 -> 317; no wording changed), with the P0 text helpers and a few dead aliases; the Remotion trial clip (420 KB) and its panel on the debug art page are removed.
+- chore(assets): 1.4 MB of pictures no longer ship: `halo`, `twinkle-2`, `push`, `push-pressed` removed from `public/marble/` (identical copies stay in `docs/design/marble-machine/`), the logo master moved to `assets/raw/logo/`; a test fails when a file in `public/` is not used; the code of the old loading screen is gone.
+- perf(assets): Marble and skin reveal art no longer loads with Home; it follows the in-run files, a few at a time, and the machine's art only once the machine is unlocked (ASSET-R11); two unused pictures are no longer downloaded.
+- perf(ui): Shop, Skills and Settings open with less GPU work: state colours and shadows are drawn into small pictures (`tools/art/stateImages.py`), Settings controls have hard shadows (TI-15).
+- feat(skins): every head is equally tall in one holder on Skins, Home and in the tray, locked or not, heads stand on the plate instead of hanging over it, Home's head is a little larger (HEAD-R1, R2); tray and locked pictures are ready-made small files instead of CSS filters (HEAD-R3, R4).
+- docs(perf): why switching tabs is laggy on the Redmi 12 (T24), with `tabs.mjs` and `tabTrace.mjs`; no game code changed.
+- feat(boot): the loading picture dissolves straight into a finished Home; no empty screen in between (ASSET-R7).
+- perf(rigs): every rig atlas page is uploaded to the GPU once instead of twice (ASSET-R10).
+- feat(assets): in-run assets load behind the loading screen and Home, PLAY waits for that same load (ASSET-R8, R9); one file at a time while the player watches; the loading screen's 2.5 s are real time; a half-loaded rock, mango or orb is drawn instead of being invisible (TI-43).
+- docs: clean-up rule for temporary files in POST-PROJECT-IMPROVEMENTS (owner).
+- feat(assets): Boot and Home load through the asset store (ASSET-R4, R5, R7, R12): the loading bar covers Home's live layer, one image per frame, the game chunk downloads during the intro, Home opens live; four files no longer load by themselves.
+- feat(assets): asset store, upload pacer and Phaser adapter (`src/game/assets/`, ASSET-R1..R3, R6); not used by any screen yet; a test keeps new code from loading assets by itself.
+- docs(spec): asset management design (ASSET-R1..R16, proposed) and the in-app trials.
+- chore(android): Capacitor 8.5.2 wrapper (`android/`, `capacitor.config.ts`, `npm run android:sync`) for test APKs; runs on a Xiaomi 11T Pro.
+- docs: v0.5 closed and merged into `dev`; open items moved to v0.6; Android application id decided.
+- docs: `version/v0.6` opened for the technical debt; the GDD platform line now includes an Android APK (owner).
+- docs(perf): resource loading research, Redmi 12 boot baseline and experiment log (`docs/design/resource-loading/`); no game code changed.
 - feat(audio): the owner's gameplay sounds are in - GO, hazard landing, level up, biome change, checkpoint, shield, shield break, slow-mo, a hit before the run-lost jingle, and own cue slots for the win and a new best (synth until their files exist); the countdown has one hit per number (AUD-R15).
 - fix(audio): skipping the burst of a new skin no longer delays its first call (SKV-R4).
 - feat(audio): a bought skin's shaking silhouette has a build-up sound - one thump, faster and louder with the shake, a short silence, then the BOOM; it stops at once on a skip (SKV-R15, owner 2026-12-22).

@@ -32,7 +32,7 @@ describe('META3-R30 owner rule: scrollbars hidden everywhere, lists still scroll
     const n = read('nav.css'); const m = read('mystic.css');
     expect(n).not.toContain('0 0 0 3px #FFC21A');
     expect(m).not.toMatch(/\.d4-tile\.is-selected \{[^}]*(border-color|box-shadow)/);
-    expect(n).toMatch(/\.d4-tile\.is-selected::before \{[^}]*border-top: var\(--marker-h\) solid/);
+    expect(n).toMatch(/\.d4-tile\.is-selected::before \{[^}]*background: url\("data:image\/svg/);
   });
   it('META3-R35 the counter is absolutely placed in the tray top-right corner', () => {
     expect(read('nav.css')).toMatch(/\.d4-chars-tray > \.d4-chars-count \{ position: absolute; top: \d+px; right: \d+px;/);

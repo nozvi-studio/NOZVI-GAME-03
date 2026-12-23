@@ -23,7 +23,6 @@ it('I18N-R9 German Results and death-card replay labels use compact copy', () =>
   const de = LOCALES.find(locale => locale.id === 'de')!.catalogue;
   expect(de['playAgain']).toBe('NOCHMAL!');
   expect(de['death.again']).toBe('Nochmal!');
-  expect(de['text.playAgain']).toBe('Nochmal!');
   expect(de['death.results']).toBe('Ergebnis');
 });
 

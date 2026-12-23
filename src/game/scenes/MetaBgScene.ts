@@ -12,7 +12,9 @@ import {
   type LogoPlayback,
   type LogoTiming,
 } from '../art/logoRigModel';
-import { rigPagesLoaded, skinRigLoaderOf, type RigbyCacheEntry, type SkinRigLoader } from '../art/skinRigLoader';
+import { skinRigLoaderOf, type SkinRigLoader } from '../art/skinRigLoader';
+import { LOGO_RIG, MARSH_BG } from '../assets/bundles';
+import { isRigLoaded } from '../assets/rigCache';
 import type { FidgetCadence, SnakeRigContext } from '../art/snakeRigMachine';
 import { skinProfile } from '../art/skins';
 import {
@@ -24,9 +26,9 @@ import {
   type MetaPedestalPlacement,
   type RiggedSkinId,
 } from '../art/snakeRigModel';
+import { rigHead } from '../art/headFit';
 import { BgLoop } from '../bg/bgLoop';
 import { coverCamera } from '../bg/coverFit';
-import { REVEAL_RAY_TEXTURES } from '../dom/screens/revealBackdrop';
 import type { BackdropLayer, MetaHeroAnim, MetaHeroSlot, MetaLogoSlot } from '../dom/uiBridge';
 import { reduceMotion } from '../render/palette';
 
@@ -38,14 +40,6 @@ export const META_HERO_LIVE_EVENT = 'meta-hero-live';
 /** LOGO-R5 game event: isLogoLive() changed (the live logo rig shown / hidden in the Home slot). */
 export const META_LOGO_LIVE_EVENT = 'meta-logo-live';
 
-const ASSET_KEY = 'marsh-bg';
-const SKELETON_URL = '/bg/marsh-loop/bg.json';
-const ATLAS_URL = '/bg/marsh-loop/bg.atlas';
-const LOGO_KEY = 'logo';
-const LOGO_SKELETON_URL = '/rigs/logo/logo.json';
-const LOGO_ATLAS_URL = '/rigs/logo/logo.atlas';
-/** The vendored Rigby2D loader names every file of a rig `rigby2d:<key>:...` (skeleton, atlas, pages). */
-const LOGO_FILE_PREFIX = `rigby2d:${LOGO_KEY}:`;
 const DEFAULT_WIND = 1.15;
 const FALLBACK_BG_HEX = '#043c44';
 // META3-R38 canvas pedestal look (mirrors the DOM disc in screens.css): lip / rim colours and fractions of the ellipse.
@@ -73,7 +67,6 @@ interface LogoRigObject {
   setScale(s: number): unknown;
   destroy(): void;
 }
-interface RigbyLoaderPlugin { rigby?: (key: string, skeletonUrl: string, atlasUrl: string) => void }
 interface RigbyFactoryPlugin { rigby?: (x: number, y: number, key: string, anim: string, loop: boolean) => LogoRigObject }
 
 export class MetaBgScene extends Phaser.Scene {
@@ -98,7 +91,6 @@ export class MetaBgScene extends Phaser.Scene {
   private logoState: LogoPlayback = startIntro();
   private logoTiming: LogoTiming | null = null;
   private logoUnitsW = 1;
-  private logoFailed = false;
   private logoShown = false;
   /** META3-R38 canvas pedestal behind the live hero (created once, redrawn only when size or tint change). */
   private pedestal: Phaser.GameObjects.Graphics | null = null;
@@ -113,34 +105,21 @@ export class MetaBgScene extends Phaser.Scene {
     super(META_BG_KEY);
   }
 
+  // ASSET-R7 the background, the logo and the props came with the `home` bundle, so with a warm store there is nothing to wait for.
   preload(): void {
-    this.failed = false;
-    this.logoFailed = false;
-    if (this.game.renderer.type !== Phaser.WEBGL) {
-      this.failed = true;
-      return;
-    }
-    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, this.onLoadError, this);
-    if (!BgLoop.preload(this, ASSET_KEY, SKELETON_URL, ATLAS_URL)) {
-      this.failed = true;
-    }
-    SnakeRig.preloadProps(this);
-    for (const url of REVEAL_RAY_TEXTURES) this.load.image(url, url); // META3-R47 the reveal's ray fans
-    skinRigLoaderOf(this)?.preloadInto(this); // SKA-R12 the equipped rig only
-    // LOGO-R4 the Home logo rig; its load errors stay on the logo path (see onLoadError).
-    (this.load as unknown as RigbyLoaderPlugin).rigby?.(LOGO_KEY, LOGO_SKELETON_URL, LOGO_ATLAS_URL);
+    if (this.game.renderer.type === Phaser.WEBGL) skinRigLoaderOf(this)?.preloadInto(this); // SKA-R12 the equipped rig, when the bundle could not bring it
   }
 
   create(): void {
-    this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, this.onLoadError, this);
-    if (this.failed || !this.cache.json.exists(`${ASSET_KEY}:fx`)) {
+    this.failed = this.game.renderer.type !== Phaser.WEBGL || !BgLoop.isLoaded(this, MARSH_BG.key);
+    if (this.failed) {
       this.game.events.emit(META_BG_FAILED_EVENT);
       return;
     }
 
     try {
       this.cameras.main.setBackgroundColor(FALLBACK_BG_HEX);
-      this.bgLoop = BgLoop.create(this, ASSET_KEY).setWind(DEFAULT_WIND);
+      this.bgLoop = BgLoop.create(this, MARSH_BG.key).setWind(DEFAULT_WIND);
       this.initSnakeHeroOverlay();
       this.initLogoOverlay();
       this.fitCamera();
@@ -199,9 +178,10 @@ export class MetaBgScene extends Phaser.Scene {
     return metaDrawnRect(this.heroSlot.readRect(), this.game?.canvas?.getBoundingClientRect?.(), cam.width, cam.height, this.rigCfg, this.boundsFor(this.activeRig, this.heroSlot), this.heroSlot.fit);
   }
 
-  /** META3-R48 a box-fitted rig (the reveal) is sized by what it draws; every other slot by its skeleton header. */
+  /** META3-R48 HEAD-R1 a slot with a fit sizes the rig by what it draws; the others by its skeleton header. */
   private boundsFor(rig: SnakeRig, slot: MetaHeroSlot): SnakeRig['bounds'] {
-    return slot.fit === 'box' ? rig.visibleBounds() : rig.bounds;
+    if (!slot.fit) return rig.bounds;
+    return (slot.fit !== 'box' && rigHead(slot.skin)) || rig.visibleBounds();
   }
 
   /** ANIM-SNAKE-R9 current active rig clip name (used by tests and QA). */
@@ -263,16 +243,14 @@ export class MetaBgScene extends Phaser.Scene {
   private initLogoOverlay(): void {
     const balance = this.registry?.get('balance') as Balance | undefined;
     const cfg = balance?.ui?.logoRig;
-    if (!balance || !cfg || this.logoFailed || !SnakeRig.isWebGL(this)) return;
-    const cache = this.cache?.custom?.['rigby2d'] as { get?: (k: string) => RigbyCacheEntry | undefined } | undefined;
-    const textures = this.textures as { exists?(key: string): boolean } | undefined;
-    if (!rigPagesLoaded(cache?.get?.(LOGO_KEY), textures?.exists ? k => textures.exists!(k) : undefined)) return;
+    if (!balance || !cfg || !SnakeRig.isWebGL(this)) return;
+    if (!isRigLoaded(this, LOGO_RIG.key)) return;
     const factory = this.add as unknown as RigbyFactoryPlugin;
     if (typeof factory.rigby !== 'function') return;
     try {
       const cam = this.ensureHeroCam();
       if (!cam) return;
-      const rig = factory.rigby(0, 0, LOGO_KEY, 'intro', false);
+      const rig = factory.rigby(0, 0, LOGO_RIG.key, 'intro', false);
       rig.timeScale = 0; // the scene clock drives the clip time by hand (as the hero rigs do)
       rig.setVisible(false);
       this.cameras.main.ignore(rig as unknown as Phaser.GameObjects.GameObject);
@@ -476,8 +454,11 @@ export class MetaBgScene extends Phaser.Scene {
       dim.setDepth(BACKDROP_DEPTH);
       this.cameras.main.ignore(dim as unknown as Phaser.GameObjects.GameObject);
       this.backdropDim = dim;
+    }
+    // ASSET-R11 a picture still on its way joins when it is in: the reveal does not wait for it.
+    if (this.backdropLayers.length < want.layers.length) {
       want.layers.forEach((layer, i) => {
-        if (!this.ensureBackdropTexture(layer)) return;
+        if (this.backdropLayers.some(l => l.layer === layer) || !this.ensureBackdropTexture(layer)) return;
         const image = this.add.image(0, 0, layer.key);
         image.setDepth(BACKDROP_DEPTH + 1 + i);
         this.cameras.main.ignore(image as unknown as Phaser.GameObjects.GameObject);
@@ -591,20 +572,10 @@ export class MetaBgScene extends Phaser.Scene {
     if (this.heroSlot && this.activeRig) this.syncHeroTransform(0);
   };
 
-  private onLoadError = (file?: { key?: string }): void => {
-    // LOGO-R5 a logo file error only leaves the logo not live; any other file still fails the background.
-    if (typeof file?.key === 'string' && file.key.startsWith(LOGO_FILE_PREFIX)) {
-      this.logoFailed = true;
-      return;
-    }
-    if (typeof file?.key === 'string' && REVEAL_RAY_TEXTURES.includes(file.key)) return; // META3-R47 a missing ray fan only drops that layer
-    this.failed = true;
-  };
-
   private onShutdown = (): void => {
     this.scale.off(Phaser.Scale.Events.RESIZE, this.fitCamera, this);
     for (const off of this.offLoader.splice(0)) off();
-    this.loader?.detach(this); // SKA-R11 only a boot preload can still be queued on this scene's loader
+    this.loader?.detach(this); // SKA-R11 only this scene's own preload can still be queued on its loader
     this.loader = null;
     this.heroContext = 'menu';
     this.revealReady = null;

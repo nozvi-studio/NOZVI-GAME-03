@@ -2,7 +2,7 @@
 import type { Balance } from '../../core';
 import type { Session } from '../../session';
 import type { SkinId } from '../art/skins';
-import type { FidgetClip } from '../art/snakeRigModel';
+import type { FidgetClip, HeroFit } from '../art/snakeRigModel';
 import type { Synth } from '../audio/synth';
 import type { PauseView } from '../hud/overlayModel';
 import type { MotionClock } from './clock';
@@ -21,8 +21,8 @@ export interface MetaHeroSlot {
   readonly loop?: boolean;
   /** META3-R38 ask for a canvas pedestal behind the live rig; tint is 0xRRGGBB, read each frame (null = none). Absent = no pedestal. */
   readonly readPedestalTint?: () => number | null;
-  /** META3-R48 `box`: contain-fit the rig's own bounds into `readRect()` and centre them (default: feet line and head size). */
-  readonly fit?: 'box';
+  /** META3-R48 `box`: contain-fit the rig's own bounds into `readRect()` and centre them; HEAD-R1 a HeadTuning: that screen's head size (default: feet line and head size). */
+  readonly fit?: HeroFit;
   /** META3-R47 / R48 ask for a canvas backdrop behind the live rig: a full-screen dim plus layers centred on `readRect()` (viewport CSS px). Absent = none. */
   readonly backdrop?: {
     readonly dimColor: number;
@@ -87,7 +87,10 @@ export interface LoopHooks {
 }
 
 export interface PhaserPort {
-  ensureSkins(skins: readonly SkinId[], done: () => void): void;
+  /** ASSET-R8 calls back when everything a run draws is in, or the wait limit is over. */
+  prepareRun(done: () => void): void;
+  /** ASSET-R11 the Marble machine can be opened: bring its art in, behind whatever is more urgent. Safe to call again. */
+  warmMarble?(): void;
   startScene(key: 'Game' | 'Settings' | 'Home' | 'Characters' | 'Results' | 'Loadout' | 'Marble', data?: Record<string, unknown>): void;
   emit?(event: string): void;
   metaHero?: MetaHeroPort;

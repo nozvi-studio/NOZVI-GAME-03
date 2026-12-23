@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SKIN_RIG_LOADER_KEY, SkinRigLoader, freeRigbyGlTextures, rigPagesLoaded, skinRigLoaderOf, type RigLoaderScene } from '../../src/game/art/skinRigLoader';
+import { SKIN_RIG_LOADER_KEY, SkinRigLoader, skinRigLoaderOf, type RigLoaderScene } from '../../src/game/art/skinRigLoader';
 import { setActiveSkin } from '../../src/game/art/skins';
 import { loadBalance } from '../support/balance';
 import { Signals } from '../support/scene';
@@ -101,19 +101,13 @@ const pageKey = (id: string) => `rigby2d:rig/${id}:page:${id}.png`;
 function fakeGame(cached: readonly string[] = []) {
   const entries = new Map<string, unknown>();
   const textures = new Set<string>();
-  const deleted: unknown[] = [];
   const reg = new Map<string, unknown>();
   const queued: string[] = [];
   const onComplete: (() => void)[] = [];
   let loading = false;
   const put = (id: string, page = true): void => {
     if (page) textures.add(pageKey(id));
-    const tex = { id };  // one GL texture per page, shared by its regions
-    entries.set(`rig/${id}`, {
-      pages: new Map([[`${id}.png`, pageKey(id)]]),
-      atlas: { pages: [{ regions: [{ name: 'head', index: -1 }, { name: 'eye', index: 0 }] }] },
-      textures: () => ({ tex }),
-    });
+    entries.set(`rig/${id}`, { pages: new Map([[`${id}.png`, pageKey(id)]]) });
   };
   cached.forEach(id => put(id));
   const scene: RigLoaderScene = {
@@ -126,7 +120,7 @@ function fakeGame(cached: readonly string[] = []) {
       start: () => { loading = true; },
       isLoading: () => loading,
     },
-    game: { renderer: { rigby2d: { deleteTexture: (t: unknown) => { deleted.push(t); } } } },
+    game: {},
   };
   /** Finish the running batch: every queued rig lands in the cache unless listed in `fail`; `noPage` rigs land without their page texture (PNG failed). */
   const finish = (fail: readonly string[] = [], noPage: readonly string[] = []): void => {
@@ -134,7 +128,7 @@ function fakeGame(cached: readonly string[] = []) {
     loading = false;
     for (const fn of onComplete.splice(0)) fn();
   };
-  return { scene, entries, textures, deleted, queued, reg, finish };
+  return { scene, entries, textures, queued, reg, finish };
 }
 
 describe('SKA-R11 SKA-R12 SKA-R12b SkinRigLoader adapter', () => {
@@ -171,7 +165,7 @@ describe('SKA-R11 SKA-R12 SKA-R12b SkinRigLoader adapter', () => {
     expect(g.queued).toEqual([]);                   // resident: no second load
     expect(loader.request('dragon')).toBe(false);   // not a rigged skin
   });
-  it('SKA-R11 eviction tells listeners first, then frees the Rigby2D cache entry, its GL textures and the Phaser page textures', () => {
+  it('SKA-R11 eviction tells listeners first, then frees the Rigby2D cache entry and the page textures', () => {
     const g = fakeGame(['snake']);
     const loader = make(g, 2, 'snake');
     loader.attach(g.scene);
@@ -180,7 +174,6 @@ describe('SKA-R11 SKA-R12 SKA-R12b SkinRigLoader adapter', () => {
     for (const id of ['ginger', 'pup', 'tuxedo']) { loader.request(id); g.finish(); }
     expect(seen).toEqual(['ginger:true']);
     expect(g.entries.has('rig/ginger')).toBe(false);
-    expect(g.deleted).toEqual([{ id: 'ginger' }]);
     expect([...g.textures].sort()).toEqual(['pup', 'snake', 'tuxedo'].map(pageKey).sort());
     expect(loader.resident()).toEqual(['snake', 'pup', 'tuxedo']);
   });
@@ -266,6 +259,17 @@ describe('SKA-R11 SKA-R12 SKA-R12b SkinRigLoader adapter', () => {
     g.finish();
     expect(ready.mock.calls).toEqual([['ginger']]);
   });
+  it('SKA-R16 a rig half-loaded by someone else is cleared before the download, or Phaser would skip the cached half', () => {
+    const g = fakeGame(['snake']);
+    const steps: string[] = [];
+    const cache = g.scene.cache as unknown as Record<string, unknown>;
+    cache.binary = { remove: (k: string) => { steps.push(`drop ${k}`); } };
+    (g.scene.load as { rigby: (k: string) => void }).rigby = k => { steps.push(`load ${k}`); };
+    const loader = make(g, 2, 'snake');
+    loader.attach(g.scene);
+    loader.request('ginger');
+    expect(steps).toEqual(['drop rigby2d:rig/ginger:skeleton', 'load rig/ginger']);
+  });
   it('SKA-R11 detaching the live scene fails its in-flight loads so a later request retries', () => {
     const g = fakeGame(['snake']);
     const loader = make(g, 2, 'snake');
@@ -277,10 +281,6 @@ describe('SKA-R11 SKA-R12 SKA-R12b SkinRigLoader adapter', () => {
     g.queued.length = 0;
     loader.request('ginger');
     expect(g.queued).toEqual(['rig/ginger']);
-  });
-  it('SKA-R16 a rig whose atlas lists no page is not loaded (empty pages map)', () => {
-    expect(rigPagesLoaded({ pages: new Map() }, () => true)).toBe(false);
-    expect(rigPagesLoaded({ pages: new Map([['a.png', 'k']]) }, () => true)).toBe(true);
   });
   it('SKA-R11 detaching a scene drops the partial cache entry of each of its in-flight loads', () => {
     const g = fakeGame(['snake']);
@@ -328,16 +328,6 @@ describe('SKA-R11 SKA-R12 SKA-R12b SkinRigLoader adapter', () => {
     expect(loader.isReady('ginger')).toBe(false);
     g.finish();
     expect(loader.isReady('ginger')).toBe(true);
-  });
-  it('SKA-R11 freeRigbyGlTextures deletes each page texture once and is a no-op before the first draw', () => {
-    const gl: unknown[] = [];
-    const renderer = { rigby2d: { deleteTexture: (t: unknown) => gl.push(t) } };
-    const tex = { p: 1 };
-    const data = { atlas: { pages: [{ regions: [{ name: 'a', index: -1 }, { name: 'b', index: 2 }] }] }, textures: () => ({ tex }) };
-    expect(freeRigbyGlTextures(renderer, data)).toBe(1);
-    expect(gl).toEqual([tex]);
-    expect(freeRigbyGlTextures(renderer, { ...data, textures: null })).toBe(0);
-    expect(freeRigbyGlTextures(undefined, data)).toBe(0);
   });
   it('SKA-R12b the shared loader is disposed when its game is destroyed (stops following equips)', () => {
     setActiveSkin('snake');

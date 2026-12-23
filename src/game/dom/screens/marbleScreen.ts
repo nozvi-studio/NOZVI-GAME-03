@@ -173,7 +173,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     return pocket;
   });
   const frameImg = image('frame', 'mm-layer mm-frame');
-  machine.appendChild(frameImg);
+  machine.append(image('frameShadow', 'mm-layer mm-frame-shadow'), frameImg);
   // MM-R3 / MM-R22 plunger spring and knob above the frame, in the spring bay right of the 5th pocket.
   const spring = image('plungerSpring', 'mm-layer mm-plunger');
   spring.dataset.qa = 'marble-plunger-spring';
@@ -265,7 +265,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     const state = busy ? 'pressed' : pushState(model, pressed);
     push.dataset.state = state;
     push.setAttribute('aria-disabled', String(state === 'disabled' || busy));
-    pushImage.src = marbleAsset(state === 'pressed' ? 'pushPressed' : 'push');
+    pushImage.src = marbleAsset(state === 'pressed' ? 'pushPressed' : state === 'disabled' ? 'pushDisabled' : 'push');
     marbleCount.textContent = String(model.marbles);
     // MM-R4 an enabled PUSH invalidates the earlier no-marbles feedback.
     if (state !== 'disabled') {

@@ -14,13 +14,12 @@ import {
   type HazardRigKind,
   type HazardRigPose,
 } from './hazardRigModel';
+import { isRigLoaded } from '../assets/rigCache';
 import { createRigBatch, type RigBatch } from './rigBatch';
 
-const RIGBY_CACHE_KEY = 'rigby2d';
 const KINDS: readonly HazardRigKind[] = ['rock', 'fence'];
 const LAYERED_FACE_SLOTS = new Set(['face_cheeks', 'face_eyes', 'face_pupils', 'face_blink_lines', 'face_brows', 'face_mouth']);
 
-interface RigbyLoader { rigby?: (key: string, skeletonUrl: string, atlasUrl: string) => void }
 interface Slot { rig: RigbyGameObject; kind: HazardRigKind; anim: string; used: boolean }
 type PoseSlots = { attachment?: (string | null)[]; color?: number[][]; slotAttachment?: (string | null)[]; slotColor?: { a: number }[]; slots?: { attachment: string | null; color?: { a: number } }[] };
 
@@ -71,21 +70,7 @@ export class HazardRigLayer {
 
   /** ANIM-HAZ-RIG-R1 true when both hazard rigs are cached. */
   static isLoaded(scene: Phaser.Scene): boolean {
-    const cache = scene.cache?.custom?.[RIGBY_CACHE_KEY] as { get?: (k: string) => unknown } | undefined;
-    return KINDS.every(k => Boolean(cache?.get?.(HAZARD_RIG_REGISTRY[k].key)));
-  }
-
-  /** ANIM-HAZ-RIG-R1 queue the rock and fence rigs on WebGL. */
-  static preload(scene: Phaser.Scene): boolean {
-    if (!HazardRigLayer.isWebGL(scene)) return false;
-    const loader = scene.load as unknown as RigbyLoader | undefined;
-    if (typeof loader?.rigby !== 'function') return false;
-    const cache = scene.cache?.custom?.[RIGBY_CACHE_KEY] as { get?: (k: string) => unknown } | undefined;
-    for (const k of KINDS) {
-      const e = HAZARD_RIG_REGISTRY[k];
-      if (!cache?.get?.(e.key)) loader.rigby(e.key, e.skeleton, e.atlas);
-    }
-    return true;
+    return KINDS.every(k => isRigLoaded(scene, HAZARD_RIG_REGISTRY[k].key));
   }
 
   constructor(

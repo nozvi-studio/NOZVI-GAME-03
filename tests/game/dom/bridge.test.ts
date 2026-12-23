@@ -22,7 +22,7 @@ function makeDeps() {
   let deferredDone: (() => void) | null = null;
   const calls: string[] = [];
   const port: PhaserPort = {
-    ensureSkins: vi.fn((skins, done) => { calls.push(`ensure:${skins.join(',')}`); deferredDone = done; }),
+    prepareRun: vi.fn(done => { calls.push('prepare'); deferredDone = done; }),
     startScene: vi.fn((key, data) => { calls.push(`start:${key}:${JSON.stringify(data ?? {})}`); }),
   };
   const bridge = createUiBridge({
@@ -35,7 +35,6 @@ function makeDeps() {
       home: el => { el.innerHTML = '<p data-qa="s-home">home</p>'; },
       characters: el => { el.innerHTML = '<p data-qa="s-characters">chars</p>'; },
     },
-    activeSkin: () => 'capy',
     debug: false,
   });
   return { root, host, hooks, synth, port, bridge, calls, fireDone: () => deferredDone?.() };
@@ -56,14 +55,14 @@ describe('D4-P3-R3 ui bridge', () => {
     root.remove();
   });
 
-  it('D4-P3-R3 startRun ensures active skin textures before Game and ignores double taps', () => {
+  it('D4-P3-R3 ASSET-R8 startRun waits for the run assets before Game and ignores double taps', () => {
     const { root, host, synth, bridge, calls, fireDone } = makeDeps();
     bridge.startRun(5, false);
     bridge.startRun(5, false);
     expect(synth.unlock).toHaveBeenCalledTimes(1);
-    expect(calls).toEqual(['ensure:capy']);
+    expect(calls).toEqual(['prepare']);
     fireDone();
-    expect(calls).toEqual(['ensure:capy', 'start:Game:{"level":5,"source":"home","debug":false}']);
+    expect(calls).toEqual(['prepare', 'start:Game:{"level":5,"source":"home","debug":false}']);
     host.dispose();
     root.remove();
   });
@@ -91,14 +90,14 @@ describe('D4-P3-R3 ui bridge', () => {
     const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, now: () => 0 });
     const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
     const emit = vi.fn();
-    const port: PhaserPort = { ensureSkins: (_s, d) => d(), startScene: vi.fn(), emit };
+    const port: PhaserPort = { prepareRun: d => d(), startScene: vi.fn(), emit };
     let closeOverlay: (() => void) | null = null;
     const bridge = createUiBridge({
       host, root, session, synth, t, port,
       screens: {
         settings: (_el, ctx) => { closeOverlay = ctx.params?.onClosed as () => void; },
       },
-      activeSkin: () => 'snake', debug: false,
+      debug: false,
     });
 
     // Passive countdown never sets isModalOpen()

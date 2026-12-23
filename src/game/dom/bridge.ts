@@ -5,7 +5,6 @@ import type { SkinId } from '../art/skins';
 import type { Synth } from '../audio/synth';
 import { canAffordUnowned, homeView } from '../flow/homeModel';
 import { NAV_HIDDEN, navState, type NavInput, type NavScreen, type NavState } from '../flow/navModel';
-import { preloadMarbleAssets } from '../marble/marbleAssets';
 import { SETTINGS_CLOSED } from '../flow/settingsView';
 import { systemClock, type MotionClock } from './clock';
 import type { NavSlot } from './navDock';
@@ -25,7 +24,6 @@ export interface UiBridgeDeps {
   t: UiBridge['t'];
   port: PhaserPort;
   screens: Partial<Record<ScreenId, ScreenRender>>;
-  activeSkin: () => SkinId;
   debug: boolean;
   clock?: MotionClock;
 }
@@ -54,7 +52,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     };
     navCurrent = navState(input);
     deps.host.dock.update(navCurrent, deps.t);
-    if (navCurrent.visible && !navCurrent.shopLocked) preloadMarbleAssets(); // MM-R3 moved here from Home (MEC-009-R6)
+    if (navCurrent.visible && !navCurrent.shopLocked) deps.port.warmMarble?.(); // MM-R3 ASSET-R11
   };
 
   // META3-R4 TI-54 the start veil hides the run-build freeze; absent without a DOM root or the config (starts at once then).
@@ -172,14 +170,14 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
       return closed;
     },
     startRun(level?: number, debugRun = false, source: 'home' | 'results' = 'home'): void {
-      // META3-R4 TI-54 (the ?level=N deep link goes through scenes/ui.ts beginRun, un-veiled by design) ignore taps while starting / veiled; the veil is opaque BEFORE the synchronous run build starts.
+      // META3-R4 TI-54 ignore taps while starting / veiled; the veil is opaque BEFORE the synchronous run build starts.
       if (starting || veil?.isUp()) return;
       starting = true;
       deps.synth.unlock();
       const targetLevel = level ?? homeView(deps.session.homeModel()).playLevel;
       const go = (): void => {
         try {
-          deps.port.ensureSkins([deps.activeSkin()], () => {
+          deps.port.prepareRun(() => {
           starting = false;
           veil?.started();
           try {
@@ -213,6 +211,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
       deps.port.startScene('Loadout', { level: lvl, debug: deps.debug, ...(fromResults ? { fromResults: true } : {}) });
     },
     goHome(): void {
+      if (starting) return; // Escape under the veil: the run is on its way
       deps.port.startScene('Home');
     },
     goMarble(): void {

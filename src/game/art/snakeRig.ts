@@ -6,6 +6,8 @@ import { visibleBoundsOf } from './rigBatch';
 import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 import {
   SKIN_RIG_REGISTRY,
+  SNAKE_BURST_KEY,
+  SNAKE_MANGO_KEY,
   evalEatProps,
   headingRotationRad,
   resolveSkinRigConfig,
@@ -24,7 +26,7 @@ import {
   type FidgetCadence, type SnakeRigContext, type SnakeRigMachine, type SnakeRigMachineEnv,
 } from './snakeRigMachine';
 import type { SkinId } from './skins';
-import { rigPagesLoaded, type RigbyCacheEntry } from './skinRigLoader';
+import { isRigLoaded } from '../assets/rigCache';
 
 /** SKA-R2 / SKA-R7 instance options: context (default menu) and, for the MetaBgScene hero only, the skin's fidgets. */
 export interface SnakeRigOptions {
@@ -39,19 +41,6 @@ export function rigClipNames(rig: { readonly skeleton: unknown }): readonly stri
   if (Array.isArray(raw)) return raw.flatMap(a => (typeof (a as { name?: unknown })?.name === 'string' ? [(a as { name: string }).name] : []));
   return raw && typeof raw === 'object' ? Object.keys(raw) : [];
 }
-
-export const SNAKE_RIG_KEY = SKIN_RIG_REGISTRY.snake.key;
-export const SNAKE_MANGO_KEY = 'item/mango';
-export const SNAKE_BURST_KEY = 'item/eat_burst';
-
-export const SNAKE_RIG_URLS = {
-  skeleton: SKIN_RIG_REGISTRY.snake.skeleton,
-  atlas: SKIN_RIG_REGISTRY.snake.atlas,
-  mango: 'items/mango.png',
-  burst: 'items/eat_burst.png',
-} as const;
-
-const RIGBY_CACHE_KEY = 'rigby2d';
 
 interface RigbyFactory {
   rigby?: (x: number, y: number, key: string, anim: string, loop: boolean) => RigbyGameObject;
@@ -75,18 +64,7 @@ export class SnakeRig {
   /** ANIM-CAT-R4 / SKA-R16 true when the given rigged skin's skeleton is cached in Rigby2D with every atlas page texture loaded. */
   static isLoaded(scene: Phaser.Scene, skin: SkinId = 'snake'): boolean {
     const entry = skinRigEntry(skin);
-    if (!entry) return false;
-    const cache = scene.cache?.custom?.[RIGBY_CACHE_KEY] as { get?: (k: string) => RigbyCacheEntry | undefined } | undefined;
-    const textures = scene.textures as { exists?(key: string): boolean } | undefined;
-    return rigPagesLoaded(cache?.get?.(entry.key), textures?.exists ? k => textures.exists!(k) : undefined);
-  }
-
-  /** ANIM-SNAKE-R5 / SKA-R12 shared mango / eat_burst props; skin rigs load on demand through SkinRigLoader. */
-  static preloadProps(scene: Phaser.Scene): boolean {
-    if (!SnakeRig.isWebGL(scene)) return false;
-    if (scene.textures && !scene.textures.exists(SNAKE_MANGO_KEY)) scene.load.image(SNAKE_MANGO_KEY, SNAKE_RIG_URLS.mango);
-    if (scene.textures && !scene.textures.exists(SNAKE_BURST_KEY)) scene.load.image(SNAKE_BURST_KEY, SNAKE_RIG_URLS.burst);
-    return true;
+    return entry !== null && isRigLoaded(scene, entry.key);
   }
 
   /** ANIM-CAT-R4 create a board-space Rigby2D head for a rigged skin (defaults to snake). */
