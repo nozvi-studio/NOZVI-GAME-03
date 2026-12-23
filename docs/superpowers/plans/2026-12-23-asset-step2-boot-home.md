@@ -15,8 +15,14 @@
 `preloadHudIcons`: 1 caller (Boot), low. `preloadSkins`: Boot, `ensureSkinTextures`, low. `SkinRigLoader`: rules unchanged; only the moment of `attach` moves. `MetaBgScene.preload` / `create`: Home, Characters, Marble reveal.
 
 ## Tasks
-- [ ] 1. `bundles.ts` (contents of `loading`, `home`, `run`) and `gameAssets.ts` (install / look up the store), tests: files exist, sizes match, no key or URL twice, names match the background's own data.
-- [ ] 2. `metaBgSwitch.ts` taken out of `main.ts`, with the ready-inside-start case (ASSET-R7).
-- [ ] 3. `RigLoaderScene`, `BootScene`, `MetaBgScene`, `ArtPreviewScene` on the store; the old preloads they used are deleted; LEGACY list shorter.
-- [ ] 4. `modulepreload` at build time.
+- [x] 1. `bundles.ts` (contents of `loading`, `home`, `run`) and `gameAssets.ts` (install / look up the store), tests: files exist, sizes match, no key or URL twice, names match the background's own data.
+- [x] 2. `metaBgSwitch.ts` taken out of `main.ts`, with the ready-inside-start case (ASSET-R7).
+- [x] 3. `RigLoaderScene`, `BootScene`, `MetaBgScene`, `ArtPreviewScene` on the store; the old preloads they used are deleted; LEGACY list shorter.
+- [x] 4. `modulepreload` at build time.
 - [ ] 5. Full suite, desktop check with screenshots, phone before / after, log, commit, review.
+
+## Evidence so far (desktop, 2026-12-23)
+- 3377 tests pass; typecheck and build clean.
+- With a missing file (marsh picture, logo, rock rig, snake rig) the game still reaches Home and a run on its fallbacks, without console errors; duck and capy equipped look right; no file is requested twice.
+- Home and its live layer appear in the same frame. The intro stays at 60 fps with the game chunk loading behind it (3 runs, idle PC; one earlier run with a 0.9 s freeze was made while the test suite was running).
+- **Not measured yet:** both phones.
