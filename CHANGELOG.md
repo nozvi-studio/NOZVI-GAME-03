@@ -2,6 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(design): four vector app icon drafts drawn from the default skin (`docs/design/app-icon/`); the Android app still ships the Capacitor default icon until the owner picks one.
+- docs: TI-55 names the fixed Vite version and that the flaw is being exploited (CISA).
 - chore(agents): the research branch `refactor/code-architecture-research` may be pushed without asking; `master`, `dev`, `version/*`, force and delete pushes still ask (owner 2026-12-24).
 - docs: TI-55 - the pinned Vite 8.3.5 has a critical advisory for dev servers open to the network; no version changed yet.
 - docs: code architecture and clean-up research - audit findings, engine boundary, draft conventions and stages R0..R6 (`docs/design/code-architecture/README.md`); no code changed.
