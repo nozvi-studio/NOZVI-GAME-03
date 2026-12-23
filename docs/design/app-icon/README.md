@@ -3,7 +3,26 @@
 **Date:** 2026-12-24. **Status:** drafts, the owner has not chosen one. Nothing in the app changed.
 **Today:** the Android app ships the Capacitor default icon (white background, blue logo) and the web page an inline SVG mango favicon.
 
-## Drafts
+## Round 2 (2026-12-24, after a comparison with other games)
+The owner asked for new versions based on a look at other games. 17 store icons were compared (Snake.io, Worms Zone, Little Big Snake, Crossy Road, Subway Surfers, Duolingo, Cut the Rope, Candy Crush Saga, Royal Match, Brawl Stars, Fruit Ninja, Hungry Shark Evolution, Angry Birds 2, Suika Game+, My Talking Tom, Stumble Guys, Pou). Their pictures are not stored here: they belong to their owners. Nothing was traced or copied.
+
+| Common in those icons | Round 1 | Round 2 |
+|---|---|---|
+| The subject fills the frame and is often cropped | Small, centred, much empty background | Head about 80 % of the width, body runs out of the frame |
+| Something is happening | A still face | Biting a mango, or cheering under one |
+| Snake games show a curving body | Loose beads in a corner | A thick body with a tapered tail |
+| Volume: light, shadow, rim | Flat | Gradients, gloss, rim light, drop shadow, as in our logo |
+
+Kept from our own style: the default snake's face, colours and tinted dark outline, the logo's glossy mango and green leaf, the marsh teal.
+
+| Draft | Idea | Lead's view |
+|---|---|---|
+| **E** `icon-e` | The snake bites into a big mango | **Recommended.** Says the game in one look; the mango stays readable at 32 px |
+| F `icon-f` | The snake cheers with a mango on its head | Happiest face; the round mask cuts the leaf, the mango is smaller |
+
+`sheet-v2.png` shows both at several sizes; `icon-e.png` and `icon-f.png` are 1024 px. The layered Android version comes after the choice.
+
+## Round 1 drafts (superseded)
 `icon-a.svg` .. `icon-d.svg` are 1024 px vector masters; `sheet.png` shows them at 340 / 150 / 96 / 48 / 32 px, square and round, on light and dark. They are redrawn by hand in SVG from the default skin `public/skins/snake/portrait.webp`, because that picture is only 512 px. No image generator was used.
 
 | Draft | Idea | For | Against |
@@ -13,7 +32,7 @@
 | **C** | Head + beaded body + mango on teal | Says "mango" and "snake"; the body looks like the one in a run | Busiest at 32 px; the round mask cuts the mango |
 | **D** | Head + body on the sunburst | Clearly a snake, strong contrast | The mango is only a colour |
 
-**Lead's proposal:** pick C or D, then compare both with a few players. A blind choice between pictures is a weak signal, but it costs nothing.
+**After round 2:** compare E and F with a few players. A blind choice between pictures is a weak signal, but it costs nothing.
 
 ## Is there a skill for this?
 None worth installing as it is. The account's skill search found nothing; public skills were read, not run.
@@ -45,6 +64,6 @@ The drafts are full pictures. For the adaptive icon the chosen one must be split
 - Real test: [Play store listing experiments](https://support.google.com/googleplay/android-developer/answer/12053285) are free but need a published app; a small game can only detect large differences.
 
 ## Next steps
-1. Owner picks a draft (or asks for changes).
+1. Owner picks E or F (or asks for changes).
 2. Approve `sharp`; write the export script and split the layers.
 3. Replace the Android icon and splash, add the web app icons, check on the Redmi 12.

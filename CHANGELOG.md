@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(design): app icon round 2 - drafts E and F after a comparison with 17 store icons; the app itself is unchanged.
 - docs: code architecture research, second version - R0 baseline, missing scene tests, small engine cut, stages R0..R7; TI-56 (rounded rectangles) and TI-57 (lost crash records) added, TI-06 lowered, cause of TI-41 found; no code changed.
 - docs(design): economy research - two currencies, exchange, owned skins, shop and rewarded ads, with simulations of the real rules (`docs/design/economy/README.md`); no number changed.
 - docs(design): four vector app icon drafts drawn from the default skin (`docs/design/app-icon/`); the Android app still ships the Capacitor default icon until the owner picks one.
