@@ -12,12 +12,8 @@ const LEGACY = [
   'src/game/art/snakeRig.ts',
   'src/game/audio/engine.ts',
   'src/game/audio/synth.ts',
-  'src/game/bg/bgLoop.ts',
-  'src/game/hud/hudIcons.ts',
   'src/game/marble/marbleAssets.ts',
   'src/game/scenes/ArtPreviewScene.ts',
-  'src/game/scenes/BootScene.ts',
-  'src/game/scenes/MetaBgScene.ts',
 ];
 
 /** Loads on purpose: the intro's two fonts are needed before the game, and so the store, exists. */

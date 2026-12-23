@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { Balance } from '../../core';
 import { BODY_POSES, CAPY_BODY_SIZE, CAPY_EXPRESSIONS, CAPY_SIZES, bodyKey, headKey, skinExpressions } from '../art/capyRig';
 import { SKIN_IDS, activeSkin, isStillsSkin, type SkinId } from '../art/skins';
+import { preloadPreviewArt, preloadSkins } from '../art/capyTextures';
 import { capyDie, capyEat, capyPose, createCapyAnim, type CapyAnimState } from '../art/capyPose';
 import { HEIGHT, WIDTH } from '../layout';
 import { reduceMotion } from '../render/palette';
@@ -44,6 +45,8 @@ export class ArtPreviewScene extends Phaser.Scene {
 
   preload(): void {
     const P = PREVIEW;
+    preloadSkins(this.load, SKIN_IDS);
+    preloadPreviewArt(this.load, SKIN_IDS);
     this.load.spritesheet(P.rmKey, P.rmUrl, { frameWidth: P.rmFrame, frameHeight: P.rmFrame });
   }
 

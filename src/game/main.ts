@@ -8,6 +8,7 @@ import './dom/styles/overlays.css';
 import './dom/styles/mystic.css';
 import './dom/styles/nav.css';
 import { installAudioUnlock } from './audio/synth';
+import { createMetaBgSwitch } from './dom/metaBgSwitch';
 import { startStageSync } from './dom/stageSync';
 import type { LoopHooks, UiBridge } from './dom/uiBridge';
 import type { Session } from '../session';
@@ -77,7 +78,7 @@ new Phaser.Game({
   backgroundColor: TOKENS.surface.marshDeep,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   plugins: { scene: [{ key: 'RigbyPlugin', plugin: RigbyPlugin, mapping: 'rigby' }] },
-  scene: [BootScene, RigLoaderScene, MetaBgScene, HomeScene, LoadoutScene, GameScene, HudScene, ResultsScene, SettingsScene, CharactersScene, MarbleScene, ArtPreviewScene],
+  scene: [RigLoaderScene, BootScene, MetaBgScene, HomeScene, LoadoutScene, GameScene, HudScene, ResultsScene, SettingsScene, CharactersScene, MarbleScene, ArtPreviewScene],
   input: { activePointers: 2 },
   render: { antialias: true },
   // MEC-003-R21 ?debug=1 only: QA handle for headless drivers (tools/qa/shot.mjs `eval:`), e.g. __game.registry.get('session').debugSkipTo(8).
@@ -92,11 +93,18 @@ new Phaser.Game({
       if (isDebug(window.location.search)) (window as unknown as { __game?: Phaser.Game }).__game = game;
       const root = document.getElementById('ui-root');
       if (!root) return;
-      let metaBgLaunched = false;
-      let metaBgLoading = false;
-      const canLiveMetaBg = (): boolean => game.renderer.type === Phaser.WEBGL;
+      const metaBg = createMetaBgSwitch({
+        supported: () => game.renderer.type === Phaser.WEBGL,
+        ready: () => Boolean(game.registry.get('metaBgReady')),
+        start: () => { game.loop.wake(); game.scene.start(META_BG_KEY); },
+        wake: () => {
+          if (game.scene.isSleeping(META_BG_KEY)) game.scene.wake(META_BG_KEY);
+          game.scene.sendToBack(META_BG_KEY);
+        },
+        sleep: () => { if (game.scene.isActive(META_BG_KEY)) game.scene.sleep(META_BG_KEY); },
+      });
       const hooks: LoopHooks = {
-        sleep: () => { if (!metaBgLoading) game.loop.sleep(); },
+        sleep: () => { if (!metaBg.starting) game.loop.sleep(); },
         wake: () => { game.loop.wake(); },
         inputEnabled: on => { game.input.enabled = on; },
         keyboardCapture: on => {
@@ -106,26 +114,7 @@ new Phaser.Game({
           }
         },
         canvasVisible: on => { game.canvas.style.visibility = on ? '' : 'hidden'; },
-        setMetaBg: active => {
-          if (!canLiveMetaBg()) return false;
-          if (active) {
-            if (!metaBgLaunched) {
-              metaBgLaunched = true;
-              metaBgLoading = true;
-              game.loop.wake();
-              game.scene.start(META_BG_KEY);
-              return false;
-            }
-            if (!game.registry.get('metaBgReady')) return false;
-            if (game.scene.isSleeping(META_BG_KEY)) game.scene.wake(META_BG_KEY);
-            game.scene.sendToBack(META_BG_KEY);
-            return true;
-          }
-          if (metaBgLaunched && game.scene.isActive(META_BG_KEY)) {
-            game.scene.sleep(META_BG_KEY);
-          }
-          return false;
-        },
+        setMetaBg: active => metaBg.set(active),
         isSnakeRigReady: () => Boolean(game.registry.get('metaSnakeRigReady')),
         // SKA-R13 per-skin live portraits from MetaBgScene, re-applied on every change.
         liveHeroSkins: () => (game.scene.getScene(META_BG_KEY) as MetaBgScene | null)?.liveHeroSkins?.() ?? [],
@@ -158,14 +147,7 @@ new Phaser.Game({
         },
       });
       const uiHost = createUiHost(root, hooks, { bandLock: on => setBandLock(on, TOKENS.d4.bg) });
-      game.events.once(META_BG_READY_EVENT, () => {
-        metaBgLoading = false;
-        uiHost.syncReducedMotion();
-      });
-      game.events.once(META_BG_FAILED_EVENT, () => {
-        metaBgLoading = false;
-        uiHost.syncReducedMotion();
-      });
+      for (const event of [META_BG_READY_EVENT, META_BG_FAILED_EVENT]) game.events.once(event, () => { metaBg.settled(); uiHost.syncReducedMotion(); });
       game.registry.set('uiHost', uiHost);
       // DBG-R2 the only door into src/debug: dev server with ?debug=1; a production build drops the whole branch.
       if (import.meta.env.DEV && isDebug(window.location.search)) {

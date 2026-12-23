@@ -36,6 +36,10 @@ export function rigEntryFor(id: string): SkinRigEntry {
 export const SKIN_RIG_REGISTRY: Readonly<Record<string, SkinRigEntry>> =
   Object.fromEntries(RIGGED_SKINS.map(id => [id, rigEntryFor(id)]));
 
+/** ANIM-SNAKE-R5 texture keys of the eat props every rigged head shares. */
+export const SNAKE_MANGO_KEY = 'item/mango';
+export const SNAKE_BURST_KEY = 'item/eat_burst';
+
 /** ANIM-CAT-R1 true when a skin has a registered Rigby2D rig. */
 export function isRiggedSkin(skin: SkinId): boolean {
   return RIGGED_SKINS.includes(skin);

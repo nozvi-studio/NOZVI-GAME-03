@@ -13,7 +13,7 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `(()=>{const U=win
 const co=URL.createObjectURL;const kind=new Map();URL.createObjectURL=b=>{const u=co.call(URL,b);kind.set(u,b.type+' '+b.size);return u};
 for(const P of [window.WebGLRenderingContext,window.WebGL2RenderingContext]){if(!P)continue;const o=P.prototype.texImage2D;P.prototype.texImage2D=function(...a){const s=a.at(-1),t=performance.now();const r=o.apply(this,a);const d=performance.now()-t;
 if(s&&typeof s==='object'&&!ArrayBuffer.isView(s))U.push({t:Math.round(t),ms:+d.toFixed(2),w:s.width,h:s.height,k:s.constructor.name,src:kind.get(s.src)??(s.src??'').slice(0,40),st:new Error().stack.split('\\n').slice(2,5).map(x=>x.trim().replace(/https?:.*assets\\//,'')).join(' < ')});return r}}
-const k=()=>{const g=window.__game;if(g){const B=g.scene.getScene('Boot');if(B?.showing)mk('loadingShown');if(B?.realDone)mk('realLoadDone');if(B?.left)mk('loadingLeft');if(g.registry.get('metaSnakeRigReady'))mk('heroRig')}requestAnimationFrame(k)};requestAnimationFrame(k)})()` });
+const k=()=>{const g=window.__game;if(g){const B=g.scene.getScene('Boot');if(B?.view)mk('loadingShown');if(B?.realDone)mk('realLoadDone');if(B?.left)mk('loadingLeft');if(g.registry.get('metaSnakeRigReady'))mk('heroRig')}requestAnimationFrame(k)};requestAnimationFrame(k)})()` });
 await send('Page.navigate', { url: base + '?debug=1' + (process.env.X ? '&x=' + process.env.X : '') });
 const until = async (x, s) => { const a = Date.now(); while (Date.now() - a < s * 1000) { if (await ev(x).catch(() => 0)) return true; await sleep(200); } return false; };
 await until(`document.body?.dataset.bootState==='intro'`, 20); await sleep(1200);

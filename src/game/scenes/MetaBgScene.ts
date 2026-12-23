@@ -13,6 +13,7 @@ import {
   type LogoTiming,
 } from '../art/logoRigModel';
 import { skinRigLoaderOf, type SkinRigLoader } from '../art/skinRigLoader';
+import { LOGO_RIG, MARSH_BG } from '../assets/bundles';
 import { rigPagesLoaded, type RigbyCacheEntry } from '../assets/rigCache';
 import type { FidgetCadence, SnakeRigContext } from '../art/snakeRigMachine';
 import { skinProfile } from '../art/skins';
@@ -27,7 +28,6 @@ import {
 } from '../art/snakeRigModel';
 import { BgLoop } from '../bg/bgLoop';
 import { coverCamera } from '../bg/coverFit';
-import { REVEAL_RAY_TEXTURES } from '../dom/screens/revealBackdrop';
 import type { BackdropLayer, MetaHeroAnim, MetaHeroSlot, MetaLogoSlot } from '../dom/uiBridge';
 import { reduceMotion } from '../render/palette';
 
@@ -39,14 +39,6 @@ export const META_HERO_LIVE_EVENT = 'meta-hero-live';
 /** LOGO-R5 game event: isLogoLive() changed (the live logo rig shown / hidden in the Home slot). */
 export const META_LOGO_LIVE_EVENT = 'meta-logo-live';
 
-const ASSET_KEY = 'marsh-bg';
-const SKELETON_URL = '/bg/marsh-loop/bg.json';
-const ATLAS_URL = '/bg/marsh-loop/bg.atlas';
-const LOGO_KEY = 'logo';
-const LOGO_SKELETON_URL = '/rigs/logo/logo.json';
-const LOGO_ATLAS_URL = '/rigs/logo/logo.atlas';
-/** The vendored Rigby2D loader names every file of a rig `rigby2d:<key>:...` (skeleton, atlas, pages). */
-const LOGO_FILE_PREFIX = `rigby2d:${LOGO_KEY}:`;
 const DEFAULT_WIND = 1.15;
 const FALLBACK_BG_HEX = '#043c44';
 // META3-R38 canvas pedestal look (mirrors the DOM disc in screens.css): lip / rim colours and fractions of the ellipse.
@@ -74,7 +66,6 @@ interface LogoRigObject {
   setScale(s: number): unknown;
   destroy(): void;
 }
-interface RigbyLoaderPlugin { rigby?: (key: string, skeletonUrl: string, atlasUrl: string) => void }
 interface RigbyFactoryPlugin { rigby?: (x: number, y: number, key: string, anim: string, loop: boolean) => LogoRigObject }
 
 export class MetaBgScene extends Phaser.Scene {
@@ -99,7 +90,6 @@ export class MetaBgScene extends Phaser.Scene {
   private logoState: LogoPlayback = startIntro();
   private logoTiming: LogoTiming | null = null;
   private logoUnitsW = 1;
-  private logoFailed = false;
   private logoShown = false;
   /** META3-R38 canvas pedestal behind the live hero (created once, redrawn only when size or tint change). */
   private pedestal: Phaser.GameObjects.Graphics | null = null;
@@ -114,34 +104,21 @@ export class MetaBgScene extends Phaser.Scene {
     super(META_BG_KEY);
   }
 
+  // ASSET-R7 the background, the logo and the props came with the `home` bundle, so with a warm store there is nothing to wait for.
   preload(): void {
-    this.failed = false;
-    this.logoFailed = false;
-    if (this.game.renderer.type !== Phaser.WEBGL) {
-      this.failed = true;
-      return;
-    }
-    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, this.onLoadError, this);
-    if (!BgLoop.preload(this, ASSET_KEY, SKELETON_URL, ATLAS_URL)) {
-      this.failed = true;
-    }
-    SnakeRig.preloadProps(this);
-    for (const url of REVEAL_RAY_TEXTURES) this.load.image(url, url); // META3-R47 the reveal's ray fans
-    skinRigLoaderOf(this)?.preloadInto(this); // SKA-R12 the equipped rig only
-    // LOGO-R4 the Home logo rig; its load errors stay on the logo path (see onLoadError).
-    (this.load as unknown as RigbyLoaderPlugin).rigby?.(LOGO_KEY, LOGO_SKELETON_URL, LOGO_ATLAS_URL);
+    if (this.game.renderer.type === Phaser.WEBGL) skinRigLoaderOf(this)?.preloadInto(this); // SKA-R12 the equipped rig, when the bundle could not bring it
   }
 
   create(): void {
-    this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, this.onLoadError, this);
-    if (this.failed || !this.cache.json.exists(`${ASSET_KEY}:fx`)) {
+    this.failed = this.game.renderer.type !== Phaser.WEBGL || !BgLoop.isLoaded(this, MARSH_BG.key);
+    if (this.failed) {
       this.game.events.emit(META_BG_FAILED_EVENT);
       return;
     }
 
     try {
       this.cameras.main.setBackgroundColor(FALLBACK_BG_HEX);
-      this.bgLoop = BgLoop.create(this, ASSET_KEY).setWind(DEFAULT_WIND);
+      this.bgLoop = BgLoop.create(this, MARSH_BG.key).setWind(DEFAULT_WIND);
       this.initSnakeHeroOverlay();
       this.initLogoOverlay();
       this.fitCamera();
@@ -264,16 +241,16 @@ export class MetaBgScene extends Phaser.Scene {
   private initLogoOverlay(): void {
     const balance = this.registry?.get('balance') as Balance | undefined;
     const cfg = balance?.ui?.logoRig;
-    if (!balance || !cfg || this.logoFailed || !SnakeRig.isWebGL(this)) return;
+    if (!balance || !cfg || !SnakeRig.isWebGL(this)) return;
     const cache = this.cache?.custom?.['rigby2d'] as { get?: (k: string) => RigbyCacheEntry | undefined } | undefined;
     const textures = this.textures as { exists?(key: string): boolean } | undefined;
-    if (!rigPagesLoaded(cache?.get?.(LOGO_KEY), textures?.exists ? k => textures.exists!(k) : undefined)) return;
+    if (!rigPagesLoaded(cache?.get?.(LOGO_RIG.key), textures?.exists ? k => textures.exists!(k) : undefined)) return;
     const factory = this.add as unknown as RigbyFactoryPlugin;
     if (typeof factory.rigby !== 'function') return;
     try {
       const cam = this.ensureHeroCam();
       if (!cam) return;
-      const rig = factory.rigby(0, 0, LOGO_KEY, 'intro', false);
+      const rig = factory.rigby(0, 0, LOGO_RIG.key, 'intro', false);
       rig.timeScale = 0; // the scene clock drives the clip time by hand (as the hero rigs do)
       rig.setVisible(false);
       this.cameras.main.ignore(rig as unknown as Phaser.GameObjects.GameObject);
@@ -590,16 +567,6 @@ export class MetaBgScene extends Phaser.Scene {
     cam.centerOn(fit.centerX, fit.centerY);
     this.heroCam?.setSize(cam.width, cam.height);
     if (this.heroSlot && this.activeRig) this.syncHeroTransform(0);
-  };
-
-  private onLoadError = (file?: { key?: string }): void => {
-    // LOGO-R5 a logo file error only leaves the logo not live; any other file still fails the background.
-    if (typeof file?.key === 'string' && file.key.startsWith(LOGO_FILE_PREFIX)) {
-      this.logoFailed = true;
-      return;
-    }
-    if (typeof file?.key === 'string' && REVEAL_RAY_TEXTURES.includes(file.key)) return; // META3-R47 a missing ray fan only drops that layer
-    this.failed = true;
   };
 
   private onShutdown = (): void => {

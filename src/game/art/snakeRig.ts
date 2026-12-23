@@ -6,6 +6,8 @@ import { visibleBoundsOf } from './rigBatch';
 import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 import {
   SKIN_RIG_REGISTRY,
+  SNAKE_BURST_KEY,
+  SNAKE_MANGO_KEY,
   evalEatProps,
   headingRotationRad,
   resolveSkinRigConfig,
@@ -41,8 +43,6 @@ export function rigClipNames(rig: { readonly skeleton: unknown }): readonly stri
 }
 
 export const SNAKE_RIG_KEY = SKIN_RIG_REGISTRY.snake.key;
-export const SNAKE_MANGO_KEY = 'item/mango';
-export const SNAKE_BURST_KEY = 'item/eat_burst';
 
 export const SNAKE_RIG_URLS = {
   skeleton: SKIN_RIG_REGISTRY.snake.skeleton,

@@ -2,18 +2,12 @@
 import Phaser from 'phaser';
 import type { Balance, SimEvent, SimSnapshot } from '../../core';
 import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
-import { admitPoses, type BoardRigGroup, type BoardRigKind, type BoardRigPose } from './boardRigModel';
+import { BOARD_RIG_REGISTRY, admitPoses, type BoardRigGroup, type BoardRigKind, type BoardRigPose } from './boardRigModel';
 import {
   ghostPose, ghostsFromEvents, livePickupPose, pickupItems, shiftItems,
   type PickupGhost, type PickupItem,
 } from './pickupRigModel';
 import { createRigBatch, type BatchRig, type RigBatch } from './rigBatch';
-
-export const BOARD_RIG_REGISTRY: Record<BoardRigKind, { key: string; skeleton: string; atlas: string }> = {
-  mango: { key: 'rig/mango', skeleton: 'rigs/mango/mango.json', atlas: 'rigs/mango/mango.atlas' },
-  golden: { key: 'rig/golden', skeleton: 'rigs/golden/golden.json', atlas: 'rigs/golden/golden.atlas' },
-  orb: { key: 'rig/orb', skeleton: 'rigs/orb/orb.json', atlas: 'rigs/orb/orb.atlas' },
-};
 
 // RIG-BOARD-R10 Slice 1 ships the pickup rigs.
 export const PICKUP_KINDS: readonly BoardRigKind[] = ['mango', 'golden', 'orb'];

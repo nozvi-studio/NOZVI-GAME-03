@@ -6,7 +6,7 @@ import { parseBalance } from '../../src/core';
 import { BODY_POSES, EXPRESSIONS, bodyKey, bodySvg, headKey, headLayersSvg, headSvg, skinExpressions } from '../../src/game/art/capyRig';
 import { SKIN_BODY, SKIN_IDS, SKIN_PALETTES, SKIN_PROFILES, activeSkin, isSkinId, setActiveSkin, skinBody, skinEffects, skinHalo, skinPalette, skinProfile } from '../../src/game/art/skins';
 import { resolveSkinRigConfig } from '../../src/game/art/snakeRigModel';
-import { preloadSkins } from '../../src/game/art/capyTextures';
+import { preloadPreviewArt, preloadSkins } from '../../src/game/art/capyTextures';
 import { readRepoText } from './dom/readText';
 
 const sha = (s: string): string => createHash('sha1').update(s).digest('hex').slice(0, 12);
@@ -149,11 +149,13 @@ describe('ART-003 skins', () => {
     expect(bodyKey('snake', 'win')).toBe('snake/body/win/large');
   });
 
-  it('ART-003 preload covers every texture key of the requested skins', () => {
+  it('ART-003 ASSET-R12 the game gets every board head; large heads and bodies come with the art preview only', () => {
     const keys: string[] = [];
     const load = { svg: (k: string) => { keys.push(k); } };
     preloadSkins(load as never, [activeSkin()]);
-    for (const e of skinExpressions(activeSkin())) for (const s of ['board', 'large']) expect(keys).toContain(`${activeSkin()}/head/${e}/${s}`);
+    expect(keys.sort()).toEqual(skinExpressions(activeSkin()).map(e => `${activeSkin()}/head/${e}/board`).sort());
+    preloadPreviewArt(load as never, [activeSkin()]);
+    for (const e of skinExpressions(activeSkin())) expect(keys).toContain(`${activeSkin()}/head/${e}/large`);
     for (const p of BODY_POSES) expect(keys).toContain(`${activeSkin()}/body/${p}/large`);
     expect(keys.some(k => k.startsWith('capy/'))).toBe(false);
   });

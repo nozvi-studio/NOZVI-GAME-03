@@ -3,13 +3,16 @@ import json from '../../../config/balance.json';
 import terrainJson from '../../../config/terrain.json';
 import { parseBalance, withTerrain, type Balance } from '../../core';
 import { createSession } from '../../session';
-import { SKIN_IDS, activeSkin, setActiveSkin, type SkinId } from '../art/skins';
-import { ensureSkinTextures, preloadSkins } from '../art/capyTextures';
-import { SnakeRig } from '../art/snakeRig';
-import { RIG_LOADER_KEY, skinRigLoaderOf } from '../art/skinRigLoader';
-import { HazardRigLayer } from '../art/hazardRig';
-import { BOARD_RIG_REGISTRY, BoardRigLayer, PICKUP_KINDS } from '../art/boardRig';
-import { preloadHudIcons } from '../hud/hudIcons';
+import { activeSkin, setActiveSkin } from '../art/skins';
+import { ensureSkinTextures } from '../art/capyTextures';
+import { RIG_LOADER_KEY } from '../art/skinRigLoader';
+import { BoardRigLayer } from '../art/boardRig';
+import { BOARD_RIG_REGISTRY } from '../art/boardRigModel';
+import { SNAKE_MANGO_KEY } from '../art/snakeRigModel';
+import type { AssetStore } from '../assets/assetStore';
+import { LOADING_BG, LOADING_LOGO, type BundleId } from '../assets/bundles';
+import { installGameAssets } from '../assets/gameAssets';
+import type { AssetScene } from '../assets/phaserAssets';
 import { bootView } from '../flow/bootView';
 import { isArtPreview } from '../flow/debugFlag';
 import { HEIGHT, WIDTH } from '../layout';
@@ -22,45 +25,30 @@ import { UI_FONT_SPECS, waitForFonts } from '../ui/fonts';
 import { loadingBar } from '../ui/loadingBar';
 import { coverScale, loadingLayout, loadingMangoMode, mangoX, shownProgress, type LoadingCfg } from '../ui/loadingLayout';
 import { FONT_UI, TOKENS } from '../uiTokens';
+import type { RigLoaderScene } from './RigLoaderScene';
 
 type BootRender = (v: ReturnType<typeof bootView>) => void;
 type RigbyFactory = { rigby(x: number, y: number, key: string, anim: string, loop: boolean): { x: number; setX(x: number): unknown; setScale(s: number): { x: number; setX(x: number): unknown } } };
 
-/** LOAD-R1 texture keys of the stage-1 loading-screen assets. */
-const LOADING_BG = 'loading-bg', LOADING_LOGO = 'loading-logo', LOADING_MANGO = 'loading-mango';
+/** What the loading bar covers. `run` leaves it when PLAY can wait for its own bundle (ASSET-R8, step 3). */
+const COVERED: readonly BundleId[] = ['loading', 'home', 'run'];
 
 export class BootScene extends Phaser.Scene {
   private view?: BootRender;
+  private assets?: AssetStore<BundleId>;
   private left = false;
-  // LOAD-R10 minimum show time: real loader progress, time on screen, and whether the real load is done.
-  private real = 0;
+  // LOAD-R10 minimum show time: time on screen, and whether the real load is done.
   private shownMs = 0;
   private realDone = false;
   private minShowMs = 0;
-  private showing = false;
   private balance?: Balance;
-  private preloaded: readonly SkinId[] = [activeSkin()];
-  constructor() { super('Boot'); }
-  // LOAD-R1 stage 1: only what the loading screen shows (background, logo, the mango rig and its static fallback).
-  preload(): void {
-    this.load.image(LOADING_BG, 'loading/bg.webp');
-    this.load.image(LOADING_LOGO, 'ui/logo/logo.webp');
-    this.load.image(LOADING_MANGO, 'items/mango.png');
-    BoardRigLayer.preload(this, ['mango']); // LOAD-R5 the in-game mango rig leads the bar
-  }
-  // LOAD-R1 stage 2: everything Boot loaded before v2. ART-001 capy textures are ready before any scene draws.
-  queueGameAssets(): void {
-    this.preloaded = isArtPreview(typeof location === 'undefined' ? '' : location.search) ? SKIN_IDS : [activeSkin()];
-    preloadSkins(this.load, this.preloaded); preloadHudIcons(this.load); SnakeRig.preloadProps(this); HazardRigLayer.preload(this); // SKA-R12 boot loads no skin rig; the equipped one loads in MetaBgScene / GameScene preload
-    BoardRigLayer.preload(this, PICKUP_KINDS); // RIG-BOARD-R10 (mango already loaded by stage 1 is skipped)
-  }
+  constructor() { super({ key: 'Boot', active: true }); }
   private setProgress = (p: number): void => { this.view?.(bootView(p)); };
-  private onLoadProgress = (p: number): void => { this.real = p; };
   // LOAD-R10 the bar runs at the slower of the real load and the minimum show time; Boot leaves when both are done.
   update(_time: number, delta: number): void {
-    if (!this.showing || !this.balance) return;
+    if (!this.view || !this.balance || !this.assets) return;
     this.shownMs += delta;
-    const shown = shownProgress(this.real, this.shownMs, this.minShowMs);
+    const shown = shownProgress(this.assets.progress(COVERED), this.shownMs, this.minShowMs);
     this.setProgress(shown);
     if (this.realDone && shown >= 1) this.leave(this.balance);
   }
@@ -86,8 +74,8 @@ export class BootScene extends Phaser.Scene {
     let mango: { setX(x: number): unknown } = { setX: () => undefined };
     if (mode === 'rig') {
       mango = (this.add as unknown as RigbyFactory).rigby(L.bar.x, y, BOARD_RIG_REGISTRY.mango.key, 'idle', true).setScale(L.mango.rigScale);
-    } else if (has(LOADING_MANGO)) {
-      const img = this.add.image(L.bar.x, y, LOADING_MANGO);
+    } else if (has(SNAKE_MANGO_KEY)) {
+      const img = this.add.image(L.bar.x, y, SNAKE_MANGO_KEY);
       img.setDisplaySize(L.mango.size, L.mango.size * (img.height || 1) / (img.width || 1));
       mango = img;
     }
@@ -107,27 +95,28 @@ export class BootScene extends Phaser.Scene {
       newSeed: () => (Math.random() * 2 ** 31) >>> 0, now: () => Date.now() });
     this.registry.set('session', session);
     setActiveSkin(session.skinsModel().equipped); // MEC-011-R9
-    skinRigLoaderOf(this); // SKA-R12 one rig loader per game, the equipped skin pinned
-    this.scene.launch(RIG_LOADER_KEY); // SKA-R12b the persistent scene that runs every runtime rig download
     const save = session.save();
     this.registry.set('save', save);
     setDisplaySettings(save.settings); // P3-0-R5 (LOAD-R6 reduceMotion() is known from here on)
     this.balance = balance;
     this.minShowMs = balance.ui.loading.minShowMs;
-    if (this.add) { this.buildView(balance.ui.loading); this.showing = true; }
-    const load = this.load as Phaser.Loader.LoaderPlugin | undefined;
-    if (typeof load?.start !== 'function') { this.leave(balance); return; }
-    this.queueGameAssets();
-    load.on('progress', this.onLoadProgress);
-    load.once('complete', () => {
-      load.off('progress', this.onLoadProgress);
-      this.real = 1;
-      this.realDone = true;
-      if (!this.showing) this.leave(balance); // no view (tests / headless): nothing to show, leave as before
-    });
-    load.start();
+    void this.loadBundles(balance);
   }
-  // LOAD-R8 unchanged exit (fonts, MOT-2-R7 hold, equipped-skin textures, fade to Home / ArtPreview), run once.
+  // LOAD-R1 ASSET-R4 first the loading screen's own files, then everything it stands for.
+  private async loadBundles(balance: Balance): Promise<void> {
+    const loaderScene = this.scene.get(RIG_LOADER_KEY) as RigLoaderScene;
+    const assets = installGameAssets(this.registry, loaderScene as unknown as AssetScene, { equippedSkin: activeSkin(), webgl: BoardRigLayer.isWebGL(this) });
+    this.assets = assets;
+    const loading = assets.hold('loading');
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { loading.drop(); }); // TI-24 the big background leaves the GPU with this screen
+    await loading.ready;
+    this.buildView(balance.ui.loading);
+    await assets.ensure('home');
+    loaderScene.serveSkins(); // SKA-R12 from here on the skin loader owns the rigs; it adopts the equipped one
+    await Promise.all([assets.ensure('run'), new Promise<void>(done => { ensureSkinTextures(this, [activeSkin()], done); })]); // MEC-011-R9
+    this.realDone = true;
+  }
+  // LOAD-R8 exit (fonts, MOT-2-R7 hold, fade to Home / ArtPreview), run once.
   private leave(balance: Balance): void {
     if (this.left) return;
     this.left = true;
@@ -138,8 +127,7 @@ export class BootScene extends Phaser.Scene {
     void waitForFonts(fontSet, UI_FONT_SPECS, balance.ui.fontLoadTimeoutMs).then(() => {
       const hold = bootHoldMs(performance.now() - waitStart, balance.motion.fadeMs);
       const start = (): void => { goTo(this, next, undefined, 'start'); }; // fade only: Boot has no spatial relation to Home (ruling 1); ArtPreview gets the same fade
-      const go = (): void => { if (this.preloaded.includes(activeSkin())) start(); else ensureSkinTextures(this, [activeSkin()], start); }; // MEC-011-R9 the equipped skin's textures exist before Home
-      if (hold > 0 && this.time) this.time.delayedCall(hold, go); else go();
+      if (hold > 0) this.time.delayedCall(hold, start); else start();
     }); // P3-0-R6
   }
 }

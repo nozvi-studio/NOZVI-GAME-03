@@ -19,12 +19,23 @@ function preloadStills(load: Phaser.Loader.LoaderPlugin, skin: SkinId): void {
   load.once('complete', () => { load.off('loaderror', onError); });
 }
 
-// ART-003 rasterise every expression (board + large) and body pose of the given skins at load time.
+function preloadHeads(load: Phaser.Loader.LoaderPlugin, skin: SkinId, size: CapySize): void {
+  for (const e of skinExpressions(skin)) load.svg(headKey(skin, e, size), svgDataUrl(headSvg(skin, e)), { width: CAPY_SIZES[size], height: CAPY_SIZES[size] });
+}
+
+// ART-003 rasterise every expression of the given skins at board size.
 export function preloadSkins(load: Phaser.Loader.LoaderPlugin, skins: readonly SkinId[]): void {
   for (const skin of skins) {
-    if (isStillsSkin(skin)) { preloadStills(load, skin); continue; } // SKA-W1-R13 no body-pose textures: the DOM hero (heroSvg) draws jelly body + still head
-    for (const e of skinExpressions(skin)) for (const size of Object.keys(CAPY_SIZES) as CapySize[])
-      load.svg(headKey(skin, e, size), svgDataUrl(headSvg(skin, e)), { width: CAPY_SIZES[size], height: CAPY_SIZES[size] });
+    if (isStillsSkin(skin)) preloadStills(load, skin);
+    else preloadHeads(load, skin, 'board');
+  }
+}
+
+/** ASSET-R12 large heads and body poses: only the debug art preview draws them (menus use heroSvg in the DOM). */
+export function preloadPreviewArt(load: Phaser.Loader.LoaderPlugin, skins: readonly SkinId[]): void {
+  for (const skin of skins) {
+    if (isStillsSkin(skin)) continue;
+    preloadHeads(load, skin, 'large');
     for (const p of BODY_POSES)
       load.svg(bodyKey(skin, p), svgDataUrl(bodySvg(skin, p)), { width: CAPY_BODY_SIZE.w, height: CAPY_BODY_SIZE.h });
   }

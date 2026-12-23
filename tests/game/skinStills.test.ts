@@ -62,14 +62,12 @@ describe('SKA-W1-R13 preloadSkins', () => {
     expect(headKey('duck', 'dead', 'large')).toBe(headKey('duck', 'hurt', 'board'));
     expect(skinExpressions('duck')).toEqual(CAPY_EXPRESSIONS);
   });
-  it('SKA-W1-R13 an svg skin still loads svg heads and bodies', () => {
+  it('SKA-W1-R13 an svg skin still loads svg heads', () => {
     const l = run(['ginger']);
     expect(l.images).toEqual([]);
-    expect(l.svgs.length).toBe(CAPY_EXPRESSIONS.length * 2 + 2);
+    expect(l.svgs.length).toBe(CAPY_EXPRESSIONS.length);
     expect(l.svgs).toContain(headKey('ginger', 'idle', 'board'));
-    expect(l.svgs).toContain(bodyKey('ginger', 'idle'));
     expect(svgDataUrl(headSvg('ginger', 'idle'))).toMatch(/^data:image\/svg\+xml/);
-    expect(CAPY_BODY_SIZE.w).toBeGreaterThan(0);
   });
   it('SKA-W1-R14 a failed still re-queues still-idle then portrait.webp, never console.error', () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});

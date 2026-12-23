@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(assets): Boot and Home load through the asset store (ASSET-R4, R5, R7, R12): the loading bar covers Home's live layer, one image per frame, the game chunk downloads during the intro, Home opens live; four files no longer load by themselves.
 - feat(assets): asset store, upload pacer and Phaser adapter (`src/game/assets/`, ASSET-R1..R3, R6); not used by any screen yet; a test keeps new code from loading assets by itself.
 - docs(spec): asset management design (ASSET-R1..R16, proposed) and the in-app trials.
 - chore(android): Capacitor 8.5.2 wrapper (`android/`, `capacitor.config.ts`, `npm run android:sync`) for test APKs; runs on a Xiaomi 11T Pro.

@@ -1,0 +1,66 @@
+// @vitest-environment node
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { bundles, MARSH_BG } from '../../../src/game/assets/bundles';
+import type { AssetEntry } from '../../../src/game/assets/manifest';
+import { ICON_TONES } from '../../../src/game/hud/hudIcons';
+import { SKIN_IDS } from '../../../src/game/art/skins';
+
+const all = bundles('snake');
+const entries: AssetEntry[] = Object.values(all).flat();
+const pub = (url: string): string => `public/${url.replace(/^\//, '')}`;
+const isFile = (e: AssetEntry): boolean => e.kind !== 'svg';
+const paths = (e: AssetEntry): string[] => {
+  if (e.kind === 'svg') return [];
+  if (e.kind !== 'rig') return [pub(e.url)];
+  const pages = readFileSync(pub(e.atlas), 'utf8').split('\n').map(l => l.trim()).filter(l => l.endsWith('.png'));
+  return [pub(e.skeleton), pub(e.atlas), ...pages.map(p => `${dirname(pub(e.atlas))}/${p}`)];
+};
+const SKIN_WEIGHT = 'rig/snake'; // every skin rig carries the same middle weight
+
+describe('ASSET-R1 bundle contents', () => {
+  it('ASSET-R1 every listed file exists', () => {
+    for (const p of entries.flatMap(paths)) expect(existsSync(p), p).toBe(true);
+  });
+  it('ASSET-R4 the listed size is the size of the files', () => {
+    for (const e of entries.filter(e => isFile(e) && e.key !== SKIN_WEIGHT)) {
+      const kb = Math.ceil(paths(e).reduce((sum, p) => sum + statSync(p).size, 0) / 1024);
+      expect(Math.abs(kb - e.kb), `${e.key}: ${kb} KB on disk, ${e.kb} listed`).toBeLessThanOrEqual(Math.max(1, kb * 0.1));
+    }
+  });
+  it('ASSET-R2 one key is one file and one file is one key', () => {
+    const byKey = new Map<string, string>(), byFile = new Map<string, string>();
+    for (const e of entries) {
+      const id = `${e.kind} ${e.kind === 'rig' ? e.skeleton : e.url}`;
+      expect(byKey.get(e.key) ?? id, e.key).toBe(id);
+      expect(byFile.get(id) ?? e.key, id).toBe(e.key);
+      byKey.set(e.key, id); byFile.set(id, e.key);
+    }
+  });
+  it('no bundle lists a key twice', () => {
+    for (const [id, list] of Object.entries(all)) expect(new Set(list.map(e => e.key)).size, id).toBe(list.length);
+  });
+  it('the marsh pictures are the ones its own data names', () => {
+    const fx = JSON.parse(readFileSync(pub(MARSH_BG.skeleton), 'utf8'))['x-bgfx'] as Record<string, string>;
+    const url = (part: string): string => { const e = all.home.find(x => x.key === `${MARSH_BG.key}:${part}`); return e?.kind === 'image' ? e.url : ''; };
+    expect([url('bgTexture'), url('firefly'), url('sparkle')]).toEqual([fx.bgTexture, fx.fireflyTexture, fx.sparkleTexture].map(f => `/bg/marsh-loop/${f}`));
+  });
+  it('RIG-BOARD-R10 ANIM-HAZ-RIG-R1 the run bundle brings every pickup and hazard rig, and no skin', () => {
+    expect(all.run.filter(e => e.kind === 'rig').map(e => e.key).sort()).toEqual(['rig/fence', 'rig/golden', 'rig/mango', 'rig/orb', 'rig/rock']);
+  });
+  it('LOAD-R1 the loading bundle is only what the loading screen draws', () => {
+    expect(all.loading.map(e => e.key).sort()).toEqual(['item/mango', 'loading-bg', 'loading-logo', 'rig/mango']);
+  });
+  it('P3b2-R14 the run bundle brings every HUD icon in every tone', () => {
+    const icons = Object.values(ICON_TONES).reduce((n, tones) => n + tones.length, 0);
+    expect(all.run.filter(e => e.key.startsWith('hud-icon-'))).toHaveLength(icons);
+  });
+  it('SKA-R12 Home brings the rig of the equipped skin, and of no other', () => {
+    for (const skin of SKIN_IDS) {
+      const rigs = bundles(skin).home.filter(e => e.kind === 'rig' && e.key.startsWith('rig/')).map(e => e.key);
+      expect(rigs.length, skin).toBeLessThanOrEqual(1);
+      for (const k of rigs) expect(k).toBe(`rig/${skin}`);
+    }
+  });
+});

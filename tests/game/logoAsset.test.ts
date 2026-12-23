@@ -1,6 +1,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { LOADING_LOGO, bundles } from '../../src/game/assets/bundles';
 
 const ROOT = join(__dirname, '..', '..');
 const WEBP = join(ROOT, 'public/ui/logo/logo.webp');
@@ -34,8 +35,8 @@ describe('LOGO-R1 derived logo webp', () => {
 });
 
 describe('LOGO-R2 Boot loads the new logo', () => {
-  it('LOGO-R2 BootScene loads ui/logo/logo.webp and nothing references loading/logo.png', () => {
-    expect(readFileSync(join(ROOT, 'src/game/scenes/BootScene.ts'), 'utf8')).toContain("this.load.image(LOADING_LOGO, 'ui/logo/logo.webp')");
+  it('LOGO-R2 the loading bundle brings ui/logo/logo.webp and nothing references loading/logo.png', () => {
+    expect(bundles('snake').loading).toContainEqual(expect.objectContaining({ kind: 'image', key: LOADING_LOGO, url: 'ui/logo/logo.webp' }));
     expect(existsSync(join(ROOT, 'public/loading/logo.png'))).toBe(false);
     const needles = [['loading', 'logo.png'].join('/'), ['export', 'loading', 'logo'].join('-')];
     const hits = [...walk(join(ROOT, 'src'), []), ...walk(join(ROOT, 'tests'), []), ...walk(join(ROOT, 'tools'), []), join(ROOT, 'index.html')]

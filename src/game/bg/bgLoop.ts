@@ -1,5 +1,6 @@
 // META-BG-R1 typed Phaser wrapper for the Rigby2D animated Aqua Marsh background loop (ported from phaser/src/bg_loop.js).
 import Phaser from 'phaser';
+import { RIGBY_CACHE, rigPagesLoaded, type RigbyCacheEntry } from '../assets/rigCache';
 import type { RigbyGameObject, RigbyTrackEntry } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 
 const FX_DEPTH = { bg: 0, glow: 1, foliage: 2, fireflies: 6, sparkle: 7 } as const;
@@ -55,10 +56,6 @@ interface BgFxData {
   sparkle: BgSparkleSpec;
 }
 
-interface RigbyLoader {
-  rigby?: (key: string, skeletonUrl: string, atlasUrl: string) => void;
-}
-
 interface RigbyFactory {
   rigby?: (x: number, y: number, key: string, anim: string, loop: boolean) => RigbyGameObject;
 }
@@ -77,20 +74,11 @@ export class BgLoop {
   private readonly sparkle: Phaser.GameObjects.Image;
   private wind = 1;
 
-  static preload(scene: Phaser.Scene, key: string, skeletonUrl: string, atlasUrl: string): boolean {
-    const loader = scene.load as unknown as RigbyLoader;
-    if (typeof loader.rigby !== 'function') return false;
-    const folder = skeletonUrl.slice(0, skeletonUrl.lastIndexOf('/') + 1);
-    loader.rigby(key, skeletonUrl, atlasUrl);
-    scene.load.json(`${key}:fx`, skeletonUrl);
-    scene.load.once(`filecomplete-json-${key}:fx`, (_k: string, _t: string, data: Record<string, unknown>) => {
-      const fx = data?.['x-bgfx'] as BgFxData | undefined;
-      if (!fx) return;
-      scene.load.image(`${key}:bgTexture`, folder + fx.bgTexture);
-      scene.load.image(`${key}:firefly`, folder + fx.fireflyTexture);
-      scene.load.image(`${key}:sparkle`, folder + fx.sparkleTexture);
-    });
-    return true;
+  /** True when the skeleton, its data and every picture are in; the files come with the `home` bundle (assets/bundles.ts). */
+  static isLoaded(scene: Phaser.Scene, key: string): boolean {
+    const has = (texture: string): boolean => scene.textures.exists(texture);
+    const rig = (scene.cache.custom as Record<string, { get(k: string): RigbyCacheEntry | undefined } | undefined>)[RIGBY_CACHE]?.get(key);
+    return scene.cache.json.exists(`${key}:fx`) && ['bgTexture', 'firefly', 'sparkle'].every(part => has(`${key}:${part}`)) && rigPagesLoaded(rig, has);
   }
 
   static create(scene: Phaser.Scene, key: string, x = 0, y = 0): BgLoop {

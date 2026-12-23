@@ -10,6 +10,7 @@ vi.mock('phaser', () => ({
 import balanceJson from '../../config/balance.json';
 import { createSim, parseBalance, type Balance, type SimEvent, type SimSnapshot } from '../../src/core';
 import {
+  BOARD_RIG_REGISTRY,
   admitPoses,
   type BoardRigKind,
   type BoardRigPose,
@@ -24,7 +25,6 @@ import {
   type PickupItem,
 } from '../../src/game/art/pickupRigModel';
 import {
-  BOARD_RIG_REGISTRY,
   BoardRigLayer,
   PICKUP_KINDS,
 } from '../../src/game/art/boardRig';
