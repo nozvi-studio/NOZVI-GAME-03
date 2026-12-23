@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(design): economy research - two currencies, exchange, owned skins, shop and rewarded ads, with simulations of the real rules (`docs/design/economy/README.md`); no number changed.
 - docs(design): four vector app icon drafts drawn from the default skin (`docs/design/app-icon/`); the Android app still ships the Capacitor default icon until the owner picks one.
 - docs: TI-55 names the fixed Vite version and that the flaw is being exploited (CISA).
 - chore(agents): the research branch `refactor/code-architecture-research` may be pushed without asking; `master`, `dev`, `version/*`, force and delete pushes still ask (owner 2026-12-24).
