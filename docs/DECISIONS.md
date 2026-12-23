@@ -1023,3 +1023,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Android APK is certain**, the web version stays. The owner approved adding Capacitor on `perf/resource-loading` for test APKs (the way NOZVI-GAME-01 uses it): phone numbers so far come from Chrome, not from the app's WebView.
 - **Android application id:** `com.nozvi.mangosnake` (owner). It cannot change after the first Google Play release.
 - **New dependencies:** `@capacitor/core`, `@capacitor/android` (runtime) and `@capacitor/cli` (dev), all 8.5.2 as in NOZVI-GAME-01; reason: the Android APK. `npm audit` reports nothing for the runtime packages; the CLI's own dependencies have high-severity advisories (build machine only).
+
+## 2026-12-23 - The Android app comes first (owner)
+- The app is the priority; the web version stays but is not a priority for now. Performance is measured and accepted **inside the app** on the Redmi 12 and the Xiaomi 11T Pro; the web build only has to keep working.
+- Consequence for the asset work: CPU, GPU memory and app size matter most; download time on a slow network matters less.
