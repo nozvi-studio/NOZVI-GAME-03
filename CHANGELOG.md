@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs: TI-55 - the pinned Vite 8.3.5 has a critical advisory for dev servers open to the network; no version changed yet.
 - docs: code architecture and clean-up research - audit findings, engine boundary, draft conventions and stages R0..R6 (`docs/design/code-architecture/README.md`); no code changed.
 - chore(i18n): 126 texts no screen shows any more are gone from all ten languages (443 -> 317; no wording changed), with the P0 text helpers and a few dead aliases; the Remotion trial clip (420 KB) and its panel on the debug art page are removed.
 - chore(assets): 1.4 MB of pictures no longer ship: `halo`, `twinkle-2`, `push`, `push-pressed` removed from `public/marble/` (identical copies stay in `docs/design/marble-machine/`), the logo master moved to `assets/raw/logo/`; a test fails when a file in `public/` is not used; the code of the old loading screen is gone.

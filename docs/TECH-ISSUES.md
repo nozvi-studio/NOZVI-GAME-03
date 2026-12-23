@@ -70,6 +70,7 @@ Effort: S (< 1 day) · M (1-3 days) · L (> 3 days, needs a spec). One row per i
 | TI-51 | P3 | Intro skip (`?skipSplash=1`, `?level=N`) works only in dev builds, so production-build device runs wait 8 s each time | Also allow it with `?debug=1` (not advertised) | S |
 | TI-52 | P3 | Unused i18n keys and the CJK `.d4-results-title` CSS rules | Cleanup pass | S |
 | TI-53 | P3 | No automated device perf gate | Script a fixed device run (L1 / L15 / L26 + Pause + Marble) on `tools/qa/device.mjs` and store numbers in PLAYTEST per release | M |
+| TI-55 | P1 | **Security: Vite 8.3.5 (pinned) has a critical advisory**, [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7): a dev server open to the network allows remote code execution (`>=8.3.0 <8.3.7`, `npm audit` 2026-12-23). The phone test command in STATUS uses `vite --host`. Players are not affected: the shipped build has no Vite in it | Update Vite to a fixed version on its own `fix/` branch, full suite + build after it (owner approval). **Until then do not run `vite --host` on a network you do not trust; use `--host 127.0.0.1` with `adb reverse`** | S |
 
 ## Suggested order
 1. Quick wins (≤ 1 day each): TI-40, TI-12, TI-10, TI-11, TI-24, TI-06.
