@@ -70,9 +70,11 @@ A scene says `assets.ensure('run')` and gets a promise. It never calls `this.loa
 2. Boot and Home (R4, R5, R7, R12).
 3. PLAY and the run bundle (R8, R9).
 4. Marble (R11), then a single rig upload (R10) and the release rules.
-5. Sound groups (R13).
+5. Home is built and drawn behind the loading screen, so it opens without an empty screen or a freeze (T21, T22).
 6. Lighter files (R14), after the owner's art review.
 7. Remove the old loading code and the dead exports; update CODEMAP and ARCHITECTURE; write the lessons into `POST-PROJECT-IMPROVEMENTS.md`.
+
+Sound groups (R13) moved out of this list (owner, 2026-12-23): they are built with the sounds still owed and the menu music that starts by itself.
 
 ## 8. Done when
 Redmi 12, Chrome, new player, files over USB, median of 3 runs, unless stated.
