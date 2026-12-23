@@ -30,7 +30,7 @@ In the marble + 4G run inspected, Home had a gap of about 0.55 s between frames 
 5. The first tap downloads all 36 WAV effects and both music tracks (5.7 MB).
 6. The game chunk (2.07 MB, 603 KB gzip) is requested only when the intro ends (8 s, or a tap).
 7. Loading is spread over Boot, MetaBg, Game, marble, audio and the skin loader. Only skins have eviction. `loading-bg` (6 MB of GPU memory) stays after Home (TI-24).
-8. Sizes: PNG 14.8 MB would be about 2.9 MB as WebP q88 (trial encode, quality not reviewed); WAV 2.9 MB would be about 0.3 MB as 96 kbps AAC (estimate). `public/ui/logo/Logo.png` (1.1 MB) ships but the game does not load it; `tools/art/logoImage.py` uses it as its source.
+8. Sizes: PNG 14.8 MB would be about 2.9 MB as WebP q88 (trial encode, quality not reviewed); WAV 2.9 MB would be about 0.3 MB as 96 kbps AAC (estimate). `Logo.png` (1.1 MB) shipped although the game does not load it; moved to `assets/raw/logo/` on 2026-12-23 (it is the source of `tools/art/logoImage.py`).
 9. Dead code candidates: 38 exports named once in `src` (some are test helpers) and 12 unused locals / types. Check each before removal.
 
 ## From NOZVI-GAME-01

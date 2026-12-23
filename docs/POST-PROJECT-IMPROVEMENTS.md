@@ -22,6 +22,14 @@ When the owner formally declares the whole project done, open this file during t
 - [ ] **Changelog review.** The owner observed AI contributors checking `git log` without opening [CHANGELOG.md](../CHANGELOG.md). When a task involves checking current changes or preparing a release, read the `[Unreleased]` section and summarize the relevant entries. Use `git log` to cross-check commit and merge history when needed.
 - [ ] **Project log and startup context.** Replace the single chronological stream with an index that lets AI find the current version, recent decisions, and task-specific history without reading the full log. Keep active work discoverable from Status and make older entries easy to open by version or task. The owner reported that an initial Claude read-only request already showed about 600,000 tokens in `.token-ledger`. Verify that reading and what the ledger counts, then measure the same startup request before and after restructuring.
 
+### Asset loading (lessons of ASSET-R1..R16, v0.6)
+
+- [ ] **Start with one owner of all loads.** A manifest, one store and a test that forbids loads elsewhere, from the first asset on. Adding them late meant moving every screen, one step at a time.
+- [ ] **Order loads by what the player does next:** loading screen, Home, the run, then art behind the menus. Loading ahead without a shared owner made PLAY slower.
+- [ ] **Measure on the weakest phone, inside the app, next to a screenshot.** Good numbers twice hid a wrong picture; desktop and Chrome numbers did not predict the app.
+- [ ] **Keep `public/` free of sources from day one,** with a test that fails on unused files. Names built in code (`<id>-locked.webp`) make a plain text search wrong in both directions.
+- [ ] **Upload one picture per frame and once per rig.** Decoding or uploading many at once is what froze the loading screen, not the download.
+
 ### Sound effect design and audio pipeline
 
 - [ ] **Define an SFX taxonomy and spec before generating assets.** Categorize every cue upfront into five standard groups with explicit duration, pitch contour, and envelope targets: (1) UI / navigation (30–180 ms, dry, no melody, 2 light descending beats for refusal/denied), (2) core pickups / high-frequency cues (60–160 ms, gentle rising contour, softened 3–5 kHz to avoid ear fatigue), (3) impacts and actions (60–350 ms, immediate <5 ms attack after trimming to stay synced with visuals), (4) pacing and state signals (50–420 ms, readable by ear without looking), and (5) claims, unlocks, and rewards (180–1000 ms, ascending major intervals, often two-phase physical onset + tonal payoff).

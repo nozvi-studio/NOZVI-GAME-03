@@ -5,7 +5,7 @@ import { memoryStore } from '../../../src/meta';
 import { createSession } from '../../../src/session';
 import { icon } from '../../../src/game/dom/icons';
 import { mountMysticBackdrop } from '../../../src/game/dom/mysticBackdrop';
-import { mysticMangoIcon, mysticSettingIcon } from '../../../src/game/dom/mysticIcons';
+import { mysticSettingIcon } from '../../../src/game/dom/mysticIcons';
 import { charactersScreen } from '../../../src/game/dom/screens/charactersScreen';
 import { createHomeScreen } from '../../../src/game/dom/screens/homeScreen';
 import { loadoutScreen } from '../../../src/game/dom/screens/loadoutScreen';
@@ -46,7 +46,6 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
       mysticSettingIcon('haptics'),
       mysticSettingIcon('dpad'),
       mysticSettingIcon('reducedMotion'),
-      mysticMangoIcon(),
     ];
     const host = document.createElement('div');
     for (const markup of samples) {

@@ -9,7 +9,7 @@
 - The 1.1 MB source PNG stays byte-exact as the source; a lighter WebP derived from it (resize only, no content change) is what the game loads.
 
 ## Rules
-- **LOGO-R1 Derived image.** `tools/art/logoImage.py` makes `public/ui/logo/logo.webp` from `public/ui/logo/Logo.png`: width `LOGO_WEBP_W` = 720 px (keeps 2:1), WebP quality 90, alpha kept. The script is the only way the file is made; the source PNG is never edited.
+- **LOGO-R1 Derived image.** `tools/art/logoImage.py` makes `public/ui/logo/logo.webp` from `assets/raw/logo/Logo.png` (moved out of `public/` 2026-12-23, so it no longer ships): width `LOGO_WEBP_W` = 720 px (keeps 2:1), WebP quality 90, alpha kept. The script is the only way the file is made; the source PNG is never edited.
 - **LOGO-R2 Loading logo.** `BootScene` stage 1 loads `ui/logo/logo.webp` instead of `loading/logo.png`; it is drawn at the same layout width (`L.logo.w`), height follows the 2:1 ratio. The loading layout must still fit (logo, bar, labels) at 360x640 and 540x1200; adjust only the logo block's height in the boot layout if needed. `public/loading/logo.png` is deleted and nothing references it.
 - **LOGO-R3 Home slot.** `.d4-home-logo` becomes a fixed 2:1 slot (same width as today, about 250 px) holding the static `logo.webp` image as its fallback; the image fills the slot (`object-fit: contain`).
 - **LOGO-R4 Live rig.** `MetaBgScene` loads the `logo` rig (key `logo`, `rigs/logo/logo.json` + `.atlas`) and draws it on its overlay camera (`heroCam`) inside the Home slot rect: centre of the slot, scale = slot width in canvas px / 887 (the rig box is 887 x 443.5 units, origin at its centre). It follows the slot every frame like the meta hero (resize, scroll, layout changes).
