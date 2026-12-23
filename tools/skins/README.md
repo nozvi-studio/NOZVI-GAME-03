@@ -17,3 +17,7 @@ Copies one skin package from the animation lab (default `../rigby-animal-kit/ani
 - Each file prints its sha256; a real import also prints a `skins.list` entry skeleton with the clip lengths from the rig JSON.
 - It never writes to the lab, `config/` or the locale catalogues: add the `skins.list` entry and the `skin.<id>.name/perk` strings by hand. `tests/game/skinPackages.test.ts` then checks the package.
 - Ginger hash check: `npm run skins:import -- ginger_v2 --as ginger --rig-only --check` (plain `ginger --check` compares against the lab's old ginger rig).
+
+## heads.py (HEAD-R2, HEAD-R3)
+
+`python tools/skins/heads.py [--check]` (needs Pillow) makes `thumb.webp`, `thumb-locked.webp` and `silhouette.webp` of every skin from its `portrait.webp`, and writes the head boxes to `src/game/art/skinHeads.json`. Run it after importing or changing a skin; `--check` only reports missing files or a stale table.

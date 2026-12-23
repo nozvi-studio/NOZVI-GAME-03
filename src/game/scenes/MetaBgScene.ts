@@ -177,9 +177,9 @@ export class MetaBgScene extends Phaser.Scene {
     return metaDrawnRect(this.heroSlot.readRect(), this.game?.canvas?.getBoundingClientRect?.(), cam.width, cam.height, this.rigCfg, this.boundsFor(this.activeRig, this.heroSlot), this.heroSlot.fit);
   }
 
-  /** META3-R48 a box-fitted rig (the reveal) is sized by what it draws; every other slot by its skeleton header. */
+  /** META3-R48 HEAD-R1 a slot with a fit sizes the rig by what it draws; the others by its skeleton header. */
   private boundsFor(rig: SnakeRig, slot: MetaHeroSlot): SnakeRig['bounds'] {
-    return slot.fit === 'box' ? rig.visibleBounds() : rig.bounds;
+    return slot.fit ? rig.visibleBounds() : rig.bounds;
   }
 
   /** ANIM-SNAKE-R9 current active rig clip name (used by tests and QA). */

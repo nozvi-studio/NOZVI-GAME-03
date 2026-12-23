@@ -84,6 +84,8 @@ export interface MotionBalance {
 export interface SnakeRigShared {
   designHeight: number;
   metaHeadFrac: number; metaFeetFrac: number;
+  /** HEAD-R1 Home and Skins: sqrt(width * height) of every drawn head, and its longest sides, as fractions of the slot. */
+  evenHead: { sizeFrac: number; maxWidthFrac: number; maxHeightFrac: number };
   /** META3-R38 canvas pedestal behind the live meta hero: top edge this fraction of the slot height above the feet line; width / height as fractions of the slot width. */
   metaPedestalOverlapFrac: number; metaPedestalWidthFrac: number; metaPedestalHeightFrac: number;
   /** ANIM-SNAKE-R13 Phaser dim drawn under the live DeathCard hero (replaces the DOM frost). */
@@ -428,7 +430,7 @@ const SPEC: Spec = {
     marble: { payoutCountMs: 'int+', landingLightMs: 'int+', toastMs: 'int+', minTapPx: 'int+', springMs: 'int+', laneStartMs: 'int+', laneRunMs: 'int+', hitFlashMs: 'int+', pegTickGapMs: 'int+', settleMs: 'int+', artWaitMs: 'int+', coinBurstFrameMs: 'int+', coinBurstFadeMs: 'int+', pushBounceMs: 'int+', pushRippleMs: 'int+', holdMs: 'int+', autoFireGapMs: 'int+', autoFireGapReducedMs: 'int+', revealWobbleMs: 'int+', revealSplitMs: 'int+', haloSpinMs: 'int+', sparkFrameMs: 'int+', sparkPool: 'int+', eggTapShakeMs: 'int+', boomMs: 'int+', eggIdleBobMs: 'int+', eggTaps: 'int+', tapShakePx: 'int+', boomShakePx: 'int+', chipsPerTap: 'int+', preBoomMs: 'int+', flashMs: 'int+', shockwaveMs: 'int+', raysMs: 'int+', particleCount: 'int+', particleLifeMs: 'int+', boomShakeMs: 'int+', nameSlamMs: 'int+', rareParticleBonus: 'int+', landFlashMs: 'int+', landBeamMs: 'int+', landRaysMs: 'int+', landShakePx: 'int+', landShakeMs: 'int+', landMarbleMs: 'int+', landEggDelayMs: 'int+', landEggMs: 'int+', blurDelayMs: 'int+', blurMs: 'int+', sparkleCount: 'int+', sparkleLifeMs: 'int+', closeFadeMs: 'int+', rarePreBoomMs: 'int+', hitStopMs: 'int+', whiteHotMs: 'int+', doubleShockDelayMs: 'int+', confettiCount: 'int+', confettiMs: 'int+', rareTapSparks: 'int+', rareBoomShakePx: 'int+', dupHoldMs: 'int+', dupCoinCount: 'int+', dupCoinStaggerMs: 'int+', dupCoinFlyMs: 'int+', dupPlusMs: 'int+', dupAutoCloseMs: 'int+', dupFadeMs: 'int+', skipFadeMs: 'int+' },
     snakeRig: {
       designHeight: 'num+',
-      metaHeadFrac: 'prob', metaFeetFrac: 'prob',
+      metaHeadFrac: 'prob', metaFeetFrac: 'prob', evenHead: { sizeFrac: 'num+', maxWidthFrac: 'num+', maxHeightFrac: 'num+' },
       metaPedestalOverlapFrac: 'prob', metaPedestalWidthFrac: 'prob', metaPedestalHeightFrac: 'prob',
       deathDimColor: 'int0', deathDimAlpha: 'prob',
       eatProp: RIG_EAT_PROP_KINDS,

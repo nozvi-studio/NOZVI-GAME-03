@@ -2,6 +2,7 @@
 import type { SkinRigClips, SnakeRigShared } from '../../core';
 import { SKIN_PROFILES, skinProfile, type SkinId } from './skins';
 import { skinAssetPath } from './skinAssets';
+import { evenHeadScale } from './headFit';
 
 export const SNAKE_RIG_ANIMS = ['idle', 'eat', 'dead', 'poke', 'celebrate', 'denied'] as const;
 export type SnakeRigAnim = (typeof SNAKE_RIG_ANIMS)[number];
@@ -269,7 +270,7 @@ export function metaHeroPlacement(
   gameH: number,
   cfg: SnakeRigShared,
   bounds?: RigBounds | null,
-  fit?: 'box',
+  fit?: HeroFit,
 ): MetaHeroPlacement {
   if (!slotRect || !canvasRect) return HIDDEN_PLACEMENT;
   if (
@@ -291,6 +292,10 @@ export function metaHeroPlacement(
     return { x: x - (bx + bounds.width / 2) * scale, feetY: centreY + (by + bounds.height / 2) * scale, scale, visible: true };
   }
   const feetY = (slotRect.top - canvasRect.top) * scaleY + slotH * cfg.metaFeetFrac;
+  if (fit === 'even' && bounds) { // HEAD-R1 same visual size for every skin, the drawn chin on the feet line
+    const scale = evenHeadScale(bounds.width, bounds.height, Math.min(slotW, slotH), cfg);
+    return { x, feetY: feetY + (bounds.y ?? 0) * scale, scale, visible: true };
+  }
   const headPx = Math.min(slotW, slotH) * cfg.metaHeadFrac;
   return {
     x,
@@ -299,6 +304,9 @@ export function metaHeroPlacement(
     visible: true,
   };
 }
+
+/** How a hero slot sizes its rig: 'box' = contained and centred in the slot (the reveal), 'even' = one visual size for every skin (Home, Skins), absent = by the skeleton header. */
+export type HeroFit = 'box' | 'even';
 
 /** Setup-pose box in skeleton units: `x` / `y` = lower-left corner from the feet origin, y up (absent: centred on x, standing on the origin). */
 export interface RigBounds { readonly width: number; readonly height: number; readonly x?: number; readonly y?: number }
@@ -340,7 +348,7 @@ export function metaDrawnRect(
   gameH: number,
   cfg: SnakeRigShared,
   bounds: RigBounds | null | undefined,
-  fit?: 'box',
+  fit?: HeroFit,
 ): DomRectLike | null {
   const place = metaHeroPlacement(slotRect, canvasRect, gameW, gameH, cfg, bounds, fit);
   if (!place.visible || !canvasRect || !bounds) return null;

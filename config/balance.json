@@ -144,6 +144,7 @@
     , "snakeRig": {
       "designHeight": 200,
       "metaHeadFrac": 0.84, "metaFeetFrac": 0.92,
+      "evenHead": { "sizeFrac": 0.86, "maxWidthFrac": 1.12, "maxHeightFrac": 0.95 },
       "metaPedestalOverlapFrac": 0.1, "metaPedestalWidthFrac": 0.84, "metaPedestalHeightFrac": 0.12,
       "deathDimColor": 1317155, "deathDimAlpha": 0.8,
       "eatProp": {

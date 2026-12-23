@@ -1,10 +1,12 @@
 // D4-P3-R1 Characters DOM screen over charactersView (MEC-011-R14..R21). Pure: no Phaser.
+import { SILHOUETTE_MARGIN, portraitTransform } from '../../art/headFit';
+import { skinAssetUrl } from '../../art/skinAssets';
 import { cssColorToInt, PEDESTAL_TINT_FALLBACK } from '../../art/cssColor';
 import { isSkinId, setActiveSkin, skinHalo, type SkinId } from '../../art/skins';
 import { charactersView } from '../../flow/charactersView';
 import { isReducedMotion, shakeDenied, staggerEnter } from '../animate';
 import { systemClock } from '../clock';
-import { createHeroStage, skinPortraitUrl } from '../heroStage';
+import { createHeroStage } from '../heroStage';
 import { icon } from '../icons';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticPageTitleSvg } from '../mysticIcons';
@@ -45,9 +47,10 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const heroWrap = el('div', 'd4-chars-hero-wrap');
   const silhouette = el('img', 'd4-chars-silhouette', { 'data-qa': 'chars-silhouette', alt: '', draggable: 'false' }) as HTMLImageElement; // META3-R11 locked preview: the shadow only
   silhouette.hidden = true;
-  const feetFrac = bridge.balance?.ui.snakeRig.metaFeetFrac;
+  const rigTuning = bridge.balance?.ui.snakeRig;
+  const feetFrac = rigTuning?.metaFeetFrac;
   if (feetFrac !== undefined) heroWrap.style.setProperty('--ped-feet-gap', `${(1 - feetFrac) * 100}%`); // META3-R27 the DOM pedestal top edge sits on the rig feet line at every slot height
-  const overlapFrac = bridge.balance?.ui.snakeRig.metaPedestalOverlapFrac;
+  const overlapFrac = rigTuning?.metaPedestalOverlapFrac;
   if (overlapFrac !== undefined) heroWrap.style.setProperty('--ped-overlap', `${overlapFrac * 100}%`); // META3-R38 the head covers the pedestal's top corner
   const arrow = (dir: 'prev' | 'next'): HTMLButtonElement => { // META3-R29 small round arrow under the roster strip
     const b = el('button', `d4-chars-arrow is-${dir}`, { type: 'button', 'data-qa': `chars-${dir}`, 'aria-label': t(`characters.${dir}`) });
@@ -57,12 +60,13 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const prevBtn = arrow('prev');
   const nextBtn = arrow('next');
   stage.append(halo, heroWrap, silhouette);
-  const hero = createHeroStage(heroWrap, { skin: preview, mode: 'portrait', clock });
+  const hero = createHeroStage(heroWrap, { skin: preview, mode: 'portrait', clock, evenHead: rigTuning });
   // ANIM-SNAKE-R11 sync Characters hero slot to MetaBgScene snake rig (idle / poke / celebrate / denied).
   const syncMetaHero = (): void => {
     bridge.metaHero?.setSlot({
       skin: preview,
       readRect: () => hero.el.getBoundingClientRect(),
+      fit: 'even', // HEAD-R1
       readPedestalTint: () => cssColorToInt(getComputedStyle(stage).getPropertyValue('--halo')) ?? PEDESTAL_TINT_FALLBACK, // META3-R38 the canvas pedestal wears the skin halo
     });
   };
@@ -112,7 +116,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     btn.classList.add(`is-tier-${r === 'rare' || r === 'epic' ? r : 'common'}`); // META3-R33 tier border: default + common green, rare purple, epic gold
     const badge = el('span', 'd4-tile-badge');
     const thumb = el('span', 'd4-tile-thumb');
-    thumb.appendChild(el('img', 'd4-tile-img', { src: skinPortraitUrl(id), alt: '', decoding: 'async', draggable: 'false' }));
+    thumb.appendChild(el('img', 'd4-tile-img', { alt: '', decoding: 'async', draggable: 'false' }));
     const lock = el('span', 'd4-tile-lock', { 'aria-hidden': 'true' }); // META3-R10 muted lock glyph, shown on locked tiles only
     lock.innerHTML = icon('lock', { size: 12 });
     btn.append(badge, thumb, lock);
@@ -319,7 +323,10 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
     nameEl.textContent = v.locked ? t('characters.unknown') : v.name;
     stage.classList.toggle('is-locked', v.locked);
     silhouette.hidden = !v.locked;
-    if (v.locked) silhouette.src = skinPortraitUrl(preview);
+    if (v.locked) { // HEAD-R3 ready-made shape and glow, same size rule as the live head
+      silhouette.src = skinAssetUrl(preview, 'silhouette');
+      if (rigTuning) silhouette.style.transform = `translate(-50%, -50%) ${portraitTransform(preview, rigTuning, SILHOUETTE_MARGIN)}`;
+    }
     countEl.textContent = t('characters.count', { owned: v.ownedCount, total: v.total });
     syncArrows(); // META3-R29 the arrows follow the strip's scroll position, not the selection
     rarityEl.className = rarityChipClass(v.rarity);
@@ -336,6 +343,8 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
       btn.classList.toggle('is-equipped', tok.state === 'equipped');
       btn.classList.toggle('is-owned', tok.state !== 'locked');
       btn.classList.toggle('is-locked', tok.state === 'locked');
+      const src = skinAssetUrl(tok.id, tok.state === 'locked' ? 'thumbLocked' : 'thumb'), tileImg = btn.querySelector('.d4-tile-img')!; // HEAD-R3
+      if (tileImg.getAttribute('src') !== src) tileImg.setAttribute('src', src);
       badge.className = 'd4-tile-badge is-equipped';
       badge.innerHTML = tok.state === 'equipped' ? icon('check', { size: 11 }) : '';
       badge.style.display = tok.state === 'equipped' ? '' : 'none';

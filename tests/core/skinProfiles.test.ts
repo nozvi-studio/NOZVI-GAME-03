@@ -146,7 +146,7 @@ describe('SKA-R15 SKA-R18 skins.list in the balance', () => {
     expect(() => loadBalance(j => { j.skins.list[4].fidgets = 0; delete j.skins.list[4].rig.clips.fidget1Ms; })).toThrow(/capy, SKA-R16/);
   });
   it('SKA-W1-R1 ui.snakeRig holds only shared rig tuning', () => {
-    expect(Object.keys(loadBalance().ui.snakeRig).sort()).toEqual(['deathDimAlpha', 'deathDimColor', 'designHeight', 'eatProp', 'metaFeetFrac', 'metaHeadFrac', 'metaPedestalHeightFrac', 'metaPedestalOverlapFrac', 'metaPedestalWidthFrac']);
+    expect(Object.keys(loadBalance().ui.snakeRig).sort()).toEqual(['deathDimAlpha', 'deathDimColor', 'designHeight', 'eatProp', 'evenHead', 'metaFeetFrac', 'metaHeadFrac', 'metaPedestalHeightFrac', 'metaPedestalOverlapFrac', 'metaPedestalWidthFrac']);
     expect(() => loadBalance(j => { j.ui.snakeRig.skins = {}; })).toThrow(/ui\.snakeRig\.skins/);
   });
   it('SKA-W1-R2 the eat-prop window is checked per entry', () => {
