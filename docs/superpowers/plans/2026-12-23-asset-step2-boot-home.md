@@ -25,4 +25,4 @@
 - 3377 tests pass; typecheck and build clean.
 - With a missing file (marsh picture, logo, rock rig, snake rig) the game still reaches Home and a run on its fallbacks, without console errors; duck and capy equipped look right; no file is requested twice.
 - Home and its live layer appear in the same frame. The intro stays at 60 fps with the game chunk loading behind it (3 runs, idle PC; one earlier run with a 0.9 s freeze was made while the test suite was running).
-- **Not measured yet:** both phones.
+- Xiaomi 11T Pro: T14 in EXPERIMENTS.md, no regression. **Not measured yet:** Redmi 12.

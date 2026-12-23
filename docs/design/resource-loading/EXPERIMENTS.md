@@ -259,6 +259,39 @@ PLAY as soon as Home is live:
 - **Worse:** the longest freeze when Home opens, 189 (167-201) -> 301 (278-356) ms, and 401 ms when PLAY is tapped at once. PLAY at once: 818 (800-838) -> 939 (938-960) ms. Both come with `gate`, which starts the run load the moment Home is live (as in T7). ASSET-R9 has to solve this.
 - On this phone the app is faster than Chrome was (base: 6476 against 8496 ms in T4, PLAY 838 against 1392 ms in T6). The runs were made at different times and the cause was **not investigated**; on the 11T Pro there was no such difference (T11).
 
+## T14 - Real code, step 2 (Boot + Home), Xiaomi 11T Pro, 2026-12-23 (3 runs each)
+Commit d265560, not the trial switches. `run` still loads inside the loading screen (it moves out in step 3). Board sensor 33.9-35.5 C before each run.
+
+Chrome, old and new build interleaved, intro tapped after 3 s:
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| base | 3 | 846 (789-1130) | 448 (340-501) | 26 (21.8-26.8) | 181.3 (181.2-263.6) | 2698 (2612-2789) | 1 (1-1) | 626 (625-643) | 98.9 (98.9-115.2) | 4221 (4169-4368) | 525 (507-756) |
+| step2 | 3 | 638 (614-856) | 1116 (1084-1125) | 49.3 (49.1-49.6) | 82.3 (66-82.4) | 2716 (2706-2716) | 0 (0-0) | 452 (450-457) | 66 (65.8-82.3) | 3796 (3780-4029) | 327 (310-623) |
+
+Inside the app, PLAY about 9 s after Home is live:
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| step2 | 3 | 487 (475-638) | 1079 (1075-1111) | 49.7 (49.1-51.5) | 82.3 (82.3-98.9) | 2689 (2659-2715) | 0 (0-0) | 442 (440-445) | 65.9 (65.9-66) | 3644 (3604-3742) | 244 (196-328) |
+
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| step2 | 452 (437-523) | 59 (57.8-59) | 99 (99-164.8) | 12537 (12522-12659) | 60.7 (60.7-60.7) |
+
+Inside the app, PLAY as soon as Home is live:
+| variant | n | tap->loading | real load ms | real load fps | worst loading | loading ms | gaps>100 | exit->live | worst Home | tap->live | frozen tap->live |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| step2 | 3 | 475 (455-495) | 1087 (1058-1095) | 50.7 (50.6-51.3) | 82.3 (65.9-82.4) | 2675 (2656-2686) | 0 (0-0) | 444 (441-451) | 99 (66.2-99.1) | 3582 (3571-3625) | 244 (196-245) |
+
+| variant | PLAY to Game ms | fps, first 3.5 s | worst gap ms | intro tap to Game ms | Home idle fps |
+|---|---|---|---|---|---|
+| step2 | 446 (426-446) | 59.3 (59.3-59.6) | 99 (82.3-99.1) | 4080 (4078-4151) | - |
+
+- Chrome, interleaved: exit to live 626 (625-643) -> 452 (450-457) ms; longest freeze in the loading screen 181 (181-264) -> 82 (66-82) ms; frame rate during the real load 26.0 -> 49.3 fps. Tap to live 4221 (4169-4368) -> 3796 (3780-4029).
+- The real load takes longer, 448 -> 1116 ms, because Home is now part of it and one image is finished per frame. It stays inside the 2.5 s minimum, so the screen is not up longer (2698 / 2716 ms).
+- PLAY in the app: 452 (437-523) and 446 (426-446) ms, the same as before step 2 (T11: 407 (402-552) and 663 (399-716), measured the evening before).
+- The intro keeps 60 fps in both builds.
+- **Not measured yet:** Redmi 12.
+
 ## Verdict
 | Keep | Drop | Open |
 |---|---|---|
