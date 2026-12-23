@@ -513,6 +513,19 @@ Lost frame time in ms (beyond 33 ms per frame, 1.3 s after the tap); one number 
 - The freeze of 0.8 to 1 s on the first visit of Settings, seen when every filter in the page was removed, did not appear (34 to 57 ms).
 - Limits: one phone, 2 starts per build, builds not interleaved; the untouched tabs stayed the same from build to build.
 
+## T26 - The strong phone, and tabs prepared behind a cover (Xiaomi 11T Pro, inside the app, screen at 60 Hz)
+**Before and after the tab fixes** (T25), 2 starts per build, order new, old, old, new. Worst frame / lost time in ms, first visit: Skins 33/0, 49/16 -> 49/33, 49/16; Shop 82/49, 82/50 -> 99/66, 82/49; Settings 66/33, 66/33 -> 99/66, 66/33; Skills and Home 17/0. Later visits lose nothing in either build. So the fixes change nothing that can be seen on this phone; they matter on the weak one.
+
+**Trial, no game code:** a script laid an opaque page over Home, opened Skins, Shop, Skills, Settings and Home once behind it, then took the page away. One start per variant, 2 rounds after it.
+
+| Wait per tab | Whole warm-up | First visits afterwards |
+|---|---|---|
+| none | 479 ms | no lost time, except Settings 50/17 |
+| 40 ms | 626 ms | no lost time, except Settings 66/33 |
+| 120 ms | 1054 ms | no lost time on any tab |
+
+- It works on this phone. **Not tried on the Redmi 12**, where the first visits are the problem (T25) and the price will be higher.
+
 ## Verdict
 | Keep | Drop | Open |
 |---|---|---|
