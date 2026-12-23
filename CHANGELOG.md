@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- chore(agents): the research branch `refactor/code-architecture-research` may be pushed without asking; `master`, `dev`, `version/*`, force and delete pushes still ask (owner 2026-12-24).
 - docs: TI-55 - the pinned Vite 8.3.5 has a critical advisory for dev servers open to the network; no version changed yet.
 - docs: code architecture and clean-up research - audit findings, engine boundary, draft conventions and stages R0..R6 (`docs/design/code-architecture/README.md`); no code changed.
 - chore(i18n): 126 texts no screen shows any more are gone from all ten languages (443 -> 317; no wording changed), with the P0 text helpers and a few dead aliases; the Remotion trial clip (420 KB) and its panel on the debug art page are removed.

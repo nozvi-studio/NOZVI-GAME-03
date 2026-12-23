@@ -1,7 +1,18 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(git push origin refactor/code-architecture-research)",
+      "Bash(git push -u origin refactor/code-architecture-research)"
+    ],
     "ask": [
-      "Bash(git push:*)",
+      "Bash(git push *master*)",
+      "Bash(git push *dev*)",
+      "Bash(git push *version/*)",
+      "Bash(git push *--force*)",
+      "Bash(git push *-f *)",
+      "Bash(git push *--delete*)",
+      "Bash(git push *--all*)",
+      "Bash(git push *--mirror*)",
       "Bash(npm install:*)",
       "Bash(npm i:*)",
       "Bash(pnpm add:*)",
