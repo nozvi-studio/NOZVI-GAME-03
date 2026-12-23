@@ -11,8 +11,8 @@
 - **i18n v1** I18N-R1..R11 (10 languages, 9 AI-provisional - native review pending, vi reviewed by the owner; device language saved at first launch, no Auto option; in-run change applies after the run).
 - **Results screen B** RES-B-R1..R9 (one score card with LEVEL / MARBLES / NEXT, PLAY AGAIN, Machine + Home, toast).
 - **Docs:** skins research (14 concepts approved; Epic = own tail tip + patterned body), contribution guide, post-project notes, audio library, ART-004 pup brief, design assets. The 18 MB lossless menu WAV stays local (.gitignore).
-
 ## Now (v0.5 scope, owner rulings 2026-12-19 in DECISIONS)
+- [ ] **Code architecture research (2026-12-24, `refactor/code-architecture-research`, docs only):** audit, engine boundary and stages R0..R6 in `docs/design/code-architecture/README.md`; waiting for the owner's four decisions. Refactoring starts only after `perf/resource-loading` is merged. Tests not run (dependencies not installed).
 - [x] **Redmi 12 device pass 1 (2026-12-19, PLAYTEST):** Results v0.5 pass; L1 41.6 / L15 18 / L26 26.8 fps; Graphics tessellation (jelly snake 2956 cmds/frame) is the top CPU cost; loading v2 first ~1.1 s at ~9 fps; Marble reveal 22 fps under the blur, cold PUSH 0.65-0.9 s frame; meta page band cream instead of `#083D42`.
 - [x] **Device pass 2 (2026-12-19):** MM-R47, first-launch language, quit pays 0 pass; Pause 24 fps; GPU memory needs a clean measurement (Chrome restart, owner OK).
 - [ ] **Fix plan from [TECH-ISSUES.md](TECH-ISSUES.md) (TI-01..TI-53)**: owner picks the order; suggested: quick wins (TI-40 band colour, TI-12 reveal blur, TI-10/11 pause and death card, TI-24, TI-06) -> TI-02 jelly snake -> TI-03 ground -> TI-04 rigs -> boot.
