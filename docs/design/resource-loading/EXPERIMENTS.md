@@ -463,6 +463,12 @@ Memory (`dumpsys meminfo`, KB, two launches each):
 - Trace of that second (1 run): the main thread runs no task over 40 ms; the GPU thread is busy 460 ms with the first raster of Home's HTML layer (`RasterDecoderImpl::DoEndRaster...`), 71 ms of it creating Vulkan pipelines. The old build shows a freeze of the same size (345 ms) when Home opens. So the cost is the first drawing of the DOM interface, not the assets.
 - The app logs "Error injecting safe area CSS" (Capacitor) in 2 of 18 runs, when the script loads a new page; not seen in a normal start.
 
+## T23 - The loading picture covers Home while it is built (desktop only so far)
+The last loading frame is copied over the page, Home is built and drawn behind it, and the copy dissolves when Chrome reports that the PLAY label was really shown (element timing), at the latest after 1.5 s (`ui.bootCoverMaxMs`). The live background is paused until then, so the logo's entrance is not missed.
+- Headless desktop Chrome, CPU slowed 2 times, 1 run: cover at 10675 ms, PLAY label painted at 11728, dissolve at 11967, gone at 12287. Frame by frame: loading at 100 %, a blend of both, Home; no empty screen.
+- CPU slowed 4 times, 1 run: the limit of 1.5 s ended the wait.
+- **Not measured yet:** the phones. The numbers above say nothing about the time on a real GPU.
+
 ## Verdict
 | Keep | Drop | Open |
 |---|---|---|

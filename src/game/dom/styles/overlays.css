@@ -345,6 +345,19 @@
 }
 
 /* META3-R4 / TI-54 start veil: opaque page-band colour over the run-build freeze; fades come from --run-veil-in / --run-veil-out (ui.runVeil in balance.json) */
+/* ASSET-R7 the loading picture over Home while Home is drawn. Not fully opaque: Chrome skips drawing what an opaque layer hides. */
+.d4-boot-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg-outer-bottom);
+  opacity: 0.99;
+  will-change: opacity;
+  transition: opacity var(--boot-cover-out) ease-out;
+}
+.d4-boot-cover > canvas { position: absolute; }
+.d4-boot-cover.is-out { opacity: 0; pointer-events: none; }
+
 .d4-run-veil {
   position: fixed;
   inset: 0;

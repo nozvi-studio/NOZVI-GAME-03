@@ -2,6 +2,7 @@
 import { vi } from 'vitest';
 import { BootScene } from '../../src/game/scenes/BootScene';
 import { defaultSave, defaultSettings, SAVE_KEY, type SaveData } from '../../src/meta';
+import { bootCoverSteps } from './fakeBootCover';
 import { flush, newFakeAssets } from './fakeAssets';
 import { DrawObject, Signals, sceneHarness } from './scene';
 
@@ -16,6 +17,9 @@ export function makeBoot(opts: BootOptions = {}) {
   const rigby = vi.fn((x: number, y: number) => { const o = new DrawObject().setPosition(x, y).setName('rig'); rigs.push(o); return o; });
   const launch = vi.fn((key: string) => { assets.asked.push(`(launch ${key})`); });
   const events = new Signals();
+  /** The order in which Boot hands over to Home. */
+  const steps: string[] = [];
+  bootCoverSteps(steps);
   const scene = new BootScene();
   const inCache = (k: string): boolean => ['loading-bg', 'loading-logo', 'item/mango'].includes(k) ? !(opts.missing ?? []).includes(k) : k.includes('/head/') ? opts.heads ?? true : h.scene.textures.exists(k);
   Object.assign(scene, h.scene, {
@@ -24,8 +28,8 @@ export function makeBoot(opts: BootOptions = {}) {
     load: { svg: (k: string) => { svgs.push(k); }, image() {}, on() {}, off() {}, once: (_e: string, done: () => void) => { done(); }, start() {} },
     cache: { custom: { rigby2d: { get: (k: string) => (opts.rigCached ?? true) && k === 'rig/mango' ? {} : undefined } } },
     cameras: { main: { setBackgroundColor: vi.fn(), once: (_e: string, fn: () => void) => { fn(); }, fadeOut: vi.fn(), fadeIn: vi.fn() } },
-    game: { renderer: { type: 2 } },
-    scene: { start: (k: string) => started.push(k), get: () => ({}), launch },
+    game: { renderer: { type: 2 }, canvas: {}, events: { once: (_e: string, fn: () => void) => { fn(); } } },
+    scene: { start: (k: string) => { started.push(k); steps.push(`start ${k}`); }, get: () => ({}), launch, pause: (k: string) => steps.push(`pause ${k}`), resume: (k: string) => steps.push(`resume ${k}`) },
   });
   let clock = 1000;
   /** Let real time pass, in one frame. */
@@ -37,5 +41,5 @@ export function makeBoot(opts: BootOptions = {}) {
     tick(ms);
     await flush(); h.flush();
   };
-  return { scene, assets, h, rigby, rigs, started, svgs, launch, events, tick, finish };
+  return { scene, assets, h, rigby, rigs, started, svgs, launch, events, steps, tick, finish };
 }

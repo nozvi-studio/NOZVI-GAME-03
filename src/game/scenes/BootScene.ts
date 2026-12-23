@@ -22,9 +22,13 @@ import { reportLater } from '../platform/reportLater';
 import { reduceMotion, setDisplaySettings } from '../render/palette';
 import { t } from '../text';
 import { UI_FONT_SPECS, waitForFonts } from '../ui/fonts';
+import { DOCK_PAINT_MARK } from '../dom/navDock';
+import { createBootCover, firstPaintOf } from '../dom/bootCover';
+import { systemClock } from '../dom/clock';
 import { loadingBar } from '../ui/loadingBar';
 import { coverScale, loadingLayout, loadingMangoMode, mangoX, shownProgress, type LoadingCfg } from '../ui/loadingLayout';
 import { FONT_UI, TOKENS } from '../uiTokens';
+import { META_BG_KEY } from './MetaBgScene';
 
 type BootRender = (v: ReturnType<typeof bootView>) => void;
 type RigbyFactory = { rigby(x: number, y: number, key: string, anim: string, loop: boolean): { x: number; setX(x: number): unknown; setScale(s: number): { x: number; setX(x: number): unknown } } };
@@ -129,8 +133,23 @@ export class BootScene extends Phaser.Scene {
     const waitStart = performance.now(); // MOT-2-R7
     void waitForFonts(fontSet, UI_FONT_SPECS, balance.ui.fontLoadTimeoutMs).then(() => {
       const hold = bootHoldMs(performance.now() - waitStart, balance.motion.fadeMs);
-      const start = (): void => { goTo(this, next, undefined, 'start'); }; // fade only: Boot has no spatial relation to Home (ruling 1); ArtPreview gets the same fade
+      const start = (): void => {
+        if (next === 'Home') this.openHome(balance);
+        else goTo(this, next, undefined, 'start');
+      };
       if (hold > 0) this.time.delayedCall(hold, start); else start();
     }); // P3-0-R6
+  }
+  // ASSET-R7 the last loading frame covers the page while Home is built and drawn, then dissolves into it.
+  private openHome(balance: Balance): void {
+    const { game, scene } = this;
+    const cover = createBootCover(systemClock, { fadeMs: balance.motion.fadeMs, maxMs: balance.ui.bootCoverMaxMs });
+    game.events.once(Phaser.Core.Events.POST_RENDER, () => { // the canvas can only be copied right after it was drawn
+      cover.show(game.canvas);
+      goTo(this, 'Home', undefined, 'start', { covered: true, after: () => {
+        scene.pause(META_BG_KEY); // the logo's entrance waits for its audience
+        cover.release(firstPaintOf(DOCK_PAINT_MARK), () => { scene.resume(META_BG_KEY); });
+      } });
+    });
   }
 }

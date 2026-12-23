@@ -12,7 +12,8 @@ import { flush } from '../support/fakeAssets';
 import { reportLater } from '../../src/game/platform/reportLater';
 
 vi.mock('../../src/game/platform/reportLater', () => ({ reportLater: vi.fn() }));
-vi.mock('phaser', () => ({ default: { WEBGL: 2, Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } } } }));
+vi.mock('phaser', () => ({ default: { WEBGL: 2, Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } }, Core: { Events: { POST_RENDER: 'postrender' } } } }));
+vi.mock('../../src/game/dom/bootCover', async () => (await import('../support/fakeBootCover')).fakeBootCover);
 vi.mock('../../src/game/assets/gameAssets', async () => ({ ASSET_LOADER_KEY: 'AssetLoader', installGameAssets: (await import('../support/fakeAssets')).installFakeAssets }));
 afterEach(() => { vi.unstubAllGlobals(); setDisplaySettings(null); });
 
@@ -80,6 +81,13 @@ it('LOAD-R8 leaves once', async () => {
   tick(16);
   await flush(); h.flush();
   expect(started).toEqual(['Home']);
+});
+
+it('ASSET-R7 the loading picture covers the change, and the background waits behind it until the cover dissolves', async () => {
+  const { scene, steps, finish } = makeBoot();
+  scene.create();
+  await finish();
+  expect(steps).toEqual(['cover', 'start Home', 'pause MetaBg', 'dissolve', 'resume MetaBg']);
 });
 
 it('LOAD-R8 an error while loading is reported and the player still reaches Home', async () => {

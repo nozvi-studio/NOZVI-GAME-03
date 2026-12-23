@@ -194,6 +194,7 @@ export interface Balance {
     runVeil: { fadeInMs: number; fadeOutMs: number; paintFrames: number; maxMs: number };
     /** ASSET-R6 files on their way at the same time while the player watches. */
     assets: { parallelVisible: number };
+    /** ASSET-R7 longest time the loading picture may cover Home while Home is drawn. */ bootCoverMaxMs: number;
     /** LOAD-R3..R5 loading screen v2: fractions of canvas height (logoTop, barTop) or width (others); rigBox in skeleton units. */
     loading: { logoTop: number; logoWidth: number; barTop: number; barWidth: number; barHeight: number; barBorder: number; barShadow: number; labelGap: number; labelFont: number; mangoSize: number; mangoLift: number; rigBox: number;
       /** LOAD-R9 label shadow (fraction of label font) and bar art (fractions of the fill height). */ labelShadow: number; glossInset: number; glossTop: number; glossHeight: number; stripePitch: number;
@@ -422,7 +423,7 @@ const SPEC: Spec = {
     results: { toastMs: 'int+' },
     nav: { toastMs: 'int+' },
     runVeil: { fadeInMs: 'int+', fadeOutMs: 'int+', paintFrames: 'int+', maxMs: 'int+' },
-    assets: { parallelVisible: 'int+' },
+    assets: { parallelVisible: 'int+' }, bootCoverMaxMs: 'int+',
     loading: { logoTop: 'prob', logoWidth: 'prob', barTop: 'prob', barWidth: 'prob', barHeight: 'prob', barBorder: 'prob', barShadow: 'prob', labelGap: 'prob', labelFont: 'prob', mangoSize: 'prob', mangoLift: 'prob', rigBox: 'num+', labelShadow: 'prob', glossInset: 'prob', glossTop: 'prob', glossHeight: 'prob', stripePitch: 'num+', minShowMs: 'int0' },
     marble: { payoutCountMs: 'int+', landingLightMs: 'int+', toastMs: 'int+', minTapPx: 'int+', springMs: 'int+', laneStartMs: 'int+', laneRunMs: 'int+', hitFlashMs: 'int+', pegTickGapMs: 'int+', settleMs: 'int+', artWaitMs: 'int+', coinBurstFrameMs: 'int+', coinBurstFadeMs: 'int+', pushBounceMs: 'int+', pushRippleMs: 'int+', holdMs: 'int+', autoFireGapMs: 'int+', autoFireGapReducedMs: 'int+', revealWobbleMs: 'int+', revealSplitMs: 'int+', haloSpinMs: 'int+', sparkFrameMs: 'int+', sparkPool: 'int+', eggTapShakeMs: 'int+', boomMs: 'int+', eggIdleBobMs: 'int+', eggTaps: 'int+', tapShakePx: 'int+', boomShakePx: 'int+', chipsPerTap: 'int+', preBoomMs: 'int+', flashMs: 'int+', shockwaveMs: 'int+', raysMs: 'int+', particleCount: 'int+', particleLifeMs: 'int+', boomShakeMs: 'int+', nameSlamMs: 'int+', rareParticleBonus: 'int+', landFlashMs: 'int+', landBeamMs: 'int+', landRaysMs: 'int+', landShakePx: 'int+', landShakeMs: 'int+', landMarbleMs: 'int+', landEggDelayMs: 'int+', landEggMs: 'int+', blurDelayMs: 'int+', blurMs: 'int+', sparkleCount: 'int+', sparkleLifeMs: 'int+', closeFadeMs: 'int+', rarePreBoomMs: 'int+', hitStopMs: 'int+', whiteHotMs: 'int+', doubleShockDelayMs: 'int+', confettiCount: 'int+', confettiMs: 'int+', rareTapSparks: 'int+', rareBoomShakePx: 'int+', dupHoldMs: 'int+', dupCoinCount: 'int+', dupCoinStaggerMs: 'int+', dupCoinFlyMs: 'int+', dupPlusMs: 'int+', dupAutoCloseMs: 'int+', dupFadeMs: 'int+', skipFadeMs: 'int+' },
     snakeRig: {

@@ -5,6 +5,9 @@ import { icon } from './icons';
 import { NAV_ICON_URL, type NavIconName } from './navIcons';
 import { el } from './screens/screenParts';
 
+/** ASSET-R7 element timing name of the PLAY label: the last part of Home to be drawn (see bootCover.ts). */
+export const DOCK_PAINT_MARK = 'dock-play';
+
 export type NavSlot = 'shop' | 'skin' | 'centre' | 'skill' | 'settings';
 export type NavText = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -88,6 +91,7 @@ export function createNavDock(root: HTMLElement): NavDock {
   const settings = tab('settings', 'settings');
   const centre = tab('centre', 'home');
   centre.btn.classList.add('is-home-slot');
+  centre.lbl.setAttribute('elementtiming', DOCK_PAINT_MARK);
 
   Object.assign(slotBtn, { shop: shop.btn, skin: skin.btn, centre: centre.btn, skill: skill.btn, settings: settings.btn });
   const cap = el('span', 'd4-nav-cap', { 'aria-hidden': 'true' });

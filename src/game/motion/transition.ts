@@ -12,7 +12,12 @@ export type Dir = 'left' | 'right' | 'up' | 'down';
 export interface EntranceStep { id: string; motion: 'pop' | 'slide' | 'fade'; from?: Dir | 'nav' }
 export type NavKind = 'forward' | 'back' | 'start' | 'quit';
 export interface TransitionPlan { fadeMs: number; slide: Dir | null; stagger: boolean; off: boolean }
-export interface GoHooks { before?(): void; after?(): void }
+export interface GoHooks {
+  before?(): void;
+  after?(): void;
+  /** A DOM cover hides the change of scene: no camera fade. */
+  covered?: boolean;
+}
 export interface TransitionDeps {
   cfg: { fadeMs: number }; softMs: number; reduced(): boolean; off: boolean;
   camera: { fadeOut(ms: number, done: () => void): void; fadeIn(ms: number): void } | null;
@@ -39,7 +44,7 @@ export function createTransition(d: TransitionDeps): Transition {
       pending = true;
       d.lockInput(); d.navKind.set(kind);
       const go = (): void => { hooks?.before?.(); d.start(key, data); hooks?.after?.(); };
-      if (d.off || !d.camera) go(); else d.camera.fadeOut(planFor(kind).fadeMs, go);
+      if (d.off || !d.camera || hooks?.covered) go(); else d.camera.fadeOut(planFor(kind).fadeMs, go);
       return true;
     },
     enter() {

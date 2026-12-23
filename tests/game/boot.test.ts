@@ -5,7 +5,8 @@ import { currentPalette, LIGHT, setDisplaySettings } from '../../src/game/render
 import { makeBoot } from '../support/boot';
 import { loadBalance } from '../support/balance';
 
-vi.mock('phaser', () => ({ default: { WEBGL: 2, Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } } } }));
+vi.mock('phaser', () => ({ default: { WEBGL: 2, Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } }, Core: { Events: { POST_RENDER: 'postrender' } } } }));
+vi.mock('../../src/game/dom/bootCover', async () => (await import('../support/fakeBootCover')).fakeBootCover);
 vi.mock('../../src/game/assets/gameAssets', async () => ({ ASSET_LOADER_KEY: 'AssetLoader', installGameAssets: (await import('../support/fakeAssets')).installFakeAssets }));
 afterEach(() => { vi.unstubAllGlobals(); setDisplaySettings(null); setActiveSkin('snake'); });
 
