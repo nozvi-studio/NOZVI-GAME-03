@@ -7,6 +7,7 @@ import type { AssetEntry } from '../../../src/game/assets/manifest';
 import { headKey, skinExpressions } from '../../../src/game/art/capyRig';
 import { skinRigEntry } from '../../../src/game/art/snakeRigModel';
 import { ICON_TONES } from '../../../src/game/hud/hudIcons';
+import { MARBLE_ASSETS, marbleAsset, REVEAL_RAY_TEXTURES } from '../../../src/game/marble/marbleAssets';
 import { SKIN_IDS } from '../../../src/game/art/skins';
 
 const all = bundles('snake');
@@ -26,7 +27,7 @@ describe('ASSET-R1 bundle contents', () => {
     for (const p of [...entries, ...bundles('duck').heads].flatMap(paths)) expect(existsSync(p), p).toBe(true);
   });
   it('ASSET-R4 the listed size is the size of the files', () => {
-    for (const e of entries.filter(e => isFile(e) && e.key !== SKIN_WEIGHT)) {
+    for (const e of entries.filter(e => isFile(e) && e.kind !== 'page' && e.key !== SKIN_WEIGHT)) {
       const kb = Math.ceil(paths(e).reduce((sum, p) => sum + statSync(p).size, 0) / 1024);
       expect(Math.abs(kb - e.kb), `${e.key}: ${kb} KB on disk, ${e.kb} listed`).toBeLessThanOrEqual(Math.max(1, kb * 0.1));
     }
@@ -66,11 +67,25 @@ describe('ASSET-R1 bundle contents', () => {
     const icons = Object.values(ICON_TONES).reduce((n, tones) => n + tones.length, 0);
     expect(all.run.filter(e => e.key.startsWith('hud-icon-'))).toHaveLength(icons);
   });
-  it.each([['snake', ['rig/snake']], ['duck', ['rig/duck']], ['no-such-skin', []]])('ASSET-R7 Home with %s brings the marsh, the logo, the props, the rays and its rig', (skin, rigs) => {
+  it.each([['snake', ['rig/snake']], ['duck', ['rig/duck']], ['no-such-skin', []]])('ASSET-R7 Home with %s brings the marsh, the logo, the props and its rig, and no marble art', (skin, rigs) => {
     expect(bundles(skin).home.map(e => e.key).sort()).toEqual([
-      'item/eat_burst', 'item/mango', 'logo', '/marble/rays-blue.png', '/marble/rays-gold.png', '/marble/rays-purple.png',
+      'item/eat_burst', 'item/mango', 'logo',
       'marsh-bg', 'marsh-bg:bgTexture', 'marsh-bg:firefly', 'marsh-bg:fx', 'marsh-bg:sparkle', ...rigs,
     ].sort());
+  });
+  it('ASSET-R11 every declared marble picture is in exactly one of reveal and marble, and in no earlier bundle', () => {
+    const declared = Object.keys(MARBLE_ASSETS).map(k => marbleAsset(k as keyof typeof MARBLE_ASSETS)).sort();
+    expect([...all.reveal, ...all.marble].map(e => e.key).sort()).toEqual(declared);
+    expect([...all.loading, ...all.home, ...all.heads, ...all.run].filter(e => /marble\//.test(e.key))).toEqual([]);
+  });
+  it('ASSET-R11 only the ray fans become textures; the rest stays page art', () => {
+    expect([...all.reveal, ...all.marble].filter(e => e.kind !== 'page').map(e => e.key).sort()).toEqual([...REVEAL_RAY_TEXTURES].sort());
+  });
+  it('ASSET-R11 a bought skin finds all the pictures of its reveal in the reveal bundle', () => {
+    const keys = new Set(all.reveal.map(e => e.key));
+    const names = [...readFileSync('src/game/dom/screens/eggFx.ts', 'utf8').matchAll(/'([a-zA-Z]+\d?)'/g)].map(m => m[1]!).filter(n => n in MARBLE_ASSETS && n !== 'marble'); // the marble lands only in the machine's own reveal (MM-R68)
+    expect(names.length).toBeGreaterThan(10);
+    for (const n of [...names, 'boom']) expect(keys.has(marbleAsset(n as keyof typeof MARBLE_ASSETS)), n).toBe(true);
   });
   it('SKA-R12 Home brings the rig of the equipped skin, and of no other', () => {
     for (const skin of SKIN_IDS) {

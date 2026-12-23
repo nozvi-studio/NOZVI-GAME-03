@@ -17,4 +17,7 @@ export interface JsonEntry extends EntryBase { readonly kind: 'json'; readonly u
 /** A Rigby2D rig: skeleton JSON, atlas and the page images the atlas names. */
 export interface RigEntry extends EntryBase { readonly kind: 'rig'; readonly skeleton: string; readonly atlas: string }
 
-export type AssetEntry = ImageEntry | SvgEntry | JsonEntry | RigEntry;
+/** A picture only the page (DOM) shows: it goes into the browser's cache, never to the GPU (ASSET-R11). */
+export interface PageEntry extends EntryBase { readonly kind: 'page'; readonly url: string }
+
+export type AssetEntry = ImageEntry | SvgEntry | JsonEntry | RigEntry | PageEntry;

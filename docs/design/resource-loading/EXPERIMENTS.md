@@ -543,6 +543,19 @@ Lost frame time in ms (beyond 33 ms per frame, 1.3 s after the tap); one number 
 
 Also still open on the Redmi: the loading picture over Home (T23).
 
+## T28 - Marble and reveal art after the run files (ASSET-R11; desktop only so far)
+Production build, headless desktop Chrome 390 x 844, no slowdown, cache empty, 1 run per case. Times in ms from the start of the page.
+
+| Player | Run files in | First marble file | Last marble file | Files | Most at once |
+|---|---|---|---|---|---|
+| machine unlocked | 7831 | 9349 | 10855 | 49 | 2 |
+| new player (machine locked) | 14264 | 14954 | 16037 | 19 (reveal only) | 2 |
+
+- No marble file is asked for before the run files are in. Two at once = one ray fan through Phaser plus one page picture.
+- Opening the machine afterwards asked the network for nothing; no broken image, no console error; screenshots of Home and the machine looked right.
+- The two rows are different starts of a headless browser: do not compare their times with each other.
+- **Not measured:** the build before this change, the reveal itself in a browser (unit tests only), and the phones. On the Redmi 12, together with T27: Home start, the first visit of Shop, a bought skin's reveal.
+
 ## Verdict
 | Keep | Drop | Open |
 |---|---|---|

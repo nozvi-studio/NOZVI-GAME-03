@@ -1,6 +1,7 @@
 // ASSET-R2 ASSET-R3 ASSET-R6 runs the asset store on one Phaser loader. The scene must live as long as the game (RigLoaderScene).
 import type { AssetBackend } from './assetStore';
-import type { AssetEntry } from './manifest';
+import type { AssetEntry, PageEntry } from './manifest';
+import { createPageImages } from './pageImages';
 import { dropPartialRig, isRigLoaded, rigFilePrefix, type RigCaches } from './rigCache';
 import type { UploadPacer } from './uploadPacer';
 
@@ -58,6 +59,7 @@ export interface PhaserAssets extends AssetBackend {
 export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: PhaserAssetsOptions): PhaserAssets {
   const { load, textures, cache } = scene;
   const open = new Map<string, { readonly entry: AssetEntry; readonly settle: (key: string, ok: boolean) => void; queued: boolean; readonly fallbacks: string[] }>();
+  const pages = createPageImages(opts.parallelVisible);
   const brokenRigs = new Set<string>(); // rigs whose last try failed and may have left files behind
   paceImages(load, pacer);
   load.maxParallelDownloads = opts.parallelVisible;
@@ -66,6 +68,7 @@ export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: 
     switch (e.kind) {
       case 'image': case 'svg': return textures.exists(e.key);
       case 'json': return cache.json.exists(e.key);
+      case 'page': return pages.has(e.url);
       case 'rig': return !opts.webgl || isRigLoaded(scene, e.key); // SKA-R10 rigs need WebGL
     }
   };
@@ -77,13 +80,13 @@ export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: 
     o.settle(key, ok);
   };
   const closePresent = (): void => { for (const { entry } of [...open.values()]) if (present(entry)) close(entry.key, true); };
-  const queue = (e: AssetEntry): void => {
+  const queue = (e: Exclude<AssetEntry, PageEntry>): void => {
     const o = open.get(e.key);
     if (o) o.queued = true;
     add(e);
     if (!load.isLoading()) load.start();
   };
-  const add = (e: AssetEntry): void => {
+  const add = (e: Exclude<AssetEntry, PageEntry>): void => {
     switch (e.kind) {
       case 'image': load.image(e.key, e.url); return;
       case 'svg': load.svg(e.key, e.url, { width: e.width, height: e.height }); return;
@@ -114,11 +117,13 @@ export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: 
   return {
     cover(on) {
       pacer.cover(on);
+      pages.cover(on);
       load.maxParallelDownloads = on ? PARALLEL_COVERED : opts.parallelVisible;
     },
     load(entries, settle) {
       for (const entry of entries) {
         if (present(entry)) { settle(entry.key, true); continue; }
+        if (entry.kind === 'page') { pages.load(entry.url, ok => { settle(entry.key, ok); }); continue; }
         open.set(entry.key, { entry, settle, queued: false, fallbacks: [...(entry.kind === 'image' && entry.fallbacks || [])] });
         // Phaser turns inline SVG into pictures the moment it is queued, whatever the download limit: one per frame, too.
         if (entry.kind === 'svg') pacer.push(() => { queue(entry); });
@@ -128,7 +133,7 @@ export function createPhaserAssets(scene: AssetScene, pacer: UploadPacer, opts: 
     release(entries) {
       for (const e of entries) {
         if (e.kind === 'json') cache.json.remove(e.key);
-        else if (e.kind !== 'rig') textures.remove(e.key); // a rig stays: Rigby2D holds its own GPU copy until ASSET-R10
+        else if (e.kind !== 'rig' && e.kind !== 'page') textures.remove(e.key); // a rig stays: Rigby2D holds its own GPU copy until ASSET-R10; page pictures are the browser's
       }
     },
   };

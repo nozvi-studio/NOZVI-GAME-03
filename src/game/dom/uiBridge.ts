@@ -89,6 +89,8 @@ export interface LoopHooks {
 export interface PhaserPort {
   /** ASSET-R8 calls back when everything a run draws is in, or the wait limit is over. */
   prepareRun(done: () => void): void;
+  /** ASSET-R11 the Marble machine can be opened: bring its art in, behind whatever is more urgent. Safe to call again. */
+  warmMarble?(): void;
   startScene(key: 'Game' | 'Settings' | 'Home' | 'Characters' | 'Results' | 'Loadout' | 'Marble', data?: Record<string, unknown>): void;
   emit?(event: string): void;
   metaHero?: MetaHeroPort;

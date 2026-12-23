@@ -5,7 +5,6 @@ import type { SkinId } from '../art/skins';
 import type { Synth } from '../audio/synth';
 import { canAffordUnowned, homeView } from '../flow/homeModel';
 import { NAV_HIDDEN, navState, type NavInput, type NavScreen, type NavState } from '../flow/navModel';
-import { preloadMarbleAssets } from '../marble/marbleAssets';
 import { SETTINGS_CLOSED } from '../flow/settingsView';
 import { systemClock, type MotionClock } from './clock';
 import type { NavSlot } from './navDock';
@@ -53,7 +52,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     };
     navCurrent = navState(input);
     deps.host.dock.update(navCurrent, deps.t);
-    if (navCurrent.visible && !navCurrent.shopLocked) preloadMarbleAssets(); // MM-R3 moved here from Home (MEC-009-R6)
+    if (navCurrent.visible && !navCurrent.shopLocked) deps.port.warmMarble?.(); // MM-R3 ASSET-R11
   };
 
   // META3-R4 TI-54 the start veil hides the run-build freeze; absent without a DOM root or the config (starts at once then).

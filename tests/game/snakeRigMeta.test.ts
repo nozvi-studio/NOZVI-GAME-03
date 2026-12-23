@@ -324,10 +324,11 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
         return img;
       },
     });
-    Object.assign(scene, { textures: { exists: (k: string) => k === 'fan', createCanvas: (k: string) => ({ context: {}, refresh: () => painted.push(k) }) } });
+    let lateIn = false; // ASSET-R11 a picture that is still downloading when the reveal opens
+    Object.assign(scene, { textures: { exists: (k: string) => k === 'fan' || (k === 'late' && lateIn), createCanvas: (k: string) => ({ context: {}, refresh: () => painted.push(k) }) } });
     const slotRect = { left: 205, top: 235, width: 150, height: 150 };
     const head = { left: 190, top: 220, width: 180, height: 180 };
-    const backdrop = { dimColor: 0x080414, dimAlpha: 0.87, readRect: () => head, layers: [{ key: 'fan', sizeFrac: 2.2, rpm: 5, alpha: 0.9 }, { key: 'glow', sizeFrac: 1.5, rpm: 0, alpha: 1, paint: () => {} }] };
+    const backdrop = { dimColor: 0x080414, dimAlpha: 0.87, readRect: () => head, layers: [{ key: 'fan', sizeFrac: 2.2, rpm: 5, alpha: 0.9 }, { key: 'glow', sizeFrac: 1.5, rpm: 0, alpha: 1, paint: () => {} }, { key: 'late', sizeFrac: 2, rpm: 0, alpha: 1 }] };
     expect(scene.heroDrawnRect()).toBeNull();
     // a box-fitted rig that cannot be measured is refused: the DOM keeps the portrait, never a smaller animal
     const measure = vi.spyOn(SnakeRig.prototype, 'visibleBounds').mockReturnValue(null);
@@ -349,6 +350,11 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
     scene.update(100, 100);
     expect(images[0]!.angle).toBeCloseTo(6); // 5 rpm = 30 deg/s
     expect(images).toHaveLength(2);
+    lateIn = true;
+    scene.update(200, 0);
+    scene.update(200, 0);
+    expect(images.map(i => i.texture)).toEqual(['fan', 'glow', 'late']);
+    expect(images[2]!.side).toBeCloseTo(2 * 180 * 1.5);
     // the rig's own bounds are contain-fitted and centred in the slot
     const bounds = { width: 220, height: balance.ui.snakeRig.designHeight, x: -110, y: 0 };
     const drawn = metaDrawnRect(slotRect, { left: 100, top: 20, width: 360, height: 640 }, 540, 960, balance.ui.snakeRig, bounds, 'box')!;

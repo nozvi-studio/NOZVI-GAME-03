@@ -5,11 +5,11 @@ import { SNAKE_BURST_KEY, SNAKE_BURST_URL, SNAKE_MANGO_KEY, SNAKE_MANGO_URL, ski
 import { boardHeads } from '../art/boardHeads';
 import { svgDataUrl } from '../art/capyRig';
 import { BG_AQUA_MARSH_KEY, HUD_ICON_PX, ICON_TONES, hudIconKey, hudIconSvg, skillArtKey, type IconName } from '../hud/hudIcons';
-import { REVEAL_RAY_TEXTURES } from '../marble/marbleAssets';
-import type { AssetEntry, ImageEntry, RigEntry, SvgEntry } from './manifest';
+import { MARBLE_ONLY_ART, REVEAL_PAGE_ART, REVEAL_RAY_TEXTURES } from '../marble/marbleAssets';
+import type { AssetEntry, ImageEntry, PageEntry, RigEntry, SvgEntry } from './manifest';
 
-/** `heads` follows the equipped skin (gameAssets.ts); a run needs `heads` and `run`. */
-export type BundleId = 'loading' | 'home' | 'heads' | 'run';
+/** `heads` follows the equipped skin (gameAssets.ts); a run needs `heads` and `run`. `reveal` and `marble` come after them (menuArt.ts). */
+export type BundleId = 'loading' | 'home' | 'heads' | 'run' | 'reveal' | 'marble';
 
 export const LOADING_BG = 'loading-bg';
 export const LOADING_LOGO = 'loading-logo';
@@ -25,6 +25,9 @@ const SKIN_RIG_KB = 777;
 const image = (key: string, url: string, kb: number): ImageEntry => ({ kind: 'image', key, url, kb });
 const rig = (r: { readonly key: string; readonly skeleton: string; readonly atlas: string }, kb: number): RigEntry =>
   ({ kind: 'rig', key: r.key, skeleton: r.skeleton, atlas: r.atlas, kb });
+
+/** No loading bar covers these, so they carry no weight. */
+const page = (url: string): PageEntry => ({ kind: 'page', key: url, url, kb: 0 });
 
 const mangoRig = rig(BOARD_RIG_REGISTRY.mango, 390);
 const mangoProp = image(SNAKE_MANGO_KEY, SNAKE_MANGO_URL, 46);
@@ -52,7 +55,6 @@ export function bundles(equippedSkin: string): Record<BundleId, readonly AssetEn
       ...skinRig(equippedSkin),
       mangoProp,
       image(SNAKE_BURST_KEY, SNAKE_BURST_URL, 45),
-      ...REVEAL_RAY_TEXTURES.map(url => image(url, url, 150)), // META3-R47 the reveal's ray fans, drawn by the same scene
     ],
     heads: boardHeads(equippedSkin),
     run: [
@@ -62,5 +64,8 @@ export function bundles(equippedSkin: string): Record<BundleId, readonly AssetEn
       image(BG_AQUA_MARSH_KEY, '/bg/aqua-marsh.webp', 21),
       ...(['slowmo', 'tailSnip', 'shield', 'mangoRain'] as const).map(id => image(skillArtKey(id), `/skills/${id}.webp`, 7)),
     ],
+    // ASSET-R11 the ray fans are also drawn on the canvas (META3-R47); the rest is page art.
+    reveal: [...REVEAL_RAY_TEXTURES.map(url => image(url, url, 150)), ...REVEAL_PAGE_ART.map(page)],
+    marble: MARBLE_ONLY_ART.map(page),
   };
 }

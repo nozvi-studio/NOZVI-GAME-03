@@ -37,7 +37,8 @@ A scene says `assets.ensure('run')` and gets a promise. It never calls `this.loa
 | loading | background, logo, mango rig | first | the background (6 MB) once Home is shown |
 | home | live background, logo rig, equipped skin, props | during the loading screen | kept |
 | run | hazard and pickup rigs, HUD icons, skill art, run background | after Home is live, or at once on PLAY | kept (players replay) |
-| marble | machine art, reveal rays | when the machine or a reveal opens, or when idle after `run` | kept by the browser cache; no GPU copy while closed |
+| reveal | ray fans and effects of a skin reveal | after `run`, for every player | browser cache; the three ray fans stay on the GPU |
+| marble | machine, egg, coins | after `reveal`, once the machine is unlocked | browser cache; no GPU copy |
 | skin | rigs and stills of other skins | on demand, by the existing `SkinRigLoader` rules | its existing LRU |
 
 ## 5. Rules

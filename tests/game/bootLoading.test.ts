@@ -34,7 +34,7 @@ it('LOAD-R1 ASSET-R4 the loading files come first, then Home; what is left of th
   await assets.land('loading');
   expect(assets.asked).toEqual(['loading', 'home']);
   await assets.land('home');
-  expect(assets.asked).toEqual(['loading', 'home', '(run in the background)', '(launch RigLoader)']);
+  expect(assets.asked).toEqual(['loading', 'home', '(run in the background)', '(menu art after it)', '(launch RigLoader)']);
 });
 
 it('LOAD-R1 nothing is drawn before the loading files are in', async () => {

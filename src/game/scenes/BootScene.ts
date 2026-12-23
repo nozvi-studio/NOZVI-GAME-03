@@ -108,7 +108,7 @@ export class BootScene extends Phaser.Scene {
   }
   // LOAD-R1 ASSET-R4 first the loading screen's own files, then everything it stands for.
   private async loadBundles(balance: Balance): Promise<void> {
-    const { store: assets, run } = installGameAssets(this.registry, this.scene.get(ASSET_LOADER_KEY) as unknown as AssetScene, {
+    const { store: assets, run, menu } = installGameAssets(this.registry, this.scene.get(ASSET_LOADER_KEY) as unknown as AssetScene, {
       equippedSkin: activeSkin(), webgl: BoardRigLayer.isWebGL(this), 
       parallelVisible: balance.ui.assets.parallelVisible, runWaitMs: balance.ui.runVeil.maxMs, // the veil hides the wait
     });
@@ -119,6 +119,7 @@ export class BootScene extends Phaser.Scene {
     this.buildView(balance.ui.loading);
     await assets.ensure('home');
     run.background(); // ASSET-R9 what is left of the minimum show time; Boot does not wait for it
+    void menu.background(); // ASSET-R11 the reveal's art comes after it
     skinRigLoaderOf(this); // SKA-R12 one rig loader per game: it adopts the equipped rig that came with `home`
     this.scene.launch(RIG_LOADER_KEY); // SKA-R12b the persistent scene that runs every runtime rig download
     this.realDone = true;

@@ -4,7 +4,7 @@ import type { Balance } from '../../core';
 import type { Session } from '../../session';
 import { RIG_LOADER_KEY, SKIN_RIG_LOADER_KEY, type SkinRigLoader } from '../art/skinRigLoader';
 import type { SkinId } from '../art/skins';
-import { ASSET_LOADER_KEY, runAssetsOf } from '../assets/gameAssets';
+import { ASSET_LOADER_KEY, menuArtOf, runAssetsOf } from '../assets/gameAssets';
 import { getAudioEngine } from '../audio/engine';
 import { createSynth } from '../audio/synth';
 import { createUiBridge } from '../dom/bridge';
@@ -92,6 +92,10 @@ export function createPhaserPort(game: Phaser.Game): PhaserPort {
       const run = runAssetsOf(game.registry);
       if (run) void run.prepare().catch(reportLater).then(done); // an error must not leave the player behind the veil
       else done();
+    },
+    warmMarble(): void {
+      const menu = menuArtOf(game.registry);
+      if (menu) void menu.warmMarble().catch(reportLater);
     },
     startScene(key, data): void {
       wake();

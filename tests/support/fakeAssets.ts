@@ -18,9 +18,9 @@ export class FakeAssets {
 }
 let current = new FakeAssets();
 export const newFakeAssets = (): FakeAssets => (current = new FakeAssets());
-export const installFakeAssets = (_registry: unknown, _scene: unknown, opts: unknown): { store: FakeAssets; run: { background(): void } } => {
+export const installFakeAssets = (_registry: unknown, _scene: unknown, opts: unknown): { store: FakeAssets; run: { background(): void }; menu: { background(): Promise<void> } } => {
   const store = current;
   store.opts = opts;
-  return { store, run: { background: () => { store.asked.push('(run in the background)'); } } };
+  return { store, run: { background: () => { store.asked.push('(run in the background)'); } }, menu: { background: async () => { store.asked.push('(menu art after it)'); } } };
 };
 

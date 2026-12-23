@@ -8,7 +8,6 @@ const LEGACY = [
   'src/game/art/skinRigLoader.ts',
   'src/game/audio/engine.ts',
   'src/game/audio/synth.ts',
-  'src/game/marble/marbleAssets.ts',
   'src/game/scenes/ArtPreviewScene.ts',
 ];
 

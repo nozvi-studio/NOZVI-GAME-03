@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createPhaserAssets, type AssetScene } from '../../../src/game/assets/phaserAssets';
 import { createUploadPacer } from '../../../src/game/assets/uploadPacer';
 import type { AssetEntry } from '../../../src/game/assets/manifest';
@@ -171,6 +171,40 @@ describe('ASSET-R2 ASSET-R3 loading through Phaser', () => {
     s.load(rock);
     expect(s.queued).toEqual([]);
     expect(s.settled).toEqual([['rig/rock', true]]);
+  });
+});
+
+describe('ASSET-R11 page pictures', () => {
+  const page = (key: string): AssetEntry => ({ kind: 'page', key, url: `${key}.png`, kb: 0 });
+  const stubImages = (): { src: string; onload(): void; onerror(): void }[] => {
+    const made: { src: string; onload(): void; onerror(): void }[] = [];
+    vi.stubGlobal('Image', class { src = ''; onload = (): void => undefined; onerror = (): void => undefined; constructor() { made.push(this); } });
+    return made;
+  };
+  afterEach(() => { vi.unstubAllGlobals(); });
+  it('ASSET-R6 ASSET-R11 few at a time, through the browser and not through Phaser', () => {
+    const made = stubImages(), s = setup();
+    s.load(page('a'), page('b'), page('c'));
+    expect(made.map(i => i.src)).toEqual(['a.png', 'b.png']);
+    made[0]!.onload();
+    expect(made.map(i => i.src)).toEqual(['a.png', 'b.png', 'c.png']);
+    expect(s.settled).toEqual([['a', true]]);
+    expect([s.queued, s.textures.size, s.starts()]).toEqual([[], 0, 0]);
+  });
+  it('ASSET-R3 a picture that fails settles as failed, the queue goes on, and it can be tried again', () => {
+    const made = stubImages(), s = setup();
+    s.load(page('a'), page('b'), page('c'));
+    made[0]!.onerror(); made[1]!.onload(); made[2]!.onload();
+    expect(s.settled).toEqual([['a', false], ['b', true], ['c', true]]);
+    s.load(page('a'), page('b'));
+    expect(made.map(i => i.src)).toEqual(['a.png', 'b.png', 'c.png', 'a.png']);
+    expect(s.settled.at(-1)).toEqual(['b', true]);
+  });
+  it('ASSET-R6 a cover lifts the limit', () => {
+    const made = stubImages(), s = setup();
+    s.load(page('a'), page('b'), page('c'), page('d'));
+    s.assets.cover(true);
+    expect(made).toHaveLength(4);
   });
 });
 

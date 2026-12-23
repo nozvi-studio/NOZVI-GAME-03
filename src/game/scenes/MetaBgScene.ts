@@ -454,8 +454,11 @@ export class MetaBgScene extends Phaser.Scene {
       dim.setDepth(BACKDROP_DEPTH);
       this.cameras.main.ignore(dim as unknown as Phaser.GameObjects.GameObject);
       this.backdropDim = dim;
+    }
+    // ASSET-R11 a picture still on its way joins when it is in: the reveal does not wait for it.
+    if (this.backdropLayers.length < want.layers.length) {
       want.layers.forEach((layer, i) => {
-        if (!this.ensureBackdropTexture(layer)) return;
+        if (this.backdropLayers.some(l => l.layer === layer) || !this.ensureBackdropTexture(layer)) return;
         const image = this.add.image(0, 0, layer.key);
         image.setDepth(BACKDROP_DEPTH + 1 + i);
         this.cameras.main.ignore(image as unknown as Phaser.GameObjects.GameObject);
