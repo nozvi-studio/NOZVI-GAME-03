@@ -14,7 +14,8 @@ import { recordingGraphics } from './sceneFakes';
 
 export const FRAME_MS = 50;
 
-type Opts = { startLevel?: number; save?: Partial<SaveData> };
+/** `search` = the page's URL query as HudScene reads it (`?debug=1`). */
+type Opts = { startLevel?: number; save?: Partial<SaveData>; search?: string };
 
 export function mountGame(opts: Opts = {}) {
   setDisplaySettings({ ...defaultSettings(), reducedMotion: false });
@@ -81,6 +82,7 @@ export function mountPair(opts: Opts = {}) {
       stop: (k: string) => stopped.push(k), isActive: () => false },
   });
   g.game.create();
+  if (opts.search !== undefined) Object.assign(window, { location: { search: opts.search } });
   hud.create();
   let hudTime = 1000;
   return { ...g, hud, hudH: h, ui, bridge, keyboard, started, startData, stopped,
