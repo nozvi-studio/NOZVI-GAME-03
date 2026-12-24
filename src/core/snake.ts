@@ -80,13 +80,3 @@ function eat(s: SimState, b: Balance, rng: Rng, directorEnabled = b.director.ena
   // MEC-002-R8(b) the next regular mango is placed after the chain, so cells freed by the reset are candidates.
   if (s.status === 'playing') placeMango(s, b, rng);
 }
-
-// MEC-001-R4 keep the head and followers in order; a reset never grows the snake.
-export function resetLength(s: SimState, keep: number): Cell[] {
-  return s.snake.splice(keep);
-}
-
-// MEC-001-R7 drop tail-end first without crossing the minimum length.
-export function cutTail(s: SimState, keep: number, minLength: number): Cell[] {
-  return s.snake.splice(Math.max(minLength, keep)).reverse();
-}

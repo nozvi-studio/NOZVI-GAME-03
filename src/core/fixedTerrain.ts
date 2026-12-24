@@ -4,7 +4,6 @@ import { parseBlueprints } from './blueprint';
 import type { Cell, Dir, TerrainKind } from './types';
 
 export type { TerrainKind } from './types';
-export interface TerrainTile { x: number; y: number; kind: TerrainKind }
 
 // MEC-019-R4 shared cells stay, old-only cells crumble, new-only cells warn.
 export function diffLayout<T extends Cell, N extends Cell>(current: readonly T[], next: readonly N[]): { keep: T[]; crumble: T[]; warn: N[] } {

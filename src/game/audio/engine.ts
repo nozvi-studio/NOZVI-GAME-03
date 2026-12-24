@@ -1,7 +1,7 @@
 import balance from '../../../config/balance.json';
 import type { AudioBalance } from '../../core/balance';
 import { canStart, createMixState, mixOutput, reduceMix, type LiveVoice, type MixEvent, type Ramp, type Track } from './mixModel';
-import { audioContext, startSynthVoice, SFX_TONES, type SfxName } from './synth';
+import { audioContext, startSynthVoice, SFX_TONES, type SfxName } from './synthVoice';
 
 export interface AudioEngine {
   unlock(): void;

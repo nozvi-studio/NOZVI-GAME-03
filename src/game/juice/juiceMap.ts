@@ -1,5 +1,5 @@
 import type { Balance, BoardSize, SkillId } from '../../core';
-import type { SfxName } from '../audio/synth';
+import type { SfxName } from '../audio/synthVoice';
 import type { BoardVisual, ColorId, JuiceCtx, JuiceCue, JuiceInput, ScreenVisual } from './types';
 
 const SKILL_SFX: Record<SkillId, SfxName> = { slowmo: 'skillSlowmo', tailSnip: 'skillSnip', shield: 'skillShield', mangoRain: 'skillRain' };

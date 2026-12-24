@@ -3,6 +3,7 @@ import type { Session } from '../../session';
 import { goTo } from '../motion';
 import { currentPalette, type Palette } from '../render/palette';
 import { attachFeedback } from '../ui/feedback';
+import { bindPress, type Button } from '../ui/press';
 import { FONT_UI } from '../uiTokens';
 
 // Shared greybox widgets for the P1 menu scenes (Home, Loadout, Results).
@@ -12,26 +13,6 @@ export const hex = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
 export function label(scene: Phaser.Scene, x: number, y: number, text: string, size: number, name = ''): Phaser.GameObjects.Text {
   return scene.add.text(x, y, text, { fontFamily: FONT, fontSize: `${size}px`, fontStyle: 'bold',
     color: hex(currentPalette().ink) }).setName(name).setOrigin(.5);
-}
-
-export interface Button { c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics | Phaser.GameObjects.Image;
-  text: Phaser.GameObjects.Text; w: number; h: number; lip?: Phaser.GameObjects.Image }
-
-type PressEvent = Phaser.Types.Input.EventData | undefined;
-type PressArgs = [pointer: Phaser.Input.Pointer, localX: number, localY: number, event?: Phaser.Types.Input.EventData];
-/**
- * Shared press rule: `action` fires on pointerup only if the pointerdown started on this target.
- * Handlers receive the Phaser event data; `stop` calls stopPropagation on down and up so objects below do not react.
- */
-export function bindPress(c: Phaser.GameObjects.Container, onPress: (event?: PressEvent) => void,
-  onRelease: (event?: PressEvent) => void, action: (event?: PressEvent) => void, stop = false): void {
-  let pressed = false;
-  c.on('pointerdown', (...[, , , event]: PressArgs) => { if (stop) event?.stopPropagation(); pressed = true; onPress(event); });
-  c.on('pointerup', (...[, , , event]: PressArgs) => {
-    if (stop) event?.stopPropagation();
-    const go = pressed; pressed = false; onRelease(event); if (go) action(event);
-  });
-  c.on('pointerout', () => { pressed = false; onRelease(); });
 }
 
 /** Greybox button: activates on pointerup after a pointerdown on it. */

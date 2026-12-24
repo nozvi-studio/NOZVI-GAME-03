@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { t } from '../i18n';
 import { FONT_TITLE, FONT_UI, TOKENS, toInt } from '../uiTokens';
 import { d3 } from '../ui/layout';
-import { bindPress } from '../scenes/ui';
+import { bindPress } from '../ui/press';
 import { attachFeedback } from '../ui/feedback';
 import { quotaFlash, flashAlpha } from '../ui/barEdgeModel';
 import { hudIconKey } from './hudIcons';

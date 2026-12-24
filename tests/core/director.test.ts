@@ -1,6 +1,7 @@
 import { addTimedHazards, replaceTimedHazards, timedHazards } from '../../src/core/hazards/timed';
 import { describe, expect, it, vi } from 'vitest';
-import { directorOptions, pickWeighted, spawnCtx, updateDirector } from '../../src/core/hazards/director';
+import { directorOptions, spawnCtx, updateDirector } from '../../src/core/hazards/director';
+import { pickWeighted } from '../../src/core/weighted';
 import { makeTimed } from '../../src/core/hazards/timed';
 import { nearHead } from '../../src/core/grid';
 import { rngFrom, seedRng } from '../../src/core/rng';

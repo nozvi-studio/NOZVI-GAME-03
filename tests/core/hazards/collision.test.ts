@@ -3,7 +3,7 @@ import { resolveHeadCell, applyHeadHit, deathContext } from '../../../src/core/h
 import { __setFamiliesForTest, FAMILIES } from '../../../src/core/hazards/registry';
 import { headHitAt, solidFamilyWithPriority } from '../../../src/core/hazards/queries';
 import { addTimedHazards, makeTimed } from '../../../src/core/hazards/timed';
-import { effectiveTick } from '../../../src/core/skills';
+import { effectiveTick } from '../../../src/core/tick';
 import { stepSnake } from '../../../src/core/snake';
 import { exportState, simFromState } from '../../../src/core/sim';
 import { rngFrom } from '../../../src/core/rng';

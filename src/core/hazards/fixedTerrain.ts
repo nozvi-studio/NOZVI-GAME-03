@@ -7,7 +7,7 @@ import { placeMango } from '../mango';
 import { rngFrom } from '../rng';
 import type { FixedTerrainCell, HazardFamily, SimSnapshot, SimState, StepCtx } from '../types';
 import { reservedByFamilies } from './queries';
-import { FAMILIES } from './registry';
+import { families } from './families';
 
 const at = (s: SimState, x: number, y: number): FixedTerrainCell | undefined =>
   s.families.fixedTerrain.cells.find(c => c.x === x && c.y === y);
@@ -41,7 +41,7 @@ export const fixedTerrain: HazardFamily = {
   update(s, ctx) {
     const st = s.families.fixedTerrain;
     if (st.cells.every(c => c.state === 'solid')) return;
-    const others = FAMILIES.filter(f => f.key !== 'fixedTerrain');
+    const others = families().filter(f => f.key !== 'fixedTerrain');
     st.cells = st.cells.filter(c => {
       if (c.state === 'solid') return true;
       if (c.leftMs > 0) c.leftMs -= 1;

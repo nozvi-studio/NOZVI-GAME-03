@@ -1,5 +1,5 @@
 import type { Balance, BoardSize, CauseKey, SimEvent, TimedKey } from '../../core';
-import type { SfxName } from '../audio/synth';
+import type { SfxName } from '../audio/synthVoice';
 
 export type ColorId = 'food' | 'gold' | 'rock' | 'snake' | 'danger' | 'orb' | 'slowmo' | 'tailSnip' | 'shield' | 'mangoRain';
 export interface Pt { x: number; y: number }

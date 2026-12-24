@@ -3,9 +3,9 @@ import { boardSize, shiftAxisFields, shiftState } from './board';
 import { changeTerrain, clearTerrain } from './hazards/fixedTerrain';
 import { biome, directorOn, introducedAt, isChallenge, quota } from './level';
 import { rampOnLevelUp } from './ramp';
-import { applyMidRunUnlocks } from './skills';
+import { applyMidRunUnlocks } from './skillUnlocks';
 import { startLevelUpSlow } from './slowdown';
-import { resetLength } from './snake';
+import { resetLength } from './snakeLength';
 import type { SimState, StepCtx } from './types';
 
 // MEC-003-R7 the level-up chain runs inside the eating step; the game never stops (Flow B).

@@ -1,6 +1,7 @@
 import { addTimedHazards, timedHazards } from '../../src/core/hazards/timed';
 import { describe, expect, it } from 'vitest';
-import { FAMILIES, FAMILY, familyAt, stepHazards } from '../../src/core/hazards/registry';
+import { families, useFamilies } from '../../src/core/hazards/families';
+import { DEFAULT_FAMILIES, FAMILIES, FAMILY, familyAt, stepHazards } from '../../src/core/hazards/registry';
 import { makeTimed } from '../../src/core/hazards/timed';
 import type { SimEvent } from '../../src/core/types';
 import { loadBalance } from '../support/balance';
@@ -53,4 +54,10 @@ describe('MEC-004 registry', () => {
     ]);
     expect(timedHazards(s).map(h => h.family)).toEqual(['fence', 'rock']); expect(s.families.terrain).toEqual([]);
   });
+});
+
+it('MEC-004-R1 queries fail loudly when no family list was loaded', () => {
+  useFamilies([]);
+  try { expect(() => families()).toThrowError(/import src\/core\/hazards\/registry/); } finally { useFamilies(DEFAULT_FAMILIES); }
+  expect(families()).toHaveLength(16);
 });

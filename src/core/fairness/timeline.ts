@@ -3,7 +3,7 @@ import { key } from '../grid';
 import { headHitAt, solidCauseAt, tileAt } from '../hazards/queries';
 import { restoreSim } from '../sim';
 import { stateOf } from '../simInternal';
-import { effectiveTick } from '../skills';
+import { effectiveTick } from '../tick';
 import type { SimState } from '../types';
 
 export interface Timeline { cols: number; rows: number; tickMs: number; steps: number; lethal: Set<number>[]; ice: Set<number>[] }

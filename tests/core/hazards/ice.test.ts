@@ -8,7 +8,7 @@ import { candidateValid } from '../../../src/core/hazards/placement';
 import { startLevelUp } from '../../../src/core/transition';
 import { testCtx } from '../../../src/core/testing';
 import { stepSnake } from '../../../src/core/snake';
-import { effectiveTick } from '../../../src/core/skills';
+import { effectiveTick } from '../../../src/core/tick';
 import { familyRow } from '../../../src/core/level';
 import { rngFrom, type Rng } from '../../../src/core/rng';
 import { loadBalance, soloTable } from '../../support/balance';

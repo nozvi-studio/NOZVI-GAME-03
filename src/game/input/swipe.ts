@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { BOARD } from '../layout';
-import type { GameScene } from '../scenes/GameScene';
+import type { RunScene } from './runScene';
 import { createDoubleTap } from './doubleTap';
 import { swipeDir, swipePoint, swipeThreshold } from './swipeMath';
 
@@ -13,7 +13,7 @@ export interface SwipeOptions {
 type Pt = { x: number; y: number };
 
 // GDD-13 one board-started pointer drives chained swipes in CSS pixels; HUD-SKILL-R4 releases also feed the double-tap detector.
-export function bindSwipe(scene: GameScene, boardZone: Phaser.GameObjects.Zone, opts: SwipeOptions = {}): void {
+export function bindSwipe(scene: RunScene, boardZone: Phaser.GameObjects.Zone, opts: SwipeOptions = {}): void {
   let anchor: Pt | null = null;
   let pointerId: number | null = null;
   let touchId: number | null = null;

@@ -1,5 +1,5 @@
 import type { AudioBalance } from '../../core/balance';
-import type { SfxName } from './synth';
+import type { SfxName } from './synthVoice';
 
 export type Track = 'menu' | 'gameplay';
 export interface Ramp { bus: Track | 'duck'; from: number; to: number; startMs: number; durMs: number }

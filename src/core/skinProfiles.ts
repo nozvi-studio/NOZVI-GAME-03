@@ -1,4 +1,5 @@
 // SKA-R15..R16 skin profiles: the skin list is data (config/balance.json skins.list). Pure: no Phaser, no DOM.
+import { fail, isObj } from './validate';
 export const SKIN_TIERS = ['common', 'rare', 'epic'] as const;
 export type SkinTier = (typeof SKIN_TIERS)[number];
 /** Spec section 8.4 simple markings (one fill per marked bead); allowed for every tier. */
@@ -82,8 +83,6 @@ const PROFILE_KEYS = ['id', 'tier', 'rig', 'marking', 'fx', 'tailTip', 'sfx', 'f
 /** SKA-R15 ids appear in asset paths (public/skins/<id>/) and i18n keys (skin.<id>.name): lowercase letters and digits. */
 const SKIN_ID_PATTERN = /^[a-z][a-z0-9]*$/;
 
-function fail(path: string, msg: string): never { throw new Error(`balance: ${path} ${msg}`); }
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => typeof v === 'string' && (list as readonly string[]).includes(v);
 const isMarking = (v: unknown): v is SkinMarking => oneOf(SIMPLE_MARKINGS, v) || oneOf(EPIC_MARKINGS, v);
 const isFidgets = (v: unknown): v is SkinFidgets => (SKIN_FIDGET_COUNTS as readonly unknown[]).includes(v);

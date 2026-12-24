@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { bindPress, type Button } from '../scenes/ui';
+import { bindPress, type Button } from './press';
 import { FONT_TITLE, FONT_UI, TOKENS, toInt } from '../uiTokens';
 import { attachFeedback } from './feedback';
 import { barFill, pillGeom, pillHitRect } from './geometry';

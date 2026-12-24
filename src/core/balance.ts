@@ -1,6 +1,7 @@
 // src/core/balance.ts — Balance type + parseBalance (design §6). GDD-7
 import type { HazardFamily, LevelRow } from './types';
 import { DEFAULT_FAMILIES } from './hazards/registry';
+import { fail, isObj } from './validate';
 import type { BlueprintSet } from './blueprint';
 import { parseSkinList, RIG_EAT_PROP_KINDS, type RigEatPropBalance, type SkinEntry } from './skinProfiles';
 
@@ -258,8 +259,6 @@ type Rule = 'int+' | 'int0' | 'num+' | 'prob' | 'pair' | 'pairs' | 'pairs0' | 'i
 type Check = Rule | Spec | ((v: unknown, path: string) => void);
 interface Spec { [key: string]: Check }
 
-function fail(path: string, msg: string): never { throw new Error(`balance: ${path} ${msg}`); }
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isInt = (v: unknown): v is number => Number.isInteger(v);
 const isPair = (v: unknown): boolean => Array.isArray(v) && v.length === 2 && v.every(isInt);
 

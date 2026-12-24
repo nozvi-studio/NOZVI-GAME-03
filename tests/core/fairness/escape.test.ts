@@ -8,7 +8,7 @@ import { FAMILIES, __setFamiliesForTest } from '../../../src/core/hazards/regist
 import type { Dir } from '../../../src/core/types';
 import { createSimInternal, stateOf } from '../../../src/core/simInternal';
 import { createSim, restoreSim } from '../../../src/core/sim';
-import { effectiveTick } from '../../../src/core/skills';
+import { effectiveTick } from '../../../src/core/tick';
 import { buildBoard } from '../../support/board';
 import { loadBalance } from '../../support/balance';
 import { fakeFamily, withFamilies } from '../../support/fakeFamily';

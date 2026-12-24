@@ -33,7 +33,6 @@ export type HitKind = 'mover' | 'area';
 export interface HitCtx { hitHead(family: FamilyKey, x: number, y: number, kind: HitKind, dir: Dir): void }
 export type CapClass = 'small' | 'big' | 'modifier' | 'none';
 export type TimedKey = 'rock' | 'fence' | 'maze';
-export type UnlockKey = 'fence' | 'terrain' | 'maze';
 
 export type TimedPhase = 'warn' | 'solid' | 'crumble';
 export interface TimedCell { x: number; y: number; on: boolean; ageMs: number }

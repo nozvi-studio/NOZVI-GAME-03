@@ -1,8 +1,9 @@
-import { effectiveTick } from '../skills';
+import { effectiveTick } from '../tick';
 import type { CauseKey, Cell, Dir, FamilyKey, HazardFamily, HitKind, SimState, StepCtx, TileKind } from '../types';
 import { breachTerrain } from './fixedTerrain';
 import { headHitAt, solidFamilyWithPriority, tileAt } from './queries';
-import { FAMILIES, FAMILY } from './registry';
+import { families } from './families';
+import { FAMILY } from './registry';
 
 export type HeadCellResult =
   | { kind: 'clear' }
@@ -35,7 +36,7 @@ export function resolveHeadCell(s: SimState, x: number, y: number, ctx: StepCtx)
 export function applyHeadHit(s: SimState, ctx: StepCtx, key: FamilyKey, x: number, y: number, kind: HitKind, dir: Dir): void {
   if (s.status !== 'playing') return;
   if (s.invuln) return; // MEC-019-R7 update-time hits pass through
-  const family = FAMILIES.find(f => f.key === key);
+  const family = families().find(f => f.key === key);
   if (!family || family.cause === null) return;
   if (s.shield && (kind === 'area' || family.breakable)) {
     consumeShield(s, ctx, family, x, y, kind, dir);

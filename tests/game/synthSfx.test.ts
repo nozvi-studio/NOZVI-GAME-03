@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SFX_TONES, type SfxName } from '../../src/game/audio/synth';
+import { SFX_TONES, type SfxName } from '../../src/game/audio/synthVoice';
 const end = (n: SfxName) => Math.max(...SFX_TONES[n].map(([, dur, , , , delay]) => (delay ?? 0) + dur));
 describe('P3a-R3/R5/R6 new SFX', () => {
   it('every sound id has at least one tone and ends within 1.2 s', () => {

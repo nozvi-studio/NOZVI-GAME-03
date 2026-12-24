@@ -1,7 +1,7 @@
 import type { Balance } from '../../src/core/balance';
 import { buildTimeline } from '../../src/core/fairness/timeline';
 import { searchTimeline } from '../../src/core/fairness/escape';
-import { effectiveTick } from '../../src/core/skills';
+import { effectiveTick } from '../../src/core/tick';
 import type { Dir, SimState } from '../../src/core/types';
 import { BOT } from './botConfig';
 
