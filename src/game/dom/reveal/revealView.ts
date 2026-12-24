@@ -112,6 +112,15 @@ function createPlus(o: RevealRun): HTMLElement | null {
   return plus;
 }
 
+/** MM-R76 "1 / 3" above the egg when several wait. */
+function createCount({ place }: RevealRun): HTMLElement | null {
+  if (!place || place.total < 2) return null;
+  const count = el('p', 'mm-reveal-count', { 'data-qa': 'marble-reveal-count' });
+  count.textContent = `${place.index} / ${place.total}`;
+  count.id = 'mm-reveal-count';
+  return count;
+}
+
 /** Builds the reveal and appends it to the host. */
 export function createRevealView(o: RevealRun): RevealView {
   const rare = o.card.rarity !== 'common';
@@ -145,7 +154,10 @@ export function createRevealView(o: RevealRun): RevealView {
   below.appendChild(cont);
   overlay.append(dim, blur, spot, below);
   if (plus) overlay.appendChild(plus);
-  const describedBy = [name, stamp, plus].filter(n => n !== null).map(n => n.id); // META3-R49 the outcome is announced with the dialog
+  const count = createCount(o);
+  if (count) overlay.appendChild(count);
+  // META3-R49 the outcome is announced with the dialog
+  const describedBy = [count, name, stamp, plus].filter(n => n !== null).map(n => n.id);
   overlay.setAttribute('aria-describedby', describedBy.join(' '));
   o.host.appendChild(overlay);
   return { overlay, rare, spot, stage, egg, eggBtn, hint, hero, name, equipBtn, cont, plus };

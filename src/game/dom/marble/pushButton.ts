@@ -1,4 +1,4 @@
-// MM-R4 / MM-R44 the PUSH button: its picture and states, the press gesture, squash, bounce, ripple and the auto-fire of a hold.
+// MM-R4 / MM-R70 the PUSH button: its picture and states, the press gesture, squash, bounce, ripple and the stream of a hold.
 import type { PushState } from '../../flow/marbleView';
 import { marbleAsset } from '../../marble/marbleAssets';
 import { PUSH_CRADLE } from '../../marble/marbleLayout';
@@ -18,8 +18,10 @@ export interface PushButtonOpts {
   reduced(): boolean;
   /** The press would fire, so the button may give way under the finger. */
   canSquash(): boolean;
-  /** A held button may fire again (no dialog in the way). */
+  /** A held button may go on (no dialog and no egg in the way). */
   canRepeat(): boolean;
+  /** MM-R71 at the limit: a held button waits without firing. */
+  atLimit(): boolean;
   affordable(): boolean;
   onFire(): void;
   /** The pointer went down or away: the screen says what the button shows now. */
@@ -30,9 +32,9 @@ export interface PushButton {
   readonly el: HTMLButtonElement;
   show(state: PushState, locked: boolean, flying: boolean): void;
   ripple(): void;
-  /** MM-R44 while still held, fire again after `gapMs`; without enough marbles the hold ends. */
-  repeat(gapMs: number): void;
-  /** Ends a press or a hold and its auto-fire. */
+  /** MM-R71 a tap at the limit: the button shakes lightly. */
+  shake(): void;
+  /** Ends a press or a hold and its stream. */
   stop(): void;
   dispose(): void;
 }
@@ -107,18 +109,65 @@ function ripples(button: HTMLElement, o: PushButtonOpts): { add(): void; dispose
   };
 }
 
+// MM-R71 the light shake of a tap at the limit. Two class names, so a further tap starts it again without a layout read.
+function fullShake(button: HTMLElement, o: PushButtonOpts): { play(): void; dispose(): void } {
+  let timer: number | null = null;
+  const stopTimer = (): void => {
+    if (timer !== null) o.clock.clearTimeout(timer);
+    timer = null;
+  };
+  return {
+    play: () => {
+      const again = button.classList.contains('is-full-a');
+      button.classList.toggle('is-full-a', !again);
+      button.classList.toggle('is-full-b', again);
+      stopTimer();
+      timer = o.clock.setTimeout(() => {
+        timer = null;
+        button.classList.remove('is-full-a', 'is-full-b');
+      }, o.cfg.fullShakeMs);
+    },
+    dispose: stopTimer,
+  };
+}
+
+// MM-R70 a held button fires every `holdRepeatMs` (MM-R45 / MM-R78 slower under Reduce Motion); at the limit it waits.
+function holdStream(o: PushButtonOpts, held: () => boolean, end: () => void): { start(): void; stop(): void } {
+  let timer: number | null = null;
+  const stop = (): void => {
+    if (timer !== null) o.clock.clearTimeout(timer);
+    timer = null;
+  };
+  const step = (): void => {
+    timer = null;
+    if (!held()) return;
+    if (!o.canRepeat() || !o.affordable()) {
+      end();
+      return;
+    }
+    if (!o.atLimit()) o.onFire();
+    if (held()) start();
+  };
+  const start = (): void => {
+    stop();
+    timer = o.clock.setTimeout(step, o.reduced() ? o.cfg.autoFireGapReducedMs : o.cfg.holdRepeatMs);
+  };
+  return { start, stop };
+}
+
 export function createPushButton(o: PushButtonOpts): PushButton {
   const { button, picture } = buttonElement(o.label);
   const disposeSquash = squashAndBounce(button, o);
   const ripple = ripples(button, o);
+  const shake = fullShake(button, o);
   let disposed = false;
-  let repeatTimer: number | null = null;
-  const stopAuto = (): void => {
-    if (repeatTimer !== null) o.clock.clearTimeout(repeatTimer);
-    repeatTimer = null;
+  const stream = holdStream(o, () => !disposed && gesture.held, () => gesture.cancel());
+  const onHold = (): void => {
+    o.onFire();
+    if (gesture.held) stream.start();
   };
   const gesture = attachPushGesture(button, {
-    clock: o.clock, holdMs: o.cfg.holdMs, onTap: o.onFire, onHold: o.onFire, onRelease: stopAuto,
+    clock: o.clock, holdMs: o.cfg.holdMs, onTap: o.onFire, onHold, onRelease: stream.stop,
   });
   return {
     el: button,
@@ -130,29 +179,18 @@ export function createPushButton(o: PushButtonOpts): PushButton {
       else delete button.dataset.flight;
     },
     ripple: ripple.add,
-    // MM-R44 / MM-R25 next held shot only after the previous landing, never while a modal is open.
-    repeat: gapMs => {
-      stopAuto();
-      if (disposed || !gesture.held || !o.canRepeat()) return;
-      if (!o.affordable()) {
-        gesture.cancel();
-        return;
-      }
-      repeatTimer = o.clock.setTimeout(() => {
-        repeatTimer = null;
-        if (gesture.held) o.onFire();
-      }, gapMs);
-    },
+    shake: shake.play,
     stop: () => {
       gesture.cancel();
-      stopAuto();
+      stream.stop();
     },
     dispose: () => {
       disposed = true;
-      stopAuto();
+      stream.stop();
       gesture.dispose();
       disposeSquash();
       ripple.dispose();
+      shake.dispose();
     },
   };
 }

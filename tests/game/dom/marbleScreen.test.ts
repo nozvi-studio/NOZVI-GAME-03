@@ -297,7 +297,8 @@ describe('MM-R4 / MM-R6 lifecycle', () => {
     expect(q(root, 'marble-toast')?.textContent).toBe('');
   });
 
-  it('MM-R4 keeps only the latest landing lit until its own timeout', () => {
+  // MM-R74: each pocket keeps its own light; a further landing in a pocket keeps it lit.
+  it('MM-R74 each landing lights its pocket until its own timeout', () => {
     const { root, clock, balance, session } = mount({ marbles: 1 });
     const m = balance.ui.marble;
     // A long light makes the first shot's timer fire after the second landing (the replay is longer than the stock 900 ms light).
@@ -312,9 +313,10 @@ describe('MM-R4 / MM-R6 lifecycle', () => {
     q(root, 'marble-push')?.click();
     clock.advance(replayMs);
     expect(clock.now()).toBeLessThan(firstTimerEnd);
-    expect(lit()).toEqual([shoot.mock.results[1]?.value.slot]);
-    clock.advance(firstTimerEnd - clock.now() + 50); // past the first shot's original timer
-    expect(lit()).toEqual([shoot.mock.results[1]?.value.slot]);
+    const both = [...new Set(shoot.mock.results.map(r => r.value.slot))].sort();
+    expect(lit()).toEqual(both);
+    clock.advance(firstTimerEnd - clock.now() + 50); // past the first shot's timer
+    expect(lit()).toContain(shoot.mock.results[1]?.value.slot);
     clock.advance(m.landingLightMs);
     expect(lit()).toEqual([]);
   });
@@ -461,21 +463,19 @@ describe('MM-R21..R27 replay', () => {
     expect(play).toHaveBeenCalledTimes(1);
   });
 
-  it('MM-R25 a second tap while a marble is in flight does nothing', () => {
+  // MM-R70 replaces MM-R25: a second tap fires a second marble.
+  it('MM-R70 a second tap while a marble is in flight fires another one; PUSH stays usable', () => {
     const { root, session, clock } = mount({ marbles: 1 });
     const shoot = vi.spyOn(session, 'shoot');
     q(root, 'marble-push')?.click();
     clock.advance(300);
     q(root, 'marble-push')?.click();
-    expect(shoot).toHaveBeenCalledTimes(1);
+    expect(shoot).toHaveBeenCalledTimes(2);
     expect(q(root, 'marble-push')?.dataset.flight).toBe('true');
-    expect(q(root, 'marble-push')?.dataset.state).toBe('pressed');
-    expect(root.querySelector('.mm-push-image')?.getAttribute('src')).toContain('push-pressed-ready.webp'); // MM-R4 in flight it keeps its colour
-    expect(q(root, 'marble-push')?.getAttribute('aria-disabled')).toBe('true');
-    clock.advance(LAND_MS);
-    expect(q(root, 'marble-push')?.dataset.flight).toBeUndefined();
     expect(q(root, 'marble-push')?.dataset.state).toBe('idle');
     expect(q(root, 'marble-push')?.getAttribute('aria-disabled')).toBe('false');
+    clock.advance(LAND_MS * 2);
+    expect(q(root, 'marble-push')?.dataset.flight).toBeUndefined();
   });
 
   it('MM-R20 the replay uses the rolled slot and seed', () => {
@@ -659,12 +659,13 @@ describe('MM-R8 coin burst', () => {
     cleanup();
     expect(clock.pending()).toBe(0);
   });
-  it('MM-R8 the next shot clears a burst that is still playing', () => {
+  // MM-R74: the next press no longer wipes the answer of the marble before it.
+  it('MM-R74 the next shot leaves a burst that is still playing', () => {
     const { root, clock, session } = landWith(coins);
     clock.advance(40);
     addMarbles(session);
     q(root, 'marble-push')?.click();
-    expect(q(root, 'marble-coin-burst')).toBeNull();
+    expect(q(root, 'marble-coin-burst')).not.toBeNull();
   });
 });
 
@@ -693,14 +694,15 @@ describe('MM-R4 PUSH squash, bounce and ripple', () => {
       expect(push.classList.contains('is-bounce')).toBe(true);
     }
   });
-  it('MM-R4 a disabled PUSH does not squash and an in-flight PUSH does not squash', () => {
+  // MM-R70: PUSH still gives way while marbles run; only the limit (MM-R71) stops that.
+  it('MM-R4 a disabled PUSH does not squash and an in-flight PUSH does squash', () => {
     const off = mount({ marbles: 0 });
     fire(q(off.root, 'marble-push'), 'pointerdown');
     expect(q(off.root, 'marble-push')?.classList.contains('is-squash')).toBe(false);
     const on = mount({ marbles: 1 });
     q(on.root, 'marble-push')?.click();
     fire(q(on.root, 'marble-push'), 'pointerdown');
-    expect(q(on.root, 'marble-push')?.classList.contains('is-squash')).toBe(false);
+    expect(q(on.root, 'marble-push')?.classList.contains('is-squash')).toBe(true);
   });
   it('MM-R4 an accepted shot adds exactly one ripple that is removed after pushRippleMs', () => {
     const { root, clock, balance } = mount({ marbles: 1 });
@@ -713,7 +715,7 @@ describe('MM-R4 PUSH squash, bounce and ripple', () => {
     clock.advance(1);
     expect(ripples()).toHaveLength(0);
   });
-  it('MM-R4 a disabled tap and an in-flight tap add no ripple', () => {
+  it('MM-R4 a disabled tap adds no ripple; MM-R73 a tap while marbles run adds its own', () => {
     const off = mount({ marbles: 0 });
     q(off.root, 'marble-push')?.click();
     expect(off.root.querySelectorAll('[data-qa="marble-push-ripple"]')).toHaveLength(0);
@@ -721,7 +723,7 @@ describe('MM-R4 PUSH squash, bounce and ripple', () => {
     q(on.root, 'marble-push')?.click();
     on.clock.advance(100);
     q(on.root, 'marble-push')?.click();
-    expect(on.root.querySelectorAll('[data-qa="marble-push-ripple"]')).toHaveLength(1);
+    expect(on.root.querySelectorAll('[data-qa="marble-push-ripple"]')).toHaveLength(2);
   });
   it('MM-R4 Reduced Motion: no squash, no bounce, no ripple', () => {
     const { root } = mount({ marbles: 1 });
@@ -775,26 +777,29 @@ describe('MM-R45 Reduce Motion', () => {
     ptr(q(ctx.root, 'marble-push'), 'pointerdown');
     ctx.clock.advance(m.holdMs);
     expect(ctx.session.marbleModel().marbles).toBe(start - 1);
-    ctx.clock.advance(m.autoFireGapMs);
+    ctx.clock.advance(m.holdRepeatMs);
     expect(ctx.session.marbleModel().marbles).toBe(start - 1);
-    ctx.clock.advance(m.autoFireGapReducedMs - m.autoFireGapMs);
+    ctx.clock.advance(m.autoFireGapReducedMs - m.holdRepeatMs);
     expect(ctx.session.marbleModel().marbles).toBe(start - 2);
   });
 });
 
 describe('MM-R44 auto-fire', () => {
-  it('MM-R44 holding PUSH fires, then fires again after each landing while held', () => {
+  // MM-R70 replaces the MM-R44 wait for the landing: a held PUSH fires a stream.
+  it('MM-R70 holding PUSH fires every holdRepeatMs while held', () => {
     const { root, session, clock, balance } = mount({ marbles: 1 });
     const m = balance.ui.marble;
     const start = session.marbleModel().marbles;
     ptr(q(root, 'marble-push'), 'pointerdown');
     clock.advance(m.holdMs);
     expect(session.marbleModel().marbles).toBe(start - 1);
-    clock.advance(LAND_MS + m.autoFireGapMs);
+    clock.advance(m.holdRepeatMs);
     expect(session.marbleModel().marbles).toBe(start - 2);
+    clock.advance(m.holdRepeatMs);
+    expect(session.marbleModel().marbles).toBe(start - 3);
     ptr(q(root, 'marble-push'), 'pointerup');
-    clock.advance((LAND_MS + m.autoFireGapMs) * 2);
-    expect(session.marbleModel().marbles).toBe(start - 2);
+    clock.advance((LAND_MS + m.holdRepeatMs) * 2);
+    expect(session.marbleModel().marbles).toBe(start - 3);
   });
   it('MM-R44 a quick tap fires exactly one shot (pointerup plus its click)', () => {
     const { root, session } = mount({ marbles: 1 });
@@ -805,20 +810,21 @@ describe('MM-R44 auto-fire', () => {
     expect(session.marbleModel().marbles).toBe(start - 1);
   });
   const awaitLanding = (root: HTMLElement, clock: FakeClock): void => {
-    for (let i = 0; i < 200 && !q(root, 'marble-result')?.textContent && !q(root, 'marble-reveal'); i++) clock.advance(16);
-    expect(q(root, 'marble-result')?.textContent).toBeTruthy();
+    const landed = () => root.querySelector('.mm-pocket.is-lit, .mm-pocket.is-waiting') ?? q(root, 'marble-reveal');
+    for (let i = 0; i < 200 && !landed(); i++) clock.advance(16);
+    expect(landed()).not.toBeNull();
   };
   it('MM-R44 opening then closing the odds sheet while still held does not resume auto-fire', () => {
     const { root, session, clock, balance } = mount({ marbles: 1 });
     const m = balance.ui.marble;
     ptr(q(root, 'marble-push'), 'pointerdown');
     clock.advance(m.holdMs);
-    const afterFirst = session.marbleModel().marbles;
     awaitLanding(root, clock);
     q(root, 'marble-info')?.click();
+    const atOpen = session.marbleModel().marbles;
     q(root, 'marble-odds-close')?.click();
-    clock.advance((LAND_MS + m.autoFireGapMs) * 3);
-    expect(session.marbleModel().marbles).toBe(afterFirst);
+    clock.advance((LAND_MS + m.holdRepeatMs) * 3);
+    expect(session.marbleModel().marbles).toBe(atOpen);
   });
   it('MM-R44 hiding the tab stops auto-fire', () => {
     try {
@@ -829,7 +835,7 @@ describe('MM-R44 auto-fire', () => {
       const afterFirst = session.marbleModel().marbles;
       Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' }); document.dispatchEvent(new Event('visibilitychange'));
       Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' }); document.dispatchEvent(new Event('visibilitychange'));
-      clock.advance((LAND_MS + m.autoFireGapMs) * 3);
+      clock.advance((LAND_MS + m.holdRepeatMs) * 3);
       expect(session.marbleModel().marbles).toBe(afterFirst);
     } finally { Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' }); }
   });
@@ -839,10 +845,10 @@ describe('MM-R44 auto-fire', () => {
       const m = balance.ui.marble;
       ptr(q(root, 'marble-push'), 'pointerdown');
       clock.advance(m.holdMs);
-      const afterFirst = session.marbleModel().marbles;
       awaitLanding(root, clock);
+      const afterFirst = session.marbleModel().marbles;
       if (stop === 'blur') window.dispatchEvent(new Event('blur')); else ptr(q(root, 'marble-push'), stop);
-      clock.advance((LAND_MS + m.autoFireGapMs) * 3);
+      clock.advance((LAND_MS + m.holdRepeatMs) * 3);
       expect(session.marbleModel().marbles, stop).toBe(afterFirst);
     }
   });
@@ -854,7 +860,7 @@ describe('MM-R44 auto-fire', () => {
     clock.advance(m.holdMs);
     const toast = q(root, 'marble-toast')?.textContent;
     expect(toast).toBeTruthy();
-    clock.advance(m.autoFireGapMs * 3);
+    clock.advance(m.holdRepeatMs * 3);
     expect(session.marbleModel().marbles).toBe(0);
     expect(q(root, 'marble-toast')?.textContent).toBe(toast);
     ptr(q(root, 'marble-push'), 'pointerup');
@@ -867,7 +873,7 @@ describe('MM-R44 auto-fire', () => {
     while (session.marbleModel().marbles > 2) session.shoot();
     expect(session.marbleModel().marbles).toBe(2);
     ptr(q(root, 'marble-push'), 'pointerdown');
-    clock.advance(m.holdMs + (LAND_MS + m.autoFireGapMs) * 4);
+    clock.advance(m.holdMs + (LAND_MS + m.holdRepeatMs) * 4);
     expect(session.marbleModel().marbles).toBe(0);
     expect(q(root, 'marble-toast')?.textContent).toBe('');
   });
@@ -1059,14 +1065,14 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     for (let i = 0; i < 200 && !q(ctx.root, 'marble-result')?.textContent && !q(ctx.root, 'marble-reveal'); i++) ctx.clock.advance(16);
     const left = ctx.session.marbleModel().marbles;
     expect(q(ctx.root, 'marble-reveal')).not.toBeNull();
-    ctx.clock.advance((LAND_MS + m.autoFireGapMs) * 3); // MM-R55 auto-fire stays stopped while the egg waits for taps
+    ctx.clock.advance((LAND_MS + m.holdRepeatMs) * 3); // MM-R55 auto-fire stays stopped while the egg waits for taps
     expect(ctx.session.marbleModel().marbles).toBe(left);
     expect(q(ctx.root, 'marble-reveal-egg-btn')).not.toBeNull();
     tapEggOpen(ctx.root, ctx.clock, ctx.balance);
-    ctx.clock.advance((LAND_MS + m.autoFireGapMs) * 3);
+    ctx.clock.advance((LAND_MS + m.holdRepeatMs) * 3);
     expect(ctx.session.marbleModel().marbles).toBe(left);
     closeReveal(ctx.root, ctx.clock, ctx.balance);
-    ctx.clock.advance((LAND_MS + m.autoFireGapMs) * 3);
+    ctx.clock.advance((LAND_MS + m.holdRepeatMs) * 3);
     expect(ctx.session.marbleModel().marbles).toBe(left);
   });
 });

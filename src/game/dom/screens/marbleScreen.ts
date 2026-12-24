@@ -1,10 +1,10 @@
-// MM-R1..R8 static marble screen: cabinet art, single shots, odds and equipped mascot. No Phaser.
+// MM-R1..R8 / MM-R70..R79 marble screen: cabinet art, up to ten marbles at once, odds and equipped mascot. No Phaser.
 // The parts live in ../marble/; this file puts them together and lets them go again.
 import { setActiveSkin } from '../../art/skins';
-import { pushState } from '../../flow/marbleView';
 import { CANVAS_SIZE } from '../../marble/marbleLayout';
 import { createCabinetView } from '../marble/cabinetView';
 import { createDialogSlot, type DialogSlot } from '../marble/dialogSlot';
+import { createEggQueue, type EggQueue } from '../marble/eggQueue';
 import { createLandingEffects } from '../marble/landingEffects';
 import { createMarbleBalls } from '../marble/marbleBalls';
 import type { MarbleCfg } from '../marble/marbleDom';
@@ -13,8 +13,11 @@ import { createMarbleTurn, type MarbleTurn } from '../marble/marbleTurn';
 import { createMascot, skinOf } from '../marble/mascot';
 import { createMysteryReveal, type MysteryReveal } from '../marble/mysteryReveal';
 import { buildOddsSheet } from '../marble/oddsSheet';
+import { createPocketAnswers } from '../marble/pocketAnswers';
 import { createPushButton } from '../marble/pushButton';
-import { createShotPlayer, MAX_IN_FLIGHT, type ShotPlayer } from '../marble/shotPlayer';
+import { createRunningDots } from '../marble/runningDots';
+import { createSeriesModel } from '../marble/seriesModel';
+import { createShotPlayer, type ShotPlayer } from '../marble/shotPlayer';
 import { createStatusLines } from '../marble/statusLines';
 import { createTopBar } from '../marble/topBar';
 import { systemClock } from '../clock';
@@ -33,7 +36,7 @@ function screenElement(cfg: MarbleCfg): HTMLElement {
   return screen;
 }
 
-// MM-R26 a hidden tab pauses the loop; coming back finishes the shot at once. Blur and hiding end a hold.
+// MM-R26 / MM-R77 a hidden tab pauses the loop; coming back finishes the shots at once. Blur and hiding end a hold.
 function watchPage(doc: Document, player: ShotPlayer, stopPush: () => void, snapReveal: () => void): () => void {
   const onVisibility = (): void => {
     const hidden = doc.visibilityState === 'hidden';
@@ -71,22 +74,26 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, turn, co
   const cfg = balance.ui.marble;
   const topBar = createTopBar(t, model.now.coins);
   const cabinet = createCabinetView({ odds: model.now.odds, clock, artWaitMs: cfg.artWaitMs });
-  const balls = createMarbleBalls(MAX_IN_FLIGHT);
+  const balls = createMarbleBalls(cfg.maxInFlight);
   for (const ball of balls) cabinet.addBelowStar(ball.el);
   const push = createPushButton({
     label: t('marble.push'), clock, cfg, reduced,
-    canSquash: () => !player.full && pushState(model.now, false) !== 'disabled',
+    canSquash: () => button.getAttribute('aria-disabled') !== 'true',
     canRepeat: () => !dialogs().isOpen,
+    atLimit: () => player.full,
     affordable: () => session.marbleModel().marbles >= balance.marbleMachine.shotCost,
     onFire: () => turn().fire(),
     onPressChange: pressed => controls().refresh(pressed),
   });
-  cabinet.machine.appendChild(push.el);
+  const button = push.el;
+  const dots = createRunningDots(cfg.maxInFlight);
+  cabinet.machine.append(push.el, dots.el);
+  const pockets = createPocketAnswers({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, t });
   const effects = createLandingEffects({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, reduced });
   const player = createShotPlayer({ clock, cfg, synth, balls, cabinet, effects, onLanded: shot => turn().land(shot) });
   const mascot = createMascot({ screen, skin: skinOf(model.now.equipped), clock, port: bridge.metaHero });
   const status = createStatusLines(clock, cfg);
-  return { topBar, cabinet, balls, push, effects, player, mascot, status };
+  return { topBar, cabinet, push, dots, pockets, effects, player, mascot, status };
 }
 
 type MachineParts = ReturnType<typeof machineParts>;
@@ -101,8 +108,12 @@ function mountScreen(root: HTMLElement, screen: HTMLElement, { topBar, cabinet, 
 }
 
 // Every part lets go of its timers and listeners; the reveal goes last, after the mascot slot (META3-R48).
-function disposeParts(parts: MachineParts, disposeBackdrop: () => void, dialogs: DialogSlot, reveal: MysteryReveal): void {
-  const { push, player, status, effects, cabinet, topBar, mascot } = parts;
+function disposeParts(
+  parts: MachineParts, disposeBackdrop: () => void, dialogs: DialogSlot, eggs: EggQueue, reveal: MysteryReveal,
+): void {
+  const { push, pockets, player, status, effects, cabinet, topBar, mascot } = parts;
+  eggs.dispose();
+  pockets.dispose();
   push.dispose();
   player.dispose();
   status.dispose();
@@ -120,38 +131,38 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const { session, balance } = bridge;
   if (!balance) throw new Error('Marble screen requires balance');
   const clock = ctx.clock ?? systemClock;
+  const cfg = balance.ui.marble;
   let current = session.marbleModel();
   const model: ModelView = { get now() { return current; }, read: () => (current = session.marbleModel()) };
-  const screen = screenElement(balance.ui.marble);
+  const screen = screenElement(cfg);
   const reduced = (): boolean => screen.closest('.reduced-motion') !== null;
+  const series = createSeriesModel();
   let turn: MarbleTurn;
   let controls: Controls;
   let dialogs: DialogSlot;
-  let reveal: MysteryReveal;
+  let eggs: EggQueue;
   const parts = machineParts({
     bridge, balance, clock, model, screen, reduced, turn: () => turn, controls: () => controls, dialogs: () => dialogs,
   });
-  const { topBar, cabinet, balls, push, effects, player, mascot, status } = parts;
+  const { topBar, cabinet, push, dots, pockets, effects, player, mascot, status } = parts;
   const disposeBackdrop = mountScreen(root, screen, parts);
   mascot.bind(skinOf(model.now.equipped));
+  const shownCoins = (): number => Math.max(0, session.marbleModel().coins - series.owed);
 
-  controls = createControls({ bridge, model, player, push, status, topBar, mascot, reveal: () => reveal, dialogs: () => dialogs });
-  reveal = createMysteryReveal({
-    bridge, cfg: balance.ui.marble, clock, screen, mascot, reduced,
+  controls = createControls({ bridge, model, player, push, dots, status, topBar, mascot, eggs: () => eggs, dialogs: () => dialogs });
+  const reveal = createMysteryReveal({
+    bridge, cfg, clock, screen, mascot, reduced, shownCoins,
     behind: [topBar.el, cabinet.stage], pockets: cabinet.pockets, coins: topBar.coins,
-    onClosed: (resultText, srOnly) => {
-      status.showResult(resultText, srOnly);
-      model.read();
-      controls.refresh();
-      push.el.focus({ preventScroll: true, focusVisible: false } as FocusOptions); // no keyboard ring on PUSH after a pointer close
-    },
+  });
+  eggs = createEggQueue({
+    clock, reveal, onOpening: shot => turn.eggOpening(shot), onOpened: shot => turn.eggOpened(shot), onDone: shot => turn.eggsDone(shot),
   });
   dialogs = createDialogSlot({
     root, screen, synth: bridge.synth, blocked: () => reveal.isOpen, onOpening: push.stop, onChange: () => controls.refresh(),
   });
   turn = createMarbleTurn({
-    bridge, cfg: balance.ui.marble, clock, model, controls, player, balls, cabinet, effects, push, status, topBar, mascot,
-    reveal, dialogs, reduced,
+    bridge, cfg, clock, model, series, controls, player, cabinet, effects, pockets, push, status, topBar, mascot, eggs, dialogs,
+    reduced,
   });
   controls.refresh();
 
@@ -163,7 +174,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     mascot.setPortrait(next);
     mascot.bind(next);
     controls.refresh();
-    if (!player.running) topBar.coins.set(model.now.coins, clock); // a shot in the air still shows the count from before it
+    topBar.coins.set(shownCoins(), clock); // MM-R74 a marble in the air is still not counted
     mascot.react('poke');
   };
   root.addEventListener(MODEL_CHANGED, reloadModel);
@@ -178,7 +189,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     root.removeEventListener(MODEL_CHANGED, reloadModel);
     topBar.info.removeEventListener('click', openOdds);
     unwatchPage();
-    disposeParts(parts, disposeBackdrop, dialogs, reveal);
+    disposeParts(parts, disposeBackdrop, dialogs, eggs, reveal);
     screen.remove();
   };
 };

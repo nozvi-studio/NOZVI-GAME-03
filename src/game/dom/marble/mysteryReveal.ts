@@ -9,10 +9,13 @@ import { skinOf, type Mascot } from './mascot';
 import type { MarbleCfg } from './marbleDom';
 import type { OkShot } from './shotPlayer';
 
+/** MM-R76 which egg of the waiting ones this is, from 1. */
+export interface EggPlace { index: number; total: number }
+
 export interface MysteryReveal {
   readonly isOpen: boolean;
-  /** `resultText` is written to the status region when the reveal closes, so a screen reader does not spoil it. */
-  open(shot: OkShot, resultText: string): void;
+  /** `onClosed` runs once the reveal is gone: the result is told then, so a screen reader does not spoil it. */
+  open(shot: OkShot, place: EggPlace, onClosed: () => void): void;
   snapOpen(): void;
   dispose(): void;
 }
@@ -28,7 +31,8 @@ export interface MysteryRevealOpts {
   coins: ReturnType<typeof coinPill>;
   mascot: Mascot;
   reduced(): boolean;
-  onClosed(resultText: string, srOnly: boolean): void;
+  /** MM-R74 the coins the counter may show now: an unopened egg's coins are not in it. */
+  shownCoins(): number;
 }
 
 type CoinHooks = Pick<Parameters<typeof openReveal>[0], 'origin' | 'coinTarget' | 'hudBottom' | 'onCoins'>;
@@ -36,10 +40,10 @@ type CoinHooks = Pick<Parameters<typeof openReveal>[0], 'origin' | 'coinTarget' 
 const shownCount = (pill: HTMLElement, fallback: number): number => Number(pill.querySelector('.d4-num')?.textContent ?? fallback);
 
 // Where the reveal starts and ends on the screen, and the coin counter it fills.
-function screenHooks({ screen, pockets, coins, clock, bridge }: MysteryRevealOpts, shot: OkShot, card: RevealCard): CoinHooks {
-  const { session } = bridge;
-  // MM-R64 the counter holds its old value until the coins land (MM-R41 / MM-R43)
-  const held = shownCount(coins.el, session.marbleModel().coins);
+function screenHooks(o: MysteryRevealOpts, shot: OkShot, card: RevealCard): CoinHooks {
+  const { screen, pockets, coins, clock } = o;
+  // MM-R64 the counter holds its old value until the coins land (MM-R41 / MM-R43); MM-R76 it counts up egg by egg
+  const held = o.shownCoins();
   // the UI host scales the stage: on-screen px -> layout px
   const scale = (): number => (screen.offsetWidth > 0 ? screen.getBoundingClientRect().width / screen.offsetWidth : 1);
   // a point in screen pixels (the reveal covers the screen); null without layout
@@ -58,9 +62,8 @@ function screenHooks({ screen, pockets, coins, clock, bridge }: MysteryRevealOpt
     onCoins: (fraction, snap) => {
       // the count-up starts from what the counter shows now, never from the previous target
       const shownNow = shownCount(coins.el, held);
-      const now = session.marbleModel().coins;
-      const base = card.kind === 'duplicate' ? held : now;
-      const target = snap ? now : Math.min(now, base + Math.round((card.kind === 'duplicate' ? card.amount : 0) * fraction));
+      const amount = card.kind === 'duplicate' ? card.amount : 0;
+      const target = held + (snap ? amount : Math.round(amount * fraction));
       if (snap) {
         coins.snap(target);
         return;
@@ -88,16 +91,13 @@ export function createMysteryReveal(o: MysteryRevealOpts): MysteryReveal {
   const { session, synth, t } = bridge;
   const balance = bridge.balance!;
   let handle: RevealHandle | null = null;
-  const closed = (card: RevealCard, resultText: string): void => {
+  const closed = (onClosed: () => void): void => {
     bridge.metaHero?.setContext?.('menu');
     handle = null;
     for (const node of behind) node.inert = false;
     screen.classList.remove('is-revealing');
     coins.el.classList.remove('is-pulse');
-    // the coin flight replaced the pocket burst; the counter still ends at the paid total (MM-R41)
-    if (card.kind === 'duplicate') coins.set(session.marbleModel().coins, clock);
-    // the coin flight and +N already tell a duplicate: keep the line for screen readers only
-    o.onClosed(resultText, card.kind === 'duplicate');
+    onClosed();
   };
   const equip = (card: RevealCard): void => {
     if (card.kind !== 'skin' || !session.equipSkin(card.skinId)) return;
@@ -105,7 +105,7 @@ export function createMysteryReveal(o: MysteryRevealOpts): MysteryReveal {
     mascot.setPortrait(card.skinId); // META3-R48 the live slot follows on close (the reveal holds it until then)
     synth.play('uiTap');
   };
-  const open = (shot: OkShot, resultText: string): void => {
+  const open = (shot: OkShot, place: EggPlace, onClosed: () => void): void => {
     const card = cardFor(shot, balance);
     if (!card) return;
     for (const node of behind) node.inert = true;
@@ -116,12 +116,14 @@ export function createMysteryReveal(o: MysteryRevealOpts): MysteryReveal {
       host: screen, card, reduced: o.reduced(), clock, t, splitMs: cfg.revealSplitMs, haloSpinMs: cfg.haloSpinMs,
       eggTapShakeMs: cfg.eggTapShakeMs, boomMs: cfg.boomMs, eggIdleBobMs: cfg.eggIdleBobMs, eggTaps: cfg.eggTaps,
       fx: cfg, tune: balance.ui.skinReveal, ...hooks,
+      // MM-R76 the first egg takes all its taps, each further one the last tap only
+      place, tapsDone: place.index > 1 ? cfg.eggTaps - 1 : 0, more: place.index < place.total,
       onCue: cue => synth.play(cue),
       onSound: (cue, id) => synth.play(cue, cue === 'skinGet' ? card.rarity : id), // META3-R46 / R52, SKV-R4 one sting per tier
       live: bridge.metaHero && { port: bridge.metaHero, restore: () => mascot.bind(skinOf(session.marbleModel().equipped)) }, // META3-R48
       onPop: () => { if (card.kind !== 'skin') synth.play('marbleWin'); }, // META3-R52 a new skin's sting is the reveal's skinGet
       onEquip: () => equip(card),
-      onClose: () => closed(card, resultText),
+      onClose: () => closed(onClosed),
     });
   };
   return {

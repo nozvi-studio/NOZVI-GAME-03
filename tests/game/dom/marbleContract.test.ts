@@ -87,11 +87,15 @@ describe('MM-R13 order of calls', () => {
     clock.advance(loadBalance().ui.marble.landingLightMs);
     expect(log.filter(l => l !== 'react idle')).toEqual(['busy false', 'nav']); // the landing light goes out
   });
-  it('MM-R13 a shot without flight lands inside the press, the dock still hidden', () => {
-    const { push, log } = mount({ reduced: true });
+  // MM-R75 / MM-R78 without flight the series lasts until the pocket light goes out; the mascot answers it then.
+  it('MM-R13 MM-R75 a shot without flight lands inside the press, the dock still hidden', () => {
+    const { push, log, clock } = mount({ reduced: true });
     log.length = 0;
     push.click();
-    expect(log).toEqual(['sound uiTap', 'shoot', 'busy false', 'nav', 'sound marbleWin', 'react poke', 'busy true', 'nav']);
+    expect(log).toEqual(['sound uiTap', 'shoot', 'busy false', 'nav', 'sound marbleWin', 'busy true', 'nav']);
+    log.length = 0;
+    clock.advance(loadBalance().ui.marble.landingLightMs);
+    expect(log.filter(l => l !== 'react idle')).toEqual(['react poke', 'busy false', 'nav']);
   });
   it('MM-R4 a denied press reads the dock, then shakes the head', () => {
     const { push, log } = mount({ marbles: false });
@@ -208,8 +212,8 @@ describe('MEC-010 dispose', () => {
     const held = mount();
     ptr(held.push, 'pointerdown');
     held.clock.advance(held.balance.ui.marble.holdMs);
-    for (let i = 0; i < 200 && !held.q('marble-result')?.textContent; i++) held.clock.advance(16); // landed, the repeat timer waits
-    expect(held.shoot).toHaveBeenCalledTimes(1);
+    for (let i = 0; i < 200 && !held.root.querySelector('.mm-pocket.is-lit'); i++) held.clock.advance(16); // MM-R70 mid-stream
+    expect(held.shoot.mock.calls.length).toBeGreaterThan(1);
     held.cleanup();
     expect(held.clock.pending()).toBe(0);
   });
