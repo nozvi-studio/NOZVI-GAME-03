@@ -1,5 +1,5 @@
 // SKA-R11..R14 / SKA-R12b thin Phaser adapter over the pure rig LRU: one loader per game (registry), shared by MetaBgScene and GameScene.
-import type { Balance } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import { RIGBY_CACHE, dropPartialRig, rigPagesLoaded, type RigCaches, type RigbyCacheEntry } from '../assets/rigCache';
 import { activeSkin, onActiveSkinChange } from './skins';
 import {
@@ -195,7 +195,7 @@ export function skinRigLoaderOf(scene: RigLoaderScene): SkinRigLoader | null {
   // Optional chaining: some scene test harnesses have no registry; production scenes always do.
   const existing = scene.registry?.get(SKIN_RIG_LOADER_KEY);
   if (existing instanceof SkinRigLoader) return existing;
-  const balance = scene.registry?.get('balance') as Balance | undefined;
+  const balance = scene.registry?.get('balance') as GameBalance | undefined;
   if (!balance?.skinAnim) return null;
   const loader = new SkinRigLoader(scene, balance.skinAnim.load.lruExtra, activeSkin());
   scene.registry.set(SKIN_RIG_LOADER_KEY, loader);

@@ -1,6 +1,7 @@
 // RIG-BOARD-R1..R12 Phaser layer that shows animation-lab board rigs (pickups in slice 1) from pure poses.
 import Phaser from 'phaser';
-import type { Balance, SimEvent, SimSnapshot } from '../../core';
+import type { SimEvent, SimSnapshot } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 import { isRigLoaded } from '../assets/rigCache';
 import { BOARD_RIG_REGISTRY, admitPoses, type BoardRigGroup, type BoardRigKind, type BoardRigPose } from './boardRigModel';
@@ -91,7 +92,7 @@ export class BoardRigLayer {
     private readonly scene: Phaser.Scene,
     private readonly board: Phaser.GameObjects.Container,
     private readonly anchors: Partial<Record<BoardRigGroup, Phaser.GameObjects.GameObject>>,
-    private readonly balance: Balance,
+    private readonly balance: GameBalance,
     private readonly kinds: ReadonlySet<BoardRigKind>,
   ) {}
 

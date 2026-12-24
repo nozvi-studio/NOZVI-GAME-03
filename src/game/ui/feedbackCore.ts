@@ -1,6 +1,6 @@
 // MOT-1 Phaser-free widget feedback state machine. Spec: 2026-11-10-motion-1-widget-feedback-design.md sections 2-3.
 // Talks only to the injected MOT-0 Motion instances (never scene.tweens). `half` is the half-delta adapter used by kind 'card'.
-import type { MotionBalance } from '../../core/balance';
+import type { MotionBalance } from '../config/gameBalance';
 import type { Motion, MotionTarget } from '../motion/motionCore';
 import { hasHover, type FeedbackKind } from './feedbackModel';
 

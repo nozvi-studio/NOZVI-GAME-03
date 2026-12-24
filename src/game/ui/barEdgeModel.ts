@@ -1,5 +1,5 @@
 // D3-R27/R28 pure value-change cues: bar leading edge, full flash, skill-ready sweep gate.
-import type { MotionD3Balance } from '../../core/balance';
+import type { MotionD3Balance } from '../config/gameBalance';
 import { clamp01 } from '../motion/curves';
 
 export const edgeAlpha = (ms: number, c: Pick<MotionD3Balance, 'edgeAlpha'>, fadeMs: number): number => c.edgeAlpha * (1 - clamp01(ms / fadeMs));

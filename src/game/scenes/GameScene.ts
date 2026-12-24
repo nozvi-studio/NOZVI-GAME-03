@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import type { Balance, BoardSize, SimEvent, SimSnapshot, Step } from '../../core';
+import type { BoardSize, SimEvent, SimSnapshot, Step } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import type { Session } from '../../session';
 import { CapyHead } from '../art/capyHead';
 import { SnakeRig } from '../art/snakeRig';
@@ -48,7 +49,7 @@ import { telegraphCtx, type TelegraphCtx } from '../render/telegraph';
 import { bridgeOf } from './phaserPort';
 
 export class GameScene extends Phaser.Scene {
-  balance!: Balance;
+  balance!: GameBalance;
   flow: FlowState = createFlow();
   session!: Session;
   private clock = createClock();
@@ -100,7 +101,7 @@ export class GameScene extends Phaser.Scene {
 
   // GDD-13 scene owns presentation, frame time and input; core owns all rules.
   create(): void {
-    this.balance = this.registry.get('balance') as Balance;
+    this.balance = this.registry.get('balance') as GameBalance;
     this.session = this.registry.get('session') as Session;
     this.palette = currentPalette();
     this.reduced = reduceMotion();

@@ -1,6 +1,6 @@
 // D4-P3-R3 Phaser-side implementation of PhaserPort + lazy UiBridge registry accessor.
 import Phaser from 'phaser';
-import type { Balance } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import type { Session } from '../../session';
 import { RIG_LOADER_KEY, SKIN_RIG_LOADER_KEY, type SkinRigLoader } from '../art/skinRigLoader';
 import type { SkinId } from '../art/skins';
@@ -123,7 +123,7 @@ export function bridgeOf(scene: { registry: { get(k: string): unknown; set?(k: s
   if (existing) return existing;
   const host = scene.registry.get('uiHost') as UiHost | undefined;
   const session = scene.registry.get('session') as Session | undefined;
-  const balance = scene.registry.get('balance') as Balance | undefined;
+  const balance = scene.registry.get('balance') as GameBalance | undefined;
   if (!host || !session || !scene.game) return null;
   const synth = createSynth();
   synth.setOn(true);

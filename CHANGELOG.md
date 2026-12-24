@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- refactor: the presentation sections of the balance (`audio`, `ui`, `juice`, `motion`, `skinAnim`, `flow`) are typed and validated in `src/game/config/`; the rules layer keeps the rest. `config/balance.json`, the checks and their messages are unchanged (CA-04).
 - docs: function check on the Xiaomi 11T Pro; clean-up and architecture lessons and the extended rule for temporary files in POST-PROJECT-IMPROVEMENTS (owner). `tools/qa/shot.mjs` deletes its browser profile.
 - test: scene contract tests (`tests/game/scenes/`) drive the real Game, Hud and MetaBg scenes, the Phaser port and the `main.ts` wiring, so the large scene files can be split without silent changes (CC-01).
 - fix: crash records are no longer lost - once the session exists, errors go into its own log, so a later flush cannot overwrite them; the logger never throws or re-enters itself (TI-57, MEC-003-R22).

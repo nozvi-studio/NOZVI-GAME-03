@@ -1,6 +1,6 @@
 // MOT-1-R1 the single widget feedback wrapper. Calls only the MOT-0 adapter; never scene.tweens.add.
 import type Phaser from 'phaser';
-import type { Balance } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import { motionFor } from '../motion';
 import { createMotion, type Motion, type MotionTarget, type TweenHost } from '../motion/motionCore';
 import { reduceMotion } from '../render/palette';
@@ -16,7 +16,7 @@ const halves = new WeakMap<object, Motion>();
 function halfMotionFor(scene: Phaser.Scene): Motion {
   const cached = halves.get(scene);
   if (cached) return cached;
-  const b = scene.registry.get('balance') as Balance;
+  const b = scene.registry.get('balance') as GameBalance;
   const made = createMotion({ tweens: scene.tweens as unknown as TweenHost, cfg: halfMotionCfg(b.motion), softMs: b.juice.reduced.softMs,
     reduced: reduceMotion, finePointer: !scene.sys.game.device.input.touch, ui, shake: { ampPx: b.ui.hud.rejectShakeAmpPx, ms: b.ui.hud.rejectShakeMs } });
   halves.set(scene, made);
@@ -31,7 +31,7 @@ export const feedbackOf = (source: object): Feedback | undefined => registered.g
 /** Bind feedback for `visual` (never the hit object, MOT-1-R2) and hover/destroy listeners on `opts.source`. */
 export function attachFeedback(scene: Phaser.Scene, visual: MotionTarget | MotionTarget[], kind: FeedbackKind, opts: AttachOpts): Feedback {
   const visuals = (Array.isArray(visual) ? visual : [visual]) as MotionTarget[];
-  const b = scene.registry.get('balance') as Balance;
+  const b = scene.registry.get('balance') as GameBalance;
   const fb = createFeedback({ motion: motionFor(scene), half: halfMotionFor(scene), cfg: b.motion, reduced: reduceMotion,
     delay: (ms, fn) => { scene.time.delayedCall(ms, fn); } }, visuals, kind, { navigates: opts.navigates, dipPx: opts.dipPx });
   opts.source.on('pointerover', () => fb.over());

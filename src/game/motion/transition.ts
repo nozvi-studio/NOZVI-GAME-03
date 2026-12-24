@@ -1,7 +1,7 @@
 // MOT-2-R1..R5 scene transitions and entrances on top of the MOT-0 adapter. The pure half (createTransition, runEntrance) has no Phaser import.
 // Spec: docs/superpowers/specs/2026-11-10-motion-2-menu-flow-design.md sections 2-3.
 import type Phaser from 'phaser';
-import type { Balance } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import { isMotionOff } from '../flow/debugFlag';
 import { reduceMotion } from '../render/palette';
 import { TOKENS, toInt } from '../uiTokens';
@@ -101,7 +101,7 @@ export function cameraPort(get: () => FadeCamera | undefined | null, rgb: readon
 export function transitionFor(scene: Phaser.Scene): Transition {
   const hit = cache.get(scene);
   if (hit) return hit;
-  const b = scene.registry.get('balance') as Balance | undefined;
+  const b = scene.registry.get('balance') as GameBalance | undefined;
   const rgb = [(FADE_COLOR >> 16) & 255, (FADE_COLOR >> 8) & 255, FADE_COLOR & 255] as const;
   const isDomMeta = DOM_META_SCENES.has(scene.scene?.key ?? '');
   const tr = createTransition({

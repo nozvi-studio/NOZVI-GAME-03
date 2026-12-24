@@ -5,6 +5,7 @@ import { seedRng, rngFrom } from '../../src/core/rng';
 import { key, inBounds, nearHead, reachable } from '../../src/core/grid';
 import rawBalance from '../../config/balance.json';
 import { loadBalance } from '../support/balance';
+import { parseGameBalance } from '../../src/game/config/gameBalance';
 
 describe('QA Task 2: RNG (Black-Box)', () => {
   it('QA-T2-01 P0-Design §3, §9 same seed produces identical sequence', () => {
@@ -127,7 +128,7 @@ describe('QA Task 2: parseBalance (Black-Box)', () => {
     for (const g of groups) {
       const copy = structuredClone(rawBalance) as Record<string, unknown>;
       delete copy[g];
-      expect(() => parseBalance(copy)).toThrow();
+      expect(() => parseGameBalance(copy)).toThrow();
     }
   });
 

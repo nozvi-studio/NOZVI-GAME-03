@@ -1,7 +1,7 @@
 // META-BG-R1..R5 & ANIM-SNAKE-R9 persistent parallel Phaser scene rendering the animated Aqua Marsh BgLoop
 // behind DOM meta screens plus the unzoomed Rigby2D snake hero overlay aligned to DOM hero slots.
 import Phaser from 'phaser';
-import type { Balance, SnakeRigShared } from '../../core';
+import type { GameBalance, SnakeRigShared } from '../config/gameBalance';
 import { SnakeRig } from '../art/snakeRig';
 import {
   logoPlacement,
@@ -241,7 +241,7 @@ export class MetaBgScene extends Phaser.Scene {
 
   /** LOGO-R4 the logo rig is created after load on the overlay camera only; any failure leaves it not live (never fails the background). */
   private initLogoOverlay(): void {
-    const balance = this.registry?.get('balance') as Balance | undefined;
+    const balance = this.registry?.get('balance') as GameBalance | undefined;
     const cfg = balance?.ui?.logoRig;
     if (!balance || !cfg || !SnakeRig.isWebGL(this)) return;
     if (!isRigLoaded(this, LOGO_RIG.key)) return;
@@ -346,7 +346,7 @@ export class MetaBgScene extends Phaser.Scene {
 
   /** SKA-R12b overlay rigs come and go with the shared loader: create one per ready rig, then on rigReady; destroy on eviction. */
   private initSnakeHeroOverlay(): void {
-    const balance = this.registry?.get('balance') as Balance | undefined;
+    const balance = this.registry?.get('balance') as GameBalance | undefined;
     const cfg = balance?.ui?.snakeRig;
     if (!balance || !cfg || !SnakeRig.isWebGL(this)) return;
     const loader = skinRigLoaderOf(this);

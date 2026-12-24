@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import json from '../../config/balance.json';
-import { parseBalance } from '../../src/core';
+import { parseGameBalance } from '../../src/game/config/gameBalance';
 import { loadingLayout, mangoX } from '../../src/game/ui/loadingLayout';
 import { HEIGHT, WIDTH } from '../../src/game/layout';
 import { setDisplaySettings } from '../../src/game/render/palette';
@@ -17,7 +17,7 @@ vi.mock('../../src/game/dom/bootCover', async () => (await import('../support/fa
 vi.mock('../../src/game/assets/gameAssets', async () => ({ ASSET_LOADER_KEY: 'AssetLoader', installGameAssets: (await import('../support/fakeAssets')).installFakeAssets }));
 afterEach(() => { vi.unstubAllGlobals(); setDisplaySettings(null); });
 
-const cfg = parseBalance(structuredClone(json)).ui.loading;
+const cfg = parseGameBalance(structuredClone(json)).ui.loading;
 const layout = () => loadingLayout(WIDTH, HEIGHT, cfg);
 /** Boot with the loading screen on. */
 async function shown(opts: Parameters<typeof makeBoot>[0] = {}) {

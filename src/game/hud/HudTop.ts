@@ -10,7 +10,7 @@ import { D3_RUN, D4_RUN, type D3HudLayout, type R } from './d3HudLayout';
 import { scoreLabel, type HudView } from './hudModel';
 import type { BarMode } from './topBarModel';
 import type { Pt } from '../juice/types';
-import type { Balance } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import { motionFor, type Motion } from '../motion';
 import { reduceMotion } from '../render/palette';
 
@@ -55,7 +55,7 @@ export class HudTop {
   private pauseKey = '';
   private readonly pos: Record<'score' | 'levelBar', Pt>;
   private readonly motion: Motion;
-  private readonly cfg: Balance['motion'];
+  private readonly cfg: GameBalance['motion'];
   private scoreTarget = -1;
   private readonly scoreEase = { v: 0 };
   private quotaTarget = -1;
@@ -127,7 +127,7 @@ export class HudTop {
     this.score = scene.add.text(0, 0, '', { fontFamily: FONT_UI, fontSize: `${d3(D3_RUN.score.font)}px`, fontStyle: '900', color: H.ink }).setOrigin(0, 0.5).setName('score');
 
     this.motion = motionFor(scene);
-    this.cfg = (scene.registry.get('balance') as Balance).motion;
+    this.cfg = (scene.registry.get('balance') as GameBalance).motion;
     this.pos = { score: cen(l.score), levelBar: cen(l.levelBar) };
     this.layoutScore();
     this.drawBar();

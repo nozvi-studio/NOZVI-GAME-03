@@ -8,7 +8,7 @@ Updated: 2026-12-24 · Source: `docs/superpowers/specs/2026-11-03-p0-foundation-
 | `src/meta/` | Save envelope, `KeyValueStore` | itself only | same list as core; `src/core` internals, `src/game` |
 | `src/session/` | Pure run session: save, `Sim` and run log wiring (P1-D1) | `src/core/index.ts`, `src/meta/index.ts` only | same list as core; core/meta internals, `src/game` |
 | `src/game/` | Phaser scenes, rendering, input, audio, flow, platform adapters | `phaser`, `src/core/index.ts`, `src/meta/index.ts` | core/meta internals |
-| `config/balance.json` | Every tuning value | — | — |
+| `config/balance.json` | Every tuning value; `src/core/balance.ts` types the rules, economy and session part, `src/game/config/` the presentation part (CA-04) | — | — |
 
 Rules: the core holds no player-facing strings (events carry keys; `src/game/text.ts` maps them). `Math.random` only in `src/game` for cosmetic effects. Enforced by `tests/boundary.test.ts` (engine and browser API) and `tests/architecture/layers.test.ts` (import direction; only `main.ts` imports scenes; no import cycle).
 

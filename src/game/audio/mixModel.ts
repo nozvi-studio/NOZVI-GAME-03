@@ -1,4 +1,4 @@
-import type { AudioBalance } from '../../core/balance';
+import type { AudioBalance } from '../config/gameBalance';
 import type { SfxName } from './synthVoice';
 
 export type Track = 'menu' | 'gameplay';

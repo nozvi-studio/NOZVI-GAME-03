@@ -1,4 +1,4 @@
-import type { JellyBodyBalance } from '../../core';
+import type { JellyBodyBalance } from '../config/gameBalance';
 import { skinBody, type SkinId } from '../art/skins';
 
 // Pure, Phaser-free D3 bouncy gummy body geometry & motion math (zero per-frame allocations).

@@ -1,7 +1,8 @@
 import { getAudioEngine } from '../audio/engine';
 import Phaser from 'phaser';
 import { nextKeyLevel } from '../../core';
-import type { Balance, SimEvent, SimSnapshot } from '../../core';
+import type { SimEvent, SimSnapshot } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import type { Session } from '../../session';
 import { createSynth, type Synth } from '../audio/synth';
 import { isDebug } from '../flow/debugFlag';
@@ -44,7 +45,7 @@ const DEATH_HERO_DEPTH = 10_000;
 
 // P3b-2 / D4-P4-R4: wiring only. Models in src/game/hud/*, views draw them; this scene owns events, sounds, haptics, flow and session calls.
 export class HudScene extends Phaser.Scene {
-  private gameScene!: GameScene; private session!: Session; private balance!: Balance; private synth!: Synth;
+  private gameScene!: GameScene; private session!: Session; private balance!: GameBalance; private synth!: Synth;
   private bridge!: UiBridge;
   private top!: HudTop; private bottom!: BottomGroup; private row!: SkillRow; private tint!: SlowmoTint;
   private bar: TopBarState = IDLE_BAR; private lastRow: SkillRowView | null = null;
@@ -59,7 +60,7 @@ export class HudScene extends Phaser.Scene {
 
   create(): void {
     this.gameScene = this.scene.get('Game') as GameScene;
-    this.session = this.registry.get('session') as Session; this.balance = this.registry.get('balance') as Balance;
+    this.session = this.registry.get('session') as Session; this.balance = this.registry.get('balance') as GameBalance;
     const bridge = bridgeOf(this);
     if (!bridge) throw new Error('HudScene needs the UI bridge: main.ts registers it before any scene starts');
     this.bridge = bridge;

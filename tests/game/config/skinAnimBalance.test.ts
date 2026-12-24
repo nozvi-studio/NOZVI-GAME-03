@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { loadBalance } from '../support/balance';
-import { entryOf } from '../support/skins';
+import { loadBalance } from '../../support/balance';
+import { entryOf } from '../../support/skins';
 
 describe('SKA section 7 balance.skinAnim', () => {
   it('SKA-R7 SKA-R10 SKA-R11 SKA-R13 ships the section 7 defaults', () => {

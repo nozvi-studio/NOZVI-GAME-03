@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadBalance } from '../support/balance';
+import { loadBalance } from '../../support/balance';
 
 const withMotion = (patch: Record<string, unknown>) => (j: any) => { j.motion = { ...j.motion, ...patch }; };
 

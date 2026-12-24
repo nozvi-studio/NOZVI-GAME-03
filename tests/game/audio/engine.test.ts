@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadBalance } from '../../support/balance';
-import { parseBalance } from '../../../src/core/balance';
+import { parseGameBalance } from '../../../src/game/config/gameBalance';
 import { getAudioEngine } from '../../../src/game/audio/engine';
 import { __resetAudioForTests, createSynth, installAudioUnlock } from '../../../src/game/audio/synth';
 
@@ -189,7 +189,7 @@ describe('AUD-R14 Web Audio adapter', () => {
   ] as const)('AUD-R2 rejects invalid limiter %s=%s at config load', (key, value) => {
     const balance = structuredClone(loadBalance());
     Object.assign(balance.audio, { limiter: { thresholdDb: -6, ratio: 12, [key]: value } });
-    expect(() => parseBalance(balance)).toThrow(`audio.limiter.${key}`);
+    expect(() => parseGameBalance(balance)).toThrow(`audio.limiter.${key}`);
   });
 
   it('AUD-R2 D4-P1-R6 a cue resumes an interrupted context while the page stays visible', () => {

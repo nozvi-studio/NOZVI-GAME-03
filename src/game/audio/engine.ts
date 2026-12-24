@@ -1,5 +1,5 @@
 import balance from '../../../config/balance.json';
-import type { AudioBalance } from '../../core/balance';
+import type { AudioBalance } from '../config/gameBalance';
 import { canStart, createMixState, mixOutput, reduceMix, type LiveVoice, type MixEvent, type Ramp, type Track } from './mixModel';
 import { audioContext, startSynthVoice, SFX_TONES, type SfxName } from './synthVoice';
 

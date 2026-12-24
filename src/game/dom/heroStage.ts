@@ -1,6 +1,6 @@
 // D4-P3 hero stage: the WebP mascot head with idle breath, lean towards the finger, tap-to-poke and reactions. Pure: no Phaser.
 import type { SkinId } from '../art/skins';
-import type { HeadTuning } from '../../core';
+import type { HeadTuning } from '../config/gameBalance';
 import { portraitTransform } from '../art/headFit';
 import { skinAssetUrl } from '../art/skinAssets';
 import { systemClock, type MotionClock } from './clock';

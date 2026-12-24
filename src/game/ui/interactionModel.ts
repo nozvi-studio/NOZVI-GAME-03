@@ -1,5 +1,5 @@
 // D3-R23/R24/R28 pure touch feedback math and plans: no Phaser, no allocation beyond the returned record.
-import type { MotionD3Balance } from '../../core/balance';
+import type { MotionD3Balance } from '../config/gameBalance';
 import { clamp01, cubicOut, lerp } from '../motion/curves';
 import type { SkinTone } from './skin';
 

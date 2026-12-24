@@ -1,4 +1,5 @@
-import type { Balance, BoardSize, SkillId } from '../../core';
+import type { BoardSize, SkillId } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import type { SfxName } from '../audio/synthVoice';
 import type { BoardVisual, ColorId, JuiceCtx, JuiceCue, JuiceInput, ScreenVisual } from './types';
 
@@ -6,8 +7,8 @@ const SKILL_SFX: Record<SkillId, SfxName> = { slowmo: 'skillSlowmo', tailSnip: '
 const SKILL_COLOR: Record<SkillId, ColorId> = { slowmo: 'slowmo', tailSnip: 'tailSnip', shield: 'shield', mangoRain: 'mangoRain' };
 
 export interface DeathTimeline { shakeMs: number; flashMs: number; cardInMs: number; totalMs: number; skipLockMs: number }
-/** P3a-R7 death sequence timing; total <= 1.5 s is enforced by parseBalance. */
-export function deathTimeline(b: Balance, reduced: boolean): DeathTimeline {
+/** P3a-R7 death sequence timing; total <= 1.5 s is enforced by parseGameBalance. */
+export function deathTimeline(b: GameBalance, reduced: boolean): DeathTimeline {
   const d = b.juice.death, r = b.juice.reduced;
   return { shakeMs: reduced ? 0 : d.shakeMs, flashMs: reduced ? r.softMs : d.flashMs, cardInMs: d.cardInMs,
     totalMs: reduced ? r.deathTotalMs : d.totalMs, skipLockMs: d.skipLockMs };

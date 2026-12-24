@@ -1,6 +1,7 @@
 // src/game/render/fixedTerrain.ts - MEC-019-R9 fixed terrain drawn with the biome's rock and fence art.
 import type Phaser from 'phaser';
-import type { Balance, SimSnapshot } from '../../core';
+import type { SimSnapshot } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import type { BoardLook } from './biomePalette';
 import { drawFence, drawRock, drawWarn } from './hazards';
 import type { TelegraphCtx } from './telegraph';
@@ -8,7 +9,7 @@ import type { TelegraphCtx } from './telegraph';
 type Graphics = Phaser.GameObjects.Graphics;
 
 // BP-R7 I/M cells draw through the ground tiles renderer in every state.
-export function drawFixedTerrain(g: Graphics, view: SimSnapshot['fixedTerrain'], cell: number, look: BoardLook, b: Balance, reduced: boolean, tel: TelegraphCtx, rigged = false): void {
+export function drawFixedTerrain(g: Graphics, view: SimSnapshot['fixedTerrain'], cell: number, look: BoardLook, b: GameBalance, reduced: boolean, tel: TelegraphCtx, rigged = false): void {
   if (rigged) return; // ANIM-HAZ-RIG-R6 the Rigby2D HazardRigLayer draws every R/F cell, warn included
   const fences: { x: number; y: number; k: number }[] = [];
   for (const c of view.cells) {

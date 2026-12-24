@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { MotionD3Balance } from '../../core/balance';
+import type { MotionD3Balance } from '../config/gameBalance';
 import type { Step } from '../../core';
 import { TOKENS, toInt } from '../uiTokens';
 import { chevronPose, pruneTrail, pushTrail, segAlpha, trailOn, type TrailPt } from './steerFxModel';

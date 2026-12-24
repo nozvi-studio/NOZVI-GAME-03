@@ -3,7 +3,7 @@ import { FONT_UI, TOKENS, toInt } from '../uiTokens';
 import { d3 } from '../ui/layout';
 import { D3_RUN, hintPlacement, type D3HudLayout } from './d3HudLayout';
 import type { HudView } from './hudModel';
-import type { Balance } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import { fingerPose, fingerShown } from './fingerHintModel';
 import { hudIconKey } from './hudIcons';
 
@@ -23,7 +23,7 @@ export class BottomGroup {
   private readonly chevL: Phaser.GameObjects.Text;
   private readonly chevR: Phaser.GameObjects.Text;
   private readonly hand: Phaser.GameObjects.Image;
-  private readonly cfg: Balance['motion'];
+  private readonly cfg: GameBalance['motion'];
   private last: HudView | null = null;
   private touch = false; private reduced = false; private fingerOn = false;
   private stormKey: boolean | null = null; private hintsOn = true;
@@ -32,7 +32,7 @@ export class BottomGroup {
     const H = D3_RUN.hint, S = TOKENS.d4run.steer;
     this.hint = scene.add.text(0, 0, '', { fontFamily: FONT_UI, fontSize: `${d3(H.font)}px`, fontStyle: '900', color: TOKENS.d4run.hud.labelLight })
       .setOrigin(0.5).setShadow(0, d3(H.shadowY), S.textShadow, 0, false, true).setName('steer-hint').setVisible(false);
-    this.cfg = (scene.registry.get('balance') as Balance).motion;
+    this.cfg = (scene.registry.get('balance') as GameBalance).motion;
     this.trackG = scene.add.graphics().setName('steer-track');
     const chevStyle = { fontFamily: FONT_UI, fontSize: `${d3(TRACK.chevFont)}px`, fontStyle: '900', color: S.chevron };
     this.chevL = scene.add.text(0, 0, '‹', chevStyle).setOrigin(0.5).setAlpha(TRACK.chevAlpha);

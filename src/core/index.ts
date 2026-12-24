@@ -1,11 +1,13 @@
 // src/core/index.ts — the only public entry of src/core
 export { parseBalance } from './balance';
-export { SKIN_TIERS, SIMPLE_MARKINGS, EPIC_MARKINGS, SKIN_FX_SLOTS, SKIN_SFX_SLOTS, FX_SHAPES, TAIL_TIP_FIELDS, TIER_MIN_FIDGETS, MAX_FIDGETS, RIG_CLIP_FIELDS, FIDGET_TIME_FIELDS, parseSkinList, skinTierProblems } from './skinProfiles';
+export { check, fail, isObj, listOf, namesOf, recordOf } from './validate';
+export type { Check, Spec } from './validate';
+export { SKIN_TIERS, SIMPLE_MARKINGS, EPIC_MARKINGS, SKIN_FX_SLOTS, SKIN_SFX_SLOTS, FX_SHAPES, TAIL_TIP_FIELDS, TIER_MIN_FIDGETS, MAX_FIDGETS, RIG_CLIP_FIELDS, FIDGET_TIME_FIELDS, parseSkinList, skinTierProblems, RIG_EAT_PROP_KINDS } from './skinProfiles';
 export type { SkinTier, SkinMarking, SkinFxSlot, SkinFxSpec, FxShape, SkinSfxSlot, SkinTailTip, SkinFidgets, SkinProfile, SkinEntry, SkinRigClips, SkinRigSpec, SkinHead, SkinHeadPalette, SkinBodyArt, RigEatPropBalance } from './skinProfiles';
 export { seedRng, rngFrom } from './rng';
 export type { Rng, RngState } from './rng';
 export { boardSize, type BoardSize } from './board';
-export type { Balance, HeadTuning, SnakeRigShared, JellyBodyBalance, MotionBalance, Pair, RockShapeKey, FenceShapeKey, FenceKind, MazeLayout } from './balance';
+export type { Balance, Pair, RockShapeKey, FenceShapeKey, FenceKind, MazeLayout } from './balance';
 export type * from './types';
 export { withTerrain } from './fixedTerrain';
 export type { TerrainKind } from './fixedTerrain';

@@ -1,5 +1,5 @@
 // MOT-1 pure feedback math: no Phaser, no allocation per call. Spec: 2026-11-10-motion-1-widget-feedback-design.md sections 3 and 8.
-import type { MotionBalance } from '../../core/balance';
+import type { MotionBalance } from '../config/gameBalance';
 
 export type FeedbackKind = 'pill' | 'round' | 'card' | 'switch' | 'hudButton';
 export interface FeedbackScales { press: number; release: number; hover: number }

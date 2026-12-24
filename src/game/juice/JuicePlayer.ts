@@ -1,5 +1,6 @@
 // src/game/juice/JuicePlayer.ts - thin player: one mapJuice call per event, then plays the cue (P3a-R1..R9). No Phaser import.
-import type { Balance, BoardSize, CauseKey } from '../../core';
+import type { BoardSize, CauseKey } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import type { Synth } from '../audio/synth';
 import { getAudioEngine } from '../audio/engine';
 import { dedupeBumps, deathTimeline, inputGrids, mapJuice } from './juiceMap';
@@ -12,7 +13,7 @@ export interface ScreenSink { play(v: ScreenVisual): void }
 export type DeathExit = 'again' | 'results';
 export interface DeathCardView { show(): void; armSkip(onSkip: (exit?: DeathExit) => void): void; destroy(): void }
 export interface JuiceDeps {
-  balance: Balance; synth: Pick<Synth, 'play' | 'buzz'>;
+  balance: GameBalance; synth: Pick<Synth, 'play' | 'buzz'>;
   board: BoardFxSink; screen: ScreenSink;
   settings: () => { sound: boolean; haptics: boolean };
   reduced: () => boolean;

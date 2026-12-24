@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import json from '../../../config/balance.json';
 import terrainJson from '../../../config/terrain.json';
-import { parseBalance, withTerrain, type Balance } from '../../core';
+import { withTerrain } from '../../core';
+import { parseGameBalance, type GameBalance } from '../config/gameBalance';
 import { createSession } from '../../session';
 import { activeSkin, setActiveSkin } from '../art/skins';
 import { RIG_LOADER_KEY, skinRigLoaderOf } from '../art/skinRigLoader';
@@ -44,7 +45,7 @@ export class BootScene extends Phaser.Scene {
   private shownAt?: number;
   private realDone = false;
   private minShowMs = 0;
-  private balance?: Balance;
+  private balance?: GameBalance;
   constructor() { super({ key: 'Boot', active: true }); }
   private setProgress = (p: number): void => { this.view?.(bootView(p)); };
   // LOAD-R10 the bar runs at the slower of the real load and the minimum show time; Boot leaves when both are done.
@@ -90,7 +91,7 @@ export class BootScene extends Phaser.Scene {
   }
   // GDD-13 validate config, then create the run session (P1-D1); then load (LOAD-R1).
   create(): void {
-    const balance = withTerrain(parseBalance(structuredClone(json)), structuredClone(terrainJson));
+    const balance = withTerrain(parseGameBalance(structuredClone(json)), structuredClone(terrainJson));
     this.registry.set('balance', balance);
     const store = localStore();
     this.registry.set('store', store);
@@ -107,7 +108,7 @@ export class BootScene extends Phaser.Scene {
     this.loadBundles(balance).catch((error: unknown) => { reportLater(error); this.leave(balance); }); // files never reject; anything else must not strand the player here
   }
   // LOAD-R1 ASSET-R4 first the loading screen's own files, then everything it stands for.
-  private async loadBundles(balance: Balance): Promise<void> {
+  private async loadBundles(balance: GameBalance): Promise<void> {
     const { store: assets, run, menu } = installGameAssets(this.registry, this.scene.get(ASSET_LOADER_KEY) as unknown as AssetScene, {
       equippedSkin: activeSkin(), webgl: BoardRigLayer.isWebGL(this), 
       parallelVisible: balance.ui.assets.parallelVisible, runWaitMs: balance.ui.runVeil.maxMs, // the veil hides the wait
@@ -125,7 +126,7 @@ export class BootScene extends Phaser.Scene {
     this.realDone = true;
   }
   // LOAD-R8 exit (fonts, MOT-2-R7 hold, fade to Home / ArtPreview), run once.
-  private leave(balance: Balance): void {
+  private leave(balance: GameBalance): void {
     if (this.left) return;
     this.left = true;
     const search = typeof location === 'undefined' ? '' : location.search;
@@ -142,7 +143,7 @@ export class BootScene extends Phaser.Scene {
     }); // P3-0-R6
   }
   // ASSET-R7 the last loading frame covers the page while Home is built and drawn, then dissolves into it.
-  private openHome(balance: Balance): void {
+  private openHome(balance: GameBalance): void {
     const { game, scene } = this;
     const cover = createBootCover(systemClock, { fadeMs: balance.motion.fadeMs, maxMs: balance.ui.bootCoverMaxMs });
     game.events.once(Phaser.Core.Events.POST_RENDER, () => { // the canvas can only be copied right after it was drawn
