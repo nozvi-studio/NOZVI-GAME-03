@@ -409,8 +409,8 @@ describe('MM-R7 / MM-R22 art step', () => {
     const { root } = mount({ marbles: 1 });
     const knob = q(root, 'marble-plunger-knob') as HTMLImageElement | null;
     const spring = q(root, 'marble-plunger-spring') as HTMLImageElement | null;
-    expect(knob?.src).toMatch(/plunger-knob\.png$/);
-    expect(spring?.src).toMatch(/plunger-spring\.png$/);
+    expect(knob?.src).toMatch(/plunger-knob\.webp$/);
+    expect(spring?.src).toMatch(/plunger-spring\.webp$/);
     const frame = root.querySelector('.mm-frame');
     expect(frame?.compareDocumentPosition(knob!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
@@ -419,7 +419,7 @@ describe('MM-R7 / MM-R22 art step', () => {
     const rails = Array.from(root.querySelectorAll<HTMLImageElement>('.mm-rail'));
     expect(rails).toHaveLength(RAILS.length);
     rails.forEach((img, i) => {
-      expect(img.src).toMatch(/rail\.png$/);
+      expect(img.src).toMatch(/rail\.webp$/);
       expect(parseFloat(img.style.left)).toBeCloseTo((RAILS[i]!.art.x / 1019) * 100, 3);
       expect(parseFloat(img.style.top)).toBeCloseTo((RAILS[i]!.art.y / 1544) * 100, 3);
       expect(parseFloat(img.style.width)).toBeCloseTo((RAILS[i]!.art.w / 1019) * 100, 3);
@@ -441,7 +441,7 @@ describe('MM-R7 / MM-R22 art step', () => {
   it('MM-R50 the star layer is the frame cut, placed at STAR_LAYER, after the lane marble in DOM order', () => {
     const { root } = mount({ marbles: 1 });
     const star = root.querySelector('.mm-star') as HTMLImageElement | null;
-    expect(star?.src).toMatch(/star\.png$/);
+    expect(star?.src).toMatch(/star\.webp$/);
     const pct = (v: number, of: number): number => (v / of) * 100;
     expect(parseFloat(star!.style.left)).toBeCloseTo(pct(STAR_LAYER.x, 1019), 3);
     expect(parseFloat(star!.style.top)).toBeCloseTo(pct(STAR_LAYER.y, 1544), 3);
@@ -543,9 +543,9 @@ describe('MM-R21..R27 replay', () => {
     const spring = q(root, 'marble-plunger-spring') as HTMLImageElement;
     q(root, 'marble-push')?.click();
     clock.advance(16);
-    expect(spring.src).toMatch(/plunger-spring-compressed\.png$/);
+    expect(spring.src).toMatch(/plunger-spring-compressed\.webp$/);
     clock.advance(balance.ui.marble.springMs);
-    expect(spring.src).toMatch(/plunger-spring\.png$/);
+    expect(spring.src).toMatch(/plunger-spring\.webp$/);
     const ball = q(root, 'marble-ball')!;
     expect(ball.style.transform).toMatch(/^translate\(/);
     // Already 16 + springMs in; land 40 ms into the board phase (frame 2, still on the board).
@@ -560,12 +560,12 @@ describe('MM-R21..R27 replay', () => {
     const m = balance.ui.marble;
     q(root, 'marble-push')?.click();
     clock.advance(planFor(0, m).boardStartMs + 2 * (1000 / 60) + 1);
-    expect(root.querySelector<HTMLImageElement>('.mm-bumper')?.src).toMatch(/bumper-mango-hit\.png$/);
+    expect(root.querySelector<HTMLImageElement>('.mm-bumper')?.src).toMatch(/bumper-mango-hit\.webp$/);
     clock.advance(1000 / 60);
-    expect(root.querySelectorAll<HTMLImageElement>('.mm-peg')[4]?.src).toMatch(/peg-lit\.png$/);
+    expect(root.querySelectorAll<HTMLImageElement>('.mm-peg')[4]?.src).toMatch(/peg-lit\.webp$/);
     clock.advance(LAND_MS);
-    expect(root.querySelector<HTMLImageElement>('.mm-bumper')?.src).toMatch(/bumper-mango\.png$/);
-    expect(root.querySelectorAll<HTMLImageElement>('.mm-peg')[4]?.src).toMatch(/peg\.png$/);
+    expect(root.querySelector<HTMLImageElement>('.mm-bumper')?.src).toMatch(/bumper-mango\.webp$/);
+    expect(root.querySelectorAll<HTMLImageElement>('.mm-peg')[4]?.src).toMatch(/peg\.webp$/);
   });
 
   it('MM-R27 sounds: launch once, bumper per hit, pegs rate-limited, win on landing', () => {
@@ -590,8 +590,8 @@ describe('MM-R21..R27 replay', () => {
     q(root, 'marble-push')?.click();
     clock.advance(LAND_MS);
     expect(writes).toHaveLength(2);
-    expect(writes[0]).toMatch(/plunger-spring-compressed\.png$/);
-    expect(writes[1]).toMatch(/plunger-spring\.png$/);
+    expect(writes[0]).toMatch(/plunger-spring-compressed\.webp$/);
+    expect(writes[1]).toMatch(/plunger-spring\.webp$/);
   });
 
   it('MM-R20 a throwing simulation falls back to an immediate landing with the marble hidden', () => {
@@ -668,13 +668,13 @@ describe('MM-R8 coin burst', () => {
   it('MM-R8 a coins landing plays frames 1, 2, 3 above the winning pocket, then fades and is removed', () => {
     const { root, clock, balance, burst } = landWith(coins);
     const m = balance.ui.marble;
-    expect(burst()?.src).toMatch(/coin-burst-1\.png$/);
+    expect(burst()?.src).toMatch(/coin-burst-1\.webp$/);
     clock.advance(m.coinBurstFrameMs - 1);
-    expect(burst()?.src).toMatch(/coin-burst-1\.png$/);
+    expect(burst()?.src).toMatch(/coin-burst-1\.webp$/);
     clock.advance(1);
-    expect(burst()?.src).toMatch(/coin-burst-2\.png$/);
+    expect(burst()?.src).toMatch(/coin-burst-2\.webp$/);
     clock.advance(m.coinBurstFrameMs);
-    expect(burst()?.src).toMatch(/coin-burst-3\.png$/);
+    expect(burst()?.src).toMatch(/coin-burst-3\.webp$/);
     expect(burst()?.classList.contains('is-fading')).toBe(false);
     clock.advance(m.coinBurstFrameMs);
     expect(burst()?.classList.contains('is-fading')).toBe(true);
@@ -699,9 +699,9 @@ describe('MM-R8 coin burst', () => {
   });
   it('MM-R8 Reduced Motion shows frame 3 only, then fades', () => {
     const { burst, clock, balance } = landWith(coins, { reduced: true });
-    expect(burst()?.src).toMatch(/coin-burst-3\.png$/);
+    expect(burst()?.src).toMatch(/coin-burst-3\.webp$/);
     clock.advance(balance.ui.marble.coinBurstFrameMs);
-    expect(burst()?.src).toMatch(/coin-burst-3\.png$/);
+    expect(burst()?.src).toMatch(/coin-burst-3\.webp$/);
     expect(burst()?.classList.contains('is-fading')).toBe(true);
   });
   it('MM-R8 dispose mid-burst leaves no pending timers', () => {

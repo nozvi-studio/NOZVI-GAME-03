@@ -3,7 +3,7 @@
 
 Usage: python tools/art/stateImages.py     (the source pictures are never changed)
 docs/design/marble-machine/v1/cut/push-button.png, push-button-pressed.png -> public/marble/push-ready.webp, push-pressed-ready.webp, push-disabled.webp (PUSH_MARGIN px of room for the shadow)
-public/marble/frame.png                  -> frame-shadow.webp (only its shadow, small; FRAME_MARGIN of the frame's width around it)
+public/marble/frame.webp                 -> frame-shadow.webp (only its shadow, small; FRAME_MARGIN of the frame's width around it)
 public/skills/<id>.webp                  -> <id>-locked.webp
 Also prints the locked / disabled colours used in mystic.css and marble.css.
 """
@@ -54,7 +54,7 @@ def push(source, target, down_css, dim=None):
 
 def frame_shadow():
     """drop-shadow(0 6px 8px rgb(2 26 29 / 35%)) of the cabinet, one picture pixel per CSS px: a blur needs no more."""
-    a = Image.open(PUBLIC / 'marble' / 'frame.png').convert('RGBA').getchannel('A')
+    a = Image.open(PUBLIC / 'marble' / 'frame.webp').convert('RGBA').getchannel('A')
     w, h = FRAME_SHADOW_W, round(FRAME_SHADOW_W * a.height / a.width)
     m = round(w * FRAME_MARGIN)
     alpha = Image.new('L', (w + 2 * m, h + 2 * m), 0)

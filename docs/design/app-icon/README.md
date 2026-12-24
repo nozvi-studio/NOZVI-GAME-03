@@ -1,6 +1,6 @@
 # App icon: research and drafts
 
-**Date:** 2026-12-24. **Status:** drafts, the owner has not chosen one. Nothing in the app changed.
+**Date:** 2026-12-24. **Status:** drafts A..F rejected by the owner (2026-12-24); a new icon is generated later by agy or the lead. Nothing in the app changed.
 **Today:** the Android app ships the Capacitor default icon (white background, blue logo) and the web page an inline SVG mango favicon.
 
 ## Round 2 (2026-12-24, after a comparison with other games)

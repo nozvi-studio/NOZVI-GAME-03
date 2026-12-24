@@ -39,9 +39,9 @@ export const SKIN_RIG_REGISTRY: Readonly<Record<string, SkinRigEntry>> =
 
 /** ANIM-SNAKE-R5 the eat props every rigged head shares: texture key and file. */
 export const SNAKE_MANGO_KEY = 'item/mango';
-export const SNAKE_MANGO_URL = 'items/mango.png';
+export const SNAKE_MANGO_URL = 'items/mango.webp';
 export const SNAKE_BURST_KEY = 'item/eat_burst';
-export const SNAKE_BURST_URL = 'items/eat_burst.png';
+export const SNAKE_BURST_URL = 'items/eat_burst.webp';
 
 /** ANIM-CAT-R1 true when a skin has a registered Rigby2D rig. */
 export function isRiggedSkin(skin: SkinId): boolean {

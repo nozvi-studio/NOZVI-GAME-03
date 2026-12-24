@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// SKA-W1-R6 import (or --check) one skin package from the animation lab into public/skins/<id>/. Never writes to the lab, config/ or locales.
+// SKA-W1-R6 import (or --check) one skin package from the animation lab into public/skins/<id>/; the atlas picture goes to assets/raw/png/ (ASSET-R14). Never writes to the lab, config/ or locales.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -53,9 +53,10 @@ const sha = (buf) => createHash('sha256').update(buf).digest('hex');
 function plan(o) {
   const dest = o.as ?? o.id; // destination skin id
   const out = join(REPO, 'public', 'skins', dest);
+  const master = join(REPO, 'assets', 'raw', 'png', 'skins', dest);
   const rigDir = join(o.from, 'public', 'rigs', o.id);
   const files = [];
-  for (const ext of ['json', 'atlas', 'png']) files.push({ src: join(rigDir, `${o.id}.${ext}`), dst: join(out, `${dest}.${ext}`), atlas: ext === 'atlas' });
+  for (const ext of ['json', 'atlas', 'png']) files.push({ src: join(rigDir, `${o.id}.${ext}`), dst: join(ext === 'png' ? master : out, `${dest}.${ext}`), atlas: ext === 'atlas' });
   if (!o.rigOnly) {
     files.push({ src: join(o.from, 'public', 'skins', `${o.id}.webp`), dst: join(out, 'portrait.webp') });
     for (const s of STILLS) {
@@ -65,18 +66,18 @@ function plan(o) {
       files.push({ src: existsSync(primary) || !existsSync(fallback) ? primary : fallback, dst: join(out, `still-${s}.webp`) });
     }
   }
-  return { dest, out, files };
+  return { dest, out, master, files };
 }
 
-/** Bytes that would be written: the atlas page line is rewritten when importing under another id. */
+/** Bytes that would be written: the atlas page line names the shipped WebP, under the destination id. */
 function content(f, o) {
   let buf = readFileSync(f.src);
-  if (f.atlas && o.as && o.as !== o.id) {
+  if (f.atlas) {
     // Rewrite only the page-name line, keeping each line ending as it is (string compare, no RegExp from the id).
     const page = `${o.id}.png`;
     buf = Buffer.from(buf.toString('utf8').split('\n').map(line => {
       const body = line.endsWith('\r') ? line.slice(0, -1) : line;
-      return body.trim() === page ? `${o.as}.png${line.endsWith('\r') ? '\r' : ''}` : line;
+      return body.trim() === page ? `${o.as ?? o.id}.webp${line.endsWith('\r') ? '\r' : ''}` : line;
     }).join('\n'));
   }
   return buf;
@@ -84,11 +85,11 @@ function content(f, o) {
 
 function main() {
   const o = parseArgs(process.argv.slice(2));
-  const { dest, out, files } = plan(o);
-  if (!o.check) mkdirSync(out, { recursive: true });
+  const { dest, out, master, files } = plan(o);
+  if (!o.check) for (const dir of [out, master]) mkdirSync(dir, { recursive: true });
   let rigJson = null;
   for (const f of files) {
-    const name = f.dst.slice(out.length + 1);
+    const name = basename(f.dst);
     if (!existsSync(f.src)) { console.log(`MISSING  ${name}  (lab: ${f.src})`); continue; }
     const buf = content(f, o);
     if (name === `${dest}.json`) rigJson = JSON.parse(buf.toString('utf8'));
@@ -96,11 +97,12 @@ function main() {
       const state = !existsSync(f.dst) ? 'MISSING' : sha(readFileSync(f.dst)) === sha(buf) ? 'SYNCED' : 'CHANGED';
       console.log(`${state.padEnd(8)} ${name}  ${sha(buf)}`);
     } else {
-      if (f.atlas && o.as && o.as !== o.id) writeFileSync(f.dst, buf); else copyFileSync(f.src, f.dst);
+      if (f.atlas) writeFileSync(f.dst, buf); else copyFileSync(f.src, f.dst);
       console.log(`COPIED   ${name}  ${sha(buf)}`);
     }
   }
   if (o.check) return;
+  console.log(`\nNow make the picture the app ships: python tools/art/shipPng.py skins/${dest}`);
   const clips = {};
   if (rigJson) {
     const map = { idle: 'idleMs', eat: 'eatMs', dead: 'deadMs', poke: 'pokeMs', celebrate: 'celebrateMs', denied: 'deniedMs', fidget_1: 'fidget1Ms', fidget_2: 'fidget2Ms', fidget_3: 'fidget3Ms' };

@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(plan): order of work for the approved clean-up and economy research, with the findings checked against the code; the app icon drafts are rejected (owner 2026-12-24).
 - docs(design): app icon round 2 - drafts E and F after a comparison with 17 store icons; the app itself is unchanged.
 - docs: code architecture research, second version - R0 baseline, missing scene tests, small engine cut, stages R0..R7; TI-56 (rounded rectangles) and TI-57 (lost crash records) added, TI-06 lowered, cause of TI-41 found; no code changed.
 - docs(design): economy research - two currencies, exchange, owned skins, shop and rewarded ads, with simulations of the real rules (`docs/design/economy/README.md`); no number changed.
@@ -10,6 +11,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 - chore(agents): the research branch `refactor/code-architecture-research` may be pushed without asking; `master`, `dev`, `version/*`, force and delete pushes still ask (owner 2026-12-24).
 - docs: TI-55 - the pinned Vite 8.3.5 has a critical advisory for dev servers open to the network; no version changed yet.
 - docs: code architecture and clean-up research - audit findings, engine boundary, draft conventions and stages R0..R6 (`docs/design/code-architecture/README.md`); no code changed.
+- perf(assets): 75 pictures ship as WebP instead of PNG, 13.1 MB -> 2.5 MB (ASSET-R14, quality approved by the owner); the lossless masters moved to `assets/raw/png/`, `tools/art/shipPng.py` makes the copies, a test keeps PNG out of `public/`.
 - chore(i18n): 126 texts no screen shows any more are gone from all ten languages (443 -> 317; no wording changed), with the P0 text helpers and a few dead aliases; the Remotion trial clip (420 KB) and its panel on the debug art page are removed.
 - chore(assets): 1.4 MB of pictures no longer ship: `halo`, `twinkle-2`, `push`, `push-pressed` removed from `public/marble/` (identical copies stay in `docs/design/marble-machine/`), the logo master moved to `assets/raw/logo/`; a test fails when a file in `public/` is not used; the code of the old loading screen is gone.
 - perf(assets): Marble and skin reveal art no longer loads with Home; it follows the in-run files, a few at a time, and the machine's art only once the machine is unlocked (ASSET-R11); two unused pictures are no longer downloaded.

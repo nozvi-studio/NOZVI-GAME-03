@@ -753,7 +753,7 @@ body.d4-mystic-band {
   width: 340px;
   height: 340px;
   transform: translateX(-50%);
-  background: url('/marble/rays-gold.png') center / contain no-repeat;
+  background: url('/marble/rays-gold.webp') center / contain no-repeat;
   opacity: 0.24;
   pointer-events: none;
   z-index: 0;

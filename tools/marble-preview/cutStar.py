@@ -1,4 +1,4 @@
-"""MM-R50 one-off: cut the gate star out of public/marble/frame.png into public/marble/star.png.
+"""MM-R50 one-off: cut the gate star out of assets/raw/png/marble/frame.png into assets/raw/png/marble/star.png.
 
 Run from the repo root:  python tools/marble-preview/cutStar.py [overlay_dir]
 The output is the crop STAR_LAYER of the frame (canvas px) with alpha 0 outside STAR_SHAPE.
@@ -20,7 +20,7 @@ POLY = [  # canvas px, clockwise, painted star + dark outline
 ]
 
 def main():
-    frame = Image.open('public/marble/frame.png').convert('RGBA')
+    frame = Image.open('assets/raw/png/marble/frame.png').convert('RGBA')
     crop = frame.crop(RECT)
     mask = Image.new('L', (crop.width * 4, crop.height * 4), 0)
     ImageDraw.Draw(mask).polygon([((x - X0) * 4, (y - Y0) * 4) for x, y in POLY], fill=255)
@@ -28,7 +28,7 @@ def main():
     out = crop.copy()
     alpha = out.getchannel('A')
     out.putalpha(Image.composite(alpha, Image.new('L', crop.size, 0), mask))
-    out.save('public/marble/star.png')
+    out.save('assets/raw/png/marble/star.png')
     if len(sys.argv) > 1:
         d = sys.argv[1]
         s = 6
