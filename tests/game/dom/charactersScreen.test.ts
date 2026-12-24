@@ -61,6 +61,25 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     setCelebrationFx(null);
   });
 
+  it('SKA-R13 moving on to a locked skin drops the rig load of the owned one before it', () => {
+    const balance = loadBalance();
+    const load = vi.fn();
+    const { root, session, clock, cleanup } = mountChars({ balance, metaHero: { setSlot: vi.fn(() => false), play: vi.fn(), isLive: () => true, load } });
+    grant(session);
+    session.buySkin('ginger');
+    const token = (id: string) => root.querySelector<HTMLButtonElement>(`[data-qa="chars-token-${id}"]`)!;
+    token('ginger').click();
+    clock.advance(1);
+    token('pup').click(); // locked: a silhouette, no rig
+    clock.advance(balance.skinAnim.load.previewDebounceMs * 2);
+    expect(load).not.toHaveBeenCalled();
+    token('ginger').click();
+    clock.advance(balance.skinAnim.load.previewDebounceMs);
+    expect(load.mock.calls).toEqual([['ginger']]);
+    cleanup();
+    root.remove();
+  });
+
   it('SKA-R13 rapid taps load only the last focused skin, after previewDebounceMs with no further taps', () => {
     const balance = loadBalance();
     const load = vi.fn();
