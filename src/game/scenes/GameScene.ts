@@ -2,39 +2,24 @@ import Phaser from 'phaser';
 import type { BoardSize, SimEvent, SimSnapshot, Step } from '../../core';
 import type { GameBalance } from '../config/gameBalance';
 import type { Session } from '../../session';
-import { SnakeRig } from '../art/snakeRig';
 import { skinRigLoaderOf } from '../art/skinRigLoader';
-import { isDebug } from '../flow/debugFlag';
-import { BOARD, cellPx, HEIGHT, WIDTH } from '../layout';
-import { BoardView, type BoardPrefs, type GridFollower } from '../board/BoardView';
+import { SnakeRig } from '../art/snakeRig';
 import { BoardFx } from '../board/BoardFx';
+import { BoardPainter } from '../board/BoardPainter';
 import { BoardRigs } from '../board/BoardRigs';
+import { BoardView, type BoardPrefs, type GridFollower } from '../board/BoardView';
 import { HeadView } from '../board/HeadView';
+import { isDebug } from '../flow/debugFlag';
 import { clockStep, createClock } from '../flow/clock';
 import { createFlow, flowKey, flowOver, flowPause, flowStart, flowTick, flowTurn, type FlowEffect, type FlowState } from '../flow/runFlow';
 import { bindKeyboard } from '../input/keyboard';
 import { bindSwipe } from '../input/swipe';
-import { inBoard } from '../render/steerFxModel';
-import type { BoardVisual, JuiceInput } from '../juice/types';
 import { isTurn } from '../juice/derived';
-import { drawHazards, drawTerrains } from '../render/hazards';
-import { drawFixedTerrain, invulnAlpha } from '../render/fixedTerrain';
-import { drawMango } from '../render/mango';
-import { mangoGrow } from '../motion/curves';
-import { currentPalette, reduceMotion } from '../render/palette';
-import { drawSnake, type JellyDrawOptions } from '../render/snake';
-import { createJellyBodyState, resetJellyBodyState, triggerGulp, type JellyBodyState } from '../render/jellyBodyModel';
-import { drawSkillObjects, drawSkillOverlay } from '../render/skills';
-import { drawTiles, drawIceArrow } from '../render/tiles';
-import { drawMovers } from '../render/movers';
-import { drawCycles } from '../render/cycles';
-import { drawBlasts } from '../render/blasts';
-import { drawShrink } from '../render/shrink';
-import { drawSkinFx } from '../render/skinFx';
-import { skinFxStep, skinFxTrail } from '../render/skinFxModel';
+import type { BoardVisual, JuiceInput } from '../juice/types';
+import { BOARD, cellPx, HEIGHT, WIDTH } from '../layout';
 import { enter, motionFor } from '../motion';
-import { HitBeats, telegraphEdges } from '../render/hitBeat';
-import { telegraphCtx, type TelegraphCtx } from '../render/telegraph';
+import { currentPalette, reduceMotion } from '../render/palette';
+import { inBoard } from '../render/steerFxModel';
 import { bridgeOf } from './phaserPort';
 
 export class GameScene extends Phaser.Scene {
@@ -43,10 +28,12 @@ export class GameScene extends Phaser.Scene {
   session!: Session;
   private clock = createClock();
   private prefs!: BoardPrefs;
-  private beats!: HitBeats;
-  private tel!: TelegraphCtx;
-  private prev: SimSnapshot | null = null;
+  // The parts of the board (src/game/board), made new by every create().
   private view!: BoardView;
+  private fx!: BoardFx;
+  private head!: HeadView;
+  private rigs!: BoardRigs;
+  private painter!: BoardPainter;
   private readonly follower: GridFollower = {
     regrid: (from, to) => this.fx.regrid(from, to),
     recell: cell => {
@@ -54,12 +41,6 @@ export class GameScene extends Phaser.Scene {
       this.head.setCell(cell);
     },
   };
-  private fx!: BoardFx;
-  private jellyState: JellyBodyState = createJellyBodyState();
-  private jellyOpts!: JellyDrawOptions;
-  private readonly headPt = { x: 0, y: 0 }; private readonly tailPt = { x: 0, y: 0 };
-  private head!: HeadView;
-  private rigs!: BoardRigs;
   private fpsText: Phaser.GameObjects.Text | null = null; // RIG-BOARD-R12 Debug-only FPS and rig counts.
   private fpsAt = 0;
 
@@ -74,60 +55,19 @@ export class GameScene extends Phaser.Scene {
   create(): void {
     this.balance = this.registry.get('balance') as GameBalance;
     this.session = this.registry.get('session') as Session;
-    this.prefs = { palette: currentPalette(), reduced: reduceMotion() };
-    this.prev = null; this.beats = new HitBeats(motionFor(this), this.balance.motion); this.tel = telegraphCtx(this.balance, key => this.beats.scale(key));
-    const cols = this.snapshot()?.board.cols ?? this.balance.board.cols; // GRID-R3 first grid; the view follows the snapshot after this
-    // A restarted scene keeps the look it has built.
-    this.view = new BoardView(this, this.prefs, this.balance.ui.board.resizeMs, cols, this.view?.lookStale ?? true);
-    const cell = cellPx(cols);
-    this.fx = new BoardFx(this, this.view, this.prefs, this.balance);
-    this.jellyOpts = { state: this.jellyState, cfg: this.balance.ui.jellyBody, timeMs: 0, reduced: this.prefs.reduced, manaReady: false }; // BODY-JELLY-R10
-    this.head = new HeadView(this, this.view.container, this.view.layers.snake, this.balance, cell, this.prefs.reduced);
-    this.rigs = new BoardRigs(this, this.view.container, this.view.layers, this.balance);
-    this.fpsText = typeof window !== 'undefined' && isDebug(window.location?.search ?? '')
-      ? this.add.text(BOARD.x + 4, BOARD.y + 4, '', { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff', backgroundColor: '#000000aa' }).setDepth(10000).setName('debug-fps')
-      : null;
-    this.syncHeadMode();
-    this.head.watchEviction();
+    this.createBoard();
     this.flow = createFlow();
     // P1 scene flow: the session run already exists (Home/Loadout/Results); Game opens on the P0 countdown.
     this.apply(flowStart(this.flow, this.balance));
-    const zone = this.add.zone(BOARD.x, BOARD.y, BOARD.size, BOARD.size).setOrigin(0).setInteractive();
-    bindKeyboard(this, () => bridgeOf(this)?.overlays.isModalOpen() ?? false);
-    // HUD-SKILL-R4 empty area below the board starts swipes AND feeds the double-tap detector (owner-approved 2026-12-01).
-    // HUD objects (Pause, skill tiles, D-pad keys) live in the Hud scene above and swallow their own taps (setGlobalTopOnly).
-    const below = BOARD.y + BOARD.size;
-    const belowZone = this.add.zone(0, below, WIDTH, HEIGHT - below).setOrigin(0).setInteractive().setName('tap-zone');
-    bindSwipe(this, zone, { swipeZones: [belowZone], onDoubleTap: side => this.events.emit('skill-doubletap', side) });
-    const pause = (): void => { this.apply(flowPause(this.flow)); };
-    const hidden = (): void => { pause(); this.session.hidden(); }; // MEC-008-R7 provisional carry
-    this.game.events.on(Phaser.Core.Events.BLUR, pause);
-    this.game.events.on(Phaser.Core.Events.HIDDEN, hidden);
-    const recolor = (): void => {
-      this.prefs.palette = currentPalette(); this.prefs.reduced = reduceMotion();
-      this.fx.setReduced(this.prefs.reduced);
-      this.syncHeadMode();
-      this.fx.resetSkinFx();
-      this.view.restyle();
-    };
-    this.game.events.on('settings-closed', recolor);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.game.events.off(Phaser.Core.Events.BLUR, pause);
-      this.game.events.off(Phaser.Core.Events.HIDDEN, hidden);
-      this.game.events.off('settings-closed', recolor);
-      this.fx.destroy();
-      this.beats.clear();
-      this.head.destroy();
-      this.rigs.destroy();
-      this.view.destroy();
-    });
+    this.bindInput();
+    this.bindLifecycle();
     enter(this, [], {}); // MOT-2-R11 camera fade-in; the P0 countdown is untouched
   }
 
   // Resets presentation for a new session run (the run itself is started by the menu scenes).
   startRun(): void {
     this.fx.reset();
-    resetJellyBodyState(this.jellyState); // BODY-JELLY-R10
+    this.painter.reset();
     this.syncHeadMode();
     this.head.reset();
     this.rigs.reset();
@@ -171,6 +111,15 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  playBoardFx(list: readonly BoardVisual[], grid?: BoardSize): void {
+    this.fx.play(list, grid);
+  }
+
+  /** ANIM-HAZ-RIG-R8 Game Over card delay so the rock/fence hit animation plays first. */
+  hazardDeathHoldMs(): number {
+    return this.rigs?.deathHoldMs() ?? 0; // 0 before create()
+  }
+
   update(time: number, deltaMs: number): void {
     if (!this.snapshot()) return;
     const dt = Math.min(Math.max(0, deltaMs), this.balance.flow.maxFrameDeltaMs);
@@ -181,39 +130,104 @@ export class GameScene extends Phaser.Scene {
     }
     const snapshot = this.snapshot()!;
     this.view.sync(snapshot, this.follower); // GRID-R3 before any fx of this frame: effects spawned below are already on the snapshot grid
-    this.beats.play(telegraphEdges(this.prev, snapshot)); this.prev = snapshot;
+    this.painter.beat(snapshot);
     this.handleEvents(events, snapshot, time);
     this.derive(snapshot, events, dt);
-    if (this.fpsText && time - this.fpsAt >= 500) {
-      this.fpsAt = time;
-      const fps = Math.round(this.game.loop.actualFps);
-      this.fpsText.setText(`${fps} fps · ${this.rigs.hazardCount} rigs · ${this.rigs.boardCount}/${this.rigs.fallbackCount} board`);
-    }
+    this.showFps(time);
     this.events.emit('sim-events', events);
     if (snapshot.status === 'over' && this.flow.status !== 'over') {
       flowOver(this.flow);
       this.events.emit('run-over', snapshot);
     }
     this.fx.effects.update(dt);
-    this.draw(snapshot, time, dt);
+    this.painter.draw(snapshot, time, dt, this.flow.status);
+  }
+
+  /** The board parts, in the order their objects must be made. */
+  private createBoard(): void {
+    this.prefs = { palette: currentPalette(), reduced: reduceMotion() };
+    const cols = this.snapshot()?.board.cols ?? this.balance.board.cols; // GRID-R3 first grid; the view follows the snapshot after this
+    // A restarted scene keeps the look it has built.
+    this.view = new BoardView(this, this.prefs, this.balance.ui.board.resizeMs, cols, this.view?.lookStale ?? true);
+    this.fx = new BoardFx(this, this.view, this.prefs, this.balance);
+    const { container, layers } = this.view;
+    this.head = new HeadView(this, container, layers.snake, this.balance, cellPx(cols), this.prefs.reduced);
+    this.rigs = new BoardRigs(this, container, layers, this.balance);
+    this.painter = new BoardPainter(motionFor(this), this.balance, this.prefs, this.view, this.fx, this.head, this.rigs);
+    this.fpsText = typeof window !== 'undefined' && isDebug(window.location?.search ?? '')
+      ? this.add.text(BOARD.x + 4, BOARD.y + 4, '', { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff', backgroundColor: '#000000aa' }).setDepth(10000).setName('debug-fps')
+      : null;
+    this.syncHeadMode();
+    this.head.watchEviction();
+  }
+
+  private bindInput(): void {
+    const zone = this.add.zone(BOARD.x, BOARD.y, BOARD.size, BOARD.size).setOrigin(0).setInteractive();
+    bindKeyboard(this, () => bridgeOf(this)?.overlays.isModalOpen() ?? false);
+    // HUD-SKILL-R4 empty area below the board starts swipes AND feeds the double-tap detector (owner-approved 2026-12-01).
+    // HUD objects (Pause, skill tiles, D-pad keys) live in the Hud scene above and swallow their own taps (setGlobalTopOnly).
+    const below = BOARD.y + BOARD.size;
+    const belowZone = this.add.zone(0, below, WIDTH, HEIGHT - below).setOrigin(0).setInteractive().setName('tap-zone');
+    bindSwipe(this, zone, { swipeZones: [belowZone], onDoubleTap: side => this.events.emit('skill-doubletap', side) });
+  }
+
+  /** Game events while the scene runs, and their removal with the parts on shutdown. */
+  private bindLifecycle(): void {
+    const pause = (): void => { this.apply(flowPause(this.flow)); };
+    const hidden = (): void => { pause(); this.session.hidden(); }; // MEC-008-R7 provisional carry
+    this.game.events.on(Phaser.Core.Events.BLUR, pause);
+    this.game.events.on(Phaser.Core.Events.HIDDEN, hidden);
+    const recolor = (): void => this.restyle();
+    this.game.events.on('settings-closed', recolor);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off(Phaser.Core.Events.BLUR, pause);
+      this.game.events.off(Phaser.Core.Events.HIDDEN, hidden);
+      this.game.events.off('settings-closed', recolor);
+      // Rig objects go here, before their textures can; the mask goes last.
+      this.fx.destroy();
+      this.painter.destroy();
+      this.head.destroy();
+      this.rigs.destroy();
+      this.view.destroy();
+    });
+  }
+
+  /** Settings closed: take the palette, Reduce Motion and the skin again. */
+  private restyle(): void {
+    this.prefs.palette = currentPalette();
+    this.prefs.reduced = reduceMotion();
+    this.fx.setReduced(this.prefs.reduced);
+    this.syncHeadMode();
+    this.fx.resetSkinFx();
+    this.view.restyle();
+  }
+
+  /** Head first, then the hazard and board rigs. */
+  private syncHeadMode(): void {
+    this.head.sync(this.prefs.reduced);
+    this.rigs.sync(this.prefs.reduced);
   }
 
   private handleEvents(events: SimEvent[], snapshot: SimSnapshot, time: number): void {
     this.rigs.onEvents(events, snapshot);
     for (const event of events) {
       switch (event.type) {
-        case 'ate': {
-          this.head.eat(); this.fx.newMango();
-          triggerGulp(this.jellyState, time, event.golden, this.balance.ui.jellyBody); // BODY-JELLY-R10
+        case 'ate':
+          this.head.eat();
+          this.fx.newMango();
+          this.painter.gulp(time, event.golden);
           this.fx.skinEat(time, snapshot);
           break;
-        }
-        case 'rotted': this.fx.newMango(); break;
+        case 'rotted':
+          this.fx.newMango();
+          break;
         case 'died':
           this.head.die();
           this.rigs.onDeath(event, snapshot);
           break;
-        case 'shieldBroke': this.rigs.onShieldBroke(event, snapshot); break;
+        case 'shieldBroke':
+          this.rigs.onShieldBroke(event, snapshot);
+          break;
       }
     }
   }
@@ -225,56 +239,10 @@ export class GameScene extends Phaser.Scene {
     this.fx.goldenSparkle(s, dt, this.flow.status === 'playing');
   }
 
-  playBoardFx(list: readonly BoardVisual[], grid?: BoardSize): void {
-    this.fx.play(list, grid);
-  }
-
-  private syncHeadMode(): void {
-    this.head.sync(this.prefs.reduced);
-    this.rigs.sync(this.prefs.reduced);
-  }
-
-  /** ANIM-HAZ-RIG-R8 Game Over card delay so the rock/fence hit animation plays first. */
-  hazardDeathHoldMs(): number {
-    return this.rigs?.deathHoldMs() ?? 0; // 0 before create()
-  }
-
-
-  private draw(snapshot: SimSnapshot, time: number, dtMs: number): void {
-    this.view.followShake();
-    const { layers, look } = this.view, reduced = this.prefs.reduced;
-    const cell = cellPx(this.view.cols), p = this.prefs.palette;
-    for (const layer of Object.values(layers)) layer.clear();
-    drawTiles(layers.ground, snapshot.tiles, cell, this.tel, reduced, look);
-    const tail = snapshot.snake[snapshot.snake.length - 1];
-    if (tail) { this.tailPt.x = tail.x + 0.5; this.tailPt.y = tail.y + 0.5; skinFxTrail(this.fx.skinFx, time, this.tailPt, this.flow.status === 'playing', Math.random); } // MEC-011-R23 presentation RNG only
-    drawSkinFx(layers.skinFx, skinFxStep(this.fx.skinFx, time), time, cell); // MEC-011-R22/R23/R24
-    drawTerrains(layers.terrain, snapshot.terrains, cell, look, this.balance, reduced, this.tel);
-    drawFixedTerrain(layers.hazards, snapshot.fixedTerrain, cell, look, this.balance, reduced, this.tel, this.rigs.useHazardRig);
-    drawHazards(layers.hazards, snapshot.hazards, cell, look, this.balance, reduced, this.tel, this.rigs.useHazardRig);
-    this.rigs.syncHazards(snapshot, cell);
-    drawCycles(layers.hazards, snapshot, cell, this.tel, reduced, look);
-    drawMovers(layers.hazards, snapshot, cell, this.tel, reduced, look);
-    drawBlasts(layers.hazards, snapshot, cell, this.tel, reduced, look);
-    drawShrink(layers.hazards, snapshot, cell, time, this.tel, reduced, look);
-    // RIG-BOARD-R6 ANIM-PICKUP-R2 ANIM-PICKUP-R5 Sync pickup poses before drawing fallbacks while keeping the existing juice.
-    this.rigs.syncPickups(snapshot, cell);
-    const mo = this.balance.motion;
-    drawMango(layers.mango, snapshot, cell, p, look, time, reduced, mangoGrow(time, this.fx.mangoBornAt, mo.popInMs, mo.overshoot, mo.popFromScale), this.rigs.rigged);
-    drawSkillObjects(layers.skills, snapshot, cell, p, look, this.balance, time, this.rigs.rigged);
-    this.jellyOpts.timeMs = time;
-    this.jellyOpts.reduced = reduced;
-    this.jellyOpts.manaReady = snapshot.skills.some(sk => sk.id !== null && sk.affordable && !sk.active);
-    drawSnake(layers.snake, snapshot, cell, look, Math.max(this.fx.effects.gulp, this.fx.effects.pop), this.balance.ui.capy.headCellScale, false,
-      this.fx.effects.turnBulge * (this.balance.juice.events.turnBodyBulge - 1), this.jellyOpts);
-    const blink = invulnAlpha(snapshot.invuln, time, reduced, this.balance.ui); // MEC-019-R7
-    layers.snake.setAlpha(blink);
-    this.head.draw(snapshot, time, dtMs, cell, this.fx.effects.turnDeg, this.flow.status === 'paused', blink);
-    drawSkillOverlay(layers.overlay, snapshot, cell, BOARD.size);
-    drawIceArrow(layers.overlay, snapshot, cell, look);
-    this.fx.effects.draw(layers.effects, p);
-    const h = snapshot.snake[0];
-    if (h) { this.headPt.x = (h.x + 0.5) * cell; this.headPt.y = (h.y + 0.5) * cell; }
-    this.fx.steer.update(time, h ? this.headPt : null);
+  private showFps(time: number): void {
+    if (!this.fpsText || time - this.fpsAt < 500) return;
+    this.fpsAt = time;
+    const fps = Math.round(this.game.loop.actualFps);
+    this.fpsText.setText(`${fps} fps · ${this.rigs.hazardCount} rigs · ${this.rigs.boardCount}/${this.rigs.fallbackCount} board`);
   }
 }

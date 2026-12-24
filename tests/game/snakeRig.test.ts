@@ -7,6 +7,7 @@ import { RIGGED_SKINS, SKIN_RIG_REGISTRY } from '../../src/game/art/snakeRigMode
 import { SKIN_RIG_LOADER_KEY, type SkinRigLoader } from '../../src/game/art/skinRigLoader';
 import { setDisplaySettings } from '../../src/game/render/palette';
 import { GameScene } from '../../src/game/scenes/GameScene';
+import type { BoardPainter } from '../../src/game/board/BoardPainter';
 import { defaultSettings } from '../../src/meta';
 import { loadBalance } from '../support/balance';
 import { DrawObject, sceneHarness, Signals } from '../support/scene';
@@ -206,7 +207,8 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
       expect(rig.visible).toBe(true);
       expect(h.find('capy-head').visible).toBe(false);
 
-      const draw = (game as unknown as { draw(s: SimSnapshot, t: number, dt: number): void }).draw.bind(game);
+      const { painter } = game as unknown as { painter: BoardPainter };
+      const draw = (s: SimSnapshot, t: number, dt: number): void => painter.draw(s, t, dt, game.flow.status);
       const handleEvents = (game as unknown as { handleEvents(e: unknown[], s: SimSnapshot, t: number): void }).handleEvents.bind(game);
       const snap = fakeSnap(balance, 1, 0);
 
@@ -237,7 +239,8 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     expect(capyImg.visible).toBe(false);
 
     // Draw facing right (1, 0) -> rotation +PI/2
-    const draw = (game as unknown as { draw(s: SimSnapshot, t: number, dt: number): void }).draw.bind(game);
+    const { painter } = game as unknown as { painter: BoardPainter };
+    const draw = (s: SimSnapshot, t: number, dt: number): void => painter.draw(s, t, dt, game.flow.status);
     const handleEvents = (game as unknown as { handleEvents(e: unknown[], s: SimSnapshot, t: number): void }).handleEvents.bind(game);
     const snap = fakeSnap(balance, 1, 0);
     draw(snap, 1000, 16);

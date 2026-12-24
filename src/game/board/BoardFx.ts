@@ -119,19 +119,45 @@ export class BoardFx {
 
   private playList(list: readonly BoardVisual[]): void {
     const p = this.prefs.palette;
-    for (const v of list) switch (v.kind) {
-      case 'burst': this.effects.burst(v.x, v.y, colorOf(v.color, p), v.count, v.speed, v.lifeMs); break;
-      case 'floatText': this.effects.floatText(v.x, v.y, v.points, v.big); break;
-      case 'gulp': this.effects.gulp = 1; break;
-      case 'snakePop': this.effects.snakePop(v.ms); break;
-      case 'levelGlow': this.effects.glow(v.alpha, v.ms); break;
-      case 'shake': this.view.shake(v.amplitudePx, v.ms); break;
-      case 'tint': this.effects.setTint(colorOf(v.color, p), v.alpha, v.fadeMs, v.ms); break;
-      case 'tintEnd': this.effects.clearTint(v.fadeMs); break;
-      case 'biomeSweep': this.effects.sweep(boardLook(v.biome).groundA, v.alpha, v.ms, v.sweep); break;
-      case 'ringPulse': this.effects.ringPulse(v.x, v.y, colorOf(v.color, p), v.scale, v.ms); break;
-      case 'sparkle': this.effects.sparkle(v.x, v.y, colorOf(v.color, p), v.lifeMs); break;
-      case 'turnTilt': this.effects.turnTilt(v.dx, v.dy, v.deg, v.ms); break;
+    for (const v of list) {
+      switch (v.kind) {
+        case 'burst':
+          this.effects.burst(v.x, v.y, colorOf(v.color, p), v.count, v.speed, v.lifeMs);
+          break;
+        case 'floatText':
+          this.effects.floatText(v.x, v.y, v.points, v.big);
+          break;
+        case 'gulp':
+          this.effects.gulp = 1;
+          break;
+        case 'snakePop':
+          this.effects.snakePop(v.ms);
+          break;
+        case 'levelGlow':
+          this.effects.glow(v.alpha, v.ms);
+          break;
+        case 'shake':
+          this.view.shake(v.amplitudePx, v.ms);
+          break;
+        case 'tint':
+          this.effects.setTint(colorOf(v.color, p), v.alpha, v.fadeMs, v.ms);
+          break;
+        case 'tintEnd':
+          this.effects.clearTint(v.fadeMs);
+          break;
+        case 'biomeSweep':
+          this.effects.sweep(boardLook(v.biome).groundA, v.alpha, v.ms, v.sweep);
+          break;
+        case 'ringPulse':
+          this.effects.ringPulse(v.x, v.y, colorOf(v.color, p), v.scale, v.ms);
+          break;
+        case 'sparkle':
+          this.effects.sparkle(v.x, v.y, colorOf(v.color, p), v.lifeMs);
+          break;
+        case 'turnTilt':
+          this.effects.turnTilt(v.dx, v.dy, v.deg, v.ms);
+          break;
+      }
     }
   }
 
