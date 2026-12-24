@@ -1,4 +1,5 @@
-# META3-R19 export the approved currency icons (tmp/icons-gen/cur-*.png, 512 px RGBA) to 128 px WebP in public/ui/currency/.
+# META3-R19 export the approved currency icons (assets/raw/icons/cur-*.png, 512 px RGBA) to 128 px WebP in public/ui/currency/.
+# Usage: python tools/art/currencyIcons.py assets/raw/icons public/ui/currency
 import sys
 from pathlib import Path
 from PIL import Image
