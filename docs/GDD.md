@@ -28,7 +28,7 @@
 - **Core verbs (max 2):** steer; fire a skill.
 - **What makes one attempt different:** random mango, energy and obstacle placement (seeded RNG), weighted obstacle director, golden mangoes, skill loadout and timing, checkpoint state.
 - **Key decision the player makes every few seconds:** mango (progress) vs. energy orb (future escape) vs. safety (stay away from warnings).
-- **Tone:** silly and cheeky ("bựa"). Humor lives in reactions, sounds, death lines and pet skins, never in hidden rules. Every death must feel like the player's fault.
+- **Tone:** silly and cheeky ("bựa"). Humor lives in reactions, sounds and pet skins, never in hidden rules. Every death must feel like the player's fault.
 
 ## 2b. Mechanics index [REQUIRED]
 Each row gets its own spec before its phase is implemented. Status: Implemented / Proposed / Parked.
@@ -64,7 +64,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 - **Second 0–5:** Home shows the animated hero (default skin) and the centre PLAY coin of the bottom dock (bottom navigation, owner 2026-12-20, supersedes the 2026-11-23 "Home = PLAY only" ruling).
 - **Teaching steering:** Level 1 = rocks only, quota 4 mangoes; the first mango spawns within reach and never next to the head.
 - **First success:** first mango within ~5 s; level 1 cleared within ~30 s; the level-up shrink is shown by the top bar sequence (fill, "Level N!", challenge, biome, shrink, checkpoint, first-checkpoint tip, hazard intro, drain; HUD-TOP-R6).
-- **First failure and retry:** crash → shake + death line naming the cause → Game Over card → "Play again" (1 tap) or Results. The first Results screen shows a one-line tip ("Fill the bar with mangoes to level up…"). Pointing to the marble machine is deferred to P4b (no machine screen yet).
+- **First failure and retry:** crash → shake → Game Over card (Results names the cause) → "Play again" (1 tap) or Results. The first Results screen shows a one-line tip ("Fill the bar with mangoes to level up…"). Pointing to the marble machine is deferred to P4b (no machine screen yet).
 - **Staged unlocks (first time only):** energy orbs appear from level 2 · first skill (Slow-mo) unlocks on reaching level 3 with a bar message (`Double-tap = skill`) · second slot + Tail Snip on reaching level 6 · Shield on level 11 · Mango Rain on level 16 · marble machine after the first run · checkpoint explained the first time it unlocks.
 
 ## 4. Win / lose & session [REQUIRED]
@@ -232,7 +232,7 @@ Best level, best score, unlocked checkpoints, carried energy, marbles, coins, ow
 
 ### 10.2 Audio
 - Synth SFX as in the prototype (eat chirp, golden double chirp, level-up arpeggio, death drop) + new: energy pickup, skill cast (one per skill), checkpoint unlocked, marble peg ticks, slot win, skin unlock fanfare.
-- Short cheeky death lines per cause (text first; voice optional, parking lot).
+- No death lines (owner 2026-12-24): Results names the cause in plain words.
 
 ### 10.3 Screens
 Implemented flow (D4 hybrid UI, DECISIONS 2026-11-23: meta screens and overlays are DOM, board and HUD are Phaser):
@@ -260,7 +260,7 @@ Implemented flow (D4 hybrid UI, DECISIONS 2026-11-23: meta screens and overlays 
 | Level up | snake shrink "pop", gold board glow, banner | 4-note arpeggio | 15-40-15 ms |
 | Biome change | palette sweep + biome name card | longer jingle | 30 ms |
 | Checkpoint unlocked | flag plants on the level bar, "Next run starts at L6!" banner | fanfare | 40 ms |
-| Death | screen shake, red flash, X eyes, death line | sawtooth drop | 90 ms |
+| Death | screen shake, red flash, X eyes | sawtooth drop | 90 ms |
 | Shield breaks | shield-blue burst and expanding ring, short shake, board tint ends, shield icon pops | shield break | none |
 | Skill unlocked | skill icon pops bigger, sparks fly from the board centre to the energy bar | unlock | none |
 | Run won | long gold glow, gold bursts at the head and the four corners, gold flash, snake pop | biome jingle | none |
@@ -271,7 +271,7 @@ Implemented flow (D4 hybrid UI, DECISIONS 2026-11-23: meta screens and overlays 
 | Golden mango waits | a gold 4-point star twinkles on its ring about every 0.7 s | none | none |
 | Marble machine | peg ticks, bumper glow, slot light-up, coin burst / skin reveal | ticks + win jingle | light per bump |
 
-Status: implemented in P3a; 60 fps exit pending a device check (2026-11-07): every row except Marble machine (P4); numbers in `balance.juice` (MOT-3 run-event rows: `balance.juice.events`); death lines per cause in `text.ts`.
+Status: implemented in P3a; 60 fps exit pending a device check (2026-11-07): every row except Marble machine (P4); numbers in `balance.juice` (MOT-3 run-event rows: `balance.juice.events`).
 
 ## 11. Scope & phases [REQUIRED]
 Big phases; each phase gets **one spec set + one plan** (Superpowers `brainstorming` → `writing-plans`), and the plan is executed as **small tasks, one PR each** (AGENTS §6). The owner approves at two gates per phase: the spec and the exit criteria. Do not start a phase before the previous phase's exit criteria pass.
@@ -280,7 +280,7 @@ Big phases; each phase gets **one spec set + one plan** (Superpowers `brainstorm
 | **P0 Foundation** | M1 | Phaser 3 + TypeScript + Vite project; pure TS core (`src/core/`, no Phaser imports) with Vitest; seeded RNG; `config/balance.json`; port MEC-001…004 from the prototype; greybox rendering; local save skeleton | Parity with the prototype's core loop; tests + typecheck pass; no console errors; runs on a phone browser | new mechanics, art |
 | **P1 New core loop** | M1 | MEC-001 length reset, MEC-003 30-level/biome structure (using existing obstacle families only), MEC-006 energy + 4 skills, MEC-007 loadout, MEC-008 checkpoint; death causes logged locally | **Playtest:** 5 testers, ≥ 3 of them replay ≥ 3 times unprompted; skills used in ≥ 50% of runs. If it fails, iterate P1 — do not move on | new obstacle families, art, meta |
 | **P2 Content** | M1 | New obstacle families of §5.4, challenge levels, fairness checks per family, director tuning per biome | All 30 levels playable to the end; no death cause > 40%; fairness tests pass | art, meta |
-| **P3 Juice & art** | M2 | Style tile → asset production, §10.4 table, biome palettes, death lines, UI screens | Feedback table done; readable on a 5" phone; 60 fps on a mid-range phone | meta |
+| **P3 Juice & art** | M2 | Style tile → asset production, §10.4 table, biome palettes, UI screens | Feedback table done; readable on a 5" phone; 60 fps on a mid-range phone | meta |
 | **P4 Meta** | M3 | In two parts (owner 2026-11-16): **P4a** MEC-011 skins + coins + shop, save migration (coins only from a debug grant until P4b); **P4b** MEC-009 results + marbles, MEC-010 marble machine (Matter.js physics) | Run → marbles → machine → skin loop complete; measured drop rates match published odds (test); first skin within 2–3 runs in playtest | monetization |
 | **P5 Ship** | M4 | Performance, analytics events (§12), web build for portals (and optional app wrapper), store/portal assets | Ships on the chosen platform; no blocker bugs | new mechanics |
 
@@ -303,4 +303,4 @@ Big phases; each phase gets **one spec set + one plan** (Superpowers `brainstorm
 - **Owner wants (2026-11-07), after core gameplay + UI are done:** leaderboard and play streak (daily streak) as the reason to come back (§8). Not scheduled; needs brainstorming + a GDD change when picked up.
 - **Owner wants (2026-12-21):** skill levels (upgrade a skill; higher level = stronger) shown as level bars in the middle of each Skills-tab card, plus an Upgrade button next to EQUIP (META3-R23 keeps the space empty). Needs brainstorming + a MEC-007 change when picked up.
 - Wrap zones (MEC-005), teleport portals, one-way arrow tiles, rival AI snake competing for mangoes, fake mango with a learnable tell, banana peel, lawnmower sweep.
-- Endless mode after L30, daily seeded run, online leaderboard, seasonal skin sets, voiced death lines, Vietnamese localization.
+- Endless mode after L30, daily seeded run, online leaderboard, seasonal skin sets, Vietnamese localization.

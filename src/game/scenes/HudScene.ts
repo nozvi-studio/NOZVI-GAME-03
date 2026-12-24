@@ -22,7 +22,6 @@ import { doubleTapSlot, skillRowView, type SkillRowView } from '../hud/skillRowM
 import { SlowmoTint } from '../hud/SlowmoTint';
 import { barCancel, barEnqueue, barMode, barReplace, barTick, eatCancelsBar, IDLE_BAR, type BarMsg, type BarStep, type TopBarState } from '../hud/topBarModel';
 import { createDpad, type DpadKeys, type DpadRect } from '../input/dpad';
-import { deathSeed } from '../juice/deathLine';
 import { colorOf } from '../juice/colors';
 import { landedCells } from '../juice/derived';
 import { JuicePlayer, type DeathCardView, type DeathExit } from '../juice/JuicePlayer';
@@ -93,7 +92,6 @@ export class HudScene extends Phaser.Scene {
       screen: new ScreenFx(this, hud, id => colorOf(id, currentPalette()), this.balance.juice.perf, this.balance.juice.skill.iconRingScale),
       settings: () => { const s = this.session.save().settings; return { sound: s.sfxVolume > 0, haptics: s.haptics }; }, reduced: reduceMotion,
       headCell: () => { const s = this.gameScene.snapshot(); const h = s?.snake[0]; return h ? { x: h.x, y: h.y } : null; }, // MOT-3-R8
-      seed: () => { const s = this.gameScene.snapshot(); return s ? deathSeed(s.score, s.level, s.timeMs) : 0; },
       deathHoldMs: () => this.gameScene.hazardDeathHoldMs(), // ANIM-HAZ-RIG-R8
       grid: () => this.gameScene.snapshot()?.board ?? this.balance.board, // GRID-R3 current grid; JuicePlayer undoes a boardResized for older events
       makeCard: () => this.makeDeathCard(), later: (ms, fn) => this.time.delayedCall(ms, fn), onDone: exit => this.leave(exit) });
@@ -193,7 +191,7 @@ export class HudScene extends Phaser.Scene {
     let skipFn: ((exit?: DeathExit) => void) | null = null;
     let pending: DeathExit | null = null;
     return {
-      show(): void { // GAMEOVER-R1..R5: the humorous death line is no longer shown
+      show(): void { // GAMEOVER-R1..R5
         const skin = activeSkin();
         const live = shouldUseSkinRig({ isWebGL: SnakeRig.isWebGL(scene), reduced: reduceMotion(), skin, rigLoaded: SnakeRig.isLoaded(scene, skin) });
         bridge.overlays.deathCard({ lockMs, continueMs, onChoice: c => {

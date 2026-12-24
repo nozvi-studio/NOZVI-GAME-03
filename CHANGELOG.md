@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- chore(i18n): the death lines (32 texts in ten languages), shown nowhere since the new Game Over screen, are gone with the code that picked them (owner).
 - refactor: clean-up without a change for the player - no import cycles and no upward imports (kept by a test), golden runs over a frozen config, one random generator, the old Phaser Pause / Countdown / Game Over drawings, the SVG hero and dead CSS removed, unused declarations fail the typecheck (CA-03, CA-05, CB-01..CB-07, CC-01..CC-03).
 - docs(plan): order of work for the approved clean-up and economy research, with the findings checked against the code; the app icon drafts are rejected (owner 2026-12-24).
 - docs(design): app icon round 2 - drafts E and F after a comparison with 17 store icons; the app itself is unchanged.

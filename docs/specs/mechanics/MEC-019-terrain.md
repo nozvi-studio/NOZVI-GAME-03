@@ -62,7 +62,7 @@ Code: pure layout in `src/core/fixedTerrain.ts`, family in `src/core/hazards/fix
 - `src/core/blueprint.ts`: `levelInBiome`, `variantFor`, `blueprintLayout`, `checkBlueprint`, `parseBlueprints`. `src/core/fixedTerrain.ts`: `diffLayout`, `breachCells`, `withTerrain`. `src/core/hazards/fixedTerrain.ts`: family, `applyStartTerrain`, `clearTerrain`, `changeTerrain`, `breachTerrain`, `fixedTerrainSnapshot`. `src/core/invuln.ts`: `invulnTick`.
 
 ## 8. Feedback (greybox)
-- Provisional strings (owner review): `banner.terrain` "Map: {name}"; `CAUSE_TEXT.terrain` "You ran into the terrain."; two death lines "The map does not move. You did." and "That wall was on the map.".
+- Provisional strings (owner review): `banner.terrain` "Map: {name}"; `CAUSE_TEXT.terrain` "You ran into the terrain.". The death lines were removed (owner 2026-12-24).
 - Invulnerable: the head blinks between full alpha and `ui.invulnLowAlpha` every `ui.invulnBlinkMs`.
 - Picture board of all biome blueprints: `docs/design/terrain/board.html` (built by `tools/terrain/board.mjs`).
 

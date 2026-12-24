@@ -10,8 +10,8 @@ function make(over: Partial<JuiceDeps> = {}, reduced = false) {
   const deps: JuiceDeps = {
     balance: b, synth: { play: n => { log.play.push(n); }, buzz: p => { log.buzz.push(p); } },
     board: { playBoardFx: l => log.board.push(...l.map(v => v.kind)) }, screen: { play: v => { log.screen.push(v.kind); } },
-    settings: () => ({ sound: true, haptics: true }), reduced: () => reduced, seed: () => 7,
-    makeCard: () => ({ show: l => { log.card.push(l); }, armSkip: cb => { log.skip = cb; }, destroy: () => { log.card.push('destroyed'); } }),
+    settings: () => ({ sound: true, haptics: true }), reduced: () => reduced,
+    makeCard: () => ({ show: () => { log.card.push('shown'); }, armSkip: cb => { log.skip = cb; }, destroy: () => { log.card.push('destroyed'); } }),
     later: (ms, fn) => { const t = { ms, at: now + ms, fn, removed: false }; timers.push(t); return { remove: () => { t.removed = true; } }; },
     onDone: () => { log.done++; }, ...over };
   const run = (ms: number) => timers.filter(t => t.ms === ms && !t.removed).forEach(t => t.fn());

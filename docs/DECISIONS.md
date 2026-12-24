@@ -1043,4 +1043,4 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **No import cycles, scenes on top (CA-03, CA-05):** `hazards/families.ts` holds the family list, the registry fills it; reading it before that throws instead of meaning "no hazards". Rejected: a list of tolerated exceptions, because all of them could be fixed.
 - **`HudScene` needs the UI bridge:** the Phaser Pause, Countdown and Game Over drawings only ran without it, which never happens in the app. The HUD tests moved to the bridge path first. It now throws without a bridge.
 - **`noUnusedLocals` is on**, instead of a lint dependency.
-- **Kept:** the death line texts (shown nowhere since GAMEOVER-R1) and the unused `juice.banner` numbers; removing them touches ten languages and the config schema.
+- **Death lines removed (owner):** nothing showed them since GAMEOVER-R1. **Kept:** the unused `juice.banner` numbers, because removing them touches the config schema.

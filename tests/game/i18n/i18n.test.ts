@@ -2,7 +2,6 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { activeLocale, LOCALES, setLocale, t } from '../../../src/game/i18n';
 import { detectLocale, resolveLocale } from '../../../src/game/i18n/detect';
 import { en } from '../../../src/game/i18n/en';
-import { DEATH_LINES } from '../../../src/game/text';
 import { catalogueIssues } from './parity';
 
 afterEach(() => { setLocale('en'); vi.restoreAllMocks(); });
@@ -94,5 +93,4 @@ it('I18N-R7 gates pseudo-locale behind both query flags and preserves params ver
   expect(t('settings.title')).toMatch(/[éîñţ]/);
   expect(t('settings.title').length).toBeGreaterThanOrEqual(Math.ceil('Settings'.length * 1.35));
   expect(t('cause.wall')).toMatch(/^\[/);
-  expect(DEATH_LINES.wall[0]).toMatch(/^\[/);
 });

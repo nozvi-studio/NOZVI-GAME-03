@@ -15,26 +15,6 @@ export const CAUSE_TEXT: Record<CauseKey, string> = {
   shrink: 'You hit the closed edge.', // MEC-018 §8
 };
 
-// P3a-R10 provisional death lines (owner string batch OQ-D1); one or more per cause, <= 40 chars. The fence line is the DeathD2 mockup copy.
-export const DEATH_LINES: Record<CauseKey, readonly string[]> = {
-  wall: ['Nice try. The edge won.', 'That wall was always there.'],
-  self: ['You ate your own tail. Rude.', 'Tail first, regret second.'],
-  rotten: ['That mango fought back.', 'Rotten luck. Literally.'],
-  rock: ['A rock dropped in. Uninvited.', 'Rock, meet head.'],
-  fence: ['Face-first into a fence.', 'Fences: 1. You: 0.'],
-  maze: ['Lost in the hedge.', 'The hedge keeps its secrets.'],
-  ground: ['The ground had other plans.', 'Hills happen. Watch your step.'],
-  snipWall: ['You cut it. You hit it.', 'Your own snip bit back.'],
-  terrain: ['The map does not move. You did.', 'That wall was on the map.'], // MEC-019 provisional
-  coconut: ['Bonked by a coconut.', 'Coconut incoming. Too late.'],
-  gate: ['The gate said no.', 'Closed just in time. Not yours.'],
-  spike: ['Spikes: pointy and rude.', 'Ouch. Spikes up.'],
-  cat: ['The cat is not impressed.', 'Cat 1, snake 0.'],
-  chicken: ['Cluck. You lost.', 'The chicken stood its ground.'],
-  bomb: ['Boom. You stood in the cross.', 'Did not dodge the blast.'],
-  shrink: ['The edge closed in on you.', 'Squeezed by the shrinking board.'],
-};
-// P1 keyed strings: MEC-003/006/007/008 §8 plus cause.* (MEC-003-R20 quit, clear).
 export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'banner.biome.1': 'Aqua Marsh', 'banner.biome.2': 'Berry Jelly', 'banner.biome.3': 'Mint Frost',
   'banner.biome.4': 'Sunny Pop', 'banner.biome.5': 'Indigo Plaza', 'banner.biome.6': 'Cosmic Fruit',
@@ -140,8 +120,6 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
 // I18N-R1 English is the source catalogue, all locales follow its keys.
 export const en: Record<string, string> = {
   ...TEXT_TABLE,
-  ...Object.fromEntries(Object.entries(DEATH_LINES).flatMap(([cause, lines]) =>
-    lines.map((value, index) => [`deathLine.${cause}.${index}`, value]))),
   'text.header': 'Mango & Snake',
   'settings.language': 'Language', 'settings.language.afterRun': 'Applies after this run',
   // I18N-R2 Complete UI messages keep their original English and accept values as params.

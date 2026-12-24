@@ -43,7 +43,7 @@ function mount(first: SimSnapshot) {
   (game.flow as { status: string }).status = 'playing';
   const juice = new JuicePlayer({
     balance, synth: { play: () => {}, buzz: () => {} }, board: game, screen: { play: () => {} },
-    settings: () => ({ sound: false, haptics: false }), reduced: () => false, seed: () => 1,
+    settings: () => ({ sound: false, haptics: false }), reduced: () => false,
     makeCard: () => ({ show: () => {}, armSkip: () => {}, destroy: () => {} }), later: () => ({ remove: () => {} }), onDone: () => {},
     grid: () => game.snapshot()!.board,
   });
