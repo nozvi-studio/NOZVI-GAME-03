@@ -1,18 +1,18 @@
-// MM-R2..R8 / MM-R13 one turn at the machine: what a press does and what a landing does.
+// MM-R2..R8 / MM-R13 / MM-R70..R78 the turns at the machine: what a press does, what a landing does, how a series ends.
 // The order of the calls to sound, mascot, dock and counters is part of the contract (tests/game/dom/marbleContract.test.ts).
-import type { SessionShot } from '../../../session';
 import { pushState, shotReaction } from '../../flow/marbleView';
 import type { MotionClock } from '../clock';
 import type { UiBridge } from '../uiBridge';
 import type { CabinetView } from './cabinetView';
-import type { DialogSlot } from './dialogSlot';
 import type { Controls, ModelView } from './controls';
+import type { DialogSlot } from './dialogSlot';
+import type { EggQueue } from './eggQueue';
 import type { LandingEffects } from './landingEffects';
-import type { MarbleBall } from './marbleBalls';
 import type { MarbleCfg } from './marbleDom';
 import type { Mascot } from './mascot';
-import type { MysteryReveal } from './mysteryReveal';
+import type { PocketAnswers } from './pocketAnswers';
 import type { PushButton } from './pushButton';
+import type { SeriesModel, ShotReward } from './seriesModel';
 import type { OkShot, ShotPlayer } from './shotPlayer';
 import type { StatusLines } from './statusLines';
 import type { TopBar } from './topBar';
@@ -22,16 +22,17 @@ export interface TurnParts {
   cfg: MarbleCfg;
   clock: MotionClock;
   model: ModelView;
+  series: SeriesModel;
   controls: Controls;
   player: ShotPlayer;
-  balls: readonly MarbleBall[];
   cabinet: CabinetView;
   effects: LandingEffects;
+  pockets: PocketAnswers;
   push: PushButton;
   status: StatusLines;
   topBar: TopBar;
   mascot: Mascot;
-  reveal: MysteryReveal;
+  eggs: EggQueue;
   dialogs: DialogSlot;
   reduced(): boolean;
 }
@@ -39,78 +40,117 @@ export interface TurnParts {
 export interface MarbleTurn {
   fire(): void;
   land(shot: OkShot): void;
+  /** MM-R40 / MM-R41 auto-fire stops and an open dialog closes before an egg takes the screen. */
+  eggOpening(shot: OkShot): void;
+  eggOpened(shot: OkShot): void;
+  eggsDone(shot: OkShot): void;
   dispose(): void;
 }
 
 // MM-R40 a Mystery result is announced only when the reveal closes, so a screen reader does not spoil it.
-function resultText(reward: OkShot['reward'], t: UiBridge['t']): string {
+function resultText(reward: ShotReward, t: UiBridge['t']): string {
   return reward.kind === 'skin'
     ? t('marble.result.skin', { name: t(`skin.${reward.skinId}.name`) })
     : t(reward.kind === 'duplicate' ? 'marble.result.duplicate' : 'marble.result.coins', { n: reward.amount });
 }
 
+// MM-R75 one marble reads as it always did; a series reads as its total.
+function showSeries({ series, status, bridge }: TurnParts): void {
+  const { last, best, count, coins } = series;
+  if (!last || !best) return;
+  // the coin flight and +N already tell a single duplicate: keep the line for screen readers only
+  if (count === 1) status.showResult(resultText(last, bridge.t), last.kind === 'duplicate');
+  else status.showResult(coins > 0 ? bridge.t('marble.result.coins', { n: coins }) : resultText(best, bridge.t), false);
+}
+
 export function createMarbleTurn(p: TurnParts): MarbleTurn {
-  const { bridge, cfg, model, controls, player, effects, push, status, reveal, dialogs, mascot } = p;
-  const { session, synth, t } = bridge;
+  const { bridge, cfg, clock, model, series, controls, player, effects, pockets, push, status, eggs, dialogs, mascot } = p;
+  const { session, synth } = bridge;
   let disposed = false;
   let lastReduced = false; // MM-R45 whether the last accepted shot was fired under Reduce Motion
+  let lastWinMs = -Infinity;
 
-  // MM-R40 / MM-R41 auto-fire stops and an open dialog closes before the reveal takes the screen.
-  const openReveal = (shot: OkShot, text: string): void => {
-    push.stop();
-    if (dialogs.isOpen) dialogs.close();
-    reveal.open(shot, text);
-    controls.refresh();
+  // MM-R74 the counter shows what the player has seen land.
+  const showCoins = (): void => {
+    p.topBar.coins.set(Math.max(0, model.now.coins - series.owed), clock);
   };
-  // MM-R20 / MM-R21 the reward, lit pocket, coin chip, result text and reaction show when the marble lands.
-  const land = (shot: OkShot): void => {
-    p.cabinet.rest();
-    if (!player.running) effects.hideSparks(); // MM-R42
-    model.read();
-    effects.light(shot.slot, () => {
-      controls.settling = false;
-      controls.refresh(); // NAV-R10 the dock returns once the landing light is out
-    });
-    const reward = shot.reward;
-    const text = resultText(reward, t);
-    if (reward.kind !== 'coins') {
-      openReveal(shot, text); // MM-R40 / MM-R41 a Mystery result waits for the card
-      return;
-    }
-    status.showResult(text, false);
-    synth.play('marbleWin');
-    p.topBar.coins.set(model.now.coins, p.clock);
-    effects.burst(shot.slot);
-    mascot.react(shotReaction(reward, model.now.marbles));
-    controls.refresh();
-    push.repeat(lastReduced ? cfg.autoFireGapReducedMs : cfg.autoFireGapMs); // MM-R45
+  // MM-R75 the series is over: one line, one reaction.
+  const endSeries = (): void => {
+    if (!series.active || !series.best) return;
+    showSeries(p);
+    mascot.react(shotReaction(series.best, model.now.marbles));
+    series.close();
   };
-  // What an accepted shot wipes from the one before it.
-  const clearLastShot = (): void => {
-    effects.clearBurst();
-    push.ripple();
-    status.clearNotice();
-    effects.clearLight();
+  // Without flight a series has no marble in the air to hold it open: it lasts until the last pocket light goes out.
+  const lightsOut = (): void => {
     controls.settling = false;
-    status.clearResult();
+    if (!player.running && !eggs.waiting) endSeries();
+    controls.refresh(); // NAV-R10 the dock returns once the landing light is out
   };
-  const commit = (shot: Extract<SessionShot, { ok: true }>): void => {
+  const win = (): void => {
+    if (clock.now() - lastWinMs < cfg.winSoundGapMs) return;
+    lastWinMs = clock.now();
+    synth.play('marbleWin');
+  };
+  // MM-R20 / MM-R74 each marble gets its own answer when it lands: pocket light, "+N" or "?", coins, sound.
+  const land = (shot: OkShot, order: number): void => {
+    if (!player.running) {
+      p.cabinet.rest();
+      effects.hideSparks(); // MM-R42
+    }
+    model.read();
+    effects.light(shot.slot, lightsOut);
+    const reward = shot.reward;
+    if (reward.kind === 'coins') {
+      series.seen(reward);
+      pockets.plus(shot.slot, reward.amount);
+      effects.burst(shot.slot);
+      win();
+      showCoins();
+    } else {
+      pockets.wait(shot.slot); // MM-R76 firing stops; the egg waits for the marbles still running
+      push.stop();
+      eggs.add(shot, order);
+      win();
+    }
+    if (!player.running) {
+      // MM-R76 after a series the last answers stay readable for a moment before the first egg
+      if (eggs.waiting) eggs.begin(series.count > 1 ? cfg.eggLeadMs : 0);
+      else if (lastReduced) showSeries(p); // MM-R78 the running total
+      else endSeries();
+    }
+    controls.refresh();
+  };
+  const orders = new Map<OkShot, number>();
+  const landed = (shot: OkShot): void => {
+    const order = orders.get(shot) ?? 0;
+    orders.delete(shot);
+    land(shot, order);
+  };
+  const commit = (shot: OkShot): void => {
     // SKA-R14 outcome-first: the won skin is known at commit, so its rig starts loading now (the static head stays if it is late).
     if (shot.reward.kind === 'skin') bridge.metaHero?.load?.(shot.reward.skinId);
-    clearLastShot();
+    if (!series.active) status.clearResult();
+    orders.set(shot, series.accept(shot.reward));
+    push.ripple();
+    status.clearNotice();
     lastReduced = p.reduced(); // MM-R45 Reduce Motion: no flight, no simulation, landing at once
     // MM-R20 replay the rolled slot with its seed; with no trajectory the landing shows at once.
     if (!lastReduced && player.launch(shot)) {
       controls.refresh();
       return;
     }
-    for (const ball of p.balls) ball.hide();
+    player.hideResting();
     controls.settling = true; // NAV-R10 no flight: the dock stays hidden through the landing light
-    land(shot);
+    landed(shot);
   };
-  // MM-R44 one shot per activation (tap, hold start, or auto-fire repeat).
+  // MM-R70 one shot per activation (tap, hold start, or a step of the held stream).
   const fire = (): void => {
-    if (disposed || dialogs.isOpen || player.full || reveal.isOpen) return; // MM-R25 the shot limit; MM-R40 none under a reveal
+    if (disposed || dialogs.isOpen || eggs.waiting) return; // MM-R40 / MM-R76 none under a dialog or while an egg waits
+    if (player.full) {
+      push.shake(); // MM-R71 costs nothing, no head shake, no notice
+      return;
+    }
     synth.play('uiTap');
     if (pushState(model.read(), false) === 'disabled') {
       controls.refresh();
@@ -126,5 +166,29 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
     }
     commit(shot);
   };
-  return { fire, land, dispose: () => { disposed = true; } };
+  return {
+    fire,
+    land: landed,
+    eggOpening: shot => {
+      push.stop();
+      if (dialogs.isOpen) dialogs.close();
+      pockets.open(shot.slot);
+    },
+    eggOpened: shot => {
+      series.seen(shot.reward);
+      model.read();
+      showCoins(); // MM-R41 the counter ends at what was paid for the eggs opened so far
+    },
+    // MM-R76 what happens once, after the last egg.
+    eggsDone: shot => {
+      // a single Mystery marble has had its answer in the reveal
+      if (series.count === 1) {
+        showSeries(p);
+        series.close();
+      } else endSeries();
+      controls.refresh();
+      push.el.focus({ preventScroll: true, focusVisible: false } as FocusOptions); // no keyboard ring on PUSH after a pointer close
+    },
+    dispose: () => { disposed = true; orders.clear(); },
+  };
 }

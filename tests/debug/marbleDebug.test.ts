@@ -81,9 +81,9 @@ describe('MM-R54 debug sheet', () => {
     const { root, session, clock, balance } = mount();
     ptr(q(root, 'marble-push'), 'pointerdown');
     clock.advance(balance.ui.marble.holdMs);
-    const afterFirst = session.marbleModel().marbles;
-    land(root, clock);
+    for (let i = 0; i < 200 && !root.querySelector('.mm-pocket.is-lit, .mm-pocket.is-waiting'); i++) clock.advance(16);
     openDebug(root);
+    const afterFirst = session.marbleModel().marbles;
     clock.advance(5000);
     expect(session.marbleModel().marbles).toBe(afterFirst);
   });

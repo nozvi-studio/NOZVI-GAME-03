@@ -33,7 +33,7 @@ describe('MM-R58..R61 egg wow tuning', () => {
 describe('MM-R44 S4 timings', () => {
   it('MM-R44 / MM-R42 / MM-R40 ui.marble has positive S4 timings', () => {
     const m = loadBalance().ui.marble;
-    for (const k of ['holdMs', 'autoFireGapMs', 'autoFireGapReducedMs', 'revealSplitMs', 'haloSpinMs', 'sparkFrameMs', 'sparkPool', 'eggTapShakeMs', 'boomMs', 'eggIdleBobMs', 'eggTaps'] as const) expect(m[k]).toBeGreaterThan(0); // MM-R55 / MM-R56 tap-to-open and twinkle timings
-    expect(m.autoFireGapReducedMs).toBeGreaterThan(m.autoFireGapMs);
+    for (const k of ['holdMs', 'maxInFlight', 'holdRepeatMs', 'mergeMs', 'winSoundGapMs', 'plusRiseMs', 'fullShakeMs', 'eggLeadMs', 'autoFireGapReducedMs', 'revealSplitMs', 'haloSpinMs', 'sparkFrameMs', 'sparkPool', 'eggTapShakeMs', 'boomMs', 'eggIdleBobMs', 'eggTaps'] as const) expect(m[k]).toBeGreaterThan(0); // MM-R55 / MM-R56 tap-to-open and twinkle timings
+    expect(m.autoFireGapReducedMs).toBeGreaterThan(m.holdRepeatMs);
   });
 });

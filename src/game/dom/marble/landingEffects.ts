@@ -10,11 +10,11 @@ export interface LandingEffects {
   spawnSpark(p: { x: number; y: number }, atMs: number): void;
   drawSparks(nowMs: number): void;
   hideSparks(): void;
-  /** Lights this pocket alone; `onOut` runs when the light goes out by itself. */
-  light(slot: number, onOut: () => void): void;
-  clearLight(): void;
+  /** MM-R74 lights this pocket; a further landing in it keeps it lit. `onAllOut` runs when the last light goes out by itself. */
+  light(slot: number, onAllOut: () => void): void;
+  clearLights(): void;
   burst(slot: number): void;
-  clearBurst(): void;
+  clearBursts(): void;
   dispose(): void;
 }
 
@@ -65,78 +65,88 @@ function sparkPool(machine: HTMLElement, cfg: MarbleCfg): Pick<LandingEffects, '
 
 function pocketLight(
   pockets: readonly HTMLElement[], clock: MotionClock, cfg: MarbleCfg,
-): Pick<LandingEffects, 'light' | 'clearLight'> {
-  let timer: number | null = null;
-  const unlight = (): void => { for (const pocket of pockets) pocket.classList.remove('is-lit'); };
-  const clearLight = (): void => {
-    if (timer !== null) clock.clearTimeout(timer);
-    timer = null;
-    unlight();
+): Pick<LandingEffects, 'light' | 'clearLights'> {
+  const timers = new Map<number, number>();
+  const clearLights = (): void => {
+    for (const id of timers.values()) clock.clearTimeout(id);
+    timers.clear();
+    for (const pocket of pockets) pocket.classList.remove('is-lit');
   };
   return {
-    light: (slot, onOut) => {
-      clearLight();
+    light: (slot, onAllOut) => {
+      const lit = timers.get(slot);
+      if (lit !== undefined) clock.clearTimeout(lit);
       pockets[slot]?.classList.add('is-lit');
-      timer = clock.setTimeout(() => {
-        timer = null;
-        unlight();
-        onOut();
-      }, cfg.landingLightMs);
+      timers.set(slot, clock.setTimeout(() => {
+        timers.delete(slot);
+        pockets[slot]?.classList.remove('is-lit');
+        if (timers.size === 0) onAllOut();
+      }, cfg.landingLightMs));
     },
-    clearLight,
+    clearLights,
   };
 }
 
-// MM-R8 coin burst above the winning pocket: frames 1..3 (frame 3 only under Reduced Motion), then fade and remove.
-function coinBurst({ machine, clock, cfg, reduced }: LandingEffectsOpts): Pick<LandingEffects, 'burst' | 'clearBurst'> {
+// MM-R8 coin burst above one pocket: frames 1..3 (frame 3 only under Reduced Motion), then fade and remove.
+function pocketBurst({ machine, clock, cfg, reduced }: LandingEffectsOpts, slot: number): (() => void) | null {
+  const pocket = POCKET_RECTS[slot];
+  if (!pocket) return null;
   let timer: number | null = null;
-  let shown: HTMLImageElement | null = null;
-  const clearBurst = (): void => {
+  const frames = reduced() ? (['coinBurst3'] as const) : (['coinBurst1', 'coinBurst2', 'coinBurst3'] as const);
+  const img = image(frames[0], 'mm-layer mm-coin-burst');
+  img.dataset.qa = 'marble-coin-burst';
+  const { width, height } = CANVAS_SIZE;
+  Object.assign(img.style, {
+    left: toPct(pocket.x + pocket.w / 2, width), top: toPct(pocket.y, height), width: toPct(COIN_BURST.scale * pocket.w, width),
+  });
+  img.style.setProperty('--mm-burst-fade-ms', `${cfg.coinBurstFadeMs}ms`);
+  machine.appendChild(img);
+  const clear = (): void => {
     if (timer !== null) clock.clearTimeout(timer);
     timer = null;
-    shown?.remove();
-    shown = null;
+    img.remove();
   };
-  const burst = (slot: number): void => {
-    clearBurst();
-    const pocket = POCKET_RECTS[slot];
-    if (!pocket) return;
-    const frames = reduced() ? (['coinBurst3'] as const) : (['coinBurst1', 'coinBurst2', 'coinBurst3'] as const);
-    const img = image(frames[0], 'mm-layer mm-coin-burst');
-    img.dataset.qa = 'marble-coin-burst';
-    const { width, height } = CANVAS_SIZE;
-    Object.assign(img.style, {
-      left: toPct(pocket.x + pocket.w / 2, width), top: toPct(pocket.y, height), width: toPct(COIN_BURST.scale * pocket.w, width),
-    });
-    img.style.setProperty('--mm-burst-fade-ms', `${cfg.coinBurstFadeMs}ms`);
-    machine.appendChild(img);
-    shown = img;
-    let i = 0;
-    const step = (): void => {
-      if (i + 1 < frames.length) {
-        setSrc(img, frames[++i]!);
-        timer = clock.setTimeout(step, cfg.coinBurstFrameMs);
-      } else {
-        img.classList.add('is-fading');
-        timer = clock.setTimeout(clearBurst, cfg.coinBurstFadeMs);
-      }
-    };
-    timer = clock.setTimeout(step, cfg.coinBurstFrameMs);
+  let i = 0;
+  const step = (): void => {
+    if (i + 1 < frames.length) {
+      setSrc(img, frames[++i]!);
+      timer = clock.setTimeout(step, cfg.coinBurstFrameMs);
+    } else {
+      img.classList.add('is-fading');
+      timer = clock.setTimeout(clear, cfg.coinBurstFadeMs);
+    }
   };
-  return { burst, clearBurst };
+  timer = clock.setTimeout(step, cfg.coinBurstFrameMs);
+  return clear;
+}
+
+// MM-R74 one burst per pocket: a further landing in a pocket starts its burst again, the other pockets keep theirs.
+function coinBursts(o: LandingEffectsOpts): Pick<LandingEffects, 'burst' | 'clearBursts'> {
+  const shown = new Map<number, () => void>();
+  return {
+    burst: slot => {
+      shown.get(slot)?.();
+      const clear = pocketBurst(o, slot);
+      if (clear) shown.set(slot, clear);
+    },
+    clearBursts: () => {
+      for (const clear of shown.values()) clear();
+      shown.clear();
+    },
+  };
 }
 
 export function createLandingEffects(o: LandingEffectsOpts): LandingEffects {
   const sparks = sparkPool(o.machine, o.cfg);
   const pocket = pocketLight(o.pockets, o.clock, o.cfg);
-  const burst = coinBurst(o);
+  const bursts = coinBursts(o);
   return {
     ...sparks,
     ...pocket,
-    ...burst,
+    ...bursts,
     dispose: () => {
-      pocket.clearLight();
-      burst.clearBurst();
+      pocket.clearLights();
+      bursts.clearBursts();
     },
   };
 }

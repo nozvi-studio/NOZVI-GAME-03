@@ -144,6 +144,8 @@
   transition: transform 90ms ease-out;
 }
 /* MM-R4 squash while pressed, bounce on release, gold ripple on an accepted shot. */
+.mm-push.is-full-a { animation: mm-push-full-a 220ms ease-in-out; } /* MM-R71 the light shake at the limit */
+.mm-push.is-full-b { animation: mm-push-full-b 220ms ease-in-out; }
 .mm-push.is-squash { transform: translateY(4%) scale(1.06, .9); }
 .mm-push.is-bounce { animation: mm-push-bounce var(--mm-push-bounce-ms, 260ms) ease-out; }
 .mm-push-ripple {
@@ -198,6 +200,46 @@
 }
 .mm-mascot .d4-hero { width: 100%; }
 
+/* MM-R71 `translate`, not `transform`: the shake adds to whatever the button is doing. */
+@keyframes mm-push-full-a { 25% { translate: -3% 0; } 50% { translate: 3% 0; } 75% { translate: -2% 0; } }
+@keyframes mm-push-full-b { 25% { translate: -3% 0; } 50% { translate: 3% 0; } 75% { translate: -2% 0; } }
+
+/* MM-R73 the running marbles, between the pockets and the button. */
+.mm-dots { left: 29%; right: 29%; top: 80.6%; height: 2.2%; z-index: 7; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.mm-dots[hidden] { display: none; }
+.mm-dot { height: 100%; aspect-ratio: 1; border-radius: 50%; background: rgb(10 30 36 / 80%); box-shadow: inset 0 0 0 1px rgb(255 244 208 / 55%); }
+.mm-dot.is-on { background: var(--mystic-gold-top); box-shadow: 0 0 0 1px #1a0e05; }
+
+/* MM-R74 "+N" rising from its pocket; above the coin burst. Transform and opacity only. */
+.mm-plus {
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 0;
+  overflow: visible;
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: 'Lilita One', sans-serif;
+  line-height: 1;
+  color: #FFF4D0;
+  -webkit-text-stroke: 4px #1a0e05;
+  paint-order: stroke fill;
+}
+.mm-plus[hidden] { display: none; }
+.mm-plus-value { font-size: 20px; }
+.mm-plus-times { font-size: 15px; color: var(--mystic-gold-top); }
+.mm-plus-times:empty { display: none; }
+.mm-plus:not([data-marbles="1"]) .mm-plus-value { font-size: 25px; } /* a merged answer is the bigger one */
+.mm-plus.is-rise-a { animation: mm-rise-a var(--mm-rise-ms, 700ms) ease-out both; }
+.mm-plus.is-rise-b { animation: mm-rise-b var(--mm-rise-ms, 700ms) ease-out both; }
+@keyframes mm-rise-a { 0% { opacity: 0; transform: translateY(-30%) scale(.6); } 15% { opacity: 1; transform: translateY(-90%) scale(1.15); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-240%) scale(1); } }
+@keyframes mm-rise-b { 0% { opacity: 0; transform: translateY(-30%) scale(.6); } 15% { opacity: 1; transform: translateY(-90%) scale(1.15); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-240%) scale(1); } }
+
+/* MM-R76 the Mystery pocket glows and keeps a "?" until its egg opens. */
+.mm-pocket.is-waiting { opacity: 1; border-radius: 8px; box-shadow: inset 0 0 0 3px #C9A0FF, 0 0 14px #B47CFF; }
+.mm-pocket-mark { position: absolute; left: 50%; bottom: 55%; transform: translateX(-50%); white-space: nowrap; font-family: 'Lilita One', sans-serif; font-size: 24px; line-height: 1; color: #E9D5FF; -webkit-text-stroke: 4px #1a0e05; paint-order: stroke fill; }
+
 @keyframes mm-push-bounce {
   0% { transform: scale(.94); }
   55% { transform: scale(1.04); }
@@ -219,6 +261,8 @@
 .reduced-motion .mm-push.is-squash { transform: none; }
 .reduced-motion .mm-push.is-bounce { animation: none; }
 .reduced-motion .mm-push-ripple { display: none; }
+.reduced-motion .mm-push:is(.is-full-a, .is-full-b) { animation: none; }
+.reduced-motion .mm-plus { animation: none; transform: translateY(-110%); } /* MM-R78 "+N" shows, nothing moves */
 @media (prefers-reduced-motion: reduce) {
   .mm-push-image { animation: none !important; }
   .mm-pocket { transition: none; }
@@ -226,6 +270,8 @@
   .mm-push.is-squash { transform: none; }
   .mm-push.is-bounce { animation: none; }
   .mm-push-ripple { display: none; }
+  .mm-push:is(.is-full-a, .is-full-b) { animation: none; }
+  .mm-plus { animation: none; transform: translateY(-110%); }
 }
 
 .mm-feedback { height: var(--mm-feedback-height); display: grid; align-content: start; justify-items: center; gap: var(--sp-1); }

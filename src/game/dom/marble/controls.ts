@@ -4,8 +4,9 @@ import type { UiBridge } from '../uiBridge';
 import type { DialogSlot } from './dialogSlot';
 import type { MarbleModel } from './marbleDom';
 import type { Mascot } from './mascot';
-import type { MysteryReveal } from './mysteryReveal';
+import type { EggQueue } from './eggQueue';
 import type { PushButton } from './pushButton';
+import type { RunningDots } from './runningDots';
 import type { ShotPlayer } from './shotPlayer';
 import type { StatusLines } from './statusLines';
 import type { TopBar } from './topBar';
@@ -21,16 +22,17 @@ export interface ControlParts {
   model: ModelView;
   player: ShotPlayer;
   push: PushButton;
+  dots: RunningDots;
   status: StatusLines;
   topBar: TopBar;
   mascot: Mascot;
   /** Made after the controls, so asked for when needed. */
-  reveal(): MysteryReveal;
+  eggs(): EggQueue;
   dialogs(): DialogSlot;
 }
 
 export interface Controls {
-  /** NAV-R10 true from a landing until its landing light ends: a Reduce Motion / no-simulation shot lands at once and has no flight. */
+  /** NAV-R10 true from a landing without flight until its light ends: the dock stays hidden through it. */
   settling: boolean;
   refresh(pressed?: boolean): void;
   /** MM-R4 no marbles: the notice and a head shake. */
@@ -38,18 +40,19 @@ export interface Controls {
 }
 
 export function createControls(p: ControlParts): Controls {
-  const { bridge, model, player, push, status, topBar, mascot } = p;
+  const { bridge, model, player, push, dots, status, topBar, mascot } = p;
   const controls: Controls = {
     settling: false,
-    // MM-R25 at the limit PUSH reads as pressed and disabled (no idle pulse).
+    // MM-R71 PUSH reads as pressed and disabled only when a press would do nothing: the limit, an egg, a dialog.
     refresh: (pressed = false) => {
-      const held = p.reveal().isOpen || controls.settling;
-      // NAV-R10 the dock hides from PUSH until the reveal is dismissed; an open dialog hides it too
-      bridge.setNavBusy?.(player.running || held || p.dialogs().isOpen);
+      const eggs = p.eggs().waiting, dialog = p.dialogs().isOpen;
+      // NAV-R10 the dock hides from PUSH until the last egg is dismissed; an open dialog hides it too
+      bridge.setNavBusy?.(player.running || eggs || controls.settling || dialog);
       bridge.refreshNav?.(); // NAV-R3 marbles and coins spent / won show in the dock pills
-      const locked = player.full || held;
+      const locked = player.full || eggs || dialog;
       const state = locked ? 'pressed' : pushState(model.now, pressed);
       push.show(state, locked, player.running);
+      dots.show(player.count); // MM-R73
       topBar.setMarbles(model.now.marbles);
       if (state !== 'disabled') status.clearNotice(); // MM-R4 an enabled PUSH invalidates the earlier no-marbles feedback
     },

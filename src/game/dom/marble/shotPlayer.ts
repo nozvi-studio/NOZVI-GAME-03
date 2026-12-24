@@ -1,4 +1,4 @@
-// MM-R20..R27 the marbles in the air: one record per shot, one frame loop for all of them.
+// MM-R20..R27 / MM-R70..R72 the marbles in the air: one record per shot, one frame loop for all of them.
 import type { SessionShot } from '../../../session';
 import { launchSeed } from '../../marble/launchTable';
 import {
@@ -18,16 +18,13 @@ import type { MarbleCfg } from './marbleDom';
 
 export type OkShot = Extract<SessionShot, { ok: true }>;
 
-/** MM-R25 how many marbles may run at once. */
-export const MAX_IN_FLIGHT = 1;
-
-interface Flight { sim: ShotResult; plan: ReplayPlan; shot: OkShot; ball: MarbleBall; start: number; prev: number; lastPeg: number }
+interface Flight { sim: ShotResult; plan: ReplayPlan; shot: OkShot; ball: MarbleBall; start: number; prev: number }
 
 export interface ShotPlayerOpts {
   clock: MotionClock;
   cfg: MarbleCfg;
   synth: Synth;
-  /** At least MAX_IN_FLIGHT of them. */
+  /** At least `cfg.maxInFlight` of them. */
   balls: readonly MarbleBall[];
   cabinet: CabinetView;
   effects: LandingEffects;
@@ -36,10 +33,14 @@ export interface ShotPlayerOpts {
 
 export interface ShotPlayer {
   readonly running: boolean;
-  /** No further shot may start. */
+  /** MM-R73 marbles fired and not landed. */
+  readonly count: number;
+  /** MM-R71 no further shot may start. */
   readonly full: boolean;
   /** Starts the replay of a shot; false when there is no trajectory, so the caller lands it at once. */
   launch(shot: OkShot): boolean;
+  /** Takes the marbles that rest on the board off it. */
+  hideResting(): void;
   pause(): void;
   /** Every marble in the air jumps to its last frame and lands. */
   finishAll(): void;
@@ -64,18 +65,26 @@ function solveShot(shot: OkShot): ShotResult | null {
   }
 }
 
+type Cue = 'marbleLaunch' | 'marblePeg' | 'marbleBumper';
+
+// MM-R74 one limit per cue for all marbles together, so ten marbles do not tick ten times as often.
+function sharedCues({ synth, cfg }: ShotPlayerOpts): (name: Cue, now: number) => void {
+  const last: Record<Cue, number> = { marbleLaunch: -Infinity, marblePeg: -Infinity, marbleBumper: -Infinity };
+  return (name, now) => {
+    if (now - last[name] < cfg.pegTickGapMs) return;
+    last[name] = now;
+    synth.play(name);
+  };
+}
+
 // MM-R21 / MM-R27 launch cue, hit cues and sparks of one marble since the last frame.
-function playCues(f: Flight, now: number, timing: ReplayTiming, { synth, effects, cfg }: ShotPlayerOpts): void {
+function playCues(f: Flight, now: number, timing: ReplayTiming, effects: LandingEffects, cue: (name: Cue, now: number) => void): void {
   const elapsed = now - f.start;
-  if (f.prev < timing.springMs && timing.springMs <= elapsed) synth.play('marbleLaunch');
+  if (f.prev < timing.springMs && timing.springMs <= elapsed) cue('marbleLaunch', now);
   for (const hit of hitsBetween(f.plan, f.sim.hits, f.prev, elapsed, timing)) {
     const p = hitContactPoint(hit, f.sim.frames, SPARK_BODIES); // MM-R42
     if (p) effects.spawnSpark(p, f.start + f.plan.boardStartMs + hit.frame * timing.timestepMs);
-    if (hit.kind === 'bumper') synth.play('marbleBumper'); // MM-R51 rails tick like pegs
-    else if (now - f.lastPeg >= cfg.pegTickGapMs) {
-      synth.play('marblePeg');
-      f.lastPeg = now;
-    }
+    cue(hit.kind === 'bumper' ? 'marbleBumper' : 'marblePeg', now); // MM-R51 rails tick like pegs
   }
   f.prev = elapsed;
 }
@@ -86,7 +95,11 @@ export function createShotPlayer(o: ShotPlayerOpts): ShotPlayer {
     springMs: cfg.springMs, laneStartMs: cfg.laneStartMs, laneRunMs: cfg.laneRunMs,
     hitFlashMs: cfg.hitFlashMs, timestepMs: MARBLE_LAYOUT.simulation.timestepMs, settleMs: cfg.settleMs,
   };
+  const cue = sharedCues(o);
   const flights: Flight[] = [];
+  /** MM-R79 shots that wait for a frame of their own to have their path calculated. */
+  const waiting: OkShot[] = [];
+  let solved = false; // a path was calculated since the last frame
   let raf: number | null = null;
   const stopLoop = (): void => {
     if (raf !== null) clock.cancelRaf(raf);
@@ -97,13 +110,28 @@ export function createShotPlayer(o: ShotPlayerOpts): ShotPlayer {
     f.ball.draw(frame);
     cabinet.addFrame(frame);
   };
+  const start = (shot: OkShot): boolean => {
+    solved = true;
+    const sim = solveShot(shot);
+    const ball = balls.find(b => !flights.some(f => f.ball === b));
+    if (!sim?.ok || !ball) return false;
+    const plan = planReplay(sim, timing, GEOMETRY); // MM-R22 once per shot: bent lane, speed profile and totals
+    const flight: Flight = { sim, plan, shot, ball, start: clock.now(), prev: -1 };
+    // Marbles already in the air keep what they light: this frame only adds to it.
+    if (flights.length === 0) cabinet.beginFrame();
+    flights.push(flight);
+    draw(flight, 0);
+    cabinet.showFrame();
+    return true;
+  };
   const tick = (): void => {
     raf = null;
+    solved = false;
     const now = clock.now();
     cabinet.beginFrame();
     for (let i = 0; i < flights.length; i++) {
       const f = flights[i]!;
-      playCues(f, now, timing, o);
+      playCues(f, now, timing, effects, cue);
       draw(f, now - f.start);
     }
     cabinet.showFrame();
@@ -116,26 +144,25 @@ export function createShotPlayer(o: ShotPlayerOpts): ShotPlayer {
         onLanded(f.shot);
       }
     }
-    if (flights.length > 0 && raf === null) raf = clock.raf(tick);
+    const next = waiting.shift();
+    if (next && !start(next)) onLanded(next);
+    if ((flights.length > 0 || waiting.length > 0) && raf === null) raf = clock.raf(tick);
   };
   return {
-    get running() { return flights.length > 0; },
-    get full() { return flights.length >= MAX_IN_FLIGHT; }, // MM-R25 the only place the limit is applied
+    get running() { return flights.length + waiting.length > 0; },
+    get count() { return flights.length + waiting.length; },
+    get full() { return flights.length + waiting.length >= cfg.maxInFlight; }, // MM-R71 the only place the limit is applied
     launch: shot => {
-      const sim = solveShot(shot);
-      const ball = balls.find(b => !flights.some(f => f.ball === b));
-      if (!sim?.ok || !ball) return false;
-      const plan = planReplay(sim, timing, GEOMETRY); // MM-R22 once per shot: bent lane, speed profile and totals
-      const flight: Flight = { sim, plan, shot, ball, start: clock.now(), prev: -1, lastPeg: -Infinity };
-      flights.push(flight);
-      cabinet.beginFrame();
-      draw(flight, 0);
-      cabinet.showFrame();
+      if (solved && raf !== null) waiting.push(shot);
+      else if (!start(shot)) return false;
       if (raf === null) raf = clock.raf(tick);
       return true;
     },
+    hideResting: () => {
+      for (const ball of balls) if (!flights.some(f => f.ball === ball)) ball.hide();
+    },
     pause: stopLoop,
-    // MM-R26 the finish snaps to the final frame on purpose, without hit sounds.
+    // MM-R26 / MM-R77 the finish snaps to the final frame on purpose, without hit sounds.
     finishAll: () => {
       stopLoop();
       for (let f = flights.shift(); f; f = flights.shift()) {
@@ -144,10 +171,13 @@ export function createShotPlayer(o: ShotPlayerOpts): ShotPlayer {
         cabinet.showFrame();
         onLanded(f.shot);
       }
+      // a marble that never got its path has nothing to draw
+      for (let shot = waiting.shift(); shot; shot = waiting.shift()) onLanded(shot);
     },
     dispose: () => {
       stopLoop();
       flights.length = 0;
+      waiting.length = 0;
     },
   };
 }
