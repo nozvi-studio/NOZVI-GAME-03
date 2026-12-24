@@ -3,6 +3,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 - fix: crash records are no longer lost - once the session exists, errors go into its own log, so a later flush cannot overwrite them; the logger never throws or re-enters itself (TI-57, MEC-003-R22).
+- fix: one Escape on Pause resumes and stays resumed on desktop - the game keyboard ignores a press the DOM overlay already handled (TI-41).
 - chore(i18n): the death lines (32 texts in ten languages), shown nowhere since the new Game Over screen, are gone with the code that picked them (owner).
 - refactor: clean-up without a change for the player - no import cycles and no upward imports (kept by a test), golden runs over a frozen config, one random generator, the old Phaser Pause / Countdown / Game Over drawings, the SVG hero and dead CSS removed, unused declarations fail the typecheck (CA-03, CA-05, CB-01..CB-07, CC-01..CC-03).
 - docs(plan): order of work for the approved clean-up and economy research, with the findings checked against the code; the app icon drafts are rejected (owner 2026-12-24).
