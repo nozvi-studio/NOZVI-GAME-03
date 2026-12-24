@@ -19,8 +19,8 @@ export const MARSH_BG = { key: 'marsh-bg', skeleton: '/bg/marsh-loop/bg.json', a
 /** LOGO-R4 the live Home logo. */
 export const LOGO_RIG = { key: 'logo', skeleton: '/rigs/logo/logo.json', atlas: '/rigs/logo/logo.atlas' } as const;
 
-/** Skin rigs weigh 384 to 1073 KB; the loading bar uses the middle one instead of a size per skin. */
-const SKIN_RIG_KB = 777;
+/** Skin rigs weigh 249 to 708 KB; the loading bar uses the middle one instead of a size per skin. */
+const SKIN_RIG_KB = 464;
 
 const image = (key: string, url: string, kb: number): ImageEntry => ({ kind: 'image', key, url, kb });
 const rig = (r: { readonly key: string; readonly skeleton: string; readonly atlas: string }, kb: number): RigEntry =>
@@ -29,8 +29,8 @@ const rig = (r: { readonly key: string; readonly skeleton: string; readonly atla
 /** No loading bar covers these, so they carry no weight. */
 const page = (url: string): PageEntry => ({ kind: 'page', key: url, url, kb: 0 });
 
-const mangoRig = rig(BOARD_RIG_REGISTRY.mango, 390);
-const mangoProp = image(SNAKE_MANGO_KEY, SNAKE_MANGO_URL, 46);
+const mangoRig = rig(BOARD_RIG_REGISTRY.mango, 187);
+const mangoProp = image(SNAKE_MANGO_KEY, SNAKE_MANGO_URL, 9);
 
 function hudIcons(): SvgEntry[] {
   return (Object.keys(ICON_TONES) as IconName[]).flatMap(name => ICON_TONES[name].map(tone =>
@@ -46,26 +46,26 @@ export function bundles(equippedSkin: string): Record<BundleId, readonly AssetEn
   return {
     loading: [image(LOADING_BG, 'loading/bg.webp', 36), image(LOADING_LOGO, 'ui/logo/logo.webp', 50), mangoProp, mangoRig],
     home: [
-      rig(MARSH_BG, 507),
+      rig(MARSH_BG, 362),
       { kind: 'json', key: `${MARSH_BG.key}:fx`, url: MARSH_BG.fx, kb: 9 },
-      image(`${MARSH_BG.key}:bgTexture`, '/bg/marsh-loop/bg_clean.png', 133),
-      image(`${MARSH_BG.key}:firefly`, '/bg/marsh-loop/firefly_glow.png', 2),
-      image(`${MARSH_BG.key}:sparkle`, '/bg/marsh-loop/sparkle.png', 2),
-      rig(LOGO_RIG, 870),
+      image(`${MARSH_BG.key}:bgTexture`, '/bg/marsh-loop/bg_clean.webp', 8),
+      image(`${MARSH_BG.key}:firefly`, '/bg/marsh-loop/firefly_glow.webp', 2),
+      image(`${MARSH_BG.key}:sparkle`, '/bg/marsh-loop/sparkle.webp', 1),
+      rig(LOGO_RIG, 478),
       ...skinRig(equippedSkin),
       mangoProp,
-      image(SNAKE_BURST_KEY, SNAKE_BURST_URL, 45),
+      image(SNAKE_BURST_KEY, SNAKE_BURST_URL, 13),
     ],
     heads: boardHeads(equippedSkin),
     run: [
       ...hudIcons(),
-      mangoRig, rig(BOARD_RIG_REGISTRY.golden, 436), rig(BOARD_RIG_REGISTRY.orb, 357),
-      rig(HAZARD_RIG_REGISTRY.rock, 621), rig(HAZARD_RIG_REGISTRY.fence, 524),
+      mangoRig, rig(BOARD_RIG_REGISTRY.golden, 201), rig(BOARD_RIG_REGISTRY.orb, 187),
+      rig(HAZARD_RIG_REGISTRY.rock, 522), rig(HAZARD_RIG_REGISTRY.fence, 492),
       image(BG_AQUA_MARSH_KEY, '/bg/aqua-marsh.webp', 21),
       ...(['slowmo', 'tailSnip', 'shield', 'mangoRain'] as const).map(id => image(skillArtKey(id), `/skills/${id}.webp`, 7)),
     ],
     // ASSET-R11 the ray fans are also drawn on the canvas (META3-R47); the rest is page art.
-    reveal: [...REVEAL_RAY_TEXTURES.map(url => image(url, url, 150)), ...REVEAL_PAGE_ART.map(page)],
+    reveal: [...REVEAL_RAY_TEXTURES.map(url => image(url, url, 57)), ...REVEAL_PAGE_ART.map(page)],
     marble: MARBLE_ONLY_ART.map(page),
   };
 }

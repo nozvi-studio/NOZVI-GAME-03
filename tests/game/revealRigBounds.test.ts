@@ -87,7 +87,7 @@ function alphaSpan(id: string, atlas: string, rig: { skeleton: unknown; pose: un
   const regions = new Map<string, unknown>();
   let page: ReturnType<typeof png> | null = null, name = '';
   for (const line of atlas.split(/\r?\n/)) {
-    if (line.endsWith('.png')) page = png(`public/skins/${id}/${line}`);
+    if (line.endsWith('.webp')) page = png(`assets/raw/png/skins/${id}/${line.replace('.webp', '.png')}`); // ASSET-R14 the lossless master, same size
     else if (line.startsWith('bounds:')) {
       const [x, y, w, h] = line.slice(7).split(',').map(Number) as [number, number, number, number];
       const p = page!;

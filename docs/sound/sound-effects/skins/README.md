@@ -7,7 +7,7 @@ One call per skin, used when the player gets the skin and when they tap it in a 
 **Drop raw takes here** as `<id>_v1.wav`, `<id>_v2.wav`. The approved take (convert an MP3 to 16-bit WAV first) is prepared with `tools/audio/prepSfx.py` into `public/audio/sfx/voice-<id>.wav` and declared in `audio.cueSamples`.
 **Status 2026-12-22:** in the game: duck (`v2`), capy, snake, ginger (`v2`), pup (`v2`), frog (`v3`), fox, hamster, axolotl, envcat (`v1`), tuxedo (`v2`), otter (`v2`) and the three `skinGet` tiers. Open: panda, pig (v2 prompts below) and mangocat.
 
-**Stock sounds (not ElevenLabs), files supplied by the owner; confirm the licence of each before release:**
+**Stock sounds (not ElevenLabs), files supplied by the owner; confirm the licence of each before release:** (owner, 2026-12-24: the otter file was picked by mistake and will be replaced, prompt `otter (v2)` below; the source page of frog and tuxedo is not known yet)
 
 | Take | Original file name |
 |---|---|

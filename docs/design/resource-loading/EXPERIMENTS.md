@@ -556,9 +556,20 @@ Production build, headless desktop Chrome 390 x 844, no slowdown, cache empty, 1
 - The two rows are different starts of a headless browser: do not compare their times with each other.
 - **Not measured:** the build before this change, the reveal itself in a browser (unit tests only), and the phones. On the Redmi 12, together with T27: Home start, the first visit of Shop, a bought skin's reveal.
 
+## T29 - WebP for good (ASSET-R14; desktop only so far)
+The owner compared all 75 pictures (PNG against q90 and q80) and approved them on 2026-12-24. The shipped files are byte for byte the reviewed q90 ones.
+
+| Pictures | PNG | WebP q90 | WebP q80 (not used) |
+|---|---|---|---|
+| all 75 | 13398 KB | 2521 KB | 2012 KB |
+
+- Production build folder: 23 MB, no PNG in it.
+- Headless desktop Chrome, 360 x 640: Home, Skins, Marble, Settings, a run at L15 and L26, Pause, death, Results and Loadout captured; Settings not looked at, the others show their art.
+- **Not measured:** loading time and decoding cost on the Redmi 12 inside the app. The app reads its files from the phone, so the 4G gain of T8 does not carry over. Measure it together with T27.
+
 ## Verdict
 | Keep | Drop | Open |
 |---|---|---|
-| home, one, lean + gate, marble, once, early, trim, WebP | decode, bitmap, budget | when to start the run load; the 1.5 s of browser work before the loading screen; why frames take about 120 ms early in the load; a cool phone; the first 3.5 s of a run; WebP art review |
+| home, one, lean + gate, marble, once, early, trim, WebP | decode, bitmap, budget | when to start the run load; the 1.5 s of browser work before the loading screen; why frames take about 120 ms early in the load; a cool phone; the first 3.5 s of a run; WebP inside the app on the Redmi (T29) |
 
 Limits: two phones, the Redmi 12 at thermal status 2 in every run, 3 runs per variant, emulated 4G, Chrome rather than the Android WebView, only the default skin equipped.

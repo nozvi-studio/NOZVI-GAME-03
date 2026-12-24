@@ -85,7 +85,7 @@ describe('MM-R59 pre-BOOM and BOOM', () => {
     expect(all('marble-fx-flash')).toHaveLength(1);
     expect(all('marble-fx-shockwave')).toHaveLength(1);
     expect(all('marble-fx-shockcore')).toHaveLength(1); // MM-R68 a bright radial flash at the ring centre
-    expect((all('marble-fx-rays')[0] as HTMLImageElement).src).toMatch(/rays-blue\.png$/);
+    expect((all('marble-fx-rays')[0] as HTMLImageElement).src).toMatch(/rays-blue\.webp$/);
     expect(all('marble-fx-rays')[0]?.classList.contains('is-common')).toBe(true);
     expect(all('marble-fx-particle')).toHaveLength(CFG.particleCount);
     expect(overlay.style.getPropertyValue('--mm-shake-px')).toBe(`${CFG.boomShakePx * 2}px`);
@@ -107,7 +107,7 @@ describe('MM-R59 pre-BOOM and BOOM', () => {
     expect(all('marble-fx-shockwave')).toHaveLength(2);
     expect(all('marble-fx-shockwave').map(n => n.style.getPropertyValue('--mm-fx-delay'))).toEqual(['0ms', `${CFG.doubleShockDelayMs}ms`]);
     const rays = all('marble-fx-rays') as HTMLImageElement[];
-    expect(rays.map(n => n.src.split('/').pop())).toEqual(['rays-gold.png', 'rays-purple.png']);
+    expect(rays.map(n => n.src.split('/').pop())).toEqual(['rays-gold.webp', 'rays-purple.webp']);
     expect(rays[1]?.classList.contains('is-counter')).toBe(true);
     expect(all('marble-fx-flash')).toHaveLength(0);
     expect(all('marble-fx-white')[0]?.classList.contains('is-out')).toBe(true);

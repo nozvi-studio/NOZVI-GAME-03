@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- perf(assets): 75 pictures ship as WebP instead of PNG, 13.1 MB -> 2.5 MB (ASSET-R14, quality approved by the owner); the lossless masters moved to `assets/raw/png/`, `tools/art/shipPng.py` makes the copies, a test keeps PNG out of `public/`.
 - chore(i18n): 126 texts no screen shows any more are gone from all ten languages (443 -> 317; no wording changed), with the P0 text helpers and a few dead aliases; the Remotion trial clip (420 KB) and its panel on the debug art page are removed.
 - chore(assets): 1.4 MB of pictures no longer ship: `halo`, `twinkle-2`, `push`, `push-pressed` removed from `public/marble/` (identical copies stay in `docs/design/marble-machine/`), the logo master moved to `assets/raw/logo/`; a test fails when a file in `public/` is not used; the code of the old loading screen is gone.
 - perf(assets): Marble and skin reveal art no longer loads with Home; it follows the in-run files, a few at a time, and the machine's art only once the machine is unlocked (ASSET-R11); two unused pictures are no longer downloaded.

@@ -18,7 +18,7 @@ describe('skinAssets', () => {
     for (const id of SKIN_IDS) expect(await repoFileExists(`public/${skinAssetPath(id, 'portrait')}`), `${id} portrait`).toBe(true);
     for (const { id } of SKIN_PROFILES.filter(p => p.rig)) { // static skins have no rig files
       for (const f of ['rigJson', 'rigAtlas'] as const) expect(await repoFileExists(`public/${skinAssetPath(id, f)}`), `${id} ${f}`).toBe(true);
-      expect(await repoFileExists(`public/skins/${id}/${id}.png`), `${id} png`).toBe(true);
+      expect(await repoFileExists(`public/skins/${id}/${id}.webp`), `${id} page`).toBe(true);
     }
   });
   it('SKA-W1-R3 no source file builds a skin path by hand', async () => {

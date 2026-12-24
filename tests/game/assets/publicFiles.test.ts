@@ -35,7 +35,7 @@ describe('ASSET-R1 public files', () => {
     const known = used(), all = walk('public').map(f => f.slice('public/'.length));
     const code = [...walk('src'), 'index.html', 'config/balance.json'].filter(f => /\.(ts|css|html|json)$/.test(f)).map(f => noComments(readFileSync(f, 'utf8'))).join('\n');
     const pages = new Set(all.filter(f => f.endsWith('.atlas')).flatMap(f => readFileSync(`public/${f}`, 'utf8').split('\n').map(l => l.trim())
-      .filter(l => l.endsWith('.png')).map(l => `${f.slice(0, f.lastIndexOf('/'))}/${l}`)));
+      .filter(l => l.endsWith('.webp')).map(l => `${f.slice(0, f.lastIndexOf('/'))}/${l}`)));
     expect(all.filter(f => !known.has(f) && !pages.has(f) && !code.includes(f))).toEqual([]);
   });
 });

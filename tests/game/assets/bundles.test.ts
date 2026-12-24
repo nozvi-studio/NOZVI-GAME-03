@@ -17,7 +17,7 @@ const isFile = (e: AssetEntry): boolean => e.kind !== 'svg';
 const paths = (e: AssetEntry): string[] => {
   if (e.kind === 'svg') return [];
   if (e.kind !== 'rig') return [pub(e.url)];
-  const pages = readFileSync(pub(e.atlas), 'utf8').split('\n').map(l => l.trim()).filter(l => l.endsWith('.png'));
+  const pages = readFileSync(pub(e.atlas), 'utf8').split('\n').map(l => l.trim()).filter(l => l.endsWith('.webp'));
   return [pub(e.skeleton), pub(e.atlas), ...pages.map(p => `${dirname(pub(e.atlas))}/${p}`)];
 };
 const SKIN_WEIGHT = 'rig/snake'; // every skin rig carries the same middle weight

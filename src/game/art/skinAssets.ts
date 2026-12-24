@@ -1,7 +1,7 @@
 // SKA-W1-R3 the one place that knows where a skin's files live: public/skins/<id>/<file>.
 export type SkinFile = 'rigJson' | 'rigAtlas' | 'portrait' | 'thumb' | 'thumbLocked' | 'silhouette' | 'stillIdle' | 'stillEat' | 'stillDead';
 
-/** SKA-W1-R3 path relative to the site root, no leading slash: 'skins/ginger/ginger.json'. The atlas references <id>.png itself. */
+/** SKA-W1-R3 path relative to the site root, no leading slash: 'skins/ginger/ginger.json'. The atlas references <id>.webp itself. */
 export function skinAssetPath(id: string, file: SkinFile): string {
   const names: Record<SkinFile, string> = {
     rigJson: `${id}.json`,
