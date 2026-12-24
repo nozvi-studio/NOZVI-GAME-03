@@ -463,11 +463,11 @@ Memory (`dumpsys meminfo`, KB, two launches each):
 - Trace of that second (1 run): the main thread runs no task over 40 ms; the GPU thread is busy 460 ms with the first raster of Home's HTML layer (`RasterDecoderImpl::DoEndRaster...`), 71 ms of it creating Vulkan pipelines. The old build shows a freeze of the same size (345 ms) when Home opens. So the cost is the first drawing of the DOM interface, not the assets.
 - The app logs "Error injecting safe area CSS" (Capacitor) in 2 of 18 runs, when the script loads a new page; not seen in a normal start.
 
-## T23 - The loading picture covers Home while it is built (desktop only so far)
+## T23 - The loading picture covers Home while it is built (seen on the Redmi 12)
 The last loading frame is copied over the page, Home is built and drawn behind it, and the copy dissolves when Chrome reports that the PLAY label was really shown (element timing), at the latest after 1.5 s (`ui.bootCoverMaxMs`). The live background is paused until then, so the logo's entrance is not missed.
 - Headless desktop Chrome, CPU slowed 2 times, 1 run: cover at 10675 ms, PLAY label painted at 11728, dissolve at 11967, gone at 12287. Frame by frame: loading at 100 %, a blend of both, Home; no empty screen.
 - CPU slowed 4 times, 1 run: the limit of 1.5 s ended the wait.
-- **Not measured yet:** the phones. The numbers above say nothing about the time on a real GPU.
+- **Redmi 12, inside the app (2026-12-24, screen recording, 1 start):** loading at 100 % blends into Home in about 170 ms (6389-6557 ms of the recording); no empty screen between them.
 
 ## T24 - Why switching tabs is laggy (owner report 2026-12-23; Redmi 12, inside the app)
 Build b70e36e, `tabs.mjs`: Skins, Skills, Settings, Shop, Home, 3 rounds after a fresh start, one start per variant. Numbers are worst frame / frame time lost beyond 33 ms, in ms. "First" is one visit, "again" the median (upper) of two.
@@ -526,22 +526,25 @@ Lost frame time in ms (beyond 33 ms per frame, 1.3 s after the tap); one number 
 
 - It works on this phone. **Not tried on the Redmi 12**, where the first visits are the problem (T25) and the price will be higher.
 
-## T27 - The same warm-up on the Redmi 12: NOT RUN YET (no USB cable at hand, 2026-12-23)
-**To do:** build and install the current branch, then per variant one fresh start of the app and `warmTabs.js` through `tabs.mjs` (the command is in the file's header):
-1. nothing (the baseline again, same day and temperature), twice;
-2. all tabs with 0, 40 and 120 ms per tab;
-3. only Skins and Shop with 120 ms: the two worst first visits (0.36-0.46 s and 0.32-0.39 s lost, T25) for less waiting.
+## T27 - The same warm-up on the Redmi 12 (2026-12-24, inside the app)
+Build `b5a51ba`, one fresh start per variant, `warmTabs.js` through `tabs.mjs`; 36-38 C, thermal status 2. First visit: worst frame / time lost, ms.
 
-**Decide (owner):** it goes into the game when the first visits stop freezing and loading grows by about 1 s at most. If not, write the numbers here and look for another way.
+| Variant | Warm-up | Skins | Shop | Skills |
+|---|---|---|---|---|
+| nothing, start 1 | - | 178 / 424 | 167 / 269 | 89 / 159 |
+| nothing, start 2 | - | 211 / 448 | 189 / 314 | 111 / 170 |
+| Skins + Shop, 120 ms | 1127 | 100 / 125 | 67 / 57 | 100 / 102 |
+| all tabs, 0 ms | 1290 | 111 / 158 | 78 / 68 | 45 / 14 |
+| all tabs, 40 ms | 2843 | 89 / 69 | 67 / 57 | 56 / 46 |
+| all tabs, 120 ms | 2841 | 78 / 57 | 56 / 34 | 56 / 25 |
 
-**Ideas to study if it fails; none of them tried:**
-- keep opened screens in the page and hide them, instead of building them again on every switch (costs memory);
-- open a tab in two steps: its frame at once, the heavy part (skin tray, Marble machine) a few frames later;
-- prepare one tab at a time while the player stands still on Home (risk: small freezes on Home);
-- decode the tab pictures ahead (`img.decode()`), without building the screens;
-- fewer elements and layers in the Marble machine: pegs, rails and bumpers drawn as one picture.
+- The warm-up works on the phone: the first visit then costs about as much as a later one.
+- 1 start per variant: the differences between the warm variants are not proven. All tabs with 0 ms looks as cheap as two tabs with 120 ms.
+- The time was measured on an open Home, not inside the loading screen, where part of it may fit into the 2.5 s minimum (**not proven**).
 
-Also still open on the Redmi: the loading picture over Home (T23).
+**Decide (owner):** build it into the loading screen for Skins + Shop (about 1.1 s).
+
+**Other ideas, not tried:** keep opened screens and hide them; open a tab in two steps; prepare one tab at a time on a quiet Home; `img.decode()` ahead; fewer elements in the Marble machine.
 
 ## T28 - Marble and reveal art after the run files (ASSET-R11; desktop only so far)
 Production build, headless desktop Chrome 390 x 844, no slowdown, cache empty, 1 run per case. Times in ms from the start of the page.
@@ -554,7 +557,7 @@ Production build, headless desktop Chrome 390 x 844, no slowdown, cache empty, 1
 - No marble file is asked for before the run files are in. Two at once = one ray fan through Phaser plus one page picture.
 - Opening the machine afterwards asked the network for nothing; no broken image, no console error; screenshots of Home and the machine looked right.
 - The two rows are different starts of a headless browser: do not compare their times with each other.
-- **Not measured:** the build before this change, the reveal itself in a browser (unit tests only), and the phones. On the Redmi 12, together with T27: Home start, the first visit of Shop, a bought skin's reveal.
+- **Redmi 12 (2026-12-24):** first visit of Shop 167-189 ms worst frame (T27); a forced new skin showed egg, ribbon, rays, name and button correctly. A skin bought in Characters was not tried.
 
 ## T29 - WebP for good (ASSET-R14; desktop only so far)
 The owner compared all 75 pictures (PNG against q90 and q80) and approved them on 2026-12-24. The shipped files are byte for byte the reviewed q90 ones.
@@ -565,7 +568,7 @@ The owner compared all 75 pictures (PNG against q90 and q80) and approved them o
 
 - Production build folder: 23 MB, no PNG in it.
 - Headless desktop Chrome, 360 x 640: Home, Skins, Marble, Settings, a run at L15 and L26, Pause, death, Results and Loadout captured; Settings not looked at, the others show their art.
-- **Not measured:** loading time and decoding cost on the Redmi 12 inside the app. The app reads its files from the phone, so the 4G gain of T8 does not carry over. Measure it together with T27.
+- **Redmi 12, inside the app (2026-12-24), 3 starts each, old build first, not interleaved:** build of 2026-12-23 (PNG) -> `b5a51ba` (WebP and the refactors): tap to live 4590 (4564-4598) -> 4503 (4473-4503) ms; real load 1005 (893-1024) -> 766 (752-773) ms; loading 66.9 -> 62.1 fps. WebP costs no loading time.
 
 ## Verdict
 | Keep | Drop | Open |

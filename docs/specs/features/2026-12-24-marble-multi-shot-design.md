@@ -1,6 +1,6 @@
 # Marble machine: up to 10 marbles at once (MM-R70..R79)
 
-**Status:** wish of the owner 2026-12-24 ("several marbles at once, 10 at most, and the player must always see what happened"); this design waits for the owner's OK. **Milestone:** v0.6. **Replaces:** MM-R25 (one marble in flight) and the waiting part of MM-R4 / MM-R44. **Unchanged:** odds, pity, prices and pay-out (MM-R10..R13): every marble is rolled and paid at the moment it is fired, in order.
+**Status:** Approved by the owner 2026-12-24. **Milestone:** v0.6. **Replaces:** MM-R25 (one marble in flight) and the waiting part of MM-R4 / MM-R44. **Unchanged:** odds, pity, prices and pay-out (MM-R10..R13): every marble is rolled and paid at the moment it is fired, in order.
 
 ## What the player sees
 Every tap on PUSH fires a marble at once; holding PUSH fires a stream. Up to 10 marbles run at the same time. Every marble that lands lights its pocket, throws "+10" or "+25" up from it, and the coin counter jumps. When the last one is down, one line sums it up: "+85 coins".
@@ -12,7 +12,7 @@ Every tap on PUSH fires a marble at once; holding PUSH fires a stream. Up to 10 
 - **MM-R73 Answer to the press.** Within one frame: button dips, spring snaps, counter -1. A small row of 10 dots by the button shows how many marbles are running.
 - **MM-R74 Answer to the landing.** Every marble gets its own: pocket light, "+N" rising from that pocket, coin counter. Several landings in one pocket within `mergeMs` become one bigger "+N x2". Win sounds rise a little in pitch while landings follow each other quickly, at most one per `winSoundGapMs`.
 - **MM-R75 Sum.** When no marble is running, the result line shows the total of the series and the mascot reacts to it once.
-- **MM-R76 Mystery.** A marble that lands in the Mystery pocket makes it glow and keep a "?"; firing stops. The marbles still running land first, then the egg opens. With several Mystery hits the eggs open one after the other, with "1 / 3" above.
+- **MM-R76 Mystery.** A marble that lands in the Mystery pocket makes it glow and keep a "?"; firing stops. The marbles still running land first, then the egg opens. With several Mystery hits the eggs open one after the other, with "1 / 3" above; the first egg takes three taps as today, each further one a single tap.
 - **MM-R77 Leaving, hidden tab.** All running marbles finish at once, nothing is lost (already paid). The dock stays hidden while a marble runs, as today.
 - **MM-R78 Reduce Motion.** No flight: each press lights its pocket and shows "+N"; the sum and the eggs work the same.
 - **MM-R79 Speed.** One animation loop for all marbles, a fixed pool of 10 marble pictures, at most one path calculated per frame. Gate: at least 30 fps with 10 marbles on the Redmi 12; if not, the limit goes down in the config (5), not the clarity.
