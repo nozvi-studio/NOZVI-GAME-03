@@ -371,6 +371,12 @@ describe('RES-MF Results "+marble" flight', () => {
     m.leave();
   });
 
+  it('RES-MF-R7 CSS: "+N" still fades under Reduce Motion, where components.css switches every animation off', async () => {
+    const css = await readRepoText('src/game/dom/styles/mystic.css');
+    expect(css).toMatch(/\.reduced-motion \.d4-mf-plus \{ animation: d4-mf-plus-in [^;]*!important; \}/);
+    expect(css).toMatch(/\.reduced-motion \.d4-mf-plus\.is-out \{ animation: d4-mf-plus-out [^;]*!important; \}/);
+  });
+
   it('RES-MF-R6 CSS: the layer takes no taps, lies above the screen and moves only transform and opacity', async () => {
     const css = await readRepoText('src/game/dom/styles/mystic.css');
     const rule = /\.d4-results\.d4-mystic > \.d4-mf-layer \{([^}]*)\}/.exec(css)?.[1] ?? '';
