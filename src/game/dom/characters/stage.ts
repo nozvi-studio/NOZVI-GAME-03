@@ -109,6 +109,7 @@ export function createStage({ bridge, clock, preview, onSwipe }: StageOpts): Sta
     focus: locked => {
       hero.setSkin(preview.skin); // stays in sync (hidden by CSS while locked) so the denied reaction still has a target
       if (locked) {
+        rig.cancel();
         bridge.metaHero?.setSlot(null);
         return;
       }
@@ -131,7 +132,7 @@ export function createStage({ bridge, clock, preview, onSwipe }: StageOpts): Sta
     dispose: () => {
       if (disposed) return;
       disposed = true;
-      rig.dispose();
+      rig.cancel();
       bridge.metaHero?.setSlot(null);
       hero.destroy();
     },

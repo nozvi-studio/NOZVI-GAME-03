@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(characters): moving on quickly from an owned skin to a locked one no longer loads the first one's rig in vain (SKA-R13).
 - refactor: the Skins screen split into small parts in `src/game/dom/characters/` with contract tests for call order, swipe against tap, double tap and leaving (also mid-reveal); a second dispose now does nothing; no change for the player.
 - refactor: the skin reveal split into small parts in `src/game/dom/reveal/` (one explicit phase, one timer owner) with contract tests for call order, skips, focus and dispose in every phase; no change for the player.
 - refactor: the Marble screen split into small parts in `src/game/dom/marble/` (shot player with one record per marble, ready for the multi-shot feature) with more contract tests; no change for the player.

@@ -4,7 +4,8 @@ import type { MotionClock } from '../clock';
 
 export interface RigLoad {
   schedule(id: SkinId): void;
-  dispose(): void;
+  /** Nothing is wanted any more (a locked skin, or the screen is gone). */
+  cancel(): void;
 }
 
 export function createRigLoad(timers: MotionClock, delayMs: number, load: (id: SkinId) => void): RigLoad {
@@ -21,6 +22,6 @@ export function createRigLoad(timers: MotionClock, delayMs: number, load: (id: S
         load(id);
       }, delayMs);
     },
-    dispose: cancel,
+    cancel,
   };
 }
