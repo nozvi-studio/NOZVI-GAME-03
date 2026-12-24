@@ -6,7 +6,7 @@ import { marbleScreen } from '../../../src/game/dom/screens/marbleScreen';
 import type { UiBridge } from '../../../src/game/dom/uiBridge';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
-import { grantCoins } from '../../support/grantCoins';
+import { grantCoins, grantMarbles } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
 import { launchSeed } from '../../../src/game/marble/launchTable';
@@ -51,15 +51,16 @@ afterEach(() => {
 
 const stores = new WeakMap<object, ReturnType<typeof memoryStore>>();
 const grant = (session: Parameters<typeof grantCoins>[0]): void => grantCoins(session, stores.get(session)!);
+const addMarbles = (session: Parameters<typeof grantCoins>[0]): void => grantMarbles(session, stores.get(session)!);
 
-function mount(opts: { marbles?: number; debug?: boolean } = {}) {
+function mount(opts: { marbles?: number } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
   const store = memoryStore();
   const session = createSession({ balance, store, newSeed: () => 7, now: () => 0 });
   stores.set(session, store);
-  if ((opts.marbles ?? 0) > 0) session.debugAddMarbles();
+  if ((opts.marbles ?? 0) > 0) grantMarbles(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const goHome = vi.fn();
   const setNavBusy = vi.fn();
@@ -75,7 +76,7 @@ function mount(opts: { marbles?: number; debug?: boolean } = {}) {
     setNavBusy,
   };
   const clock = new FakeClock();
-  const cleanup = marbleScreen(root, { bridge, debug: opts.debug ?? true, clock }) || (() => {});
+  const cleanup = marbleScreen(root, { bridge, clock }) || (() => {});
   cleanups.push(cleanup);
   return { root, session, synth, goHome, setSlot, play, clock, cleanup, balance, load, setContext, setNavBusy };
 }
@@ -281,28 +282,6 @@ describe('MM-R5 mascot', () => {
     expect(reaction(root)).toBe(expected);
     expect(play).toHaveBeenLastCalledWith(expected);
   });
-  it('MM-R5 spending the last marble on coins shakes the head, never a grey hurt face; a grant pokes', () => {
-    const { root, session, play, clock, balance } = mount({ marbles: 0 });
-    q(root, 'marble-debug-marbles')?.click();
-    while (session.marbleModel().marbles > 1) session.shoot();
-    const realShoot = session.shoot.bind(session);
-    // The real last shot spends the marble; only its reward is forced to a coin slot.
-    vi.spyOn(session, 'shoot').mockImplementationOnce(() => {
-      const r = realShoot();
-      return r.ok ? { ...r, reward: { kind: 'coins', amount: 10 } } : r;
-    });
-    q(root, 'marble-push')?.click();
-    clock.advance(planFor(0, balance.ui.marble).durationMs + 32); // just after the landing (the replay is shorter now that the lane keeps the launch speed)
-    expect(session.marbleModel().marbles).toBe(0);
-    expect(reaction(root)).toBe('denied');
-    expect(play).toHaveBeenLastCalledWith('denied');
-    q(root, 'marble-push')?.click();
-    expect(reaction(root)).toBe('denied');
-    expect(play).not.toHaveBeenCalledWith('hurt');
-    q(root, 'marble-debug-marbles')?.click();
-    expect(reaction(root)).toBe('poke');
-    expect(play).toHaveBeenLastCalledWith('poke');
-  });
 });
 
 describe('MM-R4 / MM-R6 lifecycle', () => {
@@ -360,37 +339,6 @@ describe('MM-R4 / MM-R6 lifecycle', () => {
     expect(setSlot).toHaveBeenLastCalledWith(null);
     expect(clock.pending()).toBe(0);
     expect(q(root, 'marble-odds-sheet')).toBeNull();
-  });
-});
-
-describe('MM-R13 debug marble grant', () => {
-  it('MM-R4 clears the denied toast and cancels its timer when a grant enables PUSH', () => {
-    const { root, clock } = mount();
-    q(root, 'marble-push')?.click();
-    expect(q(root, 'marble-toast')?.textContent).toBe('No marbles - play a run');
-    // Let the denied mascot reaction settle, leaving only the toast timer.
-    clock.advance(1000);
-    const pending = clock.pending();
-    q(root, 'marble-debug-marbles')?.click();
-    expect(q(root, 'marble-push')?.getAttribute('aria-disabled')).toBe('false');
-    expect(q(root, 'marble-toast')?.textContent).toBe('');
-    // Toast timer cancelled (-1); the grant's MM-R5 poke reaction schedules its end (+1).
-    expect(clock.pending()).toBe(pending - 1 + 1);
-    expect(reaction(root)).toBe('poke');
-  });
-
-  it('MM-R13 with debug a +marbles pill grants debugMarbles and enables PUSH', () => {
-    const { root, session, balance } = mount({ marbles: 0 });
-    const grant = q(root, 'marble-debug-marbles');
-    expect(grant).not.toBeNull();
-    grant?.click();
-    expect(session.marbleModel().marbles).toBe(balance.marbleMachine.debugMarbles);
-    expect(q(root, 'marble-marbles')?.textContent).toContain(String(balance.marbleMachine.debugMarbles));
-    expect(q(root, 'marble-push')?.getAttribute('aria-disabled')).toBe('false');
-  });
-  it('MM-R13 without debug there is no grant pill', () => {
-    const { root } = mount({ marbles: 0, debug: false });
-    expect(q(root, 'marble-debug-marbles')).toBeNull();
   });
 });
 
@@ -714,7 +662,7 @@ describe('MM-R8 coin burst', () => {
   it('MM-R8 the next shot clears a burst that is still playing', () => {
     const { root, clock, session } = landWith(coins);
     clock.advance(40);
-    session.debugAddMarbles();
+    addMarbles(session);
     q(root, 'marble-push')?.click();
     expect(q(root, 'marble-coin-burst')).toBeNull();
   });
@@ -1130,7 +1078,7 @@ describe('MM-R40 / MM-R64 review fixes on the screen', () => {
     closeReveal(ctx.root, ctx.clock, ctx.balance);
     ctx.clock.advance(ctx.balance.ui.marble.skipFadeMs + 100);
     expect(q(ctx.root, 'marble-result')?.classList.contains('d4-sr-only')).toBe(true);
-    ctx.session.debugAddMarbles();
+    addMarbles(ctx.session);
     vi.spyOn(ctx.session, 'shoot').mockImplementationOnce(() => ({ ok: true, reward: { kind: 'coins', amount: 10 } } as never));
     q(ctx.root, 'marble-push')?.click();
     expect(q(ctx.root, 'marble-result')?.classList.contains('d4-sr-only')).toBe(false);

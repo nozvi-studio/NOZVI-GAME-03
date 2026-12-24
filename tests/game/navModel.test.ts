@@ -3,7 +3,7 @@ import { marbleBadge, NAV_HIDDEN, navState, type NavInput } from '../../src/game
 
 const base: NavInput = {
   screen: 'home', loadoutMode: 'tab', marbleBusy: false, marbleUnlocked: true,
-  marbles: 0, coins: 0, skinAffordable: false, debug: false,
+  marbles: 0, coins: 0, skinAffordable: false,
 };
 const at = (o: Partial<NavInput>): NavInput => ({ ...base, ...o });
 
@@ -51,9 +51,6 @@ describe('NAV-R5 NAV-R6 Shop badge and lock', () => {
     expect([s.shopLocked, s.shopBadge]).toEqual([true, null]);
   });
 
-  it('NAV-R6 ?debug=1 unlocks the Shop early, as Home did', () => {
-    expect(navState(at({ marbleUnlocked: false, debug: true })).shopLocked).toBe(false);
-  });
 
   it('NAV-R6 an unlocked save is never locked', () => {
     expect(navState(at({ marbleUnlocked: true })).shopLocked).toBe(false);

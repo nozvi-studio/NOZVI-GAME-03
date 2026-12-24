@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { boardRect, d3HudLayout, debugRects, type R } from '../../src/game/hud/d3HudLayout';
+import { boardRect, d3HudLayout, type R } from '../../src/game/hud/d3HudLayout';
 
 const HM = [640, 700, 780, 800];
 const overlap = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -65,11 +65,5 @@ it('D3-R8 tap targets (pause, skill tiles, D-pad keys) are at least 48 px', () =
   for (const hm of HM) for (const dpad of [false, true]) {
     const l = d3HudLayout(hm, dpad);
     for (const r of [l.pause, l.skills[0], l.skills[1], ...(l.dpad ? [l.dpad.up, l.dpad.left, l.dpad.right, l.dpad.down] : [])]) { expect(r.w).toBeGreaterThanOrEqual(48); expect(r.h).toBeGreaterThanOrEqual(48); }
-  }
-});
-it('MEC-003-R21 debug "+1" / "Key" on the bottom edge overlap no HUD rect', () => {
-  for (const hm of [640, 780]) for (const dpad of [false, true]) {
-    const l = d3HudLayout(hm, dpad), d = debugRects(hm);
-    for (const b of [d.next, d.key]) for (const [name, r] of rects(l)) expect(overlap(b, r), `${hm} ${dpad} ${name}`).toBe(false);
   }
 });

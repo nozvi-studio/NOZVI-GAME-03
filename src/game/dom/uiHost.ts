@@ -2,6 +2,7 @@
 import { RIGGED_SKINS } from '../art/snakeRigModel';
 import { reduceMotion as defaultReduceMotion } from '../render/palette';
 import { createNavDock, type NavDock } from './navDock';
+import { SCREEN_MOUNTED, SCREEN_UNMOUNTED, type ScreenEventDetail } from './screenEvents';
 import type { LoopHooks } from './uiBridge';
 
 const LIVE_HERO_CLASSES = RIGGED_SKINS.map(skin => `d4-live-${skin}-hero`);
@@ -21,7 +22,7 @@ export interface UiHost {
   isModalOpen(): boolean;
   activeId(): string | null;
   syncReducedMotion(): void;
-  /** DBG-R3 render the active screen again in place (same token), after the data behind it changed; modals are left alone. */
+  /** Render the active screen again in place (same token), after the data behind it changed; modals are left alone. */
   refresh(): void;
   dispose(): void;
   readonly dock: NavDock;
@@ -113,10 +114,18 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
     }
   };
 
+  // DBG-R3 tell whoever lays something over a screen that it appeared or is going away.
+  const announce = (type: string, view: ActiveView): void => {
+    if (view.spec.kind !== 'screen') return;
+    const detail: ScreenEventDetail = { id: view.spec.id, el: view.el };
+    root.dispatchEvent(new CustomEvent(type, { detail }));
+  };
+
   const unmountCurrent = (): void => {
     if (!active) return;
     const prev = active;
     active = null;
+    announce(SCREEN_UNMOUNTED, prev);
     prev.cleanup?.();
     prev.el.remove();
     applyKind(prev.spec.kind, false);
@@ -164,15 +173,18 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       const cleanup = spec.render(el) || undefined;
       active = { token, spec, el, cleanup };
       reapplyLive(spec);
+      announce(SCREEN_MOUNTED, active);
       return token;
     },
     refresh(): void {
       if (!active || active.spec.kind !== 'screen') return;
       const view = active;
+      announce(SCREEN_UNMOUNTED, view);
       view.cleanup?.();
       view.el.replaceChildren();
       view.cleanup = view.spec.render(view.el) || undefined;
       reapplyLive(view.spec);
+      announce(SCREEN_MOUNTED, view);
     },
     close(token: symbol): boolean {
       if (!active || active.token !== token) return false;

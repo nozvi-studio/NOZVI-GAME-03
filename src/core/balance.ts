@@ -81,11 +81,11 @@ export interface Balance {
   };
   loadout: { slots: number; secondSlotLevel: number; order: import('./types').SkillId[] };
   /** SKA-R15 skin profiles (shop order) and SKA-R18 price per tier. */
-  skins: { list: SkinEntry[]; prices: { common: number; rare: number; epic: number }; debugGrant: number };
+  skins: { list: SkinEntry[]; prices: { common: number; rare: number; epic: number } };
   /** MEC-010 marble machine odds, pity and duplicate conversion. */
   marbleMachine: {
     slots: { kind: 'coins' | 'mystery'; amount: number; weight: number }[]; weightTotal: number; pityLimit: number; shotCost: number;
-    rarityWeights: { common: number; rare: number }; duplicateCoins: { common: number; rare: number }; debugMarbles: number;
+    rarityWeights: { common: number; rare: number }; duplicateCoins: { common: number; rare: number };
     marblesPerMango: number; // MEC-009-R1
   };
   checkpoints: { milestones: { reach: number; start: number; requiresClear?: boolean }[]; carryRatio: number; carryMax: number; rampMangoes: number };
@@ -171,7 +171,7 @@ const SPEC: Spec = {
   skins: { list: (v, path) => { parseSkinList(v, path); }, prices: { common: 'int+', rare: 'int+', epic: 'int+' } },
   marbleMachine: {
     slots: listOf({ kind: slotKind, amount: 'int0', weight: 'int+' }), weightTotal: 'int+', pityLimit: 'int+', shotCost: 'int+',
-    rarityWeights: { common: 'int0', rare: 'int0' }, duplicateCoins: { common: 'int0', rare: 'int0' }, debugMarbles: 'int0',
+    rarityWeights: { common: 'int0', rare: 'int0' }, duplicateCoins: { common: 'int0', rare: 'int0' },
     marblesPerMango: 'int0', // MEC-009-R1
   },
   checkpoints: { milestones: listOf((v, path) => {

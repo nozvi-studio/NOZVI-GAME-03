@@ -14,15 +14,6 @@ it('I18N-R6 runtime selection leaves html lang to the browser callers', () => {
   expect(t('settings.title')).not.toBe('Settings');
 });
 
-it('I18N-R7 runtime ignores location and requires an explicit debug query', () => {
-  history.replaceState(null, '', '/?debug=1&lang=xx');
-  setLocale('xx');
-  expect(activeLocale).toBe('en');
-  setLocale('xx', location.search);
-  expect(activeLocale).toBe('xx');
-  expect(t('settings.title')).toMatch(/^\[/);
-});
-
 it.each([null, undefined, 'invalid', 'en'])('I18N-R5 I18N-R6 boot persists %s as explicit locale without losing progress and defers run choices', async (language) => {
   vi.resetModules();
   const store = memoryStore();

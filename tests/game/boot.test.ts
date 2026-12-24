@@ -16,9 +16,9 @@ it('MEC-008-R12 Boot passes balance rules so v2 progress survives loading', () =
   scene.create();
   expect(h.registry.get('save')).toEqual(data);
 });
-it('ART-001 Boot opens the art preview only with ?debug=1&artPreview=1', async () => {
-  const { scene, started, finish } = makeBoot();
-  vi.stubGlobal('location', { search: '?debug=1&artPreview=1' });
+it('DBG-R3 Boot leaves for the scene the registry names instead of Home', async () => {
+  const { scene, started, finish, h } = makeBoot();
+  h.registry.set('firstScene', 'ArtPreview');
   scene.create();
   await finish();
   expect(started).toEqual(['ArtPreview']);
@@ -37,7 +37,7 @@ it('MEC-011-R9 Boot sets the equipped skin from the save and gives it to the ass
   await finish();
   expect(started).toEqual(['Home']);
 });
-it('ASSET-R9 ASSET-R12 Boot leaves without the heads of a run or of the debug art preview', async () => {
+it('ASSET-R9 ASSET-R12 Boot leaves without the heads of a run or of the art preview', async () => {
   const { scene, svgs, finish } = makeBoot({ heads: false });
   scene.create();
   await finish();

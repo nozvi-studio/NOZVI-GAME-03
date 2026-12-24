@@ -1,6 +1,5 @@
 import { en } from './en';
 import { isLocale, LOCALES } from './locales';
-import { isPseudoLocale } from './detect';
 export { LOCALES } from './locales';
 
 // I18N-R10 English is deterministic until the application explicitly resolves the device locale.
@@ -8,10 +7,14 @@ export let activeLocale = 'en';
 let plurals = new Intl.PluralRules('en');
 const logged = new Set<string>();
 
-// I18N-R6 I18N-R7 xx requires both debug query flags even for direct callers.
-export function setLocale(id: string, search = ''): void {
-  activeLocale = id === 'xx' && isPseudoLocale(search) ? 'xx' : isLocale(id) ? id : 'en';
-  plurals = new Intl.PluralRules(activeLocale === 'xx' ? 'en' : activeLocale);
+/** DBG-R3 a locale that exists only while set: it replaces the chosen one and transforms the English templates. */
+export interface LocaleOverride { id: string; render(template: string): string }
+let override: LocaleOverride | null = null;
+export function setLocaleOverride(next: LocaleOverride | null): void { override = next; }
+
+export function setLocale(id: string): void {
+  activeLocale = override ? override.id : isLocale(id) ? id : 'en';
+  plurals = new Intl.PluralRules(isLocale(activeLocale) ? activeLocale : 'en');
 }
 
 const own = (catalogue: Readonly<Record<string, string>>, key: string): string | undefined =>
@@ -23,19 +26,6 @@ function warnMissing(key: string): void {
     logged.add(id);
     console.warn(`[i18n] Missing ${id}`);
   }
-}
-
-// I18N-R7 Transform the template before substitution so parameter values stay untouched.
-function pseudo(text: string): string {
-  const accents: Record<string, string> = { a: 'á', e: 'é', i: 'î', o: 'ö', u: 'û', A: 'Á', E: 'É', I: 'Î', O: 'Ö', U: 'Û', s: 'š', S: 'Š', n: 'ñ', t: 'ţ' };
-  const parts = text.split(/(\{\w+\})/g);
-  let length = 0;
-  const result = parts.map(part => {
-    if (/^\{\w+\}$/.test(part)) return part;
-    length += part.length;
-    return part.replace(/[aeiouAEIOUSsnt]/g, char => accents[char] ?? char);
-  }).join('');
-  return `[${result}${'~'.repeat(Math.ceil(length * 0.35))}]`;
 }
 
 // I18N-R3 I18N-R4 Locale plural -> English plural -> base key; missing everywhere returns the key.
@@ -51,7 +41,7 @@ export function t(key: string, params?: Record<string, string | number>): string
     if (text !== undefined) { warnMissing(candidate); break; }
   }
   if (text === undefined) { warnMissing(key); return key; }
-  if (activeLocale === 'xx') text = pseudo(text);
+  if (override && activeLocale === override.id) text = override.render(text); // I18N-R7 before substitution: values stay untouched
   return params ? text.replace(/\{(\w+)\}/g, (match, name: string) =>
     Object.hasOwn(params, name) ? String(params[name]) : match) : text;
 }

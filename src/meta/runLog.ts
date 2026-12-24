@@ -79,14 +79,14 @@ export interface LogSummary {
 const share = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 1000) / 1000 : 0);
 const bump = <K extends string | number>(m: Record<K, number>, k: K) => { m[k] = (Object.hasOwn(m, k) ? m[k] : 0) + 1; };
 
-// MEC-003-R21 runs started through the debug start level are marked on their run_start.
-const debugRunIds = (log: RunLog) => new Set(log.entries.flatMap(r => ((r.type === 'run_start' && r.debug === true) || r.type === 'debug_skip' ? [r.runId] : [])));
+// MEC-003-R21 unranked runs are marked on their run_start or by a skip record (the field and type keep their stored names).
+const unrankedRunIds = (log: RunLog) => new Set(log.entries.flatMap(r => ((r.type === 'run_start' && r.debug === true) || r.type === 'debug_skip' ? [r.runId] : [])));
 
 // P3b2-R3 runs that logged a start but never an end (tab closed, reload, app killed). Read-only; the log schema is unchanged.
 export function abandonedRuns(log: RunLog): number[] {
-  const dbg = debugRunIds(log), ended = new Set<number>(), started: number[] = [];
+  const unranked = unrankedRunIds(log), ended = new Set<number>(), started: number[] = [];
   for (const r of log.entries) {
-    if (dbg.has(r.runId)) continue;
+    if (unranked.has(r.runId)) continue;
     if (r.type === 'run_end') ended.add(r.runId);
     else if (r.type === 'run_start' && !started.includes(r.runId)) started.push(r.runId);
   }
@@ -99,9 +99,9 @@ export function summarizeLog(log: RunLog, sessionGapMs: number): LogSummary {
     causeShare: {}, runsWithSkill: 0, skillRunShare: 0, runsPerSession: [] };
   const started = new Set<number>(), skilled = new Set<number>(), ended = new Set<number>();
   let lastEnd: number | null = null;
-  const dbg = debugRunIds(log);
+  const unranked = unrankedRunIds(log);
   for (const r of log.entries) {
-    if (dbg.has(r.runId)) continue; // MEC-003-R21 debug runs never feed playtest stats
+    if (unranked.has(r.runId)) continue; // MEC-003-R21 unranked runs never feed playtest stats
     if (r.type === 'run_start' && !started.has(r.runId)) {
       started.add(r.runId); s.runs++;
       if (r.entry === 'home') s.runsFromHome++; else s.runsFromResults++;
@@ -136,10 +136,10 @@ export function deathCauseReport(log: RunLog, sessionGapMs: number, limit = 0.4)
   const isPlayer = (c: string) => (PLAYER_CAUSES as readonly string[]).includes(c);
   const isNonDeath = (c: string) => (NON_DEATH_CAUSES as readonly string[]).includes(c);
   const familyN: Record<string, number> = {}, playerN: Record<string, number> = {}, baseN: Record<string, number> = {};
-  const seen = new Set<number>(), dbg = debugRunIds(log);
+  const seen = new Set<number>(), unranked = unrankedRunIds(log);
   let deaths = 0;
   for (const r of log.entries) {
-    if (r.type !== 'run_end' || dbg.has(r.runId) || seen.has(r.runId) || !Object.hasOwn(known, r.cause) || isNonDeath(r.cause)) continue;
+    if (r.type !== 'run_end' || unranked.has(r.runId) || seen.has(r.runId) || !Object.hasOwn(known, r.cause) || isNonDeath(r.cause)) continue;
     seen.add(r.runId); deaths++;
     if (isPlayer(r.cause)) { bump(playerN, r.context ? `${r.cause}:${r.context}` : r.cause); bump(baseN, r.cause); }
     else bump(familyN, r.cause);

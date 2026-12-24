@@ -13,12 +13,12 @@ import { hitContactPoint, hitsBetween, planReplay, replayAt, type ReplayFrame, t
 import { systemClock } from '../clock';
 import { attachPushGesture } from './pushGesture';
 import { openReveal, type RevealCard, type RevealHandle } from './skinReveal';
-import { buildDebugSheet, type ForceBox } from './marbleDebug';
 import { createHeroStage } from '../heroStage';
 import { icon } from '../icons';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticButtonIcon, mysticPageTitleSvg } from '../mysticIcons';
 import { scrim, sheet } from '../overlays/overlayParts';
+import { DIALOG_OPEN, MODEL_CHANGED, type DialogRequest } from '../screenEvents';
 import type { StageRect } from '../stageSync';
 import type { ScreenRender } from '../uiBridge';
 import { coinPill, el } from './screenParts';
@@ -94,43 +94,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const currencies = el('div', 'mm-currencies');
   currencies.append(marbles, coins.el);
   top.append(spacer, title, info, currencies);
-  // MM-R13 debug-only marble grant until MEC-009 pays marbles (S5).
-  const forceBox: ForceBox = { force: null }; // MM-R54 the pending forced shot (also held by the session)
-  let modalOpener: HTMLElement = info; // the button that gets focus back when the odds / debug sheet closes
-  if (ctx.debug) {
-    const grant = el('button', 'd4-btn d4-btn--gold d4-debug-pill', {
-      type: 'button', 'data-qa': 'marble-debug-marbles', 'aria-label': t('marble.debug.addMarbles'),
-    });
-    grant.textContent = t('characters.debugCoins', { n: balance.marbleMachine.debugMarbles });
-    grant.addEventListener('click', () => {
-      session.debugAddMarbles();
-      synth.play('uiTap');
-      model = session.marbleModel();
-      updatePush();
-      react('poke');
-    });
-    currencies.appendChild(grant);
-    const debugOpen = el('button', 'd4-btn d4-btn--sky d4-debug-pill', {
-      type: 'button', 'data-qa': 'marble-debug-open', 'aria-label': t('marble.debug.open'), 'aria-haspopup': 'dialog',
-    });
-    debugOpen.textContent = t('marble.debug.title');
-    currencies.appendChild(debugOpen);
-    debugOpen.addEventListener('click', () => {
-      if (disposed || oddsBackdrop || reveal) return;
-      gesture.cancel(); stopAuto();
-      synth.play('uiTap');
-      const mysterySlots = model.odds.flatMap((row, i) => (row.kind === 'mystery' ? [i] : []));
-      const built = buildDebugSheet({
-        session, forceBox, mysterySlots, slotCount: model.odds.length,
-        play: () => synth.play('uiTap'), close: closeOdds, refresh: refreshAfterReset,
-      });
-      modalOpener = debugOpen;
-      oddsBackdrop = built.overlay;
-      screen.appendChild(built.overlay);
-      updatePush(); // NAV-R10 the dock hides while the sheet is open
-      built.first.focus();
-    });
-  }
+  let modalOpener: HTMLElement = info; // the button that gets focus back when the dialog closes
 
   // MM-R3 each sibling is a cabinet-space layer, ordered from backdrop to controls.
   const stage = el('div', 'mm-machine-stage');
@@ -260,7 +224,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const updatePush = (pressed = false): void => {
     // MM-R25 while a marble is in flight PUSH reads as pressed and disabled (no idle pulse).
     const busy = flight !== null || reveal !== null || settling;
-    bridge.setNavBusy?.(busy || oddsBackdrop !== null); // NAV-R10 the dock hides from PUSH until the reveal is dismissed; an open odds / debug sheet hides it too
+    bridge.setNavBusy?.(busy || oddsBackdrop !== null); // NAV-R10 the dock hides from PUSH until the reveal is dismissed; an open dialog hides it too
     bridge.refreshNav?.(); // NAV-R3 marbles and coins spent / won show in the dock pills
     const state = busy ? 'pressed' : pushState(model, pressed);
     push.dataset.state = state;
@@ -549,7 +513,6 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     if (!shot.ok) { deny(); return; }
     // SKA-R14 outcome-first: the won skin is known at commit, so its rig starts loading now (the static head stays if it is late).
     if (shot.reward.kind === 'skin') bridge.metaHero?.load?.(shot.reward.skinId);
-    forceBox.force = null; // MM-R54 a paid shot spends the force
     clearBurst();
     ripple();
     if (toastTimer !== null) clock.clearTimeout(toastTimer);
@@ -581,22 +544,33 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     updatePush(); // NAV-R10 busy = shot || sheet
     modalOpener.focus();
   };
-  // MM-R54 debug sheet: shares the odds sheet's modal slot, so it blocks PUSH and excludes the odds sheet and the reveal.
-  const refreshAfterReset = (): void => {
+  // DBG-R3 the save changed outside the screen: take the model and the skin again, keeping what is on screen.
+  const reloadModel = (): void => {
     model = session.marbleModel();
     const next: SkinId = isSkinId(model.equipped) ? model.equipped : 'snake';
     setActiveSkin(next);
     hero.setSkin(next);
     bridge.metaHero?.setSlot({ skin: next, readRect: slotRect });
     updatePush();
-    coins.set(model.coins, clock);
+    if (!flight) coins.set(model.coins, clock); // a shot in the air still shows the count from before it
     react('poke');
   };
-  info.addEventListener('click', () => {
+  // MM-R25 MM-R40 one dialog slot: it blocks PUSH and excludes the other dialogs and the reveal.
+  const openDialog = ({ opener, build }: DialogRequest): void => {
     if (disposed || oddsBackdrop || reveal) return;
     gesture.cancel(); stopAuto();
     synth.play('uiTap');
-    modalOpener = info;
+    modalOpener = opener;
+    const { overlay, first } = build(closeOdds);
+    oddsBackdrop = overlay;
+    screen.appendChild(overlay);
+    updatePush(); // NAV-R10 the dock hides while the dialog is open
+    first.focus();
+  };
+  const onDialogOpen = (e: Event): void => openDialog((e as CustomEvent<DialogRequest>).detail);
+  root.addEventListener(MODEL_CHANGED, reloadModel);
+  root.addEventListener(DIALOG_OPEN, onDialogOpen);
+  const buildOdds: DialogRequest['build'] = () => {
     const m = session.marbleModel();
     const overlay = scrim('is-frost');
     overlay.classList.add('mm-odds');
@@ -631,16 +605,15 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
       if (e.key === 'Escape') { e.stopPropagation(); closeOdds(); }
       if (e.key === 'Tab') { e.preventDefault(); close.focus(); }
     });
-    oddsBackdrop = overlay;
-    screen.appendChild(overlay);
-    updatePush(); // NAV-R10 the dock hides while the sheet is open
-    close.focus();
-  });
+    return { overlay, first: close };
+  };
+  info.addEventListener('click', () => openDialog({ opener: info, build: buildOdds }));
 
   return () => {
     if (disposed) return;
     disposed = true;
-    if (ctx.debug) session.debugForceNext(null); // MM-R54 a force never outlives the screen that shows it
+    root.removeEventListener(MODEL_CHANGED, reloadModel);
+    root.removeEventListener(DIALOG_OPEN, onDialogOpen);
     stopAuto();
     gesture.dispose();
     win?.removeEventListener('blur', onBlur);

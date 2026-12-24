@@ -9,15 +9,13 @@ import { getAudioEngine } from '../audio/engine';
 import { createSynth } from '../audio/synth';
 import { createUiBridge } from '../dom/bridge';
 import { charactersScreen } from '../dom/screens/charactersScreen';
-import { createHomeScreen } from '../dom/screens/homeScreen';
+import { homeScreen } from '../dom/screens/homeScreen';
 import { loadoutScreen } from '../dom/screens/loadoutScreen';
 import { marbleScreen } from '../dom/screens/marbleScreen';
 import { resultsScreen } from '../dom/screens/resultsScreen';
 import { settingsScreen } from '../dom/screens/settingsScreen';
-import type { MetaHeroAnim, MetaHeroPort, MetaHeroSlot, MetaLogoPort, MetaLogoSlot, PhaserPort, UiBridge } from '../dom/uiBridge';
+import type { MetaHeroAnim, MetaHeroPort, MetaHeroSlot, MetaLogoPort, MetaLogoSlot, PhaserPort, RunPlanner, UiBridge } from '../dom/uiBridge';
 import type { UiHost } from '../dom/uiHost';
-import { debugStartLevel, isDebug } from '../flow/debugFlag';
-import { installSummarize } from '../flow/installSummarize';
 import { goTo } from '../motion';
 import { reportLater } from '../platform/reportLater';
 import { reduceMotion } from '../render/palette';
@@ -104,8 +102,8 @@ export function createPhaserPort(game: Phaser.Game): PhaserPort {
       // AUD-R5 Results selects menu at mount (AUD-R8); all other scene entries select their track here.
       if (key !== 'Results') getAudioEngine().setScreen(key === 'Game' ? 'game' : 'menu');
       if (key === 'Game') {
-        const d = (data ?? {}) as { level?: number; source?: 'home' | 'results'; debug?: boolean };
-        beginRun(sc, d.level ?? 1, d.source ?? 'home', d.debug === true);
+        const d = (data ?? {}) as { level?: number; source?: 'home' | 'results'; unranked?: boolean };
+        beginRun(sc, d.level ?? 1, d.source ?? 'home', d.unranked === true);
         return;
       }
       goTo(sc, key, data, key === 'Home' ? 'back' : 'forward');
@@ -130,15 +128,6 @@ export function bridgeOf(scene: { registry: { get(k: string): unknown; set?(k: s
   // AUD-R12 apply saved bus volumes when the shared bridge is first created.
   const s = session.save().settings;
   getAudioEngine().setVolumes(s.musicVolume, s.sfxVolume);
-  const debug = typeof location !== 'undefined' && isDebug(location.search);
-  const home = createHomeScreen({
-    debugLevel: () => (balance && typeof location !== 'undefined' ? debugStartLevel(location.search, balance.level.maxLevel) : null),
-    onInstallSummarize: () => {
-      if (balance && typeof window !== 'undefined') {
-        installSummarize(balance, window as unknown as { __summarize?: (json: string) => unknown });
-      }
-    },
-  });
   const root = typeof document !== 'undefined' ? document.getElementById('ui-root') ?? undefined : undefined;
   const bridge = createUiBridge({
     host,
@@ -149,15 +138,14 @@ export function bridgeOf(scene: { registry: { get(k: string): unknown; set?(k: s
     t,
     port: createPhaserPort(scene.game),
     screens: {
-      home,
+      home: homeScreen,
       characters: charactersScreen,
       results: resultsScreen,
       settings: settingsScreen,
       loadout: loadoutScreen,
       marble: marbleScreen,
     },
-
-    debug,
+    planRun: scene.registry.get('planRun') as RunPlanner | undefined,
   });
   scene.registry.set?.('uiBridge', bridge);
   return bridge;

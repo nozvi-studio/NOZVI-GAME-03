@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { activeLocale, LOCALES, setLocale, t } from '../../../src/game/i18n';
+import { LOCALES, setLocale, t } from '../../../src/game/i18n';
 import { detectLocale, resolveLocale } from '../../../src/game/i18n/detect';
 import { en } from '../../../src/game/i18n/en';
 import { catalogueIssues } from './parity';
@@ -81,16 +81,3 @@ it('I18N-R3 selects plurals with Intl.PluralRules and falls back to the base key
   } finally { for (const key of ['test.fruit', 'test.fruit.one', 'test.fruit.other']) delete en[key]; }
 });
 
-it('I18N-R7 gates pseudo-locale behind both query flags and preserves params verbatim', () => {
-  expect(resolveLocale(null, ['vi'], '', '?lang=xx')).toBe('vi');
-  expect(resolveLocale(null, ['vi'], '', '?debug=0&lang=xx')).toBe('vi');
-  expect(resolveLocale(null, ['vi'], '', '?debug=1&lang=xx')).toBe('xx');
-  setLocale('xx'); expect(activeLocale).toBe('en');
-  setLocale('xx', '?debug=1&lang=xx');
-  const value = t('bar.terrain', { name: 'NAME {n} 123' });
-  expect(value).toMatch(/^\[.*NAME \{n\} 123.*\]$/);
-  expect(t('settings.title')).toMatch(/^\[.*~+\]$/);
-  expect(t('settings.title')).toMatch(/[éîñţ]/);
-  expect(t('settings.title').length).toBeGreaterThanOrEqual(Math.ceil('Settings'.length * 1.35));
-  expect(t('cause.wall')).toMatch(/^\[/);
-});

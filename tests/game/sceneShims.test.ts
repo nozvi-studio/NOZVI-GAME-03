@@ -41,7 +41,6 @@ describe('D4-P3-R3 HomeScene & CharactersScene thin shims', () => {
       host, session, synth: { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() }, t,
       port: { prepareRun: d => d(), startScene: vi.fn() },
       screens: { marble: el => { el.textContent = 'MARBLE'; }, home: el => { el.textContent = 'HOME'; } },
-      debug: true,
     });
     const open = vi.spyOn(bridge, 'open');
     const close = vi.spyOn(bridge, 'close');
@@ -80,7 +79,6 @@ describe('D4-P3-R3 HomeScene & CharactersScene thin shims', () => {
       host, session, synth: { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() }, t,
       port: { prepareRun: d => d(), startScene: vi.fn() },
       screens: { home: el => { el.textContent = 'HOME'; }, characters: el => { el.textContent = 'CHARS'; } },
-      debug: false,
     });
 
     const home = Object.assign(new HomeScene(), fakeScene(bridge));
@@ -150,7 +148,6 @@ describe('D4-P3-R3 HomeScene & CharactersScene thin shims', () => {
         settings: el => { el.textContent = 'SETTINGS'; },
         loadout: el => { el.textContent = 'LOADOUT'; },
       },
-      debug: false,
     });
 
     const results = Object.assign(new ResultsScene(), fakeScene(bridge));

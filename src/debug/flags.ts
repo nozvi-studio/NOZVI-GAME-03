@@ -1,4 +1,4 @@
-// MEC-003-R21 the debug export is available only when the URL query has debug=1.
+// MEC-003-R21 the URL query of the debug build.
 export function isDebug(search: string): boolean {
   return new URLSearchParams(search).get('debug') === '1';
 }
@@ -20,4 +20,9 @@ export function isArtPreview(search: string): boolean {
 // MOT-2-R13 `?debug=1&motion=off` makes every MOT-2 motion jump to its rest state (deterministic QA frames).
 export function isMotionOff(search: string): boolean {
   return isDebug(search) && new URLSearchParams(search).get('motion') === 'off';
+}
+
+// I18N-R6 `?debug=1&lang=xx` shows the pseudo locale.
+export function isPseudoLocale(search: string): boolean {
+  return isDebug(search) && new URLSearchParams(search).get('lang') === 'xx';
 }

@@ -441,17 +441,6 @@ describe('GameScene cues and effects', () => {
     expect(trail(true)).toBeGreaterThan(0);
   });
 
-  it('RIG-BOARD-R12 the FPS and rig counts show only with ?debug=1, refreshed every half second', () => {
-    expect(scripted().h.objects.some(o => o.name === 'debug-fps')).toBe(false);
-    rigFlags.webgl = rigFlags.hazard = rigFlags.board = true;
-    const g = scripted({}, () => { Object.assign(window, { location: { search: '?debug=1' } }); });
-    const text = g.h.find('debug-fps');
-    const set = vi.spyOn(text, 'setText');
-    g.update(); g.update();
-    expect(set.mock.calls).toEqual([['60 fps · 0 rigs · 0/0 board']]);
-    g.update(500);
-    expect(set).toHaveBeenCalledTimes(2);
-  });
 });
 
 describe('GameScene input', () => {

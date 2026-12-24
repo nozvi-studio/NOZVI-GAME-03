@@ -8,7 +8,7 @@ const LEGACY = [
   'src/game/art/skinRigLoader.ts',
   'src/game/audio/engine.ts',
   'src/game/audio/synthVoice.ts',
-  'src/game/scenes/ArtPreviewScene.ts',
+  'src/debug/art/ArtPreviewScene.ts',
 ];
 
 /** Loads on purpose: the intro's two fonts are needed before the game, and so the store, exists. */

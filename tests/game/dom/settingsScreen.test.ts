@@ -42,7 +42,7 @@ function mountSettings(params?: Record<string, unknown>) {
     openSettingsOverlay: vi.fn(), syncReducedMotion,
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
   };
-  const cleanup = settingsScreen(root, { bridge, debug: false, clock, params }) || (() => {});
+  const cleanup = settingsScreen(root, { bridge, clock, params }) || (() => {});
   return { root, store, session, synth, goHome, syncReducedMotion, clock, cleanup };
 }
 

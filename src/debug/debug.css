@@ -63,3 +63,27 @@
 }
 .dbg-layer.is-moved.is-right > .dbg-menu { left: clamp(0px, var(--dbg-x), calc(100% - var(--dbg-menu-w))); }
 .dbg-layer.is-moved.is-below > .dbg-menu { bottom: auto; top: calc(var(--dbg-y) + var(--dbg-size) + 6px); }
+
+/* DBG-R5 pills inside a screen's own header rows */
+.d4-debug-pill {
+  min-height: 32px;
+  padding: 0 var(--sp-2);
+  font-size: 12px;
+  font-weight: 900;
+}
+.d4-home-export-toast {
+  position: absolute;
+  left: 50%;
+  bottom: var(--sp-4);
+  transform: translateX(-50%);
+}
+
+/* MM-R54 debug sheet: scrolls inside itself so it fits 360x640 (never a page scrollbar). */
+.d4-screen.mm-screen > .mm-debug { position: absolute; inset: 0; z-index: 10; overflow: hidden; }
+.mm-debug .d4-sheet { max-height: 100%; overflow-y: auto; color: var(--ui-text-dark); border: 3px solid var(--ui-outline-dark); background: var(--ui-surface); box-shadow: inset 0 -7px 0 var(--ui-surface-shadow), 0 7px 0 rgb(5 34 38 / 62%); }
+.mm-debug h2, .mm-debug h3, .mm-debug p { margin: 0; }
+.mm-debug h3 { color: var(--ui-text-muted); }
+.mm-debug button { min-width: var(--mm-min-tap); min-height: var(--mm-min-tap); }
+.mm-debug-grid { display: flex; flex-wrap: wrap; gap: var(--sp-2); width: 100%; }
+.mm-debug-grid .is-active { outline: 3px solid var(--ui-outline-dark); filter: brightness(1.15); }
+.mm-debug-report { width: 100%; display: flex; flex-direction: column; gap: var(--sp-2); }

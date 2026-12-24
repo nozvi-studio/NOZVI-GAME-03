@@ -27,8 +27,6 @@ export interface RunHudDeps {
   onSkill(slot: 0 | 1): void;
   onSkillDenied(slot: 0 | 1): void;
   onTurn(d: Dir, slide: boolean): void;
-  /** Made after the skill row and before the D-pad, so the tint and the overlays sit above it; refreshed with the views. */
-  underOverlays(): { refresh(level: number): void };
 }
 
 function dpadKeys(): DpadKeys {
@@ -41,7 +39,6 @@ export class RunHud {
   private readonly top: HudTop;
   private readonly bottom: BottomGroup;
   private readonly row: SkillRow;
-  private readonly extra: { refresh(level: number): void };
   private readonly pad: ReturnType<typeof createDpad>;
   private readonly tint: SlowmoTint;
   private lastRow: SkillRowView | null = null;
@@ -55,7 +52,6 @@ export class RunHud {
     this.bottom = new BottomGroup(scene, layout);
     this.setHints(settings.showHints);
     this.row = new SkillRow(scene, layout, slot => deps.onSkill(slot), balance, slot => deps.onSkillDenied(slot));
-    this.extra = deps.underOverlays();
     this.dpadOn = settings.dpad;
     this.pad = createDpad(scene, dpadKeys(), (d, slide) => deps.onTurn(d, slide));
     this.tint = new SlowmoTint(scene);
@@ -85,7 +81,6 @@ export class RunHud {
     this.lastRow = skillRowView(s.level, s.energy, v.skills, balance);
     this.row.apply(this.lastRow, v.energy.fill);
     this.tint.set(s.slowmo !== null);
-    this.extra.refresh(s.level);
     const heading = `${s.heading.x},${s.heading.y}`;
     if (heading === this.heading) return;
     this.pad.setHeading(s.heading);

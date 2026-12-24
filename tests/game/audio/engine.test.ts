@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadBalance } from '../../support/balance';
 import { parseGameBalance } from '../../../src/game/config/gameBalance';
-import { getAudioEngine } from '../../../src/game/audio/engine';
+import { getAudioEngine, observeAudio } from '../../../src/game/audio/engine';
 import { __resetAudioForTests, createSynth, installAudioUnlock } from '../../../src/game/audio/synth';
 
 class Param {
@@ -58,7 +58,16 @@ interface DebugAudio {
   track: string | null; playing: boolean; musicGain: number; sfxGain: number; voices: number;
   events: { t: number; type: string; detail: unknown }[];
 }
-const debug = () => (window as unknown as { __audio?: DebugAudio }).__audio;
+/** DBG-R3 the engine seen through its two seams: status() and the observer. */
+let events: DebugAudio['events'] = [];
+function watch(): void {
+  events = [];
+  observeAudio((type, detail, t) => {
+    events.push({ t, type, detail });
+    if (events.length > 50) events.shift();
+  });
+}
+const debug = (): DebugAudio => ({ ...getAudioEngine().status(), events });
 const context = () => Context.all[0]!;
 const music = (track: 'menu' | 'gameplay') => Media.all.find(m => m.src.endsWith(`/${track}.m4a`))!;
 const trackGain = (track: 'menu' | 'gameplay') => context().media.find(m => m.element === music(track))!.node.connections[0] as Gain;
@@ -72,14 +81,14 @@ beforeEach(() => {
   vi.stubGlobal('Audio', Media);
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
   vi.stubEnv('BASE_URL', '/game/');
-  window.history.replaceState({}, '', '/?debug=1');
   Context.all = []; Media.all = [];
   __resetAudioForTests();
+  watch();
 });
 afterEach(() => {
   __resetAudioForTests();
+  observeAudio(null);
   vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs();
-  window.history.replaceState({}, '', '/');
 });
 
 describe('AUD-R14 Web Audio adapter', () => {
@@ -262,8 +271,7 @@ describe('AUD-R14 Web Audio adapter', () => {
     expect(context().createBufferSource).not.toHaveBeenCalled();
   });
 
-  it.each(['fetch', 'decode'] as const)('AUD-R4 %s failure falls back and logs once in debug', async failure => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it.each(['fetch', 'decode'] as const)('AUD-R4 %s failure falls back and reports it once', async failure => {
     if (failure === 'fetch') vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404 })));
     const engine = getAudioEngine(config()); engine.unlock();
     if (failure === 'decode') context().decodeAudioData.mockRejectedValue(new Error('bad WAV'));
@@ -271,7 +279,8 @@ describe('AUD-R14 Web Audio adapter', () => {
     engine.unlock(); engine.play('eat'); engine.play('eat');
     expect(context().createOscillator).toHaveBeenCalledTimes(2);
     expect(context().createBufferSource).not.toHaveBeenCalled();
-    expect(warn.mock.calls.filter(args => String(args[0]).includes('audio/sfx/eat.wav'))).toHaveLength(1);
+    const failures = events.filter(e => e.type === 'sample-failed').map(e => (e.detail as { path: string }).path);
+    expect(failures.filter(path => path.includes('audio/sfx/eat.wav'))).toHaveLength(1);
     expect(fetch).toHaveBeenCalledTimes(sfxFiles());
   });
 
@@ -522,12 +531,14 @@ describe('AUD-R14 Web Audio adapter', () => {
     expect(debug()!.events.every(e => typeof e.t === 'number' && typeof e.type === 'string' && e.detail !== undefined)).toBe(true);
   });
 
-  it.each(['', '?debug=0', '?debug=true'])('AUD-R14 keeps diagnostics and failure logging private with %s', async query => {
+  it.each(['', '?debug=1'])('AUD-R14 DBG-R6 by itself the engine keeps diagnostics and failures private, query %s', async query => {
+    observeAudio(null);
     window.history.replaceState({}, '', `/${query}`);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
     getAudioEngine(config()).unlock(); await flush();
-    expect(debug()).toBeUndefined();
+    expect('__audio' in window).toBe(false);
     expect(warn).not.toHaveBeenCalled();
+    window.history.replaceState({}, '', '/');
   });
 });

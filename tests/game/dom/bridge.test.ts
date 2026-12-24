@@ -35,7 +35,6 @@ function makeDeps() {
       home: el => { el.innerHTML = '<p data-qa="s-home">home</p>'; },
       characters: el => { el.innerHTML = '<p data-qa="s-characters">chars</p>'; },
     },
-    debug: false,
   });
   return { root, host, hooks, synth, port, bridge, calls, fireDone: () => deferredDone?.() };
 }
@@ -57,12 +56,12 @@ describe('D4-P3-R3 ui bridge', () => {
 
   it('D4-P3-R3 ASSET-R8 startRun waits for the run assets before Game and ignores double taps', () => {
     const { root, host, synth, bridge, calls, fireDone } = makeDeps();
-    bridge.startRun(5, false);
-    bridge.startRun(5, false);
+    bridge.startRun(5);
+    bridge.startRun(5);
     expect(synth.unlock).toHaveBeenCalledTimes(1);
     expect(calls).toEqual(['prepare']);
     fireDone();
-    expect(calls).toEqual(['prepare', 'start:Game:{"level":5,"source":"home","debug":false}']);
+    expect(calls).toEqual(['prepare', 'start:Game:{"level":5,"source":"home","unranked":false}']);
     host.dispose();
     root.remove();
   });
@@ -97,7 +96,6 @@ describe('D4-P3-R3 ui bridge', () => {
       screens: {
         settings: (_el, ctx) => { closeOverlay = ctx.params?.onClosed as () => void; },
       },
-      debug: false,
     });
 
     // Passive countdown never sets isModalOpen()

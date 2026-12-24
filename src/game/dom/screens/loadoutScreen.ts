@@ -30,7 +30,6 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
   if (!balance) return;
 
   const startLevel = typeof params?.level === 'number' ? params.level : (session.lastStartLevel() ?? session.homeModel().defaultStart);
-  const debugRun = params?.debug === true;
   const fromResults = params?.fromResults === true; // NAV-R8 / NAV-R11 two modes
   let edit: LoadoutEditState = initEdit(session.loadoutModel());
   let expanded: SkillId | null = null; // META3-R23 one card shows its description at a time
@@ -59,7 +58,7 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
   const go = (): void => {
     synth.play('uiGo');
     session.confirmLoadout(edit.selection);
-    bridge.startRun(startLevel, debugRun, 'home');
+    bridge.startRun(startLevel, 'home');
   };
   let footer: HTMLElement | null = null;
   if (fromResults) {

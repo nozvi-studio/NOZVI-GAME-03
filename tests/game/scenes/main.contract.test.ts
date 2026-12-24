@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GAME_BOOTED_EVENT } from '../../../src/game/boot/bootEvents';
 import { Signals } from '../../support/scene';
 
-const h = vi.hoisted(() => ({ booted: [] as unknown[], hooks: null as unknown as Record<string, (...a: never[]) => unknown>, syncReducedMotion: vi.fn(), setLocale: vi.fn() }));
+const h = vi.hoisted(() => ({ booted: [] as unknown[], hooks: null as unknown as Record<string, (...a: never[]) => unknown>, syncReducedMotion: vi.fn(), setLocale: vi.fn(),
+  debug: { preBoot: vi.fn(), postBoot: vi.fn() } }));
+vi.mock('../../../src/debug/index', () => ({ startDebug: () => h.debug }));
 vi.mock('phaser', async () => {
   const { default: phaser } = (await import('../../support/sceneFakes')).phaserStub();
   // Game keeps the config main.ts boots with; nothing runs.
@@ -24,7 +26,7 @@ vi.mock('../../../src/game/i18n', async original => ({ ...await original<object>
 afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
 type Ctor = new () => { sceneKey?: string | { key: string } };
-interface Config { scene: Ctor[]; callbacks: { postBoot(game: unknown): void } }
+interface Config { scene: Ctor[]; callbacks: { preBoot(game: unknown): void; postBoot(game: unknown): void } }
 
 async function boot(search = '') {
   vi.resetModules();
@@ -76,7 +78,8 @@ describe('main.ts wiring', { timeout: 30_000 }, () => {
     config.callbacks.postBoot(f.game);
     expect(fired).toEqual([GAME_BOOTED_EVENT]);
     expect(f.registry.get('uiHost')).toBeDefined();
-    expect((window as unknown as { __game?: unknown }).__game).toBeUndefined();
+    config.callbacks.preBoot(f.game);
+    expect([h.debug.preBoot.mock.calls, h.debug.postBoot.mock.calls]).toEqual([[], []]); // DBG-R2 not loaded without ?debug=1
     const hooks = h.hooks;
     (hooks.inputEnabled as (on: boolean) => void)(false);
     (hooks.canvasVisible as (on: boolean) => void)(false);
@@ -93,11 +96,13 @@ describe('main.ts wiring', { timeout: 30_000 }, () => {
     expect(f.game.loop.sleep).toHaveBeenCalledTimes(1);
   });
 
-  it('I18N-R6 the saved language is applied again when Home or Results start; ?debug=1 exposes the game', async () => {
+  it('I18N-R6 the saved language is applied again when Home or Results start; DBG-R2 ?debug=1 hands the game to the debug build', async () => {
     const { config } = await boot('?debug=1');
     const f = fakeGame();
+    config.callbacks.preBoot(f.game);
     config.callbacks.postBoot(f.game);
-    expect((window as unknown as { __game?: unknown }).__game).toBe(f.game);
+    expect(h.debug.preBoot).toHaveBeenCalledWith(f.game);
+    expect(h.debug.postBoot).toHaveBeenCalledWith(f.game, expect.anything());
     for (const key of ['Home', 'Results']) {
       h.setLocale.mockClear();
       f.sceneEvents.get(key)!.emit('start');

@@ -20,8 +20,6 @@ export const fr: Record<string, string> = {
   "loadout.slot2": "Slot 2",
   "home.playCheckpoint": "Jouer depuis le checkpoint N{level}",
   "home.play": "Jouer",
-  "home.exportLog": "Exporter le journal",
-  "home.exportDone": "Journal copié",
   "hud.wait.touch": "Glisse pour diriger !",
   "hud.wait.keys": "Appuie sur une flèche !",
   "hud.nextCheckpoint": "Prochain checkpoint à N{level}",
@@ -127,7 +125,6 @@ export const fr: Record<string, string> = {
   "characters.prev": "Personnage précédent",
   "characters.next": "Personnage suivant",
   "characters.shelf": "TOUCHE POUR VOIR · {n}/{total} POSSÉDÉS",
-  "characters.debugCoins": "+{n}",
   "home.characters": "Personnages",
   "marble.title": "Machine à billes",
   "marble.push": "POUSSER",
@@ -266,22 +263,6 @@ export const fr: Record<string, string> = {
   "marble.reveal.continue": "Touche pour continuer",
   "marble.reveal.equipped": "Équipé",
   "marble.reveal.plus": "+{n}",
-  "marble.debug.title": "Debug", // debug-only: English by design (I18N-R2)
-  "marble.debug.open": "Open debug sheet", // debug-only: English by design (I18N-R2)
-  "marble.debug.addMarbles": "Add debug marbles", // debug-only: English by design (I18N-R2)
-  "marble.debug.forceNext": "Force next shot", // debug-only: English by design (I18N-R2)
-  "marble.debug.pocket": "Pocket {n}", // debug-only: English by design (I18N-R2)
-  "marble.debug.skin": "Mystery: new skin", // debug-only: English by design (I18N-R2)
-  "marble.debug.duplicate": "Mystery: duplicate", // debug-only: English by design (I18N-R2)
-  "marble.debug.roll": "Roll x{n}", // debug-only: English by design (I18N-R2)
-  "marble.debug.column.pocket": "Pocket", // debug-only: English by design (I18N-R2)
-  "marble.debug.column.expected": "Expected", // debug-only: English by design (I18N-R2)
-  "marble.debug.column.observed": "Observed", // debug-only: English by design (I18N-R2)
-  "marble.debug.mystery": "Mystery: {skin} skin / {duplicate} duplicate (common {common}, rare {rare})", // debug-only: English by design (I18N-R2)
-  "marble.debug.pity": "Pity fired: {n}", // debug-only: English by design (I18N-R2)
-  "marble.debug.resetSkins": "Reset skins", // debug-only: English by design (I18N-R2)
-  "marble.debug.clearPity": "Clear pity", // debug-only: English by design (I18N-R2)
-  "marble.debug.save": "Save", // debug-only: English by design (I18N-R2)
   "results.mangoesLabel": "MANGUES",
   "results.cpNext": "Prochain checkpoint",
   "results.cpUnlocked": "Checkpoint débloqué ! N{level}",

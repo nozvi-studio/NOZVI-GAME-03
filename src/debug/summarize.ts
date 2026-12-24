@@ -1,6 +1,6 @@
-// MEC-003-R21 debug-only console summary helper (shared by Home DOM screen and tests). Pure: no Phaser.
-import type { Balance } from '../../core';
-import { deathCauseReport, summarizeLog, type RunLog } from '../../meta';
+// MEC-003-R21 DBG-R8 `window.__summarize(json)`: playtest numbers of an exported run log, for the console. Pure.
+import type { Balance } from '../core';
+import { deathCauseReport, summarizeLog, type RunLog } from '../meta';
 
 export function installSummarize(balance: Balance, win: { __summarize?: (json: string) => unknown }): void {
   win.__summarize = (json: string) => {

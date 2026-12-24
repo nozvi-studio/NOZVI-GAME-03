@@ -9,6 +9,7 @@ import { marbleScreen } from '../../../src/game/dom/screens/marbleScreen';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
+import { grantMarbles } from '../../support/grantCoins';
 
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() });
 
@@ -17,14 +18,15 @@ function setup(reduced = false) {
   document.body.appendChild(root);
   const host = createUiHost(root, hooks(), { reduceMotion: () => reduced });
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 7, now: () => 0 });
-  session.debugAddMarbles();
+  const store = memoryStore();
+  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0 });
+  grantMarbles(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const port: PhaserPort = { prepareRun: d => d(), startScene: vi.fn() };
   const clock = new FakeClock();
   const screens = Object.fromEntries((['home', 'characters', 'loadout', 'results', 'settings'] as ScreenId[]).map(id => [id, (el: HTMLElement) => { el.innerHTML = id; }]));
   const bridge = createUiBridge({
-    host, root, session, balance, synth, t, port, debug: true, clock,
+    host, root, session, balance, synth, t, port, clock,
     screens: { ...screens, marble: (el: HTMLElement, ctx: ScreenCtx) => marbleScreen(el, ctx) } as never,
   });
   const q = (qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`)!;

@@ -19,14 +19,18 @@ export interface AudioEngine {
   hidden(): void;
   visible(): void;
   died(): void;
+  /** What the engine is doing right now. */
+  status(): AudioStatus;
 }
+export interface AudioStatus { track: Track | null; playing: boolean; musicGain: number; sfxGain: number; voices: number }
+/** `t` is on the engine clock. */
+export type AudioObserver = (type: string, detail: unknown, t: number) => void;
+let observer: AudioObserver | null = null;
+/** DBG-R3 one optional listener for what the engine loads and plays; production sets none. */
+export function observeAudio(next: AudioObserver | null): void { observer = next; }
 interface Music { element: HTMLAudioElement; source: MediaElementAudioSourceNode; gain: GainNode; starts: number; pending: boolean; blocked: boolean; pauseAt: number | null }
 interface Graph { context: AudioContext; musicBus: GainNode; sfxBus: GainNode; master: DynamicsCompressorNode; masterGain: GainNode; tracks: Record<Track, Music> }
 interface Voice extends LiveVoice { cue: SfxName; gain: GainNode; sources: AudioScheduledSourceNode[] }
-interface AudioDebug {
-  readonly track: Track | null; readonly playing: boolean; readonly musicGain: number; readonly sfxGain: number; readonly voices: number;
-  events: { t: number; type: string; detail: unknown }[];
-}
 const TRACKS: readonly Track[] = ['menu', 'gameplay'];
 const assetUrl = (path: string) => `${import.meta.env?.BASE_URL ?? '/'}${path}`;
 let singleton: AudioEngine | undefined;
@@ -40,22 +44,9 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
   let timer: ReturnType<typeof setTimeout> | undefined;
   const voices = new Map<string, Voice>(), buffers = new Map<string, AudioBuffer>();
   const failed = new Set<string>();
-  const debugOn = typeof window !== 'undefined' && new URLSearchParams(window.location?.search ?? '').get('debug') === '1';
-  const events: AudioDebug['events'] = [];
   const now = () => state.nowMs + performance.now() - anchor;
   const output = () => mixOutput(reduceMix(state, { type: 'tick', nowMs: now() }));
-  const log = (type: string, detail: unknown) => {
-    if (!debugOn || disposed) return;
-    events.push({ t: now(), type, detail });
-    if (events.length > 50) events.splice(0, events.length - 50);
-  };
-  const diagnostics: AudioDebug = {
-    get track() { return output().track; },
-    get playing() { const o = output(); return unlocked && !!graph && TRACKS.some(t => o.tracks[t].playing && !graph!.tracks[t].element.paused); },
-    get musicGain() { return output().musicGain; }, get sfxGain() { return output().sfxGain; },
-    get voices() { return voices.size; }, events,
-  };
-  if (debugOn) (window as Window & { __audio?: AudioDebug }).__audio = diagnostics;
+  const log = (type: string, detail: unknown) => { if (observer && !disposed) observer(type, detail, now()); };
 
   function ensureGraph(): Graph | null {
     if (graph) return graph;
@@ -176,7 +167,6 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
         } catch (error) {
           if (disposed || failed.has(path)) return;
           failed.add(path); log('sample-failed', { path, error: String(error) });
-          if (debugOn) console.warn(`[audio] ${path}: using synth fallback`, error);
         }
       })();
     }
@@ -196,6 +186,11 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
       preload(); sync();
     },
     dispatch,
+    status() {
+      const o = output();
+      const playing = unlocked && !!graph && TRACKS.some(t => o.tracks[t].playing && !graph!.tracks[t].element.paused);
+      return { track: o.track, playing, musicGain: o.musicGain, sfxGain: o.sfxGain, voices: voices.size };
+    },
     setVolumes(music, sfx) { dispatch({ type: 'setVolumes', music, sfx, atMs: now() }); },
     // AUD-R5..R8 callers send lifecycle intent; the engine owns timestamps and configured fades.
     setScreen(screen) { dispatch({ type: 'setScreen', screen, atMs: now() }); },
@@ -245,7 +240,6 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
       for (const music of Object.values(graph.tracks)) { music.element.pause(); music.source.disconnect(); music.gain.disconnect(); }
       graph.musicBus.disconnect(); graph.sfxBus.disconnect(); graph.master.disconnect(); graph.masterGain.disconnect();
     }
-    if (debugOn) delete (window as Window & { __audio?: AudioDebug }).__audio;
   };
   singleton = engine;
   return engine;

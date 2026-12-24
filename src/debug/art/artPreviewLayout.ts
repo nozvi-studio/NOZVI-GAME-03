@@ -1,8 +1,8 @@
-import { HEIGHT, WIDTH } from '../layout';
-import { ui } from './layout';
-import type { PillTone } from './widgets';
+import { HEIGHT, WIDTH } from '../../game/layout';
+import { ui } from '../../game/ui/layout';
+import type { PillTone } from '../../game/ui/widgets';
 
-// Debug-only layout for the owner's phone check (ART-001 sizes 24 / 40 / 124 / 256 CSS px, each on light and dark).
+// Layout of the art preview page for the owner's phone check (ART-001 sizes 24 / 40 / 124 / 256 CSS px, each on light and dark).
 export const PREVIEW = {
   page: 0xcfcfcf, light: 0xf6eedc, dark: 0x1f2433, cols: 3, cellW: 180, gridTop: 100, rowH: 76,
   swatchW: 84, swatchH: 56, swatchGap: 4, small: 24, mid: 40, smallDx: -18, midDx: 18, swatchDy: 28, labelDy: 66, labelSize: 13,

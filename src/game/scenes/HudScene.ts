@@ -10,7 +10,6 @@ import { flowPause, flowResume, flowTogglePause, type FlowEffect } from '../flow
 import { SETTINGS_CLOSED } from '../flow/settingsView';
 import { BarFeed } from '../hud/BarFeed';
 import { DeathHero } from '../hud/DeathHero';
-import { DebugButtons } from '../hud/DebugButtons';
 import { readBatch } from '../hud/runBatch';
 import { RunHud } from '../hud/RunHud';
 import { createRunJuice } from '../hud/runJuice';
@@ -84,11 +83,6 @@ export class HudScene extends Phaser.Scene {
         this.gameScene.turn(d.x, d.y);
         if (slide) this.buzz(this.balance.juice.haptics.dpadSlideMs); // DPAD-R4 light tick per slide turn
       },
-      underOverlays: () => new DebugButtons(this, this.balance, {
-        acceptsInput: () => this.skills.acceptsInput(),
-        level: () => this.gameScene.snapshot()?.level,
-        skipTo: level => { this.session.debugSkipTo(level); },
-      }),
     });
   }
 
