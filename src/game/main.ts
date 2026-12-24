@@ -34,7 +34,8 @@ import { initViewport, setBandLock } from './viewport';
 import { isDebug } from './flow/debugFlag';
 import json from '../../config/balance.json';
 import { parseBalance } from '../core';
-import { load, save, recordError } from '../meta';
+import { load, save } from '../meta';
+import { installCrashLog } from './platform/crashLog';
 import { localStore } from './platform/localStore';
 import { activeLocale, setLocale } from './i18n';
 import { detectLocale, resolveLocale } from './i18n/detect';
@@ -58,17 +59,17 @@ const applySavedLocale = (): void => {
 };
 applySavedLocale();
 
-// MEC-003-R22 crash capture: any uncaught error or rejection lands in the run log (exported from Home in debug).
-const logError = (message: string, stack: string): void => { recordError(localStore(), message, stack, Date.now(), json.log.maxEntries); };
-window.addEventListener('error', e => { logError(String(e.message), String((e.error as Error | undefined)?.stack ?? `${e.filename}:${e.lineno}:${e.colno}`)); });
-window.addEventListener('unhandledrejection', e => { const r = e.reason as Error | undefined; logError(String(r?.message ?? r), String(r?.stack ?? '')); });
+// MEC-003-R22 crash capture, installed before the game so early errors are kept too (TI-57: then through the session).
+let app: Phaser.Game | undefined;
+installCrashLog(window, { session: () => app?.registry.get('session') as Session | undefined,
+  store: localStore, now: () => Date.now(), maxEntries: json.log.maxEntries });
 
 // GDD-13 portrait game bootstrap with a parallel HUD above the board.
 initViewport();
 // AUD-R5 AUD-R7 capture the first gesture for music and track visibility across every screen.
 installAudioUnlock();
 const { RigbyPlugin } = rigbyPhaser(Phaser);
-new Phaser.Game({
+app = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   width: WIDTH,

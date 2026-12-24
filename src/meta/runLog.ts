@@ -152,9 +152,12 @@ export function deathCauseReport(log: RunLog, sessionGapMs: number, limit = 0.4)
 
 // MEC-003-R22 crash capture: an uncaught exception is appended to the log under the latest run, so an exported log carries the stack.
 export const ERROR_STACK_MAX = 1500;
+// TI-57 one shape for an error record: the session appends it to its own log, recordError writes it to storage.
+export function appendError(log: RunLog, message: string, stack: string, now: number, maxEntries: number): RunLog {
+  const runId = Math.max(1, log.nextRunId - 1);
+  return appendRecord(log, { type: 'error', t: now, runId, message: message.slice(0, 300), stack: stack.slice(0, ERROR_STACK_MAX) }, maxEntries);
+}
+/** Storage path, for errors raised before a session exists. */
 export function recordError(store: KeyValueStore, message: string, stack: string, now: number, maxEntries: number): boolean {
-  try {
-    const log = loadLog(store), runId = Math.max(1, log.nextRunId - 1);
-    return flushLog(store, appendRecord(log, { type: 'error', t: now, runId, message: message.slice(0, 300), stack: stack.slice(0, ERROR_STACK_MAX) }, maxEntries));
-  } catch { return false; }
+  try { return flushLog(store, appendError(loadLog(store), message, stack, now, maxEntries)); } catch { return false; }
 }

@@ -3,7 +3,7 @@ import { createSim, unlockedSkills, slotCount, unlockTable, rngFrom, seedRng } f
 import type { Balance, CauseKey, Loadout, Sim, SimEvent, SimSnapshot, SkillId, TileKind } from '../core/index';
 import {
   load, save as writeSave, validSettings, applyLevelReached, applyRunWon, carryEnergy, nextMilestone, sanitizeLoadout,
-  loadLog, nextRun, appendRecord, flushLog, buySkin as buy, equipSkin as equip, skinPrice, skinRarity,
+  loadLog, nextRun, appendRecord, appendError, flushLog, buySkin as buy, equipSkin as equip, skinPrice, skinRarity,
   rollShot, oddsTable, rarityOdds, forcedShot, simulateOdds, DEFAULT_SKIN, defaultSettings,
 } from '../meta/index';
 import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinRarity, SkinState, MarbleState, OddsRow, ShotResult, ShotForce, OddsReport } from '../meta/index';
@@ -65,6 +65,8 @@ export interface Session {
   /** P3b3-R4 merge, validate field by field and persist immediately. */
   updateSettings(patch: Partial<Settings>): void;
   exportLog(): string;
+  /** TI-57 MEC-003-R22 appends a crash record to this session's log and flushes it; false when the write failed. */
+  recordError(message: string, stack: string): boolean;
 }
 
 interface RunState {
@@ -278,6 +280,10 @@ export function createSession(deps: SessionDeps): Session {
     // AUD-R12 compatibility for the M-key caller; sliders use updateSettings directly.
     setSound(on) { session.updateSettings({ musicVolume: on ? lastMusic : 0, sfxVolume: on ? lastSfx : 0 }); },
     exportLog: () => JSON.stringify(log),
+    recordError(message, stack) { // TI-57 the session owns the log: a write beside it would be overwritten by the next flush
+      log = appendError(log, message, stack, deps.now(), b.log.maxEntries);
+      return flushLog(deps.store, log);
+    },
   };
   handlers.set(session, handle);
   return session;
