@@ -21,7 +21,12 @@ export function deathCardView(scene: Phaser.Scene, overlays: UiBridge['overlays'
   return {
     show(): void {
       const skin = activeSkin();
-      const live = shouldUseSkinRig({ isWebGL: SnakeRig.isWebGL(scene), reduced: reduceMotion(), skin, rigLoaded: SnakeRig.isLoaded(scene, skin) });
+      const live = shouldUseSkinRig({
+        isWebGL: SnakeRig.isWebGL(scene),
+        reduced: reduceMotion(),
+        skin,
+        rigLoaded: SnakeRig.isLoaded(scene, skin),
+      });
       const onSlot = live && isRiggedSkin(skin) ? (readRect: Parameters<DeathHero['show']>[0]) => hero.show(readRect, skin) : undefined;
       overlays.deathCard({ lockMs, continueMs, onChoice }, { skin, live, onSlot });
     },

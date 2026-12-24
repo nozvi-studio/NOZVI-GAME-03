@@ -9,19 +9,16 @@ import { homeView } from '../flow/homeModel';
 import { flowPause, flowResume, flowTogglePause, type FlowEffect } from '../flow/runFlow';
 import { SETTINGS_CLOSED } from '../flow/settingsView';
 import { BarFeed } from '../hud/BarFeed';
-import { deathCardView } from '../hud/deathCard';
 import { DeathHero } from '../hud/DeathHero';
 import { DebugButtons } from '../hud/DebugButtons';
+import { readBatch } from '../hud/runBatch';
 import { RunHud } from '../hud/RunHud';
+import { createRunJuice } from '../hud/runJuice';
 import { RunOverlays } from '../hud/RunOverlays';
-import { acceptSkillInput, skillSlotForKey } from '../input/skillKeys';
-import { colorOf } from '../juice/colors';
-import { landedCells } from '../juice/derived';
-import { JuicePlayer, type DeathExit } from '../juice/JuicePlayer';
-import { ScreenFx } from '../juice/ScreenFx';
+import { SkillControls } from '../hud/SkillControls';
+import type { DeathExit, JuicePlayer } from '../juice/JuicePlayer';
 import type { JuiceInput } from '../juice/types';
 import { enter, goTo } from '../motion';
-import { currentPalette, reduceMotion } from '../render/palette';
 import type { GameScene } from './GameScene';
 import { bridgeOf } from './phaserPort';
 
@@ -34,6 +31,7 @@ export class HudScene extends Phaser.Scene {
   private bridge!: UiBridge;
   private synth!: Synth;
   private hud!: RunHud;
+  private skills!: SkillControls;
   private feed!: BarFeed;
   private overlays!: RunOverlays;
   private deathHero!: DeathHero;
@@ -63,6 +61,7 @@ export class HudScene extends Phaser.Scene {
     this.input.setGlobalTopOnly(true);
     this.overlays = new RunOverlays(this, bridge.overlays, this.balance);
     this.deathHero = new DeathHero(this, this.balance);
+    this.skills = this.createSkillControls();
     this.hud = this.createRunHud(save.settings);
     this.listenForDoubleTap();
     this.juice = this.createJuice();
@@ -79,17 +78,29 @@ export class HudScene extends Phaser.Scene {
       settings,
       touch: !!this.sys.game?.device?.input?.touch,
       onPause: () => this.gameScene.apply(flowTogglePause(this.gameScene.flow, this.balance)),
-      onSkill: slot => this.useSkill(slot),
-      onSkillDenied: slot => this.skillDenied(slot),
+      onSkill: slot => this.skills.use(slot),
+      onSkillDenied: slot => this.skills.denied(slot),
       onTurn: (d, slide) => { // MEC-001-R2: a turn during the countdown counts
         this.gameScene.turn(d.x, d.y);
         if (slide) this.buzz(this.balance.juice.haptics.dpadSlideMs); // DPAD-R4 light tick per slide turn
       },
       underOverlays: () => new DebugButtons(this, this.balance, {
-        acceptsInput: () => acceptSkillInput(this.gameScene.flow.status),
+        acceptsInput: () => this.skills.acceptsInput(),
         level: () => this.gameScene.snapshot()?.level,
         skipTo: level => { this.session.debugSkipTo(level); },
       }),
+    });
+  }
+
+  private createSkillControls(): SkillControls {
+    return new SkillControls({
+      status: () => this.gameScene.flow.status,
+      modalOpen: () => this.bridge.overlays.isModalOpen(),
+      cast: slot => { this.session.useSkill(slot); },
+      refuse: slot => {
+        this.hud.shake(slot);
+        this.synth.play('nope');
+      },
     });
   }
 
@@ -99,29 +110,16 @@ export class HudScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.gameScene.events.off('skill-doubletap', doubleTap));
   }
 
-  /** P3a-R1..R9: sounds, haptics (through the gated buzz), board / screen visuals and the death sequence. */
   private createJuice(): JuicePlayer {
-    const { perf, skill } = this.balance.juice;
-    return new JuicePlayer({
+    return createRunJuice(this, {
       balance: this.balance,
+      session: this.session,
       synth: { play: n => this.synth.play(n), buzz: p => this.buzz(p) },
       board: this.gameScene,
-      screen: new ScreenFx(this, this.hud.anchors(), id => colorOf(id, currentPalette()), perf, skill.iconRingScale),
-      settings: () => {
-        const s = this.session.save().settings;
-        return { sound: s.sfxVolume > 0, haptics: s.haptics };
-      },
-      reduced: reduceMotion,
-      headCell: () => { // MOT-3-R8
-        const head = this.gameScene.snapshot()?.snake[0];
-        return head ? { x: head.x, y: head.y } : null;
-      },
-      deathHoldMs: () => this.gameScene.hazardDeathHoldMs(), // ANIM-HAZ-RIG-R8
-      // GRID-R3 current grid; JuicePlayer undoes a boardResized for older events
-      grid: () => this.gameScene.snapshot()?.board ?? this.balance.board,
-      makeCard: () => deathCardView(this, this.bridge.overlays, this.balance, this.deathHero),
-      later: (ms, fn) => this.time.delayedCall(ms, fn),
-      onDone: exit => this.leave(exit),
+      anchors: this.hud.anchors(),
+      overlays: this.bridge.overlays,
+      hero: this.deathHero,
+      leave: exit => this.leave(exit),
     });
   }
 
@@ -142,7 +140,7 @@ export class HudScene extends Phaser.Scene {
       this.applySettings();
       this.refresh();
     };
-    const onKey = (e: KeyboardEvent): void => this.onKey(e);
+    const onKey = (e: KeyboardEvent): void => this.skills.key(e); // MEC-007-R14/R15
     const keys = this.input.keyboard;
     this.gameScene.events.on('flow', flow);
     this.gameScene.events.on('sim-events', events);
@@ -176,15 +174,6 @@ export class HudScene extends Phaser.Scene {
     this.overlays.hideAll();
   }
 
-  /** MEC-007-R14/R15; a DOM modal owns the keyboard while open (D4-P4-R5). */
-  private onKey(e: KeyboardEvent): void {
-    if (this.bridge.overlays.isModalOpen()) return;
-    const slot = skillSlotForKey(e.code, e.repeat);
-    if (slot === null) return;
-    e.preventDefault();
-    this.useSkill(slot);
-  }
-
   /** Settings that can change while paused (Settings overlay, P3b-3): sound, haptics and D-pad. Read on create, Resume and settings-closed. */
   private applySettings(): void {
     const s = this.session.save().settings;
@@ -199,17 +188,6 @@ export class HudScene extends Phaser.Scene {
   /** Handoff 2: every vibration goes through the haptics setting. */
   private buzz(pattern: number | number[]): void {
     if (this.haptics) this.synth.buzz(pattern);
-  }
-
-  /** D3-R1 tap on a locked slot: denied shake and the nope sound, no cast. */
-  private skillDenied(slot: 0 | 1): void {
-    if (!acceptSkillInput(this.gameScene.flow.status)) return;
-    this.hud.shake(slot);
-    this.synth.play('nope');
-  }
-
-  private useSkill(slot: 0 | 1): void {
-    if (acceptSkillInput(this.gameScene.flow.status)) this.session.useSkill(slot); // MEC-007-R15
   }
 
   private onFlow(effect: FlowEffect): void {
@@ -272,41 +250,17 @@ export class HudScene extends Phaser.Scene {
   private onEvents(events: SimEvent[]): void {
     if (events.length === 0) return; // nothing happened this frame: no batch, no settings read, no refresh
     this.feed.cancelOnEat(events);
-    const batch: JuiceInput[] = [];
-    for (const e of events) {
-      batch.push(e);
-      this.readForViews(e, batch);
-      this.feed.take(e, batch);
-    }
+    const batch = readBatch(events, { balance: this.balance, feed: this.feed, hud: this.hud, snapshot: () => this.gameScene.snapshot() });
     this.juice.handleBatch(batch); // U4-4: one buzz per batch (the last haptic wins)
     this.refresh();
-  }
-
-  /** What an event does to the run views and to the batch, apart from the bar messages. */
-  private readForViews(e: SimEvent, batch: JuiceInput[]): void {
-    switch (e.type) {
-      case 'skillUsed':
-        this.hud.cast(e.slot);
-        break;
-      case 'skillRejected':
-        if (e.reason !== 'empty') this.hud.shake(e.slot);
-        break;
-      case 'landed': { // MOT-3-R9 the sim event has no coordinates: read the landed cells from the current snapshot
-        const s = this.gameScene.snapshot();
-        const cells = s ? landedCells(s.hazards, e.hazardType, this.balance.juice.events.landCellsMax) : [];
-        if (cells.length) batch.push({ type: 'landedAt', hazardType: e.hazardType, cells });
-        break;
-      }
-      default:
-        break;
-    }
   }
 
   private onOver(s: SimSnapshot): void {
     if (this.leaving) return; // the Quit path already left
     this.feed.clear();
     this.overlays.clearCountdown();
-    this.juice.runOver(s.outcome?.won ?? false); // P3a-R7 the death sequence was started by the `died` event; a win waits the same total
+    // P3a-R7 the death sequence was started by the `died` event; a win waits the same total
+    this.juice.runOver(s.outcome?.won ?? false);
   }
 
   private leave(exit: DeathExit = 'results'): void {
