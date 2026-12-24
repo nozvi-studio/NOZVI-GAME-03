@@ -42,8 +42,6 @@ export interface MountOpts {
   reduced?: boolean;
   /** Marbles left on the save. */
   leave?: number;
-  /** Trajectory length per shot, in shot order: a longer one lands later. */
-  frames?: number[];
 }
 
 export function mount(opts: MountOpts = {}) {
@@ -67,12 +65,11 @@ export function mount(opts: MountOpts = {}) {
   const shoot = vi.spyOn(session, 'shoot').mockImplementation(() => {
     const r = realShoot();
     const forced = script[shots];
-    const frames = opts.frames?.[shots];
     shots++;
     if (!r.ok) return r;
     const out = forced ? { ...r, slot: forced.slot, reward: forced.reward } as typeof r : r;
     if (out.reward.kind !== 'skin') paid += out.reward.amount;
-    return frames ? { ...out, seed: frames } : out;
+    return out;
   });
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const play = vi.fn();

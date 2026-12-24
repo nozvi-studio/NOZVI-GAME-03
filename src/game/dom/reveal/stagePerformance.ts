@@ -65,7 +65,7 @@ export function createStagePerformance(o: RevealRun, view: RevealView): StagePer
     if (live) overlay.classList.add('is-released'); // no entrance animation replays during the fade-out
     live = false;
     overlay.classList.remove('is-live');
-    o.host.classList.remove('is-reveal-cover');
+    if (!o.more) o.host.classList.remove('is-reveal-cover'); // MM-R76 the machine never shows between two eggs
     if (!o.live) return;
     if (restore) o.live.restore();
     else if (slotTaken) o.live.port.setSlot(null);

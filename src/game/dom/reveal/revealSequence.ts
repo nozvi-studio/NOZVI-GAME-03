@@ -125,6 +125,7 @@ function leave(r: Reveal, ms: number): void {
   r.stage.release(true); // META3-R48 the portrait is back for the fade
   overlay.style.setProperty('--mm-leave-ms', `${ms}ms`);
   overlay.classList.add('is-leaving');
+  if (r.o.more) overlay.classList.add('is-chained'); // MM-R76 only the content fades; the next egg takes over the dim
   r.timers.later(() => close(r), ms);
 }
 

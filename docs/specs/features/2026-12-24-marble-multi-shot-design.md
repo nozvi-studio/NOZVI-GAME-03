@@ -1,6 +1,6 @@
 # Marble machine: up to 10 marbles at once (MM-R70..R79)
 
-**Status:** Approved by the owner 2026-12-24. **Milestone:** v0.6. **Replaces:** MM-R25 (one marble in flight) and the waiting part of MM-R4 / MM-R44. **Unchanged:** odds, pity, prices and pay-out (MM-R10..R13): every marble is rolled and paid at the moment it is fired, in order.
+**Status:** Implemented 2026-12-24 (branch `feat/marble-multi-shot`); approved by the owner 2026-12-24. Open: the owner's look and the Redmi 12 gate of MM-R79 (30 fps with 10 marbles). **Milestone:** v0.6. **Replaces:** MM-R25 (one marble in flight) and the waiting part of MM-R4 / MM-R44. **Unchanged:** odds, pity, prices and pay-out (MM-R10..R13): every marble is rolled and paid at the moment it is fired, in order.
 
 ## What the player sees
 Every tap on PUSH fires a marble at once; holding PUSH fires a stream. Up to 10 marbles run at the same time. Every marble that lands lights its pocket, throws "+10" or "+25" up from it, and the coin counter jumps. When the last one is down, one line sums it up: "+85 coins".
@@ -19,6 +19,15 @@ Every tap on PUSH fires a marble at once; holding PUSH fires a stream. Up to 10 
 
 ## Numbers (`balance.ui.marble`, starting values)
 `maxInFlight` 10, `holdRepeatMs` 160, `mergeMs` 250, `winSoundGapMs` 70, `plusRiseMs` 700.
+
+## Settled while building
+- **Numbers added** (`balance.ui.marble`): `fullShakeMs` 220 (the shake of a tap at the limit), `eggLeadMs` 800 (after a series the last answers stay readable before the first egg; a single Mystery marble opens at once, as before). `autoFireGapMs` is gone.
+- **Coin counter:** the session total minus every reward still in a flying marble or an unopened egg.
+- **"+N" labels:** one per pocket. A landing within `mergeMs` of the last one in that pocket counts into it ("+25 ×2"); a later one replaces it. Every other pocket's label stands one line higher, so neighbours never cover each other (at 360 x 640 the pockets are about 27 px apart).
+- **Mystery:** two marbles in the Mystery pocket show "?×2". A further egg opens with the last of the three taps: the last crack and the loudest tap cue. Between two eggs the dim stays and only its content fades.
+- **Sum:** one marble reads as before. A series with Mystery marbles shows its coins total; if it paid no coins, the skin line of its best result.
+- **Without a flight** (Reduce Motion): a series lasts until the last pocket light goes out. The line shows the running total and the mascot reacts at the end.
+- **Win sound:** no pitch rise. The audio engine has no pitch control and was not extended.
 
 ## Approaches considered
 1. **Independent paths, one loop (chosen).** Uses today's simulation and replay per marble; the prize stays honest and testable.

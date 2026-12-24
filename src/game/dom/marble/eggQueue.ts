@@ -27,15 +27,19 @@ export function createEggQueue({ clock, reveal, onOpening, onOpened, onDone }: E
   const due: { shot: OkShot; order: number }[] = [];
   let timer: number | null = null;
   let busy = false; // between `begin` and the close of the last egg
+  let opened = 0;
   const next = (): void => {
     const egg = due.shift();
     if (!egg) return;
     onOpening(egg.shot);
-    reveal.open(egg.shot, () => {
+    opened++;
+    // no shot can be added while eggs wait, so the total holds for the whole chain
+    reveal.open(egg.shot, { index: opened, total: opened + due.length }, () => {
       onOpened(egg.shot);
       if (due.length > 0) next();
       else {
         busy = false;
+        opened = 0;
         onDone(egg.shot);
       }
     });
@@ -63,6 +67,7 @@ export function createEggQueue({ clock, reveal, onOpening, onOpened, onDone }: E
       timer = null;
       due.length = 0;
       busy = false;
+      opened = 0;
     },
   };
 }

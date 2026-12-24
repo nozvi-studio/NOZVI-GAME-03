@@ -2,7 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
-- Marble machine: up to 10 marbles at once. A tap fires a marble at once, holding PUSH fires a stream, every landing lights its pocket and throws "+N", and one line sums up the series (MM-R70..R79, `docs/specs/features/2026-12-24-marble-multi-shot-design.md`).
+- Marble machine: up to 10 marbles at once. A tap fires a marble at once, holding PUSH fires a stream, every landing lights its pocket and throws "+N", and one line sums up the series; Mystery marbles open their eggs after the others have landed, one after another ("1 / 3", one tap for each further egg) (MM-R70..R79, `docs/specs/features/2026-12-24-marble-multi-shot-design.md`).
 - feat(results): after the score has counted up, a few marbles fly from the MANGOES tile to the star, the star pops and "+N" shows under it (RES-MF-R1..R8); Reduce Motion shows only "+N".
 - fix(characters): moving on quickly from an owned skin to a locked one no longer loads the first one's rig in vain (SKA-R13).
 - refactor: the Skins screen split into small parts in `src/game/dom/characters/` with contract tests for call order, swipe against tap, double tap and leaving (also mid-reveal); a second dispose now does nothing; no change for the player.

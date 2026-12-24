@@ -56,7 +56,7 @@ function startArc(o: RevealRun, { overlay, spot, stage }: RevealView, from: Poin
 export function createEggTaps({ o, view, state, timers, fx, follow, onBoom }: EggTapsDeps): EggTaps {
   const { egg, eggBtn, hint, rare } = view;
   let earlyTap = false; // a tap made during the landing beat counts when the egg idles
-  let taps = 0; // MM-R55 taps started so far (each plays one shake)
+  let taps = o.tapsDone ?? 0; // MM-R55 taps started so far (each plays one shake); MM-R76 a further egg starts near the last
   let queued = 0; // taps made during a shake, played one after another
   let shaking = false;
   // MM-R59 after the third shake the egg glows white-hot and shakes hard, then BOOM (MM-R65 Rare: longer, and a hit-stop first).

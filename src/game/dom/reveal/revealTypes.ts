@@ -43,6 +43,12 @@ export interface RevealOpts {
   origin?(): Point | null; // MM-R62 the Mystery pocket centre in reveal pixels (null / absent: bottom centre)
   coinTarget?(): Point | null; // MM-R64 the coin counter centre in reveal pixels (null / absent: top right)
   hudBottom?(): number | null; // the bottom of the HUD row in reveal pixels: the reveal content starts 8 px under it
+  /** MM-R76 this egg's place when several wait ("1 / 3" above it). */
+  place?: { index: number; total: number };
+  /** MM-R76 taps counted before the first one: a further egg opens with a single tap. */
+  tapsDone?: number;
+  /** MM-R76 another egg follows: the screen behind stays covered and the dim stays. */
+  more?: boolean;
   // MM-R64 the counter value for `fraction` of the coins; snap = final, no count-up
   onPop(): void; onCoins(fraction: number, snap: boolean): void;
   onEquip(): void; onClose(): void;

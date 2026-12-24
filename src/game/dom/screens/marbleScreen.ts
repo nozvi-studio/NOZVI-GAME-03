@@ -1,4 +1,4 @@
-// MM-R1..R8 static marble screen: cabinet art, single shots, odds and equipped mascot. No Phaser.
+// MM-R1..R8 / MM-R70..R79 marble screen: cabinet art, up to ten marbles at once, odds and equipped mascot. No Phaser.
 // The parts live in ../marble/; this file puts them together and lets them go again.
 import { setActiveSkin } from '../../art/skins';
 import { CANVAS_SIZE } from '../../marble/marbleLayout';

@@ -28,40 +28,40 @@ interface Plus {
   el: HTMLElement;
   value: HTMLElement;
   times: HTMLElement;
-  slot: number;
   amount: number;
   marbles: number;
   atMs: number;
   timer: number | null;
 }
 
-function createPlus({ machine, cfg }: PocketAnswersOpts): Plus {
+// MM-R74 one label per pocket, placed once. Every other one stands a line higher, so neighbours never share a line.
+function createPlus({ machine, cfg }: PocketAnswersOpts, slot: number): Plus {
   const node = el('div', 'mm-layer mm-plus', { 'aria-hidden': 'true', 'data-qa': 'marble-plus' });
   const value = el('span', 'mm-plus-value');
   const times = el('span', 'mm-plus-times');
   node.append(value, times);
+  const pocket = POCKET_RECTS[slot]!;
+  node.style.left = toPct(pocket.x + pocket.w / 2, CANVAS_SIZE.width);
+  node.style.top = toPct(pocket.y, CANVAS_SIZE.height);
   node.style.setProperty('--mm-rise-ms', `${cfg.plusRiseMs}ms`);
+  node.classList.toggle('is-raised', slot % 2 === 1);
   node.hidden = true;
   machine.appendChild(node);
-  return { el: node, value, times, slot: -1, amount: 0, marbles: 0, atMs: -Infinity, timer: null };
+  return { el: node, value, times, amount: 0, marbles: 0, atMs: -Infinity, timer: null };
 }
 
-// MM-R74 a fixed pool: the oldest "+N" is taken when all are in use.
-function plusPool(o: PocketAnswersOpts): Pick<PocketAnswers, 'plus' | 'dispose'> {
+// MM-R74 landings in one pocket within `mergeMs` of each other are counted into one "+25 ×2"; a later one replaces it.
+function plusLabels(o: PocketAnswersOpts): Pick<PocketAnswers, 'plus' | 'dispose'> {
   const { clock, cfg, t } = o;
-  const pool = Array.from({ length: cfg.maxInFlight }, () => createPlus(o));
-  let next = 0;
+  const labels = POCKET_RECTS.map((_, slot) => createPlus(o, slot));
   const hide = (p: Plus): void => {
     if (p.timer !== null) clock.clearTimeout(p.timer);
     p.timer = null;
     p.el.hidden = true;
   };
   const show = (p: Plus): void => {
-    const pocket = POCKET_RECTS[p.slot]!;
     p.value.textContent = t('marble.reveal.plus', { n: p.amount });
     p.times.textContent = p.marbles > 1 ? `×${p.marbles}` : '';
-    p.el.style.left = toPct(pocket.x + pocket.w / 2, CANVAS_SIZE.width);
-    p.el.style.top = toPct(pocket.y, CANVAS_SIZE.height);
     p.el.dataset.marbles = String(p.marbles);
     // two animation names, so the rise starts again without a layout read
     const again = p.el.classList.contains('is-rise-a');
@@ -73,18 +73,16 @@ function plusPool(o: PocketAnswersOpts): Pick<PocketAnswers, 'plus' | 'dispose'>
   };
   return {
     plus: (slot, amount) => {
-      if (!POCKET_RECTS[slot]) return;
+      const p = labels[slot];
+      if (!p) return;
       const now = clock.now();
-      const near = pool.find(p => p.timer !== null && p.slot === slot && p.amount === amount && now - p.atMs <= cfg.mergeMs);
-      const p = near ?? pool[next]!;
-      if (!near) {
-        next = (next + 1) % pool.length;
-        p.marbles = 0;
-      }
-      Object.assign(p, { slot, amount, marbles: p.marbles + 1, atMs: now });
+      const together = p.timer !== null && p.amount === amount && now - p.atMs <= cfg.mergeMs;
+      p.marbles = together ? p.marbles + 1 : 1;
+      p.amount = amount;
+      p.atMs = now;
       show(p);
     },
-    dispose: () => pool.forEach(hide),
+    dispose: () => labels.forEach(hide),
   };
 }
 
@@ -115,5 +113,5 @@ function waitingMarks({ pockets }: PocketAnswersOpts): Pick<PocketAnswers, 'wait
 }
 
 export function createPocketAnswers(o: PocketAnswersOpts): PocketAnswers {
-  return { ...plusPool(o), ...waitingMarks(o) };
+  return { ...plusLabels(o), ...waitingMarks(o) };
 }

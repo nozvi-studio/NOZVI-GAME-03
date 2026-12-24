@@ -9,10 +9,13 @@ import { skinOf, type Mascot } from './mascot';
 import type { MarbleCfg } from './marbleDom';
 import type { OkShot } from './shotPlayer';
 
+/** MM-R76 which egg of the waiting ones this is, from 1. */
+export interface EggPlace { index: number; total: number }
+
 export interface MysteryReveal {
   readonly isOpen: boolean;
   /** `onClosed` runs once the reveal is gone: the result is told then, so a screen reader does not spoil it. */
-  open(shot: OkShot, onClosed: () => void): void;
+  open(shot: OkShot, place: EggPlace, onClosed: () => void): void;
   snapOpen(): void;
   dispose(): void;
 }
@@ -102,7 +105,7 @@ export function createMysteryReveal(o: MysteryRevealOpts): MysteryReveal {
     mascot.setPortrait(card.skinId); // META3-R48 the live slot follows on close (the reveal holds it until then)
     synth.play('uiTap');
   };
-  const open = (shot: OkShot, onClosed: () => void): void => {
+  const open = (shot: OkShot, place: EggPlace, onClosed: () => void): void => {
     const card = cardFor(shot, balance);
     if (!card) return;
     for (const node of behind) node.inert = true;
@@ -113,6 +116,8 @@ export function createMysteryReveal(o: MysteryRevealOpts): MysteryReveal {
       host: screen, card, reduced: o.reduced(), clock, t, splitMs: cfg.revealSplitMs, haloSpinMs: cfg.haloSpinMs,
       eggTapShakeMs: cfg.eggTapShakeMs, boomMs: cfg.boomMs, eggIdleBobMs: cfg.eggIdleBobMs, eggTaps: cfg.eggTaps,
       fx: cfg, tune: balance.ui.skinReveal, ...hooks,
+      // MM-R76 the first egg takes all its taps, each further one the last tap only
+      place, tapsDone: place.index > 1 ? cfg.eggTaps - 1 : 0, more: place.index < place.total,
       onCue: cue => synth.play(cue),
       onSound: (cue, id) => synth.play(cue, cue === 'skinGet' ? card.rarity : id), // META3-R46 / R52, SKV-R4 one sting per tier
       live: bridge.metaHero && { port: bridge.metaHero, restore: () => mascot.bind(skinOf(session.marbleModel().equipped)) }, // META3-R48
