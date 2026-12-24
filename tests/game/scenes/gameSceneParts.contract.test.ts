@@ -380,6 +380,18 @@ describe('GameScene cues and effects', () => {
     }
   });
 
+  it('MEC-011-R22 an eat bursts skin particles at the head', () => {
+    setActiveSkin('otter');
+    const drawn = (eat: boolean): number => {
+      const g = scripted();
+      g.play();
+      if (eat) g.send({ type: 'ate', x: 3, y: 3, golden: false, points: 1 });
+      g.update();
+      return g.layers().skinFx.commands.length;
+    };
+    expect(drawn(true)).toBeGreaterThan(drawn(false));
+  });
+
   it('MEC-011-R23 a tail leaf trail is left only while playing', () => {
     setActiveSkin('otter');
     const trail = (play: boolean): number => {
