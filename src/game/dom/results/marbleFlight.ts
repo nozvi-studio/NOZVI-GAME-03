@@ -1,9 +1,9 @@
 // RES-MF-R1..R8 a few marbles fly from the MANGOES tile to the star on Results, the star pops, "+N" shows under it. Pure: no Phaser.
 import type { RunSummary } from '../../../session';
 import type { GameBalance } from '../../config/gameBalance';
-import { marbleAsset } from '../../marble/marbleAssets';
 import { isReducedMotion } from '../animate';
 import type { MotionClock } from '../clock';
+import { image } from '../marble/marbleDom';
 import { centreIn } from '../reveal/revealLayout';
 import type { Point } from '../reveal/revealTypes';
 import { el } from '../screens/screenParts';
@@ -42,9 +42,7 @@ export function createMarbleFlight({ screen, summary, cfg, clock, tick }: Marble
     const id = clock.setTimeout(() => { timers.delete(id); run(); }, ms);
     timers.add(id);
   };
-  const url = marbleAsset('marble');
-  const probe = new Image(); // asked for now, so it has until the launch to arrive
-  probe.src = url;
+  const picture = image('marble', 'd4-mf-marble'); // made now, so the picture has until the launch to arrive
   if (dot && summary.marblesTotal - summary.marblesEarned <= 0) dot.hidden = true; // RES-MF-R4
 
   let layer: HTMLElement | null = null;
@@ -82,7 +80,7 @@ export function createMarbleFlight({ screen, summary, cfg, clock, tick }: Marble
   const marble = (from: Point, to: Point): HTMLElement => {
     const x = el('span', 'd4-mf-x', { 'data-qa': 'results-marble-fly' });
     const y = el('span', 'd4-mf-y');
-    y.appendChild(el('img', 'd4-mf-marble', { src: url, alt: '', draggable: 'false' }));
+    y.appendChild(picture.cloneNode());
     x.appendChild(y);
     x.style.left = `${from.x}px`;
     x.style.top = `${from.y}px`;
@@ -101,7 +99,7 @@ export function createMarbleFlight({ screen, summary, cfg, clock, tick }: Marble
     const from = centreIn(screen, tile);
     starAt = centreIn(screen, star);
     if (isReducedMotion(screen)) { land(into, false); return; } // RES-MF-R7
-    if (!from || !starAt || !(probe.complete && probe.naturalWidth > 0)) { land(into, true); return; } // no picture: never a broken one
+    if (!from || !starAt || !(picture.complete && picture.naturalWidth > 0)) { land(into, true); return; } // no picture: never a broken one
     const to = starAt;
     const count = Math.min(summary.marblesEarned, cfg.maxMarbles);
     const fly = (): void => {
