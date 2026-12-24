@@ -380,6 +380,20 @@ describe('GameScene cues and effects', () => {
     }
   });
 
+  it('BODY-JELLY-R10 an eat sends a gulp wave down the body, and a new run drops it', () => {
+    const body = (eat: boolean, restart = false): string => {
+      const g = scripted();
+      g.play();
+      if (eat) g.send({ type: 'ate', x: 3, y: 3, golden: false, points: 1 });
+      g.update();
+      if (restart) g.game.apply([{ type: 'newRun' }]);
+      g.update();
+      return JSON.stringify(g.layers().snake.commands);
+    };
+    expect(body(true)).not.toBe(body(false));
+    expect(body(true, true)).toBe(body(false, true));
+  });
+
   it('MEC-011-R22 an eat bursts skin particles at the head', () => {
     setActiveSkin('otter');
     const drawn = (eat: boolean): number => {
