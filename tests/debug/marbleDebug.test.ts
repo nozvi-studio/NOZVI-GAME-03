@@ -104,6 +104,21 @@ describe('MM-R54 debug sheet', () => {
     openDebug(root);
     expect(q(root, `marble-debug-force-slot-${target}`)?.getAttribute('aria-pressed')).toBe('false');
   });
+  it('DBG-R3 a save change while a marble is in the air does not show the coins it has already won', () => {
+    const { root, session, clock, balance } = mount();
+    const target = balance.marbleMachine.slots.length - 1;
+    openDebug(root);
+    q(root, `marble-debug-force-slot-${target}`)?.click();
+    q(root, 'marble-debug-close')?.click();
+    const shown = q(root, 'marble-coins')?.textContent;
+    tap(root);
+    root.querySelector('[data-qa="ui-marble"]')!.dispatchEvent(new CustomEvent(MODEL_CHANGED));
+    clock.advance(16);
+    expect(q(root, 'marble-coins')?.textContent).toBe(shown);
+    land(root, clock); clock.advance(5000);
+    expect(q(root, 'marble-coins')?.textContent).toContain(String(session.marbleModel().coins));
+    expect(q(root, 'marble-coins')?.textContent).not.toBe(shown);
+  });
   it('MM-R54 tapping the active force again clears it', () => {
     const plain = plainSlot();
     const forced = plain === 0 ? 1 : 0; // a pocket that differs from the plain roll
