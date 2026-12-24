@@ -8,6 +8,8 @@
 - Research and device data come first, then a design for approval, then code.
 
 ## Device baseline
+To repeat these runs, build with `npm run build:debug`: since 2026-12-24 a production build has no `?debug=1` and no `__game`.
+
 Redmi 12 (Helio G88, Mali-G52), Chrome 159, production build of 2026-12-22 evening, `?debug=1`, intro skipped by a tap at about 2 s. Median of 3 runs (min-max), ms from navigation. The phone reported thermal status 2 throughout (35-36 C battery), so a cool phone may do better. "4G" is emulated (9 Mbps, 85 ms) on the phone; the others load over USB. New player = marble art blocked, because `?debug=1` unlocks the machine.
 
 | | New, USB | New, files cached | New, 4G | Marble unlocked, USB | Marble unlocked, 4G |

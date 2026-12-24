@@ -1,5 +1,5 @@
 ﻿// tools/qa/device.mjs - drive the game tab in Chrome on an Android phone over adb-forwarded DevTools (no dependency).
-// Setup: `npx vite build --sourcemap`, `npx vite preview --host --port 5181 --strictPort`, `adb reverse tcp:5181 tcp:5181`,
+// Setup: `npx vite build --mode debug --sourcemap` (a production build has no `?debug=1`), `npx vite preview --host --port 5181 --strictPort`, `adb reverse tcp:5181 tcp:5181`,
 // `adb forward tcp:9333 localabstract:chrome_devtools_remote`, open http://localhost:5181/?debug=1 in Chrome on the phone.
 // Steps: go:URL reload wait:MS tap:X,Y click:TEXT eval:JS evalfile:FILE fps:MS shot:FILE inject (frame recorder before reload)
 //        profile:MS|FILE profstart profstop:FILE tracestart tracestop:FILE. In-run bot: evalfile:tools/qa/deviceBot.js.

@@ -1,6 +1,6 @@
 # Debug isolation (DBG-R1..R9)
 
-**Status:** Direction approved by the owner 2026-12-21 ("debug must be completely separate, never affect real features, and the game must still run when all of it is removed"); this spec is for owner review. **Milestone:** v0.5. **Branch:** done on `feat/ska-wave1` before it merges (owner chose "isolate debug first").
+**Status:** Implemented 2026-12-24 (phases 1 and 2) on `refactor/debug-isolation`. **Milestone:** v0.5. **Branch:** done on `feat/ska-wave1` before it merges (owner chose "isolate debug first").
 
 ## Problem (audit 2026-12-21)
 Debug code is woven into real modules:
