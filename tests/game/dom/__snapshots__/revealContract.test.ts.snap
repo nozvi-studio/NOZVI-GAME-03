@@ -1,0 +1,355 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`META3-R41 / MM-R40 the order of the outside calls > bought with Reduce Motion, with and without the live rig 1`] = `
+{
+  "live": "slot:null skinGet skinVoice restore close",
+  "plain": "skinGet skinVoice close",
+}
+`;
+
+exports[`META3-R41 / MM-R40 the order of the outside calls > bought, with and without the live rig 1`] = `
+{
+  "live": "slot:null shake:true shake:false eggBoom skinGet skinVoice context:menu slot:rig play:fidget_1 restore close",
+  "plain": "shake:true shake:false eggBoom skinGet skinVoice close",
+}
+`;
+
+exports[`META3-R41 / MM-R40 the order of the outside calls > common with Reduce Motion, with and without the live rig 1`] = `
+{
+  "live": "skinGet pop skinVoice equip restore close",
+  "plain": "skinGet pop skinVoice equip close",
+}
+`;
+
+exports[`META3-R41 / MM-R40 the order of the outside calls > common, with and without the live rig 1`] = `
+{
+  "live": "eggTap1 eggTap2 eggTap3 eggBoom skinGet pop skinVoice context:menu slot:rig play:fidget_1 equip restore close",
+  "plain": "eggTap1 eggTap2 eggTap3 eggBoom skinGet pop skinVoice equip close",
+}
+`;
+
+exports[`META3-R41 / MM-R40 the order of the outside calls > dup with Reduce Motion, with and without the live rig 1`] = `
+{
+  "live": "coins:1.0! pop restore close",
+  "plain": "coins:1.0! pop close",
+}
+`;
+
+exports[`META3-R41 / MM-R40 the order of the outside calls > dup, with and without the live rig 1`] = `
+{
+  "live": "eggTap1 eggTap2 eggTap3 eggBoom pop coins:0.1 coins:0.3 coins:0.4 coins:0.5 coins:0.6 coins:0.8 coins:0.9 coins:1.0 coins:1.0! restore close",
+  "plain": "eggTap1 eggTap2 eggTap3 eggBoom pop coins:0.1 coins:0.3 coins:0.4 coins:0.5 coins:0.6 coins:0.8 coins:0.9 coins:1.0 coins:1.0! close",
+}
+`;
+
+exports[`META3-R41 / MM-R40 the order of the outside calls > rare with Reduce Motion, with and without the live rig 1`] = `
+{
+  "live": "skinGet pop skinVoice equip restore close",
+  "plain": "skinGet pop skinVoice equip close",
+}
+`;
+
+exports[`META3-R41 / MM-R40 the order of the outside calls > rare, with and without the live rig 1`] = `
+{
+  "live": "eggTap1 eggTap2 eggTap3 eggBoom skinGet pop skinVoice context:menu slot:rig play:fidget_1 equip restore close",
+  "plain": "eggTap1 eggTap2 eggTap3 eggBoom skinGet pop skinVoice equip close",
+}
+`;
+
+exports[`MM-R26 / MM-R63 / META3-R46 every skip in every phase > bought: click, Escape, Enter, Space and the hidden tab 1`] = `
+[
+  "dim click: [eggBoom] silhouette blur | focus r | timers 32 ; twice [skinGet] ; end name continue blur | focus r-equip | timers 0",
+  "dim escape: [] blur | focus r | timers 1 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "dim enter: [eggBoom] silhouette blur | focus r | timers 32 ; twice [skinGet] ; end name continue blur | focus r-equip | timers 0",
+  "dim space: [eggBoom] silhouette blur | focus r | timers 32 ; twice [skinGet] ; end name continue blur | focus r-equip | timers 0",
+  "dim snap: [skinGet] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette click: [eggBoom] silhouette blur | focus r | timers 32 ; twice [skinGet] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette escape: [] silhouette blur | focus r | timers 1 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette enter: [eggBoom] silhouette blur | focus r | timers 32 ; twice [skinGet] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette space: [eggBoom] silhouette blur | focus r | timers 32 ; twice [skinGet] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette snap: [skinGet] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "shaking click: [shake:false eggBoom] silhouette blur | focus r | timers 32 ; twice [skinGet] ; end name continue blur | focus r-equip | timers 0",
+  "shaking escape: [] silhouette blur | focus r | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "shaking enter: [shake:false eggBoom] silhouette blur | focus r | timers 32 ; twice [skinGet] ; end name continue blur | focus r-equip | timers 0",
+  "shaking space: [shake:false eggBoom] silhouette blur | focus r | timers 32 ; twice [skinGet] ; end name continue blur | focus r-equip | timers 0",
+  "shaking snap: [shake:false skinGet] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "boom click: [skinGet] name continue blur | focus r-equip | timers 2 ; twice [skinVoice] ; end gone, timers 0",
+  "boom escape: [] silhouette blur | focus r | timers 32 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "boom enter: [skinGet] name continue blur | focus r-equip | timers 2 ; twice [skinVoice] ; end gone, timers 0",
+  "boom space: [skinGet] name continue blur | focus r-equip | timers 2 ; twice [skinVoice] ; end gone, timers 0",
+  "boom snap: [skinGet] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "colour click: [] name continue blur | focus r-equip | timers 2 ; twice [skinVoice] ; end gone, timers 0",
+  "colour escape: [] blur | focus r | timers 46 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "colour enter: [] name continue blur | focus r-equip | timers 2 ; twice [skinVoice] ; end gone, timers 0",
+  "colour space: [] name continue blur | focus r-equip | timers 2 ; twice [skinVoice] ; end gone, timers 0",
+  "colour snap: [] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "ready click: [skinVoice] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "ready escape: [skinVoice] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "ready enter: [skinVoice] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "ready space: [skinVoice] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "ready snap: [] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "leaving click: [] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "leaving escape: [] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "leaving enter: [] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "leaving space: [] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "leaving snap: [] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+]
+`;
+
+exports[`MM-R26 / MM-R63 / META3-R46 every skip in every phase > common: click, Escape, Enter, Space and the hidden tab 1`] = `
+[
+  "landing click: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing escape: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing enter: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing space: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing snap: [] egg:idle | focus r-egg-btn | timers 1 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle click: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle escape: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle enter: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle space: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle snap: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "oneTap click: [] egg | focus r-egg-btn | timers 4 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "oneTap escape: [] egg | focus r-egg-btn | timers 4 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "oneTap enter: [] egg | focus r-egg-btn | timers 4 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "oneTap space: [] egg | focus r-egg-btn | timers 4 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "oneTap snap: [] egg | focus r-egg-btn | timers 4 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking click: [] egg | focus r-egg-btn | timers 7 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking escape: [] egg | focus r-egg-btn | timers 7 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking enter: [] egg | focus r-egg-btn | timers 7 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking space: [] egg | focus r-egg-btn | timers 7 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking snap: [skinGet] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "hot click: [] egg hot | focus r-egg-btn | timers 9 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "hot escape: [] egg hot | focus r-egg-btn | timers 9 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "hot enter: [] egg hot | focus r-egg-btn | timers 9 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "hot space: [] egg hot | focus r-egg-btn | timers 9 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "hot snap: [skinGet] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette click: [] silhouette | focus r | timers 36 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette escape: [] silhouette | focus r | timers 36 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette enter: [] silhouette | focus r | timers 36 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette space: [] silhouette | focus r | timers 36 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette snap: [skinGet] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "colour click: [] blur | focus r | timers 46 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "colour escape: [] blur | focus r | timers 46 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "colour enter: [] blur | focus r | timers 46 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "colour space: [] blur | focus r | timers 46 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "colour snap: [] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "ready click: [skinVoice] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "ready escape: [skinVoice] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "ready enter: [skinVoice] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "ready space: [skinVoice] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "ready snap: [] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "leaving click: [] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "leaving escape: [] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "leaving enter: [] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "leaving space: [] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+  "leaving snap: [] name continue blur leaving | focus r-equip | timers 16 ; twice [] ; end gone, timers 0",
+]
+`;
+
+exports[`MM-R26 / MM-R63 / META3-R46 every skip in every phase > dup: click, Escape, Enter, Space and the hidden tab 1`] = `
+[
+  "landing click: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing escape: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing enter: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing space: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing snap: [] egg:idle | focus r-egg-btn | timers 1 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle click: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle escape: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle enter: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle space: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle snap: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "oneTap click: [] egg | focus r-egg-btn | timers 4 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "oneTap escape: [] egg | focus r-egg-btn | timers 4 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "oneTap enter: [] egg | focus r-egg-btn | timers 4 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "oneTap space: [] egg | focus r-egg-btn | timers 4 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "oneTap snap: [] egg | focus r-egg-btn | timers 4 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking click: [] egg | focus r-egg-btn | timers 7 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking escape: [] egg | focus r-egg-btn | timers 7 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking enter: [] egg | focus r-egg-btn | timers 7 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking space: [] egg | focus r-egg-btn | timers 7 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking snap: [coins:1.0!] name blur | focus r | timers 2 ; twice [] ; end gone, timers 0",
+  "hot click: [] egg hot | focus r-egg-btn | timers 9 ; twice [] ; end gone, timers 0",
+  "hot escape: [] egg hot | focus r-egg-btn | timers 9 ; twice [] ; end gone, timers 0",
+  "hot enter: [] egg hot | focus r-egg-btn | timers 9 ; twice [] ; end gone, timers 0",
+  "hot space: [] egg hot | focus r-egg-btn | timers 9 ; twice [] ; end gone, timers 0",
+  "hot snap: [coins:1.0!] name blur | focus r | timers 2 ; twice [] ; end gone, timers 0",
+  "silhouette click: [] silhouette | focus r | timers 36 ; twice [] ; end gone, timers 0",
+  "silhouette escape: [] silhouette | focus r | timers 36 ; twice [] ; end gone, timers 0",
+  "silhouette enter: [] silhouette | focus r | timers 36 ; twice [] ; end gone, timers 0",
+  "silhouette space: [] silhouette | focus r | timers 36 ; twice [] ; end gone, timers 0",
+  "silhouette snap: [coins:1.0!] name blur | focus r | timers 2 ; twice [] ; end gone, timers 0",
+  "colour click: [coins:1.0!] blur leaving | focus r | timers 29 ; twice [] ; end gone, timers 0",
+  "colour escape: [coins:1.0!] blur leaving | focus r | timers 29 ; twice [] ; end gone, timers 0",
+  "colour enter: [coins:1.0!] blur leaving | focus r | timers 29 ; twice [] ; end gone, timers 0",
+  "colour space: [coins:1.0!] blur leaving | focus r | timers 29 ; twice [] ; end gone, timers 0",
+  "colour snap: [coins:1.0!] name blur | focus r | timers 2 ; twice [] ; end gone, timers 0",
+  "ready click: [coins:1.0!] blur leaving | focus r | timers 2 ; twice [] ; end gone, timers 0",
+  "ready escape: [coins:1.0!] blur leaving | focus r | timers 2 ; twice [] ; end gone, timers 0",
+  "ready enter: [coins:1.0!] blur leaving | focus r | timers 2 ; twice [] ; end gone, timers 0",
+  "ready space: [coins:1.0!] blur leaving | focus r | timers 2 ; twice [] ; end gone, timers 0",
+  "ready snap: [coins:1.0!] name blur | focus r | timers 2 ; twice [] ; end gone, timers 0",
+  "leaving click: [] blur leaving | focus r | timers 2 ; twice [] ; end gone, timers 0",
+  "leaving escape: [] blur leaving | focus r | timers 2 ; twice [] ; end gone, timers 0",
+  "leaving enter: [] blur leaving | focus r | timers 2 ; twice [] ; end gone, timers 0",
+  "leaving space: [] blur leaving | focus r | timers 2 ; twice [] ; end gone, timers 0",
+  "leaving snap: [] blur leaving | focus r | timers 2 ; twice [] ; end gone, timers 0",
+]
+`;
+
+exports[`MM-R26 / MM-R63 / META3-R46 every skip in every phase > rare: click, Escape, Enter, Space and the hidden tab 1`] = `
+[
+  "landing click: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing escape: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing enter: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing space: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing snap: [] egg:idle | focus r-egg-btn | timers 1 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle click: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle escape: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle enter: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle space: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "idle snap: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "oneTap click: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "oneTap escape: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "oneTap enter: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "oneTap space: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "oneTap snap: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking click: [] egg | focus r-egg-btn | timers 11 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking escape: [] egg | focus r-egg-btn | timers 11 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking enter: [] egg | focus r-egg-btn | timers 11 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking space: [] egg | focus r-egg-btn | timers 11 ; twice [] ; end egg | focus r-egg-btn | timers 1",
+  "shaking snap: [skinGet] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "hot click: [] egg hot | focus r-egg-btn | timers 21 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "hot escape: [] egg hot | focus r-egg-btn | timers 21 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "hot enter: [] egg hot | focus r-egg-btn | timers 21 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "hot space: [] egg hot | focus r-egg-btn | timers 21 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "hot snap: [skinGet] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette click: [] silhouette | focus r | timers 38 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette escape: [] silhouette | focus r | timers 38 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette enter: [] silhouette | focus r | timers 38 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette space: [] silhouette | focus r | timers 38 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "silhouette snap: [skinGet] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "colour click: [] blur | focus r | timers 84 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "colour escape: [] blur | focus r | timers 84 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "colour enter: [] blur | focus r | timers 84 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "colour space: [] blur | focus r | timers 84 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "colour snap: [] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "ready click: [skinVoice] name continue blur leaving | focus r-equip | timers 52 ; twice [] ; end gone, timers 0",
+  "ready escape: [skinVoice] name continue blur leaving | focus r-equip | timers 52 ; twice [] ; end gone, timers 0",
+  "ready enter: [skinVoice] name continue blur leaving | focus r-equip | timers 52 ; twice [] ; end gone, timers 0",
+  "ready space: [skinVoice] name continue blur leaving | focus r-equip | timers 52 ; twice [] ; end gone, timers 0",
+  "ready snap: [] name continue blur | focus r-equip | timers 2 ; twice [] ; end name continue blur | focus r-equip | timers 0",
+  "leaving click: [] name continue blur leaving | focus r-equip | timers 52 ; twice [] ; end gone, timers 0",
+  "leaving escape: [] name continue blur leaving | focus r-equip | timers 52 ; twice [] ; end gone, timers 0",
+  "leaving enter: [] name continue blur leaving | focus r-equip | timers 52 ; twice [] ; end gone, timers 0",
+  "leaving space: [] name continue blur leaving | focus r-equip | timers 52 ; twice [] ; end gone, timers 0",
+  "leaving snap: [] name continue blur leaving | focus r-equip | timers 52 ; twice [] ; end gone, timers 0",
+]
+`;
+
+exports[`MM-R40 / META3-R48 dispose in every phase > bought: nothing is left, onClose is not called, a second dispose is silent 1`] = `
+[
+  "dim: [slot:null]",
+  "silhouette: [slot:null]",
+  "shaking: [shake:false slot:null]",
+  "boom: [slot:null]",
+  "colour: [slot:null]",
+  "ready: [slot:null]",
+  "leaving: []",
+]
+`;
+
+exports[`MM-R40 / META3-R48 dispose in every phase > common: nothing is left, onClose is not called, a second dispose is silent 1`] = `
+[
+  "landing: []",
+  "idle: []",
+  "oneTap: []",
+  "shaking: []",
+  "hot: []",
+  "silhouette: []",
+  "colour: []",
+  "ready: []",
+  "leaving: []",
+]
+`;
+
+exports[`MM-R40 / META3-R48 dispose in every phase > dup: nothing is left, onClose is not called, a second dispose is silent 1`] = `
+[
+  "landing: []",
+  "idle: []",
+  "oneTap: []",
+  "shaking: []",
+  "hot: []",
+  "silhouette: []",
+  "colour: []",
+  "ready: []",
+  "leaving: []",
+]
+`;
+
+exports[`MM-R40 / META3-R48 dispose in every phase > rare: nothing is left, onClose is not called, a second dispose is silent 1`] = `
+[
+  "landing: []",
+  "idle: []",
+  "oneTap: []",
+  "shaking: []",
+  "hot: []",
+  "silhouette: []",
+  "colour: []",
+  "ready: []",
+  "leaving: []",
+]
+`;
+
+exports[`MM-R63 focus and Tab in every phase > bought: where the focus is, and where Tab and Shift+Tab take it 1`] = `
+[
+  "dim: r r r r r r",
+  "silhouette: r r r r r r",
+  "shaking: r r r r r r",
+  "boom: r r r r r r",
+  "colour: r r r r r r",
+  "ready: r-equip r-continue r-equip r-continue r-equip r-continue",
+  "leaving: r-equip r-continue r-equip r-continue r-equip r-continue",
+]
+`;
+
+exports[`MM-R63 focus and Tab in every phase > common: where the focus is, and where Tab and Shift+Tab take it 1`] = `
+[
+  "landing: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "idle: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "oneTap: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "shaking: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "hot: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "silhouette: r r r r r r",
+  "colour: r r r r r r",
+  "ready: r-equip r-continue r-equip r-continue r-equip r-continue",
+  "leaving: r-equip r-continue r-equip r-continue r-equip r-continue",
+]
+`;
+
+exports[`MM-R63 focus and Tab in every phase > dup: where the focus is, and where Tab and Shift+Tab take it 1`] = `
+[
+  "landing: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "idle: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "oneTap: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "shaking: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "hot: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "silhouette: r r r r r r",
+  "colour: r r r r r r",
+  "ready: r r r r r r",
+  "leaving: r r r r r r",
+]
+`;
+
+exports[`MM-R63 focus and Tab in every phase > rare: where the focus is, and where Tab and Shift+Tab take it 1`] = `
+[
+  "landing: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "idle: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "oneTap: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "shaking: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "hot: r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn r-egg-btn",
+  "silhouette: r r r r r r",
+  "colour: r r r r r r",
+  "ready: r-equip r-continue r-equip r-continue r-equip r-continue",
+  "leaving: r-equip r-continue r-equip r-continue r-equip r-continue",
+]
+`;

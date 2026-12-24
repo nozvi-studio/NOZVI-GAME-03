@@ -2,7 +2,7 @@
 import { isSkinId, setActiveSkin } from '../../art/skins';
 import { duplicateShowcase } from '../../flow/marbleView';
 import type { MotionClock } from '../clock';
-import { openReveal, type RevealCard, type RevealHandle } from '../screens/skinReveal';
+import { openReveal, type RevealCard, type RevealHandle } from '../reveal/skinReveal';
 import type { coinPill } from '../screens/screenParts';
 import type { UiBridge } from '../uiBridge';
 import { skinOf, type Mascot } from './mascot';

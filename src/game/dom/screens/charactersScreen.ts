@@ -12,7 +12,7 @@ import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticPageTitleSvg } from '../mysticIcons';
 import type { ScreenRender } from '../uiBridge';
 import { coinPill, ctaButton, el, rarityChipClass } from './screenParts';
-import { openSkinReveal, type RevealHandle } from './skinReveal';
+import { openSkinReveal, type RevealHandle } from '../reveal/skinReveal';
 import type { SkinRarity } from '../../../meta';
 
 /** SKA-W1-R2 the Characters stage halo now lives in the skins.list entry (src/game/art/skins.ts); re-exported for current importers. */

@@ -83,7 +83,7 @@ describe('ASSET-R1 bundle contents', () => {
   });
   it('ASSET-R11 a bought skin finds all the pictures of its reveal in the reveal bundle', () => {
     const keys = new Set(all.reveal.map(e => e.key));
-    const names = [...readFileSync('src/game/dom/screens/eggFx.ts', 'utf8').matchAll(/'([a-zA-Z]+\d?)'/g)].map(m => m[1]!).filter(n => n in MARBLE_ASSETS && n !== 'marble'); // the marble lands only in the machine's own reveal (MM-R68)
+    const names = [...readFileSync('src/game/dom/reveal/eggFx.ts', 'utf8').matchAll(/'([a-zA-Z]+\d?)'/g)].map(m => m[1]!).filter(n => n in MARBLE_ASSETS && n !== 'marble'); // the marble lands only in the machine's own reveal (MM-R68)
     expect(names.length).toBeGreaterThan(10);
     for (const n of [...names, 'boom']) expect(keys.has(marbleAsset(n as keyof typeof MARBLE_ASSETS)), n).toBe(true);
   });

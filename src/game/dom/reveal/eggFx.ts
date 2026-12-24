@@ -1,7 +1,7 @@
 // MM-R58..R61 / MM-R62 / MM-R65 / MM-R66 transient VFX for the Mystery reveal: landing beat, tap build-up, white-hot pre-BOOM, BOOM, colour burst (sparkle ring, golden Rare path). DOM + CSS only (transform / opacity), one particle pool, no Phaser.
 import { marbleAsset, type MARBLE_ASSETS } from '../../marble/marbleAssets';
 import type { MotionClock } from '../clock';
-import { el } from './screenParts';
+import { el } from '../screens/screenParts';
 
 export interface EggFxCfg {
   tapShakePx: number; boomShakePx: number; chipsPerTap: number; preBoomMs: number; flashMs: number; shockwaveMs: number; raysMs: number;
