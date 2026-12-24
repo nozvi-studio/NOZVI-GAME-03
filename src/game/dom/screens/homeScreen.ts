@@ -134,4 +134,3 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
   };
 }
 
-export const homeScreen: ScreenRender = createHomeScreen();

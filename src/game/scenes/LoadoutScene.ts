@@ -1,8 +1,7 @@
 import Phaser from 'phaser';
-import { enter } from '../motion';
-import { bridgeOf } from './phaserPort';
+import { showDomScreen } from './domScreen';
 
-// D4-P4-R3 thin shim: the DOM screen owns Loadout; close(token) is order-safe.
+// D4-P4-R3 thin shim: the DOM screen owns Loadout.
 export class LoadoutScene extends Phaser.Scene {
   private level = 1;
   private debug = false;
@@ -16,10 +15,6 @@ export class LoadoutScene extends Phaser.Scene {
   }
 
   create(): void {
-    if (this.cameras?.main) enter(this, [], {});
-    const bridge = bridgeOf(this);
-    if (!bridge) return;
-    const token = bridge.open('loadout', { level: this.level, debug: this.debug, fromResults: this.fromResults });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { bridge.close(token); });
+    showDomScreen(this, 'loadout', { level: this.level, debug: this.debug, fromResults: this.fromResults });
   }
 }

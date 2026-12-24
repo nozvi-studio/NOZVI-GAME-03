@@ -7,7 +7,6 @@ export type BreakSide = 'left' | 'right' | 'up' | 'down';
 export type FenceFace = 'angry' | 'puff' | 'none' | CalmFenceFace;
 export type CalmFenceFace = 'look_l' | 'look_r' | 'sigh';
 export type HazardRigAnim = 'warn' | 'land' | 'rise' | 'idle' | 'crumble' | `break_${BreakSide}`;
-export type HazardRigConfig = Balance['ui']['hazardRig'];
 
 export interface HazardRigEntry { readonly kind: HazardRigKind; readonly key: string; readonly skeleton: string; readonly atlas: string }
 

@@ -38,7 +38,6 @@ export const CAPY_SIZES = { board: 96, large: 256 } as const;
 export type CapySize = keyof typeof CAPY_SIZES;
 export const CAPY_BODY_SIZE = { w: 256, h: 384 } as const;
 
-export const CAPY = SKIN_PALETTES.capy;
 export const ART = {
   head: { x: 3.6, y: 9.6, w: 40.8, h: 34.8, r: 16.8 }, ears: [11.4, 36.6], earY: 11.4, earR: 5.5,
   eyeY: 20.4, eyeDx: 9.6, pupilR: 3.6, glintR: 1.2, glint2R: 0.65, eyeHalfW: 3,

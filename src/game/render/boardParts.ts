@@ -51,7 +51,6 @@ export const MANGO = { halo: 0.62, haloAlpha: 0.35, outline: 1.16, arc: 0.56, sh
 
 /** P3b1-R2 shape id of each warning kind; every warn state is drawn with its shape, not only a colour. */
 export const WARN_SHAPES = { hazard: 'bang', rise: 'chevron', mud: 'drop', ice: 'snowflake' } as const;
-export type WarnKind = keyof typeof WARN_SHAPES;
 
 /** P3b1-R2 rock body metrics for a cell of `size` px (Rock.dc). dx/dy locate the highlight centre from the rock centre. */
 export function rockMetrics(kind: RockKind, size: number) {

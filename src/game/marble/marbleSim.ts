@@ -1,3 +1,4 @@
+import { rngFrom, seedRng } from '../../core';
 import { MARBLE_LAYOUT, railOverlapsArt, type LayoutPoint } from './marbleLayout';
 export { MARBLE_LAYOUT } from './marbleLayout';
 
@@ -38,16 +39,6 @@ export interface ShotResult {
   tries: number;
 }
 export interface ShotOptions { maxTries?: number; maxSteps?: number }
-
-function mulberry32(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6D2B79F5) | 0;
-    let value = Math.imul(state ^ (state >>> 15), state | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 function buildWorld() {
   const layout = MARBLE_LAYOUT;
@@ -245,7 +236,7 @@ export function simulateShot(targetSlot: PrizeSlot, seed: number, opts: ShotOpti
     || !Number.isInteger(maxSteps) || maxSteps < 1 || maxSteps > MARBLE_LAYOUT.simulation.maxSteps) {
     throw new RangeError('Shot budgets must be positive integers within the simulation caps');
   }
-  const random = mulberry32(seed);
+  const random = rngFrom(seedRng(seed)).next;
   const engine = Matter.Engine.create({ enableSleeping: false });
   engine.gravity.y = MARBLE_LAYOUT.simulation.gravity;
   const world = staticWorld ??= buildWorld();
