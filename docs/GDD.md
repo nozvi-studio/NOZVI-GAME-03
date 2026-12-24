@@ -91,7 +91,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 - **Speed:** tick = `140 ms − 2 ms × (n − 1)` → L1 = 140 ms, L30 = 82 ms. (Replaces the prototype's 10-level curve whose minimum was never reached.)
 - **Length reset on level up (owner decision A):** when the bar fills, the snake shrinks to its start length (4 segments) keeping head position and direction; growth restarts from there. Golden mangoes still grow +1.
 - **Level up (no freeze):** the snake keeps moving and random hazards keep their own lifetimes when the director is on; blueprints follow BP-R5/R6; from the higher levels a short slowdown eases back to the new speed (owner 2026-11-04). Exact rules → MEC-003-R7..R9 and R22.
-- **Obstacles:** authored biome blueprints build up and clear per biome; the random director ships off (`director.enabled: false`). When enabled: spawn interval `max(1.6 s, 5 s − 0.12 s × n)`; small-hazard cap `min(10, 2 + floor(n / 3))`; challenge interval × 0.8, cap +2. Exact placement and switch rules: [BP-R1..R14](superpowers/specs/2026-12-01-biome-blueprints-design.md).
+- **Obstacles:** authored biome blueprints build up and clear per biome; the random director ships off (`director.enabled: false`). When enabled: spawn interval `max(1.6 s, 5 s − 0.12 s × n)`; small-hazard cap `min(10, 2 + floor(n / 3))`; challenge interval × 0.8, cap +2. Exact placement and switch rules: [BP-R1..R14](specs/features/2026-12-01-biome-blueprints-design.md).
 
 ### 5.3 Fairness rules (apply to every obstacle family, MEC-004)
 1. Every obstacle shows a warning (color + blink + icon) before it becomes solid; warn time ≥ 0.9 s and ≥ 4 ticks at the base tick (`speed.startMs`; owner 2026-11-04 — slow effects such as mud or Slow-mo only add margin).
@@ -101,7 +101,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 5. A new family is introduced alone (no other new family in the same level) with a bar message the first time.
 
 ### 5.4 Obstacle catalogue
-The catalogue retains director-on behavior. With the director off, S2 uses only blueprint R/F/I/M; dynamic families at fixed positions follow in S4. See [BP-R7/R8](superpowers/specs/2026-12-01-biome-blueprints-design.md).
+The catalogue retains director-on behavior. With the director off, S2 uses only blueprint R/F/I/M; dynamic families at fixed positions follow in S4. See [BP-R7/R8](specs/features/2026-12-01-biome-blueprints-design.md).
 | Family | Behavior | Tests the player's… | Biome | Prototype? |
 |---|---|---|---|---|
 | Pebbles & rocks | Warn → land → solid → crumble after a while | Pathing | 1+ | Yes |
@@ -119,7 +119,7 @@ The catalogue retains director-on behavior. With the director off, S2 uses only 
 | Hedge mazes | Large maze grows from warned cells | Pathing under pressure | 6 | Yes |
 | Shrinking board | Border closes in by one ring for a few seconds, then reopens | Space pressure | 6 | No |
 
-Fixed terrain (all biomes): one staged blueprint per biome, with placeholder content in S2; see [MEC-019](specs/mechanics/MEC-019-terrain.md) and [BP-R1..R14](superpowers/specs/2026-12-01-biome-blueprints-design.md).
+Fixed terrain (all biomes): one staged blueprint per biome, with placeholder content in S2; see [MEC-019](specs/mechanics/MEC-019-terrain.md) and [BP-R1..R14](specs/features/2026-12-01-biome-blueprints-design.md).
 
 **Never use:** reversed controls, wind that pushes the snake, fog that hides the board, unwarned instant hazards. They take control away and make deaths feel unfair.
 
@@ -174,7 +174,7 @@ Owner intent (clarified 2026-11-03): once a player has reached a milestone level
 Starting values; they move to `config/balance.json` in P0 and are tuned there.
 | Key | Value | Notes |
 |---|---|---|
-| Board | 11 / 13 / 13 / 15 / 15 / 17 square by biome (grows at a biome change) | `board.sizeByBiome`; GRID-R1..R8 in `docs/superpowers/specs/2026-12-01-biome-blueprints-design.md` |
+| Board | 11 / 13 / 13 / 15 / 15 / 17 square by biome (grows at a biome change) | `board.sizeByBiome`; GRID-R1..R8 in `docs/specs/features/2026-12-01-biome-blueprints-design.md` |
 | Levels / biomes | 30 / 6 × 5 | §5.1 |
 | Start length | 4 | Reset on level up |
 | Quota per level | `4 + floor((n−1)/3)` | 255 total |
@@ -207,7 +207,7 @@ All meta currency is earned by playing. **No real-money purchases** (owner decis
 
 ### 8.3 Skins & coins (MEC-011)
 - **Skin = chibi head icon + body made of same-colored blocks** that grows like the snake (cheap to produce: one head drawing per skin + a color). First batch (owner 2026-11-16, P4a): Snake (default), Ginger Cat, Pup, Tuxedo Cat (Common), Capybara (Rare). Later batches: e.g. Duck, Frog, Panda, Fox, Pig, Axolotl, Hamster, Mango-cat.
-- Rarity shows in presentation, not power (skins never change gameplay): Common = head + color · Rare = + eat effect / trail particles · Epic = + animated head, **its own tail tip** and a patterned body, custom death reaction and sound (owner 2026-12-13; Rare and below keep the plain tail). Every skin of every tier also has one signature call, heard when the player gets it and when they tap it in a menu, never in a run ([skin voices](superpowers/specs/2026-12-22-skin-voices-design.md), SKV, owner 2026-12-22). Every rigged skin has the 6 base clips (Common: simple motion); higher tiers add menu-only fidgets and visuals, never in-run head reaction states: [skin animation tiers spec](superpowers/specs/2026-12-13-skin-anim-tiers-design.md) (SKA, owner 2026-12-13). Skin concepts approved 2026-12-13: [`docs/design/skins-research.md`](design/skins-research.md) (14 concepts, 3 batches).
+- Rarity shows in presentation, not power (skins never change gameplay): Common = head + color · Rare = + eat effect / trail particles · Epic = + animated head, **its own tail tip** and a patterned body, custom death reaction and sound (owner 2026-12-13; Rare and below keep the plain tail). Every skin of every tier also has one signature call, heard when the player gets it and when they tap it in a menu, never in a run ([skin voices](specs/features/2026-12-22-skin-voices-design.md), SKV, owner 2026-12-22). Every rigged skin has the 6 base clips (Common: simple motion); higher tiers add menu-only fidgets and visuals, never in-run head reaction states: [skin animation tiers spec](specs/features/2026-12-13-skin-anim-tiers-design.md) (SKA, owner 2026-12-13). Skin concepts approved 2026-12-13: [`docs/design/skins-research.md`](design/skins-research.md) (14 concepts, 3 batches).
 - **Coins** buy any skin directly in the shop (Common 300, Rare 800, Epic 2000), so the player always has a deterministic path to the skin they want.
 - Equip from the Characters screen (implemented): preview hero with name + rarity chip and a perk line, coin pill, tile shelf "TAP TO PREVIEW · n/total OWNED" plus a "?" Soon tile; one action button by state: `Equipped` / `EQUIP` / `BUY n` (confetti + celebrate) / `Need n more` (denied reaction). Home's Characters button shows a red dot when an unowned skin is affordable. The equipped skin is shown on Home. Buying a skin equips it at once, with no confirm dialog (MEC-011). Exact rules: `docs/specs/mechanics/MEC-011-skins.md`.
 - **Reason to come back tomorrow:** **OPEN (owner)** — candidates: daily seeded run with a marble bonus, daily free marbles, endless mode after L30, new skin sets per season.
@@ -242,7 +242,7 @@ Implemented flow (D4 hybrid UI, DECISIONS 2026-11-23: meta screens and overlays 
     Results → Play again | Home | Characters | Settings | Marble | Skills → Loadout (from Results: own PLAY, Back → Home)
     HUD pause → Pause overlay → Resume | Settings (sheet) | Quit run → Results
 
-- **Bottom navigation (NAV-R1..R16, `docs/superpowers/specs/2026-12-20-bottom-nav-design.md`):** a persistent dock on the menu screens: Shop (Marble machine, locked until the first run ends) · Skin (Characters) · centre coin (PLAY on Home, house elsewhere) · Skill (Loadout, no PLAY) · Settings. Hidden in a run, overlays, Results and while the Marble machine shoots.
+- **Bottom navigation (NAV-R1..R16, `docs/specs/features/2026-12-20-bottom-nav-design.md`):** a persistent dock on the menu screens: Shop (Marble machine, locked until the first run ends) · Skin (Characters) · centre coin (PLAY on Home, house elsewhere) · Skill (Loadout, no PLAY) · Settings. Hidden in a run, overlays, Results and while the Marble machine shoots.
 - **Home:** logo, animated hero (tap = poke reaction), the shared coins + marbles row; PLAY is the dock centre coin (no top-right buttons, no PLAY bar).
 - **Loadout:** "LOADOUT" title, SLOT 1 / SLOT 2 orbs, 2×2 skill cards (Slow-mo, Tail Snip, Shield, Mango Rain) with energy-cost pills; locked cards show a lock and `L{n}`; footer PLAY.
 - **Game HUD (HUD-TOP-R1..R13, HUD-SKILL-R1..R8):** one top row = pause button (left), merged level/progress bar (centre: "LV n" cap, mango progress, "Max" at the cap; it also plays the timed bar messages for level-up, biome, challenge, shrink, checkpoint, tips, hazard intros), fixed score (right). Below it the Direction A Unified Conduit Pill skill row (hidden at L1): two skill pods welded to a segmented centre-out energy conduit and anchored centre medallion, above the board (sizes: HUD-TOP-R13 and `d3HudLayout`). Bottom = Direction A stacked swipe-rail steer hint ("Swipe to steer!", static hand on Reduce Motion) only. There is no banner band, status chip, NEW tag, pills or tooltip; ramp info is on the Countdown card, next checkpoint in Pause.

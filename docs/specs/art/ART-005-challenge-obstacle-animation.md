@@ -2,8 +2,8 @@
 
 - **Status:** Owner-ruled (2026-11-27) · Ready for art production on `rock`, `fence`, `spike`, `ice`, `coconut`; **`mud` on hold (Q2)**
 - **Scope:** Animation & asset brief for 6 gameplay hazards from owner concept boards:
-  - `docs/design/mystic/challenge/challeng-01.png` (`rock`, `fence`, `mud`)
-  - `docs/design/mystic/challenge/challeng-02.png` (`spike`, `ice`, `coconut`)
+  - `docs/design/mystic/challenge/challeng-01.webp` (`rock`, `fence`, `mud`)
+  - `docs/design/mystic/challenge/challeng-02.webp` (`spike`, `ice`, `coconut`)
 - **Authoritative Sources (read-only):** `config/balance.json`, `MEC-004`, `MEC-012`, `MEC-013`, `MEC-014`, `MEC-019`, `docs/design/mango_snake_art_direction_style_tokens.md` (§3, §4)
 - **Current Procedural Renderers:** `src/game/render/hazards.ts`, `tiles.ts`, `cycles.ts`, `movers.ts`, `telegraph.ts`, `fixedTerrain.ts`
 - **Brief Requirements:** `ANIM-HAZ-R1..R11` (Section 8)

@@ -4,8 +4,8 @@
 
 | Use | Track | Source |
 |---|---|---|
-| Home and menus | [Glowing Marsh Menu](music/menu/Glowing%20Marsh%20Menu.m4a) | Suno. A [WAV copy](music/menu/Glowing%20Marsh%20Menu.wav) is also available. |
-| Gameplay | [Mango Grove Dash](music/gameplay/Mango%20Grove%20Dash.m4a) | Suno. |
+| Home and menus | Glowing Marsh Menu, `public/audio/music/menu.m4a` | Suno. The lossless WAV (`music/menu/Glowing Marsh Menu.wav`, 18 MB) exists only on the owner's machine, not in git. |
+| Gameplay | Mango Grove Dash, `public/audio/music/gameplay.m4a` | Suno. |
 
 ## Music sonic reference and anti-clash rules (v1)
 

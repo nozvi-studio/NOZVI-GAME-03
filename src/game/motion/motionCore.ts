@@ -1,5 +1,5 @@
 // MOT-0 Phaser-free tween adapter: kill-by-target (R4), tween budget (R7), reduced motion (R6).
-// Spec: docs/superpowers/specs/2026-11-10-motion-0-foundation-design.md sections 5-6.
+// Spec: docs/specs/features/2026-11-10-motion-0-foundation-design.md sections 5-6.
 import type { MotionBalance } from '../config/gameBalance';
 import { countUpValue, staggerDelay } from './curves';
 

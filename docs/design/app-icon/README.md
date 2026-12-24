@@ -20,7 +20,7 @@ Kept from our own style: the default snake's face, colours and tinted dark outli
 | **E** `icon-e` | The snake bites into a big mango | **Recommended.** Says the game in one look; the mango stays readable at 32 px |
 | F `icon-f` | The snake cheers with a mango on its head | Happiest face; the round mask cuts the leaf, the mango is smaller |
 
-`sheet-v2.png` shows both at several sizes; `icon-e.png` and `icon-f.png` are 1024 px. The layered Android version comes after the choice.
+The pictures of all drafts were removed after the rejection (in git: `git show 2dd0491:docs/design/app-icon/<file>`). The layered Android version comes after the choice.
 
 ## Round 1 drafts (superseded)
 `icon-a.svg` .. `icon-d.svg` are 1024 px vector masters; `sheet.png` shows them at 340 / 150 / 96 / 48 / 32 px, square and round, on light and dark. They are redrawn by hand in SVG from the default skin `public/skins/snake/portrait.webp`, because that picture is only 512 px. No image generator was used.

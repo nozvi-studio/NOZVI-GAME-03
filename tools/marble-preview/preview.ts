@@ -16,17 +16,17 @@ const buttons = [...document.querySelectorAll<HTMLButtonElement>('button')];
 buttons.forEach(button => { button.disabled = true; });
 
 const urls = {
-  frame: new URL('../../docs/design/marble-machine/v1/cut2/frame-top2.png', import.meta.url),
-  marble: new URL('../../docs/design/marble-machine/v1/cut/sprites-agy/marble.png', import.meta.url),
-  peg: new URL('../../docs/design/marble-machine/v1/cut/sprites-agy/peg.png', import.meta.url),
-  mangoIdle: new URL('../../docs/design/marble-machine/v1/cut/sprites-agy/bumper-mango-idle.png', import.meta.url),
-  mangoHit: new URL('../../docs/design/marble-machine/v1/cut/sprites-agy/bumper-mango-hit.png', import.meta.url),
-  coconutIdle: new URL('../../docs/design/marble-machine/v1/cut/sprites-agy/bumper-coconut-idle.png', import.meta.url),
-  coconutHit: new URL('../../docs/design/marble-machine/v1/cut/sprites-agy/bumper-coconut-hit.png', import.meta.url),
-  spark1: new URL('../../docs/design/marble-machine/v1/cut/sprites-agy/spark-1.png', import.meta.url),
-  spark2: new URL('../../docs/design/marble-machine/v1/cut/sprites-agy/spark-2.png', import.meta.url),
-  spark3: new URL('../../docs/design/marble-machine/v1/cut/sprites-agy/spark-3.png', import.meta.url),
-  spark4: new URL('../../docs/design/marble-machine/v1/cut/sprites-agy/spark-4.png', import.meta.url),
+  frame: new URL('../../assets/raw/png/marble/frame.png', import.meta.url),
+  marble: new URL('../../assets/raw/png/marble/marble.png', import.meta.url),
+  peg: new URL('../../assets/raw/png/marble/peg.png', import.meta.url),
+  mangoIdle: new URL('../../assets/raw/png/marble/bumper-mango.png', import.meta.url),
+  mangoHit: new URL('../../assets/raw/png/marble/bumper-mango-hit.png', import.meta.url),
+  coconutIdle: new URL('../../assets/raw/png/marble/bumper-coconut.png', import.meta.url),
+  coconutHit: new URL('../../assets/raw/png/marble/bumper-coconut-hit.png', import.meta.url),
+  spark1: new URL('../../assets/raw/png/marble/spark-1.png', import.meta.url),
+  spark2: new URL('../../assets/raw/png/marble/spark-2.png', import.meta.url),
+  spark3: new URL('../../assets/raw/png/marble/spark-3.png', import.meta.url),
+  spark4: new URL('../../assets/raw/png/marble/spark-4.png', import.meta.url),
 };
 type Art = Record<keyof typeof urls, HTMLImageElement>;
 let art: Art;

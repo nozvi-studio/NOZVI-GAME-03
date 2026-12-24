@@ -1,5 +1,5 @@
 # Architecture
-Updated: 2026-12-24 · Source: `docs/superpowers/specs/2026-11-03-p0-foundation-design.md` §3–§4.
+Updated: 2026-12-24 · Source: `docs/superpowers/specs/2026-11-03-p0-foundation-design.md` [removed] §3–§4.
 
 ## Modules and boundaries
 | Module | Contents | May import | Must not use |
