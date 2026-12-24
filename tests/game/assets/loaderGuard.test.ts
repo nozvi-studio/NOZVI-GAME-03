@@ -1,6 +1,6 @@
 // @vitest-environment node
 // ASSET-R1 only src/game/assets may start a load. The files below predate the asset store and move over step by step
-// (docs/superpowers/specs/2026-12-22-asset-management-design.md §7). This list may only get shorter: never add a file.
+// (docs/specs/features/2026-12-22-asset-management-design.md §7). This list may only get shorter: never add a file.
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 

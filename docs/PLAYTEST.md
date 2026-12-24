@@ -285,7 +285,7 @@ _pending_
 - Lead-verified by screenshot: COL-01 dark-theme HUD title unreadable; JUI-01 reject toast over the board; LAY-04 limited to the debug widget row.
 - LAY-03 (Next checkpoint at L10): not reproducible. A normal run reaching L10 unlocks checkpoint 4 and the hint moves to L15 (tests/session/nextCheckpoint.test.ts, tests/game/hud.test.ts, UIFIX-R15). Likely seen in a ?debug=1 run, which writes no progress (MEC-003-R21). Re-check with a normal run in the agy re-review.
 - Lead disputes: GAM-01 (new-hazard banners exist), GAM-03 (3 buffered turns is a GDD rule), LAY-03 likely a debug-run artifact (to re-check).
-- Owner 2026-11-07: phases 1, 2, 3, 5 accepted as mostly right; fixes in docs/superpowers/specs/2026-11-07-p3-ui-review-fixes-design.md. Phase 4 waits for the owner playtest log.
+- Owner 2026-11-07: phases 1, 2, 3, 5 accepted as mostly right; fixes in docs/specs/features/2026-11-07-p3-ui-review-fixes-design.md. Phase 4 waits for the owner playtest log.
 
 
 ## 2026-11-10 - MOT-2 menu flow eye-check (PENDING, browser not run by the implementing agent)

@@ -1,4 +1,4 @@
-// MM-R30 marble art published under public/marble (copied from docs/design/marble-machine/v1, owner decisions D1/D2).
+// MM-R30 marble art published under public/marble (masters in assets/raw/png/marble, owner decisions D1/D2).
 export const MARBLE_ASSETS = {
   frame: 'frame.webp', frameShadow: 'frame-shadow.webp', backdrop: 'backdrop.webp', push: 'push-ready.webp', pushPressed: 'push-pressed-ready.webp', pushDisabled: 'push-disabled.webp', // the push-* files are made by tools/art/stateImages.py
   peg: 'peg.webp', pegLit: 'peg-lit.webp', rail: 'rail.webp',

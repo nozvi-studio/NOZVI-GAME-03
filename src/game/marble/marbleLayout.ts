@@ -1,5 +1,5 @@
 /** MEC-010 / MM-R23, R30: cabinet-space geometry shared by simulation and replay.
- * Measurements: docs/design/marble-machine/v1/cut2/{geometry,lane-path}.json.
+ * Measurements: docs/design/marble-machine/measurements/{geometry,lane-path}.json.
  * The lane is outside the window; headless physics starts at its gate mouth.
  */
 export type LayoutPoint = readonly [x: number, y: number];

@@ -1,5 +1,5 @@
 // MOT-2-R1..R5 scene transitions and entrances on top of the MOT-0 adapter. The pure half (createTransition, runEntrance) has no Phaser import.
-// Spec: docs/superpowers/specs/2026-11-10-motion-2-menu-flow-design.md sections 2-3.
+// Spec: docs/specs/features/2026-11-10-motion-2-menu-flow-design.md sections 2-3.
 import type Phaser from 'phaser';
 import type { GameBalance } from '../config/gameBalance';
 import { isMotionOff } from '../flow/debugFlag';

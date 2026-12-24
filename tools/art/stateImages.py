@@ -2,7 +2,7 @@
 """TI-15 Pictures of button and icon states with their colour change and shadow drawn in, so the screens need no CSS filter.
 
 Usage: python tools/art/stateImages.py     (the source pictures are never changed)
-docs/design/marble-machine/v1/cut/push-button.png, push-button-pressed.png -> public/marble/push-ready.webp, push-pressed-ready.webp, push-disabled.webp (PUSH_MARGIN px of room for the shadow)
+assets/raw/marble/push-button.png, push-button-pressed.png -> public/marble/push-ready.webp, push-pressed-ready.webp, push-disabled.webp (PUSH_MARGIN px of room for the shadow)
 public/marble/frame.webp                 -> frame-shadow.webp (only its shadow, small; FRAME_MARGIN of the frame's width around it)
 public/skills/<id>.webp                  -> <id>-locked.webp
 Also prints the locked / disabled colours used in mystic.css and marble.css.
@@ -13,7 +13,7 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / 'public'
-PUSH_ART = ROOT / 'docs/design/marble-machine/v1/cut'  # sources stay out of public/: everything there ships in the app
+PUSH_ART = ROOT / 'assets/raw/marble'  # sources stay out of public/: everything there ships in the app
 PUSH_MARGIN = 16      # px of the 258 x 158 source; .mm-push-image in marble.css is larger by the same share
 PUSH_PX = 158 / 60    # source px per CSS px at the usual size
 GOLD_OUTLINE = (122, 62, 0)

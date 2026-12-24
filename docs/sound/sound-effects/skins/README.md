@@ -1,6 +1,6 @@
 # Skin voices - ElevenLabs prompts (v1)
 
-One call per skin, used when the player gets the skin and when they tap it in a menu. Rules: [skin voices spec](../../../superpowers/specs/2026-12-22-skin-voices-design.md). Sound world: [audio README](../../README.md).
+One call per skin, used when the player gets the skin and when they tap it in a menu. Rules: [skin voices spec](../../../specs/features/2026-12-22-skin-voices-design.md). Sound world: [audio README](../../README.md).
 
 **Settings:** ElevenLabs Sound Effects (SFX v3), looping off, prompt influence 40-50 %, WAV 48 kHz. Set the shortest duration offered; the file is trimmed afterwards. Generate a few takes and keep the one you recognise with eyes closed. **Duration matters:** a long duration makes the tool repeat the call to fill the time; use 0.5 s for pig and otter, at most 1 s for the others.
 **Prep:** trim leading silence (< 5 ms), fade out to the target length, peak near -4 dBFS, mono.

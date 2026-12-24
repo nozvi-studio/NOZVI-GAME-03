@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs: clean-up of `docs/` (owner) - 116 MB -> 17 MB, 594 -> 251 files: finished plans, replaced specs, D2 / D3 mockups, marble process pictures, rejected icon drafts and sound takes removed, concept art as WebP. Living specs are in `docs/specs/features/`, running plans in `docs/plans/`. Removed files: `git show 2dd0491:<path>`. The D4 mockups load the WebP game pictures.
 - refactor: `MetaBgScene` split into small parts in `src/game/bg/` (live hero, pedestal, reveal backdrop, Home logo) with more contract tests; no change for the player.
 - docs(agents): "no temporary files left" is part of the definition of done in AGENTS.md (owner). The 512 px masters of the dock and currency icons moved from `tmp/` to `assets/raw/icons/`; the shipped icons are unchanged.
 - refactor: the presentation sections of the balance (`audio`, `ui`, `juice`, `motion`, `skinAnim`, `flow`) are typed and validated in `src/game/config/`; the rules layer keeps the rest. `config/balance.json`, the checks and their messages are unchanged (CA-04).

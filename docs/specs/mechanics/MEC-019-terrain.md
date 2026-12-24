@@ -3,8 +3,8 @@
 > Status: Implemented (owner approved 2026-11-16; branch `feat/fixed-terrain`) · Phase: M2 P3 (built before UI D3 U7) · Date: 2026-11-16
 
 ## 1. Purpose & links
-- Defines fixed terrain collision, Shield breach and invulnerability. Placement now uses authored biome blueprints; BP-R1..R14 in the [biome blueprints spec](../../superpowers/specs/2026-12-01-biome-blueprints-design.md) supersede segments, variants and their checks.
-- Historical design: `docs/superpowers/specs/2026-11-11-fixed-terrain-design.md` (its rule numbers R1..R14 are kept as `MEC-019-R<n>`). Plan: `docs/superpowers/plans/2026-11-16-fixed-terrain.md` (rulings FT-1..FT-8, DECISIONS 2026-11-16).
+- Defines fixed terrain collision, Shield breach and invulnerability. Placement now uses authored biome blueprints; BP-R1..R14 in the [biome blueprints spec](../features/2026-12-01-biome-blueprints-design.md) supersede segments, variants and their checks.
+- Historical design: `docs/superpowers/specs/2026-11-11-fixed-terrain-design.md` [removed] (its rule numbers R1..R14 are kept as `MEC-019-R<n>`). Plan: `docs/superpowers/plans/2026-11-16-fixed-terrain.md` [removed] (rulings FT-1..FT-8, DECISIONS 2026-11-16).
 - Related: MEC-003 (blueprint stages, level up), MEC-004 (registry, director, fairness), MEC-006 (Shield, R26..R28), MEC-018 (shrinking ring, R15 here), MEC-002 (mango placement).
 - **Names:** the family key is `fixedTerrain` and the death cause is `terrain`. The older `terrain` family is the rising ground (cause `ground`, `balance.terrain`); do not confuse them (FT-1).
 
@@ -22,8 +22,8 @@ Events: `terrainChanged {templateId, name, variant, newTemplate, cleared?}`, `te
 Code: pure layout in `src/core/fixedTerrain.ts`, family in `src/core/hazards/fixedTerrain.ts`, timer in `src/core/invuln.ts`, drawing in `src/game/render/fixedTerrain.ts`.
 
 ## 4. Rules
-- **MEC-019-R1 Segments.** Superseded by BP-R1..R14 in the [biome blueprints spec](../../superpowers/specs/2026-12-01-biome-blueprints-design.md).
-- **MEC-019-R2 Variants.** Superseded by BP-R1..R14 in the [biome blueprints spec](../../superpowers/specs/2026-12-01-biome-blueprints-design.md).
+- **MEC-019-R1 Segments.** Superseded by BP-R1..R14 in the [biome blueprints spec](../features/2026-12-01-biome-blueprints-design.md).
+- **MEC-019-R2 Variants.** Superseded by BP-R1..R14 in the [biome blueprints spec](../features/2026-12-01-biome-blueprints-design.md).
 - **MEC-019-R3 Start of a run** (also from a checkpoint): the start level's blueprint layout is on the board, R/F cells solid and I/M tiles active, before the first step (`applyStartTerrain`).
 - **MEC-019-R4 Change at a level up** (BP-R5 inside a biome; BP-R6 at a biome change), in the level-up chain after `levelUp` and before `rampEnded`: cells in both layouts stay; cells only in the old layout turn `crumble` for `hazard.crumbleMs` (450) and are then removed; cells only in the new layout turn `warn` for `fixedTerrain.warnMs` (2000), then `solid`. A warning cell with a snake cell on it stays warning until the snake leaves (TimedCells rule, MEC-004). Event `terrainChanged`.
 - **MEC-019-R5 Collision.** A `solid` R/F cell is solid: entering it kills like a rock or fence, cause `terrain`. `warn` and `crumble` cells are not solid. Non-crumbling R/F and ice cells are BFS walls; mud never is. I/M are non-lethal ground tiles (BP-R7).
@@ -35,12 +35,12 @@ Code: pure layout in `src/core/fixedTerrain.ts`, family in `src/core/hazards/fix
 - **MEC-019-R10 Connected.** For every level layout (BP-R10), all free cells form one connected region; I/M count as free for this design check.
 - **MEC-019-R11 No trap (owner 2026-12-03, replaces FT-6).** No 1-wide dead end, and no pocket that hangs off a single 1-wide gate cell without a fully free 2 x 2 block to turn in. 1-wide passages open at both ends and a 1-cell gap to the board edge are allowed.
 - **MEC-019-R12 Start area.** On run-start levels only (level 1 and the checkpoint starts in `checkpoints.milestones[].start`), the snake start cells and the `fixedTerrain.startAhead` (4) cells ahead of the head are free and hold no `I`/`M` either (BP-R12, owner 2026-12-03). A run started on any other level (debug, editor Play) does not place tiles on those cells; they arrive later through the BP-R5 warn path.
-- **MEC-019-R13 Size.** Superseded by BP-R1..R14 in the [biome blueprints spec](../../superpowers/specs/2026-12-01-biome-blueprints-design.md).
+- **MEC-019-R13 Size.** Superseded by BP-R1..R14 in the [biome blueprints spec](../features/2026-12-01-biome-blueprints-design.md).
 - **MEC-019-R14 Fuzz.** Bot fuzz: no single death cause above 40% per biome (P2 exit rule); `terrain` deaths are reported per template (`tools/bot`). The verdict is in `docs/PLAYTEST.md`.
 - **MEC-019-R15 No tile on the outer ring (FT-4).** No template tile lies on the outer ring (`x` or `y` at the current grid edge, BP-R13), so the shrinking ring (MEC-018-R1) is never blocked by fixed terrain; the design's "ring waits at a terrain cell" case cannot happen.
-- **MEC-019-R16 Free lanes.** Superseded by BP-R1..R14 in the [biome blueprints spec](../../superpowers/specs/2026-12-01-biome-blueprints-design.md).
+- **MEC-019-R16 Free lanes.** Superseded by BP-R1..R14 in the [biome blueprints spec](../features/2026-12-01-biome-blueprints-design.md).
 - **MEC-019-R17 Warn cells wait; pickups on new cells (FT-7).** A warn cell turns solid only when its timer is over, no snake cell is on it and no other family reserves it (a mover is never frozen inside new terrain; hazards survive level ups, MEC-004-R16). At a change, orbs and rain mangoes on new (warn) cells expire (`orbExpired`, `rainMangoExpired`); a regular mango on a new cell is placed again by MEC-002 placement (`mangoDisplaced`), unless the head is on it (that mango is being eaten).
-- **MEC-019-R18 Variant source and banner.** Superseded by BP-R1..R14 in the [biome blueprints spec](../../superpowers/specs/2026-12-01-biome-blueprints-design.md).
+- **MEC-019-R18 Variant source and banner.** Superseded by BP-R1..R14 in the [biome blueprints spec](../features/2026-12-01-biome-blueprints-design.md).
 
 ## 5. Edge cases
 1. **Snake on a warn cell at a change:** the cell stays warn until the snake leaves and nothing else reserves it (R4, R17).

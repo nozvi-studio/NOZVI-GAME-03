@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { frameAtTime, laneRunPosition, recentBumperHits, marbleAboveFrame } from '../../tools/marble-preview/model';
-import measuredLane from '../../docs/design/marble-machine/v1/cut2/lane-path.json';
+import measuredLane from '../../docs/design/marble-machine/measurements/lane-path.json';
 import { MARBLE_LAYOUT } from '../../src/game/marble/marbleLayout';
 
 describe('MEC-010 marble preview replay model', () => {
@@ -19,7 +19,7 @@ describe('MEC-010 marble preview replay model', () => {
 
   it('MEC-010 preserves the painted lane and joins the inferred tail to the launch cone', () => {
     const path = MARBLE_LAYOUT.lane;
-    // cut2/geometry.json marks index 34 as the beginning of the hidden, inferred exit.
+    // measurements/geometry.json marks index 34 as the beginning of the hidden, inferred exit.
     expect(path.slice(0, 35)).toEqual(measuredLane.centerline.slice(0, 35));
     const a = path[path.length - 2], b = path[path.length - 1];
     expect(b).toEqual(MARBLE_LAYOUT.launch.mouth);

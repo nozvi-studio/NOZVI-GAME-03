@@ -530,7 +530,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Consequence: P4 specs (MEC-009/010/011) start from challenge + skin loops; ART-003 code work "before the 2nd skin" is a P4c prerequisite. GDD 8.3 to be updated when MEC-011 is written.
 
 ## 2026-11-10 - MOT-1 widget feedback
-- Context: plan docs/superpowers/plans/2026-11-10-motion-1-widget-feedback.md; spec docs/superpowers/specs/2026-11-10-motion-1-widget-feedback-design.md.
+- Context: plan docs/superpowers/plans/2026-11-10-motion-1-widget-feedback.md; spec docs/specs/features/2026-11-10-motion-1-widget-feedback-design.md.
 - `tap()` takes a trailing optional `fx?: TapFx` (`{ visual, kind, navigates? }`) instead of a bare visual, because the wrapper also needs the kind and the navigate flag.
 - Kind `card` needs half deltas, so `feedback.ts` builds one extra per-scene `createMotion` with `halfMotionCfg(balance.motion)`; its tween budget is separate (worst case 2 x `maxTweens`).
 - No destroy-time `killTweensOf`: the adapter has no "forget target" call and killing would leak a `live` budget entry. The wrapper sets `dead` on the source `destroy` event and the short tween finishes harmlessly. Follow-up for MOT-0: a `motion.stop(t)`.
@@ -596,7 +596,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 
 ## 2026-11-10 - D3 "Juicy" replaces the D2 look; one light theme
 - Context: owner feedback: the game does not look casual and reads as sloppy on every screen; the D2 mockups themselves are not casual enough. Three direction sketches were shown (A glossy/chunky, B flat/minimal, C cozy orchard); the owner chose A.
-- Choice: new visual language D3 (spec `docs/superpowers/specs/2026-11-10-ui-d3-juicy-design.md`), designed for 360x640 first. Widgets are painted with Canvas2D into cached textures (skin kit) because Phaser Graphics cannot draw rounded gradients or gloss, and a pre-drawn PNG atlas needs an art pipeline and is hard to tune. The UI and board always render light; the OS colour scheme is no longer read and the Board theme setting is removed (the save field stays, ignored, no save version bump).
+- Choice: new visual language D3 (spec `docs/specs/features/2026-11-10-ui-d3-juicy-design.md`), designed for 360x640 first. Widgets are painted with Canvas2D into cached textures (skin kit) because Phaser Graphics cannot draw rounded gradients or gloss, and a pre-drawn PNG atlas needs an art pipeline and is hard to tune. The UI and board always render light; the OS colour scheme is no longer read and the Board theme setting is removed (the save field stays, ignored, no save version bump).
 - Consequence: the D2 mockups stay as a layout reference only until U0 rewrites `UI-MOCKUPS.md`; D2 tokens are removed as screens migrate (U1..U5). No gameplay rule or balance number changes.
 
 ## 2026-11-11 - D3 boards approved; U3 rulings H1..H6; fixed terrain spec approved
@@ -745,7 +745,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 
 ## 2026-11-30 — Merged in-run top bar, banner band and status chip removed (owner)
 - **Context:** in-run HUD clutter (`docs/design/hud-redesign-brief.md`). Owner idea: merge the Level pill and the mango quota bar into one bar next to Score, show level-up inside it, drop the flag chip. agy (Neon medium) built `docs/design/mockups/d4/hud-topbar-merge.html` and evaluated it; owner approved agy's proposal.
-- **Decision:** HUD-TOP-R1..R13 (`docs/superpowers/specs/2026-11-30-hud-topbar-merge-design.md`): variant g "LV n" cap; level-up/biome/challenge/checkpoint/incoming/tips become short bar messages; eating cancels a showing message (lead ruling: eat feedback first); skill unlock = NEW tag, active skill = countdown ring; fixed-width score pill with `12.4k`; board 340 px also at 640.
+- **Decision:** HUD-TOP-R1..R13 (`docs/specs/features/2026-11-30-hud-topbar-merge-design.md`): variant g "LV n" cap; level-up/biome/challenge/checkpoint/incoming/tips become short bar messages; eating cancels a showing message (lead ruling: eat feedback first); skill unlock = NEW tag, active skill = countdown ring; fixed-width score pill with `12.4k`; board 340 px also at 640.
 - **Rejected:** variant b round badge with a bare number (could read as lives); keeping the 30 px banner band; changing controls in the same task (parked by owner, the `?pad=1` prototype did not improve the UI).
 - **Risk:** a level-up in a 190 px bar is less visible than the full-width banner; mitigated by a one-shot board-frame gold pulse + sound (HUD-TOP-R9). Long strings need new short copies (provisional, owner batch).
 
@@ -759,7 +759,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 ## 2026-12-01 - Authored biome blueprints replace random obstacles; grid grows per biome (owner)
 - **Context:** random obstacles pile up (11-13 families at once from L23), biomes lack identity, and FPS falls with obstacle/rig count on low-end phones (PLAYTEST 2026-12-01).
 - **Decision (owner, brainstorming 2026-12-01):** random director off by config (`director.enabled: false`, code kept); one blueprint per biome with fixed positions that adds pieces every level (stage 1-5) and clears at a biome change; rules unchanged (warn/solid/crumble/Shield/invulnerability); themes 1 rock rows, 2 fences, 3 ice+mud, 4 spike+coconut, 5 gate+bomb, 6 maze+shrink, rock as the sparse signature obstacle; NPC/bird/rotten rocks parked; grid 11/13/13/15/15/17 with the board kept at 340 px; blueprint format "one map per biome, cell = kind + stage", all in config.
-- **Process:** work split into S1 grid, S2 blueprint system, S3 biome 1-3 content, owner device playtest, S4 dynamic families at fixed positions, S5 biome 4-6 content, S6 rig pose cache; new version branch `version/v0.4` from `version/v0.3.1`. Spec: `docs/superpowers/specs/2026-12-01-biome-blueprints-design.md`.
+- **Process:** work split into S1 grid, S2 blueprint system, S3 biome 1-3 content, owner device playtest, S4 dynamic families at fixed positions, S5 biome 4-6 content, S6 rig pose cache; new version branch `version/v0.4` from `version/v0.3.1`. Spec: `docs/specs/features/2026-12-01-biome-blueprints-design.md`.
 
 ## 2026-12-01 - S1 grid per biome: implementation rulings that differ from the plan
 - `loadBalance` (tests/support/balance.ts) strips `board.sizeByBiome` by default so legacy suites keep the 17 x 17 board; grid tests opt in.
@@ -796,7 +796,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Rejected for now:** baking rigs to sprite sheets (bigger win, changes the look; needs owner art approval), lowering `maxLive` (hides the problem). Next hotspot is per-frame `Graphics` re-tessellation (snake jelly body ~3000 commands, mango, HUD tiles: ~37% CPU).
 
 ## 2026-12-02 - S2 biome blueprints lead rulings
-- Source: [BP-R1..R14](superpowers/specs/2026-12-01-biome-blueprints-design.md); shipped S2 Tasks 1-4.
+- Source: [BP-R1..R14](specs/features/2026-12-01-biome-blueprints-design.md); shipped S2 Tasks 1-4.
 - Ice ring design check: MEC-012-R7 is checked on every staged blueprint layout. Ice is a runtime BFS wall but free for BP-R10 connectivity; mud never is a wall.
 - Test fixture `loadBalance` forces the director on for legacy suites (a patch can override it) and keeps their fixed grid. `loadGameBalance` also defaults the director on, but preserves per-biome grids and attaches blueprints.
 - Placeholder content was converted from old templates by `tools/blueprints/convert.mjs`, with hand edits; the converter expects the old schema and is not re-runnable against shipped config. Designed content comes in S3 (biomes 1-3), then S5 (4-6).
@@ -822,7 +822,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Consequence:** map edits only need the content checks to pass; rule tests stay stable. A rule change that needs new tile shapes edits the fixture, not the shipped maps.
 
 ## 2026-12-03 - Lab rigs port (pickups, ice, mud) over a batched BoardRigLayer
-- **Context:** the owner wants the animation-lab mango/golden/orb, ice, mud and coconut rigs in the game without losing the PERF-RIG FPS win. Spec `docs/superpowers/specs/2026-12-03-lab-rigs-port-design.md`, reviewed independently by Codex and agy.
+- **Context:** the owner wants the animation-lab mango/golden/orb, ice, mud and coconut rigs in the game without losing the PERF-RIG FPS win. Spec `docs/specs/features/2026-12-03-lab-rigs-port-design.md`, reviewed independently by Codex and agy.
 - **Decision:** a generic `BoardRigLayer` (pure poses, detached skeletons, one `RigBatch` per depth layer); variants by per-instance slot masks, never `setSkin` (Rigby2D shares one skeleton per key); one mud skeleton drawn in two passes via `drawSkeleton` `skip`; all tracks on sim seconds; render keys `(family, x, y)`. Owner: the mango ripeness arc is dropped on the rig path (the `urgent` shiver is the rot cue; fallback keeps the arc); coconut is ported with S4.
 - **Consequence:** slices 1 (pickups) and 2 (ice + mud) need no core rule change; each passes a matched baseline/candidate Redmi 12 capture (p95 frame time ≤ 1.10 × baseline, zero fallbacks) before merge. P4b marble machine stays parked.
 
@@ -893,7 +893,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Owner: Common skins keep all 6 base clips (`idle, eat, dead, poke, celebrate, denied`) with simple motion, because every menu calls poke / celebrate / denied and a frozen head reads as a bug. Owner approved the direction below on 2026-12-13.
 - Lead, after independent critique by Claude Sonnet and Gemini Neon (agy), both "accept with changes" in round 2: one shared rig state machine for all skins; tiers only add data-driven layers. Value goes where the eye is: in-run = themed Rare trail / eat sparks, Epic tail tip + baked pattern + eat-pop + death burst + own SFX; menus = Rare 1 / Epic 2 fidgets and the Epic signature idle flourish.
 - Rejected: in-run head reaction states (`alert` on hazardIncoming would warn only Epic owners, breaking MEC-011-R1; `hurt` / `levelUp` / `skill` cannot be read at 24-40 px), separate per-tier machines, Rare body gradient (owner keeps Rare single-colour), eat clip under 220 ms (forces a redo of 5 rigs), one shared Common runtime skeleton.
-- Lead: rigs load lazily (equipped skin pinned + 2 LRU, texture destroyed on eviction) because `SnakeRig.preload` loads every rig and 19 skins would hold ~76 MB of GPU textures on the Redmi 12. Spec: `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md` (SKA-R1..R16).
+- Lead: rigs load lazily (equipped skin pinned + 2 LRU, texture destroyed on eviction) because `SnakeRig.preload` loads every rig and 19 skins would hold ~76 MB of GPU textures on the Redmi 12. Spec: `docs/specs/features/2026-12-13-skin-anim-tiers-design.md` (SKA-R1..R16).
 - Lead (spec v2, outsider-implementer review, 2026-12-13): the spec is rewritten as a handoff for an external team. Epic skins are shop-only (marble odds unchanged, as skins-research recommended); Epic patterns become procedural markings in the existing `drawSnake` marking pass (max 2 extra fills per marked bead) instead of baked texture stamps, because per-bead stamps cannot keep the bead draw order; the device gate (p95 <= +10 %) decides. Common/Rare "single-colour body" means the existing simple markings (ginger tabby, pup spots), not a plain fill. No fidget blend (rigs use an external clock with `mix = 0`); no looping celebrate (Results B has no mascot).
 
 ## 2026-12-13 - SKA S1 skin data (lead decisions Q2-Q13, worker implementation)
@@ -930,7 +930,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 
 
 ## 2026-12-19 - Open v0.5 with the Results screen "B revised" (owner decision)
-- The owner opened `version/v0.5` (from `version/v0.4`) for the Results redesign: mockup direction B revised (`docs/design/mockups/d4/results-v05.html`), spec `docs/superpowers/specs/2026-12-19-results-v05-design.md` (RES-V5-R1..R10).
+- The owner opened `version/v0.5` (from `version/v0.4`) for the Results redesign: mockup direction B revised (`docs/design/mockups/d4/results-v05.html`), spec `docs/specs/features/2026-12-19-results-v05-design.md` (RES-V5-R1..R10).
 - Marbles leave the Results body: no MARBLES chip, no Machine button; the Marble machine entry is the top-bar star, as on Home, with a dot instead of the count (owner). MEC-009-R7/R8 are superseded on Results; payout rules are unchanged.
 - v0.4 is not merged into `dev` yet (Redmi 12 gate still open); v0.5 work stacks on it.
 - **Update 2026-12-19 (owner):** v0.4 declared done; `version/v0.4` merged into `dev` (phase exit) without waiting for the Redmi 12 gate; the open device checks move to v0.5.
@@ -958,7 +958,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Update 2026-12-19 (owner, after playing it): SAFE-R2/R3 reverted.** The in-run screen felt cramped with the top group moved down, so the run goes back to the old layout (0..28 px top offset, 12 px bottom pad, D-pad without the frame gap; HUD-SKILL-R8 / DPAD-R1 as before). `safeArea()` now only serves the menus (SAFE-R1); FONT-R1 and SAFE-R4 stay.
 
 ## 2026-12-20 - SKA port wave 1 (owner)
-- **Context:** the lab (`rigby-animal-kit/animation-lab`) finished and the owner approved 13 skin rigs on 2026-12-19; the owner asked to bring them into the game. Spec: `docs/superpowers/specs/2026-12-20-ska-port-wave1-design.md` (SKA-W1).
+- **Context:** the lab (`rigby-animal-kit/animation-lab`) finished and the owner approved 13 skin rigs on 2026-12-19; the owner asked to bring them into the game. Spec: `docs/specs/features/2026-12-20-ska-port-wave1-design.md` (SKA-W1).
 - **Two waves instead of S3/S4/S5:** wave 1 = 10 Common / Rare skins (duck, frog, panda, fox, pig, hamster, mangocat, axolotl, otter, envcat) + capy `fidget_1`; wave 2 = koi, sprite, dragon with the Epic pipeline. Reason: an Epic at 2000 coins without its tail, eat-pop and own sounds would look underwhelming; those assets are not ready.
 - **Fidget count is a tier minimum** (Common 0, Rare >= 1, Epic >= 2, max 3; new clip `fidget_3`). Reason: the owner approved 3 fidgets for axolotl (Rare) and dragon (Epic) in the lab. Rejected: drop the extra clips; per-skin exceptions in config.
 - **Static fallback heads of new skins are rig renders** (idle / eat / dead stills from the lab), not hand-built SVG layers. Reason: identical to the rig, no code drawing per animal. The five existing skins keep their SVG heads.
@@ -980,7 +980,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Rename task (owner approved the lead's design, 2026-12-20, RENAME-R1..R4):** the Home logo is the loading-screen "Mango & Snake" logo image (the old SVG wordmark is removed); page title and the brand strings read "Mango & Snake" in every locale (not translated); the default skin is renamed "Snake" (translated like the other skin names); biome names are translated by meaning in each locale and go to the agy translation check.
 
 ## 2026-12-20 - Bottom navigation rules (owner)
-- **Decision:** spec `docs/superpowers/specs/2026-12-20-bottom-nav-design.md` (NAV-R1..R16). The Shop tab is shown **locked** (greyed + lock, toast "Play 1 run to unlock") before the first run ends; rejected: hidden, always open. Results stays unchanged with the dock hidden (its own buttons remain). Loadout reached from Results keeps its PLAY and Back (Back keeps today's target, Home); the Skill tab has no PLAY.
+- **Decision:** spec `docs/specs/features/2026-12-20-bottom-nav-design.md` (NAV-R1..R16). The Shop tab is shown **locked** (greyed + lock, toast "Play 1 run to unlock") before the first run ends; rejected: hidden, always open. Results stays unchanged with the dock hidden (its own buttons remain). Loadout reached from Results keeps its PLAY and Back (Back keeps today's target, Home); the Skill tab has no PLAY.
 - **Technical (lead):** the dock is one persistent DOM layer in `UiHost`, mounted once, so tab switches never re-mount it (TI-15 screen-switch cost). Pure model `src/game/flow/navModel.ts`. MEC-009-R6 is amended (Home star button -> Shop tab).
 
 ## 2026-12-20 - Bottom navigation: approvals after real-frame review (owner)
@@ -1048,3 +1048,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 ## 2026-12-24 - Presentation config leaves the rules layer (CA-04)
 - `Balance` (core) holds rules, economy and session numbers; `GameBalance` (`src/game/config`) adds `audio`, `ui`, `juice`, `motion`, `skinAnim`, `flow`. `config/balance.json` stays one file.
 - Rules are checked first, then presentation, so with two faults the one reported first may differ. `meta/settings.ts` still reads `audio` from the JSON.
+
+## 2026-12-24 - docs/ keeps what is still used (owner)
+- **Kept:** GDD, STATUS, DECISIONS, PLAYTEST, MEC and ART specs, measurements, research, and the 32 feature specs whose requirement IDs the code cites (`docs/specs/features/`); their IDs are defined nowhere else.
+- **Removed:** 62 finished plans, 9 replaced specs, D2 / D3 mockups with `tools/design`, the pictures made on the way to the marble machine, rejected icon drafts and sound takes. They stay readable in git (`git show 2dd0491:<path>`), so the repository's history does not get smaller.
+- **Folders:** `docs/superpowers/` is gone; plans live in `docs/plans/` only while the work runs. The `endgame` takes stay, because the open Results phrases describe them.

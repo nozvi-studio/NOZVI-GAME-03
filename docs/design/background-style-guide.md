@@ -6,7 +6,7 @@
 ## 1. The look in one paragraph
 "Duolingo x modern magic creatures": a deep, saturated, glowing scene - never grey, never dark-fantasy. A vertical gradient of one rich hue, a soft radial light pool in the middle, simple flat-vector foliage framing two or three corners, and small warm fireflies floating across the empty space. Everything on top (logo, cards, buttons) is chunky, rounded, white or gold, with tinted dark outlines and hard bottom shadows. The background stays calm and low-detail so the foreground reads in 0.1 s on a 5-inch phone.
 
-Reference frames: `docs/design/mystic/screen/background.png` (empty backdrop), `main-menu.png` (backdrop + UI), `gameplay.png` (backdrop around the board). Shipped art: `public/bg/aqua-marsh.webp` (572x1024) and the animated layer set `public/bg/marsh-loop/`.
+Reference frames: `docs/design/mystic/screen/background.webp` (empty backdrop), `main-menu.png` (backdrop + UI), `gameplay.png` (backdrop around the board). Shipped art: `public/bg/aqua-marsh.webp` (572x1024) and the animated layer set `public/bg/marsh-loop/`.
 
 ## 2. Three-tier brightness rule (applies to every background)
 | Tier | What | Lightness | Background rule |
