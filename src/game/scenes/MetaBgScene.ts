@@ -23,12 +23,12 @@ import {
   metaHeroPlacement,
   metaPedestalPlacement,
   shouldUseSkinRig,
-  type MetaPedestalPlacement,
   type RiggedSkinId,
 } from '../art/snakeRigModel';
 import { rigHead } from '../art/headFit';
 import { BgLoop } from '../bg/bgLoop';
 import { HeroBackdrop } from '../bg/heroBackdrop';
+import { HeroPedestal } from '../bg/heroPedestal';
 import { coverCamera } from '../bg/coverFit';
 import type { MetaHeroAnim, MetaHeroSlot, MetaLogoSlot } from '../dom/uiBridge';
 import { reduceMotion } from '../render/palette';
@@ -43,17 +43,6 @@ export const META_LOGO_LIVE_EVENT = 'meta-logo-live';
 
 const DEFAULT_WIND = 1.15;
 const FALLBACK_BG_HEX = '#043c44';
-// META3-R38 canvas pedestal look (mirrors the DOM disc in screens.css): lip / rim colours and fractions of the ellipse.
-const PEDESTAL_DEPTH = -1;
-const PEDESTAL_LIP_COLOR = 0x083236;
-const PEDESTAL_RIM_COLOR = 0x0a4a50;
-const PEDESTAL_LIGHT_COLOR = 0xecfff8;
-const PEDESTAL_LIGHT_ALPHA = 0.6;
-const PEDESTAL_LIP_FRAC = 0.35;
-const PEDESTAL_BODY_FRAC = 0.94;
-const PEDESTAL_LIGHT_FRAC = 0.55;
-const PEDESTAL_LIGHT_LIFT_FRAC = 0.12;
-
 interface LogoRigObject {
   timeScale: number;
   skeleton: unknown;
@@ -90,11 +79,9 @@ export class MetaBgScene extends Phaser.Scene {
   private logoTiming: LogoTiming | null = null;
   private logoUnitsW = 1;
   private logoShown = false;
-  /** META3-R38 canvas pedestal behind the live hero (created once, redrawn only when size or tint change). */
-  private pedestal: Phaser.GameObjects.Graphics | null = null;
-  private pedestalKey = '';
   /** META3-R48 canvas dim + halo / ray layers behind the live hero, only while the slot asks for them. */
   private readonly backdrop = new HeroBackdrop(this);
+  private readonly pedestal = new HeroPedestal(this);
 
   constructor() {
     super(META_BG_KEY);
@@ -195,7 +182,7 @@ export class MetaBgScene extends Phaser.Scene {
     if (!this.activeRig || !this.rigCfg || !this.heroSlot) return;
     if (!this.canShowRig(this.heroSlot)) {
       this.activeRig.setVisible(false);
-      this.hidePedestal();
+      this.pedestal.hide();
       this.backdrop.destroy();
       this.emitLive();
       return;
@@ -418,49 +405,8 @@ export class MetaBgScene extends Phaser.Scene {
   private hideAllRigs(): void {
     for (const rig of this.skinRigs.values()) rig.setVisible(false);
     this.activeRig = null;
-    this.hidePedestal();
+    this.pedestal.hide();
     this.backdrop.destroy();
-  }
-
-  private hidePedestal(): void {
-    this.pedestal?.setVisible(false);
-  }
-
-  /** META3-R38 draw / place the pedestal behind the live rig; only while the slot asks for one (Home asks for none). */
-  private syncPedestal(place: MetaPedestalPlacement): void {
-    const tint = this.heroSlot?.readPedestalTint?.() ?? null;
-    if (tint === null || !place.visible || typeof this.add?.graphics !== 'function') {
-      this.hidePedestal();
-      return;
-    }
-    if (!this.pedestal) {
-      const g = this.add.graphics();
-      g.setDepth(PEDESTAL_DEPTH); // below the rig (depth 0)
-      this.cameras.main.ignore(g as unknown as Phaser.GameObjects.GameObject); // drawn by the unzoomed hero camera only
-      this.pedestal = g;
-      this.pedestalKey = '';
-    }
-    const key = `${Math.round(place.width)}x${Math.round(place.height)}:${tint}`;
-    if (key !== this.pedestalKey) {
-      this.pedestalKey = key;
-      this.drawPedestal(this.pedestal, place.width, place.height, tint);
-    }
-    this.pedestal.setPosition(place.x, place.topY + place.height / 2);
-    this.pedestal.setVisible(true);
-  }
-
-  /** META3-R38 same look as the DOM disc: hard lower lip, rim, tinted body, light top. Local origin = the ellipse centre. */
-  private drawPedestal(g: Phaser.GameObjects.Graphics, w: number, h: number, tint: number): void {
-    const lip = h * PEDESTAL_LIP_FRAC;
-    g.clear();
-    g.fillStyle(PEDESTAL_LIP_COLOR, 1);
-    g.fillEllipse(0, lip, w, h);
-    g.fillStyle(PEDESTAL_RIM_COLOR, 1);
-    g.fillEllipse(0, 0, w, h);
-    g.fillStyle(tint, 1);
-    g.fillEllipse(0, 0, w * PEDESTAL_BODY_FRAC, h * PEDESTAL_BODY_FRAC);
-    g.fillStyle(PEDESTAL_LIGHT_COLOR, PEDESTAL_LIGHT_ALPHA);
-    g.fillEllipse(0, -h * PEDESTAL_LIGHT_LIFT_FRAC, w * PEDESTAL_LIGHT_FRAC, h * PEDESTAL_LIGHT_FRAC);
   }
 
   private canShowRig(slot: MetaHeroSlot): boolean {
@@ -482,14 +428,14 @@ export class MetaBgScene extends Phaser.Scene {
     const place = metaHeroPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg, this.boundsFor(this.activeRig, this.heroSlot), this.heroSlot.fit);
     if (!place.visible) {
       this.activeRig.setVisible(false);
-      this.hidePedestal();
+      this.pedestal.hide();
       this.backdrop.destroy();
       return;
     }
     this.activeRig.setVisible(true);
     this.activeRig.updateOverlay(dtMs, place.x, place.feetY, place.scale);
     this.backdrop.update(this.heroSlot.backdrop, dtMs, canvasRect, cam.width, cam.height);
-    this.syncPedestal(metaPedestalPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg));
+    this.pedestal.update(metaPedestalPlacement(slotRect, canvasRect, cam.width, cam.height, this.rigCfg), this.heroSlot);
   }
 
   private fitCamera = (): void => {
@@ -516,9 +462,7 @@ export class MetaBgScene extends Phaser.Scene {
     this.logoRig?.destroy();
     this.logoRig = null;
     this.backdrop.destroy(); // META3-R48
-    this.pedestal?.destroy(); // META3-R38
-    this.pedestal = null;
-    this.pedestalKey = '';
+    this.pedestal.destroy(); // META3-R38
     this.setLogoShown(false); // LOGO-R5 emit so the static image comes back
     this.heroCam = null;
     this.bgLoop = null;
