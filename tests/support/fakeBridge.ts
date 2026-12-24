@@ -11,6 +11,7 @@ export function fakeBridge(emit: (event: string) => void) {
     count: null as number | 'go' | null,
     card: null as Card,
     death: null as DeathCardOptions | null,
+    hero: null as Parameters<UiBridge['overlays']['deathCard']>[1] | null,
     settings: null as { close(): void } | null,
   };
   const bridge: Pick<UiBridge, 'overlays' | 'openSettingsOverlay'> = {
@@ -19,8 +20,8 @@ export function fakeBridge(emit: (event: string) => void) {
       showPause(view, press) { ui.pause = { view, press }; },
       hidePause() { ui.pause = null; },
       countdown(n, card) { ui.count = n; ui.card = card; },
-      deathCard(opts) { ui.death = opts; },
-      hideAll() { ui.pause = null; ui.count = null; ui.card = null; ui.death = null; ui.settings = null; },
+      deathCard(opts, hero) { ui.death = opts; ui.hero = hero; },
+      hideAll() { ui.pause = null; ui.count = null; ui.card = null; ui.death = null; ui.hero = null; ui.settings = null; },
     },
     openSettingsOverlay(onClosed) { // same order as bridge.ts: Pause goes, Settings opens; closing emits, then calls back
       ui.pause = null;
