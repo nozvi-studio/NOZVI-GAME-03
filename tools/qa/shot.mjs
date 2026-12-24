@@ -1,6 +1,6 @@
 // tools/qa/shot.mjs — headless Chrome driver over DevTools (no dependency). See docs/PLAYTEST.md "How to capture".
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -14,8 +14,9 @@ const chrome = CANDIDATES.find((p) => existsSync(p));
 if (!chrome) { console.error('shot: no Chrome found; set CHROME_PATH'); process.exit(1); }
 
 const port = 9300 + Math.floor(Math.random() * 500);
+const profile = mkdtempSync(join(tmpdir(), 'shot-')); // removed at the end: about 60 MB per run
 const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`,
-  `--user-data-dir=${mkdtempSync(join(tmpdir(), 'shot-'))}`, '--no-first-run', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
+  `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function pageSocket() {
@@ -70,5 +71,8 @@ try {
   }
   ws.close();
 } catch (e) { console.error(String(e)); code = 1; }
+const closed = new Promise((r) => { proc.once('exit', r); });
 proc.kill();
+await Promise.race([closed, sleep(3000)]);
+try { rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 150 }); } catch { console.error(`shot: could not remove ${profile}`); } // Chrome's helpers may hold it for a moment
 process.exit(code);

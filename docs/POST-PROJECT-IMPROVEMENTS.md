@@ -13,8 +13,12 @@ When the owner formally declares the whole project done, open this file during t
 - [ ] **Code conventions.** Define one naming and code-style guide with examples for packages and modules, classes and interfaces, functions and methods, fields and properties, parameters and local variables, constants, and configuration property keys. Check existing conventions and compatibility requirements before proposing renames.
 - [ ] **Cleanup co-worker.** Define a dedicated co-worker role that uses the approved conventions to audit and clean up the repository. Give it a scoped set of files, require behavior-preserving changes, and review a small batch before broader cleanup.
 - [ ] **Completed plans.** Delete task plan files when their work is complete. Keep enduring requirements, decisions, and verification evidence in the corresponding project records, and remove links to deleted plans from the docs map and active status.
-- [ ] **Clean up after every task (owner rule, 2026-12-23, in force now).** Research, tests, browser runs and trials create many temporary files. The work is done only when they are gone:
-  - Keep temporary files outside the repository, in one folder per task. Inside the repository only `tmp/<task>/` is allowed (git-ignored).
+- [ ] **Clean up after every task (owner rule, 2026-12-23, extended 2026-12-24, in force now).** Research, tests, browser runs and trials create many temporary files. The work is done only when they are gone:
+  - **A feature declared done has no temporary files left:** mocks, mockup pages, trial tests, comparison pages, test builds and captures all go.
+  - **While working, keep them together:** one folder per feature, named after its branch (`tmp/<branch>/`, or outside the repository), with a short `NOTES.md` that lists what else was created and where (other folders, servers, phone data). Deleting the folder and working through the list is the clean-up.
+  - A test that guards the feature is not temporary: it lives in `tests/`. A script worth keeping goes to `tools/` and removes what it creates itself. Example: `tools/qa/shot.mjs` left a browser profile per run, 643 MB in one day, until it was made to delete it (2026-12-24).
+  - On the owner's phone: save the player's data first, put it back afterwards and compare it.
+  - Keep temporary files outside the repository, in one folder per task. Inside the repository only `tmp/<branch>/` is allowed (git-ignored).
   - Before reporting "done", delete what the task created: browser profiles, trial builds, screenshots, traces, logs, downloaded files. Stop the servers and browsers it started, remove the phone's port links, and check that the ports are free.
   - First move what must last (numbers, conclusions, the few pictures that prove something) into the right document.
   - Delete only what this task created. List older or unknown files with their size and ask the owner.
@@ -29,6 +33,16 @@ When the owner formally declares the whole project done, open this file during t
 - [ ] **Measure on the weakest phone, inside the app, next to a screenshot.** Good numbers twice hid a wrong picture; desktop and Chrome numbers did not predict the app.
 - [ ] **Keep `public/` free of sources from day one,** with a test that fails on unused files. Names built in code (`<id>-locked.webp`) make a plain text search wrong in both directions.
 - [ ] **Upload one picture per frame and once per rig.** Decoding or uploading many at once is what froze the loading screen, not the download.
+
+### Clean code and architecture (lessons of the v0.6 clean-up, 2026-12-24)
+
+- [ ] **Guard first, then remove.** Recorded golden runs over a frozen config for the rules, contract tests for the scenes, and only then deletions. Prove each guard with deliberate faults: before that, emptying the board drawing was noticed by 2 of about 2,000 tests although line coverage was high.
+- [ ] **Move the tests to the path the app uses before deleting the old one.** 32 HUD tests only covered a drawing path that never ran in the app.
+- [ ] **Write the import direction down as a test on day one,** without a list of exceptions. Every exception found late (4 upward imports, 3 cycles) could simply be fixed.
+- [ ] **When a new screen replaces an old one, delete the old one in the same change,** with its texts, styles, tokens and tests. About 1,300 lines had stayed behind.
+- [ ] **Let the compiler find leftovers** (`noUnusedLocals`), and search again after each deletion: every round uncovered more.
+- [ ] **One owner per stored file.** Crash records were lost because two parts wrote the same log.
+- [ ] **Check research against the code before acting on it.** Most findings held; a few numbers and two statements did not.
 
 ### Sound effect design and audio pipeline
 

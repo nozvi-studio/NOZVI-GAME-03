@@ -5,6 +5,14 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1.
 
+## 2026-12-24 — Xiaomi 11T Pro function check, `refactor/remove-dead-code` (lead, adb + CDP)
+Debug app built from `2cf96d4` (19.2 MB APK), Android 14, L1 and L15. **No frame rates taken:** the phone was at 50 °C with 15 % battery, and the Redmi 12 stays the reference.
+- Pass: Home, Skins, Shop, a run at L1 and L15 (rocks, fences, ice), Game Over with the live head, quick restart, Pause, Settings over Pause, Quit, Results. Skills and Settings tabs opened, not looked at. The WebP pictures show everywhere (T29).
+- TI-41: Escape on Pause resumes and stays resumed; on Settings it goes back to Pause. TI-57: a thrown test error is still in the log after death, Quit and a restart of the app.
+- The player's save and log were put back and compared: identical. Wait some seconds after writing to `localStorage` before stopping the app, else the write is lost.
+- How to: DevTools screenshots of the app show neither the canvas nor the right layout, use `adb exec-out screencap -p`. MIUI refuses `adb shell input`; touches go through `tools/qa/device.mjs` (`GAME_HOST=localhost`).
+- Still owed on the Redmi 12: T23, T27, T28, loading time with WebP (T29).
+
 ## 2026-12-20 — Redmi 12 bottom-nav fps check, `feat/bottom-nav` (lead, adb + CDP)
 - Method: production build (`vite build`), `vite preview` on 5181, `adb reverse`, new Chrome tab via `tools/qa/device.mjs`; save seeded (marbleUnlocked, 46 marbles, 1250 coins, reducedMotion false, audio 0); rAF frame deltas, 10 s idle windows; no `?debug=1`.
 - **Caveat:** the phone's refresh rate was set to 60 Hz this session (`peak_refresh_rate` 60; panel supports 60/120), so every idle window is vsync-capped at 60.8 fps. The earlier 84-90 fps baselines used a higher mode. The >= 84 fps threshold cannot be shown on this setting; what is shown is a flat 16.5 ms p50 with no frame over 33 ms (headroom to the cap). Re-run with the 90/120 Hz mode on for a strict verdict.
