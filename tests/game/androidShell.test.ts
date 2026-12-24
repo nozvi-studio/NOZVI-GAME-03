@@ -17,4 +17,14 @@ describe('FULL-R1..R2 Android shell', () => {
     expect(activity).toContain('onWindowFocusChanged');
     expect(activity).toContain('BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE');
   });
+  it('SPLASH-R3 a phone in dark mode does not turn the light start screen dark', () => {
+    const styles = readFileSync('android/app/src/main/res/values/styles.xml', 'utf8');
+    expect(styles.match(/<item name="android:forceDarkAllowed"[^>]*>false<\/item>/g)).toHaveLength(2);
+    expect(styles).toContain('<item name="android:windowBackground">@color/splash_background</item>');
+  });
+  it('ENV-R3 the version comes from .env, not from build.gradle', () => {
+    const gradle = readFileSync('android/app/build.gradle', 'utf8');
+    expect(gradle).toContain("appEnv('VITE_APP_VERSION')");
+    expect(gradle).toContain("appEnv('VITE_APP_VERSION_CODE')");
+  });
 });

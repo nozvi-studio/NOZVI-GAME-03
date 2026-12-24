@@ -1,5 +1,5 @@
 import tuning from '../../../../config/balance.json';
-import about from '../../../../config/about.json';
+import { APP_INFO } from '../../config/appInfo';
 import type { SettingsGroupId, VolumeSetting } from '../../flow/settingsView';
 // D4-P4-R2 Settings DOM screen over settingsView/togglePatch (full-screen and overlay sheet). Pure: no Phaser.
 import { resolveDisplay } from '../../../meta';
@@ -165,7 +165,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
         else if (id === 'language') language(body);
         else if (id === 'legal') { // META3-R21 Privacy Policy / Terms of Service, half width each, in a new tab
           const legal = el('div', 'd4-settings-legal');
-          for (const [key, url] of [['privacy', about.privacyUrl], ['terms', about.termsUrl]] as const) {
+          for (const [key, url] of [['privacy', APP_INFO.privacyUrl], ['terms', APP_INFO.termsUrl]] as const) {
             const a = el('a', 'd4-settings-legal-link', { href: url, target: '_blank', rel: 'noopener noreferrer', 'data-qa': `settings-${key}` });
             const lbl = el('span'); lbl.textContent = t(`settings.${key}`);
             const arrow = el('span', 'd4-settings-legal-arrow', { 'aria-hidden': 'true' }); arrow.textContent = '›';
@@ -174,9 +174,9 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
           body.append(legal);
         } else if (id === 'version') {
           const ver = el('div', 'd4-settings-version', { 'data-qa': 'settings-version' });
-          ver.textContent = t('settings.version', { v: about.version }); body.append(ver);
+          ver.textContent = t('settings.version', { v: APP_INFO.version }); body.append(ver);
         } else if (id === 'contact') {
-          const a = el('a', 'd4-btn d4-btn--ghost d4-settings-contact', { href: `mailto:${about.supportEmail}`, 'data-qa': 'settings-contact' });
+          const a = el('a', 'd4-btn d4-btn--ghost d4-settings-contact', { href: `mailto:${APP_INFO.supportEmail}`, 'data-qa': 'settings-contact' });
           const mail = el('span', 'd4-contact-ico', { 'aria-hidden': 'true' }); mail.innerHTML = mysticMailIcon();
           const txt = el('span'); txt.textContent = t('settings.contact'); a.append(mail, txt); body.append(a);
         } else toggleRow(rowById.get(id)!, body);

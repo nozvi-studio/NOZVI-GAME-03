@@ -1,4 +1,4 @@
-/* INTRO boot shell around the Nozvi studio intro (the intro's own look lives in studioIntro/). */
+/* SPLASH-R1 boot shell around the studio picture. */
 
 /* FRAME-R1 the intro shell is the game's portrait column (width from src/boot.ts), centred; the page band shows around it. */
 #intro {
@@ -9,10 +9,8 @@
   width: var(--boot-frame-w, 100vw);
   transform: translateX(-50%);
   z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
+  background: #eee0e0; /* the picture's own edge colour; also in capacitor.config.ts and the Android colors.xml */
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -26,21 +24,13 @@
   pointer-events: none;
 }
 
-/* 390x844 design box, scaled to fit the viewport (scale() needs a number, so JS computes it). */
-.intro-stage {
-  position: absolute;
-  width: 390px;
-  height: 844px;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(var(--boot-scale, 1)); /* --boot-scale set by src/boot.ts */
-  transform-origin: center center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-bottom: 44px;
-  overflow: hidden;
+/* Fills the column; a taller or wider screen only cuts the plain background at the edges. */
+.intro-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
 }
 
 .intro-error {

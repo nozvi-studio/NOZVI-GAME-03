@@ -6,9 +6,11 @@
 
 ## Quick start
 ```bash
-# install: none (no dependencies, no build step)
-python3 -m http.server 8000   # then open http://localhost:8000/prototype/mango-snake-hard.html
-# test: none yet (added with the first gameplay task)
+npm install
+cp .env.example .env          # version, links, splash time; .env stays on your machine
+npm run dev                   # web, dev server
+npm test                      # and: npm run typecheck
+npm run android:sync          # build for Android, then `gradlew assembleDebug` in android/
 ```
 
 ## Docs map

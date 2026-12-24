@@ -11,9 +11,6 @@ const LEGACY = [
   'src/debug/art/ArtPreviewScene.ts',
 ];
 
-/** Loads on purpose: the intro's two fonts are needed before the game, and so the store, exists. */
-const ALLOWED = ['src/game/boot/studioIntro/studioIntro.ts'];
-
 /** Any use of a Phaser loader, or a browser API that downloads. Blank space is removed first, so line breaks hide nothing. */
 const PHASER = '(?:image|svg|json|binary|text|xml|html|css|script|glsl|audio|audioSprite|video|atlas|multiatlas|atlasXML|spritesheet|aseprite|bitmapFont|tilemapTiledJSON|animation|plugin|pack|rigby|addFile|start|on|once)\\b';
 const LOADS = new RegExp(`\\bload(?:er)?\\)?\\??\\.${PHASER}|=(?:this|scene)\\.load\\b|\\.loadas|\\bfetch\\(|\\bnew(?:Image|Audio|FontFace)\\(|\\.addBase64\\(`);
@@ -21,7 +18,7 @@ const downloads = (source: string): boolean => LOADS.test(source.replace(/\/\*[\
 
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true })
   .flatMap(e => e.isDirectory() ? (e.name === 'vendor' ? [] : files(`${dir}/${e.name}`)) : e.name.endsWith('.ts') ? [`${dir}/${e.name}`] : []);
-const loading = files('src').filter(f => !f.startsWith('src/game/assets/') && !ALLOWED.includes(f) && downloads(readFileSync(f, 'utf8')));
+const loading = files('src').filter(f => !f.startsWith('src/game/assets/') && downloads(readFileSync(f, 'utf8')));
 
 describe('ASSET-R1 one place loads assets', () => {
   it.each([
