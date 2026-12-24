@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
-import { createEggFx, type EggFxCfg, type EggFxRarity } from '../../../src/game/dom/screens/eggFx';
+import { createEggFx, type EggFxCfg, type EggFxRarity } from '../../../src/game/dom/reveal/eggFx';
 import balance from '../../../config/balance.json';
 import { FakeClock } from './fakeClock';
 

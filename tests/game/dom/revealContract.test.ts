@@ -2,7 +2,7 @@
 // The shared skin reveal as a contract: the order of the outside calls, what each skip does in each phase, what dispose leaves.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import balance from '../../../config/balance.json';
-import { openReveal, openSkinReveal, type RevealCard, type RevealLive } from '../../../src/game/dom/screens/skinReveal';
+import { openReveal, openSkinReveal, type RevealCard, type RevealLive } from '../../../src/game/dom/reveal/skinReveal';
 import type { MetaHeroPort, MetaHeroSlot } from '../../../src/game/dom/uiBridge';
 import { t } from '../../../src/game/text';
 import { FakeClock } from './fakeClock';
