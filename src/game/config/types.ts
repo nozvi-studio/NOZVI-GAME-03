@@ -107,7 +107,10 @@ export interface GameTuning {
     /** HUD-TOP-R6 merged top bar timings. */
     topBar: { fillMs: number; msgMs: number; drainMs: number; queueMax: number };
     /** RES-B-R6 Results toast display time. */
-    results: { toastMs: number };
+    results: { toastMs: number;
+      /** RES-MF-R1..R8 the "+marble" flight to the star. */
+      marbleFlight: { maxMarbles: number; startDelayMs: number; flyMs: number; staggerMs: number; plusMs: number; plusFadeMs: number;
+        popMs: number; arcPx: number } };
     /** NAV-R6 locked-Shop toast display time. */
     nav: { toastMs: number };
     runVeil: { fadeInMs: number; fadeOutMs: number; paintFrames: number; maxMs: number };

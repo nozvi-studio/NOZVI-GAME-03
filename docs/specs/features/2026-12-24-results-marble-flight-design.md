@@ -1,6 +1,6 @@
 # Results "+marble" flight (RES-MF-R1..R8)
 
-**Status:** Approved by the owner 2026-12-24. **Milestone:** v0.6. **Extends:** `2026-12-19-results-v05-design.md`.
+**Status:** Implemented 2026-12-24 (approved by the owner 2026-12-24); the owner's look on the phone is open. **Milestone:** v0.6. **Extends:** `2026-12-19-results-v05-design.md`.
 
 ## Why
 Marbles are paid when a run ends, but nothing on Results shows it: the star only carries a dot. The flight links the mangoes the player ate to the star that opens the machine.
@@ -26,6 +26,9 @@ The score counts up. Then a few marbles jump out of the MANGOES tile, curve up t
 | `flyMs` | 550 |
 | `staggerMs` | 80 |
 | `plusMs` | 1400 |
+| `plusFadeMs` (added in the build) | 250 |
+| `popMs` (added) | 180 |
+| `arcPx` (added: how far the path bulges sideways) | 36 |
 
 ## Approaches considered
 1. **DOM marbles moved by `transform` and `opacity` (chosen).** Results is a DOM screen; cheap on a phone, nothing is laid out again per frame.

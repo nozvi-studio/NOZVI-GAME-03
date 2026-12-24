@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(results): after the score has counted up, a few marbles fly from the MANGOES tile to the star, the star pops and "+N" shows under it (RES-MF-R1..R8); Reduce Motion shows only "+N".
 - fix(characters): moving on quickly from an owned skin to a locked one no longer loads the first one's rig in vain (SKA-R13).
 - refactor: the Skins screen split into small parts in `src/game/dom/characters/` with contract tests for call order, swipe against tap, double tap and leaving (also mid-reveal); a second dispose now does nothing; no change for the player.
 - refactor: the skin reveal split into small parts in `src/game/dom/reveal/` (one explicit phase, one timer owner) with contract tests for call order, skips, focus and dispose in every phase; no change for the player.

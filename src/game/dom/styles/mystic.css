@@ -782,6 +782,71 @@ body.d4-mystic-band {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
+/* RES-MF-R3..R7 "+marble" flight: the layer takes no taps; only transform and opacity move. */
+.d4-results.d4-mystic > .d4-mf-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+.d4-mf-x { position: absolute; animation: d4-mf-x var(--mf-ms) linear both; }
+.d4-mf-y { display: block; animation: d4-mf-y var(--mf-ms) cubic-bezier(0.35, 0.25, 0.6, 0.95) both; }
+.d4-mf-marble {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  animation: d4-mf-shrink var(--mf-ms) ease-in both;
+}
+@keyframes d4-mf-x {
+  0% { transform: translateX(0); animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1); }
+  50% { transform: translateX(var(--mf-bx)); animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.4); }
+  100% { transform: translateX(var(--mf-dx)); }
+}
+@keyframes d4-mf-y {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--mf-dy)); }
+}
+@keyframes d4-mf-shrink {
+  from { transform: scale(1); }
+  to { transform: scale(0.5); }
+}
+.d4-results-marble-star.is-pop { animation: d4-mf-pop var(--mf-pop-ms) ease-out; }
+@keyframes d4-mf-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+.d4-mf-plus {
+  position: absolute;
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ui-surface);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 16px;
+  color: var(--ui-text-dark);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: d4-mf-plus-in var(--mf-fade-ms) ease-out both;
+}
+.d4-mf-plus.is-out { animation: d4-mf-plus-out var(--mf-fade-ms) ease-in both; }
+/* RES-MF-R7 a crossfade is not motion: these two outrank the `.reduced-motion *` switch-off in components.css */
+.reduced-motion .d4-mf-plus { animation: d4-mf-plus-in var(--mf-fade-ms) ease-out both !important; }
+.reduced-motion .d4-mf-plus.is-out { animation: d4-mf-plus-out var(--mf-fade-ms) ease-in both !important; }
+@keyframes d4-mf-plus-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes d4-mf-plus-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
 .d4-results.d4-mystic .d4-results-top {
   flex: 1 1 auto;
   justify-content: center;
