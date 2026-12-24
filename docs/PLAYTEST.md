@@ -5,6 +5,12 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1. `?debug=1` works on the dev server and in a test build (`npm run build:debug` for the web, `npm run android:sync:debug` for the APK, where no query is needed); `npm run build` holds no debug code.
 
+## 2026-12-24 — Redmi 12 full screen check, `fix/android-fullscreen` (lead, adb + CDP)
+Before: with auto-rotate on, the game sat in a small frame in the middle of the portrait screen, as tall as the landscape screen; the status bar lay over it. Likely cause, not proven: the canvas kept its landscape size after the phone turned back.
+- Pass: opened while the display was set to landscape, set back to portrait, back from the Settings app: always portrait, bars hidden, canvas 392x895 in a 392x894 window (540x1232).
+- Pass: Home, Shop, Skins, Skills, Settings, L1, Pause, Results fill the screen; nothing under the cutout. Not checked: Game Over card, egg reveal, D-pad, a phone with navigation buttons, other phones.
+- Rotation was set through adb, not by turning the phone. The phone's rotation setting was put back; the player's save was written back.
+
 ## 2026-12-24 — Redmi 12 pass 4: ten marbles (MM-R79), `ce83041` (lead, adb + CDP)
 Debug app, 16 % battery on the cable, 39-40 C, thermal status 2, two app starts. A script pressed PUSH every 160 ms for 8 s while fewer than 10 marbles ran.
 **Gate passed (30 fps): `maxInFlight` stays 10.**

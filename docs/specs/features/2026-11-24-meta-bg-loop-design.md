@@ -6,7 +6,7 @@
 ## 1. Requirements
 - **META-BG-R1 (Coverage):** All 5 DOM meta screens (`home`, `characters`, `settings`, `results`, `loadout`) display the live animated Aqua Marsh `BgLoop` (swaying Rigby2D foliage skeleton at `wind = 1.15`, center glow, additive fireflies, and bone-mounted leaf sparkle).
 - **META-BG-R2 (Continuity):** Navigating between the 5 meta screens does not destroy or reset the `BgLoop`; wind and fireflies run continuously across transitions.
-- **META-BG-R3 (Adaptive Portrait Cover):** The `572×1024` `BgLoop` fills any adaptive portrait canvas (`540 × 960..1200`) with zero letterboxing via camera cover-fit (`zoom = max(viewW / contentW, viewH / contentH)`, centered on `(contentW / 2, contentH / 2)`).
+- **META-BG-R3 (Adaptive Portrait Cover):** The `572×1024` `BgLoop` fills any adaptive portrait canvas (`540 × 960..1320`) with zero letterboxing via camera cover-fit (`zoom = max(viewW / contentW, viewH / contentH)`, centered on `(contentW / 2, contentH / 2)`).
 - **META-BG-R4 (Gameplay Isolation):** While `GameScene` is active, `MetaBgScene` sleeps so 100% of GPU/CPU is reserved for gameplay; `GameScene` keeps its existing 6-biome flat backgrounds.
 - **META-BG-R5 (Reduced Motion & Fallback):** When `reduceMotion()` is true, when WebGL is unavailable (`renderer.type !== Phaser.WEBGL`), or while assets are loading / fail to load, `MetaBgScene` sleeps, `#ui-root` does not have `.d4-live-bg`, and `.d4-screen.d4-mystic` falls back cleanly to the static 20 KB `/bg/aqua-marsh.webp`. Toggling Reduce Motion in Settings takes effect immediately without reload.
 - **META-BG-R6 (No Double Fireflies):** While `#ui-root.d4-live-bg` is active, `.d4-screen.d4-mystic` is transparent and `.d4-mystic-bg` (CSS fireflies) is hidden.

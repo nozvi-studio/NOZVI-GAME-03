@@ -1,7 +1,8 @@
 // GDD-13 shared portrait coordinates for the game and HUD scenes.
 export const WIDTH = 540;
 // D3-R7 logical canvas height bounds; the height is picked once at boot (src/game/viewport.ts).
-export const VIEW = { minH: 960, maxH: 1200 } as const;
+// FULL-R3 maxH covers phones up to 22:9 without bands.
+export const VIEW = { minH: 960, maxH: 1320 } as const;
 /** D3-R7 live binding: read it inside functions only (guard: tests/game/heightGuard.test.ts). */
 export let HEIGHT: number = VIEW.minH;
 export function setHeight(h: number): void { HEIGHT = h; }

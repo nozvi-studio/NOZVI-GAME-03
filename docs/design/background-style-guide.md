@@ -16,7 +16,7 @@ Reference frames: `docs/design/mystic/screen/background.webp` (empty backdrop), 
 | 3 | Mango, mana, CTA, logo | 85-100% | Only fireflies / sparkles may touch this tier in a background, and only as small points. |
 
 ## 3. Composition (portrait)
-- **Canvas:** design at 540 wide; the stage height varies 960..1200 (`src/game/viewport.ts`, D3-R7). Shipped source art is 572x1024 and is drawn with `background-size: cover; background-position: center`, so keep everything important inside the **central 540x960** and let the edges bleed.
+- **Canvas:** design at 540 wide; the stage height varies 960..1320 (`src/game/viewport.ts`, D3-R7). Shipped source art is 572x1024 and is drawn with `background-size: cover; background-position: center`, so keep everything important inside the **central 540x960** and let the edges bleed.
 - **Gradient:** vertical, top -> mid -> bottom of the biome hue (§5). Bottom is the darkest; it also fills the desktop letterbox band (`body.d4-mystic-band`).
 - **Centre light pool:** one soft radial glow, centred slightly below the middle (about 50-55% height), roughly 60% of the width, lighter and greener/warmer than the base. In Aqua Marsh the edges sample `#036C6F`..`#047772` and the pool `#36BF83`. This pool is where the logo, mascot or loading bar sits.
 - **Corner foliage:** flat vector leaves, vines and grass in 2-3 tones of the biome hue, slightly lighter than the backdrop (Aqua Marsh: vine top-left, foliage bottom-right, plant bottom-left, grass strip along the bottom). Leave the top-right and the centre clear. Foliage never crosses into the central 60% of the width.

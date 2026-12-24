@@ -5,7 +5,7 @@ import { d3, d3Height } from '../../src/game/ui/layout';
 
 afterEach(() => setHeight(VIEW.minH));
 
-describe.each([960, 1170])('D3-R7 layouts at HEIGHT %i', (h) => {
+describe.each([960, 1170, 1230, 1320])('D3-R7 layouts at HEIGHT %i', (h) => {
   it(`D3-R7 HUD-SKILL-R1 the skill row sits above the board and the HUD fits inside the canvas at ${h}`, () => {
     setHeight(h);
     for (const dpad of [false, true]) {

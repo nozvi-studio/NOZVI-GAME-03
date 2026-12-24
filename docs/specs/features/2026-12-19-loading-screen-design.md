@@ -14,7 +14,7 @@ Why: first impression on web / desktop playtests should look like the phone game
 
 - `index.html` -> `src/boot.ts`: the studio intro (`#intro`, `position: fixed; inset: 0`) holds 8 s (tap skips), then the game module is imported; the intro fades out when the game posts `GAME_BOOTED_EVENT`.
 - The intro stage is a 390x844 box scaled by `bootScale(innerWidth, innerHeight)`, but the intro **background fills the whole window** (it is the only screen that does).
-- Phaser runs `Scale.FIT` + `CENTER_BOTH` with a 540 x `viewHeight()` canvas (960..1200, `src/game/viewport.ts`), so on a landscape window every Phaser / DOM screen is already a centred portrait column with coloured page bands (`setBandColor`).
+- Phaser runs `Scale.FIT` + `CENTER_BOTH` with a 540 x `viewHeight()` canvas (960..1320, `src/game/viewport.ts`), so on a landscape window every Phaser / DOM screen is already a centred portrait column with coloured page bands (`setBandColor`).
 - `BootScene` is the loading screen today: cream `TOKENS.d4.bg`, `d3Logo` "MANGO SNAKE", `progressBar` and "Loading... N%" (`bootView`, i18n key), driven by the Phaser loader `progress` event. It preloads skins, HUD icons, snake props, hazard rigs and the board pickup rigs (`BoardRigLayer.preload(this, PICKUP_KINDS)`, which includes `rig/mango` = `public/rigs/mango/`).
 
 ## 3. Goals

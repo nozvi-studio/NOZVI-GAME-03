@@ -1061,3 +1061,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - One gate in `main.ts`: dev server or `VITE_DEBUG=1`, and `?debug=1`; the native app of a test build needs no query. `vite build --mode debug` sets the flag, so no new dependency and no `.env` file.
 - Debug changes the game through its save plus `session.reload()`; where behaviour must differ it is injected (shot source, run planner). `skipTo` and "unranked" runs stay in core and session as neutral functions.
 - The run log keeps the stored names `debug` and `debug_skip`, so old saves and logs load and stay out of the statistics.
+
+## 2026-12-24 - Full screen on Android without a new plugin (FULL-R1..R3, owner approved)
+- Capacitor 8 already ships `SystemBars`; its `hidden` option hides the bars at the start and a few lines in `MainActivity` hide them again on focus. `@capacitor/status-bar` was not needed.
+- `appCategory="game"` is set with the portrait lock, because newer Android versions ignore a fixed orientation on large screens for apps that are not games.
+- The canvas limit went from 1200 to 1320 (22:9) instead of stretching: the Redmi 12 needs 1232 once the bars are gone.
