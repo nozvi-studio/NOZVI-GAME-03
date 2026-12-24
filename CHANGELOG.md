@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- refactor: the Skins screen split into small parts in `src/game/dom/characters/` with contract tests for call order, swipe against tap, double tap and leaving (also mid-reveal); a second dispose now does nothing; no change for the player.
 - refactor: the skin reveal split into small parts in `src/game/dom/reveal/` (one explicit phase, one timer owner) with contract tests for call order, skips, focus and dispose in every phase; no change for the player.
 - refactor: the Marble screen split into small parts in `src/game/dom/marble/` (shot player with one record per marble, ready for the multi-shot feature) with more contract tests; no change for the player.
 - docs: Redmi 12 pass 3 - the refactors cost no speed, opening Skins and Shop once behind the loading picture removes the first-visit freeze (T27), T23 / T28 / T29 seen on the phone; multi-shot design approved.

@@ -10,12 +10,11 @@ const MAX_COLUMNS = 140;
 const LONG_FILES: Readonly<Record<string, number>> = {
   'src/game/art/snakeRigModel.ts': 407,
   'src/game/hud/HudTop.ts': 391,
-  'src/game/dom/screens/charactersScreen.ts': 390,
   'src/game/hud/SkillRow.ts': 335,
   'src/core/balance.ts': 319,
 };
 /** Lines above MAX_COLUMNS in all of src. */
-const LONG_LINES = 687;
+const LONG_LINES = 672;
 /** Files named camelCase although they hold one class. */
 const CLASS_IN_CAMEL_CASE: readonly string[] = [
   'src/game/art/capyHead.ts', 'src/game/art/skinRigLoader.ts', 'src/game/art/snakeRig.ts', 'src/game/bg/bgLoop.ts', 'src/game/bg/heroBackdrop.ts',

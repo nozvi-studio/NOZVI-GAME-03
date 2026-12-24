@@ -295,4 +295,16 @@ describe('leaving', () => {
     m.clock.advance(10000);
     expect(m.takeLog()).toEqual([]);
   });
+
+  it('the second dispose is silent: the next screen keeps its slot and its backdrop class', () => {
+    const m = mount({ coins: 1 });
+    m.tile('capy').click();
+    m.act().click();
+    m.cleanup();
+    m.takeLog();
+    document.body.classList.add('d4-mystic-band'); // the next screen's
+    m.cleanup();
+    expect(m.takeLog()).toEqual([]);
+    expect(document.body.classList.contains('d4-mystic-band')).toBe(true);
+  });
 });
