@@ -8,7 +8,6 @@ const MAX_LINES = 300;
 const MAX_COLUMNS = 140;
 /** Files above MAX_LINES with the length they may not exceed. Split one: lower or remove its entry. */
 const LONG_FILES: Readonly<Record<string, number>> = {
-  'src/game/dom/screens/marbleScreen.ts': 642,
   'src/game/dom/screens/skinReveal.ts': 590,
   'src/game/art/snakeRigModel.ts': 407,
   'src/game/hud/HudTop.ts': 391,

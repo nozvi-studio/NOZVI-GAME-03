@@ -151,6 +151,10 @@ describe('MEC-010 dispose', () => {
     log.length = 0;
     cleanup();
     push.click();
+    ptr(push, 'pointerdown'); // the button keeps no listener of the screen's
+    ptr(push, 'pointerup');
+    ptr(push, 'pointerdown'); // the button keeps no listener of the screen's
+    ptr(push, 'pointerup');
     clock.advance(2000);
     root.dispatchEvent(new CustomEvent(MODEL_CHANGED));
     window.dispatchEvent(new Event('blur'));
