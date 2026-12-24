@@ -15,7 +15,7 @@ import { DeathHero } from '../hud/DeathHero';
 import { d3HudLayout } from '../hud/d3HudLayout';
 import { DebugButtons } from '../hud/DebugButtons';
 import { hudView } from '../hud/hudModel';
-import { countdownCard, pauseView } from '../hud/overlayModel';
+import { RunOverlays } from '../hud/RunOverlays';
 import { SkillRow } from '../hud/SkillRow';
 import { doubleTapSlot, skillRowView, type SkillRowView } from '../hud/skillRowModel';
 import { SlowmoTint } from '../hud/SlowmoTint';
@@ -31,7 +31,6 @@ import { enter, goTo } from '../motion';
 import { currentPalette, reduceMotion } from '../render/palette';
 import { d3, d3Height } from '../ui/layout';
 import { t } from '../text';
-import { MOTION } from '../dom/motionTokens';
 import type { UiBridge } from '../dom/uiBridge';
 import type { GameScene } from './GameScene';
 import { bridgeOf } from './phaserPort';
@@ -45,7 +44,7 @@ export class HudScene extends Phaser.Scene {
   private doubleTapTipShown = false; private lastTime = 0;
   private pad!: ReturnType<typeof createDpad>; private dpadOn = false; private touch = false;
   private heading = ''; private cpCount = 0; private bestLevelAtStart = 0; private orbTipShown = false; private leaving = false; private juice!: JuicePlayer;
-  private haptics = true; private startBanner: string[] = []; private shrunkTo: number | null = null; private overTimer?: Phaser.Time.TimerEvent; private goTimer?: Phaser.Time.TimerEvent;
+  private haptics = true; private startBanner: string[] = []; private shrunkTo: number | null = null; private overTimer?: Phaser.Time.TimerEvent; private overlays!: RunOverlays;
   private deathHero!: DeathHero;
   private debug!: DebugButtons;
 
@@ -64,6 +63,7 @@ export class HudScene extends Phaser.Scene {
     this.doubleTapTipShown = this.bestLevelAtStart >= this.balance.skills[this.balance.loadout.order[0]!].unlockLevel; // HUD-SKILL-R7 tip once per player
     this.synth = createSynth(); this.synth.unlock();
     this.input.setGlobalTopOnly(true);
+    this.overlays = new RunOverlays(this, bridge.overlays, this.balance);
     this.deathHero = new DeathHero(this, this.balance);
     const d3l = d3HudLayout(d3Height(), save.settings.dpad);
     this.top = new HudTop(this, d3l, () => this.gameScene.apply(flowTogglePause(this.gameScene.flow, this.balance)));
@@ -120,7 +120,7 @@ export class HudScene extends Phaser.Scene {
       this.gameScene.events.off('run-over', over); this.gameScene.events.off('toggle-sound', toggle);
       this.game.events.off(SETTINGS_CLOSED, reread);
       keys?.off('keydown', onKey); window.removeEventListener('blur', pause); document.removeEventListener('visibilitychange', hidden);
-      this.overTimer?.remove(); this.goTimer?.remove(); this.juice.destroy(); this.bar = IDLE_BAR; this.deathHero.destroy(); this.bridge.overlays.hideAll();
+      this.overTimer?.remove(); this.overlays.cancelGo(); this.juice.destroy(); this.bar = IDLE_BAR; this.deathHero.destroy(); this.overlays.hideAll();
     });
     this.refresh(); this.showRunStart();
     enter(this, [], {}); // MOT-2-R11 camera fade-in, same as Game; also re-arms goTo on this reused scene instance
@@ -168,32 +168,24 @@ export class HudScene extends Phaser.Scene {
 
   private onFlow(effect: FlowEffect): void {
     switch (effect.type) {
-      case 'newRun': this.overTimer?.remove(); this.goTimer?.remove(); this.bar = IDLE_BAR; this.synth.unlock(); this.showRunStart(); break; // MEC-003 §8
+      case 'newRun': this.overTimer?.remove(); this.overlays.cancelGo(); this.bar = IDLE_BAR; this.synth.unlock(); this.showRunStart(); break; // MEC-003 §8
       case 'hideOverlay':
         // AUD-R6 resume with the countdown, including keyboard and DOM Resume paths.
         getAudioEngine().resume();
-        this.goTimer?.remove();
-        this.bridge.overlays.hidePause(); this.bridge.overlays.countdown(null, null);
+        this.overlays.closePause();
         break;
       case 'showPaused':
         // AUD-R6 the pause overlay fades music out without changing its gameplay track.
         getAudioEngine().pause();
-        this.goTimer?.remove();
-        this.bridge.overlays.countdown(null, null);
+        this.overlays.clearCountdown();
         this.showPause();
         break;
-      case 'tick': {
-        this.goTimer?.remove();
-        const s = this.gameScene.snapshot();
-        const card = s ? countdownCard(s, !this.gameScene.flow.started, this.balance, t) : null;
-        this.bridge.overlays.countdown(effect.n, card);
+      case 'tick':
+        this.overlays.digit(effect.n, this.gameScene.snapshot(), !this.gameScene.flow.started);
         this.synth.play('tick');
         break;
-      }
       case 'go':
-        this.goTimer?.remove();
-        this.bridge.overlays.countdown('go', null);
-        this.goTimer = this.time.delayedCall(MOTION.countdownGoMs, () => this.bridge.overlays.countdown(null, null));
+        this.overlays.go();
         this.synth.play('go');
         this.flushRunStart();
         break; // MEC-001-R2
@@ -202,14 +194,13 @@ export class HudScene extends Phaser.Scene {
   }
   private showPause(): void {
     const s = this.gameScene.snapshot(); if (!s) return;
-    const v = pauseView({ level: s.level, biome: s.biome, hint: homeView(this.session.homeModel()).hint }, t);
-    this.bridge.overlays.showPause(v, {
+    this.overlays.showPause({ level: s.level, biome: s.biome, hint: homeView(this.session.homeModel()).hint }, {
       onResume: () => { this.applySettings(); this.gameScene.apply(flowResume(this.gameScene.flow, this.balance)); },
       onSettings: () => {
         // AUD-R5 keep gameplay paused through the Settings overlay and its close callback.
         this.bridge.openSettingsOverlay(() => { this.applySettings(); this.refresh(); this.showPause(); });
       },
-      onQuit: () => { this.bridge.overlays.hideAll(); this.session.quit(); this.toResults(0); }, // MEC-003-R20, MEC-008-R6
+      onQuit: () => { this.overlays.hideAll(); this.session.quit(); this.toResults(0); }, // MEC-003-R20, MEC-008-R6
     });
   }
 
@@ -270,9 +261,8 @@ export class HudScene extends Phaser.Scene {
 
   private onOver(s: SimSnapshot): void {
     if (this.leaving) return; // the Quit path already left
-    this.goTimer?.remove();
     this.bar = IDLE_BAR;
-    this.bridge.overlays.countdown(null, null);
+    this.overlays.clearCountdown();
     this.juice.runOver(s.outcome?.won ?? false); // P3a-R7 the death sequence was started by the `died` event; a win waits the same total
   }
   private leave(exit: DeathExit = 'results'): void {
