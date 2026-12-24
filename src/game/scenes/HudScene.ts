@@ -7,7 +7,7 @@ import { createSynth, type Synth } from '../audio/synth';
 import { homeView } from '../flow/homeModel';
 import { flowPause, flowResume, flowTogglePause, type FlowEffect } from '../flow/runFlow';
 import { SETTINGS_CLOSED } from '../flow/settingsView';
-import { incomingMsg, levelUpSteps, msgStep, rejectMsg, runStartSteps, skillNewMsg, terrainMsg, tipMsg, tipStep } from '../hud/barMessages';
+import { BarFeed } from '../hud/BarFeed';
 import { HudTop } from '../hud/HudTop';
 import { BottomGroup } from '../hud/BottomGroup';
 import { deathCardView } from '../hud/deathCard';
@@ -19,7 +19,6 @@ import { RunOverlays } from '../hud/RunOverlays';
 import { SkillRow } from '../hud/SkillRow';
 import { doubleTapSlot, skillRowView, type SkillRowView } from '../hud/skillRowModel';
 import { SlowmoTint } from '../hud/SlowmoTint';
-import { barCancel, barEnqueue, barMode, barReplace, barTick, eatCancelsBar, IDLE_BAR, type BarMsg, type BarStep, type TopBarState } from '../hud/topBarModel';
 import { createDpad, type DpadKeys, type DpadRect } from '../input/dpad';
 import { colorOf } from '../juice/colors';
 import { landedCells } from '../juice/derived';
@@ -40,11 +39,11 @@ export class HudScene extends Phaser.Scene {
   private gameScene!: GameScene; private session!: Session; private balance!: GameBalance; private synth!: Synth;
   private bridge!: UiBridge;
   private top!: HudTop; private bottom!: BottomGroup; private row!: SkillRow; private tint!: SlowmoTint;
-  private bar: TopBarState = IDLE_BAR; private lastRow: SkillRowView | null = null;
-  private doubleTapTipShown = false; private lastTime = 0;
+  private feed!: BarFeed; private lastRow: SkillRowView | null = null;
+  private lastTime = 0;
   private pad!: ReturnType<typeof createDpad>; private dpadOn = false; private touch = false;
-  private heading = ''; private cpCount = 0; private bestLevelAtStart = 0; private orbTipShown = false; private leaving = false; private juice!: JuicePlayer;
-  private haptics = true; private startBanner: string[] = []; private shrunkTo: number | null = null; private overTimer?: Phaser.Time.TimerEvent; private overlays!: RunOverlays;
+  private heading = ''; private leaving = false; private juice!: JuicePlayer;
+  private haptics = true; private overTimer?: Phaser.Time.TimerEvent; private overlays!: RunOverlays;
   private deathHero!: DeathHero;
   private debug!: DebugButtons;
 
@@ -57,10 +56,9 @@ export class HudScene extends Phaser.Scene {
     if (!bridge) throw new Error('HudScene needs the UI bridge: main.ts registers it before any scene starts');
     this.bridge = bridge;
     const save = this.session.save(); // pad geometry always computed (dpadKeys); visibility follows settings.dpad
-    this.cpCount = save.unlockedCheckpoints.length; this.bestLevelAtStart = save.bestLevel;
-    this.touch = !!this.sys.game?.device?.input?.touch; this.orbTipShown = false; this.leaving = false; this.heading = ''; this.shrunkTo = null;
-    this.bar = IDLE_BAR; this.lastRow = null; this.lastTime = 0;
-    this.doubleTapTipShown = this.bestLevelAtStart >= this.balance.skills[this.balance.loadout.order[0]!].unlockLevel; // HUD-SKILL-R7 tip once per player
+    this.feed = new BarFeed(this.balance, () => this.session.save().unlockedCheckpoints, save.bestLevel);
+    this.touch = !!this.sys.game?.device?.input?.touch; this.leaving = false; this.heading = '';
+    this.lastRow = null; this.lastTime = 0;
     this.synth = createSynth(); this.synth.unlock();
     this.input.setGlobalTopOnly(true);
     this.overlays = new RunOverlays(this, bridge.overlays, this.balance);
@@ -120,9 +118,9 @@ export class HudScene extends Phaser.Scene {
       this.gameScene.events.off('run-over', over); this.gameScene.events.off('toggle-sound', toggle);
       this.game.events.off(SETTINGS_CLOSED, reread);
       keys?.off('keydown', onKey); window.removeEventListener('blur', pause); document.removeEventListener('visibilitychange', hidden);
-      this.overTimer?.remove(); this.overlays.cancelGo(); this.juice.destroy(); this.bar = IDLE_BAR; this.deathHero.destroy(); this.overlays.hideAll();
+      this.overTimer?.remove(); this.overlays.cancelGo(); this.juice.destroy(); this.feed.clear(); this.deathHero.destroy(); this.overlays.hideAll();
     });
-    this.refresh(); this.showRunStart();
+    this.refresh(); this.feed.holdRunStart(this.gameScene.snapshot());
     enter(this, [], {}); // MOT-2-R11 camera fade-in, same as Game; also re-arms goTo on this reused scene instance
   }
 
@@ -145,14 +143,6 @@ export class HudScene extends Phaser.Scene {
   /** Handoff 2: every vibration goes through the haptics setting. */
   private buzz(pattern: number | number[]): void { if (this.haptics) this.synth.buzz(pattern); }
 
-  // MEC-003 §8 run-start challenge line (challenge level at run start) as a short bar message. Hud is (re)launched once per run start, after Game emitted newRun.
-  // Held until the countdown's 'go' so the message does not play under the digit and expire during the countdown.
-  private showRunStart(): void { const s = this.gameScene.snapshot(); this.startBanner = s?.challenge ? [t(`bar.challenge.${s.level}`)] : []; }
-  private flushRunStart(): void {
-    if (this.startBanner.length) this.say(runStartSteps(this.startBanner, this.balance));
-    this.startBanner = [];
-  }
-
   /** D3-R1 tap on a locked slot: denied shake and the nope sound, no cast. */
   private skillDenied(slot: 0 | 1): void { if (!acceptSkillInput(this.gameScene.flow.status)) return; this.row.shake(slot); this.synth.play('nope'); }
   private useSkill(slot: 0 | 1): void { if (acceptSkillInput(this.gameScene.flow.status)) this.session.useSkill(slot); } // MEC-007-R15
@@ -162,13 +152,9 @@ export class HudScene extends Phaser.Scene {
     const cell = this.lastRow.cells[slot];
     if (!cell || cell.kind === 'locked') this.skillDenied(slot); else this.useSkill(slot);
   }
-  private say(steps: readonly BarStep[]): void { this.bar = barEnqueue(this.bar, steps, this.balance.ui.topBar.queueMax); }
-  private sayMsg(msg: BarMsg): void { this.say([msgStep(msg, this.balance)]); }
-  private sayTip(msg: BarMsg): void { this.say([tipStep(msg, this.balance)]); } // HUD-TOP-R7 sticky one-shot tip
-
   private onFlow(effect: FlowEffect): void {
     switch (effect.type) {
-      case 'newRun': this.overTimer?.remove(); this.overlays.cancelGo(); this.bar = IDLE_BAR; this.synth.unlock(); this.showRunStart(); break; // MEC-003 §8
+      case 'newRun': this.overTimer?.remove(); this.overlays.cancelGo(); this.feed.clear(); this.synth.unlock(); this.feed.holdRunStart(this.gameScene.snapshot()); break; // MEC-003 §8
       case 'hideOverlay':
         // AUD-R6 resume with the countdown, including keyboard and DOM Resume paths.
         getAudioEngine().resume();
@@ -187,7 +173,7 @@ export class HudScene extends Phaser.Scene {
       case 'go':
         this.overlays.go();
         this.synth.play('go');
-        this.flushRunStart();
+        this.feed.playRunStart();
         break; // MEC-001-R2
     }
     this.refresh();
@@ -204,64 +190,38 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
-  // P1 HUD event mapping (MEC-003/006/007/008 §8) into top bar messages (HUD-TOP-R5..R8). Sounds, haptics and visuals come from the JuicePlayer (P3a).
   private onEvents(events: SimEvent[]): void {
     if (events.length === 0) return; // nothing happened this frame: no batch, no settings read, no refresh
-    if (eatCancelsBar(events)) this.bar = barCancel(this.bar); // HUD-TOP-R7 sticky tips survive
+    this.feed.cancelOnEat(events);
     const batch: JuiceInput[] = [];
-    for (const e of events) { batch.push(e); switch (e.type) {
-      case 'shrunk': this.shrunkTo = e.from > e.to ? e.to : null; break; // MEC-001-R4 chip only when the snake shrank
-      case 'levelUp': this.onLevelUp(e, batch); break;
-      case 'terrainChanged': // MEC-019-R9, FT-8: name only when the template changes
-        // I18N-R2 Terrain events carry stable ids; only the view maps them to player text.
-        if (e.newTemplate) this.sayMsg(terrainMsg(t(`biome.terrain.${e.templateId}`), t));
-        break;
-      case 'hazardIncoming':
-        if (e.family === 'fence' || e.family === 'maze' || e.family === 'terrain') this.sayMsg(incomingMsg(e.family, t));
-        break;
-      case 'orbSpawned':
-        if (!this.orbTipShown && this.bestLevelAtStart < 2) { this.orbTipShown = true; this.sayTip(tipMsg('orb', t)); }
-        break;
+    for (const e of events) {
+      batch.push(e);
+      this.readForViews(e, batch);
+      this.feed.take(e, batch);
+    }
+    this.juice.handleBatch(batch); // U4-4: one buzz per batch (the last haptic wins)
+    this.refresh();
+  }
+  /** What an event does to the run views and to the batch, apart from the bar messages. */
+  private readForViews(e: SimEvent, batch: JuiceInput[]): void {
+    switch (e.type) {
       case 'skillUsed': this.row.cast(e.slot); break; // D3-R23 burst
-      case 'skillRejected': {
-        if (e.reason === 'empty') break;
-        this.row.shake(e.slot);
-        this.sayMsg(rejectMsg(e.reason, e.skill ? this.balance.skills[e.skill].cost : 0, t));
+      case 'skillRejected':
+        if (e.reason !== 'empty') this.row.shake(e.slot);
         break;
-      }
       case 'landed': { // MOT-3-R9 the sim event has no coordinates: read the landed cells from the current snapshot
         const s = this.gameScene.snapshot();
         const cells = s ? landedCells(s.hazards, e.hazardType, this.balance.juice.events.landCellsMax) : [];
         if (cells.length) batch.push({ type: 'landedAt', hazardType: e.hazardType, cells });
         break;
       }
-      case 'skillUnlocked': {
-        if (e.slot === null) this.sayTip(tipMsg('skillNext', t)); else this.sayMsg(skillNewMsg(e.skill, t));
-        if (e.slot !== null && !this.doubleTapTipShown) { this.doubleTapTipShown = true; this.sayTip(tipMsg('doubleTap', t)); } // HUD-SKILL-R7
-        break;
-      }
-      case 'slotUnlocked': this.sayTip(tipMsg('slotNew', t)); break;
-      case 'mangoStolen': this.sayTip(tipMsg('stolen', t)); break; // MEC-016 §8
       default: break;
-    } }
-    this.juice.handleBatch(batch); // U4-4: one buzz per batch (the last haptic wins)
-    this.refresh();
-  }
-  private onLevelUp(e: Extract<SimEvent, { type: 'levelUp' }>, batch: JuiceInput[]): void {
-    const cps = this.session.save().unlockedCheckpoints;
-    let newCheckpoint: number | null = null; const firstCheckpoint = this.cpCount === 0;
-    if (cps.length > this.cpCount) { // MEC-008 §8 checkpoint bar message, plus the sticky first-unlock tip
-      newCheckpoint = Math.max(...cps);
-      this.cpCount = cps.length;
-      batch.push({ type: 'checkpointUnlocked', level: newCheckpoint }); // P3a-R6
     }
-    this.bar = barReplace(this.bar, levelUpSteps(e, { shrunkTo: this.shrunkTo, newCheckpoint, firstCheckpoint }, this.balance, t), this.balance.ui.topBar.queueMax); // HUD-TOP-R6
-    this.shrunkTo = null;
   }
 
   private onOver(s: SimSnapshot): void {
     if (this.leaving) return; // the Quit path already left
-    this.bar = IDLE_BAR;
+    this.feed.clear();
     this.overlays.clearCountdown();
     this.juice.runOver(s.outcome?.won ?? false); // P3a-R7 the death sequence was started by the `died` event; a win waits the same total
   }
@@ -284,14 +244,14 @@ export class HudScene extends Phaser.Scene {
 
   update(time: number): void {
     const dt = this.lastTime ? Math.min(time - this.lastTime, this.balance.flow.maxFrameDeltaMs) : 0; this.lastTime = time;
-    if (this.gameScene.flow.status !== 'paused') this.bar = barTick(this.bar, dt); // HUD-TOP-R6 the bar queue freezes while paused
+    if (this.gameScene.flow.status !== 'paused') this.feed.tick(dt); // HUD-TOP-R6 the bar queue freezes while paused
     this.refresh(); this.bottom.tick(time); this.top.tick(time); this.row.tick(time);
   }
   private refresh(): void {
     const s = this.gameScene.snapshot(); if (!s) return;
     const status = this.gameScene.flow.status, v = hudView(s, this.balance, t, status === 'waiting' ? { touch: this.touch } : null);
     const storm = s.biome === 6;
-    this.top.apply(v, barMode(this.bar), status === 'paused', status !== 'ready' && status !== 'over', storm);
+    this.top.apply(v, this.feed.mode(), status === 'paused', status !== 'ready' && status !== 'over', storm);
     this.bottom.apply(v, storm);
     this.lastRow = skillRowView(s.level, s.energy, v.skills, this.balance);
     this.row.apply(this.lastRow, v.energy.fill);
