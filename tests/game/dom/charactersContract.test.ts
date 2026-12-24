@@ -198,6 +198,10 @@ describe('swipe against tap', () => {
     expect(m.takeLog()).toEqual([]);
     ptr(stage, 'pointerdown', 200, 200);
     ptr(hero(m.root), 'pointerup', 200, 200); // the touch began beside the hero: no poke
+    ptr(hero(m.root), 'pointerdown', 200, 200);
+    ptr(stage, 'pointercancel', 200, 200);
+    ptr(stage, 'pointerdown', 200, 200);
+    ptr(stage, 'pointerup', 200, 200); // the cancelled touch is forgotten
     expect(m.takeLog()).toEqual([]);
   });
 
@@ -214,6 +218,13 @@ describe('swipe against tap', () => {
     m.setModal(false);
     key('ArrowRight');
     expect(m.selected()).not.toBe('snake');
+  });
+  it('META3-R28 a long vertical drag from the hero is no tap', () => {
+    const m = mount();
+    ptr(hero(m.root), 'pointerdown', 200, 200);
+    ptr(hero(m.root), 'pointerup', 205, 200 + m.balance.ui.chars.swipeMinPx);
+    expect(m.takeLog()).toEqual([]);
+    expect(m.selected()).toBe('snake');
   });
 });
 
