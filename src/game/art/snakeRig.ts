@@ -1,6 +1,7 @@
 // ANIM-SNAKE-R1..R7 typed Phaser wrapper for the Rigby2D snake head + synchronized mango/eat_burst props.
 import Phaser from 'phaser';
-import type { SimSnapshot, SnakeRigShared } from '../../core';
+import type { SimSnapshot } from '../../core';
+import type { SnakeRigShared } from '../config/gameBalance';
 import { snakeHeadPoint } from '../render/snake';
 import { visibleBoundsOf } from './rigBatch';
 import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';

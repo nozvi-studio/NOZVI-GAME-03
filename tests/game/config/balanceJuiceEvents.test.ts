@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadBalance } from '../support/balance';
+import { loadBalance } from '../../support/balance';
 
 const withEvents = (patch: Record<string, unknown>) => (j: any) => { j.juice.events = { ...j.juice.events, ...patch }; };
 

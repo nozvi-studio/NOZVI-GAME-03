@@ -1,5 +1,5 @@
 // HEAD-R1 HEAD-R2 the size and place of a skin's head on Home and Skins, the same for the live rig, the still portrait and the locked shape. Pure: no Phaser, no DOM.
-import type { HeadTuning } from '../../core';
+import type { HeadTuning } from '../config/gameBalance';
 import heads from './skinHeads.json'; // written by tools/skins/heads.py
 import rigHeights from './skinRigHeights.json'; // skeleton units, checked against the real rigs by tests/game/revealRigBounds.test.ts
 

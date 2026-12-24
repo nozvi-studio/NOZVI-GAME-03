@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { Balance } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import { BODY_POSES, CAPY_BODY_SIZE, CAPY_EXPRESSIONS, CAPY_SIZES, bodyKey, bodySvg, headKey, headSvg, skinExpressions, svgDataUrl } from '../art/capyRig';
 import { SKIN_IDS, activeSkin, isStillsSkin, type SkinId } from '../art/skins';
 import { boardHeads } from '../art/boardHeads';
@@ -54,7 +54,7 @@ export class ArtPreviewScene extends Phaser.Scene {
 
   // ART-001 every expression at 24 and 40 px on light and dark backgrounds, plus a live 256 px head and body poses.
   create(): void {
-    const cfg = (this.registry.get('balance') as Balance).ui.capy;
+    const cfg = (this.registry.get('balance') as GameBalance).ui.capy;
     const reduced = reduceMotion();
     const P = PREVIEW;
     this.add.rectangle(0, 0, WIDTH, HEIGHT, P.page).setOrigin(0);

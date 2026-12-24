@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
 import json from '../../config/balance.json';
-import { parseBalance } from '../../src/core';
+import { parseGameBalance } from '../../src/game/config/gameBalance';
 import { BODY_POSES, EXPRESSIONS, bodyKey, bodySvg, headKey, headLayersSvg, headSvg, skinExpressions } from '../../src/game/art/capyRig';
 import { SKIN_BODY, SKIN_IDS, SKIN_PALETTES, SKIN_PROFILES, activeSkin, isSkinId, setActiveSkin, skinBody, skinEffects, skinHalo, skinPalette, skinProfile } from '../../src/game/art/skins';
 import { resolveSkinRigConfig } from '../../src/game/art/snakeRigModel';
@@ -24,7 +24,7 @@ const CAPY_HASH: Record<string, string> = {
 describe('ART-003 skins', () => {
   afterEach(() => setActiveSkin('snake'));
   it('ART-003 MEC-011-R1 five skin ids in balance order; activeSkin defaults to snake and can be set', () => {
-    expect([...SKIN_IDS]).toEqual(parseBalance(json).skins.list.map(p => p.id));
+    expect([...SKIN_IDS]).toEqual(parseGameBalance(json).skins.list.map(p => p.id));
     expect(activeSkin()).toBe('snake');
     setActiveSkin('capy'); expect(activeSkin()).toBe('capy');
     setActiveSkin('dragon'); expect(activeSkin()).toBe('snake');
@@ -48,7 +48,7 @@ describe('ART-003 skins', () => {
     for (const skin of ['snake', 'ginger', 'pup', 'tuxedo']) expect(skinEffects(skin)).toEqual({ eat: null, trail: null });
   });
   it('SKA-R15 skin ids and profiles come from config skins.list', () => {
-    expect(SKIN_PROFILES).toEqual(parseBalance(structuredClone(json)).skins.list);
+    expect(SKIN_PROFILES).toEqual(parseGameBalance(structuredClone(json)).skins.list);
     expect([...SKIN_IDS]).toEqual(['snake', 'ginger', 'pup', 'tuxedo', 'capy', 'duck', 'frog', 'panda', 'fox', 'pig', 'hamster', 'mangocat', 'axolotl', 'otter', 'envcat']);
     expect(isSkinId('capy')).toBe(true); expect(isSkinId('dragon')).toBe(false);
     expect(skinProfile('capy').fidgets).toBe(1);
@@ -154,12 +154,12 @@ describe('ART-003 skins', () => {
   });
 
   it('ART-003 balance has the tongue timings', () => {
-    const c = parseBalance(structuredClone(json)).ui.capy;
+    const c = parseGameBalance(structuredClone(json)).ui.capy;
     expect(c.tongueMs).toBeGreaterThan(0);
     expect(c.tongueMaxGapMs).toBeGreaterThanOrEqual(c.tongueMinGapMs);
     const bad = structuredClone(json) as typeof json;
     bad.ui.capy.tongueMaxGapMs = bad.ui.capy.tongueMinGapMs - 1;
-    expect(() => parseBalance(bad)).toThrow();
+    expect(() => parseGameBalance(bad)).toThrow();
   });
 });
 
@@ -173,7 +173,7 @@ describe('SKA-W1-R2 facade lookups are derived from the skins.list entries', () 
     expect(skinHalo('constructor')).toBe(skinProfile('snake').halo);
   });
   it('SKA-W1-R2 resolveSkinRigConfig merges shared tuning with the skin clips', () => {
-    const b = parseBalance(structuredClone(json));
+    const b = parseGameBalance(structuredClone(json));
     const ginger = resolveSkinRigConfig(b.ui.snakeRig, 'ginger');
     expect(ginger.eatMs).toBe(1000); expect(ginger.eatProp.mouthOffsetY).toBe(64); expect(ginger.designHeight).toBe(200); // SKA-W1-R16 ginger_v2 rig
     expect(resolveSkinRigConfig(b.ui.snakeRig, 'snake').eatMs).toBe(740);

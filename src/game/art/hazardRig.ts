@@ -1,6 +1,7 @@
 // ANIM-HAZ-RIG-R1..R7 Phaser layer that shows Rigby2D rock/fence rigs on the board from pure poses (hazardRigModel.ts).
 import Phaser from 'phaser';
-import type { Balance, Dir, SimSnapshot } from '../../core';
+import type { Dir, SimSnapshot } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 import {
   HAZARD_RIG_REGISTRY,
@@ -77,7 +78,7 @@ export class HazardRigLayer {
     private readonly scene: Phaser.Scene,
     private readonly board: Phaser.GameObjects.Container,
     private readonly afterLayer: Phaser.GameObjects.GameObject,
-    private readonly balance: Balance,
+    private readonly balance: GameBalance,
   ) {}
 
   /** ANIM-HAZ-RIG-R4 start a break overlay when Shield breaks a rock/fence cell drawn by this layer last frame. */

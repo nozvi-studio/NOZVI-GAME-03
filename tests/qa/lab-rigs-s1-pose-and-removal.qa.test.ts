@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import balanceJson from '../../config/balance.json';
-import { createSim, parseBalance, type Balance, type SimEvent, type SimSnapshot } from '../../src/core';
+import { createSim, type SimEvent, type SimSnapshot } from '../../src/core';
+import { parseGameBalance, type GameBalance } from '../../src/game/config/gameBalance';
 import { rampIn, rampOut, smooth01, type RigTrack } from '../../src/game/art/boardRigModel';
 import {
   ghostPose,
@@ -11,7 +12,7 @@ import {
   type PickupItem,
 } from '../../src/game/art/pickupRigModel';
 
-const balance: Balance = parseBalance(balanceJson);
+const balance: GameBalance = parseGameBalance(balanceJson);
 
 function makeSnapshot(overrides: Partial<SimSnapshot> = {}): SimSnapshot {
   const sim = createSim(balance, 42, { startLevel: 16 });

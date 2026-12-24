@@ -1,7 +1,7 @@
 // LOAD-R2..R6 loading screen v2 layout maths. Pure: no Phaser. Numbers come from balance.ui.loading.
-import type { Balance } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 
-export type LoadingCfg = Balance['ui']['loading'];
+export type LoadingCfg = GameBalance['ui']['loading'];
 
 /** LOAD-R4 / R9 fill art in fractions of the fill height: gloss strip inset / top / height, stripe pitch. */
 export interface BarArt { glossInset: number; glossTop: number; glossHeight: number; stripePitch: number }

@@ -1,4 +1,5 @@
-import type { Balance, BoardSize, CauseKey, SimEvent, TimedKey } from '../../core';
+import type { BoardSize, CauseKey, SimEvent, TimedKey } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import type { SfxName } from '../audio/synthVoice';
 
 export type ColorId = 'food' | 'gold' | 'rock' | 'snake' | 'danger' | 'orb' | 'slowmo' | 'tailSnip' | 'shield' | 'mangoRain';
@@ -29,7 +30,7 @@ export interface JuiceCue {
   death: { cause: CauseKey } | null;
 }
 export interface JuiceCtx {
-  balance: Balance; sound: boolean; haptics: boolean; reduced: boolean;
+  balance: GameBalance; sound: boolean; haptics: boolean; reduced: boolean;
   /** MOT-3-R6 slot of the last shield cast (JuicePlayer remembers it); null/undefined = unknown. */
   shieldSlot?: 0 | 1 | null;
   /** MOT-3-R8 snake head in cell coords for a run-won burst; null/undefined = skip the head burst. */

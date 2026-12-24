@@ -33,7 +33,7 @@ import { TOKENS } from './uiTokens';
 import { initViewport, setBandLock } from './viewport';
 import { isDebug } from './flow/debugFlag';
 import json from '../../config/balance.json';
-import { parseBalance } from '../core';
+import { parseGameBalance } from './config/gameBalance';
 import { load, save } from '../meta';
 import { installCrashLog } from './platform/crashLog';
 import { localStore } from './platform/localStore';
@@ -41,7 +41,7 @@ import { activeLocale, setLocale } from './i18n';
 import { detectLocale, resolveLocale } from './i18n/detect';
 import { GAME_BOOTED_EVENT } from './boot/bootEvents';
 
-const localeBalance = parseBalance(json);
+const localeBalance = parseGameBalance(json);
 const localeSaveRules = { skillIds: localeBalance.loadout.order, maxLevel: localeBalance.level.maxLevel,
   carryMax: localeBalance.checkpoints.carryMax, skins: localeBalance.skins };
 

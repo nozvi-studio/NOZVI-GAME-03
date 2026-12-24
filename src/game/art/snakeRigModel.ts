@@ -1,5 +1,6 @@
 // ANIM-SNAKE-R1..R7 pure Phaser-free state machine, eat-prop sync, heading transform, and fallback guard for the Rigby2D snake head.
-import type { HeadTuning, SkinRigClips, SnakeRigShared } from '../../core';
+import type { SkinRigClips } from '../../core';
+import type { HeadTuning, SnakeRigShared } from '../config/gameBalance';
 import { SKIN_PROFILES, skinProfile, type SkinId } from './skins';
 import { skinAssetPath } from './skinAssets';
 import { headScale } from './headFit';

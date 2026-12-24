@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import json from '../../config/balance.json';
-import { parseBalance } from '../../src/core';
+import { parseGameBalance } from '../../src/game/config/gameBalance';
 import { coverScale, loadingLayout, loadingMangoMode, mangoX, shownProgress } from '../../src/game/ui/loadingLayout';
 
-const cfg = parseBalance(structuredClone(json)).ui.loading;
+const cfg = parseGameBalance(structuredClone(json)).ui.loading;
 
 describe('loading screen v2 layout', () => {
   it('LOAD-R3 logo centred at 19% height (mockup), 98% width (owner 2026-12-21: larger new logo)', () => {

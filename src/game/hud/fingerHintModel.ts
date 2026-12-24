@@ -1,5 +1,5 @@
 // D3-R26/R28 Direction A stacked swipe-rail hand pose: centred opaque glide from -travel/2 to +travel/2, brief fade at loop ends, static under reduced motion.
-import type { MotionD3Balance } from '../../core/balance';
+import type { MotionD3Balance } from '../config/gameBalance';
 import { clamp01, cubicOut } from '../motion/curves';
 const PH = { inEnd: 0.06, pressEnd: 0.16, travelEnd: 0.76, holdEnd: 0.92, outEnd: 0.97 } as const;
 const END_ALPHA = 0.45;

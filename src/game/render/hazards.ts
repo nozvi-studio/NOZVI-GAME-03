@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
-import type { Balance, Cell, SimSnapshot } from '../../core';
+import type { Cell, SimSnapshot } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import { HAZARD_EDGES, type BoardLook } from './biomePalette';
 import { bangGeometry, chevronPoints, FENCE, HEDGE, hedgeRects, PART, ROCK, rockMetrics, TILE, WARN, type RockKind } from './boardParts';
 import { dashedRect } from './movers';
@@ -86,7 +87,7 @@ function drawHedge(g: Graphics, cells: readonly PopCell[], cell: number, look: B
 }
 
 // P3b1-R6 Tile.dc rise-warn / rise-up: grey-blue stone tiles; the warn tile reuses drawWarn('rise') (ring + dashes + chevron).
-export function drawTerrains(g: Graphics, terrains: SimSnapshot['terrains'], cell: number, look: BoardLook, b: Balance, reduced: boolean, tel: TelegraphCtx): void {
+export function drawTerrains(g: Graphics, terrains: SimSnapshot['terrains'], cell: number, look: BoardLook, b: GameBalance, reduced: boolean, tel: TelegraphCtx): void {
   for (const terrain of terrains) {
     const a = Math.min(1, terrain.t / b.ui.terrainFadeInMs) * (terrain.t > terrain.lifeMs
       ? Math.max(0, 1 - (terrain.t - terrain.lifeMs) / b.terrain.fadeOutMs) : 1);
@@ -108,7 +109,7 @@ export function drawTerrains(g: Graphics, terrains: SimSnapshot['terrains'], cel
 
 // P3b1-R4 MEC-004 warnings, landing pop, expiry flicker and crumble stay cosmetic; art follows BiomeBoardsD2.
 // ANIM-HAZ-RIG-R1 `rigged`: rock/fence (warn included) come entirely from the Rigby2D HazardRigLayer (owner 2026-11-30).
-export function drawHazards(g: Graphics, hazards: SimSnapshot['hazards'], cell: number, look: BoardLook, b: Balance, reduced: boolean, tel: TelegraphCtx, rigged = false): void {
+export function drawHazards(g: Graphics, hazards: SimSnapshot['hazards'], cell: number, look: BoardLook, b: GameBalance, reduced: boolean, tel: TelegraphCtx, rigged = false): void {
   for (const h of hazards) {
     if (rigged && (h.type === 'rock' || h.type === 'fence')) continue;
     const crumble = h.state === 'crumble';

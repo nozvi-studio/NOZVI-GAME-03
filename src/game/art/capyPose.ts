@@ -1,8 +1,8 @@
-import type { Balance } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import { deadFace, type CapyExpression } from './capyRig';
 import type { SkinId } from './skins';
 
-export type CapyAnimConfig = Balance['ui']['capy'];
+export type CapyAnimConfig = GameBalance['ui']['capy'];
 export type CapyMode = 'idle' | 'eat' | 'dead';
 export interface CapyAnimState {
   mode: CapyMode; since: number; nextBlinkAt: number;

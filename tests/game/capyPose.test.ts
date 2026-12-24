@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import json from '../../config/balance.json';
-import { parseBalance } from '../../src/core';
+import { parseGameBalance } from '../../src/game/config/gameBalance';
 import { capyDie, capyEat, capyPose, createCapyAnim } from '../../src/game/art/capyPose';
 
-const cfg = parseBalance(structuredClone(json)).ui.capy;
+const cfg = parseGameBalance(structuredClone(json)).ui.capy;
 const rnd = (): number => 0; // blink gap = blinkMinGapMs
 
 describe('ART-001 capy pose', () => {

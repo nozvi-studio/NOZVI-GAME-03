@@ -1,5 +1,5 @@
 // D4-P1-R6 / D4-P3-R3 / D4-P4-R4 typed bridge interfaces between DOM screens/overlays and Phaser/Session. Pure types: no Phaser.
-import type { Balance } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import type { Session } from '../../session';
 import type { SkinId } from '../art/skins';
 import type { FidgetClip, HeroFit } from '../art/snakeRigModel';
@@ -124,7 +124,7 @@ export type ScreenRender = (el: HTMLElement, ctx: ScreenCtx) => void | (() => vo
 
 export interface UiBridge {
   session: Session;
-  balance?: Balance;
+  balance?: GameBalance;
   synth: Synth;
   t: (key: string, vars?: Record<string, string | number>) => string;
   overlays: OverlayPort;

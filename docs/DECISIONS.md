@@ -1044,3 +1044,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **`HudScene` needs the UI bridge:** the Phaser Pause, Countdown and Game Over drawings only ran without it, which never happens in the app. The HUD tests moved to the bridge path first. It now throws without a bridge.
 - **`noUnusedLocals` is on**, instead of a lint dependency.
 - **Death lines removed (owner):** nothing showed them since GAMEOVER-R1. **Kept:** the unused `juice.banner` numbers, because removing them touches the config schema.
+
+## 2026-12-24 - Presentation config leaves the rules layer (CA-04)
+- `Balance` (core) holds rules, economy and session numbers; `GameBalance` (`src/game/config`) adds `audio`, `ui`, `juice`, `motion`, `skinAnim`, `flow`. `config/balance.json` stays one file.
+- Rules are checked first, then presentation, so with two faults the one reported first may differ. `meta/settings.ts` still reads `audio` from the JSON.

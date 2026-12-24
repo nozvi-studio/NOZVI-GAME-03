@@ -20,4 +20,4 @@ export function breachCells(head: Cell, dir: Dir, w: number, len: number): Cell[
 }
 
 // BP-R2 validate config/terrain.json (biome blueprints) and attach it as balance.terrainSet.
-export const withTerrain = (b: Balance, json: unknown): Balance => ({ ...b, terrainSet: parseBlueprints(json, b) });
+export const withTerrain = <T extends Balance>(b: T, json: unknown): T => ({ ...b, terrainSet: parseBlueprints(json, b) });

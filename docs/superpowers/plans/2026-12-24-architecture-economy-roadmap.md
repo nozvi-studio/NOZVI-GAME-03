@@ -103,7 +103,8 @@ Every task is test first. Rows 4, 6 and 9 get their own detailed plan when they 
 - R2 CB-01, CB-02, CB-03, CB-05, CB-06, dead CSS classes. Open: selectors defined in more than one file (CB-07, second half).
 - From R3 / R4: import cycles (CA-05) and the 4 upward imports.
 - R0 (c) scene contract tests (`tests/game/scenes/`): deliberate faults caught, `GameScene` 41 of 41, `HudScene` 26 of 28 (2 change nothing observable), `MetaBgScene` 9 of 9, `phaserPort` 12 of 12, `main.ts` 11 of 11.
-- Next: the balance schema split (TI-57 and TI-41 are fixed).
+- CA-04, first half (branch `refactor/game-config`): the presentation sections are typed and checked in `src/game/config/`; `Balance` no longer has them. Not done: `skinProfiles.ts` (presentation fields of the skin list stay in core).
+- Next: the other rows of section 4 (TI-57 and TI-41 are fixed).
 
 ## 5. Economy (own phase, not decided)
 **E1 rules** (`src/core`, `src/meta`, `src/session`, `config/balance.json`)

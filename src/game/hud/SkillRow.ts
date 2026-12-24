@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { t } from '../i18n';
-import type { Balance } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import { motionFor, type Motion } from '../motion';
 import { easeMsFor, energyCue, skillReadyEdge, type EnergyCue } from './hudMotion';
 import { FONT_UI, TOKENS, toInt } from '../uiTokens';
@@ -62,7 +62,7 @@ export class SkillRow {
   private cueKey: EnergyCue | '' = ''; private stopBolt: (() => void) | null = null;
   private l: D3HudLayout;
 
-  constructor(private readonly scene: Phaser.Scene, l: D3HudLayout, onUse: (slot: 0 | 1) => void, private readonly b: Balance, onDenied?: (slot: 0 | 1) => void) {
+  constructor(private readonly scene: Phaser.Scene, l: D3HudLayout, onUse: (slot: 0 | 1) => void, private readonly b: GameBalance, onDenied?: (slot: 0 | 1) => void) {
     this.l = l;
     this.motion = motionFor(scene);
     const d4run = TOKENS.d4run;

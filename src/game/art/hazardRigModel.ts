@@ -1,5 +1,6 @@
 // ANIM-HAZ-RIG-R1..R7 pure (Phaser-free) pose model for the Rigby2D rock and fence board hazards (ART-005 §11).
-import type { Balance, Dir, FixedTerrainCell, HazardView } from '../../core';
+import type { Dir, FixedTerrainCell, HazardView } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 
 export type HazardRigKind = 'rock' | 'fence';
 export type BreakSide = 'left' | 'right' | 'up' | 'down';
@@ -70,13 +71,13 @@ export function breakSide(dir: Dir): BreakSide {
   return dir.y > 0 ? 'up' : 'down';
 }
 
-function crumblePose(key: string, kind: HazardRigKind, x: number, y: number, elapsedMs: number, b: Balance, face: FenceFace | null): HazardRigPose {
+function crumblePose(key: string, kind: HazardRigKind, x: number, y: number, elapsedMs: number, b: GameBalance, face: FenceFace | null): HazardRigPose {
   const cfg = b.ui.hazardRig, k = Math.min(1, Math.max(0, elapsedMs / b.hazard.crumbleMs));
   return { key, kind, x, y, anim: 'crumble', timeSec: (k * cfg[kind].crumbleMs) / 1000, alpha: cfg.fairAlphaMax * (1 - k), priority: 1, face, animated: true };
 }
 
 /** ANIM-HAZ-RIG-R2/R3 poses for MEC-004 timed rock and fence hazards (maze hedges stay procedural). */
-export function timedHazardPoses(hazards: readonly HazardView[], b: Balance): HazardRigPose[] {
+export function timedHazardPoses(hazards: readonly HazardView[], b: GameBalance): HazardRigPose[] {
   const cfg = b.ui.hazardRig, out: HazardRigPose[] = [];
   hazards.forEach((h, hi) => {
     if (h.type !== 'rock' && h.type !== 'fence') return;
@@ -104,7 +105,7 @@ export function timedHazardPoses(hazards: readonly HazardView[], b: Balance): Ha
 
 /** ANIM-HAZ-RIG-R6 MEC-019 fixed terrain: rig warn clip, idle looped from sim time `nowMs` with a per-cell phase (owner 2026-11-30), crumble. */
 // BP-R7 only R/F cells produce rig poses; I/M use the tiles renderer.
-export function fixedTerrainPoses(cells: readonly FixedTerrainCell[], b: Balance, nowMs: number): HazardRigPose[] {
+export function fixedTerrainPoses(cells: readonly FixedTerrainCell[], b: GameBalance, nowMs: number): HazardRigPose[] {
   const out: HazardRigPose[] = [];
   for (const c of cells) {
     if (c.kind !== 'R' && c.kind !== 'F') continue;
@@ -122,7 +123,7 @@ export function fixedTerrainPoses(cells: readonly FixedTerrainCell[], b: Balance
 }
 
 /** ANIM-HAZ-RIG-R4/R3 one-shot Shield break overlays; expired ones are dropped. */
-export function breakPoses(breaks: readonly ActiveBreak[], nowMs: number, b: Balance, realNowMs = nowMs): HazardRigPose[] {
+export function breakPoses(breaks: readonly ActiveBreak[], nowMs: number, b: GameBalance, realNowMs = nowMs): HazardRigPose[] {
   const cfg = b.ui.hazardRig, out: HazardRigPose[] = [];
   for (const k of breaks) {
     const t = (k.clock === 'real' ? realNowMs : nowMs) - k.startMs, dur = cfg[k.kind].breakMs;
@@ -133,7 +134,7 @@ export function breakPoses(breaks: readonly ActiveBreak[], nowMs: number, b: Bal
 }
 
 /** ANIM-HAZ-RIG-R5 keep the `maxLive` most important animated poses; the rest freeze on their idle phase frame. */
-export function allocateLive(poses: readonly HazardRigPose[], maxLive: number, b?: Balance): HazardRigPose[] {
+export function allocateLive(poses: readonly HazardRigPose[], maxLive: number, b?: GameBalance): HazardRigPose[] {
   const order = poses.map((p, i) => ({ p, i })).filter(e => e.p.animated).sort((a, c) => a.p.priority - c.p.priority || a.i - c.i);
   const live = new Set(order.slice(0, Math.max(0, maxLive)).map(e => e.i));
   return poses.map((p, i) => {
