@@ -5,6 +5,8 @@ const config: CapacitorConfig = {
   appId: 'com.nozvi.mangosnake',
   appName: 'Mango & Snake',
   webDir: 'dist',
+  // FULL-R2 full screen from the first frame; MainActivity hides the bars again when the app gets the focus back.
+  plugins: { SystemBars: { hidden: true, style: 'DARK', initialViewportFitValueHint: 'cover' } },
 };
 
 export default config;

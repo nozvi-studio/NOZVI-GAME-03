@@ -21,8 +21,8 @@ describe('loading screen v2 layout', () => {
     expect(bar.h).toBeCloseTo(36.0, 0);
   });
 
-  it('LOAD-R3/R4 fits 960 and 1200 canvases', () => {
-    for (const h of [960, 1200]) {
+  it('LOAD-R3/R4 fits 960, 1200 and 1320 canvases', () => {
+    for (const h of [960, 1200, 1320]) {
       const l = loadingLayout(540, h, cfg);
       expect(l.label.cy + l.label.font).toBeLessThan(h);
       expect(l.bar.y).toBeGreaterThan(l.logo.top + 0.3 * h);

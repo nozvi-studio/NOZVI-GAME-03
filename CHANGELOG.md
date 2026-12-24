@@ -2,6 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(android): the game is locked to portrait and always fills the screen: no status or navigation bar, no bands on phones up to 22:9 (FULL-R1..R3).
+- docs: Redmi 12 pass 4 - ten marbles at once run at 51 fps, the limit stays 10 (MM-R79).
 - Marble machine: the total of a series (MM-R80..R86). One marble shows nothing extra; from two marbles a label under the machine counts what has landed; from five it grows with each landing, pops into the total with the marble picture and "×10", and a few coins fly to the counter. It replaces the result line (still read to screen readers) and the next press takes it away.
 - docs: the total of a marble series is designed and approved (MM-R80..R86): nothing extra for one marble, a label that grows with a series.
 - Marble machine: up to 10 marbles at once. A tap fires a marble at once, holding PUSH fires a stream, every landing lights its pocket and throws "+N", and one line sums up the series; Mystery marbles open their eggs after the others have landed, one after another ("1 / 3", one tap for each further egg) (MM-R70..R79, `docs/specs/features/2026-12-24-marble-multi-shot-design.md`).
