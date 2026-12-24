@@ -1,11 +1,9 @@
 import { getAudioEngine } from '../audio/engine';
 import Phaser from 'phaser';
-import { nextKeyLevel } from '../../core';
 import type { SimEvent, SimSnapshot } from '../../core';
 import type { GameBalance } from '../config/gameBalance';
 import type { Session } from '../../session';
 import { createSynth, type Synth } from '../audio/synth';
-import { isDebug } from '../flow/debugFlag';
 import { homeView } from '../flow/homeModel';
 import { flowPause, flowResume, flowTogglePause, type FlowEffect } from '../flow/runFlow';
 import { SETTINGS_CLOSED } from '../flow/settingsView';
@@ -15,7 +13,8 @@ import { activeSkin } from '../art/skins';
 import { incomingMsg, levelUpSteps, msgStep, rejectMsg, runStartSteps, skillNewMsg, terrainMsg, tipMsg, tipStep } from '../hud/barMessages';
 import { HudTop } from '../hud/HudTop';
 import { BottomGroup } from '../hud/BottomGroup';
-import { d3HudLayout, debugRects } from '../hud/d3HudLayout';
+import { d3HudLayout } from '../hud/d3HudLayout';
+import { DebugButtons } from '../hud/DebugButtons';
 import { hudView } from '../hud/hudModel';
 import { countdownCard, pauseView } from '../hud/overlayModel';
 import { SkillRow } from '../hud/SkillRow';
@@ -31,8 +30,7 @@ import type { HudTarget, JuiceInput } from '../juice/types';
 import { acceptSkillInput, skillSlotForKey } from '../input/skillKeys';
 import { enter, goTo } from '../motion';
 import { currentPalette, reduceMotion } from '../render/palette';
-import { pillButton } from '../ui/widgets';
-import { d3, d3Height, d3m } from '../ui/layout';
+import { d3, d3Height } from '../ui/layout';
 import { t } from '../text';
 import { MOTION } from '../dom/motionTokens';
 import type { UiBridge } from '../dom/uiBridge';
@@ -54,7 +52,7 @@ export class HudScene extends Phaser.Scene {
   private heading = ''; private cpCount = 0; private bestLevelAtStart = 0; private orbTipShown = false; private leaving = false; private juice!: JuicePlayer;
   private haptics = true; private startBanner: string[] = []; private shrunkTo: number | null = null; private overTimer?: Phaser.Time.TimerEvent; private goTimer?: Phaser.Time.TimerEvent;
   private deathRig: SnakeRig | null = null; private deathDim: Phaser.GameObjects.Rectangle | null = null; private deathSlot: (() => StageRect) | null = null;
-  private debugKey: { c: Phaser.GameObjects.Container } | null = null; private debugNext: { c: Phaser.GameObjects.Container } | null = null;
+  private debug!: DebugButtons;
 
   constructor() { super('Hud'); }
 
@@ -75,7 +73,11 @@ export class HudScene extends Phaser.Scene {
     this.top = new HudTop(this, d3l, () => this.gameScene.apply(flowTogglePause(this.gameScene.flow, this.balance)));
     this.bottom = new BottomGroup(this, d3l); this.bottom.setTouch(this.touch, reduceMotion()); this.bottom.setHints(save.settings.showHints);
     this.row = new SkillRow(this, d3l, slot => this.useSkill(slot), this.balance, slot => this.skillDenied(slot));
-    this.createDebugButtons(); // created before the tint and overlays so those sit above them
+    this.debug = new DebugButtons(this, this.balance, { // created before the tint and overlays so those sit above them
+      acceptsInput: () => acceptSkillInput(this.gameScene.flow.status),
+      level: () => this.gameScene.snapshot()?.level,
+      skipTo: level => { this.session.debugSkipTo(level); },
+    });
     this.dpadOn = save.settings.dpad;
     this.pad = createDpad(this, this.dpadKeys(), (d, slide) => { // MEC-001-R2: a turn during the countdown counts
       this.gameScene.turn(d.x, d.y);
@@ -225,20 +227,6 @@ export class HudScene extends Phaser.Scene {
     this.startBanner = [];
   }
 
-  // MEC-003-R21 ?debug=1 only: "+1" and "Key" jump through the normal level-up path; the run becomes a debug run.
-  private createDebugButtons(): void {
-    this.debugKey = this.debugNext = null;
-    if (typeof window === 'undefined' || !isDebug(window.location?.search ?? '')) return;
-    const skip = (key: boolean): void => {
-      if (!acceptSkillInput(this.gameScene.flow.status)) return;
-      const cur = this.gameScene.snapshot()?.level; if (cur === undefined) return;
-      const to = key ? nextKeyLevel(cur, this.balance) : cur + 1;
-      if (to !== null && to <= this.balance.level.maxLevel) this.session.debugSkipTo(to);
-    };
-    const r = debugRects(d3Height()), btn = (b: DpadRect, text: string, name: string, key: boolean): ReturnType<typeof pillButton> =>
-      pillButton(this, d3(b.x + b.w / 2), d3(b.y + b.h / 2), d3m(b.w), d3m(b.h), text, name, () => skip(key), 'cream');
-    this.debugKey = btn(r.key, 'Key ▶', 'debug-key', true); this.debugNext = btn(r.next, '+1', 'debug-next', false); // debug only: bottom corners
-  }
   /** D3-R1 tap on a locked slot: denied shake and the nope sound, no cast. */
   private skillDenied(slot: 0 | 1): void { if (!acceptSkillInput(this.gameScene.flow.status)) return; this.row.shake(slot); this.synth.play('nope'); }
   private useSkill(slot: 0 | 1): void { if (acceptSkillInput(this.gameScene.flow.status)) this.session.useSkill(slot); } // MEC-007-R15
@@ -392,7 +380,7 @@ export class HudScene extends Phaser.Scene {
     this.lastRow = skillRowView(s.level, s.energy, v.skills, this.balance);
     this.row.apply(this.lastRow, v.energy.fill);
     this.tint.set(s.slowmo !== null);
-    this.debugNext?.c.setVisible(s.level < this.balance.level.maxLevel); this.debugKey?.c.setVisible(nextKeyLevel(s.level, this.balance) !== null);
+    this.debug.refresh(s.level);
     const heading = `${s.heading.x},${s.heading.y}`;
     if (heading !== this.heading) { this.pad.setHeading(s.heading); this.heading = heading; }
   }
