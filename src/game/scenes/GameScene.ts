@@ -2,16 +2,15 @@ import Phaser from 'phaser';
 import type { BoardSize, SimEvent, SimSnapshot, Step } from '../../core';
 import type { GameBalance } from '../config/gameBalance';
 import type { Session } from '../../session';
-import { CapyHead } from '../art/capyHead';
 import { SnakeRig } from '../art/snakeRig';
 import { skinRigLoaderOf } from '../art/skinRigLoader';
 import { HazardRigLayer } from '../art/hazardRig';
 import { BoardRigLayer, PICKUP_KINDS } from '../art/boardRig';
 import { isDebug } from '../flow/debugFlag';
-import { isRiggedSkin, shouldUseSkinRig } from '../art/snakeRigModel';
 import { activeSkin, skinEffects } from '../art/skins';
 import { BOARD, cellPx, HEIGHT, WIDTH } from '../layout';
 import { BoardView, type BoardPrefs, type GridFollower } from '../board/BoardView';
+import { HeadView } from '../board/HeadView';
 import { clockStep, createClock } from '../flow/clock';
 import { createFlow, flowKey, flowOver, flowPause, flowStart, flowTick, flowTurn, type FlowEffect, type FlowState } from '../flow/runFlow';
 import { bindKeyboard } from '../input/keyboard';
@@ -67,7 +66,7 @@ export class GameScene extends Phaser.Scene {
     recell: cell => {
       this.effects.setCell(cell);
       this.steer.setCell(cell);
-      this.capy.setCell(cell);
+      this.head.setCell(cell);
     },
   };
   private effects!: Effects;
@@ -75,16 +74,12 @@ export class GameScene extends Phaser.Scene {
   private jellyState: JellyBodyState = createJellyBodyState();
   private jellyOpts!: JellyDrawOptions;
   private steer!: SteerFx; private readonly headPt = { x: 0, y: 0 }; private readonly tailPt = { x: 0, y: 0 };
-  private capy!: CapyHead;
-  private snakeRig: SnakeRig | null = null;
-  private useSnakeRig = false;
+  private head!: HeadView;
   private hazardRig: HazardRigLayer | null = null; // ANIM-HAZ-RIG-R1
   private useHazardRig = false;
   private boardRig: BoardRigLayer | null = null;
   private fpsText: Phaser.GameObjects.Text | null = null; // RIG-BOARD-R12 Debug-only FPS and rig counts.
   private fpsAt = 0;
-  /** SKA-R11 unsubscribe from the shared rig loader's eviction. */
-  private offRigEvict: (() => void) | null = null;
   private deathHit = false; // ANIM-HAZ-RIG-R8 the last death played a rock/fence hit animation
 
   constructor() { super('Game'); }
@@ -114,18 +109,13 @@ export class GameScene extends Phaser.Scene {
     this.steer = new SteerFx(this, this.view.container, cell, this.balance.motion.d3, this.balance.motion.overshoot, this.prefs.reduced);
     const onSteer = (d: { dx: Step; dy: Step }): void => this.steer.chevron(d.dx, d.dy, this.time.now); // D3-R25
     this.events.on('steer', onSteer);
-    this.capy = new CapyHead(this, this.view.container, this.view.layers.snake, this.balance.ui.capy, cell, this.prefs.reduced, this.time.now);
-    this.snakeRig = null; this.useSnakeRig = false;
+    this.head = new HeadView(this, this.view.container, this.view.layers.snake, this.balance, cell, this.prefs.reduced);
     this.hazardRig = null; this.useHazardRig = false;
     this.fpsText = typeof window !== 'undefined' && isDebug(window.location?.search ?? '')
       ? this.add.text(BOARD.x + 4, BOARD.y + 4, '', { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff', backgroundColor: '#000000aa' }).setDepth(10000).setName('debug-fps')
       : null;
     this.syncHeadMode();
-    // SKA-R11 defensive: if the rig of this head is evicted, drop it and show the static head.
-    this.offRigEvict = skinRigLoaderOf(this)?.onEvict(id => {
-      if (this.snakeRig?.skin !== id) return;
-      this.snakeRig.destroy(); this.snakeRig = null; this.useSnakeRig = false; this.capy.setVisible(true);
-    }) ?? null;
+    this.head.watchEviction();
     this.flow = createFlow();
     // P1 scene flow: the session run already exists (Home/Loadout/Results); Game opens on the P0 countdown.
     this.apply(flowStart(this.flow, this.balance));
@@ -155,9 +145,7 @@ export class GameScene extends Phaser.Scene {
       this.events.off('steer', onSteer);
       this.effects.reset();
       this.beats.clear();
-      this.offRigEvict?.(); this.offRigEvict = null;
-      skinRigLoaderOf(this)?.detach(this); // SKA-R11 a stopped preload must not block the next one
-      this.snakeRig?.destroy(); this.snakeRig = null; this.useSnakeRig = false;
+      this.head.destroy();
       this.hazardRig?.destroy(); this.hazardRig = null; this.useHazardRig = false;
       this.boardRig?.destroy(); this.boardRig = null; // RIG-BOARD-R9
       this.view.destroy();
@@ -174,8 +162,7 @@ export class GameScene extends Phaser.Scene {
     this.skinFx = this.makeSkinFx();
     this.steer.reset();
     this.syncHeadMode();
-    this.capy.reset(this.time.now);
-    this.snakeRig?.reset();
+    this.head.reset();
     this.hazardRig?.reset();
     this.boardRig?.reset(); // RIG-BOARD-R9
     this.deathHit = false;
@@ -252,7 +239,7 @@ export class GameScene extends Phaser.Scene {
     for (const event of events) {
       switch (event.type) {
         case 'ate': {
-          this.capy.eat(this.time.now); this.snakeRig?.play('eat'); this.mangoBornAt = this.time.now; this.effects.clearSparkles();
+          this.head.eat(); this.mangoBornAt = this.time.now; this.effects.clearSparkles();
           triggerGulp(this.jellyState, time, event.golden, this.balance.ui.jellyBody); // BODY-JELLY-R10
           const h = snapshot.snake[0];
           if (h) skinFxEat(this.skinFx, time, { x: h.x + 0.5, y: h.y + 0.5 }, Math.random); // MEC-011-R22 presentation RNG only
@@ -260,7 +247,7 @@ export class GameScene extends Phaser.Scene {
         }
         case 'rotted': this.mangoBornAt = this.time.now; this.effects.clearSparkles(); break;
         case 'died':
-          this.capy.die(this.time.now); this.snakeRig?.play('dead');
+          this.head.die();
           // ANIM-HAZ-RIG-R8 timed rock/fence die as 'rock'/'fence', fixed terrain as 'terrain'; the layer checks the hit cell really is a rig.
           this.deathHit = this.useHazardRig && (event.cause === 'rock' || event.cause === 'fence' || event.cause === 'terrain')
             && (this.hazardRig?.onDeathHit(event.x, event.y, snapshot.dir, this.time.now) ?? false);
@@ -311,30 +298,8 @@ export class GameScene extends Phaser.Scene {
     return createSkinFx(this.balance.juice.skinFx, skinEffects(activeSkin()), !mode.fx, mode.fxCountScale);
   }
 
-  // ANIM-SNAKE-R7 / ANIM-CAT-R5 switch between Rigby2D head (snake/ginger/tuxedo) and CapyHead fallback based on WebGL, Reduce Motion, skin, and asset readiness.
   private syncHeadMode(): void {
-    const skin = activeSkin();
-    const wantRig = shouldUseSkinRig({
-      isWebGL: SnakeRig.isWebGL(this),
-      reduced: this.prefs.reduced,
-      skin,
-      rigLoaded: SnakeRig.isLoaded(this, skin),
-    });
-    if (this.snakeRig && this.snakeRig.skin !== skin) { // SKA-R11 never keep another skin's rig: it may be evicted
-      this.snakeRig.destroy();
-      this.snakeRig = null;
-    }
-    if (wantRig && !this.snakeRig && isRiggedSkin(skin)) {
-      try {
-        // SKA-R2 the run head never fidgets
-        this.snakeRig = SnakeRig.create(this, this.view.container, this.view.layers.snake, this.balance.ui.snakeRig, this.balance.ui.capy.headCellScale, skin, { context: 'run' });
-      } catch {
-        this.snakeRig = null;
-      }
-    }
-    this.useSnakeRig = wantRig && this.snakeRig !== null;
-    this.snakeRig?.setVisible(this.useSnakeRig);
-    this.capy.setVisible(!this.useSnakeRig);
+    this.head.sync(this.prefs.reduced);
     this.syncHazardRig();
     this.syncBoardRig();
   }
@@ -391,13 +356,7 @@ export class GameScene extends Phaser.Scene {
       this.effects.turnBulge * (this.balance.juice.events.turnBodyBulge - 1), this.jellyOpts);
     const blink = invulnAlpha(snapshot.invuln, time, reduced, this.balance.ui); // MEC-019-R7
     layers.snake.setAlpha(blink);
-    if (this.useSnakeRig && this.snakeRig) {
-      this.snakeRig.setAlpha(blink);
-      this.snakeRig.update(snapshot, dtMs, cell, this.effects.turnDeg, this.flow.status === 'paused');
-    } else {
-      this.capy.setAlpha(blink);
-      this.capy.update(snapshot, time, cell, this.effects.turnDeg);
-    }
+    this.head.draw(snapshot, time, dtMs, cell, this.effects.turnDeg, this.flow.status === 'paused', blink);
     drawSkillOverlay(layers.overlay, snapshot, cell, BOARD.size);
     drawIceArrow(layers.overlay, snapshot, cell, look);
     this.effects.draw(layers.effects, p);
