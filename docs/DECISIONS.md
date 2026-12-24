@@ -1066,3 +1066,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Capacitor 8 already ships `SystemBars`; its `hidden` option hides the bars at the start and a few lines in `MainActivity` hide them again on focus. `@capacitor/status-bar` was not needed.
 - `appCategory="game"` is set with the portrait lock, because newer Android versions ignore a fixed orientation on large screens for apps that are not games.
 - The canvas limit went from 1200 to 1320 (22:9) instead of stretching: the Redmi 12 needs 1232 once the bars are gone.
+
+## 2026-12-24 - .env stays local, .env.example is in git (owner)
+- The owner keeps `.env` on the machine; git holds the template. So a fresh clone cannot build before the copy is made: the build stops with a message that says so.
+- One check (`parseAppInfo`) serves the build and the app; Gradle reads the same file, so Settings and the APK cannot show different versions (they did: 0.5.0 and 1.0).
+- Tests get fixed values from `vitest.config.ts` and need no `.env`.

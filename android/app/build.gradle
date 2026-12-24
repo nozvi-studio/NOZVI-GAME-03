@@ -1,5 +1,17 @@
 apply plugin: 'com.android.application'
 
+// ENV-R3 the version comes from the .env of the project (.env.local wins, as in Vite).
+def appSettings = new Properties()
+['.env', '.env.local'].each { name ->
+    def settingsFile = new File(rootProject.projectDir.parentFile, name)
+    if (settingsFile.exists()) settingsFile.withInputStream { appSettings.load(it) }
+}
+def appEnv = { String name ->
+    def value = appSettings.getProperty(name)?.trim()
+    if (!value) throw new GradleException(".env: missing or wrong: ${name}. Compare it with .env.example.")
+    return value
+}
+
 android {
     namespace = "com.nozvi.mangosnake"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +19,8 @@ android {
         applicationId "com.nozvi.mangosnake"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appEnv('VITE_APP_VERSION_CODE').toInteger()
+        versionName appEnv('VITE_APP_VERSION')
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

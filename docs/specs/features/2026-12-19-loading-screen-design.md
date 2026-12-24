@@ -54,8 +54,17 @@ A was picked (owner approved the direction; lead call on the how).
 
 - **FRAME-R1** The studio intro is shown inside the same portrait column as the game canvas: column width = `min(window width, window height x 540 / viewHeight(w, h))`, full window height, horizontally centred (same box Phaser `FIT` produces). On a portrait phone this is the full screen, so phones see no change.
 - **FRAME-R2** Outside the column, from the very first paint, the page is the dark band colour `#083D42` (in `index.html` inline CSS, replacing the cream `#FAF9F5` page background), so intro -> loading -> Home share one frame colour. Later screens keep setting their own band colour as today.
-- **FRAME-R3** The intro stage (390x844 design box) scales to fit the column, not the window (`bootScale` takes the column size).
+- **FRAME-R3** (dropped 2026-12-24: the picture fills the column, there is no stage to scale.)
 - **FRAME-R4** The column follows window resizes (same as the existing `resize` listener).
+
+### Studio picture and .env (owner 2026-12-24, replaces the animated studio intro)
+- **SPLASH-R1** One still picture (owner art) fills the column from the first paint; only its plain background is cut on other screen shapes.
+- **SPLASH-R2** It stays `VITE_SPLASH_MS` (1500) after it has loaded, also under Reduced Motion. The game loads behind it; the picture leaves when its time is over and the game has booted. A tap ends the hold. A picture that fails to load does not stop the game.
+- **SPLASH-R3** The Android start window and the empty page have the picture's edge colour `#EEE0E0`, also on a phone in dark mode.
+- **ENV-R1** Version, version code, the two links, the support address and the splash time come from `.env`; no other file repeats them.
+- **ENV-R2** A missing or wrong value stops the build and names the variable. Only the splash time has a default.
+- **ENV-R3** The Android version name and code come from the same `.env`.
+- **ENV-R4** `.env` stays on the machine, `.env.example` is in git. Nothing secret goes in: `VITE_` values are readable in the app. Tests use fixed values from `vitest.config.ts`.
 
 ## 7. What changes (expected touch list; the plan checks blast radius)
 

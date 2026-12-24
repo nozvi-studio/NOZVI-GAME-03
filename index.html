@@ -27,9 +27,9 @@
 <body>
 <div id="game"></div>
 <div id="ui-root" aria-live="polite"></div>
-<!-- INTRO Nozvi studio intro (src/boot.ts mounts it, then imports the game) -->
+<!-- SPLASH-R1 the studio picture, there from the first paint (src/boot.ts holds it, then starts the game) -->
 <div id="intro" role="banner" aria-label="Nozvi Studio">
-  <div class="intro-stage"></div>
+  <img class="intro-picture" src="/loading/studio.webp" alt="" draggable="false" fetchpriority="high">
   <div class="intro-error" role="alert" hidden><button class="intro-retry-btn" type="button" aria-label="Retry">&#x21bb;</button></div>
 </div>
 <script type="module" src="/src/boot.ts"></script>
