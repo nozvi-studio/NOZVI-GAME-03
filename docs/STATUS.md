@@ -41,7 +41,7 @@
 ## Known issues / tech debt
 - Windows Vitest needs `--configLoader native --pool threads --maxWorkers 2`; `tests/core/fairness/fullTable.test.ts` can time out under full-suite load. Never run bot and fuzz (or Chrome QA) at the same time.
 - `git checkout` / `git commit` / `npm install` may need the sandbox bypass on Windows; checkout may fail to write `.git/HEAD` (fix: `git symbolic-ref HEAD refs/heads/<branch>`).
-- ~~Escape on Pause re-pauses at once on desktop~~ (fixed 2026-12-24, TI-41). The page is 4 px taller than the viewport (pre-existing shell artefact). The CJK `.d4-results-title` CSS rules are left for a cleanup.
+- ~~Escape on Pause re-pauses at once on desktop~~ (fixed 2026-12-24, TI-41). The CJK `.d4-results-title` CSS rules are left for a cleanup.
 - MEC-007-R9 Enter / Space "Go!" was never built in the DOM Loadout (pre-existing gap found 2026-12-21); if added, it must ignore keys on buttons / options.
 - Dev server for the owner's phone: `npx vite --host --port 5181 --strictPort`; open `http://<LAN IP>:5181/?debug=1&level=N`.
 

@@ -43,6 +43,7 @@ export class HeadView {
       }
     }
     this.useSnakeRig = wantRig && this.snakeRig !== null;
+    this.capy.setReduced(reduced);
     this.snakeRig?.setVisible(this.useSnakeRig);
     this.capy.setVisible(!this.useSnakeRig);
   }

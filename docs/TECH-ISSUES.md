@@ -52,9 +52,9 @@ Effort: S (< 1 day) · M (1-3 days) · L (> 3 days, needs a spec). One row per i
 
 | ID | P | Issue | Evidence | Likely fix | Effort |
 |---|---|---|---|---|---|
-| TI-40 | P2 | Page band below the canvas column is cream `#FAF9F5` on Home, Results and the Marble machine; loading and the run use dark teal. LOADING-V2 amended D4-P3-R3 to `#083D42` | Device screenshots | Set the band colour once for all screens (or per screen from tokens) | S |
+| TI-40 | FIXED 2026-12-24 | Page band below the canvas column is cream `#FAF9F5` on Home, Results and the Marble machine; loading and the run use dark teal. LOADING-V2 amended D4-P3-R3 to `#083D42` | Device screenshots | Set the band colour once for all screens (or per screen from tokens) | S |
 | TI-41 | FIXED 2026-12-24 | Escape on Pause re-pauses at once on desktop | STATUS known issue; cause found 2026-12-24: the DOM listener in `uiHost` and the Phaser keyboard listener both handle the same key press | Debounce / consume the key on resume | S |
-| TI-42 | P3 | Page is 4 px taller than the viewport | STATUS known issue | Shell CSS height (`100dvh`) | S |
+| TI-42 | FIXED 2026-12-24 | Page is 4 px taller than the viewport | STATUS known issue | Shell CSS height (`100dvh`) | S |
 | TI-43 | P3 | Loading v2 minors: ~~a half-loaded mango rig counts as loaded (same as RIG-BOARD-R8)~~ fixed 2026-12-23; `frameWidth` uses `innerHeight`, not `100dvh` | Review notes | Fix with TI-21 | S |
 
 ## 6. Verified OK in the device passes (no action)
@@ -73,7 +73,7 @@ Effort: S (< 1 day) · M (1-3 days) · L (> 3 days, needs a spec). One row per i
 | TI-53 | P3 | No automated device perf gate | Script a fixed device run (L1 / L15 / L26 + Pause + Marble) on `tools/qa/device.mjs` and store numbers in PLAYTEST per release | M |
 | TI-55 | FIXED 2026-12-24 | **Security: Vite 8.3.5 (pinned) has a critical advisory**, [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7): a dev server open to the network allows remote code execution (`>=8.3.0 <8.3.7`, `npm audit` 2026-12-23). Known to be exploited: CVE-2026-140097 is in the CISA catalog since 2026-12-11. The phone test command in STATUS uses `vite --host`. Players are not affected: the shipped build has no Vite in it | Update Vite to 8.3.8 (first fixed: 8.3.7) on its own `fix/` branch, full suite + build after it (owner approval). **Until then do not run `vite --host` on a network you do not trust; use `--host 127.0.0.1` with `adb reverse`** | S |
 | TI-57 | FIXED 2026-12-24 | Crash records are lost: `recordError` writes to storage, the session overwrites it with its own copy of the log at the next pause or run end, and "Export log" never shows them. Fix before the playtest | Let the session append the error to its own log (or reload before writing) and add a session + `recordError` test | S |
-| TI-58 | P3 | The static capybara head keeps the Reduce Motion value it was created with: a change in Pause -> Settings shows only in the next run (found by reading `HeadView` / `CapyHead`, 2026-12-24; not reproduced) | Tell the head on `settings-closed`, with a scene test | S |
+| TI-58 | FIXED 2026-12-24 | The static capybara head keeps the Reduce Motion value it was created with: a change in Pause -> Settings shows only in the next run (found by reading `HeadView` / `CapyHead`, 2026-12-24; not reproduced) | Tell the head on `settings-closed`, with a scene test | S |
 
 ## Suggested order
 1. Quick wins (≤ 1 day each): TI-40, TI-12, TI-10, TI-11, TI-24, TI-06.
