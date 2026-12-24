@@ -9,6 +9,8 @@ import { keyAction } from './keyMap';
 export function bindKeyboard(scene: RunScene, modal: () => boolean = () => false): void {
   const onKey = (event: KeyboardEvent): void => {
     if (!scene.sys.isActive()) return;
+    // TI-41 the DOM overlay host hears the press first (capture phase); one it consumed may already have closed its modal.
+    if (event.defaultPrevented) return;
     if (modal()) return;
     const action = keyAction(event.code);
     if (!action) return;

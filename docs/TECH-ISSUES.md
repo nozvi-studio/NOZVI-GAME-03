@@ -53,7 +53,7 @@ Effort: S (< 1 day) · M (1-3 days) · L (> 3 days, needs a spec). One row per i
 | ID | P | Issue | Evidence | Likely fix | Effort |
 |---|---|---|---|---|---|
 | TI-40 | P2 | Page band below the canvas column is cream `#FAF9F5` on Home, Results and the Marble machine; loading and the run use dark teal. LOADING-V2 amended D4-P3-R3 to `#083D42` | Device screenshots | Set the band colour once for all screens (or per screen from tokens) | S |
-| TI-41 | P3 | Escape on Pause re-pauses at once on desktop | STATUS known issue; cause found 2026-12-24: the DOM listener in `uiHost` and the Phaser keyboard listener both handle the same key press | Debounce / consume the key on resume | S |
+| TI-41 | FIXED 2026-12-24 | Escape on Pause re-pauses at once on desktop | STATUS known issue; cause found 2026-12-24: the DOM listener in `uiHost` and the Phaser keyboard listener both handle the same key press | Debounce / consume the key on resume | S |
 | TI-42 | P3 | Page is 4 px taller than the viewport | STATUS known issue | Shell CSS height (`100dvh`) | S |
 | TI-43 | P3 | Loading v2 minors: ~~a half-loaded mango rig counts as loaded (same as RIG-BOARD-R8)~~ fixed 2026-12-23; `frameWidth` uses `innerHeight`, not `100dvh` | Review notes | Fix with TI-21 | S |
 
