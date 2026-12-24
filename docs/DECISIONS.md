@@ -1071,3 +1071,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - The owner keeps `.env` on the machine; git holds the template. So a fresh clone cannot build before the copy is made: the build stops with a message that says so.
 - One check (`parseAppInfo`) serves the build and the app; Gradle reads the same file, so Settings and the APK cannot show different versions (they did: 0.5.0 and 1.0).
 - Tests get fixed values from `vitest.config.ts` and need no `.env`.
+
+## 2026-12-25 - App icon 7A: the skins around the mango treasure (ICON-R1..R3, owner)
+- **Decision (owner):** icon 7A, five skins looking at one glowing mango on the loading-screen background. Chosen over the lead's pick 7C (three animals), which reads better at 48 px and below.
+- The Android picture is scaled to the 66 dp safe zone inside plain teal instead of being split into layers: the glow cannot be cut out cleanly. The price is no depth effect when the launcher moves the layers.
+- Exported with Pillow, as in the other `tools/art` scripts; `sharp` was not added.

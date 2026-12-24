@@ -52,7 +52,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | ASSET-MANAGEMENT | `docs/specs/features/2026-12-22-asset-management-design.md` | Asset manifest, one asset store, bundles, upload pacing and release rules (ASSET-R1..R16) | Approved by the owner 2026-12-22 |
 | RESOURCE-LOADING | `docs/design/resource-loading/README.md` | Research: Redmi 12 boot / Home / PLAY baseline, findings on asset loading, Phaser and React research, direction to design next | Research (not approved) |
 | ECONOMY | `docs/design/economy/README.md` | Research: coins, marbles, skins, exchange, shop, rewarded ads; simulations, proposed tuning P1, policy points, EC-01/02 | Research, approved by the owner 2026-12-24 (ads wait for the target age) |
-| APP-ICON | `docs/design/app-icon/README.md` | App icon drafts (round 2: E and F, `sheet-v2.png`; round 1: A-D), skill / tool research, required sizes | Drafts rejected 2026-12-24; a new icon is generated later |
+| APP-ICON | `docs/design/app-icon/README.md` | App icon 7A (ICON-R1..R3): source picture, export script, sizes, how it was chosen; earlier drafts and research | Approved by the owner 2026-12-25; phone check open |
 | ART-001 | `docs/specs/art/ART-001-character-coordinate-system.md` | Character anchors, look rules, action list, asset folders and production routes (capy reference) | Draft |
 | ART-002 | `docs/specs/art/ART-002-capy-master-still.md` | Capy master still brief: spec files, Codex steps, acceptance checklist, motion test | Draft |
 | ART-003 | `docs/specs/art/ART-003-skin-production.md` | Skin production guide: steps from the capy template, acceptance checklist, refactor needed before the 2nd skin | Draft (not fully approved) |
