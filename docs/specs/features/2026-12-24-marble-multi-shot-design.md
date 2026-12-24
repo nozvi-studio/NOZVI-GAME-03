@@ -1,6 +1,6 @@
 # Marble machine: up to 10 marbles at once (MM-R70..R79)
 
-**Status:** Implemented 2026-12-24 (branch `feat/marble-multi-shot`); approved by the owner 2026-12-24. Open: the owner's look and the Redmi 12 gate of MM-R79 (30 fps with 10 marbles). **Milestone:** v0.6. **Replaces:** MM-R25 (one marble in flight) and the waiting part of MM-R4 / MM-R44. **Unchanged:** odds, pity, prices and pay-out (MM-R10..R13): every marble is rolled and paid at the moment it is fired, in order.
+**Status:** Implemented 2026-12-24 (branch `feat/marble-multi-shot`); approved by the owner 2026-12-24. Open: the owner's look and the Redmi 12 gate of MM-R79 (30 fps with 10 marbles). **Milestone:** v0.6. **The total of a series (MM-R80..R86):** implemented 2026-12-24 (branch `feat/marble-series-total`); open: the owner's look. **Replaces:** MM-R25 (one marble in flight) and the waiting part of MM-R4 / MM-R44. **Unchanged:** odds, pity, prices and pay-out (MM-R10..R13): every marble is rolled and paid at the moment it is fired, in order.
 
 ## What the player sees
 Every tap on PUSH fires a marble at once; holding PUSH fires a stream. Up to 10 marbles run at the same time. Every marble that lands lights its pocket, throws "+10" or "+25" up from it, and the coin counter jumps. When the last one is down, one line sums it up: "+85 coins".
@@ -19,6 +19,31 @@ Every tap on PUSH fires a marble at once; holding PUSH fires a stream. Up to 10 
 
 ## Numbers (`balance.ui.marble`, starting values)
 `maxInFlight` 10, `holdRepeatMs` 160, `mergeMs` 250, `winSoundGapMs` 70, `plusRiseMs` 700.
+
+## The total of a series (MM-R80..R86, approved by the owner 2026-12-24, replaces the line of MM-R75)
+Wish: a clear total after ten marbles that never bothers a player who fires one. One label under the machine that grows with the series; no dialog, no tap to close.
+
+- **MM-R80 One marble.** No label at all: "+N" at the pocket and the coin counter say it. The result is still written for screen readers.
+- **MM-R81 From `sumFromMarbles` (2) marbles.** A small label under the machine, where the result line is today, shows the running total of what has landed. It appears with the second landing of the series and counts up with every further one.
+- **MM-R82 From `sumBigFromMarbles` (5) marbles.** The label grows a step with each landing up to a limit and bounces lightly. When the last marble is down it pops once and becomes the final line: the total, and the marble picture with "x10" (pictures instead of words, so nothing has to be translated).
+- **MM-R83 Coins to the counter.** Only for the big final line: a few coins fly from the label to the coin counter, which pulses. The counter already holds the coins (MM-R74), so its number does not change.
+- **MM-R84 Never in the way.** The label takes no taps and covers neither PUSH nor a pocket. It stays `sumStayMs` (small) or `sumBigStayMs` (big) after the last landing, then fades. The next press removes a finished total at once, with its flying coins. A held stream is one series and gets one final line.
+- **MM-R85 Eggs.** The running total stays while marbles land; the final line comes after the last egg. It includes duplicate coins, and new skins as the skin picture with "x1". Without any coins it shows the skins alone.
+- **MM-R86 Reduce Motion.** The number changes in place: no growing, bounce, pop or flying coins; it fades.
+
+Starting values (`balance.ui.marble`): `sumFromMarbles` 2, `sumBigFromMarbles` 5, `sumStayMs` 1000, `sumBigStayMs` 1600, `sumGrowStep` 0.04, `sumGrowMax` 1.4, `sumCoinCount` 5, `sumCoinFlyMs` 500.
+
+Added while building: `sumFadeMs` 250 (the fade after the stay) and `sumCoinStaggerMs` 60 (the coins leave one after another, not as one blob).
+
+Settled while building:
+- **Growth** counts landings: the fifth gives one step (×1.04), the tenth six (×1.24), the maximum is reached at the 14th. It grows downwards from its top edge; a bounce and the pop use `scale` on top of it.
+- **Running total** shows coins only; the marble count and the new skins join in the final line. While the total is 0 (only Mystery marbles so far) nothing is drawn.
+- **Small series (2..4):** the final line is the running total, plus the skin picture when a skin was won.
+- **Counter:** while the dock is up its coin pill stands where the screen's chip was; the coins fly to whichever is drawn and the pulse is set on both.
+- **Notice:** a finished total goes at once. A running one steps aside while the notice is up; if the series ends meanwhile, the final line follows the notice.
+- **Without a flight** (Reduce Motion) the series ends when the last pocket light goes out, so `sumStayMs` / `sumBigStayMs` count from there.
+
+Considered and rejected: a summary panel over the machine. It suits games that open ten at once and then stop; here it would interrupt a stream every few seconds, and the big moment belongs to the egg.
 
 ## Settled while building
 - **Numbers added** (`balance.ui.marble`): `fullShakeMs` 220 (the shake of a tap at the limit), `eggLeadMs` 800 (after a series the last answers stay readable before the first egg; a single Mystery marble opens at once, as before). `autoFireGapMs` is gone.

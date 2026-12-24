@@ -224,7 +224,7 @@ describe('MM-R75 the sum', () => {
     expect(m.text('marble-result')).toBe('+85 coins');
     expect(m.play.mock.calls.filter(c => c[0] !== 'idle')).toEqual([['poke']]);
   });
-  it('MM-R75 a single marble reads as before, and the next series starts from an empty line', () => {
+  it('MM-R80 a single marble is read as before (nothing drawn), and the next series starts from an empty line', () => {
     const m = mount({ script: [coins(10), coins(25)] });
     m.tap();
     m.settle();
@@ -433,7 +433,7 @@ describe('MM-R76 / NAV-R10 dialog, debug change and Reduce Motion', () => {
     m.settle();
     expect(m.shownCoins()).toBe(base + 35);
   });
-  it('MM-R78 Reduce Motion: each press answers at once; the sum runs on and the mascot answers once', () => {
+  it('MM-R86 Reduce Motion: each press answers at once; the sum runs on and the mascot answers once', () => {
     const m = mount({ reduced: true, script: [coins(25), coins(25), coins(10)] });
     m.play.mockClear();
     m.tap();
@@ -442,10 +442,11 @@ describe('MM-R76 / NAV-R10 dialog, debug change and Reduce Motion', () => {
     expect(m.q('marble-dots')!.hidden).toBe(true);
     m.clock.advance(400);
     m.tap();
-    expect(m.text('marble-result')).toBe('+50 coins');
+    expect(m.text('marble-total-value')).toBe('+50');
     m.clock.advance(400);
     m.tap();
-    expect(m.text('marble-result')).toBe('+60 coins');
+    expect(m.text('marble-total-value')).toBe('+60');
+    expect(m.text('marble-result')).toBe(''); // MM-R80 one text per series, at its end
     expect(m.play).not.toHaveBeenCalled();
     m.clock.advance(m.cfg.landingLightMs);
     expect(m.play.mock.calls.filter(c => c[0] !== 'idle')).toEqual([['poke']]);
@@ -459,7 +460,7 @@ describe('MM-R76 / NAV-R10 dialog, debug change and Reduce Motion', () => {
     expect(m.shoot).toHaveBeenCalledTimes(1);
     m.clock.advance(1);
     expect(m.shoot).toHaveBeenCalledTimes(2);
-    expect(m.text('marble-result')).toBe('+20 coins');
+    expect(m.text('marble-total-value')).toBe('+20');
     m.release();
     ptr(m.push, 'pointerup');
   });

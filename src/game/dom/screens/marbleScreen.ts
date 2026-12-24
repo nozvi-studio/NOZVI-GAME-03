@@ -17,6 +17,7 @@ import { createPocketAnswers } from '../marble/pocketAnswers';
 import { createPushButton } from '../marble/pushButton';
 import { createRunningDots } from '../marble/runningDots';
 import { createSeriesModel } from '../marble/seriesModel';
+import { createSeriesTotal } from '../marble/seriesTotal';
 import { createShotPlayer, type ShotPlayer } from '../marble/shotPlayer';
 import { createStatusLines } from '../marble/statusLines';
 import { createTopBar } from '../marble/topBar';
@@ -92,8 +93,15 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, turn, co
   const effects = createLandingEffects({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, reduced });
   const player = createShotPlayer({ clock, cfg, synth, balls, cabinet, effects, onLanded: shot => turn().land(shot) });
   const mascot = createMascot({ screen, skin: skinOf(model.now.equipped), clock, port: bridge.metaHero });
-  const status = createStatusLines(clock, cfg);
-  return { topBar, cabinet, push, dots, pockets, effects, player, mascot, status };
+  // NAV-R3 while the dock is up its coin pill stands where the screen's counter was
+  const counters = (): HTMLElement[] => {
+    const pill = screen.ownerDocument.querySelector<HTMLElement>('[data-qa="nav-coins"]')?.parentElement;
+    return pill ? [topBar.coins.el, pill] : [topBar.coins.el];
+  };
+  const total = createSeriesTotal({ screen, counters, clock, cfg, reduced, t });
+  const status = createStatusLines(clock, cfg, total.setAside);
+  status.el.prepend(total.el); // MM-R81 in the band under the cabinet
+  return { topBar, cabinet, push, dots, pockets, effects, player, mascot, status, total };
 }
 
 type MachineParts = ReturnType<typeof machineParts>;
@@ -111,12 +119,13 @@ function mountScreen(root: HTMLElement, screen: HTMLElement, { topBar, cabinet, 
 function disposeParts(
   parts: MachineParts, disposeBackdrop: () => void, dialogs: DialogSlot, eggs: EggQueue, reveal: MysteryReveal,
 ): void {
-  const { push, pockets, player, status, effects, cabinet, topBar, mascot } = parts;
+  const { push, pockets, player, status, total, effects, cabinet, topBar, mascot } = parts;
   eggs.dispose();
   pockets.dispose();
   push.dispose();
   player.dispose();
   status.dispose();
+  total.dispose();
   effects.dispose();
   cabinet.dispose();
   topBar.coins.cancel();
@@ -144,7 +153,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const parts = machineParts({
     bridge, balance, clock, model, screen, reduced, turn: () => turn, controls: () => controls, dialogs: () => dialogs,
   });
-  const { topBar, cabinet, push, dots, pockets, effects, player, mascot, status } = parts;
+  const { topBar, cabinet, push, dots, pockets, effects, player, mascot, status, total } = parts;
   const disposeBackdrop = mountScreen(root, screen, parts);
   mascot.bind(skinOf(model.now.equipped));
   const shownCoins = (): number => Math.max(0, session.marbleModel().coins - series.owed);
@@ -161,7 +170,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     root, screen, synth: bridge.synth, blocked: () => reveal.isOpen, onOpening: push.stop, onChange: () => controls.refresh(),
   });
   turn = createMarbleTurn({
-    bridge, cfg, clock, model, series, controls, player, cabinet, effects, pockets, push, status, topBar, mascot, eggs, dialogs,
+    bridge, cfg, clock, model, series, controls, player, cabinet, effects, pockets, push, status, total, topBar, mascot, eggs, dialogs,
     reduced,
   });
   controls.refresh();
