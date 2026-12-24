@@ -1,4 +1,4 @@
-// MM-R4 / MM-R40 the two status regions under the cabinet: the result of a landing and the short "no marbles" notice.
+// MM-R4 / MM-R40 the two status regions under the cabinet: the result of a series, said only, and the short "no marbles" notice.
 import type { MotionClock } from '../clock';
 import type { MarbleCfg } from './marbleDom';
 import { el } from '../screens/screenParts';
@@ -7,14 +7,15 @@ export interface StatusLines {
   readonly el: HTMLElement;
   notify(text: string): void;
   clearNotice(): void;
-  /** `srOnly`: said to a screen reader, not drawn. */
-  showResult(text: string, srOnly: boolean): void;
+  /** MM-R80 said to a screen reader; what is drawn is the total of the series (seriesTotal.ts). */
+  showResult(text: string): void;
   clearResult(): void;
   dispose(): void;
 }
 
-export function createStatusLines(clock: MotionClock, cfg: MarbleCfg): StatusLines {
-  const result = el('p', 'mm-result', { 'data-qa': 'marble-result', role: 'status' });
+/** `onNotice` tells whether the notice is up. */
+export function createStatusLines(clock: MotionClock, cfg: MarbleCfg, onNotice: (up: boolean) => void): StatusLines {
+  const result = el('p', 'd4-sr-only', { 'data-qa': 'marble-result', role: 'status' });
   const toast = el('div', 'mm-toast', { 'data-qa': 'marble-toast', role: 'status' });
   const feedback = el('div', 'mm-feedback');
   feedback.append(result, toast);
@@ -26,24 +27,20 @@ export function createStatusLines(clock: MotionClock, cfg: MarbleCfg): StatusLin
   const clearNotice = (): void => {
     stopTimer();
     toast.textContent = '';
+    onNotice(false);
   };
-  const showResult = (text: string, srOnly: boolean): void => {
-    result.classList.toggle('d4-sr-only', srOnly);
-    result.textContent = text;
-  };
+  const showResult = (text: string): void => { result.textContent = text; };
   return {
     el: feedback,
     notify: text => {
       stopTimer();
       toast.textContent = text;
-      timer = clock.setTimeout(() => {
-        timer = null;
-        toast.textContent = '';
-      }, cfg.toastMs);
+      onNotice(true);
+      timer = clock.setTimeout(clearNotice, cfg.toastMs);
     },
     clearNotice,
     showResult,
-    clearResult: () => showResult('', false), // a later result line is visible again after a screen-reader-only one
+    clearResult: () => showResult(''),
     dispose: stopTimer,
   };
 }

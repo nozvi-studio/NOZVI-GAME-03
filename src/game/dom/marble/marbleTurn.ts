@@ -13,6 +13,7 @@ import type { Mascot } from './mascot';
 import type { PocketAnswers } from './pocketAnswers';
 import type { PushButton } from './pushButton';
 import type { SeriesModel, ShotReward } from './seriesModel';
+import type { SeriesTotal } from './seriesTotal';
 import type { OkShot, ShotPlayer } from './shotPlayer';
 import type { StatusLines } from './statusLines';
 import type { TopBar } from './topBar';
@@ -30,6 +31,7 @@ export interface TurnParts {
   pockets: PocketAnswers;
   push: PushButton;
   status: StatusLines;
+  total: SeriesTotal;
   topBar: TopBar;
   mascot: Mascot;
   eggs: EggQueue;
@@ -54,18 +56,18 @@ function resultText(reward: ShotReward, t: UiBridge['t']): string {
     : t(reward.kind === 'duplicate' ? 'marble.result.duplicate' : 'marble.result.coins', { n: reward.amount });
 }
 
-// MM-R75 one marble reads as it always did; a series reads as its total.
+// MM-R75 what a screen reader is told at the end: one marble its reward, a series its total.
 function showSeries({ series, status, bridge }: TurnParts): void {
   const { last, best, count, coins } = series;
   if (!last || !best) return;
-  // the coin flight and +N already tell a single duplicate: keep the line for screen readers only
-  if (count === 1) status.showResult(resultText(last, bridge.t), last.kind === 'duplicate');
-  else status.showResult(coins > 0 ? bridge.t('marble.result.coins', { n: coins }) : resultText(best, bridge.t), false);
+  if (count === 1) status.showResult(resultText(last, bridge.t));
+  else status.showResult(coins > 0 ? bridge.t('marble.result.coins', { n: coins }) : resultText(best, bridge.t));
 }
 
 export function createMarbleTurn(p: TurnParts): MarbleTurn {
   const { bridge, cfg, clock, model, series, controls, player, effects, pockets, push, status, eggs, dialogs, mascot } = p;
   const { session, synth } = bridge;
+  const total = p.total;
   let disposed = false;
   let lastReduced = false; // MM-R45 whether the last accepted shot was fired under Reduce Motion
   let lastWinMs = -Infinity;
@@ -74,10 +76,11 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
   const showCoins = (): void => {
     p.topBar.coins.set(Math.max(0, model.now.coins - series.owed), clock);
   };
-  // MM-R75 the series is over: one line, one reaction.
+  // MM-R75 / MM-R82 the series is over: one final line, one reaction.
   const endSeries = (): void => {
     if (!series.active || !series.best) return;
     showSeries(p);
+    total.finish(series);
     mascot.react(shotReaction(series.best, model.now.marbles));
     series.close();
   };
@@ -100,6 +103,7 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
     }
     model.read();
     effects.light(shot.slot, lightsOut);
+    series.land();
     const reward = shot.reward;
     if (reward.kind === 'coins') {
       series.seen(reward);
@@ -113,11 +117,11 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
       eggs.add(shot, order);
       win();
     }
+    total.update(series); // MM-R81
     if (!player.running) {
       // MM-R76 after a series the last answers stay readable for a moment before the first egg
       if (eggs.waiting) eggs.begin(series.count > 1 ? cfg.eggLeadMs : 0);
-      else if (lastReduced) showSeries(p); // MM-R78 the running total
-      else endSeries();
+      else if (!lastReduced) endSeries(); // MM-R78 without flight the last light ends the series
     }
     controls.refresh();
   };
@@ -130,7 +134,10 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
   const commit = (shot: OkShot): void => {
     // SKA-R14 outcome-first: the won skin is known at commit, so its rig starts loading now (the static head stays if it is late).
     if (shot.reward.kind === 'skin') bridge.metaHero?.load?.(shot.reward.skinId);
-    if (!series.active) status.clearResult();
+    if (!series.active) {
+      status.clearResult();
+      total.clear(); // MM-R84 the next press takes a finished total away
+    }
     orders.set(shot, series.accept(shot.reward));
     push.ripple();
     status.clearNotice();
@@ -176,6 +183,7 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
     },
     eggOpened: shot => {
       series.seen(shot.reward);
+      total.update(series); // MM-R85
       model.read();
       showCoins(); // MM-R41 the counter ends at what was paid for the eggs opened so far
     },

@@ -1078,7 +1078,7 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
 });
 
 describe('MM-R40 / MM-R64 review fixes on the screen', () => {
-  it('MM-R40 after a duplicate (screen-reader-only result line) a later coins result line is visible again', () => {
+  it('MM-R80 the result line is for screen readers only, for a duplicate and for the coins after it', () => {
     const ctx = landWith({ kind: 'duplicate', rarity: 'common', amount: 25 });
     tapEggOpen(ctx.root, ctx.clock, ctx.balance);
     closeReveal(ctx.root, ctx.clock, ctx.balance);
@@ -1087,7 +1087,7 @@ describe('MM-R40 / MM-R64 review fixes on the screen', () => {
     addMarbles(ctx.session);
     vi.spyOn(ctx.session, 'shoot').mockImplementationOnce(() => ({ ok: true, reward: { kind: 'coins', amount: 10 } } as never));
     q(ctx.root, 'marble-push')?.click();
-    expect(q(ctx.root, 'marble-result')?.classList.contains('d4-sr-only')).toBe(false);
+    expect(q(ctx.root, 'marble-result')?.classList.contains('d4-sr-only')).toBe(true);
   });
 });
 
