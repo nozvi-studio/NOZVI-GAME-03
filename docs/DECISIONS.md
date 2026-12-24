@@ -1036,3 +1036,11 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Studio intro becomes a still picture (owner, 2026-12-23, later):** the animated studio intro is not needed. Not scheduled yet; the picture comes from the owner.
 - **Tabs prepared behind the loading picture (owner, 2026-12-23):** a longer loading (about 1 s was named for the Redmi 12) is accepted in exchange for no freeze on the first visit of a tab. Final go after the Redmi numbers.
 - **Pictures ship as WebP q90 with lossless alpha (ASSET-R14, owner approved the art 2026-12-24):** compared picture by picture with the PNG. Masters stay untouched in `assets/raw/png/<same path>.png`; copies are committed, made by `tools/art/shipPng.py`. Rejected: q80 (0.5 MB less, more loss on small saturated art); converting during the build (needs an encoder on every build machine, and dev would show other pictures than the app); WebP bytes under a `.png` name (the T8 trial). WebP does not lower GPU memory.
+
+## 2026-12-24 - Clean-up before features: guards first, then removal (owner)
+- **Scope (owner):** this phase is clean code, removal of leftovers and architecture. The economy gets a phase of its own for discussion; nothing of it is decided.
+- **Golden runs guard the rules (CC-01..CC-03):** 120 recorded runs (30 levels, 2 seeds, shipped config and director on) over a frozen config. Swapped random draws in spike, gate, bomb, npc and coconut are all caught. Rejected: the live config (every tuning change would break the recordings).
+- **No import cycles, scenes on top (CA-03, CA-05):** `hazards/families.ts` holds the family list, the registry fills it; reading it before that throws instead of meaning "no hazards". Rejected: a list of tolerated exceptions, because all of them could be fixed.
+- **`HudScene` needs the UI bridge:** the Phaser Pause, Countdown and Game Over drawings only ran without it, which never happens in the app. The HUD tests moved to the bridge path first. It now throws without a bridge.
+- **`noUnusedLocals` is on**, instead of a lint dependency.
+- **Kept:** the death line texts (shown nowhere since GAMEOVER-R1) and the unused `juice.banner` numbers; removing them touches ten languages and the config schema.

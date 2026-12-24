@@ -1,5 +1,5 @@
 # Architecture
-Updated: 2026-11-05 · Source: `docs/superpowers/specs/2026-11-03-p0-foundation-design.md` §3–§4.
+Updated: 2026-12-24 · Source: `docs/superpowers/specs/2026-11-03-p0-foundation-design.md` §3–§4.
 
 ## Modules and boundaries
 | Module | Contents | May import | Must not use |
@@ -10,7 +10,7 @@ Updated: 2026-11-05 · Source: `docs/superpowers/specs/2026-11-03-p0-foundation-
 | `src/game/` | Phaser scenes, rendering, input, audio, flow, platform adapters | `phaser`, `src/core/index.ts`, `src/meta/index.ts` | core/meta internals |
 | `config/balance.json` | Every tuning value | — | — |
 
-Rules: the core holds no player-facing strings (events carry keys; `src/game/text.ts` maps them). `Math.random` only in `src/game` for cosmetic effects. Enforced by `tests/boundary.test.ts`.
+Rules: the core holds no player-facing strings (events carry keys; `src/game/text.ts` maps them). `Math.random` only in `src/game` for cosmetic effects. Enforced by `tests/boundary.test.ts` (engine and browser API) and `tests/architecture/layers.test.ts` (import direction; only `main.ts` imports scenes; no import cycle).
 
 ## Core time model
 - `Sim.advance(ms)` runs `ms` steps of exactly 1 ms (`ms` a non-negative integer); no-op once `status === 'over'`.
@@ -44,4 +44,4 @@ All randomness uses the core RNG in this order. Determinism contract unchanged (
 MEC-006-R35 points here.
 
 ## Hazard family registry
-`src/core/hazards/registry.ts`: `FAMILIES = [ROCK, FENCE, MAZE, TERRAIN, rottenRockFamily, snipWallFamily]` (ordered; later phases append mud, ice, coconut, gate, spike, npc, bird, bomb, shrink and `fixedTerrain`, MEC-019), one state-level `HazardFamily` per `FamilyKey`. Each descriptor exposes spawn/update/snapshot, solid/BFS/reserved queries, count, cause/cap metadata and Shield breakability. `queries.ts` owns registry-order composite queries; P1 collision boundaries retain rotten-rock-first priority (MEC-002-R7). Each family's JSON instances live in `SimState.families[key]`; timed instances carry `spawnSeq` assigned from `nextHazardSeq`, preserving cross-family update and snapshot order through clone/restore. `family.ts` composes the unchanged instance rules into descriptors. `SpawnCtx`/`StepCtx` are per-call views, never stored in state. There is no level-end hook (MEC-004-R16).
+`src/core/hazards/registry.ts` fills the list held by `families.ts`, so families may use `queries.ts` without an import cycle: `FAMILIES = [ROCK, FENCE, MAZE, TERRAIN, rottenRockFamily, snipWallFamily]` (ordered; later phases append mud, ice, coconut, gate, spike, npc, bird, bomb, shrink and `fixedTerrain`, MEC-019), one state-level `HazardFamily` per `FamilyKey`. Each descriptor exposes spawn/update/snapshot, solid/BFS/reserved queries, count, cause/cap metadata and Shield breakability. `queries.ts` owns registry-order composite queries; P1 collision boundaries retain rotten-rock-first priority (MEC-002-R7). Each family's JSON instances live in `SimState.families[key]`; timed instances carry `spawnSeq` assigned from `nextHazardSeq`, preserving cross-family update and snapshot order through clone/restore. `family.ts` composes the unchanged instance rules into descriptors. `SpawnCtx`/`StepCtx` are per-call views, never stored in state. There is no level-end hook (MEC-004-R16).

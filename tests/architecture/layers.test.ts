@@ -1,5 +1,5 @@
 // @vitest-environment node
-// CA-03 / CA-05 imports only point down: game -> session -> meta and core (which do not know each other), and never in a circle.
+// CA-03 / CA-05 imports only point down: game -> session -> meta and core (which do not know each other), and never in a circle. Engine and browser API in the pure layers: tests/boundary.test.ts.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -64,11 +64,6 @@ describe('CA-03 layers', () => {
   });
   it('CA-03 a layer imports only the layers below it', () => {
     expect(layered.filter(e => layer(e.to) !== layer(e.from) && e.to.startsWith('src/') && !ALLOWED[layer(e.from)]?.includes(layer(e.to))).map(e => `${e.from} -> ${e.to}`)).toEqual([]);
-  });
-  it('CA-03 core, meta and session do not know Phaser or the page', () => {
-    for (const f of files.filter(f => ['core', 'meta', 'session'].includes(layer(f)))) {
-      expect(noComments(readFileSync(f, 'utf8')), f).not.toMatch(/from\s*['"]phaser|\b(document|window|localStorage)\s*\./);
-    }
   });
   it('CA-03 only the app start imports a scene', () => {
     const found = edges.filter(e => e.to.startsWith('src/game/scenes/') && !e.from.startsWith('src/game/scenes/') && !SCENE_IMPORTERS.includes(e.from));

@@ -1,6 +1,6 @@
 # Plan: code clean-up, economy and safety fixes (from the 2026-12-24 research)
 
-**Status:** plan, waiting for the owner's go. No game code changed.
+**Status:** clean-up part running since 2026-12-24 (owner). **The economy (rows 4 and 9, section 5) left this plan: it gets its own phase and is discussed first.** Merging into v0.6 and installing packages still wait for the owner.
 **Sources:** [code architecture](../../design/code-architecture/README.md) (CA / CB / CC / CR findings, stages R0..R7), [economy](../../design/economy/README.md) (EC, P1), [TECH-ISSUES](../../TECH-ISSUES.md) (TI-55..TI-57).
 **Owner, 2026-12-24:** the research on this branch is approved **except the app icon**. The open questions of the two documents are planned with their recommended answer (section 2).
 
@@ -18,7 +18,7 @@ Checked on `3e14ce9` by the lead of this plan, who did not write the research.
 | CC-04 mock paths | Confirmed in kind | 72 `vi.mock` calls, all with string paths; the count of 44 local ones was not repeated |
 | CC-06 swallowed errors | Confirmed | `GameScene.snapshot()` catches everything |
 | CA-01, CA-02 large files | Confirmed | `marbleScreen` 669 lines, `MetaBgScene` 596, `skinReveal` 590, `GameScene` 496, `HudScene` 431 |
-| CA-03 upward imports | Confirmed | The 4 named files; `core` imports nothing from `game`, `meta` or `session` |
+| CA-03 upward imports | Confirmed; correction: `tests/boundary.test.ts` already guards engine and browser API, only the import direction was free | The 4 named files; `core` imports nothing from `game`, `meta` or `session` |
 | CA-04 config read raw | Confirmed | `main.ts` and `BootScene.ts`, plus `skins.ts`, `engine.ts`, `settingsScreen.ts`, `snake.ts`; `meta/settings.ts` too |
 | CB-01 SVG hero unused | Confirmed | All 3 `createHeroStage` calls use `mode: 'portrait'` |
 | CB-02 Phaser overlays unused | Confirmed | `HudScene` uses them only when `bridge` is null |
@@ -97,7 +97,14 @@ Every task is test first. Rows 4, 6 and 9 get their own detailed plan when they 
 - [ ] CB-03, CB-05, CB-06, then CB-01, then dead CSS (keep classes built from templates).
 - [ ] CB-02: port the 32 cases of `hud.test.ts` to the bridge path first, then delete.
 
-## 5. Economy
+### Done on `refactor/remove-dead-code` (2026-12-24)
+- R0 (b) golden runs and (d) draw-order faults (gate, spike, bomb, coconut, npc): all 5 caught. Separate `bird` and `shrink` runs were not made.
+- R1 layer test without exceptions; `noUnusedLocals`. Open: the mock path check, Prettier (needs an install).
+- R2 CB-01, CB-02, CB-03, CB-05, CB-06, dead CSS classes. Open: selectors defined in more than one file (CB-07, second half).
+- From R3 / R4: import cycles (CA-05) and the 4 upward imports.
+- Next: R0 (c) scene contract tests, then TI-57, TI-41 and the balance schema split.
+
+## 5. Economy (own phase, not decided)
 **E1 rules** (`src/core`, `src/meta`, `src/session`, `config/balance.json`)
 - [ ] EC-01: a separate counter for Rain mangoes; the payout adds it, `eatenInRun` stays as it is. MEC-006-R33 and MEC-009-R1 say the same afterwards.
 - [ ] P1 numbers. Decide the rounding of "1 marble per 2 mangoes": proposal, round up, so one mango never pays 0.
