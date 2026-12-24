@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- refactor: the Marble screen split into small parts in `src/game/dom/marble/` (shot player with one record per marble, ready for the multi-shot feature) with more contract tests; no change for the player.
 - docs: Redmi 12 pass 3 - the refactors cost no speed, opening Skins and Shop once behind the loading picture removes the first-visit freeze (T27), T23 / T28 / T29 seen on the phone; multi-shot design approved.
 - fix(security)/refactor: all debug code lives in `src/debug/` and a production build holds none of it, so `?debug=1` no longer adds coins, unlocks skins or forces shots for a player (DBG-R1..R9). `npm run build:debug` and `android:sync:debug` make test builds; `npm run build:check` proves production is clean. The swipe hint sits 14 px lower, as the HUD no longer reserves room for debug buttons.
 - docs: the code rules are in force (CONTRIBUTING.md, owner) and checked by `tests/architecture/codeRules.test.ts`; the list of files that do not follow them yet may only shrink.

@@ -1088,7 +1088,7 @@ describe('MM-R40 / MM-R64 review fixes on the screen', () => {
 // I18N-R9 layout sweep 2026-12-20: labels longer than "PUSH" + 2 letters shrink so the pill stays on the button face.
 describe('I18N-R9 PUSH label fit', () => {
   it('I18N-R9 marks long PUSH labels compact (de SCHIEBEN, pt EMPURRAR), keeps short ones', async () => {
-    const { pushLabelIsLong } = await import('../../../src/game/dom/screens/marbleScreen');
+    const { pushLabelIsLong } = await import('../../../src/game/dom/marble/pushButton');
     expect(['PUSH', 'ĐẨY', 'DORONG', 'SCHIEBEN', 'EMPURRAR', 'POUSSER'].map(pushLabelIsLong)).toEqual([false, false, false, true, true, true]);
   });
   it('I18N-R9 the compact PUSH label rule exists in the marble CSS', () => {
