@@ -9,7 +9,6 @@ import { BoardPainter } from '../board/BoardPainter';
 import { BoardRigs } from '../board/BoardRigs';
 import { BoardView, type BoardPrefs, type GridFollower } from '../board/BoardView';
 import { HeadView } from '../board/HeadView';
-import { isDebug } from '../flow/debugFlag';
 import { clockStep, createClock } from '../flow/clock';
 import { createFlow, flowKey, flowOver, flowPause, flowStart, flowTick, flowTurn, type FlowEffect, type FlowState } from '../flow/runFlow';
 import { bindKeyboard } from '../input/keyboard';
@@ -41,8 +40,6 @@ export class GameScene extends Phaser.Scene {
       this.head.setCell(cell);
     },
   };
-  private fpsText: Phaser.GameObjects.Text | null = null; // RIG-BOARD-R12 Debug-only FPS and rig counts.
-  private fpsAt = 0;
 
   constructor() { super('Game'); }
 
@@ -115,6 +112,11 @@ export class GameScene extends Phaser.Scene {
     this.fx.play(list, grid);
   }
 
+  /** RIG-BOARD-R12 rigs on screen this frame; zeros before create(). */
+  rigStats(): { hazards: number; board: number; fallbacks: number } {
+    return { hazards: this.rigs?.hazardCount ?? 0, board: this.rigs?.boardCount ?? 0, fallbacks: this.rigs?.fallbackCount ?? 0 };
+  }
+
   /** ANIM-HAZ-RIG-R8 Game Over card delay so the rock/fence hit animation plays first. */
   hazardDeathHoldMs(): number {
     return this.rigs?.deathHoldMs() ?? 0; // 0 before create()
@@ -133,7 +135,6 @@ export class GameScene extends Phaser.Scene {
     this.painter.beat(snapshot);
     this.handleEvents(events, snapshot, time);
     this.derive(snapshot, events, dt);
-    this.showFps(time);
     this.events.emit('sim-events', events);
     if (snapshot.status === 'over' && this.flow.status !== 'over') {
       flowOver(this.flow);
@@ -154,9 +155,6 @@ export class GameScene extends Phaser.Scene {
     this.head = new HeadView(this, container, layers.snake, this.balance, cellPx(cols), this.prefs.reduced);
     this.rigs = new BoardRigs(this, container, layers, this.balance);
     this.painter = new BoardPainter(motionFor(this), this.balance, this.prefs, this.view, this.fx, this.head, this.rigs);
-    this.fpsText = typeof window !== 'undefined' && isDebug(window.location?.search ?? '')
-      ? this.add.text(BOARD.x + 4, BOARD.y + 4, '', { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff', backgroundColor: '#000000aa' }).setDepth(10000).setName('debug-fps')
-      : null;
     this.syncHeadMode();
     this.head.watchEviction();
   }
@@ -239,10 +237,4 @@ export class GameScene extends Phaser.Scene {
     this.fx.goldenSparkle(s, dt, this.flow.status === 'playing');
   }
 
-  private showFps(time: number): void {
-    if (!this.fpsText || time - this.fpsAt < 500) return;
-    this.fpsAt = time;
-    const fps = Math.round(this.game.loop.actualFps);
-    this.fpsText.setText(`${fps} fps · ${this.rigs.hazardCount} rigs · ${this.rigs.boardCount}/${this.rigs.fallbackCount} board`);
-  }
 }

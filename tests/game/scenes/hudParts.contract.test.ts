@@ -1,7 +1,6 @@
-// What HudScene does through its parts (run HUD, bar feed, overlays, death hero, debug buttons), seen from outside the scene.
+// What HudScene does through its parts (run HUD, bar feed, overlays, death hero), seen from outside the scene.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SimEvent, SimSnapshot } from '../../../src/core';
-import { nextKeyLevel } from '../../../src/core';
 import { setActiveSkin } from '../../../src/game/art/skins';
 import { d3HudLayout } from '../../../src/game/hud/d3HudLayout';
 import { setDisplaySettings } from '../../../src/game/render/palette';
@@ -52,44 +51,6 @@ function scripted(p: Pair, patch: Partial<SimSnapshot>): void {
   const real = p.session.snapshot();
   p.script(() => ({ ...real, ...patch }) as SimSnapshot);
 }
-
-describe('HudScene debug buttons', () => {
-  it('MEC-003-R21 without ?debug=1 there are none', () => {
-    for (const search of ['', '?debug=0']) {
-      const p = mountPair({ search });
-      expect([named(p, 'debug-key'), named(p, 'debug-next')]).toEqual([undefined, undefined]);
-    }
-  });
-
-  it('MEC-003-R21 "+1" and "Key" jump by level while input counts, not while paused', () => {
-    const p = mountPair({ search: '?debug=1', startLevel: 2, save: { bestLevel: 2, unlockedCheckpoints: [2] } });
-    const spy = vi.spyOn(p.session, 'debugSkipTo');
-    p.play();
-    p.click('debug-next');
-    expect(spy.mock.calls).toEqual([[3]]);
-    p.click('debug-key');
-    expect(spy.mock.calls.at(-1)).toEqual([nextKeyLevel(3, p.balance)]);
-    spy.mockClear();
-    p.click('pause-button');
-    p.click('debug-next');
-    p.click('debug-key');
-    expect(spy).not.toHaveBeenCalled();
-  });
-
-  it('MEC-003-R21 each button shows only while there is a level to jump to', () => {
-    const p = mountPair({ search: '?debug=1' });
-    p.play();
-    p.step();
-    expect([named(p, 'debug-key')!.visible, named(p, 'debug-next')!.visible]).toEqual([true, true]);
-    scripted(p, { level: p.balance.level.maxLevel });
-    p.step();
-    expect([named(p, 'debug-key')!.visible, named(p, 'debug-next')!.visible]).toEqual([false, false]);
-    const spy = vi.spyOn(p.session, 'debugSkipTo');
-    p.click('debug-next');
-    p.click('debug-key');
-    expect(spy).not.toHaveBeenCalled();
-  });
-});
 
 describe('HudScene layout', () => {
   it('D3-R9 R4 switching the D-pad during a pause re-places the views as a fresh run would', () => {
@@ -163,10 +124,10 @@ describe('HudScene layout', () => {
     expect(burst.mock.calls.map(c => c.slice(1))).toEqual([[icon.x, icon.y, 'skillA']]);
   });
 
-  it('UI creation order: top bar, bottom group, skill row, debug buttons, D-pad, slow-mo tint last', () => {
-    const p = mountPair({ search: '?debug=1' });
+  it('UI creation order: top bar, bottom group, skill row, D-pad, slow-mo tint last', () => {
+    const p = mountPair();
     const names = p.hudH.objects.map(o => o.name);
-    const order = ['pause-button', 'steer-hint', 'skill-row', 'debug-key', 'debug-next', 'dpad-zone', 'slowmo-tint'].map(n => names.indexOf(n));
+    const order = ['pause-button', 'steer-hint', 'skill-row', 'dpad-zone', 'slowmo-tint'].map(n => names.indexOf(n));
     expect(order.every(i => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(names.at(-1)).toBe('slowmo-tint');

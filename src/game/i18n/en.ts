@@ -25,7 +25,6 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'loadout.title': 'Pick 2 skills', 'loadout.back': 'Back',
   'loadout.slot1': 'Slot 1', 'loadout.slot2': 'Slot 2',
   'home.playCheckpoint': 'Play from checkpoint L{level}', 'home.play': 'Play',
-  'home.exportLog': 'Export log', 'home.exportDone': 'Log copied',
   'hud.wait.touch': 'Swipe to steer!', 'hud.wait.keys': 'Press an arrow to go!', // UIFIX-R3 provisional
   'hud.nextCheckpoint': 'Next checkpoint at L{level}', 'hud.nextCheckpointClear': 'Next checkpoint: clear L{level}',
   'hud.chipShort': 'L{level}',
@@ -75,7 +74,7 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'characters.title': 'CHARACTERS', 'characters.equipped': 'Equipped', 'characters.owned': 'Owned', 'characters.equip': 'EQUIP', // MEC-011 provisional
   'characters.buy': 'BUY {n}', 'characters.need': 'Need {n} more', 'characters.soon': 'Soon', 'characters.count': '{owned}/{total}', 'characters.unknown': '???', // MEC-011 provisional + META3-R9 / R11
   'characters.prev': 'Previous character', 'characters.next': 'Next character', // META3-R29 provisional
-  'characters.shelf': 'TAP TO PREVIEW · {n}/{total} OWNED', 'characters.debugCoins': '+{n}', 'home.characters': 'Characters', // MEC-011 provisional
+  'characters.shelf': 'TAP TO PREVIEW · {n}/{total} OWNED', 'home.characters': 'Characters', // MEC-011 provisional
   'marble.title': 'Marble machine', 'marble.push': 'PUSH', // MEC-010 provisional
   'marble.noMarbles': 'No marbles - play a run', 'marble.odds.title': 'Odds', 'marble.odds.close': 'Close', // MEC-010 provisional
   'marble.odds.coins': '{n} coins', 'marble.odds.mystery': 'Mystery skin', // MEC-010 provisional
@@ -161,20 +160,4 @@ export const en: Record<string, string> = {
   "loadout.equip": "EQUIP",
   "loadout.inUse": "IN USE",
   "marble.reveal.tapHint": "Tap the egg!",
-  "marble.debug.title": "Debug",
-  "marble.debug.open": "Open debug sheet",
-  "marble.debug.addMarbles": "Add debug marbles",
-  "marble.debug.forceNext": "Force next shot",
-  "marble.debug.pocket": "Pocket {n}",
-  "marble.debug.skin": "Mystery: new skin",
-  "marble.debug.duplicate": "Mystery: duplicate",
-  "marble.debug.roll": "Roll x{n}",
-  "marble.debug.column.pocket": "Pocket",
-  "marble.debug.column.expected": "Expected",
-  "marble.debug.column.observed": "Observed",
-  "marble.debug.mystery": "Mystery: {skin} skin / {duplicate} duplicate (common {common}, rare {rare})",
-  "marble.debug.pity": "Pity fired: {n}",
-  "marble.debug.resetSkins": "Reset skins",
-  "marble.debug.clearPity": "Clear pity",
-  "marble.debug.save": "Save",
 };

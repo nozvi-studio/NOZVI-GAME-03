@@ -35,7 +35,7 @@ function fakeGame() {
 describe('PhaserPort contract', () => {
   it('AUD-R5 MOT-2-R11 each scene entry selects its music and direction; Game starts the run, then Game and Hud', () => {
     const f = fakeGame();
-    f.port.startScene('Game', { level: 4, source: 'results', debug: true });
+    f.port.startScene('Game', { level: 4, source: 'results', unranked: true });
     expect(f.wake).toHaveBeenCalled(); // uiHost may have slept the loop
     expect(f.startRun).toHaveBeenCalledWith(4, 'results', true);
     expect(h.setScreen.mock.calls).toEqual([['game']]);

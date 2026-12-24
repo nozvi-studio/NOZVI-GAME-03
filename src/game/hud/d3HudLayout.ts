@@ -10,7 +10,6 @@ export const D3_RUN = {
   hint: { x: 100, w: 160, h: 20, font: 15, shadowY: 2, trackW: 148, trackH: 36, trackGap: 10, hand: 28 },
   // DPAD-R1/R2 key size scales with the space under the board (minKey..maxKey); dx / midDy are fractions of the key; block = reserved minimum height; dead = dead-zone radius / key.
   dpad: { minKey: 50, maxKey: 68, dx: 1.08, midDy: 0.92, block: 142, dead: 0.35 },
-  debug: { nextW: 52, keyW: 64, h: 24, side: 10, bottom: 4 },
 } as const;
 
 // D4-P5-R1/R2 flat Duolingo Modern in-run metrics (360-wide board px).
@@ -28,11 +27,6 @@ export interface D3HudLayout {
   dpad: { up: R; left: R; right: R; down: R } | null;
 }
 const W = 360;
-// MEC-003-R21 ?debug=1 only: "+1" bottom left, "Key" bottom right, on the canvas bottom edge.
-export function debugRects(hm: number): { next: R; key: R } {
-  const G = D3_RUN.debug, y = hm - G.bottom - G.h;
-  return { next: { x: G.side, y, w: G.nextW, h: G.h }, key: { x: W - G.side - G.keyW, y, w: G.keyW, h: G.h } };
-}
 const topOff = (hm: number): number => { const D = D3_RUN; return Math.round(D.short.top + (D.tall.top - D.short.top) * (hm - D.short.h) / (D.tall.h - D.short.h)); };
 // HUD-SKILL-R1/R8 board rect: under the skill row; the whole top group shifts down on taller canvases.
 export function boardRect(hm: number): { x: number; y: number; size: number } {
@@ -51,7 +45,7 @@ export function d3HudLayout(hm: number, dpad: boolean): D3HudLayout {
   const top = padTop + Math.max(0, (avail - (k + 2 * mid)) / 2);
   const key = (cx: number, y: number): R => ({ x: cx - k / 2, y, w: k, h: k });
   const H = D.hint, totalHintH = H.trackH + H.trackGap + H.h;
-  const zoneTop = be + D.boardGap, zoneBot = hm - D.debug.bottom - D.debug.h - D.bottom.pad;
+  const zoneTop = be + D.boardGap, zoneBot = hm - D.bottom.pad;
   const trackY = Math.round(zoneTop + (zoneBot - zoneTop - totalHintH) / 2);
   return {
     board: { x: b.x, y: b.y, w: b.size, h: b.size },

@@ -81,7 +81,7 @@ describe('GRID-R5 grow at a biome change', () => {
     const before = sim.snapshot();
     expect(before.board).toEqual({ cols: 11, rows: 11 });
     sim.drainEvents();
-    expect(sim.debugSkipTo(6)).toBe(true);
+    expect(sim.skipTo(6)).toBe(true);
     const after = sim.snapshot();
     expect(after.board).toEqual({ cols: 13, rows: 13 });
     const ev = sim.drainEvents();
@@ -98,7 +98,7 @@ describe('GRID-R5 grow at a biome change', () => {
     const sim = createSim(b, 7, { startLevel: 5 });
     const head = sim.snapshot().snake[0]!;
     sim.drainEvents();
-    expect(sim.debugSkipTo(16)).toBe(true);
+    expect(sim.skipTo(16)).toBe(true);
     expect(sim.snapshot().board).toEqual({ cols: 15, rows: 15 });
     expect(sim.snapshot().snake[0]).toEqual({ x: head.x + 2, y: head.y + 2 });
     expect(sim.drainEvents().filter(e => e.type === 'boardResized')).toEqual([{ type: 'boardResized', cols: 15, rows: 15, offset: 2 }]);
@@ -108,7 +108,7 @@ describe('GRID-R5 grow at a biome change', () => {
       const sim = createSim(b, 7, { startLevel: from });
       const head = sim.snapshot().snake[0]!;
       sim.drainEvents();
-      expect(sim.debugSkipTo(to)).toBe(true);
+      expect(sim.skipTo(to)).toBe(true);
       expect(sim.snapshot().board.cols).toBe(n);
       expect(sim.snapshot().snake[0]).toEqual(head);
       expect(sim.drainEvents().some(e => e.type === 'boardResized')).toBe(false);
@@ -142,7 +142,7 @@ describe('GRID-R5 grow at a biome change', () => {
     expect(coconut.spawn(s, spawnCtx(s, b))).not.toBeNull();
     const roll = s.families.coconut.rolls[0]!;
     const index = roll.index, path0 = { ...roll.mover.path[0]! }, pos = roll.mover.pos, dirSign = roll.mover.dirSign;
-    expect(sim.debugSkipTo(6)).toBe(true);
+    expect(sim.skipTo(6)).toBe(true);
     const after = s.families.coconut.rolls[0]!;
     expect(after.index).toBe(index + 1);
     expect(after.mover.path[0]).toEqual({ x: path0.x + 1, y: path0.y + 1 });
@@ -155,7 +155,7 @@ describe('GRID-R5 grow at a biome change', () => {
     const { sim, s } = busyL5(5);
     const before = cellsOf(sim.snapshot());
     const dir = { ...s.dir }, queue = structuredClone(s.queue);
-    expect(sim.debugSkipTo(6)).toBe(true);
+    expect(sim.skipTo(6)).toBe(true);
     const after = cellsOf(sim.snapshot());
     expect(before.length).toBeGreaterThan(0);
     expect(after.length).toBeGreaterThan(0);
@@ -169,7 +169,7 @@ describe('GRID-R5 grow at a biome change', () => {
   it('GRID-R5 fixed terrain diffs on the new grid: terrain cells stay inside the 13 grid after L5 -> L6', () => {
     const sim = createSim(bTerrain, 7, { startLevel: 5 });
     sim.drainEvents();
-    expect(sim.debugSkipTo(6)).toBe(true);
+    expect(sim.skipTo(6)).toBe(true);
     const cells = sim.snapshot().fixedTerrain.cells;
     expect(cells.length).toBeGreaterThan(0);
     expect(cells.every(c => c.x >= 0 && c.y >= 0 && c.x < 13 && c.y < 13)).toBe(true);
@@ -181,7 +181,7 @@ describe('GRID-R7 determinism across a resize', () => {
     const run = () => {
       const sim = createSim(bTerrain, 21, { startLevel: 5 });
       sim.advance(200);
-      expect(sim.debugSkipTo(6)).toBe(true);
+      expect(sim.skipTo(6)).toBe(true);
       sim.advance(200);
       expect(sim.snapshot().board.cols).toBe(13);
       return JSON.stringify(sim.snapshot());

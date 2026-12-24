@@ -1,6 +1,6 @@
 // tests/game/debugFlag.test.ts
 import { expect, it } from 'vitest';
-import { debugStartLevel, isArtPreview, isDebug, isMotionOff } from '../../src/game/flow/debugFlag';
+import { debugStartLevel, isArtPreview, isDebug, isMotionOff } from '../../src/debug/flags';
 
 it('MEC-003-R21 debug flag only for debug=1', () => {
   expect(isDebug('?debug=1')).toBe(true);

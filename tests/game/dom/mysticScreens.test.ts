@@ -7,7 +7,7 @@ import { icon } from '../../../src/game/dom/icons';
 import { mountMysticBackdrop } from '../../../src/game/dom/mysticBackdrop';
 import { mysticSettingIcon } from '../../../src/game/dom/mysticIcons';
 import { charactersScreen } from '../../../src/game/dom/screens/charactersScreen';
-import { createHomeScreen } from '../../../src/game/dom/screens/homeScreen';
+import { homeScreen } from '../../../src/game/dom/screens/homeScreen';
 import { loadoutScreen } from '../../../src/game/dom/screens/loadoutScreen';
 import { resultsScreen } from '../../../src/game/dom/screens/resultsScreen';
 import { settingsScreen } from '../../../src/game/dom/screens/settingsScreen';
@@ -78,7 +78,7 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     document.body.appendChild(root);
 
     // Home: clean (no bubble, no mango, no checkpoint pill)
-    const cleanHome = createHomeScreen()(root, { bridge, debug: false, clock }) || (() => {});
+    const cleanHome = homeScreen(root, { bridge, clock }) || (() => {});
     expect(root.querySelector('.d4-home.d4-mystic')).not.toBeNull();
     expect(root.querySelector('[data-qa="home-bubble"]')).toBeNull();
     expect(root.querySelector('[data-qa="home-mango"]')).toBeNull();
@@ -88,7 +88,7 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     expect(document.body.classList.contains('d4-mystic-band')).toBe(false);
 
     // Settings full-screen: clean rows without subtitles or autosave note; toggles update in-place for smooth CSS transitions
-    const cleanSettings = settingsScreen(root, { bridge, debug: false, clock }) || (() => {});
+    const cleanSettings = settingsScreen(root, { bridge, clock }) || (() => {});
     expect(root.querySelector('.d4-settings.d4-mystic')).not.toBeNull();
     expect(root.querySelectorAll('.d4-settings-icon svg').length).toBe(7); // AUD-R13 Music + Sound effects + META3-R13 Language each lead with an icon, plus the toggle rows
     expect(root.querySelector('.d4-settings-row-sub')).toBeNull();
@@ -100,12 +100,12 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     expect(document.body.classList.contains('d4-mystic-band')).toBe(false);
 
     // Settings overlay from Pause
-    const cleanOverlay = settingsScreen(root, { bridge, debug: false, clock, params: { overlay: true } }) || (() => {});
+    const cleanOverlay = settingsScreen(root, { bridge, clock, params: { overlay: true } }) || (() => {});
     expect(root.querySelector('.d4-settings-sheet.d4-mystic-sheet')).not.toBeNull();
     cleanOverlay();
 
     // Characters: no perk description line
-    const cleanChars = charactersScreen(root, { bridge, debug: false, clock }) || (() => {});
+    const cleanChars = charactersScreen(root, { bridge, clock }) || (() => {});
     expect(root.querySelector('.d4-chars.d4-mystic')).not.toBeNull();
     expect(root.querySelector('[data-qa="chars-perk"]')).toBeNull();
     const tileImgs = root.querySelectorAll<HTMLImageElement>('.d4-tile-img');
@@ -120,7 +120,7 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     // Results (Game Over — stats-only, no character face, star icon on checkpoint chip)
     bridge.session.startRun(1, 'home');
     bridge.session.quit();
-    const cleanResults = resultsScreen(root, { bridge, debug: false, clock }) || (() => {});
+    const cleanResults = resultsScreen(root, { bridge, clock }) || (() => {});
     expect(root.querySelector('.d4-results.d4-mystic')).not.toBeNull();
     expect(root.querySelector('[data-qa="results-characters"]')).not.toBeNull();
     expect(root.querySelector('[data-qa="results-settings"]')).not.toBeNull();
@@ -129,7 +129,7 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     expect(document.body.classList.contains('d4-mystic-band')).toBe(false);
 
     // Loadout (2x2 cards with async WebP skill icons)
-    const cleanLoadout = loadoutScreen(root, { bridge, debug: false, clock, params: { level: 5 } }) || (() => {});
+    const cleanLoadout = loadoutScreen(root, { bridge, clock, params: { level: 5 } }) || (() => {});
     expect(root.querySelector('.d4-loadout.d4-mystic')).not.toBeNull();
     const skillImgs = root.querySelectorAll<HTMLImageElement>('.d4-skill-medallion .d4-skill-img');
     expect(skillImgs.length).toBe(4);

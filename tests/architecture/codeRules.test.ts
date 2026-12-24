@@ -8,17 +8,16 @@ const MAX_LINES = 300;
 const MAX_COLUMNS = 140;
 /** Files above MAX_LINES with the length they may not exceed. Split one: lower or remove its entry. */
 const LONG_FILES: Readonly<Record<string, number>> = {
-  'src/game/dom/screens/marbleScreen.ts': 669,
+  'src/game/dom/screens/marbleScreen.ts': 642,
   'src/game/dom/screens/skinReveal.ts': 590,
   'src/game/art/snakeRigModel.ts': 407,
   'src/game/hud/HudTop.ts': 391,
   'src/game/dom/screens/charactersScreen.ts': 390,
   'src/game/hud/SkillRow.ts': 335,
   'src/core/balance.ts': 319,
-  'src/game/scenes/HudScene.ts': 305,
 };
 /** Lines above MAX_COLUMNS in all of src. */
-const LONG_LINES = 762;
+const LONG_LINES = 751;
 /** Files named camelCase although they hold one class. */
 const CLASS_IN_CAMEL_CASE: readonly string[] = [
   'src/game/art/capyHead.ts', 'src/game/art/skinRigLoader.ts', 'src/game/art/snakeRig.ts', 'src/game/bg/bgLoop.ts', 'src/game/bg/heroBackdrop.ts',

@@ -10,12 +10,15 @@
     "skins:import": "node tools/skins/import.mjs",
     "dev": "vite",
     "build": "vite build",
+    "build:debug": "vite build --mode debug",
+    "build:check": "node tools/build/check.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:fuzz": "vitest run --mode fuzz",
     "bot:report": "vitest run --mode bot tools/bot/report.test.ts --reporter=verbose",
     "typecheck": "tsc --noEmit",
-    "android:sync": "vite build && cap sync android"
+    "android:sync": "vite build && cap sync android",
+    "android:sync:debug": "vite build --mode debug && cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "8.5.2",

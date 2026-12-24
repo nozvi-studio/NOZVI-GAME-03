@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { installDebug } from '../../src/debug';
+import { installBubble as installDebug } from '../../src/debug/bubble';
 import { activeSkin, setActiveSkin } from '../../src/game/art/skins';
 import { memoryStore, SAVE_KEY } from '../../src/meta';
 import { createSession } from '../../src/session';

@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { button } from '../../src/game/scenes/ui';
+import { button } from '../../src/debug/art/greyWidgets';
 import { sceneHarness } from '../support/scene';
 
 const h = vi.hoisted(() => ({ calls: [] as unknown[][],

@@ -250,15 +250,6 @@
 .mm-result:empty, .mm-toast:empty { display: none; }
 .d4-screen.mm-screen > .mm-odds { position: absolute; inset: 0; z-index: 10; overflow-y: auto; }
 .mm-odds .d4-sheet { color: var(--ui-text-dark); border: 3px solid var(--ui-outline-dark); background: var(--ui-surface); box-shadow: inset 0 -7px 0 var(--ui-surface-shadow), 0 7px 0 rgb(5 34 38 / 62%); }
-/* MM-R54 debug sheet: scrolls inside itself so it fits 360x640 (never a page scrollbar). */
-.d4-screen.mm-screen > .mm-debug { position: absolute; inset: 0; z-index: 10; overflow: hidden; }
-.mm-debug .d4-sheet { max-height: 100%; overflow-y: auto; color: var(--ui-text-dark); border: 3px solid var(--ui-outline-dark); background: var(--ui-surface); box-shadow: inset 0 -7px 0 var(--ui-surface-shadow), 0 7px 0 rgb(5 34 38 / 62%); }
-.mm-debug h2, .mm-debug h3, .mm-debug p { margin: 0; }
-.mm-debug h3 { color: var(--ui-text-muted); }
-.mm-debug button { min-width: var(--mm-min-tap); min-height: var(--mm-min-tap); }
-.mm-debug-grid { display: flex; flex-wrap: wrap; gap: var(--sp-2); width: 100%; }
-.mm-debug-grid .is-active { outline: 3px solid var(--ui-outline-dark); filter: brightness(1.15); }
-.mm-debug-report { width: 100%; display: flex; flex-direction: column; gap: var(--sp-2); }
 .mm-odds-row { width: 100%; display: flex; justify-content: space-between; gap: var(--sp-3); padding-bottom: var(--sp-2); border-bottom: 1px solid var(--ui-surface-shadow); }
 .mm-odds h2, .mm-odds p { margin: 0; }
 .mm-odds p { color: var(--ui-text-muted); }

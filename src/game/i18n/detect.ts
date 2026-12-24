@@ -18,13 +18,7 @@ export function detectLocale(languages: readonly string[] = [], language = ''): 
   return 'en';
 }
 
-export function isPseudoLocale(search: string): boolean {
-  const query = new URLSearchParams(search);
-  return query.get('debug') === '1' && query.get('lang') === 'xx';
-}
-
-// I18N-R5 I18N-R7 Debug override is transient and never enters saved settings.
-export function resolveLocale(saved: string | null, languages: readonly string[] = [], language = '', search = ''): string {
-  if (isPseudoLocale(search)) return 'xx';
+// I18N-R5 the saved choice wins over the device.
+export function resolveLocale(saved: string | null, languages: readonly string[] = [], language = ''): string {
   return isLocale(saved) ? saved : detectLocale(languages, language);
 }

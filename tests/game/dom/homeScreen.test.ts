@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { memoryStore } from '../../../src/meta';
 import { createSession } from '../../../src/session';
 import { setActiveSkin } from '../../../src/game/art/skins';
-import { createHomeScreen } from '../../../src/game/dom/screens/homeScreen';
+import { homeScreen } from '../../../src/game/dom/screens/homeScreen';
 import type { UiBridge } from '../../../src/game/dom/uiBridge';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
@@ -13,7 +13,7 @@ import { FakeClock } from './fakeClock';
 const stores = new WeakMap<object, ReturnType<typeof memoryStore>>();
 const grant = (session: Parameters<typeof grantCoins>[0]): void => grantCoins(session, stores.get(session)!);
 
-function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoints?: number[]; coins?: number; marbleUnlocked?: boolean; marbles?: number; metaLogo?: UiBridge['metaLogo'] } = {}) {
+function mountHome(opts: { checkpoints?: number[]; coins?: number; marbleUnlocked?: boolean; marbles?: number; metaLogo?: UiBridge['metaLogo'] } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
@@ -32,7 +32,6 @@ function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoi
   const goCharacters = vi.fn();
   const goSettings = vi.fn();
   const goMarble = vi.fn();
-  const onInstallSummarize = vi.fn();
   const setNavPlay = vi.fn();
   const clock = new FakeClock();
   const bridge: UiBridge = {
@@ -45,13 +44,8 @@ function mountHome(opts: { debug?: boolean; debugLevel?: number | null; checkpoi
     setNavPlay,
     ...(opts.metaLogo ? { metaLogo: opts.metaLogo } : {}),
   };
-  const screen = createHomeScreen({
-    debugLevel: () => opts.debugLevel ?? null,
-    exportLog: async () => {},
-    onInstallSummarize,
-  });
-  const cleanup = screen(root, { bridge, debug: opts.debug === true, clock }) || (() => {});
-  return { root, startRun, goCharacters, goSettings, goMarble, synth, onInstallSummarize, setNavPlay, clock, cleanup };
+  const cleanup = homeScreen(root, { bridge, clock }) || (() => {});
+  return { root, startRun, goCharacters, goSettings, goMarble, synth, setNavPlay, clock, cleanup };
 }
 
 describe('D4-P3-R2 Simplified Home DOM screen', () => {
@@ -112,23 +106,21 @@ describe('D4-P3-R2 Simplified Home DOM screen', () => {
     const { root, startRun, setNavPlay, cleanup } = mountHome({ checkpoints: [5, 10] });
     const fn = setNavPlay.mock.calls[0]![0] as () => void;
     fn();
-    expect(startRun).toHaveBeenCalledWith(10, false);
+    expect(startRun).toHaveBeenCalledWith(10);
     cleanup();
     expect(setNavPlay).toHaveBeenLastCalledWith(null);
     root.remove();
   });
 
-  it('D4-P3-R3 NAV-R4 Enter/Space starts a run only when focus is not on a button; the debug export button stays in debug', () => {
-    const { root, startRun, onInstallSummarize, cleanup } = mountHome({ debug: true, debugLevel: 12 });
-    expect(onInstallSummarize).toHaveBeenCalledTimes(1);
-    const exportBtn = root.querySelector<HTMLButtonElement>('[data-qa="home-export"]')!;
-    expect(exportBtn).not.toBeNull();
-    exportBtn.focus();
+  it('D4-P3-R3 NAV-R4 Enter/Space starts a run only when focus is not on a button', () => {
+    const { root, startRun, cleanup } = mountHome({ checkpoints: [12] });
+    const other = root.appendChild(document.createElement('button'));
+    other.focus();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     expect(startRun).not.toHaveBeenCalled();
-    exportBtn.blur();
+    other.blur();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-    expect(startRun).toHaveBeenCalledWith(12, true);
+    expect(startRun).toHaveBeenCalledWith(12);
     cleanup();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
     expect(startRun).toHaveBeenCalledTimes(1);

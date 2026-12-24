@@ -2,7 +2,6 @@
 // Spec: docs/specs/features/2026-11-10-motion-2-menu-flow-design.md sections 2-3.
 import type Phaser from 'phaser';
 import type { GameBalance } from '../config/gameBalance';
-import { isMotionOff } from '../flow/debugFlag';
 import { reduceMotion } from '../render/palette';
 import { TOKENS, toInt } from '../uiTokens';
 import type { Motion, MotionTarget } from './motionCore';
@@ -106,7 +105,7 @@ export function transitionFor(scene: Phaser.Scene): Transition {
   const isDomMeta = DOM_META_SCENES.has(scene.scene?.key ?? '');
   const tr = createTransition({
     cfg: b?.motion ?? { fadeMs: 0 }, softMs: b?.juice.reduced.softMs ?? 0, reduced: reduceMotion,
-    off: !b || isMotionOff(typeof location === 'undefined' ? '' : location.search),
+    off: !b || scene.registry.get('motionOff') === true, // MOT-2-R13 DBG-R3 every motion jumps to its rest state
     camera: b && scene.cameras && !isDomMeta ? cameraPort(() => scene.cameras?.main, rgb) : null, // never cache the camera object (see cameraPort)
     lockInput: () => { if (scene.input) scene.input.enabled = false; },
     start: (key, data) => { scene.scene.start(key, data); },

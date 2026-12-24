@@ -20,8 +20,6 @@ export const ko: Record<string, string> = {
   "loadout.slot2": "슬롯 2",
   "home.playCheckpoint": "체크포인트 L{level}부터",
   "home.play": "플레이",
-  "home.exportLog": "로그 내보내기",
-  "home.exportDone": "로그 복사됨",
   "hud.wait.touch": "스와이프로 조종!",
   "hud.wait.keys": "방향키를 눌러 출발!",
   "hud.nextCheckpoint": "다음 체크포인트 L{level}",
@@ -127,7 +125,6 @@ export const ko: Record<string, string> = {
   "characters.prev": "이전 캐릭터",
   "characters.next": "다음 캐릭터",
   "characters.shelf": "탭해서 미리보기 · {n}/{total} 보유",
-  "characters.debugCoins": "+{n}",
   "home.characters": "캐릭터",
   "marble.title": "구슬 머신",
   "marble.push": "밀기",
@@ -266,22 +263,6 @@ export const ko: Record<string, string> = {
   "marble.reveal.continue": "탭해서 계속해요",
   "marble.reveal.equipped": "장착 중",
   "marble.reveal.plus": "+{n}",
-  "marble.debug.title": "Debug", // debug-only: English by design (I18N-R2)
-  "marble.debug.open": "Open debug sheet", // debug-only: English by design (I18N-R2)
-  "marble.debug.addMarbles": "Add debug marbles", // debug-only: English by design (I18N-R2)
-  "marble.debug.forceNext": "Force next shot", // debug-only: English by design (I18N-R2)
-  "marble.debug.pocket": "Pocket {n}", // debug-only: English by design (I18N-R2)
-  "marble.debug.skin": "Mystery: new skin", // debug-only: English by design (I18N-R2)
-  "marble.debug.duplicate": "Mystery: duplicate", // debug-only: English by design (I18N-R2)
-  "marble.debug.roll": "Roll x{n}", // debug-only: English by design (I18N-R2)
-  "marble.debug.column.pocket": "Pocket", // debug-only: English by design (I18N-R2)
-  "marble.debug.column.expected": "Expected", // debug-only: English by design (I18N-R2)
-  "marble.debug.column.observed": "Observed", // debug-only: English by design (I18N-R2)
-  "marble.debug.mystery": "Mystery: {skin} skin / {duplicate} duplicate (common {common}, rare {rare})", // debug-only: English by design (I18N-R2)
-  "marble.debug.pity": "Pity fired: {n}", // debug-only: English by design (I18N-R2)
-  "marble.debug.resetSkins": "Reset skins", // debug-only: English by design (I18N-R2)
-  "marble.debug.clearPity": "Clear pity", // debug-only: English by design (I18N-R2)
-  "marble.debug.save": "Save", // debug-only: English by design (I18N-R2)
   "results.mangoesLabel": "망고",
   "results.cpNext": "다음 체크포인트",
   "results.cpUnlocked": "체크포인트 열림! L{level}",

@@ -98,7 +98,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
       onChange: id => {
         session.updateSettings({ language: id });
         if (entry.overlay) return;
-        setLocale(resolveLocale(session.save().settings.language, navigator.languages, navigator.language, location.search), location.search);
+        setLocale(resolveLocale(session.save().settings.language, navigator.languages, navigator.language));
         document.documentElement.lang = activeLocale;
         bridge.refreshNav?.(); // NAV-R1 the dock labels, aria and toast follow the new language
         renderTitle();

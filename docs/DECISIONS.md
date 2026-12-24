@@ -1056,3 +1056,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 
 ## 2026-12-24 - Vite 8.3.8 (owner approved)
 - Smallest step that closes the dev server advisory (first fixed in 8.3.7); no other direct dependency changed. `npm audit` still lists 1 high and 3 moderate findings, all under `@capacitor/cli` (`tar`, `xcode`, `uuid`): a build tool, not in the app; fixed the same day with `@capacitor/cli` 8.7.2 (owner approved). `@capacitor/core` and `@capacitor/android` stay at 8.5.2: they ship in the app and had no finding.
+
+## 2026-12-24 - Debug is a separate build, reached through neutral seams (DBG)
+- One gate in `main.ts`: dev server or `VITE_DEBUG=1`, and `?debug=1`; the native app of a test build needs no query. `vite build --mode debug` sets the flag, so no new dependency and no `.env` file.
+- Debug changes the game through its save plus `session.reload()`; where behaviour must differ it is injected (shot source, run planner). `skipTo` and "unranked" runs stay in core and session as neutral functions.
+- The run log keeps the stored names `debug` and `debug_skip`, so old saves and logs load and stay out of the statistics.

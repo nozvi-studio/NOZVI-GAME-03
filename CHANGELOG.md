@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(security)/refactor: all debug code lives in `src/debug/` and a production build holds none of it, so `?debug=1` no longer adds coins, unlocks skins or forces shots for a player (DBG-R1..R9). `npm run build:debug` and `android:sync:debug` make test builds; `npm run build:check` proves production is clean. The swipe hint sits 14 px lower, as the HUD no longer reserves room for debug buttons.
 - docs: the code rules are in force (CONTRIBUTING.md, owner) and checked by `tests/architecture/codeRules.test.ts`; the list of files that do not follow them yet may only shrink.
 - chore(deps): `@capacitor/cli` 8.5.2 -> 8.7.2 (owner approved); `npm audit` is clean.
 - fix(ui): no cream strip below the menus - the page is dark behind them and exactly as tall as the screen (TI-40, TI-42); the static head follows Reduce Motion when it is changed during a pause (TI-58).

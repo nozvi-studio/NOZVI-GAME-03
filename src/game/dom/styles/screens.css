@@ -190,13 +190,6 @@
   box-shadow: none;
 }
 
-.d4-debug-pill {
-  min-height: 32px;
-  padding: 0 var(--sp-2);
-  font-size: 12px;
-  font-weight: 900;
-}
-
 /* Simplified Home Screen (D4-P3-R2) */
 .d4-home {
   padding: var(--sp-3) var(--sp-4) var(--sp-6);
@@ -264,13 +257,6 @@
 
 .d4-home-play.is-idle {
   animation: d4-play-pulse 2400ms ease-in-out infinite;
-}
-
-.d4-home-export-toast {
-  position: absolute;
-  left: 50%;
-  bottom: var(--sp-4);
-  transform: translateX(-50%);
 }
 
 /* Results Screen (D4-P4-R1 / RES-V5) */

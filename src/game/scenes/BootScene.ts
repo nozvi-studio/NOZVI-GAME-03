@@ -3,7 +3,7 @@ import json from '../../../config/balance.json';
 import terrainJson from '../../../config/terrain.json';
 import { withTerrain } from '../../core';
 import { parseGameBalance, type GameBalance } from '../config/gameBalance';
-import { createSession } from '../../session';
+import { createSession, type ShotSource } from '../../session';
 import { activeSkin, setActiveSkin } from '../art/skins';
 import { RIG_LOADER_KEY, skinRigLoaderOf } from '../art/skinRigLoader';
 import { BoardRigLayer } from '../art/boardRig';
@@ -14,7 +14,6 @@ import { LOADING_BG, LOADING_LOGO, type BundleId } from '../assets/bundles';
 import { ASSET_LOADER_KEY, installGameAssets } from '../assets/gameAssets';
 import type { AssetScene } from '../assets/phaserAssets';
 import { bootView } from '../flow/bootView';
-import { isArtPreview } from '../flow/debugFlag';
 import { HEIGHT, WIDTH } from '../layout';
 import { setBandColor } from '../viewport';
 import { bootHoldMs, goTo } from '../motion';
@@ -97,7 +96,8 @@ export class BootScene extends Phaser.Scene {
     this.registry.set('store', store);
     // MEC-008-R12 the session loads the save with balance rules; the seed only picks a run (core RNG does the rest).
     const session = createSession({ balance, store,
-      newSeed: () => (Math.random() * 2 ** 31) >>> 0, now: () => Date.now() });
+      newSeed: () => (Math.random() * 2 ** 31) >>> 0, now: () => Date.now(),
+      shots: this.registry.get('shotSource') as ShotSource | undefined }); // DBG-R3
     this.registry.set('session', session);
     setActiveSkin(session.skinsModel().equipped); // MEC-011-R9
     const save = session.save();
@@ -125,12 +125,11 @@ export class BootScene extends Phaser.Scene {
     this.scene.launch(RIG_LOADER_KEY); // SKA-R12b the persistent scene that runs every runtime rig download
     this.realDone = true;
   }
-  // LOAD-R8 exit (fonts, MOT-2-R7 hold, fade to Home / ArtPreview), run once.
+  // LOAD-R8 exit (fonts, MOT-2-R7 hold, fade to Home), run once.
   private leave(balance: GameBalance): void {
     if (this.left) return;
     this.left = true;
-    const search = typeof location === 'undefined' ? '' : location.search;
-    const next = isArtPreview(search) ? 'ArtPreview' : 'Home';
+    const next = (this.registry.get('firstScene') as string | undefined) ?? 'Home'; // DBG-R3
     const fontSet = typeof document === 'undefined' ? undefined : document.fonts;
     const waitStart = performance.now(); // MOT-2-R7
     void waitForFonts(fontSet, UI_FONT_SPECS, balance.ui.fontLoadTimeoutMs).then(() => {

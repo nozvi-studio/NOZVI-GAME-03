@@ -25,7 +25,6 @@ it('P3b3-R7 / D4-P4-R2 a double Back tap on the overlay emits settings-closed an
     t,
     port: { prepareRun: d => d(), startScene: vi.fn(), emit },
     screens: { settings: settingsScreen },
-    debug: false,
   });
 
   bridge.openSettingsOverlay(closed);

@@ -17,10 +17,10 @@ describe('BP-R8 director switch', () => {
   it('BP-R8 the internal directorEnabled override also enables rotten rocks and family intros', () => {
     const sim = createSimInternal(shipped, 1, { startLevel: 5 }, { directorEnabled: true, freezeSnake: true });
     sim.drainEvents();
-    expect(sim.debugSkipTo(6)).toBe(true);
+    expect(sim.skipTo(6)).toBe(true);
     const up = sim.drainEvents().find(e => e.type === 'levelUp');
     expect(up && 'unlocked' in up ? up.unlocked : undefined).toBeDefined();
-    expect(sim.debugSkipTo(12)).toBe(true);
+    expect(sim.skipTo(12)).toBe(true);
     const s = stateOf(sim);
     s.mango = { x: 1, y: 1, golden: false, leftMs: 1, totalMs: 1 };
     sim.drainEvents();
@@ -40,7 +40,7 @@ describe('BP-R8 director switch', () => {
   });
   it('BP-R8 director off: levelUp carries no family intro', () => {
     const sim = createSim(withDirector(false), 1, { startLevel: 5 });
-    sim.drainEvents(); expect(sim.debugSkipTo(6)).toBe(true);
+    sim.drainEvents(); expect(sim.skipTo(6)).toBe(true);
     const up = sim.drainEvents().find(e => e.type === 'levelUp');
     expect(up && 'unlocked' in up ? up.unlocked : undefined).toBeUndefined();
   });

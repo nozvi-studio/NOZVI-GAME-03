@@ -20,7 +20,9 @@ const preloadGameChunk: Plugin = {
 // Phaser alone is about 1.2 MB minified; raise the warning limit so the build log stays readable.
 const PHASER_CHUNK_WARNING_KB = 2000;
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // DBG-R2 `--mode debug` (npm run build:debug) or VITE_DEBUG=1 puts src/debug into a production-like test build.
+  define: { 'import.meta.env.VITE_DEBUG': JSON.stringify(mode === 'debug' ? '1' : process.env.VITE_DEBUG ?? '') },
   build: { target: 'es2022', chunkSizeWarningLimit: PHASER_CHUNK_WARNING_KB },
   plugins: [preloadGameChunk, blueprintEditorPlugin()], // BPE-R7 dev server only (apply: 'serve')
-});
+}));

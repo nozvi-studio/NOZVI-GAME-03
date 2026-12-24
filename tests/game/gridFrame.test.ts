@@ -68,7 +68,7 @@ describe('GRID-R3 GRID-R6 the biome-change frame', () => {
     const shipped = parseBalance(structuredClone(raw)), sim = createSim(shipped, 7, { startLevel: 5 });
     const s0 = structuredClone(sim.snapshot()) as SimSnapshot;
     sim.drainEvents();
-    expect(sim.debugSkipTo(6)).toBe(true);
+    expect(sim.skipTo(6)).toBe(true);
     const s1 = structuredClone(sim.snapshot()) as SimSnapshot, grow = sim.drainEvents();
     const resized = grow.find(e => e.type === 'boardResized');
     expect(s0.board.cols).toBe(11); expect(s1.board.cols).toBe(13); expect(resized).toMatchObject({ offset: 1 });

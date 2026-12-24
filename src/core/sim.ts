@@ -164,7 +164,7 @@ function wrap(b: Balance, s: SimState, internal: InternalOptions = {}): Sim {
     },
     drainEvents: () => s.events.splice(0),
     snapshot: () => snapshotOf(s, b),
-    debugSkipTo: level => { // MEC-003-R21 one normal level-up chain into `level`; intermediate levels are not replayed
+    skipTo: level => { // MEC-003-R21 one normal level-up chain into `level`; intermediate levels are not replayed
       if (s.status !== 'playing' || !Number.isInteger(level) || level <= s.level || level > b.level.maxLevel) return false;
       s.level = level - 1; s.progress = needFor(b, s.level);
       startLevelUp(s, b, { balance: b, directorEnabled: directorOn(b, internal), snakeOn: (x, y) => snakeOn(s, x, y), emit: e => { s.events.push(e); } });

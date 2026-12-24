@@ -20,8 +20,6 @@ export const zhHans: Record<string, string> = {
   "loadout.slot2": "栏位 2",
   "home.playCheckpoint": "从存档点 L{level} 开始",
   "home.play": "开始",
-  "home.exportLog": "导出日志",
-  "home.exportDone": "日志已复制",
   "hud.wait.touch": "滑动来转向！",
   "hud.wait.keys": "按方向键出发！",
   "hud.nextCheckpoint": "下个存档点 L{level}",
@@ -127,7 +125,6 @@ export const zhHans: Record<string, string> = {
   "characters.prev": "上一个角色",
   "characters.next": "下一个角色",
   "characters.shelf": "点击预览 · 已拥有 {n}/{total}",
-  "characters.debugCoins": "+{n}",
   "home.characters": "角色",
   "marble.title": "弹珠机",
   "marble.push": "推动",
@@ -266,22 +263,6 @@ export const zhHans: Record<string, string> = {
   "marble.reveal.continue": "点击任意处继续",
   "marble.reveal.equipped": "已装备",
   "marble.reveal.plus": "+{n}",
-  "marble.debug.title": "Debug", // debug-only: English by design (I18N-R2)
-  "marble.debug.open": "Open debug sheet", // debug-only: English by design (I18N-R2)
-  "marble.debug.addMarbles": "Add debug marbles", // debug-only: English by design (I18N-R2)
-  "marble.debug.forceNext": "Force next shot", // debug-only: English by design (I18N-R2)
-  "marble.debug.pocket": "Pocket {n}", // debug-only: English by design (I18N-R2)
-  "marble.debug.skin": "Mystery: new skin", // debug-only: English by design (I18N-R2)
-  "marble.debug.duplicate": "Mystery: duplicate", // debug-only: English by design (I18N-R2)
-  "marble.debug.roll": "Roll x{n}", // debug-only: English by design (I18N-R2)
-  "marble.debug.column.pocket": "Pocket", // debug-only: English by design (I18N-R2)
-  "marble.debug.column.expected": "Expected", // debug-only: English by design (I18N-R2)
-  "marble.debug.column.observed": "Observed", // debug-only: English by design (I18N-R2)
-  "marble.debug.mystery": "Mystery: {skin} skin / {duplicate} duplicate (common {common}, rare {rare})", // debug-only: English by design (I18N-R2)
-  "marble.debug.pity": "Pity fired: {n}", // debug-only: English by design (I18N-R2)
-  "marble.debug.resetSkins": "Reset skins", // debug-only: English by design (I18N-R2)
-  "marble.debug.clearPity": "Clear pity", // debug-only: English by design (I18N-R2)
-  "marble.debug.save": "Save", // debug-only: English by design (I18N-R2)
   "results.mangoesLabel": "芒果",
   "results.cpNext": "下一个存档点",
   "results.cpUnlocked": "存档点解锁！L{level}",

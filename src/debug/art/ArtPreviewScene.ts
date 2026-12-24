@@ -1,15 +1,15 @@
 import Phaser from 'phaser';
-import type { GameBalance } from '../config/gameBalance';
-import { BODY_POSES, CAPY_BODY_SIZE, CAPY_EXPRESSIONS, CAPY_SIZES, bodyKey, bodySvg, headKey, headSvg, skinExpressions, svgDataUrl } from '../art/capyRig';
-import { SKIN_IDS, activeSkin, isStillsSkin, type SkinId } from '../art/skins';
-import { boardHeads } from '../art/boardHeads';
-import { capyDie, capyEat, capyPose, createCapyAnim, type CapyAnimState } from '../art/capyPose';
-import { HEIGHT, WIDTH } from '../layout';
-import { reduceMotion } from '../render/palette';
-import { button, label } from './ui';
-import { PREVIEW } from '../ui/artPreviewLayout';
-import { card, chip, pillButton, progressBar, titleText } from '../ui/widgets';
-import { TOKENS } from '../uiTokens';
+import type { GameBalance } from '../../game/config/gameBalance';
+import { BODY_POSES, CAPY_BODY_SIZE, CAPY_EXPRESSIONS, CAPY_SIZES, bodyKey, bodySvg, headKey, headSvg, skinExpressions, svgDataUrl } from '../../game/art/capyRig';
+import { SKIN_IDS, activeSkin, isStillsSkin, type SkinId } from '../../game/art/skins';
+import { boardHeads } from '../../game/art/boardHeads';
+import { capyDie, capyEat, capyPose, createCapyAnim, type CapyAnimState } from '../../game/art/capyPose';
+import { HEIGHT, WIDTH } from '../../game/layout';
+import { reduceMotion } from '../../game/render/palette';
+import { button, label } from './greyWidgets';
+import { PREVIEW } from './artPreviewLayout';
+import { card, chip, pillButton, progressBar, titleText } from '../../game/ui/widgets';
+import { TOKENS } from '../../game/uiTokens';
 
 export class ArtPreviewScene extends Phaser.Scene {
   private live!: Phaser.GameObjects.Image;

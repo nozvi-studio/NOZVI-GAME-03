@@ -20,8 +20,6 @@ export const vi: Record<string, string> = {
   "loadout.slot2": "Ô 2",
   "home.playCheckpoint": "Chơi từ điểm lưu Màn {level}",
   "home.play": "Chơi",
-  "home.exportLog": "Xuất log",
-  "home.exportDone": "Đã chép log",
   "hud.wait.touch": "Vuốt để điều khiển!",
   "hud.wait.keys": "Bấm phím mũi tên để đi!",
   "hud.nextCheckpoint": "Điểm lưu kế tiếp ở Màn {level}",
@@ -127,7 +125,6 @@ export const vi: Record<string, string> = {
   "characters.prev": "Nhân vật trước",
   "characters.next": "Nhân vật sau",
   "characters.shelf": "CHẠM ĐỂ XEM THỬ · ĐÃ CÓ {n}/{total}",
-  "characters.debugCoins": "+{n}",
   "home.characters": "Nhân vật",
   "marble.title": "Máy bi",
   "marble.push": "ĐẨY",
@@ -266,22 +263,6 @@ export const vi: Record<string, string> = {
   "marble.reveal.continue": "Chạm để tiếp tục",
   "marble.reveal.equipped": "Đang dùng",
   "marble.reveal.plus": "+{n}",
-  "marble.debug.title": "Debug", // debug-only: English by design (I18N-R2)
-  "marble.debug.open": "Open debug sheet", // debug-only: English by design (I18N-R2)
-  "marble.debug.addMarbles": "Add debug marbles", // debug-only: English by design (I18N-R2)
-  "marble.debug.forceNext": "Force next shot", // debug-only: English by design (I18N-R2)
-  "marble.debug.pocket": "Pocket {n}", // debug-only: English by design (I18N-R2)
-  "marble.debug.skin": "Mystery: new skin", // debug-only: English by design (I18N-R2)
-  "marble.debug.duplicate": "Mystery: duplicate", // debug-only: English by design (I18N-R2)
-  "marble.debug.roll": "Roll x{n}", // debug-only: English by design (I18N-R2)
-  "marble.debug.column.pocket": "Pocket", // debug-only: English by design (I18N-R2)
-  "marble.debug.column.expected": "Expected", // debug-only: English by design (I18N-R2)
-  "marble.debug.column.observed": "Observed", // debug-only: English by design (I18N-R2)
-  "marble.debug.mystery": "Mystery: {skin} skin / {duplicate} duplicate (common {common}, rare {rare})", // debug-only: English by design (I18N-R2)
-  "marble.debug.pity": "Pity fired: {n}", // debug-only: English by design (I18N-R2)
-  "marble.debug.resetSkins": "Reset skins", // debug-only: English by design (I18N-R2)
-  "marble.debug.clearPity": "Clear pity", // debug-only: English by design (I18N-R2)
-  "marble.debug.save": "Save", // debug-only: English by design (I18N-R2)
   "results.mangoesLabel": "XOÀI",
   "results.cpNext": "Điểm lưu tiếp theo",
   "results.cpUnlocked": "Đã mở điểm lưu! Lv{level}",

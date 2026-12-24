@@ -90,7 +90,7 @@ function bridgeSetup(prepare?: PhaserPort['prepareRun']) {
   const startScene = vi.fn(() => { veilUpAtStart = root.querySelector('[data-qa="run-veil"]')?.classList.contains('is-opaque') ?? false; });
   const port: PhaserPort = { prepareRun: prepare ?? (d => d()), startScene };
   const screens = Object.fromEntries((['home', 'characters', 'loadout', 'results', 'settings', 'marble'] as ScreenId[]).map(id => [id, () => {}]));
-  const bridge = createUiBridge({ host, root, session, balance, synth, t, port, screens, debug: false, clock });
+  const bridge = createUiBridge({ host, root, session, balance, synth, t, port, screens, clock });
   return { root, bridge, startScene, clock, host, veilUpAtStart: () => veilUpAtStart };
 }
 
@@ -139,7 +139,7 @@ describe('META3-R4 TI-54 run veil in the bridge', () => {
 describe('META3-R4 TI-54 the veil never cancels or outlives a pending start', () => {
   it('META3-R4 teardown (hideAll) between cover() and the opaque point does not cancel the start', () => {
     const { bridge, startScene, clock, root } = bridgeSetup();
-    bridge.startRun(1, false, 'results');
+    bridge.startRun(1, 'results');
     clock.advance(20); // after cover(), before the veil is opaque
     bridge.overlays.hideAll(); // an old Hud shutting down
     expect(root.querySelector('[data-qa="run-veil"]')).not.toBeNull();
@@ -181,9 +181,9 @@ describe('META3-R4 TI-54 the veil never cancels or outlives a pending start', ()
 
   it('META3-R4 the Loadout start path goes through the veil', () => {
     const { bridge, startScene, clock, root } = bridgeSetup();
-    bridge.startRun(1, false, 'home'); // loadoutScreen calls bridge.startRun(startLevel, debugRun, 'home')
+    bridge.startRun(1, 'home'); // loadoutScreen calls bridge.startRun(startLevel, 'home')
     expect(root.querySelector('[data-qa="run-veil"]')).not.toBeNull();
     clock.advance(1000);
-    expect(startScene).toHaveBeenCalledWith('Game', { level: 1, source: 'home', debug: false });
+    expect(startScene).toHaveBeenCalledWith('Game', { level: 1, source: 'home', unranked: false });
   });
 });
