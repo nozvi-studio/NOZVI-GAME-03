@@ -1,0 +1,126 @@
+// RES-MF-R1..R8 a few marbles fly from the MANGOES tile to the star on Results, the star pops, "+N" shows under it. Pure: no Phaser.
+import type { RunSummary } from '../../../session';
+import type { GameBalance } from '../../config/gameBalance';
+import { marbleAsset } from '../../marble/marbleAssets';
+import { isReducedMotion } from '../animate';
+import type { MotionClock } from '../clock';
+import { centreIn } from '../reveal/revealLayout';
+import type { Point } from '../reveal/revealTypes';
+import { el } from '../screens/screenParts';
+
+type FlightCfg = GameBalance['ui']['results']['marbleFlight'];
+
+/** RES-MF-R1 runs whose flight has begun; the session hands out one summary object per run. */
+const played = new WeakSet<RunSummary>();
+
+export interface MarbleFlightDeps {
+  /** The mounted Results screen: it holds the tile, the star and the dot. */
+  screen: HTMLElement;
+  summary: RunSummary | null;
+  cfg: FlightCfg | undefined;
+  clock: MotionClock;
+  /** RES-MF-R8 */
+  tick(): void;
+}
+
+export interface MarbleFlight {
+  /** `countMs`: how long the score still counts up (0: the final score already shows). */
+  start(countMs: number): void;
+  /** Safe to call twice. */
+  dispose(): void;
+}
+
+const NONE: MarbleFlight = { start() {}, dispose() {} };
+
+export function createMarbleFlight({ screen, summary, cfg, clock, tick }: MarbleFlightDeps): MarbleFlight {
+  const part = (qa: string): HTMLElement | null => screen.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
+  const tile = part('results-tile-mangoes'), star = part('results-marble'), dot = part('results-marble-dot');
+  if (!summary || !cfg || !tile || !star || !(summary.marblesEarned > 0) || played.has(summary)) return NONE; // RES-MF-R1
+
+  const timers = new Set<number>();
+  const later = (run: () => void, ms: number): void => {
+    const id = clock.setTimeout(() => { timers.delete(id); run(); }, ms);
+    timers.add(id);
+  };
+  const url = marbleAsset('marble');
+  const probe = new Image(); // asked for now, so it has until the launch to arrive
+  probe.src = url;
+  if (dot && summary.marblesTotal - summary.marblesEarned <= 0) dot.hidden = true; // RES-MF-R4
+
+  let layer: HTMLElement | null = null;
+  let starAt: Point | null = null;
+  let landed = false;
+
+  const showPlus = (into: HTMLElement): void => { // RES-MF-R5
+    const plus = el('span', 'd4-mf-plus', { 'data-qa': 'results-marble-plus' });
+    plus.textContent = `+${summary.marblesEarned}`;
+    if (starAt) {
+      plus.style.left = `${starAt.x}px`;
+      plus.style.top = `${starAt.y + star.offsetHeight / 2}px`;
+    }
+    plus.style.setProperty('--mf-fade-ms', `${cfg.plusFadeMs}ms`);
+    into.appendChild(plus);
+    later(() => plus.classList.add('is-out'), cfg.plusMs);
+    later(() => { into.remove(); star.classList.remove('is-pop'); }, cfg.plusMs + cfg.plusFadeMs);
+  };
+  const pop = (): void => {
+    star.style.setProperty('--mf-pop-ms', `${cfg.popMs}ms`);
+    star.classList.remove('is-pop');
+    void star.offsetWidth; // restarts the pop animation
+    star.classList.add('is-pop');
+  };
+  // RES-MF-R4 the first landing also brings the dot, "+N" and the tick
+  const land = (into: HTMLElement, withPop: boolean): void => {
+    if (withPop) pop();
+    if (landed) return;
+    landed = true;
+    if (dot) dot.hidden = false;
+    showPlus(into);
+    tick();
+  };
+  // RES-MF-R3 one element moves sideways (it bulges, then comes back), the one inside it upwards: together a curve
+  const marble = (from: Point, to: Point): HTMLElement => {
+    const x = el('span', 'd4-mf-x', { 'data-qa': 'results-marble-fly' });
+    const y = el('span', 'd4-mf-y');
+    y.appendChild(el('img', 'd4-mf-marble', { src: url, alt: '', draggable: 'false' }));
+    x.appendChild(y);
+    x.style.left = `${from.x}px`;
+    x.style.top = `${from.y}px`;
+    x.style.setProperty('--mf-dx', `${to.x - from.x}px`);
+    x.style.setProperty('--mf-bx', `${Math.max(0, to.x - from.x) + cfg.arcPx}px`);
+    x.style.setProperty('--mf-dy', `${to.y - from.y}px`);
+    x.style.setProperty('--mf-ms', `${cfg.flyMs}ms`);
+    return x;
+  };
+  const launch = (): void => {
+    played.add(summary);
+    const into = el('div', 'd4-mf-layer', { 'aria-hidden': 'true' });
+    layer = into;
+    screen.appendChild(into);
+    // measured once, here; nothing reads the layout while the marbles fly
+    const from = centreIn(screen, tile);
+    starAt = centreIn(screen, star);
+    if (isReducedMotion(screen)) { land(into, false); return; } // RES-MF-R7
+    if (!from || !starAt || !(probe.complete && probe.naturalWidth > 0)) { land(into, true); return; } // no picture: never a broken one
+    const to = starAt;
+    const count = Math.min(summary.marblesEarned, cfg.maxMarbles);
+    const fly = (): void => {
+      const node = marble(from, to);
+      into.appendChild(node);
+      later(() => { node.remove(); land(into, true); }, cfg.flyMs);
+    };
+    fly();
+    for (let i = 1; i < count; i++) later(fly, i * cfg.staggerMs);
+  };
+
+  return {
+    start(countMs) { later(launch, countMs + cfg.startDelayMs); }, // RES-MF-R2
+    dispose() {
+      for (const id of timers) clock.clearTimeout(id);
+      timers.clear();
+      layer?.remove();
+      layer = null;
+      star.classList.remove('is-pop');
+    },
+  };
+}
