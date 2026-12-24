@@ -129,6 +129,18 @@ describe('MM-R26 the picture after a forced finish', () => {
     visibility('visible');
     expect(cut.q('marble-ball')!.style.transform).toBe(rest);
   });
+  it('MM-R45 a shot without flight takes the marble of the shot before it off the board', () => {
+    const { root, q, clock } = mount();
+    const ball = q('marble-ball')!;
+    ptr(q('marble-push')!, 'pointerdown');
+    ptr(q('marble-push')!, 'pointerup');
+    clock.advance(LAND_MS * 5);
+    expect(ball.hidden).toBe(false); // it rests in its pocket
+    root.classList.add('reduced-motion');
+    ptr(q('marble-push')!, 'pointerdown');
+    ptr(q('marble-push')!, 'pointerup');
+    expect(ball.hidden).toBe(true);
+  });
   it('MM-R42 no spark stays on the board', () => {
     const { push, clock, root } = mount();
     const shown = () => [...root.querySelectorAll<HTMLImageElement>('[data-qa="marble-spark"]')].filter(s => !s.hidden).length;
