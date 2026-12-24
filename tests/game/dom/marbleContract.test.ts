@@ -116,6 +116,30 @@ describe('MM-R26 hidden tab', () => {
   });
 });
 
+describe('MM-R26 the picture after a forced finish', () => {
+  it('MM-R26 the marble stands where a full replay leaves it', () => {
+    const full = mount();
+    full.push.click();
+    full.clock.advance(LAND_MS);
+    const rest = full.q('marble-ball')!.style.transform;
+    const cut = mount();
+    cut.push.click();
+    cut.clock.advance(100);
+    expect(cut.q('marble-ball')!.style.transform).not.toBe(rest);
+    visibility('visible');
+    expect(cut.q('marble-ball')!.style.transform).toBe(rest);
+  });
+  it('MM-R42 no spark stays on the board', () => {
+    const { push, clock, root } = mount();
+    const shown = () => [...root.querySelectorAll<HTMLImageElement>('[data-qa="marble-spark"]')].filter(s => !s.hidden).length;
+    push.click();
+    for (let i = 0; i < 200 && shown() === 0; i++) clock.advance(8);
+    expect(shown()).toBeGreaterThan(0);
+    visibility('visible');
+    expect(shown()).toBe(0);
+  });
+});
+
 describe('MEC-010 dispose', () => {
   it('MEC-010 removes every listener it put on the page, the window and the screen root', () => {
     const live = new Map<string, number>();
