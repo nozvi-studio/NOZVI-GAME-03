@@ -5,6 +5,21 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1. `?debug=1` works on the dev server and in a test build (`npm run build:debug` for the web, `npm run android:sync:debug` for the APK, where no query is needed); `npm run build` holds no debug code.
 
+## 2026-12-24 — Redmi 12 pass 4: ten marbles (MM-R79), `ce83041` (lead, adb + CDP)
+Debug app, 16 % battery on the cable, 39-40 C, thermal status 2, two app starts. A script pressed PUSH every 160 ms for 8 s while fewer than 10 marbles ran.
+**Gate passed (30 fps): `maxInFlight` stays 10.**
+
+| Run | fps with 10 marbles | p95 frame | Worst frame with 10 | fps of the whole run |
+|---|---|---|---|---|
+| start 1, run 1 | 51.0 | 33.3 ms | 83.3 ms | 50.1 |
+| start 1, run 2 | 51.0 | 33.3 ms | 66.6 ms | 50.5 |
+| start 2, run 1 | 51.1 | 33.3 ms | 83.2 ms | 49.0 |
+
+- The open machine at rest: 60 fps. Not counted: one more run per start, stopped by a Mystery egg; its worst frame was 333 and 283 ms (cause not looked at).
+- One press (path calculation, roll, save and drawing together): median 7-10 ms, p95 13-30 ms, slowest 88-90 ms per start. The path alone was not measured.
+- Not checked: look and sound (owner), heat over a long session, a cool phone.
+- The player's save was put back and compared after a restart: identical.
+
 ## 2026-12-24 — Redmi 12 pass 3, `refactor/remove-dead-code` (lead, adb + CDP)
 Inside the app, bot, 62 % battery, 36-39 C, thermal status 2 in every run. Do not compare with the L1 / L15 numbers of 2026-12-19 (Chrome, other build).
 **Did the refactors cost speed? No.** `d14bb2d` (before) against `b5a51ba` (scenes split), installed in the order before, after, after; 8 s per run:

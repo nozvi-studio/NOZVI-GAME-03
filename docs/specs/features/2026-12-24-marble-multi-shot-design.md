@@ -1,6 +1,6 @@
 # Marble machine: up to 10 marbles at once (MM-R70..R79)
 
-**Status:** Implemented 2026-12-24 (branch `feat/marble-multi-shot`); approved by the owner 2026-12-24. Open: the owner's look and the Redmi 12 gate of MM-R79 (30 fps with 10 marbles). **Milestone:** v0.6. **The total of a series (MM-R80..R86):** implemented 2026-12-24 (branch `feat/marble-series-total`); open: the owner's look. **Replaces:** MM-R25 (one marble in flight) and the waiting part of MM-R4 / MM-R44. **Unchanged:** odds, pity, prices and pay-out (MM-R10..R13): every marble is rolled and paid at the moment it is fired, in order.
+**Status:** Implemented 2026-12-24 (branch `feat/marble-multi-shot`); approved by the owner 2026-12-24. Redmi 12 gate of MM-R79 passed 2026-12-24 (51 fps with 10 marbles, PLAYTEST pass 4). Open: the owner's look. **Milestone:** v0.6. **The total of a series (MM-R80..R86):** implemented 2026-12-24 (branch `feat/marble-series-total`); open: the owner's look. **Replaces:** MM-R25 (one marble in flight) and the waiting part of MM-R4 / MM-R44. **Unchanged:** odds, pity, prices and pay-out (MM-R10..R13): every marble is rolled and paid at the moment it is fired, in order.
 
 ## What the player sees
 Every tap on PUSH fires a marble at once; holding PUSH fires a stream. Up to 10 marbles run at the same time. Every marble that lands lights its pocket, throws "+10" or "+25" up from it, and the coin counter jumps. When the last one is down, one line sums it up: "+85 coins".
