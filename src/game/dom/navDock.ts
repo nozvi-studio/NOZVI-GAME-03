@@ -20,7 +20,6 @@ export interface NavDock {
   dispose(): void;
 }
 
-type TabSlot = Exclude<NavSlot, 'centre'>;
 const SLOT_INDEX: Record<NavSlot, number> = { shop: 0, skin: 1, centre: 2, skill: 3, settings: 4 };
 
 // NAV-R14 creates the dock once; UiHost appends it to #ui-root and never re-mounts it.

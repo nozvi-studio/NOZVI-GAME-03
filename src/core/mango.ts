@@ -16,7 +16,6 @@ export function goldenEnergy(s: SimState, b: Balance, ctx: StepCtx): void {
 // MEC-002-R4 placement rot time depends only on the current level's regular mango count.
 export const rotTimeMs = (b: Balance, eatenInLevel: number, golden: boolean): number =>
   Math.floor(Math.max(b.mango.rotMinMs, b.mango.rotBaseMs - b.mango.rotPerEatenMs * eatenInLevel) * (golden ? b.mango.goldenRotFactor : 1));
-export const rotMsFor = rotTimeMs;
 
 const reachSet = (s: SimState, b: Balance): Set<number> =>
   reachable(s.board.cols, s.board.rows, s.snake[0]!, (x, y) => cellBfsWall(s, x, y));

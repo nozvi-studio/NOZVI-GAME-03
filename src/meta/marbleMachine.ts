@@ -95,7 +95,6 @@ export interface OddsReport {
 }
 // MM-R54 debug: n real rolls on a copy of the state (marbles never run out), no side effects; expected/observed are percents.
 export function simulateOdds(state: MarbleState, cfg: MarbleMachineConfig, skins: SkinsConfig, n: number, rng: ShotRng): OddsReport {
-  const mysterySlot = cfg.slots.findIndex(s => s.kind === 'mystery');
   const counts = cfg.slots.map(() => 0);
   const mystery = { skin: 0, duplicate: 0, common: 0, rare: 0 };
   let pityFired = 0;

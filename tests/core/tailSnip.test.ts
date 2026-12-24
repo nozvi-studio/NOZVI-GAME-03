@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { SimEvent } from '../../src/core';
 import { cellBfsWall, cellReserved, cellSolidCause } from '../../src/core/cells';
 import { exportState } from '../../src/core/sim';
-import { circle, simFromAscii, SQUARE } from '../../src/core/testing';
+import { circle, simFromAscii, SQUARE } from '../support/ascii';
 import { loadBalance } from '../support/balance';
 
 const b = loadBalance();

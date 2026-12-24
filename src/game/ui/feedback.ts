@@ -40,12 +40,3 @@ export function attachFeedback(scene: Phaser.Scene, visual: MotionTarget | Motio
   registered.set(opts.source, fb);
   return fb;
 }
-
-/** Pivot container at (cx, cy) with an offset `inner` so children keep ABSOLUTE coordinates but scale about the pivot centre. */
-export function pivotAt(scene: Phaser.Scene, parent: Phaser.GameObjects.Container, cx: number, cy: number):
-  { pivot: Phaser.GameObjects.Container; inner: Phaser.GameObjects.Container } {
-  const inner = scene.add.container(-cx, -cy);
-  const pivot = scene.add.container(cx, cy, [inner]);
-  parent.add(pivot);
-  return { pivot, inner };
-}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapJuice, deathTimeline, bannerMotion, trimOldest } from '../../src/game/juice/juiceMap';
+import { mapJuice, deathTimeline, trimOldest } from '../../src/game/juice/juiceMap';
 import { loadBalance } from '../support/balance';
 const b = loadBalance(), j = b.juice;
 const on = { balance: b, sound: true, haptics: true, reduced: false };
@@ -124,10 +124,6 @@ describe('P3a-R8 reduced motion is applied inside the mapper', () => {
     expect(mapJuice({ type: 'levelUp', level: 7, biome: 2, challenge: false, biomeChanged: true, clearedLevelTimeMs: 1 }, red).board)
       .toEqual([{ kind: 'levelGlow', alpha: j.reduced.flashAlphaMax, ms: j.reduced.softMs },
         { kind: 'biomeSweep', biome: 2, alpha: j.reduced.flashAlphaMax, ms: j.reduced.softMs, sweep: false }]);
-  });
-  it('banner motion: slide + scale normally, soft fade when reduced', () => {
-    expect(bannerMotion(b, false)).toEqual({ inMs: j.banner.inMs, slidePx: j.banner.slidePx, scaleFrom: j.banner.scaleFrom });
-    expect(bannerMotion(b, true)).toEqual({ inMs: j.reduced.softMs, slidePx: 0, scaleFrom: 1 });
   });
 });
 describe('P3a-R9 settings gating', () => {

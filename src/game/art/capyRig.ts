@@ -1,7 +1,7 @@
 // Pure skin SVG rig on the ART-001 48-unit anchors. No Phaser import.
 // ART-003 / D4-P2-R1: flat cel-shaded Duolingo vector rig with zero SVG ids/defs.
 import { stillFor, stillKey } from './skinStills';
-import { SKIN_PALETTES, isStillsSkin, skinPalette, type SkinId, type SkinPalette } from './skins';
+import { isStillsSkin, skinPalette, type SkinId, type SkinPalette } from './skins';
 
 export type EyeVariant = 'open' | 'blink' | 'closed' | 'x' | 'half';
 export type MouthVariant = 'smile' | 'open' | 'chew' | 'flat' | 'o';

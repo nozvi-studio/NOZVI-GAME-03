@@ -123,7 +123,6 @@ describe('D4-P1-R3 components.css', async () => {
 
 it('I18N-R8 I18N-R9 preserves English title geometry and bold defaults while protecting Vietnamese outlines', async () => {
   const mystic = await readRepoText('src/game/dom/styles/mystic.css');
-  const screens = await readRepoText('src/game/dom/styles/screens.css');
   const overlays = await readRepoText('src/game/dom/styles/overlays.css');
   const marble = await readRepoText('src/game/dom/styles/marble.css');
   const previous = activeLocale;

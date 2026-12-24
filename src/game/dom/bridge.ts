@@ -1,7 +1,6 @@
 // D4-P3-R3 / D4-P4-R4 typed bridge over UiHost: token mounts, overlay port, Escape routing, and skin preload before Game. Pure: no Phaser.
 import type { Balance } from '../../core';
 import type { Session } from '../../session';
-import type { SkinId } from '../art/skins';
 import type { Synth } from '../audio/synth';
 import { canAffordUnowned, homeView } from '../flow/homeModel';
 import { NAV_HIDDEN, navState, type NavInput, type NavScreen, type NavState } from '../flow/navModel';

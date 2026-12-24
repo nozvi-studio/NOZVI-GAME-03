@@ -8,13 +8,6 @@ import { newPulse, telegraphPulse, type TelegraphCtx } from './telegraph';
 type Graphics = Phaser.GameObjects.Graphics;
 const SCRATCH = newPulse();
 
-// Presentation constants; gameplay timing stays in balance.
-const WARN_BLINK_MS = 250;
-
-/** MEC-013 §8 warning blink: 250 ms on/off; reduced motion never blinks. */
-export const blinkOn = (timeMs: number, reducedMotion: boolean): boolean =>
-  reducedMotion || Math.floor(timeMs / WARN_BLINK_MS) % 2 === 0;
-
 /** MEC-013 §8 roll direction of every path cell (the last cell keeps the previous direction). */
 export function pathDirs(path: readonly Cell[]): Dir[] {
   return path.map((c, i) => {

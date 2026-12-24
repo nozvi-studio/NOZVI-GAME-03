@@ -9,7 +9,7 @@ import { hudIconKey } from './hudIcons';
 import { D3_RUN, D4_RUN, type D3HudLayout, type R } from './d3HudLayout';
 import { scoreLabel, type HudView } from './hudModel';
 import type { BarMode } from './topBarModel';
-import type { HudTarget, Pt } from '../juice/types';
+import type { Pt } from '../juice/types';
 import type { Balance } from '../../core';
 import { motionFor, type Motion } from '../motion';
 import { reduceMotion } from '../render/palette';

@@ -4,7 +4,7 @@ import { boardLook } from '../../src/game/render/biomePalette';
 import { loadBalance } from '../support/balance';
 import { gfx } from '../support/gfx';
 import { createSim, type SimSnapshot } from '../../src/core';
-import { PART, ROCK } from '../../src/game/render/boardParts';
+import { ROCK } from '../../src/game/render/boardParts';
 import { drawMango } from '../../src/game/render/mango';
 import { drawSkillObjects } from '../../src/game/render/skills';
 import { LIGHT } from '../../src/game/render/palette';
@@ -12,7 +12,6 @@ import { TEL } from '../support/telegraph';
 import { telegraphPulse } from '../../src/game/render/telegraph';
 
 const b = loadBalance();
-const themes = ['light', 'dark'] as const;
 const rockHazard = (state: 'warn' | 'solid' | 'crumble', cells = [{ x: 3, y: 4, on: true, ageMs: 400 }]): SimSnapshot['hazards'] =>
   [{ type: 'rock', state, t: 100, warnMs: 1500, lifeMs: 10000, cells }];
 
@@ -25,20 +24,18 @@ it('P3b1-R4 pebble < rock < boulder (first ellipse is the drop shadow, width = b
 });
 
 it('P3b1-R4 a rock has an outline ring in the board edge colour and a highlight; crumble adds crack and debris', () => {
-  for (const theme of themes) {
-    const look = boardLook(2), solid = gfx(), crumbling = gfx();
-    drawRock(solid.g, { x: 50, y: 50 }, 30, look, 1, 'rock', false);
-    drawRock(crumbling.g, { x: 50, y: 50 }, 30, look, 1, 'rock', true);
-    expect(solid.calls.some(c => c[0] === 'fillStyle' && c[1] === look.outline.rock)).toBe(true);
-    expect(solid.count('rotateCanvas')).toBe(1);
-    expect(solid.count('lineBetween')).toBe(0);
-    expect(crumbling.count('lineBetween')).toBe(4);               // crack polyline M11 2 L8.5 7.5 12 10.5 9 14.5 11 19
-    expect(crumbling.count('fillRoundedRect')).toBe(4);           // two debris chips, edge + fill each
-  }
+  const look = boardLook(2), solid = gfx(), crumbling = gfx();
+  drawRock(solid.g, { x: 50, y: 50 }, 30, look, 1, 'rock', false);
+  drawRock(crumbling.g, { x: 50, y: 50 }, 30, look, 1, 'rock', true);
+  expect(solid.calls.some(c => c[0] === 'fillStyle' && c[1] === look.outline.rock)).toBe(true);
+  expect(solid.count('rotateCanvas')).toBe(1);
+  expect(solid.count('lineBetween')).toBe(0);
+  expect(crumbling.count('lineBetween')).toBe(4);               // crack polyline M11 2 L8.5 7.5 12 10.5 9 14.5 11 19
+  expect(crumbling.count('fillRoundedRect')).toBe(4);           // two debris chips, edge + fill each
 });
 
-it('P3b1-R5 hazard warning keeps ring + dashes + "!" shape in both themes, blinking or reduced', () => {
-  for (const theme of themes) for (const reduced of [false, true]) for (const ms of [0, 90, 400]) {
+it('P3b1-R5 hazard warning keeps ring + dashes + "!" shape, blinking or reduced', () => {
+  for (const reduced of [false, true]) for (const ms of [0, 90, 400]) {
     const p = gfx();
     drawWarn(p.g, { x: 2, y: 3 }, 30, ms, 1000, boardLook(3), 'hazard', false, reduced, TEL.cfg);
     expect(p.count('strokeRoundedRect')).toBe(1);                // constant outline ring

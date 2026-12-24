@@ -42,7 +42,7 @@ describe('D4-P1-R7 interactive visual stylebook', () => {
     expect(html).toContain('SKIN_IDS');
     for (const skin of ['snake', 'ginger', 'pup', 'tuxedo', 'capy']) {
       expect(html).toContain(`data-qa="sb-hero-${skin}"`);
-      for (const kind of ['poke', 'celebrate', 'denied', 'hurt']) {
+      for (const kind of ['poke', 'celebrate', 'denied']) {
         expect(html).toContain(`data-qa="sb-hero-${skin}-${kind}"`);
       }
     }

@@ -11,7 +11,6 @@ import {
   defaultSettings,
   type KeyValueStore,
   type Migration,
-  type SaveData,
   type SaveDataV2,
   type SaveRules,
 } from '../../src/meta';

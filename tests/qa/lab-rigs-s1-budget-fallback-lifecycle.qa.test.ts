@@ -21,7 +21,6 @@ import {
   livePickupPose,
   pickupItems,
   shiftItems,
-  type PickupGhost,
   type PickupItem,
 } from '../../src/game/art/pickupRigModel';
 import {

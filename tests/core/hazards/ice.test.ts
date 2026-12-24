@@ -6,7 +6,7 @@ import { bfsWall, reservedByFamilies, tileAt } from '../../../src/core/hazards/q
 import { spawnCtx, updateDirector } from '../../../src/core/hazards/director';
 import { candidateValid } from '../../../src/core/hazards/placement';
 import { startLevelUp } from '../../../src/core/transition';
-import { testCtx } from '../../../src/core/testing';
+import { testCtx } from '../../support/ascii';
 import { stepSnake } from '../../../src/core/snake';
 import { effectiveTick } from '../../../src/core/tick';
 import { familyRow } from '../../../src/core/level';

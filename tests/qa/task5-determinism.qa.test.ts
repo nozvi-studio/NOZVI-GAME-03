@@ -95,7 +95,6 @@ describe('QA Task 5: Chunking Determinism & Invariant Fuzz', () => {
     expect(sim.snapshot().status).toBe('playing');
     expect(sim.snapshot().hazards.length + sim.snapshot().terrains.length).toBeGreaterThan(0);
 
-    const origSnap = sim.snapshot();
     const cloned = sim.clone();
     const restored = restoreSim(b, JSON.parse(JSON.stringify(stateOf(cloned))));
 

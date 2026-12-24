@@ -3,7 +3,6 @@ import type Phaser from 'phaser';
 import { motionCfgFor, motionFor, type MotionTarget } from '../motion';
 import { reduceMotion } from '../render/palette';
 import { TOKENS, toInt } from '../uiTokens';
-import type { MotionD3Balance } from '../../core/balance';
 import { burstKind, deniedPlan, ringAt, shakeDx, sparkAt, tapPlan } from './interactionModel';
 import { ui } from './layout';
 import type { SkinTone } from './skin';

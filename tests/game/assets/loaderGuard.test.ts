@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 const LEGACY = [
   'src/game/art/skinRigLoader.ts',
   'src/game/audio/engine.ts',
-  'src/game/audio/synth.ts',
+  'src/game/audio/synthVoice.ts',
   'src/game/scenes/ArtPreviewScene.ts',
 ];
 

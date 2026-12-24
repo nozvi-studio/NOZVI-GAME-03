@@ -5,7 +5,6 @@ import { snakeHeadPoint } from '../render/snake';
 import { visibleBoundsOf } from './rigBatch';
 import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 import {
-  SKIN_RIG_REGISTRY,
   SNAKE_BURST_KEY,
   SNAKE_MANGO_KEY,
   evalEatProps,

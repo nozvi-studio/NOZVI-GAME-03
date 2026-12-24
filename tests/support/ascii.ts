@@ -1,10 +1,10 @@
-// P1-D6 test-only ASCII fixtures; intentionally absent from the public core index.
-import { addTimedHazards, replaceTimedHazards } from './hazards/timed';
-import type { Balance } from './balance';
-import { snakeOn } from './cells';
-import { makeTimed } from './hazards/timed';
-import { createSim, exportState, simFromState } from './sim';
-import type { Dir, Sim, SimEvent, SimOptions, SimState, StepCtx } from './types';
+// P1-D6 ASCII board fixtures.
+import { addTimedHazards, replaceTimedHazards } from '../../src/core/hazards/timed';
+import type { Balance } from '../../src/core/balance';
+import { snakeOn } from '../../src/core/cells';
+import { makeTimed } from '../../src/core/hazards/timed';
+import { createSim, exportState, simFromState } from '../../src/core/sim';
+import type { Dir, Sim, SimEvent, SimOptions, SimState, StepCtx } from '../../src/core/types';
 
 export interface AsciiOpts {
   snake: [number, number][];

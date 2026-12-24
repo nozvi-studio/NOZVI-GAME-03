@@ -1,7 +1,7 @@
 // tests/qa/task8-platform.qa.test.ts — black-box QA tests for localStore save adapter
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SHIPPED_SKINS } from '../support/skins';
-import { defaultSave, defaultSettings, load, save, SAVE_KEY, type SaveData, type SaveDataV2, type SaveRules } from '../../src/meta';
+import { defaultSave, defaultSettings, load, save, SAVE_KEY, type SaveDataV2, type SaveRules } from '../../src/meta';
 import { localStore } from '../../src/game/platform/localStore';
 
 afterEach(() => {

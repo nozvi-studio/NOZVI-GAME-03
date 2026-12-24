@@ -73,11 +73,6 @@
   overflow-wrap: anywhere;
 }
 
-.d4-settings-sheet .d4-settings-note {
-  margin: var(--sp-1) 0 0;
-  text-align: center;
-}
-
 .d4-pause-title {
   margin: 0;
   font-family: var(--font-display);
@@ -211,26 +206,6 @@
   font-size: 34px;
   color: var(--d4-red-face);
   text-shadow: 0 3px 0 var(--d4-red-tint);
-}
-
-.d4-death-line {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--d4-ink);
-  line-height: 1.35;
-}
-
-.d4-death-hint {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--d4-ink-muted);
-  opacity: 0;
-  transition: opacity 220ms ease;
-}
-
-.d4-death-hint.is-ready {
-  opacity: 1;
 }
 
 /* Toggle Switch (48px accessible hit target wrapper) */

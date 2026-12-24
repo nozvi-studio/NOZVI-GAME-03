@@ -265,7 +265,7 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
   });
 
   it('META3-R38 the canvas pedestal sits under the rig only while a pedestal is requested and the rig is live; destroyed on shutdown', () => {
-    const { scene, sceneEvents, graphicsObjs, mainIgnored } = makeMetaBgHarness();
+    const { scene, graphicsObjs, mainIgnored } = makeMetaBgHarness();
     scene.create();
     const slotRect = { left: 190, top: 220, width: 180, height: 180 };
     // no pedestal requested (Home): nothing drawn

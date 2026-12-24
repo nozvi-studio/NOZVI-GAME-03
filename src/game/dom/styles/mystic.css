@@ -311,16 +311,6 @@ body.d4-mystic-band {
   gap: 8px;
 }
 
-.d4-home.d4-mystic .d4-dot {
-  top: 1px;
-  right: 1px;
-  width: 12px;
-  height: 12px;
-  background: var(--cta-primary-bg);
-  border: 2px solid var(--ui-surface);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-}
-
 .d4-home.d4-mystic .d4-home-wordmark {
   margin-top: 4px;
   width: 100%;
@@ -1469,10 +1459,6 @@ body.d4-mystic-band {
   -webkit-text-stroke: 2px #7A1414;
   paint-order: stroke fill;
   text-shadow: 0 3px 0 rgba(122, 20, 20, 0.35);
-}
-
-.d4-death-line {
-  color: var(--ui-text-dark);
 }
 
 /* GAMEOVER-R5 Play again: same glossy CTA as Home Play, mango-orange tone to tell it apart from Continue. */

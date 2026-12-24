@@ -12,7 +12,6 @@ export const TOKENS = {
   loading: { track: '#0A343B', border: '#FFFFFF', shadow: '#073238', fill: ['#FFE45E', '#FFC800', '#F59F00'], gloss: 'rgba(255,255,255,0.45)', stripe: 'rgba(255,255,255,0.16)', label: '#FFFFFF', labelShadow: '#0A3E44' },
   hud: {
     skillOffIcon: '#9DB1C2', skillActiveIcon: '#2E7F93', glow: '#FFE98A', glowAlpha: 0.85,
-    pauseScrimAlpha: 0.5, countScrimAlpha: 0.28,
     ring: '#3CC6DA', slowTint: '#8CC8F0', slowTintAlpha: 0.2, slowBoardAlpha: 0.22,
   },
   // D3-R1/R4 "Juicy" visual language (spec 2026-11-10-ui-d3-juicy-design.md §4). Mock px for shape numbers.

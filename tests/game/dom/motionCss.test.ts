@@ -17,9 +17,9 @@ describe('D4-P2-R3 / R4 motion.css', async () => {
     expect(css).toContain(`--enter-ms: ${MOTION.enterMs}ms`);
   });
 
-  it('D4-P2-R3 head and body breathing share one duration variable', () => {
-    expect(css).toMatch(/d4-breath-body\s+var\(--breath-ms\)/);
-    expect(css).toMatch(/d4-breath-head\s+var\(--breath-ms\)/);
+  it('D4-P2-R3 the head and its shadow share one breathing duration', () => {
+    expect(css).toMatch(/d4-portrait-float\s+var\(--breath-ms\)/);
+    expect(css).toMatch(/d4-portrait-shadow\s+var\(--breath-ms\)/);
   });
 
   it('D4-P2-R4 reduced-motion shows final state for .d4-enter and contains no hex colours', () => {

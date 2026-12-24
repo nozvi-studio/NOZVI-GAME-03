@@ -25,7 +25,6 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     const { session, synth, t } = bridge;
     const m = session.homeModel();
     const v = homeView(m);
-    const skins = session.skinsModel();
 
     const screen = el('div', 'd4-screen d4-home d4-backdrop-pattern');
 
@@ -85,7 +84,7 @@ export function createHomeScreen(deps: HomeScreenDeps = {}): ScreenRender {
     const heroWrap = el('div', 'd4-home-hero-wrap');
     const skin = activeSkin();
     const head = bridge.balance?.ui.snakeRig.heads.home; // HEAD-R1
-    const hero = createHeroStage(heroWrap, { skin, mode: 'portrait', clock, head });
+    const hero = createHeroStage(heroWrap, { skin, clock, head });
     // ANIM-SNAKE-R11 sync Home hero slot to MetaBgScene snake rig (idle loop, tap -> poke).
     hero.el.addEventListener('pointerdown', () => {
       synth.play('skinVoice', skin, 'uiTap'); // SKV-R2

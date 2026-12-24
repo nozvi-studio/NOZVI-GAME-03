@@ -28,7 +28,7 @@ export class BottomGroup {
   private touch = false; private reduced = false; private fingerOn = false;
   private stormKey: boolean | null = null; private hintsOn = true;
 
-  constructor(private readonly scene: Phaser.Scene, private l: D3HudLayout) {
+  constructor(scene: Phaser.Scene, private l: D3HudLayout) {
     const H = D3_RUN.hint, S = TOKENS.d4run.steer;
     this.hint = scene.add.text(0, 0, '', { fontFamily: FONT_UI, fontSize: `${d3(H.font)}px`, fontStyle: '900', color: TOKENS.d4run.hud.labelLight })
       .setOrigin(0.5).setShadow(0, d3(H.shadowY), S.textShadow, 0, false, true).setName('steer-hint').setVisible(false);

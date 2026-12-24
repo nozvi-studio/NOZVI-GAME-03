@@ -1,7 +1,7 @@
 // src/core/fixedTerrain.ts - MEC-019 pure layout rules kept by S2: diff, breach area, attaching the biome blueprints (BP-R2).
 import type { Balance } from './balance';
 import { parseBlueprints } from './blueprint';
-import type { Cell, Dir, TerrainKind } from './types';
+import type { Cell, Dir } from './types';
 
 export type { TerrainKind } from './types';
 

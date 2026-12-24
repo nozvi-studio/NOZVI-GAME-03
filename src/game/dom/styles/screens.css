@@ -10,27 +10,12 @@
   overflow: hidden;
 }
 
-/* Characters Screen (D4-P3-R1) */
-.d4-chars-header {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: var(--sp-2);
-  height: 56px;
-  padding: var(--sp-2) var(--sp-4) 0;
-  flex: 0 0 auto;
-}
-
 .d4-chars-title {
   margin: 0;
   font-size: 20px;
   font-weight: 900;
   color: var(--d4-ink);
   text-align: center;
-}
-
-.d4-chars-header > :first-child {
-  justify-self: start;
 }
 
 .d4-chars-coins-wrap {
@@ -103,13 +88,6 @@
   font-weight: 900;
   color: var(--d4-ink);
   line-height: 1.1;
-}
-
-.d4-chars-perk {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--d4-ink-muted);
-  line-height: 1.25;
 }
 
 .d4-chars-grid {
@@ -233,33 +211,12 @@
   flex: 0 0 auto;
 }
 
-.d4-dot {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 10px;
-  height: 10px;
-  border-radius: var(--radius-pill);
-  background: var(--d4-green-face);
-  border: 2px solid var(--d4-card);
-}
-
 .d4-home-wordmark {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   flex: 0 0 auto;
-}
-
-.d4-home-wordmark-top {
-  font-size: 48px;
-  color: var(--d4-gold-lip);
-}
-
-.d4-home-wordmark-bot {
-  font-size: 42px;
-  color: var(--d4-ink);
 }
 
 .d4-home-hero {
@@ -284,15 +241,6 @@
   margin-top: var(--sp-6);
 }
 
-/* Floating mango sits beside the portrait head, on the left (the hero leans toward it). */
-.d4-home-hero-wrap > .d4-home-mango {
-  position: absolute;
-  top: 38%;
-  right: 100%;
-  margin-right: calc(-1 * var(--sp-2));
-  z-index: 2;
-}
-
 /* Bubble is centered directly above the portrait head. */
 .d4-home-hero-wrap > .d4-bubble {
   position: absolute;
@@ -302,18 +250,6 @@
   margin-bottom: var(--sp-1);
   white-space: nowrap;
   z-index: 2;
-}
-
-@keyframes d4-mango-bob {
-  0%, 100% { transform: translateY(0px) rotate(-4deg); }
-  50% { transform: translateY(-7px) rotate(4deg); }
-}
-
-.d4-home-mango {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  animation: d4-mango-bob 2200ms ease-in-out infinite;
 }
 
 @keyframes d4-play-pulse {
@@ -328,12 +264,6 @@
 
 .d4-home-play.is-idle {
   animation: d4-play-pulse 2400ms ease-in-out infinite;
-}
-
-.d4-home-status {
-  background: var(--d4-surface);
-  border: 1.5px solid var(--d4-border);
-  box-shadow: none;
 }
 
 .d4-home-export-toast {
@@ -424,21 +354,6 @@
   border-top: 1px solid var(--d4-border);
 }
 
-.d4-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  flex-shrink: 0;
-}
-
-.d4-badge.is-sky { background: var(--d4-sky-tint); color: var(--d4-sky-lip); }
-.d4-badge.is-grape { background: var(--d4-purple-tint); color: var(--d4-purple-lip); }
-.d4-badge.is-lime { background: var(--d4-green-tint); color: var(--d4-green-lip); }
-.d4-badge.is-butter { background: var(--d4-gold-tint); color: var(--d4-gold-ink); }
-
 .d4-settings-copy {
   min-width: 0;
   flex: 1;
@@ -454,20 +369,6 @@
   font-size: 15px;
   font-weight: 900;
   color: var(--d4-ink);
-}
-
-.d4-settings-row-sub {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--d4-ink-muted);
-}
-
-.d4-settings-note {
-  margin: 0;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--d4-ink-muted);
 }
 
 /* I18N-R6 Keep the native language control within the narrow Settings card. */
@@ -497,13 +398,6 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   min-height: var(--hit-min);
-}
-
-.d4-loadout-meta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-2);
 }
 
 .d4-loadout-slots {

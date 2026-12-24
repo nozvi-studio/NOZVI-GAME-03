@@ -9,7 +9,6 @@ import { keyAction } from './keyMap';
 export function bindKeyboard(scene: RunScene, modal: () => boolean = () => false): void {
   const onKey = (event: KeyboardEvent): void => {
     if (!scene.sys.isActive()) return;
-    if (scene.scene.isActive('Settings')) return; // the Settings overlay owns the keyboard while it is open
     if (modal()) return;
     const action = keyAction(event.code);
     if (!action) return;

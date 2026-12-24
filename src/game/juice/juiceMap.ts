@@ -12,11 +12,6 @@ export function deathTimeline(b: Balance, reduced: boolean): DeathTimeline {
   return { shakeMs: reduced ? 0 : d.shakeMs, flashMs: reduced ? r.softMs : d.flashMs, cardInMs: d.cardInMs,
     totalMs: reduced ? r.deathTotalMs : d.totalMs, skipLockMs: d.skipLockMs };
 }
-/** P3a-R8 banner entrance: slide + scale normally, a soft fade when reduced. */
-export function bannerMotion(b: Balance, reduced: boolean): { inMs: number; slidePx: number; scaleFrom: number } {
-  const n = b.juice.banner;
-  return reduced ? { inMs: b.juice.reduced.softMs, slidePx: 0, scaleFrom: 1 } : { inMs: n.inMs, slidePx: n.slidePx, scaleFrom: n.scaleFrom };
-}
 /** P3a-R11 drop the oldest items so `list.length <= max`. */
 export function trimOldest<T>(list: T[], max: number): void { if (list.length > max) list.splice(0, list.length - max); }
 

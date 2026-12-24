@@ -6,7 +6,7 @@ import { newPatch } from '../../../src/core/hazards/blocks/groundTiles';
 import { spawnCtx, updateDirector } from '../../../src/core/hazards/director';
 import { candidateValid } from '../../../src/core/hazards/placement';
 import { startLevelUp } from '../../../src/core/transition';
-import { testCtx } from '../../../src/core/testing';
+import { testCtx } from '../../support/ascii';
 import { effectiveTick } from '../../../src/core/tick';
 import { rngFrom } from '../../../src/core/rng';
 import type { Rng } from '../../../src/core/rng';

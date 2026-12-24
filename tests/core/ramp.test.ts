@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { simFromAscii } from '../../src/core/testing';
+import { simFromAscii } from '../support/ascii';
 import { loadBalance } from '../support/balance';
 import { rampTick } from '../../src/core/ramp';
 

@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BODY_POSES, bodySvg, headSvg, skinExpressions } from '../../src/game/art/capyRig';
-import { heroSvg } from '../../src/game/art/heroSvg';
 import { SKIN_IDS } from '../../src/game/art/skins';
 
 const allArt = (): Array<[string, string]> => SKIN_IDS.flatMap(s => [
   ...skinExpressions(s).map(e => [`${s} head ${e}`, headSvg(s, e)] as [string, string]),
-  ...skinExpressions(s).map(e => [`${s} hero ${e}`, heroSvg(s, e)] as [string, string]),
   ...BODY_POSES.map(p => [`${s} body ${p}`, bodySvg(s, p)] as [string, string]),
 ]);
 

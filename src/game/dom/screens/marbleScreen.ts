@@ -218,7 +218,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
 
   const slot = el('div', 'mm-layer mm-mascot', { 'data-qa': 'marble-mascot-slot' });
   const skin: SkinId = isSkinId(model.equipped) ? model.equipped : 'snake';
-  const hero = createHeroStage(slot, { skin, mode: 'portrait', interactive: false, clock });
+  const hero = createHeroStage(slot, { skin, interactive: false, clock });
   // MM-R5 the live rig (or the portrait fallback) plays the existing clips (denied = head shake).
   const react = (kind: MascotReaction): void => {
     hero.react(kind);

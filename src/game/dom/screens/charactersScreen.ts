@@ -60,7 +60,7 @@ export const charactersScreen: ScreenRender = (root, ctx) => {
   const prevBtn = arrow('prev');
   const nextBtn = arrow('next');
   stage.append(halo, heroWrap, silhouette);
-  const hero = createHeroStage(heroWrap, { skin: preview, mode: 'portrait', clock, head: rigTuning?.heads.skins });
+  const hero = createHeroStage(heroWrap, { skin: preview, clock, head: rigTuning?.heads.skins });
   // ANIM-SNAKE-R11 sync Characters hero slot to MetaBgScene snake rig (idle / poke / celebrate / denied).
   const syncMetaHero = (): void => {
     bridge.metaHero?.setSlot({

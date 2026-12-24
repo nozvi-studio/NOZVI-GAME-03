@@ -12,19 +12,16 @@ import { SnakeRig } from '../art/snakeRig';
 import { isRiggedSkin, metaHeroPlacement, resolveSkinRigConfig, shouldUseSkinRig, type RiggedSkinId } from '../art/snakeRigModel';
 import { activeSkin } from '../art/skins';
 import { incomingMsg, levelUpSteps, msgStep, rejectMsg, runStartSteps, skillNewMsg, terrainMsg, tipMsg, tipStep } from '../hud/barMessages';
-import { CountdownOverlay } from '../hud/CountdownOverlay';
 import { HudTop } from '../hud/HudTop';
 import { BottomGroup } from '../hud/BottomGroup';
 import { d3HudLayout, debugRects } from '../hud/d3HudLayout';
 import { hudView } from '../hud/hudModel';
 import { countdownCard, pauseView } from '../hud/overlayModel';
-import { PauseOverlay } from '../hud/PauseOverlay';
 import { SkillRow } from '../hud/SkillRow';
 import { doubleTapSlot, skillRowView, type SkillRowView } from '../hud/skillRowModel';
 import { SlowmoTint } from '../hud/SlowmoTint';
 import { barCancel, barEnqueue, barMode, barReplace, barTick, eatCancelsBar, IDLE_BAR, type BarMsg, type BarStep, type TopBarState } from '../hud/topBarModel';
 import { createDpad, type DpadKeys, type DpadRect } from '../input/dpad';
-import { DeathCard } from '../juice/DeathCard';
 import { deathSeed } from '../juice/deathLine';
 import { colorOf } from '../juice/colors';
 import { landedCells } from '../juice/derived';
@@ -32,7 +29,6 @@ import { JuicePlayer, type DeathCardView, type DeathExit } from '../juice/JuiceP
 import { ScreenFx } from '../juice/ScreenFx';
 import type { HudTarget, JuiceInput } from '../juice/types';
 import { acceptSkillInput, skillSlotForKey } from '../input/skillKeys';
-import { WIDTH } from '../layout';
 import { enter, goTo } from '../motion';
 import { currentPalette, reduceMotion } from '../render/palette';
 import { pillButton } from '../ui/widgets';
@@ -44,21 +40,20 @@ import type { StageRect } from '../dom/stageSync';
 import type { GameScene } from './GameScene';
 import { bridgeOf } from './phaserPort';
 
-type HudHint = ReturnType<typeof homeView>['hint'];
-/** Render order only: the DeathCard dim and rig sit above every HUD object. */
+/** Render order only: the Game Over dim and rig sit above every HUD object. */
 const DEATH_HERO_DEPTH = 10_000;
 
 // P3b-2 / D4-P4-R4: wiring only. Models in src/game/hud/*, views draw them; this scene owns events, sounds, haptics, flow and session calls.
 export class HudScene extends Phaser.Scene {
   private gameScene!: GameScene; private session!: Session; private balance!: Balance; private synth!: Synth;
-  private bridge: UiBridge | null = null;
-  private top!: HudTop; private bottom!: BottomGroup; private row!: SkillRow; private tint!: SlowmoTint; private pause!: PauseOverlay; private count!: CountdownOverlay;
+  private bridge!: UiBridge;
+  private top!: HudTop; private bottom!: BottomGroup; private row!: SkillRow; private tint!: SlowmoTint;
   private bar: TopBarState = IDLE_BAR; private lastRow: SkillRowView | null = null;
   private doubleTapTipShown = false; private lastTime = 0;
   private pad!: ReturnType<typeof createDpad>; private dpadOn = false; private touch = false;
-  private heading = ''; private hint: HudHint = null; private cpCount = 0; private bestLevelAtStart = 0; private orbTipShown = false; private leaving = false; private juice!: JuicePlayer;
+  private heading = ''; private cpCount = 0; private bestLevelAtStart = 0; private orbTipShown = false; private leaving = false; private juice!: JuicePlayer;
   private haptics = true; private startBanner: string[] = []; private shrunkTo: number | null = null; private overTimer?: Phaser.Time.TimerEvent; private goTimer?: Phaser.Time.TimerEvent;
-  private deathRig: SnakeRig | null = null; private deathSkin: RiggedSkinId = 'snake'; private deathDim: Phaser.GameObjects.Rectangle | null = null; private deathSlot: (() => StageRect) | null = null;
+  private deathRig: SnakeRig | null = null; private deathDim: Phaser.GameObjects.Rectangle | null = null; private deathSlot: (() => StageRect) | null = null;
   private debugKey: { c: Phaser.GameObjects.Container } | null = null; private debugNext: { c: Phaser.GameObjects.Container } | null = null;
 
   constructor() { super('Hud'); }
@@ -66,9 +61,11 @@ export class HudScene extends Phaser.Scene {
   create(): void {
     this.gameScene = this.scene.get('Game') as GameScene;
     this.session = this.registry.get('session') as Session; this.balance = this.registry.get('balance') as Balance;
-    this.bridge = bridgeOf(this);
+    const bridge = bridgeOf(this);
+    if (!bridge) throw new Error('HudScene needs the UI bridge: main.ts registers it before any scene starts');
+    this.bridge = bridge;
     const save = this.session.save(); // pad geometry always computed (dpadKeys); visibility follows settings.dpad
-    this.cpCount = save.unlockedCheckpoints.length; this.bestLevelAtStart = save.bestLevel; this.readHint();
+    this.cpCount = save.unlockedCheckpoints.length; this.bestLevelAtStart = save.bestLevel;
     this.touch = !!this.sys.game?.device?.input?.touch; this.orbTipShown = false; this.leaving = false; this.heading = ''; this.shrunkTo = null;
     this.bar = IDLE_BAR; this.lastRow = null; this.lastTime = 0;
     this.doubleTapTipShown = this.bestLevelAtStart >= this.balance.skills[this.balance.loadout.order[0]!].unlockLevel; // HUD-SKILL-R7 tip once per player
@@ -100,12 +97,6 @@ export class HudScene extends Phaser.Scene {
       deathHoldMs: () => this.gameScene.hazardDeathHoldMs(), // ANIM-HAZ-RIG-R8
       grid: () => this.gameScene.snapshot()?.board ?? this.balance.board, // GRID-R3 current grid; JuicePlayer undoes a boardResized for older events
       makeCard: () => this.makeDeathCard(), later: (ms, fn) => this.time.delayedCall(ms, fn), onDone: exit => this.leave(exit) });
-    this.count = new CountdownOverlay(this);
-    this.pause = new PauseOverlay(this, {
-      onResume: () => { this.applySettings(); this.gameScene.apply(flowResume(this.gameScene.flow, this.balance)); },
-      onSettings: () => this.scene.launch('Settings', { overlay: true }), // AUD-R5 keep the gameplay track paused.
-      onQuit: () => { this.session.quit(); this.toResults(0); }, // MEC-003-R20, MEC-008-R6
-    });
     this.applySettings();
     const flow = (e: FlowEffect): void => this.onFlow(e), events = (e: SimEvent[]): void => this.onEvents(e), over = (s: SimSnapshot): void => this.onOver(s);
     const derived = (i: JuiceInput): void => this.juice.handleBatch([i]);
@@ -116,8 +107,8 @@ export class HudScene extends Phaser.Scene {
       this.applySettings(); this.refresh();
     }; // handoff 3: settings changed in the overlay
     const keys = this.input.keyboard;
-    const onKey = (e: KeyboardEvent): void => { // MEC-007-R14/R15; the Settings overlay or DOM modal owns the keyboard while open (D4-P4-R5)
-      if (this.scene.isActive('Settings') || this.bridge?.overlays.isModalOpen()) return;
+    const onKey = (e: KeyboardEvent): void => { // MEC-007-R14/R15; a DOM modal owns the keyboard while open (D4-P4-R5)
+      if (this.bridge.overlays.isModalOpen()) return;
       const slot = skillSlotForKey(e.code, e.repeat); if (slot === null) return;
       e.preventDefault(); this.useSkill(slot);
     };
@@ -132,7 +123,7 @@ export class HudScene extends Phaser.Scene {
       this.gameScene.events.off('run-over', over); this.gameScene.events.off('toggle-sound', toggle);
       this.game.events.off(SETTINGS_CLOSED, reread);
       keys?.off('keydown', onKey); window.removeEventListener('blur', pause); document.removeEventListener('visibilitychange', hidden);
-      this.overTimer?.remove(); this.goTimer?.remove(); this.juice.destroy(); this.bar = IDLE_BAR; this.clearDeathHero(); this.bridge?.overlays.hideAll();
+      this.overTimer?.remove(); this.goTimer?.remove(); this.juice.destroy(); this.bar = IDLE_BAR; this.clearDeathHero(); this.bridge.overlays.hideAll();
     });
     this.refresh(); this.showRunStart();
     enter(this, [], {}); // MOT-2-R11 camera fade-in, same as Game; also re-arms goTo on this reused scene instance
@@ -156,13 +147,8 @@ export class HudScene extends Phaser.Scene {
   }
   /** Handoff 2: every vibration goes through the haptics setting. */
   private buzz(pattern: number | number[]): void { if (this.haptics) this.synth.buzz(pattern); }
-  private settingsAvailable(): boolean {
-    if (this.bridge) return true;
-    const s = this.scene.get('Settings');
-    return s !== null && s !== undefined;
-  }
 
-  /** ANIM-SNAKE-R13 / ANIM-CAT-R5 centered Rigby2D dead clip under the DeathCard: Phaser dim + unzoomed rig aligned to the DOM hero slot. */
+  /** ANIM-SNAKE-R13 / ANIM-CAT-R5 centered Rigby2D dead clip under the Game Over card: Phaser dim + unzoomed rig aligned to the DOM hero slot. */
   private showDeathHero(readRect: () => StageRect, skin: RiggedSkinId): void {
     this.clearDeathHero();
     const cfg = resolveSkinRigConfig(this.balance.ui.snakeRig, skin);
@@ -178,7 +164,6 @@ export class HudScene extends Phaser.Scene {
       this.clearDeathHero();
       return;
     }
-    this.deathSkin = skin;
     this.deathSlot = readRect;
     this.syncDeathHero(0, 0);
     this.events.on(Phaser.Scenes.Events.UPDATE, this.syncDeathHero, this);
@@ -202,7 +187,6 @@ export class HudScene extends Phaser.Scene {
   }
 
   private makeDeathCard(): DeathCardView {
-    if (!this.bridge) return new DeathCard(this, this.balance, reduceMotion());
     const bridge = this.bridge;
     const { skipLockMs: lockMs, continueMs } = this.balance.juice.death;
     const scene = this;
@@ -276,34 +260,27 @@ export class HudScene extends Phaser.Scene {
         // AUD-R6 resume with the countdown, including keyboard and DOM Resume paths.
         getAudioEngine().resume();
         this.goTimer?.remove();
-        if (this.bridge) { this.bridge.overlays.hidePause(); this.bridge.overlays.countdown(null, null); }
-        else { this.pause.hide(); this.count.hide(); }
+        this.bridge.overlays.hidePause(); this.bridge.overlays.countdown(null, null);
         break;
       case 'showPaused':
         // AUD-R6 the pause overlay fades music out without changing its gameplay track.
         getAudioEngine().pause();
         this.goTimer?.remove();
-        if (this.bridge) this.bridge.overlays.countdown(null, null);
-        else this.count.hide();
+        this.bridge.overlays.countdown(null, null);
         this.showPause();
         break;
       case 'tick': {
         this.goTimer?.remove();
         const s = this.gameScene.snapshot();
         const card = s ? countdownCard(s, !this.gameScene.flow.started, this.balance, t) : null;
-        if (this.bridge) this.bridge.overlays.countdown(effect.n, card);
-        else this.count.tick(effect.n, card);
+        this.bridge.overlays.countdown(effect.n, card);
         this.synth.play('tick');
         break;
       }
       case 'go':
         this.goTimer?.remove();
-        if (this.bridge) {
-          this.bridge.overlays.countdown('go', null);
-          this.goTimer = this.time.delayedCall(MOTION.countdownGoMs, () => this.bridge?.overlays.countdown(null, null));
-        } else {
-          this.count.hide();
-        }
+        this.bridge.overlays.countdown('go', null);
+        this.goTimer = this.time.delayedCall(MOTION.countdownGoMs, () => this.bridge.overlays.countdown(null, null));
         this.synth.play('go');
         this.flushRunStart();
         break; // MEC-001-R2
@@ -312,19 +289,15 @@ export class HudScene extends Phaser.Scene {
   }
   private showPause(): void {
     const s = this.gameScene.snapshot(); if (!s) return;
-    const v = pauseView({ level: s.level, biome: s.biome, hint: homeView(this.session.homeModel()).hint, settingsAvailable: this.settingsAvailable() }, t);
-    if (this.bridge) {
-      this.bridge.overlays.showPause(v, {
-        onResume: () => { this.applySettings(); this.gameScene.apply(flowResume(this.gameScene.flow, this.balance)); },
-        onSettings: () => {
-          // AUD-R5 keep gameplay paused through the Settings overlay and its close callback.
-          this.bridge?.openSettingsOverlay(() => { this.applySettings(); this.refresh(); this.showPause(); });
-        },
-        onQuit: () => { this.bridge?.overlays.hideAll(); this.session.quit(); this.toResults(0); }, // MEC-003-R20, MEC-008-R6
-      });
-    } else {
-      this.pause.show(v);
-    }
+    const v = pauseView({ level: s.level, biome: s.biome, hint: homeView(this.session.homeModel()).hint }, t);
+    this.bridge.overlays.showPause(v, {
+      onResume: () => { this.applySettings(); this.gameScene.apply(flowResume(this.gameScene.flow, this.balance)); },
+      onSettings: () => {
+        // AUD-R5 keep gameplay paused through the Settings overlay and its close callback.
+        this.bridge.openSettingsOverlay(() => { this.applySettings(); this.refresh(); this.showPause(); });
+      },
+      onQuit: () => { this.bridge.overlays.hideAll(); this.session.quit(); this.toResults(0); }, // MEC-003-R20, MEC-008-R6
+    });
   }
 
   // P1 HUD event mapping (MEC-003/006/007/008 §8) into top bar messages (HUD-TOP-R5..R8). Sounds, haptics and visuals come from the JuicePlayer (P3a).
@@ -380,17 +353,13 @@ export class HudScene extends Phaser.Scene {
     }
     this.bar = barReplace(this.bar, levelUpSteps(e, { shrunkTo: this.shrunkTo, newCheckpoint, firstCheckpoint }, this.balance, t), this.balance.ui.topBar.queueMax); // HUD-TOP-R6
     this.shrunkTo = null;
-    this.readHint();
   }
-  /** MEC-008-R11 chip hint: it only changes when a checkpoint is saved (level-up), so it is read here, not every frame. */
-  private readHint(): void { this.hint = homeView(this.session.homeModel()).hint; }
 
   private onOver(s: SimSnapshot): void {
     if (this.leaving) return; // the Quit path already left
     this.goTimer?.remove();
     this.bar = IDLE_BAR;
-    if (this.bridge) this.bridge.overlays.countdown(null, null);
-    else this.count.hide();
+    this.bridge.overlays.countdown(null, null);
     this.juice.runOver(s.outcome?.won ?? false); // P3a-R7 the death sequence was started by the `died` event; a win waits the same total
   }
   private leave(exit: DeathExit = 'results'): void {

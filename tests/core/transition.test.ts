@@ -1,6 +1,6 @@
 import { timedHazards } from '../../src/core/hazards/timed';
 import { describe, it, expect } from 'vitest';
-import { simFromAscii, circle } from '../../src/core/testing';
+import { simFromAscii, circle } from '../support/ascii';
 import { exportState, stateOf } from '../../src/core/sim';
 import { cellSolidCause } from '../../src/core/cells';
 import type { SimState } from '../../src/core/types';
