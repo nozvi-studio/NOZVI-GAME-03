@@ -286,6 +286,23 @@ describe('GameScene rigs and head', () => {
   });
 });
 
+describe('GameScene static head', () => {
+  it('TI-58 Reduce Motion switched during a pause stops and restarts the breathing of the static head in the same run', () => {
+    const g = scripted();
+    g.play();
+    const head = g.h.find('capy-head');
+    /** Head heights over one breath. */
+    const heights = (): number => new Set(Array.from({ length: 8 }, () => { g.update(200); return head.scaleY.toFixed(4); })).size;
+    expect(heights()).toBeGreaterThan(1);
+    reducedMotion(true);
+    g.h.scene.game.events.emit('settings-closed');
+    expect(heights()).toBe(1);
+    reducedMotion(false);
+    g.h.scene.game.events.emit('settings-closed');
+    expect(heights()).toBeGreaterThan(1);
+  });
+});
+
 describe('GameScene cues and effects', () => {
   it('D3-R25 the chevron and the swipe trail are drawn; points outside the board or a paused run leave no trail', () => {
     const g = scripted();

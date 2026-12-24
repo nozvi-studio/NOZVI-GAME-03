@@ -148,7 +148,7 @@ app = new Phaser.Game({
           };
         },
       });
-      const uiHost = createUiHost(root, hooks, { bandLock: on => setBandLock(on, TOKENS.d4.bg) });
+      const uiHost = createUiHost(root, hooks, { bandLock: on => setBandLock(on, TOKENS.surface.marshDeep) });
       for (const event of [META_BG_READY_EVENT, META_BG_FAILED_EVENT]) game.events.once(event, () => { metaBg.settled(); uiHost.syncReducedMotion(); });
       game.registry.set('uiHost', uiHost);
       // DBG-R2 the only door into src/debug: dev server with ?debug=1; a production build drops the whole branch.

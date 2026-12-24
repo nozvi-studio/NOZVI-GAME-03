@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(ui): no cream strip below the menus - the page is dark behind them and exactly as tall as the screen (TI-40, TI-42); the static head follows Reduce Motion when it is changed during a pause (TI-58).
 - fix(security): Vite 8.3.5 -> 8.3.8, the dev server advisory GHSA-p4f5-76q4-ffq7 is closed (TI-55, owner approved the install).
 - refactor: `GameScene` split into board parts in `src/game/board/` (board view, head, rigs, painter, board effects) with more contract tests; no change for the player.
 - refactor: `HudScene` split into small parts in `src/game/hud/` (run views, bar messages, overlays, death card and hero, skill gate, debug buttons) with more contract tests; no change for the player.

@@ -67,7 +67,6 @@ export const TOKENS = {
     ],
   },
   danger: { text: '#B3261E', line: '#E0A39B' }, // UIFIX-R12/R14 soft red: short-of-energy cost, Quit run
-  d4: { bg: '#FAF9F5' }, // D4-P3-R3 mirrors --d4-bg in src/game/dom/styles/tokens.css
   // Mystic Art Direction in-run Phaser tokens (6 deep-rich biomes, >= 3.9:1 contrast on 6x5x11 matrix).
   d4run: {
     bg: [
