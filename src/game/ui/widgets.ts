@@ -14,10 +14,8 @@ import { motionCfgFor } from '../motion';
  * Token widget kit (P3-0-R7). All sizes are mockup px (ui() applied inside); colours come from TOKENS.
  * Origins: pillButton x,y = centre of the face (the lip hangs below); chip x,y = centre; card and progressBar x,y = top-left; titleText x,y = centre.
  *
- * Settings overlay contract (P3b-2 <-> P3b-3): Hud launches `scene.launch('Settings', { overlay: true })`;
- * Settings stops itself on Back and emits `settings-closed` on `game.events`;
- * Hud re-reads settings on that event and on Resume.
- * While the Settings overlay is active, the window keyboard handler (input/keyboard.ts) ignores keys; HudScene's own skill-key handler must also check this (P3b-2).
+ * Settings over a paused run: Hud calls `bridge.openSettingsOverlay`; closing it emits `settings-closed` on `game.events`.
+ * Hud re-reads settings on that event and on Resume. While any DOM modal is open, input/keyboard.ts and Hud's skill keys ignore keys (`overlays.isModalOpen`).
  */
 
 export { PILL_SKIN, type PillTone } from './pillTones';

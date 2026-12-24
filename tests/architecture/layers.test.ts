@@ -15,10 +15,12 @@ function resolve(from: string, spec: string): string | null {
   return [base, `${base}.ts`, `${base}/index.ts`].find(p => existsSync(p) && statSync(p).isFile()) ?? null;
 }
 export interface Edge { from: string; to: string; typeOnly: boolean }
+const missing: string[] = []; // relative imports that lead nowhere would silently escape the rules
 function edgesOf(file: string, code: string): Edge[] {
   return [...code.matchAll(FROM)].flatMap(m => {
     const to = resolve(file, m[1]!);
     const start = Math.max(code.lastIndexOf(';', m.index), code.lastIndexOf('\n\n', m.index)) + 1;
+    if (!to && !m[1]!.includes('?')) missing.push(`${file} -> ${m[1]}`);
     return to ? [{ from: file, to, typeOnly: /^\s*(import|export)\s+type\b/.test(code.slice(start, m.index)) }] : [];
   });
 }
@@ -32,7 +34,7 @@ const ALLOWED: Record<string, readonly string[]> = {
 };
 const layer = (f: string): string => f.split('/')[1]!;
 /** src/boot.ts starts the app: it stands above the layers. */
-const layered = edges.filter(e => e.from !== 'src/boot.ts');
+const layered = edges.filter(e => e.from !== 'src/boot.ts' && !e.to.startsWith('config/')); // any layer may read config (CA-04); tests and tools are out of bounds
 
 /** Scenes put everything together, so nothing under src/game may import them, apart from the app start. */
 const SCENE_IMPORTERS = ['src/game/main.ts'];
@@ -59,11 +61,12 @@ function cycles(list: readonly Edge[]): string[][] {
 describe('CA-03 layers', () => {
   it('CA-03 the scan sees the project', () => {
     expect(edges.length).toBeGreaterThan(500);
+    expect(missing).toEqual([]);
     expect(edgesOf('src/core/sim.ts', "import { a } from './rng';\nimport type { B } from './types';")).toEqual([
       { from: 'src/core/sim.ts', to: 'src/core/rng.ts', typeOnly: false }, { from: 'src/core/sim.ts', to: 'src/core/types.ts', typeOnly: true }]);
   });
   it('CA-03 a layer imports only the layers below it', () => {
-    expect(layered.filter(e => layer(e.to) !== layer(e.from) && e.to.startsWith('src/') && !ALLOWED[layer(e.from)]?.includes(layer(e.to))).map(e => `${e.from} -> ${e.to}`)).toEqual([]);
+    expect(layered.filter(e => layer(e.to) !== layer(e.from) && !ALLOWED[layer(e.from)]?.includes(layer(e.to))).map(e => `${e.from} -> ${e.to}`)).toEqual([]);
   });
   it('CA-03 only the app start imports a scene', () => {
     const found = edges.filter(e => e.to.startsWith('src/game/scenes/') && !e.from.startsWith('src/game/scenes/') && !SCENE_IMPORTERS.includes(e.from));

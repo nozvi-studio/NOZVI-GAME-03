@@ -41,11 +41,11 @@ function setup(saveData: object = {}, opts: { startLevel?: number } = {}) {
   Object.assign(game, g.scene, { scene: { isActive: () => false } }); game.balance = b; game.session = session; game.flow = createFlow();
   vi.spyOn(game, 'startRun').mockImplementation(() => {});
   vi.spyOn(game, 'playBoardFx').mockImplementation(() => {}); // the real GameScene is never create()d here (no effects)
-  const started: string[] = [], stopped: string[] = [];
+  const started: string[] = [], startData: unknown[] = [], stopped: string[] = [];
   const { ui, bridge } = fakeBridge(event => h.scene.game.events.emit(event)); h.registry.set('uiBridge', bridge);
   h.registry.set('session', session); h.registry.set('balance', b);
   Object.assign(hud, h.scene, { scene: { get: (k: string) => (k === 'Game' ? game : null),
-    start: (k: string) => started.push(k), stop: (k: string) => stopped.push(k), isActive: () => false } });
+    start: (k: string, d?: unknown) => { started.push(k); startData.push(d); }, stop: (k: string) => stopped.push(k), isActive: () => false } });
   hud.create();
   game.apply(flowStart(game.flow, b));
   let clock = 1000;
@@ -56,7 +56,7 @@ function setup(saveData: object = {}, opts: { startLevel?: number } = {}) {
     for (let k = 0; k < ms; k += FRAME_MS) { clock += FRAME_MS; hud.update(clock); seen(); }
     return out;
   };
-  return { ...h, ui, hud, game, store, session, browser, doc, document, started, stopped, tick,
+  return { ...h, ui, hud, game, store, session, browser, doc, document, started, startData, stopped, tick,
     msg: () => h.find('bar-message'),
     click: (name: string) => { h.find(name).emit('pointerdown'); h.find(name).emit('pointerup'); },
     play: () => { game.apply(flowTick(game.flow, b, b.flow.countdownMs)); game.turn(0, -1); } }; // MEC-001-R2 first input starts
@@ -236,7 +236,11 @@ describe('P1 HUD flow, audio and session wiring', () => {
     const h = setup(); h.play();
     h.game.events.emit('sim-events', [{ type: 'died', cause: 'wall', x: 1, y: 1 }]); h.game.events.emit('run-over', h.session.snapshot());
     h.flush(); h.ui.death!.onChoice('results'); h.flush();
-    expect(h.ui.death).toBeNull(); expect(h.stopped).toEqual(['Game']); expect(h.started).toEqual(['Results']);
+    expect(h.ui.death).toBeNull(); expect(h.stopped).toEqual(['Game']); expect(h.started).toEqual(['Results']); expect(h.startData[0]).not.toMatchObject({ again: true });
+    const again = setup(); again.play();
+    again.game.events.emit('sim-events', [{ type: 'died', cause: 'wall', x: 1, y: 1 }]); again.game.events.emit('run-over', again.session.snapshot());
+    again.flush(); again.ui.death!.onChoice('again'); again.flush();
+    expect(again.started).toEqual(['Results']); expect(again.startData[0]).toMatchObject({ again: true }); // restarts at once
   });
   it('P3b2-R17 Settings opens over the paused run and closing it brings Pause back', () => {
     const h = setup(); h.click('pause-button'); h.ui.pause!.press.onSettings();
