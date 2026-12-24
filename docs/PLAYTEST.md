@@ -5,6 +5,19 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1. `?debug=1` works on the dev server and in a test build (`npm run build:debug` for the web, `npm run android:sync:debug` for the APK, where no query is needed); `npm run build` holds no debug code.
 
+## 2026-12-24 — Redmi 12 pass 3, `refactor/remove-dead-code` (lead, adb + CDP)
+Inside the app, bot, 62 % battery, 36-39 C, thermal status 2 in every run. Do not compare with the L1 / L15 numbers of 2026-12-19 (Chrome, other build).
+**Did the refactors cost speed? No.** `d14bb2d` (before) against `b5a51ba` (scenes split), installed in the order before, after, after; 8 s per run:
+
+| Level | Before | After |
+|---|---|---|
+| L15 | 23.5, 22.8 fps | 23.4, 22.5, 23.8, 22.9 fps |
+| L1 | 53.8 fps | 52.3, 54.1 fps |
+
+L15 stays far below 60 fps (TI-02, TI-03, TI-04, TI-56). L26: 36.5 fps, one run.
+**Function check** of the test build of `eeb83d8` (debug isolation merged): Home, Skins, Shop, Settings, L1, Pause, Game Over, Results, egg reveal of a new skin: right on screen. Tab errors 0. Not tried: L26 on that build, buying a skin, Loadout. The status bar text is dark on the dark page (known, open).
+The player's save was put back and compared after a restart: identical.
+
 ## 2026-12-24 — Xiaomi 11T Pro function check, `refactor/remove-dead-code` (lead, adb + CDP)
 Debug app built from `2cf96d4` (19.2 MB APK), Android 14, L1 and L15. **No frame rates taken:** the phone was at 50 °C with 15 % battery, and the Redmi 12 stays the reference.
 - Pass: Home, Skins, Shop, a run at L1 and L15 (rocks, fences, ice), Game Over with the live head, quick restart, Pause, Settings over Pause, Quit, Results. Skills and Settings tabs opened, not looked at. The WebP pictures show everywhere (T29).
