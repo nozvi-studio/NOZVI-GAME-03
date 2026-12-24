@@ -1055,4 +1055,4 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Folders:** `docs/superpowers/` is gone; plans live in `docs/plans/` only while the work runs. The `endgame` takes stay, because the open Results phrases describe them.
 
 ## 2026-12-24 - Vite 8.3.8 (owner approved)
-- Smallest step that closes the dev server advisory (first fixed in 8.3.7); no other direct dependency changed. `npm audit` still lists 1 high and 3 moderate findings, all under `@capacitor/cli` (`tar`, `xcode`, `uuid`): a build tool, not in the app; the fix is `@capacitor/cli` 8.7.2 and waits for its own approval.
+- Smallest step that closes the dev server advisory (first fixed in 8.3.7); no other direct dependency changed. `npm audit` still lists 1 high and 3 moderate findings, all under `@capacitor/cli` (`tar`, `xcode`, `uuid`): a build tool, not in the app; fixed the same day with `@capacitor/cli` 8.7.2 (owner approved). `@capacitor/core` and `@capacitor/android` stay at 8.5.2: they ship in the app and had no finding.
