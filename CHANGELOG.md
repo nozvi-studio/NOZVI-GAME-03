@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs: the code rules are in force (CONTRIBUTING.md, owner) and checked by `tests/architecture/codeRules.test.ts`; the list of files that do not follow them yet may only shrink.
 - chore(deps): `@capacitor/cli` 8.5.2 -> 8.7.2 (owner approved); `npm audit` is clean.
 - fix(ui): no cream strip below the menus - the page is dark behind them and exactly as tall as the screen (TI-40, TI-42); the static head follows Reduce Motion when it is changed during a pause (TI-58).
 - fix(security): Vite 8.3.5 -> 8.3.8, the dev server advisory GHSA-p4f5-76q4-ffq7 is closed (TI-55, owner approved the install).
