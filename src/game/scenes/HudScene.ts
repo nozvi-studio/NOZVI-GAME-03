@@ -7,12 +7,11 @@ import { createSynth, type Synth } from '../audio/synth';
 import { homeView } from '../flow/homeModel';
 import { flowPause, flowResume, flowTogglePause, type FlowEffect } from '../flow/runFlow';
 import { SETTINGS_CLOSED } from '../flow/settingsView';
-import { SnakeRig } from '../art/snakeRig';
-import { isRiggedSkin, metaHeroPlacement, resolveSkinRigConfig, shouldUseSkinRig, type RiggedSkinId } from '../art/snakeRigModel';
-import { activeSkin } from '../art/skins';
 import { incomingMsg, levelUpSteps, msgStep, rejectMsg, runStartSteps, skillNewMsg, terrainMsg, tipMsg, tipStep } from '../hud/barMessages';
 import { HudTop } from '../hud/HudTop';
 import { BottomGroup } from '../hud/BottomGroup';
+import { deathCardView } from '../hud/deathCard';
+import { DeathHero } from '../hud/DeathHero';
 import { d3HudLayout } from '../hud/d3HudLayout';
 import { DebugButtons } from '../hud/DebugButtons';
 import { hudView } from '../hud/hudModel';
@@ -24,7 +23,7 @@ import { barCancel, barEnqueue, barMode, barReplace, barTick, eatCancelsBar, IDL
 import { createDpad, type DpadKeys, type DpadRect } from '../input/dpad';
 import { colorOf } from '../juice/colors';
 import { landedCells } from '../juice/derived';
-import { JuicePlayer, type DeathCardView, type DeathExit } from '../juice/JuicePlayer';
+import { JuicePlayer, type DeathExit } from '../juice/JuicePlayer';
 import { ScreenFx } from '../juice/ScreenFx';
 import type { HudTarget, JuiceInput } from '../juice/types';
 import { acceptSkillInput, skillSlotForKey } from '../input/skillKeys';
@@ -34,12 +33,8 @@ import { d3, d3Height } from '../ui/layout';
 import { t } from '../text';
 import { MOTION } from '../dom/motionTokens';
 import type { UiBridge } from '../dom/uiBridge';
-import type { StageRect } from '../dom/stageSync';
 import type { GameScene } from './GameScene';
 import { bridgeOf } from './phaserPort';
-
-/** Render order only: the Game Over dim and rig sit above every HUD object. */
-const DEATH_HERO_DEPTH = 10_000;
 
 // P3b-2 / D4-P4-R4: wiring only. Models in src/game/hud/*, views draw them; this scene owns events, sounds, haptics, flow and session calls.
 export class HudScene extends Phaser.Scene {
@@ -51,7 +46,7 @@ export class HudScene extends Phaser.Scene {
   private pad!: ReturnType<typeof createDpad>; private dpadOn = false; private touch = false;
   private heading = ''; private cpCount = 0; private bestLevelAtStart = 0; private orbTipShown = false; private leaving = false; private juice!: JuicePlayer;
   private haptics = true; private startBanner: string[] = []; private shrunkTo: number | null = null; private overTimer?: Phaser.Time.TimerEvent; private goTimer?: Phaser.Time.TimerEvent;
-  private deathRig: SnakeRig | null = null; private deathDim: Phaser.GameObjects.Rectangle | null = null; private deathSlot: (() => StageRect) | null = null;
+  private deathHero!: DeathHero;
   private debug!: DebugButtons;
 
   constructor() { super('Hud'); }
@@ -69,6 +64,7 @@ export class HudScene extends Phaser.Scene {
     this.doubleTapTipShown = this.bestLevelAtStart >= this.balance.skills[this.balance.loadout.order[0]!].unlockLevel; // HUD-SKILL-R7 tip once per player
     this.synth = createSynth(); this.synth.unlock();
     this.input.setGlobalTopOnly(true);
+    this.deathHero = new DeathHero(this, this.balance);
     const d3l = d3HudLayout(d3Height(), save.settings.dpad);
     this.top = new HudTop(this, d3l, () => this.gameScene.apply(flowTogglePause(this.gameScene.flow, this.balance)));
     this.bottom = new BottomGroup(this, d3l); this.bottom.setTouch(this.touch, reduceMotion()); this.bottom.setHints(save.settings.showHints);
@@ -97,7 +93,7 @@ export class HudScene extends Phaser.Scene {
       headCell: () => { const s = this.gameScene.snapshot(); const h = s?.snake[0]; return h ? { x: h.x, y: h.y } : null; }, // MOT-3-R8
       deathHoldMs: () => this.gameScene.hazardDeathHoldMs(), // ANIM-HAZ-RIG-R8
       grid: () => this.gameScene.snapshot()?.board ?? this.balance.board, // GRID-R3 current grid; JuicePlayer undoes a boardResized for older events
-      makeCard: () => this.makeDeathCard(), later: (ms, fn) => this.time.delayedCall(ms, fn), onDone: exit => this.leave(exit) });
+      makeCard: () => deathCardView(this, this.bridge.overlays, this.balance, this.deathHero), later: (ms, fn) => this.time.delayedCall(ms, fn), onDone: exit => this.leave(exit) });
     this.applySettings();
     const flow = (e: FlowEffect): void => this.onFlow(e), events = (e: SimEvent[]): void => this.onEvents(e), over = (s: SimSnapshot): void => this.onOver(s);
     const derived = (i: JuiceInput): void => this.juice.handleBatch([i]);
@@ -124,7 +120,7 @@ export class HudScene extends Phaser.Scene {
       this.gameScene.events.off('run-over', over); this.gameScene.events.off('toggle-sound', toggle);
       this.game.events.off(SETTINGS_CLOSED, reread);
       keys?.off('keydown', onKey); window.removeEventListener('blur', pause); document.removeEventListener('visibilitychange', hidden);
-      this.overTimer?.remove(); this.goTimer?.remove(); this.juice.destroy(); this.bar = IDLE_BAR; this.clearDeathHero(); this.bridge.overlays.hideAll();
+      this.overTimer?.remove(); this.goTimer?.remove(); this.juice.destroy(); this.bar = IDLE_BAR; this.deathHero.destroy(); this.bridge.overlays.hideAll();
     });
     this.refresh(); this.showRunStart();
     enter(this, [], {}); // MOT-2-R11 camera fade-in, same as Game; also re-arms goTo on this reused scene instance
@@ -148,76 +144,6 @@ export class HudScene extends Phaser.Scene {
   }
   /** Handoff 2: every vibration goes through the haptics setting. */
   private buzz(pattern: number | number[]): void { if (this.haptics) this.synth.buzz(pattern); }
-
-  /** ANIM-SNAKE-R13 / ANIM-CAT-R5 centered Rigby2D dead clip under the Game Over card: Phaser dim + unzoomed rig aligned to the DOM hero slot. */
-  private showDeathHero(readRect: () => StageRect, skin: RiggedSkinId): void {
-    this.clearDeathHero();
-    const cfg = resolveSkinRigConfig(this.balance.ui.snakeRig, skin);
-    const cam = this.cameras.main;
-    try {
-      this.deathDim = this.add.rectangle(0, 0, cam.width, cam.height, cfg.deathDimColor, cfg.deathDimAlpha)
-        .setOrigin(0).setScrollFactor(0).setDepth(DEATH_HERO_DEPTH);
-      this.deathRig = SnakeRig.createOverlay(this, cfg, skin);
-      (this.deathRig.rig as unknown as { setDepth?(d: number): unknown }).setDepth?.(DEATH_HERO_DEPTH + 1);
-      this.deathRig.setVisible(false);
-      this.deathRig.play('dead');
-    } catch {
-      this.clearDeathHero();
-      return;
-    }
-    this.deathSlot = readRect;
-    this.syncDeathHero(0, 0);
-    this.events.on(Phaser.Scenes.Events.UPDATE, this.syncDeathHero, this);
-  }
-
-  private syncDeathHero(_time: number, delta: number): void {
-    if (!this.deathRig || !this.deathSlot) return;
-    const cam = this.cameras.main;
-    const dt = Number.isFinite(delta) ? Math.min(Math.max(0, delta), this.balance.flow.maxFrameDeltaMs) : 0;
-    const place = metaHeroPlacement(this.deathSlot(), this.game.canvas?.getBoundingClientRect?.(), cam.width, cam.height, this.balance.ui.snakeRig, this.deathRig.bounds);
-    if (!place.visible) { this.deathRig.setVisible(false); return; }
-    this.deathRig.setVisible(true);
-    this.deathRig.updateOverlay(dt, place.x, place.feetY, place.scale);
-  }
-
-  private clearDeathHero(): void {
-    this.events.off(Phaser.Scenes.Events.UPDATE, this.syncDeathHero, this);
-    this.deathRig?.destroy(); this.deathRig = null;
-    this.deathDim?.destroy(); this.deathDim = null;
-    this.deathSlot = null;
-  }
-
-  private makeDeathCard(): DeathCardView {
-    const bridge = this.bridge;
-    const { skipLockMs: lockMs, continueMs } = this.balance.juice.death;
-    const scene = this;
-    let skipFn: ((exit?: DeathExit) => void) | null = null;
-    let pending: DeathExit | null = null;
-    return {
-      show(): void { // GAMEOVER-R1..R5
-        const skin = activeSkin();
-        const live = shouldUseSkinRig({ isWebGL: SnakeRig.isWebGL(scene), reduced: reduceMotion(), skin, rigLoaded: SnakeRig.isLoaded(scene, skin) });
-        bridge.overlays.deathCard({ lockMs, continueMs, onChoice: c => {
-          if (skipFn) skipFn(c);
-          else pending = c;
-        } }, { skin, live, onSlot: live && isRiggedSkin(skin) ? readRect => scene.showDeathHero(readRect, skin) : undefined });
-      },
-      armSkip(onSkip: (exit?: DeathExit) => void): void {
-        skipFn = onSkip;
-        if (pending) {
-          const c = pending;
-          pending = null;
-          onSkip(c);
-        }
-      },
-      destroy(): void {
-        skipFn = null;
-        pending = null;
-        scene.clearDeathHero();
-        bridge.overlays.hideAll();
-      },
-    };
-  }
 
   // MEC-003 §8 run-start challenge line (challenge level at run start) as a short bar message. Hud is (re)launched once per run start, after Game emitted newRun.
   // Held until the countdown's 'go' so the message does not play under the digit and expire during the countdown.
