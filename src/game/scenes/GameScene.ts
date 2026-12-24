@@ -5,26 +5,22 @@ import type { Session } from '../../session';
 import { SnakeRig } from '../art/snakeRig';
 import { skinRigLoaderOf } from '../art/skinRigLoader';
 import { isDebug } from '../flow/debugFlag';
-import { activeSkin, skinEffects } from '../art/skins';
 import { BOARD, cellPx, HEIGHT, WIDTH } from '../layout';
 import { BoardView, type BoardPrefs, type GridFollower } from '../board/BoardView';
+import { BoardFx } from '../board/BoardFx';
 import { BoardRigs } from '../board/BoardRigs';
 import { HeadView } from '../board/HeadView';
 import { clockStep, createClock } from '../flow/clock';
 import { createFlow, flowKey, flowOver, flowPause, flowStart, flowTick, flowTurn, type FlowEffect, type FlowState } from '../flow/runFlow';
 import { bindKeyboard } from '../input/keyboard';
 import { bindSwipe } from '../input/swipe';
-import { Effects } from '../render/effects';
-import { SteerFx } from '../render/steerFx';
 import { inBoard } from '../render/steerFxModel';
-import { colorOf } from '../juice/colors';
 import type { BoardVisual, JuiceInput } from '../juice/types';
-import { isTurn, mangoSpawnInput, newSparkleClock, sparkleStep } from '../juice/derived';
+import { isTurn } from '../juice/derived';
 import { drawHazards, drawTerrains } from '../render/hazards';
 import { drawFixedTerrain, invulnAlpha } from '../render/fixedTerrain';
 import { drawMango } from '../render/mango';
 import { mangoGrow } from '../motion/curves';
-import { boardLook } from '../render/biomePalette';
 import { currentPalette, reduceMotion } from '../render/palette';
 import { drawSnake, type JellyDrawOptions } from '../render/snake';
 import { createJellyBodyState, resetJellyBodyState, triggerGulp, type JellyBodyState } from '../render/jellyBodyModel';
@@ -35,9 +31,7 @@ import { drawCycles } from '../render/cycles';
 import { drawBlasts } from '../render/blasts';
 import { drawShrink } from '../render/shrink';
 import { drawSkinFx } from '../render/skinFx';
-import { skinAnimMode } from '../art/skinAnimMode';
-import { createSkinFx, shiftSkinFx, skinFxEat, skinFxStep, skinFxTrail, type SkinFxState } from '../render/skinFxModel';
-import { toGrid } from '../juice/juiceMap';
+import { skinFxStep, skinFxTrail } from '../render/skinFxModel';
 import { enter, motionFor } from '../motion';
 import { HitBeats, telegraphEdges } from '../render/hitBeat';
 import { telegraphCtx, type TelegraphCtx } from '../render/telegraph';
@@ -52,27 +46,18 @@ export class GameScene extends Phaser.Scene {
   private beats!: HitBeats;
   private tel!: TelegraphCtx;
   private prev: SimSnapshot | null = null;
-  private mangoBornAt = 0;
-  private hadMango = false;
-  private sparkle = newSparkleClock();
   private view!: BoardView;
   private readonly follower: GridFollower = {
-    regrid: (from, to) => {
-      const k = (to - from) / 2;
-      this.effects.rebase(cellPx(from), cellPx(to), k); // GRID-R6 live effects (earlier frames only) ride the zoom with the board
-      shiftSkinFx(this.skinFx, k);                      // skin sparks / leaves are in cell units: +k keeps them on their board spot
-    },
+    regrid: (from, to) => this.fx.regrid(from, to),
     recell: cell => {
-      this.effects.setCell(cell);
-      this.steer.setCell(cell);
+      this.fx.setCell(cell);
       this.head.setCell(cell);
     },
   };
-  private effects!: Effects;
-  private skinFx!: SkinFxState;
+  private fx!: BoardFx;
   private jellyState: JellyBodyState = createJellyBodyState();
   private jellyOpts!: JellyDrawOptions;
-  private steer!: SteerFx; private readonly headPt = { x: 0, y: 0 }; private readonly tailPt = { x: 0, y: 0 };
+  private readonly headPt = { x: 0, y: 0 }; private readonly tailPt = { x: 0, y: 0 };
   private head!: HeadView;
   private rigs!: BoardRigs;
   private fpsText: Phaser.GameObjects.Text | null = null; // RIG-BOARD-R12 Debug-only FPS and rig counts.
@@ -95,16 +80,8 @@ export class GameScene extends Phaser.Scene {
     // A restarted scene keeps the look it has built.
     this.view = new BoardView(this, this.prefs, this.balance.ui.board.resizeMs, cols, this.view?.lookStale ?? true);
     const cell = cellPx(cols);
-    const juice = this.balance.juice;
-    this.effects = new Effects(this, this.view.container, cell, this.prefs.reduced,
-      { maxParticles: juice.perf.maxParticles, maxFloats: juice.perf.maxFloats, gulpMs: juice.gulpMs,
-        ringMax: juice.events.ringMax, sparkleMax: juice.events.sparkleMax, overshoot: this.balance.motion.overshoot,
-        sparkleRadius: juice.events.sparkleRadius, sparkleThickness: juice.events.sparkleThickness });
-    this.skinFx = this.makeSkinFx(); // MEC-011-R22..R25
+    this.fx = new BoardFx(this, this.view, this.prefs, this.balance);
     this.jellyOpts = { state: this.jellyState, cfg: this.balance.ui.jellyBody, timeMs: 0, reduced: this.prefs.reduced, manaReady: false }; // BODY-JELLY-R10
-    this.steer = new SteerFx(this, this.view.container, cell, this.balance.motion.d3, this.balance.motion.overshoot, this.prefs.reduced);
-    const onSteer = (d: { dx: Step; dy: Step }): void => this.steer.chevron(d.dx, d.dy, this.time.now); // D3-R25
-    this.events.on('steer', onSteer);
     this.head = new HeadView(this, this.view.container, this.view.layers.snake, this.balance, cell, this.prefs.reduced);
     this.rigs = new BoardRigs(this, this.view.container, this.view.layers, this.balance);
     this.fpsText = typeof window !== 'undefined' && isDebug(window.location?.search ?? '')
@@ -128,9 +105,9 @@ export class GameScene extends Phaser.Scene {
     this.game.events.on(Phaser.Core.Events.HIDDEN, hidden);
     const recolor = (): void => {
       this.prefs.palette = currentPalette(); this.prefs.reduced = reduceMotion();
-      this.effects.setReduced(this.prefs.reduced); this.steer.setReduced(this.prefs.reduced);
+      this.fx.setReduced(this.prefs.reduced);
       this.syncHeadMode();
-      this.skinFx = this.makeSkinFx(); // MEC-011-R24
+      this.fx.resetSkinFx();
       this.view.restyle();
     };
     this.game.events.on('settings-closed', recolor);
@@ -138,8 +115,7 @@ export class GameScene extends Phaser.Scene {
       this.game.events.off(Phaser.Core.Events.BLUR, pause);
       this.game.events.off(Phaser.Core.Events.HIDDEN, hidden);
       this.game.events.off('settings-closed', recolor);
-      this.events.off('steer', onSteer);
-      this.effects.reset();
+      this.fx.destroy();
       this.beats.clear();
       this.head.destroy();
       this.rigs.destroy();
@@ -150,12 +126,8 @@ export class GameScene extends Phaser.Scene {
 
   // Resets presentation for a new session run (the run itself is started by the menu scenes).
   startRun(): void {
-    this.mangoBornAt = this.time.now;
-    this.hadMango = false; this.sparkle = newSparkleClock(); // MOT-3-R11 the first mango of a run pops with a puff
-    this.effects.reset();
+    this.fx.reset();
     resetJellyBodyState(this.jellyState); // BODY-JELLY-R10
-    this.skinFx = this.makeSkinFx();
-    this.steer.reset();
     this.syncHeadMode();
     this.head.reset();
     this.rigs.reset();
@@ -165,10 +137,10 @@ export class GameScene extends Phaser.Scene {
 
   trailPoint(x: number, y: number): void {
     if (!inBoard(x, y, BOARD)) return; // HUD-SKILL-R4 never draw trail marks outside the board
-    if (this.flow.status === 'playing' || this.flow.status === 'waiting' || this.flow.status === 'countdown') this.steer.point(x, y, this.time.now);
+    if (this.flow.status === 'playing' || this.flow.status === 'waiting' || this.flow.status === 'countdown') this.fx.steer.point(x, y, this.time.now);
   }
 
-  trailEnd(): void { this.steer.endTrail(); }
+  trailEnd(): void { this.fx.steer.endTrail(); }
 
   snapshot(): SimSnapshot | null {
     try { return this.session.snapshot(); } catch { return null; }
@@ -222,7 +194,7 @@ export class GameScene extends Phaser.Scene {
       flowOver(this.flow);
       this.events.emit('run-over', snapshot);
     }
-    this.effects.update(dt);
+    this.fx.effects.update(dt);
     this.draw(snapshot, time, dt);
   }
 
@@ -231,13 +203,12 @@ export class GameScene extends Phaser.Scene {
     for (const event of events) {
       switch (event.type) {
         case 'ate': {
-          this.head.eat(); this.mangoBornAt = this.time.now; this.effects.clearSparkles();
+          this.head.eat(); this.fx.newMango();
           triggerGulp(this.jellyState, time, event.golden, this.balance.ui.jellyBody); // BODY-JELLY-R10
-          const h = snapshot.snake[0];
-          if (h) skinFxEat(this.skinFx, time, { x: h.x + 0.5, y: h.y + 0.5 }, Math.random); // MEC-011-R22 presentation RNG only
+          this.fx.skinEat(time, snapshot);
           break;
         }
-        case 'rotted': this.mangoBornAt = this.time.now; this.effects.clearSparkles(); break;
+        case 'rotted': this.fx.newMango(); break;
         case 'died':
           this.head.die();
           this.rigs.onDeath(event, snapshot);
@@ -247,45 +218,15 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  /** MOT-3-R11/R13 feedback derived from snapshot changes: mango (re)spawn puff + pop clock, golden sparkle driver. Render-side only. */
+  /** MOT-3-R11/R13 feedback derived from snapshot changes. */
   private derive(s: SimSnapshot, events: readonly SimEvent[], dt: number): void {
-    const spawn = mangoSpawnInput(this.hadMango, events, s.mango);
-    this.hadMango = s.mango !== null;
-    if (spawn) { this.mangoBornAt = this.time.now; this.events.emit('derived-juice', spawn); }
-    const e = this.balance.juice.events, live = !this.prefs.reduced && this.flow.status === 'playing';
-    const pt = sparkleStep(this.sparkle, dt, e.sparkleEveryMs, live && s.mango?.golden === true, s.mango, e.sparkleRingRadius);
-    if (pt) this.playBoardFx([{ kind: 'sparkle', x: pt.x, y: pt.y, color: 'gold', lifeMs: e.sparkleLifeMs }], s.board);
+    const spawn = this.fx.mangoSpawn(s, events);
+    if (spawn) this.events.emit('derived-juice', spawn);
+    this.fx.goldenSparkle(s, dt, this.flow.status === 'playing');
   }
 
-  // P3a-R1..R7 board-space juice arrives as plain visuals from the mapper (see juice/juiceMap.ts).
-  // GRID-R3 `grid` = the grid the cell coordinates are on: an 'ate' emitted before a boardResized is moved by k onto the
-  // current grid (syncBoard already ran this frame), then spawns at the current cell px.
   playBoardFx(list: readonly BoardVisual[], grid?: BoardSize): void {
-    this.playBoardList(toGrid(list, grid ? (this.view.cols - grid.cols) / 2 : 0));
-  }
-
-  private playBoardList(list: readonly BoardVisual[]): void {
-    const p = this.prefs.palette;
-    for (const v of list) switch (v.kind) {
-      case 'burst': this.effects.burst(v.x, v.y, colorOf(v.color, p), v.count, v.speed, v.lifeMs); break;
-      case 'floatText': this.effects.floatText(v.x, v.y, v.points, v.big); break;
-      case 'gulp': this.effects.gulp = 1; break;
-      case 'snakePop': this.effects.snakePop(v.ms); break;
-      case 'levelGlow': this.effects.glow(v.alpha, v.ms); break;
-      case 'shake': this.view.shake(v.amplitudePx, v.ms); break;
-      case 'tint': this.effects.setTint(colorOf(v.color, p), v.alpha, v.fadeMs, v.ms); break;
-      case 'tintEnd': this.effects.clearTint(v.fadeMs); break;
-      case 'biomeSweep': this.effects.sweep(boardLook(v.biome).groundA, v.alpha, v.ms, v.sweep); break;
-      case 'ringPulse': this.effects.ringPulse(v.x, v.y, colorOf(v.color, p), v.scale, v.ms); break;
-      case 'sparkle': this.effects.sparkle(v.x, v.y, colorOf(v.color, p), v.lifeMs); break;
-      case 'turnTilt': this.effects.turnTilt(v.dx, v.dy, v.deg, v.ms); break;
-    }
-  }
-
-  // MEC-011-R22..R25 / SKA-R9 / SKA-R10 skin FX follow the fallback matrix (Reduce Motion: none; non-WebGL: fewer particles).
-  private makeSkinFx(): SkinFxState {
-    const mode = skinAnimMode({ reduced: this.prefs.reduced, webgl: SnakeRig.isWebGL(this) }, this.balance.skinAnim);
-    return createSkinFx(this.balance.juice.skinFx, skinEffects(activeSkin()), !mode.fx, mode.fxCountScale);
+    this.fx.play(list, grid);
   }
 
   private syncHeadMode(): void {
@@ -306,8 +247,8 @@ export class GameScene extends Phaser.Scene {
     for (const layer of Object.values(layers)) layer.clear();
     drawTiles(layers.ground, snapshot.tiles, cell, this.tel, reduced, look);
     const tail = snapshot.snake[snapshot.snake.length - 1];
-    if (tail) { this.tailPt.x = tail.x + 0.5; this.tailPt.y = tail.y + 0.5; skinFxTrail(this.skinFx, time, this.tailPt, this.flow.status === 'playing', Math.random); } // MEC-011-R23 presentation RNG only
-    drawSkinFx(layers.skinFx, skinFxStep(this.skinFx, time), time, cell); // MEC-011-R22/R23/R24
+    if (tail) { this.tailPt.x = tail.x + 0.5; this.tailPt.y = tail.y + 0.5; skinFxTrail(this.fx.skinFx, time, this.tailPt, this.flow.status === 'playing', Math.random); } // MEC-011-R23 presentation RNG only
+    drawSkinFx(layers.skinFx, skinFxStep(this.fx.skinFx, time), time, cell); // MEC-011-R22/R23/R24
     drawTerrains(layers.terrain, snapshot.terrains, cell, look, this.balance, reduced, this.tel);
     drawFixedTerrain(layers.hazards, snapshot.fixedTerrain, cell, look, this.balance, reduced, this.tel, this.rigs.useHazardRig);
     drawHazards(layers.hazards, snapshot.hazards, cell, look, this.balance, reduced, this.tel, this.rigs.useHazardRig);
@@ -319,21 +260,21 @@ export class GameScene extends Phaser.Scene {
     // RIG-BOARD-R6 ANIM-PICKUP-R2 ANIM-PICKUP-R5 Sync pickup poses before drawing fallbacks while keeping the existing juice.
     this.rigs.syncPickups(snapshot, cell);
     const mo = this.balance.motion;
-    drawMango(layers.mango, snapshot, cell, p, look, time, reduced, mangoGrow(time, this.mangoBornAt, mo.popInMs, mo.overshoot, mo.popFromScale), this.rigs.rigged);
+    drawMango(layers.mango, snapshot, cell, p, look, time, reduced, mangoGrow(time, this.fx.mangoBornAt, mo.popInMs, mo.overshoot, mo.popFromScale), this.rigs.rigged);
     drawSkillObjects(layers.skills, snapshot, cell, p, look, this.balance, time, this.rigs.rigged);
     this.jellyOpts.timeMs = time;
     this.jellyOpts.reduced = reduced;
     this.jellyOpts.manaReady = snapshot.skills.some(sk => sk.id !== null && sk.affordable && !sk.active);
-    drawSnake(layers.snake, snapshot, cell, look, Math.max(this.effects.gulp, this.effects.pop), this.balance.ui.capy.headCellScale, false,
-      this.effects.turnBulge * (this.balance.juice.events.turnBodyBulge - 1), this.jellyOpts);
+    drawSnake(layers.snake, snapshot, cell, look, Math.max(this.fx.effects.gulp, this.fx.effects.pop), this.balance.ui.capy.headCellScale, false,
+      this.fx.effects.turnBulge * (this.balance.juice.events.turnBodyBulge - 1), this.jellyOpts);
     const blink = invulnAlpha(snapshot.invuln, time, reduced, this.balance.ui); // MEC-019-R7
     layers.snake.setAlpha(blink);
-    this.head.draw(snapshot, time, dtMs, cell, this.effects.turnDeg, this.flow.status === 'paused', blink);
+    this.head.draw(snapshot, time, dtMs, cell, this.fx.effects.turnDeg, this.flow.status === 'paused', blink);
     drawSkillOverlay(layers.overlay, snapshot, cell, BOARD.size);
     drawIceArrow(layers.overlay, snapshot, cell, look);
-    this.effects.draw(layers.effects, p);
+    this.fx.effects.draw(layers.effects, p);
     const h = snapshot.snake[0];
     if (h) { this.headPt.x = (h.x + 0.5) * cell; this.headPt.y = (h.y + 0.5) * cell; }
-    this.steer.update(time, h ? this.headPt : null);
+    this.fx.steer.update(time, h ? this.headPt : null);
   }
 }
