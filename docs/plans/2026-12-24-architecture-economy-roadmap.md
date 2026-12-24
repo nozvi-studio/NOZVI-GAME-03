@@ -105,7 +105,8 @@ Every task is test first. Rows 4, 6 and 9 get their own detailed plan when they 
 - R0 (c) scene contract tests (`tests/game/scenes/`): deliberate faults caught, `GameScene` 41 of 41, `HudScene` 26 of 28 (2 change nothing observable), `MetaBgScene` 9 of 9, `phaserPort` 12 of 12, `main.ts` 11 of 11.
 - CA-04, first half (branch `refactor/game-config`): the presentation sections are typed and checked in `src/game/config/`; `Balance` no longer has them. Not done: `skinProfiles.ts` (presentation fields of the skin list stay in core).
 - R6, first scene (branch `refactor/meta-bg-scene`): `MetaBgScene` split into `MetaHero`, `HeroPedestal`, `HeroBackdrop` and `MetaLogo` in `src/game/bg/`, with more contract tests; 16 of 16 deliberate faults caught before and after. Headless browser only, no phone check.
-- R6, second scene (branch `refactor/hud-scene`): `HudScene` split into parts in `src/game/hud/` (`RunHud`, `BarFeed`, `RunOverlays`, `DeathHero`, `DebugButtons` and small helpers), with more contract tests; 40 of 40 deliberate faults caught after the split (36 of 40 on the unsplit scene before the last tests were added). Headless browser only, no phone check. Next: `GameScene`.
+- R6, second scene (branch `refactor/hud-scene`): `HudScene` split into parts in `src/game/hud/` (`RunHud`, `BarFeed`, `RunOverlays`, `DeathHero`, `DebugButtons` and small helpers), with more contract tests; 40 of 40 deliberate faults caught after the split (36 of 40 on the unsplit scene before the last tests were added). Headless browser only, no phone check.
+- R6, third scene (branch `refactor/game-scene`): `GameScene` split into `BoardView`, `HeadView`, `BoardRigs`, `BoardPainter` and `BoardFx` in `src/game/board/`, with more contract tests; the draw calls of a scripted session are the same before and after. Headless browser only, no phone check.
 - Next: the other rows of section 4 (TI-57 and TI-41 are fixed).
 
 ## 5. Economy (own phase, not decided)
