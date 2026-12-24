@@ -16,6 +16,8 @@ vi.mock('../../../src/game/art/hazardRig', async () => ({ HazardRigLayer: (await
 vi.mock('../../../src/game/art/boardRig', async () => ({ BoardRigLayer: (await import('../../support/sceneFakes')).FakeBoardRig, PICKUP_KINDS: [] }));
 vi.mock('../../../src/game/ui/background', () => ({ screenBackground: vi.fn(() => ({ destroy() {} })) }));
 const audio = vi.hoisted(() => ({ setVolumes: vi.fn(), pause: vi.fn(), resume: vi.fn(), died: vi.fn(), play: vi.fn() }));
+const burst = vi.hoisted(() => vi.fn());
+vi.mock('../../../src/game/ui/touchFx', async original => ({ ...await original<object>(), tapBurst: burst }));
 vi.mock('../../../src/game/audio/engine', () => ({ getAudioEngine: () => audio }));
 const synth = vi.hoisted(() => ({ unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() }));
 vi.mock('../../../src/game/audio/synth', () => ({ createSynth: () => synth }));
@@ -113,6 +115,52 @@ describe('HudScene layout', () => {
     toggled.step();
     const shape = (list: string[]): string[] => list.filter(s => !s.startsWith('dpad'));
     expect(shape(places(toggled))).toEqual(shape(without));
+  });
+
+  it('D3-R9 R4 a run that started with the D-pad moves the steer hint in when it is switched off', () => {
+    const run = (dpad: boolean) => {
+      const p = mountPair({ save: { settings: { dpad } as never } });
+      p.click('pause-button');
+      p.session.updateSettings({ dpad: false });
+      p.ui.pause!.press.onResume();
+      return ['steer-hint', 'steer-track-group', 'energy', 'skill-row', 'pause-button'].map(n => [named(p, n)!.x, named(p, n)!.y]);
+    };
+    expect(run(true)).toEqual(run(false));
+  });
+
+  it('D3-R26 the finger on the steer track glides frame by frame while the run waits for a touch', () => {
+    const p = mountPair();
+    Object.assign(p.hud.sys.game.device.input, { touch: true });
+    p.hud.events.emit('shutdown');
+    p.hud.create();
+    p.game.apply([{ type: 'go' }]);
+    for (let k = 0; p.game.flow.status !== 'waiting' && k < 200; k++) p.step();
+    const hand = [...p.hudH.objects].reverse().find(o => o.name === 'first-input-finger')!;
+    const seen = new Set<string>();
+    for (let k = 0; k < 40; k++) { p.step(); seen.add(`${hand.x}|${hand.alpha}|${hand.width}`); }
+    expect(seen.size).toBeGreaterThan(1);
+  });
+
+  it('HUD-TOP-R1 the pause button is off once the run is over', () => {
+    const p = mountPair();
+    p.play();
+    p.step();
+    const pause = named(p, 'pause-button')!;
+    expect(pause.input!.enabled).toBe(true);
+    p.game.apply([{ type: 'over' } as never]);
+    Object.assign(p.game.flow, { status: 'over' });
+    p.hud.update(100_000);
+    expect(pause.input!.enabled).toBe(false);
+  });
+
+  it('D3-R23 a used skill bursts over its slot', () => {
+    const p = mountPair({ save: { bestLevel: 3, carriedEnergy: 50 } });
+    p.play();
+    p.step();
+    burst.mockClear();
+    emit(p, { type: 'skillUsed', slot: 0, skill: 'slowmo', level: 1, energyBefore: 50, energyAfter: 10 });
+    const icon = named(p, 'skill-0')!;
+    expect(burst.mock.calls.map(c => c.slice(1))).toEqual([[icon.x, icon.y, 'skillA']]);
   });
 
   it('UI creation order: top bar, bottom group, skill row, debug buttons, D-pad, slow-mo tint last', () => {
