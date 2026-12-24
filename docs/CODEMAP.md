@@ -15,7 +15,7 @@ Updated: 2026-11-30 · Keep under ~80 lines. One row per module, not per file.
 | Balance config | `config/balance.json` (read via `parseBalance` in `src/core/balance.ts`; P1 balance v2, validated family table; `juice` block = P3a feedback numbers, validated in `parseBalance`; `juice.events` = MOT-3 run-event numbers; `config/terrain.json` biome blueprints attach via `withTerrain` as `balance.terrainSet`, MEC-019; `skins.list` skin profiles validated by `parseSkinList` (SKA-R15/R16)) |
 | Save / load | `src/meta/save.ts` |
 | Art preview | `?debug=1&artPreview=1` → `src/game/scenes/ArtPreviewScene.ts` |
-| Save / load (browser) | `src/game/platform/localStore.ts` (Boot creates the session with it; the session owns all saves) |
+| Save / load (browser) | `src/game/platform/localStore.ts` (Boot creates the session with it; the session owns all saves); `platform/crashLog.ts` (`installCrashLog`, wired in `main.ts`: uncaught errors go to the session log, to storage before Boot; MEC-003-R22, TI-57) |
 | Player-facing strings | `src/game/i18n/` (English catalogue, nine provisional translated catalogues in `locales/`, locale registry/detection and runtime lookup; review status and contribution steps in `docs/i18n/README.md`); `src/game/text.ts` keeps locale-aware legacy exports |
 | Test setup | `vitest.config.ts`, `tests/` (`npm test`, `npm run test:fuzz`) |
 
