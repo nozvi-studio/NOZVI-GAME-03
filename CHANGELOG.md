@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(security): Vite 8.3.5 -> 8.3.8, the dev server advisory GHSA-p4f5-76q4-ffq7 is closed (TI-55, owner approved the install).
 - refactor: `GameScene` split into board parts in `src/game/board/` (board view, head, rigs, painter, board effects) with more contract tests; no change for the player.
 - refactor: `HudScene` split into small parts in `src/game/hud/` (run views, bar messages, overlays, death card and hero, skill gate, debug buttons) with more contract tests; no change for the player.
 - docs: clean-up of `docs/` (owner) - 116 MB -> 17 MB, 594 -> 251 files: finished plans, replaced specs, D2 / D3 mockups, marble process pictures, rejected icon drafts and sound takes removed, concept art as WebP. Living specs are in `docs/specs/features/`, running plans in `docs/plans/`. Removed files: `git show 2dd0491:<path>`. The D4 mockups load the WebP game pictures.

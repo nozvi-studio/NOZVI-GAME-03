@@ -1053,3 +1053,6 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Kept:** GDD, STATUS, DECISIONS, PLAYTEST, MEC and ART specs, measurements, research, and the 32 feature specs whose requirement IDs the code cites (`docs/specs/features/`); their IDs are defined nowhere else.
 - **Removed:** 62 finished plans, 9 replaced specs, D2 / D3 mockups with `tools/design`, the pictures made on the way to the marble machine, rejected icon drafts and sound takes. They stay readable in git (`git show 2dd0491:<path>`), so the repository's history does not get smaller.
 - **Folders:** `docs/superpowers/` is gone; plans live in `docs/plans/` only while the work runs. The `endgame` takes stay, because the open Results phrases describe them.
+
+## 2026-12-24 - Vite 8.3.8 (owner approved)
+- Smallest step that closes the dev server advisory (first fixed in 8.3.7); no other direct dependency changed. `npm audit` still lists 1 high and 3 moderate findings, all under `@capacitor/cli` (`tar`, `xcode`, `uuid`): a build tool, not in the app; the fix is `@capacitor/cli` 8.7.2 and waits for its own approval.
