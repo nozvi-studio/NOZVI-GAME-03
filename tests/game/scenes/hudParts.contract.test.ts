@@ -1,5 +1,6 @@
 // What HudScene does through its parts (run HUD, bar feed, overlays, death hero), seen from outside the scene.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setRenderScale } from '../../../src/game/layout';
 import type { SimEvent, SimSnapshot } from '../../../src/core';
 import { setActiveSkin } from '../../../src/game/art/skins';
 import { d3HudLayout } from '../../../src/game/hud/d3HudLayout';
@@ -391,6 +392,15 @@ describe('HudScene death hero placement', () => {
     d.open();
     expect([d.dim().width, d.dim().height]).toEqual([720, 1280]);
     expect([depth, d.depths]).toEqual([[10_000], [10_001]]);
+  });
+
+  it('D3-R7b on a sharper canvas the dim still covers the screen once, in scene coordinates', () => {
+    setRenderScale(2);
+    try {
+      const d = dead(() => ({ left: 100, top: 200, width: 200, height: 200 }));
+      d.open();
+      expect([d.dim().width, d.dim().height]).toEqual([360, 640]);
+    } finally { setRenderScale(1); }
   });
 
   it('ANIM-SNAKE-R13 an empty slot hides the rig; it comes back when the slot does; opening again replaces it', () => {
