@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(debug): every debug tool is in the panel of the DBG button: marbles, coins, odds of the marble machine per pocket, next marble, skins, start level, level jumps, FPS, sharpness, log; the pills on Home, the Marble screen and in the run are gone (DBG-R10).
 - fix(marble): a marble that has landed sinks into its pocket and leaves the board (MM-R87).
 - feat(marble): running marbles and total in a bar under the machine, an egg hit with rays and words instead of the "?", a total banner from five marbles (MM-R88 to R91).
 - fix(render): the dim behind the Game Over hero takes its size from the camera and the render scale (D3-R7b).

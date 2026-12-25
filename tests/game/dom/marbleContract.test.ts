@@ -183,7 +183,7 @@ describe('MEC-010 dispose', () => {
     expect([...live].filter(([, n]) => n > 0)).toEqual([]);
     expect([...live.keys()].sort()).toEqual(['document visibilitychange', 'window blur']);
     expect(removed.mock.calls.map(c => c[0]).filter(c => c.startsWith('ui:')).sort()).toEqual(added.sort());
-    expect(added.length).toBe(2);
+    expect(added.length).toBe(1);
   });
   it('MEC-010 after the dispose no event and no press does anything, and a second dispose is silent', () => {
     const { cleanup, push, log, clock, root } = mount();

@@ -8,12 +8,15 @@ import { ArtPreviewScene } from './art/ArtPreviewScene';
 import { installAudioHandle } from './audioHandle';
 import { installBubble } from './bubble';
 import { isArtPreview, isMotionOff, isPseudoLocale, renderScaleCap } from './flags';
-import { attachHomeTools } from './home';
-import { attachMarbleTools } from './marble';
+import { logSection } from './logSection';
+import { oddsSection } from './oddsSection';
 import { installPseudoLocale } from './pseudoLocale';
 import { runPlanner } from './runPlan';
-import { attachFpsReadout, attachSkipButtons, type BoardScene } from './runTools';
+import { runSection, viewSection, type RunDeps } from './runSection';
+import { attachFpsReadout, createRunTools, type BoardScene } from './runTools';
 import { unlockShop } from './save';
+import { createSaveTools } from './saveSection';
+import { createSettings } from './settings';
 import { createShotDial } from './shots';
 import { installSummarize } from './summarize';
 import './debug.css';
@@ -36,6 +39,7 @@ export interface DebugBuild {
 export function startDebug({ store, balance, win }: DebugHost): DebugBuild {
   const search = win.location.search;
   const dial = createShotDial();
+  const settings = createSettings(store, search, balance.level.maxLevel);
   unlockShop(store, balance);
   if (isPseudoLocale(search)) installPseudoLocale();
   installAudioHandle(win);
@@ -44,7 +48,7 @@ export function startDebug({ store, balance, win }: DebugHost): DebugBuild {
     renderScaleCap: renderScaleCap(search),
     preBoot(game) {
       game.registry.set('shotSource', dial.source);
-      game.registry.set('planRun', runPlanner(search, balance.level.maxLevel));
+      game.registry.set('planRun', runPlanner(settings));
       if (isMotionOff(search)) game.registry.set('motionOff', true);
       if (!isArtPreview(search)) return;
       game.scene.add('ArtPreview', ArtPreviewScene);
@@ -55,12 +59,26 @@ export function startDebug({ store, balance, win }: DebugHost): DebugBuild {
       const session = (): Session | undefined => game.registry.get('session') as Session | undefined;
       const bridge = (): UiBridge | undefined => game.registry.get('uiBridge') as UiBridge | undefined;
       const access = { store, balance, session };
-      installBubble({ ...access, root, refresh: () => bridge()?.refresh?.() });
-      attachHomeTools({ root, bridge });
-      attachMarbleTools({ ...access, root, bridge, dial, newSeed: () => (Math.random() * 2 ** 31) >>> 0 });
-      const board = (): BoardScene => game.scene.getScene('Game') as BoardScene;
-      attachSkipButtons(game.scene.getScene('Hud'), board);
-      attachFpsReadout(board());
+      const run = createRunTools(game, balance, session);
+      const mark = (): void => bubble.mark(dial.changed || dial.force !== null);
+      const save = createSaveTools({ ...access, root, bridge, onMarbleLeft: () => { dial.force = null; mark(); } });
+      // DBG-R10 every tool is in here; nothing else of the debug build stands on a screen but the FPS line
+      const bubble = installBubble({
+        root,
+        sections: close => {
+          mark();
+          const runDeps: RunDeps = {
+            settings, run, close, search, maxLevel: balance.level.maxLevel, reload: query => { win.location.search = query; },
+          };
+          return [
+            save.money(), oddsSection({ ...access, dial, edit: save.edit, onChange: mark, newSeed: () => (Math.random() * 2 ** 31) >>> 0 }),
+            save.skins(), runSection(runDeps), viewSection(runDeps), logSection(() => session()?.exportLog()),
+          ];
+        },
+        onOpen: run.freeze,
+        onClose: () => { run.thaw(); mark(); },
+      });
+      attachFpsReadout(game.scene.getScene('Game') as BoardScene, () => settings.fps);
     },
   };
 }

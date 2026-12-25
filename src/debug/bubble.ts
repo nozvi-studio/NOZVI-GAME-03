@@ -1,11 +1,22 @@
-// DBG-R5 DBG-R9 a floating, draggable bubble with a small feature menu.
-import { ACTIONS, runAction, type DebugDeps } from './actions';
+// DBG-R5 DBG-R10 a floating, draggable bubble: the one door to every debug tool, which all live in the panel it opens.
 import { DRAG_SLOP_PX } from './config';
 
-export type { DebugDeps } from './actions';
+export interface BubbleDeps {
+  root: HTMLElement;
+  /** Made again at each opening, so it always shows the present state. */
+  sections(close: () => void): readonly HTMLElement[];
+  onOpen(): void;
+  onClose(): void;
+}
 
-// DBG-R5 floats over every screen; returns a dispose function.
-export function installBubble(deps: DebugDeps): () => void {
+export interface Bubble {
+  /** A tool changes the game for every shot: the bubble says so. */
+  mark(on: boolean): void;
+  dispose(): void;
+}
+
+// DBG-R5 floats over every screen.
+export function installBubble(deps: BubbleDeps): Bubble {
   const { root } = deps;
   const doc = root.ownerDocument;
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, qa: string): HTMLElementTagNameMap[K] => {
@@ -18,40 +29,49 @@ export function installBubble(deps: DebugDeps): () => void {
   const layer = make('div', 'dbg-layer', 'debug-layer');
   const bubble = make('button', 'dbg-bubble', 'debug-bubble');
   bubble.type = 'button';
-  bubble.setAttribute('aria-label', 'Debug menu');
+  bubble.setAttribute('aria-label', 'Debug tools');
   bubble.setAttribute('aria-expanded', 'false');
   bubble.textContent = 'DBG';
-  const menu = make('div', 'dbg-menu', 'debug-menu');
-  menu.hidden = true;
+  const cover = make('div', 'dbg-cover', 'debug-cover');
+  cover.hidden = true;
+  const panel = make('div', 'dbg-panel', 'debug-panel');
+  panel.tabIndex = -1; // a tap on a gap keeps the keys in the panel
+  const head = make('div', 'dbg-head', 'debug-head');
+  const title = doc.createElement('h2');
+  title.textContent = 'Debug';
+  const x = make('button', 'dbg-item dbg-close', 'debug-close');
+  x.type = 'button';
+  x.textContent = 'Close';
+  head.append(title, x);
+  const body = make('div', 'dbg-body', 'debug-body');
+  panel.append(head, body);
+  cover.appendChild(panel);
 
-  const setOpen = (open: boolean): void => {
-    menu.hidden = !open;
-    bubble.setAttribute('aria-expanded', String(open));
-    if (!open) return;
-    // open towards the middle of the screen
-    const r = root.getBoundingClientRect();
-    const b = bubble.getBoundingClientRect();
-    layer.classList.toggle('is-below', b.top - r.top < r.height / 2);
-    layer.classList.toggle('is-right', b.left - r.left < r.width / 2);
+  const close = (): void => {
+    if (cover.hidden) return;
+    cover.hidden = true;
+    body.replaceChildren();
+    bubble.setAttribute('aria-expanded', 'false');
+    deps.onClose();
   };
+  const open = (): void => {
+    deps.onOpen();
+    body.replaceChildren(...deps.sections(close));
+    cover.hidden = false;
+    bubble.setAttribute('aria-expanded', 'true');
+    x.focus();
+  };
+  x.addEventListener('click', close);
+  cover.addEventListener('click', e => { if (e.target === cover) close(); });
+  cover.addEventListener('keydown', e => {
+    e.stopPropagation(); // the arrows move a slider, not the snake
+    if (e.key === 'Escape') close();
+  });
 
-  for (const action of ACTIONS) {
-    const item = make('button', 'dbg-item', `debug-${action.id}`);
-    item.type = 'button';
-    item.textContent = action.label;
-    item.addEventListener('click', () => {
-      setOpen(false);
-      runAction(action, deps);
-    });
-    menu.appendChild(item);
-  }
-
-  // The position lives in two CSS variables on the layer's children; CSS clamps it again when the viewport resizes.
-  const moveTo = (x: number, y: number): void => {
-    for (const node of [bubble, menu]) {
-      node.style.setProperty('--dbg-x', `${x}px`);
-      node.style.setProperty('--dbg-y', `${y}px`);
-    }
+  // The position lives in two CSS variables; CSS clamps it again when the viewport resizes.
+  const moveTo = (left: number, top: number): void => {
+    bubble.style.setProperty('--dbg-x', `${left}px`);
+    bubble.style.setProperty('--dbg-y', `${top}px`);
     layer.classList.add('is-moved');
   };
   let drag: { id: number; fromX: number; fromY: number; offX: number; offY: number; moved: boolean } | null = null;
@@ -66,7 +86,6 @@ export function installBubble(deps: DebugDeps): () => void {
     if (!drag || e.pointerId !== drag.id) return;
     if (!drag.moved && Math.hypot(e.clientX - drag.fromX, e.clientY - drag.fromY) <= DRAG_SLOP_PX) return;
     drag.moved = true;
-    setOpen(false);
     const r = root.getBoundingClientRect();
     const b = bubble.getBoundingClientRect();
     const clamp = (v: number, max: number): number => Math.max(0, Math.min(max, v));
@@ -81,10 +100,13 @@ export function installBubble(deps: DebugDeps): () => void {
   bubble.addEventListener('pointercancel', endDrag);
   bubble.addEventListener('click', () => {
     if (swallowClick) { swallowClick = false; return; }
-    setOpen(menu.hidden === true);
+    open();
   });
 
-  layer.append(menu, bubble);
+  layer.append(bubble, cover);
   root.appendChild(layer);
-  return () => layer.remove();
+  return {
+    mark: on => { bubble.classList.toggle('is-changed', on); },
+    dispose: () => { layer.remove(); },
+  };
 }

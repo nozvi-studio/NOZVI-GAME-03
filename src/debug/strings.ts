@@ -1,16 +1,5 @@
-// DBG-R9 text of the debug build. The marble tools are English by design (I18N-R2); the log export follows the locale.
+// DBG-R9 text of the debug build. The panel is English by design (I18N-R2); the log export follows the locale.
 import { activeLocale } from '../game/i18n';
-
-export const MARBLE_TEXT = {
-  title: 'Debug', open: 'Open debug sheet', addMarbles: 'Add debug marbles', forceNext: 'Force next shot',
-  skin: 'Mystery: new skin', duplicate: 'Mystery: duplicate', resetSkins: 'Reset skins', clearPity: 'Clear pity', save: 'Save',
-  columns: ['Pocket', 'Expected', 'Observed'],
-  pocket: (n: number): string => `Pocket ${n}`,
-  roll: (n: number): string => `Roll x${n}`,
-  mystery: (m: { skin: number; duplicate: number; common: number; rare: number }): string =>
-    `Mystery: ${m.skin} skin / ${m.duplicate} duplicate (common ${m.common}, rare ${m.rare})`,
-  pity: (n: number): string => `Pity fired: ${n}`,
-} as const;
 
 interface ExportText { button: string; done: string }
 const EXPORT_EN: ExportText = { button: 'Export log', done: 'Log copied' };

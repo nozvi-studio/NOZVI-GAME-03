@@ -1102,3 +1102,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - The owner approved the animated mockup: landed marbles vanish, running bar under the machine, egg hit effect, banner for the total. This reverses the 2026-12-24 choice of no panel over the machine; the banner starts at five marbles, so small series are not interrupted (MM-R87..R91).
 - Lead: quick taps on PUSH must not close the banner by accident, so it ignores taps for `bannerGuardMs` (400). `sumGrowStep` / `sumGrowMax` are gone with the growing label.
 - Vietnamese words in the new parts use Nunito: Lilita One has no Vietnamese letters. The reveal's older hint ("tap the egg") still mixes two fonts.
+
+## 2026-12-25 - One door for debug (owner)
+- The owner asked for every debug tool inside the DBG button, with marbles to test and control of the odds. This lifts "No new debug controls" of MEC-009-R9 (DBG-R10).
+- Lead: the odds are changed in the injected shot source, on a copy of the config, and are never saved, so the real rules and the real odds sheet stay as they are.
+- Lead: the `ui:dialog-open` event had no other user than the old debug sheet and is removed; the FPS line starts off.

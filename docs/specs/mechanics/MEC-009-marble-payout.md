@@ -19,7 +19,7 @@ Status: Approved (owner decisions 2026-12-13). Parent: GDD §7 / §8.1, marble s
 - **MEC-009-R8 Marble machine button.** Under Play again, a secondary button `[data-qa=results-marble]` "Marble machine" with the total marble count opens the Marble machine (`bridge.goMarble()`); it shows whenever `marbleUnlocked` is true (always true after a run end, so it always shows on Results). Back from the Marble machine returns to Home (existing behaviour). (amended 2026-12-20, NAV-R5, see bottom-nav spec) Leaving the Marble machine is the dock: the centre house coin goes Home, the other tabs go to their screens; there is no Back button. **Update 2026-12-19 (RES-V5-R1):** on Results the entry is the top-bar star (`results-marble`, as on Home) with a dot when marbles > 0 and no number; the bottom Machine button is gone.
 
 ## 5. Debug
-- **MEC-009-R9** The `+50` marbles pill and the MM-R54 debug panel stay `?debug=1` only. No new debug controls.
+- **MEC-009-R9** Adding marbles by hand and changing the odds exist in the debug build only, inside the DBG panel (DBG-R10, MM-R54).
 
 ## 6. Out of scope
 GDD §7 target formula, full-clear bonus, new sounds for the count-up, first-run tip text changes, the Results arrow animation to the machine.

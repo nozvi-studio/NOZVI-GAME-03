@@ -7,11 +7,12 @@ import { join } from 'node:path';
 
 /** Text that only the debug build may hold. */
 const MARKERS = [
-  'debug-bubble', 'marble-debug', 'debug-fps', 'debug-key', 'debug-next', 'home-export', 'mm-debug', 'd4-debug-pill', 'dbg-',
-  '__game', '__audio', '__summarize', 'ArtPreview', 'preview-skin', 'Unlock all skins', 'Pity fired',
+  'debug-bubble', 'debug-panel', 'debug-fps', 'debug-weight', 'dbg-', 'Marble machine odds', 'mango-snake.debug',
+  '__game', '__audio', '__summarize', 'ArtPreview', 'preview-skin', 'Unlock all skins',
 ];
 /** Names that are gone for good: in neither build. */
-const GONE = ['debugGrant', 'debugMarbles', 'debugSkipTo', 'debugAddMarbles', 'debugForceNext'];
+const GONE = ['debugGrant', 'debugMarbles', 'debugSkipTo', 'debugAddMarbles', 'debugForceNext',
+  'marble-debug', 'home-export', 'mm-debug', 'd4-debug-pill'];
 
 const root = mkdtempSync(join(tmpdir(), 'build-check-'));
 

@@ -1,42 +1,61 @@
-// The real Marble screen in the real DOM host with the debug build's tools laid over it, as main.ts wires them.
+// The debug build as main.ts starts it, over the real DOM host and Marble screen; `phaser` must be mocked by the test.
 import { vi } from 'vitest';
-import { createShotDial } from '../../src/debug/shots';
-import { attachMarbleTools } from '../../src/debug/marble';
+import type { UiBridge, LoopHooks } from '../../src/game/dom/uiBridge';
+import { startDebug } from '../../src/debug';
 import { marbleScreen } from '../../src/game/dom/screens/marbleScreen';
-import type { LoopHooks, UiBridge } from '../../src/game/dom/uiBridge';
 import { createUiHost } from '../../src/game/dom/uiHost';
 import { t } from '../../src/game/text';
 import { memoryStore } from '../../src/meta';
-import { createSession } from '../../src/session';
+import { createSession, type ShotSource } from '../../src/session';
 import { FakeClock } from '../game/dom/fakeClock';
 import { loadBalance } from '../support/balance';
 
 export const q = (r: HTMLElement, qa: string) => r.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
 
-export function mountMarble(opts: { tools?: boolean } = {}) {
+export function mountDebug(opts: { search?: string } = {}) {
   const root = document.createElement('div');
+  root.id = 'ui-root';
   document.body.appendChild(root);
-  const balance = loadBalance();
-  const store = memoryStore();
-  const dial = createShotDial();
-  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0, shots: dial.source });
+  const balance = loadBalance(), store = memoryStore(), registry = new Map<string, unknown>();
+  const location = { search: opts.search ?? '?debug=1' };
+  const active = new Set<string>(), paused = new Set<string>();
+  const scene = {
+    add: vi.fn(), getScene: () => ({ events: { on: vi.fn() }, flow: { status: 'playing' }, snapshot: () => ({ level: 4 }) }),
+    isActive: (k: string) => active.has(k), isPaused: (k: string) => paused.has(k),
+    pause: (k: string) => { active.delete(k); paused.add(k); }, resume: (k: string) => { paused.delete(k); active.add(k); },
+  };
+  const game = {
+    registry: { get: (k: string) => registry.get(k), set: (k: string, v: unknown) => { registry.set(k, v); } }, scene,
+  } as unknown as import('phaser').Game;
+  const build = startDebug({ store, balance, win: { location } as unknown as Window });
+  build.preBoot(game);
+  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0, shots: registry.get('shotSource') as ShotSource });
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
-  const setNavBusy = vi.fn();
-  const play = vi.fn();
+  const play = vi.fn(), refresh = vi.fn(), refreshNav = vi.fn();
   const bridge: UiBridge = {
-    session, balance, synth, t,
+    session, balance, synth, t, refresh, refreshNav,
     overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
     metaHero: { setSlot: vi.fn(() => true), play, isLive: () => true },
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain: vi.fn(),
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goHome: vi.fn(), goMarble: vi.fn(),
-    openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(), setNavBusy,
+    openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(), setNavBusy: vi.fn(),
   };
-  const hooks = { sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() } as unknown as LoopHooks;
+  registry.set('session', session);
+  registry.set('uiBridge', bridge);
+  const hooks = {
+    sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
+  } as unknown as LoopHooks;
   const host = createUiHost(root, hooks, { reduceMotion: () => false });
-  const offTools = opts.tools === false ? () => {}
-    : attachMarbleTools({ root, store, balance, session: () => session, bridge: () => bridge, dial, newSeed: () => 3 });
+  build.postBoot(game, root);
   const clock = new FakeClock();
-  const token = host.mount({ id: 'marble', kind: 'screen', render: el => marbleScreen(el, { bridge, clock }) });
-  const dispose = (): void => { host.dispose(); offTools(); };
-  return { root, session, store, clock, balance, dial, synth, play, setNavBusy, host, token, dispose };
+  const mountMarble = () => host.mount({ id: 'marble', kind: 'screen', render: el => marbleScreen(el, { bridge, clock }) });
+  const click = (qa: string): void => {
+    const node = q(root, qa);
+    if (!node) throw new Error(`no ${qa}`);
+    node.click();
+  };
+  return {
+    root, session, store, clock, balance, registry, location, active, paused, play, refresh, host, click, mountMarble,
+    openPanel: () => click('debug-bubble'), closePanel: () => click('debug-close'),
+  };
 }

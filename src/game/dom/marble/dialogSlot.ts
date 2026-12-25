@@ -1,6 +1,11 @@
 // MM-R25 / MM-R40 one dialog slot: it blocks PUSH, excludes the other dialogs and the reveal, and gives the focus back.
 import type { Synth } from '../../audio/synth';
-import { DIALOG_OPEN, type DialogRequest } from '../screenEvents';
+
+export interface DialogRequest {
+  /** Gets the focus back when the dialog closes. */
+  opener: HTMLElement;
+  build(close: () => void): { overlay: HTMLElement; first: HTMLElement };
+}
 
 export interface DialogSlot {
   readonly isOpen: boolean;
@@ -10,8 +15,6 @@ export interface DialogSlot {
 }
 
 export interface DialogSlotOpts {
-  /** Where the screen is told to open a dialog of the sender's (DIALOG_OPEN). */
-  root: HTMLElement;
   screen: HTMLElement;
   synth: Synth;
   /** Something else holds the screen (the reveal). */
@@ -20,7 +23,7 @@ export interface DialogSlotOpts {
   onChange(): void;
 }
 
-export function createDialogSlot({ root, screen, synth, blocked, onOpening, onChange }: DialogSlotOpts): DialogSlot {
+export function createDialogSlot({ screen, synth, blocked, onOpening, onChange }: DialogSlotOpts): DialogSlot {
   let overlayShown: HTMLElement | null = null;
   let opener: HTMLElement | null = null;
   let disposed = false;
@@ -41,15 +44,12 @@ export function createDialogSlot({ root, screen, synth, blocked, onOpening, onCh
     onChange(); // NAV-R10 the dock hides while the dialog is open
     first.focus();
   };
-  const onRequest = (e: Event): void => open((e as CustomEvent<DialogRequest>).detail);
-  root.addEventListener(DIALOG_OPEN, onRequest);
   return {
     get isOpen() { return overlayShown !== null; },
     open,
     close,
     dispose: () => {
       disposed = true;
-      root.removeEventListener(DIALOG_OPEN, onRequest);
       overlayShown?.remove();
       overlayShown = null;
     },

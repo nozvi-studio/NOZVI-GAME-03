@@ -50,7 +50,7 @@ function app() {
   const q = (qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
   const debugThings = (): string[] => [
     ...[...document.querySelectorAll<HTMLElement>('[data-qa], [class]')].flatMap(n => `${n.dataset.qa ?? ''} ${n.getAttribute('class') ?? ''}`
-      .split(/\s+/).filter(name => /debug|^dbg-|^home-export/.test(name))),
+      .split(/\s+/).filter(name => /debug|^dbg-/.test(name))),
     ...['__game', '__audio', '__summarize'].filter(name => name in window),
   ];
   return { root, balance, store, session, bridge, started, clock, q, debugThings };

@@ -1,4 +1,5 @@
 // MM-R54 n real rolls on a copy of the state (marbles never run out), no side effects; expected and observed are percents.
+import type { ShotSource } from '../session';
 import { oddsTable, rollShot, type MarbleMachineConfig, type MarbleState, type ShotRng, type SkinsConfig } from '../meta';
 
 export interface OddsReport {
@@ -8,14 +9,15 @@ export interface OddsReport {
 
 const PERCENT = 100;
 
-export function simulateOdds(state: MarbleState, cfg: MarbleMachineConfig, skins: SkinsConfig, n: number, rng: ShotRng): OddsReport {
+export function simulateOdds(state: MarbleState, cfg: MarbleMachineConfig, skins: SkinsConfig, n: number, rng: ShotRng,
+  roll: ShotSource = rollShot): OddsReport {
   const counts = cfg.slots.map(() => 0);
   const mystery = { skin: 0, duplicate: 0, common: 0, rare: 0 };
   let pityFired = 0;
   let cur: MarbleState = { ...state, marbles: n * cfg.shotCost };
   for (let i = 0; i < n; i++) {
     const forced = cur.pity >= cfg.pityLimit - 1;
-    const r = rollShot(cur, cfg, skins, rng);
+    const r = roll(cur, cfg, skins, rng);
     if (!r.ok) break;
     counts[r.slot] = (counts[r.slot] as number) + 1;
     if (r.reward.kind !== 'coins') {

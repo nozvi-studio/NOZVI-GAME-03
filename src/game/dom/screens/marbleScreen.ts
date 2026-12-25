@@ -169,7 +169,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
     clock, reveal, onOpening: shot => turn.eggOpening(shot), onOpened: shot => turn.eggOpened(shot), onDone: shot => turn.eggsDone(shot),
   });
   dialogs = createDialogSlot({
-    root, screen, synth: bridge.synth, blocked: () => reveal.isOpen, onOpening: push.stop, onChange: () => controls.refresh(),
+    screen, synth: bridge.synth, blocked: () => reveal.isOpen, onOpening: push.stop, onChange: () => controls.refresh(),
   });
   turn = createMarbleTurn({
     bridge, cfg, clock, model, series, controls, player, cabinet, effects, pockets, push, status, total, topBar, mascot, eggs, dialogs,

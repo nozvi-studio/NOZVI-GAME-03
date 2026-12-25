@@ -1,7 +1,7 @@
 // MM-R6 the odds sheet: the five pockets, the rarity odds and the pity line.
 import { fmtPercent, oddsSheetRows } from '../../flow/marbleView';
 import { scrim, sheet } from '../overlays/overlayParts';
-import type { DialogRequest } from '../screenEvents';
+import type { DialogRequest } from './dialogSlot';
 import { el } from '../screens/screenParts';
 import type { UiBridge } from '../uiBridge';
 import type { MarbleModel } from './marbleDom';

@@ -7,8 +7,8 @@ const filtered = (text: string): string[] =>
   [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /(?:^|[;\s])(?:-webkit-)?(?:backdrop-)?filter:\s*(?!none)/.test(m[2]!)).map(m => m[1]!.trim());
 
 describe('TI-15 no filter on a tab at rest', () => {
-  it('Shop: only a lit pocket, the debug sheet and the reveal keep one', () => {
-    const allowed = /\.is-lit$|\.mm-debug|\.mm-reveal|\.mm-rv-/;
+  it('Shop: only a lit pocket and the reveal keep one', () => {
+    const allowed = /\.is-lit$|\.mm-reveal|\.mm-rv-/;
     expect(filtered(css('marble')).filter(s => !allowed.test(s))).toEqual([]);
   });
   it('Skills: none', () => expect(filtered(css('mystic')).filter(s => /skill/.test(s))).toEqual([]));

@@ -1,10 +1,10 @@
-// MEC-003-R21 where a debug run starts: the query level from Home; Loadout keeps its level. Neither counts for progress.
+// MEC-003-R21 where a debug run starts: from Home at the level of the panel (or the query); Loadout keeps its level.
+// Neither counts for progress.
 import type { RunPlanner } from '../game/dom/uiBridge';
-import { debugStartLevel } from './flags';
 
-export function runPlanner(search: string, maxLevel: number): RunPlanner {
-  const start = debugStartLevel(search, maxLevel);
+export function runPlanner(settings: { readonly startLevel: number | null }): RunPlanner {
   return ({ level, from }) => {
+    const start = settings.startLevel;
     if (from === 'home' && start !== null) return { level: start, unranked: true };
     return { level, unranked: from === 'loadout' };
   };

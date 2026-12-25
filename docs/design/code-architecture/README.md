@@ -94,7 +94,7 @@ Size: S < 1 day, M 1-3 days, L > 3 days.
 | File | Parts |
 |---|---|
 | `GameScene` | `BoardView`, `HeadView`, `BoardRigs`, `BoardPainter`, `BoardFx`; the scene keeps flow, clock, session, input |
-| `HudScene` | `RunHud`, `BarFeed`, `OverlayPort`, `DeathHero`, `DebugButtons` |
+| `HudScene` | `RunHud`, `BarFeed`, `OverlayPort`, `DeathHero` |
 | `MetaBgScene` | `MetaHero`, `MetaLogo`, `HeroBackdrop` |
 | `marbleScreen` | `cabinetView`, `marbleFx`, `pushButton`, `shotPlayer`, `marbleSheets`, `revealAdapter` |
 | `skinReveal` | `revealDom`, `eggPhase`, `dupCoins`, `liveRig`, `lightFollow`, one sequencer that owns the phase |
