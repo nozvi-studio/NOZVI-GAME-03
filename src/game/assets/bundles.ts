@@ -4,7 +4,7 @@ import { HAZARD_RIG_REGISTRY } from '../art/hazardRigModel';
 import { SNAKE_BURST_KEY, SNAKE_BURST_URL, SNAKE_MANGO_KEY, SNAKE_MANGO_URL, skinRigEntry } from '../art/snakeRigModel';
 import { boardHeads } from '../art/boardHeads';
 import { svgDataUrl } from '../art/capyRig';
-import { BG_AQUA_MARSH_KEY, HUD_ICON_PX, ICON_TONES, hudIconKey, hudIconSvg, runBackdropKey, type IconName } from '../hud/hudIcons';
+import { BG_AQUA_MARSH_KEY, HUD_ICON_PX, ICON_TONES, hudIconKey, hudIconSvg, runBackdropKey, SWIPE_HAND_KEY, type IconName } from '../hud/hudIcons';
 import { HUD_PART, HUD_PART_SCALE, hudPartKey, hudPartSvg, type HudPart } from '../hud/hudArt';
 import { SKILL_PARTS, skillPartKey, skillPartUrl, type SkillPart } from '../hud/skillArt';
 import { MARBLE_ONLY_ART, REVEAL_PAGE_ART, REVEAL_RAY_TEXTURES } from '../marble/marbleAssets';
@@ -79,6 +79,7 @@ export function bundles(equippedSkin: string): Record<BundleId, readonly AssetEn
       image(BG_AQUA_MARSH_KEY, '/bg/aqua-marsh.webp', 21),
       ...RUN_BACKDROPS.map(([biome, kb]) => image(runBackdropKey(biome), `/bg/run/biome${biome}.webp`, kb)),
       ...skillParts(),
+      image(SWIPE_HAND_KEY, '/ui/swipe-hand.webp', 9),
     ],
     // ASSET-R11 the ray fans are also drawn on the canvas (META3-R47); the rest is page art.
     reveal: [...REVEAL_RAY_TEXTURES.map(url => image(url, url, 57)), ...REVEAL_PAGE_ART.map(page)],

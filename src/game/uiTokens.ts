@@ -115,13 +115,7 @@ export const TOKENS = {
       goldInk: '#4A2500', cyanTint: '#DDFBFF', cyanInk: '#072C31', mintTint: '#DFF7E8', mintInk: '#0B4A2A', warnTint: '#FFE6D9', warnInk: '#7A1E00',
       fillMid: '#FFC800', msgGoldLip: '#C87800', msgCyanLip: '#7ADCF0', msgCyanBorder: '#18E8FF',
     },
-    steer: {
-      trackBg: '#062025',
-      trackBorder: '#1E646C',
-      chevron: '#7CE8F5',
-      trail: '#18E8FF',
-      textShadow: '#052226',
-    },
+    steer: { textStroke: '#0B3B46' },
   },
 } as const;
 export type D3Tone = keyof typeof TOKENS.d3.tone;

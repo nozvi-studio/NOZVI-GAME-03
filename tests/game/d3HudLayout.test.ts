@@ -47,9 +47,9 @@ it('HUD-TOP-R12 steer hint stacks the swipe track strictly above the hint text u
   expect(l.hintTrack).not.toBeNull();
   expect(l.hint).not.toBeNull();
   expect(l.hintTrack!.y).toBeGreaterThanOrEqual(l.board.y + 340 + 8);
-  expect(l.hintTrack!.y + l.hintTrack!.h + 10).toBe(l.hint!.y);
-  expect(l.hintTrack!.w).toBe(148);
-  expect(l.hintTrack!.h).toBe(36);
+  expect(l.hintTrack!.y + l.hintTrack!.h + 8).toBe(l.hint!.y);
+  expect(l.hintTrack!.w).toBe(142);
+  expect(l.hintTrack!.h).toBe(78);
   const d = d3HudLayout(640, true);
   expect(d.hint).toBeNull();
   expect(d.hintTrack).toBeNull();

@@ -12,7 +12,7 @@ export const D3_RUN = {
   score: { right: 6, y: 12, w: 95, h: 38, pillX: 13, pillY: 3, starX: -2, starY: -2.5, font: 17.5, textX: 64, laneW: 54 },
   skillRow: { side: 4, h: 62, tileW: 64, tile: 62, barY: 15.5, barH: 29, chipW: 96, chipY: 15, chipH: 33, chipFont: 19, costFont: 13, unlockFont: 11 },
   bottom: { pad: 12 },
-  hint: { x: 100, w: 160, h: 20, font: 15, shadowY: 2, trackW: 148, trackH: 36, trackGap: 10, hand: 28 },
+  hint: { x: 100, w: 160, h: 20, font: 16, stroke: 4, trackW: 142, trackH: 78, trackGap: 8, handW: 60, handH: 75 },
   // DPAD-R1/R2 key size scales with the space under the board (minKey..maxKey); dx / midDy are fractions of the key; block = reserved minimum height; dead = dead-zone radius / key.
   dpad: { minKey: 50, maxKey: 68, dx: 1.08, midDy: 0.92, block: 142, dead: 0.35 },
 } as const;
@@ -72,15 +72,14 @@ export function d3HudLayout(hm: number, dpad: boolean): D3HudLayout {
   };
 }
 
-// D4-P5-R2 / HUD-TOP-R12 Direction A stacked motion track: swipe rail strictly above the steer-hint text, zero overlap.
+// D4-P5-R2 / HUD-TOP-R12 RUN-LOOK-R9 the swiping hand stands strictly above the steer-hint text, zero overlap.
 export function hintPlacement(
   l: D3HudLayout,
-): { track: R; hint: { cx: number; cy: number }; hand: { x: number; y: number } } | null {
+): { track: R; hint: { cx: number; cy: number } } | null {
   if (!l.hint || !l.hintTrack) return null;
   const t = l.hintTrack;
   return {
     track: t,
     hint: { cx: l.hint.x + l.hint.w / 2, cy: l.hint.y + l.hint.h / 2 },
-    hand: { x: t.x + t.w / 2, y: t.y + t.h / 2 + 2 },
   };
 }

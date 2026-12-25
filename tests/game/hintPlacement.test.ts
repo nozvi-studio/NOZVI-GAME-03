@@ -12,6 +12,7 @@ describe('D4-P5-R2 HUD-TOP-R12 Direction A stacked swipe-rail placement never ov
       const res = hintPlacement(l)!;
       expect(res).not.toBeNull();
       expect(res.track.y + res.track.h).toBeLessThan(l.hint!.y);
+      expect(l.hint!.y + l.hint!.h).toBeLessThanOrEqual(hm);
       const obstacles: R[] = [l.board, l.skills[0], l.skills[1], l.hint!];
       for (const o of obstacles) {
         expect(intersects(res.track, o), `hm=${hm}`).toBe(false);

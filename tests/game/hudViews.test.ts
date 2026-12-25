@@ -131,6 +131,30 @@ it('HUD-SKILL-R1 D3-R9 BottomGroup keeps only the steer hint: shown from v.wait,
   expect(fx.h.find('steer-hint').visible).toBe(false);
   expect(fx.h.objects.some(o => o.name === 'energy' || o.name === 'next-checkpoint')).toBe(false);   // energy moved to SkillRow
 });
+it('RUN-LOOK-R9 a hand with a trail behind its finger; Reduce Motion: the hand alone, standing still', () => {
+  const { h, bottom } = topFixture(), D = motionCfg.d3;
+  bottom.setTouch(true, false);
+  bottom.apply(hudView(snap(), b, t, { touch: true }));
+  const group = h.find('steer-track-group'), hand = h.find('first-input-finger'), trail = h.find('swipe-trail');
+  expect(group.list).toEqual([trail, hand]);   // no capsule, no chevrons
+  const size = vi.spyOn(trail, 'setDisplaySize');
+  const end = (o: typeof trail): number => o.x + (size.mock.calls.at(-1)![0] as number);
+  bottom.tick(0);
+  expect(trail.visible).toBe(false);
+  bottom.tick(D.hintLoopMs * 0.12);
+  const start = hand.x, tail = trail.x;
+  bottom.tick(D.hintLoopMs * 0.4);
+  const half = end(trail);
+  expect(trail.visible).toBe(true);
+  bottom.tick(D.hintLoopMs * 0.8);
+  expect(trail.x).toBe(tail);
+  expect(end(trail)).toBeGreaterThan(half);
+  expect(hand.x - start).toBeCloseTo(d3(D.hintTravelPx));
+  expect(Math.abs(end(trail) - hand.x)).toBeLessThan(d3(10));   // the trail reaches the finger
+  bottom.setTouch(true, true);
+  bottom.tick(D.hintLoopMs * 0.8);
+  expect(trail.visible).toBe(false); expect(hand.x).toBe(0); expect(hand.alpha).toBe(1);
+});
 it('HUD-TOP-R3 MOT-4-R8 the mango icon pulses while one mango is left and stops after', () => {
   const { top, adds, hv } = topFixture();
   top.apply(hv({ progress: 3 }), P, false, true); adds.length = 0;
