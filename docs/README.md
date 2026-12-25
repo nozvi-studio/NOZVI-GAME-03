@@ -55,6 +55,8 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | ASSET-MANAGEMENT | `docs/specs/features/2026-12-22-asset-management-design.md` | Asset manifest, one asset store, bundles, upload pacing and release rules (ASSET-R1..R16) | Approved by the owner 2026-12-22 |
 | RESOURCE-LOADING | `docs/design/resource-loading/README.md` | Research: Redmi 12 boot / Home / PLAY baseline, findings on asset loading, Phaser and React research, direction to design next | Research (not approved) |
 | ECONOMY | `docs/design/economy/README.md` | Research: coins, marbles, skins, exchange, shop, rewarded ads; simulations, proposed tuning P1, policy points, EC-01/02 | Research, approved by the owner 2026-12-24 (ads wait for the target age) |
+| SHOP-SHARDS | `docs/design/economy/2026-12-26-shop-and-shards.md` | Research: higher skin prices, marble trade, ads, Epic shards; joint proposal of the lead, Codex and agy with simulated times | Research (owner decides) |
+| RARE-BODY | `docs/design/rare-body/README.md` | Research: body effects of the six Rare skins, rule per tier, technique, order of work | Research (owner decides, mockup first) |
 | APP-ICON | `docs/design/app-icon/README.md` | App icon 7A (ICON-R1..R3): source picture, export script, sizes, how it was chosen; earlier drafts and research | Approved by the owner 2026-12-25; phone check open |
 | ART-001 | `docs/specs/art/ART-001-character-coordinate-system.md` | Character anchors, look rules, action list, asset folders and production routes (capy reference) | Draft |
 | ART-002 | `docs/specs/art/ART-002-capy-master-still.md` | Capy master still brief: spec files, Codex steps, acceptance checklist, motion test | Draft |

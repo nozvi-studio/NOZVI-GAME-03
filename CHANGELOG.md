@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(research): shop, marble trade, ads, prices and Epic shards, and body effects of the Rare skins, each with a joint proposal after reviews by Codex and agy; no game change.
 - feat(maps): levels 16-20 have the authored map "Coconut Fort" with gates, spikes and coconuts that repeat at fixed places; `tools/terrain/check-maps.mjs` proves the maps (HM-R1 to R14, slice 1).
 - docs(maps): design of the hard maps for levels 16-30 with the approved map data (HM-R1 to R14); no game change yet.
 - feat(debug): every debug tool is in the panel of the DBG button: marbles, coins, odds of the marble machine per pocket, next marble, skins, start level, level jumps, FPS, sharpness, log; the pills on Home, the Marble screen and in the run are gone (DBG-R10).
