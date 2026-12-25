@@ -50,6 +50,10 @@ export interface JellyBodyBalance {
   capyGlowBaseFrac: number; capyGlowPulseFrac: number; capyGlowFreq: number; capyGlowPopFrac: number;
 }
 
+/** RUN-LOOK-R8 loops of the skill icons: breathing when ready, one motion per skill while it runs, the cut of the scissors. */
+export interface SkillIconMotion {
+  breathMs: number; breathScale: number; handSpinMs: number; rockMs: number; fallMs: number; shieldMs: number; slashMs: number;
+}
 /** MOT-0 motion tokens (all tuned by feel; see docs/specs/features/2026-11-10-motion-0-foundation-design.md section 4). */
 export interface MotionBalance {
   tapDownMs: number; tapUpMs: number; pressScale: number; releaseOvershoot: number; hoverScale: number; reducedPressAlpha: number;
@@ -60,6 +64,7 @@ export interface MotionBalance {
   telegraphHzStart: number; telegraphHzEnd: number; telegraphAlphaMin: number; telegraphScaleAmp: number; telegraphUrgentMs: number;
   telegraphSnapScale: number; telegraphSnapMs: number; digitPopMs: number; hudTickMs: number; barEaseMs: number; barSpendMs: number; energyLowFrac: number;
   digitPopScale: number; readyDipMs: number;
+  skillIcon: SkillIconMotion;
   d3: MotionD3Balance;
 }
 

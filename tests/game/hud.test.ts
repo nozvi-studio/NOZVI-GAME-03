@@ -211,7 +211,7 @@ describe('P1 HUD flow, audio and session wiring', () => {
     h.find('skill-0').emit('pointerdown');
     expect(spy.mock.calls).toEqual([[1], [0]]);
     h.hud.update(0);
-    expect(h.find('skill-0').visible).toBe(true); expect(h.find('skill-1-lock').visible).toBe(true); expect(h.find('skill-1-cost').visible).toBe(false);   // D3-R1 locked, not hidden
+    expect(h.find('skill-0').visible).toBe(true); expect(h.find('skill-1-unlock').visible).toBe(true); expect(h.find('skill-1-cost').visible).toBe(false);   // D3-R1 locked, not hidden
     expect(h.find('level').text).toBe('1'); // HUD-TOP-R2 the LV cap shows the number
     h.session.frame(1); h.hud.update(0); expect(h.find('energy').text).toBe('10'); // slow-mo cast spent 40
   });

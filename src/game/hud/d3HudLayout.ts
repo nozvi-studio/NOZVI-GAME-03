@@ -10,7 +10,7 @@ export const D3_RUN = {
     labelRight: 178, quotaFont: 15.5, mangoW: 19, mangoH: 23, mangoGap: 3, font: 16, padX: 6, msgIcon: 16, msgGap: 5, msgMinFont: 14,
   },
   score: { right: 6, y: 12, w: 95, h: 38, pillX: 13, pillY: 3, starX: -2, starY: -2.5, font: 17.5, textX: 64, laneW: 54 },
-  skillRow: { side: 4, h: 62, tileW: 64, tile: 62, railTuck: 10, barY: 15.5, barH: 29, chipW: 96, chipY: 15, chipH: 33, chipFont: 14, costFont: 14, icon: 24, ring: 3.5, radius: 14 },
+  skillRow: { side: 4, h: 62, tileW: 64, tile: 62, barY: 15.5, barH: 29, chipW: 96, chipY: 15, chipH: 33, chipFont: 19, costFont: 13, unlockFont: 11 },
   bottom: { pad: 12 },
   hint: { x: 100, w: 160, h: 20, font: 15, shadowY: 2, trackW: 148, trackH: 36, trackGap: 10, hand: 28 },
   // DPAD-R1/R2 key size scales with the space under the board (minKey..maxKey); dx / midDy are fractions of the key; block = reserved minimum height; dead = dead-zone radius / key.
@@ -20,7 +20,6 @@ export const D3_RUN = {
 // D4-P5-R1/R2 flat Duolingo Modern in-run metrics (360-wide board px).
 export const D4_RUN = {
   board: { radius: 14, lip: 4, stroke: 5 },
-  skill: { lip: 4, badgeFont: 14, badgeBorder: 2 },
 } as const;
 
 export interface R { x: number; y: number; w: number; h: number }

@@ -223,6 +223,7 @@
     "telegraphHzStart": 2.0, "telegraphHzEnd": 6.0, "telegraphAlphaMin": 0.55, "telegraphScaleAmp": 0.05, "telegraphUrgentMs": 300,
     "telegraphSnapScale": 1.12, "telegraphSnapMs": 120, "digitPopMs": 160, "hudTickMs": 360, "barEaseMs": 220, "barSpendMs": 160, "energyLowFrac": 0.2,
     "digitPopScale": 1.2, "readyDipMs": 80,
+    "skillIcon": { "breathMs": 1800, "breathScale": 1.07, "handSpinMs": 4000, "rockMs": 1400, "fallMs": 800, "shieldMs": 900, "slashMs": 420 },
     "d3": { "burstMs": 220, "burstFromScale": 0.6, "burstToScale": 1.4, "burstSparks": 6, "burstSparkPx": 26, "burstSparkEndScale": 0.5,
       "burstMaxParticles": 24, "ringFadeMs": 120, "shakeMs": 240, "shakeCycles": 3, "shakePx": 6, "badgeFlashMs": 240,
       "sweepMs": 1100, "sweepEveryPulses": 2, "trailMs": 120, "trailPx": 6, "trailAlpha": 0.5, "chevronMs": 160, "edgePx": 4, "edgeAlpha": 0.6, "sweepBand": 0.18, "sweepAlpha": 0.45,

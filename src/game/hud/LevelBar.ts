@@ -12,6 +12,7 @@ import { BarMessage } from './BarMessage';
 import { D3_RUN, type D3HudLayout, type R } from './d3HudLayout';
 import { HUD_PART } from './hudArt';
 import { hudIconKey } from './hudIcons';
+import { skillPartKey } from './skillArt';
 import { HudFill, hudImage, placePart, type HudImage } from './hudImage';
 import type { HudView } from './hudModel';
 import type { BarMode } from './topBarModel';
@@ -57,7 +58,8 @@ export class LevelBar {
     this.pill = hudImage(scene, 'levelPill');
     this.fill = new HudFill(scene, 'levelFill', 'right');
     this.flash = scene.add.graphics().setAlpha(0);
-    this.mango = scene.add.image(0, 0, hudIconKey('mango')).setDisplaySize(d3(L.mangoW), d3(L.mangoH));
+    const mango = skillPartKey('mangoBig', false);
+    this.mango = scene.add.image(0, 0, scene.textures.exists(mango) ? mango : hudIconKey('mango')).setDisplaySize(d3(L.mangoW), d3(L.mangoH));
     this.label = text(L.quotaFont, F.text).setOrigin(1, 0.5).setStroke(F.outline, d3(STROKE)).setName('quota-label');
     const disc = hudImage(scene, 'levelBadge').setPosition(0, d3(HUD_PART.levelBadge.h / 2 - BADGE_R));
     // I18N-R2 The level cap is player text, even when abbreviated.

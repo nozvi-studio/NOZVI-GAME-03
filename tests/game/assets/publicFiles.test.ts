@@ -26,7 +26,7 @@ function used(): Set<string> {
     }
   }
   for (const url of Object.values(NAV_ICON_URL)) out.add(clean(url));
-  for (const f of [...out]) if (f.startsWith('skills/')) out.add(f.replace('.webp', '-locked.webp')); // loadoutScreen.ts builds this name
+  for (const id of ['slowmo', 'tailSnip', 'shield', 'mangoRain']) out.add(`skills/${id}-locked.webp`); // loadoutScreen.ts builds this name
   return out;
 }
 

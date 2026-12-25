@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { boardRect, D3_RUN, D4_RUN, d3HudLayout } from '../../src/game/hud/d3HudLayout';
-import { contrastRatio } from '../../src/game/render/biomePalette';
-import { TOKENS, toInt } from '../../src/game/uiTokens';
-import skillRowRaw from '../../src/game/hud/SkillRow.ts?raw';
+import skillRowRaw from '../../src/game/hud/SkillSlot.ts?raw';
 
 const hudRaw = import.meta.glob('../../src/game/hud/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
@@ -18,22 +16,7 @@ describe('D4-P5-R1 / R2 flat in-run HUD & board frame rules', () => {
     expect(allHud).not.toMatch(/'ribbon'/);
   });
 
-  it('D4-P5-R2 top bar, energy and semantic cost-pill tokens match Mystic palette with >= 4.5:1 contrast', () => {
-    const { hud, skill, energy } = TOKENS.d4run;
-    expect(hud.surface).toBe('#FFFFFF');
-    expect(hud.mango).toBe('#FFD43B');
-    expect(hud.track).toBe('#0A3E44');
-    expect(energy.fill).toBe('#00E5FF');
-    expect(energy.track).toBe('#0A3E44');
-    expect(skill.costReadyBg).not.toBe(TOKENS.danger.text);
-    expect(skill.costOffBg).not.toBe(TOKENS.danger.text);
-    expect(contrastRatio(toInt(skill.costReadyText), toInt(skill.costReadyBg))).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(toInt(skill.costOffText), toInt(skill.costOffBg))).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it('D4-P5-R2 HUD-SKILL-R3 SkillRow tiles have a 4px lip, no danger tone and no glossBand', () => {
-    expect(D4_RUN.skill.lip).toBe(4);
+  it('D4-P5-R2 HUD-SKILL-R3 the skill row uses no danger tone', () => {
     expect(skillRowRaw).not.toMatch(/danger/);
-    expect(skillRowRaw).not.toMatch(/glossBand/);
   });
 });

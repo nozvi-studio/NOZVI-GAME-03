@@ -50,14 +50,16 @@ export class RunHud {
     const layout = d3HudLayout(d3Height(), settings.dpad);
     this.top = new HudTop(scene, layout, () => deps.onPause());
     this.bottom = new BottomGroup(scene, layout);
-    this.setHints(settings.showHints);
     this.row = new SkillRow(scene, layout, slot => deps.onSkill(slot), balance, slot => deps.onSkillDenied(slot));
+    this.setHints(settings.showHints);
     this.dpadOn = settings.dpad;
     this.pad = createDpad(scene, dpadKeys(), (d, slide) => deps.onTurn(d, slide));
     this.tint = new SlowmoTint(scene);
   }
 
+  /** Also called when Settings closes: Reduce Motion may have changed. */
   setHints(showHints: boolean): void {
+    this.row.setReduced(reduceMotion());
     this.bottom.setTouch(this.deps.touch, reduceMotion());
     this.bottom.setHints(showHints);
   }

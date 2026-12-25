@@ -136,6 +136,7 @@ export const GAME_SPEC: Spec = {
     telegraphHzStart: 'num+', telegraphHzEnd: 'num+', telegraphAlphaMin: 'prob', telegraphScaleAmp: 'num+', telegraphUrgentMs: 'int+',
     telegraphSnapScale: 'num+', telegraphSnapMs: 'int+', digitPopMs: 'int+', hudTickMs: 'int+', barEaseMs: 'int+', barSpendMs: 'int+', energyLowFrac: 'prob',
     digitPopScale: 'num+', readyDipMs: 'int+',
+    skillIcon: { breathMs: 'int+', breathScale: 'num+', handSpinMs: 'int+', rockMs: 'int+', fallMs: 'int+', shieldMs: 'int+', slashMs: 'int+' },
     d3: { burstMs: 'int+', burstFromScale: 'num+', burstToScale: 'num+', burstSparks: 'int0', burstSparkPx: 'num+', burstSparkEndScale: 'prob',
       burstMaxParticles: 'int+', ringFadeMs: 'int+', shakeMs: 'int+', shakeCycles: 'int+', shakePx: 'num+', badgeFlashMs: 'int+',
       sweepMs: 'int+', sweepEveryPulses: 'int+', trailMs: 'int+', trailPx: 'num+', trailAlpha: 'prob', chevronMs: 'int+', edgePx: 'num+', edgeAlpha: 'prob', sweepBand: 'prob', sweepAlpha: 'prob',
