@@ -7,13 +7,21 @@ One call per skin, used when the player gets the skin and when they tap it in a 
 **Drop raw takes here** as `<id>_v1.wav`, `<id>_v2.wav`. The approved take (convert an MP3 to 16-bit WAV first) is prepared with `tools/audio/prepSfx.py` into `public/audio/sfx/voice-<id>.wav` and declared in `audio.cueSamples`.
 **Status 2026-12-22:** in the game: duck (`v2`), capy, snake, ginger (`v2`), pup (`v2`), frog (`v3`), fox, hamster, axolotl, envcat (`v1`), tuxedo (`v2`), otter (`v2`) and the three `skinGet` tiers. Open: panda, pig (v2 prompts below) and mangocat.
 
-**Stock sounds (not ElevenLabs), files supplied by the owner; confirm the licence of each before release:** (owner, 2026-12-24: the otter file was picked by mistake and will be replaced, prompt `otter (v2)` below; the source page of frog and tuxedo is not known yet)
+**Stock sounds (not ElevenLabs), files supplied by the owner.** Frog and tuxedo come from Pixabay (owner, 2026-12-25). The otter file was picked by mistake and will be replaced (owner, 2026-12-24; prompt `otter (v2)` below).
 
-| Take | Original file name |
-|---|---|
-| `frog_v3.mp3` | `u_dtw7a5lpx2-frog-sound-568831.mp3` |
-| `tuxedo_v2.mp3` | `freesound_community-cat-89108.mp3` |
-| `otter_v2.mp3` (a dolphin call) | `sondangsirait419-lumba-lumba-220055.mp3` |
+| Take | Original file name | Source |
+|---|---|---|
+| `frog_v3.mp3` | `u_dtw7a5lpx2-frog-sound-568831.mp3` | Pixabay, <https://pixabay.com/sound-effects/frog-sound-568831/> |
+| `tuxedo_v2.mp3` | `freesound_community-cat-89108.mp3` | Pixabay, <https://pixabay.com/sound-effects/cat-89108/> |
+| `otter_v2.mp3` (a dolphin call) | `sondangsirait419-lumba-lumba-220055.mp3` | To be replaced |
+
+The two links are built from the file names; Pixabay blocks automated access, so they were not opened by an agent.
+
+**Pixabay licence, checked 2026-12-25 through search extracts of the [terms](https://pixabay.com/service/terms/), [summary](https://pixabay.com/service/license-summary/) and [FAQ](https://pixabay.com/service/faq/), not the full text:**
+- Commercial use and editing are allowed (irrevocable, worldwide, royalty-free); credit is not required.
+- Not allowed: selling or passing on the sound as a standalone file, or using it in a trademark.
+- Pixabay does not warrant that the uploader held the rights; that risk stays with us. The original licence of the `freesound_community` upload was not found.
+- **Owed before release (owner):** screenshots of the two sound pages and of the licence page, as proof.
 
 ## Egg crack (SKV-R13)
 
