@@ -98,6 +98,13 @@ export const TOKENS = {
       labelLight: '#FFFFFF',
       labelStorm: '#FFFFFF',
     },
+    // RUN-LOOK-R4 the HUD family (mockup run-look/hud.html); gradients run from top to bottom.
+    family: {
+      outline: '#0a3a3c', lip: '#052a2e', shine: '#ffffff', sparkle: '#fffbe0',
+      rim: ['#8dfff0', '#2fe0cf', '#0d9a92'], gold: ['#fff2a0', '#ffc934', '#e88a10'],
+      glass: ['#0a4a4c', '#0b6f69'], disc: ['#12918a', '#085252'], cream: ['#fffdf2', '#ffe2a6'], bars: ['#fffaf0', '#ffdf9e'],
+      lit: ['#8ffbe9', '#25c4b8', '#0d8d88'], glow: '#7df6ff', lock: ['#8fe3d2', '#d9fff5'], trail: '#8ffcff',
+    },
     // HUD-TOP-R1..R6 merged level/progress bar colours (mockup hud-energy-steer.html Direction A).
     bar: {
       goldInk: '#4A2500', scrim: '#07242A', cyanTint: '#DDFBFF', cyanInk: '#072C31', mintTint: '#DFF7E8', mintInk: '#0B4A2A', warnTint: '#FFE6D9', warnInk: '#7A1E00',

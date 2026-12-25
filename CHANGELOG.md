@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(run-look): one vector recipe for every HUD part, drawn once and reused; new in-run layout with the board still 340 px (RUN-LOOK-R4, R10).
 - feat(run-look): brighter board floors and a coloured frame per biome; all contrast rules still hold (RUN-LOOK-R3).
 - feat(run-look): every biome has its own bright backdrop, shown undimmed and loaded with the run (RUN-LOOK-R1, R2).
 - docs(run-look): implementation plan for the brighter in-run screen (7 tasks); four board floors corrected so they pass the contrast rules. No game code yet.

@@ -27,8 +27,8 @@ describe('SAFE-R1 menu safe margins grow with the design height', () => {
     }
   });
 
-  it('SAFE-R2/R3 reverted (owner 2026-12-19): the in-run board keeps the old 0..28 px top offset', () => {
-    expect(boardRect(640).y).toBe(124);
-    expect(boardRect(780).y).toBe(152);
+  it('SAFE-R2/R3 reverted (owner 2026-12-19): the run has no extra top margin; RUN-LOOK-R10 board at 134 and 168', () => {
+    expect(boardRect(640).y).toBe(134);
+    expect(boardRect(780).y).toBe(168);
   });
 });

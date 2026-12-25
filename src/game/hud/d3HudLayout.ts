@@ -1,11 +1,12 @@
 // HUD-TOP-R1/R13 + HUD-SKILL-R1/R8 in-run layout in D3 board px (360 wide). Pure, no Phaser.
 export const D3_RUN = {
-  short: { h: 640, top: 0 }, tall: { h: 780, top: 28 },
-  side: 10, boardSize: 340, boardGap: 8,
-  pause: { x: 12, y: 12, d: 48 },
-  levelBar: { x: 68, y: 14, w: 190, h: 40, capW: 58, capLabelFont: 10, capFont: 18, font: 16, quotaFont: 14, scrimH: 22, scrimPadX: 8, scrimInset: 6, mangoIcon: 12, msgIcon: 16, msgGap: 5, msgMinFont: 14 },
-  score: { right: 12, y: 14, w: 82, h: 40, icon: 18, font: 18, padX: 9, gap: 4 },
-  skillRow: { y: 68, h: 48, tileW: 58, tile: 48, railTuck: 10, barH: 20, chipW: 62, chipH: 30, chipFont: 14, costFont: 14, icon: 24, ring: 3.5, radius: 14 },
+  // RUN-LOOK-R10 `rowY` and `rowGap` (under the skill row) grow from short to tall and then stay.
+  short: { h: 640, top: 0, rowY: 64, rowGap: 8 }, tall: { h: 780, top: 22, rowY: 70, rowGap: 14 },
+  boardSize: 340, boardGap: 8,
+  pause: { x: 10, y: 4, d: 52 },
+  levelBar: { x: 65, y: 5, w: 187, h: 50, capW: 58, capLabelFont: 10, capFont: 18, font: 16, quotaFont: 14, scrimH: 22, scrimPadX: 8, scrimInset: 6, mangoIcon: 12, msgIcon: 16, msgGap: 5, msgMinFont: 14 },
+  score: { right: 6, y: 12, w: 95, h: 38, icon: 18, font: 18, padX: 9, gap: 4 },
+  skillRow: { side: 4, h: 62, tileW: 64, tile: 62, railTuck: 10, barY: 15.5, barH: 29, chipW: 96, chipY: 15, chipH: 33, chipFont: 14, costFont: 14, icon: 24, ring: 3.5, radius: 14 },
   bottom: { pad: 12 },
   hint: { x: 100, w: 160, h: 20, font: 15, shadowY: 2, trackW: 148, trackH: 36, trackGap: 10, hand: 28 },
   // DPAD-R1/R2 key size scales with the space under the board (minKey..maxKey); dx / midDy are fractions of the key; block = reserved minimum height; dead = dead-zone radius / key.
@@ -27,10 +28,14 @@ export interface D3HudLayout {
   dpad: { up: R; left: R; right: R; down: R } | null;
 }
 const W = 360;
-const topOff = (hm: number): number => { const D = D3_RUN; return Math.round(D.short.top + (D.tall.top - D.short.top) * (hm - D.short.h) / (D.tall.h - D.short.h)); };
+/** 0 on the short canvas, 1 on the tall one, more above it. */
+const tallness = (hm: number): number => (hm - D3_RUN.short.h) / (D3_RUN.tall.h - D3_RUN.short.h);
+const between = (k: 'top' | 'rowY' | 'rowGap', t: number): number => Math.round(D3_RUN.short[k] + (D3_RUN.tall[k] - D3_RUN.short[k]) * t);
+const topOff = (hm: number): number => between('top', tallness(hm));
+const rowTop = (hm: number): number => topOff(hm) + between('rowY', Math.min(1, tallness(hm)));
 // HUD-SKILL-R1/R8 board rect: under the skill row; the whole top group shifts down on taller canvases.
 export function boardRect(hm: number): { x: number; y: number; size: number } {
-  const D = D3_RUN, y = topOff(hm) + D.skillRow.y + D.skillRow.h + D.boardGap;
+  const D = D3_RUN, y = rowTop(hm) + D.skillRow.h + between('rowGap', Math.min(1, tallness(hm)));
   const need = D.boardGap + D.dpad.block + D.bottom.pad;
   const size = Math.min(D.boardSize, hm - y - need);
   return { x: (W - size) / 2, y, size };
@@ -38,7 +43,7 @@ export function boardRect(hm: number): { x: number; y: number; size: number } {
 // HUD-TOP-R1/R13 + HUD-SKILL-R1 every in-run rect for a canvas `hm` board px tall, D-pad on or off.
 export function d3HudLayout(hm: number, dpad: boolean): D3HudLayout {
   const D = D3_RUN, T = topOff(hm), b = boardRect(hm), be = b.y + b.size, K = D.skillRow;
-  const rowY = T + K.y, barX = D.side + K.tileW, barW = W - 2 * barX;
+  const rowY = rowTop(hm), barX = K.side + K.tileW, barW = W - 2 * barX;
   // DPAD-R1/R2 the cross is centred in the space between the board and the bottom pad; keys grow with that space.
   const P = D.dpad, padTop = be + D.boardGap, avail = hm - D.bottom.pad - padTop;
   const k = Math.max(P.minKey, Math.min(P.maxKey, Math.floor(avail / (1 + 2 * P.midDy)))), mid = k * P.midDy, dx = k * P.dx;
@@ -52,11 +57,11 @@ export function d3HudLayout(hm: number, dpad: boolean): D3HudLayout {
     pause: { x: D.pause.x, y: T + D.pause.y, w: D.pause.d, h: D.pause.d },
     levelBar: { x: D.levelBar.x, y: T + D.levelBar.y, w: D.levelBar.w, h: D.levelBar.h },
     score: { x: W - D.score.right - D.score.w, y: T + D.score.y, w: D.score.w, h: D.score.h },
-    skillRow: { x: D.side, y: rowY, w: W - 2 * D.side, h: K.h },
-    skills: [{ x: D.side, y: rowY, w: K.tileW, h: K.tile }, { x: W - D.side - K.tileW, y: rowY, w: K.tileW, h: K.tile }],
+    skillRow: { x: K.side, y: rowY, w: W - 2 * K.side, h: K.h },
+    skills: [{ x: K.side, y: rowY, w: K.tileW, h: K.tile }, { x: W - K.side - K.tileW, y: rowY, w: K.tileW, h: K.tile }],
     energy: {
-      bar: { x: barX, y: rowY + (K.h - K.barH) / 2, w: barW, h: K.barH },
-      chip: { x: (W - K.chipW) / 2, y: rowY + (K.h - K.chipH) / 2, w: K.chipW, h: K.chipH },
+      bar: { x: barX, y: rowY + K.barY, w: barW, h: K.barH },
+      chip: { x: (W - K.chipW) / 2, y: rowY + K.chipY, w: K.chipW, h: K.chipH },
     },
     playArea: { x: 0, y: b.y, w: W, h: hm - b.y },
     hintTrack: dpad ? null : { x: (W - H.trackW) / 2, y: trackY, w: H.trackW, h: H.trackH },

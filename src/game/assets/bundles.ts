@@ -5,6 +5,7 @@ import { SNAKE_BURST_KEY, SNAKE_BURST_URL, SNAKE_MANGO_KEY, SNAKE_MANGO_URL, ski
 import { boardHeads } from '../art/boardHeads';
 import { svgDataUrl } from '../art/capyRig';
 import { BG_AQUA_MARSH_KEY, HUD_ICON_PX, ICON_TONES, hudIconKey, hudIconSvg, runBackdropKey, skillArtKey, type IconName } from '../hud/hudIcons';
+import { HUD_PART, HUD_PART_SCALE, hudPartKey, hudPartSvg, type HudPart } from '../hud/hudArt';
 import { MARBLE_ONLY_ART, REVEAL_PAGE_ART, REVEAL_RAY_TEXTURES } from '../marble/marbleAssets';
 import type { AssetEntry, ImageEntry, PageEntry, RigEntry, SvgEntry } from './manifest';
 
@@ -40,6 +41,11 @@ function hudIcons(): SvgEntry[] {
     ({ kind: 'svg' as const, key: hudIconKey(name, tone), url: svgDataUrl(hudIconSvg(name, tone)), width: HUD_ICON_PX, height: HUD_ICON_PX, kb: 1 })));
 }
 
+function hudParts(): SvgEntry[] {
+  return (Object.keys(HUD_PART) as HudPart[]).map(p => ({ kind: 'svg', key: hudPartKey(p), url: svgDataUrl(hudPartSvg(p)),
+    width: HUD_PART[p].w * HUD_PART_SCALE, height: HUD_PART[p].h * HUD_PART_SCALE, kb: 1 }));
+}
+
 function skinRig(skin: string): RigEntry[] {
   const entry = skinRigEntry(skin);
   return entry ? [rig(entry, SKIN_RIG_KB)] : [];
@@ -61,7 +67,7 @@ export function bundles(equippedSkin: string): Record<BundleId, readonly AssetEn
     ],
     heads: boardHeads(equippedSkin),
     run: [
-      ...hudIcons(),
+      ...hudIcons(), ...hudParts(),
       mangoRig, rig(BOARD_RIG_REGISTRY.golden, 201), rig(BOARD_RIG_REGISTRY.orb, 187),
       rig(HAZARD_RIG_REGISTRY.rock, 522), rig(HAZARD_RIG_REGISTRY.fence, 492),
       image(BG_AQUA_MARSH_KEY, '/bg/aqua-marsh.webp', 21),
