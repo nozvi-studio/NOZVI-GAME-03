@@ -4,8 +4,12 @@ export const D3_RUN = {
   short: { h: 640, top: 0, rowY: 64, rowGap: 8 }, tall: { h: 780, top: 22, rowY: 70, rowGap: 14 },
   boardSize: 340, boardGap: 8,
   pause: { x: 10, y: 4, d: 52 },
-  levelBar: { x: 65, y: 5, w: 187, h: 50, capW: 58, capLabelFont: 10, capFont: 18, font: 16, quotaFont: 14, scrimH: 22, scrimPadX: 8, scrimInset: 6, mangoIcon: 12, msgIcon: 16, msgGap: 5, msgMinFont: 14 },
-  score: { right: 6, y: 12, w: 95, h: 38, icon: 18, font: 18, padX: 9, gap: 4 },
+  // Offsets inside the rect: badge at its left end, then the pill with the fill lane in its glass.
+  levelBar: {
+    x: 65, y: 5, w: 187, h: 50, pillX: 9, pillY: 10, pillH: 32, laneX: 27, laneY: 16, capLabelFont: 9.5, capFont: 21, capFontWide: 19,
+    labelRight: 178, quotaFont: 15.5, mangoW: 19, mangoH: 23, mangoGap: 3, font: 16, padX: 6, msgIcon: 16, msgGap: 5, msgMinFont: 14,
+  },
+  score: { right: 6, y: 12, w: 95, h: 38, pillX: 13, pillY: 3, starX: -2, starY: -2.5, font: 17.5, textX: 64, laneW: 54 },
   skillRow: { side: 4, h: 62, tileW: 64, tile: 62, railTuck: 10, barY: 15.5, barH: 29, chipW: 96, chipY: 15, chipH: 33, chipFont: 14, costFont: 14, icon: 24, ring: 3.5, radius: 14 },
   bottom: { pad: 12 },
   hint: { x: 100, w: 160, h: 20, font: 15, shadowY: 2, trackW: 148, trackH: 36, trackGap: 10, hand: 28 },
@@ -16,7 +20,6 @@ export const D3_RUN = {
 // D4-P5-R1/R2 flat Duolingo Modern in-run metrics (360-wide board px).
 export const D4_RUN = {
   board: { radius: 14, lip: 4, stroke: 5 },
-  top: { pause: 48, pauseLip: 4, pillH: 40, pillLip: 4, pillFont: 20, pillPadX: 18, border: 2.5, bar: { h: 20, radius: 10 } },
   skill: { lip: 4, badgeFont: 14, badgeBorder: 2 },
 } as const;
 

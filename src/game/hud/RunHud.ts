@@ -76,7 +76,7 @@ export class RunHud {
     const { balance, touch } = this.deps;
     const v = hudView(s, balance, t, status === 'waiting' ? { touch } : null);
     const storm = s.biome === 6;
-    this.top.apply(v, bar, status === 'paused', status !== 'ready' && status !== 'over', storm);
+    this.top.apply(v, bar, status === 'paused', status !== 'ready' && status !== 'over');
     this.bottom.apply(v, storm);
     this.lastRow = skillRowView(s.level, s.energy, v.skills, balance);
     this.row.apply(this.lastRow, v.energy.fill);

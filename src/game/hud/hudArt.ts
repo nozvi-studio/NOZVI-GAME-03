@@ -3,7 +3,8 @@
 import { TOKENS } from '../uiTokens';
 
 export type HudPart = 'pauseDisc' | 'pauseBars' | 'playGlyph' | 'levelPill' | 'levelBadge' | 'scorePill' | 'scoreStar'
-  | 'socket' | 'socketOff' | 'socketLocked' | 'socketLit' | 'socketGlow' | 'rail' | 'energyBadge' | 'swipeTrail';
+  | 'socket' | 'socketOff' | 'socketLocked' | 'socketLit' | 'socketGlow' | 'rail' | 'energyBadge' | 'swipeTrail'
+  | 'levelFill' | 'energyFill' | 'energyFillFull';
 
 /** The lip under a part belongs to its height. */
 const LIP = 3;
@@ -15,6 +16,7 @@ export const HUD_PART: Record<HudPart, { readonly w: number; readonly h: number 
   socketLit: { w: 42, h: 42 }, socketGlow: { w: 84, h: 84 },
   rail: { w: 268, h: 29 + LIP }, energyBadge: { w: 96, h: 33 + LIP },
   swipeTrail: { w: 84, h: 13 },
+  levelFill: { w: 154, h: 20 }, energyFill: { w: 80, h: 17 }, energyFillFull: { w: 80, h: 17 },
 };
 /** Texture px per D3 px: sharp on a phone with three device px per CSS px. */
 export const HUD_PART_SCALE = 3;
@@ -30,6 +32,9 @@ const GRADIENT = {
   rim: vertical('rim', [[0, F.rim[0]], [0.45, F.rim[1]], [1, F.rim[2]]]),
   gold: vertical('gold', [[0, F.gold[0]], [0.45, F.gold[1]], [1, F.gold[2]]]),
   glass: vertical('glass', [[0, F.glass[0]], [1, F.glass[1]]]),
+  juice: vertical('juice', [[0, F.juice[0]], [0.2, F.juice[1]], [0.28, F.juice[2]], [1, F.juice[3]]]),
+  power: vertical('power', [[0.16, F.power[0]], [0.26, F.power[1]], [0.78, F.power[2]], [1, F.power[3]]]),
+  powerFull: vertical('powerFull', [[0.16, F.powerFull[0]], [0.26, F.powerFull[1]], [0.78, F.powerFull[2]], [1, F.powerFull[3]]]),
   bars: vertical('bars', [[0.7, F.bars[0]], [0.7, F.bars[1]]]),
   disc: `<radialGradient id="disc" cy=".7"><stop stop-color="${F.disc[0]}"/>`
     + `<stop offset="1" stop-color="${F.disc[1]}"/></radialGradient>`,
@@ -62,6 +67,8 @@ function disc(x: number, y: number, r: number, rim: 'rim' | 'gold', face: 'disc'
   return circle(x, y + LIP, r, F.lip) + circle(x, y, r, F.outline) + circle(x, y, r - 1.8, `url(#${rim})`)
     + circle(x, y, r - 5, F.outline) + circle(x, y, r - 6, `url(#${face})`);
 }
+/** Thin light along the level lane, on the glass and on the fill. */
+const streak = (x: number, y: number): string => `<rect x="${x}" y="${y}" width="128" height="2.6" rx="1.3" fill="${F.shine}" opacity=".28"/>`;
 const gloss = (x: number, y: number, r: number): string =>
   `<path d="M${x - r * 0.82} ${y - r * 0.18}A${r * 0.84} ${r * 0.84} 0 0 1 ${x - r * 0.05} ${y - r * 0.84}" fill="none" `
   + `stroke="${F.shine}" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>`;
@@ -108,7 +115,7 @@ const BODY: Record<HudPart, () => string> = {
   playGlyph: () => svg('playGlyph', ['bars'],
     `<path d="M6 3.5L18.5 11L6 18.5Z" fill="url(#bars)" stroke="${F.outline}" stroke-width="5" `
     + `stroke-linejoin="round" paint-order="stroke"/>`),
-  levelPill: () => svg('levelPill', ['rim', 'glass'], pill(178, 32, 'rim')),
+  levelPill: () => svg('levelPill', ['rim', 'glass'], pill(178, 32, 'rim') + streak(38, 8.6)),
   levelBadge: () => svg('levelBadge', ['gold', 'cream'], disc(25, 25, 25, 'gold', 'cream')),
   scorePill: () => svg('scorePill', ['rim', 'glass'], pill(82, 32, 'rim')),
   scoreStar: () => svg('scoreStar', ['gold'], star(21, 21)),
@@ -123,6 +130,9 @@ const BODY: Record<HudPart, () => string> = {
   energyBadge: () => svg('energyBadge', ['gold', 'glass'], pill(96, 33, 'gold')
     + `<path d="M26.5 7L16 18.5H22.5L19.5 26.5L30.5 14.5H24Z" fill="url(#gold)" stroke="${F.outline}" stroke-width="4.5" `
     + `stroke-linejoin="round" paint-order="stroke"/>`),
+  levelFill: () => svg('levelFill', ['juice'], rect(0, 0, 154, 20, 10, 'url(#juice)') + streak(20, 2.6)),
+  energyFill: () => svg('energyFill', ['power'], rect(0, 0, 80, 17, 8.5, 'url(#power)')),
+  energyFillFull: () => svg('energyFillFull', ['powerFull'], rect(0, 0, 80, 17, 8.5, 'url(#powerFull)')),
   swipeTrail: () => svg('swipeTrail', ['trail'], rect(0, 0, 84, 13, 6.5, 'url(#trail)')),
 };
 export const hudPartSvg = (p: HudPart): string => BODY[p]();

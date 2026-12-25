@@ -104,15 +104,14 @@ export const TOKENS = {
       rim: ['#8dfff0', '#2fe0cf', '#0d9a92'], gold: ['#fff2a0', '#ffc934', '#e88a10'],
       glass: ['#0a4a4c', '#0b6f69'], disc: ['#12918a', '#085252'], cream: ['#fffdf2', '#ffe2a6'], bars: ['#fffaf0', '#ffdf9e'],
       lit: ['#8ffbe9', '#25c4b8', '#0d8d88'], glow: '#7df6ff', lock: ['#8fe3d2', '#d9fff5'], trail: '#8ffcff',
+      juice: ['#fffbe0', '#fff0a0', '#ffd23e', '#ff9a14'], power: ['#b9f6ff', '#35d3f7', '#0b9fdc', '#0884c2'],
+      powerFull: ['#ffffff', '#7cf0ff', '#1fc6f5', '#0fa6de'],
+      text: '#ffffff', capLabel: '#8a4b06', capNumber: '#5b2d04', cost: '#123c3a', costOff: '#0b2b2a', timer: '#ffe95c', number: '#06343a',
     },
-    // HUD-TOP-R1..R6 merged level/progress bar colours (mockup hud-energy-steer.html Direction A).
+    // HUD-TOP-R5 colours of a bar message, per tone.
     bar: {
-      goldInk: '#4A2500', scrim: '#07242A', cyanTint: '#DDFBFF', cyanInk: '#072C31', mintTint: '#DFF7E8', mintInk: '#0B4A2A', warnTint: '#FFE6D9', warnInk: '#7A1E00',
-      capChallenge: '#FFC800',
-      track: '#0A343B', border: '#FFFFFF', capTint: '#E6F7F5', capMuted: '#2D5D63', capDivider: '#0A3E44',
-      fillTop: '#FFE45E', fillMid: '#FFC800', fillBot: '#F59F00',
-      challengeBorder: '#FFE45E', challengeOutline: '#7A3E00',
-      msgGoldLip: '#C87800', msgGoldBorder: '#FFF6C4', msgCyanLip: '#7ADCF0', msgCyanBorder: '#18E8FF',
+      goldInk: '#4A2500', cyanTint: '#DDFBFF', cyanInk: '#072C31', mintTint: '#DFF7E8', mintInk: '#0B4A2A', warnTint: '#FFE6D9', warnInk: '#7A1E00',
+      fillMid: '#FFC800', msgGoldLip: '#C87800', msgCyanLip: '#7ADCF0', msgCyanBorder: '#18E8FF',
     },
     skill: {
       slotA: '#18D2F5',

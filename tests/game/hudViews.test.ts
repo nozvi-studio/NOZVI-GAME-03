@@ -91,11 +91,11 @@ it('P3b2-R11 SlowmoTint follows the slow-mo state', () => {
 it('P3b2-R15 HudTop redraws the pause icon only when paused or enabled changes', () => {
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
   const h = sceneHarness(), top = new HudTop(h.scene as unknown as Phaser.Scene, d3HudLayout(640, false), () => {});
-  const clear = vi.spyOn(h.find('pause-glyph'), 'clear'), v = hudView(snap(), b, t);
+  const redraw = vi.spyOn(h.find('pause-glyph'), 'setTexture'), v = hudView(snap(), b, t);
   top.apply(v, P, false, true); top.apply(v, P, false, true); top.apply(v, P, false, true);
-  expect(clear).toHaveBeenCalledTimes(1);
-  top.apply(v, P, true, true); expect(clear).toHaveBeenCalledTimes(2);
-  top.apply(v, P, true, false); expect(clear).toHaveBeenCalledTimes(3); expect(h.find('pause-button').alpha).toBeLessThan(1);
+  expect(redraw).toHaveBeenCalledTimes(1);
+  top.apply(v, P, true, true); expect(redraw).toHaveBeenCalledTimes(2);
+  top.apply(v, P, true, false); expect(redraw).toHaveBeenCalledTimes(3); expect(h.find('pause-button').alpha).toBeLessThan(1);
 });
 const P = { mode: 'progress' } as const;
 const motionCfg = b.motion;
