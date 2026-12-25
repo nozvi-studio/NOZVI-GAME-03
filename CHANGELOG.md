@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(run-look): implementation plan for the brighter in-run screen (7 tasks); four board floors corrected so they pass the contrast rules. No game code yet.
 - docs(run-look): approved mockup and design for a brighter in-run screen - six backdrops, one vector HUD family without leaves, new skill icons with two energy states, swipe hand (RUN-LOOK-R1..R11). No game code yet.
 - feat(icon): the app has its own icon - five skins around a glowing mango (owner's pick 7A) - on Android, the web page and as a 512 px store picture; one script exports all sizes (ICON-R1..R3).
 - feat(boot): a still studio picture for 1.5 s replaces the animated intro (8 s); the game loads behind it, and the Android start window has the same colour, also in dark mode (SPLASH-R1..R3).
