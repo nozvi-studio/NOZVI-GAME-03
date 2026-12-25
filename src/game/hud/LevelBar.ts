@@ -108,6 +108,9 @@ export class LevelBar {
     for (const o of [this.mango, this.label]) this.motion.snap(o, scale, ms, () => { this.lastMango = false; }); // re-arm the pulse the bump interrupted
   }
 
+  /** Reduce Motion changed: the next apply starts the pulse again if it may. */
+  motionChanged(): void { this.pulse(false); }
+
   /** MOT-4-R8 the mango pulses while one mango is left. */
   private pulse(on: boolean): void {
     this.lastMango = on;

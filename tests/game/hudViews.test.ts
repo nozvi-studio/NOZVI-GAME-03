@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import { HudTop } from '../../src/game/hud/HudTop';
 import { BottomGroup } from '../../src/game/hud/BottomGroup';
+import { SWIPE_HAND_KEY } from '../../src/game/hud/hudIcons';
 import { SkillRow } from '../../src/game/hud/SkillRow';
 import { motionFor } from '../../src/game/motion';
 import { SlowmoTint } from '../../src/game/hud/SlowmoTint';
@@ -154,6 +155,32 @@ it('RUN-LOOK-R9 a hand with a trail behind its finger; Reduce Motion: the hand a
   bottom.setTouch(true, true);
   bottom.tick(D.hintLoopMs * 0.8);
   expect(trail.visible).toBe(false); expect(hand.x).toBe(0); expect(hand.alpha).toBe(1);
+});
+it('RUN-LOOK-R9 a hand picture that is not loaded yet stays hidden, and appears once it is there', () => {
+  const { h, bottom } = topFixture();
+  bottom.setTouch(true, false);
+  bottom.apply(hudView(snap(), b, t, { touch: true }));
+  const hand = h.find('first-input-finger');
+  bottom.tick(300);
+  expect(hand.visible).toBe(false);
+  expect(h.find('steer-hint').visible).toBe(true);
+  h.scene.textures.createCanvas(SWIPE_HAND_KEY);
+  bottom.tick(316);
+  expect(hand.visible).toBe(true); expect(hand.texture).toBe(SWIPE_HAND_KEY);
+});
+it('RUN-LOOK-R8 Reduce Motion switched on mid-run stops the pulse of the last mango, off starts it again', () => {
+  const { h, top, adds, hv } = topFixture(), kill = vi.spyOn(h.scene.tweens, 'killTweensOf');
+  const loops = (): number => adds.filter(a => a.repeat === -1).length;
+  top.apply(hv({ progress: 5 }), P, false, true);
+  expect(loops()).toBe(1);
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
+  kill.mockClear(); top.motionChanged();
+  expect(kill).toHaveBeenCalled();
+  top.apply(hv({ progress: 5 }), P, false, true);
+  expect(loops()).toBe(1);
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+  top.motionChanged(); top.apply(hv({ progress: 5 }), P, false, true);
+  expect(loops()).toBe(2);
 });
 it('HUD-TOP-R3 MOT-4-R8 the mango icon pulses while one mango is left and stops after', () => {
   const { top, adds, hv } = topFixture();

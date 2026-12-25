@@ -25,6 +25,7 @@ export class SkillIcon {
   private id: SkillId | null = null;
   private state: SkillState | null = null;
   private reduced = reduceMotion();
+  private missing = false;
   private loops: { stop(): unknown }[] = [];
 
   /** `glow` breathes with the icon. */
@@ -45,7 +46,7 @@ export class SkillIcon {
   }
 
   show(id: SkillId, state: SkillState): void {
-    if (id === this.id && state === this.state) return;
+    if (id === this.id && state === this.state && !(this.missing && this.loaded(id, state === 'off'))) return;
     this.id = id;
     this.state = state;
     this.stop();
@@ -70,7 +71,13 @@ export class SkillIcon {
       alpha: { value: 0, duration: this.cfg.slashMs - drawMs, delay: drawMs } } });
   }
 
+  /** PLAY does not wait for a slow download: a missing picture is drawn as soon as it is there. */
+  private loaded(id: SkillId, off: boolean): boolean {
+    return SKILL_LAYERS[id].every(l => this.scene.textures.exists(skillPartKey(l.part, off)));
+  }
+
   private draw(id: SkillId, off: boolean): void {
+    this.missing = !this.loaded(id, off);
     this.layers.forEach((image, i) => {
       const layer = SKILL_LAYERS[id][i], key = layer ? skillPartKey(layer.part, off) : '';
       const loaded = !!layer && this.scene.textures.exists(key);

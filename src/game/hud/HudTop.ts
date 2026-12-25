@@ -33,6 +33,8 @@ export class HudTop {
     this.pause.apply(paused, pauseEnabled);
   }
 
+  motionChanged(): void { this.bar.motionChanged(); }
+
   tick(now: number): void { this.bar.tick(now); }
 
   point(target: 'score' | 'levelBar'): Pt { return target === 'score' ? this.score.point() : this.bar.point(); }

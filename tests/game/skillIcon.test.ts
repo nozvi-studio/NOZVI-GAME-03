@@ -82,6 +82,15 @@ describe('RUN-LOOK-R7 two states', () => {
     expect(h.find('skill-0-icon').list.filter(o => o.visible && o.texture)).toEqual([]);
     expect(h.find('skill-0-cost').text).toBe('50');
   });
+  it('a picture that arrives late shows up while the skill stays in the same state', () => {
+    const { h, show, art } = fixture('shield', true), exists = h.scene.textures.exists;
+    h.scene.textures.exists = () => false;
+    show('ready', 100);
+    expect(art()).toEqual([]);
+    h.scene.textures.exists = exists;
+    show('ready', 100);
+    expect(art()).toEqual([skillPartKey('shield', false)]);
+  });
   it('a locked slot shows the padlock socket and its level', () => {
     const { h, row } = fixture();
     row.apply(skillRowView(4, 20, [null, null], b));
@@ -157,6 +166,18 @@ describe('RUN-LOOK-R8 motion', () => {
     expect(h.find('skill-0-timer').text).toBe('2s');
     row.setReduced(false);
     expect(loops().length).toBeGreaterThan(0);
+  });
+  it('Reduce Motion switched on mid-run also stops the low-energy pulse of the bolt', () => {
+    const { h, row } = fixture(), kill = vi.spyOn(h.scene.tweens, 'killTweensOf'), bolt = h.find('energy-bolt');
+    const low = (): void => row.apply(skillRowView(11, 10, [null, null], b), 0.1);
+    const pulses = (): number => h.adds.filter(a => a.targets === bolt && a.repeat === -1).length;
+    low();
+    expect(pulses()).toBe(1);
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
+    kill.mockClear(); row.setReduced(true);
+    expect(kill).toHaveBeenCalledWith(bolt);
+    low();
+    expect(pulses()).toBe(1);
   });
   it('place() moves a running slot with its ring and icon', () => {
     const { h, row, show } = fixture();

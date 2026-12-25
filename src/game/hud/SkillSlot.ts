@@ -78,6 +78,7 @@ export class SkillSlot {
     this.locked = cell.kind !== 'skill';
     this.moveTo(cell.kind === 'skill' ? cell.view.state : null);
     const key = cell.kind === 'skill' ? this.skillKey(cell.view) : `locked|${cell.unlockLevel}`;
+    if (cell.kind === 'skill') this.icon.show(cell.view.id, cell.view.state);
     if (key === this.key) return;
     this.key = key;
     if (cell.kind === 'skill') this.paintSkill(cell.view);
@@ -111,7 +112,6 @@ export class SkillSlot {
   private paintSkill(k: SkillView): void {
     const F = TOKENS.d4run.family, active = k.state === 'active';
     this.look(SOCKET[k.state], k.state !== 'off', k.state === 'ready');
-    this.icon.show(k.id, k.state);
     this.unlock.setVisible(false);
     this.cost.setVisible(!active);
     this.timerPlate.setVisible(active);

@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(run-look): a hand or skill picture that loads late appears as soon as it is there, never as a broken box; switching Reduce Motion on in Pause also stops the bolt and mango pulses.
 - docs(run-look): HUD spec, style guide, code map and playtest follow the new look; MAX is centred in the level bar again.
 - feat(run-look): the swipe hint is a white hand with a cyan trail and outlined text, without the capsule (RUN-LOOK-R9).
 - feat(run-look): round skill sockets with new icons that sleep, wake up and move while they run; energy rail between them; new pictures in Loadout and Skills; still with Reduce Motion (RUN-LOOK-R5 to R8).

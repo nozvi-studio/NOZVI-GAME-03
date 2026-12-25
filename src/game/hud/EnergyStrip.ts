@@ -75,6 +75,13 @@ export class EnergyStrip {
     for (const o of [this.bolt, this.number]) this.motion.snap(o, scale, ms, () => { this.cue = ''; });
   }
 
+  /** Reduce Motion changed: the next apply starts the cue again if it may. */
+  motionChanged(): void {
+    this.stopBolt?.();
+    this.stopBolt = null;
+    this.cue = '';
+  }
+
   /** MOT-4-R10 low energy: the bolt pulses; full: one pop (not on first paint). Never the only signal. */
   private syncCue(fill: number): void {
     const cue = energyCue(fill, this.cfg.energyLowFrac), prev = this.cue;

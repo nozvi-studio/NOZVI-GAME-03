@@ -59,6 +59,7 @@ export class RunHud {
 
   /** Also called when Settings closes: Reduce Motion may have changed. */
   setHints(showHints: boolean): void {
+    this.top.motionChanged();
     this.row.setReduced(reduceMotion());
     this.bottom.setTouch(this.deps.touch, reduceMotion());
     this.bottom.setHints(showHints);
