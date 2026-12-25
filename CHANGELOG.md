@@ -2,6 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(marble): a marble that has landed sinks into its pocket and leaves the board (MM-R87).
+- feat(marble): running marbles and total in a bar under the machine, an egg hit with rays and words instead of the "?", a total banner from five marbles (MM-R88 to R91).
 - fix(render): the dim behind the Game Over hero takes its size from the camera and the render scale (D3-R7b).
 - feat(run-look): the eaten energy orb hops, flies into the energy bar with a soft tail and lights it up; the six dots are gone (P3a-R2, owner's pick).
 - fix(render): the canvas is drawn at the pixels of the phone, up to twice 540 px, so buttons, icons, snake and effects are no longer jagged; `?debug=1&res=N` compares scales (D3-R7b). Speed on the Redmi 12 is still to be measured.

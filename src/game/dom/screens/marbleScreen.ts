@@ -15,7 +15,7 @@ import { createMysteryReveal, type MysteryReveal } from '../marble/mysteryReveal
 import { buildOddsSheet } from '../marble/oddsSheet';
 import { createPocketAnswers } from '../marble/pocketAnswers';
 import { createPushButton } from '../marble/pushButton';
-import { createRunningDots } from '../marble/runningDots';
+import { createRunningBar } from '../marble/runningBar';
 import { createSeriesModel } from '../marble/seriesModel';
 import { createSeriesTotal } from '../marble/seriesTotal';
 import { createShotPlayer, type ShotPlayer } from '../marble/shotPlayer';
@@ -75,7 +75,7 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, turn, co
   const cfg = balance.ui.marble;
   const topBar = createTopBar(t, model.now.coins);
   const cabinet = createCabinetView({ odds: model.now.odds, clock, artWaitMs: cfg.artWaitMs });
-  const balls = createMarbleBalls(cfg.maxInFlight);
+  const balls = createMarbleBalls(cfg.maxInFlight, clock, cfg.landSinkMs);
   for (const ball of balls) cabinet.addBelowStar(ball.el);
   const push = createPushButton({
     label: t('marble.push'), clock, cfg, reduced,
@@ -87,9 +87,8 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, turn, co
     onPressChange: pressed => controls().refresh(pressed),
   });
   const button = push.el;
-  const dots = createRunningDots(cfg.maxInFlight);
-  cabinet.machine.append(push.el, dots.el);
-  const pockets = createPocketAnswers({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, t });
+  cabinet.machine.append(push.el);
+  const pockets = createPocketAnswers({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, reduced, t });
   const effects = createLandingEffects({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, reduced });
   const player = createShotPlayer({ clock, cfg, synth, balls, cabinet, effects, onLanded: shot => turn().land(shot) });
   const mascot = createMascot({ screen, skin: skinOf(model.now.equipped), clock, port: bridge.metaHero });
@@ -98,10 +97,13 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, turn, co
     const pill = screen.ownerDocument.querySelector<HTMLElement>('[data-qa="nav-coins"]')?.parentElement;
     return pill ? [topBar.coins.el, pill] : [topBar.coins.el];
   };
-  const total = createSeriesTotal({ screen, counters, clock, cfg, reduced, t });
+  const total = createSeriesTotal({
+    screen, counters, clock, cfg, reduced, t, onShown: on => bar.totalShown(on), onBanner: () => controls().refresh(),
+  });
+  const bar = createRunningBar(cfg.maxInFlight, total.el);
   const status = createStatusLines(clock, cfg, total.setAside);
-  status.el.prepend(total.el); // MM-R81 in the band under the cabinet
-  return { topBar, cabinet, push, dots, pockets, effects, player, mascot, status, total };
+  status.el.prepend(bar.el); // MM-R88 in the band under the cabinet
+  return { topBar, cabinet, push, bar, pockets, effects, player, mascot, status, total };
 }
 
 type MachineParts = ReturnType<typeof machineParts>;
@@ -153,12 +155,12 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const parts = machineParts({
     bridge, balance, clock, model, screen, reduced, turn: () => turn, controls: () => controls, dialogs: () => dialogs,
   });
-  const { topBar, cabinet, push, dots, pockets, effects, player, mascot, status, total } = parts;
+  const { topBar, cabinet, push, bar, pockets, effects, player, mascot, status, total } = parts;
   const disposeBackdrop = mountScreen(root, screen, parts);
   mascot.bind(skinOf(model.now.equipped));
   const shownCoins = (): number => Math.max(0, session.marbleModel().coins - series.owed);
 
-  controls = createControls({ bridge, model, player, push, dots, status, topBar, mascot, eggs: () => eggs, dialogs: () => dialogs });
+  controls = createControls({ bridge, model, player, push, bar, total, status, topBar, mascot, eggs: () => eggs, dialogs: () => dialogs });
   const reveal = createMysteryReveal({
     bridge, cfg, clock, screen, mascot, reduced, shownCoins,
     behind: [topBar.el, cabinet.stage], pockets: cabinet.pockets, coins: topBar.coins,

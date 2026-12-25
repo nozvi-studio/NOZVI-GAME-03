@@ -128,6 +128,8 @@ export const ko: Record<string, string> = {
   "home.characters": "캐릭터",
   "marble.title": "구슬 머신",
   "marble.push": "밀기",
+  "marble.total.title": "총 보상",
+  "marble.egg.hit": "알 획득!",
   "marble.noMarbles": "구슬 없음 - 한 판 해요",
   "marble.odds.title": "확률",
   "marble.odds.close": "닫기",

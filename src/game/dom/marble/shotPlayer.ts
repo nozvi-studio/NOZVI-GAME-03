@@ -113,7 +113,8 @@ export function createShotPlayer(o: ShotPlayerOpts): ShotPlayer {
   const start = (shot: OkShot): boolean => {
     solved = true;
     const sim = solveShot(shot);
-    const ball = balls.find(b => !flights.some(f => f.ball === b));
+    const free = balls.filter(b => !flights.some(f => f.ball === b));
+    const ball = free.find(b => b.el.hidden) ?? free[0]; // MM-R87 a sinking marble is used again only when no other is left
     if (!sim?.ok || !ball) return false;
     const plan = planReplay(sim, timing, GEOMETRY); // MM-R22 once per shot: bent lane, speed profile and totals
     const flight: Flight = { sim, plan, shot, ball, start: clock.now(), prev: -1 };
@@ -141,6 +142,7 @@ export function createShotPlayer(o: ShotPlayerOpts): ShotPlayer {
       if (now - f.start < f.plan.durationMs) i++;
       else {
         flights.splice(i, 1);
+        f.ball.sink();
         onLanded(f.shot);
       }
     }
@@ -169,6 +171,7 @@ export function createShotPlayer(o: ShotPlayerOpts): ShotPlayer {
         cabinet.beginFrame();
         draw(f, f.plan.durationMs);
         cabinet.showFrame();
+        f.ball.sink();
         onLanded(f.shot);
       }
       // a marble that never got its path has nothing to draw
@@ -178,6 +181,7 @@ export function createShotPlayer(o: ShotPlayerOpts): ShotPlayer {
       stopLoop();
       flights.length = 0;
       waiting.length = 0;
+      for (const ball of balls) ball.hide();
     },
   };
 }

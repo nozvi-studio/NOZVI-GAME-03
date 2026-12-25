@@ -1097,3 +1097,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - The swipe hand fades out fully at the end of its loop (it stopped at 45 % before): a large hand jumping back would be seen.
 - `d4run.energy.trackBorder` is now the bright edge of the energy rail, so the contrast test guards a colour that is on screen.
 - **Open (owner):** 22 of 670 real bar messages (es, pt, fr, de, id, vi) are wider than the bar at the 14 px minimum of HUD-TOP-R5, as before RUN-LOOK, and the message font has no Vietnamese accented letters (a fallback font draws them). Nunito has them but is wider (41 messages too long). Proposal: Nunito, and two lines at 11 px for long messages.
+
+## 2026-12-25 - Marble machine feedback (owner)
+- The owner approved the animated mockup: landed marbles vanish, running bar under the machine, egg hit effect, banner for the total. This reverses the 2026-12-24 choice of no panel over the machine; the banner starts at five marbles, so small series are not interrupted (MM-R87..R91).
+- Lead: quick taps on PUSH must not close the banner by accident, so it ignores taps for `bannerGuardMs` (400). `sumGrowStep` / `sumGrowMax` are gone with the growing label.
+- Vietnamese words in the new parts use Nunito: Lilita One has no Vietnamese letters. The reveal's older hint ("tap the egg") still mixes two fonts.

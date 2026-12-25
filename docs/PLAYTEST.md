@@ -5,6 +5,9 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1. `?debug=1` works on the dev server and in a test build (`npm run build:debug` for the web, `npm run android:sync:debug` for the APK, where no query is needed); `npm run build` holds no debug code.
 
+## 2026-12-25 — Marble feedback in desktop Chrome, `feat/marble-feedback` (lead, headless 360x780@2; Redmi 12 PENDING)
+- Ten marbles with two eggs: running bar under the machine, egg hit and "x2", eggs 1/2 and 2/2, banner +175 / x10 / x2, coins to the counter, dock back, 0 marbles left on the board.
+
 ## 2026-12-25 — Render scale and orb pull in desktop Chrome, `feat/run-look` (lead, headless; Redmi 12 PENDING)
 - 360x780 at 3 device px per CSS px: canvas 1080x2340. Home, run, orb pull (three moments), skill flash and ring, swipe up, tap on Pause, Game Over card: sharp, in place, taps and swipes land; no console errors in the Home, orb and skill runs.
 - **Not measured:** fps on the Redmi 12. Compare `?debug=1&level=15&res=1`, `&res=1.5` and `&res=2` (readout in the board's corner), then levels 1 and 26.

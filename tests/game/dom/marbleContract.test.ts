@@ -138,8 +138,8 @@ describe('MM-R26 the picture after a forced finish', () => {
     const ball = q('marble-ball')!;
     ptr(q('marble-push')!, 'pointerdown');
     ptr(q('marble-push')!, 'pointerup');
-    clock.advance(LAND_MS * 5);
-    expect(ball.hidden).toBe(false); // it rests in its pocket
+    for (let i = 0; i < 300 && !ball.classList.contains('is-sinking'); i++) clock.advance(16);
+    expect(ball.hidden).toBe(false); // MM-R87 it sinks into its pocket
     root.classList.add('reduced-motion');
     ptr(q('marble-push')!, 'pointerdown');
     ptr(q('marble-push')!, 'pointerup');

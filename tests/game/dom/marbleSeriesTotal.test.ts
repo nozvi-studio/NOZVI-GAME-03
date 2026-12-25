@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// MM-R80..R86 the total of a series: one label under the machine that grows with the series and never bothers a single marble.
+// MM-R80..R86 the total of a series: a number in the running bar, the banner after a big series (its look: marbleFeedback.test.ts).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
@@ -25,10 +25,16 @@ const withLayout = (): void => {
 const label = (m: Mounted) => m.q('marble-total')!;
 const shown = (m: Mounted) => !label(m).hidden && !label(m).classList.contains('is-aside');
 const value = (m: Mounted) => (m.q('marble-total-value')!.hidden ? '' : m.text('marble-total-value'));
-const marblesItem = (m: Mounted) => (m.q('marble-total-marbles')!.hidden ? '' : m.text('marble-total-marbles'));
 const skinsItem = (m: Mounted) => (m.q('marble-total-skins')!.hidden ? '' : m.text('marble-total-skins'));
-const scale = (m: Mounted) => Number(label(m).style.getPropertyValue('--mm-total-scale') || 1);
-const bumps = (m: Mounted) => [...label(m).querySelector('.mm-total-box')!.classList].filter(c => /^is-(bump|pop)/.test(c));
+const bumps = (m: Mounted) => [...label(m).classList].filter(c => /^is-bump/.test(c));
+const banner = (m: Mounted) => m.q('marble-banner')!;
+const open = (m: Mounted) => !banner(m).hidden;
+const countUp = (m: Mounted) => m.clock.advance(m.cfg.bannerCountDelayMs + m.cfg.bannerCountMs + 32);
+/** What the banner says once its number is complete. */
+const told = (m: Mounted): string[] => {
+  countUp(m);
+  return ['value', 'marbles'].map(part => m.text(`marble-banner-${part}`));
+};
 const flying = (m: Mounted) => m.all('marble-total-coin').length;
 const counter = (m: Mounted) => m.q('marble-coins')!;
 
@@ -65,7 +71,7 @@ describe('MM-R80 one marble', () => {
     for (const reward of [skin(), duplicate(25)]) {
       const m = mount({ script: [reward] });
       m.tap();
-      m.clock.advance(1200);
+      m.settle();
       m.openEgg();
       expect(label(m).hidden).toBe(true);
       m.closeReveal();
@@ -89,9 +95,7 @@ describe('MM-R81 the running total', () => {
     landAll(m);
     expect(shown(m)).toBe(true);
     expect(value(m)).toBe('+35');
-    expect([marblesItem(m), skinsItem(m)]).toEqual(['', '']);
-    expect(label(m).classList.contains('is-big')).toBe(false);
-    expect(scale(m)).toBe(1);
+    expect(skinsItem(m)).toBe('');
   });
   it('MM-R81 it counts up with every further landing and is not read out', () => {
     const m = mount({ script: [coins(25), coins(10), coins(25), coins(10)] });
@@ -103,7 +107,7 @@ describe('MM-R81 the running total', () => {
       expect(m.text('marble-result') === '' || m.q('marble-dots')!.hidden).toBe(true); // no text per landing
     }
     expect([...seen]).toEqual(['+35', '+60', '+70']);
-    expect(label(m).getAttribute('aria-hidden')).toBe('true');
+    expect(label(m).closest('[aria-hidden="true"]')).not.toBeNull();
     expect(m.text('marble-result')).toBe('+70 coins');
   });
   it('MM-R81 two landings in one frame count both', () => {
@@ -116,68 +120,50 @@ describe('MM-R81 the running total', () => {
 });
 
 describe('MM-R82 the big total', () => {
-  it('MM-R82 four marbles stay small: no growth, no marble count', () => {
+  it('MM-R82 four marbles stay small: the total in the bar, no banner', () => {
     const m = series(4);
-    expect(value(m)).toBe('+40');
-    expect(label(m).classList.contains('is-big')).toBe(false);
-    expect([scale(m), marblesItem(m), bumps(m)]).toEqual([1, '', []]);
+    expect([value(m), open(m)]).toEqual(['+40', false]);
   });
-  it('MM-R82 five marbles: grows one step, pops into the total with the marble picture and "×5"', () => {
+
+  it('MM-R82 / MM-R90 five marbles: the banner with the total and "×5"', () => {
     const m = series(5);
-    const cfg = m.balance.ui.marble;
-    expect(value(m)).toBe('+50');
-    expect(label(m).classList.contains('is-big')).toBe(true);
-    expect(label(m).classList.contains('is-final')).toBe(true);
-    expect(scale(m)).toBeCloseTo(1 + cfg.sumGrowStep);
-    expect(marblesItem(m)).toBe('×5');
-    expect(m.q('marble-total-marbles')!.querySelector('img')!.getAttribute('src')).toContain('marble.webp');
-    expect(bumps(m)).toHaveLength(1);
-    expect(bumps(m)[0]).toMatch(/^is-pop/);
+    expect([open(m), label(m).hidden]).toEqual([true, true]);
+    expect(told(m)).toEqual(['+50', '×5']);
+    expect(m.q('marble-banner-marbles')!.querySelector('img')!.getAttribute('src')).toContain('marble.webp');
   });
-  it('MM-R82 ten marbles grow a step with each landing from the fifth, and say "×10"', () => {
-    const m = mount({ script: tens(10) });
-    fire(m, 10); // all in the air: the loop below sees every landing
-    const steps: number[] = [];
-    for (let i = 0; i < 400 && !m.q('marble-dots')!.hidden; i++) {
-      m.clock.advance(16);
-      if (shown(m) && steps.at(-1) !== scale(m)) steps.push(scale(m));
-    }
-    expect(steps.map(s => Math.round(s * 100))).toEqual([100, 104, 108, 112, 116, 120, 124]);
-    expect([value(m), marblesItem(m)]).toEqual(['+100', '×10']);
-  });
-  it('MM-R82 a running big total bounces lightly at each landing', () => {
-    const m = mount({ script: tens(7) });
-    fire(m, 7, 200);
+
+  it('MM-R82 the running total bounces lightly at each landing', () => {
+    const m = mount({ script: tens(4) });
+    fire(m, 4, 200);
     const names: string[] = [];
     for (let i = 0; i < 300 && !m.q('marble-dots')!.hidden; i++) {
       m.clock.advance(16);
       if (!m.q('marble-dots')!.hidden && bumps(m)[0] && names.at(-1) !== bumps(m)[0]) names.push(bumps(m)[0]!);
     }
-    expect(names).toEqual(['is-bump-a', 'is-bump-b']); // fifth and sixth landing; two names, so it starts again
+    expect(names).toEqual(['is-bump-a', 'is-bump-b']); // second and third landing; two names, so it starts again
   });
-  it('MM-R82 a held stream of more than ten is one series with one final line, its growth stopping at sumGrowMax', () => {
-    const m = mount({ script: tens(18), leave: 18 }); // past the 14th landing the maximum holds
+  it('MM-R82 a held stream of more than ten is one series with one banner', () => {
+    const m = mount({ script: tens(18), leave: 18 });
     m.play.mockClear();
     m.hold();
     let finals = 0, was = false;
     for (let i = 0; i < 600 && (m.shoot.mock.calls.length < 18 || !m.q('marble-dots')!.hidden); i++) {
       m.clock.advance(16);
-      const now = label(m).classList.contains('is-final');
+      const now = open(m);
       if (now && !was) finals++;
       was = now;
       expect(m.text('marble-result') === '' || m.q('marble-dots')!.hidden).toBe(true);
     }
     m.release();
     expect(finals).toBe(1);
-    expect([value(m), marblesItem(m)]).toEqual(['+180', '×18']);
-    expect(scale(m)).toBe(m.balance.ui.marble.sumGrowMax);
+    expect(told(m)).toEqual(['+180', '×18']);
     expect(m.play.mock.calls.filter(c => c[0] !== 'idle')).toHaveLength(1);
   });
   it('MM-R82 running out of marbles ends the series with its final line, no notice', () => {
     const m = mount({ script: tens(6), leave: 6 });
     m.hold();
     landAll(m);
-    expect([value(m), marblesItem(m)]).toEqual(['+60', '×6']);
+    expect(told(m)).toEqual(['+60', '×6']);
     expect(m.text('marble-toast')).toBe('');
   });
 });
@@ -190,11 +176,12 @@ describe('MM-R83 coins to the counter', () => {
     fire(m, 5);
     landAll(m);
     const cfg = m.balance.ui.marble;
-    m.clock.advance(cfg.sumCoinStaggerMs * cfg.sumCoinCount);
+    expect(flying(m)).toBe(0); // the number counts up first
+    m.clock.advance(cfg.bannerCoinsAtMs);
     expect(flying(m)).toBe(cfg.sumCoinCount);
     expect(m.root.querySelector('.mm-total-coins')!.getAttribute('aria-hidden')).toBe('true');
     expect(counter(m).classList.contains('is-pulse')).toBe(false);
-    m.clock.advance(cfg.sumCoinFlyMs);
+    m.clock.advance(cfg.sumCoinFlyMs + cfg.sumCoinStaggerMs * cfg.sumCoinCount);
     expect(flying(m)).toBe(0);
     expect(counter(m).classList.contains('is-pulse')).toBe(true);
     m.clock.advance(cfg.sumBigStayMs + cfg.sumFadeMs);
@@ -210,6 +197,7 @@ describe('MM-R83 coins to the counter', () => {
       return this === pill ? new DOMRect(200, 5, 20, 10) : new DOMRect(10, 20, 40, 20);
     });
     const m = series(5);
+    m.clock.advance(m.cfg.bannerCoinsAtMs);
     const coin = m.q('marble-total-coin')!;
     expect(coin.style.getPropertyValue('--mm-coin-dx')).toBe('180px');
     m.clock.advance(m.cfg.sumCoinFlyMs);
@@ -220,7 +208,7 @@ describe('MM-R83 coins to the counter', () => {
   it('MM-R83 a small total sends no coins', () => {
     withLayout();
     const m = series(4);
-    m.clock.advance(100);
+    m.clock.advance(m.cfg.bannerCoinsAtMs + 100);
     expect(flying(m)).toBe(0);
   });
 });
@@ -238,16 +226,17 @@ describe('MM-R84 never in the way', () => {
     expect(label(m).hidden).toBe(true);
     expect(m.clock.pending()).toBe(0);
   });
-  it('MM-R84 a big total stays sumBigStayMs', () => {
+  it('MM-R84 the banner stays sumBigStayMs', () => {
     const m = series(5);
-    const cfg = m.balance.ui.marble;
-    m.clock.advance(cfg.sumBigStayMs - 32);
-    expect([label(m).hidden, label(m).classList.contains('is-out')]).toEqual([false, false]);
-    m.clock.advance(32 + cfg.sumFadeMs);
-    expect(label(m).hidden).toBe(true);
+    m.clock.advance(m.cfg.sumBigStayMs - 32);
+    expect([open(m), banner(m).classList.contains('is-out')]).toEqual([true, false]);
+    m.clock.advance(32 + m.cfg.sumFadeMs);
+    expect(open(m)).toBe(false);
   });
+
   it('MM-R84 the next press removes a finished total at once, in mid-flight of its coins', () => {
-    for (const wait of [0, 200]) {
+    const m0 = mount().cfg;
+    for (const wait of [0, m0.bannerCoinsAtMs + 200]) {
       withLayout();
       const m = mount({ script: tens(6) });
       fire(m, 5);
@@ -255,7 +244,7 @@ describe('MM-R84 never in the way', () => {
       m.clock.advance(wait);
       if (wait) expect(flying(m)).toBeGreaterThan(0);
       m.tap();
-      expect([label(m).hidden, flying(m), counter(m).classList.contains('is-pulse')]).toEqual([true, 0, false]);
+      expect([open(m), label(m).hidden, flying(m), counter(m).classList.contains('is-pulse')]).toEqual([false, true, 0, false]);
       expect(m.text('marble-result')).toBe('');
       m.clock.advance(400);
       expect([label(m).hidden, flying(m)]).toEqual([true, 0]); // no coin of the old series comes late
@@ -268,19 +257,20 @@ describe('MM-R84 never in the way', () => {
     const m = series(6, { script: [...tens(6), coins(25), coins(25)] });
     fire(m, 2);
     landAll(m);
-    expect([value(m), scale(m), marblesItem(m), bumps(m)]).toEqual(['+50', 1, '', []]);
-    expect(label(m).classList.contains('is-big')).toBe(false);
+    expect([value(m), open(m)]).toEqual(['+50', false]);
   });
-  it('MM-R84 the label takes no taps, has no control in it and sits in the band of the result line', () => {
-    const m = series(5);
-    expect(label(m).querySelector('button, a, [tabindex]')).toBeNull();
-    expect(label(m).parentElement).toBe(m.q('marble-result')!.parentElement);
+  it('MM-R84 the bar takes no taps, has no control in it and sits in the band of the result line', () => {
+    const m = series(4);
+    const bar = m.q('marble-run')!;
+    expect(bar.querySelector('button, a, [tabindex]')).toBeNull();
+    expect(bar.parentElement).toBe(m.q('marble-result')!.parentElement);
     const css = readFileSync('src/game/dom/styles/marbleTotal.css', 'utf8');
-    expect(css).toMatch(/\.mm-total \{[^}]*pointer-events: none/);
+    expect(css).toMatch(/\.mm-run \{[^}]*pointer-events: none/);
     // over the whole screen, not in its flow: `.d4-screen > *` would set it `position: relative`
     expect(css).toMatch(/\.d4-screen\.mm-screen > \.mm-total-coins \{[^}]*position: absolute[^}]*inset: 0[^}]*pointer-events: none/);
-    expect(css).toMatch(/\.mm-total-box \{[^}]*transform-origin: 50% 0/); // it grows away from the machine
+    expect(css).toMatch(/\.d4-screen\.mm-screen > \.mm-banner \{[^}]*position: absolute[^}]*inset: 0/);
   });
+
 });
 
 describe('MM-R85 eggs', () => {
@@ -314,8 +304,9 @@ describe('MM-R85 eggs', () => {
     m.openEgg(); m.closeReveal();
     m.openEgg(); m.clock.advance(m.balance.ui.marble.dupAutoCloseMs + m.balance.ui.marble.dupFadeMs);
     m.openEgg(); m.closeReveal();
-    expect([value(m), marblesItem(m), skinsItem(m)]).toEqual(['+45', '×5', '×2']);
-    expect(m.q('marble-total-skins')!.querySelector('img')!.getAttribute('src')).toContain('/ui/nav/skins.webp');
+    expect(told(m)).toEqual(['+45', '×5']);
+    expect([m.text('marble-banner-eggs'), m.text('marble-banner-skins')]).toEqual(['×3', '×2']);
+    expect(m.q('marble-banner-skins')!.querySelector('img')!.getAttribute('src')).toContain('/ui/nav/skins.webp');
     expect(m.text('marble-result')).toBe(t('marble.result.coins', { n: 45 }));
   });
   it('MM-R85 only skins: no coins are written and none fly, the skins stand alone', () => {
@@ -327,7 +318,7 @@ describe('MM-R85 eggs', () => {
     m.clock.advance(m.cfg.eggLeadMs);
     m.openEgg(); m.closeReveal();
     m.openEgg(); m.closeReveal();
-    expect([shown(m), value(m), marblesItem(m), skinsItem(m)]).toEqual([true, '', '', '×2']);
+    expect([shown(m), value(m), skinsItem(m)]).toEqual([true, '', '×2']);
     expect(flying(m)).toBe(0);
   });
 });
@@ -338,18 +329,19 @@ describe('MM-R84 the dialog, the notice, the hidden tab and leaving', () => {
     fire(m, 5, 100);
     m.q('marble-info')!.click();
     landAll(m);
-    expect([value(m), marblesItem(m)]).toEqual(['+50', '×5']);
+    expect(told(m)).toEqual(['+50', '×5']);
   });
   it('MM-R84 the "no marbles" notice after a series takes the place of the finished total and its coins', () => {
     withLayout();
     const m = mount({ script: tens(5), leave: 5 });
     fire(m, 5);
     landAll(m);
-    m.clock.advance(100);
+    m.clock.advance(m.cfg.bannerCoinsAtMs + 100);
     expect(flying(m)).toBeGreaterThan(0);
     m.tap();
     expect(m.text('marble-toast')).toBe(t('marble.noMarbles'));
-    expect([label(m).hidden, flying(m)]).toEqual([true, 0]);
+    expect([open(m), label(m).hidden, flying(m)]).toEqual([false, true, 0]);
+    expect(m.setNavBusy.mock.calls.at(-1)).toEqual([false]); // MM-R90 the dock is back with it
     m.clock.advance(m.cfg.toastMs + 500);
     expect(label(m).hidden).toBe(true);
   });
@@ -362,42 +354,44 @@ describe('MM-R84 the dialog, the notice, the hidden tab and leaving', () => {
     expect(m.text('marble-toast')).toBe(t('marble.noMarbles'));
     landAll(m);
     expect(m.text('marble-toast')).not.toBe('');
-    expect(shown(m)).toBe(false);
+    expect([shown(m), open(m)]).toEqual([false, false]);
     m.clock.advance(m.cfg.toastMs);
     expect(m.text('marble-toast')).toBe('');
-    expect([shown(m), value(m), marblesItem(m)]).toEqual([true, '+50', '×5']);
+    expect(open(m)).toBe(true);
+    expect(m.setNavBusy.mock.calls.at(-1)).toEqual([true]);
+    expect(told(m)).toEqual(['+50', '×5']);
     m.clock.advance(m.cfg.sumBigStayMs + m.cfg.sumFadeMs);
-    expect(label(m).hidden).toBe(true);
+    expect(open(m)).toBe(false);
   });
-  it('MM-R82 coming back to a hidden tab shows the final line, with one pop and no bounce left over', () => {
+  it('MM-R82 coming back to a hidden tab shows the banner', () => {
     const m = mount({ script: tens(6) });
     fire(m, 6, 48);
     visibility('hidden');
     m.clock.advance(5000);
     expect(label(m).hidden).toBe(true);
     visibility('visible');
-    expect([value(m), marblesItem(m)]).toEqual(['+60', '×6']);
-    expect(bumps(m)).toHaveLength(1);
-    expect(bumps(m)[0]).toMatch(/^is-pop/);
+    expect(open(m)).toBe(true);
+    expect(told(m)).toEqual(['+60', '×6']);
   });
   it('MM-R84 leaving at every stage leaves no label, coin, pulse or timer', () => {
     withLayout();
     const stages: [string, (m: Mounted) => void][] = [
       ['in the air', m => m.clock.advance(100)],
       ['running total', m => { for (let i = 0; i < 100 && label(m).hidden; i++) m.clock.advance(16); }],
-      ['coins flying', m => { landAll(m); m.clock.advance(100); }],
-      ['counter pulsing', m => { landAll(m); m.clock.advance(600); }],
+      ['banner counting', m => { landAll(m); m.clock.advance(500); }],
+      ['coins flying', m => { landAll(m); m.clock.advance(m.cfg.bannerCoinsAtMs + 100); }],
+      ['counter pulsing', m => { landAll(m); m.clock.advance(m.cfg.bannerCoinsAtMs + m.cfg.sumCoinFlyMs + 100); }],
       ['fading', m => { landAll(m); m.clock.advance(m.cfg.sumBigStayMs + 50); }],
     ];
     for (const [name, to] of stages) {
       const m = mount({ script: tens(8) });
       fire(m, 8, 48);
       to(m);
-      const el = label(m), chip = counter(m);
+      const el = label(m), over = banner(m), chip = counter(m);
       m.cleanup();
       m.cleanup();
       expect(m.clock.pending(), name).toBe(0);
-      expect(el.hidden, name).toBe(true);
+      expect([el.hidden, over.hidden], name).toEqual([true, true]);
       expect(chip.classList.contains('is-pulse'), name).toBe(false);
       expect(document.querySelector('[data-qa="marble-total-coin"]'), name).toBeNull();
       cleanUp();
@@ -415,32 +409,32 @@ describe('MM-R86 Reduce Motion', () => {
     expect([label(m).hidden, flying(m)]).toEqual([true, 0]);
     expect(m.text('marble-result')).toBe('+25 coins');
   });
-  it('MM-R86 taps within the light time: the number changes in place, then one final line that fades', () => {
+  it('MM-R86 taps within the light time: the number changes in place, then the banner, which fades', () => {
     withLayout();
     const m = mount({ reduced: true, script: tens(6) });
     for (let i = 0; i < 6; i++) {
       m.tap();
       m.clock.advance(300);
       if (i >= 1) expect(value(m)).toBe(`+${(i + 1) * 10}`);
-      expect([scale(m), bumps(m), flying(m), m.text('marble-result')]).toEqual([1, [], 0, '']);
+      expect([bumps(m), flying(m), m.text('marble-result')]).toEqual([[], 0, '']);
     }
     m.clock.advance(m.cfg.landingLightMs);
-    expect([value(m), marblesItem(m), scale(m), bumps(m), flying(m)]).toEqual(['+60', '×6', 1, [], 0]);
+    expect([open(m), m.text('marble-banner-value'), m.text('marble-banner-marbles')]).toEqual([true, '+60', '×6']); // no count-up
     expect(m.text('marble-result')).toBe('+60 coins');
     m.clock.advance(m.cfg.sumBigStayMs + m.cfg.sumFadeMs);
-    expect(label(m).hidden).toBe(true);
+    expect(open(m)).toBe(false);
   });
-  it('MM-R86 a hold is one series with one final line', () => {
+  it('MM-R86 a hold is one series with one banner', () => {
     const m = mount({ reduced: true, script: tens(5), leave: 5 });
     m.hold();
     m.clock.advance(m.cfg.autoFireGapReducedMs * 4);
-    expect([value(m), label(m).classList.contains('is-final')]).toEqual(['+50', false]);
+    expect([value(m), open(m)]).toEqual(['+50', false]);
     m.clock.advance(m.cfg.landingLightMs);
-    expect([value(m), marblesItem(m), label(m).classList.contains('is-final')]).toEqual(['+50', '×5', true]);
+    expect([open(m), m.text('marble-banner-value')]).toEqual([true, '+50']);
   });
   it('MM-R86 the CSS keeps a Reduce Motion label still and leaves it its fade', () => {
     const css = readFileSync('src/game/dom/styles/marbleTotal.css', 'utf8');
-    expect(css).toMatch(/\.reduced-motion \.mm-total-box \{[^}]*animation: none[^}]*transform: none/);
+    expect(css).toMatch(/\.reduced-motion :is\([^)]*\.mm-total,[^)]*\.mm-banner,[^{]*\{ animation: none/);
     expect(css).toMatch(/\.mm-total\.is-out \{[^}]*opacity: 0/);
   });
 });

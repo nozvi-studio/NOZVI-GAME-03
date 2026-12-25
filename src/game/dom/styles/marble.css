@@ -77,6 +77,9 @@
 /* MM-R3 / MM-R22 marble: above the frame and pockets on the lane and in the pockets, below the frame on the board. Transform only (MM-R21). */
 .mm-ball { z-index: 6; will-change: transform; pointer-events: none; }
 .mm-ball.is-below { z-index: 1; }
+/* MM-R87 a landed marble sinks into its pocket. `scale` and `translate`, not `transform`: that one holds its place. */
+.mm-ball.is-sinking { animation: mm-ball-sink var(--mm-sink-ms, 400ms) ease-in forwards; }
+@keyframes mm-ball-sink { 35% { opacity: 1; scale: 1; translate: 0 0; } 100% { opacity: 0; scale: .5; translate: 0 60%; } }
 /* MM-R42 hit sparks: above pegs and bumpers (auto) and the frame, same layer as the lane marble. */
 .mm-spark { pointer-events: none; z-index: 6; }
 .mm-star { z-index: 6; pointer-events: none; } /* MM-R50 after .mm-ball in the DOM, so it draws above the lane marble */
@@ -204,12 +207,6 @@
 @keyframes mm-push-full-a { 25% { translate: -3% 0; } 50% { translate: 3% 0; } 75% { translate: -2% 0; } }
 @keyframes mm-push-full-b { 25% { translate: -3% 0; } 50% { translate: 3% 0; } 75% { translate: -2% 0; } }
 
-/* MM-R73 the running marbles, between the pockets and the button. */
-.mm-dots { left: 29%; right: 29%; top: 80.6%; height: max(7px, 2.2%); z-index: 7; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
-.mm-dots[hidden] { display: none; }
-.mm-dot { height: 100%; aspect-ratio: 1; border-radius: 50%; background: rgb(10 30 36 / 80%); box-shadow: inset 0 0 0 1px rgb(255 244 208 / 55%); }
-.mm-dot.is-on { background: var(--mystic-gold-top); box-shadow: 0 0 0 1px #1a0e05; }
-
 /* MM-R74 "+N" rising from its pocket; above the coin burst. Transform and opacity only. */
 .mm-plus {
   z-index: 8;
@@ -238,9 +235,9 @@
 @keyframes mm-rise-a { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: 1; transform: translateY(-100%) scale(1.15); } 30% { transform: translateY(-105%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-130%) scale(1); } }
 @keyframes mm-rise-b { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: 1; transform: translateY(-100%) scale(1.15); } 30% { transform: translateY(-105%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-130%) scale(1); } }
 
-/* MM-R76 the Mystery pocket glows and keeps a "?" until its egg opens. */
+/* MM-R76 the Mystery pocket glows until its egg opens; the egg itself waits above it (marbleTotal.css). */
+.mm-pocket.is-waiting .mm-pocket-icon { visibility: hidden; }
 .mm-pocket.is-waiting { opacity: 1; border-radius: 8px; box-shadow: inset 0 0 0 3px #C9A0FF, 0 0 14px #B47CFF; }
-.mm-pocket-mark { position: absolute; left: 50%; bottom: 55%; transform: translateX(-50%); white-space: nowrap; font-family: 'Lilita One', sans-serif; font-size: 20px; line-height: 1; color: #E9D5FF; -webkit-text-stroke: 4px #1a0e05; paint-order: stroke fill; }
 
 @keyframes mm-push-bounce {
   0% { transform: scale(.94); }
@@ -277,10 +274,10 @@
 }
 
 .mm-feedback { height: var(--mm-feedback-height); display: grid; align-content: start; justify-items: center; gap: var(--sp-1); }
-/* MM-R5 total (marbleTotal.css) and toast centred under the cabinet; equal side padding keeps them clear of the bottom-right mascot. */
-.mm-feedback { justify-self: stretch; box-sizing: border-box; padding-inline: var(--mm-mascot-size); }
+/* MM-R5 the running bar (marbleTotal.css) and the toast centred under the cabinet. */
+.mm-feedback { justify-self: stretch; box-sizing: border-box; padding-inline: 8px; }
 .mm-toast {
-  max-width: 100%;
+  max-width: calc(100% - 2 * var(--mm-mascot-size)); /* clear of the bottom-right mascot */
   margin: 0;
   padding: 6px var(--sp-3);
   border: 1px solid var(--ui-text-muted);

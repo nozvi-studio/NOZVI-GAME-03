@@ -13,6 +13,8 @@ export interface SeriesTally {
   readonly shown: number;
   /** New skins whose egg has been opened. */
   readonly skins: number;
+  /** MM-R90 eggs opened: new skins and duplicates. */
+  readonly eggs: number;
 }
 
 export interface SeriesModel extends SeriesTally {
@@ -44,6 +46,7 @@ export function createSeriesModel(): SeriesModel {
   let landed = 0;
   let shown = 0;
   let skins = 0;
+  let eggs = 0;
   let best: ShotReward | null = null;
   let last: ShotReward | null = null;
   return {
@@ -52,6 +55,7 @@ export function createSeriesModel(): SeriesModel {
     get landed() { return landed; },
     get shown() { return shown; },
     get skins() { return skins; },
+    get eggs() { return eggs; },
     get coins() { return coins; },
     get owed() { return owed; },
     get best() { return best; },
@@ -68,6 +72,7 @@ export function createSeriesModel(): SeriesModel {
       owed = Math.max(0, owed - coinsOf(reward));
       shown += coinsOf(reward);
       if (reward.kind === 'skin') skins++;
+      if (reward.kind !== 'coins') eggs++;
     },
     close() {
       count = 0;
@@ -75,6 +80,7 @@ export function createSeriesModel(): SeriesModel {
       landed = 0;
       shown = 0;
       skins = 0;
+      eggs = 0;
       best = null;
       last = null;
     },

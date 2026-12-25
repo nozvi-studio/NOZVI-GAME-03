@@ -128,6 +128,8 @@ export const id: Record<string, string> = {
   "home.characters": "Karakter",
   "marble.title": "Mesin kelereng",
   "marble.push": "DORONG",
+  "marble.total.title": "TOTAL HADIAH",
+  "marble.egg.hit": "DAPAT TELUR!",
   "marble.noMarbles": "Tidak ada kelereng - mainlah dulu",
   "marble.odds.title": "Peluang",
   "marble.odds.close": "Tutup",

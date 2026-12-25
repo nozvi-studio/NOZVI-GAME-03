@@ -105,7 +105,7 @@ describe('SKA-R14 SKA-R2 won rig load and reveal context', () => {
     q(root, 'marble-push')?.click();
     expect(load.mock.calls).toEqual([['ginger']]);   // outcome-first: before the flight lands
     expect(setContext).not.toHaveBeenCalled();
-    clock.advance(LAND_MS);
+    clock.advance(LAND_MS + balance.ui.marble.eggSoloLeadMs);
     expect(setContext.mock.calls).toEqual([['reveal']]);
     tapEggOpen(root, clock, balance);
     closeReveal(root, clock, balance);
@@ -420,7 +420,7 @@ describe('MM-R3 art loading and result text', () => {
       return r.ok ? { ...r, reward: { kind: 'skin', skinId: 'ginger', rarity: 'common' } } : r;
     });
     q(root, 'marble-push')?.click();
-    clock.advance(LAND_MS);
+    clock.advance(LAND_MS + balance.ui.marble.eggSoloLeadMs);
     expect(q(root, 'marble-result')?.textContent).toBe(''); // MM-R40 the status region does not spoil the reveal
     tapEggOpen(root, clock, balance);
     closeReveal(root, clock, balance);
@@ -1033,6 +1033,7 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     setVisibility('hidden');
     ctx.clock.advance(LAND_MS);
     setVisibility('visible');
+    ctx.clock.advance(ctx.balance.ui.marble.eggSoloLeadMs);
     expect(q(ctx.root, 'marble-reveal')).not.toBeNull();
     expect(q(ctx.root, 'marble-reveal-egg-btn')).not.toBeNull();
     expect(ctx.synth.play).not.toHaveBeenCalledWith('skinGet', expect.any(String));

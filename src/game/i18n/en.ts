@@ -76,6 +76,7 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'characters.prev': 'Previous character', 'characters.next': 'Next character', // META3-R29 provisional
   'characters.shelf': 'TAP TO PREVIEW · {n}/{total} OWNED', 'home.characters': 'Characters', // MEC-011 provisional
   'marble.title': 'Marble machine', 'marble.push': 'PUSH', // MEC-010 provisional
+  'marble.total.title': 'TOTAL WIN', 'marble.egg.hit': 'EGG HIT!', // MM-R89 / MM-R90
   'marble.noMarbles': 'No marbles - play a run', 'marble.odds.title': 'Odds', 'marble.odds.close': 'Close', // MEC-010 provisional
   'marble.odds.coins': '{n} coins', 'marble.odds.mystery': 'Mystery skin', // MEC-010 provisional
   'marble.odds.rarity': 'Mystery skin rarity: Common {common}% · Rare {rare}%', // MEC-010 provisional

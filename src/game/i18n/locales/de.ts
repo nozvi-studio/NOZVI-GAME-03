@@ -128,6 +128,8 @@ export const de: Record<string, string> = {
   "home.characters": "Charaktere",
   "marble.title": "Murmelmaschine",
   "marble.push": "SCHIEBEN",
+  "marble.total.title": "GESAMTGEWINN",
+  "marble.egg.hit": "EI-TREFFER!",
   "marble.noMarbles": "Keine Murmeln - spiel einen Run",
   "marble.odds.title": "Chancen",
   "marble.odds.close": "Schließen",

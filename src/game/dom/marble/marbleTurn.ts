@@ -95,7 +95,7 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
     lastWinMs = clock.now();
     synth.play('marbleWin');
   };
-  // MM-R20 / MM-R74 each marble gets its own answer when it lands: pocket light, "+N" or "?", coins, sound.
+  // MM-R20 / MM-R74 each marble gets its own answer when it lands: pocket light, "+N" or the egg, coins, sound.
   const land = (shot: OkShot, order: number): void => {
     if (!player.running) {
       p.cabinet.rest();
@@ -119,8 +119,8 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
     }
     total.update(series); // MM-R81
     if (!player.running) {
-      // MM-R76 after a series the last answers stay readable for a moment before the first egg
-      if (eggs.waiting) eggs.begin(series.count > 1 ? cfg.eggLeadMs : 0);
+      // MM-R76 / MM-R89 the last answers and the egg hit stay readable for a moment before the first egg opens
+      if (eggs.waiting) eggs.begin(series.count > 1 ? cfg.eggLeadMs : lastReduced ? 0 : cfg.eggSoloLeadMs);
       else if (!lastReduced) endSeries(); // MM-R78 without flight the last light ends the series
     }
     controls.refresh();

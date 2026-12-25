@@ -128,6 +128,8 @@ export const ja: Record<string, string> = {
   "home.characters": "キャラ",
   "marble.title": "ビー玉マシン",
   "marble.push": "プッシュ",
+  "marble.total.title": "合計",
+  "marble.egg.hit": "タマゴゲット！",
   "marble.noMarbles": "ビー玉なし - 1回あそぼう",
   "marble.odds.title": "確率",
   "marble.odds.close": "閉じる",

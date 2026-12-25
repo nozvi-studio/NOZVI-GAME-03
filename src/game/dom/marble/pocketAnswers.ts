@@ -1,9 +1,10 @@
-// MM-R74 / MM-R76 what each pocket says: "+N" rising for the marbles that land in it, "?" while a Mystery waits there.
+// MM-R74 / MM-R76 what each pocket says: "+N" rising for the marbles that land in it, the waiting egg over a Mystery hit (eggHit.ts).
 import { toPct } from '../../flow/marbleView';
 import { CANVAS_SIZE, POCKET_RECTS } from '../../marble/marbleLayout';
 import type { MotionClock } from '../clock';
 import type { UiBridge } from '../uiBridge';
 import { el } from '../screens/screenParts';
+import { createEggHits } from './eggHit';
 import type { MarbleCfg } from './marbleDom';
 
 export interface PocketAnswers {
@@ -21,6 +22,7 @@ export interface PocketAnswersOpts {
   pockets: readonly HTMLElement[];
   clock: MotionClock;
   cfg: MarbleCfg;
+  reduced(): boolean;
   t: UiBridge['t'];
 }
 
@@ -86,32 +88,7 @@ function plusLabels(o: PocketAnswersOpts): Pick<PocketAnswers, 'plus' | 'dispose
   };
 }
 
-// MM-R76 the pocket keeps a "?" (with a count for more than one) until its egg opens.
-function waitingMarks({ pockets }: PocketAnswersOpts): Pick<PocketAnswers, 'wait' | 'open'> {
-  const marks = pockets.map(() => ({ el: null as HTMLElement | null, marbles: 0 }));
-  const draw = (slot: number): void => {
-    const mark = marks[slot]!, pocket = pockets[slot]!;
-    pocket.classList.toggle('is-waiting', mark.marbles > 0);
-    if (mark.marbles === 0) {
-      mark.el?.remove();
-      mark.el = null;
-      return;
-    }
-    if (!mark.el) {
-      mark.el = el('span', 'mm-pocket-mark', { 'data-qa': 'marble-pocket-mark' });
-      pocket.appendChild(mark.el);
-    }
-    mark.el.textContent = mark.marbles > 1 ? `?×${mark.marbles}` : '?';
-  };
-  const change = (slot: number, by: number): void => {
-    const mark = marks[slot];
-    if (!mark) return;
-    mark.marbles = Math.max(0, mark.marbles + by);
-    draw(slot);
-  };
-  return { wait: slot => change(slot, 1), open: slot => change(slot, -1) };
-}
-
 export function createPocketAnswers(o: PocketAnswersOpts): PocketAnswers {
-  return { ...plusLabels(o), ...waitingMarks(o) };
+  const plus = plusLabels(o), eggs = createEggHits(o);
+  return { ...plus, ...eggs, dispose: () => { plus.dispose(); eggs.dispose(); } };
 }

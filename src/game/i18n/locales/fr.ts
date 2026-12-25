@@ -128,6 +128,8 @@ export const fr: Record<string, string> = {
   "home.characters": "Personnages",
   "marble.title": "Machine à billes",
   "marble.push": "POUSSER",
+  "marble.total.title": "GAIN TOTAL",
+  "marble.egg.hit": "ŒUF GAGNÉ !",
   "marble.noMarbles": "Plus de billes - joue une partie",
   "marble.odds.title": "Probabilités",
   "marble.odds.close": "Fermer",
