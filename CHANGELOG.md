@@ -2,6 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(run-look): the eaten energy orb hops, flies into the energy bar with a soft tail and lights it up; the six dots are gone (P3a-R2, owner's pick).
+- fix(render): the canvas is drawn at the pixels of the phone, up to twice 540 px, so buttons, icons, snake and effects are no longer jagged; `?debug=1&res=N` compares scales (D3-R7b). Speed on the Redmi 12 is still to be measured.
 - fix(run-look): a hand or skill picture that loads late appears as soon as it is there, never as a broken box; switching Reduce Motion on in Pause also stops the bolt and mango pulses.
 - docs(run-look): HUD spec, style guide, code map and playtest follow the new look; MAX is centred in the level bar again.
 - feat(run-look): the swipe hint is a white hand with a cyan trail and outlined text, without the capsule (RUN-LOOK-R9).

@@ -69,10 +69,7 @@ export function mapJuice(ev: JuiceInput, ctx: JuiceCtx): JuiceCue {
       if (!r) { board({ kind: 'gulp' }); screen({ kind: 'barBump', target: 'score', scale: j.barBump.scale, ms: j.barBump.ms }); }
       cue.sounds = [ev.golden ? 'golden' : 'eat']; cue.haptic = j.haptics.eatMs; break;
     case 'orbEaten': // P3a-R2
-      if (!r) {
-        screen({ kind: 'sparks', from: { x: ev.x, y: ev.y }, cols: grid.cols, count: j.orb.sparkCount, ms: j.orb.sparkMs, staggerMs: j.orb.sparkStaggerMs, color: 'orb' });
-        screen({ kind: 'barBump', target: 'energyBar', scale: j.orb.barBumpScale, ms: j.barBump.ms });
-      }
+      if (!r) screen({ kind: 'orbPull', from: { x: ev.x, y: ev.y }, cols: grid.cols });
       cue.sounds = ['orb']; cue.haptic = j.haptics.orbMs; break;
     case 'skillUsed': { // P3a-R3 (Slow-mo tint is drawn by the board and HUD layers, U2-2)
       const color = SKILL_COLOR[ev.skill];

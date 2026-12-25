@@ -23,10 +23,9 @@ describe('P3a-R1 eat mango', () => {
   });
 });
 describe('P3a-R2 eat energy orb', () => {
-  it('sparks toward the energy bar, zap, 8 ms', () => {
+  it('the orb is pulled into the energy bar (the bar bumps when it lands), zap, 8 ms', () => {
     const c = mapJuice({ type: 'orbEaten', x: 2, y: 5, gained: 15 }, on);
-    expect(c.screen[0]).toMatchObject({ kind: 'sparks', from: { x: 2, y: 5 }, count: j.orb.sparkCount, ms: j.orb.sparkMs, color: 'orb' });
-    expect(c.screen[1]).toMatchObject({ kind: 'barBump', target: 'energyBar', scale: j.orb.barBumpScale });
+    expect(c.screen).toEqual([{ kind: 'orbPull', from: { x: 2, y: 5 }, cols: b.board.cols }]);
     expect(c.sounds).toEqual(['orb']); expect(c.haptic).toBe(8);
   });
 });

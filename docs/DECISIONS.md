@@ -1086,6 +1086,11 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Decision (owner):** no leaves on any HUD part; tail snip shows scissors only; everything else in `run-look/hud.html` is fine. Sockets, rail and energy badge became vector as well, because the leaves were part of the pictures.
 - **Decision (owner):** the design `docs/specs/features/2026-12-25-run-look-design.md` is approved.
 
+## 2026-12-25 - Render scale and the orb pull (owner)
+- The owner saw jagged buttons, icons and effects. Cause: a 540 px canvas stretched 2x on a 1080 px phone. D3-R7b is now built: canvas = 540 x R, R = device px / 540, between 1 and `ui.renderScaleMax` (2). Scene coordinates stay 540 wide; cameras zoom by R and texts are drawn at R. `MetaBg` already fits its cameras to the canvas.
+- The phone comes first; a desktop window gets its own R from the same rule. **Gate (owner): the Redmi 12 test.** R = 2 fills four times the pixels; if it costs too many frames, lower `renderScaleMax` (1.5 fills 2.25 times).
+- Eaten orb: option 2 of three animated mockups (the orb is pulled into the bar). The number changes at once, not on landing, so it never lags behind what a skill can use. The unlock of a skill keeps its dots.
+
 ## 2026-12-25 - RUN-LOOK built (lead)
 - `boardContrast.test.ts` stayed as it is; it changed four floor pairs of the mockup (biomes 1, 3, 4, 5 are darker or calmer in the game).
 - The HUD parts are SVG strings turned into textures once, and fills are cropped pictures: no `Graphics` is redrawn per frame except the countdown ring.

@@ -20,6 +20,8 @@ export type HudTarget = 'score' | 'levelBar' | 'energyBar';
 export type ScreenVisual =
   /** GRID-R3 `cols` = the grid `from` is on (screen visuals play after the whole batch, maybe after a boardResized). */
   | { kind: 'sparks'; from: { x: number; y: number }; cols: number; count: number; ms: number; staggerMs: number; color: ColorId }
+  /** P3a-R2 the eaten orb flies into the energy bar and bumps it when it lands. */
+  | { kind: 'orbPull'; from: { x: number; y: number }; cols: number }
   | { kind: 'barBump'; target: HudTarget; scale: number; ms: number }
   | { kind: 'iconPop'; slot: 0 | 1; color: ColorId; scale: number; ms: number }
   | { kind: 'flash'; color: ColorId; alpha: number; ms: number }

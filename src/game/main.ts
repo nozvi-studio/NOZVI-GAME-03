@@ -14,7 +14,9 @@ import { startStageSync } from './dom/stageSync';
 import type { LoopHooks } from './dom/uiBridge';
 import type { Session } from '../session';
 import { createUiHost } from './dom/uiHost';
-import { BOARD, HEIGHT, WIDTH } from './layout';
+import { frameWidth } from './boot/frame';
+import { BOARD, HEIGHT, RENDER_SCALE, setRenderScale, WIDTH } from './layout';
+import { applyRenderScale, renderScale } from './renderScale';
 import { AssetLoaderScene } from './scenes/AssetLoaderScene';
 import { BootScene } from './scenes/BootScene';
 import { GameScene } from './scenes/GameScene';
@@ -75,14 +77,17 @@ installCrashLog(window, { session: () => app?.registry.get('session') as Session
 
 // GDD-13 portrait game bootstrap with a parallel HUD above the board.
 initViewport();
+// D3-R7b as many canvas px as the phone shows, up to the cap.
+setRenderScale(renderScale(frameWidth(window.innerWidth, window.innerHeight), window.devicePixelRatio,
+  debug?.renderScaleCap ?? localeBalance.ui.renderScaleMax));
 // AUD-R5 AUD-R7 capture the first gesture for music and track visibility across every screen.
 installAudioUnlock();
 const { RigbyPlugin } = rigbyPhaser(Phaser);
 app = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: WIDTH,
-  height: HEIGHT,
+  width: Math.round(WIDTH * RENDER_SCALE),
+  height: Math.round(HEIGHT * RENDER_SCALE),
   // D4-P1-R6 single AudioContext lives in synth.ts
   audio: { noAudio: true },
   // D4-P3-R3 amended 2026-12-19 (LOAD-R2): the first frame is the dark band, matching the loading screen (no cream flash)
@@ -95,6 +100,7 @@ app = new Phaser.Game({
   callbacks: {
     preBoot: game => { debug?.preBoot(game); }, // DBG-R3 registry entries the first scene reads
     postBoot: game => {
+      applyRenderScale(game.scene.scenes, [META_BG_KEY]); // MetaBg fits its cameras to the canvas
       // INTRO let the studio intro (src/boot.ts) fade out over the booted canvas.
       window.dispatchEvent(new Event(GAME_BOOTED_EVENT));
       // I18N-R6 Apply deferred run-overlay choices before Home/Results create, including quick retry.

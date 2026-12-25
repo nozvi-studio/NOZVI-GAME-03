@@ -74,7 +74,7 @@ Widget kinds: `button` (primary, secondary, danger, light), `round` (icon button
 - **FULL-R2** The status and navigation bars are hidden from the start (`capacitor.config.ts`, `SystemBars`) and the page also fills the camera cutout. A swipe from the edge shows the bars for a moment; `MainActivity` hides them again when the app gets the focus back.
 - **FULL-R3** The canvas grows up to 540x1320, so phones up to 22:9 have no bands.
 
-**D3-R7b sharpness (spike).** The canvas backing store is 540 px wide and is upscaled about 2x on a 3x phone. U2 measures edge and text sharpness on a 3x viewport with before/after captures of a render scale (canvas 540*R wide, cameras zoomed by R). The result and the decision go to DECISIONS; the render scale is implemented only if the captures show a clear gain and the owner agrees.
+**D3-R7b sharpness (spike).** The canvas backing store is 540 px wide and is upscaled about 2x on a 3x phone. U2 measures edge and text sharpness on a 3x viewport with before/after captures of a render scale (canvas 540*R wide, cameras zoomed by R). The result and the decision go to DECISIONS; the render scale is implemented only if the captures show a clear gain and the owner agrees. **Built 2026-12-25** (owner agreed): R = device px of the canvas column / 540, from 1 to `ui.renderScaleMax`; the Redmi 12 speed test is the gate.
 
 **D3-R8 touch.** Every tappable target is at least 48 CSS px in both axes at 360 wide; primary actions sit in the lower 45% of the screen; safe-area insets are respected at the top and bottom.
 

@@ -56,7 +56,7 @@ export class EnergyStrip {
     placePart(this.badge, 'energyBadge', chip.x, chip.y);
     placePart(this.bolt, 'energyBolt', chip.x + AT.boltX, chip.y + AT.boltY);
     this.number.setPosition(d3(chip.x + AT.numberX), d3(chip.y + AT.numberY));
-    this.at = { x: d3(chip.x + chip.w / 2), y: d3(chip.y + chip.h / 2) };
+    this.at = { x: this.bolt.x, y: this.bolt.y };
     for (const o of [this.bolt, this.number]) this.motion.rebase(o);
   }
 
@@ -68,6 +68,7 @@ export class EnergyStrip {
     if (text !== this.number.text) this.number.setText(text);
   }
 
+  /** The centre of the bolt. */
   point(): Pt { return this.at; }
 
   /** P3a-R1/R2/R4 a short bump; it re-arms the pulse it interrupted. */

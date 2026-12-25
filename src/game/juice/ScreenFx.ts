@@ -1,22 +1,26 @@
 import Phaser from 'phaser';
 import { BOARD, cellPx, HEIGHT, WIDTH } from '../layout';
 import { ui } from '../ui/layout';
+import type { GameBalance } from '../config/gameBalance';
 import type { ScreenSink } from './JuicePlayer';
-import type { ColorId, JuiceHud, ScreenVisual } from './types';
+import { playOrbPull } from './OrbPull';
+import type { ColorId, JuiceHud, Pt, ScreenVisual } from './types';
 
 // Mockup px of the juice overlays (DeathD2 vignette, orb spark dots, skill ring). Durations, counts and alphas come from balance.juice.
 // vignette* mirror the DeathD2 CSS `0 0 0 7px inset, 0 0 90px 14px inset`; the texture is drawn at 1/vignetteDiv size and stretched.
 const M = { spark: 4, ring: 46, ringW: 4, vignetteInset: 7, vignetteBlur: 90, vignetteSpread: 14, vignetteGlow: 0.83, vignetteDiv: 4, depth: 900 } as const;
 const VIGNETTE_KEY = 'juice-vignette';
 
-// P3a-R2/R3/R4/R6/R7 screen-space juice (HUD scene): sparks to the energy bar, bar bumps, icon pop, flash, flag plant, death vignette.
+// P3a-R2/R3/R4/R6/R7 screen-space juice (HUD scene): orb pull and sparks to the energy bar, bar bumps, icon pop, flash, flag plant, death vignette.
 export class ScreenFx implements ScreenSink {
   constructor(private readonly scene: Phaser.Scene, private readonly hud: JuiceHud, private readonly color: (id: ColorId) => number,
-    private readonly caps: { maxSparks: number }, private readonly ringScale: number) {}
+    private readonly caps: { maxSparks: number }, private readonly ringScale: number,
+    private readonly juice: Pick<GameBalance['juice'], 'orb' | 'barBump'>) {}
 
   play(v: ScreenVisual): void {
     switch (v.kind) {
       case 'sparks': this.sparks(v); break;
+      case 'orbPull': this.orbPull(v); break;
       case 'barBump': this.hud.bump(v.target, v.scale, v.ms); break;
       case 'iconPop': this.iconPop(v); break;
       case 'flash': this.flash(v); break;
@@ -25,10 +29,19 @@ export class ScreenFx implements ScreenSink {
     }
   }
 
+  /** GRID-R3 `cols` is the grid the cell was on. */
+  private cellCentre(at: Pt, cols: number): Pt {
+    const cell = cellPx(cols);
+    return { x: BOARD.x + (at.x + 0.5) * cell, y: BOARD.y + (at.y + 0.5) * cell };
+  }
+  private orbPull(v: Extract<ScreenVisual, { kind: 'orbPull' }>): void {
+    const { orb, barBump } = this.juice;
+    playOrbPull(this.scene, this.cellCentre(v.from, v.cols), this.hud.point('energyBar'), orb, M.depth,
+      () => { this.hud.bump('energyBar', orb.barBumpScale, barBump.ms); });
+  }
   private sparks(v: Extract<ScreenVisual, { kind: 'sparks' }>): void {
     const n = Math.min(v.count, this.caps.maxSparks), to = this.hud.point('energyBar');
-    const cell = cellPx(v.cols); // GRID-R3 the grid the sparks' source cell was on
-    const x = BOARD.x + (v.from.x + 0.5) * cell, y = BOARD.y + (v.from.y + 0.5) * cell;
+    const { x, y } = this.cellCentre(v.from, v.cols);
     for (let i = 0; i < n; i++) {
       const dot = this.scene.add.circle(x, y, ui(M.spark), this.color(v.color)).setDepth(M.depth);
       this.scene.tweens.add({ targets: dot, x: to.x, y: to.y, duration: v.ms, delay: i * v.staggerMs, ease: 'Quad.easeIn', onComplete: () => dot.destroy() });

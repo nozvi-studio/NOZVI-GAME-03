@@ -1,6 +1,6 @@
 // tests/game/debugFlag.test.ts
 import { expect, it } from 'vitest';
-import { debugStartLevel, isArtPreview, isDebug, isMotionOff } from '../../src/debug/flags';
+import { debugStartLevel, isArtPreview, isDebug, isMotionOff, renderScaleCap } from '../../src/debug/flags';
 
 it('MEC-003-R21 debug flag only for debug=1', () => {
   expect(isDebug('?debug=1')).toBe(true);
@@ -26,4 +26,10 @@ it('ART-001 art preview needs debug=1 and artPreview=1', () => {
   expect(isArtPreview('?debug=1&artPreview=1')).toBe(true);
   expect(isArtPreview('?artPreview=1')).toBe(false);
   expect(isArtPreview('?debug=1')).toBe(false);
+});
+
+it('D3-R7b ?debug=1&res=N caps the render scale, to compare sharpness and speed on a phone', () => {
+  expect(renderScaleCap('?debug=1&res=1')).toBe(1);
+  expect(renderScaleCap('?debug=1&res=1.5')).toBe(1.5);
+  for (const s of ['', '?res=1', '?debug=1', '?debug=1&res=', '?debug=1&res=x', '?debug=1&res=0.5', '?debug=1&res=4']) expect(renderScaleCap(s)).toBeNull();
 });

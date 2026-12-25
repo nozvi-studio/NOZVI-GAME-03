@@ -26,3 +26,12 @@ export function isMotionOff(search: string): boolean {
 export function isPseudoLocale(search: string): boolean {
   return isDebug(search) && new URLSearchParams(search).get('lang') === 'xx';
 }
+
+/** Highest render scale `res` accepts: a typo must not ask the phone for a huge canvas. */
+const RES_MAX = 3;
+// D3-R7b `?debug=1&res=N` (1..3) replaces the cap of the render scale, to compare sharpness and speed on a phone.
+export function renderScaleCap(search: string): number | null {
+  if (!isDebug(search)) return null;
+  const n = Number.parseFloat(new URLSearchParams(search).get('res') ?? '');
+  return n >= 1 && n <= RES_MAX ? n : null;
+}

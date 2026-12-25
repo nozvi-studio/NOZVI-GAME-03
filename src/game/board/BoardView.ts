@@ -43,7 +43,7 @@ export class BoardView {
     this.setBackground(this.look.biome);
     this.border = scene.add.graphics().setName('board-border').setPosition(BOARD.x, BOARD.y);
     drawBoardFrame(this.border, this.look, BOARD.size, cell);
-    const image = scene.add.image(0, 0, buildBoardTexture(scene, this.look, cols)).setOrigin(0);
+    const image = scene.add.image(0, 0, buildBoardTexture(scene, this.look, cols)).setOrigin(0).setDisplaySize(BOARD.size, BOARD.size);
     this.shadow = scene.add.graphics();
     drawBoardShadow(this.shadow, this.look, BOARD.size, cell);
     this.container = scene.add.container(BOARD.x, BOARD.y, [image, this.shadow]).setName('board');

@@ -7,7 +7,7 @@ import type { Session } from '../session';
 import { ArtPreviewScene } from './art/ArtPreviewScene';
 import { installAudioHandle } from './audioHandle';
 import { installBubble } from './bubble';
-import { isArtPreview, isMotionOff, isPseudoLocale } from './flags';
+import { isArtPreview, isMotionOff, isPseudoLocale, renderScaleCap } from './flags';
 import { attachHomeTools } from './home';
 import { attachMarbleTools } from './marble';
 import { installPseudoLocale } from './pseudoLocale';
@@ -25,6 +25,8 @@ export interface DebugHost {
 }
 
 export interface DebugBuild {
+  /** D3-R7b another cap of the render scale; null = the balance value. */
+  readonly renderScaleCap: number | null;
   /** Before the first scene is created: what Boot reads from the registry. */
   preBoot(game: Phaser.Game): void;
   /** After the scenes exist and the DOM host is made: overlays and handles. */
@@ -39,6 +41,7 @@ export function startDebug({ store, balance, win }: DebugHost): DebugBuild {
   installAudioHandle(win);
   installSummarize(balance, win as Window & { __summarize?: (json: string) => unknown });
   return {
+    renderScaleCap: renderScaleCap(search),
     preBoot(game) {
       game.registry.set('shotSource', dial.source);
       game.registry.set('planRun', runPlanner(search, balance.level.maxLevel));

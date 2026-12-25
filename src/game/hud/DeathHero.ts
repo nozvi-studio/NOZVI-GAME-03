@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { SnakeRig } from '../art/snakeRig';
 import { metaHeroPlacement, resolveSkinRigConfig, type RiggedSkinId } from '../art/snakeRigModel';
 import type { GameBalance } from '../config/gameBalance';
+import { HEIGHT, WIDTH } from '../layout';
 import type { StageRect } from '../dom/stageSync';
 
 /** Render order only: the Game Over dim and rig sit above every HUD object. */
@@ -19,9 +20,8 @@ export class DeathHero {
   show(readRect: () => StageRect, skin: RiggedSkinId): void {
     this.destroy();
     const cfg = resolveSkinRigConfig(this.balance.ui.snakeRig, skin);
-    const cam = this.scene.cameras.main;
     try {
-      this.dim = this.scene.add.rectangle(0, 0, cam.width, cam.height, cfg.deathDimColor, cfg.deathDimAlpha)
+      this.dim = this.scene.add.rectangle(0, 0, WIDTH, HEIGHT, cfg.deathDimColor, cfg.deathDimAlpha)
         .setOrigin(0).setScrollFactor(0).setDepth(DEATH_HERO_DEPTH);
       this.rig = SnakeRig.createOverlay(this.scene, cfg, skin);
       (this.rig.rig as unknown as { setDepth?(d: number): unknown }).setDepth?.(DEATH_HERO_DEPTH + 1);
@@ -48,10 +48,9 @@ export class DeathHero {
 
   private sync(_time: number, delta: number): void {
     if (!this.rig || !this.slot) return;
-    const cam = this.scene.cameras.main;
     const dt = Number.isFinite(delta) ? Math.min(Math.max(0, delta), this.balance.flow.maxFrameDeltaMs) : 0;
     const canvasRect = this.scene.game.canvas?.getBoundingClientRect?.();
-    const place = metaHeroPlacement(this.slot(), canvasRect, cam.width, cam.height, this.balance.ui.snakeRig, this.rig.bounds);
+    const place = metaHeroPlacement(this.slot(), canvasRect, WIDTH, HEIGHT, this.balance.ui.snakeRig, this.rig.bounds);
     if (!place.visible) {
       this.rig.setVisible(false);
       return;

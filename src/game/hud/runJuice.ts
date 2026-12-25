@@ -39,7 +39,7 @@ export function createRunJuice(scene: Phaser.Scene, deps: RunJuiceDeps): JuicePl
     balance,
     synth: deps.synth,
     board,
-    screen: new ScreenFx(scene, deps.anchors, id => colorOf(id, currentPalette()), perf, skill.iconRingScale),
+    screen: new ScreenFx(scene, deps.anchors, id => colorOf(id, currentPalette()), perf, skill.iconRingScale, balance.juice),
     settings: () => {
       const s = session.save().settings;
       return { sound: s.sfxVolume > 0, haptics: s.haptics };

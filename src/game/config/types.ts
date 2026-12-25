@@ -97,6 +97,7 @@ export interface GameTuning {
   flow: { countdownMs: number; countdownDigits: number; maxFrameDeltaMs: number };
   ui: {
     board: { resizeMs: number };
+    /** D3-R7b most canvas px per logical px. */ renderScaleMax: number;
     /** META3-R28 Characters carousel swipe threshold (CSS px). */ chars: { swipeMinPx: number };
     /** META3-R46 / R48 / R52 skin reveal build-up, performance and sound timing. */
     skinReveal: { buildUpMs: number; shakeStartHz: number; shakeEndHz: number; shakeStartPx: number; shakeEndPx: number; shakeStartDeg: number; shakeEndDeg: number; performDelayMs: number; voiceDelayMs: number; introPauseMs: number; shakePauseMs: number; boomPauseMs: number; namePauseMs: number; buttonPauseMs: number; backdropColor: number; backdropAlpha: number; portraitAlphaThreshold: number; ribbonTopPx: number; headCenterFrac: number; headWidthFrac: number; headHeightFrac: number; belowPx: number };
@@ -143,7 +144,8 @@ export interface GameTuning {
   juice: {
     bursts: Record<'eat' | 'golden' | 'rot' | 'dust' | 'death', { count: number; speed: number; lifeMs: number }>;
     gulpMs: number; barBump: { scale: number; ms: number };
-    orb: { sparkCount: number; sparkMs: number; sparkStaggerMs: number; barBumpScale: number };
+    /** P3a-R2 lift / pull / land: the eaten orb; the sparks: a skill unlock. */
+    orb: { liftMs: number; pullMs: number; landMs: number; sparkCount: number; sparkMs: number; sparkStaggerMs: number; barBumpScale: number };
     skill: { flashAlpha: number; flashMs: number; iconPopScale: number; iconRingScale: number; iconPopMs: number; tintAlpha: number; tintFadeMs: number };
     level: { glowAlpha: number; glowMs: number; popMs: number };
     biome: { sweepAlpha: number; sweepMs: number };

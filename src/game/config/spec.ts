@@ -47,7 +47,7 @@ export const GAME_SPEC: Spec = {
   },
   flow: { countdownMs: 'int+', countdownDigits: 'int+', maxFrameDeltaMs: 'int+' },
   ui: {
-    board: { resizeMs: 'int+' },
+    board: { resizeMs: 'int+' }, renderScaleMax: 'num+',
     chars: { swipeMinPx: 'num+' },
     skinReveal: { buildUpMs: 'int+', shakeStartHz: 'num+', shakeEndHz: 'num+', shakeStartPx: 'num0', shakeEndPx: 'num+', shakeStartDeg: 'num0', shakeEndDeg: 'num+', performDelayMs: 'int+', voiceDelayMs: 'int+', introPauseMs: 'int+', shakePauseMs: 'int+', boomPauseMs: 'int+', namePauseMs: 'int+', buttonPauseMs: 'int+', backdropColor: 'int0', backdropAlpha: 'prob', portraitAlphaThreshold: 'int+', ribbonTopPx: 'num0', headCenterFrac: 'prob', headWidthFrac: 'prob', headHeightFrac: 'prob', belowPx: 'num0' },
     logoRig: { introS: 'num+', loopS: 'num+', tapS: 'num+', tapMixS: 'num+', unitsW: 'num+' },
@@ -105,7 +105,7 @@ export const GAME_SPEC: Spec = {
   juice: {
     bursts: { eat: burst, golden: burst, rot: burst, dust: burst, death: burst },
     gulpMs: 'int+', barBump: { scale: 'num+', ms: 'int+' },
-    orb: { sparkCount: 'int0', sparkMs: 'int+', sparkStaggerMs: 'int0', barBumpScale: 'num+' },
+    orb: { liftMs: 'int+', pullMs: 'int+', landMs: 'int+', sparkCount: 'int0', sparkMs: 'int+', sparkStaggerMs: 'int0', barBumpScale: 'num+' },
     skill: { flashAlpha: 'prob', flashMs: 'int+', iconPopScale: 'num+', iconRingScale: 'num+', iconPopMs: 'int+', tintAlpha: 'prob', tintFadeMs: 'int+' },
     level: { glowAlpha: 'prob', glowMs: 'int+', popMs: 'int+' }, biome: { sweepAlpha: 'prob', sweepMs: 'int+' },
     checkpoint: { flagMs: 'int+' }, banner: { inMs: 'int+', slidePx: 'num0', scaleFrom: 'prob' },
