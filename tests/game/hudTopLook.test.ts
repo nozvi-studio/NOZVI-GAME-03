@@ -63,6 +63,14 @@ describe('RUN-LOOK-R5 same behaviour', () => {
     expect(L.w - 2 * L.padX - L.msgIcon - L.msgGap).toBeGreaterThanOrEqual(153);
     expect(L.msgMinFont).toBe(14);
   });
+  it('MAX stands in the middle of the bar right of the badge, a count at its end', () => {
+    const { h, show } = fixture(), L = D3_RUN.levelBar, label = h.find('quota-label');
+    show();
+    expect(label.x).toBeCloseTo(d3(L.x + L.labelRight));
+    show({ level: b.level.maxLevel });
+    expect(label.text).toBe(label.text.toUpperCase());
+    expect(label.x - label.width / 2).toBeCloseTo(d3(L.x + L.maxCenter));
+  });
   it('a message hides the badge and spans the whole bar', () => {
     const { h, part, show } = fixture();
     show({}, message('Level 12!'));

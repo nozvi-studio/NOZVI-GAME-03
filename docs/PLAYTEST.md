@@ -5,6 +5,11 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1. `?debug=1` works on the dev server and in a test build (`npm run build:debug` for the web, `npm run android:sync:debug` for the APK, where no query is needed); `npm run build` holds no debug code.
 
+## 2026-12-25 — RUN-LOOK in desktop Chrome, `feat/run-look` (lead, headless; phone check and owner's look PENDING)
+- 360x640 and 360x780, levels 1, 7, 11, 16, 21, 26 (all six biomes), skills ready / asleep / running, slow-mo cast by a tap, Reduce Motion on and off: no console errors; loops stop with Reduce Motion. One warning with Reduce Motion, `Cannot pause non-running Scene MetaBg`, from `BootScene` (not touched here).
+- Independent visual review of the frames: no overlaps or clipping. Left as they are: padlock for an open but empty slot (as before), swipe trail weak on the mint of biome 3, asleep mango rain dark.
+- **Not measured:** fps, frame time of a biome change and GPU memory on the Redmi 12 (no `adb` on this machine).
+
 ## 2026-12-24 — Redmi 12 start with the studio picture, `feat/static-splash-env` (lead, screen recording)
 One cold start, debug app, phone in dark mode, times from the recording: tap to the first window about 0.2 s, plain start colour about 2.1 s, picture 1.6 s, then the loading screen.
 - First build: the picture stayed 2.8 s, because the game only started to load after the hold; it now loads behind the picture.

@@ -7,7 +7,7 @@ export const D3_RUN = {
   // Offsets inside the rect: badge at its left end, then the pill with the fill lane in its glass.
   levelBar: {
     x: 65, y: 5, w: 187, h: 50, pillX: 9, pillY: 10, pillH: 32, laneX: 27, laneY: 16, capLabelFont: 9.5, capFont: 21, capFontWide: 19,
-    labelRight: 178, quotaFont: 15.5, mangoW: 19, mangoH: 23, mangoGap: 3, font: 16, padX: 6, msgIcon: 16, msgGap: 5, msgMinFont: 14,
+    labelRight: 178, maxCenter: 114, quotaFont: 15.5, mangoW: 19, mangoH: 23, mangoGap: 3, font: 16, padX: 6, msgIcon: 16, msgGap: 5, msgMinFont: 14,
   },
   score: { right: 6, y: 12, w: 95, h: 38, pillX: 13, pillY: 3, starX: -2, starY: -2.5, font: 17.5, textX: 64, laneW: 54 },
   skillRow: { side: 4, h: 62, tileW: 64, tile: 62, barY: 15.5, barH: 29, chipW: 96, chipY: 15, chipH: 33, chipFont: 19, costFont: 13, unlockFont: 11 },

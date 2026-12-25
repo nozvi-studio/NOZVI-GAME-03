@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(run-look): HUD spec, style guide, code map and playtest follow the new look; MAX is centred in the level bar again.
 - feat(run-look): the swipe hint is a white hand with a cyan trail and outlined text, without the capsule (RUN-LOOK-R9).
 - feat(run-look): round skill sockets with new icons that sleep, wake up and move while they run; energy rail between them; new pictures in Loadout and Skills; still with Reduce Motion (RUN-LOOK-R5 to R8).
 - feat(run-look): pause, level badge, mango bar and score in the new HUD family; the parts are drawn once, messages and timings are unchanged (RUN-LOOK-R4, R5, R11).

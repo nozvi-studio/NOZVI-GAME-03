@@ -145,7 +145,7 @@ export class LevelBar {
     if (!v) return;
     this.setLevel(v.level);
     this.pip.setVisible(v.challenge || v.maxed);
-    this.placeLabel(v.maxed ? v.quota.done.toUpperCase() : `${v.quota.done}${v.quota.total}`);
+    this.placeLabel(v.maxed ? v.quota.done.toUpperCase() : `${v.quota.done}${v.quota.total}`, v.maxed);
   }
 
   private setLevel(level: number): void {
@@ -154,10 +154,10 @@ export class LevelBar {
     if (text !== this.level.text) this.level.setText(text);
   }
 
-  /** "2/6" ends at the right end of the lane, the mango stands before it. */
-  private placeLabel(text: string): void {
+  /** "2/6" ends at the right end of the lane, the mango stands before it; MAX stands alone in the middle. */
+  private placeLabel(text: string, centred: boolean): void {
     if (text !== this.label.text) this.label.setText(text);
-    const x = d3(this.rect.x + L.labelRight), y = d3(this.rect.y + L.pillY + L.pillH / 2);
+    const x = centred ? d3(this.rect.x + L.maxCenter) + this.label.width / 2 : d3(this.rect.x + L.labelRight), y = d3(this.rect.y + L.pillY + L.pillH / 2);
     const mangoX = x - this.label.width - d3(L.mangoGap + L.mangoW / 2) + d3(STROKE / 2);
     if (x === this.label.x && y === this.label.y && mangoX === this.mango.x) return; // keep a running bump intact
     this.label.setPosition(x, y);

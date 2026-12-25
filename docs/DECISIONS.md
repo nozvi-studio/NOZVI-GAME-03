@@ -1085,3 +1085,10 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Decision (owner):** the new clock, shield and mango rain icons stay, each with a not-enough and an enough-energy state; tail snip is redrawn. The picture-based top rows (A teal glass, B cream) are rejected: the top row is polished in code, with no extra pictures to load.
 - **Decision (owner):** no leaves on any HUD part; tail snip shows scissors only; everything else in `run-look/hud.html` is fine. Sockets, rail and energy badge became vector as well, because the leaves were part of the pictures.
 - **Decision (owner):** the design `docs/specs/features/2026-12-25-run-look-design.md` is approved.
+
+## 2026-12-25 - RUN-LOOK built (lead)
+- `boardContrast.test.ts` stayed as it is; it changed four floor pairs of the mockup (biomes 1, 3, 4, 5 are darker or calmer in the game).
+- The HUD parts are SVG strings turned into textures once, and fills are cropped pictures: no `Graphics` is redrawn per frame except the countdown ring.
+- The swipe hand fades out fully at the end of its loop (it stopped at 45 % before): a large hand jumping back would be seen.
+- `d4run.energy.trackBorder` is now the bright edge of the energy rail, so the contrast test guards a colour that is on screen.
+- **Open (owner):** 22 of 670 real bar messages (es, pt, fr, de, id, vi) are wider than the bar at the 14 px minimum of HUD-TOP-R5, as before RUN-LOOK, and the message font has no Vietnamese accented letters (a fallback font draws them). Nunito has them but is wider (41 messages too long). Proposal: Nunito, and two lines at 11 px for long messages.
