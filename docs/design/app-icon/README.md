@@ -1,7 +1,27 @@
-# App icon: research and drafts
+# App icon
 
-**Date:** 2026-12-24. **Status:** drafts A..F rejected by the owner (2026-12-24); a new icon is generated later by agy or the lead. Nothing in the app changed.
-**Today:** the Android app ships the Capacitor default icon (white background, blue logo) and the web page an inline SVG mango favicon.
+**Status:** icon **7A chosen by the owner, 2026-12-25**, and exported to the Android app, the store picture and the web page. Not yet seen on a phone. Drafts A..F (2026-12-24) were rejected; their research is kept below.
+
+## The icon (ICON-R1..R3)
+Five skins (snake, frog, panda, pig, capybara) crowd around one glowing mango as if they had found treasure, on the loading-screen background. Made with Codex image generation from the real skin portraits.
+
+- **Source:** `assets/raw/icons/app/icon-master.png` (1024 px). Export everything again with `python tools/art/appIcon.py [preview.png]`; never edit the exported files. Test: `tests/game/appIcon.test.ts`.
+- **ICON-R1 Android:** on Android 8+ the picture fills the 66 dp safe zone and fades into plain teal, so no launcher mask cuts a face. Older versions get square and round pictures (48 dp).
+- **ICON-R2 store:** `assets/raw/icons/app/play-store-512.png`, full square, under 1024 KB.
+- **ICON-R3 web:** `public/icon/icon-192.webp` (favicon; `public/` takes no PNG, ASSET-R14).
+- **Known limit:** at 48 px and below the animals melt into coloured dots around the mango. The owner chose it knowing this; draft 7C (three animals) read better when small.
+- **Not made:** monochrome layer (Android 13+ themed icons), `apple-touch-icon` (needs a PNG) and maskable web icon (there is no web manifest), portal pictures.
+
+## How 7A was reached (2026-12-25)
+| Round | Drafts | Result |
+|---|---|---|
+| 3 | Chibi snake head with a mango (hug, lick, cap), by Codex and agy, blind review by both | Owner liked the cap and the lick, asked for more |
+| 4 | Better mango shape, longer forked tongue; one on the loading-screen background | Not convincing for the owner |
+| 5 | The skins as a gang looking at the mango: 7A ring, 7B chest, 7C trio | **7A chosen** |
+
+agy's image quota ran out after one or two pictures per account and comes back after about 5 hours; `agy usage` did not show it beforehand.
+
+# Earlier research (2026-12-24)
 
 ## Round 2 (2026-12-24, after a comparison with other games)
 The owner asked for new versions based on a look at other games. 17 store icons were compared (Snake.io, Worms Zone, Little Big Snake, Crossy Road, Subway Surfers, Duolingo, Cut the Rope, Candy Crush Saga, Royal Match, Brawl Stars, Fruit Ninja, Hungry Shark Evolution, Angry Birds 2, Suika Game+, My Talking Tom, Stumble Guys, Pou). Their pictures are not stored here: they belong to their owners. Nothing was traced or copied.
@@ -45,7 +65,7 @@ None worth installing as it is. The account's skill search found nothing; public
 | Logo generators in the plugin catalogue | Not useful: they make new brand marks, and the game already has its own character |
 | `@capacitor/assets` 4.0.0 | Avoid: 5 known vulnerabilities in its dependencies, no monochrome layer |
 
-**Recommended:** keep the SVG master in the repo and export every size with one small script (`sharp`, Apache-2.0; a new dev dependency, needs approval).
+**Done instead of `sharp`:** the export script uses Pillow like the other `tools/art` scripts, so no new dependency was needed.
 
 ## Sizes to export after the choice
 | Target | Requirement |
@@ -64,6 +84,5 @@ The drafts are full pictures. For the adaptive icon the chosen one must be split
 - Real test: [Play store listing experiments](https://support.google.com/googleplay/android-developer/answer/12053285) are free but need a published app; a small game can only detect large differences.
 
 ## Next steps
-1. Owner picks E or F (or asks for changes).
-2. Approve `sharp`; write the export script and split the layers.
-3. Replace the Android icon and splash, add the web app icons, check on the Redmi 12.
+1. Look at the icon on the Redmi 12 home screen.
+2. Portal pictures and store graphics when the release is prepared.

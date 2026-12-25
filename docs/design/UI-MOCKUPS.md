@@ -19,7 +19,8 @@ Open over http, not by file path: `npx vite --host --port 5186 --strictPort`, th
 | `results-v05.html` | Results "B revised" (right column) | Approved, built (RESULTS-V5) |
 | `results-v04.html`, `results-minimal.html` | Results directions; minimal direction B | History (superseded by results-v05) |
 | `safe-area-fonts.html` (+ `safe-area/*.webp`) | Nunito fix + safe top / bottom margins, before / after on Redmi 12 frames | Approved; in-run part reverted by the owner 2026-12-19 |
-| `hud-energy-steer.html`, `hud-topbar-merge.html`, `hud-skillrow-top.html` | In-run top bar and skill row | Approved, built (HUD-TOP / HUD-SKILL) |
+| `run-look/index.html` (+ `img/`) | Brighter in-run screen: backdrops for biomes 2-6, new skill strip with an energy slider (one / two skills), four swipe hands | Backdrops and hand 2 approved 2026-12-25; skill strip superseded by `hud.html` |
+| `run-look/hud.html` (+ `img/v2/`) | In-run HUD as one family: vector HUD without leaves, skill icons in two states, motion, playable | Approved 2026-12-25; design `specs/features/2026-12-25-run-look-design.md` |
 | `hud-bottom-proposal-a.html`, `hud-bottom-proposal-b.html` | Earlier in-run bottom HUD proposals | Superseded |
 | `stylebook.html` | D4 design-system stylebook | Reference |
 | `jelly-d3-all-skins.html`, `snake-jelly-mock.html`, `tail-concepts.html` | Jelly snake body per skin, tail ideas | Reference |

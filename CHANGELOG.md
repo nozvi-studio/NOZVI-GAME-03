@@ -2,6 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(run-look): approved mockup and design for a brighter in-run screen - six backdrops, one vector HUD family without leaves, new skill icons with two energy states, swipe hand (RUN-LOOK-R1..R11). No game code yet.
+- feat(icon): the app has its own icon - five skins around a glowing mango (owner's pick 7A) - on Android, the web page and as a 512 px store picture; one script exports all sizes (ICON-R1..R3).
 - feat(boot): a still studio picture for 1.5 s replaces the animated intro (8 s); the game loads behind it, and the Android start window has the same colour, also in dark mode (SPLASH-R1..R3).
 - chore(config): version, links, support address and splash time live in `.env` (template `.env.example`); the Android version comes from there too and a wrong value stops the build (ENV-R1..R4). **After pulling: copy `.env.example` to `.env`.**
 - fix(android): the game is locked to portrait and always fills the screen: no status or navigation bar, no bands on phones up to 22:9 (FULL-R1..R3).
