@@ -1076,3 +1076,12 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Decision (owner):** icon 7A, five skins looking at one glowing mango on the loading-screen background. Chosen over the lead's pick 7C (three animals), which reads better at 48 px and below.
 - The Android picture is scaled to the 66 dp safe zone inside plain teal instead of being split into layers: the glow cannot be cut out cleanly. The price is no depth effect when the launcher moves the layers.
 - Exported with Pillow, as in the other `tools/art` scripts; `sharp` was not added.
+
+## 2026-12-25 - Brighter in-run backdrops for biomes 2-6 (owner)
+- **Decision (owner):** the five vivid backdrops shown in the mockup `run-look` are approved as they are. The lead and agy had proposed to tone down biomes 3, 4 and 6 (glare in long play, biome 4 close to the mango colour); the owner kept them. This replaces the "deep, 25-45 %" rule of `background-style-guide.md` for the in-run backdrops; the guide is updated when they are built.
+- **Decision (owner):** swipe hand 2 (plain white hand). With one skill the energy bar stays as in the game today: only the equipped half fills, from the centre (HUD-SKILL-R2 / R5 unchanged; the left-to-right idea is dropped).
+- The new skill strip is approved in direction only; the owner wants adjustments, not listed yet.
+- **Decision (owner):** the backdrops of all six biomes are approved. The top row (pause, level, star) and the skill icons are redrawn to match the leafy skill buttons; mockup `run-look/hud.html`, not approved yet.
+- **Decision (owner):** the new clock, shield and mango rain icons stay, each with a not-enough and an enough-energy state; tail snip is redrawn. The picture-based top rows (A teal glass, B cream) are rejected: the top row is polished in code, with no extra pictures to load.
+- **Decision (owner):** no leaves on any HUD part; tail snip shows scissors only; everything else in `run-look/hud.html` is fine. Sockets, rail and energy badge became vector as well, because the leaves were part of the pictures.
+- **Decision (owner):** the design `docs/specs/features/2026-12-25-run-look-design.md` is approved.
