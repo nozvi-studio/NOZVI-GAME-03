@@ -6,7 +6,7 @@ import { bundles, MARSH_BG } from '../../../src/game/assets/bundles';
 import type { AssetEntry } from '../../../src/game/assets/manifest';
 import { headKey, skinExpressions } from '../../../src/game/art/capyRig';
 import { skinRigEntry } from '../../../src/game/art/snakeRigModel';
-import { ICON_TONES } from '../../../src/game/hud/hudIcons';
+import { ICON_TONES, runBackdropKey } from '../../../src/game/hud/hudIcons';
 import { MARBLE_ASSETS, marbleAsset, REVEAL_RAY_TEXTURES } from '../../../src/game/marble/marbleAssets';
 import { SKIN_IDS } from '../../../src/game/art/skins';
 
@@ -52,6 +52,11 @@ describe('ASSET-R1 bundle contents', () => {
     const fx = JSON.parse(readFileSync(pub(MARSH_BG.skeleton), 'utf8'))['x-bgfx'] as Record<string, string>;
     const url = (part: string): string => { const e = all.home.find(x => x.key === `${MARSH_BG.key}:${part}`); return e?.kind === 'image' ? e.url : ''; };
     expect([url('bgTexture'), url('firefly'), url('sparkle')]).toEqual([fx.bgTexture, fx.fireflyTexture, fx.sparkleTexture].map(f => `/bg/marsh-loop/${f}`));
+  });
+  it('RUN-LOOK-R2 the run bundle brings all six backdrops, and nothing before it does', () => {
+    const keys = [1, 2, 3, 4, 5, 6].map(runBackdropKey), has = (list: readonly AssetEntry[]): string[] => list.map(e => e.key).filter(k => keys.includes(k));
+    expect(has(all.run)).toEqual(keys);
+    expect([...has(all.home), ...has(all.loading)]).toEqual([]);
   });
   it('RIG-BOARD-R10 ANIM-HAZ-RIG-R1 the run bundle brings every pickup and hazard rig, and no skin', () => {
     expect(all.run.filter(e => e.kind === 'rig').map(e => e.key).sort()).toEqual(['rig/fence', 'rig/golden', 'rig/mango', 'rig/orb', 'rig/rock']);

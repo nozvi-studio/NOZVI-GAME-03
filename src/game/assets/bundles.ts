@@ -4,7 +4,7 @@ import { HAZARD_RIG_REGISTRY } from '../art/hazardRigModel';
 import { SNAKE_BURST_KEY, SNAKE_BURST_URL, SNAKE_MANGO_KEY, SNAKE_MANGO_URL, skinRigEntry } from '../art/snakeRigModel';
 import { boardHeads } from '../art/boardHeads';
 import { svgDataUrl } from '../art/capyRig';
-import { BG_AQUA_MARSH_KEY, HUD_ICON_PX, ICON_TONES, hudIconKey, hudIconSvg, skillArtKey, type IconName } from '../hud/hudIcons';
+import { BG_AQUA_MARSH_KEY, HUD_ICON_PX, ICON_TONES, hudIconKey, hudIconSvg, runBackdropKey, skillArtKey, type IconName } from '../hud/hudIcons';
 import { MARBLE_ONLY_ART, REVEAL_PAGE_ART, REVEAL_RAY_TEXTURES } from '../marble/marbleAssets';
 import type { AssetEntry, ImageEntry, PageEntry, RigEntry, SvgEntry } from './manifest';
 
@@ -28,6 +28,9 @@ const rig = (r: { readonly key: string; readonly skeleton: string; readonly atla
 
 /** No loading bar covers these, so they carry no weight. */
 const page = (url: string): PageEntry => ({ kind: 'page', key: url, url, kb: 0 });
+
+/** RUN-LOOK-R2 biome and KB of the backdrops; biome 1 shares the marsh picture of the page. */
+const RUN_BACKDROPS = [[2, 14], [3, 17], [4, 16], [5, 14], [6, 16]] as const;
 
 const mangoRig = rig(BOARD_RIG_REGISTRY.mango, 187);
 const mangoProp = image(SNAKE_MANGO_KEY, SNAKE_MANGO_URL, 9);
@@ -62,6 +65,7 @@ export function bundles(equippedSkin: string): Record<BundleId, readonly AssetEn
       mangoRig, rig(BOARD_RIG_REGISTRY.golden, 201), rig(BOARD_RIG_REGISTRY.orb, 187),
       rig(HAZARD_RIG_REGISTRY.rock, 522), rig(HAZARD_RIG_REGISTRY.fence, 492),
       image(BG_AQUA_MARSH_KEY, '/bg/aqua-marsh.webp', 21),
+      ...RUN_BACKDROPS.map(([biome, kb]) => image(runBackdropKey(biome), `/bg/run/biome${biome}.webp`, kb)),
       ...(['slowmo', 'tailSnip', 'shield', 'mangoRain'] as const).map(id => image(skillArtKey(id), `/skills/${id}.webp`, 7)),
     ],
     // ASSET-R11 the ray fans are also drawn on the canvas (META3-R47); the rest is page art.

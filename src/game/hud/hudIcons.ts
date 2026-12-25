@@ -34,5 +34,11 @@ export function hudIconSvg(n: IconName, tone: IconTone = 'ink'): string {
 export const hudIconKey = (n: IconName, tone: IconTone = 'ink'): string => `hud-icon-${n}-${tone}`;
 export const skillArtKey = (id: 'slowmo' | 'tailSnip' | 'shield' | 'mangoRain'): string => `skill-art-${id}`;
 export const BG_AQUA_MARSH_KEY = 'bg-aqua-marsh';
+/** RUN-LOOK-R1 texture of the picture behind the board. */
+export function runBackdropKey(biome: number): string {
+  const n = Math.min(RUN_BIOMES, Math.max(1, Math.round(biome)));
+  return n === 1 ? BG_AQUA_MARSH_KEY : `bg-run-${n}`;
+}
+const RUN_BIOMES = 6;
 /** P3b2-R14 every icon / tone is rasterised once at this size (assets/bundles.ts). */
 export const HUD_ICON_PX = 96;
