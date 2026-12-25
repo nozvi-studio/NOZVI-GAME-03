@@ -78,14 +78,14 @@ export const TOKENS = {
       ['#13092B', '#090418'], // Biome 6: Cosmic Fruit (Storm)
     ],
     cells: [
-      ['#0F665E', '#14776E'], // Biome 1: Aqua Marsh checker
-      ['#4E1C6B', '#5B227C'], // Biome 2: Berry Jelly checker
-      ['#125875', '#186787'], // Biome 3: Mint Frost checker
-      ['#7E3B12', '#8E4417'], // Biome 4: Sunny Pop checker
-      ['#2B2873', '#343187'], // Biome 5: Indigo Plaza checker
-      ['#24144D', '#2E1A61'], // Biome 6: Cosmic Fruit checker (luminance <= 0.03)
+      ['#0D6F65', '#128177'], // Biome 1: Aqua Marsh checker
+      ['#602184', '#702899'], // Biome 2: Berry Jelly checker
+      ['#126A8F', '#197BA4'], // Biome 3: Mint Frost checker
+      ['#9B4612', '#A14B16'], // Biome 4: Sunny Pop checker
+      ['#33308E', '#3C39A3'], // Biome 5: Indigo Plaza checker
+      ['#2C185F', '#381F78'], // Biome 6: Cosmic Fruit checker (luminance <= 0.03)
     ],
-    frame: ['#093F43', '#2F0D45', '#09324A', '#54210A', '#181540', '#120829'],
+    frame: ['#2FB59A', '#E23BB6', '#6FE3FF', '#FFB83D', '#8B6BFF', '#C65CFF'],
     hud: {
       surface: '#FFFFFF',
       ink: '#0D3B42',
