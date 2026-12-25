@@ -101,7 +101,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 5. A new family is introduced alone (no other new family in the same level) with a bar message the first time.
 
 ### 5.4 Obstacle catalogue
-The catalogue retains director-on behavior. With the director off, S2 uses only blueprint R/F/I/M; dynamic families at fixed positions follow in S4. See [BP-R7/R8](specs/features/2026-12-01-biome-blueprints-design.md).
+The catalogue retains director-on behavior. With the director off, the blueprints place everything: rock, fence, ice and mud cells ([BP-R7/R8](specs/features/2026-12-01-biome-blueprints-design.md)) and, on levels 16-30, timed pieces that repeat at fixed places ([HM-R1..R14](specs/features/2026-12-26-hard-maps-design.md); built so far: coconuts, gates and spikes of biome 4).
 | Family | Behavior | Tests the player's… | Biome | Prototype? |
 |---|---|---|---|---|
 | Pebbles & rocks | Warn → land → solid → crumble after a while | Pathing | 1+ | Yes |

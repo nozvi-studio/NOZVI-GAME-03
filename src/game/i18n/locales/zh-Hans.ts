@@ -243,7 +243,7 @@ export const zhHans: Record<string, string> = {
   "biome.terrain.b1": "双子石",
   "biome.terrain.b2": "田角",
   "biome.terrain.b3": "冰道",
-  "biome.terrain.b4": "雪崩阶梯",
+  "biome.terrain.b4": "椰子堡垒",
   "biome.terrain.b5": "后院围栏",
   "biome.terrain.b6": "终极花园",
   // F4 marble merge: preserve English copy while translations are pending.

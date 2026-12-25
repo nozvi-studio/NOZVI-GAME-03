@@ -37,6 +37,7 @@
   .. .. .. .. .. .. R3 R3 R3 .. ..
   ```
 - **BP-R2 Parse.** `parseBlueprints(json, b)` (pure, `src/core/blueprint.ts`) returns `{ blueprints: Blueprint[] }`, `Blueprint = { biome, name, size, tiles: {x, y, kind, stage}[] }`, attached as `balance.terrainSet` like today. It rejects: a missing or duplicate biome, a size different from GRID-R1, a bad row length, an unknown kind, a stage outside 1-5, and any BP-R10..R14 failure (message names biome, level and cell).
+- **Timed pieces.** A blueprint may also hold `pieces` (gates, spikes, coconuts on one clock): [HM-R1..R14](2026-12-26-hard-maps-design.md).
 - **BP-R3 Layout of a level.** `blueprintLayout(set, b, level, seed)` = the tiles of `biome(level)`'s blueprint with `stage ≤ levelInBiome(level)` (`levelInBiome` = 1..5). No variants: MEC-019-R2 mirroring is off (`fixedTerrain.variants: false`; `true` restores the seed-picked mirror for every biome).
 
 ### 4.2 Flow

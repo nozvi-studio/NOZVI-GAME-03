@@ -243,7 +243,7 @@ export const pt: Record<string, string> = {
   "biome.terrain.b1": "Pedras Gêmeas",
   "biome.terrain.b2": "Canto do Campo",
   "biome.terrain.b3": "Canal de Gelo",
-  "biome.terrain.b4": "Degraus da Avalanche",
+  "biome.terrain.b4": "Forte dos Cocos",
   "biome.terrain.b5": "Currais do Quintal",
   "biome.terrain.b6": "Jardim Final",
   // F4 marble merge: preserve English copy while translations are pending.

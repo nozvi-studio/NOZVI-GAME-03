@@ -8,6 +8,7 @@ import type { MoverState } from './hazards/blocks/mover';
 import type { SpikeGroup } from './hazards/spike';
 import type { GateInstance } from './hazards/gate';
 import type { BombInstance } from './hazards/bomb';
+import type { PiecesState } from './hazards/pieces';
 import type { BlueprintKind, Mirror } from './blueprint';
 
 // BP-R7 fixed terrain includes blueprint ground tiles as well as rock and fence.
@@ -27,7 +28,7 @@ export interface LevelRow {
   rockShapes: string[]; fenceShapes: string[]; rottenRocks: boolean;
 }
 export type CauseKey = 'wall' | 'self' | 'rotten' | 'rock' | 'fence' | 'maze' | 'ground' | 'snipWall' | 'coconut' | 'gate' | 'spike' | 'cat' | 'chicken' | 'bomb' | 'shrink' | 'terrain';
-export type FamilyKey = TableFamily | 'rottenRock' | 'snipWall' | 'coconut' | 'gate' | 'spike' | 'npc' | 'bird' | 'bomb' | 'fixedTerrain';
+export type FamilyKey = TableFamily | 'rottenRock' | 'snipWall' | 'coconut' | 'gate' | 'spike' | 'npc' | 'bird' | 'bomb' | 'fixedTerrain' | 'pieces';
 export type TileKind = 'mud' | 'ice';
 export type HitKind = 'mover' | 'area';
 export interface HitCtx { hitHead(family: FamilyKey, x: number, y: number, kind: HitKind, dir: Dir): void }
@@ -97,7 +98,7 @@ export type SimEvent =
 
 /** All Sim state. Plain JSON data only: no closures, Map/Set or class instances. */
 export interface SimState {
-  families: { rock: TimedHazard[]; fence: TimedHazard[]; maze: TimedHazard[]; terrain: TerrainHazard[]; rottenRock: RottenRock[]; snipWall: SnipWall[]; mud: { patches: TilePatch[]; nextId: number }; ice: { patches: TilePatch[]; nextId: number }; coconut: { rolls: { id: number; lane: 'row' | 'col'; index: number; mover: MoverState }[]; nextId: number }; gate: { gates: GateInstance[]; nextId: number }; spike: { groups: SpikeGroup[]; nextId: number }; npc: { npcs: { id: number; variant: 'cat' | 'chicken'; mover: MoverState }[]; nextId: number }; bird: { target: BirdTarget | null }; bomb: { bombs: BombInstance[]; nextId: number }; shrink: ShrinkState; fixedTerrain: FixedTerrainState };
+  families: { rock: TimedHazard[]; fence: TimedHazard[]; maze: TimedHazard[]; terrain: TerrainHazard[]; rottenRock: RottenRock[]; snipWall: SnipWall[]; mud: { patches: TilePatch[]; nextId: number }; ice: { patches: TilePatch[]; nextId: number }; coconut: { rolls: { id: number; lane: 'row' | 'col'; index: number; mover: MoverState }[]; nextId: number }; gate: { gates: GateInstance[]; nextId: number }; spike: { groups: SpikeGroup[]; nextId: number }; npc: { npcs: { id: number; variant: 'cat' | 'chicken'; mover: MoverState }[]; nextId: number }; bird: { target: BirdTarget | null }; bomb: { bombs: BombInstance[]; nextId: number }; shrink: ShrinkState; fixedTerrain: FixedTerrainState; /** HM-R14 only while the biome has authored timed pieces. */ pieces?: PiecesState };
   board: BoardSize;            // GRID-R2 current grid; every rule reads it from here
   nextHazardSeq: number;
   snake: Cell[];               // head first
@@ -279,6 +280,7 @@ export interface HazardFamily {
   readonly cause: CauseKey | null;
   /** MEC-004-R3 per-cell cause for gate fence cells and NPC variants; null falls back to cause. */
   causeAt?(s: SimState, x: number, y: number): CauseKey | null;
+  keyAt?(s: SimState, x: number, y: number): FamilyKey | null; // HM-R3 the family that events name for this cell; null: key
   readonly capClass: CapClass;
   readonly maxActiveKey: string | null;
   /** MEC-004-R9 true when the family owns or defers its own hazardIncoming warning, so the director stays silent. */

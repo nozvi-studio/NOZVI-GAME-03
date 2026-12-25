@@ -2,6 +2,8 @@
 
 > Status: Approved (lead, delegated by owner 2026-11-03) · Phase: P2b · Date: 2026-11-05
 
+> With the director off (shipped), biome 4 places this family by blueprint: fixed places, one clock, repeating, no lifetime, and a Shield breaks it only until its next cycle. Those rules are [HM-R1..R10](../features/2026-12-26-hard-maps-design.md); this file describes the random family.
+
 ## 1. Purpose & links
 - Defines the **rolling coconut** family: a full row or column is highlighted, then a coconut rolls across it one cell at a time. Only the head can be hit.
 - GDD: §5.1 (biome 4), §5.3 (fairness), §5.4 row "Rolling coconuts", §6.3 (Shield, Slow-mo), §7.

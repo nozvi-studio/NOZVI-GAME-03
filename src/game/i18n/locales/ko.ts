@@ -243,7 +243,7 @@ export const ko: Record<string, string> = {
   "biome.terrain.b1": "쌍둥이 바위",
   "biome.terrain.b2": "밭 모퉁이",
   "biome.terrain.b3": "얼음 수로",
-  "biome.terrain.b4": "눈사태 계단",
+  "biome.terrain.b4": "코코넛 요새",
   "biome.terrain.b5": "뒷마당 우리",
   "biome.terrain.b6": "마지막 정원",
   // F4 marble merge: preserve English copy while translations are pending.

@@ -1107,3 +1107,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - The owner asked for every debug tool inside the DBG button, with marbles to test and control of the odds. This lifts "No new debug controls" of MEC-009-R9 (DBG-R10).
 - Lead: the odds are changed in the injected shot source, on a copy of the config, and are never saved, so the real rules and the real odds sheet stay as they are.
 - Lead: the `ui:dialog-open` event had no other user than the old debug sheet and is removed; the FPS line starts off.
+
+## 2026-12-26 - Hard maps, slice 1 (lead; design approved by the owner)
+- Timed pieces are one new family beside the random ones, drawn through the existing gate, spike and coconut views; the random families stay as they are for director-on runs.
+- The state key `families.pieces` exists only while a biome has pieces, so the golden runs of the other biomes did not change.
+- The blueprint editor keeps `pieces` when it saves but does not draw them yet; a wall on a piece or a lane is an issue and blocks Save.
+- The map name of biome 4 is new in all ten languages (AI-provisional except en).

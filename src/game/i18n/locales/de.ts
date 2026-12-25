@@ -243,7 +243,7 @@ export const de: Record<string, string> = {
   "biome.terrain.b1": "Zwillingssteine",
   "biome.terrain.b2": "Feldecke",
   "biome.terrain.b3": "Eiskanal",
-  "biome.terrain.b4": "Lawinentreppe",
+  "biome.terrain.b4": "Kokosfestung",
   "biome.terrain.b5": "Hinterhof-Gehege",
   "biome.terrain.b6": "Finaler Garten",
   // F4 marble merge: preserve English copy while translations are pending.

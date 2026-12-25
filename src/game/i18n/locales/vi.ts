@@ -243,7 +243,7 @@ export const vi: Record<string, string> = {
   "biome.terrain.b1": "Đá Song Sinh",
   "biome.terrain.b2": "Góc Ruộng",
   "biome.terrain.b3": "Kênh Băng",
-  "biome.terrain.b4": "Bậc Tuyết Lở",
+  "biome.terrain.b4": "Pháo Đài Dừa",
   "biome.terrain.b5": "Chuồng Sân Sau",
   "biome.terrain.b6": "Khu Vườn Cuối",
   // F4 marble merge: preserve English copy while translations are pending.

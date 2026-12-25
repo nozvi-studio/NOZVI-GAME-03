@@ -243,7 +243,7 @@ export const ja: Record<string, string> = {
   "biome.terrain.b1": "ふたごの岩",
   "biome.terrain.b2": "畑のすみ",
   "biome.terrain.b3": "氷の水路",
-  "biome.terrain.b4": "なだれ階段",
+  "biome.terrain.b4": "ココナッツ砦",
   "biome.terrain.b5": "うらにわの囲い",
   "biome.terrain.b6": "最後の庭",
   // F4 marble merge: preserve English copy while translations are pending.
