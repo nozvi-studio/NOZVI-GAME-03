@@ -8,6 +8,7 @@ import type { UiBridge } from '../uiBridge';
 import { skinOf, type Mascot } from './mascot';
 import type { MarbleCfg } from './marbleDom';
 import type { OkShot } from './shotPlayer';
+import { WAITING_EGG } from './waitingEgg';
 
 /** MM-R76 which egg of the waiting ones this is, from 1. */
 export interface EggPlace { index: number; total: number }
@@ -52,7 +53,10 @@ function screenHooks(o: MysteryRevealOpts, shot: OkShot, card: RevealCard): Coin
     return r.width > 0 ? { x: (r.left - b.left + r.width / 2) / k, y: (r.top - b.top + r.height / 2) / k } : null;
   };
   return {
-    origin: () => { const p = pockets[shot.slot]; return p ? centre(p) : null; }, // MM-R62
+    origin: () => { // MM-R62 the waiting egg itself flies up
+      const p = pockets[shot.slot], at = p ? centre(p) : null;
+      return at && { x: at.x, y: at.y - WAITING_EGG.rise };
+    },
     coinTarget: () => centre(coins.el), // MM-R64
     hudBottom: () => {
       const r = coins.el.getBoundingClientRect(), b = screen.getBoundingClientRect();

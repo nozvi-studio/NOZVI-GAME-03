@@ -20,6 +20,13 @@ export const place = (node: HTMLElement, x: number, y: number, w: number, h: num
 export const image = (asset: MarbleAssetName, cls: string): HTMLImageElement =>
   el('img', cls, { src: marbleAsset(asset), alt: '', draggable: 'false' });
 
+/** MM-R7 the coin of the coin counter, `size` px wide; without a size the stylesheet decides. */
+export const coinArt = (size?: number): HTMLElement => {
+  const coin = el('span', 'mm-coin', { 'aria-hidden': 'true' });
+  if (size) coin.style.width = `${size}px`;
+  return coin;
+};
+
 /** Writes only when the source really changes: assigning the same src re-runs image loading. */
 export const setSrc = (img: HTMLImageElement, asset: MarbleAssetName): void => {
   const src = marbleAsset(asset);

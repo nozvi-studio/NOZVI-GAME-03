@@ -65,6 +65,7 @@ export function createStagePerformance(o: RevealRun, view: RevealView): StagePer
     if (live) overlay.classList.add('is-released'); // no entrance animation replays during the fade-out
     live = false;
     overlay.classList.remove('is-live');
+    o.host.classList.remove('is-reveal-dimming');
     if (!o.more) o.host.classList.remove('is-reveal-cover'); // MM-R76 the machine never shows between two eggs
     if (!o.live) return;
     if (restore) o.live.restore();
@@ -77,6 +78,11 @@ export function createStagePerformance(o: RevealRun, view: RevealView): StagePer
       if (o.bought && o.live) {
         slotTaken = true;
         o.live.port.setSlot(null);
+      }
+      // MM-R62 the first egg flies up while the screen dims; a further egg finds it dark already
+      if (!o.bought && !o.reduced && !o.host.classList.contains('is-reveal-cover')) {
+        o.host.style.setProperty('--mm-dim-ms', `${o.fx.landDimMs}ms`);
+        o.host.classList.add('is-reveal-dimming');
       }
       o.host.classList.add('is-reveal-cover'); // the screen behind is hidden for every phase of every reveal
     },

@@ -98,10 +98,10 @@ exports[`MM-R26 / MM-R63 / META3-R46 every skip in every phase > bought: click, 
 
 exports[`MM-R26 / MM-R63 / META3-R46 every skip in every phase > common: click, Escape, Enter, Space and the hidden tab 1`] = `
 [
-  "landing click: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
-  "landing escape: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
-  "landing enter: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
-  "landing space: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing click: [] egg | focus r-egg-btn | timers 3 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing escape: [] egg | focus r-egg-btn | timers 3 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing enter: [] egg | focus r-egg-btn | timers 3 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing space: [] egg | focus r-egg-btn | timers 3 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
   "landing snap: [] egg:idle | focus r-egg-btn | timers 1 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
   "idle click: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
   "idle escape: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
@@ -148,10 +148,10 @@ exports[`MM-R26 / MM-R63 / META3-R46 every skip in every phase > common: click, 
 
 exports[`MM-R26 / MM-R63 / META3-R46 every skip in every phase > dup: click, Escape, Enter, Space and the hidden tab 1`] = `
 [
-  "landing click: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
-  "landing escape: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
-  "landing enter: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
-  "landing space: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing click: [] egg | focus r-egg-btn | timers 3 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing escape: [] egg | focus r-egg-btn | timers 3 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing enter: [] egg | focus r-egg-btn | timers 3 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing space: [] egg | focus r-egg-btn | timers 3 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
   "landing snap: [] egg:idle | focus r-egg-btn | timers 1 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
   "idle click: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
   "idle escape: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
@@ -198,10 +198,10 @@ exports[`MM-R26 / MM-R63 / META3-R46 every skip in every phase > dup: click, Esc
 
 exports[`MM-R26 / MM-R63 / META3-R46 every skip in every phase > rare: click, Escape, Enter, Space and the hidden tab 1`] = `
 [
-  "landing click: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
-  "landing escape: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
-  "landing enter: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
-  "landing space: [] egg | focus r-egg-btn | timers 8 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing click: [] egg | focus r-egg-btn | timers 3 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing escape: [] egg | focus r-egg-btn | timers 3 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing enter: [] egg | focus r-egg-btn | timers 3 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
+  "landing space: [] egg | focus r-egg-btn | timers 3 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
   "landing snap: [] egg:idle | focus r-egg-btn | timers 1 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
   "idle click: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",
   "idle escape: [] egg:idle | focus r-egg-btn | timers 2 ; twice [] ; end egg:idle | focus r-egg-btn | timers 1",

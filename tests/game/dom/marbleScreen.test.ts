@@ -345,15 +345,15 @@ describe('MM-R4 / MM-R6 lifecycle', () => {
 });
 
 describe('MM-R7 / MM-R22 art step', () => {
-  it('MM-R7 big coin pockets show a coin stack, small ones a single coin', () => {
+  it('MM-R7 big coin pockets show a pile of three coins, small ones a single coin', () => {
     const { root } = mount({ marbles: 1 });
-    // Slots 10 / 25 / Mystery / 25 / 10 (GDD 8.2). icon() emits no name marker, so assert on the SVG body:
-    // the coin stack is three stacked ellipses, the single coin is a circle.
+    // Slots 10 / 25 / Mystery / 25 / 10 (GDD 8.2)
+    const coins = (slot: number) => q(root, `marble-pocket-${slot}`)?.querySelectorAll('.mm-coin').length;
     expect(q(root, 'marble-pocket-1')?.classList.contains('is-big')).toBe(true);
-    expect(q(root, 'marble-pocket-1')?.innerHTML).toContain('<ellipse');
+    expect(coins(1)).toBe(3);
     expect(q(root, 'marble-pocket-0')?.classList.contains('is-big')).toBe(false);
-    expect(q(root, 'marble-pocket-0')?.innerHTML).toContain('<circle');
-    expect(q(root, 'marble-pocket-0')?.innerHTML).not.toContain('<ellipse');
+    expect(coins(0)).toBe(1);
+    expect(coins(2)).toBe(0);
   });
   it('MM-R22 the plunger knob and spring sit in the spring bay, above the frame', () => {
     const { root } = mount({ marbles: 1 });

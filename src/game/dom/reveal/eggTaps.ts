@@ -1,6 +1,7 @@
 // MM-R62 / MM-R55 / MM-R58 / MM-R59 the egg until the BOOM: the landing beat, the idle egg, the taps and their shakes, the white-hot
 // pre-BOOM.
 import { marbleAsset } from '../../marble/marbleAssets';
+import { WAITING_EGG } from '../marble/waitingEgg';
 import type { EggFx } from './eggFx';
 import type { LightFollow } from './lightFollow';
 import { centreIn } from './revealLayout';
@@ -38,9 +39,10 @@ export interface EggTapsDeps {
 function aimArc(stage: HTMLElement, from: Point, to: Point): void {
   stage.style.setProperty('--mm-arc-dx', `${from.x - to.x}px`);
   stage.style.setProperty('--mm-arc-dy', `${from.y - to.y}px`);
+  if (stage.offsetWidth > 0) stage.style.setProperty('--mm-arc-scale', (WAITING_EGG.width / stage.offsetWidth).toFixed(3));
 }
 
-/** MM-R62 the egg arcs in from the pocket (`from`) to its spot. */
+/** MM-R62 the waiting egg flies from above its pocket (`from`) to its spot. */
 function startArc(o: RevealRun, { overlay, spot, stage }: RevealView, from: Point | null): void {
   const spotAt = centreIn(overlay, spot);
   stage.classList.add('is-arc');

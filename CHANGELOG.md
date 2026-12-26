@@ -2,6 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(marble): bigger cabinet (268 -> 304 px on 360x780), one coin picture on the whole Marble screen, and the waiting egg itself flies into its opening while the machine dims (MM-R1, MM-R7, MM-R62; mockup approved by the owner).
+- fix(marble): the total banner stands in the middle (it was 20 px to the right on a 360 px screen); the egg hit is no longer cut off (`eggHitMs` 1500 -> 1000), the egg rises straight from its pocket, reveal words use one font in Vietnamese; the counters keep the dock-pill look during a shot (MM-R62, MM-R89, MM-R90, NAV-R3, I18N-R8).
 - docs(research): shop, marble trade, ads, prices and Epic shards, and body effects of the Rare skins, each with a joint proposal after reviews by Codex and agy; no game change.
 - feat(maps): levels 16-20 have the authored map "Coconut Fort" with gates, spikes and coconuts that repeat at fixed places; `tools/terrain/check-maps.mjs` proves the maps (HM-R1 to R14, slice 1).
 - docs(maps): design of the hard maps for levels 16-30 with the approved map data (HM-R1 to R14); no game change yet.

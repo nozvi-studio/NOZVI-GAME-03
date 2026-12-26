@@ -147,17 +147,13 @@ describe('MM-R60 reveal burst', () => {
 });
 
 describe('MM-R62 landing beat and MM-R63 sparkle ring', () => {
-  it('MM-R62 landing: pocket flash + glow, marble above the flash, beam, purple rays and a short shake at the pocket; each removed after its life', () => {
+  it('MM-R62 landing: purple rays around the rising egg, removed after their life', () => {
     const { overlay, clock, fx, all } = setup();
     fx.landing({ x: 120, y: 500 });
-    for (const qa of ['marble-fx-pocket-flash', 'marble-fx-pocket-glow', 'marble-fx-marble', 'marble-fx-beam', 'marble-fx-land-rays']) expect(all(qa)).toHaveLength(1);
-    expect(overlay.querySelector('.is-front')?.getAttribute('style')).toContain('--mm-pk-x: 120px');
-    expect(overlay.style.getPropertyValue('--mm-shake-px')).toBe(`${CFG.landShakePx}px`);
-    clock.advance(CFG.landMarbleMs);
-    expect(all('marble-fx-marble')).toHaveLength(0); // MM-R68 only the first ~150 ms
-    expect(all('marble-fx-pocket-flash')).toHaveLength(1);
+    expect(all('marble-fx-land-rays')).toHaveLength(1);
+    expect(overlay.querySelector('.mm-fx-layer')?.getAttribute('style')).toContain('--mm-pk-x: 120px');
     clock.advance(CFG.landRaysMs);
-    for (const qa of ['marble-fx-pocket-flash', 'marble-fx-beam', 'marble-fx-land-rays']) expect(all(qa)).toHaveLength(0);
+    expect(all('marble-fx-land-rays')).toHaveLength(0);
     expect(clock.pending()).toBe(0);
   });
   it('MM-R63 the sparkle ring starts >= 0.75 slot-widths from the skin centre and sits behind the skin (back layer)', () => {

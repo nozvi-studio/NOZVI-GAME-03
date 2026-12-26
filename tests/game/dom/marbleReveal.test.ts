@@ -104,10 +104,11 @@ describe('MM-R40 reveal dialog', () => {
 });
 
 describe('MM-R62 mystery landing beat', () => {
-  it('MM-R62 S1: the landing VFX appear at once, taps are ignored, then the egg idles with "Tap the egg!" under it', () => {
+  it('MM-R62 S1: the egg rises with purple rays while the screen dims, no second marble; taps are ignored, then the egg idles with "Tap the egg!" under it', () => {
     const { q, all, clock, onCue, overlay } = open(skin);
-    for (const qa of ['marble-fx-pocket-flash', 'marble-fx-beam', 'marble-fx-land-rays', 'marble-fx-marble']) expect(all(qa)).toHaveLength(1);
-    expect(overlay().classList.contains('is-fx-shake')).toBe(true); // the short screen shake
+    expect(all('marble-fx-land-rays')).toHaveLength(1);
+    expect(all('marble-fx-marble')).toHaveLength(0); // the marble sank into its pocket long ago (MM-R87)
+    expect(overlay().parentElement!.classList.contains('is-reveal-dimming')).toBe(true);
     expect(q('marble-reveal-scrim')).not.toBeNull(); // the dim covers the machine for the whole reveal
     expect(q('marble-reveal-egg-btn')?.classList.contains('is-idle')).toBe(false);
     expect(q('marble-reveal-hint')?.classList.contains('is-in')).toBe(false);
@@ -336,10 +337,9 @@ describe('MM-R66 / MM-R68 layer order and carried minors', () => {
     expect(CSS).toMatch(/\.mm-fx-layer \{[^}]*overflow: hidden[^}]*\}/);
     expect(/\.mm-fx-layer \{[^}]*z-index/.test(CSS)).toBe(false); // the layers take no stacking context of their own
   });
-  it('MM-R68 the hint is 15 px, the Equip pill and the hint keep >= 14 px apart, the beam is feathered, the dim is ~.9 over the labels', () => {
+  it('MM-R68 the hint is 15 px, the Equip pill and the hint keep >= 14 px apart, the dim is ~.9 over the labels', () => {
     expect(CSS).toMatch(/\.mm-reveal-hint, \.mm-reveal-continue \{[^}]*font-size: max\(15px, 3\.8cqw\)/);
     expect(CSS).toMatch(/\.mm-reveal-continue \{[^}]*margin: 14px 0 0;/);
-    expect(CSS).toMatch(/\.mm-fx-beam \{[^}]*mask-image: linear-gradient\(to right, transparent/);
     expect(CSS).toMatch(/\.mm-rv-scrim \{[^}]*background: var\(--mm-rv-dim\)/);
     expect(CSS).toMatch(/\.mm-reveal-egg-half \{ z-index: 5; \}/);
   });
@@ -386,7 +386,7 @@ describe('MM-R26 / MM-R40 snapOpen and dispose', () => {
     const r = open(skin);
     r.h.snapOpen();
     expect(r.q('marble-reveal-egg-btn')?.classList.contains('is-idle')).toBe(true);
-    expect(r.all('marble-fx-beam')).toHaveLength(0);
+    expect(r.all('marble-fx-land-rays')).toHaveLength(0);
     expect(r.onPop).not.toHaveBeenCalled();
     r.h.snapOpen(); r.clock.advance(5000);
     expect(r.q('marble-reveal-egg-btn')).not.toBeNull();
@@ -777,7 +777,7 @@ describe('META3-R41..R45 shared skin reveal', () => {
     };
     expect(overlay.classList.contains('is-bought')).toBe(true);
     expect(overlay.classList.contains('is-blur')).toBe(true); // t = 0
-    expect(CSS).not.toMatch(/\.mm-rv-scrim \{[^}]*animation/);
+    expect(CSS).not.toMatch(/^\.mm-rv-scrim \{[^}]*animation/m); // only the first egg fades it in (MM-R62)
     expect(CSS).toMatch(/\.mm-reveal\.is-bought\.is-blur \.mm-rv-blur \{ transition: none; \}/);
     step(TUNE.introPauseMs, () => r.hero().classList.contains('is-silhouette') && !r.hero().hidden, 'silhouette');
     step(TUNE.shakePauseMs, () => r.hero().style.transform !== '', 'shake');

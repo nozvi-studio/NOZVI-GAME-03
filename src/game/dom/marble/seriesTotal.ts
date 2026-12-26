@@ -1,7 +1,7 @@
 // MM-R80..R91 the total of a series: a running number in the bar under the machine; a big series ends with the banner.
-import { icon } from '../icons';
 import { NAV_ICON_URL } from '../navIcons';
 import { el } from '../screens/screenParts';
+import { coinArt } from './marbleDom';
 import type { SeriesTally } from './seriesModel';
 import { createSeriesBanner, type SeriesBannerOpts } from './seriesBanner';
 
@@ -33,7 +33,7 @@ function createLabel(fadeMs: number) {
   const root = el('div', 'mm-total', { 'data-qa': 'marble-total', 'aria-hidden': 'true' });
   root.style.setProperty('--mm-sum-fade-ms', `${fadeMs}ms`);
   const sum = el('span', 'mm-total-sum', { 'data-qa': 'marble-total-value' });
-  sum.innerHTML = icon('coin', { size: 18 });
+  sum.appendChild(coinArt(18));
   const value = el('span', 'd4-num');
   sum.appendChild(value);
   // pictures instead of words, so nothing has to be translated
