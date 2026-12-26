@@ -1,5 +1,5 @@
 // MOT-1 pure feedback math: no Phaser, no allocation per call. Spec: 2026-11-10-motion-1-widget-feedback-design.md sections 3 and 8.
-import type { MotionBalance } from '../../core/balance';
+import type { MotionBalance } from '../config/gameBalance';
 
 export type FeedbackKind = 'pill' | 'round' | 'card' | 'switch' | 'hudButton';
 export interface FeedbackScales { press: number; release: number; hover: number }
@@ -21,5 +21,3 @@ export const hasHover = (kind: FeedbackKind): boolean => kind === 'pill' || kind
 
 /** MOT-1-R8 the border colour switches at t = 0.5. */
 export const borderColor = (from: number, to: number, t: number): number => (t < 0.5 ? from : to);
-/** MOT-1-R11 an edit that returns the same state object was refused. */
-export const isRejected = <T>(prev: T, next: T): boolean => prev === next;

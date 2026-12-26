@@ -8,7 +8,7 @@ import { newMover } from '../../../src/core/hazards/blocks/mover';
 import { bfsWall, reservedByFamilies, solidCauseAt } from '../../../src/core/hazards/queries';
 import { familyRow, introducedAt } from '../../../src/core/level';
 import { startLevelUp } from '../../../src/core/transition';
-import { testCtx } from '../../../src/core/testing';
+import { testCtx } from '../../support/ascii';
 import type { SimState } from '../../../src/core/types';
 import { loadBalance, soloTable } from '../../support/balance';
 import { buildState } from '../../support/state';

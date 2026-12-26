@@ -30,7 +30,6 @@ const f = vi.hoisted(() => {
 vi.mock('../../../src/game/audio/engine', () => ({ getAudioEngine: () => f.engine }));
 vi.mock('phaser', () => ({ default: { Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown', UPDATE: 'update', CREATE: 'create' } },
   Geom: { Rectangle: Object.assign(class {}, { Contains: () => false }) } } }));
-vi.mock('../../../src/game/art/capyTextures', () => ({ ensureSkinTextures: (_s: unknown, _k: unknown, done: () => void) => done() }));
 vi.mock('../../../src/game/motion', async importOriginal => ({
   ...await importOriginal<object>(), enter: vi.fn(), goTo: (...args: unknown[]) => f.transition(...args),
 }));
@@ -54,7 +53,7 @@ function setup() {
   const port = createPhaserPort({ events: h.scene.game.events, scene: { getScenes: () => [foreground], getScene: () => null } } as never);
   const bridge = createUiBridge({ host, root, session, balance, synth: createSynth(), t, port,
     screens: { home: () => {}, marble: () => {}, characters: () => {}, loadout: () => {}, settings: settingsScreen, results: resultsScreen },
-    activeSkin: () => 'snake', debug: false, clock });
+    clock });
   h.registry.set('session', session); h.registry.set('balance', balance); h.registry.set('uiBridge', bridge);
   Object.assign(hud, h.scene, { scene: { get: (key: string) => key === 'Game' ? gameScene : null,
     isActive: () => false, stop() {} } });

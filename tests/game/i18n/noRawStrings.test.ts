@@ -4,10 +4,6 @@ const sources = import.meta.glob('../../../src/game/{dom,hud,juice,scenes,ui,flo
   query: '?raw', import: 'default', eager: true,
 }) as Record<string, string>;
 
-// I18N-R10 Exceptions are exact strings at exact files, never whole directories.
-const DEBUG_LABELS: Record<string, readonly string[]> = {
-  'dom/screens/marbleScreen.ts': ['Add debug marbles'], // Only rendered behind ?debug=1.
-};
 const sinks = /\.(?:textContent|innerText|ariaLabel|title|placeholder)\s*=(?!=)|\[\s*['"](?:textContent|innerText|aria-label|title|placeholder)['"]\s*\]\s*=(?!=)|['"](?:aria-label|title|placeholder)['"]\s*:|\b(?:ariaLabel|title|placeholder)\s*:|\.setAttribute\(\s*['"](?:aria-label|title|placeholder)['"]\s*,|\.add\.text\(|\.setText\(|\b(?:mysticPageTitleSvg|mysticWordmarkSvg|hudLabel|roundIconBtn|ctaButton)\(|\.innerHTML\s*=/g;
 
 // Read one expression/argument, respecting strings, nested calls and template interpolation.
@@ -71,7 +67,6 @@ function rawLiterals(expression: string): string[] {
 // Variable indirection is not tracked: const copy = "Play"; node.textContent = copy needs review.
 // I18N-R10 Scan only text sinks; comments, CSS, catalogue keys and game identifiers are not copy.
 function violations(source: string, file: string): string[] {
-  if (file === 'scenes/ArtPreviewScene.ts') return []; // Entire scene is a debug-only art tool.
   const found: string[] = [];
   // Preserve offsets/newlines for useful diagnostics while skipping comments.
   const code = source.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/[^\n]*/gm, match => match.replace(/[^\n]/g, ' '));
@@ -84,14 +79,11 @@ function violations(source: string, file: string): string[] {
     while (/\s/.test(code[start] ?? 'x')) start++;
     // Object layout keys named title are not display sinks unless the value is a literal.
     if (/:$/.test(match[0]) && /title/.test(match[0]) && !/['"`]/.test(code[start]!)) continue;
-    // GameScene creates fpsText only behind isDebug; exempt that receiver, never other texts.
-    if (file === 'scenes/GameScene.ts' && code.slice(Math.max(0, match.index - 12), match.index).endsWith('this.fpsText')) continue;
     const end = expressionEnd(code, start, match[0] === 'mysticWordmarkSvg(' ? /[;)]/ : /[,;)}]/);
     for (let literal of rawLiterals(code.slice(start, end))) {
       if (match[0].includes('innerHTML')) literal = literal.replace(/<[^>]*>/g, '');
       // Digits, whitespace and symbols (including countdowns and chevrons) need no translation.
       if (!/[A-Za-z]/.test(literal) || ['Mango Snake', 'MANGO', 'SNAKE'].includes(literal)) continue;
-      if (DEBUG_LABELS[file]?.includes(literal)) continue;
       found.push(`${file}:${code.slice(0, match.index).split('\n').length}: ${literal}`);
     }
   }
@@ -160,14 +152,9 @@ it('I18N-R10 permits catalogue lookups, brand, numeric/symbol text, and exact de
     "// node.textContent = 'Comment';",
   ].join('\n');
   expect(violations(code, 'dom/screens/example.ts')).toEqual([]);
-  expect(violations("node.title = 'Add debug marbles';", 'dom/screens/marbleScreen.ts')).toEqual([]);
-  expect(violations("node.title = 'Add debug marbles';", 'dom/screens/example.ts')).toHaveLength(1);
 });
 
-it('I18N-R10 confines debug exemptions to the exact scene or FPS receiver', () => {
-  expect(violations("scene.add.text(0, 0, 'Debug');", 'scenes/ArtPreviewScene.ts')).toEqual([]);
-  expect(violations("this.fpsText.setText(`${fps} fps`);", 'scenes/GameScene.ts')).toEqual([]);
+it('I18N-R10 has no exemption: debug texts live in src/debug, outside this scan', () => {
+  expect(violations("scene.add.text(0, 0, 'Debug');", 'scenes/ExampleScene.ts')).toHaveLength(1);
   expect(violations("this.scoreText.setText('Score');", 'scenes/GameScene.ts')).toHaveLength(1);
-  expect(violations("this.fpsText.setText('Score');", 'scenes/OtherScene.ts')).toHaveLength(1);
-  expect(violations("mysticWordmarkSvg('MANGO', 'Play');", 'dom/example.ts')).toHaveLength(1);
 });

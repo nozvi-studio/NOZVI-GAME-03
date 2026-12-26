@@ -1,6 +1,7 @@
 import { addTimedHazards, replaceTimedHazards, timedHazards } from '../../src/core/hazards/timed';
 import { describe, expect, it, vi } from 'vitest';
-import { directorOptions, pickWeighted, spawnCtx, updateDirector } from '../../src/core/hazards/director';
+import { directorOptions, spawnCtx, updateDirector } from '../../src/core/hazards/director';
+import { pickWeighted } from '../../src/core/weighted';
 import { makeTimed } from '../../src/core/hazards/timed';
 import { nearHead } from '../../src/core/grid';
 import { rngFrom, seedRng } from '../../src/core/rng';
@@ -9,7 +10,7 @@ import type { FamilyKey, SimState, TerrainHazard } from '../../src/core/types';
 import { __setFamiliesForTest, FAMILIES, FAMILY } from '../../src/core/hazards/registry';
 import { solidCauseAt, tileAt } from '../../src/core/hazards/queries';
 import { startLevelUp } from '../../src/core/transition';
-import { testCtx } from '../../src/core/testing';
+import { testCtx } from '../support/ascii';
 import { loadBalance } from '../support/balance';
 import { fixed } from '../support/rngStub';
 import { buildState } from '../support/state';

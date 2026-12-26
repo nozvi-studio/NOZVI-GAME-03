@@ -6,7 +6,7 @@
 ## 1. The look in one paragraph
 "Duolingo x modern magic creatures": a deep, saturated, glowing scene - never grey, never dark-fantasy. A vertical gradient of one rich hue, a soft radial light pool in the middle, simple flat-vector foliage framing two or three corners, and small warm fireflies floating across the empty space. Everything on top (logo, cards, buttons) is chunky, rounded, white or gold, with tinted dark outlines and hard bottom shadows. The background stays calm and low-detail so the foreground reads in 0.1 s on a 5-inch phone.
 
-Reference frames: `docs/design/mystic/screen/background.png` (empty backdrop), `main-menu.png` (backdrop + UI), `gameplay.png` (backdrop around the board). Shipped art: `public/bg/aqua-marsh.webp` (572x1024) and the animated layer set `public/bg/marsh-loop/`.
+Reference frames: `docs/design/mystic/screen/background.webp` (empty backdrop), `main-menu.png` (backdrop + UI), `gameplay.png` (backdrop around the board). Shipped art: `public/bg/aqua-marsh.webp` (572x1024) and the animated layer set `public/bg/marsh-loop/`.
 
 ## 2. Three-tier brightness rule (applies to every background)
 | Tier | What | Lightness | Background rule |
@@ -15,8 +15,10 @@ Reference frames: `docs/design/mystic/screen/background.png` (empty backdrop), `
 | 2 | Obstacles, mid-ground creatures | 50-75% | Never put tier-2 brightness in a background; it competes with hazards. |
 | 3 | Mango, mana, CTA, logo | 85-100% | Only fireflies / sparkles may touch this tier in a background, and only as small points. |
 
+**Exception (owner 2026-12-25, RUN-LOOK-R1):** the in-run backdrops `public/bg/run/biome2..6.webp` are vivid and may be brighter than the board floor. Tier 1 still holds for the board floor (contrast guard `tests/game/boardContrast.test.ts`) and for every other background.
+
 ## 3. Composition (portrait)
-- **Canvas:** design at 540 wide; the stage height varies 960..1200 (`src/game/viewport.ts`, D3-R7). Shipped source art is 572x1024 and is drawn with `background-size: cover; background-position: center`, so keep everything important inside the **central 540x960** and let the edges bleed.
+- **Canvas:** design at 540 wide; the stage height varies 960..1320 (`src/game/viewport.ts`, D3-R7). Shipped source art is 572x1024 and is drawn with `background-size: cover; background-position: center`, so keep everything important inside the **central 540x960** and let the edges bleed.
 - **Gradient:** vertical, top -> mid -> bottom of the biome hue (§5). Bottom is the darkest; it also fills the desktop letterbox band (`body.d4-mystic-band`).
 - **Centre light pool:** one soft radial glow, centred slightly below the middle (about 50-55% height), roughly 60% of the width, lighter and greener/warmer than the base. In Aqua Marsh the edges sample `#036C6F`..`#047772` and the pool `#36BF83`. This pool is where the logo, mascot or loading bar sits.
 - **Corner foliage:** flat vector leaves, vines and grass in 2-3 tones of the biome hue, slightly lighter than the backdrop (Aqua Marsh: vine top-left, foliage bottom-right, plant bottom-left, grass strip along the bottom). Leave the top-right and the centre clear. Foliage never crosses into the central 60% of the width.

@@ -8,7 +8,7 @@ import type { LoopHooks, PhaserPort, ScreenId } from '../../../src/game/dom/uiBr
 import { createUiHost } from '../../../src/game/dom/uiHost';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
-import { grantCoins } from '../../support/grantCoins';
+import { grantCoins, openShop } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
 
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() });
@@ -16,7 +16,7 @@ const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: v
 const stores = new WeakMap<object, ReturnType<typeof memoryStore>>();
 const grant = (session: Parameters<typeof grantCoins>[0]): void => grantCoins(session, stores.get(session)!);
 
-function setup(opts: { debug?: boolean; marbleUnlocked?: boolean } = {}) {
+function setup(opts: { shopOpen?: boolean; marbleUnlocked?: boolean } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const host = createUiHost(root, hooks());
@@ -24,25 +24,39 @@ function setup(opts: { debug?: boolean; marbleUnlocked?: boolean } = {}) {
   const store = memoryStore();
   const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
   stores.set(session, store);
+  if (opts.shopOpen) openShop(session, store);
   if (opts.marbleUnlocked) {
     const orig = session.homeModel.bind(session);
     session.homeModel = () => ({ ...orig(), marbleUnlocked: true, marbles: 7 });
   }
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const startScene = vi.fn();
-  const port: PhaserPort = { ensureSkins: (_s, d) => d(), startScene };
+  const warmMarble = vi.fn();
+  const port: PhaserPort = { prepareRun: d => d(), startScene, warmMarble };
   const clock = new FakeClock();
   const stub = (id: string) => (el: HTMLElement) => { el.innerHTML = `<p data-qa="s-${id}">${id}</p>`; };
   const screens = Object.fromEntries((['home', 'characters', 'loadout', 'results', 'settings', 'marble'] as ScreenId[]).map(id => [id, stub(id)]));
-  const bridge = createUiBridge({ host, root, session, balance, synth, t, port, screens, activeSkin: () => 'snake', debug: opts.debug === true, clock });
+  const bridge = createUiBridge({ host, root, session, balance, synth, t, port, screens, clock });
   const q = (qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`)!;
   const esc = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  return { root, host, bridge, session, synth, startScene, clock, q, esc };
+  return { root, host, bridge, session, synth, startScene, warmMarble, clock, q, esc };
 }
+
+describe('ASSET-R11 marble art', () => {
+  it('ASSET-R11 is asked for once the dock shows an open Shop tab, and not while the machine is locked', () => {
+    const locked = setup();
+    locked.bridge.open('home');
+    expect(locked.warmMarble).not.toHaveBeenCalled();
+    const open = setup({ marbleUnlocked: true });
+    expect(open.warmMarble).not.toHaveBeenCalled();
+    open.bridge.open('home');
+    expect(open.warmMarble).toHaveBeenCalled();
+  });
+});
 
 describe('NAV-R14 persistent layer', () => {
   it('NAV-R14 the dock is mounted once and is the same node across tab switches and a run', () => {
-    const { root, bridge, q } = setup({ debug: true });
+    const { root, bridge, q } = setup({ shopOpen: true });
     const first = q('nav-dock');
     bridge.open('home');
     bridge.open('characters');
@@ -95,7 +109,7 @@ describe('NAV-R10 NAV-R11 visibility follows the screen', () => {
   });
 
   it('NAV-R10 the Marble machine hides the dock while busy and brings it back after', () => {
-    const { bridge, q } = setup({ debug: true });
+    const { bridge, q } = setup({ shopOpen: true });
     bridge.open('marble');
     expect(q('nav-layer').hidden).toBe(false);
     bridge.setNavBusy?.(true);
@@ -105,7 +119,7 @@ describe('NAV-R10 NAV-R11 visibility follows the screen', () => {
   });
 
   it('NAV-R3 NAV-R5 refreshNav re-reads coins, marbles and the skin dot from the save', () => {
-    const { bridge, session, q } = setup({ debug: true });
+    const { bridge, session, q } = setup({ shopOpen: true });
     bridge.open('characters');
     expect(q('nav-coins').textContent).toBe('0');
     grant(session);
@@ -117,15 +131,15 @@ describe('NAV-R10 NAV-R11 visibility follows the screen', () => {
 
 describe('NAV-R15 tab taps use the existing navigation', () => {
   it('NAV-R15 Skin, Skill, Settings and Shop call goCharacters / goLoadout / goSettings / goMarble', () => {
-    const { bridge, startScene, q, synth } = setup({ debug: true });
+    const { bridge, startScene, q, synth } = setup({ shopOpen: true });
     bridge.open('home');
     q('nav-skin').click();
     q('nav-skill').click();
     q('nav-settings').click();
     q('nav-shop').click();
     expect(startScene.mock.calls).toEqual([
-      ['Characters', { debug: true }],
-      ['Loadout', { level: 1, debug: true }],
+      ['Characters'],
+      ['Loadout', { level: 1 }],
       ['Settings', { returnTo: 'Home' }],
       ['Marble'],
     ]);
@@ -133,7 +147,7 @@ describe('NAV-R15 tab taps use the existing navigation', () => {
   });
 
   it('NAV-R15 tapping the active tab does nothing', () => {
-    const { bridge, startScene, q } = setup({ debug: true });
+    const { bridge, startScene, q } = setup({ shopOpen: true });
     bridge.open('characters');
     q('nav-skin').click();
     expect(startScene).not.toHaveBeenCalled();
@@ -149,7 +163,7 @@ describe('NAV-R15 tab taps use the existing navigation', () => {
     bridge.setNavPlay?.(null);
     q('nav-centre').click();
     clock.advance(1000); // META3-R4 the run starts once the start veil is opaque
-    expect(startScene).toHaveBeenCalledWith('Game', { level: 1, source: 'home', debug: false });
+    expect(startScene).toHaveBeenCalledWith('Game', { level: 1, source: 'home', unranked: false });
     startScene.mockClear();
     bridge.open('settings');
     q('nav-centre').click();
@@ -171,20 +185,20 @@ describe('NAV-R6 locked Shop', () => {
     expect(q('nav-toast').textContent).toBe('');
   });
 
-  it('NAV-R6 after the first run the Shop opens the Marble machine; ?debug=1 unlocks it early', () => {
+  it('NAV-R6 after the first run the Shop opens the Marble machine; the save flag alone unlocks it', () => {
     const unlocked = setup({ marbleUnlocked: true });
     unlocked.bridge.open('home');
     unlocked.q('nav-shop').click();
     expect(unlocked.startScene).toHaveBeenCalledWith('Marble');
-    const dbg = setup({ debug: true });
-    dbg.bridge.open('home');
-    expect(dbg.q('nav-shop').classList.contains('is-locked')).toBe(false);
+    const flagged = setup({ shopOpen: true });
+    flagged.bridge.open('home');
+    expect(flagged.q('nav-shop').classList.contains('is-locked')).toBe(false);
   });
 });
 
 describe('NAV-R12 Esc rules', () => {
   it.each(['characters', 'loadout', 'marble', 'results'] as const)('NAV-R12 Esc on %s goes Home', id => {
-    const { bridge, startScene, esc } = setup({ debug: true });
+    const { bridge, startScene, esc } = setup({ shopOpen: true });
     bridge.open(id);
     esc();
     expect(startScene).toHaveBeenCalledWith('Home');
@@ -205,7 +219,7 @@ describe('NAV-R12 Esc rules', () => {
   });
 
   it('NAV-R12 Esc is inert while the Marble machine shoots, and inside an aria-modal dialog of the screen', () => {
-    const { bridge, startScene, esc, root } = setup({ debug: true });
+    const { bridge, startScene, esc, root } = setup({ shopOpen: true });
     bridge.open('marble');
     bridge.setNavBusy?.(true);
     esc();
@@ -269,6 +283,6 @@ describe('NAV-R12 Esc rules', () => {
     const { bridge, startScene } = setup();
     bridge.goLoadout(3);
     bridge.goLoadout(3, true);
-    expect(startScene.mock.calls).toEqual([['Loadout', { level: 3, debug: false }], ['Loadout', { level: 3, debug: false, fromResults: true }]]);
+    expect(startScene.mock.calls).toEqual([['Loadout', { level: 3 }], ['Loadout', { level: 3, fromResults: true }]]);
   });
 });

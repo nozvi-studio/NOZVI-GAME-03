@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { simFromAscii, circle, SQUARE } from '../../src/core/testing';
+import { simFromAscii, circle, SQUARE } from '../support/ascii';
 import { createSim, exportState } from '../../src/core/sim';
 import { nearHead } from '../../src/core/grid';
 import { isReserved } from '../../src/core/reserved';
 import { placeMango } from '../../src/core/mango';
 import { rngFrom } from '../../src/core/rng';
 import { goodCells, orbTick } from '../../src/core/energy';
-import { testCtx } from '../../src/core/testing';
+import { testCtx } from '../support/ascii';
 import { loadBalance } from '../support/balance';
 
 const b = loadBalance();

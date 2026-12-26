@@ -1,5 +1,10 @@
 // RIG-BOARD-R1 Pure poses for manually sampled board rig tracks.
 export type BoardRigKind = 'mango' | 'golden' | 'orb';
+export const BOARD_RIG_REGISTRY: Record<BoardRigKind, { key: string; skeleton: string; atlas: string }> = {
+  mango: { key: 'rig/mango', skeleton: 'rigs/mango/mango.json', atlas: 'rigs/mango/mango.atlas' },
+  golden: { key: 'rig/golden', skeleton: 'rigs/golden/golden.json', atlas: 'rigs/golden/golden.atlas' },
+  orb: { key: 'rig/orb', skeleton: 'rigs/orb/orb.json', atlas: 'rigs/orb/orb.atlas' },
+};
 export type BoardRigGroup = 'ground' | 'items' | 'movers';
 
 export interface RigTrack {

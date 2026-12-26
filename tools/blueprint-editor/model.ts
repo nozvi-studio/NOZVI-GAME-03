@@ -1,10 +1,13 @@
 // BPE-R2..R5, R7 pure grid model of one biome blueprint plus the config/terrain.json reader/writer. No DOM.
-import type { Blueprint, BlueprintKind } from '../../src/core';
+import { checkBlueprintIssues, type Blueprint, type BlueprintIssue } from '../../src/core/blueprint';
+import { parsePieces } from '../../src/core/pieces';
+import type { Balance, BlueprintKind } from '../../src/core';
 import type { Offsets } from './stamps';
 
 export interface EditorCell { kind: BlueprintKind; stage: number }
 export interface Grid { size: number; cells: readonly (EditorCell | null)[] }
-export interface RawBlueprint { biome: number; name: string; rows: string[] }
+/** `pieces`: HM-R1 timed pieces; the editor does not draw them, it only keeps them. */
+export interface RawBlueprint { biome: number; name: string; rows: string[]; pieces?: unknown[] }
 export interface Pos { x: number; y: number }
 
 const FREE = '..';
@@ -48,19 +51,28 @@ export const layoutAt = (g: Grid, level: number): (Pos & EditorCell)[] =>
 /** BPE-R6 the Blueprint the core checks expect. */
 export const blueprintOf = (biome: number, name: string, g: Grid): Blueprint => ({ biome, name, size: g.size, tiles: layoutAt(g, Infinity) });
 
+/** BPE-R5 the checks of a draft, with the timed pieces the biome holds (HM-R1): the game refuses a file that fails any of them. */
+export function issuesFor(raw: RawBlueprint, name: string, g: Grid, b: Balance): BlueprintIssue[] {
+  const bp = blueprintOf(raw.biome, name, g), errors: string[] = [];
+  if (raw.pieces) bp.pieces = parsePieces(raw.pieces, b, g.size, bp.tiles, `b${raw.biome}`, errors);
+  return [...errors.map(text => ({ level: 1, variant: 0 as const, rule: 'HM-R1', cells: [], text })), ...checkBlueprintIssues(bp, b)];
+}
+
 /** BPE-R7 shape check of a terrain.json object (the game's parseBlueprints still runs the full BP checks). */
 export function rawFromJson(json: unknown): RawBlueprint[] {
   const list = (json as { blueprints?: unknown } | null)?.blueprints;
   if (!Array.isArray(list)) throw new Error('blueprints must be an array');
-  return list.map((r: { biome?: unknown; name?: unknown; rows?: unknown }, i) => {
+  return list.map((r: { biome?: unknown; name?: unknown; rows?: unknown; pieces?: unknown }, i) => {
     if (!Number.isInteger(r?.biome)) throw new Error(`blueprints[${i}].biome must be an integer`);
     if (typeof r.name !== 'string' || !r.name) throw new Error(`blueprints[${i}].name must be a non-empty string`);
     if (!Array.isArray(r.rows) || !r.rows.every(x => typeof x === 'string')) throw new Error(`blueprints[${i}].rows must be strings`);
-    return { biome: r.biome as number, name: r.name, rows: r.rows as string[] };
+    if (r.pieces !== undefined && !Array.isArray(r.pieces)) throw new Error(`blueprints[${i}].pieces must be an array`);
+    return { biome: r.biome as number, name: r.name, rows: r.rows as string[], ...(r.pieces ? { pieces: r.pieces as unknown[] } : {}) };
   });
 }
 
-/** BPE-R7 config/terrain.json in the repo layout: one blueprint per block, one row per line, LF. */
+/** BPE-R7 config/terrain.json in the repo layout: one blueprint per block, one row or piece per line, LF. */
 export const formatTerrain = (list: readonly RawBlueprint[]): string =>
   '{ "blueprints": [\n' + list.map(bp => `  { "biome": ${bp.biome}, "name": ${JSON.stringify(bp.name)}, "rows": [\n`
-    + bp.rows.map(r => `    ${JSON.stringify(r)}`).join(',\n') + ' ] }').join(',\n') + '\n] }\n';
+    + bp.rows.map(r => `    ${JSON.stringify(r)}`).join(',\n') + ' ]'
+    + (bp.pieces?.length ? `, "pieces": [\n${bp.pieces.map(p => `    ${JSON.stringify(p)}`).join(',\n')} ]` : '') + ' }').join(',\n') + '\n] }\n';

@@ -13,7 +13,6 @@ it('D4-P3-R3 CharactersScene thin shim opens characters on create and closes its
     registry: { get: (k: string) => (k === 'uiBridge' ? { open, close } : undefined) },
     events: { once: (_ev: string, fn: () => void) => { onShutdown = fn; } },
   });
-  sc.init({ debug: true });
   sc.create();
   expect(open).toHaveBeenCalledWith('characters');
   onShutdown?.();

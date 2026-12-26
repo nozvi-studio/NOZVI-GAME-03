@@ -167,23 +167,6 @@ export function mysticSettingIcon(id: SettingsToggle | 'sound' | 'info'): string
   return SETTING_ICONS[id];
 }
 
-export function mysticMangoIcon(): string {
-  return [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="60" height="60" class="d4-mystic-mango-svg" aria-hidden="true">',
-    '<defs>',
-    '<radialGradient id="ms-mango-g" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#FFF380"/><stop offset="48%" stop-color="#FFD43B"/><stop offset="100%" stop-color="#F08C00"/></radialGradient>',
-    '</defs>',
-    '<path d="M35 12c1.2-3.5 3.6-5.2 6-5.5" fill="none" stroke="#6B3800" stroke-width="3.5" stroke-linecap="round"/>',
-    '<path d="M35 13c11 0 18.5 8 17.5 19.5C51.4 45 40.5 54 27 54c-9.5 0-15-5.8-13.5-13.2 1.2-6 5.5-8.5 6.8-14.2C21.8 19.5 26.8 13 35 13Z" fill="url(#ms-mango-g)" stroke="#9A4800" stroke-width="3" stroke-linejoin="round"/>',
-    '<path d="M26 23c2-3.8 6.2-6.2 10.5-5.8" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity="0.72"/>',
-    '<circle cx="24.5" cy="27.5" r="2.1" fill="#FFFFFF" opacity="0.78"/>',
-    '<path d="M16 14l1.2 3.2L20.4 18.4l-3.2 1.2L16 22.8l-1.2-3.2-3.2-1.2 3.2-1.2Z" fill="#FFF8CC"/>',
-    '<path d="M51 39l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1Z" fill="#FFF8CC"/>',
-    '<circle cx="11" cy="33" r="1.8" fill="#FFE66D"/>',
-    '</svg>',
-  ].join('');
-}
-
 // META3-R13 Settings group header icons: crisp single-colour WHITE glyphs (24 px grid) for the dark teal header tab.
 export type MysticGroupIconId = 'audio' | 'general' | 'gameplay' | 'about';
 const GROUP_GLYPH: Record<MysticGroupIconId, string> = {

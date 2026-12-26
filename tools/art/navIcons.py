@@ -1,4 +1,5 @@
-# META3-R2 export the approved dock icons (tmp/icons-gen/nav-*.png, 512 px RGBA) to 128 px WebP in public/ui/nav/.
+# META3-R2 export the approved dock icons (assets/raw/icons/nav-*.png, 512 px RGBA) to 128 px WebP in public/ui/nav/.
+# Usage: python tools/art/navIcons.py assets/raw/icons public/ui/nav
 import sys
 from pathlib import Path
 from PIL import Image

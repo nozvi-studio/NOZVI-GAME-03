@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createSim, restoreSim, stateOf } from '../../src/core/sim';
 import { loadBalance } from '../support/balance';
 import { buildState, QUIET } from '../support/state';
-import { cutTail } from '../../src/core/snake';
+import { cutTail } from '../../src/core/snakeLength';
 
 const b = loadBalance();
 const simOf = (o: Parameters<typeof buildState>[1] = {}) => restoreSim(b, buildState(b, { spawnInMs: QUIET, ...o }));

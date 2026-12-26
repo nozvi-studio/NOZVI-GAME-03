@@ -21,7 +21,7 @@ describe('GRID-R3 juice coordinates keep the grid they were emitted on', () => {
   it('GRID-R3 mapJuice: board centre and run-won corners read ctx.board; sparks carry their grid', () => {
     const unlocked = { type: 'skillUnlocked', skill: 'slowmo', slot: null } as unknown as JuiceInput;
     expect(mapJuice(unlocked, { ...on, board: g11 }).screen[0]).toMatchObject({ kind: 'sparks', from: { x: 5, y: 5 }, cols: 11 });
-    expect(mapJuice(orb, { ...on, board: g13 }).screen[0]).toMatchObject({ kind: 'sparks', from: { x: 2, y: 5 }, cols: 13 });
+    expect(mapJuice(orb, { ...on, board: g13 }).screen[0]).toMatchObject({ kind: 'orbPull', from: { x: 2, y: 5 }, cols: 13 });
     const won = mapJuice({ type: 'runWon', score: 1, timeMs: 1 }, { ...on, board: g11 });
     const corners = won.board.filter((v): v is Extract<BoardVisual, { kind: 'burst' }> => v.kind === 'burst').map(v => [v.x, v.y]);
     expect(corners).toEqual([[0, 0], [10, 0], [0, 10], [10, 10]]);
@@ -31,12 +31,12 @@ describe('GRID-R3 juice coordinates keep the grid they were emitted on', () => {
     const deps: JuiceDeps = {
       balance: b, synth: { play: () => {}, buzz: () => {} },
       board: { playBoardFx: (_l, grid) => { boards.push(grid); } }, screen: { play: v => { screens.push(v); } },
-      settings: () => ({ sound: true, haptics: true }), reduced: () => false, seed: () => 1,
+      settings: () => ({ sound: true, haptics: true }), reduced: () => false,
       makeCard: () => ({ show: () => {}, armSkip: () => {}, destroy: () => {} }),
       later: () => ({ remove: () => {} }), onDone: () => {}, grid: () => g13,
     };
     new JuicePlayer(deps).handleBatch([ate, orb, resized, ate]);
     expect(boards).toEqual([g11, g13]);
-    expect(screens.find(v => v.kind === 'sparks')).toMatchObject({ cols: 11 });
+    expect(screens.find(v => v.kind === 'orbPull')).toMatchObject({ cols: 11 });
   });
 });

@@ -43,3 +43,11 @@ it('MEC-011-R4 BODY-JELLY-R2 the board look takes the snake colours from SKIN_BO
   expect(storm.outline.snake).toBe(toInt(SKIN_BODY.capy.outlineStorm));
   expect(capy.outline.mango).toBe(base.outline.mango); // only the snake entries change
 });
+
+// RUN-LOOK-R3 floors and frames of the approved mockup; biomes 1, 3, 4 and 5 are the nearest colours that pass boardContrast.test.ts.
+it.each([
+  [1, 0x0d6f65, 0x128177, 0x2fb59a], [2, 0x602184, 0x702899, 0xe23bb6], [3, 0x126a8f, 0x197ba4, 0x6fe3ff],
+  [4, 0x9b4612, 0xa14b16, 0xffb83d], [5, 0x33308e, 0x3c39a3, 0x8b6bff], [6, 0x2c185f, 0x381f78, 0xc65cff],
+])('RUN-LOOK-R3 biome %i has its bright floor and coloured frame', (n, groundA, groundB, frame) => {
+  expect(boardLook(n)).toMatchObject({ groundA, groundB, frame });
+});

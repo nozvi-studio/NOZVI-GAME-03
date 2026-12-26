@@ -8,6 +8,7 @@ import { icon } from '../icons';
 import { MOTION } from '../motionTokens';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticBoltIcon, mysticButtonIcon, mysticPlayIcon } from '../mysticIcons';
+import { createMarbleFlight } from '../results/marbleFlight';
 import type { ScreenRender } from '../uiBridge';
 import { ctaButton, el, roundIconBtn } from './screenParts';
 
@@ -216,8 +217,12 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   };
   document.addEventListener('keydown', onKeyDown);
   const cancelStagger = staggerEnter(screen, { clock });
+  // RES-MF-R2 after the count-up; the same test as countUp's for a score that shows at once
+  const flight = createMarbleFlight({ screen, summary, cfg: balance?.ui.results.marbleFlight, clock, tick: () => synth.play('marblePeg') });
+  flight.start(reduced || targetScore === 0 ? 0 : MOTION.countUpMs);
 
   return () => {
+    flight.dispose();
     cancelStagger();
     cancelCount();
     if (fillTimer !== null) clock.clearTimeout(fillTimer);

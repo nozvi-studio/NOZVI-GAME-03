@@ -1,27 +1,31 @@
-// MM-R30 marble art published under public/marble (copied from docs/design/marble-machine/v1, owner decisions D1/D2).
+// MM-R30 marble art published under public/marble (masters in assets/raw/png/marble, owner decisions D1/D2).
 export const MARBLE_ASSETS = {
-  frame: 'frame.png', backdrop: 'backdrop.png', push: 'push.png', pushPressed: 'push-pressed.png',
-  peg: 'peg.png', pegLit: 'peg-lit.png', rail: 'rail.png',
-  bumperMango: 'bumper-mango.png', bumperMangoHit: 'bumper-mango-hit.png',
-  bumperCoconut: 'bumper-coconut.png', bumperCoconutHit: 'bumper-coconut-hit.png',
-  capsule: 'capsule.png', marble: 'marble.png', star: 'star.png',
-  plungerKnob: 'plunger-knob.png', plungerSpring: 'plunger-spring.png', plungerSpringCompressed: 'plunger-spring-compressed.png',
-  coinBurst1: 'coin-burst-1.png', coinBurst2: 'coin-burst-2.png', coinBurst3: 'coin-burst-3.png',
-  eggWhole: 'egg-whole.png', eggCrack1: 'egg-crack1.png', eggCrack2: 'egg-crack2.png', eggCrack3: 'egg-crack3.png', boom: 'boom.png', twinkle1: 'twinkle-1.png', twinkle2: 'twinkle-2.png', eggTop: 'egg-top.png', eggBottom: 'egg-bottom.png', halo: 'halo.png',
-  spark1: 'spark-1.png', spark2: 'spark-2.png', spark3: 'spark-3.png', spark4: 'spark-4.png', sparkle: 'sparkle.png',
-  raysGold: 'rays-gold.png', raysBlue: 'rays-blue.png', raysPurple: 'rays-purple.png', shockwave: 'shockwave.png', ribbonRare: 'ribbon-rare.png', starParticle: 'star-particle.png', // MM-R58..R61 egg wow VFX
-  chip1: 'chip-1.png', chip2: 'chip-2.png', chip3: 'chip-3.png', chip4: 'chip-4.png', confetti1: 'confetti-1.png', confetti2: 'confetti-2.png', confetti3: 'confetti-3.png', confetti4: 'confetti-4.png',
+  frame: 'frame.webp', frameShadow: 'frame-shadow.webp', backdrop: 'backdrop.webp', push: 'push-ready.webp', pushPressed: 'push-pressed-ready.webp', pushDisabled: 'push-disabled.webp', // the push-* files are made by tools/art/stateImages.py
+  peg: 'peg.webp', pegLit: 'peg-lit.webp', rail: 'rail.webp',
+  bumperMango: 'bumper-mango.webp', bumperMangoHit: 'bumper-mango-hit.webp',
+  bumperCoconut: 'bumper-coconut.webp', bumperCoconutHit: 'bumper-coconut-hit.webp',
+  capsule: 'capsule.webp', marble: 'marble.webp', star: 'star.webp',
+  plungerKnob: 'plunger-knob.webp', plungerSpring: 'plunger-spring.webp', plungerSpringCompressed: 'plunger-spring-compressed.webp',
+  coinBurst1: 'coin-burst-1.webp', coinBurst2: 'coin-burst-2.webp', coinBurst3: 'coin-burst-3.webp',
+  eggWhole: 'egg-whole.webp', eggCrack1: 'egg-crack1.webp', eggCrack2: 'egg-crack2.webp', eggCrack3: 'egg-crack3.webp', boom: 'boom.webp', twinkle1: 'twinkle-1.webp', eggTop: 'egg-top.webp', eggBottom: 'egg-bottom.webp',
+  spark1: 'spark-1.webp', spark2: 'spark-2.webp', spark3: 'spark-3.webp', spark4: 'spark-4.webp', sparkle: 'sparkle.webp',
+  raysGold: 'rays-gold.webp', raysBlue: 'rays-blue.webp', raysPurple: 'rays-purple.webp', shockwave: 'shockwave.webp', ribbonRare: 'ribbon-rare.webp', starParticle: 'star-particle.webp', // MM-R58..R61 egg wow VFX
+  chip1: 'chip-1.webp', chip2: 'chip-2.webp', chip3: 'chip-3.webp', chip4: 'chip-4.webp', confetti1: 'confetti-1.webp', confetti2: 'confetti-2.webp', confetti3: 'confetti-3.webp', confetti4: 'confetti-4.webp',
 } as const;
 
 export const marbleAsset = (name: keyof typeof MARBLE_ASSETS): string =>
   `${import.meta.env?.BASE_URL ?? '/'}marble/${MARBLE_ASSETS[name]}`;
 
-let preloaded = false;
-// MM-R3 warm the browser cache once so the big frame / backdrop do not pop in on the first open.
-export function preloadMarbleAssets(): void {
-  if (preloaded) return;
-  preloaded = true;
-  try {
-    for (const name of Object.keys(MARBLE_ASSETS) as (keyof typeof MARBLE_ASSETS)[]) new Image().src = marbleAsset(name);
-  } catch { /* preload is best effort */ }
-}
+/** META3-R47 the reveal's ray fans are also drawn on the canvas (revealBackdrop.ts); their texture key is the URL. */
+export const REVEAL_RAY_TEXTURES: readonly string[] = [marbleAsset('raysBlue'), marbleAsset('raysGold'), marbleAsset('raysPurple')];
+
+type MarbleArt = keyof typeof MARBLE_ASSETS;
+/** ASSET-R11 what a bought skin's reveal shows on the page too (skinReveal.ts, eggFx.ts); its rays are REVEAL_RAY_TEXTURES. */
+const REVEAL_ART: readonly MarbleArt[] = [
+  'boom', 'shockwave', 'ribbonRare', 'starParticle', 'twinkle1', 'spark1', 'spark2', 'sparkle',
+  'chip1', 'chip2', 'chip3', 'chip4', 'confetti1', 'confetti2', 'confetti3', 'confetti4',
+];
+export const REVEAL_PAGE_ART: readonly string[] = REVEAL_ART.map(marbleAsset);
+/** ASSET-R11 everything else: the machine, the egg and the coins. */
+export const MARBLE_ONLY_ART: readonly string[] = (Object.keys(MARBLE_ASSETS) as MarbleArt[]).map(marbleAsset)
+  .filter(url => !REVEAL_PAGE_ART.includes(url) && !REVEAL_RAY_TEXTURES.includes(url));

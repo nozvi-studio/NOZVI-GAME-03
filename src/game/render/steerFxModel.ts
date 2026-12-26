@@ -1,5 +1,5 @@
 // D3-R25/R28 pure steer feedback: trail buffer, segment alpha, chevron pose. No Phaser.
-import type { MotionD3Balance } from '../../core/balance';
+import type { MotionD3Balance } from '../config/gameBalance';
 import { clamp01, cubicOut, lerp } from '../motion/curves';
 
 export interface TrailPt { x: number; y: number; t: number }

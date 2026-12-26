@@ -1,22 +1,22 @@
-vine_top_left.png
+vine_top_left.webp
 size:222,192
 filter:Linear,Linear
 vine_top_left
 bounds:0,0,222,192
 
-grass_bottom.png
+grass_bottom.webp
 size:306,112
 filter:Linear,Linear
 grass_bottom
 bounds:0,0,306,112
 
-plant_bot_left.png
+plant_bot_left.webp
 size:145,244
 filter:Linear,Linear
 plant_bot_left
 bounds:0,0,145,244
 
-foliage_bot_right.png
+foliage_bot_right.webp
 size:172,376
 filter:Linear,Linear
 foliage_bot_right

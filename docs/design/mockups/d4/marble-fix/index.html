@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Marble machine: bigger cabinet and egg opening</title>
+<!-- Mockup for MM-R1 / MM-R7 / MM-R62 changes. Stills are taken from the game; the egg sequences are drawn here and loop. -->
+<style>
+body{margin:0;padding:24px;background:#10191c;color:#e8f0f2;font:16px/1.45 Nunito,system-ui,sans-serif}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:32px 0 10px}p{margin:0 0 8px;max-width:760px}
+.row{display:flex;flex-wrap:wrap;gap:24px}figure{margin:0}figcaption{margin-bottom:6px;font-weight:800}
+.new figcaption{color:#7be0a0}figure>img{display:block;width:360px;border-radius:12px}
+.ph{position:relative;width:360px;height:780px;overflow:hidden;border-radius:12px;background:url(new-shot.webp) center/cover}
+.ph>*{position:absolute}.dim{inset:0;background:#070210}
+.egg{left:122px;top:288px;width:116px;height:145px;transform-origin:center}
+.glow{left:60px;top:240px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(190,140,255,.85),rgba(150,90,255,.4) 42%,transparent 70%)}
+.rays{left:-20px;top:160px;width:400px;height:400px}
+.hint{left:0;right:0;top:470px;text-align:center;font-weight:900}
+.marble{left:158px;top:485px;width:44px;height:44px}
+.ph>*{animation:4.5s linear infinite both}
+/* now: hard cut to black, a marble again, then the egg once more */
+.a .dim{animation-name:a-dim}@keyframes a-dim{0%,22%{opacity:0}22.1%,96%{opacity:1}100%{opacity:0}}
+.a .wait{animation-name:a-wait}@keyframes a-wait{0%,22%{opacity:1}22.1%,100%{opacity:0}}
+.a .marble{animation-name:a-m}@keyframes a-m{0%,22%{opacity:0}22.1%,27%{opacity:1}27.1%,100%{opacity:0}}
+.a .egg{animation-name:a-egg}@keyframes a-egg{0%,26%{opacity:0;transform:translateY(147px) scale(.25)}27%{opacity:1}42%{transform:none}96%{opacity:1;transform:none}100%{opacity:0}}
+.a .glow,.a .hint{animation-name:late}
+/* new: the waiting egg itself flies up while the machine dims */
+.b .dim{animation-name:b-dim}@keyframes b-dim{0%,20%{opacity:0}32%,95%{opacity:.93}100%{opacity:0}}
+.b .egg{animation-name:b-egg}@keyframes b-egg{0%,8%{transform:translate(-1.5px,103px) scale(.276)}4%,12%{transform:translate(-1.5px,99px) scale(.276)}18%{transform:translate(-1.5px,108px) scale(.3,.24)}
+ 30%{transform:translateY(-14px) scale(1.12);animation-timing-function:ease-out}36%{transform:none;opacity:1}65%{transform:translateY(-5px)}95%{transform:none;opacity:1}100%{opacity:0;transform:none}}
+.b .rays{animation-name:b-rays}@keyframes b-rays{0%,25%{opacity:0;transform:scale(.2)}34%{opacity:.9;transform:scale(1) rotate(15deg)}52%,100%{opacity:0;transform:scale(1.15) rotate(40deg)}}
+.b .glow,.b .hint{animation-name:late}
+@keyframes late{0%,38%{opacity:0}48%,95%{opacity:1}100%{opacity:0}}
+.wait{left:162.5px;top:443px;width:32px;height:40px}
+</style>
+<h1>Marble machine: for approval</h1>
+<p>Left: now. Right (green): proposed. The counters and the total banner are already fixed in the game.</p>
+<h2>1. Bigger cabinet, pocket coins like the coin counter</h2>
+<div class="row">
+<figure><figcaption>Now, 360x780 (cabinet 268 px wide)</figcaption><img src="now.webp" alt=""></figure>
+<figure class="new"><figcaption>Proposed (304 px)</figcaption><img src="new.webp" alt=""></figure>
+<figure><figcaption>Now, 360x640 (cabinet 198 px wide)</figcaption><img src="now-small.webp" alt=""></figure>
+<figure class="new"><figcaption>Proposed (234 px)</figcaption><img src="new-small.webp" alt=""></figure>
+</div>
+<h2>2. From the egg hit to the egg opening</h2>
+<p>Now: a hard cut to black, the marble shows again, the egg comes out a second time. Proposed: the waiting egg itself crouches and flies to the centre while the machine dims.</p>
+<div class="row">
+<figure><figcaption>Now</figcaption><div class="ph a"><img class="wait" src="../../../../../public/marble/egg-whole.webp" alt=""><div class="dim"></div><div class="glow"></div><img class="marble" src="../../../../../public/marble/marble.webp" alt=""><img class="egg" src="../../../../../public/marble/egg-whole.webp" alt=""><div class="hint">Chạm vào quả trứng!</div></div></figure>
+<figure class="new"><figcaption>Proposed</figcaption><div class="ph b"><div class="dim"></div><img class="rays" src="../../../../../public/marble/rays-purple.webp" alt=""><div class="glow"></div><img class="egg" src="../../../../../public/marble/egg-whole.webp" alt=""><div class="hint">Chạm vào quả trứng!</div></div></figure>
+</div>
+</html>

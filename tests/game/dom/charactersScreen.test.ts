@@ -15,7 +15,7 @@ import { readRepoText } from './readText';
 const stores = new WeakMap<object, ReturnType<typeof memoryStore>>();
 const grant = (session: Parameters<typeof grantCoins>[0]): void => grantCoins(session, stores.get(session)!);
 
-function mountChars(debug = false, extra: Partial<UiBridge> = {}) {
+function mountChars(extra: Partial<UiBridge> = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
@@ -35,14 +35,14 @@ function mountChars(debug = false, extra: Partial<UiBridge> = {}) {
     balance,
     ...extra,
   };
-  const cleanup = charactersScreen(root, { bridge, debug, clock }) || (() => {});
+  const cleanup = charactersScreen(root, { bridge, clock }) || (() => {});
   return { root, session, synth, goHome, clock, cleanup, balance };
 }
 
 describe('NAV-R7 Characters has no Back', () => {
   it('NAV-R7 NAV-R3 no Back button; the dock is refreshed on mount and again after a buy / preview change', () => {
     const refreshNav = vi.fn();
-    const { root, session, cleanup } = mountChars(false, { refreshNav });
+    const { root, session, cleanup } = mountChars({ refreshNav });
     expect(root.querySelector('[data-qa="chars-back"]')).toBeNull();
     expect(refreshNav).toHaveBeenCalled();
     const before = refreshNav.mock.calls.length;
@@ -61,11 +61,30 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     setCelebrationFx(null);
   });
 
+  it('SKA-R13 moving on to a locked skin drops the rig load of the owned one before it', () => {
+    const balance = loadBalance();
+    const load = vi.fn();
+    const { root, session, clock, cleanup } = mountChars({ balance, metaHero: { setSlot: vi.fn(() => false), play: vi.fn(), isLive: () => true, load } });
+    grant(session);
+    session.buySkin('ginger');
+    const token = (id: string) => root.querySelector<HTMLButtonElement>(`[data-qa="chars-token-${id}"]`)!;
+    token('ginger').click();
+    clock.advance(1);
+    token('pup').click(); // locked: a silhouette, no rig
+    clock.advance(balance.skinAnim.load.previewDebounceMs * 2);
+    expect(load).not.toHaveBeenCalled();
+    token('ginger').click();
+    clock.advance(balance.skinAnim.load.previewDebounceMs);
+    expect(load.mock.calls).toEqual([['ginger']]);
+    cleanup();
+    root.remove();
+  });
+
   it('SKA-R13 rapid taps load only the last focused skin, after previewDebounceMs with no further taps', () => {
     const balance = loadBalance();
     const load = vi.fn();
     const setSlot = vi.fn((_slot: { skin: string } | null) => false);
-    const { root, session, clock, cleanup } = mountChars(false, { balance, metaHero: { setSlot, play: vi.fn(), isLive: () => true, load } });
+    const { root, session, clock, cleanup } = mountChars({ balance, metaHero: { setSlot, play: vi.fn(), isLive: () => true, load } });
     for (let i = 0; i < 5; i++) grant(session); // META3-R11 only owned skins load a rig: own the three previewed
     for (const id of ['ginger', 'pup', 'capy']) session.buySkin(id);
     const wait = balance.skinAnim.load.previewDebounceMs;
@@ -99,7 +118,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
   it('D4-P3-R1 buy deducts coins, equips, plays skinGet, celebrates without the old confetti', () => {
     const burst = vi.fn(() => () => {});
     setCelebrationFx({ burst });
-    const { root, session, synth, clock, cleanup } = mountChars(true);
+    const { root, session, synth, clock, cleanup } = mountChars();
     grant(session);
     clock.advance(400);
     expect(session.skinsModel().coins).toBe(500);
@@ -178,7 +197,7 @@ describe('META3 Skins tab', () => {
 
   it('META3-R11 a locked preview shows the silhouette, ??? and the buy/need action; an owned skin restores', () => {
     const setSlot = vi.fn((_s: unknown) => false);
-    const { root, cleanup } = mountChars(false, { metaHero: { setSlot, play: vi.fn(), isLive: () => true, load: vi.fn() } });
+    const { root, cleanup } = mountChars({ metaHero: { setSlot, play: vi.fn(), isLive: () => true, load: vi.fn() } });
     expect(q(root, 'chars-silhouette').hidden).toBe(true);
     click(q(root, 'chars-token-capy'));
     expect(q(root, 'chars-name').textContent).toBe(t('characters.unknown'));
@@ -221,7 +240,7 @@ describe('META3 Skins tab', () => {
   it('META3-R27 the pedestal gap is computed from balance metaFeetFrac, not a literal', () => {
     const balance = loadBalance();
     balance.ui.snakeRig.metaFeetFrac = 0.8;
-    const { root, cleanup } = mountChars(false, { balance });
+    const { root, cleanup } = mountChars({ balance });
     const wrap = root.querySelector<HTMLElement>('.d4-chars-hero-wrap')!;
     expect(parseFloat(wrap.style.getPropertyValue('--ped-feet-gap'))).toBeCloseTo(20, 5);
     expect(wrap.style.getPropertyValue('--ped-feet-gap')).toMatch(/%$/);
@@ -388,7 +407,7 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
 
   it('META3-R28 a hero tap pokes on pointerup and does not select; a swipe from the hero selects and never pokes', () => {
     const play = vi.fn();
-    const { root, synth, cleanup } = mountChars(false, { metaHero: { setSlot: vi.fn(() => false), play, isLive: () => true, load: vi.fn() } });
+    const { root, synth, cleanup } = mountChars({ metaHero: { setSlot: vi.fn(() => false), play, isLive: () => true, load: vi.fn() } });
     const hero = root.querySelector<HTMLElement>('[data-qa^="hero-"]')!;
     ptr(hero, 'pointerdown', 200, 200);
     expect(play).not.toHaveBeenCalled();
@@ -406,7 +425,7 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
   it('META3-R28 tile tap path: slot follows, debounced rig load, strip scrolls, locked slot is null', () => {
     const load = vi.fn();
     const setSlot = vi.fn((_s: unknown) => false);
-    const { root, session, clock, balance, cleanup } = mountChars(false, { metaHero: { setSlot, play: vi.fn(), isLive: () => true, load } });
+    const { root, session, clock, balance, cleanup } = mountChars({ metaHero: { setSlot, play: vi.fn(), isLive: () => true, load } });
     const scrollTo = vi.fn();
     (q(root, 'chars-scroll') as unknown as { scrollTo: unknown }).scrollTo = scrollTo;
     grant(session);
@@ -547,7 +566,7 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
 
   it('META3-R38 the slot asks for a canvas pedestal with the halo tint; Home-style slots have none', () => {
     const setSlot = vi.fn((_s: { readPedestalTint?: () => number | null } | null) => false);
-    const { root, cleanup } = mountChars(false, { metaHero: { setSlot, play: vi.fn(), isLive: () => true } });
+    const { root, cleanup } = mountChars({ metaHero: { setSlot, play: vi.fn(), isLive: () => true } });
     const slot = setSlot.mock.calls.find(c => c[0])![0]!;
     expect(typeof slot.readPedestalTint?.()).toBe('number');
     cleanup(); root.remove();
@@ -564,7 +583,7 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
   it('META3-R38 the DOM pedestal overlap is computed from balance', () => {
     const balance = loadBalance();
     balance.ui.snakeRig.metaPedestalOverlapFrac = 0.2;
-    const { root, cleanup } = mountChars(false, { balance });
+    const { root, cleanup } = mountChars({ balance });
     expect(root.querySelector<HTMLElement>('.d4-chars-hero-wrap')!.style.getPropertyValue('--ped-overlap')).toBe('20%');
     cleanup(); root.remove();
   });
@@ -585,7 +604,7 @@ describe('META3-R41 buying a skin opens the shared reveal', () => {
   afterEach(() => setActiveSkin('snake'));
   const q = (root: HTMLElement, qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
   const buy = (id: string, opts: { reduced?: boolean; extra?: Partial<UiBridge> } = {}) => {
-    const m = mountChars(true, opts.extra);
+    const m = mountChars(opts.extra);
     if (opts.reduced) m.root.classList.add('reduced-motion');
     for (let i = 0; i < 5; i++) grant(m.session);
     q(m.root, `chars-token-${id}`)!.click();

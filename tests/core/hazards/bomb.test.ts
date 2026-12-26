@@ -7,9 +7,8 @@ import { resolveHeadCell } from '../../../src/core/hazards/collision';
 import { hitCtx } from '../../support/fakeFamily';
 import { spawnCtx } from '../../../src/core/hazards/director';
 import { bfsWall, headHitAt, reservedByFamilies, solidCauseAt } from '../../../src/core/hazards/queries';
-import { assertFamiliesDefined, DEFAULT_FAMILIES } from '../../../src/core/hazards/registry';
 import { familyRow, introducedAt } from '../../../src/core/level';
-import type { BombView, HazardFamily } from '../../../src/core/types';
+import type { BombView } from '../../../src/core/types';
 import { loadBalance, soloTable } from '../../support/balance';
 
 type B = ReturnType<typeof loadBalance>;
@@ -166,11 +165,6 @@ it('MEC-017 BombView snapshot exposes state, time left and area', () => {
   const view = sim.snapshot().families.bomb;
   expectTypeOf(view).toEqualTypeOf<readonly BombView[]>();
   expect(view).toEqual([{ id: 1, x: 8, y: 8, state: 'count', leftMs: 2500, area: plusArea(8, 8, 2, 17, 17) }]);
-});
-
-it('MEC-004-R1 registry init fails clearly when a family is undefined (import-order cycle guard)', () => {
-  expect(DEFAULT_FAMILIES.every(Boolean)).toBe(true);
-  expect(() => assertFamiliesDefined([DEFAULT_FAMILIES[0]!, undefined as unknown as HazardFamily])).toThrowError(/index 1.*import/);
 });
 
 it('MEC-017-R3 a blast hits at most once even if the tick shortens after a Shield absorb', () => {

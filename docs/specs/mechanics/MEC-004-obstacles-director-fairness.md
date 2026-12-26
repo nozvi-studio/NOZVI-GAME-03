@@ -6,7 +6,7 @@
 - Owns: the hazard-family registry and its contract, the shared lifecycle building blocks, the collision pipeline for obstacle cells, the director, the GDD §5.3 fairness rules for every family, BFS/placement semantics, death context, and the fairness verification layers (fuzz, escape check, bot report).
 - Behavior of the P0 families (rock, fence, maze, terrain) is P0 design §5 "MEC-004" with the MEC-003-R14/R15 table; this spec does not repeat it.
 - GDD: §4 (death), §5.1 (one big terrain event), §5.2 (director), §5.3 (fairness), §5.4 (catalogue, "Never use"), §5.5 (death distribution), §6.3 (Shield, Slow-mo), §7.
-- Design: `docs/superpowers/specs/2026-11-03-p2-content-design.md` (P2-D1…D9); P0 design §3 `HazardFamily`, §4 time model, §5 MEC-004.
+- Design: `docs/superpowers/specs/2026-11-03-p2-content-design.md` [removed] (P2-D1…D9); P0 design §3 `HazardFamily`, §4 time model, §5 MEC-004.
 - Related: MEC-001 (snake step), MEC-002 (mango, `reserved`, rotten rock), MEC-003 (levels, table, level up, director formulas), MEC-006 (skills); step order: `docs/ARCHITECTURE.md` "Sim step order", MEC-008 (speed ramp), MEC-012…018 (families).
 
 ## 2. Player-facing summary
@@ -79,7 +79,7 @@
 - **MEC-004-R13 Rule 1: warning time.** Every family that can become solid or lethal shows a warning of at least `max(fairness.minWarnMs, fairness.minWarnTicks × speed.startMs)` ms (900 with the config of §9). The tick is the L1 base tick `speed.startMs` (P2-D5, owner-approved 2026-11-04, GDD §5.3): Slow-mo and mud make the snake slower and do not lengthen warnings. `parseBalance` checks every family `warnMs`-type key listed in its MEC spec against this bound.
 - **MEC-004-R14 Rules 4, 5 and "Never use".** Movers show their whole path (snapshot + highlight) for at least their `warnMs` before the first move (rule 4). One new family per level with a tooltip: MEC-003-R16 and `banner.new.{family}` (rule 5). No family may: change the snake's direction or position (ice only blocks turning, as listed in GDD §5.4), reverse or remap controls, hide any board cell, or become solid/lethal without the R13 warning.
 - **MEC-004-R15 Death context.** `died` carries `context: 'ice' | 'mud'` when the head cell at the start of the fatal snake step (or at the hit, for R8) had `tileAt` = that kind; otherwise `context` is absent.
-- **MEC-004-R16 Level up.** The director ships off (`director.enabled: false`, BP-R8); blueprints follow BP-R5/R6 in the [biome blueprints spec](../../superpowers/specs/2026-12-01-biome-blueprints-design.md). The following applies to random hazards when the director is on. No family hook runs at a level up (`onLevelEnd` was removed by level-up flow B). Every instance keeps its state and ends by its own lifecycle (MEC-003-R8).
+- **MEC-004-R16 Level up.** The director ships off (`director.enabled: false`, BP-R8); blueprints follow BP-R5/R6 in the [biome blueprints spec](../features/2026-12-01-biome-blueprints-design.md). The following applies to random hazards when the director is on. No family hook runs at a level up (`onLevelEnd` was removed by level-up flow B). Every instance keeps its state and ends by its own lifecycle (MEC-003-R8).
 
 ### Verification
 - **MEC-004-R17 Layer 1, per-family fuzz.** For each director family F, two configurations: (solo) a test balance whose `level.table` has one row 1…30 with only F's weight (its normal value), run with `startLevel` = F's introduction level and = 30; (full) the shipped table, run with `startLevel` = F's introduction level and = 30. Random turns; `npm test` runs a smoke sample (solo at the introduction level, 3 seeds × 30 s per family, so the whole suite stays < 10 s as in P0 design §9); `npm run test:fuzz` runs every configuration with 200 seeds × 120 s. Checked every 1 ms step: (I1) no F cell becomes solid/active while a snake cell is on it; (I2) new F cells respect R11; (I3) every F cell warns ≥ R13 before solid/active (rotten rock exempt: the rotting mango is its warning); (I4) R12 holds after every spawn; (I5) no new cell was reserved at spawn; (I6) a death's cause matches a family that was solid/lethal at that cell; (I7) determinism under different `advance` chunking. Family specs add their own invariants.
@@ -183,4 +183,4 @@ Fuzz seed counts (50 / 200) and the bot settings are test/tool constants, not ba
 ### Escalate to owner
 - None (FYIs are listed in the P2 design §21).
 
-Telegraph rhythm, alpha floor and hit beat are presentation only and live in docs/superpowers/specs/2026-11-10-motion-4-telegraph-hud-feedback-design.md (MOT-4); no rule change.
+Telegraph rhythm, alpha floor and hit beat are presentation only and live in docs/specs/features/2026-11-10-motion-4-telegraph-hud-feedback-design.md (MOT-4); no rule change.

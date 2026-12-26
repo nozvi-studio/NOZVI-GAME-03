@@ -2,6 +2,8 @@
 
 > Status: Approved (lead, delegated by owner 2026-11-03) · Phase: P2b · Date: 2026-11-05
 
+> With the director off (shipped), biome 4 places this family by blueprint: fixed places, one clock, repeating, no lifetime, and a Shield breaks it only until its next cycle. Those rules are [HM-R1..R10](../features/2026-12-26-hard-maps-design.md); this file describes the random family.
+
 ## 1. Purpose & links
 - Defines two cycle families: **gate** (a fence line or U whose middle/mouth cells open and close on a rhythm) and **spike** (small groups of cells that pop up on one global beat).
 - GDD: §5.1 (biome 4), §5.3, §5.4 rows "Fences, complex" and "Spike traps", §6.3, §7.
@@ -107,4 +109,4 @@ Save fields: none.
 - OQ-B1 gate rhythm and OQ-B2 spike beat: owner approved 2026-11-07 (playtest felt fine).
 - OQ-B6 strings: provisional, owner review at end of P2.
 
-Telegraph rhythm, alpha floor and hit beat are presentation only and live in docs/superpowers/specs/2026-11-10-motion-4-telegraph-hud-feedback-design.md (MOT-4); no rule change.
+Telegraph rhythm, alpha floor and hit beat are presentation only and live in docs/specs/features/2026-11-10-motion-4-telegraph-hud-feedback-design.md (MOT-4); no rule change.

@@ -8,8 +8,10 @@ vi.mock('phaser', () => ({
   },
 }));
 import balanceJson from '../../config/balance.json';
-import { createSim, parseBalance, type Balance, type SimEvent, type SimSnapshot } from '../../src/core';
+import { createSim, type SimEvent, type SimSnapshot } from '../../src/core';
+import { parseGameBalance, type GameBalance } from '../../src/game/config/gameBalance';
 import {
+  BOARD_RIG_REGISTRY,
   admitPoses,
   type BoardRigKind,
   type BoardRigPose,
@@ -20,11 +22,9 @@ import {
   livePickupPose,
   pickupItems,
   shiftItems,
-  type PickupGhost,
   type PickupItem,
 } from '../../src/game/art/pickupRigModel';
 import {
-  BOARD_RIG_REGISTRY,
   BoardRigLayer,
   PICKUP_KINDS,
 } from '../../src/game/art/boardRig';
@@ -33,7 +33,7 @@ import { drawSkillObjects } from '../../src/game/render/skills';
 import { LIGHT } from '../../src/game/render/palette';
 import { DEFAULT_LOOK } from '../../src/game/render/biomePalette';
 
-const balance: Balance = parseBalance(balanceJson);
+const balance: GameBalance = parseGameBalance(balanceJson);
 
 function makeSnapshot(overrides: Partial<SimSnapshot> = {}): SimSnapshot {
   const sim = createSim(balance, 42, { startLevel: 16 });
@@ -452,14 +452,14 @@ describe('QA Lab Rigs Slice 1 — Case 6: Lifecycle (reset, boardResized) & Conf
     // Validator rejects invalid values
     const badMaxLive = structuredClone(balanceJson);
     badMaxLive.ui.boardRig.maxLive = 0;
-    expect(() => parseBalance(badMaxLive)).toThrow();
+    expect(() => parseGameBalance(badMaxLive)).toThrow();
 
     const badUrgentLeft = structuredClone(balanceJson);
     badUrgentLeft.ui.pickupRig.urgentLeft = 1.5;
-    expect(() => parseBalance(badUrgentLeft)).toThrow();
+    expect(() => parseGameBalance(badUrgentLeft)).toThrow();
 
     const badAppearMs = structuredClone(balanceJson);
     badAppearMs.ui.pickupRig.appearMs = -10;
-    expect(() => parseBalance(badAppearMs)).toThrow();
+    expect(() => parseGameBalance(badAppearMs)).toThrow();
   });
 });

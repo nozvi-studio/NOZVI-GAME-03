@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Cell } from '../../src/core';
 import { createSim, restoreSim, stateOf } from '../../src/core/sim';
 import { nearHead } from '../../src/core/grid';
-import { placeMango, rotMsFor } from '../../src/core/mango';
+import { placeMango, rotTimeMs } from '../../src/core/mango';
 import type { Rng } from '../../src/core/rng';
 import { loadBalance } from '../support/balance';
 import { buildState, QUIET } from '../support/state';
@@ -242,16 +242,16 @@ describe('QA Task 4: Mango Placement & Golden Chance (Black-Box)', () => {
     });
   });
 
-  it('QA-T4-10 rotMsFor calculates rot time clamped by rotMinMs and golden factor', () => {
+  it('QA-T4-10 rotTimeMs calculates rot time clamped by rotMinMs and golden factor', () => {
     // Spec: design §5 MEC-002: "Rot time: max(4000, 8000 − 150 × eaten) × (golden ? 0.5 : 1) ms."
-    expect(rotMsFor(b, 0, false)).toBe(8000);
-    expect(rotMsFor(b, 10, false)).toBe(6500);
-    expect(rotMsFor(b, 26, false)).toBe(4100);
-    expect(rotMsFor(b, 27, false)).toBe(4000); // clamped to rotMinMs
-    expect(rotMsFor(b, 30, false)).toBe(4000);
-    expect(rotMsFor(b, 3, true)).toBe(3775); // (8000 - 450) * 0.5
-    expect(rotMsFor(b, 4, true)).toBe(3700); // (8000 - 600) * 0.5
-    expect(rotMsFor(b, 40, true)).toBe(2000); // 4000 * 0.5
+    expect(rotTimeMs(b, 0, false)).toBe(8000);
+    expect(rotTimeMs(b, 10, false)).toBe(6500);
+    expect(rotTimeMs(b, 26, false)).toBe(4100);
+    expect(rotTimeMs(b, 27, false)).toBe(4000); // clamped to rotMinMs
+    expect(rotTimeMs(b, 30, false)).toBe(4000);
+    expect(rotTimeMs(b, 3, true)).toBe(3775); // (8000 - 450) * 0.5
+    expect(rotTimeMs(b, 4, true)).toBe(3700); // (8000 - 600) * 0.5
+    expect(rotTimeMs(b, 40, true)).toBe(2000); // 4000 * 0.5
   });
 
   it('QA-T4-11 rot timer counts down in sim time and snapshot exposes ageMs', () => {

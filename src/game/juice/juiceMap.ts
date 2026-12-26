@@ -1,21 +1,17 @@
-import type { Balance, BoardSize, SkillId } from '../../core';
-import type { SfxName } from '../audio/synth';
+import type { BoardSize, SkillId } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
+import type { SfxName } from '../audio/synthVoice';
 import type { BoardVisual, ColorId, JuiceCtx, JuiceCue, JuiceInput, ScreenVisual } from './types';
 
 const SKILL_SFX: Record<SkillId, SfxName> = { slowmo: 'skillSlowmo', tailSnip: 'skillSnip', shield: 'skillShield', mangoRain: 'skillRain' };
 const SKILL_COLOR: Record<SkillId, ColorId> = { slowmo: 'slowmo', tailSnip: 'tailSnip', shield: 'shield', mangoRain: 'mangoRain' };
 
 export interface DeathTimeline { shakeMs: number; flashMs: number; cardInMs: number; totalMs: number; skipLockMs: number }
-/** P3a-R7 death sequence timing; total <= 1.5 s is enforced by parseBalance. */
-export function deathTimeline(b: Balance, reduced: boolean): DeathTimeline {
+/** P3a-R7 death sequence timing; total <= 1.5 s is enforced by parseGameBalance. */
+export function deathTimeline(b: GameBalance, reduced: boolean): DeathTimeline {
   const d = b.juice.death, r = b.juice.reduced;
   return { shakeMs: reduced ? 0 : d.shakeMs, flashMs: reduced ? r.softMs : d.flashMs, cardInMs: d.cardInMs,
     totalMs: reduced ? r.deathTotalMs : d.totalMs, skipLockMs: d.skipLockMs };
-}
-/** P3a-R8 banner entrance: slide + scale normally, a soft fade when reduced. */
-export function bannerMotion(b: Balance, reduced: boolean): { inMs: number; slidePx: number; scaleFrom: number } {
-  const n = b.juice.banner;
-  return reduced ? { inMs: b.juice.reduced.softMs, slidePx: 0, scaleFrom: 1 } : { inMs: n.inMs, slidePx: n.slidePx, scaleFrom: n.scaleFrom };
 }
 /** P3a-R11 drop the oldest items so `list.length <= max`. */
 export function trimOldest<T>(list: T[], max: number): void { if (list.length > max) list.splice(0, list.length - max); }
@@ -73,10 +69,7 @@ export function mapJuice(ev: JuiceInput, ctx: JuiceCtx): JuiceCue {
       if (!r) { board({ kind: 'gulp' }); screen({ kind: 'barBump', target: 'score', scale: j.barBump.scale, ms: j.barBump.ms }); }
       cue.sounds = [ev.golden ? 'golden' : 'eat']; cue.haptic = j.haptics.eatMs; break;
     case 'orbEaten': // P3a-R2
-      if (!r) {
-        screen({ kind: 'sparks', from: { x: ev.x, y: ev.y }, cols: grid.cols, count: j.orb.sparkCount, ms: j.orb.sparkMs, staggerMs: j.orb.sparkStaggerMs, color: 'orb' });
-        screen({ kind: 'barBump', target: 'energyBar', scale: j.orb.barBumpScale, ms: j.barBump.ms });
-      }
+      if (!r) screen({ kind: 'orbPull', from: { x: ev.x, y: ev.y }, cols: grid.cols });
       cue.sounds = ['orb']; cue.haptic = j.haptics.orbMs; break;
     case 'skillUsed': { // P3a-R3 (Slow-mo tint is drawn by the board and HUD layers, U2-2)
       const color = SKILL_COLOR[ev.skill];

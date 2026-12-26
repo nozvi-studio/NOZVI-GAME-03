@@ -1,0 +1,1339 @@
+{
+ "note": "Maps of levels 16-30: b4 and b6 approved by the owner 2026-12-25, b5 (Cat Street) 2026-12-26; b6 bombs from stage 3 (L28) are the proposal of the design doc. Moves to config/terrain.json when built.",
+ "newCodes": {
+  "G": "gate cell",
+  "S": "spike",
+  "H": "hedge set A",
+  "J": "hedge set B",
+  "B": "bomb",
+  "C": "cat route",
+  "K": "chicken route",
+  ">": "coconut lane start, rolls right",
+  "<": "rolls left",
+  "v": "rolls down",
+  "^": "rolls up"
+ },
+ "masterRule": "timing values warnMs/countdownMs/cellMs/openMs/closedMs/upMs of gate, spike, coconut, cat, chicken, bomb and shrink are the present config/balance.json values; only periods and offsets are new, plus the hedge up time",
+ "biomes": [
+  {
+   "biome": 4,
+   "name": "Coconut Fort",
+   "nameVi": "Pháo đài dừa",
+   "levels": [
+    16,
+    20
+   ],
+   "size": 15,
+   "idea": "A walled court with two gates that never shut together; coconuts roll along the moat in front of the gates.",
+   "ideaVi": "Một sân có tường bao quanh, hai cổng Bắc / Nam thay phiên đóng mở; dừa lăn dọc con hào ngay trước cổng.",
+   "rows": [
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. v5 ..",
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. R1 R1 R1 .. .. .. .. .. ..",
+    ">1 .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+    ".. .. .. R4 F2 F2 F2 G2 F2 F2 F2 R4 .. .. ..",
+    ".. .. R4 .. .. .. .. .. .. .. .. .. R4 .. ..",
+    ".. .. S3 .. .. .. .. S5 .. .. .. .. S3 .. ..",
+    ".. .. S3 .. .. .. .. .. .. .. .. .. S3 .. ..",
+    ".. .. S3 .. .. .. .. S5 .. .. .. .. S3 .. ..",
+    ".. .. R4 .. .. .. .. .. .. .. .. .. R4 .. ..",
+    ".. .. .. R4 F2 F2 F2 G2 F2 F2 F2 R4 .. .. ..",
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. .. <1",
+    ".. .. .. .. .. .. R1 R1 R1 .. .. .. .. .. ..",
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+    ".. ^5 .. .. .. .. .. .. .. .. .. .. .. .. .."
+   ],
+   "pieces": [
+    {
+     "id": "coco-top",
+     "family": "coconut",
+     "stage": 1,
+     "lane": {
+      "axis": "row",
+      "index": 3,
+      "from": "start"
+     },
+     "timing": {
+      "warnMs": 1500,
+      "cellMs": 90,
+      "rollMs": 1350,
+      "periodMs": 7200,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "coco-bottom",
+     "family": "coconut",
+     "stage": 1,
+     "lane": {
+      "axis": "row",
+      "index": 11,
+      "from": "end"
+     },
+     "timing": {
+      "warnMs": 1500,
+      "cellMs": 90,
+      "rollMs": 1350,
+      "periodMs": 7200,
+      "offsetMs": 3600
+     }
+    },
+    {
+     "id": "gate-north",
+     "family": "gate",
+     "stage": 2,
+     "cells": [
+      [
+       7,
+       4
+      ]
+     ],
+     "timing": {
+      "openMs": 2400,
+      "warnMs": 900,
+      "closedMs": 1500,
+      "periodMs": 4800,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "gate-south",
+     "family": "gate",
+     "stage": 2,
+     "cells": [
+      [
+       7,
+       10
+      ]
+     ],
+     "timing": {
+      "openMs": 2400,
+      "warnMs": 900,
+      "closedMs": 1500,
+      "periodMs": 4800,
+      "offsetMs": 2400
+     }
+    },
+    {
+     "id": "spikes-west",
+     "family": "spike",
+     "stage": 3,
+     "cells": [
+      [
+       2,
+       6
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       2,
+       8
+      ]
+     ],
+     "timing": {
+      "downMs": 1800,
+      "warnMs": 900,
+      "upMs": 900,
+      "periodMs": 3600,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "spikes-east",
+     "family": "spike",
+     "stage": 3,
+     "cells": [
+      [
+       12,
+       6
+      ],
+      [
+       12,
+       7
+      ],
+      [
+       12,
+       8
+      ]
+     ],
+     "timing": {
+      "downMs": 1800,
+      "warnMs": 900,
+      "upMs": 900,
+      "periodMs": 3600,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "spikes-court",
+     "family": "spike",
+     "stage": 5,
+     "cells": [
+      [
+       7,
+       6
+      ],
+      [
+       7,
+       8
+      ]
+     ],
+     "timing": {
+      "downMs": 1800,
+      "warnMs": 900,
+      "upMs": 900,
+      "periodMs": 3600,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "coco-right",
+     "family": "coconut",
+     "stage": 5,
+     "lane": {
+      "axis": "col",
+      "index": 13,
+      "from": "start"
+     },
+     "timing": {
+      "warnMs": 1500,
+      "cellMs": 90,
+      "rollMs": 1350,
+      "periodMs": 7200,
+      "offsetMs": 1800
+     }
+    },
+    {
+     "id": "coco-left",
+     "family": "coconut",
+     "stage": 5,
+     "lane": {
+      "axis": "col",
+      "index": 1,
+      "from": "end"
+     },
+     "timing": {
+      "warnMs": 1500,
+      "cellMs": 90,
+      "rollMs": 1350,
+      "periodMs": 7200,
+      "offsetMs": 5400
+     }
+    }
+   ],
+   "levelText": [
+    {
+     "new": "Dừa lăn (2 rãnh) + 2 thanh đá",
+     "why": "Học đọc rãnh: sáng 1,5 giây rồi quả dừa lăn qua, nhanh hơn rắn."
+    },
+    {
+     "new": "Cổng Bắc và Nam",
+     "why": "Cổng này đóng thì cổng kia mở. Trước cổng là rãnh dừa: đi dọc rãnh rồi mới rẽ vào được."
+    },
+    {
+     "new": "Gai ở hai bên hông",
+     "why": "Gai nhịp 3,6 giây, cổng nhịp 4,8 giây: hai nhịp lệch nhau, phải nhìn cả hai."
+    },
+    {
+     "new": "Tường khép góc (không có món mới)",
+     "why": "Sân kín hẳn: 4 lối vào đều có nhịp. Xoài rơi trong sân là phải canh giờ."
+    },
+    {
+     "new": "2 rãnh dừa dọc + 2 gai giữa sân",
+     "why": "THỬ THÁCH: vòng ngoài hết an toàn, cứ 1,8 giây lại có một rãnh dừa báo sáng. Qua cổng là gặp gai ngay."
+    }
+   ],
+   "crossings": [
+    {
+     "name": "moat + north gate",
+     "cells": [
+      [
+       5,
+       2
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       7,
+       4
+      ],
+      [
+       7,
+       5
+      ]
+     ]
+    },
+    {
+     "name": "west spikes + left lane",
+     "cells": [
+      [
+       0,
+       7
+      ],
+      [
+       1,
+       7
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       3,
+       7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "biome": 5,
+   "levels": [
+    21,
+    25
+   ],
+   "size": 15,
+   "name": "Cat Street",
+   "nameVi": "Phố mèo",
+   "idea": "A street between two long houses; a cat walks the hall of each house, chickens run across the ends of the halls, gates close the front doors.",
+   "ideaVi": "Một con phố nằm giữa hai dãy nhà dài. Mỗi nhà có một con mèo đi dọc hành lang, gà chạy chặn hai đầu, cửa ra phố là cổng.",
+   "needs": "nothing: the ends of the halls are never closed",
+   "insideName": "the two halls and the street",
+   "inside": [
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     11,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     11,
+     4
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     11,
+     6
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     11,
+     8
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     6,
+     10
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     11,
+     10
+    ],
+    [
+     3,
+     11
+    ],
+    [
+     4,
+     11
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     6,
+     11
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     8,
+     11
+    ],
+    [
+     9,
+     11
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     11,
+     11
+    ]
+   ],
+   "levelText": [
+    {
+     "new": "Mèo tuần tra + 2 dãy tường mặt phố",
+     "why": "Mèo chậm, 0,4 giây một ô, đi ngang trước hai cửa rộng 1 ô."
+    },
+    {
+     "new": "Tường sau nhà (không có món mới)",
+     "why": "Hành lang kín hai mặt, chỉ cao 2 hàng mà mèo đã chiếm 1 hàng."
+    },
+    {
+     "new": "Gà chạy nhanh ở 2 đầu nhà",
+     "why": "Đi vòng đầu nhà thì gặp gà, lướt qua cứ chưa tới 1 giây."
+    },
+    {
+     "new": "Cổng ở 2 cửa chéo nhau",
+     "why": "Một nửa số cửa bắt đầu đóng mở, phải chọn cửa nào đang mở."
+    },
+    {
+     "new": "Đủ 4 cổng, đủ 4 con gà",
+     "why": "THỬ THÁCH: từ sau nhà ra phố phải lách mèo rồi canh cổng; đầu nhà nào cũng có gà."
+    }
+   ],
+   "crossings": [
+    {
+     "name": "back door, cat hall, front gate",
+     "cells": [
+      [
+       7,
+       1
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       5,
+       4
+      ],
+      [
+       5,
+       5
+      ],
+      [
+       5,
+       6
+      ]
+     ]
+    },
+    {
+     "name": "end of the hall past the chicken",
+     "cells": [
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ]
+     ]
+    }
+   ],
+   "rows": [
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+    ".. .. K3 F2 F2 F2 F2 .. F2 F2 F2 F2 K5 .. ..",
+    ".. .. K3 .. .. .. .. .. .. .. .. .. K5 .. ..",
+    ".. .. K3 .. C1 C1 C1 C1 C1 C1 C1 .. K5 .. ..",
+    ".. .. K3 F1 F1 G4 F1 F1 F1 G5 F1 F1 K5 .. ..",
+    ".. .. K3 .. .. .. .. .. .. .. .. .. K5 .. ..",
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+    ".. .. K5 .. .. .. .. .. .. .. .. .. K3 .. ..",
+    ".. .. K5 F1 F1 G5 F1 F1 F1 G4 F1 F1 K3 .. ..",
+    ".. .. K5 .. C1 C1 C1 C1 C1 C1 C1 .. K3 .. ..",
+    ".. .. K5 .. .. .. .. .. .. .. .. .. K3 .. ..",
+    ".. .. K5 F2 F2 F2 F2 .. F2 F2 F2 F2 K3 .. ..",
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .."
+   ],
+   "pieces": [
+    {
+     "id": "cat-north",
+     "family": "cat",
+     "stage": 1,
+     "route": [
+      [
+       4,
+       4
+      ],
+      [
+       5,
+       4
+      ],
+      [
+       6,
+       4
+      ],
+      [
+       7,
+       4
+      ],
+      [
+       8,
+       4
+      ],
+      [
+       9,
+       4
+      ],
+      [
+       10,
+       4
+      ]
+     ],
+     "timing": {
+      "warnMs": 1500,
+      "cellMs": 400,
+      "periodMs": 4800,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "cat-south",
+     "family": "cat",
+     "stage": 1,
+     "route": [
+      [
+       10,
+       10
+      ],
+      [
+       9,
+       10
+      ],
+      [
+       8,
+       10
+      ],
+      [
+       7,
+       10
+      ],
+      [
+       6,
+       10
+      ],
+      [
+       5,
+       10
+      ],
+      [
+       4,
+       10
+      ]
+     ],
+     "timing": {
+      "warnMs": 1500,
+      "cellMs": 400,
+      "periodMs": 4800,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "hen-nw",
+     "family": "chicken",
+     "stage": 3,
+     "route": [
+      [
+       2,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       2,
+       6
+      ]
+     ],
+     "timing": {
+      "warnMs": 1500,
+      "cellMs": 220,
+      "periodMs": 1760,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "hen-se",
+     "family": "chicken",
+     "stage": 3,
+     "route": [
+      [
+       12,
+       12
+      ],
+      [
+       12,
+       11
+      ],
+      [
+       12,
+       10
+      ],
+      [
+       12,
+       9
+      ],
+      [
+       12,
+       8
+      ]
+     ],
+     "timing": {
+      "warnMs": 1500,
+      "cellMs": 220,
+      "periodMs": 1760,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "gate-nw",
+     "family": "gate",
+     "stage": 4,
+     "cells": [
+      [
+       5,
+       5
+      ]
+     ],
+     "timing": {
+      "openMs": 2400,
+      "warnMs": 900,
+      "closedMs": 1500,
+      "periodMs": 4800,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "gate-se",
+     "family": "gate",
+     "stage": 4,
+     "cells": [
+      [
+       9,
+       9
+      ]
+     ],
+     "timing": {
+      "openMs": 2400,
+      "warnMs": 900,
+      "closedMs": 1500,
+      "periodMs": 4800,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "gate-ne",
+     "family": "gate",
+     "stage": 5,
+     "cells": [
+      [
+       9,
+       5
+      ]
+     ],
+     "timing": {
+      "openMs": 2400,
+      "warnMs": 900,
+      "closedMs": 1500,
+      "periodMs": 4800,
+      "offsetMs": 2400
+     }
+    },
+    {
+     "id": "gate-sw",
+     "family": "gate",
+     "stage": 5,
+     "cells": [
+      [
+       5,
+       9
+      ]
+     ],
+     "timing": {
+      "openMs": 2400,
+      "warnMs": 900,
+      "closedMs": 1500,
+      "periodMs": 4800,
+      "offsetMs": 2400
+     }
+    },
+    {
+     "id": "hen-ne",
+     "family": "chicken",
+     "stage": 5,
+     "route": [
+      [
+       12,
+       2
+      ],
+      [
+       12,
+       3
+      ],
+      [
+       12,
+       4
+      ],
+      [
+       12,
+       5
+      ],
+      [
+       12,
+       6
+      ]
+     ],
+     "timing": {
+      "warnMs": 1500,
+      "cellMs": 220,
+      "periodMs": 1760,
+      "offsetMs": 880
+     }
+    },
+    {
+     "id": "hen-sw",
+     "family": "chicken",
+     "stage": 5,
+     "route": [
+      [
+       2,
+       12
+      ],
+      [
+       2,
+       11
+      ],
+      [
+       2,
+       10
+      ],
+      [
+       2,
+       9
+      ],
+      [
+       2,
+       8
+      ]
+     ],
+     "timing": {
+      "warnMs": 1500,
+      "cellMs": 220,
+      "periodMs": 1760,
+      "offsetMs": 880
+     }
+    }
+   ]
+  },
+  {
+   "biome": 6,
+   "name": "Shifting Garden",
+   "nameVi": "Khu vườn đổi cửa",
+   "levels": [
+    26,
+    30
+   ],
+   "size": 17,
+   "idea": "A big walled garden whose hedge doors swap sides (north/south, then east/west) while the storm closes the outer ring and pushes the snake to the doors.",
+   "ideaVi": "Khu vườn lớn có 4 cửa bằng bụi cây; cây mọc bịt cửa Bắc / Nam rồi đổi sang Đông / Tây, trong khi bão khép viền bàn ép rắn vào trong.",
+   "rows": [
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+    ".. .. .. .. .. C4 C4 C4 C4 C4 C4 C4 .. .. .. .. ..",
+    ".. .. .. .. F1 F1 F1 H1 H1 H1 F1 F1 F1 .. .. .. ..",
+    ".. .. .. F3 .. .. .. .. .. .. .. .. .. F3 .. .. ..",
+    ".. .. .. F3 .. .. .. .. B3 .. .. .. .. F3 .. .. ..",
+    ".. .. .. F3 .. .. .. .. .. .. .. .. .. F3 .. .. ..",
+    ".. .. S4 J3 .. .. .. .. .. .. .. .. .. J3 S4 .. ..",
+    ".. .. .. J3 .. .. .. .. .. .. .. .. .. J3 .. .. ..",
+    ".. .. S4 J3 .. .. .. .. .. .. .. .. .. J3 S4 .. ..",
+    ".. .. .. F3 .. .. .. .. .. .. .. .. .. F3 .. .. ..",
+    ".. .. .. F3 .. .. .. .. B3 .. .. .. .. F3 .. .. ..",
+    ".. .. .. F3 .. .. .. .. .. .. .. .. .. F3 .. .. ..",
+    ".. .. .. .. F1 F1 F1 H1 H1 H1 F1 F1 F1 .. .. .. ..",
+    ".. .. .. .. .. C4 C4 C4 C4 C4 C4 C4 .. .. .. .. ..",
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .."
+   ],
+   "pieces": [
+    {
+     "id": "hedge-A",
+     "family": "hedge",
+     "stage": 1,
+     "cells": [
+      [
+       7,
+       3
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       9,
+       3
+      ],
+      [
+       9,
+       13
+      ],
+      [
+       8,
+       13
+      ],
+      [
+       7,
+       13
+      ]
+     ],
+     "timing": {
+      "warnMs": 2600,
+      "upMs": 11350,
+      "fadeMs": 450,
+      "downMs": 14400,
+      "periodMs": 28800,
+      "offsetMs": 0
+     },
+     "timingFromStage": {
+      "5": {
+       "upMs": 4150,
+       "downMs": 7200,
+       "periodMs": 14400
+      }
+     }
+    },
+    {
+     "id": "storm-ring",
+     "family": "shrink",
+     "stage": 2,
+     "cells": "outer ring",
+     "timing": {
+      "warnMs": 2000,
+      "closedMs": 6000,
+      "fadeMs": 450,
+      "periodMs": 28800,
+      "offsetMs": 4000
+     },
+     "timingFromStage": {
+      "5": {
+       "periodMs": 14400
+      }
+     }
+    },
+    {
+     "id": "hedge-B",
+     "family": "hedge",
+     "stage": 3,
+     "cells": [
+      [
+       3,
+       7
+      ],
+      [
+       3,
+       8
+      ],
+      [
+       3,
+       9
+      ],
+      [
+       13,
+       9
+      ],
+      [
+       13,
+       8
+      ],
+      [
+       13,
+       7
+      ]
+     ],
+     "timing": {
+      "warnMs": 2600,
+      "upMs": 11350,
+      "fadeMs": 450,
+      "downMs": 14400,
+      "periodMs": 28800,
+      "offsetMs": 14400
+     },
+     "timingFromStage": {
+      "5": {
+       "upMs": 4150,
+       "downMs": 7200,
+       "periodMs": 14400,
+       "offsetMs": 7200
+      }
+     }
+    },
+    {
+     "id": "cat-north",
+     "family": "cat",
+     "stage": 4,
+     "route": [
+      [
+       5,
+       2
+      ],
+      [
+       6,
+       2
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       8,
+       2
+      ],
+      [
+       9,
+       2
+      ],
+      [
+       10,
+       2
+      ],
+      [
+       11,
+       2
+      ]
+     ],
+     "timing": {
+      "warnMs": 1500,
+      "cellMs": 400,
+      "periodMs": 4800,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "cat-south",
+     "family": "cat",
+     "stage": 4,
+     "route": [
+      [
+       11,
+       14
+      ],
+      [
+       10,
+       14
+      ],
+      [
+       9,
+       14
+      ],
+      [
+       8,
+       14
+      ],
+      [
+       7,
+       14
+      ],
+      [
+       6,
+       14
+      ],
+      [
+       5,
+       14
+      ]
+     ],
+     "timing": {
+      "warnMs": 1500,
+      "cellMs": 400,
+      "periodMs": 4800,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "spikes-west",
+     "family": "spike",
+     "stage": 4,
+     "cells": [
+      [
+       2,
+       7
+      ],
+      [
+       2,
+       9
+      ]
+     ],
+     "timing": {
+      "downMs": 1800,
+      "warnMs": 900,
+      "upMs": 900,
+      "periodMs": 3600,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "spikes-east",
+     "family": "spike",
+     "stage": 4,
+     "cells": [
+      [
+       14,
+       7
+      ],
+      [
+       14,
+       9
+      ]
+     ],
+     "timing": {
+      "downMs": 1800,
+      "warnMs": 900,
+      "upMs": 900,
+      "periodMs": 3600,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "bomb-north",
+     "family": "bomb",
+     "stage": 3,
+     "cells": [
+      [
+       8,
+       5
+      ]
+     ],
+     "timing": {
+      "warnMs": 1200,
+      "countdownMs": 3000,
+      "blastMs": "one tick",
+      "arm": 2,
+      "periodMs": 7200,
+      "offsetMs": 0
+     }
+    },
+    {
+     "id": "bomb-south",
+     "family": "bomb",
+     "stage": 3,
+     "cells": [
+      [
+       8,
+       11
+      ]
+     ],
+     "timing": {
+      "warnMs": 1200,
+      "countdownMs": 3000,
+      "blastMs": "one tick",
+      "arm": 2,
+      "periodMs": 7200,
+      "offsetMs": 3600
+     }
+    }
+   ],
+   "levelText": [
+    {
+     "new": "Bụi cây mọc ở cửa Bắc / Nam",
+     "why": "Cây rung 2,6 giây rồi mọc thành tường khoảng 11 giây: đường quen bỗng bị bịt."
+    },
+    {
+     "new": "Bão khép viền",
+     "why": "Viền chớp 2 giây rồi đóng 6 giây: chạy sát mép không còn là chỗ trốn."
+    },
+    {
+     "new": "Vườn kín, thêm cửa Đông / Tây",
+     "why": "Cửa đổi bên: Bắc / Nam bịt thì Đông / Tây mở. Phải nhớ đang tới lượt nào."
+    },
+    {
+     "new": "Mèo gác cửa Bắc / Nam, gai gác cửa Đông / Tây",
+     "why": "Lúc bão khép viền, lối đi ngoài vườn chỉ còn 2 hàng và mèo chiếm 1 hàng. Vào cửa Tây thì gai ép còn 1 ô."
+    },
+    {
+     "new": "Bom sau cửa Bắc / Nam; cửa đổi và bão đến nhanh gấp đôi",
+     "why": "THỬ THÁCH: vào cửa Bắc phải né mèo rồi né bom; cửa đổi bên mỗi 7,2 giây, bão đóng 6 trong mỗi 14,4 giây."
+    }
+   ],
+   "crossings": [
+    {
+     "name": "north: cat + hedge door + bomb",
+     "cells": [
+      [
+       7,
+       1
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       7,
+       4
+      ],
+      [
+       7,
+       5
+      ],
+      [
+       7,
+       6
+      ]
+     ]
+    },
+    {
+     "name": "west: spikes + hedge door",
+     "cells": [
+      [
+       1,
+       7
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       3,
+       7
+      ],
+      [
+       4,
+       7
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

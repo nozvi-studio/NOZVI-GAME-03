@@ -3,7 +3,7 @@ import { initialState, restoreSim, exportState } from '../../../src/core/sim';
 import { loadBalance } from '../../support/balance';
 import { ROCK } from '../../../src/core/hazards/rock';
 import { makeTimed, addTimedHazards, timedHazards } from '../../../src/core/hazards/timed';
-import { testCtx } from '../../../src/core/testing';
+import { testCtx } from '../../support/ascii';
 import { buildBoard } from '../../support/board';
 import { hitCtx } from '../../support/fakeFamily';
 

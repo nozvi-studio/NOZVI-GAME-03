@@ -6,11 +6,8 @@ import {
   restoreSim,
   levelTickMs,
   quota,
-  type Dir,
-  type Loadout,
   type Sim,
   type SimEvent,
-  type SkillId,
 } from '../../src/core';
 import { loadBalance } from '../support/balance';
 import { buildState, QUIET } from '../support/state';

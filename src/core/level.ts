@@ -38,6 +38,3 @@ export const nextKeyLevel = (current: number, b: Balance): number | null => keyL
 // P0 public names retained for its existing consumers; all now take 1-based levels.
 export const needFor = quota;
 export const tickMsFor = levelTickMs;
-export const unlockedAt = introducedAt;
-export const isUnlocked = (b: Balance, n: number, k: IntroKey): boolean =>
-  k === 'rottenRock' ? familyRow(b, n).rottenRocks : enabledFamilies(b, n).includes(k);

@@ -11,8 +11,7 @@ export const TOKENS = {
   // LOAD-R4 / R7 loading screen v2 bar and label (mockup docs/design/mockups/load/loading-screen.html); band = surface.marshDeep.
   loading: { track: '#0A343B', border: '#FFFFFF', shadow: '#073238', fill: ['#FFE45E', '#FFC800', '#F59F00'], gloss: 'rgba(255,255,255,0.45)', stripe: 'rgba(255,255,255,0.16)', label: '#FFFFFF', labelShadow: '#0A3E44' },
   hud: {
-    skillOffIcon: '#9DB1C2', skillActiveIcon: '#2E7F93', glow: '#FFE98A', glowAlpha: 0.85,
-    pauseScrimAlpha: 0.5, countScrimAlpha: 0.28,
+    glow: '#FFE98A', glowAlpha: 0.85,
     ring: '#3CC6DA', slowTint: '#8CC8F0', slowTintAlpha: 0.2, slowBoardAlpha: 0.22,
   },
   // D3-R1/R4 "Juicy" visual language (spec 2026-11-10-ui-d3-juicy-design.md §4). Mock px for shape numbers.
@@ -68,7 +67,6 @@ export const TOKENS = {
     ],
   },
   danger: { text: '#B3261E', line: '#E0A39B' }, // UIFIX-R12/R14 soft red: short-of-energy cost, Quit run
-  d4: { bg: '#FAF9F5' }, // D4-P3-R3 mirrors --d4-bg in src/game/dom/styles/tokens.css
   // Mystic Art Direction in-run Phaser tokens (6 deep-rich biomes, >= 3.9:1 contrast on 6x5x11 matrix).
   d4run: {
     bg: [
@@ -80,14 +78,14 @@ export const TOKENS = {
       ['#13092B', '#090418'], // Biome 6: Cosmic Fruit (Storm)
     ],
     cells: [
-      ['#0F665E', '#14776E'], // Biome 1: Aqua Marsh checker
-      ['#4E1C6B', '#5B227C'], // Biome 2: Berry Jelly checker
-      ['#125875', '#186787'], // Biome 3: Mint Frost checker
-      ['#7E3B12', '#8E4417'], // Biome 4: Sunny Pop checker
-      ['#2B2873', '#343187'], // Biome 5: Indigo Plaza checker
-      ['#24144D', '#2E1A61'], // Biome 6: Cosmic Fruit checker (luminance <= 0.03)
+      ['#0D6F65', '#128177'], // Biome 1: Aqua Marsh checker
+      ['#602184', '#702899'], // Biome 2: Berry Jelly checker
+      ['#126A8F', '#197BA4'], // Biome 3: Mint Frost checker
+      ['#9B4612', '#A14B16'], // Biome 4: Sunny Pop checker
+      ['#33308E', '#3C39A3'], // Biome 5: Indigo Plaza checker
+      ['#2C185F', '#381F78'], // Biome 6: Cosmic Fruit checker (luminance <= 0.03)
     ],
-    frame: ['#093F43', '#2F0D45', '#09324A', '#54210A', '#181540', '#120829'],
+    frame: ['#2FB59A', '#E23BB6', '#6FE3FF', '#FFB83D', '#8B6BFF', '#C65CFF'],
     hud: {
       surface: '#FFFFFF',
       ink: '#0D3B42',
@@ -100,85 +98,24 @@ export const TOKENS = {
       labelLight: '#FFFFFF',
       labelStorm: '#FFFFFF',
     },
-    // HUD-TOP-R1..R6 merged level/progress bar colours (mockup hud-energy-steer.html Direction A).
+    // RUN-LOOK-R4 the HUD family (mockup run-look/hud.html); gradients run from top to bottom.
+    family: {
+      outline: '#0a3a3c', lip: '#052a2e', shine: '#ffffff', sparkle: '#fffbe0',
+      rim: ['#8dfff0', '#2fe0cf', '#0d9a92'], gold: ['#fff2a0', '#ffc934', '#e88a10'],
+      glass: ['#0a4a4c', '#0b6f69'], disc: ['#12918a', '#085252'], cream: ['#fffdf2', '#ffe2a6'], bars: ['#fffaf0', '#ffdf9e'],
+      lit: ['#8ffbe9', '#25c4b8', '#0d8d88'], glow: '#7df6ff', lock: ['#8fe3d2', '#d9fff5'], trail: '#8ffcff',
+      juice: ['#fffbe0', '#fff0a0', '#ffd23e', '#ff9a14'], power: ['#b9f6ff', '#35d3f7', '#0b9fdc', '#0884c2'],
+      powerFull: ['#ffffff', '#7cf0ff', '#1fc6f5', '#0fa6de'],
+      text: '#ffffff', capLabel: '#8a4b06', capNumber: '#5b2d04', cost: '#123c3a', costOff: '#0b2b2a', timer: '#ffe95c', timerBg: '#0b2f3a', number: '#06343a',
+      ring: '#fff36b', ringTrack: '#082a33', clockHand: '#26327e', clockHandOff: '#1d474b',
+    },
+    energy: { trackBorder: '#8dfff0' }, // bright top edge of the energy rail
+    // HUD-TOP-R5 colours of a bar message, per tone.
     bar: {
-      goldInk: '#4A2500', scrim: '#07242A', cyanTint: '#DDFBFF', cyanInk: '#072C31', mintTint: '#DFF7E8', mintInk: '#0B4A2A', warnTint: '#FFE6D9', warnInk: '#7A1E00',
-      capChallenge: '#FFC800',
-      track: '#0A343B', border: '#FFFFFF', capTint: '#E6F7F5', capMuted: '#2D5D63', capDivider: '#0A3E44',
-      fillTop: '#FFE45E', fillMid: '#FFC800', fillBot: '#F59F00',
-      challengeBorder: '#FFE45E', challengeOutline: '#7A3E00',
-      msgGoldLip: '#C87800', msgGoldBorder: '#FFF6C4', msgCyanLip: '#7ADCF0', msgCyanBorder: '#18E8FF',
+      goldInk: '#4A2500', cyanTint: '#DDFBFF', cyanInk: '#072C31', mintTint: '#DFF7E8', mintInk: '#0B4A2A', warnTint: '#FFE6D9', warnInk: '#7A1E00',
+      fillMid: '#FFC800', msgGoldLip: '#C87800', msgCyanLip: '#7ADCF0', msgCyanBorder: '#18E8FF',
     },
-    skill: {
-      slotA: '#18D2F5',
-      slotALip: '#0086AD',
-      slotB: '#B062FF',
-      slotBLip: '#6D28D9',
-      off: '#103F46',
-      offLip: '#051D21',
-      offIcon: '#9EC2C6',
-      tileOffTop: '#103F46',
-      tileOffBot: '#0A2E34',
-      tileOffBorder: '#2A6770',
-      tileOffShadow: '#051D21',
-      tileReadyTop: '#2799A8',
-      tileReadyBot: '#146675',
-      tileReadyBorder: '#18E8FF',
-      tileReadyShadow: '#053A4A',
-      tileActiveTop: '#1F889B',
-      tileActiveBot: '#0F5363',
-      tileActiveBorder: '#072C31',
-      tileActiveShadow: '#05262B',
-      lockedTop: '#082F35',
-      lockedBot: '#0C3B42',
-      lockedBorder: '#1E5A62',
-      lockedIcon: '#83BFC3',
-      lockedText: '#BCE8E5',
-      costOffBg: '#072429',
-      costOffBorder: '#5D9AA1',
-      costOffText: '#DDFBFF',
-      costReadyBg: '#DDFBFF',
-      costReadyBorder: '#0A7EA8',
-      costReadyText: '#072C31',
-      timerBg: '#072C31',
-      timerGold: '#FFE45E',
-      iconDimTint: '#B0C4C8',
-      byId: {
-        slowmo: { face: '#18D2F5', lip: '#0086AD', rim: '#085A78' },
-        tailSnip: { face: '#B062FF', lip: '#6D28D9', rim: '#4A148C' },
-        shield: { face: '#2E8BFF', lip: '#1455C0', rim: '#0B357A' },
-        mangoRain: { face: '#FF9F1C', lip: '#C25E00', rim: '#7A3800' },
-      },
-    },
-    energy: {
-      fill: '#00E5FF',
-      track: '#0A3E44',
-      trackBorder: '#FFFFFF',
-      railBg: '#07282D',
-      railTopBorder: '#1C666E',
-      railBotBorder: '#04191C',
-      fillDimTop: '#4ABFD4',
-      fillDimBot: '#238FA8',
-      fillReadyTop: '#7FF4FF',
-      fillReady: '#18E8FF',
-      fillReadyBot: '#0EA5D6',
-      coreTop: '#0D4B54',
-      coreBot: '#072C31',
-      coreShadow: '#04191C',
-      coreChargedShadow: '#05495C',
-      coreBorderZero: '#215E66',
-      coreBorderCharged: '#18E8FF',
-      coreText: '#DDFBFF',
-      coreTextZero: '#B8DCDA',
-      boltZero: '#6EC8D4',
-    },
-    steer: {
-      trackBg: '#062025',
-      trackBorder: '#1E646C',
-      chevron: '#7CE8F5',
-      trail: '#18E8FF',
-      textShadow: '#052226',
-    },
+    steer: { textStroke: '#0B3B46' },
   },
 } as const;
 export type D3Tone = keyof typeof TOKENS.d3.tone;

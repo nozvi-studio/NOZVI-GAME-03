@@ -5,7 +5,7 @@ import { createSession } from '../../../src/session';
 import { setActiveSkin } from '../../../src/game/art/skins';
 import { setCelebrationFx } from '../../../src/game/dom/confetti';
 import { charactersScreen } from '../../../src/game/dom/screens/charactersScreen';
-import { createHomeScreen } from '../../../src/game/dom/screens/homeScreen';
+import { homeScreen } from '../../../src/game/dom/screens/homeScreen';
 import { loadoutScreen } from '../../../src/game/dom/screens/loadoutScreen';
 import { resultsScreen } from '../../../src/game/dom/screens/resultsScreen';
 import type { LoopHooks, MetaHeroPort, MetaHeroSlot, UiBridge } from '../../../src/game/dom/uiBridge';
@@ -73,7 +73,7 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     const { bridge, synth } = makeBridge(metaHero);
     const clock = new FakeClock();
 
-    const cleanup = createHomeScreen()(root, { bridge, debug: false, clock }) || (() => {});
+    const cleanup = homeScreen(root, { bridge, clock }) || (() => {});
     expect(setSlot).toHaveBeenCalledTimes(1);
     expect(setSlot.mock.calls[0]?.[0]).toMatchObject({ skin: 'snake' });
 
@@ -95,7 +95,7 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     const { bridge, session } = makeBridge(metaHero);
     const clock = new FakeClock();
 
-    const cleanup = charactersScreen(root, { bridge, debug: true, clock }) || (() => {});
+    const cleanup = charactersScreen(root, { bridge, clock }) || (() => {});
     expect(setSlot).toHaveBeenLastCalledWith(expect.objectContaining({ skin: 'snake' }));
 
     // Tap snake hero -> poke
@@ -146,7 +146,7 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
       carriedEnergy: 0,
       firstRun: false,
     });
-    const clean = resultsScreen(root, { bridge, debug: false, clock }) || (() => {});
+    const clean = resultsScreen(root, { bridge, clock }) || (() => {});
     expect(root.querySelector('.d4-results-hero-wrap')).toBeNull();
     clock.advance(1000);
     expect(setSlot).not.toHaveBeenCalledWith(expect.objectContaining({ skin: expect.any(String) }));
@@ -163,7 +163,7 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     const clock = new FakeClock();
     for (const skin of ['snake', 'ginger', 'pup'] as const) {
       setActiveSkin(skin);
-      const clean = loadoutScreen(root, { bridge, debug: false, clock, params: { level: 5 } }) || (() => {});
+      const clean = loadoutScreen(root, { bridge, clock, params: { level: 5 } }) || (() => {});
       expect(root.querySelector('.d4-loadout-hero-wrap')).toBeNull();
       clean();
     }

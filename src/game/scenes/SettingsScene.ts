@@ -1,24 +1,12 @@
 import Phaser from 'phaser';
-import type { SettingsEntry } from '../flow/settingsView';
-import { enter } from '../motion';
-import { bridgeOf } from './phaserPort';
+import { showDomScreen } from './domScreen';
 
-// D4-P4-R2 thin shim: the DOM screen owns Settings (both full screen and overlay fallback).
+// D4-P4-R2 thin shim: the DOM screen owns Settings. Over a paused run it opens without this scene (bridge.openSettingsOverlay).
 export class SettingsScene extends Phaser.Scene {
-  private entry: SettingsEntry = {};
+  private returnTo = 'Home';
   constructor() { super('Settings'); }
 
-  init(data: SettingsEntry): void { this.entry = data ?? {}; }
+  init(data?: { returnTo?: string }): void { this.returnTo = data?.returnTo ?? 'Home'; }
 
-  create(): void {
-    if (this.cameras?.main && !this.entry.overlay) enter(this, [], {});
-    const bridge = bridgeOf(this);
-    if (!bridge) return;
-    if (this.entry.overlay) {
-      bridge.openSettingsOverlay(() => { this.scene.stop(); });
-      return;
-    }
-    const token = bridge.open('settings', { returnTo: this.entry.returnTo ?? 'Home' });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { bridge.close(token); });
-  }
+  create(): void { showDomScreen(this, 'settings', { returnTo: this.returnTo }); }
 }

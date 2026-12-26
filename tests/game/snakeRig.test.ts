@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSim, type SimSnapshot } from '../../src/core';
 import { setActiveSkin, type SkinId } from '../../src/game/art/skins';
-import { SNAKE_BURST_KEY, SNAKE_MANGO_KEY, SnakeRig } from '../../src/game/art/snakeRig';
+import { SnakeRig } from '../../src/game/art/snakeRig';
+import { SNAKE_BURST_KEY, SNAKE_MANGO_KEY } from '../../src/game/art/snakeRigModel';
 import { RIGGED_SKINS, SKIN_RIG_REGISTRY } from '../../src/game/art/snakeRigModel';
 import { SKIN_RIG_LOADER_KEY, type SkinRigLoader } from '../../src/game/art/skinRigLoader';
 import { setDisplaySettings } from '../../src/game/render/palette';
-import { BootScene } from '../../src/game/scenes/BootScene';
 import { GameScene } from '../../src/game/scenes/GameScene';
+import type { BoardPainter } from '../../src/game/board/BoardPainter';
 import { defaultSettings } from '../../src/meta';
 import { loadBalance } from '../support/balance';
 import { DrawObject, sceneHarness, Signals } from '../support/scene';
@@ -127,7 +128,7 @@ function makeGameHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readonly
       },
     },
     textures: {
-      exists: (k: string) => textureKeys.has(k),
+      exists: (k: string) => textureKeys.has(k) || /\/head\/[a-z_]+\/board$|^stillhead:/.test(k),
       createCanvas: h.scene.textures.createCanvas,
     },
     children: { getByName: () => null },
@@ -152,15 +153,6 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     }
     expect(rigby).not.toHaveBeenCalled();
   });
-  it('SKA-R12 preloadProps queues only the mango and eat_burst props on WebGL (skin rigs load through SkinRigLoader) and skips on Canvas', () => {
-    const webgl = makeGameHarness({ webgl: true, rigLoaded: false });
-    expect(SnakeRig.preloadProps(webgl.game)).toBe(true);
-    expect(webgl.loadCalls).toEqual([{ kind: 'image', key: SNAKE_MANGO_KEY }, { kind: 'image', key: SNAKE_BURST_KEY }]);
-    const canvas = makeGameHarness({ webgl: false, rigLoaded: false });
-    expect(SnakeRig.preloadProps(canvas.game)).toBe(false);
-    expect(canvas.loadCalls).toEqual([]);
-  });
-
   it('SKA-R16 SnakeRig.isLoaded is false while a page texture of the cached rig is missing', () => {
     const page = 'rigby2d:rig/snake:page:snake.png';
     const have = new Set<string>();
@@ -182,38 +174,6 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     const canvas = makeGameHarness({ webgl: false, rigLoaded: false, skin: 'ginger' });
     canvas.game.preload();
     expect(skinRigCalls(canvas.loadCalls)).toEqual([]);
-  });
-
-  it('SKA-R12 / LOAD-R1 Boot stages 1 + 2 queue no skin rig, only the board hazard and pickup rigs', () => {
-    const boot = new BootScene();
-    const rigbyCalls: { key: string; skeleton: string; atlas: string }[] = [];
-    const h = sceneHarness();
-    Object.assign(boot, h.scene, {
-      load: {
-        on: vi.fn(),
-        off: vi.fn(),
-        image: vi.fn(),
-        svg: vi.fn(),
-        rigby: (key: string, skeleton: string, atlas: string) => { rigbyCalls.push({ key, skeleton, atlas }); },
-      },
-      // stage 1 has finished loading what it queued when stage 2 runs
-      cache: { custom: { rigby2d: { get: (k: string) => rigbyCalls.some(c => c.key === k) || undefined } } },
-      textures: { exists: () => false, createCanvas: h.scene.textures.createCanvas },
-      cameras: { main: { setBackgroundColor: vi.fn() } },
-      game: { renderer: { type: 2 } },
-    });
-    boot.preload();
-    boot.queueGameAssets();
-    expect(rigbyCalls).toEqual([
-      // LOAD-R1 stage 1: the mango rig for the loading screen
-      { key: 'rig/mango', skeleton: 'rigs/mango/mango.json', atlas: 'rigs/mango/mango.atlas' },
-      // ANIM-HAZ-RIG-R1 board hazard rigs
-      { key: 'rig/rock', skeleton: 'rigs/rock/rock.json', atlas: 'rigs/rock/rock.atlas' },
-      { key: 'rig/fence', skeleton: 'rigs/fence/fence.json', atlas: 'rigs/fence/fence.atlas' },
-      // RIG-BOARD-R10 pickup rigs
-      { key: 'rig/golden', skeleton: 'rigs/golden/golden.json', atlas: 'rigs/golden/golden.atlas' },
-      { key: 'rig/orb', skeleton: 'rigs/orb/orb.json', atlas: 'rigs/orb/orb.atlas' },
-    ]);
   });
 
   it('SKA-R11 GameScene shutdown detaches from the rig loader so the next preload queues the pinned rig again', () => {
@@ -247,7 +207,8 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
       expect(rig.visible).toBe(true);
       expect(h.find('capy-head').visible).toBe(false);
 
-      const draw = (game as unknown as { draw(s: SimSnapshot, t: number, dt: number): void }).draw.bind(game);
+      const { painter } = game as unknown as { painter: BoardPainter };
+      const draw = (s: SimSnapshot, t: number, dt: number): void => painter.draw(s, t, dt, game.flow.status);
       const handleEvents = (game as unknown as { handleEvents(e: unknown[], s: SimSnapshot, t: number): void }).handleEvents.bind(game);
       const snap = fakeSnap(balance, 1, 0);
 
@@ -278,7 +239,8 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     expect(capyImg.visible).toBe(false);
 
     // Draw facing right (1, 0) -> rotation +PI/2
-    const draw = (game as unknown as { draw(s: SimSnapshot, t: number, dt: number): void }).draw.bind(game);
+    const { painter } = game as unknown as { painter: BoardPainter };
+    const draw = (s: SimSnapshot, t: number, dt: number): void => painter.draw(s, t, dt, game.flow.status);
     const handleEvents = (game as unknown as { handleEvents(e: unknown[], s: SimSnapshot, t: number): void }).handleEvents.bind(game);
     const snap = fakeSnap(balance, 1, 0);
     draw(snap, 1000, 16);

@@ -4,7 +4,7 @@
 
 ## 1. Purpose & links
 - GDD: §2.1 (in-run loop), §3 (skill buttons, "nope"), §3b (staged unlocks), §4 (death unless a skill prevents it), §5.3 (fairness), §6.1–6.3 (energy, skill rules, skill list), §7 (balance), §10.4 (feedback, P3), §12 (`skill_used`).
-- Builds on the P0 core API (`docs/superpowers/specs/2026-11-03-p0-foundation-design.md` §4): 1 ms fixed step, seeded RNG, events, snapshot.
+- Builds on the P0 core API (`docs/superpowers/specs/2026-11-03-p0-foundation-design.md` [removed] §4): 1 ms fixed step, seeded RNG, events, snapshot.
 - Related: MEC-001 (snake step, length reset), MEC-002 (mango placement, rot), MEC-003 (levels, level up), MEC-004 (obstacles, `reserved`, `nearHead`, BFS), MEC-007 (loadout, slots, unlocks), MEC-008 (start energy, carry-over, speed ramp, save).
 
 ## 2. Player-facing summary

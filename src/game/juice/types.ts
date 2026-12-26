@@ -1,5 +1,6 @@
-import type { Balance, BoardSize, CauseKey, SimEvent, TimedKey } from '../../core';
-import type { SfxName } from '../audio/synth';
+import type { BoardSize, CauseKey, SimEvent, TimedKey } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
+import type { SfxName } from '../audio/synthVoice';
 
 export type ColorId = 'food' | 'gold' | 'rock' | 'snake' | 'danger' | 'orb' | 'slowmo' | 'tailSnip' | 'shield' | 'mangoRain';
 export interface Pt { x: number; y: number }
@@ -19,6 +20,8 @@ export type HudTarget = 'score' | 'levelBar' | 'energyBar';
 export type ScreenVisual =
   /** GRID-R3 `cols` = the grid `from` is on (screen visuals play after the whole batch, maybe after a boardResized). */
   | { kind: 'sparks'; from: { x: number; y: number }; cols: number; count: number; ms: number; staggerMs: number; color: ColorId }
+  /** P3a-R2 the eaten orb flies into the energy bar and bumps it when it lands. */
+  | { kind: 'orbPull'; from: { x: number; y: number }; cols: number }
   | { kind: 'barBump'; target: HudTarget; scale: number; ms: number }
   | { kind: 'iconPop'; slot: 0 | 1; color: ColorId; scale: number; ms: number }
   | { kind: 'flash'; color: ColorId; alpha: number; ms: number }
@@ -29,7 +32,7 @@ export interface JuiceCue {
   death: { cause: CauseKey } | null;
 }
 export interface JuiceCtx {
-  balance: Balance; sound: boolean; haptics: boolean; reduced: boolean;
+  balance: GameBalance; sound: boolean; haptics: boolean; reduced: boolean;
   /** MOT-3-R6 slot of the last shield cast (JuicePlayer remembers it); null/undefined = unknown. */
   shieldSlot?: 0 | 1 | null;
   /** MOT-3-R8 snake head in cell coords for a run-won burst; null/undefined = skip the head burst. */

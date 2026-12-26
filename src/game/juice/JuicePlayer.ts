@@ -1,8 +1,8 @@
 // src/game/juice/JuicePlayer.ts - thin player: one mapJuice call per event, then plays the cue (P3a-R1..R9). No Phaser import.
-import type { Balance, BoardSize } from '../../core';
+import type { BoardSize, CauseKey } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import type { Synth } from '../audio/synth';
 import { getAudioEngine } from '../audio/engine';
-import { pickDeathLine } from './deathLine';
 import { dedupeBumps, deathTimeline, inputGrids, mapJuice } from './juiceMap';
 import type { BoardVisual, JuiceInput, Pt, ScreenVisual } from './types';
 
@@ -11,20 +11,19 @@ export interface BoardFxSink { playBoardFx(list: readonly BoardVisual[], grid?: 
 export interface ScreenSink { play(v: ScreenVisual): void }
 /** GAMEOVER-R5 'again' = quick restart, 'results' (default) = Results screen. */
 export type DeathExit = 'again' | 'results';
-export interface DeathCardView { show(line: string): void; armSkip(onSkip: (exit?: DeathExit) => void): void; destroy(): void }
+export interface DeathCardView { show(): void; armSkip(onSkip: (exit?: DeathExit) => void): void; destroy(): void }
 export interface JuiceDeps {
-  balance: Balance; synth: Pick<Synth, 'play' | 'buzz'>;
+  balance: GameBalance; synth: Pick<Synth, 'play' | 'buzz'>;
   board: BoardFxSink; screen: ScreenSink;
   settings: () => { sound: boolean; haptics: boolean };
   reduced: () => boolean;
   /** MOT-3-R8 snake head in cell coords, read only when a run is won (HudScene backs it with the Game snapshot). */
   headCell?: () => Pt | null;
-  seed: () => number;
   makeCard: () => DeathCardView;
   later: (ms: number, fn: () => void) => { remove(): void };
   onDone: (exit: DeathExit) => void;
   /** ANIM-HAZ-RIG-R8 extra ms before the Game Over card so a hazard hit animation can play first (0 = none). */
-  deathHoldMs?: (cause: Parameters<typeof pickDeathLine>[0]) => number;
+  deathHoldMs?: (cause: CauseKey) => number;
   /** GRID-R3 current grid (the Game snapshot's board); undefined = balance.board. */
   grid?: () => BoardSize;
 }
@@ -46,7 +45,7 @@ export class JuicePlayer {
   handleBatch(list: readonly JuiceInput[]): void {
     if (this.done) return;
     const s = this.d.settings(), reduced = this.d.reduced();
-    let haptic: number | number[] | null = null, dying: Parameters<typeof pickDeathLine>[0] | null = null;
+    let haptic: number | number[] | null = null, dying: CauseKey | null = null;
     const screens: ScreenVisual[] = [];
     const grids = inputGrids(list, this.d.grid?.() ?? this.d.balance.board); // GRID-R3 old-grid events keep their grid
     for (const [i, ev] of list.entries()) {
@@ -73,13 +72,12 @@ export class JuicePlayer {
     this.timers.push(this.d.later(deathTimeline(this.d.balance, this.d.reduced()).totalMs, () => this.finish()));
   }
 
-  private startDeath(cause: Parameters<typeof pickDeathLine>[0]): void {
+  private startDeath(cause: CauseKey): void {
     this.dying = true;
     const tl = deathTimeline(this.d.balance, this.d.reduced());
-    const line = pickDeathLine(cause, this.d.seed());
     const hold = Math.max(0, this.d.deathHoldMs?.(cause) ?? 0);
     this.timers.push(this.d.later(tl.cardInMs + hold, () => {
-      this.card = this.d.makeCard(); this.card.show(line);
+      this.card = this.d.makeCard(); this.card.show();
       this.timers.push(this.d.later(tl.skipLockMs, () => this.card?.armSkip(exit => this.finish(exit))));
     }));
     // Owner 2026-11-25: no auto-advance; the Game Over card waits for a tap.

@@ -1,5 +1,5 @@
 import type { SkillDef } from '../skills';
-import { cutTail } from '../snake';
+import { cutTail } from '../snakeLength';
 
 // MEC-006-R20..R22 cut tail-first and protect the head's next queued/current cell.
 export const tailSnipSkill: SkillDef = {

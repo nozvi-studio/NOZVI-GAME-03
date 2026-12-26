@@ -1,6 +1,7 @@
-import type { Balance, FxShape, SkinFxSpec } from '../../core';
+import type { FxShape, SkinFxSpec } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 
-type Cfg = Balance['juice']['skinFx'];
+type Cfg = GameBalance['juice']['skinFx'];
 export interface Particle { x: number; y: number; vx: number; vy: number; born: number; life: number; size: number; shape: FxShape; colour: number | null; slot: 'eat' | 'trail'; rot: number }
 export interface SkinFxState { cfg: Cfg; eat: SkinFxSpec | null; trail: SkinFxSpec | null; reduced: boolean; countScale: number; live: Particle[]; lastLeaf: number }
 

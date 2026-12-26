@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapJuice, deathTimeline, bannerMotion, trimOldest } from '../../src/game/juice/juiceMap';
+import { mapJuice, deathTimeline, trimOldest } from '../../src/game/juice/juiceMap';
 import { loadBalance } from '../support/balance';
 const b = loadBalance(), j = b.juice;
 const on = { balance: b, sound: true, haptics: true, reduced: false };
@@ -23,10 +23,9 @@ describe('P3a-R1 eat mango', () => {
   });
 });
 describe('P3a-R2 eat energy orb', () => {
-  it('sparks toward the energy bar, zap, 8 ms', () => {
+  it('the orb is pulled into the energy bar (the bar bumps when it lands), zap, 8 ms', () => {
     const c = mapJuice({ type: 'orbEaten', x: 2, y: 5, gained: 15 }, on);
-    expect(c.screen[0]).toMatchObject({ kind: 'sparks', from: { x: 2, y: 5 }, count: j.orb.sparkCount, ms: j.orb.sparkMs, color: 'orb' });
-    expect(c.screen[1]).toMatchObject({ kind: 'barBump', target: 'energyBar', scale: j.orb.barBumpScale });
+    expect(c.screen).toEqual([{ kind: 'orbPull', from: { x: 2, y: 5 }, cols: b.board.cols }]);
     expect(c.sounds).toEqual(['orb']); expect(c.haptic).toBe(8);
   });
 });
@@ -124,10 +123,6 @@ describe('P3a-R8 reduced motion is applied inside the mapper', () => {
     expect(mapJuice({ type: 'levelUp', level: 7, biome: 2, challenge: false, biomeChanged: true, clearedLevelTimeMs: 1 }, red).board)
       .toEqual([{ kind: 'levelGlow', alpha: j.reduced.flashAlphaMax, ms: j.reduced.softMs },
         { kind: 'biomeSweep', biome: 2, alpha: j.reduced.flashAlphaMax, ms: j.reduced.softMs, sweep: false }]);
-  });
-  it('banner motion: slide + scale normally, soft fade when reduced', () => {
-    expect(bannerMotion(b, false)).toEqual({ inMs: j.banner.inMs, slidePx: j.banner.slidePx, scaleFrom: j.banner.scaleFrom });
-    expect(bannerMotion(b, true)).toEqual({ inMs: j.reduced.softMs, slidePx: 0, scaleFrom: 1 });
   });
 });
 describe('P3a-R9 settings gating', () => {

@@ -162,7 +162,7 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     const session = createSession(deps);
 
     session.startRun(1, 'home');
-    const skipped = session.debugSkipTo(deps.balance.level.maxLevel);
+    const skipped = session.skipTo(deps.balance.level.maxLevel);
     expect(skipped).toBe(true);
     steerToEat(session, 100, 6000);
 

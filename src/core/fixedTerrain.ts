@@ -1,10 +1,9 @@
 // src/core/fixedTerrain.ts - MEC-019 pure layout rules kept by S2: diff, breach area, attaching the biome blueprints (BP-R2).
 import type { Balance } from './balance';
 import { parseBlueprints } from './blueprint';
-import type { Cell, Dir, TerrainKind } from './types';
+import type { Cell, Dir } from './types';
 
 export type { TerrainKind } from './types';
-export interface TerrainTile { x: number; y: number; kind: TerrainKind }
 
 // MEC-019-R4 shared cells stay, old-only cells crumble, new-only cells warn.
 export function diffLayout<T extends Cell, N extends Cell>(current: readonly T[], next: readonly N[]): { keep: T[]; crumble: T[]; warn: N[] } {
@@ -21,4 +20,4 @@ export function breachCells(head: Cell, dir: Dir, w: number, len: number): Cell[
 }
 
 // BP-R2 validate config/terrain.json (biome blueprints) and attach it as balance.terrainSet.
-export const withTerrain = (b: Balance, json: unknown): Balance => ({ ...b, terrainSet: parseBlueprints(json, b) });
+export const withTerrain = <T extends Balance>(b: T, json: unknown): T => ({ ...b, terrainSet: parseBlueprints(json, b) });

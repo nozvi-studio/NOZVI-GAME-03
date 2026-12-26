@@ -1,9 +1,7 @@
-import { instanceFamily } from '../support/instanceFamily';
 import { describe, it, expect } from 'vitest';
 import type { SimEvent } from '../../src/core/types';
 import { makeTimed } from '../../src/core/hazards/timed';
-import { exportState } from '../../src/core/sim';
-import { circle, simFromAscii, SQUARE, testCtx } from '../../src/core/testing';
+import { circle, simFromAscii, SQUARE } from '../support/ascii';
 import { loadBalance } from '../support/balance';
 
 const b = loadBalance();

@@ -73,11 +73,6 @@
   overflow-wrap: anywhere;
 }
 
-.d4-settings-sheet .d4-settings-note {
-  margin: var(--sp-1) 0 0;
-  text-align: center;
-}
-
 .d4-pause-title {
   margin: 0;
   font-family: var(--font-display);
@@ -213,26 +208,6 @@
   text-shadow: 0 3px 0 var(--d4-red-tint);
 }
 
-.d4-death-line {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--d4-ink);
-  line-height: 1.35;
-}
-
-.d4-death-hint {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--d4-ink-muted);
-  opacity: 0;
-  transition: opacity 220ms ease;
-}
-
-.d4-death-hint.is-ready {
-  opacity: 1;
-}
-
 /* Toggle Switch (48px accessible hit target wrapper) */
 .d4-toggle-btn {
   display: inline-flex;
@@ -345,6 +320,19 @@
 }
 
 /* META3-R4 / TI-54 start veil: opaque page-band colour over the run-build freeze; fades come from --run-veil-in / --run-veil-out (ui.runVeil in balance.json) */
+/* ASSET-R7 the loading picture over Home while Home is drawn. Not fully opaque: Chrome skips drawing what an opaque layer hides. */
+.d4-boot-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg-outer-bottom);
+  opacity: 0.99;
+  will-change: opacity;
+  transition: opacity var(--boot-cover-out) ease-out;
+}
+.d4-boot-cover > canvas { position: absolute; }
+.d4-boot-cover.is-out { opacity: 0; pointer-events: none; }
+
 .d4-run-veil {
   position: fixed;
   inset: 0;

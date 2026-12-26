@@ -43,13 +43,13 @@ function mount(first: SimSnapshot) {
   (game.flow as { status: string }).status = 'playing';
   const juice = new JuicePlayer({
     balance, synth: { play: () => {}, buzz: () => {} }, board: game, screen: { play: () => {} },
-    settings: () => ({ sound: false, haptics: false }), reduced: () => false, seed: () => 1,
+    settings: () => ({ sound: false, haptics: false }), reduced: () => false,
     makeCard: () => ({ show: () => {}, armSkip: () => {}, destroy: () => {} }), later: () => ({ remove: () => {} }), onDone: () => {},
     grid: () => game.snapshot()!.board,
   });
   game.events.on('sim-events', (e: SimEvent[]) => juice.handleBatch(e));
   game.events.on('derived-juice', (i: JuiceInput) => juice.handleBatch([i]));
-  const fx = (game as unknown as { effects: FxView }).effects;
+  const fx = (game as unknown as { fx: { effects: FxView } }).fx.effects;
   return { game, fx, frame: (next: SimSnapshot, events: SimEvent[]) => { snap = next; pending = events; game.update(2000, 0); } };
 }
 
@@ -68,7 +68,7 @@ describe('GRID-R3 GRID-R6 the biome-change frame', () => {
     const shipped = parseBalance(structuredClone(raw)), sim = createSim(shipped, 7, { startLevel: 5 });
     const s0 = structuredClone(sim.snapshot()) as SimSnapshot;
     sim.drainEvents();
-    expect(sim.debugSkipTo(6)).toBe(true);
+    expect(sim.skipTo(6)).toBe(true);
     const s1 = structuredClone(sim.snapshot()) as SimSnapshot, grow = sim.drainEvents();
     const resized = grow.find(e => e.type === 'boardResized');
     expect(s0.board.cols).toBe(11); expect(s1.board.cols).toBe(13); expect(resized).toMatchObject({ offset: 1 });
@@ -76,7 +76,7 @@ describe('GRID-R3 GRID-R6 the biome-change frame', () => {
     const { game, fx, frame } = mount(s0);
     frame(s0, []);                    // settle: first mango seen, grid 11
     fx.reset();
-    const skin = (game as unknown as { skinFx: SkinFxState }).skinFx;
+    const skin = (game as unknown as { fx: { skinFx: SkinFxState } }).fx.skinFx;
     skin.live.push({ x: 4.5, y: 6.5, vx: 0, vy: 0, born: 2000, life: 1000, size: 0.1, shape: 'leaf', colour: null, slot: 'trail', rot: 0 });
     const ate: SimEvent = { type: 'ate', x: 2, y: 3, golden: false, points: 1, progressGain: 1, source: 'mango' } as SimEvent;
     frame(s1, [ate, ...grow]);        // one frame: eat on 11, grow to 13, new mango placed on 13

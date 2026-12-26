@@ -6,8 +6,8 @@ import { breachTerrain, fixedTerrain } from '../../src/core/hazards/fixedTerrain
 import { bfsWall, tileAt } from '../../src/core/hazards/queries';
 import { newPatch } from '../../src/core/hazards/blocks/groundTiles';
 import { createSimInternal, stateOf } from '../../src/core/simInternal';
-import { effectiveTick } from '../../src/core/skills';
-import { testCtx } from '../../src/core/testing';
+import { effectiveTick } from '../../src/core/tick';
+import { testCtx } from '../support/ascii';
 
 function setup() {
   const base = parseBalance(structuredClone(raw));

@@ -1,15 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deathCauseReport, defaultSettings, load, loadLog, memoryStore, SAVE_KEY } from '../../src/meta';
 import { createSession } from '../../src/session';
-import { processEvents } from '../../src/session/session';
-import type { SimEvent } from '../../src/core';
 import { createFlow, flowPause, flowStart, flowTick } from '../../src/game/flow/runFlow';
 import { GameScene } from '../../src/game/scenes/GameScene';
 import { HudScene } from '../../src/game/scenes/HudScene';
 import { bindKeyboard } from '../../src/game/input/keyboard';
 import { loadBalance } from '../support/balance';
 import { setDisplaySettings } from '../../src/game/render/palette';
-import { sceneHarness, Signals, type DrawObject } from '../support/scene';
+import { fakeBridge } from '../support/fakeBridge';
+import { sceneHarness, Signals } from '../support/scene';
 
 vi.mock('phaser', () => ({ default: { Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } },
   Geom: { Rectangle: Object.assign(class { constructor(..._a: number[]) {} }, { Contains: () => false }) } } }));
@@ -18,7 +17,7 @@ const audio = vi.hoisted(() => ({ dispatch: vi.fn(), setVolumes: vi.fn(), setScr
 vi.mock('../../src/game/audio/engine', () => ({ getAudioEngine: () => audio }));
 const sound = vi.hoisted(() => ({ unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() }));
 const stubFb = { press() {}, release() {}, over() {}, out() {}, fire: (a: () => void) => a(), pop() {}, reject() {}, setDisabled() {}, destroy() {} };
-vi.mock('../../src/game/ui/feedback', () => ({ attachFeedback: () => stubFb, feedbackOf: () => stubFb, pivotAt: () => ({ pivot: {}, inner: {} }) }));
+vi.mock('../../src/game/ui/feedback', () => ({ attachFeedback: () => stubFb, feedbackOf: () => stubFb }));
 vi.mock('../../src/game/audio/synth', () => ({ createSynth: () => sound }));
 afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); setDisplaySettings(null); });
 
@@ -28,18 +27,7 @@ const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax:
 const base = { bestScore: 5, settings: { musicVolume: b.audio.defaults.music, sfxVolume: b.audio.defaults.sfx }, bestLevel: 0, fullClear: false,
   unlockedCheckpoints: [] as number[], carriedEnergy: 0, lastLoadout: [null, null] };
 
-/** Text double that reports a Lilita-like measured height (taller than the CSS line box) and an optional fixed width. */
-function measureText(h: ReturnType<typeof setup>, width?: number): void {
-  const add = h.scene.add as { text: (x: number, y: number, t: string, st?: { fontFamily?: string; fontSize?: string }) => DrawObject };
-  const orig = add.text;
-  add.text = (x, y, text, st) => {
-    const o = orig(x, y, text, st), px = parseFloat(st?.fontSize ?? '0');
-    if (st?.fontFamily?.includes('Lilita')) { o.height = px * 1.4; if (width !== undefined) o.width = width; }
-    return o;
-  };
-}
-
-function setup(saveData: object = {}, opts: { settings?: boolean; settingsActive?: boolean; startLevel?: number } = {}) {
+function setup(saveData: object = {}, opts: { startLevel?: number } = {}) {
   const browser = new Signals(), doc = new Signals(), media = new Signals();
   const document = { hidden: false, addEventListener: doc.on.bind(doc), removeEventListener: doc.off.bind(doc) };
   vi.stubGlobal('document', document);
@@ -53,12 +41,11 @@ function setup(saveData: object = {}, opts: { settings?: boolean; settingsActive
   Object.assign(game, g.scene, { scene: { isActive: () => false } }); game.balance = b; game.session = session; game.flow = createFlow();
   vi.spyOn(game, 'startRun').mockImplementation(() => {});
   vi.spyOn(game, 'playBoardFx').mockImplementation(() => {}); // the real GameScene is never create()d here (no effects)
-  const started: string[] = [], stopped: string[] = [], launched: [string, unknown][] = [];
-  const overlay = { active: opts.settingsActive ?? false };
+  const started: string[] = [], startData: unknown[] = [], stopped: string[] = [];
+  const { ui, bridge } = fakeBridge(event => h.scene.game.events.emit(event)); h.registry.set('uiBridge', bridge);
   h.registry.set('session', session); h.registry.set('balance', b);
-  Object.assign(hud, h.scene, { scene: { get: (k: string) => (k === 'Game' ? game : k === 'Settings' && opts.settings ? {} : null),
-    start: (k: string) => started.push(k), stop: (k: string) => stopped.push(k), launch: (k: string, d?: unknown) => launched.push([k, d]),
-    isActive: (k: string) => k === 'Settings' && overlay.active } });
+  Object.assign(hud, h.scene, { scene: { get: (k: string) => (k === 'Game' ? game : null),
+    start: (k: string, d?: unknown) => { started.push(k); startData.push(d); }, stop: (k: string) => stopped.push(k), isActive: () => false } });
   hud.create();
   game.apply(flowStart(game.flow, b));
   let clock = 1000;
@@ -69,7 +56,7 @@ function setup(saveData: object = {}, opts: { settings?: boolean; settingsActive
     for (let k = 0; k < ms; k += FRAME_MS) { clock += FRAME_MS; hud.update(clock); seen(); }
     return out;
   };
-  return { ...h, hud, game, store, session, browser, doc, document, started, stopped, launched, overlay, tick,
+  return { ...h, ui, hud, game, store, session, browser, doc, document, started, startData, stopped, tick,
     msg: () => h.find('bar-message'),
     click: (name: string) => { h.find(name).emit('pointerdown'); h.find(name).emit('pointerup'); },
     play: () => { game.apply(flowTick(game.flow, b, b.flow.countdownMs)); game.turn(0, -1); } }; // MEC-001-R2 first input starts
@@ -86,25 +73,26 @@ describe('P1 HUD flow, audio and session wiring', () => {
   });
   it('P1 HUD has no Play card: Game opens on the countdown; pause shows Resume and Quit', () => {
     const h = setup();
-    expect(h.find('overlay').visible).toBe(false);
+    expect(h.ui.pause).toBeNull();
     expect(h.game.flow.status).toBe('countdown');
     h.game.apply(flowTick(h.game.flow, b, 16));
-    expect(h.find('countdown').text).toBe('3'); expect(sound.play).toHaveBeenCalledWith('tick');
+    expect(h.ui.count).toBe(3); expect(sound.play).toHaveBeenCalledWith('tick');
     h.game.apply(flowTick(h.game.flow, b, 1484));
-    expect(h.find('countdown').visible).toBe(false); expect(sound.play).toHaveBeenCalledWith('go');
+    expect(h.ui.count).toBe('go'); expect(sound.play).toHaveBeenCalledWith('go');
+    h.flush(); expect(h.ui.count).toBeNull();
     h.click('pause-button'); expect(h.game.flow.status).toBe('paused');
-    expect(h.find('overlay').visible).toBe(true); expect(h.find('overlay-title').text).toBe('Paused');
-    h.click('overlay-action'); expect(h.game.flow.status).toBe('countdown');
+    expect(h.ui.pause?.view.title).toBe('Paused'); expect(h.ui.pause?.view.buttons.map(x => x.id)).toEqual(['resume', 'settings', 'quit']);
+    h.ui.pause!.press.onResume(); expect(h.game.flow.status).toBe('countdown'); expect(h.ui.pause).toBeNull();
   });
   it('MEC-003-R20 pause Quit ends the run with cause quit and opens Results', () => {
-    const h = setup(); h.play(); h.click('pause-button'); h.click('overlay-quit');
+    const h = setup(); h.play(); h.click('pause-button'); h.ui.pause!.press.onQuit();
     expect(h.session.summary()).toMatchObject({ cause: 'quit' });
     h.flush(); expect(h.stopped).toEqual(['Game']); expect(h.started).toEqual(['Results']);
   });
   it('P3b2-R1 pause Quit stores run_end quit, applies the R6 carry, is not a death, then opens Results', () => {
     const h = setup({ carriedEnergy: 40 }); h.play();
     const energy = h.session.snapshot().energy;
-    h.click('pause-button'); h.click('overlay-quit');
+    h.click('pause-button'); h.ui.pause!.press.onQuit();
     const log = loadLog(h.store);
     expect(log.entries.filter(e => e.type === 'run_end')).toHaveLength(1);
     expect(log.entries.at(-1)).toMatchObject({ type: 'run_end', cause: 'quit', won: false });
@@ -116,7 +104,7 @@ describe('P1 HUD flow, audio and session wiring', () => {
     h.flush(); expect(h.stopped).toEqual(['Game']); expect(h.started).toEqual(['Results']);
   });
   it('P3b2-R1 pressing Quit twice logs a single run_end', () => {
-    const h = setup(); h.play(); h.click('pause-button'); h.click('overlay-quit'); h.click('overlay-quit');
+    const h = setup(); h.play(); h.click('pause-button'); const { press } = h.ui.pause!; press.onQuit(); press.onQuit();
     expect(loadLog(h.store).entries.filter(e => e.type === 'run_end')).toHaveLength(1);
   });
   it('GDD-13 M persists the sound setting through the session (HUD sound button moved to Settings)', () => {
@@ -161,7 +149,7 @@ describe('P1 HUD flow, audio and session wiring', () => {
     expect(h.msg().visible).toBe(false); // held during the countdown
     h.game.apply(flowTick(h.game.flow, b, b.flow.countdownMs));
     expect(h.msg().visible).toBe(true); expect(h.msg().text).toBe('Rock rain!');
-    h.tick(BAR.msgMs); h.game.turn(0, -1); h.click('pause-button'); h.click('overlay-action'); h.game.apply(flowTick(h.game.flow, b, b.flow.countdownMs));
+    h.tick(BAR.msgMs); h.game.turn(0, -1); h.click('pause-button'); h.ui.pause!.press.onResume(); h.game.apply(flowTick(h.game.flow, b, b.flow.countdownMs));
     expect(h.msg().visible).toBe(false); // a resume countdown does not repeat it
     const l1 = setup(); l1.game.apply(flowTick(l1.game.flow, b, b.flow.countdownMs)); expect(l1.msg().visible).toBe(false);
   });
@@ -212,13 +200,6 @@ describe('P1 HUD flow, audio and session wiring', () => {
     h.game.events.emit('sim-events', [{ type: 'skillUnlocked', skill: 'slowmo', slot: 0 }]);
     expect(h.tick(2 * BAR.msgMs)).toEqual(['Slow-mo unlocked!']);
   });
-  it('MEC-008-R11 the checkpoint hint is computed on create and level-up, not every frame', () => {
-    const h = setup(), spy = vi.spyOn(h.session, 'homeModel');
-    for (let i = 0; i < 5; i++) h.hud.update(0);
-    expect(spy).not.toHaveBeenCalled();
-    h.game.events.emit('sim-events', [{ type: 'levelUp', level: 2, biome: 1, challenge: false, biomeChanged: false, clearedLevelTimeMs: 1 }]);
-    expect(spy).toHaveBeenCalledTimes(1);
-  });
   it('MEC-007-R14/R15 skill keys cast only while playing; empty slots show locked', () => {
     const h = setup({ bestLevel: 3, carriedEnergy: 50 });
     const spy = vi.spyOn(h.session, 'useSkill');
@@ -230,7 +211,7 @@ describe('P1 HUD flow, audio and session wiring', () => {
     h.find('skill-0').emit('pointerdown');
     expect(spy.mock.calls).toEqual([[1], [0]]);
     h.hud.update(0);
-    expect(h.find('skill-0').visible).toBe(true); expect(h.find('skill-1-lock').visible).toBe(true); expect(h.find('skill-1-cost').visible).toBe(false);   // D3-R1 locked, not hidden
+    expect(h.find('skill-0').visible).toBe(true); expect(h.find('skill-1-unlock').visible).toBe(true); expect(h.find('skill-1-cost').visible).toBe(false);   // D3-R1 locked, not hidden
     expect(h.find('level').text).toBe('1'); // HUD-TOP-R2 the LV cap shows the number
     h.session.frame(1); h.hud.update(0); expect(h.find('energy').text).toBe('10'); // slow-mo cast spent 40
   });
@@ -239,9 +220,9 @@ describe('P1 HUD flow, audio and session wiring', () => {
     h.document.hidden = true; h.doc.emit('visibilitychange'); expect(h.game.flow.status).toBe('paused');
     h.game.events.emit('sim-events', [{ type: 'died', cause: 'wall', x: 1, y: 1 }]);
     h.game.events.emit('run-over', h.session.snapshot());
-    expect(h.delayed.map(d => d.delay)).toEqual([b.juice.death.cardInMs]);
-    h.flush(); expect(h.started).toEqual([]); // owner 2026-11-25: no auto-advance
-    h.hud.events.emit('shutdown'); h.game.apply(flowStart(h.game.flow, b));
+    expect(h.delayed.filter(d => !d.removed).map(d => d.delay)).toEqual([b.juice.death.cardInMs]);
+    h.flush(); expect(h.ui.death).not.toBeNull(); expect(h.started).toEqual([]); // owner 2026-11-25: no auto-advance
+    h.hud.events.emit('shutdown'); expect(h.ui.death).toBeNull(); h.game.apply(flowStart(h.game.flow, b));
     h.browser.emit('blur'); expect(h.game.flow.status).toBe('countdown');
     sound.play.mockClear(); h.game.events.emit('sim-events', [{ type: 'landed', hazardType: 'rock' }]);
     expect(sound.play).not.toHaveBeenCalled();
@@ -249,27 +230,36 @@ describe('P1 HUD flow, audio and session wiring', () => {
   it('GDD-13 pausing hides countdown digits', () => {
     const h = setup();
     h.game.apply(flowTick(h.game.flow, b, 16)); h.game.apply(flowPause(h.game.flow));
-    expect(h.find('countdown').visible).toBe(false);
+    expect(h.ui.count).toBeNull(); expect(h.ui.pause).not.toBeNull();
   });
-  it('P3b2-R17 pause overlay offers Settings only when the Settings scene exists and launches it as an overlay', () => {
-    const a = setup(); a.click('pause-button'); expect(a.find('overlay-settings').visible).toBe(false);
-    const h = setup({}, { settings: true }); h.click('pause-button'); expect(h.find('overlay-settings').visible).toBe(true);
-    h.click('overlay-settings'); expect(h.launched).toEqual([['Settings', { overlay: true }]]);
-    expect(h.game.flow.status).toBe('paused');
+  it('GAMEOVER-R5 the Game Over choice leaves to Results once', () => {
+    const h = setup(); h.play();
+    h.game.events.emit('sim-events', [{ type: 'died', cause: 'wall', x: 1, y: 1 }]); h.game.events.emit('run-over', h.session.snapshot());
+    h.flush(); h.ui.death!.onChoice('results'); h.flush();
+    expect(h.ui.death).toBeNull(); expect(h.stopped).toEqual(['Game']); expect(h.started).toEqual(['Results']); expect(h.startData[0]).not.toMatchObject({ again: true });
+    const again = setup(); again.play();
+    again.game.events.emit('sim-events', [{ type: 'died', cause: 'wall', x: 1, y: 1 }]); again.game.events.emit('run-over', again.session.snapshot());
+    again.flush(); again.ui.death!.onChoice('again'); again.flush();
+    expect(again.started).toEqual(['Results']); expect(again.startData[0]).toMatchObject({ again: true }); // restarts at once
   });
-  it('AUD-R5 AUD-R6 Phaser Settings overlay preserves paused gameplay without setScreen resets until Resume', () => {
-    const h = setup({}, { settings: true }); h.play(); h.click('pause-button');
+  it('P3b2-R17 Settings opens over the paused run and closing it brings Pause back', () => {
+    const h = setup(); h.click('pause-button'); h.ui.pause!.press.onSettings();
+    expect(h.ui.settings).not.toBeNull(); expect(h.ui.pause).toBeNull(); expect(h.game.flow.status).toBe('paused');
+    h.ui.settings!.close(); expect(h.ui.pause).not.toBeNull(); expect(h.game.flow.status).toBe('paused');
+  });
+  it('AUD-R5 AUD-R6 the Settings overlay preserves paused gameplay without setScreen resets until Resume', () => {
+    const h = setup(); h.play(); h.click('pause-button');
     audio.setScreen.mockClear(); audio.resume.mockClear();
-    h.click('overlay-settings');
+    h.ui.pause!.press.onSettings();
     expect(audio.setScreen).not.toHaveBeenCalled();
     expect(h.game.flow.status).toBe('paused');
     h.session.updateSettings({ musicVolume: 0.4, sfxVolume: 0.5 });
-    h.scene.game.events.emit('settings-closed');
+    h.ui.settings!.close();
     expect(audio.setVolumes).toHaveBeenLastCalledWith(0.4, 0.5);
     expect(audio.setScreen).not.toHaveBeenCalled();
     expect(audio.resume).not.toHaveBeenCalled();
     expect(h.game.flow.status).toBe('paused');
-    h.click('overlay-action');
+    h.ui.pause!.press.onResume();
     expect(audio.setScreen).not.toHaveBeenCalled();
     expect(audio.resume).toHaveBeenCalledTimes(1);
     expect(h.game.flow.status).toBe('countdown');
@@ -277,15 +267,15 @@ describe('P1 HUD flow, audio and session wiring', () => {
   it('P3b2-R17 D-pad is hidden unless settings.dpad; Resume re-reads settings changed while paused', () => {
     const h = setup(); expect(h.find('dpad-up').visible).toBe(false);
     h.click('pause-button'); h.session.updateSettings({ dpad: true }); // what the Settings overlay does (P3b-3)
-    h.click('overlay-action'); expect(h.find('dpad-up').visible).toBe(true);
+    h.ui.pause!.press.onResume(); expect(h.find('dpad-up').visible).toBe(true);
     expect(setup({ settings: { ...defaultSettings(), dpad: true } }).find('dpad-up').visible).toBe(true);
   });
   it('P3b2-R17 handoff 3: settings-closed re-reads D-pad, sound and haptics while still paused', () => {
-    const h = setup({}, { settings: true }); h.click('pause-button'); h.click('overlay-settings');
+    const h = setup(); h.click('pause-button'); h.ui.pause!.press.onSettings();
     h.session.updateSettings({ dpad: true, musicVolume: 0, sfxVolume: 0 });
-    h.scene.game.events.emit('settings-closed');
+    h.ui.settings!.close();
     expect(h.find('dpad-up').visible).toBe(true); expect(audio.setVolumes).toHaveBeenLastCalledWith(0, 0);
-    expect(h.find('overlay-action').input?.enabled).toBe(true); expect(h.game.flow.status).toBe('paused');
+    expect(h.ui.pause).not.toBeNull(); expect(h.game.flow.status).toBe('paused');
     h.hud.events.emit('shutdown'); h.session.updateSettings({ dpad: false }); h.scene.game.events.emit('settings-closed');
     expect(h.find('dpad-up').visible).toBe(true); // listener removed on shutdown
   });
@@ -300,12 +290,12 @@ describe('P1 HUD flow, audio and session wiring', () => {
     h.game.events.emit('sim-events', [{ type: 'died', cause: 'wall', x: 1, y: 1 }]);
     expect(sound.buzz).not.toHaveBeenCalled();
   });
-  it('P3b2-R17 handoff 1: skill keys are ignored while the Settings overlay is active', () => {
-    const h = setup({ bestLevel: 3, carriedEnergy: 50 }, { settings: true, settingsActive: true });
-    const spy = vi.spyOn(h.session, 'useSkill'); h.play();
+  it('P3b2-R17 handoff 1: skill keys are ignored while an overlay is open', () => {
+    const h = setup({ bestLevel: 3, carriedEnergy: 50 });
+    const spy = vi.spyOn(h.session, 'useSkill'); h.play(); h.ui.settings = { close() {} };
     h.scene.input.keyboard.emit('keydown', { code: 'KeyJ', repeat: false, preventDefault() {} });
     expect(spy).not.toHaveBeenCalled();
-    h.overlay.active = false;
+    h.ui.settings = null;
     h.scene.input.keyboard.emit('keydown', { code: 'KeyJ', repeat: false, preventDefault() {} });
     expect(spy).toHaveBeenCalledWith(0);
   });
@@ -340,10 +330,10 @@ describe('P1 HUD flow, audio and session wiring', () => {
   it('P3b2-R13 countdown card shows on a fresh checkpoint start only', () => {
     const h = setup({ bestLevel: 12, unlockedCheckpoints: [4], lastLoadout: [null, null] }, { startLevel: 4 });
     h.game.apply(flowTick(h.game.flow, b, 16));
-    expect(h.find('countdown-card-title').text).toBe('Starting at L4'); expect(h.find('countdown-card-title').visible).toBe(true);
+    expect(h.ui.card?.title).toBe('Starting at L4');
     h.game.apply(flowTick(h.game.flow, b, b.flow.countdownMs)); h.game.turn(0, -1);
-    h.click('pause-button'); h.click('overlay-action'); h.game.apply(flowTick(h.game.flow, b, 16));
-    expect(h.find('countdown-card-title').visible).toBe(false); // resume countdown: digit only
+    h.click('pause-button'); h.ui.pause!.press.onResume(); h.game.apply(flowTick(h.game.flow, b, 16));
+    expect(h.ui.count).not.toBeNull(); expect(h.ui.card).toBeNull(); // resume countdown: digit only
   });
   it('MEC-001-R2 a turn during the countdown counts: the run starts on go without a wait hint', () => {
     const h = setup(); h.game.turn(0, -1);

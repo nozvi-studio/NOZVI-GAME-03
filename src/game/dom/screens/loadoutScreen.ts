@@ -30,7 +30,6 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
   if (!balance) return;
 
   const startLevel = typeof params?.level === 'number' ? params.level : (session.lastStartLevel() ?? session.homeModel().defaultStart);
-  const debugRun = params?.debug === true;
   const fromResults = params?.fromResults === true; // NAV-R8 / NAV-R11 two modes
   let edit: LoadoutEditState = initEdit(session.loadoutModel());
   let expanded: SkillId | null = null; // META3-R23 one card shows its description at a time
@@ -59,7 +58,7 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
   const go = (): void => {
     synth.play('uiGo');
     session.confirmLoadout(edit.selection);
-    bridge.startRun(startLevel, debugRun, 'home');
+    bridge.startRun(startLevel, 'home');
   };
   let footer: HTMLElement | null = null;
   if (fromResults) {
@@ -147,7 +146,7 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
       const main = el('button', 'd4-skill-row-main', { type: 'button', 'aria-expanded': isOpen ? 'true' : 'false', 'aria-controls': descId });
       const media = el('span', `d4-skill-medallion ${SKILL_TONE[c.id]}`);
       media.appendChild(el('img', 'd4-skill-img', {
-        src: SKILL_ART[c.id],
+        src: c.locked ? SKILL_ART[c.id].replace('.webp', '-locked.webp') : SKILL_ART[c.id],
         alt: '',
         decoding: 'async',
         draggable: 'false',

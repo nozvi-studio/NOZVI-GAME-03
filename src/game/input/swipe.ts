@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { BOARD } from '../layout';
-import type { GameScene } from '../scenes/GameScene';
+import { BOARD, RENDER_SCALE } from '../layout';
+import type { RunScene } from './runScene';
 import { createDoubleTap } from './doubleTap';
 import { swipeDir, swipePoint, swipeThreshold } from './swipeMath';
 
@@ -13,7 +13,7 @@ export interface SwipeOptions {
 type Pt = { x: number; y: number };
 
 // GDD-13 one board-started pointer drives chained swipes in CSS pixels; HUD-SKILL-R4 releases also feed the double-tap detector.
-export function bindSwipe(scene: GameScene, boardZone: Phaser.GameObjects.Zone, opts: SwipeOptions = {}): void {
+export function bindSwipe(scene: RunScene, boardZone: Phaser.GameObjects.Zone, opts: SwipeOptions = {}): void {
   let anchor: Pt | null = null;
   let pointerId: number | null = null;
   let touchId: number | null = null;
@@ -45,11 +45,11 @@ export function bindSwipe(scene: GameScene, boardZone: Phaser.GameObjects.Zone, 
   };
   const move = (pointer: Phaser.Input.Pointer): void => {
     if (!anchor || pointer.id !== pointerId) return;
-    scene.trailPoint(pointer.x, pointer.y); // D3-R25
+    scene.trailPoint(pointer.x / RENDER_SCALE, pointer.y / RENDER_SCALE); // D3-R25
     const point = swipePoint(pointer.event, pointer.identifier);
     if (!point) return;
     const b = scene.balance;
-    const threshold = swipeThreshold(BOARD.size / scene.scale.displayScale.x, b.ui.swipeMinPx, b.ui.swipeBoardFactor);
+    const threshold = swipeThreshold(BOARD.size * RENDER_SCALE / scene.scale.displayScale.x, b.ui.swipeMinPx, b.ui.swipeBoardFactor);
     const dir = swipeDir(point.x - anchor.x, point.y - anchor.y, threshold);
     if (!dir) return;
     scene.turn(...dir);

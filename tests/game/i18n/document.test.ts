@@ -14,15 +14,6 @@ it('I18N-R6 runtime selection leaves html lang to the browser callers', () => {
   expect(t('settings.title')).not.toBe('Settings');
 });
 
-it('I18N-R7 runtime ignores location and requires an explicit debug query', () => {
-  history.replaceState(null, '', '/?debug=1&lang=xx');
-  setLocale('xx');
-  expect(activeLocale).toBe('en');
-  setLocale('xx', location.search);
-  expect(activeLocale).toBe('xx');
-  expect(t('settings.title')).toMatch(/^\[/);
-});
-
 it.each([null, undefined, 'invalid', 'en'])('I18N-R5 I18N-R6 boot persists %s as explicit locale without losing progress and defers run choices', async (language) => {
   vi.resetModules();
   const store = memoryStore();
@@ -42,7 +33,7 @@ it.each([null, undefined, 'invalid', 'en'])('I18N-R5 I18N-R6 boot persists %s as
     AUTO: 0, Scale: { FIT: 0, CENTER_BOTH: 0 }, Scenes: { Events: { START: 'start' } },
     Game: class { constructor(config: { callbacks: { postBoot: (value: typeof game) => void } }) { config.callbacks.postBoot(game); } },
   } }));
-  const scenes = ['ArtPreview', 'Boot', 'Game', 'Home', 'Hud', 'Loadout', 'Marble', 'Results', 'Settings', 'Characters', 'RigLoader'];
+  const scenes = ['AssetLoader', 'ArtPreview', 'Boot', 'Game', 'Home', 'Hud', 'Loadout', 'Marble', 'Results', 'Settings', 'Characters', 'RigLoader'];
   for (const name of scenes) vi.doMock(`../../../src/game/scenes/${name}Scene`, () => ({ [`${name}Scene`]: class {} }));
   vi.doMock('../../../src/game/scenes/MetaBgScene', () => ({ MetaBgScene: class {}, META_BG_KEY: 'MetaBg', META_BG_READY_EVENT: 'ready', META_BG_FAILED_EVENT: 'failed' }));
   vi.doMock('../../../src/game/vendor/rigby2d/rigby2d-phaser-0.5.1.mjs', () => ({ rigbyPhaser: () => ({ RigbyPlugin: class {} }) }));

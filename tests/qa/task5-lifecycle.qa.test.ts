@@ -4,7 +4,7 @@ import { addTimedHazards } from '../../src/core/hazards/timed';
 import { describe, it, expect } from 'vitest';
 import { loadBalance } from '../support/balance';
 import { buildState, QUIET } from '../support/state';
-import { restoreSim, stateOf } from '../../src/core/sim';
+import { restoreSim } from '../../src/core/sim';
 import { makeTimed, updateTimed, timedSolidAt } from '../../src/core/hazards/timed';
 import { TERRAIN, terrainWant } from '../../src/core/hazards/terrain';
 import type { SimEvent, StepCtx, TerrainHazard, TimedHazard } from '../../src/core/types';

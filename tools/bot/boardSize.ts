@@ -1,5 +1,6 @@
 import { cellBfsWall } from '../../src/core/cells';
 import { reachable } from '../../src/core/grid';
+import '../../src/core/hazards/registry'; // fills the family list the cell queries read
 import type { SimState } from '../../src/core/types';
 import { PERCENT } from './botConfig';
 

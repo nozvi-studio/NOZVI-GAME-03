@@ -39,7 +39,7 @@ describe('BP-R5 level up inside a biome', () => {
       if (biome(g, level) !== biome(g, level - 1)) continue;
       const sim = frozen(level - 1), s = stateOf(sim);
       sim.drainEvents();
-      expect(sim.debugSkipTo(level)).toBe(true);
+      expect(sim.skipTo(level)).toBe(true);
       const ev = sim.drainEvents().filter(e => e.type === 'terrainChanged' || e.type === 'boardResized');
       const added = stageTiles(level, levelInBiome(g, level), levelInBiome(g, level));
       expect(cellsOf(s, 'crumble'), `L${level}`).toHaveLength(0);
@@ -55,7 +55,7 @@ describe('BP-R5 level up inside a biome', () => {
 
   it('BP-R5 a warn cell under the snake stays warn until the snake leaves', () => {
     const sim = frozen(2), s = stateOf(sim), n = s.board.cols;
-    sim.debugSkipTo(3);
+    sim.skipTo(3);
     const w = cellsOf(s, 'warn')[0]!;
     s.snake = [{ x: w.x, y: w.y }, { x: 1, y: n - 3 }, { x: 1, y: n - 2 }];
     sim.advance(g.fixedTerrain.warnMs + 500);
@@ -72,7 +72,7 @@ describe('BP-R6 biome change', () => {
     const k = (boardSize(g, 6).cols - boardSize(g, 5).cols) / 2;
     const old = s.families.fixedTerrain.cells.map(c => ({ x: c.x + k, y: c.y + k }));
     sim.drainEvents();
-    expect(sim.debugSkipTo(6)).toBe(true);
+    expect(sim.skipTo(6)).toBe(true);
     const ev = sim.drainEvents().filter(e => ['levelUp', 'terrainChanged', 'boardResized', 'rampEnded'].includes(e.type));
     expect(ev.map(e => e.type === 'terrainChanged' ? (e.cleared ? 'cleared' : e.newTemplate ? 'newTemplate' : 'changed') : e.type).slice(0, 4))
       .toEqual(['levelUp', 'cleared', 'boardResized', 'newTemplate']);
@@ -94,7 +94,7 @@ describe('BP-R6 biome change', () => {
     const k = (boardSize(g, 6).cols - boardSize(g, 5).cols) / 2, target = stageTiles(6, 1, 1)[0]!;
     // an old solid cell that lands exactly on a new stage-1 cell after the shift
     s.families.fixedTerrain.cells.push({ x: target.x - k, y: target.y - k, kind: 'R', state: 'solid', leftMs: 0 });
-    sim.debugSkipTo(6);
+    sim.skipTo(6);
     const here = s.families.fixedTerrain.cells.filter(c => c.x === target.x && c.y === target.y);
     expect(here).toHaveLength(1);
     expect(here[0]).toMatchObject({ state: 'warn', kind: target.kind, leftMs: g.fixedTerrain.warnMs });

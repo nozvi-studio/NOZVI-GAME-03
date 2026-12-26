@@ -10,9 +10,8 @@ it('P3b2-R14 every icon/tone has a unique key and a well-formed SVG in the tone 
       expect(keys.has(key)).toBe(false); keys.add(key);
       expect(svg.startsWith('<svg')).toBe(true); expect(svg.endsWith('</svg>')).toBe(true);
     }
-  expect(hudIconSvg('slowmo', 'off')).toContain(TOKENS.hud.skillOffIcon);
-  expect(hudIconSvg('slowmo', 'active')).toContain(TOKENS.hud.skillActiveIcon);
-  expect(hudIconSvg('tailSnip', 'ink')).toContain(TOKENS.text.primary);
+  expect(hudIconSvg('flag', 'ink')).toContain(TOKENS.text.primary);
+  expect(hudIconSvg('flag', 'soft')).toContain(TOKENS.text.soft);
   expect(hudIconSvg('bolt')).toContain(TOKENS.sky.energy);
   expect(hudIconSvg('star')).toContain(TOKENS.accent.gold);
 });

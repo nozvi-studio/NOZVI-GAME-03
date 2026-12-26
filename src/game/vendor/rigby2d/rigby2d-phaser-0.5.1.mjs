@@ -3976,13 +3976,18 @@ function fi(e = globalThis.Phaser) {
 		for (let n of t.attributes) n.buffer && (e.bindBuffer(e.ARRAY_BUFFER, n.buffer), e.vertexAttribPointer(n.loc, n.size, n.type, n.normalized, n.stride, n.offset)), n.enabled ? e.enableVertexAttribArray(n.loc) : e.disableVertexAttribArray(n.loc);
 		e.bindBuffer(e.ARRAY_BUFFER, t.arrayBuffer), e.bindBuffer(e.ELEMENT_ARRAY_BUFFER, t.elementBuffer), e.useProgram(t.program), e.activeTexture(e.TEXTURE0), e.bindTexture(e.TEXTURE_2D, t.texture), e.activeTexture(t.active), t.blend || e.disable(e.BLEND);
 	}
+	// Mango Snake local patch (ASSET-R10, DECISIONS 2026-12-23): draw from the texture Phaser already uploaded instead of uploading every page again.
+	// Phaser uploads premultiplied colours (pma) and owns the texture: it deletes it, and replaces it after a lost WebGL context (hence the getter).
 	function a(e, t, n) {
-		let r = /* @__PURE__ */ new Map();
-		for (let [e, i] of t.pages) {
-			let t = n.textures.get(i), a = t?.getSourceImage?.();
-			a && t.key !== "__MISSING" && r.set(e, a);
-		}
-		return e.atlasTextures(t.atlas, r);
+		return Yr(t.atlas, (e) => {
+			let r = n.textures.get(t.pages.get(e.name)), i = r?.source?.[0]?.glTexture;
+			return !i || r.key === "__MISSING" ? null : {
+				get texture() { return i.webGLTexture; },
+				width: i.width,
+				height: i.height,
+				pma: !0
+			};
+		});
 	}
 	class o extends e.Plugins.ScenePlugin {
 		constructor(e, t, r) {

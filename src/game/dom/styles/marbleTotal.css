@@ -1,0 +1,83 @@
+/* MM-R80..R91 what a series says: the running bar under the cabinet, the egg hit on it and the total banner. Transform and opacity only. */
+
+/* MM-R88 the running bar. */
+.mm-run { display: flex; align-items: center; gap: 12px; min-height: 36px; box-sizing: border-box; padding: 4px 14px; border: 2px solid var(--ui-primary-top, #3fd0c4); border-radius: 999px; background: var(--ui-outline-deep); pointer-events: none; }
+.mm-run[hidden], .mm-dots[hidden] { display: none; }
+.mm-dots { display: flex; align-items: center; gap: 2px; }
+.mm-dot { width: 13px; height: 13px; background: radial-gradient(circle, rgb(255 255 255 / 20%) 0 4px, transparent 4.6px); }
+.mm-dot.is-on { background: var(--mm-marble-art) center / contain no-repeat; }
+.mm-total { display: flex; align-items: center; gap: 8px; min-width: 74px; justify-content: center; color: var(--mystic-gold-top); font-family: 'Lilita One', sans-serif; font-size: 19px; line-height: 1.1; white-space: nowrap; transition: opacity var(--mm-sum-fade-ms, 250ms) ease-out; }
+.mm-total[hidden], .mm-total.is-aside { display: none; }
+.mm-run.is-series > .mm-total[hidden] { display: flex; visibility: hidden; } /* its place is kept, so the bar does not jump */
+.mm-total.is-out { opacity: 0; }
+.mm-total-sum, .mm-total-skins { display: flex; align-items: center; gap: 4px; }
+.mm-total-sum[hidden], .mm-total-skins[hidden] { display: none; }
+.mm-total-skins { color: var(--ui-text-light); }
+.mm-total-picture { width: 20px; height: 20px; object-fit: contain; }
+.mm-total.is-bump-a { animation: mm-total-bump-a 200ms ease-out; }
+.mm-total.is-bump-b { animation: mm-total-bump-b 200ms ease-out; }
+@keyframes mm-total-bump-a { 45% { scale: 1.12; } }
+@keyframes mm-total-bump-b { 45% { scale: 1.12; } }
+
+/* MM-R89 the waiting egg stands over its pocket: above the marbles (6) and the coin burst (7). */
+.mm-egg-wait { position: absolute; z-index: 8; width: 0; height: 0; pointer-events: none; }
+.mm-machine .mm-egg-wait-art { position: absolute; left: -16px; top: -64px; width: 32px; height: 40px; animation: mm-egg-bob 1500ms ease-in-out 650ms infinite; }
+.mm-egg-wait.is-first { animation: mm-egg-jump 420ms cubic-bezier(.3, 1.6, .5, 1); }
+.mm-egg-wait.is-again { animation: mm-egg-hop 420ms ease-out; }
+.mm-egg-wait::before { content: ''; position: absolute; left: -30px; top: -74px; width: 60px; height: 60px; background: radial-gradient(circle, rgb(233 213 255 / 90%), rgb(180 124 255 / 45%) 40%, transparent 70%); }
+.mm-egg-wait-times { position: absolute; left: 10px; top: -36px; }
+@keyframes mm-egg-jump { from { transform: translateY(44px) scale(.55); } }
+@keyframes mm-egg-hop { 35% { transform: translateY(-16px) scale(1.18); } 70% { transform: translateY(2px) scale(.95); } }
+@keyframes mm-egg-bob { 50% { transform: translateY(-4px) rotate(4deg); } }
+.mm-egg-fx { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.mm-egg-burst { position: absolute; width: 0; height: 0; }
+.mm-machine .mm-egg-rays { position: absolute; left: -115px; top: -159px; width: 230px; height: 230px; animation: mm-egg-rays var(--mm-egg-hit-ms, 1000ms) ease-out both; }
+.mm-machine .mm-egg-ring { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; animation: mm-egg-ring calc(var(--mm-egg-hit-ms, 1000ms) * .6) ease-out both; }
+.mm-machine .mm-egg-star { position: absolute; left: -9px; top: -53px; width: 18px; height: 18px; animation: mm-egg-star calc(var(--mm-egg-hit-ms, 1000ms) * .9) cubic-bezier(.1, .7, .4, 1) both; }
+@keyframes mm-egg-rays { 0% { opacity: 0; transform: scale(.1); } 30% { opacity: .95; transform: scale(.95) rotate(12deg); } 100% { opacity: 0; transform: scale(1) rotate(40deg); } }
+@keyframes mm-egg-ring { from { opacity: 1; transform: scale(.14); } to { opacity: 0; transform: scale(1); } }
+@keyframes mm-egg-star { 0% { opacity: 1; transform: translate(0, 0); } 60% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--mm-star-x), calc(var(--mm-star-y) + 30px)) rotate(160deg) scale(.4); } }
+/* Nunito: Lilita One has no Vietnamese letters, a word would mix two fonts. */
+.mm-egg-words, .mm-banner-title { font-family: Nunito, sans-serif; font-weight: 900; line-height: 1.05; text-align: center; paint-order: stroke fill; }
+.mm-egg-words { position: absolute; left: 0; right: 0; bottom: 47%; font-size: 29px; color: #F3E2FF; -webkit-text-stroke: 7px #4a1b8a; animation: mm-egg-words var(--mm-egg-hit-ms, 1000ms) ease-out both; }
+.mm-egg-times { display: block; }
+.mm-egg-times, .mm-egg-wait-times { font-family: 'Lilita One', sans-serif; font-weight: 400; color: var(--mystic-gold-top); paint-order: stroke fill; }
+.mm-egg-times { font-size: 32px; }
+.mm-egg-wait-times { font-size: 20px; line-height: 1; -webkit-text-stroke: 4px #4a1b8a; }
+@keyframes mm-egg-words { 0% { opacity: 0; transform: scale(1.6); } 14% { opacity: 1; transform: scale(.96); } 20% { transform: scale(1); } 82% { opacity: 1; } 100% { opacity: 0; } }
+
+/* MM-R90 the total banner: over the machine, under a sheet (10). It takes the taps, so a tap closes it. */
+.d4-screen.mm-screen > .mm-banner { position: absolute; inset: 0; z-index: 9; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; background: rgb(4 26 32 / 64%); animation: mm-banner-dim 180ms ease-out; transition: opacity var(--mm-banner-fade-ms, 250ms) ease-out; }
+.d4-screen.mm-screen > .mm-banner[hidden] { display: none; }
+.d4-screen.mm-screen > .mm-banner.is-out { opacity: 0; }
+/* the coin counter stays readable over the dim: the coins fly to it (as in the reveal) */
+.d4-screen.mm-screen.is-banner > .mm-top { z-index: auto; }
+.d4-screen.mm-screen.is-banner [data-qa="marble-coins"] { position: relative; z-index: 10; }
+.mm-banner > * { grid-area: 1 / 1; }
+.mm-banner-rays { width: 400px; height: 400px; max-width: none; opacity: .55; animation: mm-banner-rays 9s linear infinite; pointer-events: none; }
+.mm-banner-box { position: relative; box-sizing: border-box; width: min(300px, 100% - 32px); min-height: 152px; padding: 34px 12px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 5px solid var(--mystic-gold-top); border-radius: 24px; background: linear-gradient(180deg, #14757a, #083a44); box-shadow: inset 0 0 0 3px #0a4b55, inset 0 0 0 5px rgb(255 255 255 / 20%), 0 8px 18px rgb(0 0 0 / 45%); animation: mm-banner-in 360ms cubic-bezier(.3, 1.6, .5, 1); }
+.mm-banner-title { position: absolute; left: 50%; top: -26px; translate: -50% 0; box-sizing: border-box; min-width: 200px; max-width: 280px; padding: 9px 18px 10px; border: 3px solid #7a3b00; border-radius: 16px; background: linear-gradient(180deg, #ffe98a, #ff9f1c); font-size: 22px; white-space: nowrap; color: #fff; -webkit-text-stroke: 5px #7a3b00; }
+.mm-banner-sum, .mm-banner-items, .mm-banner-item { display: flex; align-items: center; justify-content: center; }
+.mm-banner-sum { gap: 6px; font-family: 'Lilita One', sans-serif; font-size: 50px; line-height: 1; color: #ffe45e; -webkit-text-stroke: 7px #4a2500; paint-order: stroke fill; }
+.mm-banner-items { gap: 20px; font-family: 'Lilita One', sans-serif; font-size: 21px; line-height: 1; color: #fff; animation: mm-banner-items 260ms ease-out 700ms both; }
+.mm-banner-item { gap: 6px; }
+.mm-banner-sum[hidden], .mm-banner-item[hidden] { display: none; }
+.mm-banner-picture { width: 28px; height: 30px; object-fit: contain; }
+@keyframes mm-banner-dim { from { opacity: 0; } }
+@keyframes mm-banner-in { from { opacity: 0; transform: scale(.6); } }
+@keyframes mm-banner-rays { to { transform: rotate(360deg); } }
+@keyframes mm-banner-items { from { opacity: 0; transform: scale(.5); } }
+
+/* MM-R83 above the screen, over the banner (9), under the reveal (40). The longer selector beats the screen's `position: relative`. */
+.d4-screen.mm-screen > .mm-total-coins { position: absolute; inset: 0; z-index: 10; overflow: hidden; pointer-events: none; }
+.mm-total-coin { position: absolute; width: 0; height: 0; animation: mm-coin-x var(--mm-coin-ms, 500ms) cubic-bezier(.4, 0, .7, 1) var(--mm-coin-delay, 0ms) both; }
+.mm-total-coin-face { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; animation: mm-coin-y var(--mm-coin-ms, 500ms) cubic-bezier(.15, .6, .4, 1) var(--mm-coin-delay, 0ms) both; }
+/* the dock's coin pill, when it has taken the counter over */
+.d4-nav-pill.is-pulse { animation: mm-coin-pulse 140ms ease-out; }
+/* MM-R86 / MM-R91 everything stands still; only the fades stay. */
+.reduced-motion :is(.mm-total, .mm-egg-wait, .mm-egg-wait-art, .mm-egg-words, .mm-banner, .mm-banner > *, .mm-banner-items) { animation: none; }
+.reduced-motion .mm-total-coins { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mm-total, .mm-egg-wait, .mm-egg-wait-art, .mm-egg-words, .mm-banner, .mm-banner > *, .mm-banner-items { animation: none; }
+  .mm-total-coins { display: none; }
+}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Mango &amp; Snake</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3c3-2 6-1 7 1-3 1-5 1-7-1Z' fill='%2358CC02'/%3E%3Cellipse cx='16' cy='18' rx='11' ry='12' fill='%23FFC800'/%3E%3C/svg%3E">
+<link rel="icon" type="image/webp" href="/icon/icon-192.webp">
 <style>
   @font-face { font-family: Nunito; font-weight: 700; font-display: swap; src: url(/fonts/nunito-latin-700.woff2) format('woff2'); }
   @font-face { font-family: Nunito; font-weight: 800; font-display: swap; src: url(/fonts/nunito-latin-800.woff2) format('woff2'); }
@@ -21,14 +21,15 @@
   /* FRAME-R2 dark band (TOKENS.surface.marshDeep) from the first paint, around the portrait column. */
   html, body { margin: 0; height: 100%; background: #083D42; overscroll-behavior: none; }
   #game { width: 100vw; height: 100dvh; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #game canvas { display: block; }
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="ui-root" aria-live="polite"></div>
-<!-- INTRO Nozvi studio intro (src/boot.ts mounts it, then imports the game) -->
+<!-- SPLASH-R1 the studio picture, there from the first paint (src/boot.ts holds it, then starts the game) -->
 <div id="intro" role="banner" aria-label="Nozvi Studio">
-  <div class="intro-stage"></div>
+  <img class="intro-picture" src="/loading/studio.webp" alt="" draggable="false" fetchpriority="high">
   <div class="intro-error" role="alert" hidden><button class="intro-retry-btn" type="button" aria-label="Retry">&#x21bb;</button></div>
 </div>
 <script type="module" src="/src/boot.ts"></script>

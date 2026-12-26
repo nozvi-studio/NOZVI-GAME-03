@@ -6,7 +6,7 @@ import { resolveHeadCell } from '../../../src/core/hazards/collision';
 import { escapeExists, searchTimeline } from '../../../src/core/fairness/escape';
 import { buildTimeline } from '../../../src/core/fairness/timeline';
 import { key, reachable } from '../../../src/core/grid';
-import { effectiveTick } from '../../../src/core/skills';
+import { effectiveTick } from '../../../src/core/tick';
 import { introducedAt, familyRow } from '../../../src/core/level';
 import { rngFrom } from '../../../src/core/rng';
 import { restoreSim, stateOf } from '../../../src/core/sim';

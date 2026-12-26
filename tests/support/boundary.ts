@@ -1,6 +1,6 @@
 // Boundary rules for the pure modules (design §3, §9.4). GDD-13
 const FORBIDDEN: readonly { name: string; re: RegExp }[] = [
-  { name: 'phaser import', re: /from\s+['"]phaser['"]|import\s*\(\s*['"]phaser['"]\s*\)/ },
+  { name: 'phaser import', re: /(?:from|import)\s*['"]phaser['"]|import\s*\(\s*['"]phaser['"]\s*\)/ },
   { name: 'window', re: /\bwindow\b/ },
   { name: 'document', re: /\bdocument\b/ },
   { name: 'localStorage', re: /\blocalStorage\b/ },

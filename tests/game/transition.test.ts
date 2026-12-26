@@ -46,10 +46,10 @@ describe('MOT-2 transitionPlan', () => {
 describe('MOT-2 createTransition.goTo', () => {
   it('MOT-2-R3 locks input at call time, fades out, then starts the scene with the same data', () => {
     const { d, log, finish } = fakeDeps(); const tr = createTransition(d);
-    expect(tr.goTo('Loadout', { level: 7, debug: true }, 'forward')).toBe(true);
+    expect(tr.goTo('Loadout', { level: 7, fromResults: true }, 'forward')).toBe(true);
     expect(log).toEqual(['lock', `out:${m.fadeMs}`]);
     finish();
-    expect(log[log.length - 1]).toBe('start:Loadout:{"level":7,"debug":true}');
+    expect(log[log.length - 1]).toBe('start:Loadout:{"level":7,"fromResults":true}');
   });
   it('MOT-2-R3 a second goTo while one is pending is dropped; enter() re-arms it', () => {
     const { d, log, finish } = fakeDeps(); const tr = createTransition(d);

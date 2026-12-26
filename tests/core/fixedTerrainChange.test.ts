@@ -12,7 +12,7 @@ describe('MEC-019-R4 / BP-R5 terrain change at a level up', () => {
     const sim = frozen(2, 11), s = stateOf(sim), next = blueprintLayout(g.terrainSet!, g, 3, 11);
     const old = s.families.fixedTerrain.cells.map(c => ({ x: c.x, y: c.y }));
     sim.drainEvents();
-    expect(sim.debugSkipTo(3)).toBe(true);
+    expect(sim.skipTo(3)).toBe(true);
     expect(sim.drainEvents()).toContainEqual({ type: 'terrainChanged', templateId: 'b1', name: 'Twin Stones', variant: 0, newTemplate: false });
     expect(cellsOf(s, 'crumble')).toHaveLength(0);
     expect(cellsOf(s, 'warn')).toHaveLength(next.tiles.length - old.length);
@@ -22,13 +22,13 @@ describe('MEC-019-R4 / BP-R5 terrain change at a level up', () => {
   });
   it('BP-R5 a level that adds no stage keeps the terrain and emits nothing', () => {
     const sim = frozen(1, 11), s = stateOf(sim), before = structuredClone(s.families.fixedTerrain);
-    sim.drainEvents(); sim.debugSkipTo(2);
+    sim.drainEvents(); sim.skipTo(2);
     expect(s.families.fixedTerrain).toEqual(before);
     expect(sim.drainEvents().some(e => e.type === 'terrainChanged')).toBe(false);
   });
   it('a warning cell under the snake stays warning until the snake leaves', () => {
     const sim = frozen(2, 11), s = stateOf(sim), n = s.board.cols;
-    sim.debugSkipTo(3);
+    sim.skipTo(3);
     const w = cellsOf(s, 'warn')[0]!;
     s.snake = [{ x: w.x, y: w.y }, { x: 1, y: n - 2 }, { x: 1, y: n - 1 }];
     sim.advance(g.fixedTerrain.warnMs + 500);
@@ -39,7 +39,7 @@ describe('MEC-019-R4 / BP-R5 terrain change at a level up', () => {
   });
   it('FT-7 a warning cell waits while another family reserves it', () => {
     const sim = frozen(2, 11), s = stateOf(sim);
-    sim.debugSkipTo(3);
+    sim.skipTo(3);
     const w = cellsOf(s, 'warn')[0]!;
     s.families.rottenRock.push({ family: 'rottenRock', x: w.x, y: w.y, state: 'solid', leftMs: g.fixedTerrain.warnMs + 300 });
     sim.advance(g.fixedTerrain.warnMs + 100);
@@ -50,7 +50,7 @@ describe('MEC-019-R4 / BP-R5 terrain change at a level up', () => {
   it('MEC-019 FT-7 a warning cell waits while a mango or rain mango is on it', () => {
     for (const rain of [false, true]) {
       const sim = frozen(2, 11), s = stateOf(sim);
-      sim.debugSkipTo(3);
+      sim.skipTo(3);
       const w = cellsOf(s, 'warn')[0]!;
       if (rain) s.rainMangoes.push({ x: w.x, y: w.y, ageMs: 0, castId: 1 });
       else s.mango = { ...s.mango!, x: w.x, y: w.y };
@@ -65,7 +65,7 @@ describe('MEC-019-R4 / BP-R5 terrain change at a level up', () => {
     s.orbs.push({ x: fresh[0]!.x, y: fresh[0]!.y, ageMs: 0 });
     s.rainMangoes.push({ x: fresh[1]!.x, y: fresh[1]!.y, ageMs: 0, castId: 1 });
     s.mango = { ...s.mango!, x: fresh[2]!.x, y: fresh[2]!.y };
-    sim.drainEvents(); sim.debugSkipTo(3);
+    sim.drainEvents(); sim.skipTo(3);
     const ev = sim.drainEvents();
     expect(s.orbs).toHaveLength(0);
     expect(s.rainMangoes).toHaveLength(0);
@@ -74,7 +74,7 @@ describe('MEC-019-R4 / BP-R5 terrain change at a level up', () => {
   });
   it('without a terrain set a level up emits no terrain event', () => {
     const sim = createSimInternal(loadBalance(), 1, { startLevel: 2 }, { directorEnabled: false, freezeSnake: true });
-    sim.drainEvents(); sim.debugSkipTo(3);
+    sim.drainEvents(); sim.skipTo(3);
     expect(sim.drainEvents().some(e => e.type === 'terrainChanged')).toBe(false);
   });
 });

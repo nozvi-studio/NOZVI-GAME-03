@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { type SimState } from '../../src/core';
 import { exportState } from '../../src/core/sim';
-import { circle, simFromAscii } from '../../src/core/testing';
+import { circle, simFromAscii } from '../support/ascii';
 import { loadBalance } from '../support/balance';
 
 const b = loadBalance();

@@ -1,6 +1,7 @@
 import { addTimedHazards, timedHazards } from '../../src/core/hazards/timed';
 import { describe, expect, it } from 'vitest';
-import { FAMILIES, FAMILY, familyAt, stepHazards } from '../../src/core/hazards/registry';
+import { families, useFamilies } from '../../src/core/hazards/families';
+import { DEFAULT_FAMILIES, FAMILIES, FAMILY, familyAt, stepHazards } from '../../src/core/hazards/registry';
 import { makeTimed } from '../../src/core/hazards/timed';
 import type { SimEvent } from '../../src/core/types';
 import { loadBalance } from '../support/balance';
@@ -9,18 +10,18 @@ import { buildState } from '../support/state';
 const b = loadBalance();
 describe('MEC-004 registry', () => {
   it('MEC-006-R35 registry order is rock fence maze terrain rottenRock snipWall mud ice coconut gate spike npc bird bomb shrink', () => {
-    expect(FAMILIES.map(f => f.key)).toEqual(['rock', 'fence', 'maze', 'terrain', 'rottenRock', 'snipWall', 'mud', 'ice', 'coconut', 'gate', 'spike', 'npc', 'bird', 'bomb', 'shrink', 'fixedTerrain']);
+    expect(FAMILIES.map(f => f.key)).toEqual(['rock', 'fence', 'maze', 'terrain', 'rottenRock', 'snipWall', 'mud', 'ice', 'coconut', 'gate', 'spike', 'npc', 'bird', 'bomb', 'shrink', 'fixedTerrain', 'pieces']);
     expect(FAMILIES.map(f => FAMILY[f.key])).toEqual(FAMILIES);
   });
   it('MEC-004 capClass small: rock fence mud ice coconut gate spike npc and bomb; modifier: bird', () => {
-    expect(FAMILIES.map(f => f.capClass)).toEqual(['small', 'small', 'big', 'big', 'none', 'none', 'small', 'small', 'small', 'small', 'small', 'small', 'modifier', 'small', 'big', 'none']);
-    expect(FAMILIES.map(f => f.maxActiveKey).slice(4)).toEqual([null, null, 'mud.maxActive', 'ice.maxActive', 'coconut.maxActive', 'gate.maxActive', 'spike.maxActive', 'npc.maxActive', 'bird.maxActive', 'bomb.maxActive', 'shrink.maxActive', null]);
+    expect(FAMILIES.map(f => f.capClass)).toEqual(['small', 'small', 'big', 'big', 'none', 'none', 'small', 'small', 'small', 'small', 'small', 'small', 'modifier', 'small', 'big', 'none', 'none']);
+    expect(FAMILIES.map(f => f.maxActiveKey).slice(4)).toEqual([null, null, 'mud.maxActive', 'ice.maxActive', 'coconut.maxActive', 'gate.maxActive', 'spike.maxActive', 'npc.maxActive', 'bird.maxActive', 'bomb.maxActive', 'shrink.maxActive', null, null]);
   });
   it('MEC-006-R23 causes: rock, fence, maze, ground, rotten, snipWall, null, null, coconut, gate, spike, cat, null, bomb', () => {
-    expect(FAMILIES.map(f => f.cause)).toEqual(['rock', 'fence', 'maze', 'ground', 'rotten', 'snipWall', null, null, 'coconut', 'gate', 'spike', 'cat', null, 'bomb', 'shrink', 'terrain']);
+    expect(FAMILIES.map(f => f.cause)).toEqual(['rock', 'fence', 'maze', 'ground', 'rotten', 'snipWall', null, null, 'coconut', 'gate', 'spike', 'cat', null, 'bomb', 'shrink', 'terrain', 'terrain']);
   });
   it('MEC-006-R24 breakable false for mud ice and bird, true for coconut gate spike npc and bomb; every breakable family has onBreak', () => {
-    expect(FAMILIES.map(f => f.breakable)).toEqual([true, true, true, true, true, true, false, false, true, true, true, true, false, true, false, true]);
+    expect(FAMILIES.map(f => f.breakable)).toEqual([true, true, true, true, true, true, false, false, true, true, true, true, false, true, false, true, true]);
     expect(FAMILIES.filter(f => f.breakable).every(f => typeof f.onBreak === 'function')).toBe(true);
   });
   it('MEC-004 bfsWallAt: timed cells in any state true, terrain false', () => {
@@ -53,4 +54,10 @@ describe('MEC-004 registry', () => {
     ]);
     expect(timedHazards(s).map(h => h.family)).toEqual(['fence', 'rock']); expect(s.families.terrain).toEqual([]);
   });
+});
+
+it('MEC-004-R1 queries fail loudly when no family list was loaded', () => {
+  useFamilies([]);
+  try { expect(() => families()).toThrowError(/import src\/core\/hazards\/registry/); } finally { useFamilies(DEFAULT_FAMILIES); }
+  expect(families()).toHaveLength(17);
 });

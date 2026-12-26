@@ -51,11 +51,6 @@ it('MEC-003-R14 unknown family key or shape name fails parseBalance', () => {
 it('MEC-003-R16 parseBalance rejects a level that introduces two families', () => {
   expect(() => loadBalance(j => j.level.table[5].rottenRocks = true)).toThrow(/introduces/);
 });
-it('MEC-003-R7 balance has no level.transitionMs (no level-up freeze; banner uses ui.bannerMs)', () => {
-  const b = loadBalance();
-  expect('transitionMs' in b.level).toBe(false);
-  expect(b.ui.bannerMs).toBeGreaterThan(0);
-});
 it('MEC-001-R6 parseBalance rejects start.length greater than minLength + 1', () => {
   expect(() => loadBalance(j => j.snake.start.push([4, 8]))).toThrow(/snake.start/);
 });
@@ -130,8 +125,8 @@ describe('MEC-003-R21 debug key levels', () => {
   });
   it('MEC-003-R21 debugSkipTo jumps by one level-up chain, refuses backwards and out-of-range', () => {
     const sim = createSim(b, 7, { startLevel: 3 });
-    expect(sim.debugSkipTo(3)).toBe(false); expect(sim.debugSkipTo(31)).toBe(false);
-    expect(sim.debugSkipTo(6)).toBe(true);
+    expect(sim.skipTo(3)).toBe(false); expect(sim.skipTo(31)).toBe(false);
+    expect(sim.skipTo(6)).toBe(true);
     expect(sim.snapshot()).toMatchObject({ level: 6, progress: 0, length: b.snake.start.length });
     const ups = sim.drainEvents().filter(e => e.type === 'levelUp');
     expect(ups).toHaveLength(1); expect(ups[0]).toMatchObject({ level: 6, biomeChanged: true });

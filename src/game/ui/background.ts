@@ -1,6 +1,6 @@
-// D3-R10/R11 screen background image: Aqua Marsh WebP for Biome 1, cached gradient textures for Biomes 2..6.
+// RUN-LOOK-R1 R2 screen background: the biome's picture as approved, or a cached gradient in its flat colour while the picture is missing.
 import type Phaser from 'phaser';
-import { BG_AQUA_MARSH_KEY } from '../hud/hudIcons';
+import { runBackdropKey } from '../hud/hudIcons';
 import { HEIGHT, WIDTH } from '../layout';
 import { setBandColor } from '../viewport';
 import { toInt } from '../uiTokens';
@@ -11,11 +11,11 @@ export function screenBackground(scene: Phaser.Scene, biome: number, dim = false
   scene.cameras.main.setBackgroundColor(toInt(s.outer));
   setBandColor(s.outer);
 
-  if (Math.round(biome) <= 1 && scene.textures.exists(BG_AQUA_MARSH_KEY)) {
-    const img = scene.add.image(WIDTH / 2, HEIGHT / 2, BG_AQUA_MARSH_KEY).setOrigin(0.5, 0.5).setDepth(-1000);
+  const picture = runBackdropKey(biome);
+  if (scene.textures.exists(picture)) {
+    const img = scene.add.image(WIDTH / 2, HEIGHT / 2, picture).setOrigin(0.5, 0.5).setDepth(-1000);
     const scale = Math.max(WIDTH / Math.max(1, img.width), HEIGHT / Math.max(1, img.height));
     img.setScale(scale);
-    if (dim) img.setTint(0xe8f0f0);
     return img;
   }
 

@@ -1,11 +1,11 @@
 // tests/core/mango.test.ts
 import { replaceTimedHazards, timedHazards } from '../../src/core/hazards/timed';
-import { simFromAscii, circle, SQUARE } from '../../src/core/testing';
+import { simFromAscii, circle, SQUARE } from '../support/ascii';
 import { updateDirector } from '../../src/core/hazards/director';
 import { describe, expect, it } from 'vitest';
 import { cellBfsWall, cellReserved } from '../../src/core/cells';
 import { key, reachable, nearHead } from '../../src/core/grid';
-import { placeMango, rotMango, rotMsFor, rotTimeMs } from '../../src/core/mango';
+import { placeMango, rotMango, rotTimeMs } from '../../src/core/mango';
 import { rngFrom, seedRng, type Rng } from '../../src/core/rng';
 import { createSim, exportState, restoreSim, simFromState } from '../../src/core/sim';
 import type { Cell } from '../../src/core/types';
@@ -63,11 +63,11 @@ describe('MEC-002 mango', () => {
   });
 
   it('MEC-002 rot time formula', () => {
-    expect(rotMsFor(b, 0, false)).toBe(8000);
-    expect(rotMsFor(b, 10, false)).toBe(6500);
-    expect(rotMsFor(b, 30, false)).toBe(4000);
-    expect(rotMsFor(b, 4, true)).toBe(3700);
-    expect(rotMsFor(b, 40, true)).toBe(2000);
+    expect(rotTimeMs(b, 0, false)).toBe(8000);
+    expect(rotTimeMs(b, 10, false)).toBe(6500);
+    expect(rotTimeMs(b, 30, false)).toBe(4000);
+    expect(rotTimeMs(b, 4, true)).toBe(3700);
+    expect(rotTimeMs(b, 40, true)).toBe(2000);
   });
 
   it('MEC-002 createSim places a non-golden mango on a good cell', () => {

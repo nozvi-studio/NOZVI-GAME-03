@@ -31,7 +31,7 @@ function mountLoadout(params: Record<string, unknown> = { level: 5 }, metaHero?:
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
     ...(metaHero ? { metaHero: metaHero as unknown as UiBridge['metaHero'] } : {}),
   };
-  const cleanup = loadoutScreen(root, { bridge, debug: false, clock, params }) || (() => {});
+  const cleanup = loadoutScreen(root, { bridge, clock, params }) || (() => {});
   return { root, session, confirmSpy, synth, startRun, goHome, clock, cleanup };
 }
 
@@ -171,7 +171,7 @@ describe('D4-P4-R3 Loadout DOM screen', () => {
 
     click(root, 'loadout-play');
     expect(confirmSpy).toHaveBeenCalledTimes(1);
-    expect(startRun).toHaveBeenCalledWith(5, false, 'home');
+    expect(startRun).toHaveBeenCalledWith(5, 'home');
 
     click(root, 'loadout-back');
     expect(goHome).toHaveBeenCalledTimes(1);

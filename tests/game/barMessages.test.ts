@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest';
 import terrain from '../../config/terrain.json';
 import { BAR_TEXT_MAX, levelUpSteps, rejectMsg, skillNewMsg, tipMsg } from '../../src/game/hud/barMessages';
-import { TEXT_TABLE, t } from '../../src/game/text';
+import { TEXT_TABLE } from '../../src/game/i18n/en';
+import { t } from '../../src/game/text';
+import type { IntroKey } from '../../src/core';
 import { loadBalance } from '../support/balance';
 
 const b = loadBalance();
@@ -18,7 +20,8 @@ it('HUD-TOP-R8 every bar string fits BAR_TEXT_MAX characters in the worst case, 
   }
 });
 it('HUD-TOP-R8 every hazard intro has a short bar text', () => {
-  for (const k of Object.keys(TEXT_TABLE).filter(k => k.startsWith('banner.new.'))) expect(TEXT_TABLE, k).toHaveProperty(k.replace('banner.', 'bar.'));
+  const intros: Record<IntroKey, true> = { rock: true, rottenRock: true, fence: true, terrain: true, maze: true, mud: true, ice: true, coconut: true, spike: true, gate: true, npc: true, bird: true, bomb: true, shrink: true };
+  for (const k of Object.keys(intros)) expect(TEXT_TABLE[`bar.new.${k}`], k).toBeTruthy();
 });
 it('HUD-TOP-R6 level-up: fill, Level n!, challenge, biome, shrink, checkpoint, hazard intro, then drain', () => {
   const e = { type: 'levelUp', level: 10, biome: 3, challenge: true, biomeChanged: true, unlocked: 'fence', clearedLevelTimeMs: 1 } as const;

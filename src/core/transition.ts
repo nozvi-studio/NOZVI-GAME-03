@@ -1,11 +1,12 @@
 import type { Balance } from './balance';
+import { pieceIntro } from './blueprint';
 import { boardSize, shiftAxisFields, shiftState } from './board';
 import { changeTerrain, clearTerrain } from './hazards/fixedTerrain';
 import { biome, directorOn, introducedAt, isChallenge, quota } from './level';
 import { rampOnLevelUp } from './ramp';
-import { applyMidRunUnlocks } from './skills';
+import { applyMidRunUnlocks } from './skillUnlocks';
 import { startLevelUpSlow } from './slowdown';
-import { resetLength } from './snake';
+import { resetLength } from './snakeLength';
 import type { SimState, StepCtx } from './types';
 
 // MEC-003-R7 the level-up chain runs inside the eating step; the game never stops (Flow B).
@@ -19,7 +20,7 @@ export function startLevelUp(s: SimState, b: Balance, ctx: StepCtx): void {
   s.spawnInMs = b.director.firstSpawnMs; s.mazeCooldownMs = 0;
   startLevelUpSlow(s, b);
   ctx.emit({ type: 'shrunk', from, to: s.snake.length, removed });
-  const unlocked = directorOn(b, ctx) ? introducedAt(b, s.level) : undefined; // BP-R8
+  const unlocked = directorOn(b, ctx) ? introducedAt(b, s.level) : b.terrainSet && pieceIntro(b.terrainSet, b, s.level); // BP-R8, HM-R13
   ctx.emit({ type: 'levelUp', level: s.level, biome: biome(b, s.level), challenge: isChallenge(b, s.level),
     biomeChanged: biome(b, s.level) !== oldBiome, ...(unlocked ? { unlocked } : {}), clearedLevelTimeMs: cleared });
   if (biome(b, s.level) !== oldBiome) clearTerrain(s, b, ctx); // BP-R6 old biome's cells crumble before the grid grows

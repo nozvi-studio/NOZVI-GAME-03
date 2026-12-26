@@ -13,7 +13,6 @@ export interface NavInput {
   marbles: number;
   coins: number;
   skinAffordable: boolean;
-  debug: boolean;
 }
 
 export interface NavState {
@@ -50,7 +49,7 @@ export function navState(i: NavInput): NavState {
   if (screen === null || screen === 'results') return NAV_HIDDEN;
   if (screen === 'loadout' && i.loadoutMode === 'fromResults') return NAV_HIDDEN;
   if ((screen === 'marble' || screen === 'characters') && i.marbleBusy) return { ...NAV_HIDDEN, dockScreen: true }; // META3-R41 a skin reveal on Characters hides the dock too
-  const shopLocked = !i.marbleUnlocked && !i.debug; // NAV-R6 (?debug=1 unlocks, as MEC-009-R6 did)
+  const shopLocked = !i.marbleUnlocked; // NAV-R6
   return {
     visible: true,
     dockScreen: true,

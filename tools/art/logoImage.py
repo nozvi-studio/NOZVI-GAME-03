@@ -1,5 +1,5 @@
 # LOGO-R1 derive the light Home / Loading logo from the owner-approved source (the source stays byte-exact).
-# Usage: python tools/art/logoImage.py public/ui/logo/Logo.png public/ui/logo/logo.webp
+# Usage: python tools/art/logoImage.py assets/raw/logo/Logo.png public/ui/logo/logo.webp
 import sys
 from PIL import Image
 

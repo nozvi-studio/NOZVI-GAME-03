@@ -22,5 +22,5 @@ it('D3-R19 every HUD icon is either solid or stroked with the shared width', () 
 });
 it('D3-R19 the board icon names exist in both sets', () => {
   expect(ICON_IDS).toContain('check');
-  expect(hudIconSvg('slowmo')).toContain(`stroke-width="${S}"`);
+  expect(hudIconSvg('flag')).toContain(`stroke-width="${S}"`);
 });

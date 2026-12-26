@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { bindPress } from '../../src/game/scenes/ui';
+import { bindPress } from '../../src/game/ui/press';
 vi.mock('phaser', () => ({ default: { Scene: class {} } }));
 const fake = () => {
   const h = new Map<string, (...a: unknown[]) => void>();

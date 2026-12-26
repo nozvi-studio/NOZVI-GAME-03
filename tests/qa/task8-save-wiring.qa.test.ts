@@ -7,6 +7,7 @@ import { createFlow } from '../../src/game/flow/runFlow';
 import { GameScene } from '../../src/game/scenes/GameScene';
 import { HudScene } from '../../src/game/scenes/HudScene';
 import { bindKeyboard } from '../../src/game/input/keyboard';
+import { fakeBridge } from '../support/fakeBridge';
 import { sceneHarness, Signals } from '../support/scene';
 
 vi.mock('phaser', () => ({
@@ -25,7 +26,7 @@ const mockSound = vi.hoisted(() => ({
 }));
 
 const stubFb = { press() {}, release() {}, over() {}, out() {}, fire: (a: () => void) => a(), pop() {}, reject() {}, setDisabled() {}, destroy() {} };
-vi.mock('../../src/game/ui/feedback', () => ({ attachFeedback: () => stubFb, feedbackOf: () => stubFb, pivotAt: () => ({ pivot: {}, inner: {} }) }));
+vi.mock('../../src/game/ui/feedback', () => ({ attachFeedback: () => stubFb, feedbackOf: () => stubFb }));
 vi.mock('../../src/game/audio/synth', () => ({
   createSynth: () => mockSound,
 }));
@@ -82,6 +83,7 @@ function createTestHud(initialBest = 10, soundEnabled = true) {
   const stopped: string[] = [];
   h.registry.set('session', session);
   h.registry.set('balance', b);
+  h.registry.set('uiBridge', fakeBridge(() => {}).bridge);
 
   Object.assign(hud, h.scene, {
     scene: {

@@ -10,7 +10,9 @@ import { applyHeadHit } from './hazards/collision';
 import { biome, directorOn, isChallenge, needFor, levelTickMs } from './level';
 import { orbTick } from './energy';
 import { invulnTick } from './invuln';
-import { effectiveTick, SKILLS, skillTimers, slotCount, unlockedSkills, useSkill } from './skills';
+import { SKILLS, skillTimers, useSkill } from './skills';
+import { slotCount, unlockedSkills } from './skillUnlocks';
+import { effectiveTick } from './tick';
 import { placeMango, mangoTick } from './mango';
 import { levelUpSlowTick } from './slowdown';
 import { rainTick } from './skills/mangoRain';
@@ -26,6 +28,7 @@ import { npcSnapshot } from './hazards/npc';
 import { birdSnapshot } from './hazards/bird';
 import { bombSnapshot } from './hazards/bomb';
 import { shrinkSnapshot } from './hazards/shrink';
+import { pieceViews } from './hazards/pieces';
 import { applyStartTerrain, fixedTerrainSnapshot } from './hazards/fixedTerrain';
 
 const toDir = ([x, y]: Pair): Dir => ({ x: x as Step, y: y as Step });
@@ -102,9 +105,12 @@ function stepMs(s: SimState, b: Balance, rng: Rng, internal: InternalOptions): v
 // BP-R7 blueprint ground tiles append patch views with negative ids to the MEC-012 tiles.
 function snapshotOf(s: SimState, b: Balance): SimSnapshot {
   // MEC-004-R17 projects only snapshot-owned data: per-ms fuzz must not clone pending events/internal state.
+  const authored = pieceViews(s, b);
   return {
     board: { ...s.board },
-    families: { coconut: coconutSnapshot(s), gate: gateSnapshot(s, b), spike: spikeSnapshot(s, b), npc: npcSnapshot(s), bird: birdSnapshot(s, b), bomb: bombSnapshot(s), shrink: shrinkSnapshot(s, b) },
+    families: { coconut: [...coconutSnapshot(s), ...authored.coconut], gate: [...gateSnapshot(s, b), ...authored.gate],
+      spike: [...spikeSnapshot(s, b), ...authored.spike],
+      npc: npcSnapshot(s), bird: birdSnapshot(s, b), bomb: bombSnapshot(s), shrink: shrinkSnapshot(s, b) },
     // MEC-012-R2 snapshot-owned tile views retain the optional ice exit ring.
     tiles: [...(['mud', 'ice'] as const).flatMap(family => s.families[family].patches.map(p => ({ family, id: p.id, state: p.state,
       leftMs: Math.max(0, (p.state === 'warn' ? p.warnMs : p.state === 'active' ? p.lifeMs : b.hazard.crumbleMs) - p.t),
@@ -162,7 +168,7 @@ function wrap(b: Balance, s: SimState, internal: InternalOptions = {}): Sim {
     },
     drainEvents: () => s.events.splice(0),
     snapshot: () => snapshotOf(s, b),
-    debugSkipTo: level => { // MEC-003-R21 one normal level-up chain into `level`; intermediate levels are not replayed
+    skipTo: level => { // MEC-003-R21 one normal level-up chain into `level`; intermediate levels are not replayed
       if (s.status !== 'playing' || !Number.isInteger(level) || level <= s.level || level > b.level.maxLevel) return false;
       s.level = level - 1; s.progress = needFor(b, s.level);
       startLevelUp(s, b, { balance: b, directorEnabled: directorOn(b, internal), snakeOn: (x, y) => snakeOn(s, x, y), emit: e => { s.events.push(e); } });
