@@ -1117,3 +1117,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 ## 2026-12-26 - Merge into v0.6; shop and Rare body research (owner)
 - The owner accepted the shop and Rare body research as the foundation and asked to merge the work. The single numbers and the change "a Rare may have a body pattern" are still open.
 - Merged in one go: resource loading, clean code, app icon, in-run look, marble feedback, debug panel, hard maps slice 1, research. The Redmi 12 measurement of the in-run look comes after the merge, not before.
+
+## 2026-12-26 - Egg pocket sound, and how missing sounds are made (owner's pick; lead)
+- The owner refused five short egg sounds ("buried", "not wow") and chose version 6 of the next round: hit, run up, warm open chord, creature.
+- sfx-skill (sounds written as layers) against agent-audio (Stable Audio 3, prompt to WAV), tried outside the repo: the layers give exact notes, length and level; the prompted takes were too low for a phone or had bells against the prompt. Lead: short and frequent cues as layers, melodies from the approved instrument takes; a generator only for textures.
+- Nothing from Stable Audio 3 is in the game, so its licence does not apply to it. No new dependency.

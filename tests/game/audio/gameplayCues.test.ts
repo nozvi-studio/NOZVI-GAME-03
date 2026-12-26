@@ -31,7 +31,7 @@ describe('AUD-R15 gameplay cue files', () => {
     expect(hits(await peaks(audio.cueSamples.go!))).toBe(1);
   });
   it.each(Object.entries({
-    marbleLaunch: 'marble-launch', marblePeg: 'marble-peg', marbleBumper: 'marble-bumper', marbleWin: 'marble-coin',
+    marbleLaunch: 'marble-launch', marblePeg: 'marble-peg', marbleBumper: 'marble-bumper', marbleWin: 'marble-coin', marbleEgg: 'marble-egg',
     marbleFly: 'marble-fly', marbleStar: 'marble-star', marbleTotal: 'marble-total', newBest: 'new-best',
   }))('AUD-R16 %s has its own file that starts at once', async (cue, file) => {
     expect(audio.cueSamples[cue]).toBe(`audio/sfx/${file}.wav`);
@@ -42,6 +42,11 @@ describe('AUD-R15 gameplay cue files', () => {
     const [peg, coin, bumper, launch, total] = await Promise.all(['marblePeg', 'marbleWin', 'marbleBumper', 'marbleLaunch', 'marbleTotal'].map(top));
     expect(peg!).toBeLessThan(Math.min(coin!, bumper!, launch!));
     expect(total!).toBeGreaterThan(Math.max(coin!, bumper!, launch!));
+  });
+  it('AUD-R16 the egg pocket, the rarest, stands above a coin and lets the music step back', async () => {
+    const top = async (cue: string) => Math.max(...await peaks(audio.cueSamples[cue]!));
+    expect(await top('marbleEgg')).toBeGreaterThan(await top('marbleWin'));
+    expect(audio.duckCues).toContain('marbleEgg');
   });
   it('AUD-R16 a coin landing leaves the music alone, the total ducks it', () => {
     expect(audio.duckCues).toContain('marbleTotal');

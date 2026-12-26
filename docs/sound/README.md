@@ -21,13 +21,13 @@ Paths: game files in `public/audio/`, raw takes in `docs/sound/`. Which file a c
 | New skin, one per tier | `skinGet:common / rare / epic` | same | Approved |
 | Skin voices, 12 of 15 | `skinVoice:<id>` | same | Approved, but the otter must be replaced |
 | Machine: launch, peg, bumper, coin pocket, total | `marbleLaunch`, `marblePeg`, `marbleBumper`, `marbleWin`, `marbleTotal` | `sound-effects/marble/` | Approved as previews; on branch, not heard in the game yet |
+| Machine: egg pocket | `marbleEgg`: `marble-egg` | same; knock and creature made with sfx-skill | Approved in the listening page 2026-12-26 (version 6); on branch, not heard in the game yet |
 | Results: marbles leave, marble reaches the star | `marbleFly`, `marbleStar` | same | same |
 | Results: new best | `newBest` | same | same |
 
 ### Missing
 | Sound | Cue | Today | Next step |
 |---|---|---|---|
-| Egg pocket of the machine | `marbleEgg` | tones | The owner makes the take; prompts and steps in the [marble sound set](sound-effects/marble/README.md) |
 | Voices: panda, pig, mangocat; new otter | `skinVoice:<id>` | UI tap; the otter plays a wrong file | [Skin voice prompts](sound-effects/skins/README.md) |
 | Mango rots, Tail Snip, Mango Rain, run won | `rot`, `skillSnip`, `skillRain`, `victory` | tones | [Prompts](sound-effects/README.md) |
 | Refused (locked, not enough coins), skill unlocked | `nope`, `unlock` | tones | [Prompts](sound-effects/README.md) |

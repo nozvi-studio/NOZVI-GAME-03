@@ -1,0 +1,257 @@
+{
+ "schema": "sound-effects/1",
+ "title": "Egg pocket",
+ "sounds": [
+  {
+   "id": "egg_2_creature",
+   "category": "impact",
+   "notes": "2: knock, then something small turns over: three wobbles, each slower",
+   "layers": [
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 30,
+      "hardness": 0.6,
+      "detune_cents": 0,
+      "modes": 3
+     },
+     "start": 0.0,
+     "length": 0.03,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.020999999999999998,
+       1,
+       "cos"
+      ],
+      [
+       0.03,
+       0
+      ]
+     ],
+     "gain_db": -12,
+     "pitch": 2900,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 6500,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 9,
+      "hardness": 0.3,
+      "detune_cents": 0,
+      "ratios": [
+       1,
+       1.58,
+       2.24,
+       2.92,
+       3.6
+      ]
+     },
+     "start": 0.0,
+     "length": 0.22,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.154,
+       1,
+       "cos"
+      ],
+      [
+       0.22,
+       0
+      ]
+     ],
+     "gain_db": 2,
+     "pitch": 415,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 2200,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.0,
+     "length": 0.2,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.2,
+       0
+      ]
+     ],
+     "gain_db": -7,
+     "pitch": [
+      [
+       0,
+       240,
+       "exp"
+      ],
+      [
+       0.08,
+       120
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "triangle"
+     },
+     "start": 0.17,
+     "length": 0.15,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.04,
+       1,
+       "cos"
+      ],
+      [
+       0.15,
+       0
+      ]
+     ],
+     "gain_db": -7,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 2000,
+      "q": 0.7071
+     },
+     "pitch": [
+      [
+       0,
+       430
+      ],
+      [
+       0.07,
+       700
+      ],
+      [
+       0.15,
+       500
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "triangle"
+     },
+     "start": 0.35,
+     "length": 0.18,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.05,
+       1,
+       "cos"
+      ],
+      [
+       0.18,
+       0
+      ]
+     ],
+     "gain_db": -9,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 1900,
+      "q": 0.7071
+     },
+     "pitch": [
+      [
+       0,
+       400
+      ],
+      [
+       0.09,
+       630
+      ],
+      [
+       0.18,
+       450
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "triangle"
+     },
+     "start": 0.57,
+     "length": 0.26,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.08,
+       1,
+       "cos"
+      ],
+      [
+       0.26,
+       0
+      ]
+     ],
+     "gain_db": -12,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 1700,
+      "q": 0.7071
+     },
+     "pitch": [
+      [
+       0,
+       370
+      ],
+      [
+       0.12,
+       550
+      ],
+      [
+       0.26,
+       380
+      ]
+     ]
+    }
+   ],
+   "style": false,
+   "variants": 1
+  }
+ ],
+ "variants": 1
+}

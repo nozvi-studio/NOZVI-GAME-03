@@ -40,7 +40,7 @@ export const SFX_TONES: Record<SfxName, Tone[]> = {
   marblePeg: [[1500, .035, 'sine', .05, 1200]],
   marbleBumper: [[330, .12, 'triangle', .1, 660], [660, .1, 'sine', .06, 990, .05]],
   marbleWin: MARBLE_WIN_TONES,
-  // AUD-R16 the egg pocket has no file yet; the other three play these tones only until their files are loaded.
+  // AUD-R16 these play only until their files are loaded.
   marbleEgg: MARBLE_WIN_TONES,
   marbleTotal: UNLOCK_TONES,
   marbleFly: [[600, .06, 'sine', .08, 900]],

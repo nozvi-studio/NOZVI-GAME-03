@@ -2,7 +2,7 @@
 
 **Task:** branch `feat/marble-sounds` (from `version/v0.6`). Sound world and mix rules: [audio README](../../README.md). Replaces the `marbleLaunch`, `marblePeg` and `marbleBumper` prompts of [prompts-v1-pending.md](../prompts-v1-pending.md).
 
-## Progress (2026-12-26): approved by the owner and in the game, except the egg
+## Progress (2026-12-26): approved by the owner and in the game
 
 | Sound | File in the game | State |
 |---|---|---|
@@ -11,7 +11,7 @@
 | Machine total | `marble-total` | Built from the kalimba and ukulele takes (preview 6) |
 | Results: new best | `new-best` | Built from the vibraphone take (preview 7). Only for a new best: the lead's proposal, the owner has not said otherwise |
 | Results: marbles | `marble-fly`, `marble-star` | One pop, one clink per landing |
-| `marbleEgg` | none | **Missing**, plays the old tones; prompts A and B below. Then: one line in `bakeMarble.py`, one in `audio.cueSamples` |
+| Egg pocket | `marble-egg` | Built by `egg_pocket()` in `bakeMarble.py` (version 6 "small jackpot", owner 2026-12-26) |
 
 Rules: AUD-R16 and AUD-R17 in the [audio spec](../../../specs/features/2026-12-13-audio-v1-design.md), RES-MF-R8. **Open:** the owner listens in the game, on the phone.
 
@@ -21,6 +21,7 @@ Rules: AUD-R16 and AUD-R17 in the [audio spec](../../../specs/features/2026-12-1
 - Music: 108 BPM, F# or C# major (measured by program), as loud as the menu music, little above 1 kHz. Loops: 10.403-50.409 s (18 bars, best match) or 0-62.233 s (28 bars), with a 30 ms crossfade.
 - Ten marbles, real paths of the game: about 175 peg, wall and rail hits in 8 s, 6 bumper hits. After the 60 ms limit 60 peg sounds are left, so the peg must be quiet.
 - Cuts (s), pitch (semitones), peak (dB) in the mix: launch 0-0.24, high-pass 110 Hz, -6; peg 0-0.09, low-pass 7 kHz, -13, random pitch +-1.2 and volume -4..0 dB; bumper 0.115-0.36, low-pass 9 kHz, -8; coin 0-0.62, -1.04, -9; fly 0-0.16, -8; star 0-0.5, -2.4, five landings from -18 to -12.
+- Egg pocket (1.45 s): knock on the egg, kalimba F#4 A#4 C#5 a sixteenth apart, then the ukulele chord with F#5 and G#5 (left open, because the egg still has to open), then the creature inside. As loud to the ear as the total, about 5 dB over a coin; the music ducks. The first tries were levelled by peak and drowned in the music: level by ear, and check with everything under 450 Hz cut away, as on a phone.
 - Machine phrase: kalimba F#4 A#4 C#5, a sixteenth apart at 108 BPM (139 ms), then F#5 with the ukulele chord. Results phrase: vibraphone G4 C5 D5 G5, 150 ms apart; it fits the menu music.
 
 ## Rules of the set
@@ -42,8 +43,7 @@ Rules: AUD-R16 and AUD-R17 in the [audio spec](../../../specs/features/2026-12-1
 | `marbleBumper` | bumper hit | mid-high, glass on glass, fuller than the peg | 0.5 s | `A single glass marble hitting another bigger glass marble, clear solid click, smooth and round, dry, very short. One hit only.` |
 | `marbleCoin` (A) | lands in a coin pocket | high, metal coins | 0.7 s | `A few gold coins dropping onto a small pile of coins, clear metallic coin jingle, close-up, dry, short.` |
 | `marbleCoin` (B) | the same, more like a game | high | 0.5 s | `Classic cartoon game coin pickup, one happy shiny coin sound, soft edges, dry, very short.` |
-| `marbleEgg` (A) | lands in the egg pocket | low, hollow egg and a low hum | 1.5 s | `A glass marble knocks once on a giant hollow egg, deep round thump, then something magical wakes up inside with a soft low wobbling hum that fades away. Mysterious and cute, close-up, no bells.` |
-| `marbleEgg` (B) | the same, with something moving inside | low | 1.5 s | `One deep hollow knock on a big thick eggshell, followed by a small creature wobbling and rumbling inside, curious and playful, warm low tone, quick fade.` |
+| `marbleEgg` | lands in the egg pocket | knock, run up, open chord | 1.45 s | No prompt: knock and creature are synthesized with [sfx-skill](https://github.com/owoevan-dev/sfx-skill) (MIT; layers in `marbleEgg-knock_v1.json`), the rest are the approved takes above. Prompted takes (Stable Audio 3) were too low for a phone or sounded like bells. |
 | `marbleTotal` (A) | the total of a big series stops counting | warm mid, strings | 2 s | `A single happy ukulele chord strummed upward once, warm, soft and round, joyful, gentle fade. One strum only.` |
 | `marbleTotal` (B) | the same, more festive | warm mid | 2 s | `A gentle harp sweep going upward once, warm and joyful, mellow tone, soft happy ending, no bells, no sharp high notes.` |
 

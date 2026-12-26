@@ -8,7 +8,7 @@
     "crossfadeMs": 600, "pauseFadeMs": 600, "resumeFadeMs": 300, "deathFadeMs": 250, "resultsMusicDelayMs": 900,
     "hiddenFadeMs": 10, "voiceStealFadeMs": 10,
     "duckLevel": 0.5, "duckAttackMs": 50, "duckHoldMs": 800, "duckReleaseMs": 300,
-    "duckCues": ["checkpoint", "unlock", "marbleSkin", "biome", "skinGet", "victory", "newBest", "marbleTotal"],
+    "duckCues": ["checkpoint", "unlock", "marbleSkin", "biome", "skinGet", "victory", "newBest", "marbleTotal", "marbleEgg"],
     "cueVary": { "marblePeg": { "semitones": 1.2, "dropDb": 4 } },
     "cueSamples": {
       "go": "audio/sfx/go.wav",
@@ -24,6 +24,7 @@
       "marblePeg": "audio/sfx/marble-peg.wav",
       "marbleBumper": "audio/sfx/marble-bumper.wav",
       "marbleWin": "audio/sfx/marble-coin.wav",
+      "marbleEgg": "audio/sfx/marble-egg.wav",
       "marbleTotal": "audio/sfx/marble-total.wav",
       "marbleFly": "audio/sfx/marble-fly.wav",
       "marbleStar": "audio/sfx/marble-star.wav",

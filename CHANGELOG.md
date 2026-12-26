@@ -2,7 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
-- feat(audio): the marble machine has its own music and sounds (launch, peg, bumper, coin pocket, total of a big series); a new best and the marbles on Results have sounds too; the menu music goes on where it was after a visit to the machine (AUD-R16, AUD-R17, RES-MF-R8). The egg pocket still plays tones: its take is missing.
+- feat(audio): the egg pocket of the marble machine sounds like a small jackpot: a knock on the egg, three notes up, a warm chord, and something moves inside; the music steps back (AUD-R16, owner's pick, version 6).
+- feat(audio): the marble machine has its own music and sounds (launch, peg, bumper, coin pocket, total of a big series); a new best and the marbles on Results have sounds too; the menu music goes on where it was after a visit to the machine (AUD-R16, AUD-R17, RES-MF-R8).
 - docs(sound): one page with the state of every sound (`docs/sound/README.md`); the lossless take of the machine music is in git.
 - docs(sound): prompts, takes and measurements of the marble sound set (`docs/sound/sound-effects/marble/README.md`).
 - feat(marble): bigger cabinet (268 -> 304 px on 360x780), one coin picture on the whole Marble screen, and the waiting egg itself flies into its opening while the machine dims (MM-R1, MM-R7, MM-R62; mockup approved by the owner).
