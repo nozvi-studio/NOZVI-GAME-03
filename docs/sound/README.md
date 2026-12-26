@@ -20,9 +20,9 @@ Paths: game files in `public/audio/`, raw takes in `docs/sound/`. Which file a c
 | Egg taps, boom, bought skin shakes | `eggTap1..3`, `eggBoom`, `skinShake` | `sound-effects/skins/` | Approved |
 | New skin, one per tier | `skinGet:common / rare / epic` | same | Approved |
 | Skin voices, 12 of 15 | `skinVoice:<id>` | same | Approved, but the otter must be replaced |
-| Machine: launch, peg, bumper, coin pocket, total | `marbleLaunch`, `marblePeg`, `marbleBumper`, `marbleWin`, `marbleTotal` | `sound-effects/marble/` | Approved as previews; on branch, not heard in the game yet |
-| Machine: the total banner opens; coins run to the counter | `marbleBanner`: `marble-banner`, `marbleCoinsIn`: `marble-coins-in` | built from the coin, cork, kalimba and ukulele takes in `sound-effects/marble/` | In the game 2026-12-26 on the lead's pick (opening 1, coins 1 of the listening page); the owner listens |
-| Machine: egg pocket | `marbleEgg`: `marble-egg` | same; knock and creature made with sfx-skill | Approved in the listening page 2026-12-26 (version 6); on branch, not heard in the game yet |
+| Machine: launch, peg, bumper, coin pocket, total | `marbleLaunch`, `marblePeg`, `marbleBumper`, `marbleWin`, `marbleTotal` | `sound-effects/marble/` | Approved in the game 2026-12-26; on branch |
+| Machine: the total banner opens; coins run to the counter | `marbleBanner`: `marble-banner`, `marbleCoinsIn`: `marble-coins-in` | built from the coin, cork, kalimba and ukulele takes in `sound-effects/marble/` | Approved in the game 2026-12-26 (opening 1, coins 1); on branch |
+| Machine: egg pocket | `marbleEgg`: `marble-egg` | same; knock and creature made with sfx-skill | Approved 2026-12-26 (version 6); on branch |
 | Results: marbles leave, marble reaches the star | `marbleFly`, `marbleStar` | same | same |
 | Results: new best | `newBest` | same | same |
 

@@ -14,7 +14,7 @@
 | Total banner opens, coins to the counter | `marble-banner`, `marble-coins-in` | `banner_open()`, `coins_in()` in `bakeMarble.py`; their times follow `ui.marble` in the config (a test holds them together) |
 | Egg pocket | `marble-egg` | Built by `egg_pocket()` in `bakeMarble.py` (version 6 "small jackpot", owner 2026-12-26) |
 
-Rules: AUD-R16 and AUD-R17 in the [audio spec](../../../specs/features/2026-12-13-audio-v1-design.md), RES-MF-R8. **Open:** the owner listens in the game, on the phone.
+Rules: AUD-R16 and AUD-R17 in the [audio spec](../../../specs/features/2026-12-13-audio-v1-design.md), RES-MF-R8. The owner approved the machine in the game (2026-12-26). **Open:** a listen on the phone.
 
 **Rebuild:** `python tools/audio/bakeMarble.py [loop.wav]` (numpy, scipy), then `tools/audio/encodeM4a.ps1 loop.wav public/audio/music/marble.m4a`. The loop is cut from the lossless `docs/sound/music/marble/Plush Prize Chase.wav` (in git since 2026-12-26, owner). The gap at the loop point is 19 ms in Chrome, like the other two tracks (16 ms).
 
