@@ -17,6 +17,7 @@ RATE = 48000
 LOOP_SEC = (10.403, 50.409)  # 18 bars at 108 BPM
 LOOP_FADE_SEC = 0.03
 SIXTEENTH_SEC = 60 / 108 / 4  # the machine phrase runs in the tempo of its music
+BANNER_DRIVE, COINS_IN_DRIVE = 0.765, 0.429  # levelled by ear, just under the total
 EGG_DRIVE, EGG_CEILING = 0.8985, 0.84  # as loud to the ear as the total, soft limit
 
 
@@ -97,6 +98,55 @@ def egg_pocket():
     return EGG_CEILING * np.tanh(y / np.abs(y).max() * EGG_DRIVE / EGG_CEILING)
 
 
+def soft_limit(y, drive):
+    return EGG_CEILING * np.tanh(y / np.abs(y).max() * drive / EGG_CEILING)
+
+
+def layered(length_sec, layers):
+    """Every layer (sound, at, db) at its own peak level."""
+    y = np.zeros(int(length_sec * RATE))
+    for sound, at, db in layers:
+        i = int(at * RATE)
+        sound = sound[:len(y) - i]
+        y[i:i + len(sound)] += sound / np.abs(sound).max() * 10 ** (db / 20)
+    return y
+
+
+def one_coin(semitones, sec):
+    return fade_out(shift(cut('marbleCoin', 0, 0.62, -9, fade=0.1), semitones - 1.04)[:int(sec * RATE)], sec / 1.6)
+
+
+COIN_STEPS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]  # F# G# A# C# D# and on: the notes of the machine music
+
+
+def banner_open():
+    """The total banner opens: a pop at once, then coins are counted, faster and higher, until the chord of the total
+    at 0.69 s, when the number seems to stand still (it slows down: the last steps are not seen)."""
+    chord = shift(cut('ukuleleChord', 0.09, 1.7, -5, fade=0.3), -1.15)
+    cork = cut('marbleFly', 0, 0.16, -5)
+    t = np.arange(int(0.2 * RATE)) / RATE
+    thump = np.sin(2 * np.pi * np.cumsum(130 + 230 * np.exp(-t / 0.03)) / RATE) * np.exp(-t / 0.055)
+    n = int(0.4 * RATE)
+    swell = fade_out(chord[:n], 0.16)[::-1] * np.linspace(0, 1, n) ** 2
+    layers = [(cork, 0, 0), (thump, 0, -4), (fade_out(chord[:int(0.3 * RATE)], 0.12), 0.006, -4), (swell, 0.29, -8)]
+    at, gap = 0.17, 0.058
+    for i, step in enumerate(COIN_STEPS):
+        layers.append((one_coin(step - 12, 0.09), at, -8 + i * 0.5))
+        at, gap = at + gap, gap * 0.96
+    return soft_limit(fade_out(layered(0.8, layers), 0.08), BANNER_DRIVE)
+
+
+def coins_in():
+    """Eight coins run to the counter (total banner, duplicate skin): starts `coinsInLeadMs` (0.25 s) before the first
+    one lands, then one every 60 ms, each a step higher; the last one rings."""
+    kalimba = cut('resultsNote-kalimba', 0.09, 2.2, -5, fade=0.4)
+    layers = [(one_coin(-12 + i % 3, 0.06), i * 0.036, -13 + i * 0.6) for i in range(7)]  # they set off
+    for i in range(8):
+        layers.append((one_coin(COIN_STEPS[i] - 12, 0.12 if i < 7 else 0.42), 0.25 + 0.06 * i, -6 + i * 0.8))
+    layers.append((fade_out(shift(kalimba, 90 - 69.04)[:int(0.42 * RATE)], 0.12), 0.67, -7))
+    return soft_limit(fade_out(layered(1.1, layers), 0.08), COINS_IN_DRIVE)
+
+
 def music_loop(path):
     x = read(MUSIC)
     a, b = (int(t * RATE) for t in LOOP_SEC)
@@ -113,6 +163,8 @@ def main():
     save(OUT + 'marble-bumper.wav', cut('marbleBumper', 0.115, 0.36, -8, low_pass=9000))
     save(OUT + 'marble-coin.wav', shift(cut('marbleCoin', 0, 0.62, -9, fade=0.1), -1.04))
     save(OUT + 'marble-egg.wav', egg_pocket())
+    save(OUT + 'marble-banner.wav', banner_open())
+    save(OUT + 'marble-coins-in.wav', coins_in())
     save(OUT + 'marble-fly.wav', cut('marbleFly', 0, 0.16, -8))
     save(OUT + 'marble-star.wav', shift(cut('marbleStar', 0, 0.5, -12, fade=0.35), -2.4))
 

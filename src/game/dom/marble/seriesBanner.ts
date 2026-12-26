@@ -18,6 +18,8 @@ export interface SeriesBanner {
 export interface SeriesBannerOpts extends CoinFlightOpts {
   reduced(): boolean;
   t: UiBridge['t'];
+  /** AUD-R16 the banner opens and starts to count. */
+  onOpen(): void;
   /** AUD-R16 the total sounds: its run-up starts `bannerTotalLeadMs` before the number is complete, its chord falls on it. */
   onTotal(): void;
   /** It closed by itself or by a tap. */
@@ -114,6 +116,7 @@ export function createSeriesBanner(o: SeriesBannerOpts): SeriesBanner {
       view.value.textContent = plus(still ? total : 0);
       const counts = !still && total > 0;
       if (counts) {
+        o.onOpen();
         after(cfg.bannerCountDelayMs, () => { stopCount = countUp(view.value, 0, total, cfg.bannerCountMs, clock, plus); });
         after(cfg.bannerCoinsAtMs, () => coins.launch(view.sum));
       }

@@ -99,7 +99,9 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, series, 
     return pill ? [topBar.coins.el, pill] : [topBar.coins.el];
   };
   const total = createSeriesTotal({
-    screen, counters, clock, cfg, reduced, t, onTotal: () => bridge.synth.play('marbleTotal'), onShown: on => bar.totalShown(on), onBanner: () => controls().refresh(),
+    screen, counters, clock, cfg, reduced, t,
+    onOpen: () => synth.play('marbleBanner'), onTotal: () => synth.play('marbleTotal'), onArriving: () => synth.play('marbleCoinsIn'),
+    onShown: on => bar.totalShown(on), onBanner: () => controls().refresh(),
   });
   const bar = createRunningBar(cfg.maxInFlight, total.el);
   const status = createStatusLines(clock, cfg, total.setAside);

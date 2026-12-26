@@ -11,6 +11,7 @@
 | Machine total | `marble-total` | Built from the kalimba and ukulele takes (preview 6) |
 | Results: new best | `new-best` | Built from the vibraphone take (preview 7). Only for a new best: the lead's proposal, the owner has not said otherwise |
 | Results: marbles | `marble-fly`, `marble-star` | One pop, one clink per landing |
+| Total banner opens, coins to the counter | `marble-banner`, `marble-coins-in` | `banner_open()`, `coins_in()` in `bakeMarble.py`; their times follow `ui.marble` in the config (a test holds them together) |
 | Egg pocket | `marble-egg` | Built by `egg_pocket()` in `bakeMarble.py` (version 6 "small jackpot", owner 2026-12-26) |
 
 Rules: AUD-R16 and AUD-R17 in the [audio spec](../../../specs/features/2026-12-13-audio-v1-design.md), RES-MF-R8. **Open:** the owner listens in the game, on the phone.

@@ -32,6 +32,7 @@ describe('AUD-R15 gameplay cue files', () => {
   });
   it.each(Object.entries({
     marbleLaunch: 'marble-launch', marblePeg: 'marble-peg', marbleBumper: 'marble-bumper', marbleWin: 'marble-coin', marbleEgg: 'marble-egg',
+    marbleBanner: 'marble-banner', marbleCoinsIn: 'marble-coins-in',
     marbleFly: 'marble-fly', marbleStar: 'marble-star', marbleTotal: 'marble-total', newBest: 'new-best',
   }))('AUD-R16 %s has its own file that starts at once', async (cue, file) => {
     expect(audio.cueSamples[cue]).toBe(`audio/sfx/${file}.wav`);

@@ -12,6 +12,8 @@ export interface CoinFlightOpts {
   counters(): HTMLElement[];
   clock: MotionClock;
   cfg: MarbleCfg;
+  /** AUD-R16 `coinsInLeadMs` before the first coin lands. */
+  onArriving(): void;
 }
 
 export interface CoinFlight {
@@ -34,7 +36,7 @@ function coinEl(cfg: MarbleCfg, i: number, from: Point, to: Point): HTMLElement 
   return coin;
 }
 
-export function createCoinFlight({ screen, counters, clock, cfg }: CoinFlightOpts): CoinFlight {
+export function createCoinFlight({ screen, counters, clock, cfg, onArriving }: CoinFlightOpts): CoinFlight {
   const timers = new Set<number>();
   let layer: HTMLElement | null = null;
   // on both: the dock comes back while the coins fly and hides the screen's counter
@@ -55,6 +57,10 @@ export function createCoinFlight({ screen, counters, clock, cfg }: CoinFlightOpt
     layer = null;
     for (const counter of counters()) counter.classList.remove('is-pulse');
   };
+  const later = (ms: number, run: () => void): void => {
+    const id = clock.setTimeout(() => { timers.delete(id); run(); }, ms);
+    timers.add(id);
+  };
   const launch = (source: HTMLElement): void => {
     const from = centreIn(screen, source), to = target();
     if (!from || !to) return; // no layout: no coins to a wrong place
@@ -64,13 +70,9 @@ export function createCoinFlight({ screen, counters, clock, cfg }: CoinFlightOpt
     for (let i = 0; i < cfg.sumCoinCount; i++) {
       const coin = coinEl(cfg, i, from, to);
       into.appendChild(coin);
-      const id = clock.setTimeout(() => {
-        timers.delete(id);
-        coin.remove();
-        pulse();
-      }, i * cfg.sumCoinStaggerMs + cfg.sumCoinFlyMs);
-      timers.add(id);
+      later(i * cfg.sumCoinStaggerMs + cfg.sumCoinFlyMs, () => { coin.remove(); pulse(); });
     }
+    later(Math.max(0, cfg.sumCoinFlyMs - cfg.coinsInLeadMs), onArriving);
   };
   return { launch, clear };
 }

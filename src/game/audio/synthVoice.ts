@@ -2,7 +2,7 @@
 export type SfxName = 'eat' | 'golden' | 'level' | 'land' | 'rot' | 'tick' | 'go' | 'die'
   | 'orb' | 'skillSlowmo' | 'skillSnip' | 'skillShield' | 'skillRain' | 'shieldBreak' | 'nope' | 'uiTap' | 'uiGo' | 'unlock'
   | 'biome' | 'checkpoint' | 'marbleLaunch' | 'marblePeg' | 'marbleBumper' | 'marbleWin' | 'marbleEgg' | 'marbleSkin'
-  | 'marbleTotal' | 'marbleFly' | 'marbleStar'
+  | 'marbleBanner' | 'marbleCoinsIn' | 'marbleTotal' | 'marbleFly' | 'marbleStar'
   | 'eggTap1' | 'eggTap2' | 'eggTap3' | 'eggBoom'
   | 'victory' | 'newBest'
   | 'skinShake' | 'skinGet' | 'skinVoice';
@@ -42,6 +42,8 @@ export const SFX_TONES: Record<SfxName, Tone[]> = {
   marbleWin: MARBLE_WIN_TONES,
   // AUD-R16 these play only until their files are loaded.
   marbleEgg: MARBLE_WIN_TONES,
+  marbleBanner: [[520, .08, 'sine', .08, 780]],
+  marbleCoinsIn: MARBLE_WIN_TONES,
   marbleTotal: UNLOCK_TONES,
   marbleFly: [[600, .06, 'sine', .08, 900]],
   marbleStar: [[1500, .035, 'sine', .05, 1200]],

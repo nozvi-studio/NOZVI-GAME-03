@@ -36,15 +36,16 @@ export interface MysteryRevealOpts {
   shownCoins(): number;
 }
 
-type CoinHooks = Pick<Parameters<typeof openReveal>[0], 'origin' | 'coinTarget' | 'hudBottom' | 'onCoins'>;
+type CoinHooks = Pick<Parameters<typeof openReveal>[0], 'origin' | 'coinTarget' | 'hudBottom' | 'onCoins' | 'onCoinsArriving'>;
 
 const shownCount = (pill: HTMLElement, fallback: number): number => Number(pill.querySelector('.d4-num')?.textContent ?? fallback);
 
 // Where the reveal starts and ends on the screen, and the coin counter it fills.
 function screenHooks(o: MysteryRevealOpts, shot: OkShot, card: RevealCard): CoinHooks {
-  const { screen, pockets, coins, clock } = o;
+  const { screen, pockets, coins, clock } = o, { synth } = o.bridge;
   // MM-R64 the counter holds its old value until the coins land (MM-R41 / MM-R43); MM-R76 it counts up egg by egg
   const held = o.shownCoins();
+  let heard = false; // AUD-R16 the coins have their sound
   // the UI host scales the stage: on-screen px -> layout px
   const scale = (): number => (screen.offsetWidth > 0 ? screen.getBoundingClientRect().width / screen.offsetWidth : 1);
   // a point in screen pixels (the reveal covers the screen); null without layout
@@ -62,6 +63,10 @@ function screenHooks(o: MysteryRevealOpts, shot: OkShot, card: RevealCard): Coin
       const r = coins.el.getBoundingClientRect(), b = screen.getBoundingClientRect();
       return r.height > 0 ? (r.bottom - b.top) / scale() : null;
     },
+    onCoinsArriving: () => {
+      heard = true;
+      synth.play('marbleCoinsIn');
+    },
     // MM-R64 per landing the counter ticks up and pulses; the final value snaps.
     onCoins: (fraction, snap) => {
       // the count-up starts from what the counter shows now, never from the previous target
@@ -69,6 +74,8 @@ function screenHooks(o: MysteryRevealOpts, shot: OkShot, card: RevealCard): Coin
       const amount = card.kind === 'duplicate' ? card.amount : 0;
       const target = held + (snap ? amount : Math.round(amount * fraction));
       if (snap) {
+        if (!heard && amount > 0) synth.play('marbleWin'); // skipped, or no flight: one coin sound for all of them
+        heard = true;
         coins.snap(target);
         return;
       }
@@ -125,7 +132,7 @@ export function createMysteryReveal(o: MysteryRevealOpts): MysteryReveal {
       onCue: cue => synth.play(cue),
       onSound: (cue, id) => synth.play(cue, cue === 'skinGet' ? card.rarity : id), // META3-R46 / R52, SKV-R4 one sting per tier
       live: bridge.metaHero && { port: bridge.metaHero, restore: () => mascot.bind(skinOf(session.marbleModel().equipped)) }, // META3-R48
-      onPop: () => { if (card.kind !== 'skin') synth.play('marbleWin'); }, // META3-R52 a new skin's sting is the reveal's skinGet
+      onPop: () => {}, // the boom is enough: a new skin has its sting, a duplicate the sound of its coins (AUD-R16)
       onEquip: () => equip(card),
       onClose: () => closed(onClosed),
     });

@@ -188,6 +188,25 @@ describe('MM-R83 coins to the counter', () => {
     expect(counter(m).classList.contains('is-pulse')).toBe(false);
     expect(m.shownCoins()).toBe(base + 50);
   });
+  it('AUD-R16 the coins are heard once, coinsInLeadMs before the first one lands; not when a tap closed the banner', () => {
+    withLayout();
+    const m = mount({ script: tens(5) }), at = m.cfg.bannerCoinsAtMs + m.cfg.sumCoinFlyMs - m.cfg.coinsInLeadMs;
+    fire(m, 5);
+    landAll(m);
+    m.clock.advance(at - 40);
+    expect(m.sounds('marbleCoinsIn')).toBe(0);
+    m.clock.advance(80);
+    expect(m.sounds('marbleCoinsIn')).toBe(1);
+    m.clock.advance(5000);
+    expect(m.sounds('marbleCoinsIn')).toBe(1);
+    const closed = mount({ script: tens(5) });
+    fire(closed, 5);
+    landAll(closed);
+    closed.clock.advance(closed.cfg.bannerGuardMs);
+    banner(closed).click();
+    closed.clock.advance(5000);
+    expect(closed.sounds('marbleCoinsIn')).toBe(0);
+  });
   it('MM-R83 with the dock up its coin pill is the counter: the coins fly there and it pulses', () => {
     const pill = document.body.appendChild(document.createElement('span'));
     pill.innerHTML = '<span data-qa="nav-coins">0</span>';
