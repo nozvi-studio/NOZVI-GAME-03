@@ -218,7 +218,12 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   document.addEventListener('keydown', onKeyDown);
   const cancelStagger = staggerEnter(screen, { clock });
   // RES-MF-R2 after the count-up; the same test as countUp's for a score that shows at once
-  const flight = createMarbleFlight({ screen, summary, cfg: balance?.ui.results.marbleFlight, clock, tick: () => synth.play('marblePeg') });
+  const flightCfg = balance?.ui.results.marbleFlight;
+  const flight = createMarbleFlight({
+    screen, summary, cfg: flightCfg, clock,
+    onLaunch: () => synth.play('marbleFly'),
+    onLand: left => synth.play('marbleStar', undefined, undefined, -left * (flightCfg?.landStepDb ?? 0)), // each a little louder
+  });
   flight.start(reduced || targetScore === 0 ? 0 : MOTION.countUpMs);
 
   return () => {

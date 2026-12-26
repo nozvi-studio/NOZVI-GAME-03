@@ -2,25 +2,22 @@
 
 **Task:** branch `feat/marble-sounds` (from `version/v0.6`). Sound world and mix rules: [audio README](../../README.md). Replaces the `marbleLaunch`, `marblePeg` and `marbleBumper` prompts of [prompts-v1-pending.md](../prompts-v1-pending.md).
 
-## Progress (2026-12-26): sounds are being chosen, no game code yet
+## Progress (2026-12-26): approved by the owner and in the game, except the egg
 
-| Sound | Take | State |
+| Sound | File in the game | State |
 |---|---|---|
-| Machine music | `docs/sound/music/marble/Plush Prize Chase.m4a` (Suno; the 13.5 MB WAV is only in the owner's Downloads) | Owner approved; loop point not chosen |
-| `marblePeg`, `marbleBumper`, `marbleCoin`, `marbleFly`, `marbleStar` | `*_v1.wav` | Owner approved |
-| `marbleLaunch` | `marbleLaunch_v1.wav` | Owner wants it louder: raised by the lead, waits for the owner's ear (preview 5) |
-| Machine total (`marbleTotal`): about 4 notes, congratulation, a little cartoon | plain ukulele chord not enough | Phrase built by the lead waits for the owner's ear (preview 6), or a new take from prompt C |
-| Results: a common congratulation sound (`newBest`) | none | Built phrase waits for the owner's ear (preview 7), or a new take from the prompt below |
-| `marbleEgg` | none | **Missing**; prompts A and B below |
+| Machine music | `public/audio/music/marble.m4a` (0.8 MB) | Loop 10.403-50.409 s, 18 bars |
+| Launch, peg, bumper, coin | `marble-launch`, `marble-peg`, `marble-bumper`, `marble-coin` | Launch raised by about 13 dB (owner: louder); peg varies a little |
+| Machine total | `marble-total` | Built from the kalimba and ukulele takes (preview 6) |
+| Results: new best | `new-best` | Built from the vibraphone take (preview 7). Only for a new best: the lead's proposal, the owner has not said otherwise |
+| Results: marbles | `marble-fly`, `marble-star` | One pop, one clink per landing |
+| `marbleEgg` | none | **Missing**, plays the old tones; prompts A and B below. Then: one line in `bakeMarble.py`, one in `audio.cueSamples` |
 
-**Open questions to the owner:** (1) previews 6 and 7: good, or new takes? (2) the Results sound only for a new best (lead's proposal) or after every run? (3) music loop of 40 s or 62 s (previews 1, 2); (4) peg sound always the same or slightly varied (previews 3, 4). Until then the lead assumes 40 s and varied.
-Previews: `Downloads/marble-audition/1..9` on the owner's machine (8 = whole machine, 9 = whole Results screen).
+Rules: AUD-R16 and AUD-R17 in the [audio spec](../../../specs/features/2026-12-13-audio-v1-design.md), RES-MF-R8. **Open:** the owner listens in the game, on the phone.
 
-**Next:** answers and the egg take -> design as new AUD rules in the [audio spec](../../../specs/features/2026-12-13-audio-v1-design.md), owner approves -> plan -> code.
+**Rebuild:** `python tools/audio/bakeMarble.py [loop.wav]` (numpy, scipy), then `tools/audio/encodeM4a.ps1 loop.wav public/audio/music/marble.m4a`. The loop needs the lossless `docs/sound/music/marble/Plush Prize Chase.wav` (13.5 MB, git-ignored, only on the machine where it was made); the Suno M4A beside it is in git. The gap at the loop point is 19 ms in Chrome, like the other two tracks (16 ms).
 
-**Approved direction for the design (owner's list, 2026-12-26):** separate sounds for the coin and the egg pocket; peg, bumper and launch sounds; the total sound when the number of a big series (5 or more marbles) stops counting; Results marbles: one pop at the start, one clink per landing, a little louder each time; own music in the machine. Lead's proposal: 600 ms crossfade, and the menu music goes on where it was.
-
-### Measured, and how the previews were made
+### Measured
 - Music: 108 BPM, F# or C# major (measured by program), as loud as the menu music, little above 1 kHz. Loops: 10.403-50.409 s (18 bars, best match) or 0-62.233 s (28 bars), with a 30 ms crossfade.
 - Ten marbles, real paths of the game: about 175 peg, wall and rail hits in 8 s, 6 bumper hits. After the 60 ms limit 60 peg sounds are left, so the peg must be quiet.
 - Cuts (s), pitch (semitones), peak (dB) in the mix: launch 0-0.24, high-pass 110 Hz, -6; peg 0-0.09, low-pass 7 kHz, -13, random pitch +-1.2 and volume -4..0 dB; bumper 0.115-0.36, low-pass 9 kHz, -8; coin 0-0.62, -1.04, -9; fly 0-0.16, -8; star 0-0.5, -2.4, five landings from -18 to -12.

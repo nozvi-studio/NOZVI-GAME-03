@@ -55,8 +55,9 @@ function setup(opts: Opts = {}) {
     const all = (id: string): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(`[data-qa="${id}"]`)];
     return { root, q, all, leave: () => { cleanup(); root.remove(); }, cleanup };
   };
-  const ticks = (): number => synth.play.mock.calls.filter(c => c[0] === 'marblePeg').length;
-  return { session, synth, clock, mount, ticks, nextRun, ...fns };
+  const ticks = (): number => synth.play.mock.calls.filter(c => c[0] === 'marbleStar').length;
+  const pops = (): number => synth.play.mock.calls.filter(c => c[0] === 'marbleFly').length;
+  return { session, synth, clock, mount, ticks, pops, nextRun, ...fns };
 }
 
 const marbles = (m: { all(id: string): HTMLElement[] }) => m.all('results-marble-fly');
@@ -214,15 +215,28 @@ describe('RES-MF Results "+marble" flight', () => {
     m.leave();
   });
 
-  it('RES-MF-R8 the marble tick plays once, with the first landing', () => {
+  it('RES-MF-R8 one pop at the start, one sound per landing, each a little louder, the last at full level', () => {
     const s = setup({ earned: 5 });
     const m = s.mount();
-    s.clock.advance(LAND - 1);
+    s.clock.advance(LAUNCH - 1);
+    expect(s.pops()).toBe(0);
+    s.clock.advance(1);
+    expect(s.pops()).toBe(1);
+    s.clock.advance(CFG.flyMs - 1);
     expect(s.ticks()).toBe(0);
     s.clock.advance(1);
     expect(s.ticks()).toBe(1);
     s.clock.advance(5000);
-    expect(s.ticks()).toBe(1);
+    expect([s.pops(), s.ticks()]).toEqual([1, 5]);
+    const levels = s.synth.play.mock.calls.filter(c => c[0] === 'marbleStar').map(c => c[3]);
+    expect(levels).toEqual([4, 3, 2, 1, 0].map(left => -left * CFG.landStepDb));
+    m.leave();
+  });
+  it('RES-MF-R7 RES-MF-R8 Reduce Motion: one landing sound, no pop', () => {
+    const s = setup({ earned: 5, reduced: true });
+    const m = s.mount();
+    s.clock.advance(5000);
+    expect([s.pops(), s.ticks()]).toEqual([0, 1]);
     m.leave();
   });
 
@@ -256,13 +270,13 @@ describe('RES-MF Results "+marble" flight', () => {
     s.clock.advance(5000);
     expect(back.root.querySelector('.d4-mf-layer')).toBeNull();
     expect(popped(back.q('results-marble')!)).toBe(false);
-    expect(s.ticks()).toBe(1);
+    expect([s.pops(), s.ticks()]).toEqual([1, 3]);
     back.leave();
     s.nextRun();
     const next = s.mount();
     s.clock.advance(LAND);
     expect(next.q('results-marble-plus')).not.toBeNull();
-    expect(s.ticks()).toBe(2);
+    expect([s.pops(), s.ticks()]).toEqual([2, 4]);
     next.leave();
   });
 
@@ -305,7 +319,7 @@ describe('RES-MF Results "+marble" flight', () => {
     const s = setup();
     const screen = document.createElement('div');
     screen.innerHTML = '<div data-qa="results-tile-mangoes"></div><button data-qa="results-marble"></button>';
-    const flight = createMarbleFlight({ screen, summary: s.session.summary(), cfg: CFG, clock: s.clock, tick: () => {} });
+    const flight = createMarbleFlight({ screen, summary: s.session.summary(), cfg: CFG, clock: s.clock, onLaunch: () => {}, onLand: () => {} });
     flight.start(0);
     s.clock.advance(CFG.startDelayMs);
     const clear = vi.spyOn(s.clock, 'clearTimeout');

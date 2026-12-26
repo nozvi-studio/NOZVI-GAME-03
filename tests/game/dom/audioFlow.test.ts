@@ -163,10 +163,10 @@ describe('A4 audio game flow', () => {
     expect(h.musicCalls()).toEqual(['menu', 'game', 'resume']);
   });
 
-  it('AUD-R5 AUD-R7 Marble and other meta screens select menu and receive global visibility events', () => {
+  it('AUD-R5 AUD-R7 AUD-R16 Marble selects its own music, the other meta screens menu; all receive global visibility events', () => {
     const h = setup(); h.port.startScene('Home'); h.bridge.goMarble(); h.bridge.goCharacters();
     h.bridge.goLoadout(); h.bridge.goSettings(); h.bridge.goHome();
-    expect(h.musicCalls()).toEqual(['menu', 'menu', 'menu', 'menu', 'menu', 'menu']);
+    expect(h.musicCalls()).toEqual(['menu', 'marble', 'menu', 'menu', 'menu', 'menu']);
     h.visibility(true); h.visibility(false);
     expect(h.musicCalls().slice(-2)).toEqual(['hidden', 'visible']);
   });

@@ -205,6 +205,12 @@ describe('MM-R74 the answer to every landing', () => {
       cleanUp();
     }
   });
+  it('AUD-R16 the coin and the egg pocket sound different, and a coin in the same moment never hides the egg', () => {
+    const m = mount({ script: [coins(10), { slot: 2, reward: { kind: 'skin', skinId: 'ginger', rarity: 'common' } }] });
+    m.tap(); m.clock.advance(16); m.tap();
+    m.settle();
+    expect([m.sounds('marbleWin'), m.sounds('marbleEgg')]).toEqual([1, 1]);
+  });
   it('MM-R74 launch and bumper cues have one limit for all marbles', () => {
     vi.mocked(simulateShot).mockImplementation(slot => bumperShot(slot));
     const m = mount();

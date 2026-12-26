@@ -15,9 +15,14 @@ const audioPaths = (keys: readonly string[], folder: string, extension: string):
 const cueSamplePaths: Check = (v, path) => {
   if (!isObj(v)) fail(path, 'must be an object');
   for (const [key, value] of Object.entries(v)) {
-    if (!/^(go|land|level|biome|checkpoint|skillShield|shieldBreak|skillSlowmo|victory|newBest|eggTap[123]|eggBoom|skinShake|skinGet(:(common|rare|epic))?|skinVoice:[a-zA-Z0-9_-]+)$/.test(key)) fail(`${path}.${key}`, 'must be a gameplay cue (AUD-R15), "eggTap1..3", "eggBoom", "skinShake", "skinGet", "skinGet:<tier>" or "skinVoice:<skin id>"');
+    if (!/^(go|land|level|biome|checkpoint|skillShield|shieldBreak|skillSlowmo|victory|newBest|marble(Launch|Peg|Bumper|Win|Egg|Total|Fly|Star)|eggTap[123]|eggBoom|skinShake|skinGet(:(common|rare|epic))?|skinVoice:[a-zA-Z0-9_-]+)$/.test(key)) fail(`${path}.${key}`, 'must be a gameplay cue (AUD-R15), a marble cue (AUD-R16), "eggTap1..3", "eggBoom", "skinShake", "skinGet", "skinGet:<tier>" or "skinVoice:<skin id>"');
     if (typeof value !== 'string' || !/^audio\/sfx\/[a-zA-Z0-9_-]+\.wav$/.test(value)) fail(`${path}.${key}`, 'must be a served audio asset path');
   }
+};
+// AUD-R17
+const cueVary: Check = (v, path) => {
+  if (!isObj(v)) fail(path, 'must be an object');
+  for (const [key, value] of Object.entries(v)) check(value, { semitones: 'num0', dropDb: 'num0' }, `${path}.${key}`);
 };
 const burst = { count: 'int0', speed: 'num+', lifeMs: 'int+' } as const;
 export const GAME_SPEC: Spec = {
@@ -32,8 +37,8 @@ export const GAME_SPEC: Spec = {
       attackSec: 'prob',
     },
     masterGain: 'prob',
-    cueSamples: cueSamplePaths,
-    samples: audioPaths(AUDIO_SAMPLE_NAMES, 'sfx', 'wav'), music: audioPaths(['menu', 'gameplay'], 'music', 'm4a'),
+    cueSamples: cueSamplePaths, cueVary,
+    samples: audioPaths(AUDIO_SAMPLE_NAMES, 'sfx', 'wav'), music: audioPaths(['menu', 'gameplay', 'marble'], 'music', 'm4a'),
     crossfadeMs: 'int+', pauseFadeMs: 'int+', resumeFadeMs: 'int+', deathFadeMs: 'int+', resultsMusicDelayMs: 'int+',
     hiddenFadeMs: 'int+', voiceStealFadeMs: 'int+',
     duckLevel: 'prob', duckAttackMs: 'int+', duckHoldMs: 'int+', duckReleaseMs: 'int+', duckCues: namesOf(AUDIO_DUCK_CUES),
@@ -62,7 +67,7 @@ export const GAME_SPEC: Spec = {
     topBar: { fillMs: 'int+', msgMs: 'int+', drainMs: 'int+', queueMax: 'int+' },
     results: { toastMs: 'int+',
       marbleFlight: { maxMarbles: 'int+', startDelayMs: 'int+', flyMs: 'int+', staggerMs: 'int+', plusMs: 'int+',
-        plusFadeMs: 'int+', popMs: 'int+', arcPx: 'num0' } },
+        plusFadeMs: 'int+', popMs: 'int+', arcPx: 'num0', landStepDb: 'num0' } },
     nav: { toastMs: 'int+' },
     runVeil: { fadeInMs: 'int+', fadeOutMs: 'int+', paintFrames: 'int+', maxMs: 'int+' },
     assets: { parallelVisible: 'int+' }, bootCoverMaxMs: 'int+',

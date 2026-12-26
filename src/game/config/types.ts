@@ -2,16 +2,18 @@
 import type { RigEatPropBalance } from '../../core';
 
 export const AUDIO_SAMPLE_NAMES = ['uiTap', 'eat', 'golden', 'orb', 'tick', 'die'] as const;
-export const AUDIO_DUCK_CUES = ['checkpoint', 'unlock', 'marbleSkin', 'biome', 'marbleWin', 'skinGet', 'victory', 'newBest'] as const;
+export const AUDIO_DUCK_CUES = ['checkpoint', 'unlock', 'marbleSkin', 'biome', 'marbleWin', 'skinGet', 'victory', 'newBest', 'marbleTotal'] as const;
 export type DuckCue = typeof AUDIO_DUCK_CUES[number];
 export interface AudioBalance {
   volumeStep: number;
   limiter: { thresholdDb: number; ratio: number; knee: number; attackSec: number };
   masterGain: number;
   samples: Record<typeof AUDIO_SAMPLE_NAMES[number], string>;
-  music: Record<'menu' | 'gameplay', string>;
+  music: Record<'menu' | 'gameplay' | 'marble', string>;
   /** META3-R52 / SKV-R9 optional files: `skinGet` (or `skinGet:<tier>`) and `skinVoice:<id>`. */
   cueSamples: Record<string, string>;
+  /** AUD-R17 each time up to `semitones` higher or lower and up to `dropDb` quieter. */
+  cueVary: Record<string, { semitones: number; dropDb: number }>;
   crossfadeMs: number; pauseFadeMs: number; resumeFadeMs: number; deathFadeMs: number; resultsMusicDelayMs: number;
   hiddenFadeMs: number; voiceStealFadeMs: number;
   duckLevel: number; duckAttackMs: number; duckHoldMs: number; duckReleaseMs: number; duckCues: DuckCue[];
@@ -116,7 +118,7 @@ export interface GameTuning {
     results: { toastMs: number;
       /** RES-MF-R1..R8 the "+marble" flight to the star. */
       marbleFlight: { maxMarbles: number; startDelayMs: number; flyMs: number; staggerMs: number; plusMs: number; plusFadeMs: number;
-        popMs: number; arcPx: number } };
+        popMs: number; arcPx: number; landStepDb: number } };
     /** NAV-R6 locked-Shop toast display time. */
     nav: { toastMs: number };
     runVeil: { fadeInMs: number; fadeOutMs: number; paintFrames: number; maxMs: number };

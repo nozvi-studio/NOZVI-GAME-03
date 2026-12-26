@@ -70,7 +70,7 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
   const total = p.total;
   let disposed = false;
   let lastReduced = false; // MM-R45 whether the last accepted shot was fired under Reduce Motion
-  let lastWinMs = -Infinity;
+  const lastSoundMs = { marbleWin: -Infinity, marbleEgg: -Infinity };
 
   // MM-R74 the counter shows what the player has seen land.
   const showCoins = (): void => {
@@ -90,10 +90,11 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
     if (!player.running && !eggs.waiting) endSeries();
     controls.refresh(); // NAV-R10 the dock returns once the landing light is out
   };
-  const win = (): void => {
-    if (clock.now() - lastWinMs < cfg.winSoundGapMs) return;
-    lastWinMs = clock.now();
-    synth.play('marbleWin');
+  // AUD-R16 a coin and an egg sound different, each with its own limit.
+  const landingSound = (cue: keyof typeof lastSoundMs): void => {
+    if (clock.now() - lastSoundMs[cue] < cfg.winSoundGapMs) return;
+    lastSoundMs[cue] = clock.now();
+    synth.play(cue);
   };
   // MM-R20 / MM-R74 each marble gets its own answer when it lands: pocket light, "+N" or the egg, coins, sound.
   const land = (shot: OkShot, order: number): void => {
@@ -109,13 +110,13 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
       series.seen(reward);
       pockets.plus(shot.slot, reward.amount);
       effects.burst(shot.slot);
-      win();
+      landingSound('marbleWin');
       showCoins();
     } else {
       pockets.wait(shot.slot); // MM-R76 firing stops; the egg waits for the marbles still running
       push.stop();
       eggs.add(shot, order);
-      win();
+      landingSound('marbleEgg');
     }
     total.update(series); // MM-R81
     if (!player.running) {

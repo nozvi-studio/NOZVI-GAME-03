@@ -9,6 +9,7 @@ tmp/
 
 # Lossless master of the menu track (18 MB) kept locally; public/audio/music/menu.m4a is versioned.
 docs/sound/music/menu/Glowing Marsh Menu.wav
+docs/sound/music/marble/*.wav
 
 # Values of this machine; start from .env.example.
 .env

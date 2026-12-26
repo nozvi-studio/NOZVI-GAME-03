@@ -133,6 +133,25 @@ describe('MM-R89 the egg hit', () => {
 });
 
 describe('MM-R90 the total banner', () => {
+  it('AUD-R16 the total sounds once, when its number is complete; a small series and a banner closed early stay silent', () => {
+    const m = series(tens(5)), total = () => m.synth.play.mock.calls.filter(c => c[0] === 'marbleTotal').length;
+    m.clock.advance(m.cfg.bannerCountDelayMs + m.cfg.bannerCountMs - 40);
+    expect(total()).toBe(0);
+    m.clock.advance(80);
+    expect(total()).toBe(1);
+    m.clock.advance(5000);
+    expect(total()).toBe(1);
+
+    const small = series(tens(4));
+    small.clock.advance(5000);
+    expect(small.synth.play).not.toHaveBeenCalledWith('marbleTotal');
+
+    const closed = series(tens(5));
+    closed.clock.advance(closed.cfg.bannerGuardMs);
+    banner(closed).click();
+    closed.clock.advance(5000);
+    expect(closed.synth.play).not.toHaveBeenCalledWith('marbleTotal');
+  });
   it('MM-R90 four marbles: none; five: it opens over the machine and the bar goes', () => {
     expect(banner(series(tens(4))).hidden).toBe(true);
     const m = series(tens(5));

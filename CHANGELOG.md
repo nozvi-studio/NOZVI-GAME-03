@@ -2,7 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
-- docs(sound): marble sound set and Results congratulation: prompts, the owner's first takes, measurements and progress (`docs/sound/sound-effects/marble/README.md`); nothing in the game yet.
+- feat(audio): the marble machine has its own music and sounds (launch, peg, bumper, coin pocket, total of a big series); a new best and the marbles on Results have sounds too; the menu music goes on where it was after a visit to the machine (AUD-R16, AUD-R17, RES-MF-R8). The egg pocket still plays tones: its take is missing.
+- docs(sound): prompts, takes and measurements of the marble sound set (`docs/sound/sound-effects/marble/README.md`).
 - feat(marble): bigger cabinet (268 -> 304 px on 360x780), one coin picture on the whole Marble screen, and the waiting egg itself flies into its opening while the machine dims (MM-R1, MM-R7, MM-R62; mockup approved by the owner).
 - fix(marble): the total banner stands in the middle (it was 20 px to the right on a 360 px screen); the egg hit is no longer cut off (`eggHitMs` 1500 -> 1000), the egg rises straight from its pocket, reveal words use one font in Vietnamese; the counters keep the dock-pill look during a shot (MM-R62, MM-R89, MM-R90, NAV-R3, I18N-R8).
 - docs(research): shop, marble trade, ads, prices and Epic shards, and body effects of the Rare skins, each with a joint proposal after reviews by Codex and agy; no game change.

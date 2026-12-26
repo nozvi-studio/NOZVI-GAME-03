@@ -30,6 +30,23 @@ describe('AUD-R15 gameplay cue files', () => {
     expect(hits(await peaks(audio.samples.tick))).toBe(1);
     expect(hits(await peaks(audio.cueSamples.go!))).toBe(1);
   });
+  it.each(Object.entries({
+    marbleLaunch: 'marble-launch', marblePeg: 'marble-peg', marbleBumper: 'marble-bumper', marbleWin: 'marble-coin',
+    marbleFly: 'marble-fly', marbleStar: 'marble-star', marbleTotal: 'marble-total', newBest: 'new-best',
+  }))('AUD-R16 %s has its own file that starts at once', async (cue, file) => {
+    expect(audio.cueSamples[cue]).toBe(`audio/sfx/${file}.wav`);
+    expect((await peaks(audio.cueSamples[cue]!)).findIndex(x => x > 0.05)).toBeLessThanOrEqual(3);
+  });
+  it('AUD-R16 the peg, up to 16 a second, is the quietest marble sound; the total the loudest', async () => {
+    const top = async (cue: string) => Math.max(...await peaks(audio.cueSamples[cue]!));
+    const [peg, coin, bumper, launch, total] = await Promise.all(['marblePeg', 'marbleWin', 'marbleBumper', 'marbleLaunch', 'marbleTotal'].map(top));
+    expect(peg!).toBeLessThan(Math.min(coin!, bumper!, launch!));
+    expect(total!).toBeGreaterThan(Math.max(coin!, bumper!, launch!));
+  });
+  it('AUD-R16 a coin landing leaves the music alone, the total ducks it', () => {
+    expect(audio.duckCues).toContain('marbleTotal');
+    expect(audio.duckCues).not.toContain('marbleWin');
+  });
   it('AUD-R15 the big moments duck the music', () => {
     expect(audio.duckCues).toEqual(expect.arrayContaining(['victory', 'newBest', 'biome', 'checkpoint']));
   });

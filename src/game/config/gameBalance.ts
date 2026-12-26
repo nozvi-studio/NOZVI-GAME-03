@@ -11,6 +11,8 @@ export function parseGameBalance(json: unknown): GameBalance {
   const rules = parseBalance(json);
   check(json, GAME_SPEC, '');
   const b = rules as GameBalance;
+  // AUD-R17 a varied cue needs a file: tones have no playback rate.
+  for (const cue of Object.keys(b.audio.cueVary)) if (!(cue in b.audio.cueSamples)) fail(`audio.cueVary.${cue}`, 'must name a cue with a file');
   // AUD-R11 a single sample cap cannot exceed the total voice budget.
   if (b.audio.maxVoicesPerSample > b.audio.maxVoices) fail('audio.maxVoices', 'must cover maxVoicesPerSample');
   // SKA-R7 the fidget cadence range [minIdleLoops, maxIdleLoops] must not be empty.

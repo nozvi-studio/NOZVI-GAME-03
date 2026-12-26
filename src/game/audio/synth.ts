@@ -4,8 +4,8 @@ import { resetAudioContext, type SfxName } from './synthVoice';
 export interface Synth {
   unlock(): void;
   setOn(on: boolean): void;
-  /** `variant`: the skin id of `skinVoice`, the tier of `skinGet`. `fallback`: played when the cue has nothing to play yet (SKV-R11). */
-  play(name: SfxName, variant?: string, fallback?: SfxName): void;
+  /** `variant`: the skin id of `skinVoice`, the tier of `skinGet`. `fallback`: played when the cue has nothing to play yet (SKV-R11). `gainDb`: AUD-R17 quieter than the file. */
+  play(name: SfxName, variant?: string, fallback?: SfxName, gainDb?: number): void;
   /** SKV-R15 fades out every playing voice of one cue. */
   stop?(name: SfxName): void;
   buzz(pattern: number | number[]): void;
@@ -46,7 +46,7 @@ export function __resetAudioForTests(): void {
 export function createSynth(): Synth {
   return {
     unlock: () => { getAudioEngine().unlock(); }, setOn: value => { on = value; },
-    play: (name, variant, fallback) => { if (on) getAudioEngine().play(name, variant, fallback); },
+    play: (name, variant, fallback, gainDb) => { if (on) getAudioEngine().play(name, variant, fallback, gainDb); },
     stop: name => { getAudioEngine().stop(name); },
     buzz: pattern => { try { navigator.vibrate?.(pattern); } catch { /* Haptics unavailable. */ } },
   };

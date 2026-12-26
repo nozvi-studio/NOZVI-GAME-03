@@ -6,7 +6,7 @@
 |---|---|---|
 | Home and menus | Glowing Marsh Menu, `public/audio/music/menu.m4a` | Suno. The lossless WAV (`music/menu/Glowing Marsh Menu.wav`, 18 MB) exists only on the owner's machine, not in git. |
 | Gameplay | Mango Grove Dash, `public/audio/music/gameplay.m4a` | Suno. |
-| Marble machine | Plush Prize Chase, `docs/sound/music/marble/Plush Prize Chase.m4a` | Suno. Owner approved 2026-12-26; not in the game yet ([progress](sound-effects/marble/README.md)). |
+| Marble machine | Plush Prize Chase, `public/audio/music/marble.m4a` | Suno. Owner approved 2026-12-26; how the loop is cut: [marble sound set](sound-effects/marble/README.md). |
 
 ## Music sonic reference and anti-clash rules (v1)
 
@@ -16,7 +16,7 @@ Both approved music tracks define Mango Snake's **Tropical Acoustic Cartoon** so
 
 | Track | Vibe & instruments | Busy range | Space left for SFX |
 |---|---|---|---|
-| **Glowing Marsh Menu** *(Home, Shop, Results, Marble)* | Cozy, lightly mysterious (~85 BPM). Warm marimba, pizzicato strings, sparse celesta. | Mid-low (250 Hz–1.5 kHz), spacious rhythm. | Dry wooden/bubble UI taps and bright high-register glockenspiel/bell chimes for rewards and reveals. |
+| **Glowing Marsh Menu** *(Home, Skins, Skills, Results)* | Cozy, lightly mysterious (~85 BPM). Warm marimba, pizzicato strings, sparse celesta. | Mid-low (250 Hz–1.5 kHz), spacious rhythm. | Dry wooden/bubble UI taps and bright high-register glockenspiel/bell chimes for rewards and reveals. |
 | **Mango Grove Dash** *(Gameplay)* | Upbeat, playful (~94 BPM). Continuous flute melody, bouncy marimba/pizzicato, light hand percussion. | **Busy mid-high (500 Hz–3.5 kHz)** from active flute and marimba lines. | Tight percussive transients (50–140 ms pops, woodblocks, soft bonks) and brief high sparkle (>3.5 kHz) for rare pickups/milestones. |
 
 ### Cohesion and anti-clash rules (v1)
