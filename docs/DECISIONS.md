@@ -1113,3 +1113,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - The state key `families.pieces` exists only while a biome has pieces, so the golden runs of the other biomes did not change.
 - The blueprint editor keeps `pieces` when it saves but does not draw them yet; a wall on a piece or a lane is an issue and blocks Save.
 - The map name of biome 4 is new in all ten languages (AI-provisional except en).
+
+## 2026-12-26 - Merge into v0.6; shop and Rare body research (owner)
+- The owner accepted the shop and Rare body research as the foundation and asked to merge the work. The single numbers and the change "a Rare may have a body pattern" are still open.
+- Merged in one go: resource loading, clean code, app icon, in-run look, marble feedback, debug panel, hard maps slice 1, research. The Redmi 12 measurement of the in-run look comes after the merge, not before.
