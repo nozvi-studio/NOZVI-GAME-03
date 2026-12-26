@@ -1,7 +1,7 @@
 """AUD-R16 rebuild the marble machine and Results sounds from the owner's raw takes (approved by ear 2026-12-26).
 
 Usage, from the repo root: python tools/audio/bakeMarble.py [music-loop.wav]
-Needs numpy and scipy. With a path it also cuts the loop of the machine music, from the lossless WAV that is kept out of git;
+Needs numpy and scipy. With a path it also cuts the loop of the machine music, from the lossless WAV;
 encode that file with tools/audio/encodeM4a.ps1 into public/audio/music/marble.m4a.
 """
 import sys

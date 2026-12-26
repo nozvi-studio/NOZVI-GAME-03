@@ -15,7 +15,7 @@
 
 Rules: AUD-R16 and AUD-R17 in the [audio spec](../../../specs/features/2026-12-13-audio-v1-design.md), RES-MF-R8. **Open:** the owner listens in the game, on the phone.
 
-**Rebuild:** `python tools/audio/bakeMarble.py [loop.wav]` (numpy, scipy), then `tools/audio/encodeM4a.ps1 loop.wav public/audio/music/marble.m4a`. The loop needs the lossless `docs/sound/music/marble/Plush Prize Chase.wav` (13.5 MB, git-ignored, only on the machine where it was made); the Suno M4A beside it is in git. The gap at the loop point is 19 ms in Chrome, like the other two tracks (16 ms).
+**Rebuild:** `python tools/audio/bakeMarble.py [loop.wav]` (numpy, scipy), then `tools/audio/encodeM4a.ps1 loop.wav public/audio/music/marble.m4a`. The loop is cut from the lossless `docs/sound/music/marble/Plush Prize Chase.wav` (in git since 2026-12-26, owner). The gap at the loop point is 19 ms in Chrome, like the other two tracks (16 ms).
 
 ### Measured
 - Music: 108 BPM, F# or C# major (measured by program), as loud as the menu music, little above 1 kHz. Loops: 10.403-50.409 s (18 bars, best match) or 0-62.233 s (28 bars), with a 30 ms crossfade.
@@ -69,4 +69,4 @@ Style:
 
 Exclude: `vocals, bells, glockenspiel, chimes, coin sounds, flute, whistle, synth lead, 8-bit, EDM, heavy drums, long intro, big build-up, fade out`
 
-Coins stay out of the music because the prizes use them; bells because the owner does not want them. Download as WAV; the lead cuts the loop. Keep the WAV out of git (size).
+Coins stay out of the music because the prizes use them; bells because the owner does not want them. Download as WAV; the lead cuts the loop.

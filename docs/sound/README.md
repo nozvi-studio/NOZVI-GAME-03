@@ -1,12 +1,52 @@
 # Mango Snake audio
 
-## Approved music
+**New here? Read "Current state" below; it is the one list of what the game plays and what is missing.** The rules (when a sound plays, mix, music) are AUD-R1..R17 in the [audio spec](../specs/features/2026-12-13-audio-v1-design.md).
 
-| Use | Track | Source |
-|---|---|---|
-| Home and menus | Glowing Marsh Menu, `public/audio/music/menu.m4a` | Suno. The lossless WAV (`music/menu/Glowing Marsh Menu.wav`, 18 MB) exists only on the owner's machine, not in git. |
-| Gameplay | Mango Grove Dash, `public/audio/music/gameplay.m4a` | Suno. |
-| Marble machine | Plush Prize Chase, `public/audio/music/marble.m4a` | Suno. Owner approved 2026-12-26; how the loop is cut: [marble sound set](sound-effects/marble/README.md). |
+## Current state (2026-12-26)
+Paths: game files in `public/audio/`, raw takes in `docs/sound/`. Which file a cue plays is set in `config/balance.json`, `audio.samples` and `audio.cueSamples`; a cue without a file plays the synth tones of `src/game/audio/synthVoice.ts`. "On branch" = `feat/marble-sounds`, not in `version/v0.6` yet.
+
+### In the game
+| Sound | Cue: game file | Raw take | Owner |
+|---|---|---|---|
+| Music: menus, Results | `music/menu.m4a` | Suno; lossless WAV only on the owner's machine | Approved |
+| Music: run | `music/gameplay.m4a` | Suno | Approved |
+| Music: marble machine | `music/marble.m4a` (40 s loop) | `music/marble/Plush Prize Chase.wav` / `.m4a` (Suno) | Approved; on branch |
+| UI tap | `uiTap`: `ui-tap` | `sound-effects/ui-click.wav` | Approved |
+| Mango, golden mango, energy orb | `eat`, `golden`, `orb` | `sound-effects/gameplay/` | In the game since 2026-12-13 |
+| Countdown, GO, landing obstacle | `tick`, `go`, `land` | same | Approved |
+| Level up, biome change, checkpoint | `level`, `biome`, `checkpoint` | same | Approved |
+| Shield, shield breaks, Slow-mo | `skillShield`, `shieldBreak`, `skillSlowmo` | same | Approved |
+| Death: hit, then the run-lost jingle | `die` | same, `RunLost/` | Approved |
+| Egg taps, boom, bought skin shakes | `eggTap1..3`, `eggBoom`, `skinShake` | `sound-effects/skins/` | Approved |
+| New skin, one per tier | `skinGet:common / rare / epic` | same | Approved |
+| Skin voices, 12 of 15 | `skinVoice:<id>` | same | Approved, but the otter must be replaced |
+| Machine: launch, peg, bumper, coin pocket, total | `marbleLaunch`, `marblePeg`, `marbleBumper`, `marbleWin`, `marbleTotal` | `sound-effects/marble/` | Approved as previews; on branch, not heard in the game yet |
+| Results: marbles leave, marble reaches the star | `marbleFly`, `marbleStar` | same | same |
+| Results: new best | `newBest` | same | same |
+
+### Missing
+| Sound | Cue | Today | Next step |
+|---|---|---|---|
+| Egg pocket of the machine | `marbleEgg` | tones | The owner makes the take; prompts and steps in the [marble sound set](sound-effects/marble/README.md) |
+| Voices: panda, pig, mangocat; new otter | `skinVoice:<id>` | UI tap; the otter plays a wrong file | [Skin voice prompts](sound-effects/skins/README.md) |
+| Mango rots, Tail Snip, Mango Rain, run won | `rot`, `skillSnip`, `skillRain`, `victory` | tones | [Prompts](sound-effects/README.md) |
+| Refused (locked, not enough coins), skill unlocked | `nope`, `unlock` | tones | [Prompts](sound-effects/README.md) |
+| Start of a run from Skills | `uiGo` | tones | [Prompts](sound-effects/prompts-v1-pending.md) |
+| Obstacles of levels 16-30 (gate, spike, coconut...) | none | silent | After the maps are done |
+
+`marbleSkin` has tones but nothing plays it any more. **Not needed:** a sound for buying a skin (shake, boom, new skin, voice) and for a collision (inside `die`).
+
+### Before release
+Replace the otter sound; keep proof of the Pixabay licence for frog and tuxedo ([details](sound-effects/skins/README.md)).
+
+### What the owner likes
+One short prompt per sound; warm, soft, a little cartoon; no bells or chimes; louder with every beat; marbles sound like glass and coins like coins. For a jingle name its kind ("level complete jingle, cute mobile game"), do not describe the notes. Agents cannot hear: build previews at the real timing and let the owner judge.
+
+### Adding a sound
+1. Put the raw take into the matching folder here (`<name>_v1.wav`).
+2. Cut and level it with a script in `tools/audio/` (`bakeGameplay.sh`, `bakeMarble.py`, `prepSfx.py`) into `public/audio/sfx/`.
+3. Declare it in `audio.cueSamples`; a new cue name also needs `SfxName` and the check in `src/game/config/spec.ts`.
+4. Move its row from "Missing" to "In the game" on this page.
 
 ## Music sonic reference and anti-clash rules (v1)
 
