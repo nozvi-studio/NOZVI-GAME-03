@@ -437,3 +437,13 @@ describe('HudScene death hero placement', () => {
     expect([destroyed, (d.p.hud.events as unknown as { count(): number }).count()]).toEqual([1, before]);
   });
 });
+
+describe('AUD-R18 the pause button', () => {
+  it('AUD-R18 answers with the tap', () => {
+    const p = mountPair();
+    p.step();
+    synth.play.mockClear();
+    p.click('pause-button');
+    expect(cues()).toEqual(['uiTap']);
+  });
+});

@@ -251,7 +251,7 @@ describe('NAV-R12 Esc rules', () => {
   it('META3-R22 NAV-R12 Escape on an open language list closes only the list: Settings tab stays, then Escape leaves', () => {
     const { bridge, root, startScene } = setup();
     bridge.open('settings');
-    const picker = createLangPicker({ id: 'lp', qa: 'lp', label: 'Language', options: [{ id: 'en', endonym: 'English' }, { id: 'vi', endonym: 'Tiếng Việt' }], value: 'en', onChange: vi.fn() });
+    const picker = createLangPicker({ id: 'lp', qa: 'lp', label: 'Language', options: [{ id: 'en', endonym: 'English' }, { id: 'vi', endonym: 'Tiếng Việt' }], value: 'en', onChange: vi.fn(), onTap: () => {} });
     root.querySelector('[data-qa="ui-settings"]')!.appendChild(picker.el);
     picker.button.click();
     expect(picker.button.getAttribute('aria-expanded')).toBe('true');
@@ -268,7 +268,7 @@ describe('NAV-R12 Esc rules', () => {
     const { bridge, root } = setup();
     const closed = vi.fn();
     bridge.openSettingsOverlay(closed);
-    const picker = createLangPicker({ id: 'lp2', qa: 'lp2', label: 'Language', options: [{ id: 'en', endonym: 'English' }, { id: 'vi', endonym: 'Tiếng Việt' }], value: 'en', onChange: vi.fn() });
+    const picker = createLangPicker({ id: 'lp2', qa: 'lp2', label: 'Language', options: [{ id: 'en', endonym: 'English' }, { id: 'vi', endonym: 'Tiếng Việt' }], value: 'en', onChange: vi.fn(), onTap: () => {} });
     root.querySelector('[data-ui-active]')!.appendChild(picker.el);
     picker.button.click();
     picker.button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

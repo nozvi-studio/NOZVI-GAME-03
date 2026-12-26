@@ -16,7 +16,7 @@ The score counts up. Then a few marbles jump out of the MANGOES tile, curve up t
 - **RES-MF-R5 "+N".** N is the real number paid, not the number of marbles drawn. It appears under the star with the first landing, stays `plusMs`, then fades. It covers no button.
 - **RES-MF-R6 Never in the way.** The marbles take no taps, every button works from the first frame, and leaving the screen removes everything at once. A new-best confetti may run at the same time.
 - **RES-MF-R7 Reduce Motion.** No flight and no pop: "+N" fades in at the star and out again.
-- **RES-MF-R8 Sound (owner 2026-12-26; was one `marblePeg` tick).** `marbleFly` once at the start, `marbleStar` with every landing, each `landStepDb` louder than the one before; the last plays at full level. Reduce Motion or no picture: one `marbleStar`.
+- **RES-MF-R8 Sound (owner 2026-12-26; was one `marblePeg` tick).** `marbleFly` once at the start, `marbleStar` with every landing, each `landStepDb` louder than the one before; the last plays at full level. After a new best the flight waits `afterBestMs` (1100), so that it does not cover the phrase (2026-12-26). Reduce Motion or no picture: one `marbleStar`.
 
 ## Numbers (`balance.ui.results.marbleFlight`, starting values)
 | Key | Value |

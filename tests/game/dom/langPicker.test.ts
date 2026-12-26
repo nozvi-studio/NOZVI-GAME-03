@@ -7,11 +7,12 @@ afterEach(() => { document.body.replaceChildren(); });
 
 function mount(value = 'en') {
   const onChange = vi.fn();
-  const picker = createLangPicker({ id: 'settings-language', qa: 'settings-language', label: 'Language', options, value, onChange });
+  const onTap = vi.fn();
+  const picker = createLangPicker({ id: 'settings-language', qa: 'settings-language', label: 'Language', options, value, onChange, onTap });
   document.body.append(picker.el);
   const list = (): HTMLElement => picker.el.querySelector<HTMLElement>('[role="listbox"]')!;
   const opt = (id: string): HTMLElement => picker.el.querySelector<HTMLElement>(`[role="option"][data-value="${id}"]`)!;
-  return { picker, onChange, list, opt };
+  return { picker, onChange, onTap, list, opt };
 }
 
 describe('META3-R22 custom language picker', () => {
@@ -22,6 +23,16 @@ describe('META3-R22 custom language picker', () => {
     expect(picker.button.getAttribute('data-qa')).toBe('settings-language');
     expect(picker.button.id).toBe('settings-language');
     expect(picker.button.textContent).toContain('Tiếng Việt');
+  });
+  it('AUD-R18 opening the list and picking a language each answer once; a tap outside does not', () => {
+    const { picker, onTap, opt } = mount();
+    picker.button.click();
+    expect(onTap).toHaveBeenCalledTimes(1);
+    opt('ja').click();
+    expect(onTap).toHaveBeenCalledTimes(2);
+    picker.button.click();
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(onTap).toHaveBeenCalledTimes(3);
   });
   it('META3-R22 click opens a listbox with one option per language and marks the current one', () => {
     const { picker, list } = mount('vi');

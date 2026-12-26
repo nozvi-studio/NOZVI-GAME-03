@@ -133,11 +133,18 @@ describe('MM-R89 the egg hit', () => {
 });
 
 describe('MM-R90 the total banner', () => {
-  it('AUD-R16 the total sounds once, when its number is complete; a small series and a banner closed early stay silent', () => {
-    const m = series(tens(5)), total = () => m.synth.play.mock.calls.filter(c => c[0] === 'marbleTotal').length;
-    m.clock.advance(m.cfg.bannerCountDelayMs + m.cfg.bannerCountMs - 40);
+  it('AUD-R16 the run-up of the total starts early, so that its chord falls on the finished number', () => {
+    const m = series(tens(5)), total = () => m.sounds('marbleTotal'), start = m.cfg.bannerCountDelayMs + m.cfg.bannerCountMs - m.cfg.bannerTotalLeadMs;
+    expect(m.cfg.bannerTotalLeadMs).toBe(417); // three sixteenths at 108 BPM: `bakeMarble.py`, marble-total.wav
+    expect(start).toBeGreaterThan(m.cfg.bannerGuardMs); // a banner closed by a tap never starts it
+    m.clock.advance(start - 40);
     expect(total()).toBe(0);
     m.clock.advance(80);
+    expect(total()).toBe(1);
+  });
+  it('AUD-R16 the total sounds once, when its number is complete; a small series and a banner closed early stay silent', () => {
+    const m = series(tens(5)), total = () => m.synth.play.mock.calls.filter(c => c[0] === 'marbleTotal').length;
+    m.clock.advance(m.cfg.bannerCountDelayMs + m.cfg.bannerCountMs);
     expect(total()).toBe(1);
     m.clock.advance(5000);
     expect(total()).toBe(1);

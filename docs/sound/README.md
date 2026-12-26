@@ -1,6 +1,6 @@
 # Mango Snake audio
 
-**New here? Read "Current state" below; it is the one list of what the game plays and what is missing.** The rules (when a sound plays, mix, music) are AUD-R1..R17 in the [audio spec](../specs/features/2026-12-13-audio-v1-design.md).
+**New here? Read "Current state" below; it is the one list of what the game plays and what is missing.** The rules (when a sound plays, mix, music) are AUD-R1..R18 in the [audio spec](../specs/features/2026-12-13-audio-v1-design.md).
 
 ## Current state (2026-12-26)
 Paths: game files in `public/audio/`, raw takes in `docs/sound/`. Which file a cue plays is set in `config/balance.json`, `audio.samples` and `audio.cueSamples`; a cue without a file plays the synth tones of `src/game/audio/synthVoice.ts`. "On branch" = `feat/marble-sounds`, not in `version/v0.6` yet.

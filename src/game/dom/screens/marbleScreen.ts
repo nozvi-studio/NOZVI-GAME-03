@@ -83,7 +83,7 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, turn, co
     canRepeat: () => !dialogs().isOpen,
     atLimit: () => player.full,
     affordable: () => session.marbleModel().marbles >= balance.marbleMachine.shotCost,
-    onFire: () => turn().fire(),
+    onFire: repeat => turn().fire(repeat),
     onPressChange: pressed => controls().refresh(pressed),
   });
   const button = push.el;

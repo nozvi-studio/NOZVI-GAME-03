@@ -46,7 +46,7 @@ export function createTray({ bridge, screen, preview, timers, select, equip }: T
     tokens: preview.view().tokens,
     bind: createDoubleTap({ tuning: bridge.balance?.ui.doubleTap, now: () => timers.now(), select, equip }),
   });
-  const strip = createTrayStrip({ t, screen, tiles: () => tiles.all() });
+  const strip = createTrayStrip({ t, screen, tiles: () => tiles.all(), onPage: () => bridge.synth.play('uiTap') });
   tiles.mount(grid);
   strip.scroller.appendChild(grid);
   tray.append(strip.scroller, count, strip.prev, strip.next); // META3-R32 the arrows sit on the frame's edges, between the rows

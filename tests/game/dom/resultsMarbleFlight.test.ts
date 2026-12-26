@@ -16,7 +16,7 @@ const COUNT_MS = 560; // MOTION.countUpMs
 const LAUNCH = COUNT_MS + CFG.startDelayMs;
 const LAND = LAUNCH + CFG.flyMs;
 
-interface Opts { earned?: number; total?: number; score?: number; reduced?: boolean; unlocked?: boolean }
+interface Opts { earned?: number; total?: number; score?: number; reduced?: boolean; unlocked?: boolean; best?: boolean }
 
 function setup(opts: Opts = {}) {
   const balance = loadBalance();
@@ -30,7 +30,7 @@ function setup(opts: Opts = {}) {
     const s = orig();
     if (!s) return null;
     const earned = opts.earned ?? 3;
-    const patched = cache.get(s) ?? { ...s, marblesEarned: earned, marblesTotal: opts.total ?? earned + 10, score: opts.score ?? 50 };
+    const patched = cache.get(s) ?? { ...s, marblesEarned: earned, marblesTotal: opts.total ?? earned + 10, score: opts.score ?? 50, ...(opts.best && { newBest: true, firstRun: false, bestScore: opts.score ?? 50 }) };
     cache.set(s, patched);
     return patched;
   };
@@ -104,6 +104,16 @@ describe('RES-MF Results "+marble" flight', () => {
     s.clock.advance(1);
     expect(marbles(m)).toHaveLength(2);
     expect(marbles(m)[0]!.querySelector('img')!.getAttribute('src')).toBe(marbleAsset('marble'));
+    m.leave();
+  });
+
+  it('RES-MF-R8 after a new best the marbles wait until its phrase has been heard', () => {
+    const s = setup({ best: true });
+    const m = s.mount(), heard = () => s.synth.play.mock.calls.map(c => c[0]).filter(c => c !== 'uiTap');
+    s.clock.advance(LAUNCH + CFG.afterBestMs - 1);
+    expect(heard()).toEqual(['newBest']);
+    s.clock.advance(1);
+    expect(heard()).toEqual(['newBest', 'marbleFly']);
     m.leave();
   });
 

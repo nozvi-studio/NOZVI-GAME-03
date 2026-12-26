@@ -109,6 +109,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
             deps.host.close(deathToken);
             deathToken = null;
           }
+          deps.synth.play('uiTap'); // AUD-R18
           opts.onChoice(c);
         } }, deps.clock, hero),
       });

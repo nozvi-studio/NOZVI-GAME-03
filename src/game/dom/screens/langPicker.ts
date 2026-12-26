@@ -6,6 +6,8 @@ export interface LangPickerOptions {
   options: { id: string; endonym: string }[];
   value: string;
   onChange(id: string): void;
+  /** AUD-R18 the button or a language was pressed. */
+  onTap(): void;
 }
 export interface LangPicker {
   el: HTMLElement;
@@ -53,7 +55,7 @@ export function createLangPicker(opts: LangPickerOptions): LangPicker {
     const name = document.createElement('span'); name.textContent = o.endonym;
     const check = document.createElement('span'); check.className = 'd4-lang-check'; check.setAttribute('aria-hidden', 'true'); check.innerHTML = CHECK;
     li.append(name, check);
-    li.addEventListener('click', () => pick(i));
+    li.addEventListener('click', () => { opts.onTap(); pick(i); });
     return li;
   });
   list.append(...items);
@@ -106,7 +108,7 @@ export function createLangPicker(opts: LangPickerOptions): LangPicker {
     paint();
     if (changed) opts.onChange(id);
   }
-  button.addEventListener('click', () => { if (open) close(false); else show(); });
+  button.addEventListener('click', () => { opts.onTap(); if (open) close(false); else show(); });
   button.addEventListener('keydown', e => {
     if (!open) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); show(); }

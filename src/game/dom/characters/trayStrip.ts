@@ -22,6 +22,8 @@ export interface TrayStripOpts {
   /** Reduce Motion is read from here when an arrow is pressed. */
   screen: HTMLElement;
   tiles(): HTMLElement[];
+  /** AUD-R18 an arrow was pressed. */
+  onPage(): void;
 }
 
 function arrow(t: UiBridge['t'], dir: 'prev' | 'next'): HTMLButtonElement { // META3-R29 small round arrow under the roster strip
@@ -54,7 +56,7 @@ function centre(scroller: HTMLElement, tile: HTMLElement, calm: boolean): void {
   scroller.scrollTo({ left, behavior: calm ? 'auto' : 'smooth' });
 }
 
-export function createTrayStrip({ t, screen, tiles }: TrayStripOpts): TrayStrip {
+export function createTrayStrip({ t, screen, tiles, onPage }: TrayStripOpts): TrayStrip {
   const scroller = el('div', 'd4-chars-scroll', { 'data-qa': 'chars-scroll' }); // META3-R9 only the grid scrolls
   const prev = arrow(t, 'prev');
   const next = arrow(t, 'next');
@@ -70,8 +72,8 @@ export function createTrayStrip({ t, screen, tiles }: TrayStripOpts): TrayStrip 
     page(scroller, columnWidth(tiles()), dir, isReducedMotion(screen));
     syncArrows();
   };
-  prev.addEventListener('click', () => turn(-1));
-  next.addEventListener('click', () => turn(1));
+  prev.addEventListener('click', () => { onPage(); turn(-1); });
+  next.addEventListener('click', () => { onPage(); turn(1); });
   scroller.addEventListener('scroll', syncArrows, { passive: true });
   return {
     scroller, prev, next, syncArrows,

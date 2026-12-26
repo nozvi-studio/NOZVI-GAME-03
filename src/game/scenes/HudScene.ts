@@ -76,6 +76,7 @@ export class HudScene extends Phaser.Scene {
       balance: this.balance,
       settings,
       touch: !!this.sys.game?.device?.input?.touch,
+      onTap: () => this.synth.play('uiTap'), // AUD-R18
       onPause: () => this.gameScene.apply(flowTogglePause(this.gameScene.flow, this.balance)),
       onSkill: slot => this.skills.use(slot),
       onSkillDenied: slot => this.skills.denied(slot),

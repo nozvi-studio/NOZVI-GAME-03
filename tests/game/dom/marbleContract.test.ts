@@ -101,7 +101,7 @@ describe('MM-R13 order of calls', () => {
     const { push, log } = mount({ marbles: false });
     log.length = 0;
     push.click();
-    expect(log).toEqual(['sound uiTap', 'busy false', 'nav', 'react denied']);
+    expect(log).toEqual(['sound nope', 'busy false', 'nav', 'react denied']); // AUD-R18
   });
 });
 

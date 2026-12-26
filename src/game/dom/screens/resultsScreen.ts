@@ -224,7 +224,8 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
     onLaunch: () => synth.play('marbleFly'),
     onLand: left => synth.play('marbleStar', undefined, undefined, -left * (flightCfg?.landStepDb ?? 0)), // each a little louder
   });
-  flight.start(reduced || targetScore === 0 ? 0 : MOTION.countUpMs);
+  // RES-MF-R8 a new best has its phrase first
+  flight.start((reduced || targetScore === 0 ? 0 : MOTION.countUpMs) + (isGold ? flightCfg?.afterBestMs ?? 0 : 0));
 
   return () => {
     flight.dispose();

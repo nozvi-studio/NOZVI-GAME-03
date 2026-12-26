@@ -23,7 +23,8 @@ export interface PushButtonOpts {
   /** MM-R71 at the limit: a held button waits without firing. */
   atLimit(): boolean;
   affordable(): boolean;
-  onFire(): void;
+  /** `repeat`: a step of the held stream, not a press. */
+  onFire(repeat: boolean): void;
   /** The pointer went down or away: the screen says what the button shows now. */
   onPressChange(pressed: boolean): void;
 }
@@ -145,7 +146,7 @@ function holdStream(o: PushButtonOpts, held: () => boolean, end: () => void): { 
       end();
       return;
     }
-    if (!o.atLimit()) o.onFire();
+    if (!o.atLimit()) o.onFire(true);
     if (held()) start();
   };
   const start = (): void => {
@@ -163,11 +164,11 @@ export function createPushButton(o: PushButtonOpts): PushButton {
   let disposed = false;
   const stream = holdStream(o, () => !disposed && gesture.held, () => gesture.cancel());
   const onHold = (): void => {
-    o.onFire();
+    o.onFire(false);
     if (gesture.held) stream.start();
   };
   const gesture = attachPushGesture(button, {
-    clock: o.clock, holdMs: o.cfg.holdMs, onTap: o.onFire, onHold, onRelease: stream.stop,
+    clock: o.clock, holdMs: o.cfg.holdMs, onTap: () => o.onFire(false), onHold, onRelease: stream.stop,
   });
   return {
     el: button,

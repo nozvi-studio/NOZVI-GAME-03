@@ -40,7 +40,8 @@ export interface TurnParts {
 }
 
 export interface MarbleTurn {
-  fire(): void;
+  /** `repeat`: a step of the held stream (AUD-R18). */
+  fire(repeat: boolean): void;
   land(shot: OkShot): void;
   /** MM-R40 / MM-R41 auto-fire stops and an open dialog closes before an egg takes the screen. */
   eggOpening(shot: OkShot): void;
@@ -153,18 +154,20 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
     landed(shot);
   };
   // MM-R70 one shot per activation (tap, hold start, or a step of the held stream).
-  const fire = (): void => {
+  const fire = (repeat: boolean): void => {
     if (disposed || dialogs.isOpen || eggs.waiting) return; // MM-R40 / MM-R76 none under a dialog or while an egg waits
     if (player.full) {
       push.shake(); // MM-R71 costs nothing, no head shake, no notice
       return;
     }
-    synth.play('uiTap');
+    // AUD-R18 a press without marbles is refused; the steps of a held stream have their launch sound only
     if (pushState(model.read(), false) === 'disabled') {
+      synth.play('nope');
       controls.refresh();
       controls.deny();
       return;
     }
+    if (!repeat) synth.play('uiTap');
     const shot = session.shoot(); // MM-R13 saved here, before anything is shown
     model.read();
     controls.refresh();

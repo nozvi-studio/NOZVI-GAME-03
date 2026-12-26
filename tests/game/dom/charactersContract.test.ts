@@ -248,6 +248,15 @@ describe('motion and layout', () => {
     }
   });
 
+  it('AUD-R18 the arrows under the skins answer with the tap', () => {
+    const m = mount();
+    m.takeLog();
+    m.q('chars-next').click();
+    m.q('chars-prev').click();
+    expect(m.takeLog().filter(l => l.startsWith('sound:'))).toEqual(['sound:uiTap(snake)', 'sound:uiTap(snake)']);
+    m.cleanup();
+  });
+
   it('the arrows are set after the first layout and the parts enter in turn', () => {
     const m = mount();
     const next = m.q('chars-next');

@@ -85,6 +85,14 @@ describe('MM-R71 limit', () => {
     expect(m.all('marble-ball')).toHaveLength(3); // MM-R79 a fixed pool
     m.release();
   });
+  it('AUD-R18 a held PUSH taps once: the shots of the stream have only their launch sound', () => {
+    const m = mount();
+    m.hold();
+    m.clock.advance(m.cfg.holdRepeatMs * 3);
+    expect(m.shoot.mock.calls.length).toBeGreaterThan(2);
+    expect(m.sounds('uiTap')).toBe(1);
+    m.release();
+  });
   it('MM-R70 out of marbles in the middle of a hold ends the hold with no notice', () => {
     const m = mount({ leave: 3 });
     m.hold();
