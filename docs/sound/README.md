@@ -1,6 +1,6 @@
 # Mango Snake audio
 
-**New here? Read "Current state" below; it is the one list of what the game plays and what is missing.** The rules (when a sound plays, mix, music) are AUD-R1..R19 in the [audio spec](../specs/features/2026-12-13-audio-v1-design.md).
+**New here? Read "Current state" below; it is the one list of what the game plays and what is missing.** **Making or levelling a sound? Read [SOUND-METHOD.md](SOUND-METHOD.md) first:** which way works, loudness targets, timing, what the owner picked and why. The rules (when a sound plays, mix, music) are AUD-R1..R19 in the [audio spec](../specs/features/2026-12-13-audio-v1-design.md).
 
 ## Current state (2026-12-26)
 Paths: game files in `public/audio/`, raw takes in `docs/sound/`. Which file a cue plays is set in `config/balance.json`, `audio.samples` and `audio.cueSamples`; a cue without a file plays the synth tones of `src/game/audio/synthVoice.ts`.
@@ -32,6 +32,7 @@ Paths: game files in `public/audio/`, raw takes in `docs/sound/`. Which file a c
 |---|---|---|---|
 | Voices: panda, pig, mangocat; new otter | `skinVoice:<id>` | UI tap; the otter plays a wrong file | [Skin voice prompts](sound-effects/skins/README.md) |
 | Mango rots, Tail Snip, Mango Rain | `rot`, `skillSnip`, `skillRain` | tones | [Prompts](sound-effects/README.md) |
+| Shield runs out | none | silent | A soft sign that the protection ends |
 | Obstacles of levels 16-30 (gate, spike, coconut...) | none | silent | After the maps are done |
 
 `marbleSkin` has tones but nothing plays it any more. **Not needed:** a sound for buying a skin (shake, boom, new skin, voice) and for a collision (inside `die`).
@@ -40,11 +41,11 @@ Paths: game files in `public/audio/`, raw takes in `docs/sound/`. Which file a c
 Replace the otter sound; keep proof of the Pixabay licence for frog and tuxedo ([details](sound-effects/skins/README.md)).
 
 ### What the owner likes
-One short prompt per sound; warm, soft, a little cartoon; no bells or chimes; louder with every beat; marbles sound like glass and coins like coins. For a jingle name its kind ("level complete jingle, cute mobile game"), do not describe the notes. Agents cannot hear: build previews at the real timing and let the owner judge.
+One short prompt per sound; warm, soft, a little cartoon; no bells or chimes; louder with every beat; marbles sound like glass and coins like coins. For a jingle name its kind ("level complete jingle, cute mobile game"), do not describe the notes. Build previews at the real timing and let the owner judge; agy can open WAV files, but only to sort out weak versions ([method](SOUND-METHOD.md)).
 
 ### Adding a sound
 1. Put the raw take into the matching folder here (`<name>_v1.wav`).
-2. Cut and level it with a script in `tools/audio/` (`bakeGameplay.sh`, `bakeMarble.py`, `bakeCues.py`, `prepSfx.py`) into `public/audio/sfx/`.
+2. Cut and level it (by ear: `tools/audio/loudness.py`) with a script in `tools/audio/` (`bakeGameplay.sh`, `bakeMarble.py`, `bakeCues.py`, `prepSfx.py`) into `public/audio/sfx/`.
 3. Declare it in `audio.cueSamples`; a new cue name also needs `SfxName` and the check in `src/game/config/spec.ts`.
 4. Move its row from "Missing" to "In the game" on this page.
 
@@ -61,7 +62,7 @@ Both approved music tracks define Mango Snake's **Tropical Acoustic Cartoon** so
 
 ### Cohesion and anti-clash rules (v1)
 
-1. **Shared material palette:** Use organic cartoon materials — rounded woodblock, toy marimba/xylophone, bubbly/rubber pops, and light glockenspiel/celesta bells. Avoid harsh electronic/8-bit synths, sci-fi lasers, heavy metallic impacts, and gritty realistic foley.
+1. **Shared material palette:** Use organic cartoon materials — rounded woodblock, toy marimba/xylophone, kalimba, ukulele, bubbly/rubber pops. No bells or chimes (owner; this replaces the glockenspiel / celesta advice in the older prompts and the table above). Avoid harsh electronic/8-bit synths, sci-fi lasers, heavy metallic impacts, and gritty realistic foley.
 2. **No flute or slide-whistle in gameplay SFX:** `Mango Grove Dash` carries a lead flute melody; wind/whistle SFX will clash and confuse the ear.
 3. **Short over gameplay, blooming over menus:** Keep frequent gameplay SFX dry and non-melodic (50–160 ms), and cap frequent gameplay milestones (`Golden mango`, `Level up`) at **2 crisp beats** so they never fight chord changes. Reserve longer melodic tails (350–1000 ms) for menu/Results/reward moments over the sparser `Glowing Marsh Menu`.
 4. **Mix and ducking targets (v1 integration):**
