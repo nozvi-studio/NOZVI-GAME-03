@@ -19,6 +19,8 @@ Draft v1 prompts for cues missing from [sound-effects/README.md](README.md). All
 
 ## Marble machine & Egg reveal (over `Glowing Marsh Menu`)
 
+**2026-12-26:** the launch, peg and bumper prompts below are replaced by the [marble sound set](marble/README.md). The owner no longer wants the "tung tung" phrase below: a common congratulation sound is enough for Results, see the same file.
+
 | Cue (`SfxName` or proposed name) | Category / Family | Target after trim | Influence | Prompt |
 |---|---|---:|---:|---|
 | Marble launch (`marbleLaunch`) | Impacts & Actions · Bubble-pop / Woodblock | 140–220 ms | 35–45% | `A cute, springy cartoon plunger release: a quick rubbery thump launching upward into a bright glossy toy-marble pop. Playful arcade pinball launch, light and bouncy, close and dry, clean stop. Isolated one-shot, no heavy metal spring, no whistle, no reverb, no voice.` |

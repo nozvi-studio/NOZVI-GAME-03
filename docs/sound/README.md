@@ -6,6 +6,7 @@
 |---|---|---|
 | Home and menus | Glowing Marsh Menu, `public/audio/music/menu.m4a` | Suno. The lossless WAV (`music/menu/Glowing Marsh Menu.wav`, 18 MB) exists only on the owner's machine, not in git. |
 | Gameplay | Mango Grove Dash, `public/audio/music/gameplay.m4a` | Suno. |
+| Marble machine | Plush Prize Chase, `docs/sound/music/marble/Plush Prize Chase.m4a` | Suno. Owner approved 2026-12-26; not in the game yet ([progress](sound-effects/marble/README.md)). |
 
 ## Music sonic reference and anti-clash rules (v1)
 
