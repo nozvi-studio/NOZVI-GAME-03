@@ -7,7 +7,7 @@ describe('D4-P1-R5 inline SVG icon kit', () => {
     expect(ICON_NAMES).toEqual([
       'back', 'settings', 'characters', 'coin', 'lock', 'check', 'star', 'trophy',
       'flag', 'bolt', 'play', 'pause', 'home', 'sound', 'haptics', 'dpad',
-      'motion', 'mango', 'clock', 'scissors', 'shield', 'rain', 'coinStack',
+      'motion', 'mango', 'clock', 'scissors', 'shield', 'rain',
     ]);
   });
 

@@ -5,9 +5,8 @@ import {
 } from '../../marble/marbleLayout';
 import type { ReplayFrame } from '../../marble/replayModel';
 import type { MotionClock } from '../clock';
-import { icon } from '../icons';
 import { el } from '../screens/screenParts';
-import { image, place, setSrc, type MarbleModel } from './marbleDom';
+import { coinArt, image, place, setSrc, type MarbleModel } from './marbleDom';
 
 const BUMPER_ART = { mango: ['bumperMango', 'bumperMangoHit'], coconut: ['bumperCoconut', 'bumperCoconutHit'] } as const;
 
@@ -62,6 +61,8 @@ function bumperLayers(machine: HTMLElement): HTMLImageElement[] {
   });
 }
 
+const BIG_POCKET_COINS = 3; // a small pile, placed by the stylesheet
+
 // MM-R7 icon-only pockets.
 function pocketLayers(machine: HTMLElement, odds: CabinetOpts['odds']): HTMLElement[] {
   return POCKET_RECTS.map(({ x, y, w, h }, i) => {
@@ -69,7 +70,7 @@ function pocketLayers(machine: HTMLElement, odds: CabinetOpts['odds']): HTMLElem
     if (odds[i]?.kind === 'mystery') pocket.appendChild(image('capsule', 'mm-pocket-icon'));
     else {
       const isBig = odds[i]?.amount === Math.max(...odds.map(row => row.amount));
-      pocket.innerHTML = icon(isBig ? 'coinStack' : 'coin');
+      pocket.append(...Array.from({ length: isBig ? BIG_POCKET_COINS : 1 }, () => coinArt()));
       pocket.classList.toggle('is-big', isBig);
     }
     machine.appendChild(place(pocket, x, y, w, h));

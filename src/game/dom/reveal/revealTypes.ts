@@ -11,7 +11,7 @@ export type RevealCard =
   | { kind: 'duplicate'; skinId: SkinId | null; rarity: WonRarity; amount: number };
 export type RevealCue = 'eggTap1' | 'eggTap2' | 'eggTap3' | 'eggBoom';
 export interface RevealTiming { // the `ui.marble` keys the reveal sequences read (MM-R62..R65)
-  landEggDelayMs: number; landEggMs: number; blurDelayMs: number; blurMs: number;
+  landEggDelayMs: number; landEggMs: number; landDimMs: number; blurDelayMs: number; blurMs: number;
   closeFadeMs: number; rarePreBoomMs: number; hitStopMs: number;
   dupHoldMs: number; dupCoinCount: number; dupCoinStaggerMs: number; dupCoinFlyMs: number; dupPlusMs: number; dupAutoCloseMs: number;
   dupFadeMs: number; skipFadeMs: number;

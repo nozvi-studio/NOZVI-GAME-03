@@ -1,10 +1,9 @@
 // MM-R83 a few coins fly from the total to the coin counter, which pulses. The counter holds them already (MM-R74): its number stays.
 import type { MotionClock } from '../clock';
-import { icon } from '../icons';
 import { centreIn } from '../reveal/revealLayout';
 import type { Point } from '../reveal/revealTypes';
 import { el } from '../screens/screenParts';
-import type { MarbleCfg } from './marbleDom';
+import { coinArt, type MarbleCfg } from './marbleDom';
 
 export interface CoinFlightOpts {
   /** The flying coins live in it. */
@@ -24,7 +23,7 @@ export interface CoinFlight {
 function coinEl(cfg: MarbleCfg, i: number, from: Point, to: Point): HTMLElement {
   const coin = el('span', 'mm-total-coin', { 'data-qa': 'marble-total-coin' });
   const face = el('span', 'mm-total-coin-face');
-  face.innerHTML = icon('coin', { size: 26 });
+  face.appendChild(coinArt(26));
   coin.appendChild(face);
   coin.style.left = `${from.x}px`;
   coin.style.top = `${from.y}px`;

@@ -6,14 +6,14 @@ import { el } from '../screens/screenParts';
 export interface EggFxCfg {
   tapShakePx: number; boomShakePx: number; chipsPerTap: number; preBoomMs: number; flashMs: number; shockwaveMs: number; raysMs: number;
   particleCount: number; particleLifeMs: number; boomShakeMs: number; nameSlamMs: number; rareParticleBonus: number; eggTaps: number; eggTapShakeMs: number;
-  landFlashMs: number; landBeamMs: number; landRaysMs: number; landShakePx: number; landShakeMs: number; landMarbleMs: number; // MM-R62 landing beat
+  landRaysMs: number; // MM-R62 landing beat
   sparkleCount: number; sparkleLifeMs: number; // MM-R63 sparkle ring
   whiteHotMs: number; doubleShockDelayMs: number; confettiCount: number; confettiMs: number; rareTapSparks: number; rareBoomShakePx: number; // MM-R65 golden Rare path
 }
 export type EggFxTuning = Omit<EggFxCfg, 'eggTaps' | 'eggTapShakeMs'>; // the `ui.marble` keys the reveal passes through
 export type EggFxRarity = 'common' | 'rare';
 export interface EggFx {
-  landing(origin: { x: number; y: number } | null): void; // MM-R62 pocket flash, beam, purple rays, marble above the flash, short shake
+  landing(origin: { x: number; y: number } | null): void; // MM-R62 purple rays around the rising egg
   tap(n: number): void; // MM-R58 one tap: shake (stronger each tap), chips from the crack, ray leak grows, backdrop dims a step
   preBoom(): void; // MM-R59 hard shake while the egg glows white-hot (Rare: full-screen white overlay, MM-R65)
   boom(): void; // MM-R59 flash + shockwave + rarity ray fan + particle burst + strong shake
@@ -156,12 +156,7 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
     relayout(p) { metrics = null; place(); if (p) origin(p); },
     landing(p) {
       origin(p);
-      add('front', fxEl('mm-fx-pflash', 'marble-fx-pocket-flash', undefined, cfg.landFlashMs), cfg.landFlashMs);
-      add('front', fxEl('mm-fx-pglow', 'marble-fx-pocket-glow', undefined, cfg.landFlashMs), cfg.landFlashMs);
-      add('front', fxEl('mm-fx-marble', 'marble-fx-marble', 'marble', cfg.landMarbleMs), cfg.landMarbleMs); // MM-R68 the marble stays above the pocket flash for the first ~150 ms
-      add('back', fxEl('mm-fx-beam', 'marble-fx-beam', undefined, cfg.landBeamMs), cfg.landBeamMs);
       add('back', fxEl('mm-fx-rays is-land', 'marble-fx-land-rays', 'raysPurple', cfg.landRaysMs), cfg.landRaysMs);
-      shake(cfg.landShakePx, cfg.landShakeMs);
     },
     tap(n) {
       const step = Math.min(n, cfg.eggTaps);

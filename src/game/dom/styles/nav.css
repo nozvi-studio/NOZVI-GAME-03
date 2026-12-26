@@ -163,6 +163,12 @@
 #ui-root.d4-nav-screen .mm-top { position: relative; padding-bottom: var(--sp-2); }
 #ui-root.d4-nav-screen .mm-currencies { position: absolute; left: calc(14px - var(--sp-4)); top: calc(-1 * (var(--nav-pill-h) + var(--nav-title-gap))); height: var(--nav-pill-h); gap: 8px; pointer-events: none; }
 #ui-root.d4-nav-screen .mm-currencies > [data-qa="marble-coins"] { order: -1; } /* same order as the dock pills: coins, then marbles */
+/* NAV-R3 a shot hides the dock and its pills: the chips that stand in for them look the same, so nothing changes under the eye. */
+#ui-root.d4-nav-screen .mm-currencies > .d4-chip { box-sizing: border-box; min-height: 0; height: var(--nav-pill-h); gap: 5px; padding: 0 10px 0 3px; border: 2px solid var(--nav-pill-ring); border-radius: calc(var(--nav-pill-h) / 2); background: var(--nav-pill-bg); box-shadow: none; font: 900 var(--nav-pill-font) var(--font-ui); color: #fff; }
+#ui-root.d4-nav-screen .mm-currencies > .d4-chip > :is(svg, img) { display: none; }
+#ui-root.d4-nav-screen .mm-currencies > .d4-chip::before { content: ''; width: var(--nav-pill-ico); height: var(--nav-pill-ico); }
+#ui-root.d4-nav-screen .mm-currencies > [data-qa="marble-coins"]::before { background: url(/ui/currency/coin.webp) center / contain no-repeat; }
+#ui-root.d4-nav-screen .mm-currencies > .mm-marbles::before { background: url(/ui/currency/marble.webp) center / contain no-repeat; }
 #ui-root.d4-nav-on .d4-chars-coins-wrap > [data-qa="chars-coins"] { visibility: hidden; }
 /* NAV-R5 no mascot corner on the Shop tab (visibility keeps the rig slot rect valid). */
 #ui-root.d4-nav-screen .mm-mascot { visibility: hidden; }

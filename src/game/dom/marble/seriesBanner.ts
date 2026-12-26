@@ -1,11 +1,11 @@
 // MM-R90 / MM-R91 the total of a big series as a banner in the middle of the screen: it closes by itself, a tap closes it sooner.
 import { marbleAsset } from '../../marble/marbleAssets';
 import { countUp } from '../animate';
-import { icon } from '../icons';
 import { NAV_ICON_URL } from '../navIcons';
 import { el } from '../screens/screenParts';
 import type { UiBridge } from '../uiBridge';
 import { createCoinFlight, type CoinFlightOpts } from './coinFlight';
+import { coinArt } from './marbleDom';
 import type { SeriesTally } from './seriesModel';
 
 export interface SeriesBanner {
@@ -42,7 +42,7 @@ function build(t: UiBridge['t']) {
   const title = el('div', 'mm-banner-title');
   title.textContent = t('marble.total.title');
   const sum = el('div', 'mm-banner-sum');
-  sum.innerHTML = icon('coin', { size: 42 });
+  sum.appendChild(coinArt(42));
   const value = el('span', 'd4-num', { 'data-qa': 'marble-banner-value' });
   sum.appendChild(value);
   const marbles = item('marble-banner-marbles', marbleAsset('marble'));
