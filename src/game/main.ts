@@ -4,16 +4,20 @@ import './dom/styles/components.css';
 import './dom/styles/motion.css';
 import './dom/styles/screens.css';
 import './dom/styles/marble.css';
+import './dom/styles/marbleTotal.css';
 import './dom/styles/overlays.css';
 import './dom/styles/mystic.css';
 import './dom/styles/nav.css';
 import { installAudioUnlock } from './audio/synth';
+import { createMetaBgSwitch } from './dom/metaBgSwitch';
 import { startStageSync } from './dom/stageSync';
-import type { LoopHooks, UiBridge } from './dom/uiBridge';
+import type { LoopHooks } from './dom/uiBridge';
 import type { Session } from '../session';
 import { createUiHost } from './dom/uiHost';
-import { BOARD, HEIGHT, WIDTH } from './layout';
-import { ArtPreviewScene } from './scenes/ArtPreviewScene';
+import { frameWidth } from './boot/frame';
+import { BOARD, HEIGHT, RENDER_SCALE, setRenderScale, WIDTH } from './layout';
+import { applyRenderScale, renderScale } from './renderScale';
+import { AssetLoaderScene } from './scenes/AssetLoaderScene';
 import { BootScene } from './scenes/BootScene';
 import { GameScene } from './scenes/GameScene';
 import { HomeScene } from './scenes/HomeScene';
@@ -29,74 +33,94 @@ import { rigbyPhaser } from './vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 import { D3_W } from './ui/layout';
 import { TOKENS } from './uiTokens';
 import { initViewport, setBandLock } from './viewport';
-import { isDebug } from './flow/debugFlag';
 import json from '../../config/balance.json';
-import { parseBalance } from '../core';
-import { load, save, recordError } from '../meta';
+import { parseGameBalance } from './config/gameBalance';
+import { load, save } from '../meta';
+import { installCrashLog } from './platform/crashLog';
 import { localStore } from './platform/localStore';
 import { activeLocale, setLocale } from './i18n';
 import { detectLocale, resolveLocale } from './i18n/detect';
 import { GAME_BOOTED_EVENT } from './boot/bootEvents';
 
-const localeBalance = parseBalance(json);
+const localeBalance = parseGameBalance(json);
 const localeSaveRules = { skillIds: localeBalance.loadout.order, maxLevel: localeBalance.level.maxLevel,
   carryMax: localeBalance.checkpoints.carryMax, skins: localeBalance.skins };
+
+// DBG-R2 the one door into src/debug. In the bundle: the dev server and a test build (`vite build --mode debug`, VITE_DEBUG=1).
+// Active: `?debug=1`. The native app of a test build has no address bar, so there the build flag alone turns it on.
+const TEST_BUILD = import.meta.env.VITE_DEBUG === '1';
+const debugModule = (import.meta.env.DEV || TEST_BUILD)
+  && (new URLSearchParams(window.location.search).get('debug') === '1'
+    || (TEST_BUILD && (window as { Capacitor?: { isNativePlatform?(): boolean } }).Capacitor?.isNativePlatform?.() === true))
+  ? await import('../debug/index') : null;
+// Before the save and the locale are first read, so both already see what the test build changes.
+const debug = debugModule?.startDebug({ store: localStore(), balance: localeBalance, win: window });
 
 // I18N-R5 I18N-R6 Resolve before Phaser starts loading so the first screen uses the saved/device locale.
 const applySavedLocale = (): void => {
   const store = localStore();
   const data = load(store, localeSaveRules);
-  // I18N-R5 Persist the detected device locale once; debug overrides never enter the save.
+  // I18N-R5 Persist the detected device locale once; a locale override never enters the save.
   if (data.settings.language === null) {
     data.settings.language = detectLocale(navigator.languages, navigator.language);
     save(store, data);
   }
-  setLocale(resolveLocale(data.settings.language, navigator.languages, navigator.language, window.location.search), window.location.search);
+  setLocale(resolveLocale(data.settings.language, navigator.languages, navigator.language));
   document.documentElement.lang = activeLocale;
 };
 applySavedLocale();
 
-// MEC-003-R22 crash capture: any uncaught error or rejection lands in the run log (exported from Home in debug).
-const logError = (message: string, stack: string): void => { recordError(localStore(), message, stack, Date.now(), json.log.maxEntries); };
-window.addEventListener('error', e => { logError(String(e.message), String((e.error as Error | undefined)?.stack ?? `${e.filename}:${e.lineno}:${e.colno}`)); });
-window.addEventListener('unhandledrejection', e => { const r = e.reason as Error | undefined; logError(String(r?.message ?? r), String(r?.stack ?? '')); });
+// MEC-003-R22 crash capture, installed before the game so early errors are kept too (TI-57: then through the session).
+let app: Phaser.Game | undefined;
+installCrashLog(window, { session: () => app?.registry.get('session') as Session | undefined,
+  store: localStore, now: () => Date.now(), maxEntries: json.log.maxEntries });
 
 // GDD-13 portrait game bootstrap with a parallel HUD above the board.
 initViewport();
+// D3-R7b as many canvas px as the phone shows, up to the cap.
+setRenderScale(renderScale(frameWidth(window.innerWidth, window.innerHeight), window.devicePixelRatio,
+  debug?.renderScaleCap ?? localeBalance.ui.renderScaleMax));
 // AUD-R5 AUD-R7 capture the first gesture for music and track visibility across every screen.
 installAudioUnlock();
 const { RigbyPlugin } = rigbyPhaser(Phaser);
-new Phaser.Game({
+app = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: WIDTH,
-  height: HEIGHT,
+  width: Math.round(WIDTH * RENDER_SCALE),
+  height: Math.round(HEIGHT * RENDER_SCALE),
   // D4-P1-R6 single AudioContext lives in synth.ts
   audio: { noAudio: true },
   // D4-P3-R3 amended 2026-12-19 (LOAD-R2): the first frame is the dark band, matching the loading screen (no cream flash)
   backgroundColor: TOKENS.surface.marshDeep,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   plugins: { scene: [{ key: 'RigbyPlugin', plugin: RigbyPlugin, mapping: 'rigby' }] },
-  scene: [BootScene, RigLoaderScene, MetaBgScene, HomeScene, LoadoutScene, GameScene, HudScene, ResultsScene, SettingsScene, CharactersScene, MarbleScene, ArtPreviewScene],
+  scene: [AssetLoaderScene, BootScene, RigLoaderScene, MetaBgScene, HomeScene, LoadoutScene, GameScene, HudScene, ResultsScene, SettingsScene, CharactersScene, MarbleScene],
   input: { activePointers: 2 },
   render: { antialias: true },
-  // MEC-003-R21 ?debug=1 only: QA handle for headless drivers (tools/qa/shot.mjs `eval:`), e.g. __game.registry.get('session').debugSkipTo(8).
   callbacks: {
+    preBoot: game => { debug?.preBoot(game); }, // DBG-R3 registry entries the first scene reads
     postBoot: game => {
+      applyRenderScale(game.scene.scenes, [META_BG_KEY]); // MetaBg fits its cameras to the canvas
       // INTRO let the studio intro (src/boot.ts) fade out over the booted canvas.
       window.dispatchEvent(new Event(GAME_BOOTED_EVENT));
       // I18N-R6 Apply deferred run-overlay choices before Home/Results create, including quick retry.
       for (const key of ['Home', 'Results']) {
         game.scene.getScene(key).events.on(Phaser.Scenes.Events.START, applySavedLocale);
       }
-      if (isDebug(window.location.search)) (window as unknown as { __game?: Phaser.Game }).__game = game;
       const root = document.getElementById('ui-root');
       if (!root) return;
-      let metaBgLaunched = false;
-      let metaBgLoading = false;
-      const canLiveMetaBg = (): boolean => game.renderer.type === Phaser.WEBGL;
+      const metaBg = createMetaBgSwitch({
+        supported: () => game.renderer.type === Phaser.WEBGL,
+        ready: () => Boolean(game.registry.get('metaBgReady')),
+        start: () => { game.loop.wake(); game.scene.start(META_BG_KEY); },
+        wake: () => {
+          if (game.scene.isSleeping(META_BG_KEY)) game.scene.wake(META_BG_KEY);
+          game.scene.sendToBack(META_BG_KEY);
+        },
+        sleep: () => { if (game.scene.isActive(META_BG_KEY)) game.scene.sleep(META_BG_KEY); },
+      });
       const hooks: LoopHooks = {
-        sleep: () => { if (!metaBgLoading) game.loop.sleep(); },
+        sleep: () => { if (!metaBg.starting) game.loop.sleep(); },
         wake: () => { game.loop.wake(); },
         inputEnabled: on => { game.input.enabled = on; },
         keyboardCapture: on => {
@@ -106,26 +130,7 @@ new Phaser.Game({
           }
         },
         canvasVisible: on => { game.canvas.style.visibility = on ? '' : 'hidden'; },
-        setMetaBg: active => {
-          if (!canLiveMetaBg()) return false;
-          if (active) {
-            if (!metaBgLaunched) {
-              metaBgLaunched = true;
-              metaBgLoading = true;
-              game.loop.wake();
-              game.scene.start(META_BG_KEY);
-              return false;
-            }
-            if (!game.registry.get('metaBgReady')) return false;
-            if (game.scene.isSleeping(META_BG_KEY)) game.scene.wake(META_BG_KEY);
-            game.scene.sendToBack(META_BG_KEY);
-            return true;
-          }
-          if (metaBgLaunched && game.scene.isActive(META_BG_KEY)) {
-            game.scene.sleep(META_BG_KEY);
-          }
-          return false;
-        },
+        setMetaBg: active => metaBg.set(active),
         isSnakeRigReady: () => Boolean(game.registry.get('metaSnakeRigReady')),
         // SKA-R13 per-skin live portraits from MetaBgScene, re-applied on every change.
         liveHeroSkins: () => (game.scene.getScene(META_BG_KEY) as MetaBgScene | null)?.liveHeroSkins?.() ?? [],
@@ -157,22 +162,10 @@ new Phaser.Game({
           };
         },
       });
-      const uiHost = createUiHost(root, hooks, { bandLock: on => setBandLock(on, TOKENS.d4.bg) });
-      game.events.once(META_BG_READY_EVENT, () => {
-        metaBgLoading = false;
-        uiHost.syncReducedMotion();
-      });
-      game.events.once(META_BG_FAILED_EVENT, () => {
-        metaBgLoading = false;
-        uiHost.syncReducedMotion();
-      });
+      const uiHost = createUiHost(root, hooks, { bandLock: on => setBandLock(on, TOKENS.surface.marshDeep) });
+      for (const event of [META_BG_READY_EVENT, META_BG_FAILED_EVENT]) game.events.once(event, () => { metaBg.settled(); uiHost.syncReducedMotion(); });
       game.registry.set('uiHost', uiHost);
-      // DBG-R2 the only door into src/debug: dev server with ?debug=1; a production build drops the whole branch.
-      if (import.meta.env.DEV && isDebug(window.location.search)) {
-        void import('../debug/index').then(m => m.installDebug({ root, store: localStore(), balance: localeBalance,
-          session: () => game.registry.get('session') as Session | undefined,
-          refresh: () => { (game.registry.get('uiBridge') as UiBridge | undefined)?.refresh?.(); } }));
-      }
+      debug?.postBoot(game, root);
     },
   },
 });

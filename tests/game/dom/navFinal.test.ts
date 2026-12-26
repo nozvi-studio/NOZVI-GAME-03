@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { memoryStore } from '../../../src/meta';
-import { createSession } from '../../../src/session';
+import { createSession, type ShotSource } from '../../../src/session';
 import { createUiBridge } from '../../../src/game/dom/bridge';
 import type { LoopHooks, MetaHeroSlot, PhaserPort, ScreenCtx, ScreenId } from '../../../src/game/dom/uiBridge';
 import { createUiHost } from '../../../src/game/dom/uiHost';
@@ -13,6 +13,8 @@ import { setLocale } from '../../../src/game/i18n';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
+import { resolveMystery, rollShot } from '../../../src/meta';
+import { grantMarbles } from '../../support/grantCoins';
 
 vi.mock('../../../src/game/audio/engine', () => ({ getAudioEngine: () => ({ dispatch: vi.fn(), setVolumes: vi.fn() }) }));
 afterEach(() => { setLocale('en'); document.documentElement.lang = 'en'; });
@@ -25,22 +27,27 @@ function setup(opts: { reduced?: boolean } = {}) {
   document.body.appendChild(root);
   const host = createUiHost(root, hooks(), { reduceMotion: () => opts.reduced === true });
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 7, now: () => 0 });
-  session.debugAddMarbles();
+  const store = memoryStore(), next = { newSkin: false };
+  // the shot source is injected: the next shot can be made a new skin
+  const shots: ShotSource = (s, cfg, skins, rng) => next.newSkin
+    ? resolveMystery(s, s.marbles - cfg.shotCost, cfg.slots.findIndex(x => x.kind === 'mystery'), cfg, skins, rng, 'skin')
+    : rollShot(s, cfg, skins, rng);
+  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0, shots });
+  grantMarbles(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const startScene = vi.fn();
   const slots: (MetaHeroSlot | null)[] = [];
   const metaHero = { setSlot: (s: MetaHeroSlot | null) => { slots.push(s); return true; }, play: vi.fn(), isLive: () => true, load: vi.fn(), setContext: vi.fn() };
-  const port: PhaserPort = { ensureSkins: (_s: unknown, d: () => void) => d(), startScene, metaHero } as unknown as PhaserPort;
+  const port: PhaserPort = { prepareRun: (d: () => void) => d(), startScene, metaHero } as unknown as PhaserPort;
   const clock = new FakeClock();
   const stub = (id: string) => (el: HTMLElement) => { el.innerHTML = id; };
   const screens = Object.fromEntries((['home', 'characters', 'loadout', 'results'] as ScreenId[]).map(id => [id, stub(id)]));
   const bridge = createUiBridge({
-    host, root, session, balance, synth, t, port, activeSkin: () => 'snake', debug: true, clock,
+    host, root, session, balance, synth, t, port, clock,
     screens: { ...screens, marble: (el: HTMLElement, ctx: ScreenCtx) => marbleScreen(el, ctx), settings: (el: HTMLElement, ctx: ScreenCtx) => settingsScreen(el, ctx) } as never,
   });
   const q = (qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`)!;
-  return { root, bridge, session, clock, q, slots, startScene };
+  return { root, bridge, session, clock, q, slots, startScene, next };
 }
 
 describe('NAV-R10 the Marble layout does not change at PUSH / landing', () => {
@@ -91,7 +98,7 @@ describe('NAV-R5 no live mascot rig on the Shop tab', () => {
     document.body.appendChild(mounted); // not inside #ui-root.d4-nav-screen
     const slots: (MetaHeroSlot | null)[] = [];
     const b = Object.assign(Object.create(bridge), { metaHero: { setSlot: (s: MetaHeroSlot | null) => { slots.push(s); return true; }, play: vi.fn(), isLive: () => true, load: vi.fn(), setContext: vi.fn() } });
-    const cleanup = marbleScreen(mounted, { bridge: b, debug: false, clock: new FakeClock() });
+    const cleanup = marbleScreen(mounted, { bridge: b, clock: new FakeClock() });
     const mascot = mounted.querySelector<HTMLElement>('[data-qa="marble-mascot-slot"]')!;
     vi.spyOn(mascot, 'getBoundingClientRect').mockReturnValue({ left: 1, top: 2, width: 100, height: 100 } as DOMRect);
     expect(slots.find(s => s !== null)!.readRect()).toMatchObject({ width: 100, height: 100 });
@@ -106,7 +113,7 @@ describe('NAV-R5 / META3-R42 no mascot during a reveal on the Shop tab', () => {
     ctx.bridge.open('marble');
     const mascot = ctx.root.querySelector<HTMLElement>('[data-qa="marble-mascot-slot"]')!;
     vi.spyOn(mascot, 'getBoundingClientRect').mockReturnValue({ left: 200, top: 400, width: 100, height: 100 } as DOMRect);
-    ctx.session.debugForceNext({ kind: 'mystery', outcome: 'skin' });
+    ctx.next.newSkin = true;
     ctx.q('marble-push').click();
     for (let i = 0; i < 400 && !ctx.root.querySelector('[data-qa="marble-reveal"]'); i++) ctx.clock.advance(16);
     return { ...ctx, mascot };
@@ -134,7 +141,7 @@ describe('NAV-R5 the dock pill row names coins and marbles only', () => {
   });
 });
 
-describe('NAV-R10 the odds and debug sheets hide the dock', () => {
+describe('NAV-R10 the odds sheet hides the dock', () => {
   it('NAV-R10 the odds sheet hides the dock while open and shows it again on close', () => {
     const { bridge, q } = setup();
     bridge.open('marble');
@@ -142,18 +149,6 @@ describe('NAV-R10 the odds and debug sheets hide the dock', () => {
     q('marble-info').click();
     expect(q('nav-layer').hidden).toBe(true);
     q('marble-odds-close').click();
-    expect(q('nav-layer').hidden).toBe(false);
-  });
-
-  it('NAV-R10 the debug sheet hides the dock while open and shows it again on close', () => {
-    const { bridge, q, root } = setup();
-    bridge.open('marble');
-    q('marble-debug-open').click();
-    expect(q('nav-layer').hidden).toBe(true);
-    expect(root.querySelector('.mm-debug')).not.toBeNull();
-    const close = [...root.querySelectorAll<HTMLElement>('.mm-debug button')].find(b => /close/i.test(b.textContent ?? '') || /close/i.test(b.dataset.qa ?? ''));
-    expect(close, 'debug sheet close button').toBeDefined();
-    close!.click();
     expect(q('nav-layer').hidden).toBe(false);
   });
 

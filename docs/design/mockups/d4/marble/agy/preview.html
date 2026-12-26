@@ -222,7 +222,7 @@
     pointer-events: none;
   }
 
-  /* 5 Slot Pocket DOM overlays (aligned over the 5 empty pockets of machine-frame.png) */
+  /* 5 Slot Pocket DOM overlays (aligned over the 5 empty pockets of machine-frame.webp) */
   .slots-row {
     position: absolute;
     left: 20px;
@@ -459,7 +459,7 @@
           <div class="pill-btn">←</div>
           <div class="hud-pills">
             <div class="pill-btn">
-              <img src="./marble.png" alt="marble" style="width:16px;height:16px;">
+              <img src="./marble.webp" alt="marble" style="width:16px;height:16px;">
               <span>41</span>
             </div>
             <div class="pill-btn">
@@ -487,13 +487,13 @@
         <!-- Pachinko Machine -->
         <div class="machine-stage" id="machineStage">
           <!-- Playfield interior backdrop behind frame -->
-          <img class="machine-layer" src="./playfield-bg.png" alt="playfield-bg">
+          <img class="machine-layer" src="./playfield-bg.webp" alt="playfield-bg">
 
           <!-- Dynamic pegs, bumpers, marbles, FX -->
           <div class="playfield-entities" id="playfieldEntities"></div>
 
           <!-- Gold arched frame with transparent window & 5 empty pockets -->
-          <img class="machine-layer" src="./machine-frame.png" alt="machine-frame">
+          <img class="machine-layer" src="./machine-frame.webp" alt="machine-frame">
 
           <!-- 5 DOM-labeled slot pockets -->
           <div class="slots-row">
@@ -503,11 +503,11 @@
               <span class="slot-pct">30%</span>
             </div>
             <div class="slot-cell slot-cell--wheel" data-burst="true">
-              <img class="slot-icon-wheel" src="./icon-wheel-mini.png" alt="wheel">
+              <img class="slot-icon-wheel" src="./icon-wheel-mini.webp" alt="wheel">
               <span class="slot-pct">15%</span>
             </div>
             <div class="slot-cell slot-cell--skin" id="skinSlot" title="Click to toggle capsule open/closed">
-              <img class="slot-icon-capsule" id="capsuleImg" src="./icon-skin-capsule-closed.png" alt="skin capsule">
+              <img class="slot-icon-capsule" id="capsuleImg" src="./icon-skin-capsule-closed.webp" alt="skin capsule">
               <span class="slot-pct">5%</span>
             </div>
             <div class="slot-cell slot-cell--coin" data-burst="true">
@@ -530,7 +530,7 @@
           </div>
           <button class="push-btn" id="pushBtn" type="button">PUSH</button>
           <div class="marble-badge">
-            <img src="./marble.png" alt="marble" style="width:20px;height:20px;">
+            <img src="./marble.webp" alt="marble" style="width:20px;height:20px;">
             <span>×41</span>
           </div>
         </div>
@@ -559,25 +559,25 @@
 
 <script>
   const ASSETS = [
-    { file: "machine-frame.png", note: "Arched cabinet, empty window & 5 pockets" },
-    { file: "playfield-bg.png", note: "Aligned indigo arch backdrop" },
-    { file: "bumper-mango-idle.png", note: "Mango bumper (idle)" },
-    { file: "bumper-mango-hit.png", note: "Mango bumper (hit)" },
-    { file: "bumper-coconut-idle.png", note: "Coconut bumper (idle)" },
-    { file: "bumper-coconut-hit.png", note: "Coconut bumper (hit)" },
-    { file: "marble.png", note: "Base tintable light-blue marble" },
-    { file: "peg.png", note: "Gold peg dot (~14px)" },
-    { file: "peg-lit.png", note: "Lit gold peg variant" },
-    { file: "icon-wheel-mini.png", note: "Multi-color mini wheel icon" },
-    { file: "icon-skin-capsule-closed.png", note: "Mystery capsule (closed)" },
-    { file: "icon-skin-capsule-open.png", note: "Mystery capsule (open)" },
-    { file: "spark-hit-1.png", note: "Spark hit FX frame 1" },
-    { file: "spark-hit-2.png", note: "Spark hit FX frame 2" },
-    { file: "spark-hit-3.png", note: "Spark hit FX frame 3" },
-    { file: "spark-hit-4.png", note: "Spark hit FX frame 4" },
-    { file: "coin-burst-1.png", note: "Coin burst FX frame 1" },
-    { file: "coin-burst-2.png", note: "Coin burst FX frame 2" },
-    { file: "coin-burst-3.png", note: "Coin burst FX frame 3" }
+    { file: "machine-frame.webp", note: "Arched cabinet, empty window & 5 pockets" },
+    { file: "playfield-bg.webp", note: "Aligned indigo arch backdrop" },
+    { file: "bumper-mango-idle.webp", note: "Mango bumper (idle)" },
+    { file: "bumper-mango-hit.webp", note: "Mango bumper (hit)" },
+    { file: "bumper-coconut-idle.webp", note: "Coconut bumper (idle)" },
+    { file: "bumper-coconut-hit.webp", note: "Coconut bumper (hit)" },
+    { file: "marble.webp", note: "Base tintable light-blue marble" },
+    { file: "peg.webp", note: "Gold peg dot (~14px)" },
+    { file: "peg-lit.webp", note: "Lit gold peg variant" },
+    { file: "icon-wheel-mini.webp", note: "Multi-color mini wheel icon" },
+    { file: "icon-skin-capsule-closed.webp", note: "Mystery capsule (closed)" },
+    { file: "icon-skin-capsule-open.webp", note: "Mystery capsule (open)" },
+    { file: "spark-hit-1.webp", note: "Spark hit FX frame 1" },
+    { file: "spark-hit-2.webp", note: "Spark hit FX frame 2" },
+    { file: "spark-hit-3.webp", note: "Spark hit FX frame 3" },
+    { file: "spark-hit-4.webp", note: "Spark hit FX frame 4" },
+    { file: "coin-burst-1.webp", note: "Coin burst FX frame 1" },
+    { file: "coin-burst-2.webp", note: "Coin burst FX frame 2" },
+    { file: "coin-burst-3.webp", note: "Coin burst FX frame 3" }
   ];
 
   // Populate asset inspection grid
@@ -643,7 +643,7 @@
       const isLit = litCoords.has(`${x},${row.y}`);
       const img = document.createElement("img");
       img.className = isLit ? "peg peg--lit" : "peg";
-      img.src = isLit ? "./peg-lit.png" : "./peg.png";
+      img.src = isLit ? "./peg-lit.webp" : "./peg.webp";
       img.style.left = `${x}px`;
       img.style.top = `${row.y}px`;
       entities.appendChild(img);
@@ -660,14 +660,14 @@
     el.style.top = `${y}px`;
     entities.appendChild(el);
     let i = 1;
-    el.src = `./${prefix}-1.png`;
+    el.src = `./${prefix}-1.webp`;
     const timer = setInterval(() => {
       i += 1;
       if (i > frames) {
         clearInterval(timer);
         el.remove();
       } else {
-        el.src = `./${prefix}-${i}.png`;
+        el.src = `./${prefix}-${i}.webp`;
       }
     }, stepMs);
   }
@@ -681,7 +681,7 @@
   const bumperEls = bumpers.map((b) => {
     const img = document.createElement("img");
     img.className = "bumper";
-    img.src = `./bumper-${b.kind}-idle.png`;
+    img.src = `./bumper-${b.kind}-idle.webp`;
     img.style.left = `${b.x}px`;
     img.style.top = `${b.y}px`;
     img.title = `Click to trigger ${b.kind} bumper hit`;
@@ -691,10 +691,10 @@
   });
 
   function triggerBumper(img, b) {
-    img.src = `./bumper-${b.kind}-hit.png`;
+    img.src = `./bumper-${b.kind}-hit.webp`;
     playFx("spark-hit", 4, b.x, b.y, 64, 75);
     setTimeout(() => {
-      img.src = `./bumper-${b.kind}-idle.png`;
+      img.src = `./bumper-${b.kind}-idle.webp`;
     }, 260);
   }
 
@@ -706,7 +706,7 @@
   ].forEach((m) => {
     const img = document.createElement("img");
     img.className = m.cls;
-    img.src = "./marble.png";
+    img.src = "./marble.webp";
     img.style.left = `${m.x}px`;
     img.style.top = `${m.y}px`;
     entities.appendChild(img);
@@ -717,7 +717,7 @@
   const capsuleImg = document.getElementById("capsuleImg");
   document.getElementById("skinSlot").onclick = () => {
     capsuleOpen = !capsuleOpen;
-    capsuleImg.src = capsuleOpen ? "./icon-skin-capsule-open.png" : "./icon-skin-capsule-closed.png";
+    capsuleImg.src = capsuleOpen ? "./icon-skin-capsule-open.webp" : "./icon-skin-capsule-closed.webp";
     playFx("coin-burst", 3, 140, 340, 68, 100);
   };
   document.querySelectorAll("[data-burst]").forEach((el, idx) => {
@@ -732,11 +732,11 @@
       setTimeout(() => triggerBumper(img, b), i * 160);
     });
     setTimeout(() => {
-      capsuleImg.src = "./icon-skin-capsule-open.png";
+      capsuleImg.src = "./icon-skin-capsule-open.webp";
       capsuleOpen = true;
       playFx("coin-burst", 3, 140, 336, 70, 110);
       setTimeout(() => {
-        capsuleImg.src = "./icon-skin-capsule-closed.png";
+        capsuleImg.src = "./icon-skin-capsule-closed.webp";
         capsuleOpen = false;
       }, 650);
     }, 420);

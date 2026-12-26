@@ -1,13 +1,15 @@
 // src/core/hazards/fixedTerrain.ts - MEC-019 fixed terrain family: live cells of the current template.
 import type { Balance } from '../balance';
-import { blueprintLayout, startLane } from '../blueprint';
+import { blueprintLayout, layoutPieces, startLane } from '../blueprint';
 import { boardSize } from '../board';
 import { breachCells, diffLayout } from '../fixedTerrain';
 import { placeMango } from '../mango';
 import { rngFrom } from '../rng';
 import type { FixedTerrainCell, HazardFamily, SimSnapshot, SimState, StepCtx } from '../types';
+import { directorOn } from '../level';
+import { clearPieces, joinPieces } from './pieces';
 import { reservedByFamilies } from './queries';
-import { FAMILIES } from './registry';
+import { families } from './families';
 
 const at = (s: SimState, x: number, y: number): FixedTerrainCell | undefined =>
   s.families.fixedTerrain.cells.find(c => c.x === x && c.y === y);
@@ -25,6 +27,7 @@ export function applyStartTerrain(s: SimState, b: Balance): void {
   const lane = new Set(startLane(b, boardSize(b, s.level).cols).map(c => `${c.x},${c.y}`));
   s.families.fixedTerrain = { templateId: l.id, variant: 0,
     cells: l.tiles.filter(c => !lane.has(`${c.x},${c.y}`)).map(c => ({ ...c, state: 'solid' as const, leftMs: 0 })) };
+  if (!b.director.enabled) joinPieces(s, layoutPieces(b.terrainSet, b, s.level, s.terrainSeed)); // HM-R4
 }
 
 // MEC-019-R9 presentation view; the name comes from the biome blueprint in the balance.
@@ -41,7 +44,7 @@ export const fixedTerrain: HazardFamily = {
   update(s, ctx) {
     const st = s.families.fixedTerrain;
     if (st.cells.every(c => c.state === 'solid')) return;
-    const others = FAMILIES.filter(f => f.key !== 'fixedTerrain');
+    const others = families().filter(f => f.key !== 'fixedTerrain');
     st.cells = st.cells.filter(c => {
       if (c.state === 'solid') return true;
       if (c.leftMs > 0) c.leftMs -= 1;
@@ -67,6 +70,7 @@ export const fixedTerrain: HazardFamily = {
 // BP-R6 at a biome change, before the grid grows: every terrain cell crumbles and the blueprint id is dropped.
 export function clearTerrain(s: SimState, b: Balance, ctx: StepCtx): void {
   if (!b.terrainSet) return;
+  clearPieces(s, b); // HM-R10
   const st = s.families.fixedTerrain;
   st.cells = st.cells.map(c => c.state === 'crumble' ? c : { ...c, state: 'crumble' as const, leftMs: b.hazard.crumbleMs });
   ctx.emit({ type: 'terrainChanged', templateId: st.templateId ?? '', name: '', variant: 0, newTemplate: false, cleared: true });
@@ -79,12 +83,14 @@ export function changeTerrain(s: SimState, b: Balance, ctx: StepCtx): void {
   if (!b.terrainSet) return;
   const st = s.families.fixedTerrain, next = blueprintLayout(b.terrainSet, b, s.level, s.terrainSeed);
   const live = st.cells.filter(c => c.state !== 'crumble'), d = diffLayout(live, next.tiles);
-  if (d.warn.length === 0 && d.crumble.length === 0 && next.id === st.templateId) return;
+  const joined = directorOn(b, ctx) ? [] : joinPieces(s, layoutPieces(b.terrainSet, b, s.level, s.terrainSeed)); // HM-R4
+  const sameWalls = d.warn.length === 0 && d.crumble.length === 0 && next.id === st.templateId;
+  if (sameWalls && joined.length === 0) return;
   const fading = st.cells.filter(c => c.state === 'crumble' && !next.tiles.some(n => n.x === c.x && n.y === c.y));
   st.cells = [...d.keep, ...fading,
     ...d.crumble.map(c => ({ ...c, state: 'crumble' as const, leftMs: b.hazard.crumbleMs })),
     ...d.warn.map(c => ({ ...c, state: 'warn' as const, leftMs: b.fixedTerrain.warnMs }))];
-  const fresh = (x: number, y: number) => d.warn.some(c => c.x === x && c.y === y);
+  const fresh = (x: number, y: number) => [...d.warn, ...joined].some(c => c.x === x && c.y === y);
   // FT-7 pickups on new cells: orbs and rain mangoes expire, the regular mango is placed again.
   s.orbs = s.orbs.filter(o => { if (!fresh(o.x, o.y)) return true; ctx.emit({ type: 'orbExpired', x: o.x, y: o.y }); return false; });
   s.rainMangoes = s.rainMangoes.filter(m => { if (!fresh(m.x, m.y)) return true; ctx.emit({ type: 'rainMangoExpired', x: m.x, y: m.y }); return false; });
@@ -94,6 +100,7 @@ export function changeTerrain(s: SimState, b: Balance, ctx: StepCtx): void {
     placeMango(s, b, rngFrom(s.rng));
     ctx.emit({ type: 'mangoDisplaced', from, to: s.mango ? { x: s.mango.x, y: s.mango.y } : null });
   }
+  if (sameWalls) return;
   ctx.emit({ type: 'terrainChanged', templateId: next.id, name: next.name, variant: 0, newTemplate: next.id !== st.templateId });
   st.templateId = next.id; st.variant = 0;
 }

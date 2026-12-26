@@ -1,8 +1,8 @@
 // D4-P1-R6 / D4-P3-R3 / D4-P4-R4 typed bridge interfaces between DOM screens/overlays and Phaser/Session. Pure types: no Phaser.
-import type { Balance } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import type { Session } from '../../session';
 import type { SkinId } from '../art/skins';
-import type { FidgetClip } from '../art/snakeRigModel';
+import type { FidgetClip, HeroFit } from '../art/snakeRigModel';
 import type { Synth } from '../audio/synth';
 import type { PauseView } from '../hud/overlayModel';
 import type { MotionClock } from './clock';
@@ -21,8 +21,8 @@ export interface MetaHeroSlot {
   readonly loop?: boolean;
   /** META3-R38 ask for a canvas pedestal behind the live rig; tint is 0xRRGGBB, read each frame (null = none). Absent = no pedestal. */
   readonly readPedestalTint?: () => number | null;
-  /** META3-R48 `box`: contain-fit the rig's own bounds into `readRect()` and centre them (default: feet line and head size). */
-  readonly fit?: 'box';
+  /** META3-R48 `box`: contain-fit the rig's own bounds into `readRect()` and centre them; HEAD-R1 a HeadTuning: that screen's head size (default: feet line and head size). */
+  readonly fit?: HeroFit;
   /** META3-R47 / R48 ask for a canvas backdrop behind the live rig: a full-screen dim plus layers centred on `readRect()` (viewport CSS px). Absent = none. */
   readonly backdrop?: {
     readonly dimColor: number;
@@ -87,7 +87,10 @@ export interface LoopHooks {
 }
 
 export interface PhaserPort {
-  ensureSkins(skins: readonly SkinId[], done: () => void): void;
+  /** ASSET-R8 calls back when everything a run draws is in, or the wait limit is over. */
+  prepareRun(done: () => void): void;
+  /** ASSET-R11 the Marble machine can be opened: bring its art in, behind whatever is more urgent. Safe to call again. */
+  warmMarble?(): void;
   startScene(key: 'Game' | 'Settings' | 'Home' | 'Characters' | 'Results' | 'Loadout' | 'Marble', data?: Record<string, unknown>): void;
   emit?(event: string): void;
   metaHero?: MetaHeroPort;
@@ -112,16 +115,18 @@ export interface OverlayPort {
 
 export interface ScreenCtx {
   bridge: UiBridge;
-  debug: boolean;
   clock?: MotionClock;
   params?: Record<string, unknown>;
 }
+
+/** May change the level a run starts at and whether it counts for progress; `from` is the screen on which PLAY was pressed. */
+export type RunPlanner = (request: { level: number; from: ScreenId | null }) => { level: number; unranked: boolean };
 
 export type ScreenRender = (el: HTMLElement, ctx: ScreenCtx) => void | (() => void);
 
 export interface UiBridge {
   session: Session;
-  balance?: Balance;
+  balance?: GameBalance;
   synth: Synth;
   t: (key: string, vars?: Record<string, string | number>) => string;
   overlays: OverlayPort;
@@ -129,7 +134,7 @@ export interface UiBridge {
   metaLogo?: MetaLogoPort;
   open(id: ScreenId, params?: Record<string, unknown>): symbol;
   close(token: symbol): boolean;
-  startRun(level?: number, debugRun?: boolean, source?: 'home' | 'results'): void;
+  startRun(level?: number, source?: 'home' | 'results'): void;
   playAgain(): void;
   goSettings(): void;
   goCharacters(): void;
@@ -143,7 +148,7 @@ export interface UiBridge {
   quitToHome(): void;
   /** NAV-R3 / NAV-R7 recompute the persistent dock from the save (coins, marbles, skin dot) after a screen changed them. */
   refreshNav?(): void;
-  /** DBG-R3 re-render the active screen and the dock after the save was rewritten from outside (same screen token). */
+  /** Re-render the active screen and the dock after the save was rewritten from outside (same screen token). */
   refresh?(): void;
   /** NAV-R10 the Marble machine is shooting or revealing: hide the dock and ignore Esc until it reports false. */
   setNavBusy?(busy: boolean): void;

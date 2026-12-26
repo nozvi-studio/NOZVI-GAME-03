@@ -3,7 +3,67 @@
 > Newest entry first. AI: read the latest entry only (AGENTS §2b).
 
 ## How to capture
-Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1.
+Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1. `?debug=1` works on the dev server and in a test build (`npm run build:debug` for the web, `npm run android:sync:debug` for the APK, where no query is needed); `npm run build` holds no debug code.
+
+## 2026-12-25 — Marble feedback in desktop Chrome, `feat/marble-feedback` (lead, headless 360x780@2; Redmi 12 PENDING)
+- Ten marbles with two eggs: running bar under the machine, egg hit and "x2", eggs 1/2 and 2/2, banner +175 / x10 / x2, coins to the counter, dock back, 0 marbles left on the board.
+
+## 2026-12-25 — Render scale and orb pull in desktop Chrome, `feat/run-look` (lead, headless; Redmi 12 PENDING)
+- 360x780 at 3 device px per CSS px: canvas 1080x2340. Home, run, orb pull (three moments), skill flash and ring, swipe up, tap on Pause, Game Over card: sharp, in place, taps and swipes land; no console errors in the Home, orb and skill runs.
+- **Not measured:** fps on the Redmi 12. Compare `?debug=1&level=15&res=1`, `&res=1.5` and `&res=2` (readout in the board's corner), then levels 1 and 26.
+
+## 2026-12-25 — RUN-LOOK in desktop Chrome, `feat/run-look` (lead, headless; phone check and owner's look PENDING)
+- 360x640 and 360x780, levels 1, 7, 11, 16, 21, 26 (all six biomes), skills ready / asleep / running, slow-mo cast by a tap, Reduce Motion on and off: no console errors; loops stop with Reduce Motion. One warning with Reduce Motion, `Cannot pause non-running Scene MetaBg`, from `BootScene` (not touched here).
+- Independent visual review of the frames: no overlaps or clipping. Left as they are: padlock for an open but empty slot (as before), swipe trail weak on the mint of biome 3, asleep mango rain dark.
+- **Not measured:** fps, frame time of a biome change and GPU memory on the Redmi 12 (no `adb` on this machine).
+
+## 2026-12-24 — Redmi 12 start with the studio picture, `feat/static-splash-env` (lead, screen recording)
+One cold start, debug app, phone in dark mode, times from the recording: tap to the first window about 0.2 s, plain start colour about 2.1 s, picture 1.6 s, then the loading screen.
+- First build: the picture stayed 2.8 s, because the game only started to load after the hold; it now loads behind the picture.
+- First build: a dark brown window for 1.3 s before the picture. `forceDarkAllowed=false` alone did not help; an explicit `windowBackground` did.
+- Not checked: other phones, Android below 12, tapping the picture on the phone (tested in code only).
+
+## 2026-12-24 — Redmi 12 full screen check, `fix/android-fullscreen` (lead, adb + CDP)
+Before: with auto-rotate on, the game sat in a small frame in the middle of the portrait screen, as tall as the landscape screen; the status bar lay over it. Likely cause, not proven: the canvas kept its landscape size after the phone turned back.
+- Pass: opened while the display was set to landscape, set back to portrait, back from the Settings app: always portrait, bars hidden, canvas 392x895 in a 392x894 window (540x1232).
+- Pass: Home, Shop, Skins, Skills, Settings, L1, Pause, Results fill the screen; nothing under the cutout. Not checked: Game Over card, egg reveal, D-pad, a phone with navigation buttons, other phones.
+- Rotation was set through adb, not by turning the phone. The phone's rotation setting was put back; the player's save was written back.
+
+## 2026-12-24 — Redmi 12 pass 4: ten marbles (MM-R79), `ce83041` (lead, adb + CDP)
+Debug app, 16 % battery on the cable, 39-40 C, thermal status 2, two app starts. A script pressed PUSH every 160 ms for 8 s while fewer than 10 marbles ran.
+**Gate passed (30 fps): `maxInFlight` stays 10.**
+
+| Run | fps with 10 marbles | p95 frame | Worst frame with 10 | fps of the whole run |
+|---|---|---|---|---|
+| start 1, run 1 | 51.0 | 33.3 ms | 83.3 ms | 50.1 |
+| start 1, run 2 | 51.0 | 33.3 ms | 66.6 ms | 50.5 |
+| start 2, run 1 | 51.1 | 33.3 ms | 83.2 ms | 49.0 |
+
+- The open machine at rest: 60 fps. Not counted: one more run per start, stopped by a Mystery egg; its worst frame was 333 and 283 ms (cause not looked at).
+- One press (path calculation, roll, save and drawing together): median 7-10 ms, p95 13-30 ms, slowest 88-90 ms per start. The path alone was not measured.
+- Not checked: look and sound (owner), heat over a long session, a cool phone.
+- The player's save was put back and compared after a restart: identical.
+
+## 2026-12-24 — Redmi 12 pass 3, `refactor/remove-dead-code` (lead, adb + CDP)
+Inside the app, bot, 62 % battery, 36-39 C, thermal status 2 in every run. Do not compare with the L1 / L15 numbers of 2026-12-19 (Chrome, other build).
+**Did the refactors cost speed? No.** `d14bb2d` (before) against `b5a51ba` (scenes split), installed in the order before, after, after; 8 s per run:
+
+| Level | Before | After |
+|---|---|---|
+| L15 | 23.5, 22.8 fps | 23.4, 22.5, 23.8, 22.9 fps |
+| L1 | 53.8 fps | 52.3, 54.1 fps |
+
+L15 stays far below 60 fps (TI-02, TI-03, TI-04, TI-56). L26: 36.5 fps, one run.
+**Function check** of the test build of `eeb83d8` (debug isolation merged): Home, Skins, Shop, Settings, L1, Pause, Game Over, Results, egg reveal of a new skin: right on screen. Tab errors 0. Not tried: L26 on that build, buying a skin, Loadout. The status bar text is dark on the dark page (known, open).
+The player's save was put back and compared after a restart: identical.
+
+## 2026-12-24 — Xiaomi 11T Pro function check, `refactor/remove-dead-code` (lead, adb + CDP)
+Debug app built from `2cf96d4` (19.2 MB APK), Android 14, L1 and L15. **No frame rates taken:** the phone was at 50 °C with 15 % battery, and the Redmi 12 stays the reference.
+- Pass: Home, Skins, Shop, a run at L1 and L15 (rocks, fences, ice), Game Over with the live head, quick restart, Pause, Settings over Pause, Quit, Results. Skills and Settings tabs opened, not looked at. The WebP pictures show everywhere (T29).
+- TI-41: Escape on Pause resumes and stays resumed; on Settings it goes back to Pause. TI-57: a thrown test error is still in the log after death, Quit and a restart of the app.
+- The player's save and log were put back and compared: identical. Wait some seconds after writing to `localStorage` before stopping the app, else the write is lost.
+- How to: DevTools screenshots of the app show neither the canvas nor the right layout, use `adb exec-out screencap -p`. MIUI refuses `adb shell input`; touches go through `tools/qa/device.mjs` (`GAME_HOST=localhost`).
+- Still owed on the Redmi 12: T23, T27, T28, loading time with WebP (T29).
 
 ## 2026-12-20 — Redmi 12 bottom-nav fps check, `feat/bottom-nav` (lead, adb + CDP)
 - Method: production build (`vite build`), `vite preview` on 5181, `adb reverse`, new Chrome tab via `tools/qa/device.mjs`; save seeded (marbleUnlocked, 46 marbles, 1250 coins, reducedMotion false, audio 0); rAF frame deltas, 10 s idle windows; no `?debug=1`.
@@ -277,7 +337,7 @@ _pending_
 - Lead-verified by screenshot: COL-01 dark-theme HUD title unreadable; JUI-01 reject toast over the board; LAY-04 limited to the debug widget row.
 - LAY-03 (Next checkpoint at L10): not reproducible. A normal run reaching L10 unlocks checkpoint 4 and the hint moves to L15 (tests/session/nextCheckpoint.test.ts, tests/game/hud.test.ts, UIFIX-R15). Likely seen in a ?debug=1 run, which writes no progress (MEC-003-R21). Re-check with a normal run in the agy re-review.
 - Lead disputes: GAM-01 (new-hazard banners exist), GAM-03 (3 buffered turns is a GDD rule), LAY-03 likely a debug-run artifact (to re-check).
-- Owner 2026-11-07: phases 1, 2, 3, 5 accepted as mostly right; fixes in docs/superpowers/specs/2026-11-07-p3-ui-review-fixes-design.md. Phase 4 waits for the owner playtest log.
+- Owner 2026-11-07: phases 1, 2, 3, 5 accepted as mostly right; fixes in docs/specs/features/2026-11-07-p3-ui-review-fixes-design.md. Phase 4 waits for the owner playtest log.
 
 
 ## 2026-11-10 - MOT-2 menu flow eye-check (PENDING, browser not run by the implementing agent)

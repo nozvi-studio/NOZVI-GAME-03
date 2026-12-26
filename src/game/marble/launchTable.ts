@@ -2,6 +2,8 @@
 // Regenerate (PowerShell): $env:MARBLE_TABLE_WRITE=1; npx vitest run --configLoader native --pool threads --maxWorkers 2 tools/marble-preview/launchTableGen.test.ts
 // Candidate seeds 1..1610 were scanned. Regenerate whenever marbleLayout.ts or marbleSim.ts physics change.
 
+import { rngFrom, seedRng } from '../../core';
+
 export const LAUNCH_TABLE_SIZE = 256;
 
 export const LAUNCH_TABLE: readonly (readonly number[])[] = [
@@ -147,19 +149,9 @@ export const LAUNCH_TABLE: readonly (readonly number[])[] = [
   ],
 ];
 
-function mulberry32(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6D2B79F5) | 0;
-    let value = Math.imul(state ^ (state >>> 15), state | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 // MM-R47: pick a precomputed first-trial seed for the slot; simulateShot then needs one trial.
 export function launchSeed(slot: number, shotSeed: number): number {
   const row = Number.isInteger(slot) ? LAUNCH_TABLE[slot] : undefined;
   if (!row || row.length === 0) return shotSeed;
-  return row[Math.floor(mulberry32((shotSeed ^ 0x85ebca6b) >>> 0)() * row.length)];
+  return row[rngFrom(seedRng((shotSeed ^ 0x85ebca6b) >>> 0)).int(row.length)];
 }

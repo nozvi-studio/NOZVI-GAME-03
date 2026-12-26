@@ -1,7 +1,7 @@
 // tests/qa/p1-task10-playtest.qa.test.ts — black-box QA tests for P1 Task 10 Playtest tooling (MEC-003-R21, docs/PLAYTEST.md)
 import { describe, expect, it } from 'vitest';
 import { emptyLog, appendRecord, summarizeLog, type LogRecord, type RunLog } from '../../src/meta';
-import { isDebug } from '../../src/game/flow/debugFlag';
+import { isDebug } from '../../src/debug/flags';
 import { loadBalance } from '../support/balance';
 
 const balance = loadBalance();

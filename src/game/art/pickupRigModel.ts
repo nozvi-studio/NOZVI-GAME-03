@@ -1,5 +1,6 @@
 // ANIM-PICKUP-R1..R4 pure pickup poses sampled on the simulation clock.
 import type { Balance, SimEvent, SimSnapshot } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 import { rampIn, rampOut, type BoardRigPose, type RigTrack } from './boardRigModel';
 
 export type PickupKind = 'mango' | 'golden' | 'orb';
@@ -51,7 +52,7 @@ interface Urgency {
 }
 
 // ANIM-PICKUP-R3 Both urgency tracks share a clock and have individual ramp weights.
-function urgency(it: PickupItem, b: Balance): Urgency | null {
+function urgency(it: PickupItem, b: GameBalance): Urgency | null {
   const c = b.ui.pickupRig;
   const sinceUrgent = (it.ageMs - (1 - c.urgentLeft) * it.lifeMs) / 1000;
   if (sinceUrgent < 0) return null;
@@ -74,13 +75,13 @@ function urgencyTracks(u: Urgency, loopSec: number, advanceSec = 0, weight = 1):
   return tracks;
 }
 
-function idleTime(it: PickupItem, b: Balance): number {
+function idleTime(it: PickupItem, b: GameBalance): number {
   const { appearMs, idleMs } = b.ui.pickupRig;
   return ((it.ageMs - appearMs) / 1000) % (idleMs[it.kind] / 1000);
 }
 
 // ANIM-PICKUP-R2, ANIM-PICKUP-R3 Sample appear or idle and any active urgency tracks.
-export function livePickupPose(it: PickupItem, b: Balance): BoardRigPose {
+export function livePickupPose(it: PickupItem, b: GameBalance): BoardRigPose {
   const c = b.ui.pickupRig;
   const appearing = it.ageMs < c.appearMs;
   const u = urgency(it, b);
@@ -124,7 +125,7 @@ export function ghostsFromEvents(prev: readonly PickupItem[], events: readonly S
 }
 
 // ANIM-PICKUP-R4 Mix from idle into expire and fade active urgency tracks.
-export function ghostPose(g: PickupGhost, nowMs: number, b: Balance): BoardRigPose | null {
+export function ghostPose(g: PickupGhost, nowMs: number, b: GameBalance): BoardRigPose | null {
   const c = b.ui.pickupRig;
   const since = (nowMs - g.startMs) / 1000;
   const expire = c.expireMs / 1000;

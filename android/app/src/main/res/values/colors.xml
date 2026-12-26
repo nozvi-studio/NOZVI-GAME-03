@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SPLASH-R3 the colour of the studio picture. -->
+    <color name="splash_background">#EEE0E0</color>
+</resources>

@@ -1,8 +1,7 @@
 // MOT-2-R1..R5 scene transitions and entrances on top of the MOT-0 adapter. The pure half (createTransition, runEntrance) has no Phaser import.
-// Spec: docs/superpowers/specs/2026-11-10-motion-2-menu-flow-design.md sections 2-3.
+// Spec: docs/specs/features/2026-11-10-motion-2-menu-flow-design.md sections 2-3.
 import type Phaser from 'phaser';
-import type { Balance } from '../../core';
-import { isMotionOff } from '../flow/debugFlag';
+import type { GameBalance } from '../config/gameBalance';
 import { reduceMotion } from '../render/palette';
 import { TOKENS, toInt } from '../uiTokens';
 import type { Motion, MotionTarget } from './motionCore';
@@ -12,7 +11,12 @@ export type Dir = 'left' | 'right' | 'up' | 'down';
 export interface EntranceStep { id: string; motion: 'pop' | 'slide' | 'fade'; from?: Dir | 'nav' }
 export type NavKind = 'forward' | 'back' | 'start' | 'quit';
 export interface TransitionPlan { fadeMs: number; slide: Dir | null; stagger: boolean; off: boolean }
-export interface GoHooks { before?(): void; after?(): void }
+export interface GoHooks {
+  before?(): void;
+  after?(): void;
+  /** A DOM cover hides the change of scene: no camera fade. */
+  covered?: boolean;
+}
 export interface TransitionDeps {
   cfg: { fadeMs: number }; softMs: number; reduced(): boolean; off: boolean;
   camera: { fadeOut(ms: number, done: () => void): void; fadeIn(ms: number): void } | null;
@@ -39,7 +43,7 @@ export function createTransition(d: TransitionDeps): Transition {
       pending = true;
       d.lockInput(); d.navKind.set(kind);
       const go = (): void => { hooks?.before?.(); d.start(key, data); hooks?.after?.(); };
-      if (d.off || !d.camera) go(); else d.camera.fadeOut(planFor(kind).fadeMs, go);
+      if (d.off || !d.camera || hooks?.covered) go(); else d.camera.fadeOut(planFor(kind).fadeMs, go);
       return true;
     },
     enter() {
@@ -96,12 +100,12 @@ export function cameraPort(get: () => FadeCamera | undefined | null, rgb: readon
 export function transitionFor(scene: Phaser.Scene): Transition {
   const hit = cache.get(scene);
   if (hit) return hit;
-  const b = scene.registry.get('balance') as Balance | undefined;
+  const b = scene.registry.get('balance') as GameBalance | undefined;
   const rgb = [(FADE_COLOR >> 16) & 255, (FADE_COLOR >> 8) & 255, FADE_COLOR & 255] as const;
   const isDomMeta = DOM_META_SCENES.has(scene.scene?.key ?? '');
   const tr = createTransition({
     cfg: b?.motion ?? { fadeMs: 0 }, softMs: b?.juice.reduced.softMs ?? 0, reduced: reduceMotion,
-    off: !b || isMotionOff(typeof location === 'undefined' ? '' : location.search),
+    off: !b || scene.registry.get('motionOff') === true, // MOT-2-R13 DBG-R3 every motion jumps to its rest state
     camera: b && scene.cameras && !isDomMeta ? cameraPort(() => scene.cameras?.main, rgb) : null, // never cache the camera object (see cameraPort)
     lockInput: () => { if (scene.input) scene.input.enabled = false; },
     start: (key, data) => { scene.scene.start(key, data); },

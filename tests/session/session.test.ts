@@ -216,7 +216,7 @@ describe('session debug skip', () => {
   it('MEC-003-R21 debugSkipTo on a normal run converts it to debug: no progress, debug_skip logged, stats clean', () => {
     const { s, store } = setup();
     s.startRun(1);
-    expect(s.debugSkipTo(6)).toBe(true);
+    expect(s.skipTo(6)).toBe(true);
     expect(s.snapshot().level).toBe(6);
     s.frame(10); // drain the level-up event; only the normal start level (1) was recorded
     expect(s.save().bestLevel).toBe(1); expect(s.save().unlockedCheckpoints).toEqual([]);
@@ -227,13 +227,13 @@ describe('session debug skip', () => {
   });
   it('MEC-003-R21 debugSkipTo is refused with no run, backwards, or after the run ended', () => {
     const { s } = setup();
-    expect(s.debugSkipTo(5)).toBe(false);
-    s.startRun(1); expect(s.debugSkipTo(1)).toBe(false); s.quit();
-    expect(s.debugSkipTo(5)).toBe(false);
+    expect(s.skipTo(5)).toBe(false);
+    s.startRun(1); expect(s.skipTo(1)).toBe(false); s.quit();
+    expect(s.skipTo(5)).toBe(false);
   });
   it('MEC-003-R21 a skipped debug run stays debug on retry from results', () => {
     const { s } = setup();
-    s.startRun(10, 'home', true); expect(s.debugSkipTo(11)).toBe(true); s.quit();
+    s.startRun(10, 'home', true); expect(s.skipTo(11)).toBe(true); s.quit();
     s.startRun(10, 'results'); s.frame(10); expect(s.save().bestLevel).toBe(0);
   });
   it('P3b2-R2 starting a run while another is active ends the old one as quit with the R6 carry', () => {

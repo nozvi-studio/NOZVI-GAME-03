@@ -2,6 +2,84 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(research): shop, marble trade, ads, prices and Epic shards, and body effects of the Rare skins, each with a joint proposal after reviews by Codex and agy; no game change.
+- feat(maps): levels 16-20 have the authored map "Coconut Fort" with gates, spikes and coconuts that repeat at fixed places; `tools/terrain/check-maps.mjs` proves the maps (HM-R1 to R14, slice 1).
+- docs(maps): design of the hard maps for levels 16-30 with the approved map data (HM-R1 to R14); no game change yet.
+- feat(debug): every debug tool is in the panel of the DBG button: marbles, coins, odds of the marble machine per pocket, next marble, skins, start level, level jumps, FPS, sharpness, log; the pills on Home, the Marble screen and in the run are gone (DBG-R10).
+- fix(marble): a marble that has landed sinks into its pocket and leaves the board (MM-R87).
+- feat(marble): running marbles and total in a bar under the machine, an egg hit with rays and words instead of the "?", a total banner from five marbles (MM-R88 to R91).
+- fix(render): the dim behind the Game Over hero takes its size from the camera and the render scale (D3-R7b).
+- feat(run-look): the eaten energy orb hops, flies into the energy bar with a soft tail and lights it up; the six dots are gone (P3a-R2, owner's pick).
+- fix(render): the canvas is drawn at the pixels of the phone, up to twice 540 px, so buttons, icons, snake and effects are no longer jagged; `?debug=1&res=N` compares scales (D3-R7b). Speed on the Redmi 12 is still to be measured.
+- fix(run-look): a hand or skill picture that loads late appears as soon as it is there, never as a broken box; switching Reduce Motion on in Pause also stops the bolt and mango pulses.
+- docs(run-look): HUD spec, style guide, code map and playtest follow the new look; MAX is centred in the level bar again.
+- feat(run-look): the swipe hint is a white hand with a cyan trail and outlined text, without the capsule (RUN-LOOK-R9).
+- feat(run-look): round skill sockets with new icons that sleep, wake up and move while they run; energy rail between them; new pictures in Loadout and Skills; still with Reduce Motion (RUN-LOOK-R5 to R8).
+- feat(run-look): pause, level badge, mango bar and score in the new HUD family; the parts are drawn once, messages and timings are unchanged (RUN-LOOK-R4, R5, R11).
+- feat(run-look): one vector recipe for every HUD part, drawn once and reused; new in-run layout with the board still 340 px (RUN-LOOK-R4, R10).
+- feat(run-look): brighter board floors and a coloured frame per biome; all contrast rules still hold (RUN-LOOK-R3).
+- feat(run-look): every biome has its own bright backdrop, shown undimmed and loaded with the run (RUN-LOOK-R1, R2).
+- docs(run-look): implementation plan for the brighter in-run screen (7 tasks); four board floors corrected so they pass the contrast rules. No game code yet.
+- docs(sound): frog and tuxedo voices come from Pixabay; source pages, licence notes and the proof still owed are in the skin voices README.
+- docs(run-look): approved mockup and design for a brighter in-run screen - six backdrops, one vector HUD family without leaves, new skill icons with two energy states, swipe hand (RUN-LOOK-R1..R11). No game code yet.
+- feat(icon): the app has its own icon - five skins around a glowing mango (owner's pick 7A) - on Android, the web page and as a 512 px store picture; one script exports all sizes (ICON-R1..R3).
+- feat(boot): a still studio picture for 1.5 s replaces the animated intro (8 s); the game loads behind it, and the Android start window has the same colour, also in dark mode (SPLASH-R1..R3).
+- chore(config): version, links, support address and splash time live in `.env` (template `.env.example`); the Android version comes from there too and a wrong value stops the build (ENV-R1..R4). **After pulling: copy `.env.example` to `.env`.**
+- fix(android): the game is locked to portrait and always fills the screen: no status or navigation bar, no bands on phones up to 22:9 (FULL-R1..R3).
+- docs: Redmi 12 pass 4 - ten marbles at once run at 51 fps, the limit stays 10 (MM-R79).
+- Marble machine: the total of a series (MM-R80..R86). One marble shows nothing extra; from two marbles a label under the machine counts what has landed; from five it grows with each landing, pops into the total with the marble picture and "×10", and a few coins fly to the counter. It replaces the result line (still read to screen readers) and the next press takes it away.
+- docs: the total of a marble series is designed and approved (MM-R80..R86): nothing extra for one marble, a label that grows with a series.
+- Marble machine: up to 10 marbles at once. A tap fires a marble at once, holding PUSH fires a stream, every landing lights its pocket and throws "+N", and one line sums up the series; Mystery marbles open their eggs after the others have landed, one after another ("1 / 3", one tap for each further egg) (MM-R70..R79, `docs/specs/features/2026-12-24-marble-multi-shot-design.md`).
+- feat(results): after the score has counted up, a few marbles fly from the MANGOES tile to the star, the star pops and "+N" shows under it (RES-MF-R1..R8); Reduce Motion shows only "+N".
+- fix(characters): moving on quickly from an owned skin to a locked one no longer loads the first one's rig in vain (SKA-R13).
+- refactor: the Skins screen split into small parts in `src/game/dom/characters/` with contract tests for call order, swipe against tap, double tap and leaving (also mid-reveal); a second dispose now does nothing; no change for the player.
+- refactor: the skin reveal split into small parts in `src/game/dom/reveal/` (one explicit phase, one timer owner) with contract tests for call order, skips, focus and dispose in every phase; no change for the player.
+- refactor: the Marble screen split into small parts in `src/game/dom/marble/` (shot player with one record per marble, ready for the multi-shot feature) with more contract tests; no change for the player.
+- docs: Redmi 12 pass 3 - the refactors cost no speed, opening Skins and Shop once behind the loading picture removes the first-visit freeze (T27), T23 / T28 / T29 seen on the phone; multi-shot design approved.
+- fix(security)/refactor: all debug code lives in `src/debug/` and a production build holds none of it, so `?debug=1` no longer adds coins, unlocks skins or forces shots for a player (DBG-R1..R9). `npm run build:debug` and `android:sync:debug` make test builds; `npm run build:check` proves production is clean. The swipe hint sits 14 px lower, as the HUD no longer reserves room for debug buttons.
+- docs: the code rules are in force (CONTRIBUTING.md, owner) and checked by `tests/architecture/codeRules.test.ts`; the list of files that do not follow them yet may only shrink.
+- chore(deps): `@capacitor/cli` 8.5.2 -> 8.7.2 (owner approved); `npm audit` is clean.
+- fix(ui): no cream strip below the menus - the page is dark behind them and exactly as tall as the screen (TI-40, TI-42); the static head follows Reduce Motion when it is changed during a pause (TI-58).
+- fix(security): Vite 8.3.5 -> 8.3.8, the dev server advisory GHSA-p4f5-76q4-ffq7 is closed (TI-55, owner approved the install).
+- refactor: `GameScene` split into board parts in `src/game/board/` (board view, head, rigs, painter, board effects) with more contract tests; no change for the player.
+- refactor: `HudScene` split into small parts in `src/game/hud/` (run views, bar messages, overlays, death card and hero, skill gate, debug buttons) with more contract tests; no change for the player.
+- docs: clean-up of `docs/` (owner) - 116 MB -> 17 MB, 594 -> 251 files: finished plans, replaced specs, D2 / D3 mockups, marble process pictures, rejected icon drafts and sound takes removed, concept art as WebP. Living specs are in `docs/specs/features/`, running plans in `docs/plans/`. Removed files: `git show 2dd0491:<path>`. The D4 mockups load the WebP game pictures.
+- refactor: `MetaBgScene` split into small parts in `src/game/bg/` (live hero, pedestal, reveal backdrop, Home logo) with more contract tests; no change for the player.
+- docs(agents): "no temporary files left" is part of the definition of done in AGENTS.md (owner). The 512 px masters of the dock and currency icons moved from `tmp/` to `assets/raw/icons/`; the shipped icons are unchanged.
+- refactor: the presentation sections of the balance (`audio`, `ui`, `juice`, `motion`, `skinAnim`, `flow`) are typed and validated in `src/game/config/`; the rules layer keeps the rest. `config/balance.json`, the checks and their messages are unchanged (CA-04).
+- docs: function check on the Xiaomi 11T Pro; clean-up and architecture lessons and the extended rule for temporary files in POST-PROJECT-IMPROVEMENTS (owner). `tools/qa/shot.mjs` deletes its browser profile.
+- test: scene contract tests (`tests/game/scenes/`) drive the real Game, Hud and MetaBg scenes, the Phaser port and the `main.ts` wiring, so the large scene files can be split without silent changes (CC-01).
+- fix: crash records are no longer lost - once the session exists, errors go into its own log, so a later flush cannot overwrite them; the logger never throws or re-enters itself (TI-57, MEC-003-R22).
+- fix: one Escape on Pause resumes and stays resumed on desktop - the game keyboard ignores a press the DOM overlay already handled (TI-41).
+- chore(i18n): the death lines (32 texts in ten languages), shown nowhere since the new Game Over screen, are gone with the code that picked them (owner).
+- refactor: clean-up without a change for the player - no import cycles and no upward imports (kept by a test), golden runs over a frozen config, one random generator, the old Phaser Pause / Countdown / Game Over drawings, the SVG hero and dead CSS removed, unused declarations fail the typecheck (CA-03, CA-05, CB-01..CB-07, CC-01..CC-03).
+- docs(plan): order of work for the approved clean-up and economy research, with the findings checked against the code; the app icon drafts are rejected (owner 2026-12-24).
+- docs(design): app icon round 2 - drafts E and F after a comparison with 17 store icons; the app itself is unchanged.
+- docs: code architecture research, second version - R0 baseline, missing scene tests, small engine cut, stages R0..R7; TI-56 (rounded rectangles) and TI-57 (lost crash records) added, TI-06 lowered, cause of TI-41 found; no code changed.
+- docs(design): economy research - two currencies, exchange, owned skins, shop and rewarded ads, with simulations of the real rules (`docs/design/economy/README.md`); no number changed.
+- docs(design): four vector app icon drafts drawn from the default skin (`docs/design/app-icon/`); the Android app still ships the Capacitor default icon until the owner picks one.
+- docs: TI-55 names the fixed Vite version and that the flaw is being exploited (CISA).
+- chore(agents): the research branch `refactor/code-architecture-research` may be pushed without asking; `master`, `dev`, `version/*`, force and delete pushes still ask (owner 2026-12-24).
+- docs: TI-55 - the pinned Vite 8.3.5 has a critical advisory for dev servers open to the network; no version changed yet.
+- docs: code architecture and clean-up research - audit findings, engine boundary, draft conventions and stages R0..R6 (`docs/design/code-architecture/README.md`); no code changed.
+- perf(assets): 75 pictures ship as WebP instead of PNG, 13.1 MB -> 2.5 MB (ASSET-R14, quality approved by the owner); the lossless masters moved to `assets/raw/png/`, `tools/art/shipPng.py` makes the copies, a test keeps PNG out of `public/`.
+- chore(i18n): 126 texts no screen shows any more are gone from all ten languages (443 -> 317; no wording changed), with the P0 text helpers and a few dead aliases; the Remotion trial clip (420 KB) and its panel on the debug art page are removed.
+- chore(assets): 1.4 MB of pictures no longer ship: `halo`, `twinkle-2`, `push`, `push-pressed` removed from `public/marble/` (identical copies stay in `docs/design/marble-machine/`), the logo master moved to `assets/raw/logo/`; a test fails when a file in `public/` is not used; the code of the old loading screen is gone.
+- perf(assets): Marble and skin reveal art no longer loads with Home; it follows the in-run files, a few at a time, and the machine's art only once the machine is unlocked (ASSET-R11); two unused pictures are no longer downloaded.
+- perf(ui): Shop, Skills and Settings open with less GPU work: state colours and shadows are drawn into small pictures (`tools/art/stateImages.py`), Settings controls have hard shadows (TI-15).
+- feat(skins): every head is equally tall in one holder on Skins, Home and in the tray, locked or not, heads stand on the plate instead of hanging over it, Home's head is a little larger (HEAD-R1, R2); tray and locked pictures are ready-made small files instead of CSS filters (HEAD-R3, R4).
+- docs(perf): why switching tabs is laggy on the Redmi 12 (T24), with `tabs.mjs` and `tabTrace.mjs`; no game code changed.
+- feat(boot): the loading picture dissolves straight into a finished Home; no empty screen in between (ASSET-R7).
+- perf(rigs): every rig atlas page is uploaded to the GPU once instead of twice (ASSET-R10).
+- feat(assets): in-run assets load behind the loading screen and Home, PLAY waits for that same load (ASSET-R8, R9); one file at a time while the player watches; the loading screen's 2.5 s are real time; a half-loaded rock, mango or orb is drawn instead of being invisible (TI-43).
+- docs: clean-up rule for temporary files in POST-PROJECT-IMPROVEMENTS (owner).
+- feat(assets): Boot and Home load through the asset store (ASSET-R4, R5, R7, R12): the loading bar covers Home's live layer, one image per frame, the game chunk downloads during the intro, Home opens live; four files no longer load by themselves.
+- feat(assets): asset store, upload pacer and Phaser adapter (`src/game/assets/`, ASSET-R1..R3, R6); not used by any screen yet; a test keeps new code from loading assets by itself.
+- docs(spec): asset management design (ASSET-R1..R16, proposed) and the in-app trials.
+- chore(android): Capacitor 8.5.2 wrapper (`android/`, `capacitor.config.ts`, `npm run android:sync`) for test APKs; runs on a Xiaomi 11T Pro.
+- docs: v0.5 closed and merged into `dev`; open items moved to v0.6; Android application id decided.
+- docs: `version/v0.6` opened for the technical debt; the GDD platform line now includes an Android APK (owner).
+- docs(perf): resource loading research, Redmi 12 boot baseline and experiment log (`docs/design/resource-loading/`); no game code changed.
 - feat(audio): the owner's gameplay sounds are in - GO, hazard landing, level up, biome change, checkpoint, shield, shield break, slow-mo, a hit before the run-lost jingle, and own cue slots for the win and a new best (synth until their files exist); the countdown has one hit per number (AUD-R15).
 - fix(audio): skipping the burst of a new skin no longer delays its first call (SKV-R4).
 - feat(audio): a bought skin's shaking silhouette has a build-up sound - one thump, faster and louder with the shake, a short silence, then the BOOM; it stops at once on a skip (SKV-R15, owner 2026-12-22).

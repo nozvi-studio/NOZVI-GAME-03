@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { BOARD, cellPx } from '../layout';
+import { BOARD, cellPx, RENDER_SCALE } from '../layout';
 import type { BoardLook } from './biomePalette';
 import { mixInt } from './biomePalette';
 import { FRAME } from './boardParts';
@@ -57,10 +57,10 @@ export function buildBoardTexture(scene: Phaser.Scene, look: BoardLook, cols: nu
   let cache = scene.children.getByName('board-cache') as Phaser.GameObjects.RenderTexture | null;
   if (!cache) {
     if (scene.textures.exists('board')) scene.textures.remove('board');
-    cache = scene.add.renderTexture(0, 0, BOARD.size, BOARD.size).setName('board-cache').setVisible(false);
+    cache = scene.add.renderTexture(0, 0, BOARD.size * RENDER_SCALE, BOARD.size * RENDER_SCALE).setName('board-cache').setVisible(false);
     cache.saveTexture('board');
   }
-  const g = scene.add.graphics();
+  const g = scene.add.graphics().setScale(RENDER_SCALE); // D3-R7b as sharp as the canvas
   for (const r of groundRects(look, cols, cols, cellPx(cols))) g.fillStyle(r.color, r.alpha).fillRect(r.x, r.y, r.w, r.h);
   cache.clear().draw(g);
   g.destroy();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backOut, clamp01, countUpValue, cubicOut, lerp, mangoGrow, sineInOut, staggerDelay, turnTilt } from '../../src/game/motion/curves';
+import { backOut, countUpValue, cubicOut, mangoGrow, sineInOut, staggerDelay, turnTilt } from '../../src/game/motion/curves';
 
 describe('MOT-0 curves', () => {
   it('MOT-0-R1 easings hit 0 at t=0 and 1 at t=1 and clamp outside', () => {

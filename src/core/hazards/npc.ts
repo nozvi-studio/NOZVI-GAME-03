@@ -1,6 +1,6 @@
 import type { Cell, Dir, HazardFamily, NpcView, SimState } from '../types';
 import { moverCell, moverDir, newMover, stepMover } from './blocks/mover';
-import { pickWeighted } from './director';
+import { pickWeighted } from '../weighted';
 import { solidCauseAt } from './queries';
 
 const DIRS: readonly Dir[] = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];

@@ -8,7 +8,7 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { activeLocale, LOCALES, setLocale } from '../../../src/game/i18n';
-import about from '../../../config/about.json';
+import { APP_INFO } from '../../../src/game/config/appInfo';
 
 // META3-R22 open the custom language picker and click one option.
 const pick = (root: HTMLElement, id: string): void => {
@@ -42,7 +42,7 @@ function mountSettings(params?: Record<string, unknown>) {
     openSettingsOverlay: vi.fn(), syncReducedMotion,
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
   };
-  const cleanup = settingsScreen(root, { bridge, debug: false, clock, params }) || (() => {});
+  const cleanup = settingsScreen(root, { bridge, clock, params }) || (() => {});
   return { root, store, session, synth, goHome, syncReducedMotion, clock, cleanup };
 }
 
@@ -106,8 +106,8 @@ describe('D4-P4-R2 Settings DOM screen', () => {
     const { root, cleanup } = mountSettings({ overlay: false });
     const priv = root.querySelector<HTMLAnchorElement>('a[data-qa="settings-privacy"]')!;
     const terms = root.querySelector<HTMLAnchorElement>('a[data-qa="settings-terms"]')!;
-    expect(priv.getAttribute('href')).toBe(about.privacyUrl);
-    expect(terms.getAttribute('href')).toBe(about.termsUrl);
+    expect(priv.getAttribute('href')).toBe(APP_INFO.privacyUrl);
+    expect(terms.getAttribute('href')).toBe(APP_INFO.termsUrl);
     for (const a of [priv, terms]) { expect(a.target).toBe('_blank'); expect(a.rel).toContain('noopener'); }
     expect(priv.textContent).toContain(t('settings.privacy'));
     expect(terms.textContent).toContain(t('settings.terms'));
@@ -200,8 +200,8 @@ describe('META3 grouped Settings tab', () => {
     const { root, cleanup } = mountSettings();
     const a = root.querySelector<HTMLAnchorElement>('[data-qa="settings-contact"]')!;
     expect(a.tagName).toBe('A');
-    expect(a.getAttribute('href')).toBe('mailto:support@alpaca-solutions.com');
-    expect(root.querySelector('[data-qa="settings-version"]')?.textContent).toBe(t('settings.version', { v: '0.5.0' }));
+    expect(a.getAttribute('href')).toBe(`mailto:${APP_INFO.supportEmail}`);
+    expect(root.querySelector('[data-qa="settings-version"]')?.textContent).toBe(t('settings.version', { v: APP_INFO.version }));
     cleanup(); root.remove();
   });
 

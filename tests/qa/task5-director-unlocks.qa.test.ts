@@ -8,7 +8,6 @@ import { enabledFamilies, introducedAt, smallHazardCap } from '../../src/core';
 import { rockPool, fencePool } from '../../src/core/hazards/shapes';
 import { updateDirector } from '../../src/core/hazards/director';
 import { rngFrom, seedRng } from '../../src/core/rng';
-import type { TimedHazard, TerrainHazard } from '../../src/core/types';
 
 describe('QA Task 5: Director, Unlocks, Caps & Cooldowns', () => {
   const b = loadBalance();

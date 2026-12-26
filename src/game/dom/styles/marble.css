@@ -71,13 +71,15 @@
   width: 80%;
   height: 7%;
   background: radial-gradient(ellipse, rgb(2 26 29 / 70%), rgb(24 232 255 / 15%) 55%, transparent 72%);
-  filter: blur(6px);
 }
 
 /* Marble machine z stack: board marble 1 (S3), frame 2, pockets 3, plunger 4, push 5, marble above the frame 6 (S3), coin burst 7 (MM-R8), hit sparks 6 (MM-R42), star cut from the frame 6 after the marble in DOM order (MM-R50). */
 /* MM-R3 / MM-R22 marble: above the frame and pockets on the lane and in the pockets, below the frame on the board. Transform only (MM-R21). */
 .mm-ball { z-index: 6; will-change: transform; pointer-events: none; }
 .mm-ball.is-below { z-index: 1; }
+/* MM-R87 a landed marble sinks into its pocket. `scale` and `translate`, not `transform`: that one holds its place. */
+.mm-ball.is-sinking { animation: mm-ball-sink var(--mm-sink-ms, 400ms) ease-in forwards; }
+@keyframes mm-ball-sink { 35% { opacity: 1; scale: 1; translate: 0 0; } 100% { opacity: 0; scale: .5; translate: 0 60%; } }
 /* MM-R42 hit sparks: above pegs and bumpers (auto) and the frame, same layer as the lane marble. */
 .mm-spark { pointer-events: none; z-index: 6; }
 .mm-star { z-index: 6; pointer-events: none; } /* MM-R50 after .mm-ball in the DOM, so it draws above the lane marble */
@@ -89,7 +91,9 @@
 .mm-rail { pointer-events: none; } /* MM-R51 after the pegs in the DOM, below the frame (z 2) and the marble */
 .mm-backdrop, .mm-frame { inset: 0; width: 100%; height: 100%; }
 .mm-backdrop { object-fit: cover; }
-.mm-frame { z-index: 2; pointer-events: none; filter: drop-shadow(0 6px 8px rgb(2 26 29 / 35%)); }
+.mm-frame { z-index: 2; pointer-events: none; }
+/* TI-15 the cabinet's shadow as a small picture just under the frame; its canvas is 24 px (of 306 x 464) larger on every side. */
+.mm-machine .mm-frame-shadow { z-index: 2; left: -7.84%; top: -5.17%; width: 115.69%; height: 110.34%; max-width: none; pointer-events: none; }
 
 .mm-pocket {
   /* MM-R7: the frame includes opaque pocket wells; reward icons sit above them. */
@@ -99,12 +103,12 @@
   justify-content: center;
   pointer-events: none;
   opacity: .85;
-  filter: brightness(.94) drop-shadow(0 1px 1px var(--mystic-gold-outline));
   transition: filter 160ms ease, opacity 160ms ease;
 }
 
 .mm-pocket svg { width: 46%; height: 46%; }
-.mm-pocket.is-big svg { width: 72%; height: 72%; filter: drop-shadow(0 0 4px var(--mystic-gold-top)); }
+.mm-pocket.is-big svg { width: 72%; height: 72%; }
+.mm-pocket.is-big { background: radial-gradient(circle, rgb(255 228 94 / 55%) 0%, transparent 62%); } /* TI-15 the glow without a filter */
 .mm-pocket-icon { width: 80%; height: 80%; object-fit: contain; }
 .mm-pocket.is-lit {
   opacity: 1;
@@ -140,10 +144,11 @@
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
-  filter: drop-shadow(0 3px 2px var(--mystic-gold-outline));
   transition: transform 90ms ease-out;
 }
 /* MM-R4 squash while pressed, bounce on release, gold ripple on an accepted shot. */
+.mm-push.is-full-a { animation: mm-push-full-a 220ms ease-in-out; } /* MM-R71 the light shake at the limit */
+.mm-push.is-full-b { animation: mm-push-full-b 220ms ease-in-out; }
 .mm-push.is-squash { transform: translateY(4%) scale(1.06, .9); }
 .mm-push.is-bounce { animation: mm-push-bounce var(--mm-push-bounce-ms, 260ms) ease-out; }
 .mm-push-ripple {
@@ -161,7 +166,8 @@
   animation: mm-push-ripple var(--mm-ripple-ms, 480ms) ease-out forwards;
 }
 
-.mm-push-image { width: 100%; height: 100%; object-fit: contain; filter: saturate(1.15); }
+/* TI-15 colour and shadow are drawn into the push-*.webp files (tools/art/stateImages.py); the box is larger by their 16 px margin (258 x 158 -> 290 x 190). */
+.mm-machine .mm-push-image { position: absolute; left: -6.2%; top: -10.13%; width: 112.4%; height: 120.25%; max-width: none; object-fit: contain; }
 /* I18N-R9 PUSH translations remain a single line within the cradle. */
 .mm-push-label {
   white-space: nowrap;
@@ -179,7 +185,7 @@
   text-shadow: 0 2px 0 var(--ui-outline-deep);
   letter-spacing: .06em;
 }
-.mm-push[data-state="disabled"] { filter: saturate(.45) brightness(.82) drop-shadow(0 2px 2px var(--mystic-gold-outline)); }
+.mm-push[data-state="disabled"] .mm-push-label { background: #4D3720; -webkit-text-stroke-color: #4D3720; color: #D1D1D1; }
 .mm-push[data-state="idle"] .mm-push-image { animation: mm-push-pulse 2400ms ease-in-out infinite; }
 .mm-push:focus-visible { outline: 3px solid var(--ui-outline-dark); outline-offset: 3px; border-radius: var(--radius-pill); }
 /* MM-R5 (owner 2026-12-11): a big mascot at the bottom-right of the band under the cabinet, over the
@@ -196,6 +202,42 @@
   pointer-events: none;
 }
 .mm-mascot .d4-hero { width: 100%; }
+
+/* MM-R71 `translate`, not `transform`: the shake adds to whatever the button is doing. */
+@keyframes mm-push-full-a { 25% { translate: -3% 0; } 50% { translate: 3% 0; } 75% { translate: -2% 0; } }
+@keyframes mm-push-full-b { 25% { translate: -3% 0; } 50% { translate: 3% 0; } 75% { translate: -2% 0; } }
+
+/* MM-R74 "+N" rising from its pocket; above the coin burst. Transform and opacity only. */
+.mm-plus {
+  z-index: 8;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1px;
+  width: 0;
+  overflow: visible;
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: 'Lilita One', sans-serif;
+  line-height: 1;
+  color: #FFF4D0;
+  -webkit-text-stroke: 4px #1a0e05;
+  paint-order: stroke fill;
+}
+.mm-plus.is-raised { margin-top: -22px; }
+.mm-plus[hidden] { display: none; }
+.mm-plus-value { font-size: 19px; }
+.mm-plus-times { font-size: 15px; color: var(--mystic-gold-top); }
+.mm-plus-times:empty { display: none; }
+.mm-plus:not([data-marbles="1"]) .mm-plus-value { font-size: 22px; } /* a merged answer is the bigger one */
+.mm-plus.is-rise-a { animation: mm-rise-a var(--mm-rise-ms, 700ms) ease-out both; }
+.mm-plus.is-rise-b { animation: mm-rise-b var(--mm-rise-ms, 700ms) ease-out both; }
+@keyframes mm-rise-a { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: 1; transform: translateY(-100%) scale(1.15); } 30% { transform: translateY(-105%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-130%) scale(1); } }
+@keyframes mm-rise-b { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: 1; transform: translateY(-100%) scale(1.15); } 30% { transform: translateY(-105%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-130%) scale(1); } }
+
+/* MM-R76 the Mystery pocket glows until its egg opens; the egg itself waits above it (marbleTotal.css). */
+.mm-pocket.is-waiting .mm-pocket-icon { visibility: hidden; }
+.mm-pocket.is-waiting { opacity: 1; border-radius: 8px; box-shadow: inset 0 0 0 3px #C9A0FF, 0 0 14px #B47CFF; }
 
 @keyframes mm-push-bounce {
   0% { transform: scale(.94); }
@@ -218,6 +260,8 @@
 .reduced-motion .mm-push.is-squash { transform: none; }
 .reduced-motion .mm-push.is-bounce { animation: none; }
 .reduced-motion .mm-push-ripple { display: none; }
+.reduced-motion .mm-push:is(.is-full-a, .is-full-b) { animation: none; }
+.reduced-motion .mm-plus { animation: none; transform: translateY(-110%); } /* MM-R78 "+N" shows, nothing moves */
 @media (prefers-reduced-motion: reduce) {
   .mm-push-image { animation: none !important; }
   .mm-pocket { transition: none; }
@@ -225,13 +269,15 @@
   .mm-push.is-squash { transform: none; }
   .mm-push.is-bounce { animation: none; }
   .mm-push-ripple { display: none; }
+  .mm-push:is(.is-full-a, .is-full-b) { animation: none; }
+  .mm-plus { animation: none; transform: translateY(-110%); }
 }
 
 .mm-feedback { height: var(--mm-feedback-height); display: grid; align-content: start; justify-items: center; gap: var(--sp-1); }
-/* MM-R5 result / toast pills centred under the cabinet; equal side padding keeps them clear of the bottom-right mascot. */
-.mm-feedback { justify-self: stretch; box-sizing: border-box; padding-inline: var(--mm-mascot-size); }
-.mm-result, .mm-toast {
-  max-width: 100%;
+/* MM-R5 the running bar (marbleTotal.css) and the toast centred under the cabinet. */
+.mm-feedback { justify-self: stretch; box-sizing: border-box; padding-inline: 8px; }
+.mm-toast {
+  max-width: calc(100% - 2 * var(--mm-mascot-size)); /* clear of the bottom-right mascot */
   margin: 0;
   padding: 6px var(--sp-3);
   border: 1px solid var(--ui-text-muted);
@@ -245,19 +291,9 @@
   pointer-events: none;
 }
 
-.mm-result { color: var(--mystic-gold-top); }
-.mm-result:empty, .mm-toast:empty { display: none; }
+.mm-toast:empty { display: none; }
 .d4-screen.mm-screen > .mm-odds { position: absolute; inset: 0; z-index: 10; overflow-y: auto; }
 .mm-odds .d4-sheet { color: var(--ui-text-dark); border: 3px solid var(--ui-outline-dark); background: var(--ui-surface); box-shadow: inset 0 -7px 0 var(--ui-surface-shadow), 0 7px 0 rgb(5 34 38 / 62%); }
-/* MM-R54 debug sheet: scrolls inside itself so it fits 360x640 (never a page scrollbar). */
-.d4-screen.mm-screen > .mm-debug { position: absolute; inset: 0; z-index: 10; overflow: hidden; }
-.mm-debug .d4-sheet { max-height: 100%; overflow-y: auto; color: var(--ui-text-dark); border: 3px solid var(--ui-outline-dark); background: var(--ui-surface); box-shadow: inset 0 -7px 0 var(--ui-surface-shadow), 0 7px 0 rgb(5 34 38 / 62%); }
-.mm-debug h2, .mm-debug h3, .mm-debug p { margin: 0; }
-.mm-debug h3 { color: var(--ui-text-muted); }
-.mm-debug button { min-width: var(--mm-min-tap); min-height: var(--mm-min-tap); }
-.mm-debug-grid { display: flex; flex-wrap: wrap; gap: var(--sp-2); width: 100%; }
-.mm-debug-grid .is-active { outline: 3px solid var(--ui-outline-dark); filter: brightness(1.15); }
-.mm-debug-report { width: 100%; display: flex; flex-direction: column; gap: var(--sp-2); }
 .mm-odds-row { width: 100%; display: flex; justify-content: space-between; gap: var(--sp-3); padding-bottom: var(--sp-2); border-bottom: 1px solid var(--ui-surface-shadow); }
 .mm-odds h2, .mm-odds p { margin: 0; }
 .mm-odds p { color: var(--ui-text-muted); }
@@ -272,6 +308,10 @@
 .mm-reveal-below { grid-row: 3; align-self: end; display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1cqh, 10px); min-width: 0; width: 100%; box-sizing: border-box; } /* META3-R44 one centred column under the head: name, button, hint */
 .mm-reveal-equip.is-close.is-done { cursor: pointer; } /* META3-R41 the equipped button closes a bought skin's reveal */
 .mm-reveal.is-leaving { pointer-events: none; animation: mm-rv-out var(--mm-leave-ms, 250ms) ease-out forwards; }
+/* MM-R76 another egg follows: the dim stays, only what is on it fades. */
+.mm-reveal.is-leaving.is-chained { animation: none; }
+.mm-reveal.is-leaving.is-chained > :not(.mm-rv-scrim, .mm-rv-blur) { animation: mm-rv-out var(--mm-leave-ms, 250ms) ease-out forwards; }
+.mm-reveal-count { position: absolute; left: 0; right: 0; top: var(--mm-hud, 96px); margin: 0; z-index: 8; text-align: center; font-family: 'Lilita One', sans-serif; font-size: 22px; color: #E8F0F2; -webkit-text-stroke: 4px #1a0e05; paint-order: stroke fill; pointer-events: none; }
 @keyframes mm-rv-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes mm-rv-in { from { opacity: 0; } to { opacity: 1; } }
 .mm-rv-scrim { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--mm-rv-dim); } /* MM-R62 / META3-R48 the same dim as the canvas one, there on the first frame (the screen behind is hidden) */

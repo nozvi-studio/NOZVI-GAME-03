@@ -4,19 +4,12 @@ import { cellReserved } from '../cells';
 import { inBounds, nearHead } from '../grid';
 import { directorIntervalMs, familyRow, smallHazardCap } from '../level';
 import { rngFrom, type Rng } from '../rng';
+import { pickWeighted } from '../weighted';
 import type { HazardFamily, SimState, SpawnCtx } from '../types';
-import { FAMILIES } from './registry';
+import { families } from './families';
 import { candidateValid } from './placement';
 
 export type { SpawnObserver } from '../types';
-
-// MEC-004 prototype weighted pick: r = next() * total; walk while r > w[i]
-export function pickWeighted(weights: readonly number[], rng: Rng): number {
-  const total = weights.reduce((a, w) => a + w, 0);
-  let r = rng.next() * total, i = 0;
-  while (i < weights.length - 1 && r > weights[i]!) { r -= weights[i]!; i++; }
-  return i;
-}
 
 export function spawnCtx(s: SimState, b: Balance): SpawnCtx {
   return {
@@ -29,7 +22,7 @@ export function spawnCtx(s: SimState, b: Balance): SpawnCtx {
 }
 
 // MEC-004-R9 every cap and gate is evaluated over the ordered registry.
-export function directorOptions(s: SimState, b: Balance, fams: readonly HazardFamily[] = FAMILIES): { family: HazardFamily; weight: number }[] {
+export function directorOptions(s: SimState, b: Balance, fams: readonly HazardFamily[] = families()): { family: HazardFamily; weight: number }[] {
   const counts = new Map(fams.map(f => {
     // MEC-004-R9 new families provide count; only arrays and patches have a fallback.
     if (f.count) return [f, f.count(s)] as const;

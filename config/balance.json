@@ -129,12 +129,13 @@
   "director": { "firstSpawnMs": 2500, "intervalBaseMs": 5000, "intervalPerLevelMs": 120, "intervalMinMs": 1600, "capBase": 2, "capPerLevels": 3, "capMax": 10, "challengeIntervalFactor": 0.8, "challengeCapBonus": 2, "enabled": false },
   "flow": { "countdownMs": 1500, "countdownDigits": 3, "maxFrameDeltaMs": 100 },
   "ui": {
-    "marble": { "payoutCountMs": 600, "landingLightMs": 900, "toastMs": 1600, "minTapPx": 44, "springMs": 120, "laneStartMs": 200, "laneRunMs": 600, "hitFlashMs": 120, "pegTickGapMs": 60, "settleMs": 180, "artWaitMs": 800, "coinBurstFrameMs": 110, "coinBurstFadeMs": 220, "pushBounceMs": 260, "pushRippleMs": 480, "holdMs": 400, "autoFireGapMs": 250, "autoFireGapReducedMs": 700, "revealWobbleMs": 600, "revealSplitMs": 500, "haloSpinMs": 12000, "sparkFrameMs": 40, "sparkPool": 4, "eggTapShakeMs": 320, "boomMs": 450, "eggIdleBobMs": 1800, "eggTaps": 3, "tapShakePx": 3, "boomShakePx": 10, "chipsPerTap": 3, "preBoomMs": 400, "flashMs": 220, "shockwaveMs": 600, "raysMs": 9000, "particleCount": 24, "particleLifeMs": 900, "boomShakeMs": 420, "nameSlamMs": 380, "rareParticleBonus": 12, "landFlashMs": 520, "landBeamMs": 800, "landRaysMs": 1000, "landShakePx": 6, "landShakeMs": 300, "landMarbleMs": 150, "landEggDelayMs": 150, "landEggMs": 700, "blurDelayMs": 120, "blurMs": 350, "sparkleCount": 14, "sparkleLifeMs": 1000, "closeFadeMs": 250, "rarePreBoomMs": 450, "hitStopMs": 80, "whiteHotMs": 120, "doubleShockDelayMs": 140, "confettiCount": 24, "confettiMs": 1300, "rareTapSparks": 4, "rareBoomShakePx": 14, "dupHoldMs": 700, "dupCoinCount": 8, "dupCoinStaggerMs": 60, "dupCoinFlyMs": 750, "dupPlusMs": 1100, "dupAutoCloseMs": 2300, "dupFadeMs": 350, "skipFadeMs": 150 },
+    "marble": { "payoutCountMs": 600, "landingLightMs": 900, "toastMs": 1600, "minTapPx": 44, "springMs": 120, "laneStartMs": 200, "laneRunMs": 600, "hitFlashMs": 120, "pegTickGapMs": 60, "settleMs": 180, "artWaitMs": 800, "coinBurstFrameMs": 110, "coinBurstFadeMs": 220, "pushBounceMs": 260, "pushRippleMs": 480, "holdMs": 400, "maxInFlight": 10, "holdRepeatMs": 160, "mergeMs": 250, "winSoundGapMs": 70, "plusRiseMs": 700, "fullShakeMs": 220, "eggLeadMs": 1100, "eggSoloLeadMs": 1000, "eggHitMs": 1500, "landSinkMs": 400, "bannerGuardMs": 400, "bannerCountDelayMs": 250, "bannerCountMs": 750, "bannerCoinsAtMs": 1500, "sumFromMarbles": 2, "sumBigFromMarbles": 5, "sumStayMs": 1000, "sumBigStayMs": 2600, "sumFadeMs": 250, "sumCoinCount": 8, "sumCoinFlyMs": 500, "sumCoinStaggerMs": 60, "autoFireGapReducedMs": 700, "revealWobbleMs": 600, "revealSplitMs": 500, "haloSpinMs": 12000, "sparkFrameMs": 40, "sparkPool": 4, "eggTapShakeMs": 320, "boomMs": 450, "eggIdleBobMs": 1800, "eggTaps": 3, "tapShakePx": 3, "boomShakePx": 10, "chipsPerTap": 3, "preBoomMs": 400, "flashMs": 220, "shockwaveMs": 600, "raysMs": 9000, "particleCount": 24, "particleLifeMs": 900, "boomShakeMs": 420, "nameSlamMs": 380, "rareParticleBonus": 12, "landFlashMs": 520, "landBeamMs": 800, "landRaysMs": 1000, "landShakePx": 6, "landShakeMs": 300, "landMarbleMs": 150, "landEggDelayMs": 150, "landEggMs": 700, "blurDelayMs": 120, "blurMs": 350, "sparkleCount": 14, "sparkleLifeMs": 1000, "closeFadeMs": 250, "rarePreBoomMs": 450, "hitStopMs": 80, "whiteHotMs": 120, "doubleShockDelayMs": 140, "confettiCount": 24, "confettiMs": 1300, "rareTapSparks": 4, "rareBoomShakePx": 14, "dupHoldMs": 700, "dupCoinCount": 8, "dupCoinStaggerMs": 60, "dupCoinFlyMs": 750, "dupPlusMs": 1100, "dupAutoCloseMs": 2300, "dupFadeMs": 350, "skipFadeMs": 150 },
     "skinReveal": { "buildUpMs": 1400, "shakeStartHz": 3, "shakeEndHz": 16, "shakeStartPx": 2, "shakeEndPx": 12, "shakeStartDeg": 2, "shakeEndDeg": 9, "performDelayMs": 700, "voiceDelayMs": 900, "introPauseMs": 200, "shakePauseMs": 200, "boomPauseMs": 250, "namePauseMs": 400, "buttonPauseMs": 400, "backdropColor": 525332, "backdropAlpha": 1, "portraitAlphaThreshold": 24, "ribbonTopPx": 104, "headCenterFrac": 0.46, "headWidthFrac": 0.6, "headHeightFrac": 0.4, "belowPx": 200 },
     "board": { "resizeMs": 400 },
+    "renderScaleMax": 2,
     "chars": { "swipeMinPx": 40 },
     "logoRig": { "introS": 3.0, "loopS": 4.0, "tapS": 1.6, "tapMixS": 0.2, "unitsW": 887 },
-    "bannerMs": 1800, "doubleTap": {"windowMs": 280, "tapMaxMs": 200, "tapMaxMovePx": 12, "maxGapPx": 48, "deadZonePx": 0, "turnGuardMs": 150}, "results": {"toastMs": 2500}, "nav": {"toastMs": 1600}, "runVeil": {"fadeInMs": 140, "fadeOutMs": 220, "paintFrames": 2, "maxMs": 4000}, "loading": {"logoTop": 0.19, "logoWidth": 0.98, "barTop": 0.64, "barWidth": 0.74, "barHeight": 0.0667, "barBorder": 0.0077, "barShadow": 0.0103, "labelGap": 0.0564, "labelFont": 0.0513, "mangoSize": 0.17, "mangoLift": 0.02, "rigBox": 268, "labelShadow": 0.1, "glossInset": 0.333, "glossTop": 0.12, "glossHeight": 0.22, "stripePitch": 1, "minShowMs": 2500}, "topBar": {"fillMs": 450, "msgMs": 1600, "drainMs": 350, "queueMax": 10}, "swipeMinPx": 18, "swipeBoardFactor": 0.05, "fontLoadTimeoutMs": 2000, "minShrink": 0.85,
+    "bannerMs": 1800, "doubleTap": {"windowMs": 280, "tapMaxMs": 200, "tapMaxMovePx": 12, "maxGapPx": 48, "deadZonePx": 0, "turnGuardMs": 150}, "results": {"toastMs": 2500, "marbleFlight": {"maxMarbles": 5, "startDelayMs": 150, "flyMs": 550, "staggerMs": 80, "plusMs": 1400, "plusFadeMs": 250, "popMs": 180, "arcPx": 36}}, "nav": {"toastMs": 1600}, "runVeil": {"fadeInMs": 140, "fadeOutMs": 220, "paintFrames": 2, "maxMs": 4000}, "assets": {"parallelVisible": 1}, "bootCoverMaxMs": 1500, "loading": {"logoTop": 0.19, "logoWidth": 0.98, "barTop": 0.64, "barWidth": 0.74, "barHeight": 0.0667, "barBorder": 0.0077, "barShadow": 0.0103, "labelGap": 0.0564, "labelFont": 0.0513, "mangoSize": 0.17, "mangoLift": 0.02, "rigBox": 268, "labelShadow": 0.1, "glossInset": 0.333, "glossTop": 0.12, "glossHeight": 0.22, "stripePitch": 1, "minShowMs": 2500}, "topBar": {"fillMs": 450, "msgMs": 1600, "drainMs": 350, "queueMax": 10}, "swipeMinPx": 18, "swipeBoardFactor": 0.05, "fontLoadTimeoutMs": 2000, "minShrink": 0.85,
     "terrainFadeInMs": 600, "hazardFlickerMs": 1500, "invulnBlinkMs": 120, "invulnLowAlpha": 0.45, "terrainCrumbleMinScale": 0.15
     , "capy": { "breathPeriodMs": 1600, "breathAmp": 0.03, "blinkMs": 120, "blinkMinGapMs": 2000, "blinkMaxGapMs": 4000,
     "eatOpenMs": 80, "eatChewMs": 120, "gulpScaleX": 1.12, "gulpScaleY": 0.9,
@@ -144,6 +145,10 @@
     , "snakeRig": {
       "designHeight": 200,
       "metaHeadFrac": 0.84, "metaFeetFrac": 0.92,
+      "heads": {
+        "home": { "heightFrac": 0.81, "maxWidthFrac": 1.2, "feetFrac": 0.92 },
+        "skins": { "heightFrac": 0.7, "maxWidthFrac": 1.2, "feetFrac": 0.88 }
+      },
       "metaPedestalOverlapFrac": 0.1, "metaPedestalWidthFrac": 0.84, "metaPedestalHeightFrac": 0.12,
       "deathDimColor": 1317155, "deathDimAlpha": 0.8,
       "eatProp": {
@@ -189,7 +194,7 @@
     },
     "gulpMs": 180,
     "barBump": { "scale": 1.15, "ms": 160 },
-    "orb": { "sparkCount": 6, "sparkMs": 420, "sparkStaggerMs": 35, "barBumpScale": 1.08 },
+    "orb": { "liftMs": 110, "pullMs": 560, "landMs": 380, "sparkCount": 6, "sparkMs": 420, "sparkStaggerMs": 35, "barBumpScale": 1.08 },
     "skill": { "flashAlpha": 0.35, "flashMs": 220, "iconPopScale": 1.35, "iconRingScale": 1.6, "iconPopMs": 260, "tintAlpha": 0.16, "tintFadeMs": 300 },
     "level": { "glowAlpha": 0.65, "glowMs": 800, "popMs": 220 },
     "biome": { "sweepAlpha": 0.35, "sweepMs": 700 },
@@ -219,10 +224,11 @@
     "telegraphHzStart": 2.0, "telegraphHzEnd": 6.0, "telegraphAlphaMin": 0.55, "telegraphScaleAmp": 0.05, "telegraphUrgentMs": 300,
     "telegraphSnapScale": 1.12, "telegraphSnapMs": 120, "digitPopMs": 160, "hudTickMs": 360, "barEaseMs": 220, "barSpendMs": 160, "energyLowFrac": 0.2,
     "digitPopScale": 1.2, "readyDipMs": 80,
+    "skillIcon": { "breathMs": 1800, "breathScale": 1.07, "handSpinMs": 4000, "rockMs": 1400, "fallMs": 800, "shieldMs": 900, "slashMs": 420 },
     "d3": { "burstMs": 220, "burstFromScale": 0.6, "burstToScale": 1.4, "burstSparks": 6, "burstSparkPx": 26, "burstSparkEndScale": 0.5,
       "burstMaxParticles": 24, "ringFadeMs": 120, "shakeMs": 240, "shakeCycles": 3, "shakePx": 6, "badgeFlashMs": 240,
       "sweepMs": 1100, "sweepEveryPulses": 2, "trailMs": 120, "trailPx": 6, "trailAlpha": 0.5, "chevronMs": 160, "edgePx": 4, "edgeAlpha": 0.6, "sweepBand": 0.18, "sweepAlpha": 0.45,
-      "hintLoopMs": 2200, "hintTravelPx": 60, "flashMs": 260 }
+      "hintLoopMs": 1700, "hintTravelPx": 82, "flashMs": 260 }
   },
   "energy": { "max": 100, "orbGain": 15, "goldenGain": 10, "orbSpawnIntervalMs": 6000, "orbMax": 2, "orbLifeMs": 8000, "orbBlinkMs": 2000, "orbFromLevel": 2 },
   "skills": {
@@ -328,7 +334,6 @@
     "weightTotal": 1000, "pityLimit": 40, "shotCost": 1,
     "rarityWeights": { "common": 70, "rare": 25 },
     "duplicateCoins": { "common": 25, "rare": 100 },
-    "debugMarbles": 50,
     "marblesPerMango": 1
   },
   "checkpoints": { "milestones": [ {"reach":10,"start":4}, {"reach":15,"start":6}, {"reach":20,"start":8}, {"reach":25,"start":10}, {"reach":30,"start":12,"requiresClear":true} ], "carryRatio": 0.5, "carryMax": 50, "rampMangoes": 5 },

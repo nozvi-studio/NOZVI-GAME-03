@@ -3,11 +3,14 @@ import type { Balance } from './balance';
 import { boardSize, startOffset } from './board';
 import { inBounds, key, reachable } from './grid';
 import { biome } from './level';
+import { liveObjects, parsePieces, type PieceFamily, type PieceSpec } from './pieces';
 import type { Cell } from './types';
 
 export type BlueprintKind = 'R' | 'F' | 'I' | 'M';
 export interface BlueprintTile { x: number; y: number; kind: BlueprintKind; stage: number }
-export interface Blueprint { biome: number; name: string; size: number; tiles: BlueprintTile[] }
+export interface Blueprint { biome: number; name: string; size: number; tiles: BlueprintTile[];
+  /** HM-R1 timed pieces; absent when the blueprint has none. */
+  pieces?: PieceSpec[] }
 export interface BlueprintSet { blueprints: Blueprint[] }
 export interface BlueprintLayout { id: string; name: string; tiles: { x: number; y: number; kind: BlueprintKind }[] }
 export type Mirror = 0 | 1 | 2 | 3;
@@ -91,6 +94,21 @@ export function blueprintLayout(set: BlueprintSet, b: Balance, level: number, se
   return { id: `b${bi}`, name: bp.name, tiles };
 }
 
+/** HM-R1 the timed pieces of a level: stage <= levelInBiome, mirrored like the tiles. */
+export function layoutPieces(set: BlueprintSet, b: Balance, level: number, seed: number): PieceSpec[] {
+  const bi = biome(b, level), bp = set.blueprints.find(x => x.biome === bi), stage = levelInBiome(b, level);
+  if (!bp?.pieces) return [];
+  const v = b.fixedTerrain.variants ? variantFor(b, level, seed) : 0;
+  return bp.pieces.filter(p => p.stage <= stage).map(p => ({ ...p, cells: p.cells.map(c => mirrorTile(c, v, bp.size)) }));
+}
+
+/** HM-R13 the family that a level shows for the first time in the game. */
+export function pieceIntro(set: BlueprintSet, b: Balance, level: number): PieceFamily | undefined {
+  const firstLevel = (family: PieceFamily): number => Math.min(...set.blueprints.flatMap(bp =>
+    (bp.pieces ?? []).filter(p => p.family === family).map(p => firstLevelOf(b, bp.biome) + p.stage - 1)));
+  return layoutPieces(set, b, level, 0).find(p => firstLevel(p.family) === level)?.family;
+}
+
 /** BP-R10..R14 and the ice ring rule (BP-R7 lead ruling) on every level of the biome (and every mirror when variants is on); empty = fair. */
 export function checkBlueprint(bp: Blueprint, b: Balance): string[] {
   return checkBlueprintIssues(bp, b).map(i => `b${bp.biome} L${i.level}${i.variant ? ' v' + i.variant : ''}: ${i.text} (${i.rule})`);
@@ -125,10 +143,14 @@ export function checkBlueprintIssues(bp: Blueprint, b: Balance): BlueprintIssue[
     // BP-R14 budgets
     if (walls > maxSolid) say(`${walls} solid cells > ${maxSolid}`, 'BP-R14');
     if (walls > ft.maxRigs) say(`${walls} rigged cells > ${ft.maxRigs}`, 'BP-R14');
+    const timed = (bp.pieces ?? []).filter(p => p.stage <= stage), live = timed.reduce((sum, p) => sum + liveObjects(p), walls);
+    if (timed.length && live > ft.maxRigs) say(`${live} live objects > ${ft.maxRigs}`, 'HM-R11');
     if (bp.biome === 1 && stage === 1 && tiles.length > ft.firstMaxCells) say(`${tiles.length} tiles > ${ft.firstMaxCells}`, 'BP-R14');
     // BP-R12 start cells and the cells ahead hold no tile of any kind (run-start levels only)
-    if (runStarts.has(firstLevelOf(b, bp.biome) + stage - 1))
-      for (const c of lane) if (kindAt.has(key(n, c.x, c.y))) say(`start lane cell ${c.x},${c.y} holds a tile`, 'BP-R12', [c]);
+    if (runStarts.has(firstLevelOf(b, bp.biome) + stage - 1)) {
+      const held = (c: Cell): boolean => kindAt.has(key(n, c.x, c.y)) || timed.some(p => p.cells.some(q => q.x === c.x && q.y === c.y));
+      for (const c of lane) if (held(c)) say(`start lane cell ${c.x},${c.y} holds a tile`, 'BP-R12', [c]);
+    }
     // BP-R10 free cells (I/M count as free) form one region
     const freeList: Cell[] = [];
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (free(x, y)) freeList.push({ x, y });
@@ -150,7 +172,7 @@ export function parseBlueprints(json: unknown, b: Balance): BlueprintSet {
   const errors: string[] = [], biomes = Math.ceil(b.level.maxLevel / b.level.perBiome);
   const parsed: { bp: Blueprint; ok: boolean }[] = [];
   list.forEach((raw, i) => {
-    const r = raw as { biome?: unknown; name?: unknown; rows?: unknown } | null;
+    const r = raw as { biome?: unknown; name?: unknown; rows?: unknown; pieces?: unknown } | null;
     const bi = r?.biome, tag = Number.isInteger(bi) ? `b${bi as number}` : `blueprints[${i}]`, before = errors.length;
     if (!Number.isInteger(bi) || (bi as number) < 1 || (bi as number) > biomes) { errors.push(`${tag}: biome must be an integer in 1..${biomes}`); return; }
     if (parsed.some(p => p.bp.biome === bi)) { errors.push(`${tag}: duplicate blueprint`); return; }
@@ -169,7 +191,9 @@ export function parseBlueprints(json: unknown, b: Balance): BlueprintSet {
         else tiles.push({ x, y, kind: m[1] as BlueprintKind, stage: Number(m[2]) });
       });
     });
-    parsed.push({ bp: { biome: bi as number, name: r!.name as string, size, tiles }, ok: errors.length === before });
+    const pieces = r!.pieces === undefined ? undefined : parsePieces(r!.pieces, b, size, tiles, tag, errors);
+    const bp: Blueprint = { biome: bi as number, name: r!.name as string, size, tiles, ...(pieces ? { pieces } : {}) };
+    parsed.push({ bp, ok: errors.length === before });
   });
   for (let bi = 1; bi <= biomes; bi++) if (!parsed.some(p => p.bp.biome === bi)) errors.push(`b${bi}: missing blueprint`);
   for (const p of parsed) if (p.ok) errors.push(...checkBlueprint(p.bp, b)); // design checks only on well-formed blueprints

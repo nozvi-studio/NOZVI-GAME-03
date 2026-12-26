@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import html from '../../../index.html?raw';
 import main from '../../../src/game/main.ts?raw';
 import { TOKENS } from '../../../src/game/uiTokens';
-import { readRepoText } from './readText';
 
 describe('D4-P1-R1 / R6 / D4-P3-R3 index.html and main.ts wiring', () => {
   it('FONT-R1 every self-hosted @font-face has one fixed weight (a 700-900 range face made Chrome on MIUI fall back to the system font)', () => {
@@ -26,10 +25,12 @@ describe('D4-P1-R1 / R6 / D4-P3-R3 index.html and main.ts wiring', () => {
     expect(TOKENS.surface.marshDeep.toUpperCase()).toBe('#083D42');
   });
 
+  it('TI-40 TI-42 the page is dark behind every menu and as tall as the screen', () => {
+    expect(main).toContain('setBandLock(on, TOKENS.surface.marshDeep)');
+    expect(html).toMatch(/#game canvas \{[^}]*display: block/); // an inline canvas leaves 4 px of line height below it
+  });
+
   it('D4-P1-R6 / D4-P3-R3 amended (LOAD-R2) main.ts first frame is the dark band, imports D4 CSS, disables Phaser audio, and wires unlock/stageSync/uiHost', async () => {
-    const tokensCss = await readRepoText('src/game/dom/styles/tokens.css');
-    const bgToken = tokensCss.match(/--d4-bg:\s*(#[0-9a-f]{6})/i)?.[1]?.toUpperCase();
-    expect(TOKENS.d4.bg.toUpperCase()).toBe(bgToken);
     expect(main).toContain('backgroundColor: TOKENS.surface.marshDeep');
     expect(main).toContain("import './dom/styles/tokens.css'");
     expect(main).toContain("import './dom/styles/components.css'");

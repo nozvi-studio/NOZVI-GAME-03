@@ -17,46 +17,6 @@ it('MEC-009-R1 marblesPerMango defaults to 1 and validates as a non-negative int
     expect(() => loadBalance(j => { j.marbleMachine.marblesPerMango = value; })).not.toThrow();
 });
 
-it('AUD-R2 validates master headroom and Web Audio knee and attack ranges', () => {
-  for (const [key, values] of [
-    ['knee', [-1, 41, NaN, Infinity, undefined, '0']],
-    ['attackSec', [-0.001, 1.001, NaN, Infinity, undefined, '0.001']],
-  ] as const) {
-    for (const value of values)
-      expect(() => loadBalance(j => { j.audio.limiter[key] = value; })).toThrow(`audio.limiter.${key}`);
-  }
-  for (const value of [-0.1, 1.1, NaN, Infinity, undefined, '0.9'])
-    expect(() => loadBalance(j => { j.audio.masterGain = value; })).toThrow('audio.masterGain');
-  expect(() => loadBalance(j => { j.audio.masterGain = 0; j.audio.limiter.knee = 40; j.audio.limiter.attackSec = 1; })).not.toThrow();
-});
-
-it('AUD-R1 AUD-R9 validates audio paths and default volumes', () => {
-  expect(loadBalance().audio.defaults).toEqual({ music: 0.65, sfx: 0.95 });
-  for (const path of ['audio.samples.eat', 'audio.music.menu']) {
-    expect(() => loadBalance(j => {
-      const [, group, key] = path.split('.'); j.audio[group][key] = 'public/audio/bad.wav';
-    })).toThrow(/audio/);
-  }
-  expect(() => loadBalance(j => { j.audio.samples.eat = undefined; })).toThrow(/audio.samples.eat/);
-  expect(() => loadBalance(j => { j.audio.samples.unknown = 'audio/sfx/unknown.wav'; })).toThrow(/audio.samples/);
-});
-
-it('AUD-R14 rejects invalid audio tuning, cues and voice limits', () => {
-  for (const key of ['crossfadeMs', 'pauseFadeMs', 'resumeFadeMs', 'deathFadeMs', 'resultsMusicDelayMs',
-    'hiddenFadeMs', 'voiceStealFadeMs', 'duckAttackMs', 'duckHoldMs', 'duckReleaseMs', 'maxVoices', 'maxVoicesPerSample']) {
-    for (const value of [-1, NaN, Infinity, '50', undefined]) {
-      expect(() => loadBalance(j => { j.audio[key] = value; })).toThrow(new RegExp(`audio.${key}`));
-    }
-  }
-  for (const value of [-0.1, 1.1, NaN, Infinity]) {
-    expect(() => loadBalance(j => { j.audio.duckLevel = value; })).toThrow(/audio.duckLevel/);
-    expect(() => loadBalance(j => { j.audio.defaults.music = value; })).toThrow(/audio.defaults.music/);
-    expect(() => loadBalance(j => { j.audio.defaults.sfx = value; })).toThrow(/audio.defaults.sfx/);
-  }
-  expect(() => loadBalance(j => { j.audio.duckCues = ['eat']; })).toThrow(/audio.duckCues/);
-  expect(() => loadBalance(j => { j.audio.maxVoices = 2; })).toThrow(/audio.maxVoices/);
-});
-
 describe('GDD-7 balance', () => {
   it('MEC-014-R1 gate U tags name exactly two distinct cells in the shape', () => {
     for (const gateCells of [[[1, 0]], [[1, 0], [1, 0]], [[1, 0], [99, 0]], [[1, 0], [2, 0], [3, 0]]])
@@ -224,31 +184,4 @@ it('MEC-017 bomb.warnMs meets the fairness.minWarnMs floor and bomb values are p
 it('MEC-003-R16 parseBalance rejects a table that introduces a family on a challenge level', () => {
   expect(() => loadBalance(j => { j.level.table.find((r: { from: number }) => r.from === 25).weights.maze = 1; }))
     .toThrow(/challenge level 25 introduces maze/);
-});
-
-it('P3-0-R3 balance.ui has font timeout and min shrink', () => {
-  const b = parseBalance(structuredClone(json));
-  expect(b.ui.fontLoadTimeoutMs).toBe(2000);
-  expect(b.ui.minShrink).toBe(0.85);
-  expect(() => parseBalance(mutate(j => { j.ui.minShrink = 1.5; }))).toThrow(/ui.minShrink/);
-});
-
-it('P3b2-R5 balance.ui.hud validates', () => {
-  const b = parseBalance(structuredClone(json));
-  expect(b.ui.hud).toEqual({ rejectShakeMs: 200, rejectShakeAmpPx: 6 });
-  const bad = structuredClone(json) as any; bad.ui.hud.rejectShakeMs = 0;
-  expect(() => parseBalance(bad)).toThrow(/ui.hud.rejectShakeMs/);
-});
-
-it('RIG-BOARD-R11 ui.boardRig and ui.pickupRig are declared and validated', () => {
-  const b = loadBalance();
-  expect(b.ui.boardRig).toEqual({ maxLive: 32, maxApply: 32, cellUnits: { mango: 200, golden: 200, orb: 200 } });
-  expect(b.ui.pickupRig).toEqual({ appearMs: 400, idleMs: { mango: 2400, golden: 2400, orb: 2000 }, urgentLoopMs: 600,
-    urgentLeft: 0.3, orbBlinkLeft: 0.25, mixInMs: 150, mixOutMs: 120, expireMs: 450, expireMixMs: 200 });
-  expect(() => parseBalance(mutate(j => { j.ui.pickupRig.urgentLeft = 2; }))).toThrow(/ui\.pickupRig\.urgentLeft/);
-});
-
-it('NAV-R6 ui.nav.toastMs is a positive integer', () => {
-  expect(loadBalance().ui.nav.toastMs).toBe(1600);
-  expect(() => loadBalance(j => { j.ui.nav.toastMs = 0; })).toThrow(/ui\.nav\.toastMs/);
 });

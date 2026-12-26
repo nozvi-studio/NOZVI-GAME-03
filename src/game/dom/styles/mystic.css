@@ -311,16 +311,6 @@ body.d4-mystic-band {
   gap: 8px;
 }
 
-.d4-home.d4-mystic .d4-dot {
-  top: 1px;
-  right: 1px;
-  width: 12px;
-  height: 12px;
-  background: var(--cta-primary-bg);
-  border: 2px solid var(--ui-surface);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-}
-
 .d4-home.d4-mystic .d4-home-wordmark {
   margin-top: 4px;
   width: 100%;
@@ -347,7 +337,7 @@ body.d4-mystic-band {
 }
 
 .d4-home.d4-mystic .d4-home-hero-wrap {
-  width: min(176px, 49vw);
+  width: min(212px, 52vw, 32vh); /* HEAD-R1 vh keeps short phones clear of the logo */
   margin-top: 0;
 }
 
@@ -444,7 +434,7 @@ body.d4-mystic-band {
   border: 2.5px solid #6D7E87;
   background: linear-gradient(180deg, #A3B1B8 0%, #C6D1D7 58%, #DDE5EA 100%);
   box-shadow:
-    inset 0 3px 5px rgba(10, 30, 36, 0.26),
+    inset 0 2px 0 rgba(10, 30, 36, 0.16), /* TI-15 hard edges on every control: blurred shadows made this tab slow to open */
     inset 0 -2px 0 rgba(255, 255, 255, 0.45),
     0 2px 0 rgba(10, 62, 68, 0.14);
   transition: background 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
@@ -473,7 +463,7 @@ body.d4-mystic-band {
   background: radial-gradient(circle at 38% 30%, #FFFFFF 0%, #F1F5F8 55%, #C9D4DA 100%);
   box-shadow:
     inset 0 -3px 0 rgba(100, 118, 128, 0.35),
-    0 2px 4px rgba(0, 0, 0, 0.24);
+    0 1.5px 0 rgba(0, 0, 0, 0.2);
   transition:
     transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
     width 120ms ease,
@@ -499,9 +489,9 @@ body.d4-mystic-band {
   border-color: var(--cta-primary-outline);
   background: linear-gradient(180deg, #4AB800 0%, #6CE210 55%, #88F428 100%);
   box-shadow:
-    inset 0 3px 4px rgba(22, 68, 0, 0.28),
+    inset 0 2px 0 rgba(22, 68, 0, 0.18),
     inset 0 -2px 0 rgba(255, 255, 255, 0.35),
-    0 0 10px rgba(90, 200, 0, 0.38);
+    0 0 0 2px rgba(90, 200, 0, 0.2);
 }
 
 .d4-settings.d4-mystic .d4-toggle-btn[aria-checked='true'] .d4-toggle-knob,
@@ -511,7 +501,7 @@ body.d4-mystic-band {
   background: radial-gradient(circle at 38% 28%, #C4FF6B 0%, #7AE816 55%, #4CB800 100%);
   box-shadow:
     inset 0 -3px 0 rgba(29, 77, 0, 0.35),
-    0 2px 5px rgba(22, 68, 0, 0.32);
+    0 1.5px 0 rgba(22, 68, 0, 0.28);
 }
 
 .d4-settings.d4-mystic .d4-toggle-btn:active .d4-toggle-knob,
@@ -688,9 +678,8 @@ body.d4-mystic-band {
 .d4-chars.d4-mystic .d4-tile.is-tier-epic { border-color: var(--tier-epic); }
 .d4-chars.d4-mystic .d4-tile.is-selected { background: rgba(255, 255, 255, 0.14); }
 
-/* META3-R10 locked tiles: a dark but lighter slate-teal silhouette with a soft rim, plus a small muted lock glyph (top-right). */
+/* META3-R10 locked tiles: a dark but lighter slate-teal silhouette with a soft rim (HEAD-R3 drawn into thumb-locked.webp), plus a small muted lock glyph (top-right). */
 .d4-chars.d4-mystic .d4-tile.is-locked { background: rgba(255, 255, 255, 0.05); }
-.d4-chars.d4-mystic .d4-tile.is-locked .d4-tile-img { filter: brightness(0) invert(0.2) sepia(1) hue-rotate(125deg) saturate(1.3) drop-shadow(0 0 1px rgba(150, 240, 230, 0.55)); }
 .d4-tile-lock { display: none; }
 .d4-chars.d4-mystic .d4-tile.is-locked .d4-tile-lock { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; display: grid; place-items: center; color: rgba(185, 226, 224, 0.62); pointer-events: none; }
 .d4-chars.d4-mystic .d4-tile-lock svg { width: 13px; height: 13px; stroke-width: 2.8; }
@@ -754,7 +743,7 @@ body.d4-mystic-band {
   width: 340px;
   height: 340px;
   transform: translateX(-50%);
-  background: url('/marble/rays-gold.png') center / contain no-repeat;
+  background: url('/marble/rays-gold.webp') center / contain no-repeat;
   opacity: 0.24;
   pointer-events: none;
   z-index: 0;
@@ -791,6 +780,71 @@ body.d4-mystic-band {
   background: #1CB0F6;
   border: 2px solid var(--ui-surface);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* RES-MF-R3..R7 "+marble" flight: the layer takes no taps; only transform and opacity move. */
+.d4-results.d4-mystic > .d4-mf-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+.d4-mf-x { position: absolute; animation: d4-mf-x var(--mf-ms) linear both; }
+.d4-mf-y { display: block; animation: d4-mf-y var(--mf-ms) cubic-bezier(0.35, 0.25, 0.6, 0.95) both; }
+.d4-mf-marble {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  animation: d4-mf-shrink var(--mf-ms) ease-in both;
+}
+@keyframes d4-mf-x {
+  0% { transform: translateX(0); animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1); }
+  50% { transform: translateX(var(--mf-bx)); animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.4); }
+  100% { transform: translateX(var(--mf-dx)); }
+}
+@keyframes d4-mf-y {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--mf-dy)); }
+}
+@keyframes d4-mf-shrink {
+  from { transform: scale(1); }
+  to { transform: scale(0.5); }
+}
+.d4-results-marble-star.is-pop { animation: d4-mf-pop var(--mf-pop-ms) ease-out; }
+@keyframes d4-mf-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+.d4-mf-plus {
+  position: absolute;
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ui-surface);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 16px;
+  color: var(--ui-text-dark);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: d4-mf-plus-in var(--mf-fade-ms) ease-out both;
+}
+.d4-mf-plus.is-out { animation: d4-mf-plus-out var(--mf-fade-ms) ease-in both; }
+/* RES-MF-R7 a crossfade is not motion: these two outrank the `.reduced-motion *` switch-off in components.css */
+.reduced-motion .d4-mf-plus { animation: d4-mf-plus-in var(--mf-fade-ms) ease-out both !important; }
+.reduced-motion .d4-mf-plus.is-out { animation: d4-mf-plus-out var(--mf-fade-ms) ease-in both !important; }
+@keyframes d4-mf-plus-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes d4-mf-plus-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 .d4-results.d4-mystic .d4-results-top {
@@ -1318,9 +1372,12 @@ body.d4-mystic-band {
 .d4-skill-medallion.is-shield { background: radial-gradient(circle at 35% 30%, #164C8F 0%, #09264E 100%); }
 .d4-skill-medallion.is-rain { background: radial-gradient(circle at 35% 30%, #7A4300 0%, #3E1F00 100%); }
 
-.d4-skill-row.is-locked .d4-skill-medallion {
-  filter: saturate(0.45) brightness(0.85);
-}
+/* TI-15 the locked look (saturate .45, brightness .85) as plain colours and <id>-locked.webp files (tools/art/stateImages.py), no filter. */
+.d4-skill-row.is-locked .d4-skill-medallion { border-color: #1C3032; }
+.d4-skill-row.is-locked .d4-skill-medallion.is-slowmo { background: radial-gradient(circle at 35% 30%, #2E4A54 0%, #16252C 100%); }
+.d4-skill-row.is-locked .d4-skill-medallion.is-snip { background: radial-gradient(circle at 35% 30%, #342248 0%, #170E23 100%); }
+.d4-skill-row.is-locked .d4-skill-medallion.is-shield { background: radial-gradient(circle at 35% 30%, #293D57 0%, #141F2E 100%); }
+.d4-skill-row.is-locked .d4-skill-medallion.is-rain { background: radial-gradient(circle at 35% 30%, #513C23 0%, #281C11 100%); }
 
 .d4-skill-img {
   width: 100%;
@@ -1469,10 +1526,6 @@ body.d4-mystic-band {
   text-shadow: 0 3px 0 rgba(122, 20, 20, 0.35);
 }
 
-.d4-death-line {
-  color: var(--ui-text-dark);
-}
-
 /* GAMEOVER-R5 Play again: same glossy CTA as Home Play, mango-orange tone to tell it apart from Continue. */
 .d4-mystic .d4-cta.is-green.d4-death-btn.is-again {
   --cta-primary-top: #FFC23D;
@@ -1607,9 +1660,9 @@ body.d4-mystic-band {
 .d4-settings.d4-mystic .d4-settings-noscroll .d4-settings-row-title { font-size: 16px; line-height: 1.05; }
 /* META3-R13 styled sliders (tab only; the Pause overlay keeps the native look): green fill, white outlined thumb. */
 .d4-settings-noscroll .d4-settings-slider { -webkit-appearance: none; appearance: none; background: transparent; accent-color: var(--set-fill); }
-.d4-settings-noscroll .d4-settings-slider::-webkit-slider-runnable-track { height: var(--set-track-h); border-radius: 999px; background: linear-gradient(90deg, var(--set-fill) var(--fill, 0%), var(--set-track) var(--fill, 0%)); box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, .25), 0 1px 0 #fff; }
+.d4-settings-noscroll .d4-settings-slider::-webkit-slider-runnable-track { height: var(--set-track-h); border-radius: 999px; background: linear-gradient(90deg, var(--set-fill) var(--fill, 0%), var(--set-track) var(--fill, 0%)); box-shadow: inset 0 1.5px 0 rgba(0, 0, 0, .16), 0 1px 0 #fff; }
 .d4-settings-noscroll .d4-settings-slider::-webkit-slider-thumb { -webkit-appearance: none; width: var(--set-thumb); height: var(--set-thumb); margin-top: calc((var(--set-track-h) - var(--set-thumb)) / 2); border-radius: 50%; background: #fff; border: 3px solid #0A3E44; box-sizing: border-box; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
-.d4-settings-noscroll .d4-settings-slider::-moz-range-track { height: var(--set-track-h); border-radius: 999px; background: var(--set-track); box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, .25); }
+.d4-settings-noscroll .d4-settings-slider::-moz-range-track { height: var(--set-track-h); border-radius: 999px; background: var(--set-track); box-shadow: inset 0 1.5px 0 rgba(0, 0, 0, .16); }
 .d4-settings-noscroll .d4-settings-slider::-moz-range-progress { height: var(--set-track-h); border-radius: 999px; background: var(--set-fill); }
 .d4-settings-noscroll .d4-settings-slider::-moz-range-thumb { width: var(--set-thumb); height: var(--set-thumb); border-radius: 50%; background: #fff; border: 3px solid #0A3E44; box-sizing: border-box; }
 .d4-contact-ico { display: inline-grid; place-items: center; margin-right: 6px; }

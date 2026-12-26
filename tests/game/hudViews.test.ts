@@ -1,10 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
-import { CountdownOverlay } from '../../src/game/hud/CountdownOverlay';
-import { PauseOverlay } from '../../src/game/hud/PauseOverlay';
-import { pauseView } from '../../src/game/hud/overlayModel';
 import { HudTop } from '../../src/game/hud/HudTop';
 import { BottomGroup } from '../../src/game/hud/BottomGroup';
+import { SWIPE_HAND_KEY } from '../../src/game/hud/hudIcons';
 import { SkillRow } from '../../src/game/hud/SkillRow';
 import { motionFor } from '../../src/game/motion';
 import { SlowmoTint } from '../../src/game/hud/SlowmoTint';
@@ -14,15 +12,13 @@ import { d3 } from '../../src/game/ui/layout';
 import { hudView, type HudSnap } from '../../src/game/hud/hudModel';
 import { t } from '../../src/game/text';
 import { loadBalance } from '../support/balance';
-import { DrawObject, sceneHarness } from '../support/scene';
-import { setDisplaySettings } from '../../src/game/render/palette';
-import { defaultSettings } from '../../src/meta';
+import { sceneHarness } from '../support/scene';
 
 vi.mock('phaser', () => ({ default: { Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } },
   Geom: { Rectangle: Object.assign(class { constructor(..._a: number[]) {} }, { Contains: () => false }) } } }));
 const disabled: boolean[] = [];
 const stubFb = { press() {}, release() {}, over() {}, out() {}, fire: (a: () => void) => a(), pop() {}, reject() {}, setDisabled: (on: boolean) => { disabled.push(on); }, destroy() {} };
-vi.mock('../../src/game/ui/feedback', () => ({ attachFeedback: () => stubFb, feedbackOf: () => stubFb, pivotAt: () => ({ pivot: {}, inner: {} }) }));
+vi.mock('../../src/game/ui/feedback', () => ({ attachFeedback: () => stubFb, feedbackOf: () => stubFb }));
 afterEach(() => vi.unstubAllGlobals());
 const b = loadBalance();
 const snap = (o: Partial<HudSnap> = {}): HudSnap => ({ level: 7, biome: 2, challenge: false, progress: 3, need: 6, score: 44, energy: 35, energyMax: 100,
@@ -88,66 +84,6 @@ it('P3b2-R15 a rejected cast shakes the skill tile and respects reduced motion',
   vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
   row.shake(0); expect(moves).toHaveLength(1);
 });
-it('P3b2-R12 PauseOverlay: Resume / Quit always, Settings only when offered; buttons call back; no marbles text', () => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  const h = sceneHarness(), calls: string[] = [];
-  const p = new PauseOverlay(h.scene as unknown as Phaser.Scene, { onResume: () => calls.push('resume'), onSettings: () => calls.push('settings'), onQuit: () => calls.push('quit') });
-  expect(h.find('overlay').visible).toBe(false);
-  p.show(pauseView({ level: 7, biome: 2, hint: { key: 'hud.nextCheckpoint', level: 10 }, settingsAvailable: false }, t));
-  expect(h.find('overlay').visible).toBe(true); expect(h.find('overlay-title').text).toBe('Paused');
-  expect(h.find('overlay-subtitle').text).toBe('Level 7 · Berry Jelly');
-  expect(h.find('overlay-settings').visible).toBe(false);
-  for (const n of ['overlay-action', 'overlay-quit']) { h.find(n).emit('pointerdown'); h.find(n).emit('pointerup'); }
-  expect(calls).toEqual(['resume', 'quit']);
-  p.show(pauseView({ level: 7, biome: 2, hint: null, settingsAvailable: true }, t));
-  expect(h.find('overlay-settings').visible).toBe(true);
-  h.find('overlay-settings').emit('pointerdown'); h.find('overlay-settings').emit('pointerup'); expect(calls.at(-1)).toBe('settings');
-  expect(h.objects.some(o => /marble/i.test(o.text))).toBe(false);
-  p.hide(); expect(h.find('overlay').visible).toBe(false);
-});
-it('PLAY-STUTTER PauseOverlay builds its body on the first show, not in the constructor', () => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  const h = sceneHarness();
-  const p = new PauseOverlay(h.scene as unknown as Phaser.Scene, { onResume() {}, onSettings() {}, onQuit() {} });
-  const before = h.objects.length;
-  expect(h.objects.some(o => /overlay-(title|action|quit)/.test(String((o as { name?: string }).name)))).toBe(false);
-  h.scene.game.events.emit('settings-closed'); p.hide(); // safe before the first show
-  p.show(pauseView({ level: 7, biome: 2, hint: null, settingsAvailable: true }, t));
-  expect(h.objects.length).toBeGreaterThan(before); expect(h.find('overlay-title').text).toBe('Paused');
-});
-it('P3b2-R12 PauseOverlay locks its buttons while Settings is open and re-enables them on settings-closed (handoff 3)', () => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  const h = sceneHarness(), calls: string[] = [];
-  const p = new PauseOverlay(h.scene as unknown as Phaser.Scene, { onResume: () => calls.push('resume'), onSettings: () => calls.push('settings'), onQuit: () => calls.push('quit') });
-  p.show(pauseView({ level: 7, biome: 2, hint: null, settingsAvailable: true }, t));
-  h.find('overlay-settings').emit('pointerdown'); h.find('overlay-settings').emit('pointerup');
-  for (const n of ['overlay-action', 'overlay-settings', 'overlay-quit']) expect(h.find(n).input?.enabled).toBe(false);
-  h.scene.game.events.emit('settings-closed');
-  for (const n of ['overlay-action', 'overlay-settings', 'overlay-quit']) expect(h.find(n).input?.enabled).toBe(true);
-  p.show(pauseView({ level: 7, biome: 2, hint: null, settingsAvailable: false }, t));
-  expect(h.find('overlay-settings').input?.enabled).toBe(false);   // hidden row stays disabled after a closed event
-  h.scene.game.events.emit('settings-closed'); expect(h.find('overlay-settings').input?.enabled).toBe(false);
-});
-it('MOT-1-R12 PauseOverlay greys its three buttons while Settings is open and restores them on close', () => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  const h = sceneHarness();
-  const p = new PauseOverlay(h.scene as unknown as Phaser.Scene, { onResume() {}, onSettings() {}, onQuit() {} });
-  p.show(pauseView({ level: 7, biome: 2, hint: null, settingsAvailable: true }, t)); disabled.length = 0;
-  h.find('overlay-settings').emit('pointerdown'); h.find('overlay-settings').emit('pointerup');
-  expect(disabled).toEqual([true, true, true]);
-  disabled.length = 0; h.scene.game.events.emit('settings-closed');
-  expect(disabled).toEqual([false, false, false]);
-});
-it('P3b2-R13 CountdownOverlay shows the digit and the checkpoint card, hides both', () => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  const h = sceneHarness(), c = new CountdownOverlay(h.scene as unknown as Phaser.Scene);
-  expect(h.find('countdown').visible).toBe(false);
-  c.tick(3, { title: 'Starting at L6', subtitle: 'Speed ramps up over 5 mangoes' });
-  expect(h.find('countdown').text).toBe('3'); expect(h.find('countdown').visible).toBe(true);
-  expect(h.find('countdown-card-title').text).toBe('Starting at L6'); expect(h.find('countdown-card-title').visible).toBe(true);
-  c.tick(2, null); expect(h.find('countdown').text).toBe('2'); expect(h.find('countdown-card-title').visible).toBe(false);
-  c.hide(); expect(h.find('countdown').visible).toBe(false);
-});
 it('P3b2-R11 SlowmoTint follows the slow-mo state', () => {
   const h = sceneHarness(), tint = new SlowmoTint(h.scene as unknown as Phaser.Scene);
   expect(h.find('slowmo-tint').visible).toBe(false);
@@ -156,23 +92,12 @@ it('P3b2-R11 SlowmoTint follows the slow-mo state', () => {
 it('P3b2-R15 HudTop redraws the pause icon only when paused or enabled changes', () => {
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
   const h = sceneHarness(), top = new HudTop(h.scene as unknown as Phaser.Scene, d3HudLayout(640, false), () => {});
-  const clear = vi.spyOn(h.find('pause-glyph'), 'clear'), v = hudView(snap(), b, t);
+  const redraw = vi.spyOn(h.find('pause-glyph'), 'setTexture'), v = hudView(snap(), b, t);
   top.apply(v, P, false, true); top.apply(v, P, false, true); top.apply(v, P, false, true);
-  expect(clear).toHaveBeenCalledTimes(1);
-  top.apply(v, P, true, true); expect(clear).toHaveBeenCalledTimes(2);
-  top.apply(v, P, true, false); expect(clear).toHaveBeenCalledTimes(3); expect(h.find('pause-button').alpha).toBeLessThan(1);
+  expect(redraw).toHaveBeenCalledTimes(1);
+  top.apply(v, P, true, true); expect(redraw).toHaveBeenCalledTimes(2);
+  top.apply(v, P, true, false); expect(redraw).toHaveBeenCalledTimes(3); expect(h.find('pause-button').alpha).toBeLessThan(1);
 });
-it('D3-R3 PauseOverlay draws the light card even with a saved dark board theme', () => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  setDisplaySettings({ ...defaultSettings(), boardTheme: 'dark' });
-  try {
-    const h = sceneHarness(), o = new PauseOverlay(h.scene as unknown as Phaser.Scene, { onResume() {}, onSettings() {}, onQuit() {} });
-    o.show(pauseView({ level: 7, biome: 2, hint: null, settingsAvailable: true }, t));
-    expect(h.objects.some(x => x.texture.startsWith('d3/panel/light/rest/'))).toBe(true); // panel skin image present
-    expect(h.find('overlay-title')).toBeDefined();
-  } finally { setDisplaySettings(null); }
-});
-
 const P = { mode: 'progress' } as const;
 const motionCfg = b.motion;
 const topFixture = (reduced = false) => {
@@ -206,6 +131,56 @@ it('HUD-SKILL-R1 D3-R9 BottomGroup keeps only the steer hint: shown from v.wait,
   bottom.apply(hv({}));
   expect(fx.h.find('steer-hint').visible).toBe(false);
   expect(fx.h.objects.some(o => o.name === 'energy' || o.name === 'next-checkpoint')).toBe(false);   // energy moved to SkillRow
+});
+it('RUN-LOOK-R9 a hand with a trail behind its finger; Reduce Motion: the hand alone, standing still', () => {
+  const { h, bottom } = topFixture(), D = motionCfg.d3;
+  bottom.setTouch(true, false);
+  bottom.apply(hudView(snap(), b, t, { touch: true }));
+  const group = h.find('steer-track-group'), hand = h.find('first-input-finger'), trail = h.find('swipe-trail');
+  expect(group.list).toEqual([trail, hand]);   // no capsule, no chevrons
+  const size = vi.spyOn(trail, 'setDisplaySize');
+  const end = (o: typeof trail): number => o.x + (size.mock.calls.at(-1)![0] as number);
+  bottom.tick(0);
+  expect(trail.visible).toBe(false);
+  bottom.tick(D.hintLoopMs * 0.12);
+  const start = hand.x, tail = trail.x;
+  bottom.tick(D.hintLoopMs * 0.4);
+  const half = end(trail);
+  expect(trail.visible).toBe(true);
+  bottom.tick(D.hintLoopMs * 0.8);
+  expect(trail.x).toBe(tail);
+  expect(end(trail)).toBeGreaterThan(half);
+  expect(hand.x - start).toBeCloseTo(d3(D.hintTravelPx));
+  expect(Math.abs(end(trail) - hand.x)).toBeLessThan(d3(10));   // the trail reaches the finger
+  bottom.setTouch(true, true);
+  bottom.tick(D.hintLoopMs * 0.8);
+  expect(trail.visible).toBe(false); expect(hand.x).toBe(0); expect(hand.alpha).toBe(1);
+});
+it('RUN-LOOK-R9 a hand picture that is not loaded yet stays hidden, and appears once it is there', () => {
+  const { h, bottom } = topFixture();
+  bottom.setTouch(true, false);
+  bottom.apply(hudView(snap(), b, t, { touch: true }));
+  const hand = h.find('first-input-finger');
+  bottom.tick(300);
+  expect(hand.visible).toBe(false);
+  expect(h.find('steer-hint').visible).toBe(true);
+  h.scene.textures.createCanvas(SWIPE_HAND_KEY);
+  bottom.tick(316);
+  expect(hand.visible).toBe(true); expect(hand.texture).toBe(SWIPE_HAND_KEY);
+});
+it('RUN-LOOK-R8 Reduce Motion switched on mid-run stops the pulse of the last mango, off starts it again', () => {
+  const { h, top, adds, hv } = topFixture(), kill = vi.spyOn(h.scene.tweens, 'killTweensOf');
+  const loops = (): number => adds.filter(a => a.repeat === -1).length;
+  top.apply(hv({ progress: 5 }), P, false, true);
+  expect(loops()).toBe(1);
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
+  kill.mockClear(); top.motionChanged();
+  expect(kill).toHaveBeenCalled();
+  top.apply(hv({ progress: 5 }), P, false, true);
+  expect(loops()).toBe(1);
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+  top.motionChanged(); top.apply(hv({ progress: 5 }), P, false, true);
+  expect(loops()).toBe(2);
 });
 it('HUD-TOP-R3 MOT-4-R8 the mango icon pulses while one mango is left and stops after', () => {
   const { top, adds, hv } = topFixture();

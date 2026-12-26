@@ -5,7 +5,6 @@ import {
   restoreSim,
   levelTickMs,
   type Cell,
-  type Dir,
   type Sim,
 } from '../../src/core';
 import { carryEnergy } from '../../src/meta';

@@ -2,12 +2,7 @@ import './game/boot/boot.css';
 import { createBootGate } from './game/boot/bootGate';
 import { GAME_BOOTED_EVENT } from './game/boot/bootEvents';
 import { frameWidth } from './game/boot/frame';
-import {
-  loadStudioIntroFonts,
-  mountStudioIntro,
-  pauseStudioIntroLoops,
-  studioIntroHoldMs,
-} from './game/boot/studioIntro/studioIntro';
+import { APP_INFO } from './game/config/appInfo';
 
 /** Intro exit fade; matches the #intro opacity transition in boot.css. */
 const EXIT_FADE_MS = 250;
@@ -18,6 +13,8 @@ export interface BootEnv {
   search: string;
   dev: boolean;
   reducedMotion: boolean;
+  /** How long the picture stays once it is there. */
+  splashMs: number;
   loadGame(): Promise<void>;
   afterPaint(): Promise<void>;
 }
@@ -29,16 +26,10 @@ export function shouldSkipIntro(search: string, dev: boolean): boolean {
   return p.get('skipSplash') === '1' || p.has('level');
 }
 
-/** INTRO Fit the 390x844 intro stage into the viewport. */
-export function bootScale(w: number, h: number): number {
-  return Math.min(w / 390, h / 844);
-}
-
-/** FRAME-R1 / FRAME-R3 the intro shell sits in the game's portrait column and its stage scales to that column. */
-const updateBootScale = (): void => {
+/** FRAME-R1 the intro shell sits in the game's portrait column. */
+const updateFrame = (): void => {
   const fw = frameWidth(window.innerWidth, window.innerHeight);
   document.documentElement.style.setProperty('--boot-frame-w', `${fw}px`);
-  document.documentElement.style.setProperty('--boot-scale', String(bootScale(fw, window.innerHeight)));
 };
 
 const waitForBoot = (): Promise<void> => new Promise<void>(resolve => {
@@ -47,33 +38,38 @@ const waitForBoot = (): Promise<void> => new Promise<void>(resolve => {
   window.addEventListener(GAME_BOOTED_EVENT, done);
 });
 
-/** INTRO Nozvi studio intro, then the game: hold (tap skips), freeze the orbit, import the game, fade out. */
+/** SPLASH-R2 resolves when the picture is there; a picture that fails must not stop the game. */
+const pictureShown = (picture: HTMLImageElement | null): Promise<void> => new Promise<void>(resolve => {
+  if (!picture || (picture.complete && picture.naturalWidth > 0)) { resolve(); return; }
+  for (const type of ['load', 'error']) picture.addEventListener(type, () => { resolve(); }, { once: true });
+});
+
+/** SPLASH-R2 the game loads behind the studio picture, which leaves when its time is over (or after a tap) and the game is there. */
 export function initBoot(env: BootEnv): void {
   const introEl = document.getElementById('intro');
-  const stageEl = introEl?.querySelector<HTMLElement>('.intro-stage');
   const errorBox = introEl?.querySelector<HTMLElement>('.intro-error') ?? null;
   const retryBtn = introEl?.querySelector<HTMLButtonElement>('.intro-retry-btn') ?? null;
   const skip = shouldSkipIntro(env.search, env.dev);
 
-  if (introEl && stageEl && !skip) {
-    mountStudioIntro(introEl, stageEl);
-    updateBootScale();
-    window.addEventListener('resize', updateBootScale);
-    void loadStudioIntroFonts();
+  if (introEl && !skip) {
+    updateFrame();
+    window.addEventListener('resize', updateFrame);
   }
+
+  let endHold = (): void => {};
+  const holdOver = new Promise<void>(resolve => { endHold = resolve; });
 
   const hideIntro = async (): Promise<void> => {
     if (!introEl || introEl.style.display === 'none') return;
     introEl.classList.add('intro-exit');
     if (!env.reducedMotion) await new Promise<void>(r => { window.setTimeout(r, EXIT_FADE_MS); });
     introEl.style.display = 'none';
-    window.removeEventListener('resize', updateBootScale);
+    window.removeEventListener('resize', updateFrame);
   };
 
   const gate = createBootGate({
     showLoading: () => {
       document.body.dataset.bootState = 'loading';
-      if (introEl) pauseStudioIntroLoops(introEl);
     },
     afterPaint: env.afterPaint,
     loadGame: async () => {
@@ -81,6 +77,7 @@ export function initBoot(env: BootEnv): void {
       const booted = waitForBoot();
       await env.loadGame();
       await booted;
+      await holdOver;
       document.body.dataset.bootState = 'ready';
       await hideIntro();
     },
@@ -93,14 +90,19 @@ export function initBoot(env: BootEnv): void {
 
   if (skip || !introEl) {
     if (introEl) introEl.style.display = 'none';
+    endHold();
     void gate.enterLoading();
     return;
   }
 
   document.body.dataset.bootState = 'intro';
-  const timer = window.setTimeout(() => { void gate.enterLoading(); }, studioIntroHoldMs(env.reducedMotion));
+  // The gate starts the game once, so a tap and the picture may both ask for it.
+  void pictureShown(introEl.querySelector<HTMLImageElement>('.intro-picture')).then(() => {
+    window.setTimeout(endHold, env.splashMs);
+    void gate.enterLoading();
+  });
   introEl.addEventListener('pointerdown', () => {
-    window.clearTimeout(timer);
+    endHold();
     void gate.enterLoading();
   }, { once: true });
 }
@@ -115,6 +117,7 @@ if (typeof document !== 'undefined' && !import.meta.env.VITEST) {
       search: window.location.search,
       dev: import.meta.env.DEV,
       reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      splashMs: APP_INFO.splashMs,
       loadGame: async () => { await import('./game/main'); },
       afterPaint,
     });

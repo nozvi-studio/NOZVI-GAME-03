@@ -1,8 +1,8 @@
 // BPE-R1..R9 blueprint editor page (dev server only): stamps, stage/level preview, live BP checks, save, play link. DOM only, no Phaser.
 import balanceJson from '../../config/balance.json';
 import type { BlueprintKind, BlueprintIssue } from '../../src/core';
-import { checkBlueprintIssues, parseBalance, startLane } from '../../src/core';
-import { blueprintOf, canPlace, eraseAt, gridFromRows, place, rawFromJson, rowsFromGrid, stampAt, type Grid, type Pos, type RawBlueprint } from './model';
+import { parseBalance, startLane } from '../../src/core';
+import { canPlace, eraseAt, gridFromRows, issuesFor, place, rawFromJson, rowsFromGrid, stampAt, type Grid, type Pos, type RawBlueprint } from './model';
 import { rotate, STAMPS, type Offsets } from './stamps';
 
 type Tool = { type: 'stamp'; id: string; kind: BlueprintKind; cells: Offsets } | { type: 'single'; kind: BlueprintKind } | { type: 'erase' };
@@ -25,7 +25,7 @@ let biomeNo = 1, stage = 1, level = perBiome, hover: Pos | null = null, status =
 let tool: Tool = { type: 'stamp', id: STAMPS[0]!.id, kind: STAMPS[0]!.kind, cells: STAMPS[0]!.cells };
 
 const grid = (): Grid => grids.get(biomeNo)!;
-const issuesOf = (bi: number): BlueprintIssue[] => checkBlueprintIssues(blueprintOf(bi, names.get(bi)!, grids.get(bi)!), b);
+const issuesOf = (bi: number): BlueprintIssue[] => issuesFor(list.find(r => r.biome === bi)!, names.get(bi)!, grids.get(bi)!, b);
 const toolCells = (at: Pos): Pos[] => (tool.type === 'stamp' ? stampAt(tool.cells, at.x, at.y) : [at]);
 const firstLevel = (bi: number): number => (bi - 1) * perBiome + 1;
 
@@ -51,7 +51,8 @@ function resetBiome(clearAll: boolean): void {
 }
 
 async function save(): Promise<void> {
-  const body = { blueprints: list.map(r => ({ biome: r.biome, name: names.get(r.biome)!, rows: rowsFromGrid(grids.get(r.biome)!) })) };
+  const body = { blueprints: list.map(r => ({ biome: r.biome, name: names.get(r.biome)!, rows: rowsFromGrid(grids.get(r.biome)!),
+    ...(r.pieces ? { pieces: r.pieces } : {}) })) };
   try {
     const res = await fetch('/__blueprints', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     if (!res.ok) throw new Error(await res.text());

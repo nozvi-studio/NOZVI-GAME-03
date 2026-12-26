@@ -92,6 +92,7 @@ The repo is indexed by GitNexus (local index in `.gitnexus/`, git-excluded; MCP 
 - [ ] §1 test and typecheck commands pass; game starts with no console errors
 - [ ] Behavior matches the GDD / mechanic spec (or they were updated with human approval)
 - [ ] STATUS.md and CHANGELOG.md updated; CODEMAP / docs map updated if structure changed; all in English
+- [ ] **No temporary files left (owner 2026-12-24):** mocks, trial tests, test builds, captures, logs, browser profiles and servers of this task are gone, and the report says so. While working, keep them in one folder named after the branch (`tmp/<branch>/`, git-ignored, or outside the repo) with a `NOTES.md` listing anything created elsewhere. Move what must last into docs, `tests/`, `tools/` or `assets/raw/` first. Never delete older or unknown files without asking. Brief workers with this rule. Details: `docs/POST-PROJECT-IMPROVEMENTS.md`, "Clean up after every task".
 
 ## 8. Protected actions
 Pushing, installing dependencies, and editing AGENTS.md, CLAUDE.md, `.claude/` or `.github/` require the human's approval. Claude Code enforces this through `.claude/settings.json` permissions; other agents must ask first. Never read or print `.env` files.

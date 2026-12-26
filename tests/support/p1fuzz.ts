@@ -6,7 +6,7 @@ import { goodCells } from '../../src/core/energy';
 import { isReserved } from '../../src/core/reserved';
 import { rngFrom, seedRng, type Rng } from '../../src/core/rng';
 import { createSim, exportState, stateOf } from '../../src/core/sim';
-import { slotCount, unlockedSkills } from '../../src/core/skills';
+import { slotCount, unlockedSkills } from '../../src/core/skillUnlocks';
 import type { Loadout, Sim, SkillId, SimOptions, SimState, Step } from '../../src/core/types';
 
 export const START_LEVELS = [1, 4, 12, 26] as const;

@@ -187,12 +187,6 @@
   color: var(--d4-green-lip);
 }
 
-.d4-chip--red {
-  background: var(--d4-red-tint);
-  border-color: var(--d4-red-face);
-  color: var(--d4-red-lip);
-}
-
 /* Tactile Card (4px depth; nested cards lose borders/depth) */
 .d4-card {
   background: var(--d4-card);

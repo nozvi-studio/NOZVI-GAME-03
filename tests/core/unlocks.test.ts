@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createSim, slotCount, unlockedSkills, unlockTable, type Loadout } from '../../src/core';
-import { simFromAscii } from '../../src/core/testing';
+import { simFromAscii } from '../support/ascii';
 import { loadBalance } from '../support/balance';
 
 const b = loadBalance();

@@ -1,7 +1,7 @@
 import { FAMILIES, __setFamiliesForTest } from '../../src/core/hazards/registry';
 import { spawnCtx } from '../../src/core/hazards/director';
 import { rngFrom, type Rng } from '../../src/core/rng';
-import { testCtx } from '../../src/core/testing';
+import { testCtx } from './ascii';
 import type { CapClass, CauseKey, FamilyKey, HazardFamily, HitCtx, HitKind, SimEvent, SimState, SpawnCtx, StepCtx, TileKind } from '../../src/core/types';
 import { loadBalance } from './balance';
 import { applyHeadHit } from '../../src/core/hazards/collision';

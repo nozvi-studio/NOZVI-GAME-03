@@ -28,7 +28,7 @@
 - **Core verbs (max 2):** steer; fire a skill.
 - **What makes one attempt different:** random mango, energy and obstacle placement (seeded RNG), weighted obstacle director, golden mangoes, skill loadout and timing, checkpoint state.
 - **Key decision the player makes every few seconds:** mango (progress) vs. energy orb (future escape) vs. safety (stay away from warnings).
-- **Tone:** silly and cheeky ("bựa"). Humor lives in reactions, sounds, death lines and pet skins, never in hidden rules. Every death must feel like the player's fault.
+- **Tone:** silly and cheeky ("bựa"). Humor lives in reactions, sounds and pet skins, never in hidden rules. Every death must feel like the player's fault.
 
 ## 2b. Mechanics index [REQUIRED]
 Each row gets its own spec before its phase is implemented. Status: Implemented / Proposed / Parked.
@@ -64,7 +64,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 - **Second 0–5:** Home shows the animated hero (default skin) and the centre PLAY coin of the bottom dock (bottom navigation, owner 2026-12-20, supersedes the 2026-11-23 "Home = PLAY only" ruling).
 - **Teaching steering:** Level 1 = rocks only, quota 4 mangoes; the first mango spawns within reach and never next to the head.
 - **First success:** first mango within ~5 s; level 1 cleared within ~30 s; the level-up shrink is shown by the top bar sequence (fill, "Level N!", challenge, biome, shrink, checkpoint, first-checkpoint tip, hazard intro, drain; HUD-TOP-R6).
-- **First failure and retry:** crash → shake + death line naming the cause → Game Over card → "Play again" (1 tap) or Results. The first Results screen shows a one-line tip ("Fill the bar with mangoes to level up…"). Pointing to the marble machine is deferred to P4b (no machine screen yet).
+- **First failure and retry:** crash → shake → Game Over card (Results names the cause) → "Play again" (1 tap) or Results. The first Results screen shows a one-line tip ("Fill the bar with mangoes to level up…"). Pointing to the marble machine is deferred to P4b (no machine screen yet).
 - **Staged unlocks (first time only):** energy orbs appear from level 2 · first skill (Slow-mo) unlocks on reaching level 3 with a bar message (`Double-tap = skill`) · second slot + Tail Snip on reaching level 6 · Shield on level 11 · Mango Rain on level 16 · marble machine after the first run · checkpoint explained the first time it unlocks.
 
 ## 4. Win / lose & session [REQUIRED]
@@ -91,7 +91,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 - **Speed:** tick = `140 ms − 2 ms × (n − 1)` → L1 = 140 ms, L30 = 82 ms. (Replaces the prototype's 10-level curve whose minimum was never reached.)
 - **Length reset on level up (owner decision A):** when the bar fills, the snake shrinks to its start length (4 segments) keeping head position and direction; growth restarts from there. Golden mangoes still grow +1.
 - **Level up (no freeze):** the snake keeps moving and random hazards keep their own lifetimes when the director is on; blueprints follow BP-R5/R6; from the higher levels a short slowdown eases back to the new speed (owner 2026-11-04). Exact rules → MEC-003-R7..R9 and R22.
-- **Obstacles:** authored biome blueprints build up and clear per biome; the random director ships off (`director.enabled: false`). When enabled: spawn interval `max(1.6 s, 5 s − 0.12 s × n)`; small-hazard cap `min(10, 2 + floor(n / 3))`; challenge interval × 0.8, cap +2. Exact placement and switch rules: [BP-R1..R14](superpowers/specs/2026-12-01-biome-blueprints-design.md).
+- **Obstacles:** authored biome blueprints build up and clear per biome; the random director ships off (`director.enabled: false`). When enabled: spawn interval `max(1.6 s, 5 s − 0.12 s × n)`; small-hazard cap `min(10, 2 + floor(n / 3))`; challenge interval × 0.8, cap +2. Exact placement and switch rules: [BP-R1..R14](specs/features/2026-12-01-biome-blueprints-design.md).
 
 ### 5.3 Fairness rules (apply to every obstacle family, MEC-004)
 1. Every obstacle shows a warning (color + blink + icon) before it becomes solid; warn time ≥ 0.9 s and ≥ 4 ticks at the base tick (`speed.startMs`; owner 2026-11-04 — slow effects such as mud or Slow-mo only add margin).
@@ -101,7 +101,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 5. A new family is introduced alone (no other new family in the same level) with a bar message the first time.
 
 ### 5.4 Obstacle catalogue
-The catalogue retains director-on behavior. With the director off, S2 uses only blueprint R/F/I/M; dynamic families at fixed positions follow in S4. See [BP-R7/R8](superpowers/specs/2026-12-01-biome-blueprints-design.md).
+The catalogue retains director-on behavior. With the director off, the blueprints place everything: rock, fence, ice and mud cells ([BP-R7/R8](specs/features/2026-12-01-biome-blueprints-design.md)) and, on levels 16-30, timed pieces that repeat at fixed places ([HM-R1..R14](specs/features/2026-12-26-hard-maps-design.md); built so far: coconuts, gates and spikes of biome 4).
 | Family | Behavior | Tests the player's… | Biome | Prototype? |
 |---|---|---|---|---|
 | Pebbles & rocks | Warn → land → solid → crumble after a while | Pathing | 1+ | Yes |
@@ -119,7 +119,7 @@ The catalogue retains director-on behavior. With the director off, S2 uses only 
 | Hedge mazes | Large maze grows from warned cells | Pathing under pressure | 6 | Yes |
 | Shrinking board | Border closes in by one ring for a few seconds, then reopens | Space pressure | 6 | No |
 
-Fixed terrain (all biomes): one staged blueprint per biome, with placeholder content in S2; see [MEC-019](specs/mechanics/MEC-019-terrain.md) and [BP-R1..R14](superpowers/specs/2026-12-01-biome-blueprints-design.md).
+Fixed terrain (all biomes): one staged blueprint per biome, with placeholder content in S2; see [MEC-019](specs/mechanics/MEC-019-terrain.md) and [BP-R1..R14](specs/features/2026-12-01-biome-blueprints-design.md).
 
 **Never use:** reversed controls, wind that pushes the snake, fog that hides the board, unwarned instant hazards. They take control away and make deaths feel unfair.
 
@@ -174,7 +174,7 @@ Owner intent (clarified 2026-11-03): once a player has reached a milestone level
 Starting values; they move to `config/balance.json` in P0 and are tuned there.
 | Key | Value | Notes |
 |---|---|---|
-| Board | 11 / 13 / 13 / 15 / 15 / 17 square by biome (grows at a biome change) | `board.sizeByBiome`; GRID-R1..R8 in `docs/superpowers/specs/2026-12-01-biome-blueprints-design.md` |
+| Board | 11 / 13 / 13 / 15 / 15 / 17 square by biome (grows at a biome change) | `board.sizeByBiome`; GRID-R1..R8 in `docs/specs/features/2026-12-01-biome-blueprints-design.md` |
 | Levels / biomes | 30 / 6 × 5 | §5.1 |
 | Start length | 4 | Reset on level up |
 | Quota per level | `4 + floor((n−1)/3)` | 255 total |
@@ -207,7 +207,7 @@ All meta currency is earned by playing. **No real-money purchases** (owner decis
 
 ### 8.3 Skins & coins (MEC-011)
 - **Skin = chibi head icon + body made of same-colored blocks** that grows like the snake (cheap to produce: one head drawing per skin + a color). First batch (owner 2026-11-16, P4a): Snake (default), Ginger Cat, Pup, Tuxedo Cat (Common), Capybara (Rare). Later batches: e.g. Duck, Frog, Panda, Fox, Pig, Axolotl, Hamster, Mango-cat.
-- Rarity shows in presentation, not power (skins never change gameplay): Common = head + color · Rare = + eat effect / trail particles · Epic = + animated head, **its own tail tip** and a patterned body, custom death reaction and sound (owner 2026-12-13; Rare and below keep the plain tail). Every skin of every tier also has one signature call, heard when the player gets it and when they tap it in a menu, never in a run ([skin voices](superpowers/specs/2026-12-22-skin-voices-design.md), SKV, owner 2026-12-22). Every rigged skin has the 6 base clips (Common: simple motion); higher tiers add menu-only fidgets and visuals, never in-run head reaction states: [skin animation tiers spec](superpowers/specs/2026-12-13-skin-anim-tiers-design.md) (SKA, owner 2026-12-13). Skin concepts approved 2026-12-13: [`docs/design/skins-research.md`](design/skins-research.md) (14 concepts, 3 batches).
+- Rarity shows in presentation, not power (skins never change gameplay): Common = head + color · Rare = + eat effect / trail particles · Epic = + animated head, **its own tail tip** and a patterned body, custom death reaction and sound (owner 2026-12-13; Rare and below keep the plain tail). Every skin of every tier also has one signature call, heard when the player gets it and when they tap it in a menu, never in a run ([skin voices](specs/features/2026-12-22-skin-voices-design.md), SKV, owner 2026-12-22). Every rigged skin has the 6 base clips (Common: simple motion); higher tiers add menu-only fidgets and visuals, never in-run head reaction states: [skin animation tiers spec](specs/features/2026-12-13-skin-anim-tiers-design.md) (SKA, owner 2026-12-13). Skin concepts approved 2026-12-13: [`docs/design/skins-research.md`](design/skins-research.md) (14 concepts, 3 batches).
 - **Coins** buy any skin directly in the shop (Common 300, Rare 800, Epic 2000), so the player always has a deterministic path to the skin they want.
 - Equip from the Characters screen (implemented): preview hero with name + rarity chip and a perk line, coin pill, tile shelf "TAP TO PREVIEW · n/total OWNED" plus a "?" Soon tile; one action button by state: `Equipped` / `EQUIP` / `BUY n` (confetti + celebrate) / `Need n more` (denied reaction). Home's Characters button shows a red dot when an unowned skin is affordable. The equipped skin is shown on Home. Buying a skin equips it at once, with no confirm dialog (MEC-011). Exact rules: `docs/specs/mechanics/MEC-011-skins.md`.
 - **Reason to come back tomorrow:** **OPEN (owner)** — candidates: daily seeded run with a marble bonus, daily free marbles, endless mode after L30, new skin sets per season.
@@ -232,7 +232,7 @@ Best level, best score, unlocked checkpoints, carried energy, marbles, coins, ow
 
 ### 10.2 Audio
 - Synth SFX as in the prototype (eat chirp, golden double chirp, level-up arpeggio, death drop) + new: energy pickup, skill cast (one per skill), checkpoint unlocked, marble peg ticks, slot win, skin unlock fanfare.
-- Short cheeky death lines per cause (text first; voice optional, parking lot).
+- No death lines (owner 2026-12-24): Results names the cause in plain words.
 
 ### 10.3 Screens
 Implemented flow (D4 hybrid UI, DECISIONS 2026-11-23: meta screens and overlays are DOM, board and HUD are Phaser):
@@ -242,7 +242,7 @@ Implemented flow (D4 hybrid UI, DECISIONS 2026-11-23: meta screens and overlays 
     Results → Play again | Home | Characters | Settings | Marble | Skills → Loadout (from Results: own PLAY, Back → Home)
     HUD pause → Pause overlay → Resume | Settings (sheet) | Quit run → Results
 
-- **Bottom navigation (NAV-R1..R16, `docs/superpowers/specs/2026-12-20-bottom-nav-design.md`):** a persistent dock on the menu screens: Shop (Marble machine, locked until the first run ends) · Skin (Characters) · centre coin (PLAY on Home, house elsewhere) · Skill (Loadout, no PLAY) · Settings. Hidden in a run, overlays, Results and while the Marble machine shoots.
+- **Bottom navigation (NAV-R1..R16, `docs/specs/features/2026-12-20-bottom-nav-design.md`):** a persistent dock on the menu screens: Shop (Marble machine, locked until the first run ends) · Skin (Characters) · centre coin (PLAY on Home, house elsewhere) · Skill (Loadout, no PLAY) · Settings. Hidden in a run, overlays, Results and while the Marble machine shoots.
 - **Home:** logo, animated hero (tap = poke reaction), the shared coins + marbles row; PLAY is the dock centre coin (no top-right buttons, no PLAY bar).
 - **Loadout:** "LOADOUT" title, SLOT 1 / SLOT 2 orbs, 2×2 skill cards (Slow-mo, Tail Snip, Shield, Mango Rain) with energy-cost pills; locked cards show a lock and `L{n}`; footer PLAY.
 - **Game HUD (HUD-TOP-R1..R13, HUD-SKILL-R1..R8):** one top row = pause button (left), merged level/progress bar (centre: "LV n" cap, mango progress, "Max" at the cap; it also plays the timed bar messages for level-up, biome, challenge, shrink, checkpoint, tips, hazard intros), fixed score (right). Below it the Direction A Unified Conduit Pill skill row (hidden at L1): two skill pods welded to a segmented centre-out energy conduit and anchored centre medallion, above the board (sizes: HUD-TOP-R13 and `d3HudLayout`). Bottom = Direction A stacked swipe-rail steer hint ("Swipe to steer!", static hand on Reduce Motion) only. There is no banner band, status chip, NEW tag, pills or tooltip; ramp info is on the Countdown card, next checkpoint in Pause.
@@ -260,7 +260,7 @@ Implemented flow (D4 hybrid UI, DECISIONS 2026-11-23: meta screens and overlays 
 | Level up | snake shrink "pop", gold board glow, banner | 4-note arpeggio | 15-40-15 ms |
 | Biome change | palette sweep + biome name card | longer jingle | 30 ms |
 | Checkpoint unlocked | flag plants on the level bar, "Next run starts at L6!" banner | fanfare | 40 ms |
-| Death | screen shake, red flash, X eyes, death line | sawtooth drop | 90 ms |
+| Death | screen shake, red flash, X eyes | sawtooth drop | 90 ms |
 | Shield breaks | shield-blue burst and expanding ring, short shake, board tint ends, shield icon pops | shield break | none |
 | Skill unlocked | skill icon pops bigger, sparks fly from the board centre to the energy bar | unlock | none |
 | Run won | long gold glow, gold bursts at the head and the four corners, gold flash, snake pop | biome jingle | none |
@@ -271,7 +271,7 @@ Implemented flow (D4 hybrid UI, DECISIONS 2026-11-23: meta screens and overlays 
 | Golden mango waits | a gold 4-point star twinkles on its ring about every 0.7 s | none | none |
 | Marble machine | peg ticks, bumper glow, slot light-up, coin burst / skin reveal | ticks + win jingle | light per bump |
 
-Status: implemented in P3a; 60 fps exit pending a device check (2026-11-07): every row except Marble machine (P4); numbers in `balance.juice` (MOT-3 run-event rows: `balance.juice.events`); death lines per cause in `text.ts`.
+Status: implemented in P3a; 60 fps exit pending a device check (2026-11-07): every row except Marble machine (P4); numbers in `balance.juice` (MOT-3 run-event rows: `balance.juice.events`).
 
 ## 11. Scope & phases [REQUIRED]
 Big phases; each phase gets **one spec set + one plan** (Superpowers `brainstorming` → `writing-plans`), and the plan is executed as **small tasks, one PR each** (AGENTS §6). The owner approves at two gates per phase: the spec and the exit criteria. Do not start a phase before the previous phase's exit criteria pass.
@@ -280,7 +280,7 @@ Big phases; each phase gets **one spec set + one plan** (Superpowers `brainstorm
 | **P0 Foundation** | M1 | Phaser 3 + TypeScript + Vite project; pure TS core (`src/core/`, no Phaser imports) with Vitest; seeded RNG; `config/balance.json`; port MEC-001…004 from the prototype; greybox rendering; local save skeleton | Parity with the prototype's core loop; tests + typecheck pass; no console errors; runs on a phone browser | new mechanics, art |
 | **P1 New core loop** | M1 | MEC-001 length reset, MEC-003 30-level/biome structure (using existing obstacle families only), MEC-006 energy + 4 skills, MEC-007 loadout, MEC-008 checkpoint; death causes logged locally | **Playtest:** 5 testers, ≥ 3 of them replay ≥ 3 times unprompted; skills used in ≥ 50% of runs. If it fails, iterate P1 — do not move on | new obstacle families, art, meta |
 | **P2 Content** | M1 | New obstacle families of §5.4, challenge levels, fairness checks per family, director tuning per biome | All 30 levels playable to the end; no death cause > 40%; fairness tests pass | art, meta |
-| **P3 Juice & art** | M2 | Style tile → asset production, §10.4 table, biome palettes, death lines, UI screens | Feedback table done; readable on a 5" phone; 60 fps on a mid-range phone | meta |
+| **P3 Juice & art** | M2 | Style tile → asset production, §10.4 table, biome palettes, UI screens | Feedback table done; readable on a 5" phone; 60 fps on a mid-range phone | meta |
 | **P4 Meta** | M3 | In two parts (owner 2026-11-16): **P4a** MEC-011 skins + coins + shop, save migration (coins only from a debug grant until P4b); **P4b** MEC-009 results + marbles, MEC-010 marble machine (Matter.js physics) | Run → marbles → machine → skin loop complete; measured drop rates match published odds (test); first skin within 2–3 runs in playtest | monetization |
 | **P5 Ship** | M4 | Performance, analytics events (§12), web build for portals (and optional app wrapper), store/portal assets | Ships on the chosen platform; no blocker bugs | new mechanics |
 
@@ -293,7 +293,7 @@ Big phases; each phase gets **one spec set + one plan** (Superpowers `brainstorm
 ## 13. Technical constraints [REQUIRED]
 - **Stack (owner decision, 2026-11-03):** Phaser 3 + TypeScript + Vite; unit tests with Vitest; Matter.js (bundled with Phaser) for the marble machine. Exact versions are verified and pinned in P0 (do not assume from memory).
 - **Architecture:** `src/core/` pure simulation (tick-based, deterministic, seeded RNG, no Phaser) · `src/meta/` pure economy, odds and save logic · `src/game/` Phaser scenes for rendering, input and audio · `config/balance.json` for all tuning. Details go to `docs/ARCHITECTURE.md` in P0.
-- **Platform (owner decision, 2026-11-03): web-first**, portrait, modern mobile and desktop browsers; an app wrapper (e.g. Capacitor) is optional in P5. **Publish target (owner decision, 2026-11-04): GitHub Pages** for now (static Vite build; set Vite `base` to the repo path). Other portals (itch.io, Poki, CrazyGames) may be added later, each with its own SDK and size rules.
+- **Platform (owner decision, 2026-11-03): web-first**, portrait, modern mobile and desktop browsers; an Android APK (Capacitor) will ship as well (owner, 2026-12-22; replaces "an app wrapper is optional in P5"). **Publish target (owner decision, 2026-11-04): GitHub Pages** for now (static Vite build; set Vite `base` to the repo path). Other portals (itch.io, Poki, CrazyGames) may be added later, each with its own SDK and size rules.
 - **Performance:** 60 fps; ≤ 3 s to first input on a mid-range phone; initial download budget ≤ 5 MB (proposal).
 - **Offline:** playable after first load; save data local (§8.4).
 - The current `prototype/mango-snake-hard.html` remains as a reference until P0 reaches parity, then it is frozen.
@@ -303,4 +303,4 @@ Big phases; each phase gets **one spec set + one plan** (Superpowers `brainstorm
 - **Owner wants (2026-11-07), after core gameplay + UI are done:** leaderboard and play streak (daily streak) as the reason to come back (§8). Not scheduled; needs brainstorming + a GDD change when picked up.
 - **Owner wants (2026-12-21):** skill levels (upgrade a skill; higher level = stronger) shown as level bars in the middle of each Skills-tab card, plus an Upgrade button next to EQUIP (META3-R23 keeps the space empty). Needs brainstorming + a MEC-007 change when picked up.
 - Wrap zones (MEC-005), teleport portals, one-way arrow tiles, rival AI snake competing for mangoes, fake mango with a learnable tell, banana peel, lawnmower sweep.
-- Endless mode after L30, daily seeded run, online leaderboard, seasonal skin sets, voiced death lines, Vietnamese localization.
+- Endless mode after L30, daily seeded run, online leaderboard, seasonal skin sets, Vietnamese localization.

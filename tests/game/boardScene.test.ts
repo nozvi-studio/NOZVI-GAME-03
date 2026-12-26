@@ -74,7 +74,7 @@ it('GDD-13 gameplay and floating scores clip inside rounded board while the fram
   expect(content.mask).toBeDefined(); expect(border.mask).toBeUndefined();
   expect(content.list).not.toContain(border);
   // Exercise the real score effect owned by GameScene against the renderer boundary double.
-  (game as unknown as { effects: Effects }).effects.floatText(0, 0, 1, false);
+  (game as unknown as { fx: { effects: Effects } }).fx.effects.floatText(0, 0, 1, false);
   expect(content.list.at(-1)?.text).toBe('+1');
   expect(h.objects.indexOf(border)).toBeLessThan(h.objects.indexOf(content));
 });

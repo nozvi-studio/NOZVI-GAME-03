@@ -9,7 +9,7 @@ const NEW_BIOMES = ['Aqua Marsh', 'Berry Jelly', 'Mint Frost', 'Sunny Pop', 'Ind
 
 it('RENAME-R1 every locale names the game "Mango & Snake" (brand, not translated)', () => {
   for (const { id, catalogue } of LOCALES) {
-    expect([id, catalogue['text.title'], catalogue['text.header']]).toEqual([id, 'Mango & Snake', 'Mango & Snake']);
+    expect([id, catalogue['text.header']]).toEqual([id, 'Mango & Snake']);
   }
 });
 

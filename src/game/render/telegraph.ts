@@ -1,7 +1,6 @@
 // MOT-4 pure hazard telegraph pulse: rhythm tightens from telegraphHzStart to telegraphHzEnd as the warn runs out (R1, R2, R6).
 // No wall clock, no accumulated state: the same (remainingMs, warnMs) always gives the same result. Spec: 2026-11-10-motion-4-telegraph-hud-feedback-design.md.
-import type { Balance } from '../../core';
-import type { MotionBalance } from '../../core/balance';
+import type { GameBalance, MotionBalance } from '../config/gameBalance';
 import { clamp01, cubicOut, lerp } from '../motion/curves';
 
 export type TelegraphCfg = Pick<MotionBalance, 'telegraphHzStart' | 'telegraphHzEnd' | 'telegraphAlphaMin' | 'telegraphScaleAmp' | 'telegraphUrgentMs'>;
@@ -39,7 +38,7 @@ export interface TelegraphCtx {
   /** Current hit-beat / digit-pop scale for a beat key (1 when none is playing or under reduced motion). */
   beat(key: string): number;
 }
-export const telegraphCtx = (b: Balance, beat: (key: string) => number = () => 1): TelegraphCtx => ({
+export const telegraphCtx = (b: GameBalance, beat: (key: string) => number = () => 1): TelegraphCtx => ({
   cfg: b.motion,
   warnMs: { mud: b.mud.warnMs, ice: b.ice.warnMs, gate: b.gate.warnMs, spike: b.spike.warnMs, bomb: b.bomb.warnMs, bombCount: b.bomb.countdownMs, shrink: b.shrink.warnMs },
   beat,

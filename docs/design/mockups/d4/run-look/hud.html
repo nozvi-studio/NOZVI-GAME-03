@@ -1,0 +1,125 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>In-run HUD: one matching family</title>
+<!-- Mockup only, not game code. Costs, durations and unlock levels copied from config/balance.json. Energy: each half = min(1, energy / cost), centre-out (HUD-SKILL-R2); one skill fills only its own half (HUD-SKILL-R5). Query: ?b=1..6&l=skill&r=skill|none&e=0..100&short=1&cast=a|b -->
+<style>
+@font-face{font-family:Nunito;font-weight:900;src:url(/fonts/nunito-latin-900.woff2)}
+@font-face{font-family:Nunito;font-weight:900;src:url(/fonts/nunito-vietnamese-700-900.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+*{box-sizing:border-box}body{margin:0;background:#17242c;color:#eaf6f6;font:900 15px Nunito,sans-serif;display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:20px}
+.phone{position:relative;width:360px;height:780px;overflow:hidden;border-radius:26px;background-size:cover;background-position:bottom;flex:none;user-select:none}.phone.short{height:640px}
+.phone>*,.hud *{position:absolute}
+.board{left:10px;width:340px;height:340px;top:var(--by);border-radius:14px;filter:brightness(1.2) saturate(1.05)}
+.frame{left:4px;width:352px;height:354px;top:calc(var(--by) - 6px);border-radius:20px;background:var(--f);box-shadow:inset 0 3px 0 #fff5,inset 0 -4px 0 #0003,0 3px 0 #0003}
+.hud{left:0;width:360px;height:130px}
+.hud button{padding:0;margin:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit}
+/* top row: vector only (Phaser: Graphics baked once into a texture), no picture files */
+.row{left:0;top:0;width:360px;height:62px;overflow:visible}.pause{left:10px;top:4px;width:52px;height:54px;z-index:2}
+#qf{transition:width .35s cubic-bezier(.3,1.3,.6,1)}#sg{transform-box:fill-box;transform-origin:center}
+.row text{font-family:Nunito;font-weight:900}
+/* skill strip */
+.strip{left:0;top:var(--sy);width:360px;height:62px}.bar{left:46px;top:15.5px;width:268px;height:29px;border-radius:15px;border:1.8px solid #0a3a3c;background:linear-gradient(#8dfff0,#2fe0cf 45%,#0d9a92);box-shadow:0 3px 0 #052a2e}.bar::before{content:"";position:absolute;inset:3px;border-radius:12px;border:1.2px solid #0a3a3c;background:linear-gradient(#0a4a4c,#0b6f69)}
+.half{top:21.3px;height:17.4px;width:80px;overflow:hidden}.half.l{left:60px;border-radius:0}.half.r{left:220px}
+.half i{top:0;height:100%;background:linear-gradient(#b9f6ff 0 16%,#35d3f7 26%,#0b9fdc 78%,#0884c2);transition:width .3s cubic-bezier(.3,1.2,.6,1);overflow:hidden}
+.half.l i{right:0;border-radius:11px 0 0 11px}.half.r i{left:0;border-radius:0 11px 11px 0}
+.half i.full{background:linear-gradient(#fff 0 16%,#7cf0ff 26%,#1fc6f5 78%,#0fa6de)}
+.half i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#fff0 35%,#fff9 50%,#fff0 65%);transform:translateX(-100%)}.half i.full::after{animation:sheen 2.4s infinite}
+.med{left:131px;top:14px;width:98px}.num{left:163px;top:19px;width:54px;text-align:center;font-size:19px;line-height:24px;color:#fff;text-shadow:0 1.5px 0 #06343a}
+.btn{width:64px;height:62px;top:0}.btn.a{left:4px}.btn.b{left:292px}.btn .s{width:64px;left:0;top:0}
+.btn .s{height:62px;overflow:visible}.btn .c{left:12px;width:40px;top:47.4px;text-align:center;font-size:13px;line-height:11px;color:#123c3a}
+.ic{left:14px;top:7px;width:36px;height:36px}.ic img{left:50%;top:50%;transform:translate(-50%,-50%);max-width:none}
+.off .s{filter:saturate(.45) brightness(.78)}.off .c{color:#0b2b2a}
+/* two states: -off = same art baked as a teal duotone; ready = colour picture on a lit disc */
+.ic .z{opacity:0;transition:opacity .2s}.ic .on{transition:opacity .2s}.off .ic .on{opacity:0}.off .ic .z{opacity:1}.off .hand{background:#1d474b}
+.lit{left:11px;top:4.5px;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 50% 62%,#8ffbe9,#25c4b8 55%,#0d8d88);opacity:0;transition:opacity .2s}.ok .lit,.run .lit{opacity:1}
+.slash{left:-4px;top:16px;width:44px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;opacity:0}
+.glow{left:6px;top:0;width:52px;height:52px;border-radius:50%;box-shadow:0 0 10px 3px #7df6ff;opacity:0}.ok .glow{opacity:.9;animation:breath 1.8s ease-in-out infinite}
+.ok .ic{animation:float 1.8s ease-in-out infinite}
+.run .c{left:12px;width:40px;top:44px;height:16px;line-height:16px;border-radius:8px;background:#0b2f3a;color:#ffe95c}.ring{left:7px;top:0;width:50px;height:50px;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:4.5;stroke-linecap:round}
+.hand{left:50%;top:58%;width:3.4px;border-radius:2px;background:#26327e;transform-origin:50% 100%}
+.old .ic img{filter:none}
+@keyframes sheen{0%{transform:translateX(-100%)}45%,100%{transform:translateX(100%)}}
+@keyframes breath{50%{opacity:.35}}@keyframes float{50%{transform:scale(1.07)}}
+.run .slowmo{animation:rock 1.4s ease-in-out infinite}@keyframes rock{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.run .slowmo .h1{animation:spin 4s linear infinite}@keyframes spin{from{transform:translate(-50%,-100%) rotate(60deg)}to{transform:translate(-50%,-100%) rotate(420deg)}}
+.run .shield{animation:float .9s ease-in-out infinite}
+.fall1,.fall2{opacity:1}.run .fall1{animation:fall .8s linear infinite}.run .fall2{animation:fall .8s .4s linear infinite}
+@keyframes fall{0%{margin-top:-16px;opacity:0}25%{opacity:1}75%{opacity:1}100%{margin-top:20px;opacity:0}}
+.run .mangoRain .big{animation:bob .8s ease-in-out infinite}@keyframes bob{50%{transform:translate(-50%,-44%) scale(1.06,.95)}}
+.hint{left:0;width:360px;height:150px;pointer-events:none}.hint *{position:absolute}.hint .hd{width:60px;left:120px;top:36px;filter:drop-shadow(0 3px 0 #0004);animation:swipe 1.7s cubic-bezier(.3,.8,.4,1) infinite}
+.hint .tr{left:140px;top:33px;height:13px;border-radius:7px;background:linear-gradient(90deg,#fff0,#8ffcff);animation:trail 1.7s cubic-bezier(.3,.8,.4,1) infinite}
+@keyframes swipe{0%{transform:none;opacity:0}12%{transform:none;opacity:1}65%,85%{transform:translateX(82px);opacity:1}100%{transform:translateX(82px);opacity:0}}
+@keyframes trail{0%,12%{width:0;opacity:1}65%{width:84px;opacity:1}85%,100%{width:84px;opacity:0}}
+.txt{left:0;width:360px;text-align:center;font-size:16px;color:#fff;-webkit-text-stroke:4px #0b3b46;paint-order:stroke fill;bottom:14px}
+.panel{width:min(600px,94vw)}h1{font-size:21px;margin:0 0 6px}h2{font-size:16px;margin:18px 0 8px;color:#8ff0e0}p{font-weight:700;margin:6px 0;line-height:1.45;font-family:system-ui,sans-serif;font-size:14px;color:#c6dcdc}
+.panel button{font:inherit;color:#eaf6f6;background:#2a3f49;border:2px solid #45636f;border-radius:12px;padding:8px 12px;margin:0 6px 6px 0;cursor:pointer}.panel button.on{background:#0f8f86;border-color:#7ff5e6}
+input[type=range]{width:100%;accent-color:#23d0f0;height:32px}
+.icons{display:grid;grid-template-columns:84px repeat(4,1fr);gap:8px;align-items:center;text-align:center;font-size:12px}.icons .cell{position:relative;background:#6b1a78;border-radius:14px;height:112px;overflow:hidden}.icons .cell .btn{padding:0;margin:0;border:0;background:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1.45)}.icons .cell .btn *{position:absolute}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+<div class="phone" id="phone"><div class="frame"></div><img class="board" id="board" alt=""><div class="hud" id="hud"></div><div class="hint" id="hint"><div class="tr"></div><img class="hd" src="img/hand2.webp" alt=""></div><div class="txt">Vuốt để điều khiển!</div></div>
+<div class="panel"><h1>Cụm trên + kỹ năng: cùng một bộ</h1><p>Bản xem thử, chưa phải game. Bấm thẳng vào nút kỹ năng trên điện thoại để dùng; chưa đủ năng lượng thì nút lắc.</p>
+
+<h2>Thử</h2><button id="plus">+10 năng lượng</button><button id="eat">Ăn xoài</button><button id="auto">Tự chạy thử</button>
+<h2>Năng lượng: <span id="ev"></span></h2><input type="range" id="e" min="0" max="100" aria-label="Năng lượng">
+<h2>Kỹ năng bên trái</h2><div id="l"></div><h2>Kỹ năng bên phải</h2><div id="r"></div>
+<h2>Vùng</h2><div id="b"></div><h2>Màn hình</h2><div id="short"></div>
+<h2>Hai trạng thái của từng kỹ năng</h2><div class="icons" id="icons"></div></div>
+<script>
+const SK={slowmo:{n:'Làm chậm',cost:40,ms:4000,lv:3},tailSnip:{n:'Cắt đuôi',cost:30,ms:0,lv:6},shield:{n:'Khiên',cost:50,ms:5000,lv:11},mangoRain:{n:'Mưa xoài',cost:80,ms:6000,lv:16}};
+const Q=new URLSearchParams(location.search),$=i=>document.getElementById(i),V='img/v2/';
+const st={b:+(Q.get('b')||2),l:Q.get('l')||'slowmo',r:Q.get('r')||'tailSnip',e:+(Q.get('e')||20),short:+(Q.get('short')||0),q:2,s:1240};
+const LV=[0,1,7,12,17,22,27],FR=['','#2fb59a','#e23bb6','#6fe3ff','#ffb83d','#8b6bff','#c65cff'],BIO=['','1 Aqua Marsh','2 Berry Jelly','3 Mint Frost','4 Sunny Pop','5 Indigo Plaza','6 Cosmic Fruit'];
+let run=null,busy=false;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pic=(f,h,x='',c='')=>['','-off'].map(o=>`<img class="${c} ${o?'z':'on'}" src="${V}${f}${o}.webp" alt="" style="height:${h}px;${x}">`).join('');
+const icon=id=>`<div class="ic ${id}">${{
+ slowmo:()=>pic('slowmoBody',39)+'<div class="hand h1" style="height:10px;transform:translate(-50%,-100%) rotate(60deg)"></div><div class="hand" style="height:8px;transform:translate(-50%,-100%) rotate(-55deg)"></div>',
+ shield:()=>pic('shield',35),tailSnip:()=>pic('scissors',36,'','cut')+'<div class="slash"></div>',
+ mangoRain:()=>pic('mangoSmall',13,'left:12%;top:26%','fall1')+pic('mangoSmall',13,'left:90%;top:36%','fall2')+pic('mangoBig',30,'top:57%','big')}[id]()}</div>`;
+const btn=(side,id,o='')=>id&&id!='none'?`<button class="btn ${side}" data-id="${id}" aria-label="${SK[id].n}"><div class="glow"></div>${sock()}<div class="lit"></div>${o||icon(id)}<svg class="ring" viewBox="0 0 50 50"></svg><div class="c">${SK[id].cost}</div></button>`
+ :`<div class="btn ${side}">${sock(1)}<div class="c" style="font-size:11px">LV 6</div></div>`;
+const RIM='#0a3a3c',pill=(x,y,w,h,rim='rim')=>{const r=h/2;return `<rect x="${x}" y="${y+3}" width="${w}" height="${h}" rx="${r}" fill="#052a2e"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${RIM}"/><rect x="${x+1.8}" y="${y+1.8}" width="${w-3.6}" height="${h-3.6}" rx="${r-1.8}" fill="url(#${rim})"/><rect x="${x+5}" y="${y+5}" width="${w-10}" height="${h-10}" rx="${r-5}" fill="${RIM}"/><rect x="${x+6}" y="${y+6}" width="${w-12}" height="${h-12}" rx="${r-6}" fill="url(#glass)"/>`};
+const disc=(x,y,r,rim,face)=>`<circle cx="${x}" cy="${y+3}" r="${r}" fill="#052a2e"/><circle cx="${x}" cy="${y}" r="${r}" fill="${RIM}"/><circle cx="${x}" cy="${y}" r="${r-1.8}" fill="url(#${rim})"/><circle cx="${x}" cy="${y}" r="${r-5}" fill="${RIM}"/><circle cx="${x}" cy="${y}" r="${r-6}" fill="url(#${face})"/>`;
+const gloss=(x,y,r)=>`<path d="M${x-r*.82} ${y-r*.18}A${r*.84} ${r*.84} 0 0 1 ${x-r*.05} ${y-r*.84}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>`;
+const topRow=lv=>`<svg class="row" viewBox="0 0 360 62"><defs>
+<linearGradient id="rim" x2="0" y2="1"><stop stop-color="#8dfff0"/><stop offset=".45" stop-color="#2fe0cf"/><stop offset="1" stop-color="#0d9a92"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff2a0"/><stop offset=".45" stop-color="#ffc934"/><stop offset="1" stop-color="#e88a10"/></linearGradient>
+<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#0a4a4c"/><stop offset="1" stop-color="#0b6f69"/></linearGradient>
+<radialGradient id="disc" cy=".7"><stop stop-color="#12918a"/><stop offset="1" stop-color="#085252"/></radialGradient>
+<radialGradient id="cream" cy=".35"><stop stop-color="#fffdf2"/><stop offset="1" stop-color="#ffe2a6"/></radialGradient>
+<linearGradient id="bars" x2="0" y2="1"><stop offset=".7" stop-color="#fffaf0"/><stop offset=".7" stop-color="#ffdf9e"/></linearGradient>
+<linearGradient id="juice" x2="0" y2="1"><stop stop-color="#fffbe0"/><stop offset=".2" stop-color="#fff0a0"/><stop offset=".28" stop-color="#ffd23e"/><stop offset="1" stop-color="#ff9a14"/></linearGradient>
+<clipPath id="cq"><rect x="92" y="21" width="154" height="20" rx="10"/></clipPath></defs>
+<g id="pg">${disc(36,30,26,'rim','disc')}${[27,38.4].map(x=>`<rect x="${x}" y="21" width="7.6" height="18.5" rx="3.4" fill="url(#bars)" stroke="${RIM}" stroke-width="1.6"/>`).join('')}${gloss(36,30,21)}</g>
+${pill(74,15,178,32)}<g clip-path="url(#cq)"><rect id="qf" x="92" y="21" height="20" rx="10" fill="url(#juice)"/><rect x="112" y="23.6" width="128" height="2.6" rx="1.3" fill="#fff" opacity=".28"/></g>
+<image href="${V}mangoBig.webp" x="194" y="19" width="19" height="23"/><text id="qt" x="228" y="36.4" text-anchor="middle" font-size="15.5" fill="#fff" stroke="${RIM}" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round"></text>
+${disc(90,30,25,'gold','cream')}<text x="90" y="22.5" text-anchor="middle" font-size="9.5" fill="#8a4b06">LV</text><text x="90" y="40.5" text-anchor="middle" font-size="${lv>9?19:21}" fill="#5b2d04">${lv}</text>
+${pill(272,15,82,32)}<text id="sc" x="320" y="37" text-anchor="middle" font-size="17.5" fill="#fff" stroke="${RIM}" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round"></text>
+<g id="sg"><path id="star" d="${starPath(278,30.5,15.5,9.4)}" fill="${RIM}" stroke="${RIM}" stroke-width="9.5" stroke-linejoin="round" transform="translate(0 2)"/><path d="${starPath(278,30.5,15.5,9.4)}" fill="url(#gold)" stroke="url(#gold)" stroke-width="5.5" stroke-linejoin="round"/><ellipse cx="274" cy="24.5" rx="1.9" ry="4" transform="rotate(28 274 24.5)" fill="#fffbe0"/><circle cx="269" cy="29.6" r="1.5" fill="#fffbe0"/></g></svg>`;
+// skill button and energy badge: vector too, no leaves (owner 2026-12-25)
+const sock=lock=>`<svg class="s" viewBox="0 0 64 62">${disc(32,27,26,'rim','disc')}${lock?`<path d="M25.5 25v-5.5a6.5 6.5 0 0 1 13 0V25" fill="none" stroke="${RIM}" stroke-width="7.5"/><path d="M25.5 25v-5.5a6.5 6.5 0 0 1 13 0V25" fill="none" stroke="#8fe3d2" stroke-width="4"/><rect x="21" y="23" width="22" height="16.5" rx="5" fill="#8fe3d2" stroke="${RIM}" stroke-width="2"/><path d="M24 26.5h11" stroke="#d9fff5" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="30.5" r="2.4" fill="${RIM}"/><rect x="31" y="31" width="2" height="5" rx="1" fill="${RIM}"/>`:''}${gloss(32,27,21)}<rect x="12" y="46" width="40" height="16" rx="8" fill="#052a2e"/><rect x="12" y="44" width="40" height="16" rx="8" fill="${RIM}"/><rect x="13.8" y="45.8" width="36.4" height="12.4" rx="6.2" fill="url(#cream)"/></svg>`;
+const badge=`<svg class="med" id="med" viewBox="0 0 98 38">${pill(1,1,96,33,'gold')}<path d="M27.5 8L17 19.5H23.5L20.5 27.5L31.5 15.5H25Z" fill="url(#gold)" stroke="${RIM}" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke"/></svg>`;
+function starPath(x,y,R,r){return 'M'+[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;return (x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L')+'Z'}
+function build(){const h=st.short?640:780,t=st.short?0:22,p=$('phone');p.className='phone'+(st.short?' short':'');const sy=st.short?64:70,by=t+sy+(st.short?70:76);
+ p.style.cssText=`--sy:${sy}px;--by:${by}px;--f:${FR[st.b]};background-image:url(img/bg${st.b}.webp)`;$('board').src=`img/board${st.b}.webp`;$('hud').style.top=t+'px';const y=by+350;$('hint').style.top=y+(h-y-150)/2-8+'px';
+ $('hud').innerHTML=`${topRow(st.r=='none'?5:LV[st.b])}<button class="pause" id="pause" aria-label="Tạm dừng"></button>
+ <div class="strip"><div class="bar"></div><div class="half l"><i id="fl"></i></div><div class="half r"><i id="fr"></i></div>${btn('a',st.l)}${btn('b',st.r)}${badge}<div class="num" id="num"></div></div>`;
+ document.querySelectorAll('.hud .btn[data-id]').forEach(b=>b.onclick=()=>cast(b));$('pause').onclick=()=>pop($('pg'));
+ const row=(k,xs)=>$(k).innerHTML=xs.map(([v,n])=>`<button class="${st[k]==v?'on':''}" data-k="${k}" data-v="${v}">${n}</button>`).join('');
+row('l',Object.entries(SK).map(([k,v])=>[k,v.n]));row('r',[...Object.entries(SK).map(([k,v])=>[k,v.n]),['none','Đang khóa']]);
+ row('b',[1,2,3,4,5,6].map(i=>[i,BIO[i]]));row('short',[[0,'Cao 780'],[1,'Thấp 640']]);table();paint()}
+function paint(){$('ev').textContent=st.e;$('e').value=st.e;$('num').textContent=st.e;$('qt').textContent=st.q+'/6';$('qf').setAttribute('width',154*(.14+.86*st.q/6));$('sc').textContent=st.s;
+ for(const [id,f] of [[st.l,$('fl')],[st.r,$('fr')]]){const k=SK[id]?Math.min(1,st.e/SK[id].cost):0;f.style.width=k?10+70*k+'px':0;f.classList.toggle('full',k==1)}
+ document.querySelectorAll('.hud .btn[data-id]').forEach(b=>{const ok=st.e>=SK[b.dataset.id].cost,on=run&&run.b==b;const was=b.dataset.ok=='1';b.classList.toggle('ok',ok&&!on);b.classList.toggle('off',!ok&&!on);b.classList.toggle('run',!!on);if(ok&&!was&&b.dataset.ok)pop(b,1.22);b.dataset.ok=ok?'1':'0'})}
+const an=(el,k,ms)=>{if(!still&&el)el.animate(k,{duration:ms,easing:'ease-out'})};
+const pop=(el,s=1.12)=>an(el,[{transform:'scale(1)'},{transform:'scale(.9)',offset:.25},{transform:`scale(${s})`,offset:.55},{transform:'scale(1)'}],380);
+function cast(b){const id=b.dataset.id,s=SK[id];if(run||st.e<s.cost){an(b,[0,-5,5,-4,4,0].map(x=>({transform:`translateX(${x}px)`})),240);return}
+ st.e-=s.cost;pop(b,1.18);pop($('med'),1.06);
+ if(!s.ms){const k=b.querySelector('.slash');if(!still)k.animate([{opacity:1,transform:'rotate(-38deg) scaleX(0)'},{opacity:1,transform:'rotate(-38deg) scaleX(1)',offset:.45},{opacity:0,transform:'rotate(-38deg) scaleX(1)'}],420);paint();return}
+ run={b,id,end:performance.now()+s.ms,ms:s.ms};paint()}
+function tick(now){if(run){const k=Math.max(0,(run.end-now)/run.ms),L=2*Math.PI*22;run.b.querySelector('.ring').innerHTML=k?`<circle cx="25" cy="25" r="22" stroke="#082a33" style="stroke-width:8"/><circle cx="25" cy="25" r="22" stroke="#fff36b" stroke-dasharray="${L*k} ${L}"/>`:'';run.b.querySelector('.c').textContent=k?Math.ceil((run.end-now)/1000)+'s':SK[run.id].cost;if(!k){run=null;paint()}}requestAnimationFrame(tick)}
+const add=n=>{st.e=Math.min(100,st.e+n);pop($('med'),1.08);paint()};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(b){const k=b.dataset.k,v=b.dataset.v;if((k=='l'&&v==st.r)||(k=='r'&&v==st.l))st[k=='l'?'r':'l']=st[k];st[k]=isNaN(v)?v:+v;run=null;build()}});
+$('plus').onclick=()=>add(10);$('eat').onclick=()=>{st.q=st.q>=6?1:st.q+1;st.s+=10;pop($('sg'),1.25);add(5)};$('e').oninput=ev=>{st.e=+ev.target.value;paint()};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+$('auto').onclick=async()=>{if(busy)return;busy=true;st.e=0;run=null;build();for(let i=0;i<8;i++){await wait(450);$('eat').click();add(5)}for(const c of['.a','.b']){await wait(900);const b=document.querySelector('.hud .btn'+c+'[data-id]');if(b){while(st.e<SK[b.dataset.id].cost){add(10);await wait(300)}await wait(700);cast(b);await wait(SK[b.dataset.id].ms+300)}}busy=false};
+function table(){const row=(n,c)=>`<div>${n}</div>`+Object.keys(SK).map(k=>`<div class="cell">${btn('',k).replace('class="btn "','class="btn '+c+'"')}</div>`).join('');$('icons').innerHTML='<div></div>'+Object.values(SK).map(s=>`<div>${s.n}</div>`).join('')+row('Thiếu năng lượng','off')+row('Đủ năng lượng','ok')}
+build();requestAnimationFrame(tick);if(Q.get('cast'))cast(document.querySelector('.hud .btn.'+Q.get('cast')));
+</script></html>

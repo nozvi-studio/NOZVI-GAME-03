@@ -48,7 +48,7 @@ function mountResults(opts: { withRun?: boolean; unlockSkills?: boolean; earned?
     openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(),
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
   };
-  const cleanup = resultsScreen(root, { bridge, debug: false, clock }) || (() => {});
+  const cleanup = resultsScreen(root, { bridge, clock }) || (() => {});
   return { root, session, synth, playAgain, goHome, goLoadout, goMarble, clock, cleanup };
 }
 

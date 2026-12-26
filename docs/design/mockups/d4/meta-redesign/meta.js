@@ -89,12 +89,12 @@ function shop(size) {
     for (let i = 0; i < n; i++) {
       const x = r % 2 ? x0 + 3 + i * ((x1 - x0 - 6) / (n - 1)) : x0 + i * ((x1 - x0) / (n - 1));
       if (r === 2 && (i === 1 || i === 6)) continue; if (r === 3 && (i === 1 || i === 5)) continue;
-      pegs.push(`<img class="p" src="${P}marble/peg.png" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:1.7%">`);
+      pegs.push(`<img class="p" src="${P}marble/peg.webp" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:1.7%">`);
     }
   }
   const kinds = [P_COIN, P_COIN, 'capsule', P_STACK, P_COIN];
   const pockets = POCKET_RECTS.map(([x, y, w, h], i) => {
-    const inner = kinds[i] === 'capsule' ? `<img src="${P}marble/capsule.png">` : kinds[i];
+    const inner = kinds[i] === 'capsule' ? `<img src="${P}marble/capsule.webp">` : kinds[i];
     return `<div class="pk${kinds[i] === P_STACK ? ' big' : ''}" style="left:${(x / 10.19).toFixed(2)}%;top:${(y / 15.44).toFixed(2)}%;width:${(w / 10.19).toFixed(2)}%;height:${(h / 15.44).toFixed(2)}%">${inner}</div>`;
   }).join('');
   const pushW = Math.max(120, Wm * 0.4);
@@ -105,14 +105,14 @@ function shop(size) {
     <div class="floor" style="height:${bottom + 24}px"></div></div>`;
   return `${arcade}${pills(true)}
     <div class="mach" style="width:${Wm.toFixed(1)}px;height:${Hm.toFixed(1)}px;bottom:${bottom}px">
-      <img class="bd" src="${P}marble/backdrop.png">
+      <img class="bd" src="${P}marble/backdrop.webp">
       ${pegs.join('')}
-      <img class="p" src="${P}marble/bumper-mango.png" style="left:38%;top:36%;width:11%"><img class="p" src="${P}marble/bumper-coconut.png" style="left:63%;top:34%;width:11%">
-      <img class="p" src="${P}marble/rail.png" style="left:37%;top:54%;width:17%;transform:translate(-50%,-50%) rotate(8deg)"><img class="p" src="${P}marble/rail.png" style="left:62%;top:54%;width:17%;transform:translate(-50%,-50%) rotate(-8deg)">
-      <img class="p" src="${P}marble/marble.png" style="left:74%;top:25%;width:3.6%">
-      <img class="fr" src="${P}marble/frame.png">
+      <img class="p" src="${P}marble/bumper-mango.webp" style="left:38%;top:36%;width:11%"><img class="p" src="${P}marble/bumper-coconut.webp" style="left:63%;top:34%;width:11%">
+      <img class="p" src="${P}marble/rail.webp" style="left:37%;top:54%;width:17%;transform:translate(-50%,-50%) rotate(8deg)"><img class="p" src="${P}marble/rail.webp" style="left:62%;top:54%;width:17%;transform:translate(-50%,-50%) rotate(-8deg)">
+      <img class="p" src="${P}marble/marble.webp" style="left:74%;top:25%;width:3.6%">
+      <img class="fr" src="${P}marble/frame.webp">
       ${pockets}
-      <div class="pusha" style="left:50%;top:90%;width:${pushW.toFixed(1)}px"><img src="${P}marble/push.png"><span class="plab">PUSH<span class="pip"><img src="${P}marble/marble.png">1&times;</span></span></div>
+      <div class="pusha" style="left:50%;top:90%;width:${pushW.toFixed(1)}px"><img src="${P}marble/push-ready.webp"><span class="plab">PUSH<span class="pip"><img src="${P}marble/marble.webp">1&times;</span></span></div>
     </div>
     <div class="tag" style="top:50px">PLACEHOLDER BG</div>
     ${dock('shop')}`;
@@ -185,7 +185,7 @@ function settings(size, lang = 'en') {
 function reveal(size) {
   const { W, H } = SIZES[size];
   const cf = [[18, 16, 1], [78, 12, 2], [10, 38, 3], [86, 34, 4], [24, 64, 2], [74, 60, 1], [50, 8, 4]]
-    .map(([x, y, n]) => `<div class="rv-cf" style="left:${x}%;top:${y}%;background-image:url(${P}marble/confetti-${n}.png)"></div>`).join('');
+    .map(([x, y, n]) => `<div class="rv-cf" style="left:${x}%;top:${y}%;background-image:url(${P}marble/confetti-${n}.webp)"></div>`).join('');
   const cy = H * 0.42;
   return `${shop(size).replace(/<nav class="dock[\s\S]*<\/nav>/, '').replace(/<div class="tag"[\s\S]*?<\/div>/, '')}
     <div class="rv-scrim"></div><div class="rv-rays"></div><div class="rv-halo"></div>${cf}<div class="rv-skin"></div>

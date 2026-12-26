@@ -46,6 +46,25 @@ git commit -m "fix(search): handle empty queries"
 
 Other examples are `feat(search): add filters`, `refactor(search): extract query parsing`, and `docs: explain search filters`. Mark a breaking change with `!` before the colon or a `BREAKING CHANGE:` footer.
 
+## Code rules (owner 2026-12-24)
+They hold for new code and for every file you split or rewrite. Do not reformat a file only to follow them.
+
+| Topic | Rule | Checked by |
+|---|---|---|
+| Layers | Imports only point down: `game` -> `session` -> `meta`, `core`; only `main.ts` imports scenes; no import cycles | `tests/architecture/layers.test.ts`, `tests/boundary.test.ts` |
+| Config | Rules and economy numbers belong to `src/core/balance.ts`, presentation numbers to `src/game/config/`; no magic numbers in code | `tests/architecture/config.test.ts` |
+| Size | A file has at most 300 lines (aim for 250), a function about 60, a line 140 columns, one statement per line | `tests/architecture/codeRules.test.ts` (files, columns) |
+| Files | `camelCase.ts`; `PascalCase.ts` when the file holds one class | `codeRules.test.ts` |
+| Names | Types and classes `PascalCase`, functions and variables `camelCase`, constants `UPPER_SNAKE`, config keys `camelCase` with the unit last (`warnMs`, `sizePx`) | review |
+| Suffixes | `*Model` pure state, `*View` pure screen data or the owner of what is drawn, `*Screen` DOM, `*Layer` board drawing, `*Scene` Phaser | review |
+| Rules, economy, view models | Pure functions over plain data. Variants (hazards, skills): one interface, one object per variant, one registry | review |
+| Screens, scenes, overlays | Small parts put together by composition, each with one owner for its objects, listeners and timers and a `destroy` / dispose that is safe to call twice. Inheritance only from `Phaser.Scene` | contract tests |
+| Per frame | No new allocations, closures or snapshots in code that runs every frame | review |
+| Leftovers | A replaced screen, text, style, token or test goes in the same change; unused declarations fail the typecheck | `npm run typecheck`, `publicFiles`, `tokenGuard` |
+| Comments | Requirement ID at the implementing function; say why, not what | review |
+
+The lists in `codeRules.test.ts` hold what does not follow the rules yet. They may only get shorter.
+
 ## Merge locally
 
 After verification and review, merge the task branch into the version branch.

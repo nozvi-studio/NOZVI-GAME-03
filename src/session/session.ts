@@ -3,12 +3,18 @@ import { createSim, unlockedSkills, slotCount, unlockTable, rngFrom, seedRng } f
 import type { Balance, CauseKey, Loadout, Sim, SimEvent, SimSnapshot, SkillId, TileKind } from '../core/index';
 import {
   load, save as writeSave, validSettings, applyLevelReached, applyRunWon, carryEnergy, nextMilestone, sanitizeLoadout,
-  loadLog, nextRun, appendRecord, flushLog, buySkin as buy, equipSkin as equip, skinPrice, skinRarity,
-  rollShot, oddsTable, rarityOdds, forcedShot, simulateOdds, DEFAULT_SKIN, defaultSettings,
+  loadLog, nextRun, appendRecord, appendError, flushLog, buySkin as buy, equipSkin as equip, skinPrice, skinRarity,
+  rollShot, oddsTable, rarityOdds, defaultSettings,
 } from '../meta/index';
-import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinRarity, SkinState, MarbleState, OddsRow, ShotResult, ShotForce, OddsReport } from '../meta/index';
+import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinRarity, SkinState, MarbleState, MarbleMachineConfig, SkinsConfig, OddsRow, ShotResult, ShotRng } from '../meta/index';
 
-export interface SessionDeps { balance: Balance; store: KeyValueStore; newSeed(): number; now(): number }
+/** Resolves one paid shot; `rollShot` unless another source is passed in. */
+export type ShotSource = (state: MarbleState, cfg: MarbleMachineConfig, skins: SkinsConfig, rng: ShotRng) => ShotResult;
+export interface SessionDeps {
+  balance: Balance; store: KeyValueStore; newSeed(): number; now(): number;
+  /** DBG-R3 optional; production passes none. */
+  shots?: ShotSource;
+}
 export interface HomeModel {
   marbleUnlocked: boolean; marbles: number;
   checkpoints: number[]; defaultStart: number; carriedEnergy: number;
@@ -39,24 +45,15 @@ export interface Session {
   marbleModel(): MarbleModel;
   /** MM-R13 saves before returning; seed drove the roll and supplies the S3 physics seed. */
   shoot(): SessionShot;
-  /** MEC-010-R13 adds balance.marbleMachine.debugMarbles; the caller checks `?debug=1`. */
-  debugAddMarbles(): void;
-  /** MM-R54 debug only: the next shoot() uses this force once, then it clears (null clears it now). */
-  debugForceNext(force: ShotForce | null): void;
-  /** MM-R54 debug only: n simulated rolls on a copy of the save with its own seeded RNG; saves nothing. */
-  debugOdds(n: number): OddsReport;
-  /** MM-R54 debug only: owned = default skin only, equipped = default; saves. */
-  debugResetSkins(): void;
-  /** MM-R54 debug only: pity back to 0; saves. */
-  debugClearPity(): void;
-  startRun(startLevel: number, entry?: 'home' | 'results', debug?: boolean): void;
+  /** MEC-003-R21 `unranked` may start on a locked level and writes no checkpoint, best level or clear; a retry of it stays unranked. */
+  startRun(startLevel: number, entry?: 'home' | 'results', unranked?: boolean): void;
   lastStartLevel(): number | null;
   frame(ms: number): SimEvent[];
   /** MEC-003-R19 counts accepted turns; D3-R25 returns whether the sim queued it. */
   turn(dx: -1 | 0 | 1, dy: -1 | 0 | 1): boolean;
   useSkill(slot: 0 | 1): void;
-  /** MEC-003-R21 debug only: level-up into `level` (> current); marks the run debug. Returns false when refused. */
-  debugSkipTo(level: number): boolean;
+  /** MEC-003-R21 level-up into `level` (> current) and make the run unranked; false when refused. */
+  skipTo(level: number): boolean;
   snapshot(): Readonly<SimSnapshot>;
   pause(): void; hidden(): void; quit(): void;
   summary(): RunSummary | null;
@@ -65,13 +62,15 @@ export interface Session {
   /** P3b3-R4 merge, validate field by field and persist immediately. */
   updateSettings(patch: Partial<Settings>): void;
   exportLog(): string;
+  /** TI-57 MEC-003-R22 appends a crash record to this session's log and flushes it; false when the write failed. */
+  recordError(message: string, stack: string): boolean;
 }
 
 interface RunState {
   sim: Sim; runId: number; startLevel: number; startEnergy: number; loadout: Loadout;
   over: boolean; summary: RunSummary | null; turns: number;
-  /** MEC-003-R21 debug start: no checkpoint or best-level progress is written during this run. */
-  debug: boolean;
+  /** MEC-003-R21 no checkpoint or best-level progress is written during this run. */
+  unranked: boolean;
   /** Checkpoint starts unlocked during this run. */
   newCps: number[];
 }
@@ -95,8 +94,7 @@ export function createSession(deps: SessionDeps): Session {
   let log: RunLog = loadLog(deps.store);
   let run: RunState | null = null;
   let lastStart: number | null = null;
-  let lastDebug = false;
-  let forceNext: ShotForce | null = null;
+  let lastUnranked = false;
   // AUD-R12 remember each channel's last non-zero volume for M-key unmute in this session.
   let lastMusic = data.settings.musicVolume || defaultSettings().musicVolume;
   let lastSfx = data.settings.sfxVolume || defaultSettings().sfxVolume;
@@ -112,7 +110,7 @@ export function createSession(deps: SessionDeps): Session {
   const currentLoadout = (): Loadout => sanitizeLoadout(data.lastLoadout, bestLevel(), unlockTable(b));
 
   const reached = (level: number) => {
-    if (run?.debug) return; // MEC-003-R21 debug runs never unlock progress
+    if (run?.unranked) return; // MEC-003-R21 unranked runs never unlock progress
     const r = applyLevelReached(data, level, b);
     if (r.data.bestLevel !== data.bestLevel || r.newCheckpoints.length > 0) persist(r.data);
     if (run) run.newCps.push(...r.newCheckpoints);
@@ -124,7 +122,7 @@ export function createSession(deps: SessionDeps): Session {
     if (!run || run.over) return;
     const snap = run.sim.snapshot();
     const won = cause === 'clear';
-    const endData = won && !run.debug ? applyRunWon(data, b).data : data;
+    const endData = won && !run.unranked ? applyRunWon(data, b).data : data;
     const carried = carryEnergy(snap.energy, b);
     const newBest = snap.score > data.bestScore;
     const firstRun = data.bestScore === 0;
@@ -209,23 +207,16 @@ export function createSession(deps: SessionDeps): Session {
     shoot() { // MEC-010-R13 / MM-R13 the result is saved before the caller animates it
       const seed = deps.newSeed();
       const rng = rngFrom(seedRng(seed));
-      const force = forceNext; // MM-R54 a debug force applies to one paid shot only
-      const r = force ? forcedShot(marbleState(), b.marbleMachine, b.skins, force, rng) : rollShot(marbleState(), b.marbleMachine, b.skins, rng);
-      if (r.ok) forceNext = null;
+      const r = (deps.shots ?? rollShot)(marbleState(), b.marbleMachine, b.skins, rng);
       if (r.ok) persist({ ...data, coins: r.state.coins, ownedSkins: r.state.ownedSkins, marbles: r.state.marbles, pity: r.state.pity });
       return { ...r, seed };
     },
-    debugAddMarbles() { persist({ ...data, marbles: data.marbles + b.marbleMachine.debugMarbles }); }, // MEC-010-R13
-    debugForceNext(force) { forceNext = force; }, // MM-R54
-    debugOdds: n => simulateOdds(marbleState(), b.marbleMachine, b.skins, n, rngFrom(seedRng(deps.newSeed()))), // MM-R54 no persist
-    debugResetSkins() { persist({ ...data, ownedSkins: [DEFAULT_SKIN], equippedSkin: DEFAULT_SKIN }); }, // MM-R54
-    debugClearPity() { persist({ ...data, pity: 0 }); }, // MM-R54
     confirmLoadout(l) { persist({ ...data, lastLoadout: [l[0], l[1]] }); }, // MEC-007-R9
-    startRun(startLevel, entry = 'home', debug = false) { // MEC-008-R5, MEC-007-R10, MEC-003-R21 debug start
-      const dbg = debug || (entry === 'results' && lastDebug && startLevel === lastStart);
-      if (dbg) {
+    startRun(startLevel, entry = 'home', unranked = false) { // MEC-008-R5, MEC-007-R10, MEC-003-R21
+      const free = unranked || (entry === 'results' && lastUnranked && startLevel === lastStart);
+      if (free) {
         if (!Number.isInteger(startLevel) || startLevel < 1 || startLevel > b.level.maxLevel)
-          throw new RangeError('startRun: debug level ' + startLevel + ' is out of range');
+          throw new RangeError('startRun: level ' + startLevel + ' is out of range');
       } else if (startLevel !== 1 && !data.unlockedCheckpoints.includes(startLevel))
         throw new RangeError('startRun: level ' + startLevel + ' is not an unlocked start');
       if (run && !run.over) endRun('quit'); // P3b2-R2 an abandoned active run ends like a quit: run_end, R6 carry, flush
@@ -235,10 +226,10 @@ export function createSession(deps: SessionDeps): Session {
       persist({ ...data, carriedEnergy: 0 });
       const sim = createSim(b, deps.newSeed(), { startLevel, startEnergy, loadout, bestLevel: best });
       const n = nextRun(log); log = n.log;
-      run = { sim, runId: n.runId, startLevel, startEnergy, loadout, over: false, summary: null, turns: 0, debug: dbg, newCps: [] };
-      lastStart = startLevel; lastDebug = dbg;
+      run = { sim, runId: n.runId, startLevel, startEnergy, loadout, over: false, summary: null, turns: 0, unranked: free, newCps: [] };
+      lastStart = startLevel; lastUnranked = free;
       reached(startLevel);
-      record({ type: 'run_start', startLevel, startEnergy, loadout: [loadout[0], loadout[1]], entry, ...(dbg ? { debug: true } : {}) });
+      record({ type: 'run_start', startLevel, startEnergy, loadout: [loadout[0], loadout[1]], entry, ...(free ? { debug: true } : {}) }); // the log keeps its field name
     },
     lastStartLevel: () => lastStart,
     frame(ms) {
@@ -253,10 +244,10 @@ export function createSession(deps: SessionDeps): Session {
       run.turns++; return true;
     },
     useSkill(slot) { if (run && !run.over) run.sim.useSkill(slot); }, // MEC-007-R14
-    debugSkipTo(level) { // MEC-003-R21 converts a normal run to debug on first use; stats and progress stay clean
+    skipTo(level) { // MEC-003-R21 the first skip makes a normal run unranked; stats and progress stay clean
       const from = run && !run.over ? run.sim.snapshot().level : 0;
-      if (!run || run.over || !run.sim.debugSkipTo(level)) return false;
-      if (!run.debug) { run.debug = true; lastDebug = true; }
+      if (!run || run.over || !run.sim.skipTo(level)) return false;
+      if (!run.unranked) { run.unranked = true; lastUnranked = true; }
       record({ type: 'debug_skip', from, to: level });
       return true;
     },
@@ -278,6 +269,10 @@ export function createSession(deps: SessionDeps): Session {
     // AUD-R12 compatibility for the M-key caller; sliders use updateSettings directly.
     setSound(on) { session.updateSettings({ musicVolume: on ? lastMusic : 0, sfxVolume: on ? lastSfx : 0 }); },
     exportLog: () => JSON.stringify(log),
+    recordError(message, stack) { // TI-57 the session owns the log: a write beside it would be overwritten by the next flush
+      log = appendError(log, message, stack, deps.now(), b.log.maxEntries);
+      return flushLog(deps.store, log);
+    },
   };
   handlers.set(session, handle);
   return session;

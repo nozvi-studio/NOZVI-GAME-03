@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { quota } from '../../src/core/level';
-import { exportState, stateOf } from '../../src/core/sim';
-import { simFromAscii, SQUARE } from '../../src/core/testing';
+import { stateOf } from '../../src/core/sim';
+import { simFromAscii, SQUARE } from '../support/ascii';
 import type { Sim, SimEvent, SimState } from '../../src/core/types';
 import { loadBalance } from '../support/balance';
 

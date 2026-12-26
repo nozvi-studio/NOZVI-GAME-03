@@ -1,5 +1,5 @@
 // MOT-4 pure HUD motion decisions (what changed, which cue, how long); the Phaser views only play them. Spec section 6.
-import type { MotionBalance } from '../../core/balance';
+import type { MotionBalance } from '../config/gameBalance';
 import type { SkillState } from './hudModel';
 
 /** MOT-4-R9 a spend (target falls) eases faster than a gain. */

@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest';
 import { hudView, scoreLabel, type HudSnap } from '../../src/game/hud/hudModel';
-import { stack } from '../../src/game/hud/stack';
 import { t } from '../../src/game/text';
 import { loadBalance } from '../support/balance';
 
@@ -47,11 +46,6 @@ it('HUD-TOP-R12 wait prompt only while waiting', () => {
 });
 it('HUD-TOP-R4 scoreLabel: up to 4 digits as is, then one-decimal k', () => {
   expect(scoreLabel(9999)).toBe('9999'); expect(scoreLabel(10000)).toBe('10k'); expect(scoreLabel(12450)).toBe('12.4k'); expect(scoreLabel(100000)).toBe('100k');
-});
-it('P3b2-R9 stack places items with gap, margins and padding', () => {
-  const r = stack([{ h: 37.4 }, { h: 19 }, { h: 34, mt: 6 }, { h: 66, mt: 16 }, { h: 52, mt: 8 }, { h: 52 }], { gap: 6, padTop: 26, padBottom: 20 });
-  expect(r.height).toBeCloseTo(366.4, 5); expect(r.ys[0]).toBe(26); expect(r.ys[2]).toBeCloseTo(100.4, 5);
-  expect(stack([], { gap: 6, padTop: 3, padBottom: 4 })).toEqual({ ys: [], height: 7 });
 });
 it('UIFIX-R12 charge is clamp01(energy / cost); full when ready; guarded for cost 0', () => {
   const v = hudView(snap(), b, t);

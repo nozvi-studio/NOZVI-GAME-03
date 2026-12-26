@@ -39,9 +39,8 @@ describe('D4-P3-R3 HomeScene & CharactersScene thin shims', () => {
     const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, now: () => 0 });
     const bridge = createUiBridge({
       host, session, synth: { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() }, t,
-      port: { ensureSkins: (_s, d) => d(), startScene: vi.fn() },
+      port: { prepareRun: d => d(), startScene: vi.fn() },
       screens: { marble: el => { el.textContent = 'MARBLE'; }, home: el => { el.textContent = 'HOME'; } },
-      activeSkin: () => 'snake', debug: true,
     });
     const open = vi.spyOn(bridge, 'open');
     const close = vi.spyOn(bridge, 'close');
@@ -78,9 +77,8 @@ describe('D4-P3-R3 HomeScene & CharactersScene thin shims', () => {
     const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, now: () => 0 });
     const bridge = createUiBridge({
       host, session, synth: { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() }, t,
-      port: { ensureSkins: (_s, d) => d(), startScene: vi.fn() },
+      port: { prepareRun: d => d(), startScene: vi.fn() },
       screens: { home: el => { el.textContent = 'HOME'; }, characters: el => { el.textContent = 'CHARS'; } },
-      activeSkin: () => 'snake', debug: false,
     });
 
     const home = Object.assign(new HomeScene(), fakeScene(bridge));
@@ -144,13 +142,12 @@ describe('D4-P3-R3 HomeScene & CharactersScene thin shims', () => {
     const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, now: () => 0 });
     const bridge = createUiBridge({
       host, session, synth: { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() }, t,
-      port: { ensureSkins: (_s, d) => d(), startScene: vi.fn(), emit: vi.fn() },
+      port: { prepareRun: d => d(), startScene: vi.fn(), emit: vi.fn() },
       screens: {
         results: el => { el.textContent = 'RESULTS'; },
         settings: el => { el.textContent = 'SETTINGS'; },
         loadout: el => { el.textContent = 'LOADOUT'; },
       },
-      activeSkin: () => 'snake', debug: false,
     });
 
     const results = Object.assign(new ResultsScene(), fakeScene(bridge));

@@ -2,10 +2,12 @@
 
 > Status: Approved (lead, delegated by owner 2026-11-03) · Phase: P2b · Date: 2026-11-05
 
+> With the director off (shipped), biome 4 places this family by blueprint: fixed places, one clock, repeating, no lifetime, and a Shield breaks it only until its next cycle. Those rules are [HM-R1..R10](../features/2026-12-26-hard-maps-design.md); this file describes the random family.
+
 ## 1. Purpose & links
 - Defines the **rolling coconut** family: a full row or column is highlighted, then a coconut rolls across it one cell at a time. Only the head can be hit.
 - GDD: §5.1 (biome 4), §5.3 (fairness), §5.4 row "Rolling coconuts", §6.3 (Shield, Slow-mo), §7.
-- Framework: MEC-004 (registry R1–R3, Mover block R5, collision R6/R8, fairness R11–R14, level up R16 flow B, verification R17–R18). Design: P2 design §5, §8, §9, §10, §11. Plan: `docs/superpowers/plans/2026-11-04-p2b-movers-cycles-blasts.md` Tasks 3, 4 (TR-B3, TR-B4).
+- Framework: MEC-004 (registry R1–R3, Mover block R5, collision R6/R8, fairness R11–R14, level up R16 flow B, verification R17–R18). Design: P2 design §5, §8, §9, §10, §11. Plan: `docs/superpowers/plans/2026-11-04-p2b-movers-cycles-blasts.md` [removed] Tasks 3, 4 (TR-B3, TR-B4).
 - Related: MEC-002 (mango), MEC-003 (table, introduction), MEC-006 (Shield break, bonk).
 
 ## 2. Player-facing summary
@@ -91,4 +93,4 @@ Save fields: none.
 ### Escalate to owner
 - Player-facing strings (OQ-B6): provisional, owner review at end of P2.
 
-Telegraph rhythm, alpha floor and hit beat are presentation only and live in docs/superpowers/specs/2026-11-10-motion-4-telegraph-hud-feedback-design.md (MOT-4); no rule change.
+Telegraph rhythm, alpha floor and hit beat are presentation only and live in docs/specs/features/2026-11-10-motion-4-telegraph-hud-feedback-design.md (MOT-4); no rule change.

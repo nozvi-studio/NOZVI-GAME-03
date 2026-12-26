@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import { boardRect, d3HudLayout, debugRects, type R } from '../../src/game/hud/d3HudLayout';
+import { boardRect, d3HudLayout, type R } from '../../src/game/hud/d3HudLayout';
 
-const HM = [640, 700, 780, 800];
+const HM = [640, 700, 780, 800, 880];
 const overlap = (a: R, b: R) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const rects = (l: ReturnType<typeof d3HudLayout>): [string, R][] => {
   const out: [string, R][] = [['board', l.board], ['pause', l.pause], ['levelBar', l.levelBar], ['score', l.score],
@@ -12,29 +12,32 @@ const rects = (l: ReturnType<typeof d3HudLayout>): [string, R][] => {
   return out;
 };
 
-it('HUD-TOP-R1 top row: pause 48 at x12, level bar 190x40 from x68, fixed score pill 82 wide at the right edge', () => {
+it('HUD-TOP-R1 RUN-LOOK-R10 top row: pause 52, level badge + bar 187 wide, star + score 95 wide at the right edge', () => {
   const l = d3HudLayout(640, false);
-  expect(l.pause).toEqual({ x: 12, y: 12, w: 48, h: 48 });
-  expect(l.levelBar).toEqual({ x: 68, y: 14, w: 190, h: 40 });
-  expect(l.score).toEqual({ x: 266, y: 14, w: 82, h: 40 });
+  expect(l.pause).toEqual({ x: 10, y: 4, w: 52, h: 52 });
+  expect(l.levelBar).toEqual({ x: 65, y: 5, w: 187, h: 50 });
+  expect(l.score).toEqual({ x: 259, y: 12, w: 95, h: 38 });
 });
-it('HUD-SKILL-R1 skill row: Direction A 58x48 pods at the board edges, 20px conduit bar between them, 62x30 centre medallion', () => {
-  const l = d3HudLayout(640, false);
-  expect(l.skillRow).toEqual({ x: 10, y: 68, w: 340, h: 48 });
-  expect(l.skills[0]).toEqual({ x: 10, y: 68, w: 58, h: 48 });
-  expect(l.skills[1]).toEqual({ x: 292, y: 68, w: 58, h: 48 });
-  expect(l.energy.bar).toEqual({ x: 68, y: 82, w: 224, h: 20 });
-  expect(l.energy.chip).toEqual({ x: 149, y: 77, w: 62, h: 30 });
+it.each([[640, 64], [780, 92]])('HUD-SKILL-R1 RUN-LOOK-R10 skill row at %i: 64x62 sockets, the rail between them, the energy badge in the centre', (hm, y) => {
+  const l = d3HudLayout(hm, false);
+  expect(l.skillRow).toEqual({ x: 4, y, w: 352, h: 62 });
+  expect(l.skills).toEqual([{ x: 4, y, w: 64, h: 62 }, { x: 292, y, w: 64, h: 62 }]);
+  expect(l.energy.bar).toEqual({ x: 68, y: y + 15.5, w: 224, h: 29 });
+  expect(l.energy.chip).toEqual({ x: 132, y: y + 15, w: 96, h: 33 });
+});
+it('RUN-LOOK-R10 the smallest canvas keeps 162 px under the board for the D-pad', () => {
+  const b = boardRect(640);
+  expect(640 - (b.y + b.size)).toBeGreaterThanOrEqual(162);
 });
 it('HUD-TOP-R13 board is 340x340 under the skill row at 640 and 780, D-pad on and off', () => {
-  expect(boardRect(640)).toEqual({ x: 10, y: 124, size: 340 });
-  expect(boardRect(780)).toEqual({ x: 10, y: 152, size: 340 });
+  expect(boardRect(640)).toEqual({ x: 10, y: 134, size: 340 });
+  expect(boardRect(780)).toEqual({ x: 10, y: 168, size: 340 });
   for (const hm of HM) for (const dpad of [false, true]) expect(d3HudLayout(hm, dpad).board.w).toBe(340);
 });
-it('HUD-SKILL-R8 on taller canvases the whole group moves down (top offset 0 at 640, 28 at 780)', () => {
-  expect(d3HudLayout(640, false).pause.y).toBe(12);
-  expect(d3HudLayout(780, false).pause.y).toBe(40);
-  expect(d3HudLayout(780, false).board.y - d3HudLayout(640, false).board.y).toBe(28);
+it('HUD-SKILL-R8 on taller canvases the whole group moves down (top offset 0 at 640, 22 at 780) and gets 12 px more air', () => {
+  expect(d3HudLayout(640, false).pause.y).toBe(4);
+  expect(d3HudLayout(780, false).pause.y).toBe(26);
+  expect(d3HudLayout(780, false).board.y - d3HudLayout(640, false).board.y).toBe(34);
 });
 it('HUD-SKILL-R4 play area spans the full width from the board top to the canvas bottom', () => {
   for (const hm of HM) { const l = d3HudLayout(hm, false); expect(l.playArea).toEqual({ x: 0, y: l.board.y, w: 360, h: hm - l.board.y }); }
@@ -44,9 +47,9 @@ it('HUD-TOP-R12 steer hint stacks the swipe track strictly above the hint text u
   expect(l.hintTrack).not.toBeNull();
   expect(l.hint).not.toBeNull();
   expect(l.hintTrack!.y).toBeGreaterThanOrEqual(l.board.y + 340 + 8);
-  expect(l.hintTrack!.y + l.hintTrack!.h + 10).toBe(l.hint!.y);
-  expect(l.hintTrack!.w).toBe(148);
-  expect(l.hintTrack!.h).toBe(36);
+  expect(l.hintTrack!.y + l.hintTrack!.h + 8).toBe(l.hint!.y);
+  expect(l.hintTrack!.w).toBe(142);
+  expect(l.hintTrack!.h).toBe(78);
   const d = d3HudLayout(640, true);
   expect(d.hint).toBeNull();
   expect(d.hintTrack).toBeNull();
@@ -65,11 +68,5 @@ it('D3-R8 tap targets (pause, skill tiles, D-pad keys) are at least 48 px', () =
   for (const hm of HM) for (const dpad of [false, true]) {
     const l = d3HudLayout(hm, dpad);
     for (const r of [l.pause, l.skills[0], l.skills[1], ...(l.dpad ? [l.dpad.up, l.dpad.left, l.dpad.right, l.dpad.down] : [])]) { expect(r.w).toBeGreaterThanOrEqual(48); expect(r.h).toBeGreaterThanOrEqual(48); }
-  }
-});
-it('MEC-003-R21 debug "+1" / "Key" on the bottom edge overlap no HUD rect', () => {
-  for (const hm of [640, 780]) for (const dpad of [false, true]) {
-    const l = d3HudLayout(hm, dpad), d = debugRects(hm);
-    for (const b of [d.next, d.key]) for (const [name, r] of rects(l)) expect(overlap(b, r), `${hm} ${dpad} ${name}`).toBe(false);
   }
 });

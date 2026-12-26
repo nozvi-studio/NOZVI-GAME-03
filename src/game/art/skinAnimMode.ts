@@ -1,5 +1,5 @@
 // SKA-R9 / SKA-R10 the fallback matrix (Reduce Motion x WebGL) every skin-animation layer reads. Pure: no Phaser.
-import type { Balance } from '../../core';
+import type { GameBalance } from '../config/gameBalance';
 
 export interface SkinAnimModeInput { readonly reduced: boolean; readonly webgl: boolean }
 export interface SkinAnimMode {
@@ -22,7 +22,7 @@ const FULL_COUNT_SCALE = 1;
 const NO_PARTICLES = 0;
 
 /** SKA-R9 Reduce Motion always wins (any renderer); SKA-R10 non-WebGL: static head, tail-tip tweens on, fewer particles. */
-export function skinAnimMode(i: SkinAnimModeInput, cfg: Balance['skinAnim']): SkinAnimMode {
+export function skinAnimMode(i: SkinAnimModeInput, cfg: GameBalance['skinAnim']): SkinAnimMode {
   if (i.reduced) {
     return { rigHead: false, fx: false, fxCountScale: NO_PARTICLES, tailTipShown: true, tailTipMotion: false, markingMotion: false, unlockBurst: false, ownSfx: true };
   }

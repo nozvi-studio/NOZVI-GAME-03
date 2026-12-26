@@ -1,6 +1,6 @@
 // SKA-W1-R5 every skins.list entry is a complete package on disk; SKA-W1-R4 every locale names it.
 import { describe, expect, it } from 'vitest';
-import { buildUpPose } from '../../src/game/dom/screens/skinReveal';
+import { buildUpPose } from '../../src/game/dom/reveal/skinReveal';
 import { SKIN_IDS, SKIN_PROFILES } from '../../src/game/art/skins';
 import { skinAssetPath } from '../../src/game/art/skinAssets';
 import { LOCALES } from '../../src/game/i18n/locales';

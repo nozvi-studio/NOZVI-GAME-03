@@ -16,26 +16,22 @@ import { bird } from './bird';
 import { bomb } from './bomb';
 import { shrink } from './shrink';
 import { fixedTerrain } from './fixedTerrain';
+import { pieces } from './pieces';
 import { timedHazards, updateTimed } from './timed';
+import { FAMILIES, useFamilies } from './families';
 import { solidFamilyWithPriority } from './queries';
 
-export const DEFAULT_FAMILIES: readonly HazardFamily[] = [ROCK, FENCE, MAZE, TERRAIN, rottenRockFamily, snipWallFamily, mud, ice, coconut, gate, spike, npc, bird, bomb, shrink, fixedTerrain];
+export const DEFAULT_FAMILIES: readonly HazardFamily[] = [ROCK, FENCE, MAZE, TERRAIN, rottenRockFamily, snipWallFamily, mud, ice, coconut, gate, spike, npc, bird, bomb, shrink, fixedTerrain, pieces];
 
-// MEC-004-R1 a family module imported before the registry (registry <-> queries cycle) is still undefined here.
-export function assertFamiliesDefined(families: readonly HazardFamily[]): void {
-  families.forEach((f, i) => {
-    if (!f) throw new Error('Hazard registry: DEFAULT_FAMILIES entry at index ' + i + ' is undefined; a family module was imported before src/core/hazards/registry (import the registry or simInternal first)');
-  });
-}
-assertFamiliesDefined(DEFAULT_FAMILIES);
-export let FAMILIES: readonly HazardFamily[] = DEFAULT_FAMILIES;
+useFamilies(DEFAULT_FAMILIES);
+export { FAMILIES };
 export const FAMILY: Record<keyof SimState['families'], HazardFamily> & Partial<Record<FamilyKey, HazardFamily>> = {
   rock: ROCK, fence: FENCE, maze: MAZE, terrain: TERRAIN, rottenRock: rottenRockFamily, snipWall: snipWallFamily,
-  mud, ice, coconut, gate, spike, npc, bird, bomb, shrink, fixedTerrain,
+  mud, ice, coconut, gate, spike, npc, bird, bomb, shrink, fixedTerrain, pieces,
 };
 
 /** Test-only global seam. Always restore with null in a finally block. */
-export function __setFamiliesForTest(f: readonly HazardFamily[] | null): void { FAMILIES = f ?? DEFAULT_FAMILIES; }
+export function __setFamiliesForTest(f: readonly HazardFamily[] | null): void { useFamilies(f ?? DEFAULT_FAMILIES); }
 
 // MEC-004 family-key compatibility query for existing callers.
 export function familyAt(s: SimState, x: number, y: number, q: 'solidAt' | 'bfsWallAt' | 'reservedAt'): FamilyKey | null {

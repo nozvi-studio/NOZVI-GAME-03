@@ -1,17 +1,19 @@
 import { loadBalance } from './balance';
 // Minimal rendering/input boundary double: tests execute real game/HUD handlers without a browser.
 export class Signals {
-  private listeners = new Map<string, { fn: (...args: any[]) => void; once: boolean }[]>();
-  on(key: string, fn: (...args: any[]) => void): this { return this.subscribe(key, fn, false); }
-  once(key: string, fn: (...args: any[]) => void): this { return this.subscribe(key, fn, true); }
-  private subscribe(key: string, fn: (...args: any[]) => void, once: boolean): this {
-    this.listeners.set(key, [...(this.listeners.get(key) ?? []), { fn, once }]); return this;
+  private listeners = new Map<string, { fn: (...args: any[]) => void; once: boolean; context?: unknown }[]>();
+  on(key: string, fn: (...args: any[]) => void, context?: unknown): this { return this.subscribe(key, fn, false, context); }
+  once(key: string, fn: (...args: any[]) => void, context?: unknown): this { return this.subscribe(key, fn, true, context); }
+  private subscribe(key: string, fn: (...args: any[]) => void, once: boolean, context?: unknown): this {
+    this.listeners.set(key, [...(this.listeners.get(key) ?? []), { fn, once, context }]); return this;
   }
   off(key: string, fn: (...args: any[]) => void): this {
     this.listeners.set(key, (this.listeners.get(key) ?? []).filter(l => l.fn !== fn)); return this;
   }
+  /** Listeners still subscribed, for one key or for all (scene contract tests: shutdown leaves none behind). */
+  count(key?: string): number { return [...this.listeners].reduce((n, [k, l]) => n + (key === undefined || k === key ? l.length : 0), 0); }
   emit(key: string, ...args: any[]): void {
-    for (const l of [...(this.listeners.get(key) ?? [])]) { if (l.once) this.off(key, l.fn); l.fn(...args); }
+    for (const l of [...(this.listeners.get(key) ?? [])]) { if (l.once) this.off(key, l.fn); l.fn.apply(l.context, args); }
   }
 }
 export class DrawObject extends Signals {
@@ -109,7 +111,8 @@ export function sceneHarness() {
     sys: { isActive: () => true, game: { device: { input: { touch: false } } } }, game: { events: new Signals() },
     events: new Signals(), input: Object.assign(new Signals(), { keyboard: new Signals(), setGlobalTopOnly: (_v: boolean) => {} }),
     time: { delayedCall: (delay: number, fn: () => void) => { const t = { fn, removed: false, delay }; delayed.push(t); return { remove: () => { t.removed = true; } }; } },
-    tweens: { add: (v: Record<string, unknown>) => { adds.push(v); return { stop: () => {} }; }, killTweensOf: (_v: unknown) => {} },
+    tweens: { add: (v: Record<string, unknown>) => { adds.push(v); return { stop: () => {} }; }, killTweensOf: (_v: unknown) => {},
+      chain: (_v: unknown) => ({ stop: () => {} }) },
     registry: { get: (k: string) => registry.get(k), set: (k: string, v: unknown) => registry.set(k, v) },
   };
   return { scene, objects, registry, delayed, adds, find: (name: string) => objects.find(o => o.name === name)!,

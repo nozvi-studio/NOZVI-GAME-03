@@ -4,9 +4,6 @@ import {
   createSession,
   type Session,
   type SessionDeps,
-  type HomeModel,
-  type LoadoutModel,
-  type RunSummary,
 } from '../../src/session';
 import { processEvents } from '../../src/session/session';
 import {
@@ -17,11 +14,9 @@ import {
   SAVE_KEY,
   defaultSave,
   type KeyValueStore,
-  type LogRecord,
   type SaveDataV2,
-  type RunLog,
 } from '../../src/meta';
-import { createSim, type SimEvent, type Loadout, type SkillId, type CauseKey } from '../../src/core';
+import { createSim } from '../../src/core';
 import { loadBalance } from '../support/balance';
 
 const b = loadBalance();

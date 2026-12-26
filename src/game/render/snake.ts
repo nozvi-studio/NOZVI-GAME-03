@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import balanceJson from '../../../config/balance.json';
-import type { JellyBodyBalance, SimSnapshot } from '../../core';
+import type { SimSnapshot } from '../../core';
+import type { JellyBodyBalance } from '../config/gameBalance';
 import { skinBody } from '../art/skins';
 import type { BoardLook } from './biomePalette';
 import { SNAKE } from './boardParts';

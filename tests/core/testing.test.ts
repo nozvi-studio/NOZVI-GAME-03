@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { circle, simFromAscii, SQUARE, testCtx } from '../../src/core/testing';
+import { circle, simFromAscii, SQUARE, testCtx } from '../support/ascii';
 import { exportState, simFromState, stateOf } from '../../src/core/sim';
 import { loadBalance } from '../support/balance';
 

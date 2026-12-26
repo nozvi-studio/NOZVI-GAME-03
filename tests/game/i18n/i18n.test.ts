@@ -1,8 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { activeLocale, LOCALES, setLocale, t } from '../../../src/game/i18n';
+import { LOCALES, setLocale, t } from '../../../src/game/i18n';
 import { detectLocale, resolveLocale } from '../../../src/game/i18n/detect';
 import { en } from '../../../src/game/i18n/en';
-import { TEXT, CAUSE_TEXT, DEATH_LINES, levelBanner, progressLabel, bestLine, deathMessage } from '../../../src/game/text';
 import { catalogueIssues } from './parity';
 
 afterEach(() => { setLocale('en'); vi.restoreAllMocks(); });
@@ -76,28 +75,9 @@ it('I18N-R3 selects plurals with Intl.PluralRules and falls back to the base key
     setLocale('vi');
     expect(t('test.fruit', { n: 1 })).toBe('1 mangoes');
     setLocale('en'); // I18N-R10 This message assertion tests the English base key.
-    expect(t('banner.levelUp', { n: 2 })).toBe('Level 2');
+    expect(t('hud.levelTitle', { n: 2 })).toBe('Level 2');
     delete en['test.fruit.other'];
     expect(t('test.fruit', { n: 2 })).toBe('Fruit 2');
   } finally { for (const key of ['test.fruit', 'test.fruit.one', 'test.fruit.other']) delete en[key]; }
 });
 
-it('I18N-R7 gates pseudo-locale behind both query flags and preserves params verbatim', () => {
-  expect(resolveLocale(null, ['vi'], '', '?lang=xx')).toBe('vi');
-  expect(resolveLocale(null, ['vi'], '', '?debug=0&lang=xx')).toBe('vi');
-  expect(resolveLocale(null, ['vi'], '', '?debug=1&lang=xx')).toBe('xx');
-  setLocale('xx'); expect(activeLocale).toBe('en');
-  setLocale('xx', '?debug=1&lang=xx');
-  const value = t('banner.terrain', { name: 'NAME {n} 123' });
-  expect(value).toMatch(/^\[.*NAME \{n\} 123.*\]$/);
-  expect(t('settings.title')).toMatch(/^\[.*~+\]$/);
-  expect(t('settings.title')).toMatch(/[éîñţ]/);
-  expect(t('settings.title').length).toBeGreaterThanOrEqual(Math.ceil('Settings'.length * 1.35));
-  expect(TEXT.play).not.toBe('Play');
-  expect(CAUSE_TEXT.wall).toMatch(/^\[/);
-  expect(DEATH_LINES.wall[0]).toMatch(/^\[/);
-  expect(levelBanner(2, 'rock')).toMatch(/^\[/);
-  expect(progressLabel(1, 3, 1, 30)).toMatch(/^\[/);
-  expect(bestLine('start', 2)).toMatch(/^\[/);
-  expect(deathMessage(false, 'wall', 1, 2)).toMatch(/^\[/);
-});

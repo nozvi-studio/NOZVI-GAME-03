@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import balance from '../../../config/balance.json';
 import { type SkinId } from '../../../src/game/art/skins';
-import { buildUpPose, openReveal, openSkinReveal, type RevealCard, type RevealLive } from '../../../src/game/dom/screens/skinReveal';
-import { alphaBounds, revealHeadBox } from '../../../src/game/dom/screens/revealFit';
+import { buildUpPose, openReveal, openSkinReveal, type RevealCard, type RevealLive } from '../../../src/game/dom/reveal/skinReveal';
+import { alphaBounds, revealHeadBox } from '../../../src/game/dom/reveal/revealFit';
 import { metaDrawnRect } from '../../../src/game/art/snakeRigModel';
 import type { MetaHeroPort, MetaHeroSlot } from '../../../src/game/dom/uiBridge';
 import { t } from '../../../src/game/text';
@@ -105,7 +105,7 @@ describe('MM-R40 reveal dialog', () => {
 
 describe('MM-R62 mystery landing beat', () => {
   it('MM-R62 S1: the landing VFX appear at once, taps are ignored, then the egg idles with "Tap the egg!" under it', () => {
-    const { q, all, clock, tap, onCue, overlay } = open(skin);
+    const { q, all, clock, onCue, overlay } = open(skin);
     for (const qa of ['marble-fx-pocket-flash', 'marble-fx-beam', 'marble-fx-land-rays', 'marble-fx-marble']) expect(all(qa)).toHaveLength(1);
     expect(overlay().classList.contains('is-fx-shake')).toBe(true); // the short screen shake
     expect(q('marble-reveal-scrim')).not.toBeNull(); // the dim covers the machine for the whole reveal

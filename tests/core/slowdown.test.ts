@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { loadBalance } from '../support/balance';
 import { exportState, restoreSim, stateOf } from '../../src/core/sim';
 import { quota } from '../../src/core/level';
-import { effectiveTick } from '../../src/core/skills';
+import { effectiveTick } from '../../src/core/tick';
 import { levelUpSlowFactor, levelUpSlowTick, slowdownTier, startLevelUpSlow } from '../../src/core/slowdown';
-import { circle, simFromAscii, SQUARE } from '../../src/core/testing';
+import { simFromAscii, SQUARE } from '../support/ascii';
 import { levelTickMs } from '../../src/core/level';
 import type { SimState } from '../../src/core/types';
 

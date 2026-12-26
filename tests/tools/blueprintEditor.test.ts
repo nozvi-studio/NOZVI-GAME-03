@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import terrain from '../../config/terrain.json';
-import { canPlace, eraseAt, formatTerrain, gridFromRows, layoutAt, place, rawFromJson, rowsFromGrid, stampAt } from '../../tools/blueprint-editor/model';
+import raw from '../../config/balance.json';
+import { parseBalance } from '../../src/core/balance';
+import { canPlace, eraseAt, formatTerrain, gridFromRows, issuesFor, layoutAt, place, rawFromJson, rowsFromGrid, stampAt } from '../../tools/blueprint-editor/model';
 import { rotate, STAMPS } from '../../tools/blueprint-editor/stamps';
 
 const file = Object.values(import.meta.glob('../../config/terrain.json', { query: '?raw', import: 'default', eager: true }))[0] as string;
@@ -51,6 +53,13 @@ describe('BPE-R2/R4 grid model', () => {
     const list = rawFromJson(terrain);
     for (const bp of list) expect(rowsFromGrid(gridFromRows(bp.rows, bp.rows.length))).toEqual(bp.rows);
     expect(formatTerrain(list)).toBe(file.replace(/\r\n/g, '\n'));
+  });
+  it('HM-R1 a wall on a timed piece or on a coconut lane is an issue, so Save stays off', () => {
+    const b = parseBalance(structuredClone(raw)), b4 = rawFromJson(terrain)[3]!, g = gridFromRows(b4.rows, b4.rows.length);
+    expect(issuesFor(b4, b4.name, g, b)).toEqual([]);
+    for (const [x, y] of [[7, 8], [5, 3]] as const) {
+      expect(issuesFor(b4, b4.name, place(g, [{ x, y }], 'R', 1), b).map(i => i.text).join()).toContain(`cell ${x},${y} is taken`);
+    }
   });
   it('BPE-R7 rawFromJson rejects a bad shape', () => {
     expect(() => rawFromJson({})).toThrow();

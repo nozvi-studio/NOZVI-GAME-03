@@ -37,7 +37,7 @@ describe('MEC-019-R6 Shield on terrain', () => {
     s.shield = { leftMs: 5000 };
     stepOnce(sim, s); stepOnce(sim, s);
     expect(s.families.fixedTerrain.cells.filter(c => c.y === 2)).toHaveLength(2);
-    sim.debugSkipTo(4);
+    sim.skipTo(4);
     expect(s.families.fixedTerrain.cells.filter(c => c.y === 2 && c.state === 'warn').map(c => c.x).sort()).toEqual([3, 4, 5]);
   });
   it('without a Shield the same move is a terrain death', () => {

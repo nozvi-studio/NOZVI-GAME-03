@@ -1,6 +1,6 @@
 import type { Balance } from '../balance';
 import { inBounds, key } from '../grid';
-import { effectiveTick } from '../skills';
+import { effectiveTick } from '../tick';
 import type { Cell, Dir, SimState } from '../types';
 import { buildTimeline, type Timeline } from './timeline';
 

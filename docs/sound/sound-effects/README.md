@@ -11,8 +11,8 @@ This library follows the music sonic reference, anti-clash rules, and v1 iterati
 | [gameplay/GoldenMango.wav](gameplay/GoldenMango.wav) | Golden mango pickup (`golden`). | v1 audition WAV added. Over-music level check & integration pending. |
 | [gameplay/EnergyOrb.wav](gameplay/EnergyOrb.wav) | Energy orb pickup (`orb`). | v1 audition WAV added. Over-music check & integration pending. |
 | [gameplay/CountdownTick.wav](gameplay/CountdownTick.wav) | 3-2-1 countdown tick (`tick`). | v1 audition WAV added. Anchor for `Countdown GO` woodblock family. |
-| [gameplay/RunLost/](gameplay/RunLost/) | Run lost (`die`) — variants `#1`, `#2`, `#4`. | v1 audition candidates added (`#1` cheekiest, `#4` cleanest). Final pick pending. |
-| `gameplay/` Go, Land, LevelUp, BiomeChange, Checkpiont, skillShield, shieldBreak, skillSlowmo, Dead_v1 | See AUD-R15 | In the game 2026-12-22 via `tools/audio/bakeGameplay.sh`. Spare takes: Dead_v2, endgame 1-3 (falling, losing phrases), Woodblock. |
+| [gameplay/RunLost/](gameplay/RunLost/) | Run lost (`die`) — take `#4`. | In the game via `tools/audio/bakeGameplay.sh`; takes `#1` and `#2` removed 2026-12-24. |
+| `gameplay/` Go, Land, LevelUp, BiomeChange, Checkpiont, skillShield, shieldBreak, skillSlowmo, Dead_v1 | See AUD-R15 | In the game 2026-12-22 via `tools/audio/bakeGameplay.sh`. Spare takes: endgame 1-3 (falling, losing phrases), Woodblock. |
 | `character-unlock.wav` | New character purchase succeeds. | Pending v1 generation. |
 | `shop-not-enough-coins.wav` | Insufficient coins in shop. | Pending v1 generation (revised to 2 light downward woodblock beats). |
 
@@ -92,4 +92,4 @@ In ElevenLabs, open **Sound Effects (SFX v3)** with **looping off** and download
 | Marble skin reveal — Common | 500–750 ms | `A cheerful, cute cartoon prize reveal: bouncy rising marimba notes blooming into a bright, happy twinkling bell chime. Playful toy-capsule reward, warm and sparkling, close and clean. Isolated one-shot, no drums, no dark tone, no voice.` |
 | Marble skin reveal — Rare | 700–950 ms | `An extra-sparkly, joyful cartoon rare reward fanfare: a playful rising glockenspiel and harp swirl bursting into a bright, shimmering fairy-bell major chord. Magical, cute, exciting toy-machine jackpot, crisp and clean. Isolated one-shot, no orchestra hit, no drums, no voice.` |
 
-Sync notes: trigger `New personal best` on the gold reveal/confetti (`src/game/dom/screens/resultsScreen.ts#L184`), purchase cues once on confirmation (`src/game/dom/screens/charactersScreen.ts#L149`), and Marble `capsule` -> `skin reveal` / `coin payout` per [Marble Machine design](../../superpowers/specs/2026-12-10-marble-machine-design.md). Save the prompt, prompt influence, and chosen variant alongside each approved WAV so v2 tuning stays traceable.
+Sync notes: trigger `New personal best` on the gold reveal/confetti (`src/game/dom/screens/resultsScreen.ts#L184`), purchase cues once on confirmation (`src/game/dom/screens/charactersScreen.ts#L149`), and Marble `capsule` -> `skin reveal` / `coin payout` per [Marble Machine design](../../specs/features/2026-12-10-marble-machine-design.md). Save the prompt, prompt influence, and chosen variant alongside each approved WAV so v2 tuning stays traceable.

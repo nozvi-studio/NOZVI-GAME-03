@@ -7,5 +7,10 @@ coverage/
 assets/work/
 tmp/
 
-# Lossless master of the menu track (18 MB) kept locally; the m4a in docs/sound and public/audio/music/menu.m4a are versioned.
+# Lossless master of the menu track (18 MB) kept locally; public/audio/music/menu.m4a is versioned.
 docs/sound/music/menu/Glowing Marsh Menu.wav
+
+# Values of this machine; start from .env.example.
+.env
+.env.*
+!.env.example

@@ -22,8 +22,8 @@ describe('MM-R7 marble z stack', () => {
 });
 
 describe('MM-R4 PUSH look', () => {
-  it('MM-R4 the grey disabled filter selects data-state=disabled, not aria-disabled, so the in-flight press keeps its colour', () => {
-    expect(css).toMatch(/\.mm-push\[data-state="disabled"\]\s*\{[^}]*saturate\(\.45\)/);
+  it('MM-R4 the grey disabled look selects data-state=disabled, not aria-disabled, so the in-flight press keeps its colour', () => {
+    expect(css).toMatch(/\.mm-push\[data-state="disabled"\] \.mm-push-label\s*\{[^}]*background/);
     expect(css).not.toMatch(/\.mm-push\[aria-disabled/);
   });
 });

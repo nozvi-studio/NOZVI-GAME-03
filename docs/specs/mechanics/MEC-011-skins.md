@@ -1,6 +1,6 @@
 # MEC-011 — Skins, coins, shop & Characters screen (P4a)
 
-**Status:** Implemented (P4a; branch `feat/p4a-skins`); SKA S1 implemented (`feat/ska-s1-skin-data`); SKA S2 implemented (`feat/ska-s2-rig-state`); SKA wave 1 implemented (`feat/ska-wave1`, 2026-12-21: 10 new skins, SKA-W1 block in section 2d) · **Source design:** `docs/superpowers/specs/2026-11-16-p4a-skins-design.md` · **Mockup:** `docs/design/mockups/d3/skins.html` section A (`png/CharactersA.png`).
+**Status:** Implemented (P4a; branch `feat/p4a-skins`); SKA S1 implemented (`feat/ska-s1-skin-data`); SKA S2 implemented (`feat/ska-s2-rig-state`); SKA wave 1 implemented (`feat/ska-wave1`, 2026-12-21: 10 new skins, SKA-W1 block in section 2d) · **Source design:** `docs/superpowers/specs/2026-11-16-p4a-skins-design.md` [removed] · **Mockup:** `docs/design/mockups/d3/skins.html` [removed] section A (`png/CharactersA.png`).
 
 ## 1. Skin catalogue (P4a batch)
 
@@ -35,7 +35,7 @@
 | **MEC-011-R7** | `equipSkin(state, id)`: allowed only for an owned id. Equipping the already-equipped skin is a no-op. | `src/meta/skins.ts` (`equipSkin`), `src/session/session.ts` (`equipSkin`), `tests/meta/skins.test.ts`, `tests/session/skins.test.ts`, `tests/game/charactersScene.test.ts` |
 | **MEC-011-R8** | No confirm dialog on buy: coins are earned only by play and there is no real money (GDD §9). | `src/game/scenes/CharactersScene.ts` (`act`), `tests/game/charactersScene.test.ts` |
 | **MEC-011-R9** | The equipped skin is applied at boot and on buy/equip (`setActiveSkin`), and read when a run starts. Changing it never affects a run in progress (Characters is unreachable from a run). | `src/game/art/skins.ts` (`activeSkin`, `setActiveSkin`), `src/game/scenes/BootScene.ts`, `src/game/scenes/GameScene.ts`, `tests/game/boot.test.ts` |
-| **MEC-011-R10** | Debug only (DBG-R1..R4): the debug bubble (`src/debug/`, dev server with `?debug=1`) adds coins (`DEBUG_COINS` in `src/debug/config.ts`), unlocks every skin or resets to the default one. Real code has no path that adds coins outside the Marble machine. | `src/debug/`, `src/session/session.ts` (`reload`), `tests/debug/`, `tests/session/skins.test.ts` |
+| **MEC-011-R10** | Debug only (DBG-R1..R4, R10): the panel of the debug bubble (`src/debug/`, dev server with `?debug=1`) adds coins (`DEBUG_COINS` in `src/debug/config.ts`), unlocks every skin or resets to the default one. Real code has no path that adds coins outside the Marble machine. | `src/debug/`, `src/session/session.ts` (`reload`), `tests/debug/`, `tests/session/skins.test.ts` |
 | **MEC-011-R11** | Save version 4 adds `coins`, `ownedSkins`, `equippedSkin`. Migration 3 to 4 sets 0 coins, `['snake']`, `'snake'`. Existing newer-save guard and one-time backup rules stay. | `src/meta/save.ts` (`SAVE_VERSION = 4`, `MIGRATIONS[3]`), `tests/meta/save.test.ts` |
 | **MEC-011-R12** | Load sanitises: unknown skin ids are dropped, `snake` is always owned (first, `skins.list` order), unowned `equippedSkin` falls back to `snake`, `coins` is clamped to integer >= 0. | `src/meta/skins.ts` (`sanitizeSkins`), `src/meta/save.ts` (`validated`), `tests/meta/skins.test.ts`, `tests/meta/save.test.ts` |
 | **MEC-011-R13** | Every buy and equip persists to storage immediately. | `src/session/session.ts` (`buySkin`, `equipSkin`), `tests/session/skins.test.ts` |
@@ -54,7 +54,7 @@
 
 ## 2b. Skin data and tiers (SKA S1)
 
-Source: `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md` section 6.4. Plan: `docs/superpowers/plans/2026-12-13-ska-s1-skin-data.md`.
+Source: `docs/specs/features/2026-12-13-skin-anim-tiers-design.md` section 6.4. Plan: `docs/superpowers/plans/2026-12-13-ska-s1-skin-data.md` [removed].
 
 | Rule | Text | Code / test |
 |---|---|---|
@@ -65,7 +65,7 @@ Source: `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md` section 6.
 
 ## 2c. Skin animation state, fallbacks and loading (SKA S2)
 
-Source: `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md` sections 6.1-6.3 and 7. Plan (with the lead decisions D1-D7, Q9-Q12): `docs/superpowers/plans/2026-12-14-ska-s2-rig-state.md`. ANIM-CAT-R4 ("preload every rigged skin") is superseded by SKA-R12.
+Source: `docs/specs/features/2026-12-13-skin-anim-tiers-design.md` sections 6.1-6.3 and 7. Plan (with the lead decisions D1-D7, Q9-Q12): `docs/superpowers/plans/2026-12-14-ska-s2-rig-state.md` [removed]. ANIM-CAT-R4 ("preload every rigged skin") is superseded by SKA-R12.
 
 | Rule | Text | Code / test |
 |---|---|---|
@@ -87,7 +87,7 @@ Source: `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md` sections 6
 
 ## 2d. Wave 1 skins (SKA-W1)
 
-Source: `docs/superpowers/specs/2026-12-20-ska-port-wave1-design.md` (incl. its final Amendments).
+Source: `docs/specs/features/2026-12-20-ska-port-wave1-design.md` (incl. its final Amendments).
 
 | Rule | Text |
 |---|---|
@@ -110,4 +110,4 @@ Source: `docs/superpowers/specs/2026-12-20-ska-port-wave1-design.md` (incl. its 
 - Earning marbles after a run (MEC-009)
 - Marble machine and wheel (MEC-010)
 - Duplicate skin to coin conversion, pity counter, Epic skins in the marble machine (SKA-R18: shop-only), scrollable shelf for > 6 tokens
-- Remaining per-tier animation (themed Rare FX, Epic tail tip / pattern / death burst / SFX) is designed in `docs/superpowers/specs/2026-12-13-skin-anim-tiers-design.md` (SKA-R1..R23); its rules move into this spec when implemented (S1: SKA-R15..R18 in section 2b; S2: SKA-R1..R14 in section 2c).
+- Remaining per-tier animation (themed Rare FX, Epic tail tip / pattern / death burst / SFX) is designed in `docs/specs/features/2026-12-13-skin-anim-tiers-design.md` (SKA-R1..R23); its rules move into this spec when implemented (S1: SKA-R15..R18 in section 2b; S2: SKA-R1..R14 in section 2c).

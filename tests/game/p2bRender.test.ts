@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { expect, it } from 'vitest';
-import { arrowTriangle, blinkOn, dashedSegments, drawMovers, pathDirs, shadowScale } from '../../src/game/render/movers';
+import { arrowTriangle, dashedSegments, drawMovers, pathDirs, shadowScale } from '../../src/game/render/movers';
 import { drawShrink } from '../../src/game/render/shrink';
 import { drawCycles } from '../../src/game/render/cycles';
 import { bombDigit, digitSegments, drawBlasts } from '../../src/game/render/blasts';
@@ -18,10 +18,6 @@ const snap = (families: Partial<SimSnapshot['families']>): SimSnapshot =>
   ({ families: { coconut: [], gate: [], spike: [], npc: [], bird: null, bomb: [], ...families } }) as unknown as SimSnapshot;
 const path = [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }];
 
-it('MEC-013 §8 blinkOn toggles every 250 ms and stays on in reduced motion', () => {
-  expect([blinkOn(0, false), blinkOn(250, false), blinkOn(500, false)]).toEqual([true, false, true]);
-  expect(blinkOn(250, true)).toBe(true);
-});
 it('MEC-013 §8 pathDirs gives the roll direction of each lane cell and arrowTriangle points along it', () => {
   expect(pathDirs(path)).toEqual([{ x: 1, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 0 }]);
   const tri = arrowTriangle({ x: 2, y: 1 }, { x: 1, y: 0 }, 20);
@@ -107,9 +103,9 @@ it('MEC-017 §8 bomb: warn pulses, count shows circle, digit and dashed outline,
 });
 
 it('MEC-013..017 §8 banners, death texts and the stolen-mango toast resolve', () => {
-  for (const k of ['coconut', 'gate', 'spike', 'npc', 'bird', 'bomb']) expect(t(`banner.new.${k}`)).not.toMatch(/^banner\./);
-  for (const c of ['coconut', 'gate', 'spike', 'cat', 'chicken', 'bomb']) expect(t(`death.${c}`)).not.toMatch(/^death\./);
-  expect(t('toast.mangoStolen')).toBe('The bird took your mango!');
+  for (const k of ['coconut', 'gate', 'spike', 'npc', 'bird', 'bomb']) expect(t(`bar.new.${k}`)).not.toMatch(/^bar\./);
+  for (const c of ['coconut', 'gate', 'spike', 'cat', 'chicken', 'bomb']) expect(t(`cause.${c}`)).not.toMatch(/^cause\./);
+  expect(t('bar.tip.stolen')).toBe('Bird stole a mango!');
 });
 
 it('MEC-018 §8 drawShrink pulses the warn outline, hatches closed cells, and keeps a solid outline in reduced motion', () => {

@@ -1,15 +1,12 @@
 /* DBG-R5 debug bubble: floats above screens and the dock; only its own small boxes take taps (#ui-root is pointer-events: none). */
-.dbg-layer { --dbg-size: 44px; --dbg-menu-w: 168px; }
-/* modal sheets stay on top */
-#ui-root:has([aria-modal="true"]) > .dbg-layer { display: none; }
+.dbg-layer { --dbg-size: 44px; }
+/* modal sheets cover the bubble, never an open panel: the run stands still until the panel closes */
+#ui-root:has([aria-modal="true"]) > .dbg-layer > .dbg-bubble { display: none; }
 
-.dbg-bubble,
-.dbg-menu {
+.dbg-bubble {
   position: absolute;
   z-index: 30; /* above screens and the dock (20), below the start veil (100) and the language list (60) */
   pointer-events: auto;
-}
-.dbg-bubble {
   right: 8px;
   bottom: calc((var(--safe-bottom, 0px) + 104px) * var(--stage-scale, 1)); /* above the dock */
   width: var(--dbg-size);
@@ -25,29 +22,8 @@
   user-select: none;
   cursor: grab;
 }
-.dbg-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: var(--dbg-menu-w);
-  padding: 6px;
-  right: 8px;
-  bottom: calc((var(--safe-bottom, 0px) + 104px) * var(--stage-scale, 1) + var(--dbg-size) + 6px);
-  border-radius: 12px;
-  background: rgba(8, 30, 34, 0.95);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
-}
-.dbg-menu[hidden] { display: none; }
-.dbg-item {
-  min-height: 40px;
-  border: 0;
-  border-radius: 8px;
-  background: #14606a;
-  color: #fff;
-  font: 800 13px var(--font-ui, sans-serif);
-  cursor: pointer;
-}
-
+/* the odds or the next shot are not the real ones */
+.dbg-bubble.is-changed { background: #d97800; }
 /* dragged: the remembered spot, kept inside the viewport on resize */
 .dbg-layer.is-moved > .dbg-bubble {
   right: auto;
@@ -55,11 +31,25 @@
   left: clamp(0px, var(--dbg-x), calc(100% - var(--dbg-size)));
   top: clamp(0px, var(--dbg-y), calc(100% - var(--dbg-size)));
 }
-.dbg-layer.is-moved > .dbg-menu {
-  right: auto;
-  left: clamp(0px, calc(var(--dbg-x) + var(--dbg-size) - var(--dbg-menu-w)), calc(100% - var(--dbg-menu-w)));
-  top: auto;
-  bottom: calc(100% - var(--dbg-y) + 6px);
-}
-.dbg-layer.is-moved.is-right > .dbg-menu { left: clamp(0px, var(--dbg-x), calc(100% - var(--dbg-menu-w))); }
-.dbg-layer.is-moved.is-below > .dbg-menu { bottom: auto; top: calc(var(--dbg-y) + var(--dbg-size) + 6px); }
+
+/* DBG-R10 the panel: a sheet at the bottom that scrolls inside itself, so it fits 360x640. */
+.dbg-cover { position: absolute; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.45); pointer-events: auto; }
+.dbg-cover[hidden] { display: none; }
+.dbg-panel { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: 480px; max-height: 86%; padding: 10px 12px calc(var(--safe-bottom, 0px) + 10px); border-radius: 16px 16px 0 0; background: #081e22; color: #fff; font: 700 13px var(--font-ui, sans-serif); }
+.dbg-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; }
+.dbg-body { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; display: flex; flex-direction: column; gap: 14px; }
+.dbg-panel :is(h2, h3, p) { margin: 0; }
+.dbg-panel h2 { font-size: 17px; }
+.dbg-panel h3 { font-size: 14px; color: #ffd45c; }
+.dbg-section { display: flex; flex-direction: column; gap: 7px; }
+.dbg-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dbg-note { color: #a9c6ca; font-size: 12px; }
+.dbg-value { min-width: 44px; text-align: center; font-size: 16px; }
+.dbg-item { flex: 1 0 auto; min-height: 40px; min-width: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: #14606a; color: #fff; font: 800 13px var(--font-ui, sans-serif); cursor: pointer; }
+.dbg-item[aria-pressed="true"] { background: #d97800; }
+.dbg-item:disabled { opacity: .4; }
+.dbg-close { flex: 0 0 auto; }
+.dbg-slider { display: grid; grid-template-columns: 82px 1fr 52px; align-items: center; gap: 8px; min-height: 32px; }
+.dbg-slider input { width: 100%; accent-color: #ffd45c; touch-action: pan-y; }
+.dbg-slider b { text-align: right; }
+.dbg-log { box-sizing: border-box; width: 100%; height: 90px; }

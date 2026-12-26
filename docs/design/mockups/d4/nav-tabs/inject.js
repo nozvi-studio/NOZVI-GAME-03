@@ -38,7 +38,7 @@ const CSS = `
 .nv-pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 4px; border-radius: 17px; background: rgba(7,44,49,.78); border: 2px solid rgba(92,234,226,.35); font: 900 15px 'Nunito', sans-serif; color: #fff; }
 .nv-pill i { width: 28px; height: 28px; border-radius: 50%; display: block; }
 .nv-pill .coin { background: radial-gradient(circle at 38% 34%, #FFF380, #FFD43B 52%, #F08C00); border: 2.5px solid #9A4800; }
-.nv-pill .mrb { background: url(/marble/marble.png) center / 120% no-repeat; }
+.nv-pill .mrb { background: url(/marble/marble.webp) center / 120% no-repeat; }
 .nv-screen { padding-bottom: 100px !important; }
 `;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { attachFeedback, feedbackOf, pivotAt } from '../../src/game/ui/feedback';
+import { attachFeedback, feedbackOf } from '../../src/game/ui/feedback';
 import { Signals, sceneHarness } from '../support/scene';
 import { loadBalance } from '../support/balance';
 
@@ -40,11 +40,5 @@ describe('MOT-1 attachFeedback', () => {
     attachFeedback(h.scene as never, target() as never, 'pill', { source: src, navigates: true }).fire(() => n++);
     expect(n).toBe(0); expect(h.delayed[0]!.delay).toBe(cfg.tapUpMs);
     h.flush(); expect(n).toBe(1);
-  });
-  it('MOT-1-R10 pivotAt nests inner at (-cx, -cy) inside a pivot at (cx, cy) inside the parent', () => {
-    const { h } = sceneWith(), parent = h.scene.add.container(0, 0);
-    const { pivot, inner } = pivotAt(h.scene as never, parent as never, 100, 50);
-    expect([pivot.x, pivot.y, inner.x, inner.y]).toEqual([100, 50, -100, -50]);
-    expect(parent.list).toContain(pivot); expect(pivot.list).toContain(inner);
   });
 });

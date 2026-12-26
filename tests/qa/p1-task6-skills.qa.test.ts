@@ -3,16 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   createSim,
   restoreSim,
-  levelTickMs,
   slotCount,
   unlockedSkills,
   unlockTable,
-  type Cell,
-  type Dir,
-  type Loadout,
   type Sim,
   type SimEvent,
-  type SkillId,
 } from '../../src/core';
 import { sanitizeLoadout } from '../../src/meta';
 import { loadBalance } from '../support/balance';

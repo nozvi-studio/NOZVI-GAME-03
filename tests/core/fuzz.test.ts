@@ -92,7 +92,7 @@ describe('P1 determinism', () => {
         const cols = sim.snapshot().board.cols;
         if (skipTo === null) startSizes.add(cols);
         else {
-          expect(sim.debugSkipTo(skipTo), `L${level} -> L${skipTo}`).toBe(true);   // biome boundary: the grid resizes
+          expect(sim.skipTo(skipTo), `L${level} -> L${skipTo}`).toBe(true);   // biome boundary: the grid resizes
           expect(sim.snapshot().board.cols, `L${level} -> L${skipTo} grid`).not.toBe(cols);
         }
         play(sim, inputs, 0, T, chunk);

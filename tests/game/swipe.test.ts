@@ -2,12 +2,13 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type { GameScene } from '../../src/game/scenes/GameScene';
 import type Phaser from 'phaser';
 import { bindSwipe, type SwipeOptions } from '../../src/game/input/swipe';
+import { setRenderScale } from '../../src/game/layout';
 import { inBoard } from '../../src/game/render/steerFxModel';
 import { loadBalance } from '../support/balance';
 import { DrawObject, sceneHarness, Signals } from '../support/scene';
 
 vi.mock('phaser', () => ({ default: { Scenes: { Events: { SHUTDOWN: 'shutdown' } } } }));
-afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+afterEach(() => { setRenderScale(1); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 function setup(opts: SwipeOptions = {}) {
   const h = sceneHarness(), browser = new Signals(), canvas = new Signals(), turns: number[][] = [];
   vi.stubGlobal('window', { addEventListener: browser.on.bind(browser), removeEventListener: browser.off.bind(browser) });
@@ -133,4 +134,17 @@ it('HUD-SKILL-R4 inBoard skips steer trail points outside the board rect', () =>
   expect(inBoard(100, 750, b)).toBe(false); // below the board
   expect(inBoard(100, 100, b)).toBe(false); // above the board
   expect(inBoard(5, 300, b)).toBe(false);   // left of the board
+});
+it('D3-R7b on a sharper canvas the trail and the swipe distance stay the same', () => {
+  setRenderScale(2);
+  const h = setup(), pointer = { id: 0, identifier: 0, x: 200, y: 400, event: { clientX: 100, clientY: 100 } };
+  (h.scene as unknown as { scale: { displayScale: { x: number } } }).scale.displayScale.x = 2; // canvas px per CSS px doubles with the canvas
+  h.board.emit('pointerdown', pointer);
+  for (let x = 101; x < 130 && h.turns.length === 0; x++) h.scene.input.emit('pointermove', { ...pointer, event: { clientX: x, clientY: 100 } });
+  expect(h.trailPoint).toHaveBeenCalledWith(100, 200);
+  setRenderScale(1);
+  const plain = setup();
+  plain.board.emit('pointerdown', pointer);
+  for (let x = 101; x < 130 && plain.turns.length === 0; x++) plain.scene.input.emit('pointermove', { ...pointer, event: { clientX: x, clientY: 100 } });
+  expect(h.trailPoint.mock.calls.length).toBe(plain.trailPoint.mock.calls.length);
 });
