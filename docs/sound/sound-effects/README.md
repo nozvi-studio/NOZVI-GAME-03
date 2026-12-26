@@ -3,18 +3,7 @@
 This library follows the music sonic reference, anti-clash rules, and v1 iteration workflow in [docs/sound/README.md](../README.md).
 
 ## Current inventory
-
-| File | Trigger | Status |
-|---|---|---|
-| [ui-click.wav](ui-click.wav) | General UI tap, including equipping an owned skin. | Owner approved. Game integration pending. |
-| [gameplay/MangoEaten.wav](gameplay/MangoEaten.wav) | Regular mango pickup (`eat`). | v1 audition WAV added. Over-music check & integration pending. |
-| [gameplay/GoldenMango.wav](gameplay/GoldenMango.wav) | Golden mango pickup (`golden`). | v1 audition WAV added. Over-music level check & integration pending. |
-| [gameplay/EnergyOrb.wav](gameplay/EnergyOrb.wav) | Energy orb pickup (`orb`). | v1 audition WAV added. Over-music check & integration pending. |
-| [gameplay/CountdownTick.wav](gameplay/CountdownTick.wav) | 3-2-1 countdown tick (`tick`). | v1 audition WAV added. Anchor for `Countdown GO` woodblock family. |
-| [gameplay/RunLost/](gameplay/RunLost/) | Run lost (`die`) — take `#4`. | In the game via `tools/audio/bakeGameplay.sh`; takes `#1` and `#2` removed 2026-12-24. |
-| `gameplay/` Go, Land, LevelUp, BiomeChange, Checkpiont, skillShield, shieldBreak, skillSlowmo, Dead_v1 | See AUD-R15 | In the game 2026-12-22 via `tools/audio/bakeGameplay.sh`. Spare takes: endgame 1-3 (falling, losing phrases), Woodblock. |
-| `character-unlock.wav` | New character purchase succeeds. | Pending v1 generation. |
-| `shop-not-enough-coins.wav` | Insufficient coins in shop. | Pending v1 generation (revised to 2 light downward woodblock beats). |
+What is in the game and what is missing: [audio README, "Current state"](../README.md#current-state-2026-12-26). Unused takes: `gameplay/endgame/1..3` (losing phrases, rejected) and `gameplay/Woodblock.wav`. The prompts below for sounds that are in the game stay as a record.
 
 ## Approved synthesized UI tap
 

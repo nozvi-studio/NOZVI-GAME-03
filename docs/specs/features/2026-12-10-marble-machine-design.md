@@ -33,7 +33,7 @@ A tall, simple reward screen: press PUSH, a marble leaves the spring plunger, ri
 - **MM-R24** Reduce Motion: skip the replay, show the landing directly with a short slot light-up.
 - **MM-R25** Auto-fire never overlaps: next shot launches after the previous marble lands; at most 1 marble in flight (keeps FPS low on the Redmi 12 and the reveal readable). *(Replaced by MM-R70 / MM-R71, `2026-12-24-marble-multi-shot-design.md`.)*
 - **MM-R26** Tab hidden / app backgrounded mid-animation: pause the loop; on resume finish instantly (state already committed).
-- **MM-R27** Sounds from GDD §10: peg tick, bumper glow, slot win, skin fanfare (existing synth).
+- **MM-R27** Sounds from GDD §10: peg tick, bumper glow, slot win, skin fanfare. Files, own music and separate coin / egg sounds since 2026-12-26: AUD-R16, AUD-R17.
 
 ## 5. Code layout (MM-R30)
 - `src/meta/marbleMachine.ts` (pure), `src/meta/save.ts` migration, `src/session/` models `marbleMachine` / `shoot`.

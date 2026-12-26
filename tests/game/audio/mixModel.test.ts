@@ -37,6 +37,38 @@ describe('AUD-R14 pure mix clock', () => {
     expect(mixOutput(reduceMix(end, { type: 'setScreen', screen: 'game', atMs: 1700 })).tracks.gameplay.positionMs).toBe(700);
   });
 
+  it('AUD-R16 the machine has its own track; the menu music goes on where it was', () => {
+    let s = reduceMix(tick(full(), 5000), { type: 'setScreen', screen: 'marble', atMs: 5000 });
+    expect(mixOutput(s).ramps).toEqual([
+      { bus: 'menu', from: 1, to: 0, startMs: 5000, durMs: 600 },
+      { bus: 'marble', from: 0, to: 1, startMs: 5000, durMs: 600 },
+    ]);
+    s = tick(s, 9000);
+    expect(mixOutput(s)).toMatchObject({ track: 'marble', musicGain: 1,
+      tracks: { menu: { playing: false, positionMs: 5600 }, marble: { playing: true, starts: 1 }, gameplay: { playing: false } } });
+    const starts = mixOutput(s).tracks.menu.starts;
+    s = reduceMix(s, { type: 'setScreen', screen: 'menu', atMs: 9000 });
+    expect(mixOutput(s).tracks.menu).toMatchObject({ playing: true, positionMs: 5600, starts });
+    s = tick(s, 9600);
+    expect(mixOutput(s).tracks).toMatchObject({ menu: { gain: 1, positionMs: 6200 }, marble: { playing: false } });
+    s = reduceMix(s, { type: 'setScreen', screen: 'marble', atMs: 9600 });
+    expect(mixOutput(s).tracks.marble).toMatchObject({ positionMs: 0, starts: 2 });
+  });
+
+  it('AUD-R16 from the machine straight into a run, and to it before the Results music has begun', () => {
+    const run = send(full(), { type: 'setScreen', screen: 'marble', atMs: 0 }, { type: 'setScreen', screen: 'game', atMs: 1000 });
+    expect(mixOutput(tick(run, 1600)).tracks).toMatchObject({ menu: { playing: false }, marble: { playing: false }, gameplay: { gain: 1 } });
+    const early = send(game(), { type: 'died', atMs: 1000 }, { type: 'setScreen', screen: 'menu', atMs: 2000 }, { type: 'setScreen', screen: 'marble', atMs: 2300 });
+    expect(mixOutput(tick(early, 4000)).tracks).toMatchObject({ menu: { playing: false, positionMs: 0 }, marble: { gain: 1 }, gameplay: { playing: false } });
+    const back = tick(reduceMix(early, { type: 'setScreen', screen: 'menu', atMs: 4000 }), 4600);
+    expect(mixOutput(back).tracks).toMatchObject({ menu: { gain: 1, positionMs: 600 }, marble: { playing: false } });
+  });
+
+  it('AUD-R7 AUD-R16 the machine music stops in the background and comes back', () => {
+    const s = send(full(), { type: 'setScreen', screen: 'marble', atMs: 0 }, { type: 'hidden', atMs: 1000 }, { type: 'visible', atMs: 2000 });
+    expect(mixOutput(tick(s, 2300)).tracks).toMatchObject({ menu: { playing: false }, marble: { gain: 1, playing: true, starts: 1 } });
+  });
+
   it('AUD-R6 pauses after the pause fade and resumes the same position over the resume fade', () => {
     const pf = config.pauseFadeMs, rf = config.resumeFadeMs;
     const s = reduceMix(game(), { type: 'pause', atMs: 1000 });
@@ -100,7 +132,7 @@ describe('AUD-R14 pure mix clock', () => {
     const hold = reduceMix(attack, { type: 'duck', cue: 'marbleSkin', atMs: 500 });
     expect(mixOutput(tick(hold, 1300)).musicGain).toBe(0.5);
     expect(mixOutput(tick(hold, 1450)).musicGain).toBe(0.75);
-    const release = reduceMix(first, { type: 'duck', cue: 'marbleWin', atMs: 1000 });
+    const release = reduceMix(first, { type: 'duck', cue: 'marbleTotal', atMs: 1000 });
     expect(mixOutput(release).musicGain).toBe(0.75);
     expect(mixOutput(tick(release, 1025)).musicGain).toBe(0.625);
     expect(mixOutput(tick(release, 1050)).musicGain).toBe(0.5);

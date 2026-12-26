@@ -20,8 +20,8 @@ afterEach(() => { vi.restoreAllMocks(); document.body.replaceChildren(); });
 function open(card: RevealCard, reduced = false) {
   const host = document.createElement('div'); document.body.appendChild(host);
   const clock = new FakeClock();
-  const onPop = vi.fn(), onEquip = vi.fn(), onClose = vi.fn(), onCue = vi.fn(), onCoins = vi.fn();
-  const h = openReveal({ host, card, reduced, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue, onPop, onCoins, onEquip, onClose });
+  const onPop = vi.fn(), onEquip = vi.fn(), onClose = vi.fn(), onCue = vi.fn(), onCoins = vi.fn(), onCoinsArriving = vi.fn();
+  const h = openReveal({ host, card, reduced, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue, onPop, onCoins, onCoinsArriving, onEquip, onClose });
   const q = (qa: string) => host.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
   const all = (qa: string) => Array.from(host.querySelectorAll<HTMLElement>(`[data-qa="${qa}"]`));
   const overlay = () => q('marble-reveal')!;
@@ -32,7 +32,7 @@ function open(card: RevealCard, reduced = false) {
   const ready = () => clock.advance(TUNE.namePauseMs + TUNE.buttonPauseMs); // name, Equip and the "Tap anywhere" hint are all in
   const fxNodes = () => host.querySelectorAll('[data-qa^="marble-fx"]');
   const clickAnywhere = () => overlay().click();
-  return { host, clock, onPop, onEquip, onClose, onCue, onCoins, h, q, all, overlay, tap, tapOpen, ready, fxNodes, clickAnywhere };
+  return { host, clock, onPop, onEquip, onClose, onCue, onCoins, onCoinsArriving, h, q, all, overlay, tap, tapOpen, ready, fxNodes, clickAnywhere };
 }
 const skin: RevealCard = { kind: 'skin', skinId: 'ginger', rarity: 'common' };
 const rareSkin: RevealCard = { kind: 'skin', skinId: 'ginger', rarity: 'rare' };
@@ -233,6 +233,20 @@ describe('MM-R64 duplicate to coins', () => {
     expect(r.onCoins).toHaveBeenCalledTimes(FX.dupCoinCount);
     expect(r.onCoins).toHaveBeenLastCalledWith(1, false);
     expect(r.all('marble-reveal-coin')).toHaveLength(0); // each coin removed on landing
+  });
+  it('AUD-R16 the coins of a duplicate are announced once, coinsInLeadMs before the first lands; a skip in time is not', () => {
+    const r = open(dup), at = FX.dupHoldMs + FX.dupCoinFlyMs - FX.coinsInLeadMs;
+    r.tapOpen();
+    r.clock.advance(at - 1);
+    expect(r.onCoinsArriving).not.toHaveBeenCalled();
+    r.clock.advance(1);
+    expect(r.onCoinsArriving).toHaveBeenCalledTimes(1);
+    const skipped = open(dup);
+    skipped.tapOpen();
+    skipped.clock.advance(FX.dupHoldMs + 100);
+    skipped.clickAnywhere();
+    skipped.clock.advance(10000);
+    expect(skipped.onCoinsArriving).not.toHaveBeenCalled();
   });
   it('MM-R64 the reveal closes itself after dupAutoCloseMs with the final value snapped; no tap needed', () => {
     const r = open(dup);

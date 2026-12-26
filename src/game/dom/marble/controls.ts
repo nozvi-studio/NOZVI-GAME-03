@@ -8,6 +8,7 @@ import type { EggQueue } from './eggQueue';
 import type { PushButton } from './pushButton';
 import type { RunningBar } from './runningBar';
 import type { SeriesTotal } from './seriesTotal';
+import type { SeriesModel } from './seriesModel';
 import type { ShotPlayer } from './shotPlayer';
 import type { StatusLines } from './statusLines';
 import type { TopBar } from './topBar';
@@ -22,6 +23,7 @@ export interface ControlParts {
   bridge: UiBridge;
   model: ModelView;
   player: ShotPlayer;
+  series: SeriesModel;
   push: PushButton;
   bar: RunningBar;
   total: SeriesTotal;
@@ -51,7 +53,7 @@ export function createControls(p: ControlParts): Controls {
       // NAV-R10 the dock hides from PUSH until the last egg is dismissed; an open dialog hides it too
       bridge.setNavBusy?.(player.running || eggs || controls.settling || dialog || total.bannerOpen); // MM-R90
       bridge.refreshNav?.(); // NAV-R3 marbles and coins spent / won show in the dock pills
-      const locked = player.full || eggs || dialog;
+      const locked = p.series.full || eggs || dialog;
       const state = locked ? 'pressed' : pushState(model.now, pressed);
       push.show(state, locked, player.running);
       bar.show(player.count); // MM-R73 / MM-R88

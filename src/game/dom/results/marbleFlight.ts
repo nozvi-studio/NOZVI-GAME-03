@@ -19,8 +19,10 @@ export interface MarbleFlightDeps {
   summary: RunSummary | null;
   cfg: FlightCfg | undefined;
   clock: MotionClock;
-  /** RES-MF-R8 */
-  tick(): void;
+  /** RES-MF-R8 the marbles leave the tile. */
+  onLaunch(): void;
+  /** RES-MF-R8 one marble reaches the star; `left`: how many still follow. */
+  onLand(left: number): void;
 }
 
 export interface MarbleFlight {
@@ -32,7 +34,7 @@ export interface MarbleFlight {
 
 const NONE: MarbleFlight = { start() {}, dispose() {} };
 
-export function createMarbleFlight({ screen, summary, cfg, clock, tick }: MarbleFlightDeps): MarbleFlight {
+export function createMarbleFlight({ screen, summary, cfg, clock, onLaunch, onLand }: MarbleFlightDeps): MarbleFlight {
   const part = (qa: string): HTMLElement | null => screen.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
   const tile = part('results-tile-mangoes'), star = part('results-marble'), dot = part('results-marble-dot');
   if (!summary || !cfg || !tile || !star || !(summary.marblesEarned > 0) || played.has(summary)) return NONE; // RES-MF-R1
@@ -67,14 +69,14 @@ export function createMarbleFlight({ screen, summary, cfg, clock, tick }: Marble
     void star.offsetWidth; // restarts the pop animation
     star.classList.add('is-pop');
   };
-  // RES-MF-R4 the first landing also brings the dot, "+N" and the tick
-  const land = (into: HTMLElement, withPop: boolean): void => {
+  // RES-MF-R4 the first landing also brings the dot and "+N"
+  const land = (into: HTMLElement, withPop: boolean, left = 0): void => {
+    onLand(left);
     if (withPop) pop();
     if (landed) return;
     landed = true;
     if (dot) dot.hidden = false;
     showPlus(into);
-    tick();
   };
   // RES-MF-R3 one element moves sideways (it bulges, then comes back), the one inside it upwards: together a curve
   const marble = (from: Point, to: Point): HTMLElement => {
@@ -102,13 +104,14 @@ export function createMarbleFlight({ screen, summary, cfg, clock, tick }: Marble
     if (!from || !starAt || !(picture.complete && picture.naturalWidth > 0)) { land(into, true); return; } // no picture: never a broken one
     const to = starAt;
     const count = Math.min(summary.marblesEarned, cfg.maxMarbles);
-    const fly = (): void => {
+    const fly = (left: number): void => {
       const node = marble(from, to);
       into.appendChild(node);
-      later(() => { node.remove(); land(into, true); }, cfg.flyMs);
+      later(() => { node.remove(); land(into, true, left); }, cfg.flyMs);
     };
-    fly();
-    for (let i = 1; i < count; i++) later(fly, i * cfg.staggerMs);
+    onLaunch();
+    fly(count - 1);
+    for (let i = 1; i < count; i++) later(() => fly(count - 1 - i), i * cfg.staggerMs);
   };
 
   return {

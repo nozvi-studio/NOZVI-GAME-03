@@ -46,7 +46,9 @@ describe('PhaserPort contract', () => {
     f.port.startScene('Home');
     f.port.startScene('Results', { x: 1 });
     expect(h.setScreen.mock.calls).toEqual([['menu']]); // Results picks its own track when it mounts
-    expect(h.goTo.mock.calls.map(c => [c[1], c[2], c[3]])).toEqual([['Home', undefined, 'back'], ['Results', { x: 1 }, 'forward']]);
+    f.port.startScene('Marble');
+    expect(h.setScreen).toHaveBeenLastCalledWith('marble'); // AUD-R16
+    expect(h.goTo.mock.calls.map(c => [c[1], c[2], c[3]])).toEqual([['Home', undefined, 'back'], ['Results', { x: 1 }, 'forward'], ['Marble', undefined, 'forward']]);
   });
 
   it('META-BG-R2 LOGO-R4 hero and logo slots set before the background exists are replayed when it is ready', () => {

@@ -72,17 +72,45 @@ describe('MM-R71 limit', () => {
     m.tap();
     expect(m.shoot).toHaveBeenCalledTimes(11);
   });
-  it('MM-R71 a held button waits at the limit without shaking and goes on when a marble has landed', () => {
+  it('MM-R71 a held button fires one batch and stops: a landing makes no room, the next batch needs a new press', () => {
     const m = mount({ cfg: { maxInFlight: 3 } });
     m.hold();
-    for (let i = 0; i < 2; i++) m.clock.advance(m.cfg.holdRepeatMs);
-    expect(m.shoot).toHaveBeenCalledTimes(3);
-    m.clock.advance(m.cfg.holdRepeatMs * 2);
+    for (let i = 0; i < 6; i++) m.clock.advance(m.cfg.holdRepeatMs);
     expect(m.shoot).toHaveBeenCalledTimes(3);
     expect([...m.push.classList].filter(c => c.startsWith('is-full'))).toEqual([]);
-    m.clock.advance(1200);
-    expect(m.shoot.mock.calls.length).toBeGreaterThan(3);
     expect(m.all('marble-ball')).toHaveLength(3); // MM-R79 a fixed pool
+    m.settle();
+    m.clock.advance(8000);
+    expect(m.shoot).toHaveBeenCalledTimes(3); // the finger is still down
+    m.release();
+    m.tap(); // the click the browser sends with that release
+    expect(m.shoot).toHaveBeenCalledTimes(3);
+    m.tap();
+    expect(m.shoot).toHaveBeenCalledTimes(4);
+  });
+  it('MM-R71 / MM-R88 ten a batch: with marbles down but others running a press only shakes, and the bar only gets shorter', () => {
+    const m = mount();
+    for (let i = 0; i < 10; i++) m.tap();
+    const on = (): number => m.q('marble-dots')!.querySelectorAll('.is-on').length;
+    const seen = [on()];
+    for (let i = 0; i < 600 && !m.q('marble-dots')!.hidden; i++) {
+      m.clock.advance(16);
+      if (on() > 0 && on() !== seen.at(-1)) {
+        seen.push(on());
+        m.tap();
+        expect(m.push.getAttribute('aria-disabled')).toBe('true');
+      }
+    }
+    expect(seen.length).toBeGreaterThan(3);
+    expect(seen).toEqual([...seen].sort((x, y) => y - x));
+    expect(m.shoot).toHaveBeenCalledTimes(10);
+  });
+  it('AUD-R18 a held PUSH taps once: the shots of the stream have only their launch sound', () => {
+    const m = mount();
+    m.hold();
+    m.clock.advance(m.cfg.holdRepeatMs * 3);
+    expect(m.shoot.mock.calls.length).toBeGreaterThan(2);
+    expect(m.sounds('uiTap')).toBe(1);
     m.release();
   });
   it('MM-R70 out of marbles in the middle of a hold ends the hold with no notice', () => {
@@ -204,6 +232,12 @@ describe('MM-R74 the answer to every landing', () => {
       expect(m.sounds('marbleWin'), `${frames} frames apart`).toBe(wins);
       cleanUp();
     }
+  });
+  it('AUD-R16 the coin and the egg pocket sound different, and a coin in the same moment never hides the egg', () => {
+    const m = mount({ script: [coins(10), { slot: 2, reward: { kind: 'skin', skinId: 'ginger', rarity: 'common' } }] });
+    m.tap(); m.clock.advance(16); m.tap();
+    m.settle();
+    expect([m.sounds('marbleWin'), m.sounds('marbleEgg')]).toEqual([1, 1]);
   });
   it('MM-R74 launch and bumper cues have one limit for all marbles', () => {
     vi.mocked(simulateShot).mockImplementation(slot => bumperShot(slot));

@@ -2,16 +2,19 @@
 import type { RigEatPropBalance } from '../../core';
 
 export const AUDIO_SAMPLE_NAMES = ['uiTap', 'eat', 'golden', 'orb', 'tick', 'die'] as const;
-export const AUDIO_DUCK_CUES = ['checkpoint', 'unlock', 'marbleSkin', 'biome', 'marbleWin', 'skinGet', 'victory', 'newBest'] as const;
+export const AUDIO_DUCK_CUES = ['checkpoint', 'unlock', 'marbleSkin', 'biome', 'marbleWin', 'skinGet', 'victory', 'newBest', 'marbleTotal', 'marbleEgg',
+  'marbleBanner'] as const;
 export type DuckCue = typeof AUDIO_DUCK_CUES[number];
 export interface AudioBalance {
   volumeStep: number;
   limiter: { thresholdDb: number; ratio: number; knee: number; attackSec: number };
   masterGain: number;
   samples: Record<typeof AUDIO_SAMPLE_NAMES[number], string>;
-  music: Record<'menu' | 'gameplay', string>;
+  music: Record<'menu' | 'gameplay' | 'marble', string>;
   /** META3-R52 / SKV-R9 optional files: `skinGet` (or `skinGet:<tier>`) and `skinVoice:<id>`. */
   cueSamples: Record<string, string>;
+  /** AUD-R17 each time up to `semitones` higher or lower and up to `dropDb` quieter. */
+  cueVary: Record<string, { semitones: number; dropDb: number }>;
   crossfadeMs: number; pauseFadeMs: number; resumeFadeMs: number; deathFadeMs: number; resultsMusicDelayMs: number;
   hiddenFadeMs: number; voiceStealFadeMs: number;
   duckLevel: number; duckAttackMs: number; duckHoldMs: number; duckReleaseMs: number; duckCues: DuckCue[];
@@ -115,8 +118,9 @@ export interface GameTuning {
     /** RES-B-R6 Results toast display time. */
     results: { toastMs: number;
       /** RES-MF-R1..R8 the "+marble" flight to the star. */
-      marbleFlight: { maxMarbles: number; startDelayMs: number; flyMs: number; staggerMs: number; plusMs: number; plusFadeMs: number;
-        popMs: number; arcPx: number } };
+      marbleFlight: { maxMarbles: number; startDelayMs: number; afterBestMs: number; flyMs: number; staggerMs: number;
+        plusMs: number; plusFadeMs: number;
+        popMs: number; arcPx: number; landStepDb: number } };
     /** NAV-R6 locked-Shop toast display time. */
     nav: { toastMs: number };
     runVeil: { fadeInMs: number; fadeOutMs: number; paintFrames: number; maxMs: number };
@@ -127,7 +131,7 @@ export interface GameTuning {
     loading: { logoTop: number; logoWidth: number; barTop: number; barWidth: number; barHeight: number; barBorder: number; barShadow: number; labelGap: number; labelFont: number; mangoSize: number; mangoLift: number; rigBox: number;
       /** LOAD-R9 label shadow (fraction of label font) and bar art (fractions of the fill height). */ labelShadow: number; glossInset: number; glossTop: number; glossHeight: number; stripePitch: number;
       /** LOAD-R10 the loading screen shows for at least this long (owner request 2026-12-19). */ minShowMs: number };
-    marble: { payoutCountMs: number; landingLightMs: number; toastMs: number; minTapPx: number; springMs: number; laneStartMs: number; laneRunMs: number; hitFlashMs: number; pegTickGapMs: number; settleMs: number; artWaitMs: number; coinBurstFrameMs: number; coinBurstFadeMs: number; pushBounceMs: number; pushRippleMs: number; holdMs: number; maxInFlight: number; holdRepeatMs: number; mergeMs: number; winSoundGapMs: number; plusRiseMs: number; fullShakeMs: number; eggLeadMs: number; eggSoloLeadMs: number; eggHitMs: number; landSinkMs: number; bannerGuardMs: number; bannerCountDelayMs: number; bannerCountMs: number; bannerCoinsAtMs: number; sumFromMarbles: number; sumBigFromMarbles: number; sumStayMs: number; sumBigStayMs: number; sumFadeMs: number; sumCoinCount: number; sumCoinFlyMs: number; sumCoinStaggerMs: number; autoFireGapReducedMs: number; revealWobbleMs: number; revealSplitMs: number; haloSpinMs: number; sparkFrameMs: number; sparkPool: number; eggTapShakeMs: number; boomMs: number; eggIdleBobMs: number; eggTaps: number; tapShakePx: number; boomShakePx: number; chipsPerTap: number; preBoomMs: number; flashMs: number; shockwaveMs: number; raysMs: number; particleCount: number; particleLifeMs: number; boomShakeMs: number; nameSlamMs: number; rareParticleBonus: number; landDimMs: number; landRaysMs: number; landEggDelayMs: number; landEggMs: number; blurDelayMs: number; blurMs: number; sparkleCount: number; sparkleLifeMs: number; closeFadeMs: number; rarePreBoomMs: number; hitStopMs: number; whiteHotMs: number; doubleShockDelayMs: number; confettiCount: number; confettiMs: number; rareTapSparks: number; rareBoomShakePx: number; dupHoldMs: number; dupCoinCount: number; dupCoinStaggerMs: number; dupCoinFlyMs: number; dupPlusMs: number; dupAutoCloseMs: number; dupFadeMs: number; skipFadeMs: number };
+    marble: { payoutCountMs: number; landingLightMs: number; toastMs: number; minTapPx: number; springMs: number; laneStartMs: number; laneRunMs: number; hitFlashMs: number; pegTickGapMs: number; settleMs: number; artWaitMs: number; coinBurstFrameMs: number; coinBurstFadeMs: number; pushBounceMs: number; pushRippleMs: number; holdMs: number; maxInFlight: number; holdRepeatMs: number; mergeMs: number; winSoundGapMs: number; plusRiseMs: number; fullShakeMs: number; eggLeadMs: number; eggSoloLeadMs: number; eggHitMs: number; landSinkMs: number; bannerGuardMs: number; bannerCountDelayMs: number; bannerCountMs: number; bannerTotalLeadMs: number; coinsInLeadMs: number; bannerCoinsAtMs: number; sumFromMarbles: number; sumBigFromMarbles: number; sumStayMs: number; sumBigStayMs: number; sumFadeMs: number; sumCoinCount: number; sumCoinFlyMs: number; sumCoinStaggerMs: number; autoFireGapReducedMs: number; revealWobbleMs: number; revealSplitMs: number; haloSpinMs: number; sparkFrameMs: number; sparkPool: number; eggTapShakeMs: number; boomMs: number; eggIdleBobMs: number; eggTaps: number; tapShakePx: number; boomShakePx: number; chipsPerTap: number; preBoomMs: number; flashMs: number; shockwaveMs: number; raysMs: number; particleCount: number; particleLifeMs: number; boomShakeMs: number; nameSlamMs: number; rareParticleBonus: number; landDimMs: number; landRaysMs: number; landEggDelayMs: number; landEggMs: number; blurDelayMs: number; blurMs: number; sparkleCount: number; sparkleLifeMs: number; closeFadeMs: number; rarePreBoomMs: number; hitStopMs: number; whiteHotMs: number; doubleShockDelayMs: number; confettiCount: number; confettiMs: number; rareTapSparks: number; rareBoomShakePx: number; dupHoldMs: number; dupCoinCount: number; dupCoinStaggerMs: number; dupCoinFlyMs: number; dupPlusMs: number; dupAutoCloseMs: number; dupFadeMs: number; skipFadeMs: number };
     /** ANIM-SNAKE-R1 / SKA-W1-R1 shared Rigby2D rigged-head tuning; per-skin clips live in the skins.list entry. */
     snakeRig: SnakeRigShared;
     /** ANIM-HAZ-RIG-R2..R7 Rigby2D rock/fence board hazards (ART-005 §11). */

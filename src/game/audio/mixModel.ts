@@ -1,28 +1,31 @@
 import type { AudioBalance } from '../config/gameBalance';
 import type { SfxName } from './synthVoice';
 
-export type Track = 'menu' | 'gameplay';
+export type Track = 'menu' | 'gameplay' | 'marble';
+/** What the player sees, as far as the music cares (AUD-R5, AUD-R16). */
+export type MusicScreen = 'menu' | 'game' | 'marble';
 export interface Ramp { bus: Track | 'duck'; from: number; to: number; startMs: number; durMs: number }
 interface Envelope { from: number; to: number; startMs: number; durMs: number }
 interface TrackState { fade: Envelope; positionMs: number; starts: number }
 interface Duck { attack: Envelope; releaseMs: number }
 export interface MixState {
-  config: AudioBalance; nowMs: number; screen: 'menu' | 'game'; music: number; sfx: number;
+  config: AudioBalance; nowMs: number; screen: MusicScreen; music: number; sfx: number;
   paused: boolean; hidden: boolean; dying: boolean; menuAtMs: number | null;
   tracks: Record<Track, TrackState>; duck: Duck | null;
 }
 export type MixEvent =
   | { type: 'setVolumes'; music: number; sfx: number; atMs: number }
-  | { type: 'setScreen'; screen: 'menu' | 'game'; atMs: number }
+  | { type: 'setScreen'; screen: MusicScreen; atMs: number }
   | { type: 'pause' | 'resume' | 'hidden' | 'visible' | 'died'; atMs: number }
   | { type: 'duck'; cue: SfxName; atMs: number }
   | { type: 'tick'; nowMs: number };
 export interface LiveVoice { id: string; sample: string; startedAtMs: number }
-const TRACKS: readonly Track[] = ['menu', 'gameplay'];
+export const TRACKS: readonly Track[] = ['menu', 'gameplay', 'marble'];
+const TRACK_OF: Record<MusicScreen, Track> = { menu: 'menu', game: 'gameplay', marble: 'marble' };
 const clamp = (v: number) => Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0;
 const valueAt = (e: Envelope, time: number): number => e.from + (e.to - e.from)
   * (e.durMs === 0 ? 1 : clamp((time - e.startMs) / e.durMs));
-const desiredTrack = (s: MixState): Track => s.screen === 'game' ? 'gameplay' : 'menu';
+const desiredTrack = (s: MixState): Track => TRACK_OF[s.screen];
 const eligible = (s: MixState) => s.music > 0 && !s.hidden && !(s.screen === 'game' && (s.paused || s.dying));
 const playingAt = (t: TrackState, time: number) => time >= t.fade.startMs
   && (t.fade.to > 0 || (t.fade.from > 0 && time < t.fade.startMs + t.fade.durMs));
@@ -32,7 +35,7 @@ export function createMixState(config: AudioBalance, nowMs = 0): MixState {
   const track = (gain: number): TrackState => ({ fade: { from: gain, to: gain, startMs: nowMs, durMs: 0 }, positionMs: 0, starts: gain > 0 ? 1 : 0 });
   return { config, nowMs, screen: 'menu', music: config.defaults.music, sfx: config.defaults.sfx,
     paused: false, hidden: false, dying: false, menuAtMs: null, duck: null,
-    tracks: { menu: track(config.defaults.music > 0 ? 1 : 0), gameplay: track(0) } };
+    tracks: { menu: track(config.defaults.music > 0 ? 1 : 0), gameplay: track(0), marble: track(0) } };
 }
 
 function fade(s: MixState, track: Track, to: number, durMs: number, startMs = s.nowMs, restart = false): void {
@@ -66,7 +69,7 @@ function duckAt(s: MixState, time = s.nowMs): number {
 // AUD-R3 AUD-R5..R8 AUD-R10 pure reducer; ramps and positions carry no media or engine objects.
 export function reduceMix(state: MixState, event: MixEvent): MixState {
   const time = Math.max(state.nowMs, event.type === 'tick' ? event.nowMs : event.atMs);
-  const s: MixState = { ...state, tracks: { menu: { ...state.tracks.menu }, gameplay: { ...state.tracks.gameplay } } };
+  const s: MixState = { ...state, tracks: { menu: { ...state.tracks.menu }, gameplay: { ...state.tracks.gameplay }, marble: { ...state.tracks.marble } } };
   advance(s, time);
   const c = s.config;
   switch (event.type) {
@@ -83,13 +86,14 @@ export function reduceMix(state: MixState, event: MixEvent): MixState {
     }
     case 'setScreen': {
       if (event.screen === s.screen) break;
-      const wasDying = s.dying;
+      const wasDying = s.dying, fromMarble = s.screen === 'marble';
       s.screen = event.screen; s.paused = false; s.dying = false;
       s.menuAtMs = event.screen === 'menu' && wasDying ? time + c.resultsMusicDelayMs : null;
-      const incoming = desiredTrack(s), outgoing = incoming === 'menu' ? 'gameplay' : 'menu';
+      const incoming = desiredTrack(s);
       // Death's existing fade is preserved while Results waits for its music.
-      if (!wasDying) fade(s, outgoing, 0, c.crossfadeMs);
-      fade(s, incoming, eligible(s) ? 1 : 0, c.crossfadeMs, s.menuAtMs ?? time, true);
+      if (!wasDying) for (const t of TRACKS) if (t !== incoming) fade(s, t, 0, c.crossfadeMs);
+      fade(s, incoming, eligible(s) ? 1 : 0, c.crossfadeMs, s.menuAtMs ?? time,
+        !(fromMarble && incoming === 'menu')); // AUD-R16 a visit to the machine only interrupts the menu music
       break;
     }
     case 'pause':
@@ -138,8 +142,8 @@ export function mixOutput(s: MixState) {
   }
   const outputTrack = (t: Track) => ({ gain: valueAt(s.tracks[t].fade, s.nowMs) * base * duck,
     playing: s.music > 0 && playingAt(s.tracks[t], s.nowMs), positionMs: s.tracks[t].positionMs, starts: s.tracks[t].starts });
-  const tracks = { menu: outputTrack('menu'), gameplay: outputTrack('gameplay') };
-  return { track: track as Track | null, playing: tracks.menu.playing || tracks.gameplay.playing,
+  const tracks = { menu: outputTrack('menu'), gameplay: outputTrack('gameplay'), marble: outputTrack('marble') };
+  return { track: track as Track | null, playing: TRACKS.some(t => tracks[t].playing),
     musicGain: tracks[track].gain, sfxGain: s.sfx ** 2, duckFactor: duck, ramps, tracks };
 }
 

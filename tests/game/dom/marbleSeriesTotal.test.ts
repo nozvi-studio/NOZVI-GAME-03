@@ -142,12 +142,12 @@ describe('MM-R82 the big total', () => {
     }
     expect(names).toEqual(['is-bump-a', 'is-bump-b']); // second and third landing; two names, so it starts again
   });
-  it('MM-R82 a held stream of more than ten is one series with one banner', () => {
+  it('MM-R71 / MM-R82 a held stream stops at ten: one series with one banner', () => {
     const m = mount({ script: tens(18), leave: 18 });
     m.play.mockClear();
     m.hold();
     let finals = 0, was = false;
-    for (let i = 0; i < 600 && (m.shoot.mock.calls.length < 18 || !m.q('marble-dots')!.hidden); i++) {
+    for (let i = 0; i < 600 && (m.shoot.mock.calls.length < 10 || !m.q('marble-dots')!.hidden); i++) {
       m.clock.advance(16);
       const now = open(m);
       if (now && !was) finals++;
@@ -156,7 +156,7 @@ describe('MM-R82 the big total', () => {
     }
     m.release();
     expect(finals).toBe(1);
-    expect(told(m)).toEqual(['+180', '×18']);
+    expect(told(m)).toEqual(['+100', '×10']);
     expect(m.play.mock.calls.filter(c => c[0] !== 'idle')).toHaveLength(1);
   });
   it('MM-R82 running out of marbles ends the series with its final line, no notice', () => {
@@ -187,6 +187,25 @@ describe('MM-R83 coins to the counter', () => {
     m.clock.advance(cfg.sumBigStayMs + cfg.sumFadeMs);
     expect(counter(m).classList.contains('is-pulse')).toBe(false);
     expect(m.shownCoins()).toBe(base + 50);
+  });
+  it('AUD-R16 the coins are heard once, coinsInLeadMs before the first one lands; not when a tap closed the banner', () => {
+    withLayout();
+    const m = mount({ script: tens(5) }), at = m.cfg.bannerCoinsAtMs + m.cfg.sumCoinFlyMs - m.cfg.coinsInLeadMs;
+    fire(m, 5);
+    landAll(m);
+    m.clock.advance(at - 40);
+    expect(m.sounds('marbleCoinsIn')).toBe(0);
+    m.clock.advance(80);
+    expect(m.sounds('marbleCoinsIn')).toBe(1);
+    m.clock.advance(5000);
+    expect(m.sounds('marbleCoinsIn')).toBe(1);
+    const closed = mount({ script: tens(5) });
+    fire(closed, 5);
+    landAll(closed);
+    closed.clock.advance(closed.cfg.bannerGuardMs);
+    banner(closed).click();
+    closed.clock.advance(5000);
+    expect(closed.sounds('marbleCoinsIn')).toBe(0);
   });
   it('MM-R83 with the dock up its coin pill is the counter: the coins fly there and it pulses', () => {
     const pill = document.body.appendChild(document.createElement('span'));

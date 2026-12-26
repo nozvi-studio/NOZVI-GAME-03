@@ -147,3 +147,21 @@ describe('DBG-R3 refresh after an external save change', () => {
     root.remove();
   });
 });
+
+const DEATH_CARD = { lockMs: 300, continueMs: 5000 };
+describe('AUD-R18 every button answers', () => {
+  it.each([
+    ['death-again', 'uiGo', 0], ['death-continue', 'uiTap', 60000],
+  ])('AUD-R18 AUD-R19 the death card button %s plays %s once, the countdown alone nothing', (qa, cue, waitMs) => {
+    vi.useFakeTimers();
+    const { root, host, synth, bridge } = makeDeps(), onChoice = vi.fn();
+    try {
+      bridge.overlays.deathCard({ ...DEATH_CARD, onChoice });
+      vi.advanceTimersByTime(DEATH_CARD.lockMs + waitMs);
+      expect(synth.play).not.toHaveBeenCalled();
+      root.querySelector<HTMLElement>(`[data-qa="${qa}"]`)!.click();
+      expect(onChoice).toHaveBeenCalledTimes(1);
+      expect(synth.play.mock.calls).toEqual([[cue]]);
+    } finally { host.dispose(); root.remove(); vi.useRealTimers(); }
+  });
+});

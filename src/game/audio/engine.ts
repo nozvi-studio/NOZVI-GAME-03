@@ -1,19 +1,19 @@
 import balance from '../../../config/balance.json';
 import type { AudioBalance } from '../config/gameBalance';
-import { canStart, createMixState, mixOutput, reduceMix, type LiveVoice, type MixEvent, type Ramp, type Track } from './mixModel';
+import { canStart, createMixState, mixOutput, reduceMix, TRACKS, type LiveVoice, type MixEvent, type MusicScreen, type Ramp, type Track } from './mixModel';
 import { audioContext, startSynthVoice, SFX_TONES, type SfxName } from './synthVoice';
 
 export interface AudioEngine {
   unlock(): void;
-  /** `fallback` plays instead when the cue has no tones and no decoded file (SKV-R11). */
-  play(name: SfxName, variant?: string, fallback?: SfxName): void;
+  /** `fallback` plays instead when the cue has no tones and no decoded file (SKV-R11). `gainDb`: AUD-R17 quieter than the file. */
+  play(name: SfxName, variant?: string, fallback?: SfxName, gainDb?: number): void;
   /** SKV-R15 fades out every playing voice of one cue. */
   stop(name: SfxName): void;
   /** Events use the performance.now() clock, in milliseconds. */
   dispatch(event: MixEvent): void;
   /** AUD-R12 apply saved slider values on the engine clock. */
   setVolumes(music: number, sfx: number): void;
-  setScreen(screen: 'menu' | 'game'): void;
+  setScreen(screen: MusicScreen): void;
   pause(): void;
   resume(): void;
   hidden(): void;
@@ -31,7 +31,6 @@ export function observeAudio(next: AudioObserver | null): void { observer = next
 interface Music { element: HTMLAudioElement; source: MediaElementAudioSourceNode; gain: GainNode; starts: number; pending: boolean; blocked: boolean; pauseAt: number | null }
 interface Graph { context: AudioContext; musicBus: GainNode; sfxBus: GainNode; master: DynamicsCompressorNode; masterGain: GainNode; tracks: Record<Track, Music> }
 interface Voice extends LiveVoice { cue: SfxName; gain: GainNode; sources: AudioScheduledSourceNode[] }
-const TRACKS: readonly Track[] = ['menu', 'gameplay'];
 const assetUrl = (path: string) => `${import.meta.env?.BASE_URL ?? '/'}${path}`;
 let singleton: AudioEngine | undefined;
 let reset = () => {};
@@ -66,7 +65,7 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
         gain.gain.value = 0; source.connect(gain); gain.connect(musicBus);
         return { element, source, gain, starts: 0, pending: false, blocked: false, pauseAt: null };
       };
-      graph = { context, musicBus, sfxBus, master, masterGain, tracks: { menu: track('menu'), gameplay: track('gameplay') } };
+      graph = { context, musicBus, sfxBus, master, masterGain, tracks: { menu: track('menu'), gameplay: track('gameplay'), marble: track('marble') } };
       return graph;
     } catch (error) { graphFailed = true; log('unavailable', String(error)); return null; }
   }
@@ -172,7 +171,7 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
     }
   }
   const engine: AudioEngine = {
-    // AUD-R2 AUD-R4 only the first gesture creates the graph and primes BOTH iOS media elements.
+    // AUD-R2 AUD-R4 only the first gesture creates the graph and primes ALL iOS media elements.
     unlock() {
       if (unlocked && (!graph || !TRACKS.some(t => graph!.tracks[t].blocked))) return;
       const first = !unlocked, g = ensureGraph(); unlocked = true;
@@ -200,12 +199,12 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
     visible() { dispatch({ type: 'visible', atMs: now() }); },
     died() { dispatch({ type: 'died', atMs: now() }); },
     stop(name) { for (const v of [...voices.values()]) if (v.cue === name) stopVoice(v); },
-    play(name, variant, fallback) {
+    play(name, variant, fallback, gainDb = 0) {
       if (!unlocked || state.hidden || state.sfx === 0) return;
       // META3-R52 a data-only sound file: `cueSamples["<cue>:<variant>"]`, else `cueSamples["<cue>"]`; a toneless cue without one is silent.
       const file = (variant === undefined ? undefined : config.cueSamples[`${name}:${variant}`]) ?? config.cueSamples[name];
       if (SFX_TONES[name].length === 0 && !(graph && file && buffers.has(file))) { // SKV-R11 undeclared, still loading or failed
-        if (fallback) engine.play(fallback);
+        if (fallback) engine.play(fallback, undefined, undefined, gainDb);
         return;
       }
       audioContext(); // D4-P1-R6 resume an 'interrupted' (iOS call / Siri) or auto-suspended context on each cue
@@ -222,11 +221,14 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
       const admission = canStart(sample, [...voices.values()], config);
       if (admission.steal) stopVoice(voices.get(admission.steal)!);
       const gain = g.context.createGain(); gain.connect(g.sfxBus);
+      const vary = config.cueVary[name]; // AUD-R17 many repeats in a row must not sound like one machine
+      gain.gain.value = 10 ** ((gainDb - (vary ? Math.random() * vary.dropDb : 0)) / 20);
       const voice: Voice = { id: String(++serial), cue: name, sample, startedAtMs: now(), gain, sources: [] };
       const buffer = buffers.get(sample);
       try {
         if (buffer) {
           const source = g.context.createBufferSource(); source.buffer = buffer; source.connect(gain);
+          if (vary) source.playbackRate.value = 2 ** ((Math.random() * 2 - 1) * vary.semitones / 12);
           voice.sources = [source]; source.onended = () => removeVoice(voice); source.start();
         } else voice.sources = startSynthVoice(name, g.context, gain, () => removeVoice(voice));
         voices.set(voice.id, voice); log(buffer ? 'sample' : 'synth', name);

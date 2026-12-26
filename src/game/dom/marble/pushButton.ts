@@ -20,10 +20,11 @@ export interface PushButtonOpts {
   canSquash(): boolean;
   /** A held button may go on (no dialog and no egg in the way). */
   canRepeat(): boolean;
-  /** MM-R71 at the limit: a held button waits without firing. */
+  /** MM-R71 the batch is fired: a held button stops, the next batch needs a new press. */
   atLimit(): boolean;
   affordable(): boolean;
-  onFire(): void;
+  /** `repeat`: a step of the held stream, not a press. */
+  onFire(repeat: boolean): void;
   /** The pointer went down or away: the screen says what the button shows now. */
   onPressChange(pressed: boolean): void;
 }
@@ -131,7 +132,7 @@ function fullShake(button: HTMLElement, o: PushButtonOpts): { play(): void; disp
   };
 }
 
-// MM-R70 a held button fires every `holdRepeatMs` (MM-R45 / MM-R78 slower under Reduce Motion); at the limit it waits.
+// MM-R70 a held button fires every `holdRepeatMs` (MM-R45 / MM-R78 slower under Reduce Motion); at the limit it stops.
 function holdStream(o: PushButtonOpts, held: () => boolean, end: () => void): { start(): void; stop(): void } {
   let timer: number | null = null;
   const stop = (): void => {
@@ -141,11 +142,11 @@ function holdStream(o: PushButtonOpts, held: () => boolean, end: () => void): { 
   const step = (): void => {
     timer = null;
     if (!held()) return;
-    if (!o.canRepeat() || !o.affordable()) {
+    if (!o.canRepeat() || !o.affordable() || o.atLimit()) {
       end();
       return;
     }
-    if (!o.atLimit()) o.onFire();
+    o.onFire(true);
     if (held()) start();
   };
   const start = (): void => {
@@ -163,11 +164,11 @@ export function createPushButton(o: PushButtonOpts): PushButton {
   let disposed = false;
   const stream = holdStream(o, () => !disposed && gesture.held, () => gesture.cancel());
   const onHold = (): void => {
-    o.onFire();
+    o.onFire(false);
     if (gesture.held) stream.start();
   };
   const gesture = attachPushGesture(button, {
-    clock: o.clock, holdMs: o.cfg.holdMs, onTap: o.onFire, onHold, onRelease: stream.stop,
+    clock: o.clock, holdMs: o.cfg.holdMs, onTap: () => o.onFire(false), onHold, onRelease: stream.stop,
   });
   return {
     el: button,

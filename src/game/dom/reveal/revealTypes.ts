@@ -13,7 +13,7 @@ export type RevealCue = 'eggTap1' | 'eggTap2' | 'eggTap3' | 'eggBoom';
 export interface RevealTiming { // the `ui.marble` keys the reveal sequences read (MM-R62..R65)
   landEggDelayMs: number; landEggMs: number; landDimMs: number; blurDelayMs: number; blurMs: number;
   closeFadeMs: number; rarePreBoomMs: number; hitStopMs: number;
-  dupHoldMs: number; dupCoinCount: number; dupCoinStaggerMs: number; dupCoinFlyMs: number; dupPlusMs: number; dupAutoCloseMs: number;
+  dupHoldMs: number; dupCoinCount: number; dupCoinStaggerMs: number; dupCoinFlyMs: number; coinsInLeadMs: number; dupPlusMs: number; dupAutoCloseMs: number;
   dupFadeMs: number; skipFadeMs: number;
 }
 export type RevealFx = EggFxTuning & RevealTiming;
@@ -51,6 +51,8 @@ export interface RevealOpts {
   more?: boolean;
   // MM-R64 the counter value for `fraction` of the coins; snap = final, no count-up
   onPop(): void; onCoins(fraction: number, snap: boolean): void;
+  /** AUD-R16 `coinsInLeadMs` before the first coin lands. */
+  onCoinsArriving?(): void;
   onEquip(): void; onClose(): void;
 }
 /** META3-R41 / R46 a bought skin: already owned and equipped; the reveal starts with its silhouette. */

@@ -225,7 +225,7 @@ describe('Audio v1 QA — mixModel & settings (AUD-R3, R5..R12)', () => {
     expect(mixOutput(s).duckFactor).toBe(1);
 
     // Duck cue at t = 1000
-    s = reduceMix(s, { type: 'duck', cue: 'marbleWin', atMs: 1000 });
+    s = reduceMix(s, { type: 'duck', cue: 'marbleTotal', atMs: 1000 });
     expect(mixOutput(s).duckFactor).toBeCloseTo(1, 5);
 
     // Mid-attack (25 ms)

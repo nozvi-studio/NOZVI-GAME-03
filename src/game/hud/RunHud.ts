@@ -23,6 +23,8 @@ export interface RunHudDeps {
   /** Geometry of the pad is always computed; its visibility follows the D-pad setting. */
   settings: { dpad: boolean; showHints: boolean };
   touch: boolean;
+  /** AUD-R18 the pause button was pressed. */
+  onTap(): void;
   onPause(): void;
   onSkill(slot: 0 | 1): void;
   onSkillDenied(slot: 0 | 1): void;
@@ -48,7 +50,7 @@ export class RunHud {
   constructor(scene: Phaser.Scene, private readonly deps: RunHudDeps) {
     const { balance, settings } = deps;
     const layout = d3HudLayout(d3Height(), settings.dpad);
-    this.top = new HudTop(scene, layout, () => deps.onPause());
+    this.top = new HudTop(scene, layout, () => { deps.onTap(); deps.onPause(); });
     this.bottom = new BottomGroup(scene, layout);
     this.row = new SkillRow(scene, layout, slot => deps.onSkill(slot), balance, slot => deps.onSkillDenied(slot));
     this.setHints(settings.showHints);

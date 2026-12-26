@@ -94,6 +94,7 @@ export function createDuplicateCoins({ o, view, state, timers, leave }: Duplicat
     const from = centreIn(overlay, spot), to = o.coinTarget?.() ?? null, size = spotSize();
     placePlus();
     for (let i = 0; i < n; i++) launch(i, n, coinStart(i, n, from, size), to);
+    timers.later(() => o.onCoinsArriving?.(), Math.max(0, o.fx.dupCoinFlyMs - o.fx.coinsInLeadMs));
   };
   return {
     get active() { return active; },

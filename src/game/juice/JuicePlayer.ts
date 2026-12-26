@@ -49,8 +49,8 @@ export class JuicePlayer {
     const screens: ScreenVisual[] = [];
     const grids = inputGrids(list, this.d.grid?.() ?? this.d.balance.board); // GRID-R3 old-grid events keep their grid
     for (const [i, ev] of list.entries()) {
-      // AUD-R8 death fades gameplay before the die cue, even when SFX are muted.
-      if (ev.type === 'died' && !this.dying && dying === null) getAudioEngine().died();
+      // AUD-R8 AUD-R19 the end of a run (death or win) fades gameplay before its cue, even when SFX are muted.
+      if ((ev.type === 'died' || ev.type === 'runWon') && !this.dying && dying === null) getAudioEngine().died();
       const board = grids[i]!;
       const head = ev.type === 'runWon' ? this.d.headCell?.() ?? null : null; // only a win needs the head
       const cue = mapJuice(ev, { balance: this.d.balance, sound: s.sound, haptics: s.haptics, reduced, shieldSlot: this.shieldSlot, head, board });

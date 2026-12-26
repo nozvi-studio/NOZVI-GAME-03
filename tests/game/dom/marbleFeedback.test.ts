@@ -133,6 +133,41 @@ describe('MM-R89 the egg hit', () => {
 });
 
 describe('MM-R90 the total banner', () => {
+  it('AUD-R16 the banner never opens in silence; a small series has no banner and no sound of it', () => {
+    expect(series(tens(5)).sounds('marbleBanner')).toBe(1);
+    expect(series(tens(4)).sounds('marbleBanner')).toBe(0);
+  });
+  it('AUD-R16 the coin sound is made for the coins on screen: eight, 60 ms apart, in both places', () => {
+    const m = mount().cfg; // `coins_in` in bakeMarble.py
+    expect([m.sumCoinCount, m.sumCoinStaggerMs, m.dupCoinCount, m.dupCoinStaggerMs, m.coinsInLeadMs]).toEqual([8, 60, 8, 60, 250]);
+    expect([m.bannerCountDelayMs, m.bannerCountMs]).toEqual([170, 650]); // `banner_open`
+  });
+  it('AUD-R16 the chord of the total falls on the moment the number seems to stand still', () => {
+    const m = series(tens(5)), { bannerCountDelayMs, bannerCountMs, bannerTotalLeadMs } = m.cfg;
+    const start = bannerCountDelayMs + bannerCountMs - bannerTotalLeadMs, chord = start + 417; // three sixteenths at 108 BPM: `bakeMarble.py`
+    let still = 0;
+    for (let at = 0, last = ''; at < 1200; at += 16) {
+      const now = banner(m).querySelector('[data-qa="marble-banner-value"]')!.textContent!;
+      if (now !== last) still = at;
+      last = now;
+      if (at < start) expect(m.sounds('marbleTotal')).toBe(0);
+      m.clock.advance(16);
+    }
+    expect(m.sounds('marbleTotal')).toBe(1);
+    expect(Math.abs(chord - still)).toBeLessThan(100); // the exact moment depends on the size of the total
+  });
+  it('AUD-R16 the total sounds once, when its number is complete; a small series stays silent', () => {
+    const m = series(tens(5)), total = () => m.synth.play.mock.calls.filter(c => c[0] === 'marbleTotal').length;
+    m.clock.advance(m.cfg.bannerCountDelayMs + m.cfg.bannerCountMs);
+    expect(total()).toBe(1);
+    m.clock.advance(5000);
+    expect(total()).toBe(1);
+
+    const small = series(tens(4));
+    small.clock.advance(5000);
+    expect(small.synth.play).not.toHaveBeenCalledWith('marbleTotal');
+
+  });
   it('MM-R90 four marbles: none; five: it opens over the machine and the bar goes', () => {
     expect(banner(series(tens(4))).hidden).toBe(true);
     const m = series(tens(5));

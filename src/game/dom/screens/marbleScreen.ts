@@ -16,7 +16,7 @@ import { buildOddsSheet } from '../marble/oddsSheet';
 import { createPocketAnswers } from '../marble/pocketAnswers';
 import { createPushButton } from '../marble/pushButton';
 import { createRunningBar } from '../marble/runningBar';
-import { createSeriesModel } from '../marble/seriesModel';
+import { createSeriesModel, type SeriesModel } from '../marble/seriesModel';
 import { createSeriesTotal } from '../marble/seriesTotal';
 import { createShotPlayer, type ShotPlayer } from '../marble/shotPlayer';
 import { createStatusLines } from '../marble/statusLines';
@@ -67,10 +67,11 @@ interface MachineOpts {
   turn(): MarbleTurn;
   controls(): Controls;
   dialogs(): DialogSlot;
+  series: SeriesModel;
 }
 
 // The cabinet with its marbles, PUSH and effects, the player that runs the shots, and what stands around them.
-function machineParts({ bridge, balance, clock, model, screen, reduced, turn, controls, dialogs }: MachineOpts) {
+function machineParts({ bridge, balance, clock, model, screen, reduced, series, turn, controls, dialogs }: MachineOpts) {
   const { session, synth, t } = bridge;
   const cfg = balance.ui.marble;
   const topBar = createTopBar(t, model.now.coins);
@@ -81,9 +82,9 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, turn, co
     label: t('marble.push'), clock, cfg, reduced,
     canSquash: () => button.getAttribute('aria-disabled') !== 'true',
     canRepeat: () => !dialogs().isOpen,
-    atLimit: () => player.full,
+    atLimit: () => series.full,
     affordable: () => session.marbleModel().marbles >= balance.marbleMachine.shotCost,
-    onFire: () => turn().fire(),
+    onFire: repeat => turn().fire(repeat),
     onPressChange: pressed => controls().refresh(pressed),
   });
   const button = push.el;
@@ -98,7 +99,9 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, turn, co
     return pill ? [topBar.coins.el, pill] : [topBar.coins.el];
   };
   const total = createSeriesTotal({
-    screen, counters, clock, cfg, reduced, t, onShown: on => bar.totalShown(on), onBanner: () => controls().refresh(),
+    screen, counters, clock, cfg, reduced, t,
+    onOpen: () => synth.play('marbleBanner'), onTotal: () => synth.play('marbleTotal'), onArriving: () => synth.play('marbleCoinsIn'),
+    onShown: on => bar.totalShown(on), onBanner: () => controls().refresh(),
   });
   const bar = createRunningBar(cfg.maxInFlight, total.el);
   const status = createStatusLines(clock, cfg, total.setAside);
@@ -147,20 +150,20 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const model: ModelView = { get now() { return current; }, read: () => (current = session.marbleModel()) };
   const screen = screenElement(cfg);
   const reduced = (): boolean => screen.closest('.reduced-motion') !== null;
-  const series = createSeriesModel();
+  const series = createSeriesModel(cfg.maxInFlight);
   let turn: MarbleTurn;
   let controls: Controls;
   let dialogs: DialogSlot;
   let eggs: EggQueue;
   const parts = machineParts({
-    bridge, balance, clock, model, screen, reduced, turn: () => turn, controls: () => controls, dialogs: () => dialogs,
+    bridge, balance, clock, model, screen, reduced, series, turn: () => turn, controls: () => controls, dialogs: () => dialogs,
   });
   const { topBar, cabinet, push, bar, pockets, effects, player, mascot, status, total } = parts;
   const disposeBackdrop = mountScreen(root, screen, parts);
   mascot.bind(skinOf(model.now.equipped));
   const shownCoins = (): number => Math.max(0, session.marbleModel().coins - series.owed);
 
-  controls = createControls({ bridge, model, player, push, bar, total, status, topBar, mascot, eggs: () => eggs, dialogs: () => dialogs });
+  controls = createControls({ bridge, model, player, series, push, bar, total, status, topBar, mascot, eggs: () => eggs, dialogs: () => dialogs });
   const reveal = createMysteryReveal({
     bridge, cfg, clock, screen, mascot, reduced, shownCoins,
     behind: [topBar.el, cabinet.stage], pockets: cabinet.pockets, coins: topBar.coins,

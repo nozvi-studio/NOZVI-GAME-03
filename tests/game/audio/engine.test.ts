@@ -25,6 +25,7 @@ class Source extends Node {
   onended: (() => void) | null = null;
   start = vi.fn();
   stop = vi.fn();
+  playbackRate = new Param();
 }
 class Media {
   static all: Media[] = [];
@@ -69,7 +70,7 @@ function watch(): void {
 }
 const debug = (): DebugAudio => ({ ...getAudioEngine().status(), events });
 const context = () => Context.all[0]!;
-const music = (track: 'menu' | 'gameplay') => Media.all.find(m => m.src.endsWith(`/${track}.m4a`))!;
+const music = (track: 'menu' | 'gameplay' | 'marble') => Media.all.find(m => m.src.endsWith(`/${track}.m4a`))!;
 const trackGain = (track: 'menu' | 'gameplay') => context().media.find(m => m.element === music(track))!.node.connections[0] as Gain;
 const flush = () => vi.advanceTimersByTimeAsync(0);
 const config = () => structuredClone(loadBalance().audio);
@@ -105,7 +106,7 @@ describe('AUD-R14 Web Audio adapter', () => {
     await vi.advanceTimersByTimeAsync(600);
     engine.unlock();
     expect(Context.all).toHaveLength(1);
-    expect(Media.all).toHaveLength(2);
+    expect(Media.all).toHaveLength(3);
     expect(Media.all.every(m => m.paused && m.preload === 'metadata')).toBe(true);
   });
 
@@ -250,7 +251,7 @@ describe('AUD-R14 Web Audio adapter', () => {
     expect(fetch).toHaveBeenCalledTimes(sfxFiles());
     expect(fetch).toHaveBeenCalledWith('/game/audio/sfx/eat.wav');
     expect(context().decodeAudioData).toHaveBeenCalledTimes(sfxFiles());
-    expect(Media.all.map(m => m.src)).toEqual(['/game/audio/music/menu.m4a', '/game/audio/music/gameplay.m4a']);
+    expect(Media.all.map(m => m.src)).toEqual(['/game/audio/music/menu.m4a', '/game/audio/music/gameplay.m4a', '/game/audio/music/marble.m4a']);
     expect(Media.all.every(m => m.loop)).toBe(true);
     expect(music('menu').preload).toBe('auto');
     expect(music('gameplay').preload).toBe('metadata');
@@ -297,6 +298,30 @@ describe('AUD-R14 Web Audio adapter', () => {
     ctx.sources[9]!.onended?.();
     expect(debug()!.voices).toBe(2);
     expect(ctx.sources[9]!.disconnect).toHaveBeenCalled();
+  });
+
+  it('AUD-R17 a cue can vary a little each time; the others stay as they are', async () => {
+    const c = config(); c.cueVary = { marblePeg: { semitones: 12, dropDb: 20 } };
+    const engine = getAudioEngine(c); engine.unlock(); await flush();
+    const random = vi.spyOn(Math, 'random').mockReturnValue(1);
+    engine.play('marblePeg');
+    random.mockReturnValue(0);
+    engine.play('marblePeg'); engine.play('eat');
+    const [high, low, eat] = context().sources, gainOf = (s: Source) => (s.connections[0] as Gain).gain.value;
+    expect([high!.playbackRate.value, low!.playbackRate.value, eat!.playbackRate.value]).toEqual([2, 0.5, 1]);
+    expect(gainOf(high!)).toBeCloseTo(0.1); expect(gainOf(low!)).toBeCloseTo(1); expect(gainOf(eat!)).toBe(1);
+  });
+
+  it('AUD-R17 only a cue with a file can vary', () => {
+    const b = structuredClone(loadBalance()) as { audio: { cueVary: Record<string, unknown> } };
+    b.audio.cueVary = { marblePegs: { semitones: 1, dropDb: 1 } };
+    expect(() => parseGameBalance(b)).toThrow(/cueVary\.marblePegs/);
+  });
+
+  it('AUD-R17 a caller can play a cue more quietly', async () => {
+    const engine = getAudioEngine(config()); engine.unlock(); await flush();
+    createSynth().play('marbleStar', undefined, undefined, -20);
+    expect((context().sources[0]!.connections[0] as Gain).gain.value).toBeCloseTo(0.1);
   });
 
   it('SKV-R15 stop fades out every voice of one cue and leaves the others', async () => {
@@ -496,7 +521,7 @@ describe('AUD-R14 Web Audio adapter', () => {
     expect(bus.gain.linearRampToValueAtTime.mock.lastCall?.[1]).toBeCloseTo(1.15);
   });
 
-  it.each(['checkpoint', 'unlock', 'marbleSkin', 'biome', 'marbleWin'] as const)('AUD-R10 %s ducks through the shared synth play path', async cue => {
+  it.each(['checkpoint', 'unlock', 'marbleSkin', 'biome', 'marbleTotal'] as const)('AUD-R10 %s ducks through the shared synth play path', async cue => {
     const engine = getAudioEngine(config()); engine.unlock(); await flush();
     createSynth().play(cue);
     await vi.advanceTimersByTimeAsync(50);

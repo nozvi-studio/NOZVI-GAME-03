@@ -2,6 +2,15 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(audio): winning the game, unlocking a skill, starting a run and a refusal have real sounds instead of beeps; the run music fades out on a win; PLAY and Play again sound like a start, not like a tap (AUD-R19, owner's picks).
+- feat(audio): the total of a big series sounds from the moment its banner opens, its chord falls on the finished number, and the coins are heard as they run to the counter, also for a duplicate skin (AUD-R16).
+- feat(marble): ten marbles are one batch: a marble that lands makes no room for another, the next batch starts when all are down (MM-R71, owner; it was ten in the air at a time).
+- fix(settings): the language list stands under its button on every screen size, no longer closes by itself on wide screens and ends above the bottom dock (META3-R22).
+- fix(audio): silent buttons answer (death card, pause, arrows under the skins, language list); PUSH without marbles is refused with its own sound and a held PUSH no longer taps with every marble; the total of a big series is no longer late; the marbles on Results wait for the new-best phrase (AUD-R16, AUD-R18, RES-MF-R8).
+- feat(audio): the egg pocket of the marble machine sounds like a small jackpot: a knock on the egg, three notes up, a warm chord, and something moves inside; the music steps back (AUD-R16, owner's pick, version 6).
+- feat(audio): the marble machine has its own music and sounds (launch, peg, bumper, coin pocket, total of a big series); a new best and the marbles on Results have sounds too; the menu music goes on where it was after a visit to the machine (AUD-R16, AUD-R17, RES-MF-R8).
+- docs(sound): one page with the state of every sound (`docs/sound/README.md`); the lossless take of the machine music is in git.
+- docs(sound): prompts, takes and measurements of the marble sound set (`docs/sound/sound-effects/marble/README.md`).
 - feat(marble): bigger cabinet (268 -> 304 px on 360x780), one coin picture on the whole Marble screen, and the waiting egg itself flies into its opening while the machine dims (MM-R1, MM-R7, MM-R62; mockup approved by the owner).
 - fix(marble): the total banner stands in the middle (it was 20 px to the right on a 360 px screen); the egg hit is no longer cut off (`eggHitMs` 1500 -> 1000), the egg rises straight from its pocket, reveal words use one font in Vietnamese; the counters keep the dock-pill look during a shot (MM-R62, MM-R89, MM-R90, NAV-R3, I18N-R8).
 - docs(research): shop, marble trade, ads, prices and Epic shards, and body effects of the Rare skins, each with a joint proposal after reviews by Codex and agy; no game change.

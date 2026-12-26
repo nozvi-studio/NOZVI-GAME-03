@@ -6,7 +6,9 @@ import { readRepoBytes } from '../dom/readText';
 const CUES = {
   go: 'go', land: 'land', level: 'level-up', biome: 'biome', checkpoint: 'checkpoint', skillShield: 'skill-shield',
   shieldBreak: 'shield-break', skillSlowmo: 'skill-slowmo',
+  victory: 'victory', unlock: 'unlock', uiGo: 'ui-go', nope: 'nope', // AUD-R19
 } as const;
+const WAITS = ['checkpoint', 'unlock']; // after the level / biome cue of the same moment
 const audio = loadBalance().audio;
 /** 10 ms peaks (0..1) of a 16-bit WAV. */
 async function peaks(path: string): Promise<number[]> {
@@ -23,12 +25,35 @@ describe('AUD-R15 gameplay cue files', () => {
     expect(audio.cueSamples[cue]).toBe(`audio/sfx/${file}.wav`);
     const p = await peaks(audio.cueSamples[cue]!);
     const onset = p.findIndex(x => x > 0.05) * 10;
-    if (cue === 'checkpoint') { expect(onset).toBeGreaterThanOrEqual(550); expect(onset).toBeLessThanOrEqual(700); } // after the level / biome cue of the same moment
+    if (WAITS.includes(cue)) { expect(onset).toBeGreaterThanOrEqual(530); expect(onset).toBeLessThanOrEqual(700); }
     else { expect(onset).toBeGreaterThanOrEqual(0); expect(onset).toBeLessThanOrEqual(30); }
   });
   it('AUD-R15 the countdown has one hit per number and one for GO', async () => {
     expect(hits(await peaks(audio.samples.tick))).toBe(1);
     expect(hits(await peaks(audio.cueSamples.go!))).toBe(1);
+  });
+  it.each(Object.entries({
+    marbleLaunch: 'marble-launch', marblePeg: 'marble-peg', marbleBumper: 'marble-bumper', marbleWin: 'marble-coin', marbleEgg: 'marble-egg',
+    marbleBanner: 'marble-banner', marbleCoinsIn: 'marble-coins-in',
+    marbleFly: 'marble-fly', marbleStar: 'marble-star', marbleTotal: 'marble-total', newBest: 'new-best',
+  }))('AUD-R16 %s has its own file that starts at once', async (cue, file) => {
+    expect(audio.cueSamples[cue]).toBe(`audio/sfx/${file}.wav`);
+    expect((await peaks(audio.cueSamples[cue]!)).findIndex(x => x > 0.05)).toBeLessThanOrEqual(3);
+  });
+  it('AUD-R16 the peg, up to 16 a second, is the quietest marble sound; the total the loudest', async () => {
+    const top = async (cue: string) => Math.max(...await peaks(audio.cueSamples[cue]!));
+    const [peg, coin, bumper, launch, total] = await Promise.all(['marblePeg', 'marbleWin', 'marbleBumper', 'marbleLaunch', 'marbleTotal'].map(top));
+    expect(peg!).toBeLessThan(Math.min(coin!, bumper!, launch!));
+    expect(total!).toBeGreaterThan(Math.max(coin!, bumper!, launch!));
+  });
+  it('AUD-R16 the egg pocket, the rarest, stands above a coin and lets the music step back', async () => {
+    const top = async (cue: string) => Math.max(...await peaks(audio.cueSamples[cue]!));
+    expect(await top('marbleEgg')).toBeGreaterThan(await top('marbleWin'));
+    expect(audio.duckCues).toContain('marbleEgg');
+  });
+  it('AUD-R16 a coin landing leaves the music alone, the total ducks it', () => {
+    expect(audio.duckCues).toContain('marbleTotal');
+    expect(audio.duckCues).not.toContain('marbleWin');
   });
   it('AUD-R15 the big moments duck the music', () => {
     expect(audio.duckCues).toEqual(expect.arrayContaining(['victory', 'newBest', 'biome', 'checkpoint']));

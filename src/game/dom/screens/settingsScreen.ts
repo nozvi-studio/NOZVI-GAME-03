@@ -95,6 +95,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
     const picker = createLangPicker({
       id: 'settings-language', qa: 'settings-language', label: t(v.language.titleKey),
       options: v.language.options, value: v.language.value ?? activeLocale,
+      onTap: () => synth.play('uiTap'),
       onChange: id => {
         session.updateSettings({ language: id });
         if (entry.overlay) return;

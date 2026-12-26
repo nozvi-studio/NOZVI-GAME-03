@@ -1,13 +1,15 @@
 // AUD-R2 cue names, their synth tones, the one AudioContext and the voice builder. The engine plays them; synth.ts is the callers' API.
 export type SfxName = 'eat' | 'golden' | 'level' | 'land' | 'rot' | 'tick' | 'go' | 'die'
   | 'orb' | 'skillSlowmo' | 'skillSnip' | 'skillShield' | 'skillRain' | 'shieldBreak' | 'nope' | 'uiTap' | 'uiGo' | 'unlock'
-  | 'biome' | 'checkpoint' | 'marbleLaunch' | 'marblePeg' | 'marbleBumper' | 'marbleWin' | 'marbleSkin'
+  | 'biome' | 'checkpoint' | 'marbleLaunch' | 'marblePeg' | 'marbleBumper' | 'marbleWin' | 'marbleEgg' | 'marbleSkin'
+  | 'marbleBanner' | 'marbleCoinsIn' | 'marbleTotal' | 'marbleFly' | 'marbleStar'
   | 'eggTap1' | 'eggTap2' | 'eggTap3' | 'eggBoom'
   | 'victory' | 'newBest'
   | 'skinShake' | 'skinGet' | 'skinVoice';
 export type Tone = [freq: number, dur: number, type: OscillatorType, vol: number, slideTo?: number, delay?: number];
 // Prototype L254–262, including the original per-tone delays and envelope values.
 const UNLOCK_TONES: Tone[] = [659, 784, 988, 1318].map((f, i) => [f, .12, 'triangle', .07, 0, i * .07]);
+const MARBLE_WIN_TONES: Tone[] = [784, 988, 1175].map((f, i) => [f, .12, 'triangle', .08, 0, i * .08]);
 export const SFX_TONES: Record<SfxName, Tone[]> = {
   eat: [[520, .09, 'triangle', .14, 880]],
   golden: [[660, .1, 'triangle', .14, 990], [990, .14, 'triangle', .12, 1480, .07]],
@@ -30,14 +32,21 @@ export const SFX_TONES: Record<SfxName, Tone[]> = {
   // P3a: biome jingle (GDD §10.2); checkpoint fanfare starts after the level arpeggio (ends at .38 s).
   biome: [392, 523, 659, 784, 1046, 1318].map((f, i): Tone => [f, .16, 'triangle', .07, 0, i * .1]),
   checkpoint: [523, 659, 784, 1046, 784, 1046].map((f, i): Tone => [f, i === 5 ? .3 : .12, 'square', .05, 0, .4 + i * .09]),
-  // AUD-R15 tones only until the files are loaded: the win borrows `biome`, a new best borrows `unlock`.
+  // AUD-R15 AUD-R19 tones only until the files are loaded: the win borrows `biome`, a new best borrows `unlock`.
   victory: [392, 523, 659, 784, 1046, 1318].map((f, i): Tone => [f, .16, 'triangle', .07, 0, i * .1]),
   newBest: UNLOCK_TONES,
   // MM-R27 marble machine replay cues (GDD §10).
   marbleLaunch: [[180, .12, 'triangle', .1, 520], [520, .08, 'sine', .06, 900, .1]],
   marblePeg: [[1500, .035, 'sine', .05, 1200]],
   marbleBumper: [[330, .12, 'triangle', .1, 660], [660, .1, 'sine', .06, 990, .05]],
-  marbleWin: [784, 988, 1175].map((f, i): Tone => [f, .12, 'triangle', .08, 0, i * .08]),
+  marbleWin: MARBLE_WIN_TONES,
+  // AUD-R16 these play only until their files are loaded.
+  marbleEgg: MARBLE_WIN_TONES,
+  marbleBanner: [[520, .08, 'sine', .08, 780]],
+  marbleCoinsIn: MARBLE_WIN_TONES,
+  marbleTotal: UNLOCK_TONES,
+  marbleFly: [[600, .06, 'sine', .08, 900]],
+  marbleStar: [[1500, .035, 'sine', .05, 1200]],
   // MM-R43 new-skin fanfare: rising arpeggio with a held top note, longer than marbleWin.
   marbleSkin: [...[523, 659, 784, 1047].map((f, i): Tone => [f, .12, 'triangle', .08, 0, i * .09]), [1319, .32, 'triangle', .08, 0, .36]],
   // MM-R58 rising ting per egg tap (pitch up each tap); MM-R59 boom: low thump + noisy saw sweep + bright top.

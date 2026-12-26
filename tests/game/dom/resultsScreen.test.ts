@@ -75,6 +75,14 @@ describe('RES-V5 Results screen "B revised"', () => {
     } finally { cleanup(); root.remove(); }
   });
 
+  it('AUD-R19 Play again plays the start sound, not the tap', () => {
+    const { root, synth, cleanup } = mountResults();
+    try {
+      click(qa(root, 'results-again'));
+      expect(synth.play.mock.calls).toEqual([['uiGo']]);
+    } finally { cleanup(); root.remove(); }
+  });
+
   it('RES-V5-R1 star shows a dot and no number when marbles are owned', () => {
     const { root, cleanup } = mountResults();
     try {
