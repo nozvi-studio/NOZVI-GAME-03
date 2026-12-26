@@ -129,3 +129,59 @@ it('META3-R22 the probe origin of the containing block offsets the final left/to
   expect(list().style.top).toBe('96px');
   expect(list().style.width).toBe('120px');
 });
+
+describe('META3-R22 the list on a scaled stage (stageSync: transform scale)', () => {
+  /** The stage starts at x 100 and is drawn 1.25 times as large; the button is 128 x 36 inside it. */
+  function scaled(btnTop = 300) {
+    const m = mount();
+    const rect = (x: number, y: number, w: number, h: number) => (): DOMRect => new DOMRect(x, y, w, h);
+    Object.defineProperty(m.picker.button, 'offsetWidth', { value: 128 });
+    m.picker.button.getBoundingClientRect = rect(350, btnTop, 160, 45);
+    Object.defineProperty(m.list(), 'offsetHeight', { value: 200 });
+    m.list().getBoundingClientRect = rect(100, 0, 160, 250); // the probe at 0, 0: the origin of the stage
+    return m;
+  }
+  it('META3-R22 stands under its button, as wide as it, in the units of the stage', () => {
+    const { picker, list } = scaled();
+    picker.button.click();
+    expect([list().style.left, list().style.top, list().style.width]).toEqual(['200px', '276px', '128px']); // (350-100)/1.25, (300+45)/1.25
+  });
+  it('META3-R22 opens upwards when the drawn list has no room below', () => {
+    const { picker, list } = scaled(window.innerHeight - 100);
+    picker.button.click();
+    expect(list().classList.contains('is-up')).toBe(true);
+    expect(list().style.bottom).toBe('80px'); // 100 / 1.25
+  });
+  it('META3-R22 ends above the dock: a list that is too long gets shorter and scrolls', () => {
+    const dock = document.createElement('nav');
+    dock.dataset.qa = 'nav-dock';
+    dock.getBoundingClientRect = () => new DOMRect(0, 500, 400, 100);
+    document.body.append(dock);
+    const { picker, list } = scaled();
+    picker.button.click();
+    expect(list().classList.contains('is-up')).toBe(true); // 124 below (500 - 345 = 155 drawn), 240 above
+    expect(list().style.bottom).toBe(`${(window.innerHeight - 300) / 1.25}px`); // still measured from the stage, not from the dock
+    picker.button.click();
+    dock.getBoundingClientRect = () => new DOMRect(0, 0, 0, 0); // no dock (the Pause sheet): down to the edge of the window
+    picker.button.click();
+    expect(list().classList.contains('is-up')).toBe(false);
+    picker.button.click();
+    dock.getBoundingClientRect = () => new DOMRect(0, 270, 400, 100);
+    const low = scaled(100);
+    low.picker.button.click();
+    expect(low.list().classList.contains('is-up')).toBe(false);
+    expect(low.list().style.maxHeight).toBe('88px'); // (270 - 145) / 1.25 = 100, less the gaps
+  });
+  it('META3-R22 showing the chosen language scrolls the list only, never the screen around it', () => {
+    const { picker, list, opt } = scaled();
+    const into = vi.fn();
+    for (const id of ['en', 'vi', 'ja']) opt(id).scrollIntoView = into;
+    Object.defineProperty(list(), 'clientHeight', { value: 100 });
+    Object.defineProperty(opt('ja'), 'offsetTop', { value: 96 });
+    Object.defineProperty(opt('ja'), 'offsetHeight', { value: 48 });
+    picker.set('ja');
+    picker.button.click();
+    expect(into).not.toHaveBeenCalled();
+    expect(list().scrollTop).toBe(44); // its end is in view: 96 + 48 - 100
+  });
+});
