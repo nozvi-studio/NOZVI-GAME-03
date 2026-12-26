@@ -1,6 +1,6 @@
 # Mango Snake audio
 
-**New here? Read "Current state" below; it is the one list of what the game plays and what is missing.** The rules (when a sound plays, mix, music) are AUD-R1..R18 in the [audio spec](../specs/features/2026-12-13-audio-v1-design.md).
+**New here? Read "Current state" below; it is the one list of what the game plays and what is missing.** The rules (when a sound plays, mix, music) are AUD-R1..R19 in the [audio spec](../specs/features/2026-12-13-audio-v1-design.md).
 
 ## Current state (2026-12-26)
 Paths: game files in `public/audio/`, raw takes in `docs/sound/`. Which file a cue plays is set in `config/balance.json`, `audio.samples` and `audio.cueSamples`; a cue without a file plays the synth tones of `src/game/audio/synthVoice.ts`. "On branch" = `feat/marble-sounds`, not in `version/v0.6` yet.
@@ -25,14 +25,13 @@ Paths: game files in `public/audio/`, raw takes in `docs/sound/`. Which file a c
 | Machine: egg pocket | `marbleEgg`: `marble-egg` | same; knock and creature made with sfx-skill | Approved 2026-12-26 (version 6); on branch |
 | Results: marbles leave, marble reaches the star | `marbleFly`, `marbleStar` | same | same |
 | Results: new best | `newBest` | same | same |
+| Run won; skill unlocked; a run starts (PLAY, Play again, Go); refused | `victory`, `unlock`, `uiGo`: `ui-go`, `nope` | built from the ukulele, kalimba, vibraphone and cork takes in `sound-effects/marble/`, `ui-click.wav` and `gameplay/Woodblock.wav` | Picked by ear 2026-12-26 on a listening page; in the game: open; on branch |
 
 ### Missing
 | Sound | Cue | Today | Next step |
 |---|---|---|---|
 | Voices: panda, pig, mangocat; new otter | `skinVoice:<id>` | UI tap; the otter plays a wrong file | [Skin voice prompts](sound-effects/skins/README.md) |
-| Mango rots, Tail Snip, Mango Rain, run won | `rot`, `skillSnip`, `skillRain`, `victory` | tones | [Prompts](sound-effects/README.md) |
-| Refused (locked, not enough coins), skill unlocked | `nope`, `unlock` | tones | [Prompts](sound-effects/README.md) |
-| Start of a run from Skills | `uiGo` | tones | [Prompts](sound-effects/prompts-v1-pending.md) |
+| Mango rots, Tail Snip, Mango Rain | `rot`, `skillSnip`, `skillRain` | tones | [Prompts](sound-effects/README.md) |
 | Obstacles of levels 16-30 (gate, spike, coconut...) | none | silent | After the maps are done |
 
 `marbleSkin` has tones but nothing plays it any more. **Not needed:** a sound for buying a skin (shake, boom, new skin, voice) and for a collision (inside `die`).
@@ -45,7 +44,7 @@ One short prompt per sound; warm, soft, a little cartoon; no bells or chimes; lo
 
 ### Adding a sound
 1. Put the raw take into the matching folder here (`<name>_v1.wav`).
-2. Cut and level it with a script in `tools/audio/` (`bakeGameplay.sh`, `bakeMarble.py`, `prepSfx.py`) into `public/audio/sfx/`.
+2. Cut and level it with a script in `tools/audio/` (`bakeGameplay.sh`, `bakeMarble.py`, `bakeCues.py`, `prepSfx.py`) into `public/audio/sfx/`.
 3. Declare it in `audio.cueSamples`; a new cue name also needs `SfxName` and the check in `src/game/config/spec.ts`.
 4. Move its row from "Missing" to "In the game" on this page.
 

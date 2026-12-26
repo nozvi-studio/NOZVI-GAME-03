@@ -1126,3 +1126,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 ## 2026-12-26 - Ten marbles a batch (owner)
 - The owner: the row of ten blue marbles loses one with every landing, but PUSH could fill it up again without end. Now ten marbles are one batch (MM-R71).
 - Lead: a series and a batch are the same thing, so the limit lives in `seriesModel` and the big total comes after every full batch. Odds, prices and pay-out are unchanged.
+
+## 2026-12-26 - Four cues instead of beeps (owner's picks)
+- The owner picked by ear, on a page with the real music and timing: run won 1, skill unlocked 2, start of a run 1, refused 1 (AUD-R19).
+- Lead: a win reuses the engine event `died` (fade the run music, menu music later on Results) instead of a new one: the end of a run sounds the same way either time, and the mix model stays as it is.
+- Lead: the start sound replaces the tap on every button that starts a run; two sounds on one press were heard as a fault in the marble machine (AUD-R18).

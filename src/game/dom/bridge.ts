@@ -109,7 +109,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
             deps.host.close(deathToken);
             deathToken = null;
           }
-          deps.synth.play('uiTap'); // AUD-R18
+          deps.synth.play(c === 'again' ? 'uiGo' : 'uiTap'); // AUD-R18 AUD-R19
           opts.onChoice(c);
         } }, deps.clock, hero),
       });
@@ -278,7 +278,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
       return;
     }
     if (slot !== 'centre' && navCurrent.activeTab === slot) return;
-    deps.synth.play('uiTap');
+    deps.synth.play(slot === 'centre' && navCurrent.centre === 'play' ? 'uiGo' : 'uiTap'); // AUD-R19
     if (slot === 'shop') bridge.goMarble();
     else if (slot === 'skin') bridge.goCharacters();
     else if (slot === 'skill') bridge.goLoadout();

@@ -140,7 +140,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   // RES-V5-R7 footer: PLAY AGAIN, then Home | Skills as equal cards (Home alone without skills).
   const footer = el('footer', 'd4-results-footer');
   const again = (): void => {
-    synth.play('uiTap');
+    synth.play('uiGo'); // AUD-R19
     bridge.playAgain();
   };
   const againBtn = ctaButton('results-again', t('playAgain'), 'green', again);

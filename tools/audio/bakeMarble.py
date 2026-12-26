@@ -67,6 +67,11 @@ def mix(length_sec, parts):
     return fade_out(y, 0.1)
 
 
+def soft_thump():
+    t = np.arange(int(0.2 * RATE)) / RATE
+    return np.sin(2 * np.pi * np.cumsum(130 + 230 * np.exp(-t / 0.03)) / RATE) * np.exp(-t / 0.055)
+
+
 def egg_pocket():
     """The rarest pocket, a small jackpot (owner: version 6, 2026-12-26): knock on the egg, three kalimba notes up in the
     tempo of the music, an open chord (F# with a G#: the egg still has to open), then the creature inside turns over."""
@@ -75,8 +80,7 @@ def egg_pocket():
     cork, glass = cut('marbleFly', 0, 0.16, -5), cut('marblePeg', 0, 0.09, -5, low_pass=7000)
     inside = read(RAW + 'marbleEgg-knock_v1.wav').mean(1)  # synthesized with sfx-skill, layers in the .json beside it
     knock, creature = fade_out(inside[:int(0.16 * RATE)], 0.03), inside[int(0.165 * RATE):]
-    t = np.arange(int(0.2 * RATE)) / RATE
-    thump = np.sin(2 * np.pi * np.cumsum(130 + 230 * np.exp(-t / 0.03)) / RATE) * np.exp(-t / 0.055)
+    thump = soft_thump()
     n = int(0.4 * RATE)
     swell = fade_out(chord[:n], 0.35)[::-1] * np.linspace(0, 1, n) ** 2  # the chord backwards grows into the arrival
 
@@ -124,8 +128,7 @@ def banner_open():
     at 0.69 s, when the number seems to stand still (it slows down: the last steps are not seen)."""
     chord = shift(cut('ukuleleChord', 0.09, 1.7, -5, fade=0.3), -1.15)
     cork = cut('marbleFly', 0, 0.16, -5)
-    t = np.arange(int(0.2 * RATE)) / RATE
-    thump = np.sin(2 * np.pi * np.cumsum(130 + 230 * np.exp(-t / 0.03)) / RATE) * np.exp(-t / 0.055)
+    thump = soft_thump()
     n = int(0.4 * RATE)
     swell = fade_out(chord[:n], 0.16)[::-1] * np.linspace(0, 1, n) ** 2
     layers = [(cork, 0, 0), (thump, 0, -4), (fade_out(chord[:int(0.3 * RATE)], 0.12), 0.006, -4), (swell, 0.29, -8)]

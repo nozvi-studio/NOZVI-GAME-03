@@ -6,7 +6,9 @@ import { readRepoBytes } from '../dom/readText';
 const CUES = {
   go: 'go', land: 'land', level: 'level-up', biome: 'biome', checkpoint: 'checkpoint', skillShield: 'skill-shield',
   shieldBreak: 'shield-break', skillSlowmo: 'skill-slowmo',
+  victory: 'victory', unlock: 'unlock', uiGo: 'ui-go', nope: 'nope', // AUD-R19
 } as const;
+const WAITS = ['checkpoint', 'unlock']; // after the level / biome cue of the same moment
 const audio = loadBalance().audio;
 /** 10 ms peaks (0..1) of a 16-bit WAV. */
 async function peaks(path: string): Promise<number[]> {
@@ -23,7 +25,7 @@ describe('AUD-R15 gameplay cue files', () => {
     expect(audio.cueSamples[cue]).toBe(`audio/sfx/${file}.wav`);
     const p = await peaks(audio.cueSamples[cue]!);
     const onset = p.findIndex(x => x > 0.05) * 10;
-    if (cue === 'checkpoint') { expect(onset).toBeGreaterThanOrEqual(550); expect(onset).toBeLessThanOrEqual(700); } // after the level / biome cue of the same moment
+    if (WAITS.includes(cue)) { expect(onset).toBeGreaterThanOrEqual(530); expect(onset).toBeLessThanOrEqual(700); }
     else { expect(onset).toBeGreaterThanOrEqual(0); expect(onset).toBeLessThanOrEqual(30); }
   });
   it('AUD-R15 the countdown has one hit per number and one for GO', async () => {

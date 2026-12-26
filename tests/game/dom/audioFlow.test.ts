@@ -104,6 +104,12 @@ describe('A4 audio game flow', () => {
     expect(h.musicCalls()).toEqual(['menu', 'game', 'resume', 'pause', 'resume', 'died', 'menu', 'menu']);
   });
 
+  it('AUD-R19 a win fades the gameplay music before the victory sound, once', () => {
+    const h = setup(); h.play(); f.calls.length = 0;
+    h.gameScene.events.emit('sim-events', [{ type: 'runWon', score: 1, timeMs: 1 }]);
+    expect(f.calls.filter(c => c === 'died' || c === 'sfx:victory')).toEqual(['died', 'sfx:victory']);
+  });
+
   it.each([false, true])('AUD-R7 hidden mid-run (already paused=%s) stays paused on visible until Resume', alreadyPaused => {
     const h = setup(); h.play(); if (alreadyPaused) h.pause();
     f.calls.length = 0;

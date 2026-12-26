@@ -8,7 +8,7 @@ Draft v1 prompts for cues missing from [sound-effects/README.md](README.md). All
 
 **Fixed points**
 - The death sound (hit + run-lost jingle, `die`) is approved: do not change it. It lasts 2.04 s; Results appears 1.4 s after the death (`juice.death.totalMs`) and the score finishes counting 0.56 s later (`MOTION.countUpMs`), so a phrase that starts when the count ends does not overlap it. The menu music fades in around then (AUD-R8): the phrase must sit over `Glowing Marsh Menu`.
-- Code: `newBest` fires at the end of the count in `resultsScreen.ts`; the below-best case needs a new cue at the same point. Leaving a run from Pause stays silent (proposal, not confirmed). `victory` (run won) is also still synth.
+- Code: `newBest` fires at the end of the count in `resultsScreen.ts`; the below-best case needs a new cue at the same point. Leaving a run from Pause stays silent (proposal, not confirmed).
 
 **Tried and rejected**
 - `gameplay/endgame/1..3.wav`: three takes of one losing phrase; they fall in pitch and the last note dies in about 0.4 s.
@@ -37,7 +37,7 @@ Draft v1 prompts for cues missing from [sound-effects/README.md](README.md). All
 
 | Cue (`SfxName` or proposed name) | Category / Family | Target after trim | Influence | Prompt |
 |---|---|---:|---:|---|
-| Start run / PLAY (`uiGo`) | UI / Navigation · Woodblock | 110–170 ms | 50–60% | `One bright, cheerful cartoon woodblock confirm pop with a brisk upward pitch lift and a tiny glossy wooden ring. Same rounded woodblock family as a standard UI tap, just brighter and more energetic for pressing PLAY. Close and dry, instant clean stop. Isolated one-shot, no melody, no whistle, no reverb, no voice.` |
+| Start run / PLAY (`uiGo`; done 2026-12-26, AUD-R19) | UI / Navigation · Woodblock | 110–170 ms | 50–60% | `One bright, cheerful cartoon woodblock confirm pop with a brisk upward pitch lift and a tiny glossy wooden ring. Same rounded woodblock family as a standard UI tap, just brighter and more energetic for pressing PLAY. Close and dry, instant clean stop. Isolated one-shot, no melody, no whistle, no reverb, no voice.` |
 | Dock tab switch (`uiDockSlide`) | UI / Navigation · Woodblock / Bubble-pop | 70–120 ms | 40–50% | `A soft, tidy cartoon capsule slide-pop: a whisper-light smooth wooden glide ending in a tiny rounded muted pop. Cozy mobile menu tab switch, gentle and tactile, close and dry, instant stop. Isolated one-shot, no airy whoosh, no flute, no reverb, no voice.` |
 | Skill card expand (`uiCardExpand`) | UI / Navigation · Woodblock | 80–130 ms | 45–55% | `A light, playful cartoon card-open pop: a tiny soft upward wooden flick like a smooth toy drawer sliding open. Clean, cozy mobile UI expand cue, dry and brief, instant stop. Isolated one-shot, no paper rustle, no reverb, no voice.` |
 | Skill card collapse (`uiCardCollapse`) | UI / Navigation · Woodblock | 70–115 ms | 45–55% | `A light, soft cartoon card-close tuck: a tiny gentle downward wooden tap like a smooth toy drawer closing neatly. Subtle complement to a card-open pop, close and dry, instant stop. Isolated one-shot, no heavy thud, no reverb, no voice.` |

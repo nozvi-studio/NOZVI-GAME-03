@@ -146,6 +146,18 @@ describe('NAV-R15 tab taps use the existing navigation', () => {
     expect(synth.play).toHaveBeenCalledWith('uiTap');
   });
 
+  it('AUD-R19 the centre coin plays the start sound when it starts a run, the tap when it goes Home', () => {
+    const { bridge, q, synth } = setup();
+    bridge.setNavPlay?.(vi.fn());
+    bridge.open('home');
+    q('nav-centre').click();
+    expect(synth.play.mock.calls).toEqual([['uiGo']]);
+    synth.play.mockClear();
+    bridge.open('characters');
+    q('nav-centre').click();
+    expect(synth.play.mock.calls).toEqual([['uiTap']]);
+  });
+
   it('NAV-R15 tapping the active tab does nothing', () => {
     const { bridge, startScene, q } = setup({ shopOpen: true });
     bridge.open('characters');

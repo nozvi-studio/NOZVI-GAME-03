@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(audio): winning the game, unlocking a skill, starting a run and a refusal have real sounds instead of beeps; the run music fades out on a win; PLAY and Play again sound like a start, not like a tap (AUD-R19, owner's picks).
 - feat(audio): the total of a big series sounds from the moment its banner opens, its chord falls on the finished number, and the coins are heard as they run to the counter, also for a duplicate skin (AUD-R16).
 - feat(marble): ten marbles are one batch: a marble that lands makes no room for another, the next batch starts when all are down (MM-R71, owner; it was ten in the air at a time).
 - fix(settings): the language list stands under its button on every screen size, no longer closes by itself on wide screens and ends above the bottom dock (META3-R22).
