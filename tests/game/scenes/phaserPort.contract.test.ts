@@ -38,7 +38,7 @@ describe('PhaserPort contract', () => {
     f.port.startScene('Game', { level: 4, source: 'results', unranked: true });
     expect(f.wake).toHaveBeenCalled(); // uiHost may have slept the loop
     expect(f.startRun).toHaveBeenCalledWith(4, 'results', true);
-    expect(h.setScreen.mock.calls).toEqual([['game']]);
+    expect(h.setScreen.mock.calls).toEqual([['loading']]); // AUD-R20 its music rises with the countdown
     expect(h.goTo.mock.calls[0]!.slice(0, 4)).toEqual([f.home, 'Game', undefined, 'start']);
     (h.goTo.mock.calls[0]![4] as { after(): void }).after();
     expect(f.launch).toHaveBeenCalledWith('Hud');

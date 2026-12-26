@@ -3,7 +3,7 @@ import type { RigEatPropBalance } from '../../core';
 
 export const AUDIO_SAMPLE_NAMES = ['uiTap', 'eat', 'golden', 'orb', 'tick', 'die'] as const;
 export const AUDIO_DUCK_CUES = ['checkpoint', 'unlock', 'marbleSkin', 'biome', 'marbleWin', 'skinGet', 'victory', 'newBest', 'marbleTotal', 'marbleEgg',
-  'marbleBanner'] as const;
+  'marbleBanner', 'marbleCoinsIn', 'eggTap1', 'eggTap2', 'eggTap3', 'eggBoom', 'skinShake'] as const;
 export type DuckCue = typeof AUDIO_DUCK_CUES[number];
 export interface AudioBalance {
   volumeStep: number;
@@ -15,9 +15,12 @@ export interface AudioBalance {
   cueSamples: Record<string, string>;
   /** AUD-R17 each time up to `semitones` higher or lower and up to `dropDb` quieter. */
   cueVary: Record<string, { semitones: number; dropDb: number }>;
-  crossfadeMs: number; pauseFadeMs: number; resumeFadeMs: number; deathFadeMs: number; resultsMusicDelayMs: number;
+  /** AUD-R20 the old track leaves over `musicOutMs`; only then the new one rises over `musicInMs`. */
+  musicOutMs: number; musicInMs: number; pauseFadeMs: number; resumeFadeMs: number; deathFadeMs: number; /** Silence between the last Results sound and the menu music. */ resultsMusicDelayMs: number;
   hiddenFadeMs: number; voiceStealFadeMs: number;
-  duckLevel: number; duckAttackMs: number; duckHoldMs: number; duckReleaseMs: number; duckCues: DuckCue[];
+  duckLevel: number; duckAttackMs: number; duckReleaseMs: number;
+  /** AUD-R20 while the cue sounds the music stays at `duckLevel`: from / until, counted from the cue's start. */
+  duckCues: Partial<Record<DuckCue, { fromMs: number; untilMs: number }>>;
   maxVoicesPerSample: number; maxVoices: number; defaults: { music: number; sfx: number };
 }
 /** ANIM-HAZ-RIG-R2 Rigby2D clip lengths (ms) for one board hazard rig; landStartMs = first frame where the body is down (ANIM-HAZ-R11). */

@@ -18,9 +18,9 @@ import { sceneHarness, Signals } from '../../support/scene';
 import { FakeClock } from './fakeClock';
 
 const f = vi.hoisted(() => {
-  const calls: string[] = [];
-  return { calls, transition: vi.fn(), engine: {
-    setScreen: (screen: string) => calls.push(screen),
+  const calls: string[] = [], delays: number[] = [];
+  return { calls, delays, transition: vi.fn(), engine: {
+    setScreen: (screen: string, delayMs?: number) => { calls.push(screen); if (delayMs !== undefined) delays.push(delayMs); },
     pause: () => calls.push('pause'), resume: () => calls.push('resume'),
     hidden: () => calls.push('hidden'), visible: () => calls.push('visible'),
     died: () => calls.push('died'), unlock: () => calls.push('unlock'),
@@ -37,7 +37,7 @@ const feedback = { press() {}, release() {}, over() {}, out() {}, fire: (fn: () 
 vi.mock('../../../src/game/ui/feedback', () => ({ attachFeedback: () => feedback, feedbackOf: () => feedback }));
 
 const cleanups: (() => void)[] = [];
-afterEach(() => { cleanups.splice(0).forEach(fn => fn()); f.calls.length = 0; vi.clearAllMocks(); });
+afterEach(() => { cleanups.splice(0).forEach(fn => fn()); f.calls.length = 0; f.delays.length = 0; vi.clearAllMocks(); });
 
 function setup() {
   const balance = loadBalance(), clock = new FakeClock();
@@ -86,7 +86,8 @@ function setup() {
     document.dispatchEvent(new Event('visibilitychange'));
   };
   const play = () => { port.startScene('Home'); bridge.startRun(1); clock.advance(balance.ui.runVeil.fadeInMs + 100); gameScene.apply(flowTick(gameScene.flow, balance, balance.flow.countdownMs)); };
-  const musicCalls = () => f.calls.filter(c => !c.startsWith('sfx:') && c !== 'unlock');
+  // the same screen twice in a row changes nothing in the engine
+  const musicCalls = () => f.calls.filter(c => !c.startsWith('sfx:') && c !== 'unlock').filter((c, i, all) => !['loading', 'game'].includes(c) || all[i - 1] !== c);
   return { balance, bridge, port, gameScene, h, root, clock, pause, click, visibility, play, musicCalls, session };
 }
 
@@ -96,12 +97,14 @@ describe('A4 audio game flow', () => {
     h.gameScene.events.emit('sim-events', [{ type: 'died', cause: 'wall', x: 0, y: 0 }]);
     expect(f.calls).toContain('died');
     expect(f.calls.indexOf('died')).toBeLessThan(f.calls.indexOf('sfx:die'));
-    expect(h.musicCalls()).toEqual(['menu', 'game', 'resume', 'pause', 'resume', 'died']);
+    expect(h.musicCalls()).toEqual(['menu', 'loading', 'resume', 'game', 'pause', 'resume', 'died']);
     h.h.flush(); h.h.flush();
     h.clock.advance(h.balance.juice.death.continueMs + h.balance.juice.death.skipLockMs);
     h.click('death-continue');
+    expect(f.delays).toHaveLength(1); // AUD-R20 the menu music waits for the score, the phrase and the marbles
+    expect(f.delays[0]).toBeGreaterThanOrEqual(h.balance.audio.resultsMusicDelayMs); // score 0: nothing counts up
     h.click('results-home');
-    expect(h.musicCalls()).toEqual(['menu', 'game', 'resume', 'pause', 'resume', 'died', 'menu', 'menu']);
+    expect(h.musicCalls()).toEqual(['menu', 'loading', 'resume', 'game', 'pause', 'resume', 'died', 'menu', 'menu']);
   });
 
   it('AUD-R19 a win fades the gameplay music before the victory sound, once', () => {
@@ -131,7 +134,7 @@ describe('A4 audio game flow', () => {
 
   it('AUD-R5 AUD-R6 Settings from pause preserves the gameplay track until Resume without a position-resetting screen event', () => {
     const h = setup(); h.play(); h.pause();
-    expect(h.musicCalls()).toEqual(['menu', 'game', 'resume', 'pause']);
+    expect(h.musicCalls()).toEqual(['menu', 'loading', 'resume', 'game', 'pause']);
     f.calls.length = 0;
     h.click('pause-settings');
     expect(h.musicCalls()).toEqual([]);
@@ -166,7 +169,7 @@ describe('A4 audio game flow', () => {
     h.h.scene.events.emit('shutdown');
     events.emit('create');
     h.clock.advance(h.balance.ui.runVeil.fadeInMs + 100); // META3-R4 the retry starts under the start veil
-    expect(h.musicCalls()).toEqual(['menu', 'game', 'resume']);
+    expect(h.musicCalls()).toEqual(['menu', 'loading', 'resume']); // the countdown has not begun
   });
 
   it('AUD-R5 AUD-R7 AUD-R16 Marble selects its own music, the other meta screens menu; all receive global visibility events', () => {

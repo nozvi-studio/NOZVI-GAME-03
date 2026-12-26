@@ -70,7 +70,9 @@ Same measure, music files: menu -20.0, run -19.8, machine -17.7 (before the slid
 - **Late is worse than plain.** The total felt late because of 1 s of silence and a chord 0.4 s after the number. Something must sound in the frame in which something appears; the high point falls on the moment the picture arrives (0.685 s against 0.684 s now).
 - **One press, one sound.** `uiGo` and `nope` replace the tap. Watch automatic repeats (a held PUSH) and code paths that call a button's function by themselves.
 - **Two events in one moment:** the second file starts with silence (`checkpoint` 600 ms, `unlock` 540 ms) instead of playing on top.
-- **Big moments make room:** add the cue to `audio.duckCues`; at the end of a run the music fades out first (AUD-R8, AUD-R19).
+- **Big moments make room:** add the cue to `audio.duckCues` with `fromMs` / `untilMs` that fit its file; at the end of a run the music fades out first (AUD-R8, AUD-R19, AUD-R20).
+- **Making room must be drastic.** Half as loud (-6 dB) for a fixed 0.8 s was not heard at all, and trial mixes with -5 to -12 dB were refused ("none of them gives way"). Now the music drops to 0.08 (about -22 dB) for the whole sound, two tracks never overlap, and loading is silent.
+- **Measure the music in the real game, not in a mixed file:** an analyser on the music bus next to the moments on screen shows overlaps and early returns at once.
 - **A new cue** needs: the WAV, `audio.cueSamples`, `SfxName`, the pattern in `src/game/config/spec.ts` and, to duck, `AUDIO_DUCK_CUES`. Without the pattern the whole config is refused and hundreds of tests fail.
 - Often heard means short and quiet, or silent. Keep silent on purpose: steering, a mango or orb appearing, energy full, toasts, screen changes.
 
@@ -83,7 +85,7 @@ Same measure, music files: menu -20.0, run -19.8, machine -17.7 (before the slid
 6. One listening page: few buttons, the recommended version first, one line of words per version.
 7. After the pick: failing tests, bake script, compare its output with the approved file, wire, play the real game, commit.
 
-**agy as reviewer.** It opens WAV files by exact path and reads code. Its scores move by several points between runs: hide the names, run at least twice with the order swapped, trust only what repeats. It is good at hearing bells, buzz and buried sounds. It must give `file:line` for every claim about code, and the lead opens the important ones (one of its claims was wrong).
+**agy as reviewer.** It opens WAV files by exact path and reads code. Its scores move by several points between runs: hide the names, run at least twice with the order swapped, trust only what repeats. It is good at hearing bells, buzz and buried sounds. It cannot hear music level changes: two runs on four mixes that differed by up to 5 dB found no difference. It must give `file:line` for every claim about code, and the lead opens the important ones (one of its claims was wrong).
 
 ## Open
 - Owner's ear: the four cues in the game; everything on a real phone; `orb` (1.3 s) and `golden` (2.2 s) are far longer than the 0.1-0.2 s planned: keep or shorten?

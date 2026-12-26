@@ -1131,3 +1131,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - The owner picked by ear, on a page with the real music and timing: run won 1, skill unlocked 2, start of a run 1, refused 1 (AUD-R19).
 - Lead: a win reuses the engine event `died` (fade the run music, menu music later on Results) instead of a new one: the end of a run sounds the same way either time, and the mix model stays as it is.
 - Lead: the start sound replaces the tap on every button that starts a run; two sounds on one press were heard as a fault in the marble machine (AUD-R18).
+
+## 2026-12-26 - The music makes room (owner)
+- The owner refused three trial mixes (-5 to -12 dB): the music has to get out of the way. Asked for: silence while loading, a slow rise, silence on Results until its own sounds are over, music nearly gone under the total and a new skin, one track leaving before the machine's begins (AUD-R20).
+- Lead: level 0.08 and a from / until pair per cue instead of one hold time for all; the times follow the files. Checkpoint, biome and skill unlock follow the same rule; frequent sounds (level, mango, orb, coin pocket) do not lower the music, or it would pump.
+- Lead: `loading` is a screen of the mix model without a track, so no other part needs to know about silence. The crossfade is gone.

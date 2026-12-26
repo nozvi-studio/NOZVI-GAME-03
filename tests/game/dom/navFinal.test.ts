@@ -16,7 +16,7 @@ import { FakeClock } from './fakeClock';
 import { resolveMystery, rollShot } from '../../../src/meta';
 import { grantMarbles } from '../../support/grantCoins';
 
-vi.mock('../../../src/game/audio/engine', () => ({ getAudioEngine: () => ({ dispatch: vi.fn(), setVolumes: vi.fn() }) }));
+vi.mock('../../../src/game/audio/engine', () => ({ getAudioEngine: () => ({ dispatch: vi.fn(), setVolumes: vi.fn(), setScreen: vi.fn() }) }));
 afterEach(() => { setLocale('en'); document.documentElement.lang = 'en'; });
 
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardActive: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() } as unknown as LoopHooks);
