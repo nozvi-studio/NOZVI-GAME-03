@@ -156,7 +156,7 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
   // MM-R70 one shot per activation (tap, hold start, or a step of the held stream).
   const fire = (repeat: boolean): void => {
     if (disposed || dialogs.isOpen || eggs.waiting) return; // MM-R40 / MM-R76 none under a dialog or while an egg waits
-    if (player.full) {
+    if (series.full) {
       push.shake(); // MM-R71 costs nothing, no head shake, no notice
       return;
     }

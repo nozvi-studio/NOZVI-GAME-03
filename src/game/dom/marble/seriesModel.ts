@@ -20,6 +20,8 @@ export interface SeriesTally {
 export interface SeriesModel extends SeriesTally {
   /** A marble was fired and the series is not closed yet. */
   readonly active: boolean;
+  /** MM-R71 the batch is fired: no more marbles until this series is over. The only place the limit is applied. */
+  readonly full: boolean;
   /** All coins of this series, landed or not. */
   readonly coins: number;
   /** MM-R74 coins already paid but still in a marble in the air or in an unopened egg: the counter leaves them out. */
@@ -39,7 +41,7 @@ export interface SeriesModel extends SeriesTally {
 
 export const coinsOf = (reward: ShotReward): number => (reward.kind === 'skin' ? 0 : reward.amount);
 
-export function createSeriesModel(): SeriesModel {
+export function createSeriesModel(limit: number): SeriesModel {
   let count = 0;
   let coins = 0;
   let owed = 0;
@@ -51,6 +53,7 @@ export function createSeriesModel(): SeriesModel {
   let last: ShotReward | null = null;
   return {
     get active() { return count > 0; },
+    get full() { return count >= limit; },
     get count() { return count; },
     get landed() { return landed; },
     get shown() { return shown; },

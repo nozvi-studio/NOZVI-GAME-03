@@ -20,7 +20,7 @@ export interface PushButtonOpts {
   canSquash(): boolean;
   /** A held button may go on (no dialog and no egg in the way). */
   canRepeat(): boolean;
-  /** MM-R71 at the limit: a held button waits without firing. */
+  /** MM-R71 the batch is fired: a held button stops, the next batch needs a new press. */
   atLimit(): boolean;
   affordable(): boolean;
   /** `repeat`: a step of the held stream, not a press. */
@@ -132,7 +132,7 @@ function fullShake(button: HTMLElement, o: PushButtonOpts): { play(): void; disp
   };
 }
 
-// MM-R70 a held button fires every `holdRepeatMs` (MM-R45 / MM-R78 slower under Reduce Motion); at the limit it waits.
+// MM-R70 a held button fires every `holdRepeatMs` (MM-R45 / MM-R78 slower under Reduce Motion); at the limit it stops.
 function holdStream(o: PushButtonOpts, held: () => boolean, end: () => void): { start(): void; stop(): void } {
   let timer: number | null = null;
   const stop = (): void => {
@@ -142,11 +142,11 @@ function holdStream(o: PushButtonOpts, held: () => boolean, end: () => void): { 
   const step = (): void => {
     timer = null;
     if (!held()) return;
-    if (!o.canRepeat() || !o.affordable()) {
+    if (!o.canRepeat() || !o.affordable() || o.atLimit()) {
       end();
       return;
     }
-    if (!o.atLimit()) o.onFire(true);
+    o.onFire(true);
     if (held()) start();
   };
   const start = (): void => {

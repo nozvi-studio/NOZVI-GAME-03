@@ -1122,3 +1122,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - The owner refused five short egg sounds ("buried", "not wow") and chose version 6 of the next round: hit, run up, warm open chord, creature.
 - sfx-skill (sounds written as layers) against agent-audio (Stable Audio 3, prompt to WAV), tried outside the repo: the layers give exact notes, length and level; the prompted takes were too low for a phone or had bells against the prompt. Lead: short and frequent cues as layers, melodies from the approved instrument takes; a generator only for textures.
 - Nothing from Stable Audio 3 is in the game, so its licence does not apply to it. No new dependency.
+
+## 2026-12-26 - Ten marbles a batch (owner)
+- The owner: the row of ten blue marbles loses one with every landing, but PUSH could fill it up again without end. Now ten marbles are one batch (MM-R71).
+- Lead: a series and a batch are the same thing, so the limit lives in `seriesModel` and the big total comes after every full batch. Odds, prices and pay-out are unchanged.
