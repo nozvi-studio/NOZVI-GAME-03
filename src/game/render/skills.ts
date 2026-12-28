@@ -11,9 +11,9 @@ const blinkOff = (leftMs: number, windowMs: number, time: number): boolean =>
   leftMs <= windowMs && Math.floor(time / BLINK_HALF_PERIOD_MS) % 2 === 1;
 
 // MEC-006 RIG-BOARD-R7 Keep snip walls and draw blinking orbs and rain mangoes where no rig draws.
-export function drawSkillObjects(g: Graphics, s: SimSnapshot, cell: number, p: Palette, look: BoardLook, b: Balance, time: number, rigged?: ReadonlySet<string>): void {
+export function drawSkillObjects(g: Graphics, s: SimSnapshot, cell: number, p: Palette, look: BoardLook, b: Balance, time: number, rigged?: ReadonlySet<string>, walls = true): void {
   const c = (x: number): number => (x + 0.5) * cell;
-  for (const w of s.snipWall) {
+  if (walls) for (const w of s.snipWall) {
     const crumble = w.state === 'crumble';
     drawRock(g, { x: c(w.x), y: c(w.y) }, cell, look, 1, 'rock', crumble);   // drawRock owns the crumble fade
     g.fillStyle(P1_COLORS.snipStripe, crumble ? 0.45 : 1).fillRect(c(w.x) - cell * 0.3, c(w.y) - cell * 0.06, cell * 0.6, cell * 0.12);

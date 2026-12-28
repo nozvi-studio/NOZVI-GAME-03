@@ -15,7 +15,7 @@ const PIECES = {
 };
 const tile = (family: 'ice' | 'mud') => ({ family, id: 1, state: 'active', leftMs: 100, cells: [{ x: 1, y: 2, on: true }] });
 function paint(families: object, reduced: boolean, withArt: boolean, tiles: object[] = []) {
-  const g = gfx(), snapshot = { timeMs: 100, tiles, headTile: 'ice', snake: [{ x: 8, y: 8 }], dir: { x: 1, y: 0 }, terrains: [], hazards: [], fixedTerrain: { name: null, cells: [] },
+  const g = gfx(), snapshot = { timeMs: 100, tiles, snipWall: [], headTile: 'ice', snake: [{ x: 8, y: 8 }], dir: { x: 1, y: 0 }, terrains: [], hazards: [], fixedTerrain: { name: null, cells: [] },
     families: { coconut: [], gate: [], spike: [], npc: [], bird: null, bomb: [], shrink: null, ...families } } as unknown as SimSnapshot;
   const art = { sync: vi.fn(), reset: vi.fn(), destroy: vi.fn() };
   const layers = { terrain: g.g, hazards: g.g, ground: g.g, overlay: g.g };

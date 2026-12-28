@@ -87,3 +87,8 @@ Floors behind it: the deep teal / blue of the biome 3 board in the picture, and 
 Check: cut out, make a 5 x 2 field of mixed a and b at 31 px and at 20 px per tile on `#0F5C6B` and `#33206B` with a rock crop on it. Redo what is unclear. Save as `out/sheet4.png`. Work only in this folder, touch nothing else, no git, npm or GitNexus; delete your temporary files. Report in at most eight lines.
 
 Drawn by Codex 2026-12-28. agy found the full-strength tiles too loud for a floor; the lead shows them at `iceAlpha` 0.75.
+
+---
+## snip_wall
+
+Not drawn by a prompt: the middle cube of "snipWall - Jelly Wall (1)" in `docs/design/mystic/challenge/challenge-06-fixedterrain-rotten-snip.webp`, cut along its dark outline and brightened a little for the contrast rule (lead, 2026-12-28).

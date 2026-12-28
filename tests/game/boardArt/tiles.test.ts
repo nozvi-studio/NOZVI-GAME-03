@@ -9,9 +9,9 @@ const b = loadBalance(), cfg = b.ui.boardArt, tel = telegraphCtx(b);
 type Tile = SimSnapshot['tiles'][number];
 const tile = (state: Tile['state'], o: Partial<Tile> = {}): Tile => ({ family: 'ice', id: 1, state, leftMs: 600, cells: [{ x: 3, y: 4, on: true }], ...o });
 const poses = (tiles: Tile[], o: object = {}, reduced = false): ArtPose[] => boardArtPoses(
-  { timeMs: 500, tiles, headTile: null, snake: [{ x: 8, y: 8 }], dir: { x: 1, y: 0 },
+  { timeMs: 500, snipWall: [], tiles, headTile: null, snake: [{ x: 8, y: 8 }], dir: { x: 1, y: 0 },
     families: { coconut: [], gate: [], spike: [], npc: [], bird: null, bomb: [], shrink: null }, ...o } as unknown as SimSnapshot,
-  { tel, reduced, cfg });
+  { tel, reduced, cfg, crumbleMs: b.hazard.crumbleMs });
 
 it('BOARD-ART-R1 active ice is one floor picture per cell; a cell that is not on has none', () => {
   const p = poses([tile('active', { cells: [{ x: 3, y: 4, on: true }, { x: 4, y: 4, on: false }] })]);
