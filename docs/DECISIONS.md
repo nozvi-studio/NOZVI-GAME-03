@@ -1145,3 +1145,11 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - The owner picked by ear, on a page with the real music and timing: run won 1, skill unlocked 2, start of a run 1, refused 1 (AUD-R19).
 - Lead: a win reuses the engine event `died` (fade the run music, menu music later on Results) instead of a new one: the end of a run sounds the same way either time, and the mix model stays as it is.
 - Lead: the start sound replaces the tap on every button that starts a run; two sounds on one press were heard as a fault in the marble machine (AUD-R18).
+
+## 2026-12-28 - The blink fix of 2026-11-19 is in the game, rebuilt
+- Context: the fix for the round dots (owner bug, entry 2026-11-19) stayed on the cloud branch `ccr-e8439e06-xspfcy` and never reached a version branch. The bug was still there on v0.6, stronger with the bead body and the head rigs.
+- Lead: same idea, new code. `SnakeFade` draws the visible opaque parts (body layer, static head or rig with its props) into one board-sized texture on a faded frame and fades that. The parts are hidden by alpha 0, not by `visible`, which already means "this head is in use". The texture is made at the first blink, so most runs never pay for it.
+- Lead: a local patch in the vendored Rigby2D runtime: a rig projects by `projectionWidth` / `projectionHeight` (the target Phaser is drawing into) instead of the canvas size; drawn into a texture it was squeezed before. On the canvas both are the same.
+- Alternatives: a canvas-sized texture without the patch (about 2.4 times the pixels per faded frame on a tall phone); a merge of the old code (it knows neither rigs nor the render scale).
+- Evidence: headless Chrome 360x780@3, level 3: the faded frame equals 45 % snake over the ground (mean difference 0.4 of 255, only edge pixels differ). Not measured on a phone.
+- Not taken from that branch: the `eyepack` capture driver (needs Playwright and drives the Phaser menus that are DOM now) and the bot switch without terrain (it would also change the grid today).

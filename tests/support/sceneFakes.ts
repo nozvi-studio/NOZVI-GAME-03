@@ -53,7 +53,9 @@ export class FakeSnakeRig {
   constructor(readonly skin: string, readonly kind: 'run' | 'overlay') { FakeSnakeRig.made.push(this); }
   visibleBounds() { return this.bounds; }
   setVisible(v: boolean): void { this.visible = v; }
-  setAlpha(): void {}
+  readonly body = new DrawObject();
+  get parts(): DrawObject[] { return [this.body]; }
+  setAlpha(a: number): void { this.body.setAlpha(a); }
   setContext(): void {}
   reset(): void {}
   play(anim: string): void { this.currentAnim = anim; }

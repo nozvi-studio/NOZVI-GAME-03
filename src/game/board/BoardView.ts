@@ -1,7 +1,7 @@
 // GRID-R3 GRID-R6 the board on screen: biome background, frame, ground, clip and layers; grid and biome changes, zoom and shake.
 import Phaser from 'phaser';
 import type { SimSnapshot } from '../../core';
-import { BOARD, cellPx } from '../layout';
+import { BOARD, cellPx, RENDER_SCALE } from '../layout';
 import { buildBoardTexture, drawBoardFrame, drawBoardShadow } from '../render/board';
 import { boardLook, type BoardLook } from '../render/biomePalette';
 import { FRAME } from '../render/boardParts';
@@ -85,6 +85,15 @@ export class BoardView {
     this.lookStale = true;
     drawBoardFrame(this.border.clear(), this.look, BOARD.size, cellPx(this.cols));
     this.setBackground(this.look.biome);
+  }
+
+  /** A board-sized texture right below the overlay layer, as sharp as the canvas (D3-R7b): what is drawn into it lands where the layers would show it. */
+  addComposite(name: string): Phaser.GameObjects.RenderTexture {
+    const px = BOARD.size * RENDER_SCALE;
+    const composite = this.scene.add.renderTexture(0, 0, px, px).setOrigin(0).setScale(1 / RENDER_SCALE).setName(name);
+    composite.camera.setOrigin(0).setZoom(RENDER_SCALE);
+    this.container.addAt(composite, this.container.getIndex(this.layers.overlay));
+    return composite;
   }
 
   /** Puts the board back at rest for a new run. */
