@@ -1187,4 +1187,6 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Decision (owner):** the two patrol characters of L21-30 follow the original concept (`challeng-03`, row `npc`: a fat jelly blob, slow; a beetle, fast). A creature that lies in wait and watches the player is welcome too. The cat and chicken drafts were too far from the concept.
 - **Why:** the BOARD-ART design said "no concept yet" by mistake, so the first drafts were made without it. Round one-piece monsters also read better at 20 to 31 px and cannot be taken for the cat skins of the player.
 - **What stays:** maps, routes, speeds and rules (MEC-015, HARD-MAPS). "Lurker" is a look, not a new behaviour.
-- **Still open:** which slow and which fast monster. After that: names in GDD, MEC-015 and the death texts. The keys `cat` and `chicken` in code and data can stay (lead).
+- **Picked (owner, same day):** L1, the one-eyed jelly, and L2, the clay pot with peeking eyes. Lead: the jelly takes the slow role (it is the fat jelly of the concept), the pot the fast one.
+- **Proposed (lead, waits for the owner):** layered pictures moved by math (body, pupil, blink; pot, eyes, lid) instead of the Rigby2D rigs planned for cat and chicken. Both are one-piece front views, so walk clips per direction add nothing, and sprites cost less on the Redmi 12.
+- **Still open:** names in GDD, MEC-015 and the death texts. The keys `cat` and `chicken` in code and data can stay (lead).
