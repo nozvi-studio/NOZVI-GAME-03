@@ -1182,3 +1182,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Alternatives: a canvas-sized texture without the patch (about 2.4 times the pixels per faded frame on a tall phone); a merge of the old code (it knows neither rigs nor the render scale).
 - Evidence: headless Chrome 360x780@3, level 3: the faded frame equals 45 % snake over the ground (mean difference 0.4 of 255, only edge pixels differ). Not measured on a phone.
 - Not taken from that branch: the `eyepack` capture driver (needs Playwright and drives the Phaser menus that are DOM now) and the bot switch without terrain (it would also change the grid today).
+
+## 2026-12-28 - Patrol monsters of the original concept instead of cat and chicken (owner)
+- **Decision (owner):** the two patrol characters of L21-30 follow the original concept (`challeng-03`, row `npc`: a fat jelly blob, slow; a beetle, fast). A creature that lies in wait and watches the player is welcome too. The cat and chicken drafts were too far from the concept.
+- **Why:** the BOARD-ART design said "no concept yet" by mistake, so the first drafts were made without it. Round one-piece monsters also read better at 20 to 31 px and cannot be taken for the cat skins of the player.
+- **What stays:** maps, routes, speeds and rules (MEC-015, HARD-MAPS). "Lurker" is a look, not a new behaviour.
+- **Still open:** which slow and which fast monster. After that: names in GDD, MEC-015 and the death texts. The keys `cat` and `chicken` in code and data can stay (lead).

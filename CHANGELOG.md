@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(mockup): twelve patrol monsters after the original concept replace the cat and chicken drafts; any slow and fast pair can be tried on the map of levels 21-25.
 - docs(mockup): drafts of the cat and the chicken in three styles on the Cat Street map, for the owner's choice.
 - fix(render): rocks, fences, skins and the board floor come back after the phone took the graphics context away (app in the background, low memory); a frame sheet that cannot be made no longer stops a run from starting.
 - docs: all six biomes and the 30 maps are final (owner 2026-12-28).
