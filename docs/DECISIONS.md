@@ -1146,6 +1146,20 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Lead: a win reuses the engine event `died` (fade the run music, menu music later on Results) instead of a new one: the end of a run sounds the same way either time, and the mix model stays as it is.
 - Lead: the start sound replaces the tap on every button that starts a run; two sounds on one press were heard as a fault in the marble machine (AUD-R18).
 
+## 2026-12-28 - All six biomes are final (owner)
+- **Decision (owner):** the biomes of the game are locked as shown on `docs/design/mockups/d4/biomes/`: order, names, backdrops and floor colours, the map and the build-up of all 30 levels, obstacle families and their timing.
+
+  | Biome | Levels | Name | Map | State |
+  |---|---|---|---|---|
+  | 1 | 1-5 | Aqua Marsh | Twin Stones | in the game |
+  | 2 | 6-10 | Berry Jelly | Field Corner | in the game |
+  | 3 | 11-15 | Mint Frost | Ice Channel | in the game |
+  | 4 | 16-20 | Sunny Pop | Coconut Fort | in the game |
+  | 5 | 21-25 | Indigo Plaza | Cat Street | to build; chickens slower on L23 |
+  | 6 | 26-30 | Cosmic Fruit | Shifting Garden | to build |
+- **What this means:** a change to a map, an obstacle or a timing needs the owner's word first. Still open, without touching the maps: the exact chicken speed on L23, the drawn cat and chicken, fixes for a level the playtest proves unfair (proposed to the owner, not changed quietly).
+- **Where the data is:** `config/terrain.json` (biomes 1-4), `docs/design/terrain/hard-maps.json` (5 and 6 until they are built).
+
 ## 2026-12-28 - Owner approves the biome mockup: maps L21-25 and the look of L1-30
 - **Decision (owner, on `docs/design/mockups/d4/biomes/`):** Cat Street (L21-25) is approved, with slower chickens on L23 only; hedge, storm and bomb keep the look of the concept sheets (the hedge stays a violet jelly block with a face); the pictures of L1-20 are approved, rock and fence as frame sheets included, and the keyhole of the open gate stays.
 - **Still to be shown:** the drawn cat and chicken. The mockup used the ginger, tuxedo and duck skins as stand-ins.

@@ -1,6 +1,6 @@
 # Hard maps for levels 16-30 (HM-R1..R14)
 
-**Status:** Approved by the owner 2026-12-26. **Sub-projects:** S4 + S5 of [biome blueprints](2026-12-01-biome-blueprints-design.md). **Branch:** `feat/hard-maps`. **Map data:** [`hard-maps.json`](../../design/terrain/hard-maps.json) (positions, stages, periods, offsets).
+**Status:** Approved by the owner 2026-12-26; all biomes final 2026-12-28. **Sub-projects:** S4 + S5 of [biome blueprints](2026-12-01-biome-blueprints-design.md). **Branch:** `feat/hard-maps`. **Map data:** [`hard-maps.json`](../../design/terrain/hard-maps.json) (positions, stages, periods, offsets).
 
 ## 1. Why
 Levels 16-30 today hold only rock and fence placeholders. The owner asked for really hard maps with new obstacles, learned from the look of levels 1-15: one large, symmetric structure per biome that grows over five levels.

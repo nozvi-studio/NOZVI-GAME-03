@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs: all six biomes and the 30 maps are final (owner 2026-12-28).
 - docs: the owner approved the maps of levels 21-25 (chickens slower on level 23) and the look of all obstacles on the biome mockup.
 - docs(mockup): a moving page of all six biomes and 30 levels with the real positions and timing, for the owner's approval of levels 21-25 (`docs/design/mockups/d4/biomes/`).
 - perf(board-art): rocks and fences play pictures made once from their rigs instead of posing about 25 skeletons per frame; level 15 runs at 57 instead of 50 fps on the Redmi 12, level 20 at 59 instead of 48 (BOARD-ART-R15, trial).
