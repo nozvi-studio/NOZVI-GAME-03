@@ -17,7 +17,7 @@ The backdrops of all six biomes are finished, and rocks and fences are drawn cha
 | Gate | 4, 5 | dashed line, bar | **no concept yet**: new, two directions to choose from |
 | Coconut + lane | 4 | circle, arrows | concept `v2-02`; layers of the lab rig `coconut` as reference |
 | Ice + slide arrow | 3, 6 | flat box, lines | concept `v2-02`; layers of the lab rig `ice` as reference |
-| Cat, chicken (rigs) + route (pictures) | 5, 6 | box with ears, circle | **no concept yet**: new |
+| Slow and fast patrol monster (`cat`, `chicken` in the code) + route (pictures) | 5, 6 | box with ears, circle | concept `challeng-03`, row `npc` (fat jelly blob, beetle); owner 2026-12-28, the pair is still to be picked |
 | Hedge | 6 | glowing bars | concept `challenge-05` (Peekaboo Maze) |
 | Storm ring | 6 | hatched boxes | concept `challenge-05` (Bubble Squeeze) |
 | Bomb + blast | 6 | circle with digit | concept `challenge-04` (Pop Bomb) |
