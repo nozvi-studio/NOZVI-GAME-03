@@ -5,6 +5,26 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1. `?debug=1` works on the dev server and in a test build (`npm run build:debug` for the web, `npm run android:sync:debug` for the APK, where no query is needed); `npm run build` holds no debug code.
 
+## 2026-12-28 - Board art on the Redmi 12: v0.6 against `feat/board-art` (lead, adb + CDP)
+Debug apps: v0.6 = the installed build of `c9f9a7f`, board art = `c166f6c`. Method of the baseline below (bot, snake length 4, one fresh page load per run). Order v0.6, art, art, v0.6; battery 29-31, 32-33, 34, 35 C; thermal status 2 in every run; on the cable.
+
+| | v0.6 | board art |
+|---|---|---|
+| L15 fps over 8 s | 36.9, 37.7 | **53.7, 55.1** |
+| L15 frames over 33 ms | 66 of 296, 59 of 302 | 24 of 430, 16 of 441 |
+| L15 p95, ms | 33.5, 33.5 | 33.4, 33.4 |
+| L15 ice, ms per frame | 8.5, 8.0 | 0.13, 0.12 |
+| L20 fps over 8 s | 46.5, 46.8 | **53.5, 51.8** |
+| L20 frames over 33 ms | 23 of 372, 12 of 375 | 7 of 430, 8 of 415 |
+| L20 p95, ms | 33.4, 33.3 | 22.4, 22.4 |
+| L20 gates, spikes, coconuts, ms per frame | 1.7, 1.6 | 0.32, 0.38 (all board art sprites) |
+
+- **BOARD-ART-R11 holds on L15 and L20.** The owner watched the runs and sees it is much smoother.
+- What is left of the map: rock and fence rig batch 4.8-5.1 ms, `drawDangers` 3.2-4.1 ms (rig poses included).
+- The "hidden" part of `mapCost.js` does not hide the board art sprites, so it is not compared. CDP screenshots of the app are black; use `adb exec-out screencap`.
+- Not measured: PLAY waiting time, biome change, memory, a long snake.
+- The phone now holds the board art build; the player's save was put back and compared after a restart: identical.
+
 ## 2026-12-28 - Ice as pictures, desktop A/B (lead, headless Chrome, CPU slowed 6 times)
 Same build of `feat/board-art`, level 15, canvas 720x1560, `tools/qa/mapCost.js`, one run each; in B the atlas files were blocked, so the code drawing came back (BOARD-ART-R2). **Not a phone number.**
 

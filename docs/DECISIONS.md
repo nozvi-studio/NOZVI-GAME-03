@@ -1149,7 +1149,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 ## 2026-12-28 - Board pieces: pictures for the map, rigs for characters (BOARD-ART)
 - **Decision (owner):** map pieces (gate, spike, coconut, ice, hedge, ring, bomb, Tail Snip wall) are sprites of one atlas; cat and chicken become Rigby2D rigs; rock and fence keep theirs. The art comes before the maps of biomes 5 and 6 (HARD-MAPS had it last). Look: gate A without padlock, golden coconut.
 - **Why:** a rig per cell costs CPU on the Redmi 12 (TI-04) and biome 6 can show about 100 cells; code-drawn shapes are cut into triangles every frame (TI-03, TI-56). Seen side by side in `docs/design/mockups/d4/board-art/`.
-- **Trade-off:** sprites do not bend; squash, tremble, blink and turn are math on the snapshot. Speed on the phone is still to be measured.
+- **Trade-off:** sprites do not bend; squash, tremble, blink and turn are math on the snapshot. Speed on the Redmi 12: L15 37 to 54 fps, L20 47 to 53 fps (PLAYTEST 2026-12-28).
 
 ## 2026-12-28 - The blink fix of 2026-11-19 is in the game, rebuilt
 - Context: the fix for the round dots (owner bug, entry 2026-11-19) stayed on the cloud branch `ccr-e8439e06-xspfcy` and never reached a version branch. The bug was still there on v0.6, stronger with the bead body and the head rigs.
