@@ -7,6 +7,7 @@ import { SnakeRig } from '../art/snakeRig';
 import { BoardFx } from '../board/BoardFx';
 import { BoardPainter } from '../board/BoardPainter';
 import { BoardRigs } from '../board/BoardRigs';
+import { BoardArtLayer } from '../art/BoardArtLayer';
 import { BoardView, type BoardPrefs, type GridFollower } from '../board/BoardView';
 import { HeadView } from '../board/HeadView';
 import { clockStep, createClock } from '../flow/clock';
@@ -154,7 +155,8 @@ export class GameScene extends Phaser.Scene {
     const { container, layers } = this.view;
     this.head = new HeadView(this, container, layers.snake, this.balance, cellPx(cols), this.prefs.reduced);
     this.rigs = new BoardRigs(this, container, layers, this.balance);
-    this.painter = new BoardPainter(motionFor(this), this.balance, this.prefs, this.view, this.fx, this.head, this.rigs);
+    this.painter = new BoardPainter(motionFor(this), this.balance, this.prefs, this.view, this.fx, this.head, this.rigs,
+      BoardArtLayer.create(this, container, layers, this.balance.ui.boardArt.spriteFill));
     this.syncHeadMode();
     this.head.watchEviction();
   }

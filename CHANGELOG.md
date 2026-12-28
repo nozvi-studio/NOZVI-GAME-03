@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(board-art): the gates, spikes and coconuts of levels 16-20 are drawn pictures with resting, warning and deadly states; the coconut turns, blinks and leaves a trail (BOARD-ART-R1 to R14, slice 1).
 - docs(board-art): approved design and plan: every board piece becomes a picture, cat and chicken become rigs (BOARD-ART-R1..R14); no game change yet.
 - docs(sound): how we make sounds: tools compared, what the owner picked and why, loudness targets, timing rules; `tools/audio/loudness.py` measures a sound for the ear and a phone speaker.
 - feat(audio): winning the game, unlocking a skill, starting a run and a refusal have real sounds instead of beeps; the run music fades out on a win; PLAY and Play again sound like a start, not like a tap (AUD-R19, owner's picks).

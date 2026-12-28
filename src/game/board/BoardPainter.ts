@@ -1,5 +1,7 @@
 // Draws one snapshot into the board layers, in draw order, and hands the head and rigs their frame.
 import type { SimSnapshot } from '../../core';
+import { boardArtPoses } from '../art/boardArt';
+import type { BoardArtLayer } from '../art/BoardArtLayer';
 import type { GameBalance } from '../config/gameBalance';
 import type { FlowStatus } from '../flow/runFlow';
 import { BOARD, cellPx } from '../layout';
@@ -35,7 +37,8 @@ export class BoardPainter {
   private readonly tailPt = { x: 0, y: 0 };
 
   constructor(motion: Motion, private readonly balance: GameBalance, private readonly prefs: BoardPrefs,
-    private readonly view: BoardView, private readonly fx: BoardFx, private readonly head: HeadView, private readonly rigs: BoardRigs) {
+    private readonly view: BoardView, private readonly fx: BoardFx, private readonly head: HeadView, private readonly rigs: BoardRigs,
+    private readonly art: BoardArtLayer | null = null) {
     this.beats = new HitBeats(motion, balance.motion);
     this.tel = telegraphCtx(balance, key => this.beats.scale(key));
     this.jellyOpts = { state: this.jellyState, cfg: balance.ui.jellyBody, timeMs: 0, reduced: prefs.reduced, manaReady: false }; // BODY-JELLY-R10
@@ -43,6 +46,7 @@ export class BoardPainter {
 
   reset(): void {
     resetJellyBodyState(this.jellyState); // BODY-JELLY-R10
+    this.art?.reset();
   }
 
   /** Starts the hit beat of every warning that turned into a hit since the last frame. */
@@ -80,6 +84,7 @@ export class BoardPainter {
 
   destroy(): void {
     this.beats.clear();
+    this.art?.destroy();
   }
 
   /** Tiles, then the skin particles below everything that can hurt. */
@@ -101,8 +106,17 @@ export class BoardPainter {
     drawFixedTerrain(layers.hazards, snapshot.fixedTerrain, cell, look, balance, reduced, tel, rigged);
     drawHazards(layers.hazards, snapshot.hazards, cell, look, balance, reduced, tel, rigged);
     this.rigs.syncHazards(snapshot, cell);
-    drawCycles(layers.hazards, snapshot, cell, tel, reduced, look);
-    drawMovers(layers.hazards, snapshot, cell, tel, reduced, look);
+    if (this.art) { // BOARD-ART-R1 gates, spikes and coconuts are pictures; animals and the bird are still drawn by code
+      this.art.sync(boardArtPoses(snapshot, { tel, reduced, cfg: balance.ui.boardArt }), cell);
+      const { families } = snapshot;
+      if (families.npc.length > 0 || families.bird) {
+        const animals = { ...snapshot, families: { ...families, coconut: [] } };
+        drawMovers(layers.hazards, animals, cell, tel, reduced, look);
+      }
+    } else { // BOARD-ART-R2
+      drawCycles(layers.hazards, snapshot, cell, tel, reduced, look);
+      drawMovers(layers.hazards, snapshot, cell, tel, reduced, look);
+    }
     drawBlasts(layers.hazards, snapshot, cell, tel, reduced, look);
     drawShrink(layers.hazards, snapshot, cell, time, tel, reduced, look);
   }

@@ -1131,3 +1131,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - The owner picked by ear, on a page with the real music and timing: run won 1, skill unlocked 2, start of a run 1, refused 1 (AUD-R19).
 - Lead: a win reuses the engine event `died` (fade the run music, menu music later on Results) instead of a new one: the end of a run sounds the same way either time, and the mix model stays as it is.
 - Lead: the start sound replaces the tap on every button that starts a run; two sounds on one press were heard as a fault in the marble machine (AUD-R18).
+
+## 2026-12-28 - Board pieces: pictures for the map, rigs for characters (BOARD-ART)
+- **Decision (owner):** map pieces (gate, spike, coconut, ice, hedge, ring, bomb, Tail Snip wall) are sprites of one atlas; cat and chicken become Rigby2D rigs; rock and fence keep theirs. The art comes before the maps of biomes 5 and 6 (HARD-MAPS had it last). Look: gate A without padlock, golden coconut.
+- **Why:** a rig per cell costs CPU on the Redmi 12 (TI-04) and biome 6 can show about 100 cells; code-drawn shapes are cut into triangles every frame (TI-03, TI-56). Seen side by side in `docs/design/mockups/d4/board-art/`.
+- **Trade-off:** sprites do not bend; squash, tremble, blink and turn are math on the snapshot. Speed on the phone is still to be measured.
