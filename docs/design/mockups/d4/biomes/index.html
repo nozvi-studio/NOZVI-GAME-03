@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sáu biome, 30 màn</title>
 <meta name="claude:search" content="Moving mockup of the six biomes of a snake game, levels 1 to 30. Pick a biome and a level to watch its map run with its real positions and timing: rocks, fences, ice, gates, spikes, coconuts, cats, hedges, storm and bombs. A gallery shows all 30 levels.">
-<!-- Mockup only. Positions and timing come from the game data (data.js); pictures from the game, the concept sheets, or skins as stand-ins. -->
+<!-- Mockup only. Positions and timing come from the game data (data.js); pictures from the game, the concept sheets, or the agy draft of cat and chicken. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#083d42;--deep:#06282c;--hot:#2fb59a;--ink:#f4fbf8;--soft:#c9dedb}
@@ -19,7 +19,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}button[aria-press
 .state{display:inline-block;padding:4px 12px;border-radius:99px;font-weight:800;font-size:14px;background:#fff;color:#12202a}
 #key{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;list-style:none;margin:8px 0 0;padding:0}
 #key li{display:flex;gap:8px;align-items:center;background:var(--deep);border-radius:14px;padding:6px 8px;font-weight:800;font-size:15px;line-height:1.2}#key canvas{width:42px;height:42px;flex:none}#key small{display:block;font-weight:600;font-size:13px;color:var(--soft)}
-#ask{background:#fff;color:#14202a;border-radius:18px;padding:14px 16px}#ask[hidden]{display:none}
+#ask{background:#fff;color:#14202a;border-radius:18px;padding:14px 16px}#ask[hidden]{display:none}#ask button{color:#14202a;background:#e6ebf2;border-color:#b9c4d2}#ask button[aria-pressed=true]{background:#8b6bff;color:#0b0820;border-color:#14202a}
 .all{background:var(--deep);margin-top:24px}.six{display:grid;gap:18px;margin-top:14px}.six section>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
 .six button{padding:3px 3px 5px;border-radius:12px;font-size:14px}.six canvas{display:block;width:100%;border-radius:8px;margin-bottom:3px}
 @media(min-width:860px){h1{font-size:42px}#biomes{grid-template-columns:repeat(6,minmax(0,1fr))}.play{grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:32px}.six{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
@@ -31,7 +31,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}button[aria-press
 <div id="levels"></div><div class="row"><button id="run"></button><button id="slow" aria-pressed="false">Chậm 3 lần</button><button id="ver"></button></div></div>
 <div class="info"><div><span class="state" id="state"></span><h2 id="name" style="margin-top:8px"></h2><p id="idea"></p></div>
 <div><h3 id="lv"></h3><p id="now"></p><p id="bot"></p></div>
-<div id="ask"><h3>Cần bạn chốt: Phố mèo</h3><p>Duyệt map này cho L21-25, hay muốn đổi? Màn 23 khó lên đột ngột, vì gà chạy nhanh ở hai đầu nhà. Nếu bạn duyệt, mình đề xuất cho gà chạy chậm lại riêng ở màn 23.</p></div>
+<div id="ask"><h3>Chọn kiểu mèo và gà</h3><p>Bấm A, B hoặc C, map sẽ đổi hình ngay.</p><div class="row" id="looks"><button data-l="A">A. Thú thạch</button><button data-l="B">B. Đại ca phố</button><button data-l="C">C. Đồ chơi dây cót</button></div>
+<img src="draft-cat-chicken.webp" alt="Bản nháp: mèo và gà, mỗi con ba kiểu A, B, C" style="display:block;width:100%;border-radius:12px;margin-top:12px"><p>Đây là bản nháp. Khi chạy dọc, con vật sẽ có hình nhìn từ trước và từ sau. Râu và chân mảnh sẽ được vẽ dày lên.</p></div>
 <div><h3>Có gì trên màn này</h3><ul id="key"></ul></div></div></div></main>
 <div class="all"><div><h2>Cả 30 màn</h2><p>Bấm vào một màn để xem nó chạy.</p><div class="six" id="six"></div></div></div>
 <script src="data.js"></script>
@@ -46,19 +47,20 @@ const B=[null,
  {n:'Sương Bạc Hà',c:['#126A8F','#197BA4'],f:'#6FE3FF',bg:'#0a3452',deep:'#072438',st:'Đang có trong game',idea:'Lên băng là rắn trượt thẳng. Băng nằm đúng giữa đường đi.',
   t:['Hai dải băng và hai đoạn rào.','Thêm hai đoạn rào đối xứng.','Dải băng giữa, nối thành một sân băng.','Đá chắn đầu trên và đầu dưới.','Đá dày thêm một hàng.'],s:[3,4],m:[7,9]},
  {n:'Nắng Rộn Ràng',c:['#9B4612','#A14B16'],f:'#FFB83D',bg:'#6b2c0f',deep:'#451b08',st:'Đang có trong game',idea:'Pháo đài dừa: sân có tường, hai cổng thay phiên đóng mở, dừa lăn dọc con hào trước cổng.',s:[4,7],m:[10,8]},
- {n:'Quảng Trường Chàm',c:['#33308E','#3C39A3'],f:'#8B6BFF',bg:'#1e1b4b',deep:'#131034',st:'Map chờ bạn duyệt',idea:'Phố mèo: con phố giữa hai dãy nhà. Mèo đi dọc hành lang, gà chạy chặn hai đầu, cửa ra phố là cổng.',s:[4,7],m:[10,7],s2:[4,5],m2:[11,6]},
- {n:'Trái Cây Vũ Trụ',c:['#2C185F','#381F78'],f:'#C65CFF',bg:'#1a0d3a',deep:'#0f0726',st:'Map đã duyệt, chưa dựng trong game',idea:'Khu vườn đổi cửa: bụi cây bịt cửa Bắc và Nam rồi đổi sang Đông và Tây, trong khi bão khép viền bàn.',s:[5,8],m:[10,10],s2:[5,15],m2:[12,15]}];
+ {n:'Quảng Trường Chàm',c:['#33308E','#3C39A3'],f:'#8B6BFF',bg:'#1e1b4b',deep:'#131034',st:'Map đã chốt, chưa dựng trong game',idea:'Phố mèo: con phố giữa hai dãy nhà. Mèo đi dọc hành lang, gà chạy chặn hai đầu, cửa ra phố là cổng.',s:[4,7],m:[10,7],s2:[4,5],m2:[11,6]},
+ {n:'Trái Cây Vũ Trụ',c:['#2C185F','#381F78'],f:'#C65CFF',bg:'#1a0d3a',deep:'#0f0726',st:'Map đã chốt, chưa dựng trong game',idea:'Khu vườn đổi cửa: bụi cây bịt cửa Bắc và Nam rồi đổi sang Đông và Tây, trong khi bão khép viền bàn.',s:[5,8],m:[10,10],s2:[5,15],m2:[12,15]}];
 const BOT=[27,21,22,11,8,17,14,2,3,0,37,25,15,4,2];
 const KIND={rock:['Đá','rock_3',1],fence:['Hàng rào','fence_look_l_3',1],ice:['Băng','ice_b',1],coconut:['Dừa lăn','coconut_shell',1],gate:['Cổng','gate_closed',1],spike:['Gai','spike_up',1],
- cat:['Mèo','ginger',3],chicken:['Gà','duck',3],hedge:['Bụi cây','hedge_face',2],shrink:['Bão khép viền','ring_1',2],bomb:['Bom','bomb',2]};
-const SRC=['','Hình trong game','Cắt từ mockup, chưa chốt','Hình tạm, chưa vẽ'];
+ cat:['Mèo','cat',3],chicken:['Gà','hen',3],hedge:['Bụi cây','hedge_face',2],shrink:['Bão khép viền','ring_1',2],bomb:['Bom','bomb',2]};
+const SRC=['','Hình trong game','Cắt từ mockup, chưa chốt','Bản nháp của agy'];
 const TIME={gate:{openMs:2400,warnMs:900,closedMs:1500},spike:{downMs:1800,warnMs:900,upMs:900},coconut:{warnMs:1500,cellMs:90}};
-const art=new Image(), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const st={b:5,s:5,old:false,on:!calm,slow:false,t:5200};
+Object.assign(ART,{"catA":[0,0,190,155,0.5,1,138.4],"catB":[194,0,190,160,0.5,1,142.9],"catC":[388,0,190,155,0.5,1,138.4],"henA":[582,0,180,190,0.5,1,146.2],"henB":[766,0,188,190,0.5,1,146.2],"henC":[958,0,170,190,0.5,1,146.2]});
+const cut=new Image(), art=new Image(), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const st={look:'A',b:5,s:5,old:false,on:!calm,slow:false,t:5200};
 const map=(b,old)=>!old&&MAPS.plan[b]||MAPS.now[b];
 const mod=(a,n)=>((a%n)+n)%n;
 
-function spr(g,n,x,y,c,{s=1,a=1,r=0,fx=1,sy=s}={}){const q=ART[n];if(!q||a<=0)return;const k=c/q[6];g.save();g.globalAlpha*=a;g.translate(x*c,y*c);g.rotate(r);g.scale(k*s*fx,k*sy);g.drawImage(art,q[0],q[1],q[2],q[3],-q[4]*q[2],-q[5]*q[3],q[2],q[3]);g.restore()}
+function spr(g,n,x,y,c,{s=1,a=1,r=0,fx=1,sy=s}={}){const q=ART[n];if(!q||a<=0)return;const k=c/q[6];g.save();g.globalAlpha*=a;g.translate(x*c,y*c);g.rotate(r);g.scale(k*s*fx,k*sy);g.drawImage(/^(cat|hen)[ABC]$/.test(n)?cut:art,q[0],q[1],q[2],q[3],-q[4]*q[2],-q[5]*q[3],q[2],q[3]);g.restore()}
 function box(g,x,y,c,col,a,fill){g.save();g.globalAlpha=a;g.lineWidth=c*.09;g.strokeStyle=g.fillStyle=col;g.beginPath();g.roundRect((x+.1)*c,(y+.1)*c,c*.8,c*.8,c*.18);if(fill){g.globalAlpha=a*fill;g.fill();g.globalAlpha=a}g.stroke();g.restore()}
 const hash=(x,y)=>((Math.imul(x+1,73856093)^Math.imul(y+1,19349663))>>>0)%997/997;
 const path=(p,n)=>{const l=p.lane,o=[];for(let i=0;i<n;i++){const j=l.from==='start'?i:n-1-i;o.push(l.axis==='row'?[j,l.index]:[l.index,j])}return o};
@@ -81,7 +83,7 @@ function draw(g,b,stage,T,size,old){
    for(const [x,y] of p.cells)top.push([y,()=>spr(g,(G?['gate_open','gate_warn','gate_closed']:['spike_flat','spike_warn','spike_up'])[ph],x+.5+(ph===1&&t>low+600?Math.sin(T/14)*.03:0),y+.5-(ph===2&&!G?.06:0),c,{s:ph===2?(G?1:1.12):ph?.96:.92})])}
   else if(p.family==='cat'||p.family==='chicken'){const r=p.route,L=2*(r.length-1),i=Math.floor(t/q.cellMs)%L,j=i<r.length?i:L-i,k=i<r.length-1?1:-1,to=r[Math.min(r.length-1,Math.max(0,j+k))];
    for(const [x,y] of r){g.globalAlpha=.55;g.fillStyle='#ffe95c';g.beginPath();g.arc((x+.5)*c,(y+.5)*c,c*.1,0,TAU);g.fill();g.globalAlpha=1}
-   const f=t/q.cellMs%1,[x,y]=r[j],dx=to[0]-x;top.push([y+.1,()=>spr(g,p.family==='cat'?(p.id.includes('north')?'ginger':'tuxedo'):'duck',x+.5,y+.45-Math.sin(f*Math.PI)*.08,c,{fx:dx<0?-1:1,r:Math.sin(T/q.cellMs*Math.PI)*.06})])}
+   const f=t/q.cellMs%1,[x,y]=r[j],dx=to[0]-x;top.push([y+.1,()=>spr(g,(p.family==='cat'?'cat':'hen')+st.look,x+.5,y+.98-Math.sin(f*Math.PI)*.1,c,{fx:dx<0?-1:1,r:Math.sin(T/q.cellMs*Math.PI)*.06})])}
   else if(p.family==='hedge'){const up=t-q.warnMs;for(const [i,[x,y]] of p.cells.entries())top.push([y,()=>up<0?box(g,x,y,c,'#d79bff',pulse(-up,q.warnMs),.15):up<q.upMs+q.fadeMs&&spr(g,i%3===1?'hedge_face':'hedge',x+.5,y+.5,c,{s:.98,a:up<q.upMs?1:1-(up-q.upMs)/q.fadeMs})])}
   else if(p.family==='shrink'){const up=t-q.warnMs;for(const [x,y] of ring(n)){if(up<0)box(g,x,y,c,'#ffd76a',pulse(-up,q.warnMs),.18);else if(up<q.closedMs+q.fadeMs)spr(g,'ring_'+(x+y)%3,x+.5,y+.5,c,{s:.98,a:up<q.closedMs?1:1-(up-q.closedMs)/q.fadeMs})}}
   else if(p.family==='bomb'){const [x,y]=p.cells[0],live=t-q.warnMs,left=q.countdownMs-live;if(left<-380)continue;const hit=left<=0;
@@ -111,12 +113,13 @@ function show(){const b=B[st.b],L=(st.b-1)*5+st.s,plan=MAPS.plan[st.b],R=documen
  $('state').textContent=st.old?'Map tạm, đang có trong game':b.st;$('name').textContent=b.n;$('idea').textContent=st.old?'Chỉ có rào, đá và băng để giữ chỗ. Map mới sẽ thay bản này.':b.idea;
  const x=plan&&plan.text[st.s-1];$('lv').textContent=`Màn ${L}`;$('now').textContent=st.old?'':x?`${x.new}. ${x.why}`:b.t[st.s-1];
  $('bot').textContent=!st.old&&L>15?`Máy chơi thử, chỉ phản xạ và chậm 0,25 giây, qua ${BOT[L-16]} trên 40 ván. Số này chỉ để so các màn với nhau.`:'';
- $('ask').hidden=st.b!==5||st.old;
+ $('ask').hidden=st.b!==5||st.old;document.querySelectorAll('#looks button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.l===st.look));
  $('key').innerHTML=kinds().map(k=>`<li><canvas data-k="${k}"></canvas><span>${KIND[k][0]}<small>${SRC[KIND[k][2]]}</small></span></li>`).join('');
- document.querySelectorAll('#key canvas').forEach(cv=>{const n=KIND[cv.dataset.k][1],q=ART[n],g=fit(cv,42,42),z=Math.max(q[2],q[3]);g.drawImage(art,q[0],q[1],q[2],q[3],21-q[2]/z*20,21-q[3]/z*20,q[2]/z*40,q[3]/z*40);if(n==='coconut_shell'){const f=ART.coconut_face;g.drawImage(art,f[0],f[1],f[2],f[3],3,3,36,36)}});
+ document.querySelectorAll('#key canvas').forEach(cv=>{const n0=KIND[cv.dataset.k][1],dr=n0==='cat'||n0==='hen',n=dr?n0+st.look:n0,q=ART[n],g=fit(cv,42,42),z=Math.max(q[2],q[3]);g.drawImage(dr?cut:art,q[0],q[1],q[2],q[3],21-q[2]/z*20,21-q[3]/z*20,q[2]/z*40,q[3]/z*40);if(n==='coconut_shell'){const f=ART.coconut_face;g.drawImage(art,f[0],f[1],f[2],f[3],3,3,36,36)}});
  frame()}
 $('biomes').innerHTML=B.slice(1).map((b,i)=>`<button data-b="${i+1}">${b.n}<small>L${i*5+1}-${i*5+5}</small></button>`).join('');
 $('biomes').onclick=e=>{const k=e.target.closest('button');if(k){st.b=+k.dataset.b;st.old=false;show()}};
+$('looks').onclick=e=>{const k=e.target.closest('button');if(k){st.look=k.dataset.l;show()}};
 $('levels').onclick=e=>{const k=e.target.closest('button');if(k){st.s=+k.dataset.s;show()}};
 $('run').onclick=()=>{st.on=!st.on;show()};$('slow').onclick=()=>{st.slow=!st.slow;show()};$('ver').onclick=()=>{st.old=!st.old;show()};
 $('six').innerHTML=B.slice(1).map((b,i)=>`<section><h3>${b.n}</h3><div>${[1,2,3,4,5].map(s=>`<button data-b="${i+1}" data-s="${s}"><canvas></canvas>L${i*5+s}</button>`).join('')}</div></section>`).join('');
@@ -124,8 +127,8 @@ $('six').onclick=e=>{const k=e.target.closest('button');if(k){Object.assign(st,{
 let last=0,seen=true;
 new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe($('stage'));
 function tick(t){const d=Math.min(60,t-last);last=t;if(st.on&&seen){st.t+=d/(st.slow?3:1);frame()}requestAnimationFrame(tick)}
-art.onload=()=>{show();document.querySelectorAll('#six canvas').forEach(cv=>{const k=cv.parentNode.dataset,w=cv.clientWidth||64;cv.style.height=w+'px';draw(fit(cv,w,w),+k.b,+k.s,5200,w,false)});requestAnimationFrame(tick)};
+Promise.all([art,cut].map(i=>new Promise((ok,no)=>{i.onload=ok;i.onerror=no}))).then(()=>{show();document.querySelectorAll('#six canvas').forEach(cv=>{const k=cv.parentNode.dataset,w=cv.clientWidth||64;cv.style.height=w+'px';draw(fit(cv,w,w),+k.b,+k.s,5200,w,false)});requestAnimationFrame(tick)});
 addEventListener('resize',frame);
-art.src='art.webp';
+art.src='art.webp';cut.src='draft-cut.webp';
 }
 </script></body></html>
