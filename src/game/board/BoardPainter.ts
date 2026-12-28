@@ -18,6 +18,7 @@ import { drawSkillObjects, drawSkillOverlay } from '../render/skills';
 import { drawSkinFx } from '../render/skinFx';
 import { skinFxStep, skinFxTrail } from '../render/skinFxModel';
 import { drawSnake, type JellyDrawOptions } from '../render/snake';
+import { SnakeFade } from '../render/SnakeFade';
 import { telegraphCtx, type TelegraphCtx } from '../render/telegraph';
 import { drawIceArrow, drawTiles } from '../render/tiles';
 import type { BoardFx } from './BoardFx';
@@ -31,6 +32,7 @@ export class BoardPainter {
   private prev: SimSnapshot | null = null;
   private readonly jellyState: JellyBodyState = createJellyBodyState();
   private readonly jellyOpts: JellyDrawOptions;
+  private readonly fade: SnakeFade;
   private readonly headPt = { x: 0, y: 0 };
   private readonly tailPt = { x: 0, y: 0 };
 
@@ -38,6 +40,7 @@ export class BoardPainter {
     private readonly view: BoardView, private readonly fx: BoardFx, private readonly head: HeadView, private readonly rigs: BoardRigs) {
     this.beats = new HitBeats(motion, balance.motion);
     this.tel = telegraphCtx(balance, key => this.beats.scale(key));
+    this.fade = new SnakeFade(() => view.addComposite('snake-fade'));
     this.jellyOpts = { state: this.jellyState, cfg: balance.ui.jellyBody, timeMs: 0, reduced: prefs.reduced, manaReady: false }; // BODY-JELLY-R10
   }
 
@@ -114,8 +117,8 @@ export class BoardPainter {
     this.jellyOpts.manaReady = snapshot.skills.some(sk => sk.id !== null && sk.affordable && !sk.active);
     drawSnake(layers.snake, snapshot, cell, look, Math.max(effects.gulp, effects.pop), this.balance.ui.capy.headCellScale, false,
       effects.turnBulge * (this.balance.juice.events.turnBodyBulge - 1), this.jellyOpts);
-    const blink = invulnAlpha(snapshot.invuln, time, reduced, this.balance.ui); // MEC-019-R7
-    layers.snake.setAlpha(blink);
-    this.head.draw(snapshot, time, dtMs, cell, effects.turnDeg, paused, blink);
+    layers.snake.setAlpha(1);
+    this.head.draw(snapshot, time, dtMs, cell, effects.turnDeg, paused);
+    this.fade.apply(invulnAlpha(snapshot.invuln, time, reduced, this.balance.ui), [layers.snake, ...this.head.parts]); // MEC-019-R7
   }
 }

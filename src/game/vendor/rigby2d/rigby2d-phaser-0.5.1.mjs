@@ -3928,8 +3928,9 @@ function fi(e = globalThis.Phaser) {
 			let n = t / 1e3 * this.timeScale;
 			this.state.update(this.skeleton, n), this.state.apply(this.skeleton, this.pose);
 		}
+		// Mango Snake local patch (MEC-019-R7, DECISIONS 2026-12-28): project by the target Phaser is drawing into (a RenderTexture too), not always by the canvas.
 		render(t, n, o) {
-			let s = !!t.renderNodes, c = s ? n.camera : n, l = t.gl, u = t.rigby2d ??= new ci(l), d = s ? null : r(l, u.attributes), f = this.data_.textures ??= a(u, this.data_, this.scene), p = s ? n.width : t.width, m = s ? n.height : t.height, h = this.flipX ? -1 : 1, g = this.flipY ? -1 : 1, { a: _, b: v, c: y, d: b, e: ee, f: te } = o, x = _ * h, S = v * h, ne = -y * g, re = -b * g;
+			let s = !!t.renderNodes, c = s ? n.camera : n, l = t.gl, u = t.rigby2d ??= new ci(l), d = s ? null : r(l, u.attributes), f = this.data_.textures ??= a(u, this.data_, this.scene), p = s ? n.width : t.projectionWidth, m = s ? n.height : t.projectionHeight, h = this.flipX ? -1 : 1, g = this.flipY ? -1 : 1, { a: _, b: v, c: y, d: b, e: ee, f: te } = o, x = _ * h, S = v * h, ne = -y * g, re = -b * g;
 			u.beginMatrix([
 				2 * x / p,
 				-2 * S / m,

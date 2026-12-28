@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import type { SimSnapshot } from '../../core';
 import type { SnakeRigShared } from '../config/gameBalance';
 import { snakeHeadPoint } from '../render/snake';
+import type { FadePart } from '../render/SnakeFade';
 import { visibleBoundsOf } from './rigBatch';
 import type { RigbyGameObject } from '../vendor/rigby2d/rigby2d-phaser-0.5.1.mjs';
 import {
@@ -194,6 +195,11 @@ export class SnakeRig {
       this.mango?.setVisible(false);
       this.burst?.setVisible(false);
     }
+  }
+
+  /** MEC-019-R7 everything this head draws on the board, bottom first. */
+  get parts(): readonly FadePart[] {
+    return [this.rig as unknown as FadePart, this.mango, this.burst].filter(p => p !== null);
   }
 
   setAlpha(alpha: number): void {

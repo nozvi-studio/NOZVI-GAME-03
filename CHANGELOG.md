@@ -2,6 +2,9 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(render): the snake that blinks after a broken Shield fades as one picture, body and head together; no more round dots where its shapes overlap (MEC-019-R7).
+- chore(qa): `tools/qa/shot.mjs` writes the console log next to the shots and can wait for a condition (`until`), take a series (`burst`) and drag (`down`, `move`, `up`).
+- docs: the owner rulings and the terrain bot report of 2026-11-19, left on a cloud branch, are in DECISIONS, GDD and PLAYTEST.
 - docs(sound): how we make sounds: tools compared, what the owner picked and why, loudness targets, timing rules; `tools/audio/loudness.py` measures a sound for the ear and a phone speaker.
 - feat(audio): winning the game, unlocking a skill, starting a run and a refusal have real sounds instead of beeps; the run music fades out on a win; PLAY and Play again sound like a start, not like a tap (AUD-R19, owner's picks).
 - feat(audio): the total of a big series sounds from the moment its banner opens, its chord falls on the finished number, and the coins are heard as they run to the counter, also for a duplicate skin (AUD-R16).

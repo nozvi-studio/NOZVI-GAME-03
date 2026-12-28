@@ -675,6 +675,20 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Alternatives: economy first (machine is the riskiest part, skins arrive late); runs pay coins directly for now (GDD change, rebalance later); unlock by milestones (second unlock path).
 - Open for P4b: the D2/D3 marble mockups use slots `2 / WHEEL 15% / SKIN 5% / 5 / 2` and a wheel multiplier, GDD 8.2 says `10 / 25 / Mystery / 25 / 10` with no wheel; the owner must pick one before MEC-010.
 
+## 2026-11-19 - Owner rulings batch (lead questions, chat)
+- Context: lead batched the gate-level owner questions (STATUS "Owner questions", owner backlog 2026-11-17, P4b open item). Owner answered "ok" to every lead recommendation.
+- (1) Home with one PLAY button: approved as recommended. PLAY starts at the highest unlocked checkpoint with the last loadout; "Play from L1" and the skill pick move to a small secondary control (not removed), so energy farming from L1 (GDD §12 hypothesis 3) stays possible. Start Energy chip leaves Home. Needs a spec impact pass (GDD §3, §3b, §6.4, §10.3; MEC-007; MEC-008) before code; scheduled after U7.
+- (2) P4b marble slots: GDD 8.2 wins (`10 / 25 / Mystery / 25 / 10`, no wheel). The D2/D3 mockup wheel goes to the GDD Parking lot. Closes the P4b blocker of 2026-11-16.
+- (3) P2c OQ-C1..C5 provisional defaults confirmed as written in `docs/superpowers/plans/2026-11-04-p2c-shrink-challenge-tuning.md` (shrink cooldown 20000 / weight 2 from L27; "Challenge: <name>!" + star; challenge changes only interval x0.8 and cap +2; P2 exit playtest 2 testers, >= 30 runs, >= 10 reaching biome 4; OQ-C5: the lead tunes config-only with a bot report and re-tests, owner decides only if two tuning rounds fail).
+- (4) Invulnerability after a Shield hit on a normal hazard: no (unchanged; only after a Shield hit on terrain, TER-R7).
+- Process: Superpowers is not installed in the cloud session; owner approved running design -> plan -> TDD -> verify manually (AGENTS §4).
+
+## 2026-11-19 - Invulnerable blink as one composite (owner bug "odd round dots")
+- Context: owner saw round dots under the snake body (reported as "Invisibility"; there is no such skill, it is the MEC-019-R7 invulnerable blink after a Shield break). Root cause: `setAlpha(0.45)` on the snake Graphics and the capy face image fades every shape on its own; the overlapping strokes, joint discs and the head disc under the face add up and show as dots and a ring.
+- Choice: below full alpha, `applySnakeFade` draws the opaque snake layer and the capy face into a board-sized RenderTexture (`snake-fade`, placed right after the face in the board container, so the board mask and layer order hold) and fades that texture; at full alpha nothing extra is drawn. `CapyHead.setAlpha` removed. Spec R7 numbers unchanged.
+- Alternatives: blink by visibility on/off (no fade, and reduced motion would hide the snake for the whole timer); fake transparency by mixing snake colours toward the ground (the checker would not show through; the face image cannot be lightened by tint).
+- Evidence: headless crops before (`tmp/qa/eyecheck-2026-11-19/INVULN-closeup-*`) and after (`tmp/qa/invuln-fix/crops.png`).
+
 ## 2026-11-22 — P4a skins (MEC-011) implementation choices
 - Context: building MEC-011 on `feat/p4a-skins` across save v4, the shared SVG rig, Home, Characters and GameScene.
 - Choice: (1) Home Characters entry is a round icon button (`face` icon) left of Settings (`homeRects().characters`, 8 mock px gap; Home top row shifted up 3 mock px on the short 640 board so all controls keep clear spacing). (2) Only `snake` and the equipped skin preload at boot; Characters lazy-loads the rest via `ensureSkinTextures`. (3) Each non-default skin defines an explicit `SKIN_BODY` set including `outlineStorm` for biome 6 so every skin passes the D3-R2 board contrast test. (4) Rare skin particles live on a dedicated `layers.skinFx` directly above `ground` and below `terrain` and `hazards` (R24), with colours in `TOKENS.d3.skinFx` to satisfy `tokenGuard`. (5) `skinFxEat` and `skinFxTrail` both use the `update(time)` clock and check `this.flow.status === 'playing'` so leaves stop during countdown/pause.
@@ -1131,3 +1145,11 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - The owner picked by ear, on a page with the real music and timing: run won 1, skill unlocked 2, start of a run 1, refused 1 (AUD-R19).
 - Lead: a win reuses the engine event `died` (fade the run music, menu music later on Results) instead of a new one: the end of a run sounds the same way either time, and the mix model stays as it is.
 - Lead: the start sound replaces the tap on every button that starts a run; two sounds on one press were heard as a fault in the marble machine (AUD-R18).
+
+## 2026-12-28 - The blink fix of 2026-11-19 is in the game, rebuilt
+- Context: the fix for the round dots (owner bug, entry 2026-11-19) stayed on the cloud branch `ccr-e8439e06-xspfcy` and never reached a version branch. The bug was still there on v0.6, stronger with the bead body and the head rigs.
+- Lead: same idea, new code. `SnakeFade` draws the visible opaque parts (body layer, static head or rig with its props) into one board-sized texture on a faded frame and fades that. The parts are hidden by alpha 0, not by `visible`, which already means "this head is in use". The texture is made at the first blink, so most runs never pay for it.
+- Lead: a local patch in the vendored Rigby2D runtime: a rig projects by `projectionWidth` / `projectionHeight` (the target Phaser is drawing into) instead of the canvas size; drawn into a texture it was squeezed before. On the canvas both are the same.
+- Alternatives: a canvas-sized texture without the patch (about 2.4 times the pixels per faded frame on a tall phone); a merge of the old code (it knows neither rigs nor the render scale).
+- Evidence: headless Chrome 360x780@3, level 3: the faded frame equals 45 % snake over the ground (mean difference 0.4 of 255, only edge pixels differ). Not measured on a phone.
+- Not taken from that branch: the `eyepack` capture driver (needs Playwright and drives the Phaser menus that are DOM now) and the bot switch without terrain (it would also change the grid today).

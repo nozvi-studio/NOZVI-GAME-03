@@ -230,21 +230,42 @@ describe('GameScene rigs and head', () => {
     expect(play.mock.calls).toEqual([['eat'], ['dead']]);
   });
 
-  it('MEC-019-R7 the rig head is updated with the frame time, cell and pause state, blinking with the snake layer', () => {
+  it('ANIM-SNAKE-R3 the rig head is updated with the frame time, cell and pause state', () => {
     rigFlags.webgl = rigFlags.snake = true;
     const g = scripted();
-    const update = vi.spyOn(FakeSnakeRig.prototype, 'update'), alpha = vi.spyOn(FakeSnakeRig.prototype, 'setAlpha');
+    const update = vi.spyOn(FakeSnakeRig.prototype, 'update');
     g.play();
-    g.set({ invuln: { leftMs: 500 } });
     g.update(16);
     expect(update).toHaveBeenLastCalledWith(g.snap, 16, cellPx(g.snap.board.cols), 0, false);
-    expect(alpha.mock.lastCall).toEqual([g.layers().snake.alpha]);
     g.game.flowKey('Space');
     g.update(16);
     expect(update).toHaveBeenLastCalledWith(g.snap, 16, cellPx(g.snap.board.cols), 0, true);
-    const seen = new Set<number>();
-    for (let k = 0; k < 20; k++) { g.update(); seen.add(g.layers().snake.alpha); }
-    expect(seen.size).toBeGreaterThan(1);
+  });
+
+  it.each([['rig', true], ['static', false]])('MEC-019-R7 the invulnerable snake blinks as one picture, body and %s head together', (_name, rig) => {
+    rigFlags.webgl = rigFlags.snake = rig;
+    const g = scripted();
+    g.play();
+    g.update();
+    expect(g.h.objects.some(o => o.name === 'snake-fade')).toBe(false); // most runs never need it
+    const head = rig ? FakeSnakeRig.made.at(-1)!.body : g.capy(), body = g.layers().snake;
+    g.set({ invuln: { leftMs: 500 } });
+    const frames = new Set<string>();
+    for (let k = 0; k < 20; k++) {
+      g.update();
+      const fade = g.h.objects.find(o => o.name === 'snake-fade');
+      frames.add(fade?.visible ? 'faded' : 'full');
+      if (!fade?.visible) { expect([body.alpha, head.alpha]).toEqual([1, 1]); continue; }
+      expect([body.alpha, head.alpha, fade.alpha]).toEqual([0, 0, g.balance.ui.invulnLowAlpha]);
+      expect(fade.commands).toHaveLength(1);
+      const drawn = fade.commands[0]!.slice(1) as { part: unknown; alpha: number }[];
+      expect(drawn.map(d => [d.part === body, d.part === head, d.alpha])).toEqual([[true, false, 1], [false, true, 1]]);
+      expect(g.board().list.indexOf(fade)).toBe(g.board().list.indexOf(g.layers().overlay) - 1);
+    }
+    expect(frames).toEqual(new Set(['faded', 'full']));
+    g.set({ invuln: null });
+    g.update();
+    expect([body.alpha, head.alpha, g.h.find('snake-fade').visible]).toEqual([1, 1, false]);
   });
 
   it('SKA-R11 settings-closed applies Reduce Motion and the skin: rigs go and come back, live effects are dropped, the board is redrawn', () => {

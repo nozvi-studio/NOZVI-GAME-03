@@ -7,6 +7,7 @@ import { activeSkin } from '../art/skins';
 import { SnakeRig } from '../art/snakeRig';
 import { isRiggedSkin, shouldUseSkinRig } from '../art/snakeRigModel';
 import type { GameBalance } from '../config/gameBalance';
+import type { FadePart } from '../render/SnakeFade';
 
 export class HeadView {
   private readonly capy: CapyHead;
@@ -77,12 +78,17 @@ export class HeadView {
     this.capy.setCell(px);
   }
 
-  draw(snapshot: SimSnapshot, time: number, dtMs: number, cell: number, tiltDeg: number, paused: boolean, alpha: number): void {
+  /** MEC-019-R7 what draws the head now, bottom first; the blink fades it together with the body and leaves it at alpha 0 until the next `draw`. */
+  get parts(): readonly FadePart[] {
+    return this.useSnakeRig && this.snakeRig ? this.snakeRig.parts : [this.capy.image];
+  }
+
+  draw(snapshot: SimSnapshot, time: number, dtMs: number, cell: number, tiltDeg: number, paused: boolean): void {
     if (this.useSnakeRig && this.snakeRig) {
-      this.snakeRig.setAlpha(alpha);
+      this.snakeRig.setAlpha(1);
       this.snakeRig.update(snapshot, dtMs, cell, tiltDeg, paused);
     } else {
-      this.capy.setAlpha(alpha);
+      this.capy.setAlpha(1);
       this.capy.update(snapshot, time, cell, tiltDeg);
     }
   }
