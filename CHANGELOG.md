@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- chore: Python cache files are ignored by git; one that was committed with the board art is removed.
 - docs: the map of levels 21-25 is noted as waiting for the owner's approval; levels 26-30 are approved.
 - perf(board-art): the ice of levels 11-15 and its slide arrow are drawn pictures (BOARD-ART-R1); ten ice cells cost 0.05 ms instead of 7.1 ms per frame in a slowed-down desktop Chrome.
 - feat(board-art): the gates, spikes and coconuts of levels 16-20 are drawn pictures with resting, warning and deadly states; the coconut turns, blinks and leaves a trail (BOARD-ART-R1 to R14, slice 1).
