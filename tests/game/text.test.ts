@@ -8,7 +8,7 @@ it('GDD-13 every cause has its text', () => {
     fence: 'You ran into a fence.', maze: 'You ran into a hedge.', ground: 'The ground rose in front of you.',
     snipWall: 'You hit your discarded tail.', terrain: 'You ran into the terrain.',
     coconut: 'Hit by a coconut.', gate: 'Crushed by a gate.', spike: 'Spiked.',
-    cat: 'Ran into the cat.', chicken: 'Ran into the chicken.', bomb: 'Caught in the blast.', shrink: 'You hit the closed edge.',
+    cat: 'Ran into the one-eyed jelly.', chicken: 'Ran into the peeking pot.', bomb: 'Caught in the blast.', shrink: 'You hit the closed edge.',
     quit: 'Quit', clear: 'You cleared level 30!',
   };
   for (const [cause, text] of Object.entries(texts)) expect(t(`cause.${cause}`), cause).toBe(text);

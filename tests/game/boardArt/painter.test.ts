@@ -32,9 +32,15 @@ it.each([false, true])('BOARD-ART-R1 with the atlas no gate, spike or coconut is
   expect(r.frames).toEqual(expect.arrayContaining(['spike_up', 'gate_warn', 'coconut_shell', 'lane_rest']));
 });
 it('BOARD-ART-R2 without the atlas the code drawing is used', () => { expect(paint(PIECES, false, false).calls).toBeGreaterThan(0); });
-it('animals are still drawn by code next to the pictures', () => {
+it('BOARD-ART-R1 the patrol monsters are pictures too; the bird is still drawn by code next to them', () => {
   const npc = [{ id: 1, variant: 'cat', path, cell: path[0], state: 'move', t: 0, warnMs: 0, dir: { x: 1, y: 0 } }];
-  expect(paint({ ...PIECES, npc }, false, true).calls).toBeGreaterThan(0);
+  const r = paint({ ...PIECES, npc }, false, true);
+  expect(r.calls).toBe(0);
+  expect(r.frames).toEqual(expect.arrayContaining(['jelly_body', 'route_rest']));
+  expect(paint({ npc }, false, false).calls).toBeGreaterThan(0); // BOARD-ART-R2
+  const bird = paint({ npc, bird: { x: 3, y: 3, leftMs: 500, shadowMs: 3000 } }, false, true);
+  expect(bird.calls).toBe(paint({ bird: { x: 3, y: 3, leftMs: 500, shadowMs: 3000 } }, false, true).calls);
+  expect(bird.calls).toBeGreaterThan(0);
 });
 it('a new run hides the sprites, the end of the scene removes them', () => {
   const r = paint(PIECES, false, true);

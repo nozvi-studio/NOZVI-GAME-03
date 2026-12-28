@@ -9,8 +9,8 @@ export const CAUSE_TEXT: Record<CauseKey, string> = {
   coconut: 'Hit by a coconut.', // OQ-B6 provisional
   gate: 'Crushed by a gate.', // OQ-B6 provisional
   spike: 'Spiked.', // OQ-B6 provisional
-  cat: 'Ran into the cat.', // OQ-B6 provisional
-  chicken: 'Ran into the chicken.', // OQ-B6 provisional
+  cat: 'Ran into the one-eyed jelly.', // the slow patrol monster (owner 2026-12-28)
+  chicken: 'Ran into the peeking pot.', // the fast patrol monster
   bomb: 'Caught in the blast.', // OQ-B6 provisional
   shrink: 'You hit the closed edge.', // MEC-018 §8
 };
@@ -113,7 +113,7 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'bar.new.rock': 'Rocks incoming', 'bar.new.rottenRock': 'Rotten = rock!', 'bar.new.fence': 'Fences ahead',
   'bar.new.terrain': 'Rising ground', 'bar.new.maze': 'Hedge mazes', 'bar.new.mud': 'Mud slows you',
   'bar.new.ice': 'Ice slides you', 'bar.new.coconut': 'Coconuts roll!', 'bar.new.gate': 'Gates open/close',
-  'bar.new.spike': 'Spikes pop up!', 'bar.new.npc': 'Pets on patrol', 'bar.new.bird': 'Bird wants mango!',
+  'bar.new.spike': 'Spikes pop up!', 'bar.new.npc': 'They are watching!', 'bar.new.bird': 'Bird wants mango!',
   'bar.new.bomb': 'Bombs! Avoid +', 'bar.new.shrink': 'Board shrinks!',
 };
 
@@ -144,7 +144,7 @@ export const en: Record<string, string> = {
   'a11y.hero.envcat': 'red envelope cat',
   'biome.terrain.b1': 'Twin Stones', 'biome.terrain.b2': 'Field Corner',
   'biome.terrain.b3': 'Ice Channel', 'biome.terrain.b4': 'Coconut Fort',
-  'biome.terrain.b5': 'Backyard Pens', 'biome.terrain.b6': 'Final Garden',
+  'biome.terrain.b5': 'Sneaky Street', 'biome.terrain.b6': 'Final Garden',
   // F4 marble merge: preserve English copy while translations are pending.
   "home.marbleAria": "Marble machine, {n} marbles",
   "home.marbleAria.one": "Marble machine, 1 marble",

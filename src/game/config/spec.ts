@@ -87,6 +87,11 @@ export const GAME_SPEC: Spec = {
       laneSize: 'num+', laneRestAlpha: 'prob', laneWaveCells: 'num+', laneWaveMs: 'int+', urgentShake: 'num0',
       urgentShakeMs: 'int+', blinkEveryMs: 'int+', blinkMs: 'int+', turnMs: 'int+', fadeAlpha: 'prob',
       iceSize: 'num+', iceAlpha: 'prob', iceArrowSize: 'num+', iceArrowAhead: 'num+', snipSize: 'num+', snipCrumbleSize: 'prob',
+      patrol: {
+        size: 'num+', hopMs: 'int+', hop: 'num0', squash: 'prob', pupilMove: 'num0', blinkEveryMs: 'int+', blinkMs: 'int+',
+        lidShutMs: 'int+', lidRest: 'num0', lidLift: 'num+', lidHop: 'num0', lidTilt: 'num0',
+        routeWarnSize: 'num+', routeRestSize: 'num+', routeRestAlpha: 'prob',
+      },
     },
     // RIG-BOARD-R11 Validate board budgets and pickup animation tuning.
     boardRig: { maxLive: 'int+', maxApply: 'int+', cellUnits: { mango: 'num+', golden: 'num+', orb: 'num+' } },

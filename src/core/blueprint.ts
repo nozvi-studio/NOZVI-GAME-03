@@ -3,8 +3,8 @@ import type { Balance } from './balance';
 import { boardSize, startOffset } from './board';
 import { inBounds, key, reachable } from './grid';
 import { biome } from './level';
-import { liveObjects, parsePieces, type PieceFamily, type PieceSpec } from './pieces';
-import type { Cell } from './types';
+import { isPatrol, liveObjects, parsePieces, pieceAtStage, type PieceFamily, type PieceSpec } from './pieces';
+import type { Cell, TableFamily } from './types';
 
 export type BlueprintKind = 'R' | 'F' | 'I' | 'M';
 export interface BlueprintTile { x: number; y: number; kind: BlueprintKind; stage: number }
@@ -94,19 +94,22 @@ export function blueprintLayout(set: BlueprintSet, b: Balance, level: number, se
   return { id: `b${bi}`, name: bp.name, tiles };
 }
 
-/** HM-R1 the timed pieces of a level: stage <= levelInBiome, mirrored like the tiles. */
+/** HM-R1 the timed pieces of a level: stage <= levelInBiome, with the speed of that stage, mirrored like the tiles. */
 export function layoutPieces(set: BlueprintSet, b: Balance, level: number, seed: number): PieceSpec[] {
   const bi = biome(b, level), bp = set.blueprints.find(x => x.biome === bi), stage = levelInBiome(b, level);
   if (!bp?.pieces) return [];
   const v = b.fixedTerrain.variants ? variantFor(b, level, seed) : 0;
-  return bp.pieces.filter(p => p.stage <= stage).map(p => ({ ...p, cells: p.cells.map(c => mirrorTile(c, v, bp.size)) }));
+  return bp.pieces.filter(p => p.stage <= stage).map(p => pieceAtStage(p, stage))
+    .map(p => ({ ...p, cells: p.cells.map(c => mirrorTile(c, v, bp.size)) }));
 }
 
+/** HM-R13 the two patrol monsters share one introduction. */
+const introName = (family: PieceFamily): TableFamily => (isPatrol(family) ? 'npc' : family);
 /** HM-R13 the family that a level shows for the first time in the game. */
-export function pieceIntro(set: BlueprintSet, b: Balance, level: number): PieceFamily | undefined {
-  const firstLevel = (family: PieceFamily): number => Math.min(...set.blueprints.flatMap(bp =>
-    (bp.pieces ?? []).filter(p => p.family === family).map(p => firstLevelOf(b, bp.biome) + p.stage - 1)));
-  return layoutPieces(set, b, level, 0).find(p => firstLevel(p.family) === level)?.family;
+export function pieceIntro(set: BlueprintSet, b: Balance, level: number): TableFamily | undefined {
+  const firstLevel = (name: TableFamily): number => Math.min(...set.blueprints.flatMap(bp =>
+    (bp.pieces ?? []).filter(p => introName(p.family) === name).map(p => firstLevelOf(b, bp.biome) + p.stage - 1)));
+  return layoutPieces(set, b, level, 0).map(p => introName(p.family)).find(name => firstLevel(name) === level);
 }
 
 /** BP-R10..R14 and the ice ring rule (BP-R7 lead ruling) on every level of the biome (and every mirror when variants is on); empty = fair. */

@@ -40,7 +40,7 @@ export class BoardArtLayer {
       list.forEach((p, i) => {
         let s = sprites[i];
         if (!s) { s = this.scene.add.image(0, 0, BOARD_ART.key, p.frame); box.add(s); sprites.push(s); }
-        s.setFrame(p.frame).setPosition((p.x + 0.5) * cell, (p.y + 0.5) * cell)
+        s.setFrame(p.frame).setPosition((p.x + 0.5) * cell, (p.y + (p.dy ?? 0) + 0.5) * cell)
           .setDisplaySize(p.scaleX * cell / this.fill, p.scaleY * cell / this.fill)
           .setRotation(p.rotation).setFlipX(p.flipX).setAlpha(p.alpha).setVisible(true);
       });

@@ -1188,5 +1188,11 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Why:** the BOARD-ART design said "no concept yet" by mistake, so the first drafts were made without it. Round one-piece monsters also read better at 20 to 31 px and cannot be taken for the cat skins of the player.
 - **What stays:** maps, routes, speeds and rules (MEC-015, HARD-MAPS). "Lurker" is a look, not a new behaviour.
 - **Picked (owner, same day):** L1, the one-eyed jelly, and L2, the clay pot with peeking eyes. Lead: the jelly takes the slow role (it is the fat jelly of the concept), the pot the fast one.
-- **Proposed (lead, waits for the owner):** layered pictures moved by math (body, pupil, blink; pot, eyes, lid) instead of the Rigby2D rigs planned for cat and chicken. Both are one-piece front views, so walk clips per direction add nothing, and sprites cost less on the Redmi 12.
-- **Still open:** names in GDD, MEC-015 and the death texts. The keys `cat` and `chicken` in code and data can stay (lead).
+- **Approved (owner, 2026-12-29):** layered pictures moved by math (body, pupil, blink; pot, eyes, lid) instead of the Rigby2D rigs planned for cat and chicken. Both are one-piece front views, so walk clips per direction add nothing, and sprites cost less on the Redmi 12.
+- **Done 2026-12-29:** names in GDD, MEC-015 and the texts. The keys `cat` and `chicken` in code and data can stay (lead).
+
+## 2026-12-29 - Levels 21-25 built: speed of the pot, name of the map (lead)
+- **Speed on L23:** 300 ms per cell (220 from L24), the owner's wish of 2026-12-28. It is clearly slower to the eye, still faster than the jelly (400), and its round trip (2400 ms) fits the 4800 ms beat of the jelly. Measured with 600 runs of the bot that only reacts: 8-10 % of the runs clear L23 at 220 ms, 7-11 % at 300, 9-12 % at 400, 13-18 % at 550. So a slower pot alone does not make L23 easier for that bot; the owner's play decides about more.
+- **A new speed starts at the first cell of the route:** changing it in the middle would bring one step early, without a warning.
+- **Name:** the bar said "Backyard Pens"; the map is now "Sneaky Street" (vi "Phố Rình Rập"), because "Cat Street" has no cat any more. The introduction says "They are watching!" ("Có kẻ canh me!", the owner's words).
+- **Alternatives:** a speed table per level in the balance (one more place to look); a new piece for L24 (the monster would vanish and warn again at the level-up).

@@ -7,6 +7,8 @@ export interface ArtPose {
   readonly frame: BoardArtFrame;
   /** Cell; fractions move the sprite off the cell centre. */
   readonly x: number; readonly y: number;
+  /** A lift in cells that does not change what lies over what. */
+  readonly dy?: number;
   /** Size in cells. */
   readonly scaleX: number; readonly scaleY: number;
   readonly rotation: number; readonly flipX: boolean; readonly alpha: number;

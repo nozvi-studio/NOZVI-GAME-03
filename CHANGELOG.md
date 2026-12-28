@@ -2,6 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(maps): levels 21-25 are the map "Sneaky Street": a slow one-eyed jelly and a fast peeking pot patrol fixed routes, gates close the doors of the street (HARD-MAPS slice 2). The jelly watches the snake, the lid of the pot hops and shuts. New texts in all 10 languages.
+- feat(tools): `check-maps.mjs` proves maps with patrols that change their speed; `patrolLayers.py` makes the monster pictures.
 - docs(mockup): the two chosen patrol monsters, a one-eyed jelly and a peeking clay pot, are drawn in layers and move on the maps of levels 21-30.
 - docs(mockup): twelve patrol monsters after the original concept replace the cat and chicken drafts; any slow and fast pair can be tried on the map of levels 21-25.
 - docs(mockup): drafts of the cat and the chicken in three styles on the Cat Street map, for the owner's choice.

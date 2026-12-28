@@ -120,12 +120,11 @@ export class BoardPainter {
     drawFixedTerrain(layers.hazards, snapshot.fixedTerrain, cell, look, balance, reduced, tel, rigged);
     drawHazards(layers.hazards, snapshot.hazards, cell, look, balance, reduced, tel, rigged);
     this.rigs.syncHazards(snapshot, cell);
-    if (this.art) { // BOARD-ART-R1 gates, spikes and coconuts are pictures; animals and the bird are still drawn by code
+    if (this.art) { // BOARD-ART-R1 all pieces are pictures; the bird (random director only) is still drawn by code
       this.art.sync(boardArtPoses(snapshot, { tel, reduced, cfg: balance.ui.boardArt, crumbleMs: balance.hazard.crumbleMs }), cell);
-      const { families } = snapshot;
-      if (families.npc.length > 0 || families.bird) {
-        const animals = { ...snapshot, families: { ...families, coconut: [] } };
-        drawMovers(layers.hazards, animals, cell, tel, reduced, look);
+      if (snapshot.families.bird) {
+        const bird = { ...snapshot, families: { ...snapshot.families, coconut: [], npc: [] } };
+        drawMovers(layers.hazards, bird, cell, tel, reduced, look);
       }
     } else { // BOARD-ART-R2
       drawCycles(layers.hazards, snapshot, cell, tel, reduced, look);

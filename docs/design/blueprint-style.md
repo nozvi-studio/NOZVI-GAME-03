@@ -13,7 +13,7 @@ Learned from the owner's hand-made biomes 1-3 in the blueprint editor (2026-12-0
 | Biome | Grid | Kinds | Shape | Stages | Rigs |
 |---|---|---|---|---|---|
 | 4 Avalanche Steps | 15 | rock + mud | two rock staircases (180° pair) around a centre mud strip; off-diagonal posts turn into L walls with 1-cell doors | S1 top-left / bottom-right bars + mud strip (3), S2 risers, S3 nothing, S4 second steps + two posts, S5 posts bend toward the steps, mud strip 5 | 24 |
-| 5 Backyard Pens | 15 | fence + rock | four 4-cell fence pens facing a centre lane (mirror on both axes), rock bar in the lane | S1 two pen tops (180° pair), S2 the other two, S3 nothing, S4 pen legs (2 per pen), S5 centre rock bar (3) | 27 |
+| 5 Sneaky Street | 15 | fence + timed pieces | replaced the pens 2026-12-29: two long houses with a street between, see [HARD-MAPS](../specs/features/2026-12-26-hard-maps-design.md) | walls S1-S2, patrols S1 S3 S5, gates S4-S5 | 30 |
 | 6 Final Garden | 17 | fence + rock + ice | broken fence ring (corner Ls, 3-wide doors, 90° rotation), ice cross centre, rock bars guard each door from outside | S1 two corner bars (180°), S2 the other two, S3 bars bend into Ls, S4 ice cross, S5 four outer rock bars | 32 |
 
 ## Principles

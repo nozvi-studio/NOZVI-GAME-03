@@ -305,8 +305,8 @@
     25
    ],
    "size": 15,
-   "name": "Cat Street",
-   "nameVi": "Phố mèo",
+   "name": "Sneaky Street",
+   "nameVi": "Phố Rình Rập",
    "idea": "A street between two long houses; a cat walks the hall of each house, chickens run across the ends of the halls, gates close the front doors.",
    "ideaVi": "Một con phố nằm giữa hai dãy nhà dài. Mỗi nhà có một con mèo đi dọc hành lang, gà chạy chặn hai đầu, cửa ra phố là cổng.",
    "needs": "nothing: the ends of the halls are never closed",
@@ -775,9 +775,15 @@
      ],
      "timing": {
       "warnMs": 1500,
-      "cellMs": 220,
-      "periodMs": 1760,
+      "cellMs": 300,
+      "periodMs": 2400,
       "offsetMs": 0
+     },
+     "timingFromStage": {
+      "4": {
+       "cellMs": 220,
+       "periodMs": 1760
+      }
      }
     },
     {
@@ -808,9 +814,15 @@
      ],
      "timing": {
       "warnMs": 1500,
-      "cellMs": 220,
-      "periodMs": 1760,
+      "cellMs": 300,
+      "periodMs": 2400,
       "offsetMs": 0
+     },
+     "timingFromStage": {
+      "4": {
+       "cellMs": 220,
+       "periodMs": 1760
+      }
      }
     },
     {

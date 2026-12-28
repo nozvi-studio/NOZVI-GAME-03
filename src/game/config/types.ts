@@ -143,6 +143,12 @@ export interface GameTuning {
       laneSize: number; laneRestAlpha: number; laneWaveCells: number; laneWaveMs: number; urgentShake: number;
       urgentShakeMs: number; blinkEveryMs: number; blinkMs: number; turnMs: number; fadeAlpha: number;
       iceSize: number; iceAlpha: number; iceArrowSize: number; iceArrowAhead: number; snipSize: number; snipCrumbleSize: number;
+      /** The two patrol monsters: lengths in cells, the tilt of the lid in radians. */
+      patrol: {
+        size: number; hopMs: number; hop: number; squash: number; pupilMove: number; blinkEveryMs: number; blinkMs: number;
+        lidShutMs: number; lidRest: number; lidLift: number; lidHop: number; lidTilt: number;
+        routeWarnSize: number; routeRestSize: number; routeRestAlpha: number;
+      };
     };
     /** RIG-BOARD-R11 Board and pickup rig tuning. */
     boardRig: { maxLive: number; maxApply: number; cellUnits: { mango: number; golden: number; orb: number } };
