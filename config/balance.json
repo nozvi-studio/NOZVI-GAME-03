@@ -179,7 +179,7 @@
       , "rock": {"warnMs":1000,"landStartMs":167,"landMs":1470,"idleMs":3600,"crumbleMs":2200,"breakMs":1500}
       , "fence": {"warnMs":1000,"landStartMs":100,"landMs":900,"idleMs":4000,"crumbleMs":1600,"breakMs":1350}
     }
-    , "boardArt": {"spriteFill":0.88,"restSize":0.92,"warnSize":0.96,"spikeSize":1.12,"gateSize":1,"coconutSize":1.02,"faceSize":0.94,"trailSize":0.9,"trailBack":0.72,"trailAlpha":0.85,"laneSize":0.62,"laneRestAlpha":0.75,"laneWaveCells":5,"laneWaveMs":380,"urgentShake":0.03,"urgentShakeMs":14,"blinkEveryMs":1100,"blinkMs":130,"turnMs":270,"fadeAlpha":0.4}
+    , "boardArt": {"spriteFill":0.88,"restSize":0.92,"warnSize":0.96,"spikeSize":1.12,"gateSize":1,"coconutSize":1.02,"faceSize":0.94,"trailSize":0.9,"trailBack":0.72,"trailAlpha":0.85,"laneSize":0.62,"laneRestAlpha":0.75,"laneWaveCells":5,"laneWaveMs":380,"urgentShake":0.03,"urgentShakeMs":14,"blinkEveryMs":1100,"blinkMs":130,"turnMs":270,"fadeAlpha":0.4,"iceSize":0.9,"iceAlpha":0.75,"iceArrowSize":0.8,"iceArrowAhead":0.75}
     , "boardRig": {"maxLive":32,"maxApply":32,"cellUnits":{"mango":200,"golden":200,"orb":200}}
     , "pickupRig": {"appearMs":400,"idleMs":{"mango":2400,"golden":2400,"orb":2000},"urgentLoopMs":600,
       "urgentLeft":0.3,"orbBlinkLeft":0.25,"mixInMs":150,"mixOutMs":120,"expireMs":450,"expireMixMs":200}

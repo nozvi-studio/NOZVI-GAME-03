@@ -7,7 +7,7 @@ import { loadBalance } from '../../support/balance';
 
 const b = loadBalance(), cfg = b.ui.boardArt, TEL = telegraphCtx(b);
 const poses = (families: object, o: { timeMs?: number; reduced?: boolean; tel?: TelegraphCtx } = {}): ArtPose[] => boardArtPoses(
-  { timeMs: o.timeMs ?? 500, families: { coconut: [], gate: [], spike: [], npc: [], bird: null, bomb: [], shrink: null, ...families } } as unknown as SimSnapshot,
+  { timeMs: o.timeMs ?? 500, tiles: [], headTile: null, snake: [], families: { coconut: [], gate: [], spike: [], npc: [], bird: null, bomb: [], shrink: null, ...families } } as unknown as SimSnapshot,
   { tel: o.tel ?? TEL, reduced: o.reduced ?? false, cfg });
 const cell = (vis: string, warnLeftMs = 0) => ({ x: 3, y: 4, delay: 0, vis, warnLeftMs });
 const spike = (vis: string, left = 0, ending = false) => ({ spike: [{ id: 1, t: 0, lifeMs: 9000, ending, cells: [cell(vis, left)] }] });

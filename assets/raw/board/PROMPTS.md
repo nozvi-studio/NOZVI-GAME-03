@@ -68,3 +68,22 @@ The owner chose gate A and the golden coconut.
 1. `out/gateA_closed.png`: use the current file as input. REMOVE the golden padlock completely. In its place the cube gets a small stubborn closed mouth (a short, slightly wavy frown, dark teal like the brows), sitting where a mouth belongs under the eyes. Everything else stays the same: cube shape, size, place, colour, eyes, brows, gloss, pale base. Clean jelly surface where the lock was, no trace of it.
 2. `out/coconut_trail.png` (new): only a speed trail, no ball. Three short tapered streaks, pale yellow to orange, solid cartoon shapes with rounded thick ends on the RIGHT and points on the LEFT, for a ball that rolls to the right. Middle one longest. Together about 80 % of the width and 60 % of the height of the square, centred. No outline, no glow, no sparks.
 Look at both at 31 px on `#9B4612`, the gate next to the coral cube. Work only in this folder, change no other file, delete temporary files. Report in three lines.
+
+---
+## Round 4: ice (rules of BRIEF.md stay: IMAGE GENERATION, 1024 px square, centred, flat pure #FF00FF background, tinted dark outline, no text, no glow, no cast shadow)
+
+Ice is a FLOOR TILE. It never kills: the snake slides on it. It lies in rows of five and two rows deep, so ten tiles touch each other, with the snake, mangoes and rocks drawn on top. Pictures attached: `concept-ice.png` (follow the middle row, "Normal", but flatter), `board-biome3-now.png` (the real board; ice there is the pale placeholder you replace), `concept-rock-fence.png` (family style).
+
+Seen straight from above at 20-31 CSS px. It must look slippery and shiny at once, and calm: not a wall, not a block to bump into. So: no face, no thick side wall, no height, only a thin darker lower lip.
+Floors behind it: the deep teal / blue of the biome 3 board in the picture, and dark violet `#33206B`-like for biome 6. Light icy cyan body, almost white shine, medium-dark blue outline that is thinner than on the rock.
+
+| File in `out/` | What |
+|---|---|
+| `ice_a.png` | Rounded square tile filling about 96 % of the picture (NOT 88 %), so neighbours nearly touch. Light cyan ice, two bold diagonal white shine bands, one small bubble. Few, big shapes |
+| `ice_b.png` | Same tile, same size, outline and colours; the shine bands sit elsewhere and are shorter, plus one simple crack or snow star. A field of a and b must look like one sheet, not like a checkerboard: same average brightness |
+| `ice_warn.png` | "Ice will form here": only a thick frosty outline of the same rounded square with a bold simple snowflake in the middle; the inside between them is background magenta (empty) |
+| `ice_arrow.png` | A single chunky chevron pointing RIGHT, white to icy blue with a dark navy outline, about 60 % of the picture. Shown ahead of the snake while it slides |
+
+Check: cut out, make a 5 x 2 field of mixed a and b at 31 px and at 20 px per tile on `#0F5C6B` and `#33206B` with a rock crop on it. Redo what is unclear. Save as `out/sheet4.png`. Work only in this folder, touch nothing else, no git, npm or GitNexus; delete your temporary files. Report in at most eight lines.
+
+Drawn by Codex 2026-12-28. agy found the full-strength tiles too loud for a floor; the lead shows them at `iceAlpha` 0.75.

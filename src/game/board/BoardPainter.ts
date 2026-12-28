@@ -75,7 +75,7 @@ export class BoardPainter {
     drawSkillObjects(layers.skills, snapshot, cell, p, look, this.balance, time, this.rigs.rigged);
     this.drawSnakeAndHead(snapshot, time, dtMs, cell, status === 'paused');
     drawSkillOverlay(layers.overlay, snapshot, cell, BOARD.size);
-    drawIceArrow(layers.overlay, snapshot, cell, look);
+    this.drawArrow(snapshot, cell);
     this.fx.effects.draw(layers.effects, p);
     const h = snapshot.snake[0];
     if (h) {
@@ -92,8 +92,8 @@ export class BoardPainter {
 
   /** Tiles, then the skin particles below everything that can hurt. */
   private drawGround(snapshot: SimSnapshot, time: number, cell: number, playing: boolean): void {
-    const { layers, look } = this.view;
-    drawTiles(layers.ground, snapshot.tiles, cell, this.tel, this.prefs.reduced, look);
+    const { layers } = this.view;
+    this.drawFloorTiles(snapshot, cell);
     const tail = snapshot.snake[snapshot.snake.length - 1];
     if (tail) {
       this.tailPt.x = tail.x + 0.5;
@@ -101,6 +101,16 @@ export class BoardPainter {
       skinFxTrail(this.fx.skinFx, time, this.tailPt, playing, Math.random); // MEC-011-R23 presentation RNG only
     }
     drawSkinFx(layers.skinFx, skinFxStep(this.fx.skinFx, time), time, cell); // MEC-011-R22/R23/R24
+  }
+
+  // BOARD-ART-R1 ice and its arrow are pictures, placed with the other pieces in drawDangers; mud is still drawn by code.
+  private drawFloorTiles(snapshot: SimSnapshot, cell: number): void {
+    const { layers, look } = this.view, tiles = this.art ? snapshot.tiles.filter(t => t.family !== 'ice') : snapshot.tiles;
+    drawTiles(layers.ground, tiles, cell, this.tel, this.prefs.reduced, look);
+  }
+
+  private drawArrow(snapshot: SimSnapshot, cell: number): void {
+    if (!this.art) drawIceArrow(this.view.layers.overlay, snapshot, cell, this.view.look); // BOARD-ART-R2
   }
 
   private drawDangers(snapshot: SimSnapshot, time: number, cell: number): void {

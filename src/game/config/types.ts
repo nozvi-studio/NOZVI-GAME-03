@@ -142,6 +142,7 @@ export interface GameTuning {
       coconutSize: number; faceSize: number; trailSize: number; trailBack: number; trailAlpha: number;
       laneSize: number; laneRestAlpha: number; laneWaveCells: number; laneWaveMs: number; urgentShake: number;
       urgentShakeMs: number; blinkEveryMs: number; blinkMs: number; turnMs: number; fadeAlpha: number;
+      iceSize: number; iceAlpha: number; iceArrowSize: number; iceArrowAhead: number;
     };
     /** RIG-BOARD-R11 Board and pickup rig tuning. */
     boardRig: { maxLive: number; maxApply: number; cellUnits: { mango: number; golden: number; orb: number } };

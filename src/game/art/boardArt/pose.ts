@@ -10,7 +10,8 @@ export interface ArtPose {
   /** Size in cells. */
   readonly scaleX: number; readonly scaleY: number;
   readonly rotation: number; readonly flipX: boolean; readonly alpha: number;
-  readonly layer: 'ground' | 'danger';
+  /** Below the snake on the floor, among the obstacles, or above the snake. */
+  readonly layer: 'ground' | 'danger' | 'top';
 }
 export interface ArtCtx { tel: TelegraphCtx; reduced: boolean; cfg: GameBalance['ui']['boardArt'] }
 

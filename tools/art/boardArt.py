@@ -21,8 +21,9 @@ SRC, ATLAS, TABLE = REPO / 'assets/raw/board', REPO / 'assets/raw/png/board/boar
 CELL, PAD, COLUMNS, MASTER = 96, 2, 8, 384
 # Biomes a frame stands in. Frames that lie on another sprite (face) or only add motion (trail) are not listed.
 BIOMES = {'spike_flat': (4, 6), 'spike_warn': (4, 6), 'spike_up': (4, 6), 'gate_open': (4, 5), 'gate_warn': (4, 5), 'gate_closed': (4, 5),
-          'coconut_shell': (4,), 'lane_warn': (4,), 'lane_rest': (4,)}
-NOT_ON_FLOOR = {'coconut_face', 'coconut_blink', 'coconut_trail'}
+          'coconut_shell': (4,), 'lane_warn': (4,), 'lane_rest': (4,),
+          'ice_a': (3, 6), 'ice_b': (3, 6), 'ice_warn': (3, 6)}
+NOT_ON_FLOOR = {'coconut_face', 'coconut_blink', 'coconut_trail', 'ice_arrow'}  # the arrow lies on ice or on any floor ahead of it
 MIN_CONTRAST, MIN_SHARE = 3.0, 0.25  # at least a quarter of the sprite stands out 3:1 from both floor colours
 
 

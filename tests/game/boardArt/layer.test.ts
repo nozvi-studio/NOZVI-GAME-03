@@ -24,15 +24,15 @@ class Box {
   destroy(): void { for (const o of this.list) (o as Sprite).dead = true; this.list = []; }
 }
 const made: Sprite[] = [], added: string[] = [];
-const ground = { id: 'ground' }, hazards = { id: 'hazards' }, mango = { id: 'mango' };
+const ground = { id: 'ground' }, hazards = { id: 'hazards' }, mango = { id: 'mango' }, overlay = { id: 'overlay' };
 function setup(image = true, json: unknown = { spike_flat: { x: 0, y: 0, w: 96, h: 96 }, spike_up: { x: 98, y: 0, w: 96, h: 96 } }) {
-  const board = new Box(); board.list = [ground, hazards, mango];
+  const board = new Box(); board.list = [ground, hazards, mango, overlay];
   const scene = {
     textures: { exists: (k: string) => image && k === BOARD_ART.key, get: () => ({ has: (n: string) => added.includes(n), add: (n: string) => { added.push(n); } }) },
     cache: { json: { get: () => json } },
     add: { container: () => new Box(), image: (_x: number, _y: number, _k: string, f: string) => { const s = new Sprite(f); made.push(s); return s; } },
   };
-  return { board, layer: BoardArtLayer.create(scene as never, board as never, { ground, hazards } as never, 0.88) };
+  return { board, layer: BoardArtLayer.create(scene as never, board as never, { ground, hazards, overlay } as never, 0.88) };
 }
 const pose = (o: Partial<ArtPose> = {}): ArtPose => ({ frame: 'spike_flat', x: 3, y: 4, scaleX: 1, scaleY: 1, rotation: 0, flipX: false, alpha: 1, layer: 'danger', ...o });
 beforeEach(() => { made.length = 0; added.length = 0; vi.clearAllMocks(); });
@@ -41,9 +41,9 @@ it('BOARD-ART-R2 no layer without the picture or its frame table', () => {
   expect(setup(false).layer).toBeNull();
   expect(setup(true, null).layer).toBeNull();
 });
-it('the floor pictures lie above the ground layer, the pieces above the hazards and below the mango', () => {
+it('the floor pictures lie above the ground layer, the pieces above the hazards and below the mango, the arrow on top', () => {
   const { board } = setup();
-  expect(board.list.map(o => (o as { id?: string; name?: string }).id ?? (o as Box).name)).toEqual(['ground', 'board-art-ground', 'hazards', 'board-art-danger', 'mango']);
+  expect(board.list.map(o => (o as { id?: string; name?: string }).id ?? (o as Box).name)).toEqual(['ground', 'board-art-ground', 'hazards', 'board-art-danger', 'mango', 'overlay', 'board-art-top']);
 });
 it('BOARD-ART-R4 a pose at cell (3, 4) with cell size 20 is drawn at (70, 90)', () => {
   const { layer } = setup(); layer!.sync([pose()], 20);

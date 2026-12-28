@@ -5,6 +5,19 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1. `?debug=1` works on the dev server and in a test build (`npm run build:debug` for the web, `npm run android:sync:debug` for the APK, where no query is needed); `npm run build` holds no debug code.
 
+## 2026-12-28 - Ice as pictures, desktop A/B (lead, headless Chrome, CPU slowed 6 times)
+Same build of `feat/board-art`, level 15, canvas 720x1560, `tools/qa/mapCost.js`, one run each; in B the atlas files were blocked, so the code drawing came back (BOARD-ART-R2). **Not a phone number.**
+
+| | A: pictures | B: code drawing |
+|---|---|---|
+| fps over 8 s | 58.3 | 43.3 |
+| Frames over 33 ms | 8 of 467 | 49 of 347 |
+| Ice, ms per frame | 0.05 | 7.13 (1370 commands) |
+| Rock and fence rig batch, ms | 3.45 | 3.82 |
+| JS `drawDangers` (rig poses included), ms | 2.49 | 2.43 |
+
+- What is left of the map is mostly the rock and fence rigs. The slide arrow was seen in the game. Open: the same comparison on the Redmi 12 at one temperature.
+
 ## 2026-12-28 — Redmi 12 map baseline before the texture study, `c9f9a7f` (lead, adb + CDP)
 Purpose: numbers to compare a "biome map as texture" build with. Debug app, bot that avoids mangoes (snake length 4), battery 45 % on the cable, thermal status 2 in every run, one fresh page load per run, first pass 34-37 C, second in reverse order 37-38 C, third 39 C. 90 Hz panel, canvas 1078x2459 (scale 2). **Do not compare with earlier entries:** other build, other canvas size.
 

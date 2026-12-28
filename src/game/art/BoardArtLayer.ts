@@ -1,11 +1,11 @@
-// BOARD-ART-R1 R2 R4 R7 the sprites of the board pieces: one texture, two groups in the board, sprites reused in draw order.
+// BOARD-ART-R1 R2 R4 R7 the sprites of the board pieces: one texture, three groups in the board, sprites reused in draw order.
 import type Phaser from 'phaser';
 import type { BoardLayers } from '../board/BoardView';
 import type { ArtPose } from './boardArt';
 import { BOARD_ART, type FrameTable } from './boardArt/frames';
 
 type Board = Phaser.GameObjects.Container;
-type Layers = Pick<BoardLayers, 'ground' | 'hazards'>;
+type Layers = Pick<BoardLayers, 'ground' | 'hazards' | 'overlay'>;
 type Group = { readonly box: Phaser.GameObjects.Container; readonly sprites: Phaser.GameObjects.Image[] };
 
 export class BoardArtLayer {
@@ -26,11 +26,15 @@ export class BoardArtLayer {
       board.addAt(box, board.getIndex(above) + 1); // the hazard rigs insert themselves right above their layer later, so they stay below
       return { box, sprites: [] };
     };
-    this.groups = { ground: group('board-art-ground', layers.ground), danger: group('board-art-danger', layers.hazards) };
+    this.groups = {
+      ground: group('board-art-ground', layers.ground),
+      danger: group('board-art-danger', layers.hazards),
+      top: group('board-art-top', layers.overlay),
+    };
   }
 
   sync(poses: readonly ArtPose[], cell: number): void {
-    for (const layer of ['ground', 'danger'] as const) {
+    for (const layer of ['ground', 'danger', 'top'] as const) {
       const { box, sprites } = this.groups[layer];
       const list = poses.filter(p => p.layer === layer).sort((a, b) => a.y - b.y); // stable: lower rows lie over upper rows
       list.forEach((p, i) => {
