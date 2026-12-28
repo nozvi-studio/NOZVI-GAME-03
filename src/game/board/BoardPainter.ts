@@ -1,5 +1,7 @@
 // Draws one snapshot into the board layers, in draw order, and hands the head and rigs their frame.
 import type { SimSnapshot } from '../../core';
+import { boardArtPoses } from '../art/boardArt';
+import type { BoardArtLayer } from '../art/BoardArtLayer';
 import type { GameBalance } from '../config/gameBalance';
 import type { FlowStatus } from '../flow/runFlow';
 import { BOARD, cellPx } from '../layout';
@@ -37,7 +39,8 @@ export class BoardPainter {
   private readonly tailPt = { x: 0, y: 0 };
 
   constructor(motion: Motion, private readonly balance: GameBalance, private readonly prefs: BoardPrefs,
-    private readonly view: BoardView, private readonly fx: BoardFx, private readonly head: HeadView, private readonly rigs: BoardRigs) {
+    private readonly view: BoardView, private readonly fx: BoardFx, private readonly head: HeadView, private readonly rigs: BoardRigs,
+    private readonly art: BoardArtLayer | null = null) {
     this.beats = new HitBeats(motion, balance.motion);
     this.tel = telegraphCtx(balance, key => this.beats.scale(key));
     this.fade = new SnakeFade(() => view.addComposite('snake-fade'));
@@ -46,6 +49,7 @@ export class BoardPainter {
 
   reset(): void {
     resetJellyBodyState(this.jellyState); // BODY-JELLY-R10
+    this.art?.reset();
   }
 
   /** Starts the hit beat of every warning that turned into a hit since the last frame. */
@@ -68,10 +72,11 @@ export class BoardPainter {
     this.rigs.syncPickups(snapshot, cell);
     const { layers, look } = this.view, mo = this.balance.motion;
     drawMango(layers.mango, snapshot, cell, p, look, time, reduced, mangoGrow(time, this.fx.mangoBornAt, mo.popInMs, mo.overshoot, mo.popFromScale), this.rigs.rigged);
-    drawSkillObjects(layers.skills, snapshot, cell, p, look, this.balance, time, this.rigs.rigged);
+    // BOARD-ART-R1 the snip wall is a picture
+    drawSkillObjects(layers.skills, snapshot, cell, p, look, this.balance, time, this.rigs.rigged, !this.art);
     this.drawSnakeAndHead(snapshot, time, dtMs, cell, status === 'paused');
     drawSkillOverlay(layers.overlay, snapshot, cell, BOARD.size);
-    drawIceArrow(layers.overlay, snapshot, cell, look);
+    this.drawArrow(snapshot, cell);
     this.fx.effects.draw(layers.effects, p);
     const h = snapshot.snake[0];
     if (h) {
@@ -83,12 +88,13 @@ export class BoardPainter {
 
   destroy(): void {
     this.beats.clear();
+    this.art?.destroy();
   }
 
   /** Tiles, then the skin particles below everything that can hurt. */
   private drawGround(snapshot: SimSnapshot, time: number, cell: number, playing: boolean): void {
-    const { layers, look } = this.view;
-    drawTiles(layers.ground, snapshot.tiles, cell, this.tel, this.prefs.reduced, look);
+    const { layers } = this.view;
+    this.drawFloorTiles(snapshot, cell);
     const tail = snapshot.snake[snapshot.snake.length - 1];
     if (tail) {
       this.tailPt.x = tail.x + 0.5;
@@ -98,14 +104,33 @@ export class BoardPainter {
     drawSkinFx(layers.skinFx, skinFxStep(this.fx.skinFx, time), time, cell); // MEC-011-R22/R23/R24
   }
 
+  // BOARD-ART-R1 ice and its arrow are pictures, placed with the other pieces in drawDangers; mud is still drawn by code.
+  private drawFloorTiles(snapshot: SimSnapshot, cell: number): void {
+    const { layers, look } = this.view, tiles = this.art ? snapshot.tiles.filter(t => t.family !== 'ice') : snapshot.tiles;
+    drawTiles(layers.ground, tiles, cell, this.tel, this.prefs.reduced, look);
+  }
+
+  private drawArrow(snapshot: SimSnapshot, cell: number): void {
+    if (!this.art) drawIceArrow(this.view.layers.overlay, snapshot, cell, this.view.look); // BOARD-ART-R2
+  }
+
   private drawDangers(snapshot: SimSnapshot, time: number, cell: number): void {
     const { layers, look } = this.view, { balance, tel } = this, reduced = this.prefs.reduced, rigged = this.rigs.useHazardRig;
     drawTerrains(layers.terrain, snapshot.terrains, cell, look, balance, reduced, tel);
     drawFixedTerrain(layers.hazards, snapshot.fixedTerrain, cell, look, balance, reduced, tel, rigged);
     drawHazards(layers.hazards, snapshot.hazards, cell, look, balance, reduced, tel, rigged);
     this.rigs.syncHazards(snapshot, cell);
-    drawCycles(layers.hazards, snapshot, cell, tel, reduced, look);
-    drawMovers(layers.hazards, snapshot, cell, tel, reduced, look);
+    if (this.art) { // BOARD-ART-R1 gates, spikes and coconuts are pictures; animals and the bird are still drawn by code
+      this.art.sync(boardArtPoses(snapshot, { tel, reduced, cfg: balance.ui.boardArt, crumbleMs: balance.hazard.crumbleMs }), cell);
+      const { families } = snapshot;
+      if (families.npc.length > 0 || families.bird) {
+        const animals = { ...snapshot, families: { ...families, coconut: [] } };
+        drawMovers(layers.hazards, animals, cell, tel, reduced, look);
+      }
+    } else { // BOARD-ART-R2
+      drawCycles(layers.hazards, snapshot, cell, tel, reduced, look);
+      drawMovers(layers.hazards, snapshot, cell, tel, reduced, look);
+    }
     drawBlasts(layers.hazards, snapshot, cell, tel, reduced, look);
     drawShrink(layers.hazards, snapshot, cell, time, tel, reduced, look);
   }

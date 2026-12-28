@@ -1,4 +1,5 @@
 // ASSET-R1 what each bundle holds. Pure: no Phaser. A file of the game is listed here once per bundle that needs it, always under one key.
+import { BOARD_ART } from '../art/boardArt/frames';
 import { BOARD_RIG_REGISTRY } from '../art/boardRigModel';
 import { HAZARD_RIG_REGISTRY } from '../art/hazardRigModel';
 import { SNAKE_BURST_KEY, SNAKE_BURST_URL, SNAKE_MANGO_KEY, SNAKE_MANGO_URL, skinRigEntry } from '../art/snakeRigModel';
@@ -76,6 +77,8 @@ export function bundles(equippedSkin: string): Record<BundleId, readonly AssetEn
       ...hudIcons(), ...hudParts(),
       mangoRig, rig(BOARD_RIG_REGISTRY.golden, 201), rig(BOARD_RIG_REGISTRY.orb, 187),
       rig(HAZARD_RIG_REGISTRY.rock, 522), rig(HAZARD_RIG_REGISTRY.fence, 492),
+      image(BOARD_ART.key, BOARD_ART.url, BOARD_ART.kb), // BOARD-ART-R10
+      { kind: 'json', key: BOARD_ART.frames.key, url: BOARD_ART.frames.url, kb: 1 },
       image(BG_AQUA_MARSH_KEY, '/bg/aqua-marsh.webp', 21),
       ...RUN_BACKDROPS.map(([biome, kb]) => image(runBackdropKey(biome), `/bg/run/biome${biome}.webp`, kb)),
       ...skillParts(),

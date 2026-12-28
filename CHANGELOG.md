@@ -2,6 +2,18 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(render): rocks, fences, skins and the board floor come back after the phone took the graphics context away (app in the background, low memory); a frame sheet that cannot be made no longer stops a run from starting.
+- docs: all six biomes and the 30 maps are final (owner 2026-12-28).
+- docs: the owner approved the maps of levels 21-25 (chickens slower on level 23) and the look of all obstacles on the biome mockup.
+- docs(mockup): a moving page of all six biomes and 30 levels with the real positions and timing, for the owner's approval of levels 21-25 (`docs/design/mockups/d4/biomes/`).
+- perf(board-art): rocks and fences play pictures made once from their rigs instead of posing about 25 skeletons per frame; level 15 runs at 57 instead of 50 fps on the Redmi 12, level 20 at 59 instead of 48 (BOARD-ART-R15, trial).
+- feat(board-art): the wall that Tail Snip leaves is a green jelly cube (BOARD-ART-R1).
+- docs(board-art): measured on the Redmi 12 against v0.6: level 15 runs at 54 instead of 37 fps, level 20 at 53 instead of 47.
+- chore: Python cache files are ignored by git; one that was committed with the board art is removed.
+- docs: the map of levels 21-25 is noted as waiting for the owner's approval; levels 26-30 are approved.
+- perf(board-art): the ice of levels 11-15 and its slide arrow are drawn pictures (BOARD-ART-R1); ten ice cells cost 0.05 ms instead of 7.1 ms per frame in a slowed-down desktop Chrome.
+- feat(board-art): the gates, spikes and coconuts of levels 16-20 are drawn pictures with resting, warning and deadly states; the coconut turns, blinks and leaves a trail (BOARD-ART-R1 to R14, slice 1).
+- docs(board-art): approved design and plan: every board piece becomes a picture, cat and chicken become rigs (BOARD-ART-R1..R14); no game change yet.
 - chore(qa): `tools/qa/mapCost.js` measures what the map of a run costs on a phone; Redmi 12 baseline of six levels before the texture study (PLAYTEST 2026-12-28).
 - fix(render): the snake that blinks after a broken Shield fades as one picture, body and head together; no more round dots where its shapes overlap (MEC-019-R7).
 - chore(qa): `tools/qa/shot.mjs` writes the console log next to the shots and can wait for a condition (`until`), take a series (`burst`) and drag (`down`, `move`, `up`).

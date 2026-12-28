@@ -78,7 +78,8 @@ export class HeadView {
     this.capy.setCell(px);
   }
 
-  /** MEC-019-R7 what draws the head now, bottom first; the blink fades it together with the body and leaves it at alpha 0 until the next `draw`. */
+  /** MEC-019-R7 what draws the head now, bottom first.
+   * The blink fades it together with the body and leaves it at alpha 0 until the next `draw`. */
   get parts(): readonly FadePart[] {
     return this.useSnakeRig && this.snakeRig ? this.snakeRig.parts : [this.capy.image];
   }

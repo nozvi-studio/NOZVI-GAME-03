@@ -76,6 +76,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 
 ## 5. Run structure, levels & difficulty [REQUIRED]
 ### 5.1 Levels and biomes (MEC-003)
+**All six biomes and the 30 maps are final (owner 2026-12-28, DECISIONS "All six biomes are final"); see them move in `docs/design/mockups/d4/biomes/`. Changes need the owner's approval.**
 30 levels in 6 biomes of 5 levels. Each biome introduces 1–3 obstacle families (biomes 4–5 have 3, one new family per level; owner 2026-11-04) and has its own palette; its 5th level is a **challenge level** (denser director, mixes the biome's families). Only one big terrain event (maze or rising ground) is active at a time.
 | Biome | Levels | Palette idea | New obstacle families (details §5.4) | Challenge level |
 |---|---|---|---|---|

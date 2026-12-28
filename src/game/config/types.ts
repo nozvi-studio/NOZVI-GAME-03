@@ -135,7 +135,15 @@ export interface GameTuning {
     /** ANIM-SNAKE-R1 / SKA-W1-R1 shared Rigby2D rigged-head tuning; per-skin clips live in the skins.list entry. */
     snakeRig: SnakeRigShared;
     /** ANIM-HAZ-RIG-R2..R7 Rigby2D rock/fence board hazards (ART-005 §11). */
-    hazardRig: { designHeight: number; maxLive: number; warnAlpha: number; fairAlphaMax: number; deathHoldMs: number; rock: HazardRigClips; fence: HazardRigClips };
+    hazardRig: { designHeight: number; sheetFps: number; maxLive: number; warnAlpha: number; fairAlphaMax: number; deathHoldMs: number; rock: HazardRigClips; fence: HazardRigClips };
+    /** BOARD-ART-R13 sprites of the board pieces: sizes in cells, `spriteFill` = share of its picture a sprite fills. */
+    boardArt: {
+      spriteFill: number; restSize: number; warnSize: number; spikeSize: number; gateSize: number;
+      coconutSize: number; faceSize: number; trailSize: number; trailBack: number; trailAlpha: number;
+      laneSize: number; laneRestAlpha: number; laneWaveCells: number; laneWaveMs: number; urgentShake: number;
+      urgentShakeMs: number; blinkEveryMs: number; blinkMs: number; turnMs: number; fadeAlpha: number;
+      iceSize: number; iceAlpha: number; iceArrowSize: number; iceArrowAhead: number; snipSize: number; snipCrumbleSize: number;
+    };
     /** RIG-BOARD-R11 Board and pickup rig tuning. */
     boardRig: { maxLive: number; maxApply: number; cellUnits: { mango: number; golden: number; orb: number } };
     pickupRig: {

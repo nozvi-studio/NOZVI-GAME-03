@@ -44,7 +44,7 @@ function fakeGame() {
   const registry = new Map<string, unknown>(), sleeping = new Set<string>(), sceneEvents = new Map<string, Signals>();
   const keyboard = { enableGlobalCapture: vi.fn(), disableGlobalCapture: vi.fn() };
   const game = {
-    events: new Signals(), renderer: { type: 2 }, loop: { wake: vi.fn(), sleep: vi.fn() }, input: { enabled: true },
+    events: new Signals(), renderer: { type: 2, on: vi.fn() }, loop: { wake: vi.fn(), sleep: vi.fn() }, input: { enabled: true },
     canvas: { style: { visibility: '' }, getBoundingClientRect: () => ({}) },
     registry: { get: (k: string) => registry.get(k), set: (k: string, v: unknown) => { registry.set(k, v); } },
     scene: {

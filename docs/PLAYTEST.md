@@ -5,6 +5,54 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1. `?debug=1` works on the dev server and in a test build (`npm run build:debug` for the web, `npm run android:sync:debug` for the APK, where no query is needed); `npm run build` holds no debug code.
 
+## 2026-12-28 - Rock and fence as pictures on the Redmi 12 (BOARD-ART-R15, lead, adb + CDP)
+Debug app of `feat/board-art-walls`, bot, snake length 4, 32-34 C. Pictures and live rigs switched inside one run, order pictures, rigs, rigs, pictures, 7 s each.
+
+| | live rigs | pictures |
+|---|---|---|
+| L15 fps | 48.8, 50.5 | **56.7, 58.1** |
+| L20 fps | 47.6, 47.8 | **58.9, 58.8** |
+| L15 rock and fence, ms per frame (`drawDangers` + drawing) | 8.5, 8.3 | 0.8, 0.9 |
+| L20, the same | 9.1, 8.9 | 0.8, 1.1 |
+| L15 frames over 33.4 ms | 3 of 342, 6 of 354 | 19 of 397, 34 of 407 |
+
+- **Frame pacing (second L15 run, 5 s each, twice):** 1 / 2 / 3 refreshes of the 90 Hz panel: pictures 55 / 34 / 10 %, rigs 17 / 77 / 4 %. With the pictures hidden it is 55 / 35 / 9 % at 58.8 fps, so they cost next to nothing; the work of a frame is now about 11 ms, right at one refresh (11.1 ms), and falls on either side of it. To get steadier the rest must shrink: snake, frame and mask, mango rig, HUD.
+- Making both sheets takes 229-249 ms, once per app start, at the first run. Memory not measured.
+- Seen in desktop Chrome: pictures and rigs side by side look the same; warning, crumble, a crash into a rock and the snip wall (staged) are right.
+
+## 2026-12-28 - Board art on the Redmi 12: v0.6 against `feat/board-art` (lead, adb + CDP)
+Debug apps: v0.6 = the installed build of `c9f9a7f`, board art = `c166f6c`. Method of the baseline below (bot, snake length 4, one fresh page load per run). Order v0.6, art, art, v0.6; battery 29-31, 32-33, 34, 35 C; thermal status 2 in every run; on the cable.
+
+| | v0.6 | board art |
+|---|---|---|
+| L15 fps over 8 s | 36.9, 37.7 | **53.7, 55.1** |
+| L15 frames over 33 ms | 66 of 296, 59 of 302 | 24 of 430, 16 of 441 |
+| L15 p95, ms | 33.5, 33.5 | 33.4, 33.4 |
+| L15 ice, ms per frame | 8.5, 8.0 | 0.13, 0.12 |
+| L20 fps over 8 s | 46.5, 46.8 | **53.5, 51.8** |
+| L20 frames over 33 ms | 23 of 372, 12 of 375 | 7 of 430, 8 of 415 |
+| L20 p95, ms | 33.4, 33.3 | 22.4, 22.4 |
+| L20 gates, spikes, coconuts, ms per frame | 1.7, 1.6 | 0.32, 0.38 (all board art sprites) |
+
+- **BOARD-ART-R11 holds on L15 and L20.** The owner watched the runs and sees it is much smoother.
+- What is left of the map: rock and fence rig batch 4.8-5.1 ms, `drawDangers` 3.2-4.1 ms (rig poses included).
+- The "hidden" part of `mapCost.js` does not hide the board art sprites, so it is not compared. CDP screenshots of the app are black; use `adb exec-out screencap`.
+- Not measured: PLAY waiting time, biome change, memory, a long snake.
+- The phone now holds the board art build; the player's save was put back and compared after a restart: identical.
+
+## 2026-12-28 - Ice as pictures, desktop A/B (lead, headless Chrome, CPU slowed 6 times)
+Same build of `feat/board-art`, level 15, canvas 720x1560, `tools/qa/mapCost.js`, one run each; in B the atlas files were blocked, so the code drawing came back (BOARD-ART-R2). **Not a phone number.**
+
+| | A: pictures | B: code drawing |
+|---|---|---|
+| fps over 8 s | 58.3 | 43.3 |
+| Frames over 33 ms | 8 of 467 | 49 of 347 |
+| Ice, ms per frame | 0.05 | 7.13 (1370 commands) |
+| Rock and fence rig batch, ms | 3.45 | 3.82 |
+| JS `drawDangers` (rig poses included), ms | 2.49 | 2.43 |
+
+- What is left of the map is mostly the rock and fence rigs. The slide arrow was seen in the game. Open: the same comparison on the Redmi 12 at one temperature.
+
 ## 2026-12-28 — Redmi 12 map baseline before the texture study, `c9f9a7f` (lead, adb + CDP)
 Purpose: numbers to compare a "biome map as texture" build with. Debug app, bot that avoids mangoes (snake length 4), battery 45 % on the cable, thermal status 2 in every run, one fresh page load per run, first pass 34-37 C, second in reverse order 37-38 C, third 39 C. 90 Hz panel, canvas 1078x2459 (scale 2). **Do not compare with earlier entries:** other build, other canvas size.
 

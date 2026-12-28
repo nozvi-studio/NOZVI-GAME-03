@@ -80,7 +80,14 @@ export const GAME_SPEC: Spec = {
       deathDimColor: 'int0', deathDimAlpha: 'prob',
       eatProp: RIG_EAT_PROP_KINDS,
     },
-    hazardRig: { designHeight: 'num+', maxLive: 'int0', warnAlpha: 'prob', fairAlphaMax: 'prob', deathHoldMs: 'int0', rock: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' }, fence: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' } },
+    hazardRig: { designHeight: 'num+', sheetFps: 'int0', maxLive: 'int0', warnAlpha: 'prob', fairAlphaMax: 'prob', deathHoldMs: 'int0', rock: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' }, fence: { warnMs: 'int+', landStartMs: 'int0', landMs: 'int+', idleMs: 'int+', crumbleMs: 'int+', breakMs: 'int+' } },
+    boardArt: {
+      spriteFill: 'prob', restSize: 'num+', warnSize: 'num+', spikeSize: 'num+', gateSize: 'num+',
+      coconutSize: 'num+', faceSize: 'num+', trailSize: 'num+', trailBack: 'num+', trailAlpha: 'prob',
+      laneSize: 'num+', laneRestAlpha: 'prob', laneWaveCells: 'num+', laneWaveMs: 'int+', urgentShake: 'num0',
+      urgentShakeMs: 'int+', blinkEveryMs: 'int+', blinkMs: 'int+', turnMs: 'int+', fadeAlpha: 'prob',
+      iceSize: 'num+', iceAlpha: 'prob', iceArrowSize: 'num+', iceArrowAhead: 'num+', snipSize: 'num+', snipCrumbleSize: 'prob',
+    },
     // RIG-BOARD-R11 Validate board budgets and pickup animation tuning.
     boardRig: { maxLive: 'int+', maxApply: 'int+', cellUnits: { mango: 'num+', golden: 'num+', orb: 'num+' } },
     pickupRig: {

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { renewRigRendererAfterLoss } from './art/rigBatch';
 import './dom/styles/tokens.css';
 import './dom/styles/components.css';
 import './dom/styles/motion.css';
@@ -100,6 +101,7 @@ app = new Phaser.Game({
   callbacks: {
     preBoot: game => { debug?.preBoot(game); }, // DBG-R3 registry entries the first scene reads
     postBoot: game => {
+      renewRigRendererAfterLoss(game.renderer); // rigs come back after a lost WebGL context
       applyRenderScale(game.scene.scenes, [META_BG_KEY]); // MetaBg fits its cameras to the canvas
       // INTRO let the studio intro (src/boot.ts) fade out over the booted canvas.
       window.dispatchEvent(new Event(GAME_BOOTED_EVENT));

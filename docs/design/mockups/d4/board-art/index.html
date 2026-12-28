@@ -1,0 +1,23 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Biome 4: hình vẽ mới cho vật cản</title>
+<!-- Mockup only (BOARD-ART, Gate A). "Hiện tại" is drawn by the game's own code; the rocks and fences are the shipped rigs. -->
+<style>
+@font-face{font-family:Nunito;font-weight:900;src:url(/fonts/nunito-latin-900.woff2)}
+@font-face{font-family:Nunito;font-weight:900;src:url(/fonts/nunito-vietnamese-700-900.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+*{box-sizing:border-box}body{margin:0;background:#17242c;color:#eaf6f6;font:700 15px/1.45 Nunito,system-ui,sans-serif;padding:16px}
+main{max-width:1180px;margin:auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:28px 0 6px;color:#8ff0e0}p{margin:4px 0 10px;color:#c6dcdc;max-width:70ch}
+.bar{position:sticky;top:0;z-index:2;background:#17242cf2;padding:8px 0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+button{font:inherit;color:#eaf6f6;background:#2a3f49;border:2px solid #45636f;border-radius:12px;min-height:44px;padding:6px 12px;cursor:pointer}button.on{background:#0f8f86;border-color:#7ff5e6}
+.row{display:flex;flex-wrap:wrap;gap:20px}.phone{width:360px;max-width:100%}.phone b{display:block;margin-bottom:6px}
+.stage{width:360px;height:380px;border-radius:22px;overflow:hidden;background:#e86a00 url(/bg/run/biome4.webp) center/cover}.stage.low{height:210px}.stage canvas{display:block}
+.floor{display:inline-flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:10px;border-radius:12px;margin:0 8px 8px 0}.floor figure{margin:0;text-align:center;font-size:12px;width:92px}.floor figure.s{width:auto}.floor img{display:block;margin:auto}
+#err{color:#ffb4a8}
+</style>
+<main><h1>Biome 4: hình vẽ mới cho gai, cổng, dừa</h1>
+<p>Bản xem thử, chưa phải game. Màn 20, đúng vị trí và đúng nhịp của game thật.</p><p id="err" role="alert"></p>
+<div class="bar"><span>Cổng:</span><button data-k="gate" data-v="A">A. Khối thạch (đã chọn)</button><button data-k="gate" data-v="B">B. Lính gác xương rồng</button>
+<span>Dừa:</span><button data-k="coco" data-v="coconut_shell">Vàng (đã chọn)</button><button data-k="coco" data-v="coconut_brown">Nâu</button>
+<span>Tốc độ:</span><button data-k="speed" data-v="1">Thật</button><button data-k="speed" data-v="0.4">Chậm</button><button data-k="speed" data-v="0">Dừng</button></div>
+<h2>1. Trước và sau, đúng cỡ điện thoại</h2><div class="row"><div class="phone"><b>Hiện tại</b><div class="stage" id="before"></div></div><div class="phone"><b>Mới</b><div class="stage" id="after"></div></div></div>
+<h2>2. Dừa: rig và texture</h2><p>Cùng tốc độ lăn. Hàng trên đúng cỡ trong game, bên dưới phóng to để soi.</p><div class="row"><div class="phone"><b>Rig (animation-lab)</b><div class="stage low" id="rig"></div></div><div class="phone"><b>Texture</b><div class="stage low" id="tex"></div></div></div>
+<h2>3. Từng trạng thái trên ba màu sàn</h2><p>Hàng nhỏ là 31 px và 20 px, cỡ một ô trên điện thoại.</p><div id="sheet"></div>
+</main><script type="module" src="./mock.ts"></script></html>

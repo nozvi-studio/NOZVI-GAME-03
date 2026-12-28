@@ -1,6 +1,6 @@
 # Hard maps for levels 16-30 (HM-R1..R14)
 
-**Status:** Approved by the owner 2026-12-26. **Sub-projects:** S4 + S5 of [biome blueprints](2026-12-01-biome-blueprints-design.md). **Branch:** `feat/hard-maps`. **Map data:** [`hard-maps.json`](../../design/terrain/hard-maps.json) (positions, stages, periods, offsets).
+**Status:** Approved by the owner 2026-12-26; all biomes final 2026-12-28. **Sub-projects:** S4 + S5 of [biome blueprints](2026-12-01-biome-blueprints-design.md). **Branch:** `feat/hard-maps`. **Map data:** [`hard-maps.json`](../../design/terrain/hard-maps.json) (positions, stages, periods, offsets).
 
 ## 1. Why
 Levels 16-30 today hold only rock and fence placeholders. The owner asked for really hard maps with new obstacles, learned from the look of levels 1-15: one large, symmetric structure per biome that grows over five levels.
@@ -11,7 +11,7 @@ Levels 16-30 today hold only rock and fence placeholders. The owner asked for re
 
 ## 2. Owner decisions
 1. L16-20 "Coconut Fort" and L26-30 "Shifting Garden" approved 2026-12-25.
-2. L21-25 is option B "Cat Street", approved 2026-12-26. Cat and chicken are back; this replaces the "parked" part of decision 4 of 2026-12-01.
+2. L21-25 is option B "Cat Street", approved 2026-12-26. Cat and chicken are back; this replaces the "parked" part of decision 4 of 2026-12-01. Reopened and approved again by the owner on 2026-12-28 on the moving mockup (`docs/design/mockups/d4/biomes/`), with one change: chickens are slower on L23 only (the bot that only reacts falls from 14 to 2 of 40 there); the number is set with the bots in slice 2.
 3. Approved 2026-12-26 with this design: bombs first appear at L28 instead of L30 (HM-R13), and the Shield rule (HM-R7).
 
 ## 3. The maps

@@ -63,7 +63,11 @@ export class BoardView {
     this.clip = scene.add.graphics().setName('board-clip').setPosition(BOARD.x, BOARD.y).setVisible(false);
     this.drawClip(cell);
     this.container.setMask(this.clip.createGeometryMask());
+    scene.renderer?.on('restorewebgl', this.onRestore);
   }
+
+  /** GRID-R3 the floor is a drawn texture: it is empty after a lost WebGL context, so the next sync draws it again. */
+  private readonly onRestore = (): void => { this.lookStale = true; };
 
   /** GRID-R3 + GRID-R6 follow the snapshot's look and grid; one rebuild with the new look when a biome change moves both. */
   sync(snapshot: SimSnapshot, follower: GridFollower): void {
@@ -87,7 +91,8 @@ export class BoardView {
     this.setBackground(this.look.biome);
   }
 
-  /** A board-sized texture right below the overlay layer, as sharp as the canvas (D3-R7b): what is drawn into it lands where the layers would show it. */
+  /** A board-sized texture right below the overlay layer, as sharp as the canvas (D3-R7b).
+   * What is drawn into it lands where the layers would show it. */
   addComposite(name: string): Phaser.GameObjects.RenderTexture {
     const px = BOARD.size * RENDER_SCALE;
     const composite = this.scene.add.renderTexture(0, 0, px, px).setOrigin(0).setScale(1 / RENDER_SCALE).setName(name);
@@ -139,6 +144,7 @@ export class BoardView {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.scene.renderer?.off('restorewebgl', this.onRestore);
     this.container.clearMask(true);
   }
 

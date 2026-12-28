@@ -1146,6 +1146,35 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Lead: a win reuses the engine event `died` (fade the run music, menu music later on Results) instead of a new one: the end of a run sounds the same way either time, and the mix model stays as it is.
 - Lead: the start sound replaces the tap on every button that starts a run; two sounds on one press were heard as a fault in the marble machine (AUD-R18).
 
+## 2026-12-28 - All six biomes are final (owner)
+- **Decision (owner):** the biomes of the game are locked as shown on `docs/design/mockups/d4/biomes/`: order, names, backdrops and floor colours, the map and the build-up of all 30 levels, obstacle families and their timing.
+
+  | Biome | Levels | Name | Map | State |
+  |---|---|---|---|---|
+  | 1 | 1-5 | Aqua Marsh | Twin Stones | in the game |
+  | 2 | 6-10 | Berry Jelly | Field Corner | in the game |
+  | 3 | 11-15 | Mint Frost | Ice Channel | in the game |
+  | 4 | 16-20 | Sunny Pop | Coconut Fort | in the game |
+  | 5 | 21-25 | Indigo Plaza | Cat Street | to build; chickens slower on L23 |
+  | 6 | 26-30 | Cosmic Fruit | Shifting Garden | to build |
+- **What this means:** a change to a map, an obstacle or a timing needs the owner's word first. Still open, without touching the maps: the exact chicken speed on L23, the drawn cat and chicken, fixes for a level the playtest proves unfair (proposed to the owner, not changed quietly).
+- **Where the data is:** `config/terrain.json` (biomes 1-4), `docs/design/terrain/hard-maps.json` (5 and 6 until they are built).
+
+## 2026-12-28 - Owner approves the biome mockup: maps L21-25 and the look of L1-30
+- **Decision (owner, on `docs/design/mockups/d4/biomes/`):** Cat Street (L21-25) is approved, with slower chickens on L23 only; hedge, storm and bomb keep the look of the concept sheets (the hedge stays a violet jelly block with a face); the pictures of L1-20 are approved, rock and fence as frame sheets included, and the keyhole of the open gate stays.
+- **Still to be shown:** the drawn cat and chicken. The mockup used the ginger, tuxedo and duck skins as stand-ins.
+
+## 2026-12-28 - Rock and fence play frame sheets made from their rigs (BOARD-ART-R15)
+- **Request (owner):** make every obstacle a texture and test it in the game; this changes "rock and fence keep theirs" of the entry below. The owner approved the look the same day.
+- **Choice:** the game draws the calm clips once from the rigs into textures (20 pictures per second). Same look, no new download, follows any change of the rig; the rig still plays the crash.
+- **Alternatives:** still pictures with math motion (loses the faces and the sleep); sheets made offline (a bigger download, a second source of the look).
+- **Cost:** about 21 MB of texture memory (computed) and about 240 ms once, when the first run starts on the Redmi 12.
+
+## 2026-12-28 - Board pieces: pictures for the map, rigs for characters (BOARD-ART)
+- **Decision (owner):** map pieces (gate, spike, coconut, ice, hedge, ring, bomb, Tail Snip wall) are sprites of one atlas; cat and chicken become Rigby2D rigs; rock and fence keep theirs. The art comes before the maps of biomes 5 and 6 (HARD-MAPS had it last). Look: gate A without padlock, golden coconut.
+- **Why:** a rig per cell costs CPU on the Redmi 12 (TI-04) and biome 6 can show about 100 cells; code-drawn shapes are cut into triangles every frame (TI-03, TI-56). Seen side by side in `docs/design/mockups/d4/board-art/`.
+- **Trade-off:** sprites do not bend; squash, tremble, blink and turn are math on the snapshot. Speed on the Redmi 12: L15 37 to 54 fps, L20 47 to 53 fps (PLAYTEST 2026-12-28).
+
 ## 2026-12-28 - The blink fix of 2026-11-19 is in the game, rebuilt
 - Context: the fix for the round dots (owner bug, entry 2026-11-19) stayed on the cloud branch `ccr-e8439e06-xspfcy` and never reached a version branch. The bug was still there on v0.6, stronger with the bead body and the head rigs.
 - Lead: same idea, new code. `SnakeFade` draws the visible opaque parts (body layer, static head or rig with its props) into one board-sized texture on a faded frame and fades that. The parts are hidden by alpha 0, not by `visible`, which already means "this head is in use". The texture is made at the first blink, so most runs never pay for it.
