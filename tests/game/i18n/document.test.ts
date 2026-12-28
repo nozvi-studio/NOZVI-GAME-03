@@ -25,6 +25,7 @@ it.each([null, undefined, 'invalid', 'en'])('I18N-R5 I18N-R6 boot persists %s as
   const expected = language === 'en' ? 'en' : 'vi';
   const handlers = new Map<string, () => void>();
   const game = {
+    renderer: { on: vi.fn() },
     scene: { getScene: (key: string) => ({ events: { on: (event: string, callback: () => void) => {
       expect(event).toBe('start'); handlers.set(key, callback);
     } } }) },

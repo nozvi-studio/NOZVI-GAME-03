@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(render): rocks, fences, skins and the board floor come back after the phone took the graphics context away (app in the background, low memory); a frame sheet that cannot be made no longer stops a run from starting.
 - docs: all six biomes and the 30 maps are final (owner 2026-12-28).
 - docs: the owner approved the maps of levels 21-25 (chickens slower on level 23) and the look of all obstacles on the biome mockup.
 - docs(mockup): a moving page of all six biomes and 30 levels with the real positions and timing, for the owner's approval of levels 21-25 (`docs/design/mockups/d4/biomes/`).

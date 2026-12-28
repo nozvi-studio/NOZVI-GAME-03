@@ -99,6 +99,12 @@ export interface RigBatch extends Phaser.GameObjects.Extern {
   make(key: string, anim: string, loop: boolean): RigbyGameObject;
 }
 
+/** A lost WebGL context kills what the rig renderer made and Phaser restores only its own: the next draw makes a new one. */
+type AnyRenderer = Phaser.Renderer.Canvas.CanvasRenderer | Phaser.Renderer.WebGL.WebGLRenderer;
+export function renewRigRendererAfterLoss(renderer: AnyRenderer): void {
+  renderer.on('losewebgl', () => { delete (renderer as GlRenderer).rigby2d; });
+}
+
 function depsOf(renderer: GlRenderer, scene: Phaser.Scene): BatchDeps {
   const gl = renderer.gl;
   const I = rigby().internals;
@@ -125,10 +131,13 @@ export function drawRigsInto(scene: Phaser.Scene, target: Sheet, count: number, 
   renderer.pipelines.clear();
   renderer.pushFramebuffer(buffer, true, true);
   const saved = deps.saveGl();
-  for (let n = 0; n < count; n++) drawRigBatch(deps, [next(n) as unknown as BatchRig], topFirst, width, height, 1, false);
-  deps.restoreGl(saved);
-  renderer.popFramebuffer(true, true);
-  renderer.pipelines.rebind();
+  try {
+    for (let n = 0; n < count; n++) drawRigBatch(deps, [next(n) as unknown as BatchRig], topFirst, width, height, 1, false);
+  } finally {
+    deps.restoreGl(saved);
+    renderer.popFramebuffer(true, true);
+    renderer.pipelines.rebind();
+  }
 }
 
 let RigBatchClass: (new (scene: Phaser.Scene) => RigBatch) | null = null;

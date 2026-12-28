@@ -15,7 +15,8 @@ export interface SheetPicture {
 }
 
 export class HazardSheet {
-  private static readonly made = new WeakMap<object, Map<HazardRigKind, HazardSheet>>();
+  /** Per texture manager; null = it cannot be made here, so no run tries again. */
+  private static readonly made = new WeakMap<object, Map<HazardRigKind, HazardSheet | null>>();
   private readonly clips: ReadonlyMap<string, SheetClip>;
   private readonly origins = new Map<string, { x: number; y: number }>();
   /** False after a lost WebGL context: the sheet is empty then and the rigs draw again. */
@@ -24,15 +25,22 @@ export class HazardSheet {
   /** The sheet of one kind, made on first use and kept for the whole game; null when it cannot be made. */
   static of(scene: Phaser.Scene, kind: HazardRigKind, b: GameBalance, pose: PoseRig): HazardSheet | null {
     if (b.ui.hazardRig.sheetFps <= 0 || !scene.textures?.addDynamicTexture) return null;
-    const all = HazardSheet.made.get(scene.textures) ?? new Map<HazardRigKind, HazardSheet>();
+    const lost = (): boolean => (scene.renderer as Phaser.Renderer.WebGL.WebGLRenderer).contextLost;
+    if (lost()) return null; // drawing does nothing now; the next run tries again
+    const all = HazardSheet.made.get(scene.textures) ?? new Map<HazardRigKind, HazardSheet | null>();
     HazardSheet.made.set(scene.textures, all);
     const have = all.get(kind);
-    if (have?.live) return have;
+    if (have === null || have?.live) return have;
     const sheet = new HazardSheet(kind, sheetClips(kind, b));
-    if (!sheet.draw(scene, CELL / b.ui.hazardRig.designHeight, pose)) return null;
-    all.set(kind, sheet);
     scene.renderer.once('losewebgl', () => { sheet.live = false; });
-    return sheet;
+    try {
+      if (sheet.draw(scene, CELL / b.ui.hazardRig.designHeight, pose)) { all.set(kind, sheet); return sheet; }
+    } catch (e) { // BOARD-ART-R2 a run always starts: the rigs draw instead
+      console.warn(`hazard sheet ${kind}:`, e);
+    }
+    if (scene.textures.exists(sheet.key)) scene.textures.remove(sheet.key);
+    if (!lost()) all.set(kind, null);
+    return null;
   }
 
   private constructor(private readonly kind: HazardRigKind, clips: readonly SheetClip[]) {

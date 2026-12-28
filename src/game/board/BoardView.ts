@@ -63,7 +63,11 @@ export class BoardView {
     this.clip = scene.add.graphics().setName('board-clip').setPosition(BOARD.x, BOARD.y).setVisible(false);
     this.drawClip(cell);
     this.container.setMask(this.clip.createGeometryMask());
+    scene.renderer?.on('restorewebgl', this.onRestore);
   }
+
+  /** GRID-R3 the floor is a drawn texture: it is empty after a lost WebGL context, so the next sync draws it again. */
+  private readonly onRestore = (): void => { this.lookStale = true; };
 
   /** GRID-R3 + GRID-R6 follow the snapshot's look and grid; one rebuild with the new look when a biome change moves both. */
   sync(snapshot: SimSnapshot, follower: GridFollower): void {
@@ -140,6 +144,7 @@ export class BoardView {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.scene.renderer?.off('restorewebgl', this.onRestore);
     this.container.clearMask(true);
   }
 
