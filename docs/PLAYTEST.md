@@ -5,6 +5,29 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1. `?debug=1` works on the dev server and in a test build (`npm run build:debug` for the web, `npm run android:sync:debug` for the APK, where no query is needed); `npm run build` holds no debug code.
 
+## 2026-12-28 — Redmi 12 map baseline before the texture study, `c9f9a7f` (lead, adb + CDP)
+Purpose: numbers to compare a "biome map as texture" build with. Debug app, bot that avoids mangoes (snake length 4), battery 45 % on the cable, thermal status 2 in every run, one fresh page load per run, first pass 34-37 C, second in reverse order 37-38 C, third 39 C. 90 Hz panel, canvas 1078x2459 (scale 2). **Do not compare with earlier entries:** other build, other canvas size.
+
+| Level | fps per run (8 s) | Ice layer, ms per frame | Obstacle rig batch, ms | Map drawings hidden, fps | Obstacle rigs hidden too, fps |
+|---|---|---|---|---|---|
+| L1 | 60.2, 58.5 | - | 1.1-1.2 | 65-66 | - |
+| L10 | 55.6, 45.0, 50.5 | - | 5.1-5.5 | 50-54 | 59-60 |
+| L13 (10 ice cells) | 38.8, 38.6 | 9.4-10.3 | 2.5-2.8 | 57-61 | 58-61 |
+| L15 (10 ice cells) | 37.6, 33.2, 34.1 | 8.0-9.3 | 4.4-5.2 | 51-60 | 57-61 |
+| L20 | 46.8, 42.4, 40.8 | - (gates, spikes: 1.8-2.0) | 5.3-5.8 | 38-54 | 59-60 |
+| L26 | 59.0, 60.3 | - | 1.5-1.7 | 65-66 | - |
+
+- **Ice is the most expensive drawing of the map** (TI-03, TI-56): 10 cells, 1370 `Graphics` commands, 8-10 ms per frame. Without the map drawings L13 and L15 gain about 18-23 fps.
+- **Obstacles come next:** rig batch about 5 ms on L10, L15 and L20, plus 3.4-4.7 ms of JS in `drawDangers` (rig poses included).
+- Frame + shadow + mask: together about 1.6-2.1 ms on every level. The snake body: 0.7-0.9 ms to render, at length 4 only.
+- The checker floor and the backdrop are cached pictures already: 0.06 ms for the floor (trial run). New art for them does not change the frame rate.
+- **Sharpness does not cost frame rate** on L15: scale 1: 39.2, 34.4 fps; 1.5: 34.6, 34.7; 2: 33.5, 34.2. The CPU is the limit.
+- **Sharpness costs memory:** "Graphics" in `dumpsys meminfo` after the run: 289-312 MB at scale 1, 513-534 MB at 1.5, 850-892 MB at 2. The cause is not looked at; a bigger map texture adds to it.
+- Heat: L15 fell from 37.6 to 33.2 fps between 34 and 38 C on the same build. Compare builds in mirrored order at the same temperature.
+- The hidden numbers are a ceiling, not a forecast. L10 and L20 swing by up to 14 fps inside one run. Not measured: mud (no authored map has any), biome change, a long snake, Xiaomi 11T Pro.
+- How to: `npm run android:sync:debug`, build and install the APK, `adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>`, then `GAME_HOST=localhost node tools/qa/device.mjs "go:https://localhost/?debug=1&level=15" wait:16000 click:PLAY wait:3500 evalfile:tools/qa/deviceBot.js evalfile:tools/qa/mapCost.js`.
+- The player's save was put back and compared after a restart: identical.
+
 ## 2026-12-25 — Marble feedback in desktop Chrome, `feat/marble-feedback` (lead, headless 360x780@2; Redmi 12 PENDING)
 - Ten marbles with two eggs: running bar under the machine, egg hit and "x2", eggs 1/2 and 2/2, banner +175 / x10 / x2, coins to the counter, dock back, 0 marbles left on the board.
 

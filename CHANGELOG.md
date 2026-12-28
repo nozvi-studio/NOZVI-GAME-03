@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- chore(qa): `tools/qa/mapCost.js` measures what the map of a run costs on a phone; Redmi 12 baseline of six levels before the texture study (PLAYTEST 2026-12-28).
 - fix(render): the snake that blinks after a broken Shield fades as one picture, body and head together; no more round dots where its shapes overlap (MEC-019-R7).
 - chore(qa): `tools/qa/shot.mjs` writes the console log next to the shots and can wait for a condition (`until`), take a series (`burst`) and drag (`down`, `move`, `up`).
 - docs: the owner rulings and the terrain bot report of 2026-11-19, left on a cloud branch, are in DECISIONS, GDD and PLAYTEST.
