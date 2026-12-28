@@ -36,7 +36,13 @@ export function mountGame(opts: Opts = {}) {
     add: { ...add,
       graphics: () => recordingGraphics(add.graphics()),
       image: (x: number, y: number, key: string) => { const o = add.image(x, y, key); o.width = o.height = 200; return o; },
-      renderTexture: () => new DrawObject() },
+      renderTexture: (_x: number, _y: number, width: number) => {
+        const camera = { zoom: 1, setZoom(z: number) { this.zoom = z; return this; }, setOrigin() { return this; } };
+        const t = Object.assign(new DrawObject(), { width, camera });
+        t.draw = (parts?: unknown) => { t.commands.push(['draw', ...[parts].flat().map(p => ({ part: p, alpha: (p as DrawObject).alpha }))]); return t; };
+        h.objects.push(t);
+        return t;
+      } },
     game: { events: h.scene.game.events, canvas: { addEventListener() {}, removeEventListener() {} }, loop: { actualFps: 60 } },
     textures: { ...h.scene.textures, exists: (k: string) => /\/head\//.test(k) || h.scene.textures.exists(k) },
     children: { getByName: () => null },

@@ -28,7 +28,7 @@ export class CapyHead {
   setCell(px: number): void { this.base = (px * this.cfg.headCellScale) / CAPY_SIZES.board; }
 
   setReduced(on: boolean): void { this.reduced = on; } // TI-58 Reduce Motion can change during a pause
-  setAlpha(a: number): void { this.image.setAlpha(a); } // MEC-019-R7 invulnerable blink; nothing else sets this image's alpha
+  setAlpha(a: number): void { this.image.setAlpha(a); } // MEC-019-R7 back to opaque after a faded frame (SnakeFade)
   setVisible(v: boolean): void { this.shown = v; this.image.setVisible(v && this.loaded); } // ANIM-SNAKE-R7 hidden when Rigby2D snake head is active
 
   /** ASSET-R8 a run may start before its head has arrived: no head for a moment, never Phaser's missing-texture box. */

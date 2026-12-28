@@ -5,6 +5,29 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1. `?debug=1` works on the dev server and in a test build (`npm run build:debug` for the web, `npm run android:sync:debug` for the APK, where no query is needed); `npm run build` holds no debug code.
 
+## 2026-12-28 — Redmi 12 map baseline before the texture study, `c9f9a7f` (lead, adb + CDP)
+Purpose: numbers to compare a "biome map as texture" build with. Debug app, bot that avoids mangoes (snake length 4), battery 45 % on the cable, thermal status 2 in every run, one fresh page load per run, first pass 34-37 C, second in reverse order 37-38 C, third 39 C. 90 Hz panel, canvas 1078x2459 (scale 2). **Do not compare with earlier entries:** other build, other canvas size.
+
+| Level | fps per run (8 s) | Ice layer, ms per frame | Obstacle rig batch, ms | Map drawings hidden, fps | Obstacle rigs hidden too, fps |
+|---|---|---|---|---|---|
+| L1 | 60.2, 58.5 | - | 1.1-1.2 | 65-66 | - |
+| L10 | 55.6, 45.0, 50.5 | - | 5.1-5.5 | 50-54 | 59-60 |
+| L13 (10 ice cells) | 38.8, 38.6 | 9.4-10.3 | 2.5-2.8 | 57-61 | 58-61 |
+| L15 (10 ice cells) | 37.6, 33.2, 34.1 | 8.0-9.3 | 4.4-5.2 | 51-60 | 57-61 |
+| L20 | 46.8, 42.4, 40.8 | - (gates, spikes: 1.8-2.0) | 5.3-5.8 | 38-54 | 59-60 |
+| L26 | 59.0, 60.3 | - | 1.5-1.7 | 65-66 | - |
+
+- **Ice is the most expensive drawing of the map** (TI-03, TI-56): 10 cells, 1370 `Graphics` commands, 8-10 ms per frame. Without the map drawings L13 and L15 gain about 18-23 fps.
+- **Obstacles come next:** rig batch about 5 ms on L10, L15 and L20, plus 3.4-4.7 ms of JS in `drawDangers` (rig poses included).
+- Frame + shadow + mask: together about 1.6-2.1 ms on every level. The snake body: 0.7-0.9 ms to render, at length 4 only.
+- The checker floor and the backdrop are cached pictures already: 0.06 ms for the floor (trial run). New art for them does not change the frame rate.
+- **Sharpness does not cost frame rate** on L15: scale 1: 39.2, 34.4 fps; 1.5: 34.6, 34.7; 2: 33.5, 34.2. The CPU is the limit.
+- **Sharpness costs memory:** "Graphics" in `dumpsys meminfo` after the run: 289-312 MB at scale 1, 513-534 MB at 1.5, 850-892 MB at 2. The cause is not looked at; a bigger map texture adds to it.
+- Heat: L15 fell from 37.6 to 33.2 fps between 34 and 38 C on the same build. Compare builds in mirrored order at the same temperature.
+- The hidden numbers are a ceiling, not a forecast. L10 and L20 swing by up to 14 fps inside one run. Not measured: mud (no authored map has any), biome change, a long snake, Xiaomi 11T Pro.
+- How to: `npm run android:sync:debug`, build and install the APK, `adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>`, then `GAME_HOST=localhost node tools/qa/device.mjs "go:https://localhost/?debug=1&level=15" wait:16000 click:PLAY wait:3500 evalfile:tools/qa/deviceBot.js evalfile:tools/qa/mapCost.js`.
+- The player's save was put back and compared after a restart: identical.
+
 ## 2026-12-25 — Marble feedback in desktop Chrome, `feat/marble-feedback` (lead, headless 360x780@2; Redmi 12 PENDING)
 - Ten marbles with two eggs: running bar under the machine, egg hit and "x2", eggs 1/2 and 2/2, banner +175 / x10 / x2, coins to the counter, dock back, 0 marbles left on the board.
 
@@ -154,6 +177,15 @@ Debug app built from `2cf96d4` (19.2 MB APK), Android 14, L1 and L15. **No frame
   - Rare skin effects (`?debug=1&level=3`, 360x640): `fx-capy-1.png`..`fx-capy-3.png` show fading green leaf trail behind the moving Capy tail; `fx-snake-1.png` shows 0 particles (`live: 0`); debug run log checked with 0 `error` records.
 - Not captured headless: eat sparkle burst mid-frame (unit-tested in `tests/game/skinFxModel.test.ts` and wired on `'ate'` in `GameScene.ts`), buy celebration animation frames, reduced-motion fade, storm biome (L28) with all 5 skins, device 60 fps feel.
 - **Owner eye-check: PENDING** — three new heads (`ginger`, `pup`, `tuxedo`) at board size on a 5" phone (`?debug=1&artPreview=1`), stage idle bob and buy celebration feel, Rare effect amounts (eat sparkle + leaf trail), body/outline colours on every biome, provisional strings (`characters.*`, `skin.*`, `rarity.*`, `home.characters`).
+
+## 2026-11-18 - MEC-019 terrain A/B bot report (20 seeds, cloud)
+- Base `version/v0.3` at 7961cd9. Cloud host (4 cores, 15 GB). Two 20-seed runs of `npm run bot:report`, split by level range (`VITE_BOT_FROM` / `VITE_BOT_TO`, 4 parallel runs each, about 45 min): with terrain (default) and without terrain (`VITE_BOT_NO_TERRAIN=1`, new harness-only switch in `tools/bot/report.test.ts`: the bot uses `loadBalance()` instead of `loadGameBalance()`, so `withTerrain` is skipped; `src/` and `config/balance.json` unchanged).
+- **MEC-019-R14: pass.** Terrain deaths 0 of 146 deaths in all 12 templates (the bot treats terrain as walls; the owner playtest stays the real check).
+- **Terrain is not the cause of the low late-game clears.** Clears L21-30: 84 / 200 with terrain, 90 / 200 without. Per level (with / without): L20 8/8, L21 11/10, L22 13/10, L23 10/11, L24 10/13, L25 5/8, L26 9/8, L27 11/6, L28 4/11, L29 7/6, L30 4/7. No level has 0 clears in either run. The 20-seed spread per level is about +-3 clears, so only L28 (4 vs 11) stands out; recheck L28 if the owner playtest also finds it hard.
+- Both runs are below the P2c record (L21-25 50%, L26-30 36%): with terrain L21-25 49%, L26-30 35%; without 52% / 38%. So the 2026-11-16 5-seed drop was noise.
+- Death causes (with terrain): biome 4 coconut 22 of 27 (81%; 100% without terrain), biome 5 chicken 33%, coconut 22%, bomb 20%; biome 6 coconut 28%, fence 25%, cat 20%. WARN lines (both runs): biome 3 fence 100%, biome 4 coconut > 40%; biome 2 fence 50% (terrain run only). The coconut line is the open P2 tuning item (STATUS owner batch); it does not come from terrain.
+- Board size: not measured (each split run covers fewer than both L25 and L30).
+- Full fuzz matrix (`npm run test:fuzz`): NOT finished. Only `rock` per-family fuzz completed (pass, 1437 s); the run was lost in a container restart. Still open.
 
 ## 2026-11-16 - MEC-019 terrain bot report (5 seeds; 20-seed run pending)
 - Branch `feat/fixed-terrain`. Fuzz mode (`vitest run --mode fuzz tests/core/fixedTerrainFuzz.test.ts`): 14 tests pass in 6m28s (13 levels x 3 seeds: no mango, orb, rock, fence or maze cell ever shares a cell with a solid terrain cell).
