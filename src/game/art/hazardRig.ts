@@ -16,10 +16,20 @@ import {
   type HazardRigPose,
 } from './hazardRigModel';
 import { isRigLoaded } from '../assets/rigCache';
+import { HazardSheet, type SheetPicture } from './HazardSheet';
 import { createRigBatch, type RigBatch } from './rigBatch';
 
 const KINDS: readonly HazardRigKind[] = ['rock', 'fence'];
 const LAYERED_FACE_SLOTS = new Set(['face_cheeks', 'face_eyes', 'face_pupils', 'face_blink_lines', 'face_brows', 'face_mouth']);
+
+/** Shows one moment of a clip. */
+function poseRig(rig: RigbyGameObject, timeSec: number, face: FenceFace | null): void {
+  const tr = rig.state.tracks[0];
+  if (tr) tr.time = timeSec;
+  rig.state.apply(rig.skeleton, rig.pose);
+  if (face) applyFence(rig, face);
+}
+const startClip = (rig: RigbyGameObject, anim: string): void => { rig.play(anim, true, 0); rig.timeScale = 0; };
 
 interface Slot { rig: RigbyGameObject; kind: HazardRigKind; anim: string; used: boolean }
 type PoseSlots = { attachment?: (string | null)[]; color?: number[][]; slotAttachment?: (string | null)[]; slotColor?: { a: number }[]; slots?: { attachment: string | null; color?: { a: number } }[] };
@@ -64,6 +74,9 @@ export class HazardRigLayer {
   private hidden = new Set<string>(); // ANIM-HAZ-RIG-R8 cells whose rig was replaced by a death-hit break
   private realNow = 0;
   private batch: RigBatch | null = null; // PERF-RIG-R1 one Extern draws every hazard rig
+  private readonly sheets: Partial<Record<HazardRigKind, HazardSheet | null>> = {}; // BOARD-ART-R15 pictures of the calm clips
+  private pictures: Phaser.GameObjects.Container | null = null;
+  private readonly images: Phaser.GameObjects.Image[] = [];
 
   static isWebGL(scene: Phaser.Scene): boolean {
     return typeof Phaser.WEBGL === 'number' && scene.game?.renderer?.type === Phaser.WEBGL;
@@ -79,7 +92,16 @@ export class HazardRigLayer {
     private readonly board: Phaser.GameObjects.Container,
     private readonly afterLayer: Phaser.GameObjects.GameObject,
     private readonly balance: GameBalance,
-  ) {}
+  ) {
+    let playing: string;
+    for (const kind of KINDS) {
+      playing = '';
+      this.sheets[kind] = HazardSheet.of(scene, kind, balance, (rig, anim, timeSec, face) => {
+        if (playing !== anim) startClip(rig, playing = anim);
+        poseRig(rig, timeSec, face);
+      });
+    }
+  }
 
   /** ANIM-HAZ-RIG-R4 start a break overlay when Shield breaks a rock/fence cell drawn by this layer last frame. */
   onShieldBroke(x: number, y: number, dir: Dir, nowMs: number): void {
@@ -108,6 +130,7 @@ export class HazardRigLayer {
     this.kindAt.clear();
     for (const s of this.pool.values()) { s.rig.setVisible(false); this.spare.push(s); }
     this.pool.clear();
+    this.showPictures([], 1);
   }
 
   /** Current poses (exposed for tests and QA). */
@@ -123,17 +146,17 @@ export class HazardRigLayer {
   sync(snapshot: SimSnapshot, cell: number, realNowMs = this.realNow): void {
     this.realNow = realNowMs;
     const poses = this.poses(snapshot), seen = new Set<string>(), scale = cell / this.balance.ui.hazardRig.designHeight;
+    const shown: { p: HazardRigPose; pic: SheetPicture }[] = [];
     this.kindAt.clear();
     for (const p of poses) {
       if (p.priority !== 0) this.kindAt.set(`${p.x},${p.y}`, p.kind);
+      const pic = this.sheets[p.kind]?.picture(p);
+      if (pic) { shown.push({ p, pic }); continue; } // BOARD-ART-R15 no rig needed
       seen.add(p.key);
       const s = this.slotFor(p.key, p.kind);
       if (!s) continue;
-      if (s.anim !== p.anim) { s.rig.play(p.anim, true, 0); s.rig.timeScale = 0; s.anim = p.anim; }
-      const tr = s.rig.state.tracks[0];
-      if (tr) tr.time = p.timeSec;
-      s.rig.state.apply(s.rig.skeleton, s.rig.pose);
-      if (p.face) applyFence(s.rig, p.face);
+      if (s.anim !== p.anim) { startClip(s.rig, p.anim); s.anim = p.anim; }
+      poseRig(s.rig, p.timeSec, p.face);
       s.rig.setPosition((p.x + 0.5) * cell, (p.y + 1) * cell).setScale(scale).setAlpha(p.alpha).setVisible(true);
     }
     for (const [key, s] of this.pool) {
@@ -142,9 +165,29 @@ export class HazardRigLayer {
       this.pool.delete(key);
       this.spare.push(s);
     }
+    this.showPictures(shown, cell);
+  }
+
+  /** BOARD-ART-R15 one image per calm rock or fence, below the rigs; lower rows lie over upper rows, as in the batch. */
+  private showPictures(shown: { p: HazardRigPose; pic: SheetPicture }[], cell: number): void {
+    if (shown.length > 0 && !this.pictures) {
+      this.pictures = this.scene.add.container(0, 0).setName('hazard-pictures');
+      this.board.addAt(this.pictures, this.board.getIndex(this.afterLayer) + 1);
+    }
+    shown.sort((a, c) => a.p.y - c.p.y || a.p.x - c.p.x);
+    shown.forEach(({ p, pic }, i) => {
+      let image = this.images[i];
+      if (!image) { image = this.scene.add.image(0, 0, pic.key, pic.frame); this.pictures!.add(image); this.images.push(image); }
+      image.setTexture(pic.key, pic.frame).setOrigin(pic.originX, pic.originY).setScale(cell / pic.pxPerCell)
+        .setPosition((p.x + 0.5) * cell, (p.y + 1) * cell).setAlpha(p.alpha).setVisible(true);
+    });
+    for (let i = shown.length; i < this.images.length; i++) this.images[i]!.setVisible(false);
   }
 
   destroy(): void {
+    this.pictures?.destroy();
+    this.pictures = null;
+    this.images.length = 0;
     this.pool.clear();
     this.spare.length = 0;
     this.batch?.destroy(); // also destroys every rig it owns
@@ -155,7 +198,7 @@ export class HazardRigLayer {
   private batchFor(): RigBatch {
     if (this.batch) return this.batch;
     const b = createRigBatch(this.scene).setName('hazard-rig-batch');
-    this.board.addAt(b, this.board.getIndex(this.afterLayer) + 1);
+    this.board.addAt(b, this.board.getIndex(this.pictures ?? this.afterLayer) + 1);
     return (this.batch = b);
   }
 

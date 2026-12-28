@@ -46,6 +46,7 @@ The backdrops of all six biomes are finished, and rocks and fences are drawn cha
 - **BOARD-ART-R9 Look.** Same family as rock and fence: thick tinted outline (never pure black), glossy top light, simple face, readable at 20 CSS px. Living or angry things have faces; floor things (ice, lane, resting gate) have none.
 - **BOARD-ART-R10 Size.** One atlas, at most 1024 x 1024 px and 200 KB as WebP, 96 px per cell. It joins the `run` bundle behind the PLAY gate.
 - **BOARD-ART-R11 Speed.** On the Redmi 12, p95 frame time at L15 and L20 is not worse than before this work.
+- **BOARD-ART-R15 Rock and fence as pictures (owner 2026-12-28).** The clips a level shows all the time (idle, warning, crumble) are drawn once from the shipped rigs into one sheet per kind (`ui.hazardRig.sheetFps` pictures per second, 96 px per cell) and shown as sprites. Landing, breaking and the angry fence faces of timed hazards stay with the rig. `sheetFps` 0, a missing sheet or a lost WebGL context: the rigs draw everything, as before.
 - **BOARD-ART-R12 Sources.** Lossless masters and prompts stay in `assets/raw/`; one script makes the atlas from them.
 
 ## 5. Owner decisions needed

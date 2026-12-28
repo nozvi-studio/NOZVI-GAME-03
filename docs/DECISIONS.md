@@ -1146,6 +1146,16 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Lead: a win reuses the engine event `died` (fade the run music, menu music later on Results) instead of a new one: the end of a run sounds the same way either time, and the mix model stays as it is.
 - Lead: the start sound replaces the tap on every button that starts a run; two sounds on one press were heard as a fault in the marble machine (AUD-R18).
 
+## 2026-12-28 - Owner approves the biome mockup: maps L21-25 and the look of L1-30
+- **Decision (owner, on `docs/design/mockups/d4/biomes/`):** Cat Street (L21-25) is approved, with slower chickens on L23 only; hedge, storm and bomb keep the look of the concept sheets (the hedge stays a violet jelly block with a face); the pictures of L1-20 are approved, rock and fence as frame sheets included, and the keyhole of the open gate stays.
+- **Still to be shown:** the drawn cat and chicken. The mockup used the ginger, tuxedo and duck skins as stand-ins.
+
+## 2026-12-28 - Rock and fence play frame sheets made from their rigs (BOARD-ART-R15)
+- **Request (owner):** make every obstacle a texture and test it in the game; this changes "rock and fence keep theirs" of the entry below. The owner approved the look the same day.
+- **Choice:** the game draws the calm clips once from the rigs into textures (20 pictures per second). Same look, no new download, follows any change of the rig; the rig still plays the crash.
+- **Alternatives:** still pictures with math motion (loses the faces and the sleep); sheets made offline (a bigger download, a second source of the look).
+- **Cost:** about 21 MB of texture memory (computed) and about 240 ms once, when the first run starts on the Redmi 12.
+
 ## 2026-12-28 - Board pieces: pictures for the map, rigs for characters (BOARD-ART)
 - **Decision (owner):** map pieces (gate, spike, coconut, ice, hedge, ring, bomb, Tail Snip wall) are sprites of one atlas; cat and chicken become Rigby2D rigs; rock and fence keep theirs. The art comes before the maps of biomes 5 and 6 (HARD-MAPS had it last). Look: gate A without padlock, golden coconut.
 - **Why:** a rig per cell costs CPU on the Redmi 12 (TI-04) and biome 6 can show about 100 cells; code-drawn shapes are cut into triangles every frame (TI-03, TI-56). Seen side by side in `docs/design/mockups/d4/board-art/`.

@@ -13,7 +13,7 @@ export interface ArtPose {
   /** Below the snake on the floor, among the obstacles, or above the snake. */
   readonly layer: 'ground' | 'danger' | 'top';
 }
-export interface ArtCtx { tel: TelegraphCtx; reduced: boolean; cfg: GameBalance['ui']['boardArt'] }
+export interface ArtCtx { tel: TelegraphCtx; reduced: boolean; cfg: GameBalance['ui']['boardArt']; crumbleMs: number }
 
 export const artPose = (frame: BoardArtFrame, x: number, y: number, size: number, o: Partial<ArtPose> = {}): ArtPose =>
   ({ frame, x, y, scaleX: size, scaleY: size, rotation: 0, flipX: false, alpha: 1, layer: 'danger', ...o });

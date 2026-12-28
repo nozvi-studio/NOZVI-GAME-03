@@ -72,7 +72,8 @@ export class BoardPainter {
     this.rigs.syncPickups(snapshot, cell);
     const { layers, look } = this.view, mo = this.balance.motion;
     drawMango(layers.mango, snapshot, cell, p, look, time, reduced, mangoGrow(time, this.fx.mangoBornAt, mo.popInMs, mo.overshoot, mo.popFromScale), this.rigs.rigged);
-    drawSkillObjects(layers.skills, snapshot, cell, p, look, this.balance, time, this.rigs.rigged);
+    // BOARD-ART-R1 the snip wall is a picture
+    drawSkillObjects(layers.skills, snapshot, cell, p, look, this.balance, time, this.rigs.rigged, !this.art);
     this.drawSnakeAndHead(snapshot, time, dtMs, cell, status === 'paused');
     drawSkillOverlay(layers.overlay, snapshot, cell, BOARD.size);
     this.drawArrow(snapshot, cell);
@@ -120,7 +121,7 @@ export class BoardPainter {
     drawHazards(layers.hazards, snapshot.hazards, cell, look, balance, reduced, tel, rigged);
     this.rigs.syncHazards(snapshot, cell);
     if (this.art) { // BOARD-ART-R1 gates, spikes and coconuts are pictures; animals and the bird are still drawn by code
-      this.art.sync(boardArtPoses(snapshot, { tel, reduced, cfg: balance.ui.boardArt }), cell);
+      this.art.sync(boardArtPoses(snapshot, { tel, reduced, cfg: balance.ui.boardArt, crumbleMs: balance.hazard.crumbleMs }), cell);
       const { families } = snapshot;
       if (families.npc.length > 0 || families.bird) {
         const animals = { ...snapshot, families: { ...families, coconut: [] } };

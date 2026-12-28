@@ -99,6 +99,38 @@ export interface RigBatch extends Phaser.GameObjects.Extern {
   make(key: string, anim: string, loop: boolean): RigbyGameObject;
 }
 
+function depsOf(renderer: GlRenderer, scene: Phaser.Scene): BatchDeps {
+  const gl = renderer.gl;
+  const I = rigby().internals;
+  const rt = (renderer.rigby2d ??= new I.Renderer(gl));
+  return {
+    renderer: rt,
+    drawSkeleton: I.drawSkeleton as unknown as DrawSkeleton,
+    textures: r => {
+      const data = (r as unknown as { data_: RigData }).data_;
+      return (data.textures ??= I.atlasTextures(rt, data, scene));
+    },
+    saveGl: () => I.saveGl(gl, rt.attributes),
+    restoreGl: s => I.restoreGl(gl, s),
+  };
+}
+
+type Sheet = Phaser.Textures.DynamicTexture;
+/** BOARD-ART-R15 draw `count` rigs, one after the other, into a texture. `next` poses and places rig `n` in texture px (y down). */
+export function drawRigsInto(scene: Phaser.Scene, target: Sheet, count: number, next: (n: number) => RigbyGameObject): void {
+  const renderer = scene.renderer as GlRenderer, buffer = target.renderTarget?.framebuffer;
+  if (!buffer) return;
+  const deps = depsOf(renderer, scene), { width, height } = target;
+  const topFirst = { a: 1, b: 0, c: 0, d: -1, e: 0, f: height }; // row 0 of the texture is the top row, as in a loaded picture
+  renderer.pipelines.clear();
+  renderer.pushFramebuffer(buffer, true, true);
+  const saved = deps.saveGl();
+  for (let n = 0; n < count; n++) drawRigBatch(deps, [next(n) as unknown as BatchRig], topFirst, width, height, 1, false);
+  deps.restoreGl(saved);
+  renderer.popFramebuffer(true, true);
+  renderer.pipelines.rebind();
+}
+
 let RigBatchClass: (new (scene: Phaser.Scene) => RigBatch) | null = null;
 
 /** META3-R48 the box of what a skeleton really draws in its current pose (the header box is much larger); null when the runtime cannot walk it. */
@@ -127,20 +159,7 @@ const defineRigBatch = (): new (scene: Phaser.Scene) => RigBatch => class extend
   }
 
   render(renderer: GlRenderer, camera: Phaser.Cameras.Scene2D.Camera, calc: Phaser.GameObjects.Components.TransformMatrix): void {
-    const gl = renderer.gl;
-    const I = rigby().internals;
-    const rt = (renderer.rigby2d ??= new I.Renderer(gl));
-    const scene = this.scene;
-    const deps: BatchDeps = {
-      renderer: rt,
-      drawSkeleton: I.drawSkeleton as unknown as DrawSkeleton,
-      textures: r => {
-        const data = (r as unknown as { data_: RigData }).data_;
-        return (data.textures ??= I.atlasTextures(rt, data, scene));
-      },
-      saveGl: () => I.saveGl(gl, rt.attributes),
-      restoreGl: s => I.restoreGl(gl, s),
-    };
+    const deps = depsOf(renderer, this.scene);
     const saveState = !renderer.renderNodes; // Phaser 3 path, same as RigbySkeleton.render
     this.drawn = drawRigBatch(deps, this.rigs as unknown as BatchRig[], calc, renderer.width, renderer.height, camera.alpha, saveState);
     if (saveState) renderer.setBlendMode(Phaser.BlendModes.NORMAL, true);

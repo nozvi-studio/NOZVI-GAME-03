@@ -11,7 +11,7 @@ Levels 16-30 today hold only rock and fence placeholders. The owner asked for re
 
 ## 2. Owner decisions
 1. L16-20 "Coconut Fort" and L26-30 "Shifting Garden" approved 2026-12-25.
-2. L21-25 is option B "Cat Street", approved 2026-12-26. Cat and chicken are back; this replaces the "parked" part of decision 4 of 2026-12-01. **Reopened 2026-12-28:** the owner says L21-25 is not approved yet; ask again before building it. L26-30 stays approved.
+2. L21-25 is option B "Cat Street", approved 2026-12-26. Cat and chicken are back; this replaces the "parked" part of decision 4 of 2026-12-01. Reopened and approved again by the owner on 2026-12-28 on the moving mockup (`docs/design/mockups/d4/biomes/`), with one change: chickens are slower on L23 only (the bot that only reacts falls from 14 to 2 of 40 there); the number is set with the bots in slice 2.
 3. Approved 2026-12-26 with this design: bombs first appear at L28 instead of L30 (HM-R13), and the Shield rule (HM-R7).
 
 ## 3. The maps

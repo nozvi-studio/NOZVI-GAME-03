@@ -5,6 +5,21 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1. `?debug=1` works on the dev server and in a test build (`npm run build:debug` for the web, `npm run android:sync:debug` for the APK, where no query is needed); `npm run build` holds no debug code.
 
+## 2026-12-28 - Rock and fence as pictures on the Redmi 12 (BOARD-ART-R15, lead, adb + CDP)
+Debug app of `feat/board-art-walls`, bot, snake length 4, 32-34 C. Pictures and live rigs switched inside one run, order pictures, rigs, rigs, pictures, 7 s each.
+
+| | live rigs | pictures |
+|---|---|---|
+| L15 fps | 48.8, 50.5 | **56.7, 58.1** |
+| L20 fps | 47.6, 47.8 | **58.9, 58.8** |
+| L15 rock and fence, ms per frame (`drawDangers` + drawing) | 8.5, 8.3 | 0.8, 0.9 |
+| L20, the same | 9.1, 8.9 | 0.8, 1.1 |
+| L15 frames over 33.4 ms | 3 of 342, 6 of 354 | 19 of 397, 34 of 407 |
+
+- **Frame pacing (second L15 run, 5 s each, twice):** 1 / 2 / 3 refreshes of the 90 Hz panel: pictures 55 / 34 / 10 %, rigs 17 / 77 / 4 %. With the pictures hidden it is 55 / 35 / 9 % at 58.8 fps, so they cost next to nothing; the work of a frame is now about 11 ms, right at one refresh (11.1 ms), and falls on either side of it. To get steadier the rest must shrink: snake, frame and mask, mango rig, HUD.
+- Making both sheets takes 229-249 ms, once per app start, at the first run. Memory not measured.
+- Seen in desktop Chrome: pictures and rigs side by side look the same; warning, crumble, a crash into a rock and the snip wall (staged) are right.
+
 ## 2026-12-28 - Board art on the Redmi 12: v0.6 against `feat/board-art` (lead, adb + CDP)
 Debug apps: v0.6 = the installed build of `c9f9a7f`, board art = `c166f6c`. Method of the baseline below (bot, snake length 4, one fresh page load per run). Order v0.6, art, art, v0.6; battery 29-31, 32-33, 34, 35 C; thermal status 2 in every run; on the cable.
 

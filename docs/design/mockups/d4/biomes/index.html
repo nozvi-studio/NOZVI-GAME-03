@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sáu biome, 30 màn</title>
+<meta name="claude:search" content="Moving mockup of the six biomes of a snake game, levels 1 to 30. Pick a biome and a level to watch its map run with its real positions and timing: rocks, fences, ice, gates, spikes, coconuts, cats, hedges, storm and bombs. A gallery shows all 30 levels.">
+<!-- Mockup only. Positions and timing come from the game data (data.js); pictures from the game, the concept sheets, or skins as stand-ins. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#083d42;--deep:#06282c;--hot:#2fb59a;--ink:#f4fbf8;--soft:#c9dedb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background .3s}
+main,.all>div{max-width:1120px;margin:auto;padding:16px}
+h1,h2,h3{font-weight:900;line-height:1.1;margin:0;text-wrap:balance}h1{font-size:32px}h2{font-size:28px}h3{font-size:19px}p{margin:6px 0;max-width:62ch}
+button{font:800 16px/1.2 Nunito,system-ui,sans-serif;color:var(--ink);background:#0000003d;border:2px solid #ffffff2e;border-radius:14px;min-height:44px;padding:8px 12px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}button[aria-pressed=true]{background:var(--hot);border-color:#fff;color:#0b1420}
+#biomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}#biomes button{display:grid;gap:2px;text-align:left}#biomes small{font-weight:600;font-size:13px}
+.play{display:grid;gap:18px}.stage{position:relative;border-radius:24px;overflow:hidden;background:var(--deep) center/cover;box-shadow:0 10px 30px #0006}
+.stage canvas{display:block;width:100%}#levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}#levels button{padding:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.info{display:grid;gap:16px;align-content:start}
+.state{display:inline-block;padding:4px 12px;border-radius:99px;font-weight:800;font-size:14px;background:#fff;color:#12202a}
+#key{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;list-style:none;margin:8px 0 0;padding:0}
+#key li{display:flex;gap:8px;align-items:center;background:var(--deep);border-radius:14px;padding:6px 8px;font-weight:800;font-size:15px;line-height:1.2}#key canvas{width:42px;height:42px;flex:none}#key small{display:block;font-weight:600;font-size:13px;color:var(--soft)}
+#ask{background:#fff;color:#14202a;border-radius:18px;padding:14px 16px}#ask[hidden]{display:none}
+.all{background:var(--deep);margin-top:24px}.six{display:grid;gap:18px;margin-top:14px}.six section>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+.six button{padding:3px 3px 5px;border-radius:12px;font-size:14px}.six canvas{display:block;width:100%;border-radius:8px;margin-bottom:3px}
+@media(min-width:860px){h1{font-size:42px}#biomes{grid-template-columns:repeat(6,minmax(0,1fr))}.play{grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:32px}.six{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+</style></head><body>
+<main><h1>Sáu biome, 30 màn</h1><p>Chọn biome rồi chọn màn. Vị trí và nhịp lấy từ dữ liệu game.</p>
+<div id="biomes"></div>
+<div class="play"><div><div class="stage" id="stage"><canvas id="board" role="img" aria-label="Bản đồ đang chạy"></canvas></div>
+<div id="levels"></div><div class="row"><button id="run"></button><button id="slow" aria-pressed="false">Chậm 3 lần</button><button id="ver"></button></div></div>
+<div class="info"><div><span class="state" id="state"></span><h2 id="name" style="margin-top:8px"></h2><p id="idea"></p></div>
+<div><h3 id="lv"></h3><p id="now"></p><p id="bot"></p></div>
+<div id="ask"><h3>Cần bạn chốt: Phố mèo</h3><p>Duyệt map này cho L21-25, hay muốn đổi? Màn 23 khó lên đột ngột, vì gà chạy nhanh ở hai đầu nhà. Nếu bạn duyệt, mình đề xuất cho gà chạy chậm lại riêng ở màn 23.</p></div>
+<div><h3>Có gì trên màn này</h3><ul id="key"></ul></div></div></div></main>
+<div class="all"><div><h2>Cả 30 màn</h2><p>Bấm vào một màn để xem nó chạy.</p><div class="six" id="six"></div></div></div>
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), TAU=Math.PI*2;
+const B=[null,
+ {n:'Đầm Ngọc Bích',c:['#0D6F65','#128177'],f:'#2FB59A',bg:'#083D42',deep:'#062b2f',st:'Đang có trong game',idea:'Bàn nhỏ 11 x 11, chỉ có đá. Người mới học cách rẽ.',
+  t:['Dải đá phía trên.','Thêm dải đá phía dưới.','Không thêm gì, để người chơi quen tay.','Bốn cục đá khép góc hai dải.','Dải đá chắn ngay giữa bàn.'],s:[3,9],m:[8,9]},
+ {n:'Thạch Dâu',c:['#602184','#702899'],f:'#E23BB6',bg:'#33104a',deep:'#220933',st:'Đang có trong game',idea:'Hàng rào thạch xếp thành các góc vườn quanh bàn 13 x 13.',
+  t:['Hai đoạn rào ngang.','Rào kéo dài xuống hai bên.','Không thêm gì, để người chơi quen tay.','Khép thêm hai góc rào.','Hai cột đá ở giữa.'],s:[3,6],m:[9,6]},
+ {n:'Sương Bạc Hà',c:['#126A8F','#197BA4'],f:'#6FE3FF',bg:'#0a3452',deep:'#072438',st:'Đang có trong game',idea:'Lên băng là rắn trượt thẳng. Băng nằm đúng giữa đường đi.',
+  t:['Hai dải băng và hai đoạn rào.','Thêm hai đoạn rào đối xứng.','Dải băng giữa, nối thành một sân băng.','Đá chắn đầu trên và đầu dưới.','Đá dày thêm một hàng.'],s:[3,4],m:[7,9]},
+ {n:'Nắng Rộn Ràng',c:['#9B4612','#A14B16'],f:'#FFB83D',bg:'#6b2c0f',deep:'#451b08',st:'Đang có trong game',idea:'Pháo đài dừa: sân có tường, hai cổng thay phiên đóng mở, dừa lăn dọc con hào trước cổng.',s:[4,7],m:[10,8]},
+ {n:'Quảng Trường Chàm',c:['#33308E','#3C39A3'],f:'#8B6BFF',bg:'#1e1b4b',deep:'#131034',st:'Map chờ bạn duyệt',idea:'Phố mèo: con phố giữa hai dãy nhà. Mèo đi dọc hành lang, gà chạy chặn hai đầu, cửa ra phố là cổng.',s:[4,7],m:[10,7],s2:[4,5],m2:[11,6]},
+ {n:'Trái Cây Vũ Trụ',c:['#2C185F','#381F78'],f:'#C65CFF',bg:'#1a0d3a',deep:'#0f0726',st:'Map đã duyệt, chưa dựng trong game',idea:'Khu vườn đổi cửa: bụi cây bịt cửa Bắc và Nam rồi đổi sang Đông và Tây, trong khi bão khép viền bàn.',s:[5,8],m:[10,10],s2:[5,15],m2:[12,15]}];
+const BOT=[27,21,22,11,8,17,14,2,3,0,37,25,15,4,2];
+const KIND={rock:['Đá','rock_3',1],fence:['Hàng rào','fence_look_l_3',1],ice:['Băng','ice_b',1],coconut:['Dừa lăn','coconut_shell',1],gate:['Cổng','gate_closed',1],spike:['Gai','spike_up',1],
+ cat:['Mèo','ginger',3],chicken:['Gà','duck',3],hedge:['Bụi cây','hedge_face',2],shrink:['Bão khép viền','ring_1',2],bomb:['Bom','bomb',2]};
+const SRC=['','Hình trong game','Cắt từ mockup, chưa chốt','Hình tạm, chưa vẽ'];
+const TIME={gate:{openMs:2400,warnMs:900,closedMs:1500},spike:{downMs:1800,warnMs:900,upMs:900},coconut:{warnMs:1500,cellMs:90}};
+const art=new Image(), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const st={b:5,s:5,old:false,on:!calm,slow:false,t:5200};
+const map=(b,old)=>!old&&MAPS.plan[b]||MAPS.now[b];
+const mod=(a,n)=>((a%n)+n)%n;
+
+function spr(g,n,x,y,c,{s=1,a=1,r=0,fx=1,sy=s}={}){const q=ART[n];if(!q||a<=0)return;const k=c/q[6];g.save();g.globalAlpha*=a;g.translate(x*c,y*c);g.rotate(r);g.scale(k*s*fx,k*sy);g.drawImage(art,q[0],q[1],q[2],q[3],-q[4]*q[2],-q[5]*q[3],q[2],q[3]);g.restore()}
+function box(g,x,y,c,col,a,fill){g.save();g.globalAlpha=a;g.lineWidth=c*.09;g.strokeStyle=g.fillStyle=col;g.beginPath();g.roundRect((x+.1)*c,(y+.1)*c,c*.8,c*.8,c*.18);if(fill){g.globalAlpha=a*fill;g.fill();g.globalAlpha=a}g.stroke();g.restore()}
+const hash=(x,y)=>((Math.imul(x+1,73856093)^Math.imul(y+1,19349663))>>>0)%997/997;
+const path=(p,n)=>{const l=p.lane,o=[];for(let i=0;i<n;i++){const j=l.from==='start'?i:n-1-i;o.push(l.axis==='row'?[j,l.index]:[l.index,j])}return o};
+const ring=n=>{const o=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(!i||!j||i===n-1||j===n-1)o.push([j,i]);return o};
+
+/** Draws one level at time T into a square of `size` px. */
+function draw(g,b,stage,T,size,old){
+ const m=map(b,old),rows=m.rows.map(r=>r.trim().split(/\s+/)),n=rows.length,c=size/n,look=B[b];
+ g.save();g.beginPath();g.roundRect(0,0,size,size,c*.45);g.clip();
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){g.fillStyle=look.c[(x+y)%2];g.fillRect(x*c,y*c,c+.6,c+.6)}
+ const cells=[];rows.forEach((r,y)=>r.forEach((v,x)=>{if('RFI'.includes(v[0])&&+v[1]<=stage)cells.push([v[0],x,y])}));
+ for(const [k,x,y] of cells)if(k==='I')spr(g,(x*7+y*13)%5<3?'ice_a':'ice_b',x+.5,y+.5,c,{s:.9,a:.75});
+ const top=[],pulse=(left,w)=>.55+.45*(.5+.5*Math.cos((w-left)/1000*TAU*2.2));
+ for(const p of m.pieces){if(p.stage>stage)continue;
+  const over=Object.entries(p.timingFromStage||{}).filter(([k])=>+k<=stage).map(e=>e[1]),q=Object.assign({},TIME[p.family],p.timing,{periodMs:p.periodMs??p.timing?.periodMs,offsetMs:p.offsetMs??p.timing?.offsetMs},...over),t=mod(T-q.offsetMs,q.periodMs);
+  if(p.family==='coconut'){const w=path(p,n),i=Math.floor((t-q.warnMs)/q.cellMs),warn=t<q.warnMs;if(!warn&&i>=n)continue;
+   w.forEach(([x,y],j)=>{if(!warn&&j<i)return;const d=j<n-1?[w[j+1][0]-x,w[j+1][1]-y]:[x-w[j-1][0],y-w[j-1][1]];spr(g,warn?'lane_warn':'lane_rest',x+.5,y+.5,c,{s:.62,a:warn?pulse(q.warnMs-t,q.warnMs):.75,r:Math.atan2(d[1],d[0])})});
+   if(!warn)top.push([w[i][1],()=>{const [x,y]=w[i],d=[w[1][0]-w[0][0],w[1][1]-w[0][1]];spr(g,'coconut_trail',x+.5-d[0]*.72,y+.5-d[1]*.72,c,{s:.9,a:.85,r:Math.atan2(d[1],d[0])});spr(g,'coconut_shell',x+.5,y+.5,c,{s:1.02,r:T/270%1*TAU});spr(g,'coconut_face',x+.5,y+.5,c,{s:.96})}])}
+  else if(p.family==='gate'||p.family==='spike'){const G=p.family==='gate',low=G?q.openMs:q.downMs,ph=t<low?0:t<low+q.warnMs?1:t<low+q.warnMs+(G?q.closedMs:q.upMs)?2:0;
+   for(const [x,y] of p.cells)top.push([y,()=>spr(g,(G?['gate_open','gate_warn','gate_closed']:['spike_flat','spike_warn','spike_up'])[ph],x+.5+(ph===1&&t>low+600?Math.sin(T/14)*.03:0),y+.5-(ph===2&&!G?.06:0),c,{s:ph===2?(G?1:1.12):ph?.96:.92})])}
+  else if(p.family==='cat'||p.family==='chicken'){const r=p.route,L=2*(r.length-1),i=Math.floor(t/q.cellMs)%L,j=i<r.length?i:L-i,k=i<r.length-1?1:-1,to=r[Math.min(r.length-1,Math.max(0,j+k))];
+   for(const [x,y] of r){g.globalAlpha=.55;g.fillStyle='#ffe95c';g.beginPath();g.arc((x+.5)*c,(y+.5)*c,c*.1,0,TAU);g.fill();g.globalAlpha=1}
+   const f=t/q.cellMs%1,[x,y]=r[j],dx=to[0]-x;top.push([y+.1,()=>spr(g,p.family==='cat'?(p.id.includes('north')?'ginger':'tuxedo'):'duck',x+.5,y+.45-Math.sin(f*Math.PI)*.08,c,{fx:dx<0?-1:1,r:Math.sin(T/q.cellMs*Math.PI)*.06})])}
+  else if(p.family==='hedge'){const up=t-q.warnMs;for(const [i,[x,y]] of p.cells.entries())top.push([y,()=>up<0?box(g,x,y,c,'#d79bff',pulse(-up,q.warnMs),.15):up<q.upMs+q.fadeMs&&spr(g,i%3===1?'hedge_face':'hedge',x+.5,y+.5,c,{s:.98,a:up<q.upMs?1:1-(up-q.upMs)/q.fadeMs})])}
+  else if(p.family==='shrink'){const up=t-q.warnMs;for(const [x,y] of ring(n)){if(up<0)box(g,x,y,c,'#ffd76a',pulse(-up,q.warnMs),.18);else if(up<q.closedMs+q.fadeMs)spr(g,'ring_'+(x+y)%3,x+.5,y+.5,c,{s:.98,a:up<q.closedMs?1:1-(up-q.closedMs)/q.fadeMs})}}
+  else if(p.family==='bomb'){const [x,y]=p.cells[0],live=t-q.warnMs,left=q.countdownMs-live;if(left<-380)continue;const hit=left<=0;
+   for(const [dx,dy] of [[0,0],[1,0],[2,0],[-1,0],[-2,0],[0,1],[0,2],[0,-1],[0,-2]]){if(hit)spr(g,'blast',x+dx+.5,y+dy+.5,c,{s:dx||dy?.7:1.1,a:1+left/380});else box(g,x+dx,y+dy,c,live<0?'#ffd76a':'#ff6a4d',live<0?.45:pulse(left,q.countdownMs)*.8,.25)}
+   if(live>=0&&!hit)top.push([y+.2,()=>{const hot=left<1000;spr(g,hot?'bomb_panic':'bomb',x+.5,y+.55,c,{s:hot?1.05+.06*Math.sin(T/45):1});g.font=`900 ${c*.5}px Nunito,sans-serif`;g.textAlign='center';g.lineWidth=c*.13;g.strokeStyle='#2a0d4f';g.fillStyle='#fff';const d=Math.ceil(left/1000);g.strokeText(d,(x+1.05)*c,(y+.35)*c);g.fillText(d,(x+1.05)*c,(y+.35)*c)}])}
+ }
+ for(const [k,x,y] of cells)if(k!=='I')top.push([y,()=>{const rock=k==='R',fr=rock?36:40,i=Math.floor((T/100+hash(x,y)*fr)%fr),face=['look_l','look_r','sigh'][Math.floor(hash(y+7,x+3)*3)];spr(g,rock?`rock_${i}`:`fence_${face}_${i}`,x+.5,y+1,c)}]);
+ const [sx,sy]=old&&look.s2||look.s,[mx,my]=old&&look.m2||look.m;
+ spr(g,'mango',mx+.5,my+.5+Math.sin(T/380)*.04,c,{s:1});
+ for(const pass of [0,1])for(let i=0;i<14;i++){const u=i/13,x=sx+.4+u*3,y=sy+.5+Math.sin(T/260+i*.7)*.04*(1-u),r=(.18+.2*u)*c+(pass?0:c*.07);g.fillStyle=pass?(i%4<2?'#6f86ee':'#8b9ff5'):'#dfe4ff';g.beginPath();g.arc(x*c,y*c,r,0,TAU);g.fill()}
+ top.sort((p,q)=>p[0]-q[0]).forEach(p=>p[1]());
+ spr(g,'snake',sx+3.6,sy+.42,c);
+ g.restore()
+}
+const fit=(cv,w,h)=>{const d=Math.min(3,devicePixelRatio||1);cv.width=w*d;cv.height=h*d;const g=cv.getContext('2d');g.scale(d,d);return g};
+function frame(){const cv=$('board'),w=$('stage').clientWidth,h=Math.round(w*1.3),pad=Math.round(w*.035),size=w-2*pad,y=(h-size)/2;if(cv._w!==w){cv._w=w;cv.style.height=h+'px';cv._g=fit(cv,w,h)}
+ const g=cv._g,f=B[st.b].f,k=size/map(st.b,st.old).rows.length*.22;g.clearRect(0,0,w,h);g.save();g.translate(pad,y);
+ g.fillStyle='#0005';g.beginPath();g.roundRect(-k,-k+7,size+2*k,size+2*k,22);g.fill();g.fillStyle=f;g.beginPath();g.roundRect(-k,-k,size+2*k,size+2*k,22);g.fill();
+ draw(g,st.b,st.s,st.t,size,st.old);g.restore()}
+function kinds(){const m=map(st.b,st.old),o=new Set();m.rows.forEach(r=>r.trim().split(/\s+/).forEach(v=>{const k={R:'rock',F:'fence',I:'ice'}[v[0]];if(k&&+v[1]<=st.s)o.add(k)}));m.pieces.forEach(p=>p.stage<=st.s&&o.add(p.family));return [...o]}
+function show(){const b=B[st.b],L=(st.b-1)*5+st.s,plan=MAPS.plan[st.b],R=document.documentElement.style;
+ R.setProperty('--bg',b.bg);R.setProperty('--deep',b.deep);R.setProperty('--hot',b.f);$('stage').style.backgroundImage=`url(bg/biome${st.b}.webp)`;
+ document.querySelectorAll('#biomes button').forEach((e,i)=>e.setAttribute('aria-pressed',i+1===st.b));
+ $('levels').innerHTML=[1,2,3,4,5].map(i=>`<button data-s="${i}" aria-pressed="${i===st.s}">L${(st.b-1)*5+i}</button>`).join('');
+ $('run').textContent=st.on?'Dừng':'Chạy';$('slow').setAttribute('aria-pressed',st.slow);
+ $('ver').hidden=st.b<5;$('ver').textContent=st.old?'Xem map mới':'So với map tạm trong game';
+ $('state').textContent=st.old?'Map tạm, đang có trong game':b.st;$('name').textContent=b.n;$('idea').textContent=st.old?'Chỉ có rào, đá và băng để giữ chỗ. Map mới sẽ thay bản này.':b.idea;
+ const x=plan&&plan.text[st.s-1];$('lv').textContent=`Màn ${L}`;$('now').textContent=st.old?'':x?`${x.new}. ${x.why}`:b.t[st.s-1];
+ $('bot').textContent=!st.old&&L>15?`Máy chơi thử, chỉ phản xạ và chậm 0,25 giây, qua ${BOT[L-16]} trên 40 ván. Số này chỉ để so các màn với nhau.`:'';
+ $('ask').hidden=st.b!==5||st.old;
+ $('key').innerHTML=kinds().map(k=>`<li><canvas data-k="${k}"></canvas><span>${KIND[k][0]}<small>${SRC[KIND[k][2]]}</small></span></li>`).join('');
+ document.querySelectorAll('#key canvas').forEach(cv=>{const n=KIND[cv.dataset.k][1],q=ART[n],g=fit(cv,42,42),z=Math.max(q[2],q[3]);g.drawImage(art,q[0],q[1],q[2],q[3],21-q[2]/z*20,21-q[3]/z*20,q[2]/z*40,q[3]/z*40);if(n==='coconut_shell'){const f=ART.coconut_face;g.drawImage(art,f[0],f[1],f[2],f[3],3,3,36,36)}});
+ frame()}
+$('biomes').innerHTML=B.slice(1).map((b,i)=>`<button data-b="${i+1}">${b.n}<small>L${i*5+1}-${i*5+5}</small></button>`).join('');
+$('biomes').onclick=e=>{const k=e.target.closest('button');if(k){st.b=+k.dataset.b;st.old=false;show()}};
+$('levels').onclick=e=>{const k=e.target.closest('button');if(k){st.s=+k.dataset.s;show()}};
+$('run').onclick=()=>{st.on=!st.on;show()};$('slow').onclick=()=>{st.slow=!st.slow;show()};$('ver').onclick=()=>{st.old=!st.old;show()};
+$('six').innerHTML=B.slice(1).map((b,i)=>`<section><h3>${b.n}</h3><div>${[1,2,3,4,5].map(s=>`<button data-b="${i+1}" data-s="${s}"><canvas></canvas>L${i*5+s}</button>`).join('')}</div></section>`).join('');
+$('six').onclick=e=>{const k=e.target.closest('button');if(k){Object.assign(st,{b:+k.dataset.b,s:+k.dataset.s,old:false});show();$('stage').scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})}};
+let last=0,seen=true;
+new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe($('stage'));
+function tick(t){const d=Math.min(60,t-last);last=t;if(st.on&&seen){st.t+=d/(st.slow?3:1);frame()}requestAnimationFrame(tick)}
+art.onload=()=>{show();document.querySelectorAll('#six canvas').forEach(cv=>{const k=cv.parentNode.dataset,w=cv.clientWidth||64;cv.style.height=w+'px';draw(fit(cv,w,w),+k.b,+k.s,5200,w,false)});requestAnimationFrame(tick)};
+addEventListener('resize',frame);
+art.src='art.webp';
+}
+</script></body></html>

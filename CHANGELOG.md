@@ -2,6 +2,10 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs: the owner approved the maps of levels 21-25 (chickens slower on level 23) and the look of all obstacles on the biome mockup.
+- docs(mockup): a moving page of all six biomes and 30 levels with the real positions and timing, for the owner's approval of levels 21-25 (`docs/design/mockups/d4/biomes/`).
+- perf(board-art): rocks and fences play pictures made once from their rigs instead of posing about 25 skeletons per frame; level 15 runs at 57 instead of 50 fps on the Redmi 12, level 20 at 59 instead of 48 (BOARD-ART-R15, trial).
+- feat(board-art): the wall that Tail Snip leaves is a green jelly cube (BOARD-ART-R1).
 - docs(board-art): measured on the Redmi 12 against v0.6: level 15 runs at 54 instead of 37 fps, level 20 at 53 instead of 47.
 - chore: Python cache files are ignored by git; one that was committed with the board art is removed.
 - docs: the map of levels 21-25 is noted as waiting for the owner's approval; levels 26-30 are approved.
