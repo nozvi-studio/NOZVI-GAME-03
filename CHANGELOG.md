@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(render): the game no longer freezes for up to 15 seconds when a hedge crumbles (levels 26-30); the corners of the shrinking hedge were rounder than the hedge itself.
 - feat(maps): levels 26-30 are the map "Shifting Garden": hedges open and close the four doors of a walled garden in turn, a storm closes the outer ring, two bombs blow up in turn inside; on level 30 hedges and storm come twice as often (HARD-MAPS slice 3). Drawn with simple shapes until their pictures are made. New map name in all 10 languages.
 - balance(maps): levels 23-25 are easier: the peeking pots guard only the outer corners of the houses, on shorter routes and at a slower pace.
 - feat(maps): levels 21-25 are the map "Sneaky Street": a slow one-eyed jelly and a fast peeking pot patrol fixed routes, gates close the doors of the street (HARD-MAPS slice 2). The jelly watches the snake, the lid of the pot hops and shuts. New texts in all 10 languages.
