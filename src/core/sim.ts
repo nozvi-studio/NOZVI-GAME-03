@@ -110,7 +110,8 @@ function snapshotOf(s: SimState, b: Balance): SimSnapshot {
     board: { ...s.board },
     families: { coconut: [...coconutSnapshot(s), ...authored.coconut], gate: [...gateSnapshot(s, b), ...authored.gate],
       spike: [...spikeSnapshot(s, b), ...authored.spike],
-      npc: [...npcSnapshot(s), ...authored.npc], bird: birdSnapshot(s, b), bomb: bombSnapshot(s), shrink: shrinkSnapshot(s, b) },
+      npc: [...npcSnapshot(s), ...authored.npc], bird: birdSnapshot(s, b), bomb: [...bombSnapshot(s), ...authored.bomb],
+      shrink: shrinkSnapshot(s, b) ?? authored.shrink },
     // MEC-012-R2 snapshot-owned tile views retain the optional ice exit ring.
     tiles: [...(['mud', 'ice'] as const).flatMap(family => s.families[family].patches.map(p => ({ family, id: p.id, state: p.state,
       leftMs: Math.max(0, (p.state === 'warn' ? p.warnMs : p.state === 'active' ? p.lifeMs : b.hazard.crumbleMs) - p.t),
@@ -136,10 +137,10 @@ function snapshotOf(s: SimState, b: Balance): SimSnapshot {
     mango: s.mango && { ...s.mango, ageMs: s.mango.totalMs - s.mango.leftMs },
     rottenRocks: s.families.rottenRock.map(({ x, y, state, leftMs }) => ({ x, y, state, leftMs })),
     eatenInLevel: s.eatenInLevel, eatenInRun: s.eatenInRun,
-    hazards: timedHazards(s).map(h => ({
+    hazards: [...timedHazards(s).map(h => ({
       type: h.family, state: h.state, t: h.t, warnMs: h.warnMs, lifeMs: h.lifeMs, cells: h.cells.map(cell => ({ ...cell })),
       ...(h.kind ? { kind: h.kind } : {}),
-    })),
+    })), ...authored.maze],
     fixedTerrain: fixedTerrainSnapshot(s, b),
     terrains: s.families.terrain.map(t => ({ t: t.t, lifeMs: t.lifeMs, cells: t.cells.map(({ x, y, vis, delay }) => ({ x, y, vis, delay })) })),
     score: s.score, level: s.level, progress: s.progress, need: needFor(b, s.level), tickMs: s.tickMs,

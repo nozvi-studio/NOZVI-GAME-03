@@ -246,9 +246,11 @@ for (const map of todo) {
   const game = shipped.find(x => x.biome === bi); // a biome whose slice is built must match its design
   if (game?.pieces) {
     const fixed = map.rows.map(r => r.split(' ').map(c => 'RFIM'.includes(c[0]) ? c : '..').join(' '));
-    const spec = map.pieces.map(p => JSON.stringify([p.id, p.family, p.stage, p.cells ?? p.route ?? p.lane, p.route && p.timing.cellMs, p.timing.periodMs, p.timing.offsetMs, p.timingFromStage]));
+    const place = p => p.family === 'shrink' ? 'outer ring' : p.cells ?? p.route ?? p.lane;
+    const later = (list, first) => Object.entries(list ?? {}).map(([s, t]) => [s, t.cellMs, t.periodMs, t.offsetMs ?? first]); // phase lengths follow from the period
+    const spec = map.pieces.map(p => JSON.stringify([p.id, p.family, p.stage, place(p), p.route && p.timing.cellMs, p.timing.periodMs, p.timing.offsetMs, later(p.timingFromStage, p.timing.offsetMs)]));
     line(game.name === map.name && fixed.join() === game.rows.join()
-      && spec.join() === game.pieces.map(p => JSON.stringify([p.id, p.family, p.stage, p.cells ?? p.route ?? p.lane, p.route && (p.cellMs ?? bal.npc.variants[p.family].cellMs), p.periodMs, p.offsetMs, p.fromStage])).join(), 'config/terrain.json holds this map');
+      && spec.join() === game.pieces.map(p => JSON.stringify([p.id, p.family, p.stage, place(p), p.route && (p.cellMs ?? bal.npc.variants[p.family].cellMs), p.periodMs, p.offsetMs, later(p.fromStage, p.offsetMs)])).join(), 'config/terrain.json holds this map');
   } else line(null, 'not in config/terrain.json yet');
   // rows and pieces must agree
   const letter = { gate: 'G', spike: 'S', bomb: 'B', cat: 'C', chicken: 'K' }, want = new Set(), have = new Set();
@@ -264,6 +266,9 @@ for (const map of todo) {
   const same = { gate: ['openMs', 'warnMs', 'closedMs'], spike: ['downMs', 'warnMs', 'upMs'], coconut: ['warnMs', 'cellMs'], cat: ['warnMs'], chicken: ['warnMs'], bomb: ['warnMs', 'countdownMs', 'arm'], shrink: ['warnMs', 'closedMs'], hedge: [] };
   const conf = f => f === 'cat' || f === 'chicken' ? bal.npc : bal[f];
   line(map.pieces.every(p => same[p.family].every(k => p.timing[k] === conf(p.family)[k]) && (!p.route || patrolSpeedOk(p))), 'phase lengths equal config/balance.json; a patrol may be slower, never faster (periods and offsets are new; hedge up time is new)');
+  const hedgeUp = t => t.periodMs / 2 - t.warnMs - t.fadeMs, fade = bal.hazard.crumbleMs; // HM-R1, HM-R5: the game works these out from the period
+  line(map.pieces.filter(p => p.family === 'hedge' || p.family === 'shrink').every(p => [p.timing, ...Object.values(p.timingFromStage ?? {}).map(t => ({ ...p.timing, ...t }))]
+    .every(t => t.fadeMs === fade && (p.family === 'shrink' || t.upMs === hedgeUp(t)))), 'hedges stand for half their period, warning and fade included; fades equal config/balance.json');
   for (let stage = 1; stage <= 5; stage++) {
     const level = (bi - 1) * bal.level.perBiome + stage, tick = tickOf(level), pieces = piecesAt(map, stage), cells = staticAt(map, stage);
     console.log(` L${level} (stage ${stage}) ${tick} ms per cell`);

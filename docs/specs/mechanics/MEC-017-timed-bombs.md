@@ -1,6 +1,8 @@
 # MEC-017 — Timed bombs
 
 > Status: Approved (lead, delegated by owner 2026-11-03) · Phase: P2b · Date: 2026-11-05
+>
+> With the director off (shipped), biome 6 places this family by blueprint: fixed places, one clock, repeating; a bomb that lands late skips the cycles that start meanwhile, and a defused one comes back with its next cycle. Those rules are [HM-R1..R10](../features/2026-12-26-hard-maps-design.md); this file describes the random family.
 
 ## 1. Purpose & links
 - Defines the **bomb** family: a bomb lands like a rock, counts down with its plus-shaped blast area shown, then the area is dangerous for one base tick. Only the head can be hit.

@@ -245,7 +245,7 @@ export const zhHans: Record<string, string> = {
   "biome.terrain.b3": "冰道",
   "biome.terrain.b4": "椰子堡垒",
   "biome.terrain.b5": "潜行小街",
-  "biome.terrain.b6": "终极花园",
+  "biome.terrain.b6": "变幻花园",
   // F4 marble merge: preserve English copy while translations are pending.
   "home.marbleAria": "弹珠机，{n} 颗弹珠",
   "home.marbleAria.one": "弹珠机，1 颗弹珠",

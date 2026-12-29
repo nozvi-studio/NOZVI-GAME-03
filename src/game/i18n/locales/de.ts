@@ -245,7 +245,7 @@ export const de: Record<string, string> = {
   "biome.terrain.b3": "Eiskanal",
   "biome.terrain.b4": "Kokosfestung",
   "biome.terrain.b5": "Schleichgasse",
-  "biome.terrain.b6": "Finaler Garten",
+  "biome.terrain.b6": "Wandelnder Garten",
   // F4 marble merge: preserve English copy while translations are pending.
   "home.marbleAria": "Murmelmaschine, {n} Murmeln",
   "home.marbleAria.one": "Murmelmaschine, 1 Murmel",

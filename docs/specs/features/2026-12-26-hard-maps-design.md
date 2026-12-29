@@ -19,7 +19,7 @@ Levels 16-30 today hold only rock and fence placeholders. The owner asked for re
 | Biome | Idea | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Stage 5 |
 |---|---|---|---|---|---|---|
 | 4 (L16-20, 15 x 15) Coconut Fort | walled court, two gates that never shut together | rocks, 2 coconut lanes | court walls, 2 gates | spikes W/E | walls close | 2 vertical lanes, court spikes |
-| 5 (L21-25, 15 x 15) Cat Street | street between two houses | front walls, 2 cats | back walls | 2 chickens | 2 gates | 2 gates, 2 chickens |
+| 5 (L21-25, 15 x 15) Sneaky Street | street between two houses | front walls, 2 cats | back walls | 2 chickens | 2 gates | 2 gates, 2 chickens |
 | 6 (L26-30, 17 x 17) Shifting Garden | hedges that open in turn | walls, hedge pair N/S | storm ring | hedge pair W/E, **2 bombs** | 2 cats, spikes | hedges and storm twice as often |
 
 Levels cleared by a bot out of 40 (plans ahead / only reacts, 250 ms late):
@@ -33,7 +33,7 @@ These compare maps with each other; they do not forecast people. 40 runs are a r
 ## 4. Approaches
 | | Idea | Trade-off |
 |---|---|---|
-| **A. One new family for authored pieces (chosen)** | `src/core/hazards/pieces/` owns every timed piece, reuses the shared cycle, mover and blast blocks, and hands the existing view types to the renderer | One new state key; the random families and their tests stay untouched |
+| **A. One new family for authored pieces (chosen)** | `src/core/hazards/pieces.ts` owns every timed piece, reuses the shared cycle, mover and blast blocks, and hands the existing view types to the renderer | One new state key; the random families and their tests stay untouched |
 | B. An authored mode inside each family | gate, spike, coconut, npc, bomb, shrink and maze each learn fixed positions and repeating | Seven files get two lives each; easy to break the director-on behaviour |
 | C. Let the director spawn at listed positions | Least code | One spawn at a time with random timing, so "one gate is always open" cannot be promised |
 
@@ -44,7 +44,7 @@ The lead decided (technical choice).
 - **HM-R2 Biome clock.** All pieces share one clock, `biomeTimeMs`. It is 0 at the start of a run and at a biome change, runs on through level-ups, stops with the game, and is not slowed by Slow-mo (as today's timed obstacles).
 - **HM-R3 Repeat.** A piece never expires. Its phase follows from `(biomeTimeMs - offsetMs) mod periodMs`, so the same time gives the same board. Phases keep the look and warning of their family's spec (MEC-013, 014, 015, 017, 018, maze).
 - **HM-R4 Joining.** At a level-up, new gates and spikes show at once in their harmless state. Every new piece turns harmful only from its next own cycle start, with its normal warning. At a run start this holds for all pieces. A cat or chicken walks its route without a pause, so its warning (1500 ms, whole route lit) comes only before it first enters or returns, just ahead of a cycle start.
-- **HM-R5 Faster at stage 5 of biome 6.** Hedges and storm change to the short period together, at the next multiple of the long period (28,800 ms). Both hedge pairs are then down, so they can never be up together.
+- **HM-R5 Faster at stage 5 of biome 6.** Hedges and storm change to the short period together, at the next multiple of the long period (28,800 ms). Both hedge pairs are then down, so they can never be up together. In the data this is `fromStage` with the new `periodMs` (it must divide the first one) and, if needed, `offsetMs`.
 - **HM-R6 Never on the snake.** A gate, spike or hedge cell does not rise under the snake; it keeps warning until free. Cats and chickens wait for the body and go on later than the beat. That drift was checked: no map gets sealed and no hidden trap appears. A coconut shatters on the body. A bomb that cannot land because of the snake lands late with its full countdown, and skips a cycle that would start before its blast.
 - **HM-R7 Shield.** What a Shield breaks is gone until its next cycle and comes back with its normal warning; a cat or chicken comes back one period later. A wall cell stays broken for the level, as today. The storm ring cannot be broken. (Today's "for good" would remove a repeating gate for five levels.)
 - **HM-R8 Mango and orbs.** They never land on gate, spike, hedge or bomb cells, inside a bomb's cross, or on a cat or chicken route. Coconut lanes and the storm ring block them only while warning or active; what already lies there follows today's rules of those families. A mango on a cell of a new gate, spike, hedge, bomb, bomb cross or animal route is placed again and an orb there expires, as with new walls.

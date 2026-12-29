@@ -245,7 +245,7 @@ export const ja: Record<string, string> = {
   "biome.terrain.b3": "氷の水路",
   "biome.terrain.b4": "ココナッツ砦",
   "biome.terrain.b5": "しのび足通り",
-  "biome.terrain.b6": "最後の庭",
+  "biome.terrain.b6": "うつろう庭",
   // F4 marble merge: preserve English copy while translations are pending.
   "home.marbleAria": "ビー玉マシン、ビー玉{n}個",
   "home.marbleAria.one": "ビー玉マシン、ビー玉1個",

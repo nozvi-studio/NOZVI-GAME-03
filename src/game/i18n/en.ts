@@ -144,7 +144,7 @@ export const en: Record<string, string> = {
   'a11y.hero.envcat': 'red envelope cat',
   'biome.terrain.b1': 'Twin Stones', 'biome.terrain.b2': 'Field Corner',
   'biome.terrain.b3': 'Ice Channel', 'biome.terrain.b4': 'Coconut Fort',
-  'biome.terrain.b5': 'Sneaky Street', 'biome.terrain.b6': 'Final Garden',
+  'biome.terrain.b5': 'Sneaky Street', 'biome.terrain.b6': 'Shifting Garden',
   // F4 marble merge: preserve English copy while translations are pending.
   "home.marbleAria": "Marble machine, {n} marbles",
   "home.marbleAria.one": "Marble machine, 1 marble",
