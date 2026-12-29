@@ -118,7 +118,8 @@ export class BoardPainter {
     const { layers, look } = this.view, { balance, tel } = this, reduced = this.prefs.reduced, rigged = this.rigs.useHazardRig;
     drawTerrains(layers.terrain, snapshot.terrains, cell, look, balance, reduced, tel);
     drawFixedTerrain(layers.hazards, snapshot.fixedTerrain, cell, look, balance, reduced, tel, rigged);
-    drawHazards(layers.hazards, snapshot.hazards, cell, look, balance, reduced, tel, rigged);
+    const coded = this.art ? snapshot.hazards.filter(h => h.type !== 'maze') : snapshot.hazards; // BOARD-ART-R1 hedges are pictures
+    drawHazards(layers.hazards, coded, cell, look, balance, reduced, tel, rigged);
     this.rigs.syncHazards(snapshot, cell);
     if (this.art) { // BOARD-ART-R1 all pieces are pictures; the bird (random director only) is still drawn by code
       this.art.sync(boardArtPoses(snapshot, { tel, reduced, cfg: balance.ui.boardArt, crumbleMs: balance.hazard.crumbleMs }), cell);
@@ -129,9 +130,9 @@ export class BoardPainter {
     } else { // BOARD-ART-R2
       drawCycles(layers.hazards, snapshot, cell, tel, reduced, look);
       drawMovers(layers.hazards, snapshot, cell, tel, reduced, look);
+      drawBlasts(layers.hazards, snapshot, cell, tel, reduced, look);
+      drawShrink(layers.hazards, snapshot, cell, time, tel, reduced, look);
     }
-    drawBlasts(layers.hazards, snapshot, cell, tel, reduced, look);
-    drawShrink(layers.hazards, snapshot, cell, time, tel, reduced, look);
   }
 
   private drawSnakeAndHead(snapshot: SimSnapshot, time: number, dtMs: number, cell: number, paused: boolean): void {

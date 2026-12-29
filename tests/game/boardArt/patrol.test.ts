@@ -11,7 +11,7 @@ type Opts = { t?: number; at?: number | null; timeMs?: number; reduced?: boolean
 const poses = (variant: 'cat' | 'chicken', o: Opts = {}): ArtPose[] => {
   const at = o.at === undefined ? 1 : o.at;
   const npc = [{ id: o.id ?? 0, variant, path: PATH, cell: at === null ? null : PATH[at], state: o.state ?? 'move', t: o.t ?? 5000, warnMs: 1500, dir: { x: 1, y: 0 } }];
-  return boardArtPoses({ timeMs: o.timeMs ?? 1000, tiles: [], snipWall: [], headTile: null, snake: [o.head ?? { x: 9, y: 4 }],
+  return boardArtPoses({ timeMs: o.timeMs ?? 1000, tiles: [], hazards: [], snipWall: [], headTile: null, snake: [o.head ?? { x: 9, y: 4 }],
     families: { coconut: [], gate: [], spike: [], npc, bird: null, bomb: [], shrink: null } } as unknown as SimSnapshot,
   { tel: TEL, reduced: o.reduced ?? false, cfg: b.ui.boardArt, crumbleMs: b.hazard.crumbleMs });
 };

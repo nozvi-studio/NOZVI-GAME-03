@@ -149,6 +149,12 @@ export interface GameTuning {
         lidShutMs: number; lidRest: number; lidLift: number; lidHop: number; lidTilt: number;
         routeWarnSize: number; routeRestSize: number; routeRestAlpha: number;
       };
+      /** Hedges, storm ring, bombs and blast: lengths in cells. */
+      storm: {
+        blockSize: number; bombSize: number; panicMs: number; swell: number; swellMs: number;
+        sparkSize: number; sparkX: number; sparkY: number; sparkFlicker: number; sparkMs: number;
+        digitSize: number; digitX: number; digitY: number; areaSize: number; armSize: number; coreSize: number;
+      };
     };
     /** RIG-BOARD-R11 Board and pickup rig tuning. */
     boardRig: { maxLive: number; maxApply: number; cellUnits: { mango: number; golden: number; orb: number } };

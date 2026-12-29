@@ -2,6 +2,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(board-art): hedges, the storm ring, bombs and their blast are pictures: open frames warn, full cubes kill, the bomb panics in its last second (BOARD-ART-R1, R3, R14). Level 30 needs less than half the work per frame.
+- feat(tools): `frameCheck.mjs` plays levels in headless Chrome and fails when a frame freezes; `gardenArt.py` makes the masters of the garden pictures.
 - fix(render): the game no longer freezes for up to 15 seconds when a hedge crumbles (levels 26-30); the corners of the shrinking hedge were rounder than the hedge itself.
 - feat(maps): levels 26-30 are the map "Shifting Garden": hedges open and close the four doors of a walled garden in turn, a storm closes the outer ring, two bombs blow up in turn inside; on level 30 hedges and storm come twice as often (HARD-MAPS slice 3). Drawn with simple shapes until their pictures are made. New map name in all 10 languages.
 - balance(maps): levels 23-25 are easier: the peeking pots guard only the outer corners of the houses, on shorter routes and at a slower pace.
