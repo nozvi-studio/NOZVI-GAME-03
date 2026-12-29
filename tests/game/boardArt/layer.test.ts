@@ -50,6 +50,10 @@ it('BOARD-ART-R4 a pose at cell (3, 4) with cell size 20 is drawn at (70, 90)', 
   expect(made[0]).toMatchObject({ x: 70, y: 90, frame: 'spike_flat', visible: true });
   expect(made[0]!.w).toBeCloseTo(20 / 0.88);
 });
+it('BOARD-ART-R14 a lift moves the sprite but not its place in the drawing order', () => {
+  const { layer } = setup(); layer!.sync([pose({ dy: 0.1 }), pose({ dy: -0.5, frame: 'spike_up' })], 20);
+  expect(made.map(m => [m.frame, m.y])).toEqual([['spike_flat', 92], ['spike_up', 80]]);
+});
 it('BOARD-ART-R7 a sprite is reused, hidden without a pose, and taken again', () => {
   const { layer } = setup();
   layer!.sync([pose()], 20); layer!.sync([pose({ frame: 'spike_up' })], 20);

@@ -28,20 +28,20 @@ The backdrops of all six biomes are finished, and rocks and fences are drawn cha
 
 ## 3. Approaches
 - **A. Pictures for the map, rigs for characters (chosen, owner 2026-12-28).** Map pieces come from one picture atlas, drawn as sprites. One texture for all pieces; states are frames, motion is simple math (scale, turn, fade). One draw batch, and no shapes to cut into triangles every frame, which is a known cost on the Redmi 12 (TI-03, TI-56).
-  Cat and chicken are living characters and few at a time (about six), so they are Rigby2D rigs like the skins; rock and fence keep their rigs.
+  ~~Cat and chicken are Rigby2D rigs like the skins~~ replaced 2026-12-29: the patrol monsters are one-piece front views, so layers and math do it (R14); rock and fence keep their rigs.
 - **B. A Rigby2D rig for every piece,** as for rock and fence. Livelier, but each cell costs CPU (TI-04), biome 6 can have 38 pieces plus 64 ring cells, and the owner stopped the ice and mud rigs on 2026-12-19.
 - **C. Paint nicer shapes by code.** No download, but it never reaches the look of the rock and fence.
 
 ## 4. Rules
-- **BOARD-ART-R1 Coverage.** With the atlas loaded, and the cat and chicken rigs loaded, no piece of the table in section 2 is drawn by `Graphics`, in any state, with Reduce Motion on or off.
-- **BOARD-ART-R2 Fallback.** Cat and chicken have still frames in the atlas for Reduce Motion, no WebGL or a missing rig. If the atlas is missing, today's code drawing is used. A run always starts.
+- **BOARD-ART-R1 Coverage.** With the atlas loaded, no piece of the table in section 2 is drawn by `Graphics`, in any state, with Reduce Motion on or off.
+- **BOARD-ART-R2 Fallback.** If the atlas is missing, today's code drawing is used. A run always starts.
 - **BOARD-ART-R3 Fairness.** From the first frame in which a cell can kill, its picture shows the full danger shape, at least 0.90 of its size. A cell that cannot kill never shows that shape (ART-005 ANIM-HAZ-R11).
 - **BOARD-ART-R4 Exact cells.** A piece is drawn on the cell the rules use. Coconuts and animals do not glide between cells in this version.
 - **BOARD-ART-R5 Warnings.** Warn frames use the shared pulse (`telegraphPulse`). They differ from the rest state by shape, not by colour alone.
 - **BOARD-ART-R6 Reduce Motion.** One still frame per state, no pulse, hop or turn.
 - **BOARD-ART-R7 Time.** Poses depend only on the snapshot (and the existing hit beat), so pause and Slow-mo hold them. No tween per piece.
 - **BOARD-ART-R13 Alive.** Sprites are not stiff: gate and spike land with a squash, resting faces blink by a frame swap, warnings tremble, the bomb swells before it blows. All of it is math on the snapshot time with a phase per cell.
-- **BOARD-ART-R14 Layers.** The coconut is shell + face (the shell turns, the face stays upright); the bomb is body + face + fuse spark + digit.
+- **BOARD-ART-R14 Layers.** The coconut is shell + face (the shell turns, the face stays upright); the bomb is body + face + fuse spark + digit. The patrol monsters are layers too, not rigs (owner 2026-12-29): jelly = body + pupil + slanted lid (or the blink picture), its pupil follows the snake; pot = body + eyes + lid, which hops with each step and shuts at the ends of the route.
 - **BOARD-ART-R8 Contrast.** The outline or the main fill of each piece has at least 3:1 against both floor colours of every biome it appears in.
 - **BOARD-ART-R9 Look.** Same family as rock and fence: thick tinted outline (never pure black), glossy top light, simple face, readable at 20 CSS px. Living or angry things have faces; floor things (ice, lane, resting gate) have none.
 - **BOARD-ART-R10 Size.** One atlas, at most 1024 x 1024 px and 200 KB as WebP, 96 px per cell. It joins the `run` bundle behind the PLAY gate.

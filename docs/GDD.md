@@ -40,7 +40,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 | MEC-012 | Ground tiles: mud (slows the head) and ice (slide until off) patches from L7 and L13 | Readable terrain variety without lethal cost | P2a | `docs/specs/mechanics/MEC-012-ground-tiles.md` | Implemented (P2a) |
 | MEC-013 | Rolling coconuts: a telegraphed lane, then a coconut rolls across it (L16) | Reading lanes | P2b | `docs/specs/mechanics/MEC-013-rolling-coconuts.md` | Proposed |
 | MEC-014 | Gates that open/close on a rhythm (L17) and spike traps on a global beat (L18) | Pathing + timing | P2b | `docs/specs/mechanics/MEC-014-gates-spikes.md` | Proposed |
-| MEC-015 | Patrolling cat / chicken on a visible back-and-forth route (L21) | Timing | P2b | `docs/specs/mechanics/MEC-015-patrol-npcs.md` | Proposed |
+| MEC-015 | Two patrol monsters on a visible back-and-forth route (L21): the one-eyed jelly (slow) and the peeking pot (fast) | Timing | P2b | `docs/specs/mechanics/MEC-015-patrol-npcs.md` | Implemented (authored maps) |
 | MEC-016 | Mango-thief bird: shadow on the mango, steals it if not eaten in time (L22) | Time pressure, never lethal | P2b | `docs/specs/mechanics/MEC-016-mango-thief-bird.md` | Proposed |
 | MEC-017 | Timed bombs: countdown, then a plus-shaped blast for one tick (L23) | Area avoidance | P2b | `docs/specs/mechanics/MEC-017-timed-bombs.md` | Proposed |
 | MEC-019 | Fixed terrain: hand-drawn rock and fence maps per level segment, Shield breach, short invulnerability | Pathing | P3 | `docs/specs/mechanics/MEC-019-terrain.md` | Implemented |
@@ -84,7 +84,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 | 2. Berry Jelly | 6–10 | light green / straw | Simple fences (straight → L-shape), mud tiles | L10 "Fence field" |
 | 3. Mint Frost | 11–15 | ice blue / white | Rise-and-sink stone tiles, ice tiles, rotten mangoes turn into rocks | L15 "Thin ice" |
 | 4. Sunny Pop | 16–20 | sand / brown | Rolling coconuts, complex fences (U-traps, gates), spike traps | L20 "Avalanche" |
-| 5. Indigo Plaza | 21–25 | warm orange / brick | Patrolling cat & chicken, mango-thief bird, timed bombs | L25 "Pet chaos" |
+| 5. Indigo Plaza | 21–25 | warm orange / brick | Patrol monsters: one-eyed jelly & peeking pot | L25 "They are watching" |
 | 6. Cosmic Fruit | 26–30 | dark violet / neon | Hedge mazes, shrinking board, mixes of all families | L30 "Final storm" |
 
 ### 5.2 Per-level rules
@@ -114,7 +114,7 @@ The catalogue retains director-on behavior. With the director off, the blueprint
 | Rolling coconuts | A lane (row/column) is highlighted, then a coconut rolls across it | Reading lanes | 4+ | No |
 | Fences, complex | U-traps, gates that open/close on a rhythm | Pathing + timing | 4+ | No |
 | Spike traps | Cells that pop up on a fixed beat | Timing | 4+ | No |
-| Patrolling cat / chicken | NPC walks a fixed, visible back-and-forth route | Timing | 5+ | No |
+| Patrol monsters (one-eyed jelly, peeking pot) | NPC walks a fixed, visible back-and-forth route | Timing | 5+ | No |
 | Mango-thief bird | Shadow appears on the mango; if not eaten in time the bird takes it (mango respawns elsewhere, no rock) | Time pressure | 5+ | No |
 | Timed bombs | 3-2-1 countdown then a plus-shaped blast (1 turn of danger) | Area avoidance | 5+ | No |
 | Hedge mazes | Large maze grows from warned cells | Pathing under pressure | 6 | Yes |
@@ -300,7 +300,7 @@ Big phases; each phase gets **one spec set + one plan** (Superpowers `brainstorm
 - The current `prototype/mango-snake-hard.html` remains as a reference until P0 reaches parity, then it is frozen.
 
 ## Parking lot (ideas not in scope)
-- Random director families, patrol NPCs (cat/chicken), mango-thief bird and rotten-mango rocks are parked while `director.enabled` is false (BP-R8); dynamic blueprint placement is S4.
+- Random director families, random patrol NPCs, mango-thief bird and rotten-mango rocks are parked while `director.enabled` is false (BP-R8); dynamic blueprint placement is S4.
 - **Marble machine wheel (2026-11-19):** the D2/D3 mockups show a WHEEL slot with a multiplier; owner chose GDD 8.2 slots without a wheel for P4b. Revisit after P4b playtest.
 - **Owner wants (2026-11-07), after core gameplay + UI are done:** leaderboard and play streak (daily streak) as the reason to come back (§8). Not scheduled; needs brainstorming + a GDD change when picked up.
 - **Owner wants (2026-12-21):** skill levels (upgrade a skill; higher level = stronger) shown as level bars in the middle of each Skills-tab card, plus an Upgrade button next to EQUIP (META3-R23 keeps the space empty). Needs brainstorming + a MEC-007 change when picked up.

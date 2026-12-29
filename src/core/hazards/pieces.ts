@@ -1,8 +1,8 @@
 // src/core/hazards/pieces.ts - HM-R2..R10 authored timed pieces: they stay where the blueprint puts them and repeat on one clock per biome.
 import type { Balance } from '../balance';
 import { directorOn } from '../level';
-import type { PieceFamily, PieceSpec } from '../pieces';
-import type { Cell, CoconutView, GateView, HazardFamily, SimState, SpikeView } from '../types';
+import { isPatrol, type PieceFamily, type PieceSpec } from '../pieces';
+import type { Cell, CoconutView, FamilyKey, GateView, HazardFamily, NpcView, SimState, SpikeView } from '../types';
 import { cyclePhase, cycleWarnLeft, stepCycleCell, type CycleCell, type CyclePhases } from './blocks/cycleCells';
 import { moverCell, moverDir, newMover, stepMover, type MoverState } from './blocks/mover';
 import { solidCauseAt } from './queries';
@@ -16,14 +16,17 @@ export interface PieceInstance {
   /** Clock time of its first cycle; before it the piece is harmless (HM-R4). */
   startMs: number;
   cells: PieceCell[];
-  /** The coconut that is on its way. */
+  /** The coconut that is on its way, or the monster on its route (warning included). */
   mover: MoverState | null;
+  /** Patrols only: ms per cell; a walking monster takes a new value at the first cell of its route. */
+  cellMs?: number;
   /** HM-R10 set at a biome change: harmless, gone when it reaches 0. */
   fadeMs: number | null;
 }
 export interface PiecesState { clockMs: number; nextId: number; list: PieceInstance[] }
 
 const FIRST_ID = 1001;
+const FOREVER = Number.MAX_SAFE_INTEGER; // HM-R3 a patrol never expires
 const BEFORE_START = -1; // the cycle block reads a negative time as down
 const list = (s: SimState): PieceInstance[] => s.families.pieces?.list ?? [];
 const at = (c: Cell | null, x: number, y: number): boolean => c?.x === x && c.y === y;
@@ -39,14 +42,21 @@ function cellTime(p: PieceInstance, c: PieceCell, phases: CyclePhases, clockMs: 
 }
 
 /** HM-R4 add the pieces of a level that are not there yet. Returns the cells that food must leave (HM-R8). */
-export function joinPieces(s: SimState, specs: readonly PieceSpec[]): Cell[] {
-  const fresh = specs.filter(p => !list(s).some(q => q.fadeMs === null && q.spec === p.id));
+export function joinPieces(s: SimState, specs: readonly PieceSpec[], b: Balance): Cell[] {
+  const running = (p: PieceSpec): PieceInstance | undefined => list(s).find(q => q.fadeMs === null && q.spec === p.id);
+  for (const p of specs) { // HM-R1 a level may change the speed of a monster that is there already
+    const old = running(p);
+    if (old && p.cellMs !== undefined && old.cellMs !== p.cellMs) Object.assign(old, { cellMs: p.cellMs, periodMs: p.periodMs });
+  }
+  const fresh = specs.filter(p => !running(p));
   if (fresh.length === 0) return [];
   const st = s.families.pieces ??= { clockMs: 0, nextId: FIRST_ID, list: [] };
   for (const p of fresh) {
-    const cycles = Math.max(0, Math.ceil((st.clockMs - p.offsetMs) / p.periodMs));
+    const ready = st.clockMs + (isPatrol(p.family) ? b.npc.warnMs : 0); // the warning of a patrol lies before its cycle
+    const cycles = Math.max(0, Math.ceil((ready - p.offsetMs) / p.periodMs));
     st.list.push({ id: st.nextId++, spec: p.id, family: p.family, periodMs: p.periodMs, startMs: p.offsetMs + cycles * p.periodMs,
-      cells: p.cells.map(c => ({ x: c.x, y: c.y, delay: 0, up: false, vis: 'down', restUntilMs: 0 })), mover: null, fadeMs: null });
+      cells: p.cells.map(c => ({ x: c.x, y: c.y, delay: 0, up: false, vis: 'down', restUntilMs: 0 })), mover: null, fadeMs: null,
+      ...(p.cellMs === undefined ? {} : { cellMs: p.cellMs }) });
   }
   return fresh.filter(p => p.family !== 'coconut').flatMap(p => p.cells);
 }
@@ -63,20 +73,31 @@ export function clearPieces(s: SimState, b: Balance): void {
   }
 }
 
-function stepCoconut(p: PieceInstance, s: SimState, ctx: Parameters<HazardFamily['update']>[1], clockMs: number): void {
+type Ctx = Parameters<HazardFamily['update']>[1];
+function stepCoconut(p: PieceInstance, s: SimState, ctx: Ctx, clockMs: number): void {
   const cfg = ctx.balance.coconut;
   if (!p.mover && cycleTime(p, clockMs) === 0) p.mover = newMover(p.cells, cfg.warnMs, cfg.cellMs, false, 0);
+  if (p.mover) walk(p, p.mover, s, ctx, 'coconut', 'stop');
+}
+/** HM-R4 R6 the route is lit just ahead of the first cycle; then the monster walks for ever and waits for the body. */
+function stepPatrol(p: PieceInstance, s: SimState, ctx: Ctx, clockMs: number): void {
+  const warnMs = ctx.balance.npc.warnMs;
+  if (!p.mover && clockMs >= p.startMs - warnMs) p.mover = newMover(p.cells, warnMs, p.cellMs!, true, FOREVER);
   if (!p.mover) return;
-  const result = stepMover(p.mover, {
+  walk(p, p.mover, s, ctx, 'npc', 'wait');
+  if (p.mover?.pos === 0) p.mover.cellMs = p.cellMs!;
+}
+function walk(p: PieceInstance, m: MoverState, s: SimState, ctx: Ctx, family: 'coconut' | 'npc', onBlocked: 'stop' | 'wait'): void {
+  const result = stepMover(m, {
     blocked: (x, y) => solidCauseAt(s, x, y) !== null,
     bodyOn: (x, y) => s.snake.some((c, i) => i > 0 && at(c, x, y)),
     headAt: (x, y) => at(s.snake[0]!, x, y),
-  }, 'stop');
+  }, onBlocked);
   if (result === 'done') p.mover = null;
   else if (result === 'enter-head') {
-    const c = moverCell(p.mover)!;
-    ctx.emit({ type: 'moverHit', family: 'coconut', x: c.x, y: c.y });
-    ctx.hitHead('pieces', c.x, c.y, 'mover', moverDir(p.mover));
+    const c = moverCell(m)!;
+    ctx.emit({ type: 'moverHit', family, x: c.x, y: c.y });
+    ctx.hitHead('pieces', c.x, c.y, 'mover', moverDir(m));
   }
 }
 
@@ -84,6 +105,7 @@ const upAt = (s: SimState, x: number, y: number): PieceInstance | undefined => l
 const rollingAt = (s: SimState, x: number, y: number): PieceInstance | undefined =>
   list(s).find(p => p.mover && at(moverCell(p.mover), x, y));
 const ownerAt = (s: SimState, x: number, y: number): PieceFamily | null => (upAt(s, x, y) ?? rollingAt(s, x, y))?.family ?? null;
+const keyOf = (family: PieceFamily): FamilyKey => (isPatrol(family) ? 'npc' : family);
 
 export const pieces: HazardFamily = {
   key: 'pieces', cause: 'terrain', capClass: 'none', maxActiveKey: null, breakable: true,
@@ -96,6 +118,7 @@ export const pieces: HazardFamily = {
       if (s.status !== 'playing') return;
       if (p.fadeMs !== null) p.fadeMs -= 1;
       else if (p.family === 'coconut') stepCoconut(p, s, ctx, st.clockMs);
+      else if (isPatrol(p.family)) stepPatrol(p, s, ctx, st.clockMs);
       else {
         const phases = phasesOf(p, ctx.balance);
         for (const c of p.cells) stepCycleCell(c, phases, cellTime(p, c, phases, st.clockMs), ctx.snakeOn);
@@ -107,27 +130,36 @@ export const pieces: HazardFamily = {
   },
   solidAt: (s, x, y) => upAt(s, x, y) !== undefined,
   causeAt: ownerAt,
-  keyAt: ownerAt,
+  keyAt: (s, x, y) => { const family = ownerAt(s, x, y); return family && keyOf(family); },
   headHit: (s, x, y) => (rollingAt(s, x, y) ? 'mover' : null),
-  bfsWallAt: () => false, // HM-R9 gates and spikes open again within one cycle
+  // HM-R9 gates and spikes open again within one cycle; a monster is a wall on its own cell
+  bfsWallAt: (s, x, y) => list(s).some(p => isPatrol(p.family) && p.mover !== null && at(moverCell(p.mover), x, y)),
   reservedAt: (s, x, y) => list(s).some(p => // HM-R8 a lane only while its coconut is on the way
     p.fadeMs === null && (p.family !== 'coconut' || p.mover !== null) && p.cells.some(c => at(c, x, y))),
-  // HM-R7 broken until the next cycle; the coconut of this cycle is gone
+  // HM-R7 broken until the next cycle; the coconut of this cycle is gone; a monster stays away for a period, then warns again
   onBreak(s, x, y) {
     const hit = upAt(s, x, y), rolling = rollingAt(s, x, y), clockMs = s.families.pieces?.clockMs ?? 0;
     if (hit) for (const c of hit.cells.filter(c => at(c, x, y))) {
       c.up = false;
       c.vis = 'down';
       c.restUntilMs = clockMs - cycleTime(hit, clockMs) + hit.periodMs;
-    } else if (rolling) for (const p of list(s)) if (p.mover && at(moverCell(p.mover), x, y)) p.mover = null;
+    } else if (rolling) for (const p of list(s)) if (p.mover && at(moverCell(p.mover), x, y)) {
+      p.mover = null;
+      if (isPatrol(p.family)) p.startMs += Math.ceil((clockMs + p.periodMs - p.startMs) / p.periodMs) * p.periodMs;
+    }
   },
   count: s => list(s).length,
   snapshot: s => structuredClone(s.families.pieces ?? null),
 };
 
-const NO_VIEWS: { gate: GateView[]; spike: SpikeView[]; coconut: CoconutView[] } = { gate: [], spike: [], coconut: [] };
+interface PieceViews { gate: GateView[]; spike: SpikeView[]; coconut: CoconutView[]; npc: NpcView[] }
+const NO_VIEWS: PieceViews = { gate: [], spike: [], coconut: [], npc: [] };
+const moverView = (id: number, m: MoverState): CoconutView => {
+  const place = ({ x, y }: Cell): Cell => ({ x, y }), cell = moverCell(m);
+  return { id, path: m.path.map(place), cell: cell && place(cell), state: m.state, t: m.t, warnMs: m.warnMs };
+};
 /** The pieces as the views of the random families, so the board draws them the same way. */
-export function pieceViews(s: SimState, b: Balance): typeof NO_VIEWS {
+export function pieceViews(s: SimState, b: Balance): PieceViews {
   const st = s.families.pieces;
   if (!st) return NO_VIEWS;
   const cells = (p: PieceInstance) => p.cells.map(c => {
@@ -139,10 +171,8 @@ export function pieceViews(s: SimState, b: Balance): typeof NO_VIEWS {
   return {
     gate: of('gate').map(p => ({ ...life(p), state: p.fadeMs === null ? 'live' : 'crumble', fence: [], gate: cells(p) })),
     spike: of('spike').map(p => ({ ...life(p), ending: p.fadeMs !== null, cells: cells(p) })),
-    coconut: of('coconut').flatMap(({ id, mover: m }) => {
-      if (!m) return [];
-      const cell = moverCell(m);
-      return [{ id, path: m.path.map(c => ({ ...c })), cell: cell && { ...cell }, state: m.state, t: m.t, warnMs: m.warnMs }];
-    }),
+    coconut: of('coconut').flatMap(({ id, mover: m }) => (m ? [moverView(id, m)] : [])),
+    npc: st.list.flatMap(({ id, family, mover: m }) =>
+      (m && isPatrol(family) ? [{ ...moverView(id, m), variant: family, dir: moverDir(m) }] : [])),
   };
 }

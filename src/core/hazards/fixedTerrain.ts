@@ -27,7 +27,7 @@ export function applyStartTerrain(s: SimState, b: Balance): void {
   const lane = new Set(startLane(b, boardSize(b, s.level).cols).map(c => `${c.x},${c.y}`));
   s.families.fixedTerrain = { templateId: l.id, variant: 0,
     cells: l.tiles.filter(c => !lane.has(`${c.x},${c.y}`)).map(c => ({ ...c, state: 'solid' as const, leftMs: 0 })) };
-  if (!b.director.enabled) joinPieces(s, layoutPieces(b.terrainSet, b, s.level, s.terrainSeed)); // HM-R4
+  if (!b.director.enabled) joinPieces(s, layoutPieces(b.terrainSet, b, s.level, s.terrainSeed), b); // HM-R4
 }
 
 // MEC-019-R9 presentation view; the name comes from the biome blueprint in the balance.
@@ -83,7 +83,7 @@ export function changeTerrain(s: SimState, b: Balance, ctx: StepCtx): void {
   if (!b.terrainSet) return;
   const st = s.families.fixedTerrain, next = blueprintLayout(b.terrainSet, b, s.level, s.terrainSeed);
   const live = st.cells.filter(c => c.state !== 'crumble'), d = diffLayout(live, next.tiles);
-  const joined = directorOn(b, ctx) ? [] : joinPieces(s, layoutPieces(b.terrainSet, b, s.level, s.terrainSeed)); // HM-R4
+  const joined = directorOn(b, ctx) ? [] : joinPieces(s, layoutPieces(b.terrainSet, b, s.level, s.terrainSeed), b); // HM-R4
   const sameWalls = d.warn.length === 0 && d.crumble.length === 0 && next.id === st.templateId;
   if (sameWalls && joined.length === 0) return;
   const fading = st.cells.filter(c => c.state === 'crumble' && !next.tiles.some(n => n.x === c.x && n.y === c.y));

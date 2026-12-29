@@ -110,7 +110,7 @@ function snapshotOf(s: SimState, b: Balance): SimSnapshot {
     board: { ...s.board },
     families: { coconut: [...coconutSnapshot(s), ...authored.coconut], gate: [...gateSnapshot(s, b), ...authored.gate],
       spike: [...spikeSnapshot(s, b), ...authored.spike],
-      npc: npcSnapshot(s), bird: birdSnapshot(s, b), bomb: bombSnapshot(s), shrink: shrinkSnapshot(s, b) },
+      npc: [...npcSnapshot(s), ...authored.npc], bird: birdSnapshot(s, b), bomb: bombSnapshot(s), shrink: shrinkSnapshot(s, b) },
     // MEC-012-R2 snapshot-owned tile views retain the optional ice exit ring.
     tiles: [...(['mud', 'ice'] as const).flatMap(family => s.families[family].patches.map(p => ({ family, id: p.id, state: p.state,
       leftMs: Math.max(0, (p.state === 'warn' ? p.warnMs : p.state === 'active' ? p.lifeMs : b.hazard.crumbleMs) - p.t),

@@ -305,8 +305,8 @@
     25
    ],
    "size": 15,
-   "name": "Cat Street",
-   "nameVi": "Phố mèo",
+   "name": "Sneaky Street",
+   "nameVi": "Phố Rình Rập",
    "idea": "A street between two long houses; a cat walks the hall of each house, chickens run across the ends of the halls, gates close the front doors.",
    "ideaVi": "Một con phố nằm giữa hai dãy nhà dài. Mỗi nhà có một con mèo đi dọc hành lang, gà chạy chặn hai đầu, cửa ra phố là cổng.",
    "needs": "nothing: the ends of the halls are never closed",
@@ -576,7 +576,7 @@
     },
     {
      "new": "Gà chạy nhanh ở 2 đầu nhà",
-     "why": "Đi vòng đầu nhà thì gặp gà, lướt qua cứ chưa tới 1 giây."
+     "why": "Nồi canh góc ngoài của nhà: lối vòng sát tường bị chặn từng nhịp, lối sát viền thì trống."
     },
     {
      "new": "Cổng ở 2 cửa chéo nhau",
@@ -584,7 +584,7 @@
     },
     {
      "new": "Đủ 4 cổng, đủ 4 con gà",
-     "why": "THỬ THÁCH: từ sau nhà ra phố phải lách mèo rồi canh cổng; đầu nhà nào cũng có gà."
+     "why": "THỬ THÁCH: từ sau nhà ra phố phải lách mèo rồi canh cổng; góc nhà nào cũng có nồi."
     }
    ],
    "crossings": [
@@ -650,17 +650,17 @@
    "rows": [
     ".. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
     ".. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
-    ".. .. K3 F2 F2 F2 F2 .. F2 F2 F2 F2 K5 .. ..",
-    ".. .. K3 .. .. .. .. .. .. .. .. .. K5 .. ..",
-    ".. .. K3 .. C1 C1 C1 C1 C1 C1 C1 .. K5 .. ..",
-    ".. .. K3 F1 F1 G4 F1 F1 F1 G5 F1 F1 K5 .. ..",
-    ".. .. K3 .. .. .. .. .. .. .. .. .. K5 .. ..",
+    ".. K3 .. F2 F2 F2 F2 .. F2 F2 F2 F2 .. K5 ..",
+    ".. K3 .. .. .. .. .. .. .. .. .. .. .. K5 ..",
+    ".. K3 .. .. C1 C1 C1 C1 C1 C1 C1 .. .. K5 ..",
+    ".. .. .. F1 F1 G4 F1 F1 F1 G5 F1 F1 .. .. ..",
     ".. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
-    ".. .. K5 .. .. .. .. .. .. .. .. .. K3 .. ..",
-    ".. .. K5 F1 F1 G5 F1 F1 F1 G4 F1 F1 K3 .. ..",
-    ".. .. K5 .. C1 C1 C1 C1 C1 C1 C1 .. K3 .. ..",
-    ".. .. K5 .. .. .. .. .. .. .. .. .. K3 .. ..",
-    ".. .. K5 F2 F2 F2 F2 .. F2 F2 F2 F2 K3 .. ..",
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
+    ".. .. .. F1 F1 G5 F1 F1 F1 G4 F1 F1 .. .. ..",
+    ".. K5 .. .. C1 C1 C1 C1 C1 C1 C1 .. .. K3 ..",
+    ".. K5 .. .. .. .. .. .. .. .. .. .. .. K3 ..",
+    ".. K5 .. F2 F2 F2 F2 .. F2 F2 F2 F2 .. K3 ..",
     ".. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
     ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .."
    ],
@@ -753,30 +753,22 @@
      "stage": 3,
      "route": [
       [
-       2,
+       1,
        2
       ],
       [
-       2,
+       1,
        3
       ],
       [
-       2,
+       1,
        4
-      ],
-      [
-       2,
-       5
-      ],
-      [
-       2,
-       6
       ]
      ],
      "timing": {
       "warnMs": 1500,
-      "cellMs": 220,
-      "periodMs": 1760,
+      "cellMs": 350,
+      "periodMs": 1400,
       "offsetMs": 0
      }
     },
@@ -786,30 +778,22 @@
      "stage": 3,
      "route": [
       [
-       12,
+       13,
        12
       ],
       [
-       12,
+       13,
        11
       ],
       [
-       12,
+       13,
        10
-      ],
-      [
-       12,
-       9
-      ],
-      [
-       12,
-       8
       ]
      ],
      "timing": {
       "warnMs": 1500,
-      "cellMs": 220,
-      "periodMs": 1760,
+      "cellMs": 350,
+      "periodMs": 1400,
       "offsetMs": 0
      }
     },
@@ -891,31 +875,23 @@
      "stage": 5,
      "route": [
       [
-       12,
+       13,
        2
       ],
       [
-       12,
+       13,
        3
       ],
       [
-       12,
+       13,
        4
-      ],
-      [
-       12,
-       5
-      ],
-      [
-       12,
-       6
       ]
      ],
      "timing": {
       "warnMs": 1500,
-      "cellMs": 220,
-      "periodMs": 1760,
-      "offsetMs": 880
+      "cellMs": 350,
+      "periodMs": 1400,
+      "offsetMs": 700
      }
     },
     {
@@ -924,31 +900,23 @@
      "stage": 5,
      "route": [
       [
-       2,
+       1,
        12
       ],
       [
-       2,
+       1,
        11
       ],
       [
-       2,
+       1,
        10
-      ],
-      [
-       2,
-       9
-      ],
-      [
-       2,
-       8
       ]
      ],
      "timing": {
       "warnMs": 1500,
-      "cellMs": 220,
-      "periodMs": 1760,
-      "offsetMs": 880
+      "cellMs": 350,
+      "periodMs": 1400,
+      "offsetMs": 700
      }
     }
    ]

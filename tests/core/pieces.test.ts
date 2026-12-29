@@ -11,6 +11,10 @@ const empty = (n: number): string[] => Array.from({ length: n }, () => Array(n).
 const gate = { id: 'g', family: 'gate', stage: 2, cells: [[7, 4]], periodMs: 4800, offsetMs: 2400 };
 const spike = { id: 's', family: 'spike', stage: 3, cells: [[3, 6], [3, 7]], periodMs: 3600, offsetMs: 0 };
 const coco = { id: 'c', family: 'coconut', stage: 1, lane: { axis: 'row', index: 3, from: 'end' }, periodMs: 7200, offsetMs: 0 };
+const trip = (cells: number, cellMs: number): number => 2 * (cells - 1) * cellMs;
+const cat = { id: 'cat', family: 'cat', stage: 1, route: [[4, 4], [5, 4], [6, 4]], periodMs: trip(3, raw.npc.variants.cat.cellMs), offsetMs: 0 };
+const pot = { id: 'pot', family: 'chicken', stage: 3, route: [[2, 2], [2, 3], [2, 4]], cellMs: 300, periodMs: trip(3, 300), offsetMs: 0,
+  fromStage: { 4: { cellMs: 220, periodMs: trip(3, 220) } } };
 /** The shipped file with an empty biome 4 that holds these pieces. */
 const parse = (pieces: unknown, rows = empty(15)) => {
   const raw = structuredClone(terrain) as Raw;
@@ -41,6 +45,15 @@ describe('HM-R1 pieces of a blueprint', () => {
     ['no lane', [{ ...coco, lane: undefined }], /lane/],
     ['same id', [gate, { ...gate, cells: [[8, 8]] }], /duplicate id/],
     ['two pieces on one cell', [gate, { ...spike, cells: [[7, 4]] }], /7,4 is taken/],
+    ['no route', [{ ...cat, route: undefined }], /route/],
+    ['a route of one cell', [{ ...cat, route: [[4, 4]] }], /route/],
+    ['a route with a gap', [{ ...cat, route: [[4, 4], [6, 4], [7, 4]] }], /route/],
+    ['a route that crosses itself', [{ ...cat, route: [[4, 4], [5, 4], [4, 4]] }], /4,4 is taken/],
+    ['a route on the outer ring', [{ ...cat, route: [[0, 4], [1, 4], [2, 4]] }], /outer ring/],
+    ['a period that is not the round trip', [{ ...cat, periodMs: 4800 }], /periodMs must be the round trip/],
+    ['a speed on a gate', [{ ...gate, cellMs: 300 }], /cellMs/],
+    ['a later stage before the first', [{ ...pot, fromStage: { 3: { cellMs: 220, periodMs: trip(3, 220) } } }], /fromStage/],
+    ['a later period that is not the round trip', [{ ...pot, fromStage: { 4: { cellMs: 220, periodMs: 1000 } } }], /round trip/],
     ['a piece on a lane', [coco, { ...spike, cells: [[5, 3]] }], /5,3 is taken/],
   ])('HM-R1 rejects: %s', (_name, pieces, message) => {
     expect(() => parse(pieces)).toThrow(message);
@@ -64,5 +77,30 @@ describe('HM-R13 stages', () => {
   });
   it('HM-R13 a family is introduced on the first level that has it, once', () => {
     expect([15, 16, 17, 18, 19].map(l => pieceIntro(set, b, l))).toEqual([undefined, 'coconut', 'gate', 'spike', undefined]);
+  });
+});
+describe('HM-R1 HM-R13 patrols', () => {
+  it('HM-R1 a route keeps its order and takes the speed of its monster unless it has its own', () => {
+    const [c, p] = b4([cat, pot]).pieces!;
+    expect(c).toMatchObject({ family: 'cat', cellMs: raw.npc.variants.cat.cellMs, cells: [{ x: 4, y: 4 }, { x: 5, y: 4 }, { x: 6, y: 4 }] });
+    expect(p).toMatchObject({ family: 'chicken', cellMs: 300 });
+  });
+  it('HM-R1 a later stage can give another speed', () => {
+    const set = parse([pot]), at = (level: number) => layoutPieces(set, b, level, 1)[0];
+    expect(at(17)).toBeUndefined();
+    expect(at(18)).toMatchObject({ cellMs: 300, periodMs: trip(3, 300) });
+    expect(at(19)).toMatchObject({ cellMs: 220, periodMs: trip(3, 220) });
+    expect(at(20)).toMatchObject({ cellMs: 220 });
+  });
+  it('HM-R13 both monsters share one introduction, on the first level that has one of them', () => {
+    const raw5 = structuredClone(terrain) as Raw;
+    raw5.blueprints.forEach(bp => { delete bp.pieces; });
+    Object.assign(raw5.blueprints[3]!, { rows: empty(15), pieces: [cat, pot] });
+    const set = parseBlueprints(raw5, b);
+    expect([15, 16, 17, 18, 19].map(l => pieceIntro(set, b, l))).toEqual([undefined, 'npc', undefined, undefined, undefined]);
+  });
+  it('HM-R11 a monster counts as one object', () => {
+    const many = Array.from({ length: 41 }, (_, i) => [1 + (i % 13), 5 + 2 * Math.floor(i / 13)]).slice(0, 38);
+    expect(() => parse([{ ...spike, cells: many }, cat, { ...pot, stage: 1, fromStage: undefined }])).not.toThrow();
   });
 });

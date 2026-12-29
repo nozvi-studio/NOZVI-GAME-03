@@ -231,6 +231,11 @@ function bots(map, stage, level, pieces, stat, tab) {
   const run = careful => { const c = {}; for (let s = 1; s <= SEEDS; s++) { const r = play(map, stage, level, tables, s * 7919 + level, careful); c[r.cause] = (c[r.cause] ?? 0) + 1; } return c; };
   return { careful: run(true), careless: run(false) };
 }
+/** HM-R1 a patrol may be slower than the balance, never faster (owner 2026-12-29, L23-25). */
+function patrolSpeedOk(p) {
+  const end = bal.npc.variants[p.family].cellMs, all = [p.timing, ...Object.values(p.timingFromStage ?? {})];
+  return all.every(t => t.cellMs >= end && t.periodMs === 2 * (p.route.length - 1) * t.cellMs);
+}
 const summary = [];
 
 console.log(`hard maps | warn minimum ${WARN_MIN} ms | maxRigs ${bal.fixedTerrain.maxRigs} | bots ${SEEDS} runs per level`);
@@ -241,9 +246,9 @@ for (const map of todo) {
   const game = shipped.find(x => x.biome === bi); // a biome whose slice is built must match its design
   if (game?.pieces) {
     const fixed = map.rows.map(r => r.split(' ').map(c => 'RFIM'.includes(c[0]) ? c : '..').join(' '));
-    const spec = map.pieces.map(p => JSON.stringify([p.id, p.family, p.stage, p.cells ?? p.lane, p.timing.periodMs, p.timing.offsetMs]));
+    const spec = map.pieces.map(p => JSON.stringify([p.id, p.family, p.stage, p.cells ?? p.route ?? p.lane, p.route && p.timing.cellMs, p.timing.periodMs, p.timing.offsetMs, p.timingFromStage]));
     line(game.name === map.name && fixed.join() === game.rows.join()
-      && spec.join() === game.pieces.map(p => JSON.stringify([p.id, p.family, p.stage, p.cells ?? p.lane, p.periodMs, p.offsetMs])).join(), 'config/terrain.json holds this map');
+      && spec.join() === game.pieces.map(p => JSON.stringify([p.id, p.family, p.stage, p.cells ?? p.route ?? p.lane, p.route && (p.cellMs ?? bal.npc.variants[p.family].cellMs), p.periodMs, p.offsetMs, p.fromStage])).join(), 'config/terrain.json holds this map');
   } else line(null, 'not in config/terrain.json yet');
   // rows and pieces must agree
   const letter = { gate: 'G', spike: 'S', bomb: 'B', cat: 'C', chicken: 'K' }, want = new Set(), have = new Set();
@@ -258,7 +263,7 @@ for (const map of todo) {
   line(warns.every(([p, w]) => w >= WARN_MIN && w >= cur[p.family]), `every warning is at least the present config value (${[...new Set(warns.map(([p, w]) => `${p.family} ${w}`))].join(', ')})`);
   const same = { gate: ['openMs', 'warnMs', 'closedMs'], spike: ['downMs', 'warnMs', 'upMs'], coconut: ['warnMs', 'cellMs'], cat: ['warnMs'], chicken: ['warnMs'], bomb: ['warnMs', 'countdownMs', 'arm'], shrink: ['warnMs', 'closedMs'], hedge: [] };
   const conf = f => f === 'cat' || f === 'chicken' ? bal.npc : bal[f];
-  line(map.pieces.every(p => same[p.family].every(k => p.timing[k] === conf(p.family)[k]) && (!p.route || p.timing.cellMs === bal.npc.variants[p.family].cellMs)), 'phase lengths and mover speeds equal config/balance.json (periods and offsets are new; hedge up time is new)');
+  line(map.pieces.every(p => same[p.family].every(k => p.timing[k] === conf(p.family)[k]) && (!p.route || patrolSpeedOk(p))), 'phase lengths equal config/balance.json; a patrol may be slower, never faster (periods and offsets are new; hedge up time is new)');
   for (let stage = 1; stage <= 5; stage++) {
     const level = (bi - 1) * bal.level.perBiome + stage, tick = tickOf(level), pieces = piecesAt(map, stage), cells = staticAt(map, stage);
     console.log(` L${level} (stage ${stage}) ${tick} ms per cell`);

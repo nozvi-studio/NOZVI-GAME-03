@@ -1,6 +1,8 @@
-# MEC-015 — Patrolling cat and chicken
+# MEC-015 — Patrol monsters (first built as cat and chicken)
 
 > Status: Approved (lead, delegated by owner 2026-11-03) · Phase: P2b · Date: 2026-11-05
+
+> **Since 2026-12-29:** the player sees the **one-eyed jelly** (`cat`, slow) and the **peeking pot** (`chicken`, fast); keys in code and data keep the old names (owner 2026-12-28). In levels 21-30 they are authored pieces: fixed routes, no end of life, warning, Shield and food by HM-R3..R8 of [HARD-MAPS](../features/2026-12-26-hard-maps-design.md). R1, R2 and R6 below hold only for the random director, which is off. Look: BOARD-ART-R14.
 
 ## 1. Purpose & links
 - Defines the **npc** family with two variants: **cat** (slow, long route) and **chicken** (fast, short route). The NPC walks a visible back-and-forth route and waits for the snake's body; only the head running into it kills.
