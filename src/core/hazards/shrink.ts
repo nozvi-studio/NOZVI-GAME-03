@@ -1,7 +1,7 @@
 // src/core/hazards/shrink.ts — MEC-018 shrinking board: the outer ring warns, closes, then reopens.
 import type { Balance } from '../balance';
 import type { BoardSize } from '../board';
-import { nearHead } from '../grid';
+import { nearHead, ringCells } from '../grid';
 import { placeMango } from '../mango';
 import { rngFrom, type Rng } from '../rng';
 import type { Cell, HazardFamily, ShrinkView, SimState } from '../types';
@@ -9,17 +9,10 @@ import { keepsMangoReachable } from './placement';
 import { reservedByFamilies } from './queries';
 import { families } from './families';
 
-// MEC-018-R2 outer ring, row-major.
-export function ringCells(cols: number, rows: number): Cell[] {
-  const out: Cell[] = [];
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++)
-    if (x === 0 || y === 0 || x === cols - 1 || y === rows - 1) out.push({ x, y });
-  return out;
-}
 const onRing = (board: BoardSize, x: number, y: number) => x === 0 || y === 0 || x === board.cols - 1 || y === board.rows - 1;
 
 // MEC-018-R6/R7 clears the ring of orbs and rain mangoes and places a ring mango again, with the ring reserved.
-function displaceFromRing(s: SimState, b: Balance, rng: Rng, ring: readonly Cell[]): void {
+export function displaceFromRing(s: SimState, b: Balance, rng: Rng, ring: readonly Cell[]): void {
   s.orbs = s.orbs.filter(o => {
     if (!onRing(s.board, o.x, o.y)) return true;
     s.events.push({ type: 'orbExpired', x: o.x, y: o.y });

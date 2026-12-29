@@ -103,8 +103,8 @@ export function layoutPieces(set: BlueprintSet, b: Balance, level: number, seed:
     .map(p => ({ ...p, cells: p.cells.map(c => mirrorTile(c, v, bp.size)) }));
 }
 
-/** HM-R13 the two patrol monsters share one introduction. */
-const introName = (family: PieceFamily): TableFamily => (isPatrol(family) ? 'npc' : family);
+/** HM-R13 the two patrol monsters share one introduction; a hedge has the one of the random hedges. */
+const introName = (family: PieceFamily): TableFamily => (isPatrol(family) ? 'npc' : family === 'hedge' ? 'maze' : family);
 /** HM-R13 the family that a level shows for the first time in the game. */
 export function pieceIntro(set: BlueprintSet, b: Balance, level: number): TableFamily | undefined {
   const firstLevel = (name: TableFamily): number => Math.min(...set.blueprints.flatMap(bp =>
@@ -146,7 +146,7 @@ export function checkBlueprintIssues(bp: Blueprint, b: Balance): BlueprintIssue[
     // BP-R14 budgets
     if (walls > maxSolid) say(`${walls} solid cells > ${maxSolid}`, 'BP-R14');
     if (walls > ft.maxRigs) say(`${walls} rigged cells > ${ft.maxRigs}`, 'BP-R14');
-    const timed = (bp.pieces ?? []).filter(p => p.stage <= stage), live = timed.reduce((sum, p) => sum + liveObjects(p), walls);
+    const timed = (bp.pieces ?? []).filter(p => p.stage <= stage).map(p => pieceAtStage(p, stage)), live = walls + liveObjects(timed);
     if (timed.length && live > ft.maxRigs) say(`${live} live objects > ${ft.maxRigs}`, 'HM-R11');
     if (bp.biome === 1 && stage === 1 && tiles.length > ft.firstMaxCells) say(`${tiles.length} tiles > ${ft.firstMaxCells}`, 'BP-R14');
     // BP-R12 start cells and the cells ahead hold no tile of any kind (run-start levels only)

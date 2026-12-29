@@ -5,6 +5,28 @@
 ## How to capture
 Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chrome, or `CHROME_PATH`). Start `npm run dev`, then run: `node tools/qa/shot.mjs size:360,640 media:light "go:http://localhost:5173/" wait:3500 shot:tmp/qa/home-360.png`. The three standard sizes are 360x640, 390x844 and 412x915. Use `media:dark` for the OS dark-mode check. Keys use DOM names (`ArrowUp`, not `Up`). Steps: `size:W,H[,DPR]`, `media:`, `go:URL`, `wait:MS`, `tap:X,Y`, `swipe:X1,Y1,X2,Y2`, `key:Name`, `shot:FILE`, `eval:JS`; any failed step exits 1. `?debug=1` works on the dev server and in a test build (`npm run build:debug` for the web, `npm run android:sync:debug` for the APK, where no query is needed); `npm run build` holds no debug code.
 
+**Before a new map, obstacle or board drawing goes to the owner** (owner 2026-12-29, after the freeze on L26): start a dev server and run `node tools/qa/frameCheck.mjs --url <server> --levels <levels>`. It plays the levels with the bot, through level-ups and biome changes, and fails when the game works more than 100 ms on one frame, a page error comes up, or a state (hedge crumbles, storm closes, blast ...) was never seen. A still picture does not show a freeze. Nothing heavy next to it; let a hot PC cool down first (compare L1 with the numbers below).
+
+## 2026-12-29 - All 30 levels timed, and the garden as pictures (lead, headless Chrome on the PC)
+Bot, snake length 4, canvas 720 x 1560, `frameCheck.mjs`. **Not a phone number.**
+
+- **All 30 levels pass:** no frame with more than 22 ms of work, level-ups and biome changes included; heap after a clean-up 53-57 MB on every level, 102 textures throughout. Final run with the turns of HM-R15, no level needed a second try. The first run of the day could have hidden a freeze behind a retry (found in review); a planted freeze of 1.5 s is now reported. Before the fix of the same day L26 had frames of 5187 ms while the hedge crumbled.
+- **Where the time goes, CPU slowed 6 times, ms per frame:**
+
+| | L1 | L10 | L15 | L20 | L25 | L28 | L30 |
+|---|---|---|---|---|---|---|---|
+| Work of the game, median | 30.4 | 19.3 | 19.0 | 24.8 | 24.1 | 49.3 | 49.9 |
+| Hedges, storm, bombs drawn by code | - | - | - | - | - | **24.8** | **24.4** |
+| Frame + inner shadow + mask | 6.3 | 4.8 | 4.7 | 4.8 | 4.8 | 4.1 | 4.3 |
+| Snake body (render + JS) | 5.7 | 4.3 | 4.2 | 4.2 | 4.0 | 3.8 | 3.6 |
+| Mango and orb rigs | 2.8 | 2.5 | 2.5 | 3.4 | 2.7 | 3.7 | 3.8 |
+| Snake head rig | 2.4 | 1.9 | 1.9 | 1.8 | 1.9 | 1.6 | 1.9 |
+| HUD | 1.0 | 1.4 | 1.4 | 2.2 | 2.0 | 1.4 | 1.4 |
+
+- L1 ran first, on a cold page: read it as an upper value.
+- **The garden as pictures (BOARD-ART Task 7), L30, same minute, CPU slowed 2 times on a hot PC:** hedges, storm and bombs 21.2 -> 0.3 ms per frame; work of the game 42.3 -> 17.8 ms (p95 73.3 -> 27.8). In the second run the atlas was blocked (`--code-art`), so the code drawing came back.
+- Difficulty, bot that only reacts, 300 runs, share of cleared runs (it does not know ice, so L11-15 are easier for it than for a person): L1-15 100 %; L16-20 78, 63, 52, 25, 17; L21-25 29, 36, 16, 19, 9; L26-30 94, 72, 55, 5, 5.
+
 ## 2026-12-28 - Rock and fence as pictures on the Redmi 12 (BOARD-ART-R15, lead, adb + CDP)
 Debug app of `feat/board-art-walls`, bot, snake length 4, 32-34 C. Pictures and live rigs switched inside one run, order pictures, rigs, rigs, pictures, 7 s each.
 

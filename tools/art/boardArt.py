@@ -24,9 +24,12 @@ BIOMES = {'spike_flat': (4, 6), 'spike_warn': (4, 6), 'spike_up': (4, 6), 'gate_
           'coconut_shell': (4,), 'lane_warn': (4,), 'lane_rest': (4,),
           'ice_a': (3, 6), 'ice_b': (3, 6), 'ice_warn': (3, 6),
           'jelly_body': (5, 6), 'jelly_blink': (5, 6), 'pot_body': (5,), 'pot_lid': (5,), 'route_warn': (5, 6), 'route_rest': (5, 6),
+          'hedge_warn': (6,), 'hedge_block': (6,), 'hedge_face': (6,), 'ring_warn': (6,), 'ring_edge': (6,), 'ring_block': (6,),
+          'bomb_warn': (6,), 'bomb_body': (6,), 'bomb_hot': (6,), 'bomb_area': (6,), 'bomb_area_hot': (6,), 'blast_core': (6,), 'blast_arm': (6,),
           'snip_wall': (1, 2, 3, 4, 5, 6)}
 NOT_ON_FLOOR = {'coconut_face', 'coconut_blink', 'coconut_trail', 'ice_arrow',  # the arrow lies on ice or on any floor ahead of it
-                'jelly_pupil', 'jelly_lid', 'pot_eyes'}
+                'jelly_pupil', 'jelly_lid', 'pot_eyes',
+                'bomb_calm', 'bomb_panic', 'bomb_spark', 'digit_1', 'digit_2', 'digit_3'}  # on the bomb
 MIN_CONTRAST, MIN_SHARE = 3.0, 0.25  # at least a quarter of the sprite stands out 3:1 from both floor colours
 
 

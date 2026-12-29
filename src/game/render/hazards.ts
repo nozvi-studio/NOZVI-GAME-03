@@ -10,14 +10,16 @@ type Graphics = Phaser.GameObjects.Graphics;
 const SCRATCH = newPulse();
 type PopCell = { x: number; y: number; k: number };
 
+/** A filled rounded box that may shrink to nothing. Phaser does not clamp the radius: above half the side the path
+ * self-intersects and earcut stalls for seconds (crumbling fence posts, MEC-019; crumbling hedges, L26). */
+function fillBox(g: Graphics, x: number, y: number, w: number, h: number, r: number): void {
+  if (w > 0 && h > 0) g.fillRoundedRect(x, y, w, h, Math.min(Math.max(0, r), w / 2, h / 2));
+}
+
 // P3b1-R4 two-layer rounded box: edge colour underneath, fill inset by the border width (CSS border-box look).
 export function boxed(g: Graphics, x: number, y: number, w: number, h: number, r: number, fill: number, edge: number, bw: number, alpha: number): void {
-  // Phaser does not clamp the radius: above half the side the path self-intersects and earcut stalls for seconds (crumbling fence posts, MEC-019).
-  if (w <= 0 || h <= 0) return;
-  g.fillStyle(edge, alpha).fillRoundedRect(x, y, w, h, Math.min(r, w / 2, h / 2));
-  const iw = w - 2 * bw, ih = h - 2 * bw;
-  if (iw <= 0 || ih <= 0) return;
-  g.fillStyle(fill, alpha).fillRoundedRect(x + bw, y + bw, iw, ih, Math.min(Math.max(0, r - bw), iw / 2, ih / 2));
+  fillBox(g.fillStyle(edge, alpha), x, y, w, h, r);
+  fillBox(g.fillStyle(fill, alpha), x + bw, y + bw, w - 2 * bw, h - 2 * bw, r - bw);
 }
 
 // P3b1-R4 Rock.dc: drop shadow, edge ring, shaded body, top face, rotated highlight; crumble adds crack and two debris chips.
@@ -81,9 +83,12 @@ export function drawFence(g: Graphics, cells: readonly PopCell[], cell: number, 
 // P3b1-R6 BiomeBoardsD2 hedge maze: glowing bars with a white edge (edge pass, then fill pass so joins have no seam).
 function drawHedge(g: Graphics, cells: readonly PopCell[], cell: number, look: BoardLook, alpha: number): void {
   const bars = hedgeRects(cells, cell), glow = cell * HEDGE.glow, edge = cell * HEDGE.edgeHalf, r = cell * HEDGE.radius;
-  for (const q of bars) g.fillStyle(PART.hedge.glow, HEDGE.glowAlpha * alpha).fillRoundedRect(q.x - glow, q.y - glow, q.w + 2 * glow, q.h + 2 * glow, r + glow);
-  for (const q of bars) g.fillStyle(HAZARD_EDGES.hedge(look), alpha).fillRoundedRect(q.x, q.y, q.w, q.h, r);
-  for (const q of bars) g.fillStyle(PART.hedge.fill, alpha).fillRoundedRect(q.x + edge, q.y + edge, q.w - 2 * edge, q.h - 2 * edge, Math.max(0, r - edge));
+  g.fillStyle(PART.hedge.glow, HEDGE.glowAlpha * alpha);
+  for (const q of bars) fillBox(g, q.x - glow, q.y - glow, q.w + 2 * glow, q.h + 2 * glow, r + glow);
+  g.fillStyle(HAZARD_EDGES.hedge(look), alpha);
+  for (const q of bars) fillBox(g, q.x, q.y, q.w, q.h, r);
+  g.fillStyle(PART.hedge.fill, alpha);
+  for (const q of bars) fillBox(g, q.x + edge, q.y + edge, q.w - 2 * edge, q.h - 2 * edge, r - edge);
 }
 
 // P3b1-R6 Tile.dc rise-warn / rise-up: grey-blue stone tiles; the warn tile reuses drawWarn('rise') (ring + dashes + chevron).

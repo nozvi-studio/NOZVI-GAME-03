@@ -11,13 +11,15 @@ export type HeadCellResult =
   | { kind: 'broke'; family: FamilyKey }
   | { kind: 'absorbed'; family: FamilyKey };
 
+const canBreak = (f: HazardFamily, s: SimState, x: number, y: number): boolean => f.breakable && (f.breakableAt?.(s, x, y) ?? true);
+/** The closed ring of the shrinking board, random or authored (HM-R7). */
+const ringAt = (s: SimState, x: number, y: number): boolean =>
+  [FAMILY.shrink, FAMILY.pieces].some(f => f?.solidAt(s, x, y) && (f.causeAt?.(s, x, y) ?? f.cause) === 'shrink');
+
 // MEC-004-R6 snake-move solid and head-hit stage.
 export function resolveHeadCell(s: SimState, x: number, y: number, ctx: StepCtx): HeadCellResult {
   // MEC-019-R7 invulnerable: only the closed shrinking ring still kills (the board edge is checked by the caller).
-  if (s.invuln) {
-    const ring = FAMILY.shrink;
-    return ring?.solidAt(s, x, y) ? { kind: 'death', cause: 'shrink' } : { kind: 'clear' };
-  }
+  if (s.invuln) return ringAt(s, x, y) ? { kind: 'death', cause: 'shrink' } : { kind: 'clear' };
   const solid = solidFamilyWithPriority(s, x, y);
   const hit = solid ? { family: solid, kind: 'mover' as const } : headHitAt(s, x, y);
   if (!hit || hit.family.cause === null) return { kind: 'clear' };
@@ -26,7 +28,7 @@ export function resolveHeadCell(s: SimState, x: number, y: number, ctx: StepCtx)
   if (hit.kind === 'mover' && (key === 'coconut' || key === 'npc')) ctx.emit({ type: 'moverHit', family: key, x, y });
   // MEC-019-R6 Shield on fixed terrain breaches an area instead of one cell and does not bonk.
   if (s.shield && hit.family.key === 'fixedTerrain') { breachTerrain(s, ctx, x, y); return { kind: 'broke', family: 'fixedTerrain' }; }
-  if (s.shield && (hit.kind === 'area' || hit.family.breakable)) {
+  if (s.shield && (hit.kind === 'area' || canBreak(hit.family, s, x, y))) {
     consumeShield(s, ctx, hit.family, x, y, hit.kind, s.dir);
     return { kind: hit.kind === 'area' ? 'absorbed' : 'broke', family: key };
   }
@@ -39,7 +41,7 @@ export function applyHeadHit(s: SimState, ctx: StepCtx, key: FamilyKey, x: numbe
   if (s.invuln) return; // MEC-019-R7 update-time hits pass through
   const family = families().find(f => f.key === key);
   if (!family || family.cause === null) return;
-  if (s.shield && (kind === 'area' || family.breakable)) {
+  if (s.shield && (kind === 'area' || canBreak(family, s, x, y))) {
     consumeShield(s, ctx, family, x, y, kind, dir);
     return;
   }

@@ -92,6 +92,11 @@ export const GAME_SPEC: Spec = {
         lidShutMs: 'int+', lidRest: 'num0', lidLift: 'num+', lidHop: 'num0', lidTilt: 'num0',
         routeWarnSize: 'num+', routeRestSize: 'num+', routeRestAlpha: 'prob',
       },
+      storm: {
+        blockSize: 'num+', bombSize: 'num+', panicMs: 'int0', swell: 'num0', swellMs: 'int+',
+        sparkSize: 'num+', sparkX: 'num0', sparkY: 'num0', sparkFlicker: 'prob', sparkMs: 'int+',
+        digitSize: 'num+', digitX: 'num0', digitY: 'num0', areaSize: 'num+', armSize: 'num+', coreSize: 'num+',
+      },
     },
     // RIG-BOARD-R11 Validate board budgets and pickup animation tuning.
     boardRig: { maxLive: 'int+', maxApply: 'int+', cellUnits: { mango: 'num+', golden: 'num+', orb: 'num+' } },

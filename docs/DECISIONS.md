@@ -1202,3 +1202,15 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Why:** the pots alone make these levels steep. The bot that only reacts clears 34-41 % of 300 runs without them. Slower pots on the old route hardly help (11, 10 and 2 % at 400 ms), because the old route closed the whole end of a house next to its door. Now the column next to the house is free.
 - **Measured (300 runs, bot that only reacts):** L23 8 -> 16 %, L24 4 -> 19 %, L25 1 -> 9 %. For comparison, 40 runs: L20 20 %, L30 5 %. L23 and L24 are equal within the noise. The bot that plans ahead clears all levels.
 - **Alternatives:** no new pots on L25 (13 %, but the last level would lose its second pair); 300 ms on the new route (17, 19 and 6 %); pots at 400 ms (as slow as the jelly, so the two roles look the same).
+
+## 2026-12-29 - Levels 26-30 built: hedges, storm and bombs as pieces (lead)
+- **Storm and Shield:** all authored pieces are one hazard family that a Shield breaks, but the storm ring must stay (MEC-018, MEC-019-R7). `HazardFamily` got an optional `breakableAt` per cell. Alternative: a second family only for the ring (its own clock, state key and biome change for one piece).
+- **Storm and food:** the random storm waits when it would cut off the mango; the authored one is always on time and moves the mango first, because the map proof counts on its beat (HM-R9).
+- **Bomb rules are shared:** `stepBomb` and `newBomb` serve the random and the authored bomb, so MEC-017 has one home.
+- **Name:** "Final Garden" became "Shifting Garden" (vi "Vườn Đổi Cửa"), the name of the approved design. The new names in the other eight languages are provisional.
+
+## 2026-12-29 - The dangers of the garden take turns (owner)
+- **Decision (owner, after playing):** the levels are hard although the snake is slow, so the obstacles alternate, and memory must not grow. Lead: one round of 28.8 s on L27-30, spikes -> storm -> jellies -> bombs, with the hedge doors all the time (HM-R15).
+- **Measured (200 runs, bot that only reacts):** L28 55 -> 64 %, L29 7 -> 28 %, L30 4 -> 28 %. Speed, quotas and walls are unchanged.
+- **Memory:** nothing new is loaded; the board reuses its sprites (99 at most) and 102 textures stay 102. Heap after a forced garbage collection: 54.8 MB after 5 s, 54.7 MB after 60 s of L30.
+- **Alternatives:** longer turns for the jellies (L29 25 %, no better); fewer pieces (every level would lose one of its ideas); a slower snake (the speed is not what makes it hard).

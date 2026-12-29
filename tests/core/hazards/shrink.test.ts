@@ -1,7 +1,8 @@
 import { it, expect } from 'vitest';
 // simInternal first: it loads the registry before the shrink module (registry <-> family import cycle).
 import { createSimInternal, stateOf } from '../../../src/core/simInternal';
-import { shrink, ringCells } from '../../../src/core/hazards/shrink';
+import { ringCells } from '../../../src/core/grid';
+import { shrink } from '../../../src/core/hazards/shrink';
 import { resolveHeadCell } from '../../../src/core/hazards/collision';
 import { spawnCtx, directorOptions } from '../../../src/core/hazards/director';
 import { newMover } from '../../../src/core/hazards/blocks/mover';

@@ -276,7 +276,7 @@ export interface InstanceRules<S extends { family: FamilyKey }> {
 // MEC-004-R2 state-level family contract; descriptors never retain simulation state.
 export interface HazardFamily {
   readonly key: FamilyKey;
-  readonly breakable: boolean;
+  readonly breakable: boolean; breakableAt?(s: SimState, x: number, y: number): boolean; // HM-R7 per cell; default: breakable
   readonly cause: CauseKey | null;
   /** MEC-004-R3 per-cell cause for gate fence cells and NPC variants; null falls back to cause. */
   causeAt?(s: SimState, x: number, y: number): CauseKey | null;

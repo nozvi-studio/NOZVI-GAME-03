@@ -7,7 +7,7 @@ import { loadBalance } from '../../support/balance';
 
 const b = loadBalance(), cfg = b.ui.boardArt, crumbleMs = b.hazard.crumbleMs;
 const poses = (state: 'solid' | 'crumble', leftMs: number, reduced = false) => wallPoses(
-  { snipWall: [{ x: 2, y: 5, state, leftMs }] } as unknown as SimSnapshot, { tel: telegraphCtx(b), reduced, cfg, crumbleMs });
+  { hazards: [], snipWall: [{ x: 2, y: 5, state, leftMs }] } as unknown as SimSnapshot, { tel: telegraphCtx(b), reduced, cfg, crumbleMs });
 
 it('BOARD-ART-R3 a standing wall cell shows its full picture on its cell', () => {
   expect(poses('solid', 10)).toMatchObject([{ frame: 'snip_wall', x: 2, y: 5, scaleX: cfg.snipSize, alpha: 1 }]);

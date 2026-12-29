@@ -7,6 +7,14 @@ export const key = (cols: number, x: number, y: number): number => y * cols + x;
 export const inBounds = (cols: number, rows: number, x: number, y: number): boolean =>
   x >= 0 && y >= 0 && x < cols && y < rows;
 
+// MEC-018-R2 outer ring, row-major.
+export function ringCells(cols: number, rows: number): Cell[] {
+  const out: Cell[] = [];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++)
+    if (x === 0 || y === 0 || x === cols - 1 || y === rows - 1) out.push({ x, y });
+  return out;
+}
+
 // MEC-004 fairness: Manhattan distance < d, or one of `lane` cells straight ahead along the current dir (L353–358)
 export function nearHead(head: Cell, dir: Dir, x: number, y: number, d: number, lane: number): boolean {
   if (Math.abs(head.x - x) + Math.abs(head.y - y) < d) return true;

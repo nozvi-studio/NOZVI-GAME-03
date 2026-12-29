@@ -1,6 +1,8 @@
 # MEC-018 — Shrinking board
 
 > Status: Approved (lead, delegated by owner 2026-11-03); OQ-C1 numbers provisional until the owner confirms · Phase: P2c · Date: 2026-11-05
+>
+> With the director off (shipped), biome 6 places this family by blueprint: one clock, repeating, always on time; it moves a mango off the ring as it warns (no waiting for a free ring), and the ring is a wall for the way to the mango while it warns or stands. Those rules are [HM-R1..R10](../features/2026-12-26-hard-maps-design.md); this file describes the random family.
 
 ## 1. Purpose & links
 - Defines the shrinking board: the outer ring of the 17 x 17 board warns, closes for a while, then reopens. It is the biome 6 big event (from level 27).

@@ -245,7 +245,7 @@ export const vi: Record<string, string> = {
   "biome.terrain.b3": "Kênh Băng",
   "biome.terrain.b4": "Pháo Đài Dừa",
   "biome.terrain.b5": "Phố Rình Rập",
-  "biome.terrain.b6": "Khu Vườn Cuối",
+  "biome.terrain.b6": "Vườn Đổi Cửa",
   // F4 marble merge: preserve English copy while translations are pending.
   "home.marbleAria": "Máy bi, {n} viên bi",
   "home.marbleAria.one": "Máy bi, 1 viên bi",

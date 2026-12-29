@@ -189,6 +189,14 @@ describe('P3b1-R4 rounded boxes stay valid at any crumble scale', () => {
     const p = gfx(); boxed(p.g, 0, 0, 1.8, 3.1, 4.4, 1, 2, 1, 1); valid(p.calls);
     const q = gfx(); boxed(q.g, 0, 0, 0, 5, 2, 1, 2, 1, 1); expect(q.count('fillRoundedRect')).toBe(0);
   });
+  it('MEC-004 a hedge never gets a radius above half its size while it rises, stands and crumbles', () => {
+    const b = loadBalance(), at = (state: 'solid' | 'crumble', t: number, ageMs: number): SimSnapshot['hazards'] =>
+      [{ type: 'maze', state, t, warnMs: 2600, lifeMs: 11350, cells: [7, 8, 9].map(x => ({ x, y: 3, on: state === 'solid', ageMs })) }];
+    for (const cell of [18, 20, 31, 60]) {
+      for (let t = 0; t <= b.hazard.crumbleMs; t += 10) { const p = gfx(); drawHazards(p.g, at('crumble', t, 0), cell, boardLook(6), b, false, TEL); valid(p.calls); }
+      for (let age = 0; age <= 300; age += 10) { const p = gfx(); drawHazards(p.g, at('solid', age, age), cell, boardLook(6), b, false, TEL); valid(p.calls); }
+    }
+  });
   it('crumbling rock debris chips stay valid at a small rock size', () => {
     const p = gfx(); drawRock(p.g, { x: 50, y: 50 }, 30 * 0.15, boardLook(1), 0.15, 'rock', true); valid(p.calls);
   });

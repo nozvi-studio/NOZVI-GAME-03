@@ -245,7 +245,7 @@ export const id: Record<string, string> = {
   "biome.terrain.b3": "Saluran Es",
   "biome.terrain.b4": "Benteng Kelapa",
   "biome.terrain.b5": "Jalan Intai",
-  "biome.terrain.b6": "Taman Terakhir",
+  "biome.terrain.b6": "Taman Berubah",
   // F4 marble merge: preserve English copy while translations are pending.
   "home.marbleAria": "Mesin kelereng, {n} kelereng",
   "home.marbleAria.one": "Mesin kelereng, 1 kelereng",
