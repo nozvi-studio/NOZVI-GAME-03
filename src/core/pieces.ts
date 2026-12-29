@@ -11,13 +11,18 @@ export const isPatrol = (family: PieceFamily): family is PatrolFamily => family 
 interface PatrolSpeed { cellMs: number; periodMs: number }
 /** HM-R5 a hedge or the storm with another rhythm. */
 interface Rhythm { periodMs: number; offsetMs: number }
+/** HM-R15 obstacles take turns: only the cycles that start in this part of a round run. */
+export interface Turn { roundMs: number; fromMs: number; toMs: number }
+export const inTurn = (turn: Turn | undefined, clockMs: number): boolean =>
+  !turn || (clockMs % turn.roundMs >= turn.fromMs && clockMs % turn.roundMs < turn.toMs);
 /** `cells`: the places of a gate, spike, hedge or bomb; for a coconut its lane in rolling order; for a patrol its route;
  * for the storm (`shrink`) the outer ring. */
 export interface PieceSpec { id: string; family: PieceFamily; stage: number; periodMs: number; offsetMs: number; cells: Cell[];
   /** Patrols only: ms per cell. */
   cellMs?: number;
   /** Another speed (patrols) or rhythm (hedges, storm) from a later stage on. */
-  fromStage?: Record<number, PatrolSpeed | Rhythm> }
+  fromStage?: Record<number, PatrolSpeed | Rhythm>;
+  turn?: Turn }
 
 /** HM-R3 a patrol walks to the end of its route and back. */
 export const roundTripMs = (cells: number, cellMs: number): number => 2 * (cells - 1) * cellMs;
@@ -123,8 +128,21 @@ function rhythmOf(raw: { periodMs?: unknown; offsetMs?: unknown } | null, first:
   return { periodMs, offsetMs };
 }
 
+function turnOf(raw: unknown, periodMs: number, offsetMs: number, say: Say): Turn | undefined {
+  const { roundMs, fromMs, toMs } = (raw ?? {}) as Partial<Record<keyof Turn, unknown>>;
+  if (!int(roundMs, periodMs, Number.MAX_SAFE_INTEGER) || roundMs % periodMs !== 0) {
+    say(`turn roundMs must be a multiple of ${periodMs}`);
+    return;
+  }
+  if (!int(fromMs, 0, roundMs - 1) || !int(toMs, fromMs + 1, roundMs)) { say('turn must have 0 <= fromMs < toMs <= roundMs'); return; }
+  const turn = { roundMs, fromMs, toMs };
+  const starts = Array.from({ length: roundMs / periodMs }, (_, i) => offsetMs + i * periodMs);
+  if (!starts.some(t => inTurn(turn, t))) say('no cycle starts in its turn');
+  return turn;
+}
+
 type RawPiece = Partial<Record<
-  'id' | 'family' | 'stage' | 'periodMs' | 'offsetMs' | 'cells' | 'lane' | 'route' | 'cellMs' | 'fromStage', unknown>>;
+  'id' | 'family' | 'stage' | 'periodMs' | 'offsetMs' | 'cells' | 'lane' | 'route' | 'cellMs' | 'fromStage' | 'turn', unknown>>;
 /** HM-R1 validate `pieces`; `taken` are the cells of the blueprint's own tiles. Problems go to `errors`. */
 export function parsePieces(raw: unknown, b: Balance, size: number, taken: readonly Cell[], tag: string, errors: string[]): PieceSpec[] {
   if (!Array.isArray(raw)) { errors.push(`${tag}: pieces must be an array`); return []; }
@@ -140,7 +158,7 @@ export function parsePieces(raw: unknown, b: Balance, size: number, taken: reado
     const family = PIECE_FAMILIES.find(f => f === r.family);
     if (!family) { say(`unknown family '${String(r.family)}' (${PIECE_FAMILIES.join(', ')})`); return; }
     if (!int(r.stage, 1, b.level.perBiome)) say(`stage must be 1..${b.level.perBiome}`);
-    const cells = placeOf(r, family, size, say), extra: Pick<PieceSpec, 'cellMs' | 'fromStage'> = {};
+    const cells = placeOf(r, family, size, say), extra: Pick<PieceSpec, 'cellMs' | 'fromStage' | 'turn'> = {};
     const later = { from: (r.stage as number) + 1, to: b.level.perBiome };
     if (isPatrol(family)) {
       const standard = b.npc.variants[family].cellMs;
@@ -159,6 +177,10 @@ export function parsePieces(raw: unknown, b: Balance, size: number, taken: reado
     }
     const period = int(r.periodMs, 1, Number.MAX_SAFE_INTEGER) ? r.periodMs : null;
     if (period !== null && !int(r.offsetMs, 0, period - 1)) say('offsetMs must be an integer from 0 to below periodMs');
+    else if (period !== null && r.turn !== undefined) {
+      if (family === 'hedge' || family === 'shrink' || extra.fromStage) say('turn is not for hedges, the storm or a piece with fromStage');
+      else extra.turn = turnOf(r.turn, period, r.offsetMs as number, say);
+    }
     for (const { x, y } of cells) {
       const at = key(size, x, y), owner = used.get(at);
       if (owner && !(owner === 'coconut' && family === 'coconut')) say(`cell ${x},${y} is taken`);

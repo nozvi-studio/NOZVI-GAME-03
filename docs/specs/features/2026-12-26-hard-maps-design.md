@@ -1,4 +1,4 @@
-# Hard maps for levels 16-30 (HM-R1..R14)
+# Hard maps for levels 16-30 (HM-R1..R15)
 
 **Status:** Approved by the owner 2026-12-26; all biomes final 2026-12-28. **Sub-projects:** S4 + S5 of [biome blueprints](2026-12-01-biome-blueprints-design.md). **Branch:** `feat/hard-maps`. **Map data:** [`hard-maps.json`](../../design/terrain/hard-maps.json) (positions, stages, periods, offsets).
 
@@ -20,13 +20,13 @@ Levels 16-30 today hold only rock and fence placeholders. The owner asked for re
 |---|---|---|---|---|---|---|
 | 4 (L16-20, 15 x 15) Coconut Fort | walled court, two gates that never shut together | rocks, 2 coconut lanes | court walls, 2 gates | spikes W/E | walls close | 2 vertical lanes, court spikes |
 | 5 (L21-25, 15 x 15) Sneaky Street | street between two houses | front walls, 2 cats | back walls | 2 chickens | 2 gates | 2 gates, 2 chickens |
-| 6 (L26-30, 17 x 17) Shifting Garden | hedges that open in turn | walls, hedge pair N/S | storm ring | hedge pair W/E, **2 bombs** | 2 cats, spikes | hedges and storm twice as often |
+| 6 (L26-30, 17 x 17) Shifting Garden | hedges that open in turn | walls, hedge pair N/S | storm ring | hedge pair W/E, **2 bombs** | 2 cats, spikes; from here all dangers take turns (HM-R15) | hedges twice as often |
 
 Levels cleared by a bot out of 40 (plans ahead / only reacts, 250 ms late):
 
 | L16 | L17 | L18 | L19 | L20 | L21 | L22 | L23 | L24 | L25 | L26 | L27 | L28 | L29 | L30 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 40/27 | 40/21 | 40/22 | 40/11 | 40/8 | 40/17 | 40/14 | 40/10 | 40/4 | 40/3 | 40/37 | 40/25 | 40/15 | 40/4 | 40/2 |
+| 40/27 | 40/21 | 40/22 | 40/11 | 40/8 | 40/17 | 40/14 | 40/10 | 40/4 | 40/3 | 40/37 | 40/32 | 40/26 | 40/9 | 40/15 |
 
 These compare maps with each other; they do not forecast people. 40 runs are a rough number: with 300 runs the reacting bot clears 16, 19 and 9 % of L23, L24 and L25.
 
@@ -44,7 +44,8 @@ The lead decided (technical choice).
 - **HM-R2 Biome clock.** All pieces share one clock, `biomeTimeMs`. It is 0 at the start of a run and at a biome change, runs on through level-ups, stops with the game, and is not slowed by Slow-mo (as today's timed obstacles).
 - **HM-R3 Repeat.** A piece never expires. Its phase follows from `(biomeTimeMs - offsetMs) mod periodMs`, so the same time gives the same board. Phases keep the look and warning of their family's spec (MEC-013, 014, 015, 017, 018, maze).
 - **HM-R4 Joining.** At a level-up, new gates and spikes show at once in their harmless state. Every new piece turns harmful only from its next own cycle start, with its normal warning. At a run start this holds for all pieces. A cat or chicken walks its route without a pause, so its warning (1500 ms, whole route lit) comes only before it first enters or returns, just ahead of a cycle start.
-- **HM-R5 Faster at stage 5 of biome 6.** Hedges and storm change to the short period together, at the next multiple of the long period (28,800 ms). Both hedge pairs are then down, so they can never be up together. In the data this is `fromStage` with the new `periodMs` (it must divide the first one) and, if needed, `offsetMs`.
+- **HM-R5 Faster at stage 5 of biome 6.** The hedges (until 2026-12-29 the storm too) change to the short period together, at the next multiple of the long period (28,800 ms). Both hedge pairs are then down, so they can never be up together. In the data this is `fromStage` with the new `periodMs` (it must divide the first one) and, if needed, `offsetMs`.
+- **HM-R15 Taking turns (owner 2026-12-29: too much at once, let the obstacles alternate).** A piece may have `turn: {roundMs, fromMs, toMs}`: only the cycles that start in this part of a round run; `roundMs` is a multiple of its period. A cat or chicken warns before its turn, walks whole trips and leaves from the first cell of its route; held up by the body, it finishes late. Not for hedges, the storm and pieces with `fromStage`. Biome 6 has a round of 28,800 ms: spikes from 0, storm from 5,800, cats from 14,400, bombs at 19,200 and 22,800. The hedge doors go on through all of it.
 - **HM-R6 Never on the snake.** A gate, spike or hedge cell does not rise under the snake; it keeps warning until free. Cats and chickens wait for the body and go on later than the beat. That drift was checked: no map gets sealed and no hidden trap appears. A coconut shatters on the body. A bomb that cannot land because of the snake lands late with its full countdown, and skips a cycle that would start before its blast.
 - **HM-R7 Shield.** What a Shield breaks is gone until its next cycle and comes back with its normal warning; a cat or chicken comes back one period later. A wall cell stays broken for the level, as today. The storm ring cannot be broken. (Today's "for good" would remove a repeating gate for five levels.)
 - **HM-R8 Mango and orbs.** They never land on gate, spike, hedge or bomb cells, inside a bomb's cross, or on a cat or chicken route. Coconut lanes and the storm ring block them only while warning or active; what already lies there follows today's rules of those families. A mango on a cell of a new gate, spike, hedge, bomb, bomb cross or animal route is placed again and an orb there expires, as with new walls.

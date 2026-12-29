@@ -28,7 +28,7 @@ import { npcSnapshot } from './hazards/npc';
 import { birdSnapshot } from './hazards/bird';
 import { bombSnapshot } from './hazards/bomb';
 import { shrinkSnapshot } from './hazards/shrink';
-import { pieceViews } from './hazards/pieces';
+import { pieceViews } from './hazards/pieceViews';
 import { applyStartTerrain, fixedTerrainSnapshot } from './hazards/fixedTerrain';
 
 const toDir = ([x, y]: Pair): Dir => ({ x: x as Step, y: y as Step });

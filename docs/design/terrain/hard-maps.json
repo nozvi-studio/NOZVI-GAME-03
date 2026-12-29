@@ -1008,12 +1008,7 @@
       "closedMs": 6000,
       "fadeMs": 450,
       "periodMs": 28800,
-      "offsetMs": 4000
-     },
-     "timingFromStage": {
-      "5": {
-       "periodMs": 14400
-      }
+      "offsetMs": 5800
      }
     },
     {
@@ -1101,7 +1096,12 @@
       "warnMs": 1500,
       "cellMs": 400,
       "periodMs": 4800,
-      "offsetMs": 0
+      "offsetMs": 0,
+      "turn": {
+       "roundMs": 28800,
+       "fromMs": 14400,
+       "toMs": 19200
+      }
      }
     },
     {
@@ -1142,7 +1142,12 @@
       "warnMs": 1500,
       "cellMs": 400,
       "periodMs": 4800,
-      "offsetMs": 0
+      "offsetMs": 0,
+      "turn": {
+       "roundMs": 28800,
+       "fromMs": 14400,
+       "toMs": 19200
+      }
      }
     },
     {
@@ -1164,7 +1169,12 @@
       "warnMs": 900,
       "upMs": 900,
       "periodMs": 3600,
-      "offsetMs": 0
+      "offsetMs": 0,
+      "turn": {
+       "roundMs": 28800,
+       "fromMs": 0,
+       "toMs": 7200
+      }
      }
     },
     {
@@ -1186,7 +1196,12 @@
       "warnMs": 900,
       "upMs": 900,
       "periodMs": 3600,
-      "offsetMs": 0
+      "offsetMs": 0,
+      "turn": {
+       "roundMs": 28800,
+       "fromMs": 0,
+       "toMs": 7200
+      }
      }
     },
     {
@@ -1204,8 +1219,8 @@
       "countdownMs": 3000,
       "blastMs": "one tick",
       "arm": 2,
-      "periodMs": 7200,
-      "offsetMs": 0
+      "periodMs": 28800,
+      "offsetMs": 19200
      }
     },
     {
@@ -1223,8 +1238,8 @@
       "countdownMs": 3000,
       "blastMs": "one tick",
       "arm": 2,
-      "periodMs": 7200,
-      "offsetMs": 3600
+      "periodMs": 28800,
+      "offsetMs": 22800
      }
     }
    ],
@@ -1243,11 +1258,11 @@
     },
     {
      "new": "Mèo gác cửa Bắc / Nam, gai gác cửa Đông / Tây",
-     "why": "Lúc bão khép viền, lối đi ngoài vườn chỉ còn 2 hàng và mèo chiếm 1 hàng. Vào cửa Tây thì gai ép còn 1 ô."
+     "why": "Luân phiên: gai canh cửa Đông / Tây, rồi bão, rồi thạch canh cửa Bắc / Nam, rồi bom. Mỗi lúc chỉ một mối nguy chính."
     },
     {
-     "new": "Bom sau cửa Bắc / Nam; cửa đổi và bão đến nhanh gấp đôi",
-     "why": "THỬ THÁCH: vào cửa Bắc phải né mèo rồi né bom; cửa đổi bên mỗi 7,2 giây, bão đóng 6 trong mỗi 14,4 giây."
+     "new": "Cửa đổi bên nhanh gấp đôi",
+     "why": "THỬ THÁCH: vẫn luân phiên từng mối nguy, nhưng cửa đổi bên mỗi 7,2 giây."
     }
    ],
    "crossings": [

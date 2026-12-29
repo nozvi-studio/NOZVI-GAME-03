@@ -1208,3 +1208,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Storm and food:** the random storm waits when it would cut off the mango; the authored one is always on time and moves the mango first, because the map proof counts on its beat (HM-R9).
 - **Bomb rules are shared:** `stepBomb` and `newBomb` serve the random and the authored bomb, so MEC-017 has one home.
 - **Name:** "Final Garden" became "Shifting Garden" (vi "Vườn Đổi Cửa"), the name of the approved design. The new names in the other eight languages are provisional.
+
+## 2026-12-29 - The dangers of the garden take turns (owner)
+- **Decision (owner, after playing):** the levels are hard although the snake is slow, so the obstacles alternate, and memory must not grow. Lead: one round of 28.8 s on L27-30, spikes -> storm -> jellies -> bombs, with the hedge doors all the time (HM-R15).
+- **Measured (200 runs, bot that only reacts):** L28 55 -> 64 %, L29 7 -> 28 %, L30 4 -> 28 %. Speed, quotas and walls are unchanged.
+- **Memory:** nothing new is loaded; the board reuses its sprites (99 at most) and 102 textures stay 102. Heap after a forced garbage collection: 54.8 MB after 5 s, 54.7 MB after 60 s of L30.
+- **Alternatives:** longer turns for the jellies (L29 25 %, no better); fewer pieces (every level would lose one of its ideas); a slower snake (the speed is not what makes it hard).

@@ -2,20 +2,18 @@
 import type { Balance } from '../balance';
 import { directorOn } from '../level';
 import { nearHead } from '../grid';
-import { hedgeUpMs, isPatrol, type PieceFamily, type PieceSpec } from '../pieces';
+import { hedgeUpMs, inTurn, isPatrol, type PieceFamily, type PieceSpec, type Turn } from '../pieces';
 import { rngFrom } from '../rng';
-import type {
-  BombView, CauseKey, Cell, CoconutView, FamilyKey, GateView, HazardFamily, HazardView, NpcView, ShrinkView, SimState, SpikeView,
-} from '../types';
+import type { CauseKey, Cell, FamilyKey, HazardFamily, SimState } from '../types';
 import { plusArea } from './blocks/areaBlast';
-import { cyclePhase, cycleWarnLeft, stepCycleCell, type CycleCell, type CyclePhases } from './blocks/cycleCells';
+import { stepCycleCell, type CycleCell, type CyclePhases } from './blocks/cycleCells';
 import { moverCell, moverDir, newMover, stepMover, type MoverState } from './blocks/mover';
-import { active, bombView, counting, inArea, newBomb, stepBomb, type BombInstance } from './bomb';
+import { active, counting, inArea, newBomb, stepBomb, type BombInstance } from './bomb';
 import { solidCauseAt } from './queries';
 import { displaceFromRing } from './shrink';
 
 /** `restUntilMs`: broken by a Shield, down until this clock time (HM-R7). */
-interface PieceCell extends CycleCell { restUntilMs: number;
+export interface PieceCell extends CycleCell { restUntilMs: number;
   /** Hedges only: how long it has been up. */
   ageMs?: number }
 export interface PieceInstance {
@@ -33,6 +31,7 @@ export interface PieceInstance {
   area?: Cell[]; bomb?: BombInstance | null;
   /** HM-R5 another rhythm that starts at this clock time. */
   next?: { atMs: number; periodMs: number; startMs: number };
+  turn?: Turn;
   /** HM-R10 set at a biome change: harmless, gone when it reaches 0. */
   fadeMs: number | null;
 }
@@ -44,15 +43,24 @@ const BEFORE_START = -1; // the cycle block reads a negative time as down
 const list = (s: SimState): PieceInstance[] => s.families.pieces?.list ?? [];
 const at = (c: Cell | null, x: number, y: number): boolean => c?.x === x && c.y === y;
 
-function phasesOf(p: PieceInstance, b: Balance): CyclePhases {
+export function phasesOf(p: PieceInstance, b: Balance): CyclePhases {
   if (p.family === 'gate') return { downMs: b.gate.openMs, warnMs: b.gate.warnMs, upMs: b.gate.closedMs };
   if (p.family === 'hedge') return { downMs: 0, warnMs: b.maze.warnMs, upMs: hedgeUpMs(b, p.periodMs) };
   if (p.family === 'shrink') return { downMs: 0, warnMs: b.shrink.warnMs, upMs: b.shrink.closedMs };
   return b.spike;
 }
-const cycleTime = (p: PieceInstance, clockMs: number): number => (clockMs < p.startMs ? BEFORE_START : (clockMs - p.startMs) % p.periodMs);
+export function cycleTime(p: PieceInstance, clockMs: number): number {
+  const t = (clockMs - p.startMs) % p.periodMs;
+  return clockMs < p.startMs || !inTurn(p.turn, clockMs - t) ? BEFORE_START : t;
+}
+/** HM-R15 the first cycle start of a patrol from this time on that lies in its turn. */
+function nextEntry(p: PieceInstance, fromMs: number): number {
+  let t = p.startMs + Math.max(0, Math.ceil((fromMs - p.startMs) / p.periodMs)) * p.periodMs;
+  while (!inTurn(p.turn, t)) t += p.periodMs;
+  return t;
+}
 /** HM-R3 the time inside the phases of a cell; a rest after them, or after a Shield hit, counts as down. */
-function cellTime(p: PieceInstance, c: PieceCell, phases: CyclePhases, clockMs: number): number {
+export function cellTime(p: PieceInstance, c: PieceCell, phases: CyclePhases, clockMs: number): number {
   const t = cycleTime(p, clockMs);
   return clockMs < c.restUntilMs || t >= phases.downMs + phases.warnMs + phases.upMs ? BEFORE_START : t;
 }
@@ -81,7 +89,10 @@ export function joinPieces(s: SimState, specs: readonly PieceSpec[], b: Balance)
     const cycles = Math.max(0, Math.ceil((ready - p.offsetMs) / p.periodMs));
     st.list.push({ id: st.nextId++, spec: p.id, family: p.family, periodMs: p.periodMs, startMs: p.offsetMs + cycles * p.periodMs,
       cells: p.cells.map(c => ({ x: c.x, y: c.y, delay: 0, up: false, vis: 'down', restUntilMs: 0 })), mover: null, fadeMs: null,
-      ...(p.cellMs === undefined ? {} : { cellMs: p.cellMs }), ...(p.family === 'bomb' ? { area: cross(p), bomb: null } : {}) });
+      ...(p.cellMs === undefined ? {} : { cellMs: p.cellMs }), ...(p.family === 'bomb' ? { area: cross(p), bomb: null } : {}),
+      ...(p.turn ? { turn: p.turn } : {}) });
+    const joined = st.list[st.list.length - 1]!;
+    if (isPatrol(p.family)) joined.startMs = nextEntry(joined, ready);
   }
   return fresh.filter(p => p.family !== 'coconut' && p.family !== 'shrink').flatMap(p => (p.family === 'bomb' ? cross(p) : p.cells));
 }
@@ -111,8 +122,14 @@ function stepPatrol(p: PieceInstance, s: SimState, ctx: Ctx, clockMs: number): v
   const warnMs = ctx.balance.npc.warnMs;
   if (!p.mover && clockMs >= p.startMs - warnMs) p.mover = newMover(p.cells, warnMs, p.cellMs!, true, FOREVER);
   if (!p.mover) return;
+  const before = p.mover.pos;
   walk(p, p.mover, s, ctx, 'npc', 'wait');
-  if (p.mover?.pos === 0) p.mover.cellMs = p.cellMs!;
+  if (p.mover?.pos !== 0) return;
+  p.mover.cellMs = p.cellMs!;
+  if (before > 0 && !inTurn(p.turn, clockMs + p.cellMs! / 2)) { // HM-R15 its trip is over and so is its turn
+    p.mover = null;
+    p.startMs = nextEntry(p, clockMs + warnMs);
+  }
 }
 function walk(p: PieceInstance, m: MoverState, s: SimState, ctx: Ctx, family: 'coconut' | 'npc', onBlocked: 'stop' | 'wait'): void {
   const result = stepMover(m, {
@@ -228,63 +245,9 @@ export const pieces: HazardFamily = {
     } else if (bomb) bomb.bomb = null;
     else if (rolling) for (const p of list(s)) if (p.mover && at(moverCell(p.mover), x, y)) {
       p.mover = null;
-      if (isPatrol(p.family)) p.startMs += Math.ceil((clockMs + p.periodMs - p.startMs) / p.periodMs) * p.periodMs;
+      if (isPatrol(p.family)) p.startMs = nextEntry(p, clockMs + p.periodMs);
     }
   },
   count: s => list(s).length,
   snapshot: s => structuredClone(s.families.pieces ?? null),
 };
-
-interface PieceViews {
-  gate: GateView[]; spike: SpikeView[]; coconut: CoconutView[]; npc: NpcView[];
-  maze: HazardView[]; bomb: BombView[]; shrink: ShrinkView | null;
-}
-const NO_VIEWS: PieceViews = { gate: [], spike: [], coconut: [], npc: [], maze: [], bomb: [], shrink: null };
-/** Where a hedge or the storm is in its cycle: `t` ms into a phase that lasts `ms`; null while it is down. */
-interface WallPhase { state: 'warn' | 'up' | 'fade'; t: number; ms: number }
-function wallPhase(p: PieceInstance, b: Balance, clockMs: number): WallPhase | null {
-  const { warnMs, upMs } = phasesOf(p, b), fadeMs = b.hazard.crumbleMs, t = cycleTime(p, clockMs);
-  if (p.fadeMs !== null) return p.cells.length ? { state: 'fade', t: fadeMs - p.fadeMs, ms: fadeMs } : null;
-  if (t < 0 || t >= warnMs + upMs + fadeMs) return null;
-  if (t < warnMs) return { state: 'warn', t, ms: warnMs };
-  return t < warnMs + upMs ? { state: 'up', t: t - warnMs, ms: upMs } : { state: 'fade', t: t - warnMs - upMs, ms: fadeMs };
-}
-const HEDGE_STATE = { warn: 'warn', up: 'solid', fade: 'crumble' } as const;
-const STORM_STATE = { warn: 'warn', up: 'closed', fade: 'fade' } as const;
-function hedgeView(p: PieceInstance, b: Balance, clockMs: number): HazardView[] {
-  const phase = wallPhase(p, b, clockMs), cells = p.cells.filter(c => clockMs >= c.restUntilMs); // HM-R7 a broken cell is not there
-  if (!phase || cells.length === 0) return [];
-  const { warnMs, upMs } = phasesOf(p, b);
-  return [{ type: 'maze', state: HEDGE_STATE[phase.state], t: phase.t, warnMs, lifeMs: upMs,
-    cells: cells.map(c => ({ x: c.x, y: c.y, on: c.up, ageMs: c.up ? c.ageMs ?? 0 : 0 })) }];
-}
-function stormView(p: PieceInstance, b: Balance, clockMs: number): ShrinkView | null {
-  const phase = wallPhase(p, b, clockMs);
-  return phase && { state: STORM_STATE[phase.state], leftMs: phase.ms - phase.t, cells: p.cells.map(c => ({ x: c.x, y: c.y, on: c.up })) };
-}
-const moverView = (id: number, m: MoverState): CoconutView => {
-  const place = ({ x, y }: Cell): Cell => ({ x, y }), cell = moverCell(m);
-  return { id, path: m.path.map(place), cell: cell && place(cell), state: m.state, t: m.t, warnMs: m.warnMs };
-};
-/** The pieces as the views of the random families, so the board draws them the same way. */
-export function pieceViews(s: SimState, b: Balance): PieceViews {
-  const st = s.families.pieces;
-  if (!st) return NO_VIEWS;
-  const cells = (p: PieceInstance) => p.cells.map(c => {
-    const phases = phasesOf(p, b), t = cellTime(p, c, phases, st.clockMs);
-    return { x: c.x, y: c.y, delay: 0, vis: c.vis, warnLeftMs: cyclePhase(phases, t) === 'warn' ? cycleWarnLeft(phases, t) : 0 };
-  });
-  const of = (family: PieceFamily): PieceInstance[] => st.list.filter(p => p.family === family);
-  const storm = of('shrink')[0];
-  const life = (p: PieceInstance) => ({ id: p.id, t: st.clockMs, lifeMs: p.periodMs });
-  return {
-    gate: of('gate').map(p => ({ ...life(p), state: p.fadeMs === null ? 'live' : 'crumble', fence: [], gate: cells(p) })),
-    spike: of('spike').map(p => ({ ...life(p), ending: p.fadeMs !== null, cells: cells(p) })),
-    coconut: of('coconut').flatMap(({ id, mover: m }) => (m ? [moverView(id, m)] : [])),
-    npc: st.list.flatMap(({ id, family, mover: m }) =>
-      (m && isPatrol(family) ? [{ ...moverView(id, m), variant: family, dir: moverDir(m) }] : [])),
-    maze: of('hedge').flatMap(p => hedgeView(p, b, st.clockMs)),
-    bomb: of('bomb').flatMap(p => (p.bomb ? [bombView(p.bomb)] : [])),
-    shrink: storm ? stormView(storm, b, st.clockMs) : null,
-  };
-}

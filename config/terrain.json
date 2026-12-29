@@ -109,12 +109,12 @@
     ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
     ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .." ], "pieces": [
     {"id":"hedge-A","family":"hedge","stage":1,"cells":[[7,3],[8,3],[9,3],[9,13],[8,13],[7,13]],"periodMs":28800,"offsetMs":0,"fromStage":{"5":{"periodMs":14400}}},
-    {"id":"storm-ring","family":"shrink","stage":2,"periodMs":28800,"offsetMs":4000,"fromStage":{"5":{"periodMs":14400}}},
+    {"id":"storm-ring","family":"shrink","stage":2,"periodMs":28800,"offsetMs":5800},
     {"id":"hedge-B","family":"hedge","stage":3,"cells":[[3,7],[3,8],[3,9],[13,9],[13,8],[13,7]],"periodMs":28800,"offsetMs":14400,"fromStage":{"5":{"periodMs":14400,"offsetMs":7200}}},
-    {"id":"cat-north","family":"cat","stage":4,"route":[[5,2],[6,2],[7,2],[8,2],[9,2],[10,2],[11,2]],"periodMs":4800,"offsetMs":0},
-    {"id":"cat-south","family":"cat","stage":4,"route":[[11,14],[10,14],[9,14],[8,14],[7,14],[6,14],[5,14]],"periodMs":4800,"offsetMs":0},
-    {"id":"spikes-west","family":"spike","stage":4,"cells":[[2,7],[2,9]],"periodMs":3600,"offsetMs":0},
-    {"id":"spikes-east","family":"spike","stage":4,"cells":[[14,7],[14,9]],"periodMs":3600,"offsetMs":0},
-    {"id":"bomb-north","family":"bomb","stage":3,"cells":[[8,5]],"periodMs":7200,"offsetMs":0},
-    {"id":"bomb-south","family":"bomb","stage":3,"cells":[[8,11]],"periodMs":7200,"offsetMs":3600} ] }
+    {"id":"cat-north","family":"cat","stage":4,"route":[[5,2],[6,2],[7,2],[8,2],[9,2],[10,2],[11,2]],"periodMs":4800,"offsetMs":0,"turn":{"roundMs":28800,"fromMs":14400,"toMs":19200}},
+    {"id":"cat-south","family":"cat","stage":4,"route":[[11,14],[10,14],[9,14],[8,14],[7,14],[6,14],[5,14]],"periodMs":4800,"offsetMs":0,"turn":{"roundMs":28800,"fromMs":14400,"toMs":19200}},
+    {"id":"spikes-west","family":"spike","stage":4,"cells":[[2,7],[2,9]],"periodMs":3600,"offsetMs":0,"turn":{"roundMs":28800,"fromMs":0,"toMs":7200}},
+    {"id":"spikes-east","family":"spike","stage":4,"cells":[[14,7],[14,9]],"periodMs":3600,"offsetMs":0,"turn":{"roundMs":28800,"fromMs":0,"toMs":7200}},
+    {"id":"bomb-north","family":"bomb","stage":3,"cells":[[8,5]],"periodMs":28800,"offsetMs":19200},
+    {"id":"bomb-south","family":"bomb","stage":3,"cells":[[8,11]],"periodMs":28800,"offsetMs":22800} ] }
 ] }

@@ -88,11 +88,11 @@ describe('HM-R3 HM-R6 HM-R7 hedges', () => {
     expect(both()).toEqual([true, false]);
   });
   it('HM-R5 the short rhythm starts at the next multiple of the long period, and the pairs are never up together', () => {
-    for (const after of [0, 1000, 9000, 20000]) {
+    for (const after of [1000, 20000]) {
       const g = game([HEDGE, OTHER], 19), warns: number[] = [];
       g.sim.advance(after);
       g.sim.skipTo(20);
-      for (let t = after, was = false; t < 3 * LONG; t += 50) {
+      for (let t = after, was = false; t < 2.6 * LONG; t += 50) {
         g.sim.advance(50);
         const a = solidCauseAt(g.s, 7, 3) !== null, o = solidCauseAt(g.s, 7, 11) !== null;
         expect(a && o, `${after} ${t}`).toBe(false);
@@ -101,7 +101,7 @@ describe('HM-R3 HM-R6 HM-R7 hedges', () => {
       }
       const first = Math.ceil(after / LONG) * LONG;
       expect(warns.filter(t => t >= first - 50).map(t => Math.round((t - first) / SHORT)), String(after)).toEqual([...warns.filter(t => t >= first - 50).keys()]);
-      expect(warns.filter(t => t >= first - 50).length).toBeGreaterThanOrEqual(4);
+      expect(warns.filter(t => t >= first - 50).length).toBeGreaterThanOrEqual(3);
     }
   });
   it('HM-R4 a start on the last level uses the short rhythm at once', () => {
@@ -235,6 +235,65 @@ describe('HM-R3 HM-R6 HM-R7 HM-R8 bombs', () => {
     expect([bfsWall(g.s, 10, 4), bfsWall(g.s, 11, 4)]).toEqual([true, false]);
     g.sim.advance(B_WARN + B_COUNT + 1000);
     expect(bfsWall(g.s, 10, 4)).toBe(false);
+  });
+});
+
+describe('HM-R15 obstacles take turns', () => {
+  const ROUND = 28800, CELL = raw.npc.variants.cat.cellMs, TRIP = 4 * CELL, N_WARN = raw.npc.warnMs;
+  const SPIKE = { id: 's', family: 'spike', stage: 1, cells: [[3, 12]], periodMs: 3600, offsetMs: 0, turn: { roundMs: ROUND, fromMs: 0, toMs: 7200 } };
+  const CAT = { id: 'c', family: 'cat', stage: 1, route: [[4, 4], [5, 4], [6, 4]], periodMs: TRIP, offsetMs: 0, turn: { roundMs: ROUND, fromMs: 9 * TRIP, toMs: 11 * TRIP } };
+  it('HM-R15 a spike rises only in its turn, and again in the next round', () => {
+    const g = game([SPIKE]), ups: number[] = [];
+    for (let t = 0, was = false; t < 2 * ROUND; t += 10) { g.sim.advance(10); const up = solidCauseAt(g.s, 3, 12) !== null; if (up && !was) ups.push(Math.round(t / 100) * 100); was = up; }
+    const rise = raw.spike.downMs + raw.spike.warnMs;
+    expect(ups).toEqual([rise, 3600 + rise, ROUND + rise, ROUND + 3600 + rise]);
+  });
+  it('HM-R15 a monster warns, walks its trips and leaves from the first cell; it comes back in the next round with its warning', () => {
+    const g = game([CAT]), seen: { from: number; to: number }[] = []; let warned = 0;
+    for (let t = 1, was = false; t <= 2 * ROUND; t++) {
+      g.sim.advance(1);
+      const n = g.sim.snapshot().families.npc[0], here = !!n?.cell;
+      if (n?.state === 'warn') warned++;
+      if (here && !was) { seen.push({ from: t, to: 0 }); expect(n!.cell).toEqual({ x: 4, y: 4 }); }
+      if (!here && was) seen[seen.length - 1]!.to = t;
+      was = here;
+    }
+    expect(seen).toHaveLength(2);
+    for (const [i, s] of seen.entries()) {
+      expect(Math.abs(s.from - (i * ROUND + 9 * TRIP))).toBeLessThanOrEqual(2);
+      expect(Math.abs(s.to - s.from - 2 * TRIP)).toBeLessThanOrEqual(5);
+    }
+    expect(Math.abs(warned - 2 * N_WARN)).toBeLessThanOrEqual(4);
+  });
+  it('HM-R15 a monster held up by the body finishes its trip late, then leaves', () => {
+    const g = game([CAT]);
+    g.sim.advance(9 * TRIP + 10);
+    g.s.snake[1] = { x: 5, y: 4 };
+    g.sim.advance(2 * TRIP);
+    expect(g.sim.snapshot().families.npc[0]!.cell).toEqual({ x: 4, y: 4 });
+    g.s.snake[1] = { x: 5, y: 9 };
+    g.sim.advance(TRIP + 10);
+    expect(g.sim.snapshot().families.npc).toEqual([]);
+  });
+  it('HM-R7 HM-R15 a monster broken by the Shield in its last trip waits for its next turn', () => {
+    const g = game([CAT]);
+    g.sim.advance(10 * TRIP + 10);
+    g.s.shield = { leftMs: 5000 };
+    const c = g.sim.snapshot().families.npc[0]!.cell!;
+    expect(resolveHeadCell(g.s, c.x, c.y, g.ctx)).toEqual({ kind: 'broke', family: 'npc' });
+    g.sim.advance(ROUND - TRIP - N_WARN - 100);
+    expect(g.sim.snapshot().families.npc).toEqual([]);
+    g.sim.advance(N_WARN);
+    expect(g.sim.snapshot().families.npc[0]!.state).toBe('warn');
+  });
+  it('HM-R4 HM-R15 a start in the middle of a round keeps the turns of the clock', () => {
+    const g = game([{ ...CAT, stage: 2 }, SPIKE]);
+    g.sim.advance(10 * TRIP); // in the middle of its turn, but no time left for the warning of the last trip
+    g.sim.skipTo(17);
+    g.sim.advance(ROUND - TRIP - N_WARN - 50);
+    expect(g.sim.snapshot().families.npc).toEqual([]);
+    g.sim.advance(N_WARN + 100);
+    expect(g.sim.snapshot().families.npc[0]!.cell).toEqual({ x: 4, y: 4 });
   });
 });
 

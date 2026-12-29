@@ -67,6 +67,10 @@ describe('HM-R1 pieces of a blueprint', () => {
     ['a lane through the storm ring', [{ ...storm, stage: 1 }, coco], /is taken/],
     ['a bomb with two cells', [{ ...bomb, cells: [[7, 11], [8, 11]] }], /exactly one cell/],
     ['a bomb shorter than its phases', [{ ...bomb, periodMs: 4200 }], /periodMs must be/],
+    ['a turn that is not a full set of cycles', [{ ...spike, turn: { roundMs: 10000, fromMs: 0, toMs: 5000 } }], /turn roundMs/],
+    ['a turn that ends before it starts', [{ ...spike, turn: { roundMs: 28800, fromMs: 7200, toMs: 7200 } }], /turn/],
+    ['a turn without a cycle start', [{ ...spike, turn: { roundMs: 28800, fromMs: 100, toMs: 3000 } }], /no cycle starts/],
+    ['a turn for a hedge', [{ ...hedge, turn: { roundMs: 28800, fromMs: 0, toMs: 28800 } }], /turn/],
     ['a piece on a lane', [coco, { ...spike, cells: [[5, 3]] }], /5,3 is taken/],
   ])('HM-R1 rejects: %s', (_name, pieces, message) => {
     expect(() => parse(pieces)).toThrow(message);

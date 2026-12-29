@@ -1,6 +1,6 @@
 // tools/qa/frameCheck.mjs - plays levels in headless Chrome with the survival bot and times the work of every frame, by what the board shows.
 // A still picture does not show a freeze (L26, 2026-12-29), so this runs before a new map or obstacle goes to the owner.
-// Run (dev server on): node tools/qa/frameCheck.mjs [--url http://127.0.0.1:5187] [--levels 1-30 | 10,15,26-30] [--slow 1] [--json out.json] [--code-art]
+// Run (dev server on): node tools/qa/frameCheck.mjs [--url http://127.0.0.1:5187] [--levels 1-30 | 10,15,26-30] [--slow 1] [--json out.json] [--code-art] [--ms 90000]
 // --code-art blocks the picture atlas, so the board is drawn by code: run it right after a normal run to compare on a PC of the same mood.
 // --slow 6 slows the CPU six times: good for ranking costs, not a phone number. Exit 1: a frame with more than LIMIT_MS of work, a page error, or a state never seen.
 // One Chrome at a time, nothing heavy next to it: a busy PC makes every state slow.
@@ -19,7 +19,7 @@ if (!chrome) { console.error('frameCheck: no Chrome found; set CHROME_PATH'); pr
 
 const terrain = JSON.parse(readFileSync('config/terrain.json', 'utf8')).blueprints;
 /** Game time per level: long enough for every timed piece; the clock of a biome runs on, so later levels see the second half of a long cycle. */
-const playMs = level => { const bi = Math.ceil(level / 5), first = (level - 1) % 5 === 0; return bi < 4 ? 4000 : bi < 6 ? 8500 : first ? 15500 : level === 30 ? 16500 : 9000; };
+const playMs = level => { if (arg('ms', '')) return Number(arg('ms')); const bi = Math.ceil(level / 5), first = (level - 1) % 5 === 0; return bi < 4 ? 4000 : bi < 6 ? 8500 : first ? 15500 : level === 30 ? 30000 : 9000; }; // L30: a whole round of the turns (HM-R15)
 /** What a level must have shown, or its result proves nothing. */
 const MUST = { gate: ['gate up'], spike: ['spike up'], coconut: ['coconut'], cat: ['patrol'], chicken: ['patrol'], hedge: ['hedge solid', 'hedge crumble'], shrink: ['storm closed', 'storm fade'], bomb: ['bomb count', 'blast'] };
 
@@ -36,6 +36,8 @@ const inPage = String.raw`(() => {
     if (s.fixedTerrain.cells.some(c => c.state === 'warn')) o.add('walls warn');
     if (s.snake.some(c => s.tiles.some(t => t.family === 'ice' && t.cells.some(i => i.x === c.x && i.y === c.y)))) o.add('snake on ice');
     return o.size ? [...o] : ['calm']; };
+  // Memory: the heap after a forced garbage collection (read by node), the sprites the board keeps, and the pictures on the graphics card.
+  const things = () => { const c = sc().view.container.list; return { boardSprites: c.filter(o => o.name?.startsWith('board-art')).reduce((n, o) => n + o.list.length, 0), textures: __game.textures.getTextureKeys().length }; };
   const cost = {}, wrap = (o, m, k) => { const g = o?.[m]; if (typeof g !== 'function') return; o[m] = function (...a) { const t = performance.now(); try { return g.apply(this, a); } finally { cost[k] = (cost[k] ?? 0) + performance.now() - t; } }; };
   let wrapped = null, work = 0;
   const wrapAll = () => { const s = sc(); if (wrapped === s.view.container) return; wrapped = s.view.container;
@@ -47,12 +49,15 @@ const inPage = String.raw`(() => {
     if (!__game.__timed) { __game.__timed = true; const l = __game.loop, step = l.callback; // the work of the game in a frame, without waiting for the PC
       l.callback = (...a) => { const t = performance.now(); try { return step(...a); } finally { work = performance.now() - t; } }; } };
   window.__frames = ms => new Promise(done => { wrapAll(); for (const k in cost) delete cost[k];
-    const t0 = snap().timeMs, by = {}, wall = performance.now(), all = [], works = []; let last = wall;
+    const t0 = snap().timeMs, by = {}, wall = performance.now(), all = [], works = []; let last = wall, top = null, before = { ...cost }, mem = performance.memory.usedJSHeapSize;
     const tick = () => { const now = performance.now(), d = now - last, s = snap(); last = now; all.push(d); works.push(work);
+      const now2 = performance.memory.usedJSHeapSize; // the slowest frame: what it spent its time on, and whether garbage was collected in it
+      if (!top || work > top.ms) top = { ms: Math.round(work), freedMB: Math.round((mem - now2) / 104857.6) / 10, parts: Object.entries(cost).map(([k, v]) => [k, Math.round(v - (before[k] ?? 0))]).filter(e => e[1] > 4).sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => e.join(' ')).join(', ') };
+      before = { ...cost }; mem = now2;
       if (s) for (const k of states(s)) { const b = by[k] ??= { n: 0, max: 0 }; b.n++; b.max = Math.max(b.max, Math.round(work)); }
       if (!s || s.status !== 'playing' || s.timeMs - t0 >= ms || now - wall > ms * 4 + 8000) {
         const n = all.length, q = (l, p) => Math.round([...l].sort((a, b) => a - b)[Math.min(n - 1, Math.floor(p * n))] * 10) / 10;
-        return done({ level: s?.level, status: s?.status, cause: s?.outcome?.cause, gameMs: s ? s.timeMs - t0 : 0, frames: n, p50: q(all, .5), p95: q(all, .95), work50: q(works, .5), work95: q(works, .95), max: Math.round(q(works, 1)), by,
+        return done({ level: s?.level, status: s?.status, cause: s?.outcome?.cause, gameMs: s ? s.timeMs - t0 : 0, frames: n, p50: q(all, .5), p95: q(all, .95), work50: q(works, .5), work95: q(works, .95), max: Math.round(q(works, 1)), by, top, ...things(),
           cost: Object.fromEntries(Object.entries(cost).map(([k, v]) => [k, Math.round(v / n * 100) / 100]).filter(e => e[1] >= .05).sort((a, b) => b[1] - a[1])) }); }
       requestAnimationFrame(tick); };
     requestAnimationFrame(tick); });
@@ -60,7 +65,7 @@ const inPage = String.raw`(() => {
 })()`;
 
 const port = 9300 + Math.floor(Math.random() * 500), profile = mkdtempSync(join(tmpdir(), 'frames-'));
-const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
+const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio', '--enable-precise-memory-info', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0;
 try {
@@ -95,13 +100,14 @@ try {
       r = up && up.status !== 'playing' ? up : await js(`__frames(${playMs(level)})`); running = r?.status === 'playing';
       if (running) break;
     }
+    await send('HeapProfiler.collectGarbage'); if (r) r.heapMB = await js('Math.round(performance.memory.usedJSHeapSize / 104857.6) / 10');
     const bi = Math.ceil(level / 5), seen = { ...up?.by, ...r?.by };
     for (const [k, v] of Object.entries(up?.by ?? {})) if (r?.by[k]) seen[k] = { n: v.n + r.by[k].n, max: Math.max(v.max, r.by[k].max) };
     const max = Math.max(r?.max ?? 0, up?.max ?? 0), need = (terrain[bi - 1].pieces ?? []).filter(p => p.stage <= (level - 1) % 5 + 1).flatMap(p => MUST[p.family]);
     const missing = [...new Set(need)].filter(k => !seen[k]), ok = max <= LIMIT_MS * slow && running && errors.length === 0; if (!ok) bad++;
     results.push({ level, ok, max, levelUpMax: up?.max, missing, ...r, by: seen, errors: errors.splice(0) });
     const worst = Object.entries(seen).sort((a, b) => b[1].max - a[1].max).slice(0, 3).map(([k, v]) => `${k} ${v.max}`).join(', ');
-    console.log(`L${level}`.padEnd(4), ok ? 'ok  ' : 'BAD ', `work per frame: p50 ${r?.work50} p95 ${r?.work95} max ${max} ms${up ? ` (level-up ${up.max})` : ''} | frame p50 ${r?.p50} | worst: ${worst}${missing.length ? ` | not seen here: ${missing.join(', ')}` : ''}${running ? '' : ` | bot died: ${r?.cause}`}`);
+    console.log(`L${level}`.padEnd(4), ok ? 'ok  ' : 'BAD ', `work per frame: p50 ${r?.work50} p95 ${r?.work95} max ${max} ms${up ? ` (level-up ${up.max})` : ''} | frame p50 ${r?.p50} | heap ${r?.heapMB} MB, ${r?.boardSprites} sprites, ${r?.textures} textures | worst: ${worst}${max > 60 ? ` [${JSON.stringify((up?.max > r?.max ? up : r).top)}]` : ''}${missing.length ? ` | not seen here: ${missing.join(', ')}` : ''}${running ? '' : ` | bot died: ${r?.cause}`}`);
   }
   for (const k of [...new Set(terrain.flatMap(b => (b.pieces ?? []).flatMap(p => (results.some(r => Math.ceil(r.level / 5) === b.biome && (r.level - 1) % 5 + 1 >= p.stage) ? MUST[p.family] : []))))])
     if (!results.some(r => r.by[k])) { bad++; console.log(`BAD  never seen on any level: ${k}`); }
