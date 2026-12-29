@@ -111,7 +111,7 @@ function speedOf(raw: RawSpeed, standard: number, cells: number, say: Say): Patr
 interface StageRange { from: number; to: number }
 function laterStages<T>(raw: unknown, stages: StageRange, say: Say, read: (value: unknown) => T): Record<number, T> {
   const entries = raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.entries(raw) : null;
-  if (!entries || !entries.every(([s]) => int(Number(s), stages.from, stages.to))) {
+  if (!entries || !entries.every(([s]) => String(Number(s)) === s && int(Number(s), stages.from, stages.to))) {
     say(`fromStage must name stages from ${stages.from} to ${stages.to}`);
     return {};
   }

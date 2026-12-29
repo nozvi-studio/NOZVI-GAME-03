@@ -61,6 +61,7 @@ describe('HM-R1 pieces of a blueprint', () => {
     ['a hedge with a speed', [{ ...hedge, cellMs: 300 }], /cellMs/],
     ['a later period that does not divide the first', [{ ...hedge, fromStage: { 5: { periodMs: 10000 } } }], /divide 28800/],
     ['a later offset outside its period', [{ ...hedge, fromStage: { 5: { periodMs: 14400, offsetMs: 14400 } } }], /offsetMs/],
+    ['a later stage written in another way', [{ ...hedge, fromStage: { '05': { periodMs: 14400 } } }], /fromStage must name stages/],
     ['another rhythm for a gate', [{ ...gate, fromStage: { 3: { periodMs: 4800 } } }], /fromStage/],
     ['a storm with cells', [{ ...storm, cells: [[0, 0]] }], /outer ring/],
     ['a storm shorter than its phases', [{ ...storm, periodMs: 8000, offsetMs: 0 }], /periodMs must be .*8450/],

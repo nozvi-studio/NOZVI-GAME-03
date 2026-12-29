@@ -10,7 +10,7 @@ Headless screenshots with `tools/qa/shot.mjs` (no dependency; uses the local Chr
 ## 2026-12-29 - All 30 levels timed, and the garden as pictures (lead, headless Chrome on the PC)
 Bot, snake length 4, canvas 720 x 1560, `frameCheck.mjs`. **Not a phone number.**
 
-- **All 30 levels pass:** no frame with more than 61 ms of work, level-ups and biome changes included. Before the fix of the same day L26 had frames of 5187 ms while the hedge crumbled.
+- **All 30 levels pass:** no frame with more than 22 ms of work, level-ups and biome changes included; heap after a clean-up 53-57 MB on every level, 102 textures throughout. Final run with the turns of HM-R15, no level needed a second try. The first run of the day could have hidden a freeze behind a retry (found in review); a planted freeze of 1.5 s is now reported. Before the fix of the same day L26 had frames of 5187 ms while the hedge crumbled.
 - **Where the time goes, CPU slowed 6 times, ms per frame:**
 
 | | L1 | L10 | L15 | L20 | L25 | L28 | L30 |

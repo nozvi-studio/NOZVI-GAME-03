@@ -68,18 +68,30 @@ const port = 9300 + Math.floor(Math.random() * 500), profile = mkdtempSync(join(
 const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio', '--enable-precise-memory-info', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0;
+/** Always leaves nothing behind: no Chrome, no profile (about 60 MB). */
+async function cleanUp() {
+  const gone = proc.exitCode !== null ? null : new Promise(r => proc.once('exit', r)); proc.kill(); await Promise.race([gone, sleep(3000)]); await sleep(500);
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { console.error(`frameCheck: delete ${profile} by hand`); }
+}
+process.once('SIGINT', async () => { await cleanUp(); process.exit(130); });
 try {
   let page;
   for (let i = 0; i < 80 && !page; i++) { try { page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch { /* not up yet */ } await sleep(100); }
   const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
   let id = 0; const pending = new Map(), errors = [];
   ws.onmessage = e => { const m = JSON.parse(e.data);
-    if (m.id) { pending.get(m.id)?.(m.result ?? {}); pending.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text); };
-  const send = (method, params = {}) => new Promise(r => { pending.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
-  const js = async expression => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); return r.exceptionDetails ? undefined : r.result?.value; };
+    if (m.id) { pending.get(m.id)?.(m.result ?? {}); pending.delete(m.id); } else if (m.method === 'Inspector.targetCrashed') lost('the page crashed'); else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text); };
+  // A page that hangs or crashes answers nothing: every call has a deadline, so the run ends as a failure.
+  let lost = null; const dead = new Promise((_, no) => { lost = why => no(new Error(why)); }); dead.catch(() => {});
+  ws.onclose = () => lost('the browser closed the connection');
+  const send = (method, params = {}, ms = 30000) => { let timer; const n = ++id;
+    const answer = new Promise(r => { pending.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
+    const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error(`no answer for ${ms} ms (${method}): the page hangs`)), ms); });
+    return Promise.race([answer, dead, late]).finally(() => clearTimeout(timer)); };
+  const js = async (expression, ms) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, ms); return r.exceptionDetails ? undefined : r.result?.value; };
   const until = async (expr, ms) => { for (let t = 0; t < ms; t += 100) { if (await js(`(()=>{try{return !!(${expr})}catch{return false}})()`)) return true; await sleep(100); } return false; };
   const press = async (key, code) => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code }); };
-  await send('Runtime.enable'); await send('Page.enable');
+  await send('Runtime.enable'); await send('Page.enable'); await send('Inspector.enable');
   if (process.argv.includes('--code-art')) { await send('Network.enable'); await send('Network.setBlockedURLs', { urls: ['*board/board.webp*'] }); }
   await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 2, mobile: true });
   const bot = readFileSync('tools/qa/deviceBot.js', 'utf8');
@@ -92,29 +104,32 @@ try {
     await until("__game.scene.getScene('Game').snapshot().timeMs>0", 4000); await send('Emulation.setCPUThrottlingRate', { rate: slow }); };
   const results = []; let running = false;
   for (const [i, level] of levels.entries()) {
-    let r = null, up = null;
+    let r = null, up = null, max = 0, tries = 0; const seen = {};
+    const frames = async (ms, first = '') => { // every try counts: a freeze often kills the bot, and the next try would hide it
+      const f = await js(`(${first}__frames(${ms}))`, ms * 4 + 40000); max = Math.max(max, f?.max ?? 0); if (f && f.max === max) top = f.top;
+      for (const [k, v] of Object.entries(f?.by ?? {})) seen[k] = { n: (seen[k]?.n ?? 0) + v.n, max: Math.max(seen[k]?.max ?? 0, v.max) };
+      return f; };
+    let top = null;
     if (levels[i - 1] !== level - 1) running = false; // a new run, not a level-up
-    for (let tries = 0; tries < 4; tries++) {
+    for (; tries < 4; tries++) {
+      up = null;
       if (!running) await start(level);
-      else { await js(`__game.registry.get('session').skipTo(${level})`); up = await js('__frames(1500)'); }
-      r = up && up.status !== 'playing' ? up : await js(`__frames(${playMs(level)})`); running = r?.status === 'playing';
+      else up = await frames(1500, `__game.registry.get('session').skipTo(${level}),`); // in one go, so the first frame of the new level is timed too
+      r = up && up.status !== 'playing' ? up : await frames(playMs(level)); running = r?.status === 'playing';
       if (running) break;
     }
     await send('HeapProfiler.collectGarbage'); if (r) r.heapMB = await js('Math.round(performance.memory.usedJSHeapSize / 104857.6) / 10');
-    const bi = Math.ceil(level / 5), seen = { ...up?.by, ...r?.by };
-    for (const [k, v] of Object.entries(up?.by ?? {})) if (r?.by[k]) seen[k] = { n: v.n + r.by[k].n, max: Math.max(v.max, r.by[k].max) };
-    const max = Math.max(r?.max ?? 0, up?.max ?? 0), need = (terrain[bi - 1].pieces ?? []).filter(p => p.stage <= (level - 1) % 5 + 1).flatMap(p => MUST[p.family]);
+    const bi = Math.ceil(level / 5), need = (terrain[bi - 1].pieces ?? []).filter(p => p.stage <= (level - 1) % 5 + 1).flatMap(p => MUST[p.family]);
     const missing = [...new Set(need)].filter(k => !seen[k]), ok = max <= LIMIT_MS * slow && running && errors.length === 0; if (!ok) bad++;
-    results.push({ level, ok, max, levelUpMax: up?.max, missing, ...r, by: seen, errors: errors.splice(0) });
+    results.push({ ...r, level, ok, max, top, tries: tries + 1, levelUpMax: up?.max, missing, by: seen, errors: errors.splice(0) });
     const worst = Object.entries(seen).sort((a, b) => b[1].max - a[1].max).slice(0, 3).map(([k, v]) => `${k} ${v.max}`).join(', ');
-    console.log(`L${level}`.padEnd(4), ok ? 'ok  ' : 'BAD ', `work per frame: p50 ${r?.work50} p95 ${r?.work95} max ${max} ms${up ? ` (level-up ${up.max})` : ''} | frame p50 ${r?.p50} | heap ${r?.heapMB} MB, ${r?.boardSprites} sprites, ${r?.textures} textures | worst: ${worst}${max > 60 ? ` [${JSON.stringify((up?.max > r?.max ? up : r).top)}]` : ''}${missing.length ? ` | not seen here: ${missing.join(', ')}` : ''}${running ? '' : ` | bot died: ${r?.cause}`}`);
+    console.log(`L${level}`.padEnd(4), ok ? 'ok  ' : 'BAD ', `work per frame: p50 ${r?.work50} p95 ${r?.work95} max ${max} ms${up ? ` (level-up ${up.max})` : ''} | frame p50 ${r?.p50} | heap ${r?.heapMB} MB, ${r?.boardSprites} sprites, ${r?.textures} textures | worst: ${worst}${max > 60 ? ` [${JSON.stringify(top)}]` : ''}${tries ? ` | ${tries} earlier tries, counted` : ''}${missing.length ? ` | not seen here: ${missing.join(', ')}` : ''}${running ? '' : ` | bot died: ${r?.cause}`}`);
   }
   for (const k of [...new Set(terrain.flatMap(b => (b.pieces ?? []).flatMap(p => (results.some(r => Math.ceil(r.level / 5) === b.biome && (r.level - 1) % 5 + 1 >= p.stage) ? MUST[p.family] : []))))])
     if (!results.some(r => r.by[k])) { bad++; console.log(`BAD  never seen on any level: ${k}`); }
   if (out) writeFileSync(out, JSON.stringify(results, null, 1));
   ws.close();
 } catch (e) { bad++; console.error('frameCheck:', e.message); } finally {
-  const gone = new Promise(r => proc.once('exit', r)); proc.kill(); await Promise.race([gone, sleep(3000)]); await sleep(500);
-  try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { console.error(`frameCheck: delete ${profile} by hand`); }
+  await cleanUp();
 }
 process.exitCode = bad ? 1 : 0;
