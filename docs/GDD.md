@@ -15,7 +15,7 @@
   - Classic Snake — take: instant readability, one-thumb control. Avoid: static board, no personality, no reason to return.
   - Casual mobile games with a pachinko / marble-drop reward screen (e.g. the owner's reference screenshot, 2026-11-03) — take: the *feel* of a chunky, glowing reward machine and visible odds. Avoid: copying any specific game's layout, icons or art; real-money gacha.
   - Further references: **OPEN (owner)**, optional.
-- **Target player (hypothesis, to validate in playtests):** casual mobile players who already know Snake; short sessions (3–10 min), phone in portrait, often sound off; enjoy collecting cosmetics.
+- **Target player (hypothesis, to validate in playtests; age 13+, owner 2026-12-29):** casual mobile players who already know Snake; short sessions (3–10 min), phone in portrait, often sound off; enjoy collecting cosmetics.
 
 ## 2. Core loop [REQUIRED]
 ### 2.1 In-run loop (every 5–30 s)

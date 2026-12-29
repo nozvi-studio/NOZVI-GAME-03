@@ -1,0 +1,161 @@
+# Economy v2: egg colours, shards, daily gift
+
+**Status:** Approved by the owner 2026-12-29, the lead's four points in section 10 included. **IDs:** ECO-R1..R34. **Milestone:** v0.6 economy phase.
+**Owner's rules and the numbers behind them:** [research, section 9](../../design/economy/2026-12-29-daily-check-in.md); audience 13+, no purchases (DECISIONS 2026-12-29).
+Points marked **(lead)** were proposed by the lead and approved with the review.
+
+## 1. Goal
+Today an average player owns all 14 skins on day 2 and both currencies are useless afterwards. After this change (simulated, assumed players, agreed rules):
+
+| Player | All 14 skins today | All 14 with v2, no Epic yet | First Epic / all 17 once 3 Epics exist |
+|---|---|---|---|
+| Light (1 run, 4 of 7 days) | day 27 | day 128 | 182 / 306 |
+| Weak (4 runs a day) | 4 | 30 | 40 / 67 |
+| Average (6 runs) | 2 | 16 | 20 / 31 |
+| Strong (8 runs) | 1 | 8 | 9 / 14 |
+
+The first skin comes in run 1 in every row. All numbers are for a playtest and live in `config/balance.json`.
+
+**Not in scope:** Epic skins themselves, ads, a trade of coins for marbles, a counter for the 40-marble guarantee (owner refused), notifications, Mango Rain and marbles (EC-01, unchanged and still open).
+
+## 2. Words
+| Word | Meaning |
+|---|---|
+| Egg | What the Mystery pocket gives. Green = Common, purple = Rare, gold = Epic |
+| Shards | Progress towards one Rare or Epic skin; kept per skin |
+| "?" shards | One shared stock, exchanged for shards of any skin |
+| Pack | 10 shards. **Every amount of shards is a whole number of packs**, so a skin never gets too many |
+| Paying run | A run that ends by death or full clear (MEC-009-R2) |
+| Open colour | A colour with at least one skin in `skins.list` that the player does not own |
+
+## 3. Rules
+
+### 3.1 Marbles
+- **ECO-R1** 2 mangoes = 1 marble. The odd mango is kept for the next paying run (`mangoCarry`, 0 or 1). Replaces the rate of MEC-009-R1; quitting still pays nothing and keeps the carry as it was.
+- **ECO-R2** A new save starts with 15 marbles and the guarantee count at 25 of 40, so the first egg comes at the latest with the 15th marble.
+- **ECO-R3** While the player owns only the default skin, an egg is always green. With ECO-R2 every new player has a first skin after the welcome marbles.
+
+### 3.2 Eggs of the marble machine
+- **ECO-R4** Pockets, their odds and the 40-marble guarantee stay. The colour is drawn by weight: green 60, purple 30, gold 10. Colours without any skin in `skins.list` are left out: until the first Epic ships the odds are green 66.7 %, purple 33.3 %.
+- **ECO-R5** Prize:
+
+| Egg | Colour is open | Colour is complete |
+|---|---|---|
+| Green | a random Common that is not owned | **160 coins** (20 % of the price of a Common) |
+| Purple | 10 shards for the chosen Rare | becomes gold if gold is open, otherwise 10 "?" |
+| Gold | 10 shards for the chosen Epic | 20 "?" |
+
+- **ECO-R6 (lead)** At most 500 "?" are kept. If the "?" of an egg do not all fit, it pays coins instead: purple 200, gold 400.
+- **ECO-R7** The result, colour included, is drawn and saved before any animation (as MM-R13).
+
+### 3.3 Shards
+- **ECO-R8** A Rare needs 80 shards, an Epic 200. The last pack unlocks the skin at once.
+- **ECO-R9** The player chooses one Rare and one Epic to collect. Shards from eggs go there. Without a valid choice the game takes the skin with the most shards, then the first in shop order. After an unlock the choice is empty again.
+- **ECO-R10** Shards of other skins stay when the choice changes. Nothing expires.
+
+### 3.4 Coins
+- **ECO-R11** A Common costs 800 coins, whole. Rare and Epic skins cannot be bought whole.
+- **ECO-R12** 10 Rare shards cost 600 coins, 10 Epic shards 1,200. **Each kind once per calendar day.** They go to the skin on the stage, which also becomes the chosen one.
+- **ECO-R13** Exchange: 50 "?" = 10 Rare shards, 100 "?" = 10 Epic shards, for the skin on the stage, without a daily limit.
+
+### 3.5 Daily gift
+- **ECO-R14** The first paying run of a local calendar day gives the gift: days 1 to 6 give 3 marbles + 30 coins, day 7 gives an egg instead. Then it starts again with day 1.
+- **ECO-R15** A missed day changes nothing: 4 of 7 stays 4 of 7. No text says that something was lost; no countdown, no notification.
+- **ECO-R16** The egg of day 7 is green while Commons are open. After that it is purple and follows ECO-R5 (so: Rare shards, then gold, then "?"). It never pays the 160 coins.
+- **ECO-R17** The egg waits in the marble machine until it is opened there (`giftEggs` in the save). Its prize is drawn when it is opened and does not touch the 40-marble guarantee. **(lead)** The machine already has the waiting egg and the whole reveal; opening it on Results would need a second copy of both.
+- **ECO-R18 (lead)** A switch "Daily gift" in Settings, on by default. Off: no gift, no mark on Home, the progress is kept. It prepares for the EU proposal (research, section 4).
+
+### 3.6 Days and the phone clock
+- **ECO-R19** A day is the local calendar date of the phone, stored as a day number. The gift and each pack need a day later than the stored one.
+- **ECO-R20** If a stored day is more than one day ahead of today (the clock had been set forward), it is set to today; the next day works normally. Setting the clock forward to cheat stays possible without a server and is accepted.
+
+## 4. Screens
+All built in the game on a branch, then the owner looks at them on the phone.
+
+- **ECO-R21 Marble machine.** The Mystery pocket keeps its look. The egg shows its colour as soon as it leaves the pocket. The colour is also written ("Rare egg"), so it does not depend on colour vision.
+- **ECO-R22 Egg look.** The one egg picture is tinted through its mask, as the gold egg is today (MM-R65): green, purple, gold. Gold moves from Rare to Epic. The owner sees a comparison of tints first; new art comes only if the tint is not good enough.
+- **ECO-R23 Reveal.** A new skin: as today. Shards: the silhouette of the skin fills from the old to the new amount, "+10", "50 / 80", tap to go on. A pack that completes the skin goes on into the normal skin reveal. "?" and coins: they fly to their counter, like the duplicate coins today.
+- **ECO-R24 Ten marbles.** Eggs open one after the other as now (MM-R76). The total banner adds shards and "?".
+- **ECO-R25 Odds sheet.** Pockets, the egg colours with their real odds, what each colour gives, "An egg is guaranteed within 40 marbles". This text is always true, which closes EC-02.
+- **ECO-R26 Skins, locked Common.** As today: "BUY 800" or "Need n more".
+- **ECO-R27 Skins, locked Rare or Epic.** A bar "50 / 80" under the name and a button "+10 for 600". States: can buy; too few coins ("Need n more"); bought today ("Back tomorrow", quiet, no countdown). With "?" in stock a second small button "50 ? -> 10". A "Collect" mark shows and sets the chosen skin; the tray shows a thin progress bar on such skins.
+- **ECO-R28 Unlock by coins or "?".** The reveal of a bought skin (META3-R41) plays and the skin is equipped, as for a bought skin today.
+- **ECO-R29 "?" stock.** Shown on Skins only while it is above 0, not in the shared coin and marble row.
+- **ECO-R30 Results.** On the run that pays the gift one line "Day 4 of 7: +3 marbles, +30 coins", flying to the counters with the "+marble" flight (RES-MF). On day 7: "Your egg is waiting" with a button to the machine. The MANGOES and marbles numbers show the new rate.
+- **ECO-R31 Home.** A small mark "4 / 7"; while today's gift is open it says "Play a run for today's gift". Nothing covers the screen.
+- **ECO-R32 Red dot of the Skin tab.** Lit when a Common can be bought or a pack can be bought today **(lead)**.
+
+## 5. Data and code
+
+### 5.1 Save version 7
+| Field | Type | New save | Migration 6 to 7 |
+|---|---|---|---|
+| `mangoCarry` | 0 or 1 | 0 | 0 |
+| `shards` | skin id -> number | `{}` | `{}` |
+| `collect` | `{ rare, epic }`, id or null | null, null | null, null |
+| `wild` | 0..500 | 0 | 0 |
+| `packDay` | `{ rare, epic }`, day number | 0, 0 | 0, 0 |
+| `giftStep` | 0..6 | 0 | 0 |
+| `giftDay` | day number | 0 | 0 |
+| `giftEggs` | integer | 0 | 0 |
+| `marbles`, `pity` | as now | **15, 25** | unchanged |
+
+**ECO-R33** Skins, coins, marbles and the guarantee count of existing players stay; they get no welcome marbles. Loading repairs bad values: unknown skins are dropped, shards of an owned skin are removed, amounts are rounded down to whole packs and capped below the full amount. The backup and the guard against a newer save stay. `settings.dailyGift` needs no version (missing = on).
+
+### 5.2 Config
+`marbleMachine`: `mangoesPerMarble` 2 (replaces `marblesPerMango`), `welcomeMarbles` 15, `welcomePity` 25, `eggWeights` {common 60, rare 30, epic 10} (replaces `rarityWeights`; `duplicateCoins` goes), `eggCoins` {common 160, rare 200, epic 400}, `eggWild` {rare 10, epic 20}. `skins`: `prices.common` 800, `shards` {pack 10, need {rare 80, epic 200}, packPrice {600, 1200}, wildPrice {50, 100}, wildMax 500}. `dailyGift`: `marbles` 3, `coins` 30, `days` 7.
+**ECO-R34** `parseBalance` refuses a config where a need, an egg amount or `wildMax` is not a whole number of packs, or where the guarantee cannot be reached with the welcome marbles.
+
+### 5.3 Modules
+| File | Change |
+|---|---|
+| `src/meta/shards.ts` (new) | Pure: add a pack, choose the target, buy a pack, exchange "?" |
+| `src/meta/eggs.ts` (new) | Pure: draw the colour, open an egg. `EggPrize` = `skin`, `shards`, `wild`, `coins` |
+| `src/meta/dailyGift.ts` (new) | Pure: gift of a day, clock rule, shared `laterDay` for the packs |
+| `src/meta/marbleMachine.ts` | `rollShot` picks the pocket and calls `eggs.ts`; the `duplicate` reward goes |
+| `src/meta/save.ts`, `skins.ts`, `settings.ts` | Section 5.1; `buySkin` refuses Rare and Epic |
+| `src/session/session.ts` | New dependency `today()`; `buyPack`, `exchange`, `setCollect`, `openGiftEgg`; `endRun` pays carry, marbles and gift in **one** save; `RunSummary.gift` |
+| `src/game/dom/marble/`, `dom/reveal/`, `flow/marbleView.ts` | ECO-R21..R25 |
+| `src/game/dom/characters/`, `flow/charactersView.ts` | ECO-R26..R29 |
+| Results, Home, Settings, `flow/navModel.ts` | ECO-R30..R32, R18 |
+| `src/debug/` | Odds and forced egg follow the colours; buttons for shards, "?", and "next day" |
+| `src/game/i18n/` | New texts in 10 languages; nine provisional until a native review |
+| `tools/economy/simulate.mjs` | Exists as a model of its own; change it to call the real `src/meta` code |
+
+**Blast radius (GitNexus, 2026-12-29):** `validated` CRITICAL (every start of the game), `createSession` HIGH (5 direct callers), `resolveMystery` LOW (3), `rollShot`, `buySkin`, `charactersView` LOW (1 each). The graph does not see `session.ts` using `rollShot` as a default value, nor users of the reward type. By search, 20 files name the reward, the egg weights or the prices: the plan must list all of them.
+
+## 6. Errors
+| Case | What happens |
+|---|---|
+| App closed during a reveal | The prize is already saved (ECO-R7) |
+| App closed before the gift egg is opened | It is still waiting (ECO-R17) |
+| Storage cannot be written | As today: the game goes on, nothing new |
+| A skin is removed from `skins.list` later | Its shards are dropped at loading, the choice becomes empty |
+| Double tap on a buy button | The second call sees today's day and is refused |
+
+## 7. Tests
+- Pure rules: every row of ECO-R5, both edges of the 500 limit, carry over several runs, the first egg green within 15 marbles for 1,000 seeds, unlock at exactly 80 and 200, refused second pack, clock set forward and back, day change around midnight and summer time.
+- Odds: measured egg colours match the odds sheet, with and without an Epic in the list.
+- Save: migration from a real version 6 save, damaged fields, newer save not overwritten.
+- Session: gift and marbles in one write; quit gives neither; the egg of day 7 survives a reload.
+- Screens: every state of ECO-R27 by click (happy-dom); the longest texts of all languages fit.
+- The simulation is run again on the finished code. The medians must be within 10 % (at least one day) of the table in section 1; otherwise find the reason first.
+- Phone: reveal with shards on the Redmi 12, at least the frame rate of today's reveal.
+
+## 8. Order of building
+1. **Rules, save, session.** Beside the old rules, nothing changes for the player yet, so it can be merged early.
+2. **Machine and Skins screens.** The switch from the old rules to the new ones happens here, because the old screens cannot show shards.
+3. **Daily gift:** Results, Home, Settings.
+4. **"?" shards:** exchange button and stock. The machine pays them from step 2.
+5. Playtest with 5 to 10 people: mangoes per run, runs per day, first skin, "What made you open it today?". Then tune.
+
+Epic parts are built and tested with a test-only skin list; they appear by themselves when the first Epic enters `skins.list`.
+
+## 9. Documents to change with the build
+GDD 7, 8.1 to 8.4 (marble rate, egg colours, prices, "reason to come back", save fields), MEC-009-R1, MEC-011-R2, R6, R11, R16, R17, marble machine spec (rarity, duplicates, odds text), MM-R64 and MM-R65 of the reveal spec, SKA-R18 (the machine never gives an Epic: now it gives shards).
+
+## 10. Points of the lead, approved with the review
+1. ECO-R6: coins instead of "?" when 500 are reached: purple 200, gold 400.
+2. ECO-R17: the egg of day 7 is opened in the marble machine, not on Results.
+3. ECO-R18: a switch for the daily gift in Settings.
+4. ECO-R32: a red dot on the Skin tab when a pack can be bought today.
