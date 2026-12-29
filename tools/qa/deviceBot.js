@@ -12,7 +12,7 @@
     s.terrains.forEach((t) => t.cells.forEach(add));
     s.rottenRocks.forEach(add); s.snipWall.forEach(add);
     s.tiles.forEach((t) => { if (t.family === 'ice') t.cells.forEach((c) => { if (c.on) add(c); }); });
-    const f = s.families; f.spike.forEach((x) => (x.cells ?? []).forEach(add)); f.bomb.forEach((x) => x.cell && add(x.cell));
+    const f = s.families; f.gate.forEach((x) => x.gate.forEach(add)); f.spike.forEach((x) => (x.cells ?? []).forEach(add)); f.bomb.forEach((x) => { add(x); x.area.forEach(add); }); f.shrink?.cells.forEach(add);
     [...f.coconut, ...f.npc].forEach((m) => m.cell && add(m.cell));
     if (s.mango && !window.__botEat) add(s.mango); // window.__botEat = true: go for the mango instead of avoiding it
     return b;

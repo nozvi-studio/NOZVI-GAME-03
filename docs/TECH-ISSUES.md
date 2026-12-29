@@ -5,6 +5,21 @@ Device: Redmi 12 (Helio G88, Mali-G52 MC2, 90 Hz panel), Chrome 159, production 
 Priority: **P1** hurts every player / every run · **P2** visible in some screens or devices · **P3** debt, tooling, polish.
 Effort: S (< 1 day) · M (1-3 days) · L (> 3 days, needs a spec). One row per issue; delete a row when its fix merges (CHANGELOG keeps the history).
 
+## 0. Order of work for the smoothest run (lead, 2026-12-29)
+Measured on all 30 levels (PLAYTEST 2026-12-29). The big blocks of the map are pictures now; what is left is the same on every level. Rule: anything that shows for longer than a moment is a picture, `Graphics` only for short effects.
+
+| Step | What | Share of a frame on a slow CPU (L25: 24 ms) | How | Effort |
+|---|---|---|---|---|
+| 1 | Frame, inner shadow, mask (TI-56, TI-07) | 4.8 ms | bake frame and shadow into the floor picture with its round corners, drop the mask | S-M |
+| 2 | Snake body (TI-02) | 4.0 ms, grows with the length | beads as sprites of one small sheet per skin | M |
+| 3 | Mango, golden mango, orb | 2.7 ms | frame sheets made once from the rigs, as for rock and fence (BOARD-ART-R15) | S-M |
+| 4 | HUD | 2.0 ms | find what is redrawn without a change; keep it as a picture | S |
+| 5 | Snake head rig | 1.9 ms | keep the rig (it is the character); update it at 30 fps when nothing happens | S |
+| 6 | Steady frames | p95 is about twice the median | trace garbage collection and bursts after steps 1-3 | S (investigate) |
+| 7 | Sharpness by device | memory, not speed (PLAYTEST 2026-12-28) | scale 1.5 on phones with little memory | S |
+
+Each step: `frameCheck.mjs` before and after, then the Redmi 12. Goal: 60 fps on L15, L25 and L30 with a long snake.
+
 ## 1. In-run performance (target 60 fps, GDD §13)
 
 | ID | P | Issue | Evidence (device) | Likely fix | Effort |
