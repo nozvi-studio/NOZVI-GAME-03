@@ -1196,3 +1196,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **A new speed starts at the first cell of the route:** changing it in the middle would bring one step early, without a warning.
 - **Name:** the bar said "Backyard Pens"; the map is now "Sneaky Street" (vi "Phố Rình Rập"), because "Cat Street" has no cat any more. The introduction says "They are watching!" ("Có kẻ canh me!", the owner's words).
 - **Alternatives:** a speed table per level in the balance (one more place to look); a new piece for L24 (the monster would vanish and warn again at the level-up).
+
+## 2026-12-29 - Levels 23-25 made easier: the pots guard the corners (owner asked, lead chose)
+- **Decision:** the four peeking pots walk three cells (was five), one column further out (x 1 and 13, was 2 and 12), at 350 ms per cell on L23, L24 and L25 (was 300, then 220). Walls, jellies and gates stay. This replaces the speeds of the entry above.
+- **Why:** the pots alone make these levels steep. The bot that only reacts clears 34-41 % of 300 runs without them. Slower pots on the old route hardly help (11, 10 and 2 % at 400 ms), because the old route closed the whole end of a house next to its door. Now the column next to the house is free.
+- **Measured (300 runs, bot that only reacts):** L23 8 -> 16 %, L24 4 -> 19 %, L25 1 -> 9 %. For comparison, 40 runs: L20 20 %, L30 5 %. L23 and L24 are equal within the noise. The bot that plans ahead clears all levels.
+- **Alternatives:** no new pots on L25 (13 %, but the last level would lose its second pair); 300 ms on the new route (17, 19 and 6 %); pots at 400 ms (as slow as the jelly, so the two roles look the same).

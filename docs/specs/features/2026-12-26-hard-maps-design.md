@@ -11,7 +11,7 @@ Levels 16-30 today hold only rock and fence placeholders. The owner asked for re
 
 ## 2. Owner decisions
 1. L16-20 "Coconut Fort" and L26-30 "Shifting Garden" approved 2026-12-25.
-2. L21-25 is option B "Cat Street", approved 2026-12-26. Cat and chicken are back; this replaces the "parked" part of decision 4 of 2026-12-01. Reopened and approved again by the owner on 2026-12-28 on the moving mockup (`docs/design/mockups/d4/biomes/`), with one change: chickens are slower on L23 only (the bot that only reacts falls from 14 to 2 of 40 there); the number is set with the bots in slice 2. **Set 2026-12-29:** 300 ms per cell on L23, 220 from L24. The bots do not show it as easier: 600 runs of the one that only reacts clear L23 in 8-10 % at 220, 7-11 % at 300, 9-12 % at 400 and 13-18 % at 550 ms. What makes L23 steep is that the fast monster is there at all, so the owner's play decides.
+2. L21-25 is option B "Cat Street", approved 2026-12-26. Cat and chicken are back; this replaces the "parked" part of decision 4 of 2026-12-01. Reopened and approved again by the owner on 2026-12-28 on the moving mockup (`docs/design/mockups/d4/biomes/`), with one change: chickens are slower on L23 only (the bot that only reacts falls from 14 to 2 of 40 there); the number is set with the bots in slice 2. **Set 2026-12-29:** 300 ms per cell on L23, 220 from L24. The bots do not show it as easier: 600 runs of the one that only reacts clear L23 in 8-10 % at 220, 7-11 % at 300, 9-12 % at 400 and 13-18 % at 550 ms. What makes L23 steep is that the fast monster is there at all, so the owner's play decides. **Made easier 2026-12-29 (owner asked):** on L23-25 the pots walk three cells at the outer corners of the houses, 350 ms per cell; numbers and reasons in DECISIONS.
    **Names (owner 2026-12-28):** `cat` is now the one-eyed jelly, `chicken` the peeking pot; the map is called "Sneaky Street" (lead).
 3. Approved 2026-12-26 with this design: bombs first appear at L28 instead of L30 (HM-R13), and the Shield rule (HM-R7).
 
@@ -26,9 +26,9 @@ Levels cleared by a bot out of 40 (plans ahead / only reacts, 250 ms late):
 
 | L16 | L17 | L18 | L19 | L20 | L21 | L22 | L23 | L24 | L25 | L26 | L27 | L28 | L29 | L30 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 40/27 | 40/21 | 40/22 | 40/11 | 40/8 | 40/17 | 40/14 | 40/2 | 40/3 | 39/0 | 40/37 | 40/25 | 40/15 | 40/4 | 40/2 |
+| 40/27 | 40/21 | 40/22 | 40/11 | 40/8 | 40/17 | 40/14 | 40/10 | 40/4 | 40/3 | 40/37 | 40/25 | 40/15 | 40/4 | 40/2 |
 
-These compare maps with each other; they do not forecast people. Cat Street is steep from L23.
+These compare maps with each other; they do not forecast people. 40 runs are a rough number: with 300 runs the reacting bot clears 16, 19 and 9 % of L23, L24 and L25.
 
 ## 4. Approaches
 | | Idea | Trade-off |

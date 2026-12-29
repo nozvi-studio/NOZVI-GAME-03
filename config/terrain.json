@@ -82,14 +82,14 @@
     ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .." ], "pieces": [
     {"id":"cat-north","family":"cat","stage":1,"route":[[4,4],[5,4],[6,4],[7,4],[8,4],[9,4],[10,4]],"periodMs":4800,"offsetMs":0},
     {"id":"cat-south","family":"cat","stage":1,"route":[[10,10],[9,10],[8,10],[7,10],[6,10],[5,10],[4,10]],"periodMs":4800,"offsetMs":0},
-    {"id":"hen-nw","family":"chicken","stage":3,"route":[[2,2],[2,3],[2,4],[2,5],[2,6]],"cellMs":300,"periodMs":2400,"offsetMs":0,"fromStage":{"4":{"cellMs":220,"periodMs":1760}}},
-    {"id":"hen-se","family":"chicken","stage":3,"route":[[12,12],[12,11],[12,10],[12,9],[12,8]],"cellMs":300,"periodMs":2400,"offsetMs":0,"fromStage":{"4":{"cellMs":220,"periodMs":1760}}},
+    {"id":"hen-nw","family":"chicken","stage":3,"route":[[1,2],[1,3],[1,4]],"cellMs":350,"periodMs":1400,"offsetMs":0},
+    {"id":"hen-se","family":"chicken","stage":3,"route":[[13,12],[13,11],[13,10]],"cellMs":350,"periodMs":1400,"offsetMs":0},
     {"id":"gate-nw","family":"gate","stage":4,"cells":[[5,5]],"periodMs":4800,"offsetMs":0},
     {"id":"gate-se","family":"gate","stage":4,"cells":[[9,9]],"periodMs":4800,"offsetMs":0},
     {"id":"gate-ne","family":"gate","stage":5,"cells":[[9,5]],"periodMs":4800,"offsetMs":2400},
     {"id":"gate-sw","family":"gate","stage":5,"cells":[[5,9]],"periodMs":4800,"offsetMs":2400},
-    {"id":"hen-ne","family":"chicken","stage":5,"route":[[12,2],[12,3],[12,4],[12,5],[12,6]],"periodMs":1760,"offsetMs":880},
-    {"id":"hen-sw","family":"chicken","stage":5,"route":[[2,12],[2,11],[2,10],[2,9],[2,8]],"periodMs":1760,"offsetMs":880} ] },
+    {"id":"hen-ne","family":"chicken","stage":5,"route":[[13,2],[13,3],[13,4]],"cellMs":350,"periodMs":1400,"offsetMs":700},
+    {"id":"hen-sw","family":"chicken","stage":5,"route":[[1,12],[1,11],[1,10]],"cellMs":350,"periodMs":1400,"offsetMs":700} ] },
   { "biome": 6, "name": "Final Garden", "rows": [
     ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",
     ".. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. ..",

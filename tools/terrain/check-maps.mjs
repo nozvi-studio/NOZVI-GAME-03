@@ -231,10 +231,10 @@ function bots(map, stage, level, pieces, stat, tab) {
   const run = careful => { const c = {}; for (let s = 1; s <= SEEDS; s++) { const r = play(map, stage, level, tables, s * 7919 + level, careful); c[r.cause] = (c[r.cause] ?? 0) + 1; } return c; };
   return { careful: run(true), careless: run(false) };
 }
-/** HM-R1 the speed of the last stage is the one of the balance; earlier stages may be slower (owner 2026-12-28, L23). */
+/** HM-R1 a patrol may be slower than the balance, never faster (owner 2026-12-29, L23-25). */
 function patrolSpeedOk(p) {
   const end = bal.npc.variants[p.family].cellMs, all = [p.timing, ...Object.values(p.timingFromStage ?? {})];
-  return all.every(t => t.cellMs >= end && t.periodMs === 2 * (p.route.length - 1) * t.cellMs) && all.at(-1).cellMs === end;
+  return all.every(t => t.cellMs >= end && t.periodMs === 2 * (p.route.length - 1) * t.cellMs);
 }
 const summary = [];
 
@@ -263,7 +263,7 @@ for (const map of todo) {
   line(warns.every(([p, w]) => w >= WARN_MIN && w >= cur[p.family]), `every warning is at least the present config value (${[...new Set(warns.map(([p, w]) => `${p.family} ${w}`))].join(', ')})`);
   const same = { gate: ['openMs', 'warnMs', 'closedMs'], spike: ['downMs', 'warnMs', 'upMs'], coconut: ['warnMs', 'cellMs'], cat: ['warnMs'], chicken: ['warnMs'], bomb: ['warnMs', 'countdownMs', 'arm'], shrink: ['warnMs', 'closedMs'], hedge: [] };
   const conf = f => f === 'cat' || f === 'chicken' ? bal.npc : bal[f];
-  line(map.pieces.every(p => same[p.family].every(k => p.timing[k] === conf(p.family)[k]) && (!p.route || patrolSpeedOk(p))), 'phase lengths equal config/balance.json; a patrol may start slower, never faster, and ends at that speed (periods and offsets are new; hedge up time is new)');
+  line(map.pieces.every(p => same[p.family].every(k => p.timing[k] === conf(p.family)[k]) && (!p.route || patrolSpeedOk(p))), 'phase lengths equal config/balance.json; a patrol may be slower, never faster (periods and offsets are new; hedge up time is new)');
   for (let stage = 1; stage <= 5; stage++) {
     const level = (bi - 1) * bal.level.perBiome + stage, tick = tickOf(level), pieces = piecesAt(map, stage), cells = staticAt(map, stage);
     console.log(` L${level} (stage ${stage}) ${tick} ms per cell`);
