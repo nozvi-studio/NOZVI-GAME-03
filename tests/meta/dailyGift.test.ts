@@ -37,7 +37,8 @@ describe('ECO-R14 daily gift', () => {
       if (egg) expect(s.giftStep).toBe(0);
     }
     expect(gifts.map(g => [g?.day, g?.of, g?.kind])).toEqual([
-      [1, 7, 'coins'], [2, 7, 'coins'], [3, 7, 'coins'], [4, 7, 'coins'], [5, 7, 'coins'], [6, 7, 'coins'], [7, 7, 'egg'], [1, 7, 'coins']]);
+      [1, 7, 'coins'], [2, 7, 'coins'], [3, 7, 'coins'], [4, 7, 'coins'], [5, 7, 'coins'], [6, 7, 'coins'], [7, 7, 'egg'], [1, 7,
+        'coins']]);
     expect(gifts[0]).toEqual({ day: 1, of: 7, kind: 'coins', marbles: 3, coins: 30 });
   });
   it('ECO-R14 the marbles of the run do not include those of the gift', () => {

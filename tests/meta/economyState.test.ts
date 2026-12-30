@@ -5,19 +5,23 @@ import { loadBalance } from '../support/balance';
 import { SHIPPED_ECONOMY as cfg, skinsFixture } from '../support/skins';
 
 const b = loadBalance();
-const rules: SaveRules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins, economy: b.economy };
-const skins = skinsFixture(['snake', 'pup', 'capy', 'otter', 'koi', 'dragon'], { capy: 'rare', otter: 'rare', koi: 'epic', dragon: 'epic' });
+const rules: SaveRules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins,
+  economy: b.economy };
+const skins = skinsFixture(['snake', 'pup', 'capy', 'otter', 'koi', 'dragon'], { capy: 'rare', otter: 'rare', koi: 'epic',
+  dragon: 'epic' });
 const repair = (raw: Record<string, unknown>, owned: readonly string[] = ['snake']) => sanitizeEconomy(raw, owned, cfg, skins);
 const stored = (data: unknown, version = SAVE_VERSION) => memoryStore({ [SAVE_KEY]: JSON.stringify({ version, data }) });
 
 /** What version 0.6 wrote: every field of version 6, none of version 7. */
 const V6 = {
-  bestScore: 340, settings: { musicVolume: 0.5, sfxVolume: 0.9, haptics: true, dpad: false, showHints: true, reducedMotion: null, boardTheme: null, language: 'vi' },
+  bestScore: 340, settings: { musicVolume: 0.5, sfxVolume: 0.9, haptics: true, dpad: false, showHints: true, reducedMotion: null,
+    boardTheme: null, language: 'vi' },
   bestLevel: 12, fullClear: false, unlockedCheckpoints: [4], carriedEnergy: 20, lastLoadout: ['slowmo', null],
   coins: 415, ownedSkins: ['snake', 'pup', 'capy'], equippedSkin: 'capy', marbles: 7, pity: 31, marbleUnlocked: true,
 };
 const NEUTRAL = {
-  mangoCarry: 0, shards: {}, collect: { rare: null, epic: null }, wild: 0, packDay: { rare: 0, epic: 0 }, giftStep: 0, giftDay: 0, giftEggs: 0,
+  mangoCarry: 0, shards: {}, collect: { rare: null, epic: null }, wild: 0, packDay: { rare: 0, epic: 0 }, giftStep: 0, giftDay: 0,
+    giftEggs: 0,
 };
 
 describe('ECO-R33 save version 7', () => {
@@ -45,7 +49,8 @@ describe('ECO-R33 save version 7', () => {
     expect(store.get(SAVE_KEY)).toBe(raw);
   });
   it('ECO-R33 the new fields survive a round trip', () => {
-    const data: SaveDataV2 = { ...defaultSave(), mangoCarry: 1, shards: { capy: 70, otter: 10 }, collect: { rare: 'otter', epic: null }, wild: 40,
+    const data: SaveDataV2 = { ...defaultSave(), mangoCarry: 1, shards: { capy: 70, otter: 10 }, collect: { rare: 'otter', epic: null },
+      wild: 40,
       packDay: { rare: 20817, epic: 20816 }, giftStep: 6, giftDay: 20817, giftEggs: 2 };
     const store = memoryStore();
     save(store, data);
@@ -68,7 +73,8 @@ describe('ECO-R33 repair', () => {
     expect(out.shards).toEqual({ capy: 70 });
   });
   it.each([['less than a pack', { capy: 9 }], ['unknown', { ghost: 50 }], ['Common', { pup: 50 }], ['the starter', { snake: 50 }],
-    ['negative', { capy: -20 }], ['text', { capy: '50' }], ['null', { capy: null }]] as const)('ECO-R33 shards are dropped: %s', (_name, shards) => {
+    ['negative', { capy: -20 }], ['text', { capy: '50' }], ['null', { capy: null }]] as const)('ECO-R33 shards are dropped: %s', (_name,
+      shards) => {
     expect(repair({ shards }).shards).toEqual({});
   });
   it('ECO-R33 shards of an owned skin are dropped, the others stay', () => {
@@ -94,7 +100,8 @@ describe('ECO-R33 repair', () => {
     expect(repair({ mangoCarry: from }).mangoCarry).toBe(to);
   });
   it('ECO-R33 days and waiting eggs are whole and never negative', () => {
-    expect(repair({ giftDay: -4, giftEggs: 2.8, packDay: { rare: 'x', epic: 20817.5 } })).toMatchObject({ giftDay: 0, giftEggs: 2, packDay: { rare: 0, epic: 20817 } });
+    expect(repair({ giftDay: -4, giftEggs: 2.8, packDay: { rare: 'x', epic: 20817.5 } })).toMatchObject({ giftDay: 0, giftEggs: 2,
+      packDay: { rare: 0, epic: 20817 } });
     expect(repair({ giftDay: NaN, giftEggs: -1, packDay: null })).toMatchObject({ giftDay: 0, giftEggs: 0, packDay: { rare: 0, epic: 0 } });
   });
 });

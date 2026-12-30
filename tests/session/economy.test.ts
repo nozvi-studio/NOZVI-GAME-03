@@ -36,7 +36,8 @@ describe('economy commands', () => {
   });
   it('ECO-R12 a pack is saved with one write and the rest of the save stays', () => {
     const { s, reopen, writes } = setup({ coins: 700, bestScore: 88, marbles: 5 });
-    expect(s.economy.buyPack('capy')).toEqual({ ok: true, gain: { tier: 'rare', skinId: 'capy', from: 0, to: 10, need: 80, unlocked: false } });
+    expect(s.economy.buyPack('capy')).toEqual({ ok: true, gain: { tier: 'rare', skinId: 'capy', from: 0, to: 10, need: 80,
+      unlocked: false } });
     expect(writes).toHaveLength(1);
     expect(reopen().save()).toEqual({ ...defaultSave(), coins: 100, bestScore: 88, marbles: 5, marbleUnlocked: false,
       shards: { capy: 10 }, collect: { rare: 'capy', epic: null }, packDay: { rare: TODAY, epic: 0 } });

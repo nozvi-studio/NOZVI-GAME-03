@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { addPack, buyCommon, buyPack, exchangeWild, openSkins, setCollect, targetOf, type EconomyState, type ShopResult } from '../../src/meta';
+import { addPack, buyCommon, buyPack, exchangeWild, openSkins, setCollect, targetOf, type EconomyState,
+  type ShopResult } from '../../src/meta';
 import { deepFreeze, frozenState } from '../support/economy';
 import { SHIPPED_ECONOMY as cfg, skinsFixture } from '../support/skins';
 
 const TODAY = 20817;
-const skins = deepFreeze(skinsFixture(['snake', 'pup', 'capy', 'koi', 'otter', 'fox', 'dragon'], { capy: 'rare', otter: 'rare', koi: 'epic', dragon: 'epic' }));
+const skins = deepFreeze(skinsFixture(['snake', 'pup', 'capy', 'koi', 'otter', 'fox', 'dragon'], { capy: 'rare', otter: 'rare',
+  koi: 'epic', dragon: 'epic' }));
 const RICH = 100_000;
 const done = (r: ShopResult) => {
   if (!r.ok) throw new Error('refused: ' + r.reason);
@@ -27,8 +29,10 @@ describe('ECO-R8 packs', () => {
     expect(r.state).toEqual(frozenState({ shards: { capy: 70 } }));
   });
   it('ECO-R9 the last pack clears only a choice that pointed to it', () => {
-    expect(addPack(frozenState({ shards: { capy: 70 }, collect: { rare: 'capy', epic: 'koi' } }), 'capy', cfg, skins).state.collect).toEqual({ rare: null, epic: 'koi' });
-    expect(addPack(frozenState({ shards: { capy: 70 }, collect: { rare: 'otter', epic: null } }), 'capy', cfg, skins).state.collect).toEqual({ rare: 'otter', epic: null });
+    expect(addPack(frozenState({ shards: { capy: 70 }, collect: { rare: 'capy', epic: 'koi' } }), 'capy', cfg,
+      skins).state.collect).toEqual({ rare: null, epic: 'koi' });
+    expect(addPack(frozenState({ shards: { capy: 70 }, collect: { rare: 'otter', epic: null } }), 'capy', cfg,
+      skins).state.collect).toEqual({ rare: 'otter', epic: null });
   });
   it('ECO-R8 a skin without shards is a mistake of the caller', () => {
     expect(() => addPack(frozenState(), 'pup', cfg, skins)).toThrow(/pup/);
@@ -84,9 +88,11 @@ describe('ECO-R11 Commons', () => {
 describe('ECO-R12 packs for coins', () => {
   const rich: EconomyState = frozenState({ coins: RICH });
   it('ECO-R12 a pack goes to the skin on the stage, which becomes the chosen one', () => {
-    const r = done(buyPack(frozenState({ coins: 600, shards: { otter: 30 }, collect: { rare: 'otter', epic: null } }), 'capy', TODAY, cfg, skins));
+    const r = done(buyPack(frozenState({ coins: 600, shards: { otter: 30 }, collect: { rare: 'otter', epic: null } }), 'capy', TODAY, cfg,
+      skins));
     expect(r.gain).toMatchObject({ skinId: 'capy', from: 0, to: 10, unlocked: false });
-    expect(r.state).toEqual(frozenState({ shards: { otter: 30, capy: 10 }, collect: { rare: 'capy', epic: null }, packDay: { rare: TODAY, epic: 0 } }));
+    expect(r.state).toEqual(frozenState({ shards: { otter: 30, capy: 10 }, collect: { rare: 'capy', epic: null }, packDay: { rare: TODAY,
+      epic: 0 } }));
   });
   it('ECO-R12 one Rare and one Epic pack a day, more the next day', () => {
     const rare = done(buyPack(rich, 'capy', TODAY, cfg, skins)), epic = done(buyPack(rare.state, 'koi', TODAY, cfg, skins));
@@ -103,7 +109,8 @@ describe('ECO-R12 packs for coins', () => {
   it('ECO-R12 refusals, in this order', () => {
     expect(buyPack(rich, 'ghost', TODAY, cfg, skins)).toEqual(refused('unknown'));
     expect(buyPack(rich, 'pup', TODAY, cfg, skins)).toEqual(refused('tier'));
-    expect(buyPack(frozenState({ ownedSkins: ['snake', 'capy'], packDay: { rare: TODAY, epic: 0 } }), 'capy', TODAY, cfg, skins)).toEqual(refused('owned'));
+    expect(buyPack(frozenState({ ownedSkins: ['snake', 'capy'], packDay: { rare: TODAY, epic: 0 } }), 'capy', TODAY, cfg,
+      skins)).toEqual(refused('owned'));
     expect(buyPack(frozenState({ packDay: { rare: TODAY, epic: 0 } }), 'capy', TODAY, cfg, skins)).toEqual(refused('today'));
     expect(buyPack(frozenState({ coins: 599 }), 'capy', TODAY, cfg, skins)).toEqual(refused('coins'));
   });

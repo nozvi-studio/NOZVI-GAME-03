@@ -25,7 +25,8 @@ describe('ECO-R4 the pockets stay', () => {
   });
   it('ECO-R4 a coin pocket pays its amount and counts towards the guarantee', () => {
     const s = frozenState({ marbles: 3, pity: 5 });
-    expect(shoot(s, withEpic, COIN)).toEqual({ ok: true, slot: 0, pocket: 'coins', amount: 10, state: { ...s, marbles: 2, pity: 6, coins: 10 } });
+    expect(shoot(s, withEpic, COIN)).toEqual({ ok: true, slot: 0, pocket: 'coins', amount: 10, state: { ...s, marbles: 2, pity: 6,
+      coins: 10 } });
   });
   it('ECO-R4 the Mystery pocket sets the count to 0, also when a green egg pays coins', () => {
     const s = frozenState({ marbles: 3, pity: 5, ownedSkins: ['snake', 'pup', 'fox'] });
@@ -35,7 +36,8 @@ describe('ECO-R4 the pockets stay', () => {
   });
   it('ECO-R4 the shot after 39 misses is an egg without a roll for the pocket', () => {
     const f = fixed([0, 0]);
-    const r = paid(rollEconomyShot(frozenState({ marbles: 1, pity: machine.pityLimit - 1, ownedSkins: ['snake', 'pup'] }), machine, cfg, withEpic, f.rng));
+    const r = paid(rollEconomyShot(frozenState({ marbles: 1, pity: machine.pityLimit - 1, ownedSkins: ['snake', 'pup'] }), machine, cfg,
+      withEpic, f.rng));
     expect(r.pocket).toBe('egg');
     expect(f.calls[0]).toBe('int(100)'); // the first draw is the colour
   });
@@ -106,7 +108,8 @@ describe('ECO-R5 a colour completes in the middle of ten marbles', () => {
       shots.push(r);
       s = r.state;
     }
-    expect(shots[2]).toMatchObject({ pocket: 'egg', egg: { colour: 'rare', prize: { kind: 'shards', gain: { skinId: 'capy', unlocked: true } } } });
+    expect(shots[2]).toMatchObject({ pocket: 'egg', egg: { colour: 'rare', prize: { kind: 'shards', gain: { skinId: 'capy',
+      unlocked: true } } } });
     expect(shots[5]).toMatchObject({ pocket: 'egg', egg: { rolled: 'rare', ...later } });
     expect(s).toMatchObject({ marbles: 0, pity: 4, coins: 80 });
     expect(s.ownedSkins).toEqual(['snake', 'pup', 'otter', 'capy']);

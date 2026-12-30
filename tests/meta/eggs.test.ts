@@ -11,7 +11,8 @@ const rng = (...ints: number[]) => fixed(ints).rng;
 const owns = (...groups: string[][]): Partial<EconomyState> => ({ ownedSkins: groups.flat() });
 const open = (patch: Partial<EconomyState>, rolled: SkinTier, from: 'machine' | 'gift' = 'machine', ...ints: number[]) =>
   openEgg(frozenState(patch), rolled, from, cfg, skins, rng(...ints));
-const packOf = (tier: 'rare' | 'epic', skinId: string) => ({ kind: 'shards', gain: expect.objectContaining({ tier, skinId, from: 0, to: 10 }) });
+const packOf = (tier: 'rare' | 'epic', skinId: string) => ({ kind: 'shards', gain: expect.objectContaining({ tier, skinId, from: 0,
+  to: 10 }) });
 
 describe('ECO-R4 odds of the colours', () => {
   it('ECO-R4 60 / 30 / 10 with an Epic, 66.7 / 33.3 / 0 without', () => {
@@ -38,7 +39,8 @@ describe('ECO-R5 prizes of the machine', () => {
     expect(r.state).toEqual(frozenState({ ...owns(COMMONS), coins: 160 }));
   });
   it('ECO-R5 R9 purple, a Rare open: a pack for the chosen Rare', () => {
-    expect(open({ collect: { rare: 'otter', epic: null } }, 'rare').egg).toEqual({ rolled: 'rare', colour: 'rare', prize: packOf('rare', 'otter') });
+    expect(open({ collect: { rare: 'otter', epic: null } }, 'rare').egg).toEqual({ rolled: 'rare', colour: 'rare', prize: packOf('rare',
+      'otter') });
   });
   it('ECO-R5 purple, all Rares owned, an Epic open: it turns gold', () => {
     expect(open(owns(['snake'], RARES), 'rare').egg).toEqual({ rolled: 'rare', colour: 'epic', prize: packOf('epic', 'koi') });
@@ -50,7 +52,8 @@ describe('ECO-R5 prizes of the machine', () => {
   });
   it('ECO-R5 gold, an Epic open: a pack for it; none open: 20 "?"', () => {
     expect(open({}, 'epic').egg).toEqual({ rolled: 'epic', colour: 'epic', prize: packOf('epic', 'koi') });
-    expect(open(owns(['snake'], EPICS), 'epic').egg).toEqual({ rolled: 'epic', colour: 'epic', prize: { kind: 'wild', amount: 20, total: 20 } });
+    expect(open(owns(['snake'], EPICS), 'epic').egg).toEqual({ rolled: 'epic', colour: 'epic', prize: { kind: 'wild', amount: 20,
+      total: 20 } });
   });
   it('ECO-R8 the last pack of an egg unlocks but does not put the skin on', () => {
     const r = open({ shards: { capy: 70 } }, 'rare');
