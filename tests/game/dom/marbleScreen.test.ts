@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { memoryStore } from '../../../src/meta';
+import type { KeyValueStore } from '../../../src/meta';
+import { playerStore } from '../../support/playerStore';
 import { createSession } from '../../../src/session';
 import { marbleScreen } from '../../../src/game/dom/screens/marbleScreen';
 import type { UiBridge } from '../../../src/game/dom/uiBridge';
@@ -49,7 +50,7 @@ afterEach(() => {
   Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
 });
 
-const stores = new WeakMap<object, ReturnType<typeof memoryStore>>();
+const stores = new WeakMap<object, KeyValueStore>();
 const grant = (session: Parameters<typeof grantCoins>[0]): void => grantCoins(session, stores.get(session)!);
 const addMarbles = (session: Parameters<typeof grantCoins>[0]): void => grantMarbles(session, stores.get(session)!);
 
@@ -57,8 +58,8 @@ function mount(opts: { marbles?: number } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
-  const store = memoryStore();
-  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0 });
+  const store = playerStore();
+  const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   stores.set(session, store);
   if ((opts.marbles ?? 0) > 0) grantMarbles(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };

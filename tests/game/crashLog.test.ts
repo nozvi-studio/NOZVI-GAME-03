@@ -13,7 +13,7 @@ function app(store: KeyValueStore = memoryStore(), maxEntries = b.log.maxEntries
   let session: Session | undefined;
   const target = new EventTarget();
   installCrashLog(target, { session: () => session, store: () => store, now: () => 5, maxEntries });
-  const boot = (): Session => (session = createSession({ balance: { ...b, log: { ...b.log, maxEntries } }, store, newSeed: () => 7, now: () => 9 }));
+  const boot = (): Session => (session = createSession({ balance: { ...b, log: { ...b.log, maxEntries } }, store, newSeed: () => 7, today: () => 20_000, now: () => 9 }));
   const raise = (message: string, stack = 'at x'): void => {
     target.dispatchEvent(new ErrorEvent('error', { message, error: { stack } as Error }));
   };

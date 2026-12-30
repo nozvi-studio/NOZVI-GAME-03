@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { createSession, type Session } from '../../src/session';
-import { processEvents } from '../../src/session/session';
 import { defaultSave, load, memoryStore, save, SAVE_KEY, type KeyValueStore, type SaveDataV2 } from '../../src/meta';
 import { loadBalance } from '../support/balance';
 import { deepFreeze } from '../support/economy';
@@ -10,7 +9,7 @@ const TODAY = 20817;
 const ALL_COMMONS = ['snake', 'ginger', 'pup', 'tuxedo', 'duck', 'frog', 'panda', 'fox', 'pig'];
 
 /** A session over a store that counts the writes of the save; `clock.day` is the date of the phone. */
-function setup(patch: Partial<SaveDataV2> = {}, today = true) {
+function setup(patch: Partial<SaveDataV2> = {}) {
   const store = memoryStore(), clock = { day: TODAY }, writes: string[] = [];
   save(store, { ...defaultSave(), ...patch });
   const counting: KeyValueStore = { get: key => store.get(key), set: (key, value) => {
@@ -19,7 +18,7 @@ function setup(patch: Partial<SaveDataV2> = {}, today = true) {
   } };
   let seed = 0;
   const open = (): Session => createSession({ balance: deepFreeze(loadBalance()), store: counting, newSeed: () => ++seed, now: () => 1000,
-    ...(today ? { today: () => clock.day } : {}) });
+    today: () => clock.day });
   return { s: open(), reopen: open, store, writes, clock };
 }
 
@@ -111,60 +110,21 @@ describe('economy commands', () => {
     expect(reopen().save()).toMatchObject({ giftEggs: 0, marbles: 0, pity: 12 });
     expect(reopen().save().ownedSkins).toHaveLength(2);
   });
-  it('ECO-R19 a session without a calendar refuses the commands, not the game', () => {
-    const { s } = setup({ marbles: 3 }, false);
-    expect(() => s.economy.shoot()).toThrow('session: today() is missing');
-    expect(s.economy.view().marbles).toBe(3);
-    expect(s.shoot().ok).toBe(true);
+  it('ECO-R20 refreshDays repairs and saves the days, and writes nothing when they are right', () => {
+    const { s, reopen, writes } = setup({ giftDay: TODAY + 9, packDay: { rare: TODAY + 9, epic: TODAY } });
+    s.refreshDays();
+    expect(reopen().save()).toMatchObject({ giftDay: TODAY, packDay: { rare: TODAY, epic: TODAY } });
+    s.refreshDays();
+    expect(writes).toHaveLength(1);
   });
 });
 
-describe('step 1 leaves the game as it is', () => {
-  /** Steers straight to the mango and may bite itself, so the caller tries other seeds. */
-  function eatFive(s: Session): void {
-    for (let i = 0; i < 2000 && s.snapshot().eatenInRun < 5; i++) {
-      const { snake, dir, mango, tickMs } = s.snapshot(), head = snake[0]!;
-      if (mango) {
-        const dx = Math.sign(mango.x - head.x) as -1 | 0 | 1, dy = Math.sign(mango.y - head.y) as -1 | 0 | 1;
-        if (dx !== 0 && dx !== -dir.x) s.turn(dx, 0);
-        else if (dy !== 0 && dy !== -dir.y) s.turn(0, dy);
-        else if (dir.x !== 0) s.turn(0, head.y > 0 ? -1 : 1);
-        else s.turn(head.x > 0 ? -1 : 1, 0);
-      }
-      s.frame(tickMs);
-    }
-  }
-  it('a new player has no marbles and no head start', () => {
+describe('a new player', () => {
+  it('ECO-R2 starts with the welcome marbles close to the guarantee', () => {
     const s = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, now: () => 0, today: () => TODAY });
-    expect(s.save()).toEqual(defaultSave());
-    expect(s.save()).toMatchObject({ marbles: 0, pity: 0 });
+    expect(s.save()).toEqual({ ...defaultSave(), marbles: 15, pity: 25 });
   });
-  it('a Common costs 300 and a Rare can be bought whole', () => {
-    const { s } = setup({ coins: 1100 });
-    expect(s.buySkin('pup')).toEqual({ ok: true });
-    expect(s.save().coins).toBe(800);
-    expect(s.buySkin('capy')).toEqual({ ok: true });
-  });
-  it('5 mangoes pay 5 marbles and no gift', () => {
-    const { s } = setup();
-    for (let i = 0; i < 50; i++) { // a run that is still going is quit by the next start: it pays nothing
-      s.startRun(1);
-      eatFive(s);
-      if (s.snapshot().eatenInRun === 5) break;
-    }
-    const before = s.save();
-    expect(s.snapshot().eatenInRun).toBe(5);
-    processEvents(s, [{ type: 'died', cause: 'wall', x: 0, y: 0 }]);
-    expect(s.summary()).toMatchObject({ marblesEarned: 5, marblesTotal: before.marbles + 5 });
-    expect(s.save()).toMatchObject({ marbles: before.marbles + 5, coins: 0, mangoCarry: 0, giftStep: 0, giftDay: 0, giftEggs: 0 });
-  });
-  it('the machine pays by the old rules and never touches shards or "?"', () => {
-    const { s } = setup({ marbles: 300, shards: { capy: 40 }, wild: 30 });
-    for (let i = 0; i < 300; i++) {
-      const r = s.shoot();
-      expect(r.ok && 'reward' in r).toBe(true);
-    }
-    expect(s.save().marbles).toBe(0);
-    expect(s.save()).toMatchObject({ shards: { capy: 40 }, wild: 30, giftEggs: 0 });
+  it('ECO-R33 an existing player gets no welcome marbles', () => {
+    expect(setup().s.save()).toMatchObject({ marbles: 0, pity: 0 });
   });
 });

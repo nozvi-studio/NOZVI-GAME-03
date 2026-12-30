@@ -9,12 +9,12 @@ import { DEFAULT_FAMILIES } from '../../src/core/hazards/registry';
 
 const mutate = (fn: (j: any) => void): unknown => { const j = structuredClone(json) as any; fn(j); return j; };
 
-it('MEC-009-R1 marblesPerMango defaults to 1 and validates as a non-negative integer', () => {
-  expect(loadBalance().marbleMachine).toMatchObject({ marblesPerMango: 1 });
-  for (const value of [-1, 0.5, '1', undefined, NaN, Infinity])
-    expect(() => loadBalance(j => { j.marbleMachine.marblesPerMango = value; })).toThrow(/marblesPerMango/);
-  for (const value of [0, 2])
-    expect(() => loadBalance(j => { j.marbleMachine.marblesPerMango = value; })).not.toThrow();
+it('MEC-009-R1 ECO-R1 mangoesPerMarble is 2 and validates as a positive integer', () => {
+  expect(loadBalance().economy).toMatchObject({ mangoesPerMarble: 2 });
+  for (const value of [-1, 0, 0.5, '1', undefined, NaN, Infinity])
+    expect(() => loadBalance(j => { j.economy.mangoesPerMarble = value; })).toThrow(/mangoesPerMarble/);
+  for (const value of [1, 3])
+    expect(() => loadBalance(j => { j.economy.mangoesPerMarble = value; })).not.toThrow();
 });
 
 describe('GDD-7 balance', () => {

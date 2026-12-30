@@ -88,7 +88,7 @@ describe('PhaserPort contract', () => {
 
   it('D4-P3-R3 AUD-R12 bridgeOf builds one bridge per game, with the saved volumes and every screen', () => {
     const balance = loadBalance();
-    const session = createSession({ balance, store: memoryStore(), newSeed: () => 7, now: () => 0 });
+    const session = createSession({ balance, store: memoryStore(), newSeed: () => 7, today: () => 20_000, now: () => 0 });
     const registry = new Map<string, unknown>([['session', session], ['balance', balance]]);
     const scene = { registry: { get: (k: string) => registry.get(k), set: (k: string, v: unknown) => { registry.set(k, v); } }, game: fakeGame().game as never };
     expect(bridgeOf(scene)).toBeNull(); // no UI host yet

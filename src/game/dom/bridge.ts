@@ -6,6 +6,7 @@ import { canAffordUnowned, homeView } from '../flow/homeModel';
 import { NAV_HIDDEN, navState, type NavInput, type NavScreen, type NavState } from '../flow/navModel';
 import { SETTINGS_CLOSED } from '../flow/settingsView';
 import { systemClock, type MotionClock } from './clock';
+import { createDayWatch } from './dayWatch';
 import type { NavSlot } from './navDock';
 import { renderCountdown } from './overlays/countdownOverlay';
 import { renderDeathCard } from './overlays/deathCardOverlay';
@@ -40,6 +41,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
   let navBusy = false;
   let navPlay: (() => void) | null = null;
   let navCurrent: NavState = NAV_HIDDEN;
+  const days = createDayWatch(deps.session);
 
   // NAV-R15 recompute the dock from the active screen and the save, then update the one persistent dock in place.
   const applyNav = (): void => {
@@ -151,6 +153,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
       navScreen = id;
       navFromResults = id === 'loadout' && params?.fromResults === true;
       navBusy = false;
+      days.opened();
       const token = deps.host.mount({
         id,
         kind: 'screen',
@@ -262,6 +265,11 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     navBusy = false; // a re-rendered screen starts idle
     deps.host.refresh();
     applyNav();
+  };
+  bridge.refreshDays = (): void => {
+    if (!days.changed() || navScreen === null || navBusy) return; // the next screen shows it
+    days.opened();
+    bridge.refresh?.();
   };
   bridge.setNavBusy = (busy: boolean): void => {
     if (navBusy === busy) return;

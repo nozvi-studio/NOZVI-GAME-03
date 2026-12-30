@@ -29,7 +29,7 @@ function mount({ coins = 0, reduced = false, owned = [] }: Options = {}) {
   vi.stubGlobal('cancelAnimationFrame', (id: number) => { frames.delete(id); });
   const balance = loadBalance();
   const store = memoryStore();
-  const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance, store, newSeed: () => 1, today: () => 20_000, now: () => 0 });
   for (let i = 0; i < 5; i++) grantCoins(session, store);
   for (const id of owned) session.buySkin(id);
   if (owned.length) session.equipSkin('snake');

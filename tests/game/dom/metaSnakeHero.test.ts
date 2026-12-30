@@ -33,7 +33,7 @@ function makeMetaHeroSpy() {
 function makeBridge(metaHero: MetaHeroPort) {
   const balance = loadBalance();
   const store = memoryStore();
-  const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance, store, newSeed: () => 1, today: () => 20_000, now: () => 0 });
   stores.set(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const bridge: UiBridge = {
@@ -145,6 +145,8 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
       newCheckpoints: [],
       carriedEnergy: 0,
       firstRun: false,
+      gift: null,
+      giftEggs: 0,
     });
     const clean = resultsScreen(root, { bridge, clock }) || (() => {});
     expect(root.querySelector('.d4-results-hero-wrap')).toBeNull();

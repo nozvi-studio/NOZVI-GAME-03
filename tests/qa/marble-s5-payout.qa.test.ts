@@ -3,6 +3,7 @@ import { createSession } from '../../src/session';
 import { load, save, SAVE_KEY, SAVE_VERSION, memoryStore } from '../../src/meta';
 import type { KeyValueStore, RunLog } from '../../src/meta';
 import { loadBalance } from '../support/balance';
+import { playerStore } from '../support/playerStore';
 
 function makeDeps(opts?: {
   store?: KeyValueStore;
@@ -11,15 +12,18 @@ function makeDeps(opts?: {
 }) {
   let seed = opts?.seed ?? 101;
   let nowMs = 1_000_000;
-  const store = opts?.store ?? memoryStore();
+  const store = opts?.store ?? playerStore();
   const balance = loadBalance(opts?.patchBalance);
   return {
     balance,
     store,
     newSeed: () => seed++,
     now: () => (nowMs += 100),
+    today: () => 20_000,
   };
 }
+
+
 
 /**
  * Safely steers the snake toward the mango while avoiding walls and its own body,
@@ -103,11 +107,11 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     expect(session.homeModel().marbleUnlocked).toBe(true);
   });
 
-  it('MEC-009-R1/R2/R4: death run end pays eaten * marblesPerMango and populates summary + log', () => {
+  it('MEC-009-R1/R2/R4 ECO-R1: death run end pays a marble per mangoesPerMarble and populates summary + log', () => {
     const deps = makeDeps();
     const session = createSession(deps);
-    const perMango = deps.balance.marbleMachine.marblesPerMango;
-    expect(perMango).toBe(1);
+    const mangoes = deps.balance.economy.mangoesPerMarble;
+    expect(mangoes).toBe(2);
 
     session.startRun(1, 'home');
     const eatenBeforeDeath = steerToEat(session, 2);
@@ -121,7 +125,7 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     expect(sum!.cause).not.toBe('quit');
     expect(sum!.cause).not.toBe('clear');
     expect(sum!.eaten).toBeGreaterThanOrEqual(2);
-    expect(sum!.marblesEarned).toBe(sum!.eaten * perMango);
+    expect(sum!.marblesEarned).toBe(Math.floor(sum!.eaten / mangoes));
     expect(sum!.marblesTotal).toBe(sum!.marblesEarned);
     expect(session.homeModel().marbles).toBe(sum!.marblesTotal);
 
@@ -134,7 +138,7 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
   it('MEC-009-R1/R2: quit pays nothing with a configured multiplier', () => {
     const deps = makeDeps({
       patchBalance: (b) => {
-        b.marbleMachine.marblesPerMango = 3;
+        b.economy.mangoesPerMarble = 1;
       },
     });
     const session = createSession(deps);
@@ -153,7 +157,7 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     expect(sum.marblesTotal).toBe(0);
   });
 
-  it('MEC-009-R2: win (clear) run end pays eaten * marblesPerMango', () => {
+  it('MEC-009-R2 ECO-R1: win (clear) run end pays a marble per mangoesPerMarble', () => {
     const deps = makeDeps({
       patchBalance: (b) => {
         b.director.enabled = false;
@@ -171,7 +175,7 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     expect(sum!.won).toBe(true);
     expect(sum!.cause).toBe('clear');
     expect(sum!.eaten).toBeGreaterThanOrEqual(1);
-    expect(sum!.marblesEarned).toBe(sum!.eaten * deps.balance.marbleMachine.marblesPerMango);
+    expect(sum!.marblesEarned).toBe(Math.floor(sum!.eaten / deps.balance.economy.mangoesPerMarble));
     expect(sum!.marblesTotal).toBe(sum!.marblesEarned);
   });
 
@@ -286,7 +290,7 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
   });
 
   it('MEC-009-R2/R3: quit preserves marbles in one save write and across reload', () => {
-    const raw = memoryStore();
+    const raw = playerStore();
     const saveWrites: string[] = [];
     const spyStore: KeyValueStore = {
       get: (k) => raw.get(k),

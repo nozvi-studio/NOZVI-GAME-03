@@ -5,7 +5,7 @@ import { loadBalance } from '../support/balance';
 import { grantCoins } from '../support/grantCoins';
 
 const make = () => { const store = memoryStore(), balance = loadBalance();
-  return { store, balance, session: createSession({ balance, store, newSeed: () => 1, now: () => 0 }) }; };
+  return { store, balance, session: createSession({ balance, store, newSeed: () => 1, today: () => 20_000, now: () => 0 }) }; };
 const stored = (store: ReturnType<typeof memoryStore>) => JSON.parse(store.get(SAVE_KEY)!).data;
 
 describe('MEC-011 session skins', () => {

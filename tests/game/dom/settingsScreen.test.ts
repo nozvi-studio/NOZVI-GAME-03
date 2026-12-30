@@ -28,7 +28,7 @@ function mountSettings(params?: Record<string, unknown>) {
   const balance = loadBalance();
   dispatch.mockClear(); setVolumes.mockClear();
   const store = memoryStore();
-  const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance, store, newSeed: () => 1, today: () => 20_000, now: () => 0 });
   session.updateSettings({ language: 'en' });
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const goHome = vi.fn();

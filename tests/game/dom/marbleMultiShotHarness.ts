@@ -51,7 +51,7 @@ export function mount(opts: MountOpts = {}) {
   const balance = loadBalance();
   Object.assign(balance.ui.marble, opts.cfg);
   const store = memoryStore();
-  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0 });
+  const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   grantMarbles(session, store);
   if (opts.leave !== undefined) while (session.marbleModel().marbles > opts.leave) session.shoot();
   const script = opts.script ?? [];

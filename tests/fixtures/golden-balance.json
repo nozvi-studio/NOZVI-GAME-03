@@ -332,8 +332,7 @@
     "weightTotal": 1000, "pityLimit": 40, "shotCost": 1,
     "rarityWeights": { "common": 70, "rare": 25 },
     "duplicateCoins": { "common": 25, "rare": 100 },
-    "debugMarbles": 50,
-    "marblesPerMango": 1
+    "debugMarbles": 50
   },
   "economy": {
     "mangoesPerMarble": 2, "welcomeMarbles": 15, "welcomePity": 25,

@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(economy): two mangoes pay a marble and the odd one is kept, the first run of the day brings the daily gift, and a new player starts with 15 marbles close to the guaranteed egg (ECO-R1, R2, R14-R20). A changed date shows when the app comes back. The gift has no picture on a screen yet.
 - feat(ui): one component draws every shard of a skin: the frame of its tier with a part of the avatar in it (ECO-R23). No screen shows it yet.
 - feat(art): the game ships the green, purple and gold egg with their cracks, the mystery egg, green rays, ribbons without text and the calendar of the daily gift (ECO-R21, R22, R31); the drafts that were not chosen are gone.
 - docs(mockup): an egg that gives shards, on the real reveal of the game: pieces with a part of the avatar fly to a counter; six new icons for the daily gift.

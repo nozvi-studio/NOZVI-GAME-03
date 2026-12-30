@@ -15,6 +15,8 @@ export interface EconomyCommands {
   buyPack(id: string): ShopAnswer;
   exchange(id: string): ShopAnswer;
   setCollect(id: string): ShopAnswer;
+  /** ECO-R20 repairs days the clock had set forward, and saves them. */
+  refreshDays(): void;
 }
 export interface EconomyIo {
   read(): SaveDataV2; write(d: SaveDataV2): void;
@@ -23,7 +25,7 @@ export interface EconomyIo {
   newSeed(): number; balance: Balance;
 }
 
-const stateOf = (d: SaveDataV2): EconomyState => ({
+export const economyStateOf = (d: SaveDataV2): EconomyState => ({
   coins: d.coins, ownedSkins: d.ownedSkins, equippedSkin: d.equippedSkin, marbles: d.marbles, pity: d.pity,
   mangoCarry: d.mangoCarry, shards: d.shards, collect: d.collect, wild: d.wild, packDay: d.packDay,
   giftStep: d.giftStep, giftDay: d.giftDay, giftEggs: d.giftEggs,
@@ -34,7 +36,7 @@ export function createEconomy(io: EconomyIo): EconomyCommands {
   // ECO-R7, R20 days first, then the rule on the current save (a double tap is refused here), then at most one write. A repaired day
   // is saved even when the rule refuses: without that the next real day would be refused too.
   function run<R extends { ok: true; state: EconomyState } | { ok: false }>(rule: (s: EconomyState, today: number) => R): R {
-    const data = io.read(), before = stateOf(data), today = io.today();
+    const data = io.read(), before = economyStateOf(data), today = io.today();
     const repaired = repairDays(before, today);
     const result = rule(repaired, today);
     const next = result.ok ? result.state : repaired;
@@ -46,7 +48,7 @@ export function createEconomy(io: EconomyIo): EconomyCommands {
     return r.ok ? { ok: true, gain: r.gain } : r;
   };
   return {
-    view: () => structuredClone(stateOf(io.read())),
+    view: () => structuredClone(economyStateOf(io.read())),
     shoot() {
       const seed = io.newSeed();
       return { ...run(s => rollEconomyShot(s, marbleMachine, cfg, skins, rngFrom(seedRng(seed)))), seed };
@@ -56,5 +58,6 @@ export function createEconomy(io: EconomyIo): EconomyCommands {
     buyPack: id => shop((s, today) => buyPack(s, id, today, cfg, skins)),
     exchange: id => shop(s => exchangeWild(s, id, cfg, skins)),
     setCollect: id => shop(s => setCollect(s, id, skins)),
+    refreshDays: () => { run(state => ({ ok: true as const, state })); },
   };
 }

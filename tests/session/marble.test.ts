@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createSession } from '../../src/session';
-import { memoryStore, SAVE_KEY } from '../../src/meta';
+import { SAVE_KEY, type KeyValueStore } from '../../src/meta';
+import { playerStore } from '../support/playerStore';
 import { loadBalance } from '../support/balance';
 import { grantMarbles } from '../support/grantCoins';
 
-const make = (seed = 1) => { const store = memoryStore(), balance = loadBalance();
-  return { store, balance, session: createSession({ balance, store, newSeed: () => seed, now: () => 0 }) }; };
-const stored = (store: ReturnType<typeof memoryStore>) => JSON.parse(store.get(SAVE_KEY)!).data;
+const make = (seed = 1) => { const store = playerStore(), balance = loadBalance();
+  return { store, balance, session: createSession({ balance, store, newSeed: () => seed, today: () => 20_000, now: () => 0 }) }; };
+const stored = (store: KeyValueStore) => JSON.parse(store.get(SAVE_KEY)!).data;
 
 describe('MEC-010 session marble machine', () => {
   it('MEC-010-R13 a fresh session shows 0 marbles, the equipped skin and the public odds', () => {

@@ -149,5 +149,7 @@ export function bridgeOf(scene: { registry: { get(k: string): unknown; set?(k: s
     planRun: scene.registry.get('planRun') as RunPlanner | undefined,
   });
   scene.registry.set?.('uiBridge', bridge);
+  // ECO-R20 for as long as the game: there is one bridge
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) bridge.refreshDays?.(); });
   return bridge;
 }

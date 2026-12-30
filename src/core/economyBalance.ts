@@ -5,7 +5,6 @@ import { fail, listOf, type Spec } from './validate';
 export interface MarbleMachineBalance {
   slots: { kind: 'coins' | 'mystery'; amount: number; weight: number }[]; weightTotal: number; pityLimit: number; shotCost: number;
   rarityWeights: { common: number; rare: number }; duplicateCoins: { common: number; rare: number };
-  marblesPerMango: number; // MEC-009-R1
 }
 type ShardTier = 'rare' | 'epic';
 type EggTier = 'common' | ShardTier;
@@ -32,7 +31,6 @@ const slotKind = (v: unknown, path: string): void => {
 export const MARBLE_MACHINE_SPEC: Spec = {
   slots: listOf({ kind: slotKind, amount: 'int0', weight: 'int+' }), weightTotal: 'int+', pityLimit: 'int+', shotCost: 'int+',
   rarityWeights: { common: 'int0', rare: 'int0' }, duplicateCoins: { common: 'int0', rare: 'int0' },
-  marblesPerMango: 'int0', // MEC-009-R1
 };
 const perShardTier: Spec = { rare: 'int+', epic: 'int+' };
 export const ECONOMY_SPEC: Spec = {

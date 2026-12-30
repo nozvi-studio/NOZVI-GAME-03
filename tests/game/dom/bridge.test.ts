@@ -17,7 +17,7 @@ function makeDeps() {
   document.body.appendChild(root);
   const hooks = makeHooks();
   const host = createUiHost(root, hooks);
-  const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   let deferredDone: (() => void) | null = null;
   const calls: string[] = [];
@@ -86,7 +86,7 @@ describe('D4-P3-R3 ui bridge', () => {
     document.body.appendChild(root);
     const hooks = makeHooks();
     const host = createUiHost(root, hooks);
-    const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, now: () => 0 });
+    const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
     const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
     const emit = vi.fn();
     const port: PhaserPort = { prepareRun: d => d(), startScene: vi.fn(), emit };

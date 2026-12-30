@@ -32,7 +32,7 @@ function setup(opts: { reduced?: boolean } = {}) {
   const shots: ShotSource = (s, cfg, skins, rng) => next.newSkin
     ? resolveMystery(s, s.marbles - cfg.shotCost, cfg.slots.findIndex(x => x.kind === 'mystery'), cfg, skins, rng, 'skin')
     : rollShot(s, cfg, skins, rng);
-  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0, shots });
+  const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0, shots });
   grantMarbles(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const startScene = vi.fn();

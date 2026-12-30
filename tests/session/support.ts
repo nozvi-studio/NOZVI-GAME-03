@@ -11,7 +11,7 @@ export const baseSave = { bestScore: 0, settings: { sound: true }, bestLevel: 0,
 export function setup(saveData?: object, balance = b) {
   const store = memoryStore(); let t = 1000;
   if (saveData) store.set(SAVE_KEY, JSON.stringify({ version: 2, data: { ...baseSave, ...saveData } }));
-  const s = createSession({ balance, store, newSeed: () => 7, now: () => (t += 10) });
+  const s = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => (t += 10) });
   return { s, store };
 }
 

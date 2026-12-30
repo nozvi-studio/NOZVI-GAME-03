@@ -41,7 +41,7 @@ afterEach(() => { cleanups.splice(0).forEach(fn => fn()); f.calls.length = 0; f.
 
 function setup() {
   const balance = loadBalance(), clock = new FakeClock();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 7, now: () => 0 });
+  const session = createSession({ balance, store: memoryStore(), newSeed: () => 7, today: () => 20_000, now: () => 0 });
   const root = document.createElement('div'); document.body.appendChild(root);
   const host = createUiHost(root, { sleep() {}, wake() {}, inputEnabled() {}, keyboardCapture() {}, canvasVisible() {} });
   const h = sceneHarness(), hud = new HudScene();

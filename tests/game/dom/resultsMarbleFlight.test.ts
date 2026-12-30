@@ -21,7 +21,7 @@ interface Opts { earned?: number; total?: number; score?: number; reduced?: bool
 
 function setup(opts: Opts = {}) {
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
   const nextRun = (): void => { session.startRun(1, 'home'); session.quit(); };
   nextRun();
   const orig = session.summary.bind(session);

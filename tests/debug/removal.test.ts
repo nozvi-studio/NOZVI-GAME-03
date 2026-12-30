@@ -30,7 +30,7 @@ function app() {
   root.id = 'ui-root';
   const balance = parseGameBalance(structuredClone(json));
   const store = memoryStore();
-  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0 });
+  const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   const hooks = { sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() } as unknown as LoopHooks;
   const host = createUiHost(root, hooks, { reduceMotion: () => true });
   const started: unknown[] = [];
@@ -90,16 +90,17 @@ describe('DBG-R7 the game without the debug build', () => {
     expect(m.session.buySkin(pup)).toEqual({ ok: true });
     expect(m.session.equipSkin(pup)).toBe(true);
     grantMarbles(m.session, m.store, 1);
+    const marbles = m.session.marbleModel().marbles;
     m.bridge.open('marble');
     m.q('marble-push')!.click();
-    expect(m.session.marbleModel().marbles).toBe(0);
+    expect(m.session.marbleModel().marbles).toBe(marbles - 1);
     expect(m.debugThings()).toEqual([]);
   });
 
   it('DBG-R6 a save and a log written by the debug build load as before', () => {
     const store = memoryStore();
     const balance = parseGameBalance(structuredClone(json));
-    const first = createSession({ balance, store, newSeed: () => 7, now: () => 0 });
+    const first = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
     first.startRun(12, 'home', true);
     first.quit();
     const log = loadLog(store);

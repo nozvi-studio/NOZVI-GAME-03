@@ -5,7 +5,7 @@ import { startDebug } from '../../src/debug';
 import { marbleScreen } from '../../src/game/dom/screens/marbleScreen';
 import { createUiHost } from '../../src/game/dom/uiHost';
 import { t } from '../../src/game/text';
-import { memoryStore } from '../../src/meta';
+import { playerStore } from '../support/playerStore';
 import { createSession, type ShotSource } from '../../src/session';
 import { FakeClock } from '../game/dom/fakeClock';
 import { loadBalance } from '../support/balance';
@@ -16,7 +16,7 @@ export function mountDebug(opts: { search?: string } = {}) {
   const root = document.createElement('div');
   root.id = 'ui-root';
   document.body.appendChild(root);
-  const balance = loadBalance(), store = memoryStore(), registry = new Map<string, unknown>();
+  const balance = loadBalance(), store = playerStore(), registry = new Map<string, unknown>();
   const location = { search: opts.search ?? '?debug=1' };
   const active = new Set<string>(), paused = new Set<string>();
   const scene = {
@@ -29,7 +29,7 @@ export function mountDebug(opts: { search?: string } = {}) {
   } as unknown as import('phaser').Game;
   const build = startDebug({ store, balance, win: { location } as unknown as Window });
   build.preBoot(game);
-  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0, shots: registry.get('shotSource') as ShotSource });
+  const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0, shots: registry.get('shotSource') as ShotSource });
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const play = vi.fn(), refresh = vi.fn(), refreshNav = vi.fn();
   const bridge: UiBridge = {

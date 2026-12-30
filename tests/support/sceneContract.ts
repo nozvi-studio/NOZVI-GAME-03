@@ -26,7 +26,7 @@ export function mountGame(opts: Opts = {}) {
   const balance = loadBalance();
   const store = memoryStore();
   if (opts.save) store.set(SAVE_KEY, JSON.stringify({ version: 2, data: opts.save }));
-  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0 });
+  const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   session.startRun(opts.startLevel ?? 1);
   const h = sceneHarness(), game = new GameScene();
   h.registry.set('balance', balance); h.registry.set('session', session);

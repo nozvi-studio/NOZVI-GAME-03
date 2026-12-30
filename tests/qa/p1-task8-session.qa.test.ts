@@ -55,6 +55,7 @@ function setupSession(options?: {
     balance: b,
     store,
     newSeed: () => seedVal++,
+    today: () => 20_000,
     now: () => (clockMs += 100),
   };
 
@@ -610,6 +611,7 @@ describe('QA P1 Task 8: Session Layer (MEC-003, MEC-007, MEC-008, P1-D1)', () =>
         balance: b,
         store: throwingStore,
         newSeed: () => 1,
+        today: () => 20_000,
         now: () => 1000,
       });
     }).not.toThrow();

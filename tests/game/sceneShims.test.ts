@@ -36,7 +36,7 @@ describe('D4-P3-R3 HomeScene & CharactersScene thin shims', () => {
       sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
     };
     const host = createUiHost(root, hooks);
-    const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, now: () => 0 });
+    const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
     const bridge = createUiBridge({
       host, session, synth: { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() }, t,
       port: { prepareRun: d => d(), startScene: vi.fn() },
@@ -74,7 +74,7 @@ describe('D4-P3-R3 HomeScene & CharactersScene thin shims', () => {
       sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
     };
     const host = createUiHost(root, hooks);
-    const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, now: () => 0 });
+    const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
     const bridge = createUiBridge({
       host, session, synth: { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() }, t,
       port: { prepareRun: d => d(), startScene: vi.fn() },
@@ -139,7 +139,7 @@ describe('D4-P3-R3 HomeScene & CharactersScene thin shims', () => {
       sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
     };
     const host = createUiHost(root, hooks);
-    const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, now: () => 0 });
+    const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
     const bridge = createUiBridge({
       host, session, synth: { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() }, t,
       port: { prepareRun: d => d(), startScene: vi.fn(), emit: vi.fn() },

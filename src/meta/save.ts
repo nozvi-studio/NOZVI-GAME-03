@@ -22,7 +22,7 @@ export interface SaveDataV2 extends SaveData, EconomyFields {
 }
 export interface SaveRules {
   skillIds: readonly string[]; maxLevel: number; carryMax: number; skins: SkinsConfig; economy: EconomyConfig;
-  /** ECO-R2 the start of a player without any save. Nobody passes it yet: it comes with the switch to economy v2 (step 2 of the design). */
+  /** ECO-R2 the start of a player without any save. */
   welcome?: { marbles: number; pity: number };
 }
 export type Migration = (data: unknown) => unknown;

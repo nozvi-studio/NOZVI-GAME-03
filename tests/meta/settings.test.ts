@@ -12,7 +12,7 @@ it('I18N-R5 I18N-R10 validates saved language ids and round-trips without a save
     expect(validSettings({ language }).language).toBeNull();
   }
   const store = memoryStore();
-  const session = createSession({ balance: loadBalance(), store, newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance: loadBalance(), store, newSeed: () => 1, today: () => 20_000, now: () => 0 });
   session.updateSettings({ language: 'vi' });
   expect(load(store).settings.language).toBe('vi');
   session.updateSettings({ language: null });
@@ -59,7 +59,7 @@ it('AUD-R12 exact half steps round upward consistently', () => {
 
 it('AUD-R12 session compatibility mute and volume edits persist through reload without a save bump', () => {
   const store = memoryStore();
-  const session = createSession({ balance: loadBalance(), store, newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance: loadBalance(), store, newSeed: () => 1, today: () => 20_000, now: () => 0 });
   session.setSound(false);
   expect(load(store).settings).toMatchObject({ musicVolume: 0, sfxVolume: 0 });
   session.setSound(true);

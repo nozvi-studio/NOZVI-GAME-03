@@ -17,7 +17,7 @@ it('P3b3-R7 / D4-P4-R2 a double Back tap on the overlay emits settings-closed an
     sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
   };
   const host = createUiHost(root, hooks);
-  const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
   const emit = vi.fn(), closed = vi.fn();
   const bridge = createUiBridge({
     host, root, session,

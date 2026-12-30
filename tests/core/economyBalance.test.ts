@@ -20,7 +20,7 @@ describe('ECO-R34 config of economy v2', () => {
   it('the old keys keep their values while the game runs on the old rules', () => {
     const b = loadBalance();
     expect(b.skins.prices.common).toBe(300);
-    expect(b.marbleMachine.marblesPerMango).toBe(1);
+
   });
   it.each<[string, (j: Json) => void, RegExp]>([
     ['need.rare 85', j => { j.economy.shards.need.rare = 85; }, /economy\.shards\.need\.rare .*packs/],

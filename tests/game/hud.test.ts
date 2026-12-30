@@ -35,7 +35,7 @@ function setup(saveData: object = {}, opts: { startLevel?: number } = {}) {
     matchMedia: () => ({ matches: false, addEventListener: media.on.bind(media), removeEventListener: media.off.bind(media) }) });
   const store = memoryStore();
   store.set(SAVE_KEY, JSON.stringify({ version: 2, data: { ...base, ...saveData } }));
-  const session = createSession({ balance: b, store, newSeed: () => 7, now: () => 0 });
+  const session = createSession({ balance: b, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   session.startRun(opts.startLevel ?? 1);
   const h = sceneHarness(), g = sceneHarness(), game = new GameScene(), hud = new HudScene();
   Object.assign(game, g.scene, { scene: { isActive: () => false } }); game.balance = b; game.session = session; game.flow = createFlow();

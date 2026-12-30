@@ -150,6 +150,8 @@ export interface UiBridge {
   refreshNav?(): void;
   /** Re-render the active screen and the dock after the save was rewritten from outside (same screen token). */
   refresh?(): void;
+  /** ECO-R20 the app is in front again: a changed date is saved, and shown unless the screen is busy (`setNavBusy`: a dialog or a reveal). */
+  refreshDays?(): void;
   /** NAV-R10 the Marble machine is shooting or revealing: hide the dock and ignore Esc until it reports false. */
   setNavBusy?(busy: boolean): void;
   /** NAV-R2 Home registers its PLAY action for the centre coin (null on unmount). */

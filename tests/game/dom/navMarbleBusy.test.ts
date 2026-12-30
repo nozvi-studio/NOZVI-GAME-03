@@ -19,7 +19,7 @@ function setup(reduced = false) {
   const host = createUiHost(root, hooks(), { reduceMotion: () => reduced });
   const balance = loadBalance();
   const store = memoryStore();
-  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0 });
+  const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   grantMarbles(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const port: PhaserPort = { prepareRun: d => d(), startScene: vi.fn() };

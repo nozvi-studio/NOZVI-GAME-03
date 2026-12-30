@@ -15,7 +15,7 @@ function mountResults(opts: { withRun?: boolean; unlockSkills?: boolean; earned?
   document.body.appendChild(root);
   if (opts.reduced) root.classList.add('reduced-motion');
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
   if (opts.withRun !== false) {
     session.startRun(1, 'home');
     session.quit();

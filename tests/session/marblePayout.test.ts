@@ -16,8 +16,8 @@ const seed = (() => {
   }
   throw new Error('No straight-line mango seed');
 })();
-const make = (rate = 1) => {
-  const b = loadBalance(j => { j.marbleMachine.marblesPerMango = rate; });
+const make = (mangoesPerMarble = 1) => {
+  const b = loadBalance(j => { j.economy.mangoesPerMarble = mangoesPerMarble; });
   const store = memoryStore();
   save(store, { ...defaultSave(), marbles: 7 });
   const writes: string[] = [];
@@ -25,7 +25,7 @@ const make = (rate = 1) => {
     if (key === SAVE_KEY) writes.push(value);
     store.set(key, value);
   } };
-  const s = createSession({ balance: b, store: recording, newSeed: () => seed, now: () => 1000 });
+  const s = createSession({ balance: b, store: recording, newSeed: () => seed, today: () => 20_000, now: () => 1000 });
   const eat = () => {
     const mango = s.snapshot().mango!;
     s.frame((mango.x - 8) * s.snapshot().tickMs);
@@ -52,8 +52,21 @@ for (const cause of ['death', 'clear', 'quit'] as const) {
   });
 }
 
-it('MEC-009-R1/R2 quit pays zero even at rate 2 or with zero eaten', () => {
+it('MEC-009-R1 ECO-R1 the odd mango is kept, and quitting neither uses nor adds to it', () => {
   const { s, eat } = make(2);
+  const die = () => processEvents(s, [{ type: 'died', cause: 'wall', x: 0, y: 0 }]);
+  s.startRun(1); eat(); die();
+  expect(s.summary()).toMatchObject({ marblesEarned: 0, marblesTotal: 7 });
+  expect(s.save().mangoCarry).toBe(1);
+  s.startRun(1); eat(); s.quit();
+  expect(s.save()).toMatchObject({ marbles: 7, mangoCarry: 1 });
+  s.startRun(1); eat(); die();
+  expect(s.summary()).toMatchObject({ marblesEarned: 1, marblesTotal: 8 });
+  expect(s.save()).toMatchObject({ marbles: 8, mangoCarry: 0 });
+});
+
+it('MEC-009-R1/R2 quit pays zero at any rate or with zero eaten', () => {
+  const { s, eat } = make();
   s.startRun(1); eat(); s.quit();
   // MEC-009-R2 owner 2026-12-13 supersedes quit payout at any rate.
   expect(s.save().marbles).toBe(7);
@@ -73,7 +86,7 @@ it('MEC-009-R2/R3 quit preserves marbles, best score and carried energy in the s
   // MEC-009-R2 owner 2026-12-13: quit still saves progression but pays no marbles.
   expect(JSON.parse(writes[0]!).data).toMatchObject({ bestScore: score, marbles: 7, carriedEnergy: s.summary()!.carriedEnergy });
   expect(load(store, rules)).toMatchObject({ bestScore: score, marbles: 7 });
-  expect(createSession({ balance, store, newSeed: () => seed, now: () => 0 }).marbleModel().marbles).toBe(7);
+  expect(createSession({ balance, store, newSeed: () => seed, today: () => 20_000, now: () => 0 }).marbleModel().marbles).toBe(7);
 });
 
 it('MEC-009-R2 abandoning an active run and quitting twice pay nothing', () => {
@@ -104,5 +117,5 @@ it('MEC-009-R2 pausing, hiding and reloading an unfinished run pay nothing', () 
   const { s, store, eat } = make();
   s.startRun(1); eat(); s.pause(); s.hidden();
   expect(load(store, rules)).toMatchObject({ marbles: 7, marbleUnlocked: false });
-  expect(createSession({ balance, store, newSeed: () => seed, now: () => 0 }).save().marbles).toBe(7);
+  expect(createSession({ balance, store, newSeed: () => seed, today: () => 20_000, now: () => 0 }).save().marbles).toBe(7);
 });

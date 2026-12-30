@@ -83,7 +83,7 @@ function bridgeSetup(prepare?: PhaserPort['prepareRun']) {
   document.body.appendChild(root);
   const host = createUiHost(root, hooks());
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const clock = new FakeClock();
   let veilUpAtStart: boolean | null = null;

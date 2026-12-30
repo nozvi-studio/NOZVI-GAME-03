@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { simulateOdds } from '../../src/debug/odds';
 import { createShotDial, forcedShot } from '../../src/debug/shots';
 import { rngFrom, seedRng } from '../../src/core/rng';
-import { memoryStore, SAVE_KEY } from '../../src/meta';
+import { SAVE_KEY } from '../../src/meta';
+import { playerStore } from '../support/playerStore';
 import { oddsTable, type MarbleState } from '../../src/meta/marbleMachine';
 import { createSession } from '../../src/session';
 import { loadBalance } from '../support/balance';
@@ -80,8 +81,8 @@ describe('SKA-R18 Epic skins are shop-only', () => {
 
 describe('MM-R54 the session shoots with the dial', () => {
   const make = (seed: number) => {
-    const store = memoryStore(), dial = createShotDial();
-    const session = createSession({ balance: loadBalance(), store, newSeed: () => seed, now: () => 0, shots: dial.source });
+    const store = playerStore(), dial = createShotDial();
+    const session = createSession({ balance: loadBalance(), store, newSeed: () => seed, today: () => 20_000, now: () => 0, shots: dial.source });
     return { store, dial, session, stored: () => JSON.parse(store.get(SAVE_KEY)!).data };
   };
   // The plain roll at this seed, so a forced slot can differ from it (a force that equals the plain roll proves nothing).
