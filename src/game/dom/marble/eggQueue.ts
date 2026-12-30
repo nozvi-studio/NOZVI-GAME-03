@@ -1,7 +1,7 @@
 // MM-R76 the eggs of the Mystery marbles: they wait until no marble runs, then open one after the other in the order of the shots.
+import type { OkShot } from '../../flow/marbleView';
 import type { MotionClock } from '../clock';
 import type { MysteryReveal } from './mysteryReveal';
-import type { OkShot } from './shotPlayer';
 
 export interface EggQueue {
   /** An egg is due or open: nothing may be fired. */

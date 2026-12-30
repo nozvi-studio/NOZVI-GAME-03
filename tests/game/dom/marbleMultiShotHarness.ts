@@ -4,13 +4,19 @@ import { marbleScreen } from '../../../src/game/dom/screens/marbleScreen';
 import type { UiBridge } from '../../../src/game/dom/uiBridge';
 import { t } from '../../../src/game/text';
 import { memoryStore } from '../../../src/meta';
-import { createSession, type SessionShot } from '../../../src/session';
+import { coinsOf, type OkShot } from '../../../src/game/flow/marbleView';
+import { createSession } from '../../../src/session';
+import { coinEgg, coinPocket, skinEgg, type ShotGives } from '../../support/shots';
 import { loadBalance } from '../../support/balance';
 import { grantMarbles } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
 
 type Balance = ReturnType<typeof loadBalance>;
-export interface Reward { slot: number; reward: Extract<SessionShot, { ok: true }>['reward'] | Record<string, unknown> }
+export type Reward = { slot: number } & ShotGives;
+/** A marble in a coin pocket, and marbles in the egg pocket. */
+export const coins = (amount: number, slot = amount === 25 ? 1 : 0): Reward => ({ slot, ...coinPocket(amount) });
+export const skin = (skinId?: string): Reward => ({ slot: 2, ...skinEgg(skinId) });
+export const coinsInEgg = (amount = 25): Reward => ({ slot: 2, ...coinEgg(amount) });
 
 export const fakeShot = (slot: number, ok = true, frames = 10) => ({
   ok, tries: 1, landedSlot: ok ? slot : null,
@@ -67,8 +73,8 @@ export function mount(opts: MountOpts = {}) {
     const forced = script[shots];
     shots++;
     if (!r.ok) return r;
-    const out = forced ? { ...r, slot: forced.slot, reward: forced.reward } as typeof r : r;
-    if (out.reward.kind !== 'skin') paid += out.reward.amount;
+    const out = forced ? { ...r, ...forced } as typeof r : r;
+    paid += coinsOf(out as OkShot);
     return out;
   });
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
@@ -128,9 +134,9 @@ export function eggNames(m: Mounted): string[] {
   for (let i = 0; i < 6 && m.q('marble-reveal'); i++) {
     m.openEgg();
     const name = m.text('marble-reveal-name');
-    const isDuplicate = m.q('marble-reveal-plus') !== null;
-    names.push(isDuplicate ? 'duplicate' : name);
-    if (isDuplicate) m.clock.advance(m.balance.ui.marble.dupAutoCloseMs + m.balance.ui.marble.dupFadeMs);
+    const closesItself = m.q('marble-reveal-plus') !== null;
+    names.push(closesItself ? 'coins' : name);
+    if (closesItself) m.clock.advance(m.balance.ui.marble.dupAutoCloseMs + m.balance.ui.marble.dupFadeMs);
     else m.closeReveal();
   }
   return names;

@@ -1,13 +1,12 @@
-// MM-R40 / MM-R41 the Mystery result of a landed shot as a modal over the screen; the coins of a duplicate wait for it.
-import { isSkinId, setActiveSkin } from '../../art/skins';
-import { duplicateShowcase } from '../../flow/marbleView';
+// MM-R40 / MM-R41 the egg of a landed shot as a modal over the screen; its coins wait for it.
+import { setActiveSkin } from '../../art/skins';
+import { wonSkin, type OkShot } from '../../flow/marbleView';
 import type { MotionClock } from '../clock';
 import { openReveal, type RevealCard, type RevealHandle } from '../reveal/skinReveal';
 import type { coinPill } from '../screens/screenParts';
 import type { UiBridge } from '../uiBridge';
 import { skinOf, type Mascot } from './mascot';
 import type { MarbleCfg } from './marbleDom';
-import type { OkShot } from './shotPlayer';
 import { WAITING_EGG } from './waitingEgg';
 
 /** MM-R76 which egg of the waiting ones this is, from 1. */
@@ -71,7 +70,7 @@ function screenHooks(o: MysteryRevealOpts, shot: OkShot, card: RevealCard): Coin
     onCoins: (fraction, snap) => {
       // the count-up starts from what the counter shows now, never from the previous target
       const shownNow = shownCount(coins.el, held);
-      const amount = card.kind === 'duplicate' ? card.amount : 0;
+      const amount = card.kind === 'coins' ? card.amount : 0;
       const target = held + (snap ? amount : Math.round(amount * fraction));
       if (snap) {
         if (!heard && amount > 0) synth.play('marbleWin'); // skipped, or no flight: one coin sound for all of them
@@ -88,13 +87,12 @@ function screenHooks(o: MysteryRevealOpts, shot: OkShot, card: RevealCard): Coin
   };
 }
 
-function cardFor(shot: OkShot, balance: NonNullable<UiBridge['balance']>): RevealCard | null {
-  const r = shot.reward;
-  if (r.kind === 'coins') return null;
-  const shown = r.kind === 'skin' ? r.skinId : duplicateShowcase(shot.state.ownedSkins, r.rarity, balance.skins, shot.seed);
-  const skinId = shown && isSkinId(shown) ? shown : null;
-  return r.kind === 'skin' && skinId ? { kind: 'skin', skinId, rarity: r.rarity }
-    : { kind: 'duplicate', skinId, rarity: r.rarity, amount: r.kind === 'duplicate' ? r.amount : 0 };
+// ECO-R5, R8 shards that complete their skin are shown as the skin.
+function cardFor(shot: OkShot): RevealCard | null {
+  if (shot.pocket !== 'egg') return null;
+  const { colour, prize } = shot.egg, skinId = wonSkin(prize);
+  if (skinId !== null) return { kind: 'skin', skinId, rarity: colour, colour };
+  return prize.kind === 'skin' ? null : { ...prize, colour };
 }
 
 export function createMysteryReveal(o: MysteryRevealOpts): MysteryReveal {
@@ -117,7 +115,7 @@ export function createMysteryReveal(o: MysteryRevealOpts): MysteryReveal {
     synth.play('uiTap');
   };
   const open = (shot: OkShot, place: EggPlace, onClosed: () => void): void => {
-    const card = cardFor(shot, balance);
+    const card = cardFor(shot);
     if (!card) return;
     for (const node of behind) node.inert = true;
     screen.classList.add('is-revealing'); // MM-R62 the coin counter stays readable above the reveal scrim
@@ -130,9 +128,9 @@ export function createMysteryReveal(o: MysteryRevealOpts): MysteryReveal {
       // MM-R76 the first egg takes all its taps, each further one the last tap only
       place, tapsDone: place.index > 1 ? cfg.eggTaps - 1 : 0, more: place.index < place.total,
       onCue: cue => synth.play(cue),
-      onSound: (cue, id) => synth.play(cue, cue === 'skinGet' ? card.rarity : id), // META3-R46 / R52, SKV-R4 one sting per tier
+      onSound: (cue, id) => synth.play(cue, cue === 'skinGet' ? card.colour : id), // META3-R46 / R52, SKV-R4 one sting per tier
       live: bridge.metaHero && { port: bridge.metaHero, restore: () => mascot.bind(skinOf(session.marbleModel().equipped)) }, // META3-R48
-      onPop: () => {}, // the boom is enough: a new skin has its sting, a duplicate the sound of its coins (AUD-R16)
+      onPop: () => {}, // the boom is enough: a new skin has its sting, coins have their sound (AUD-R16)
       onEquip: () => equip(card),
       onClose: () => closed(onClosed),
     });

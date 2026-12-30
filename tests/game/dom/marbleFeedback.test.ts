@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
 import { t } from '../../../src/game/text';
-import { cleanUp, eggNames, fakeShot, mount, type MountOpts, type Mounted, type Reward } from './marbleMultiShotHarness';
+import { cleanUp, coins, coinsInEgg, eggNames, fakeShot, mount, skin, type MountOpts, type Mounted, type Reward } from './marbleMultiShotHarness';
 
 vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
   ...(await importOriginal<typeof import('../../../src/game/marble/marbleSim')>()),
@@ -12,9 +12,6 @@ vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
 beforeEach(() => { vi.mocked(simulateShot).mockImplementation(slot => fakeShot(slot)); });
 afterEach(cleanUp);
 
-const coins = (amount: number): Reward => ({ slot: amount === 25 ? 1 : 0, reward: { kind: 'coins', amount } });
-const skin = (skinId = 'ginger'): Reward => ({ slot: 2, reward: { kind: 'skin', skinId, rarity: 'common' } });
-const duplicate = (amount = 25): Reward => ({ slot: 2, reward: { kind: 'duplicate', rarity: 'common', amount } });
 const tens = (n: number): Reward[] => Array.from({ length: n }, () => coins(10));
 const balls = (m: Mounted) => m.all('marble-ball').filter(b => !b.hidden);
 const landAll = (m: Mounted): void => {
@@ -184,8 +181,8 @@ describe('MM-R90 the total banner', () => {
     expect(m.text('marble-banner-marbles')).toBe('×5');
     expect(m.q('marble-banner-eggs')!.hidden).toBe(true);
   });
-  it('MM-R90 with two eggs it comes once, after the last one, and shows ×2 with the coins of the duplicate', () => {
-    const m = series([skin('pup'), coins(10), duplicate(25), coins(10), coins(10)]);
+  it('MM-R90 with two eggs it comes once, after the last one, and shows ×2 with the coins of an egg', () => {
+    const m = series([skin('pup'), coins(10), coinsInEgg(25), coins(10), coins(10)]);
     m.clock.advance(m.cfg.eggLeadMs);
     expect(banner(m).hidden).toBe(true);
     expect(eggNames(m)).toHaveLength(2);

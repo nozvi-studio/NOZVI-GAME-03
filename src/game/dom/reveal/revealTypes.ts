@@ -1,14 +1,17 @@
 // META3-R41..R52 what the two entries of the shared skin reveal take and give, and the state its parts share. No Phaser.
-import type { WonRarity, SkinRarity } from '../../../meta';
+import type { ShardGain, SkinRarity, SkinTier } from '../../../meta';
 import type { SkinId } from '../../art/skins';
 import type { MotionClock } from '../clock';
 import type { MetaHeroPort, UiBridge } from '../uiBridge';
 import type { EggFxTuning } from './eggFx';
 
-export type RevealTier = WonRarity | 'epic';
-export type RevealCard =
-  | { kind: 'skin'; skinId: SkinId; rarity: RevealTier }
-  | { kind: 'duplicate'; skinId: SkinId | null; rarity: WonRarity; amount: number };
+/** ECO-R5 what the egg gives; `colour` is the colour of the egg. A pack that completes its skin is shown as that skin. */
+export type RevealCard = { colour: SkinTier } & (
+  | { kind: 'skin'; skinId: SkinId; rarity: SkinTier }
+  | { kind: 'shards'; gain: ShardGain }
+  | { kind: 'wild'; amount: number; total: number }
+  | { kind: 'coins'; amount: number; reason: 'complete' | 'full' }
+);
 export type RevealCue = 'eggTap1' | 'eggTap2' | 'eggTap3' | 'eggBoom';
 export interface RevealTiming { // the `ui.marble` keys the reveal sequences read (MM-R62..R65)
   landEggDelayMs: number; landEggMs: number; landDimMs: number; blurDelayMs: number; blurMs: number;
@@ -70,7 +73,7 @@ export type RevealRun = RevealOpts & Pick<SkinRevealOpts, 'onShake'> & { readonl
 
 /**
  * Where the reveal is. `unopened`: nothing has opened yet (the egg waits for taps, or a bought skin builds up); `landing`: the egg arcs in;
- * `hot`: the white-hot pre-BOOM; `booming`: the silhouette after the BOOM; `shown`: the skin (or the owned skin) is on screen.
+ * `hot`: the white-hot pre-BOOM; `booming`: the silhouette after the BOOM; `shown`: the skin (or the prize) is on screen.
  */
 export type RevealPhase = 'landing' | 'unopened' | 'hot' | 'booming' | 'shown';
 export interface RevealState {

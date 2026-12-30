@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
 import { t } from '../../../src/game/text';
-import { cleanUp, fakeShot, mount, type MountOpts, type Mounted, type Reward, visibility } from './marbleMultiShotHarness';
+import { cleanUp, coins, coinsInEgg, fakeShot, mount, skin, type MountOpts, type Mounted, type Reward, visibility } from './marbleMultiShotHarness';
 
 vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
   ...(await importOriginal<typeof import('../../../src/game/marble/marbleSim')>()),
@@ -13,9 +13,6 @@ vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
 beforeEach(() => { vi.mocked(simulateShot).mockImplementation(slot => fakeShot(slot)); });
 afterEach(cleanUp);
 
-const coins = (amount: number, slot = amount === 25 ? 1 : 0): Reward => ({ slot, reward: { kind: 'coins', amount } });
-const skin = (skinId = 'ginger'): Reward => ({ slot: 2, reward: { kind: 'skin', skinId, rarity: 'common' } });
-const duplicate = (amount = 25): Reward => ({ slot: 2, reward: { kind: 'duplicate', rarity: 'common', amount } });
 const tens = (n: number): Reward[] => Array.from({ length: n }, () => coins(10));
 
 /** happy-dom has no layout; the coin flight needs one. */
@@ -67,8 +64,8 @@ describe('MM-R80 one marble', () => {
     expect(result.getAttribute('role')).toBe('status');
     expect(result.classList.contains('d4-sr-only')).toBe(true);
   });
-  it('MM-R80 one Mystery marble, new skin or duplicate: no label, the reveal was its answer', () => {
-    for (const reward of [skin(), duplicate(25)]) {
+  it('MM-R80 one Mystery marble, new skin or coins: no label, the reveal was its answer', () => {
+    for (const reward of [skin(), coinsInEgg(25)]) {
       const m = mount({ script: [reward] });
       m.tap();
       m.settle();
@@ -293,8 +290,8 @@ describe('MM-R84 never in the way', () => {
 });
 
 describe('MM-R85 eggs', () => {
-  it('MM-R85 the running total stays while marbles land; duplicates join as their eggs open; the final line comes after the last', () => {
-    const m = mount({ script: [coins(10), duplicate(25), coins(10)] });
+  it('MM-R85 the running total stays while marbles land; coins of eggs join as their eggs open; the final line comes after the last', () => {
+    const m = mount({ script: [coins(10), coinsInEgg(25), coins(10)] });
     fire(m, 3);
     landAll(m);
     expect([shown(m), value(m), label(m).classList.contains('is-final')]).toEqual([true, '+20', false]);
@@ -304,8 +301,8 @@ describe('MM-R85 eggs', () => {
     m.clock.advance(m.balance.ui.marble.dupAutoCloseMs + m.balance.ui.marble.dupFadeMs);
     expect([value(m), label(m).classList.contains('is-final'), skinsItem(m)]).toEqual(['+45', true, '']);
   });
-  it('MM-R85 the running total takes a duplicate as soon as its egg is closed, before the next one', () => {
-    const m = mount({ script: [coins(10), duplicate(25), skin('pup')] });
+  it('MM-R85 the running total takes the coins of an egg as soon as its egg is closed, before the next one', () => {
+    const m = mount({ script: [coins(10), coinsInEgg(25), skin('pup')] });
     fire(m, 3);
     landAll(m);
     expect(value(m)).toBe('+10');
@@ -316,7 +313,7 @@ describe('MM-R85 eggs', () => {
     expect([value(m), label(m).classList.contains('is-final')]).toEqual(['+35', false]);
   });
   it('MM-R85 new skins stand beside the coins as the skin picture with their number', () => {
-    const m = mount({ script: [coins(10), skin('pup'), duplicate(25), skin('ginger'), coins(10)] });
+    const m = mount({ script: [coins(10), skin('pup'), coinsInEgg(25), skin('ginger'), coins(10)] });
     fire(m, 5);
     landAll(m);
     m.clock.advance(m.cfg.eggLeadMs);

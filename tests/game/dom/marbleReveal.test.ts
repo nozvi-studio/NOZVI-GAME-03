@@ -26,7 +26,7 @@ function open(card: RevealCard, reduced = false) {
   const all = (qa: string) => Array.from(host.querySelectorAll<HTMLElement>(`[data-qa="${qa}"]`));
   const overlay = () => q('marble-reveal')!;
   const tap = () => q('marble-reveal-egg-btn')?.click();
-  const rare = card.rarity === 'rare';
+  const rare = card.colour === 'rare';
   const boomAt = (rare ? FX.rarePreBoomMs + FX.hitStopMs : FX.preBoomMs) + TUNE.boomPauseMs;
   const tapOpen = () => { clock.advance(LAND); for (let i = 0; i < TAPS; i++) { tap(); clock.advance(SHAKE); } clock.advance(boomAt); }; // landing, three taps each after its shake, then pre-BOOM + BOOM + silhouette: the skin pops
   const ready = () => clock.advance(TUNE.namePauseMs + TUNE.buttonPauseMs); // name, Equip and the "Tap anywhere" hint are all in
@@ -34,9 +34,13 @@ function open(card: RevealCard, reduced = false) {
   const clickAnywhere = () => overlay().click();
   return { host, clock, onPop, onEquip, onClose, onCue, onCoins, onCoinsArriving, h, q, all, overlay, tap, tapOpen, ready, fxNodes, clickAnywhere };
 }
-const skin: RevealCard = { kind: 'skin', skinId: 'ginger', rarity: 'common' };
-const rareSkin: RevealCard = { kind: 'skin', skinId: 'ginger', rarity: 'rare' };
-const dup: RevealCard = { kind: 'duplicate', skinId: 'ginger', rarity: 'common', amount: 25 };
+const skin: RevealCard = { kind: 'skin', skinId: 'ginger', rarity: 'common', colour: 'common' };
+const rareSkin: RevealCard = { kind: 'skin', skinId: 'ginger', rarity: 'rare', colour: 'rare' };
+const coins: RevealCard = { kind: 'coins', amount: 25, reason: 'complete', colour: 'common' };
+const shards: RevealCard = {
+  kind: 'shards', gain: { tier: 'rare', skinId: 'otter', from: 40, to: 50, need: 80, unlocked: false }, colour: 'rare',
+};
+const wild: RevealCard = { kind: 'wild', amount: 10, total: 30, colour: 'rare' };
 const esc = () => new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
 const tabKey = () => new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
 const keyframes = (css: string): string[] => { // every @keyframes body, braces balanced
@@ -205,20 +209,49 @@ describe('MM-R63 new Common skin, no card', () => {
     r.clock.advance(FX.sparkleLifeMs + FX.particleLifeMs);
     expect(r.all('marble-fx-particle')).toHaveLength(0);
   });
-  it('MM-R63 a duplicate with no showcase skin shows the all-owned line and no hero', () => {
-    const r = open({ kind: 'duplicate', skinId: null, rarity: 'rare', amount: 100 });
+  it('ECO-R5 R6 coins say why: every Common is owned, or the "?" are full', () => {
+    const r = open(coins);
     r.tapOpen();
     expect(r.q('marble-reveal-portrait')).toBeNull();
-    expect(r.q('marble-reveal-name')?.textContent).toBe(t('marble.reveal.allOwned', { rarity: t('rarity.rare') }));
+    expect(r.q('marble-reveal-name')?.textContent).toBe(t('marble.reveal.allOwned', { rarity: t('rarity.common') }));
+    const full = open({ kind: 'coins', amount: 200, reason: 'full', colour: 'rare' });
+    expect(full.q('marble-reveal-name')?.textContent).toBe(t('marble.reveal.wildFull'));
   });
 });
 
-describe('MM-R64 duplicate to coins', () => {
-  it('MM-R64 the owned skin shows dimmed with the OWNED stamp, no Equip, then 8-10 coins fly and the counter ticks per landing', () => {
-    const r = open(dup);
+describe('ECO-R23 shards and "?"', () => {
+  it('ECO-R23 a pack shows its piece, "+10" and how far the skin is; no animal, no Equip, no coin flies, and it closes itself', () => {
+    const r = open(shards);
     r.tapOpen();
-    expect(r.q('marble-reveal-owned')?.textContent).toBe(t('marble.reveal.owned'));
-    expect(r.overlay().querySelector('.mm-reveal-hero')?.classList.contains('is-owned')).toBe(true);
+    expect(r.q('marble-reveal-prize')?.querySelector<HTMLElement>('.d4-shard')?.dataset.tier).toBe('rare');
+    expect([r.q('marble-reveal-portrait'), r.q('marble-reveal-equip')]).toEqual([null, null]);
+    expect(r.q('marble-reveal-plus')?.textContent).toBe('+10');
+    r.clock.advance(TUNE.namePauseMs);
+    expect(r.q('marble-reveal-name')?.textContent).toBe('Otter 50 / 80');
+    expect(r.q('marble-reveal-name')?.classList.contains('is-pending')).toBe(false);
+    r.clock.advance(FX.dupHoldMs);
+    expect(r.all('marble-reveal-coin')).toHaveLength(0);
+    expect(r.host.classList.contains('is-coin-reveal')).toBe(false);
+    expect(r.onCoinsArriving).not.toHaveBeenCalled();
+    r.clock.advance(FX.dupAutoCloseMs + FX.dupFadeMs);
+    expect(r.onClose).toHaveBeenCalledTimes(1);
+    expect(r.clock.pending()).toBe(0);
+  });
+  it('ECO-R23 "?" shows its own piece and number', () => {
+    const r = open(wild);
+    r.tapOpen();
+    expect(r.q('marble-reveal-prize')?.querySelector<HTMLElement>('.d4-shard')?.dataset.tier).toBe('wild');
+    expect(r.q('marble-reveal-plus')?.textContent).toBe('+10');
+    expect(r.q('marble-reveal-name')?.textContent).toBe(t('marble.result.wild', { n: 10 }));
+  });
+});
+
+describe('MM-R64 coins', () => {
+  it('MM-R64 the coin shows without a skin and without Equip, then 8-10 coins fly and the counter ticks per landing', () => {
+    const r = open(coins);
+    r.tapOpen();
+    expect(r.q('marble-reveal-prize')?.querySelector('.mm-coin')).not.toBeNull();
+    expect(r.overlay().querySelector('.mm-reveal-hero')?.classList.contains('is-prize')).toBe(true);
     expect(r.q('marble-reveal-equip')).toBeNull();
     expect(r.all('marble-reveal-coin')).toHaveLength(0);
     r.clock.advance(FX.dupHoldMs);
@@ -234,14 +267,14 @@ describe('MM-R64 duplicate to coins', () => {
     expect(r.onCoins).toHaveBeenLastCalledWith(1, false);
     expect(r.all('marble-reveal-coin')).toHaveLength(0); // each coin removed on landing
   });
-  it('AUD-R16 the coins of a duplicate are announced once, coinsInLeadMs before the first lands; a skip in time is not', () => {
-    const r = open(dup), at = FX.dupHoldMs + FX.dupCoinFlyMs - FX.coinsInLeadMs;
+  it('AUD-R16 the coins are announced once, coinsInLeadMs before the first lands; a skip in time is not', () => {
+    const r = open(coins), at = FX.dupHoldMs + FX.dupCoinFlyMs - FX.coinsInLeadMs;
     r.tapOpen();
     r.clock.advance(at - 1);
     expect(r.onCoinsArriving).not.toHaveBeenCalled();
     r.clock.advance(1);
     expect(r.onCoinsArriving).toHaveBeenCalledTimes(1);
-    const skipped = open(dup);
+    const skipped = open(coins);
     skipped.tapOpen();
     skipped.clock.advance(FX.dupHoldMs + 100);
     skipped.clickAnywhere();
@@ -249,7 +282,7 @@ describe('MM-R64 duplicate to coins', () => {
     expect(skipped.onCoinsArriving).not.toHaveBeenCalled();
   });
   it('MM-R64 the reveal closes itself after dupAutoCloseMs with the final value snapped; no tap needed', () => {
-    const r = open(dup);
+    const r = open(coins);
     r.tapOpen();
     const start = r.clock.now();
     r.clock.advance(FX.dupAutoCloseMs - 1 - (r.clock.now() - start));
@@ -262,7 +295,7 @@ describe('MM-R64 duplicate to coins', () => {
     expect(r.clock.pending()).toBe(0);
   });
   it('MM-R64 a tap skips: timers cleared, coins removed, the counter snaps, a 150 ms fade, closed once', () => {
-    const r = open(dup);
+    const r = open(coins);
     r.tapOpen();
     r.clock.advance(FX.dupHoldMs + 100);
     expect(r.all('marble-reveal-coin').length).toBeGreaterThan(0);
@@ -283,7 +316,7 @@ describe('MM-R64 duplicate to coins', () => {
     HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) { const w = this.classList.contains('mm-reveal-spot') ? 200 : 360; const l = this.classList.contains('mm-reveal-spot') ? 80 : 0; return { left: l, top: l ? 150 : 0, width: w, height: w, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect; };
     const clock = new FakeClock();
     try {
-      openReveal({ host, card: dup, reduced: false, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue: vi.fn(), onPop: vi.fn(), onCoins: vi.fn(), onEquip: vi.fn(), onClose: vi.fn(), coinTarget: () => ({ x: 300, y: 30 }) });
+      openReveal({ host, card: coins, reduced: false, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue: vi.fn(), onPop: vi.fn(), onCoins: vi.fn(), onEquip: vi.fn(), onClose: vi.fn(), coinTarget: () => ({ x: 300, y: 30 }) });
       clock.advance(LAND);
       for (let i = 0; i < TAPS; i++) { host.querySelector<HTMLElement>('[data-qa="marble-reveal-egg-btn"]')?.click(); clock.advance(SHAKE); }
       clock.advance(FX.preBoomMs + TUNE.boomPauseMs + FX.dupHoldMs);
@@ -382,8 +415,8 @@ describe('MM-R67 Reduce Motion', () => {
     r.clickAnywhere(); r.clock.advance(FX.closeFadeMs);
     expect(r.onClose).toHaveBeenCalledTimes(1);
   });
-  it('MM-R67 reduced duplicate: the coin count snaps at once, nothing flies, the reveal still closes itself', () => {
-    const r = open(dup, true);
+  it('MM-R67 reduced coins: the coin count snaps at once, nothing flies, the reveal still closes itself', () => {
+    const r = open(coins, true);
     expect(r.onCoins).toHaveBeenCalledWith(1, true);
     expect(r.all('marble-reveal-coin')).toHaveLength(0);
     r.clock.advance(FX.dupAutoCloseMs + FX.dupFadeMs);
@@ -422,8 +455,8 @@ describe('MM-R26 / MM-R40 snapOpen and dispose', () => {
     r.clickAnywhere(); r.clock.advance(FX.closeFadeMs);
     expect(r.onClose).toHaveBeenCalledTimes(1);
   });
-  it('MM-R64 snapOpen on a duplicate settles the coins at the final value and the reveal still closes itself', () => {
-    const r = open(dup);
+  it('MM-R64 snapOpen settles the coins at the final value and the reveal still closes itself', () => {
+    const r = open(coins);
     r.clock.advance(LAND); r.tap();
     r.h.snapOpen();
     expect(r.onCoins).toHaveBeenLastCalledWith(1, true);
@@ -433,7 +466,7 @@ describe('MM-R26 / MM-R40 snapOpen and dispose', () => {
   });
   it('MM-R61 dispose at any stage leaves no timers and no VFX nodes, and never pops or closes', () => {
     for (const stage of [0, LAND, LAND + SHAKE / 2, LAND + SHAKE * 3 + FX.preBoomMs / 2, LAND + SHAKE * 3 + FX.preBoomMs + TUNE.boomPauseMs / 2, LAND + SHAKE * 3 + FX.preBoomMs + TUNE.boomPauseMs + FX.dupHoldMs + 100]) {
-      const r = open(dup);
+      const r = open(coins);
       r.clock.advance(Math.min(stage, LAND));
       if (stage > LAND) { r.tap(); r.clock.advance(SHAKE / 2); for (let i = 1; i < TAPS; i++) { r.tap(); } r.clock.advance(stage - LAND - SHAKE / 2); }
       r.h.dispose();
@@ -534,10 +567,10 @@ describe('META3-R41..R45 shared skin reveal', () => {
     expect(r.host.querySelector('.d4-chip')).toBeNull();
     expect(CSS).toMatch(/\.mm-reveal-continue \{[^}]*align-self: center/);
   });
-  it('META3-R44 the coin counter is raised only for a duplicate, only from the coin arc', () => {
+  it('META3-R44 the coin counter is raised only for coins, only from the coin arc', () => {
     const s1 = open(skin); s1.tapOpen(); s1.ready();
     expect(s1.host.classList.contains('is-coin-reveal')).toBe(false);
-    const d = open(dup); d.tapOpen();
+    const d = open(coins); d.tapOpen();
     expect(d.host.classList.contains('is-coin-reveal')).toBe(false);
     d.clock.advance(FX.dupHoldMs);
     expect(d.host.classList.contains('is-coin-reveal')).toBe(true);

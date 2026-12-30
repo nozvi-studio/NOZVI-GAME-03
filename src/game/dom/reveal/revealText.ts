@@ -60,7 +60,7 @@ export function createRevealText(deps: RevealTextDeps): RevealText {
     sequence(onButtons) {
       const { card } = o;
       timers.later(() => {
-        if (card.kind === 'skin' || !card.skinId) showName();
+        showName();
         if (card.kind === 'skin') timers.later(() => {
           showEquip();
           showContinue();

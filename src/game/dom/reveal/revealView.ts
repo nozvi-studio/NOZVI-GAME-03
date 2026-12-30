@@ -4,7 +4,10 @@ import { skinPortraitUrl } from '../heroStage';
 import { scrim } from '../overlays/overlayParts';
 import { ctaButton, el } from '../screens/screenParts';
 import { applyHud } from './revealLayout';
-import type { RevealRun } from './revealTypes';
+import { shardPiece } from '../shardPiece';
+import type { RevealCard, RevealRun } from './revealTypes';
+
+const PRIZE_PX = 150; // ECO-R23
 
 export interface RevealView {
   readonly overlay: HTMLElement;
@@ -14,7 +17,7 @@ export interface RevealView {
   readonly egg: HTMLImageElement;
   readonly eggBtn: HTMLButtonElement;
   readonly hint: HTMLElement;
-  readonly hero: HTMLElement | null;
+  readonly hero: HTMLElement;
   readonly name: HTMLElement;
   readonly equipBtn: HTMLButtonElement | null;
   readonly cont: HTMLButtonElement;
@@ -27,7 +30,7 @@ export const eggPart = (cls: string, asset: EggAsset, qa: string): HTMLImageElem
 
 function createOverlay(o: RevealRun, rare: boolean): HTMLElement {
   const overlay = scrim('is-frost');
-  overlay.classList.add('mm-reveal', rare ? 'is-rare' : 'is-common', `is-tier-${o.card.rarity}`);
+  overlay.classList.add('mm-reveal', rare ? 'is-rare' : 'is-common', `is-tier-${o.card.colour}`);
   if (o.reduced) overlay.classList.add('is-reduced');
   Object.assign(overlay.dataset, { qa: 'marble-reveal' });
   overlay.setAttribute('role', 'dialog');
@@ -61,10 +64,20 @@ function createEgg(o: RevealRun, rare: boolean): { egg: HTMLImageElement; eggBtn
   return { egg, eggBtn };
 }
 
-/** MM-R52 the skin is the hero where the egg was: a halo behind a large portrait. */
-function createHero(o: RevealRun, rare: boolean): { hero: HTMLElement | null; stamp: HTMLElement | null } {
+/** ECO-R23 the large picture of a prize that is no skin. */
+function prizePicture(card: Exclude<RevealCard, { kind: 'skin' }>): HTMLElement {
+  if (card.kind === 'coins') {
+    const coin = el('span', 'mm-coin');
+    coin.style.width = `${PRIZE_PX}px`;
+    return coin;
+  }
+  return card.kind === 'wild' ? shardPiece({ tier: 'wild', skinId: null, sizePx: PRIZE_PX })
+    : shardPiece({ tier: card.gain.tier, skinId: card.gain.skinId, sizePx: PRIZE_PX });
+}
+
+/** MM-R52 the skin is the hero where the egg was: a halo behind a large portrait. Without a skin: the picture of the prize. */
+function createHero(o: RevealRun, rare: boolean): HTMLElement {
   const { card } = o;
-  if (!card.skinId) return { hero: null, stamp: null };
   const hero = el('div', 'mm-reveal-hero');
   hero.hidden = true;
   // MM-R63 soft single-hue blue glow; MM-R65 gold glow with 16 rays
@@ -72,21 +85,29 @@ function createHero(o: RevealRun, rare: boolean): { hero: HTMLElement | null; st
   halo.style.setProperty('--mm-halo-ms', `${o.haloSpinMs}ms`);
   if (rare) halo.append(el('div', `mm-reveal-halo-rays${o.reduced ? '' : ' is-spinning'}`)); // META3-R47
   hero.appendChild(halo);
-  hero.append(el('img', 'mm-reveal-portrait', { src: skinPortraitUrl(card.skinId), alt: '', 'data-qa': 'marble-reveal-portrait' }));
-  if (card.kind !== 'duplicate') return { hero, stamp: null };
-  hero.classList.add('is-owned'); // MM-R64 dimmed with an OWNED stamp in the lower third
-  const stamp = el('span', 'mm-reveal-owned', { 'data-qa': 'marble-reveal-owned' });
-  stamp.textContent = o.t('marble.reveal.owned');
-  hero.appendChild(stamp);
-  return { hero, stamp };
+  if (card.kind === 'skin')
+    hero.append(el('img', 'mm-reveal-portrait', { src: skinPortraitUrl(card.skinId), alt: '', 'data-qa': 'marble-reveal-portrait' }));
+  else {
+    hero.classList.add('is-prize');
+    const prize = el('div', 'mm-reveal-prize', { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-prize' });
+    prize.appendChild(prizePicture(card));
+    hero.appendChild(prize);
+  }
+  return hero;
+}
+
+/** What the line under the hero says: the skin, how far its shards are, the "?", or why there are coins. */
+function nameText({ card, t }: RevealRun): string {
+  if (card.kind === 'skin') return t(`skin.${card.skinId}.name`);
+  if (card.kind === 'shards') return `${t(`skin.${card.gain.skinId}.name`)} ${card.gain.to} / ${card.gain.need}`;
+  if (card.kind === 'wild') return t('marble.result.wild', { n: card.amount });
+  return card.reason === 'full' ? t('marble.reveal.wildFull') : t('marble.reveal.allOwned', { rarity: t(`rarity.${card.colour}`) });
 }
 
 /** MM-R63 large glowing text, no card and no rarity chip box. */
 function createName(o: RevealRun): HTMLElement {
-  const { card, t } = o;
   const name = el('h2', 'mm-reveal-name', { 'data-qa': 'marble-reveal-name' });
-  if (card.kind === 'skin') name.textContent = t(`skin.${card.skinId}.name`);
-  else if (!card.skinId) name.textContent = t('marble.reveal.allOwned', { rarity: t(`rarity.${card.rarity}`) });
+  name.textContent = nameText(o);
   name.classList.add('is-pending');
   name.id = 'mm-reveal-name';
   return name;
@@ -105,9 +126,10 @@ function createEquip(o: RevealRun): HTMLButtonElement | null {
 /** MM-R64 bold "+N" floating above the coin path. */
 function createPlus(o: RevealRun): HTMLElement | null {
   const { card } = o;
-  if (card.kind !== 'duplicate' || !(card.amount > 0)) return null;
+  if (card.kind === 'skin') return null;
+  const amount = card.kind === 'shards' ? card.gain.to - card.gain.from : card.amount;
   const plus = el('p', 'mm-reveal-plus', { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-plus' });
-  plus.textContent = o.t('marble.reveal.plus', { n: card.amount });
+  plus.textContent = o.t('marble.reveal.plus', { n: amount });
   plus.id = 'mm-reveal-plus';
   return plus;
 }
@@ -123,7 +145,7 @@ function createCount({ place }: RevealRun): HTMLElement | null {
 
 /** Builds the reveal and appends it to the host. */
 export function createRevealView(o: RevealRun): RevealView {
-  const rare = o.card.rarity !== 'common';
+  const rare = o.card.colour !== 'common';
   const overlay = createOverlay(o, rare);
   // MM-R62 dim over the machine and the pocket labels for the whole reveal
   const dim = el('div', 'mm-rv-scrim', { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-scrim' });
@@ -138,15 +160,14 @@ export function createRevealView(o: RevealRun): RevealView {
   // MM-R63 "Tap anywhere to continue": a real button for keyboard / screen reader users (touch: the whole screen taps)
   const cont = el('button', 'mm-reveal-continue', { type: 'button', 'data-qa': 'marble-reveal-continue' });
   cont.textContent = o.t('marble.reveal.continue');
-  const { hero, stamp } = createHero(o, rare);
+  const hero = createHero(o, rare);
   const name = createName(o);
-  if (stamp) stamp.id = 'mm-reveal-owned';
   const equipBtn = createEquip(o);
   // MM-R52 egg and skin share one grid cell: the skin pops where the egg was, removing the halves reflows nothing
   const spot = el('div', 'mm-reveal-spot');
   spot.append(stage);
   if (!o.bought) spot.append(hint);
-  if (hero) spot.appendChild(hero);
+  spot.appendChild(hero);
   const plus = createPlus(o);
   const below = el('div', 'mm-reveal-below'); // META3-R44 / R49 one centred column: name, button, hint
   below.append(name);
@@ -157,7 +178,7 @@ export function createRevealView(o: RevealRun): RevealView {
   const count = createCount(o);
   if (count) overlay.appendChild(count);
   // META3-R49 the outcome is announced with the dialog
-  const describedBy = [count, name, stamp, plus].filter(n => n !== null).map(n => n.id);
+  const describedBy = [count, name, plus].filter(n => n !== null).map(n => n.id);
   overlay.setAttribute('aria-describedby', describedBy.join(' '));
   o.host.appendChild(overlay);
   return { overlay, rare, spot, stage, egg, eggBtn, hint, hero, name, equipBtn, cont, plus };

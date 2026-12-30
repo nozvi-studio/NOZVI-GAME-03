@@ -1,7 +1,5 @@
 // MM-R74 / MM-R75 what a series of marbles has paid and what the player has not seen yet. Pure: no DOM.
-import type { OkShot } from './shotPlayer';
-
-export type ShotReward = OkShot['reward'];
+import { coinsOf, wonSkin, type OkShot } from '../../flow/marbleView';
 
 /** MM-R80..R86 what the total of a series is made of. */
 export interface SeriesTally {
@@ -11,9 +9,9 @@ export interface SeriesTally {
   readonly landed: number;
   /** Coins the player has seen arrive: the same moment as the counter. */
   readonly shown: number;
-  /** New skins whose egg has been opened. */
+  /** New skins whose egg has been opened, also those that came with the last shards. */
   readonly skins: number;
-  /** MM-R90 eggs opened: new skins and duplicates. */
+  /** MM-R90 eggs opened, whatever they held. */
   readonly eggs: number;
 }
 
@@ -26,20 +24,18 @@ export interface SeriesModel extends SeriesTally {
   readonly coins: number;
   /** MM-R74 coins already paid but still in a marble in the air or in an unopened egg: the counter leaves them out. */
   readonly owed: number;
-  /** MM-R75 the reward the mascot answers: a Mystery result beats coins. */
-  readonly best: ShotReward | null;
-  /** The last accepted reward. */
-  readonly last: ShotReward | null;
+  /** MM-R75 the shot the mascot answers: an egg beats coins. */
+  readonly best: OkShot | null;
+  /** The last accepted shot. */
+  readonly last: OkShot | null;
   /** Returns the place of the shot in the series, from 0. */
-  accept(reward: ShotReward): number;
+  accept(shot: OkShot): number;
   /** One marble of the series is down. */
   land(): void;
-  /** The reward of one marble or egg is on screen now. */
-  seen(reward: ShotReward): void;
+  /** What one marble or egg brought is on screen now. */
+  seen(shot: OkShot): void;
   close(): void;
 }
-
-export const coinsOf = (reward: ShotReward): number => (reward.kind === 'skin' ? 0 : reward.amount);
 
 export function createSeriesModel(limit: number): SeriesModel {
   let count = 0;
@@ -49,8 +45,8 @@ export function createSeriesModel(limit: number): SeriesModel {
   let shown = 0;
   let skins = 0;
   let eggs = 0;
-  let best: ShotReward | null = null;
-  let last: ShotReward | null = null;
+  let best: OkShot | null = null;
+  let last: OkShot | null = null;
   return {
     get active() { return count > 0; },
     get full() { return count >= limit; },
@@ -63,19 +59,20 @@ export function createSeriesModel(limit: number): SeriesModel {
     get owed() { return owed; },
     get best() { return best; },
     get last() { return last; },
-    accept(reward) {
-      coins += coinsOf(reward);
-      owed += coinsOf(reward);
-      last = reward;
-      if (!best || reward.kind !== 'coins') best = reward;
+    accept(shot) {
+      coins += coinsOf(shot);
+      owed += coinsOf(shot);
+      last = shot;
+      if (!best || shot.pocket === 'egg') best = shot;
       return count++;
     },
     land() { landed++; },
-    seen(reward) {
-      owed = Math.max(0, owed - coinsOf(reward));
-      shown += coinsOf(reward);
-      if (reward.kind === 'skin') skins++;
-      if (reward.kind !== 'coins') eggs++;
+    seen(shot) {
+      owed = Math.max(0, owed - coinsOf(shot));
+      shown += coinsOf(shot);
+      if (shot.pocket !== 'egg') return;
+      eggs++;
+      if (wonSkin(shot.egg.prize) !== null) skins++;
     },
     close() {
       count = 0;

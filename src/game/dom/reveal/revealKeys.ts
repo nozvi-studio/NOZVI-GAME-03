@@ -5,7 +5,7 @@ import type { RevealView } from './revealView';
 export interface RevealKeysDeps {
   view: RevealView;
   state: RevealState;
-  /** A duplicate's coins are flying. */
+  /** The number of shards, "?" or coins is up. */
   coinsFlying(): boolean;
   /** What a tap anywhere does. */
   advance(): void;

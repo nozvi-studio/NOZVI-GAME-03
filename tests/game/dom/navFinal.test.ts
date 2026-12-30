@@ -13,7 +13,7 @@ import { setLocale } from '../../../src/game/i18n';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
-import { resolveMystery, rollShot } from '../../../src/meta';
+import { rollEconomyShot } from '../../../src/meta';
 import { grantMarbles } from '../../support/grantCoins';
 
 vi.mock('../../../src/game/audio/engine', () => ({ getAudioEngine: () => ({ dispatch: vi.fn(), setVolumes: vi.fn(), setScreen: vi.fn() }) }));
@@ -29,9 +29,8 @@ function setup(opts: { reduced?: boolean } = {}) {
   const balance = loadBalance();
   const store = memoryStore(), next = { newSkin: false };
   // the shot source is injected: the next shot can be made a new skin
-  const shots: ShotSource = (s, cfg, skins, rng) => next.newSkin
-    ? resolveMystery(s, s.marbles - cfg.shotCost, cfg.slots.findIndex(x => x.kind === 'mystery'), cfg, skins, rng, 'skin')
-    : rollShot(s, cfg, skins, rng);
+  const shots: ShotSource = (s, machine, cfg, skins, rng) =>
+    rollEconomyShot(next.newSkin ? { ...s, pity: machine.pityLimit } : s, machine, cfg, skins, rng);
   const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0, shots });
   grantMarbles(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };

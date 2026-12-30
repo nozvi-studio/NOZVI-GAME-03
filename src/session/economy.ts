@@ -1,5 +1,4 @@
-// Commands of economy v2 over the save: ECO-R7, R9, R11..R13, R17, R20.
-// The game calls none of them yet; step 2 of the design moves the screens over.
+// The commands that change money, shards and skins, over the save: ECO-R7, R9, R11..R13, R17, R20. The session forwards them.
 import { rngFrom, seedRng, type Balance } from '../core/index';
 import {
   buyCommon, buyPack, exchangeWild, openGiftEgg, repairDays, rollEconomyShot, setCollect,
@@ -7,9 +6,13 @@ import {
 import type { EconomyShot, EconomyState, SaveDataV2, ShardGain, ShopRefusal, ShopResult } from '../meta/index';
 
 export type ShopAnswer = { ok: true; gain: ShardGain | null } | { ok: false; reason: ShopRefusal };
+/** Resolves one paid shot; the real rules unless the debug build passes another source (DBG-R3). */
+export type ShotSource = typeof rollEconomyShot;
+/** MM-R13 `seed` drove the roll and supplies the physics seed of the marble. */
+export type SessionShot = EconomyShot & { seed: number };
 export interface EconomyCommands {
   view(): Readonly<EconomyState>;
-  shoot(): EconomyShot & { seed: number };
+  shoot(): SessionShot;
   openGiftEgg(): ReturnType<typeof openGiftEgg>;
   buyCommon(id: string): ShopAnswer;
   buyPack(id: string): ShopAnswer;
@@ -23,6 +26,7 @@ export interface EconomyIo {
   /** ECO-R19 day number of the local date. */
   today(): number;
   newSeed(): number; balance: Balance;
+  shots?: ShotSource;
 }
 
 export const economyStateOf = (d: SaveDataV2): EconomyState => ({
@@ -32,7 +36,7 @@ export const economyStateOf = (d: SaveDataV2): EconomyState => ({
 });
 
 export function createEconomy(io: EconomyIo): EconomyCommands {
-  const { economy: cfg, skins, marbleMachine } = io.balance;
+  const { economy: cfg, skins, marbleMachine } = io.balance, shots = io.shots ?? rollEconomyShot;
   // ECO-R7, R20 days first, then the rule on the current save (a double tap is refused here), then at most one write. A repaired day
   // is saved even when the rule refuses: without that the next real day would be refused too.
   function run<R extends { ok: true; state: EconomyState } | { ok: false }>(rule: (s: EconomyState, today: number) => R): R {
@@ -51,7 +55,7 @@ export function createEconomy(io: EconomyIo): EconomyCommands {
     view: () => structuredClone(economyStateOf(io.read())),
     shoot() {
       const seed = io.newSeed();
-      return { ...run(s => rollEconomyShot(s, marbleMachine, cfg, skins, rngFrom(seedRng(seed)))), seed };
+      return { ...run(s => shots(s, marbleMachine, cfg, skins, rngFrom(seedRng(seed)))), seed };
     },
     openGiftEgg: () => run(s => openGiftEgg(s, cfg, skins, rngFrom(seedRng(io.newSeed())))),
     buyCommon: id => shop(s => buyCommon(s, id, cfg, skins)),

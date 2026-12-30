@@ -25,5 +25,5 @@ export type { LogRecord, RunLog, LogSummary, DeathCauseReport } from './runLog';
 export { DEFAULT_SKIN, SKIN_TIERS, defaultSkinState, skinIds, skinRarity, skinPrice, buySkin, equipSkin, addCoins } from './skins';
 export { sanitizeSkins } from './skins';
 export type { SkinRarity, SkinTier, SkinsConfig, SkinState, BuyResult } from './skins';
-export { rollShot, resolveMystery, oddsTable, rarityOdds } from './marbleMachine';
-export type { MarbleMachineConfig, MarbleSlot, MarbleSlotKind, MarbleState, ShotReward, ShotResult, ShotRng, WonRarity, OddsRow, MysteryMode } from './marbleMachine';
+export { oddsTable } from './marbleMachine';
+export type { MarbleMachineConfig, MarbleSlot, MarbleSlotKind, MarbleState, ShotRng, OddsRow } from './marbleMachine';

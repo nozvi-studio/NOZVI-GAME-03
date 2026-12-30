@@ -1,5 +1,4 @@
 // MM-R20..R27 / MM-R70..R72 the marbles in the air: one record per shot, one frame loop for all of them.
-import type { SessionShot } from '../../../session';
 import { launchSeed } from '../../marble/launchTable';
 import {
   BUMPERS, LANE_CENTRELINE, LANE_TAIL_FROM, MARBLE_LAYOUT, MARBLE_RADIUS, PEG_POSITIONS, PLUNGER, POCKET_RECTS, POCKET_REST_MARGIN,
@@ -9,14 +8,13 @@ import { simulateShot, type PrizeSlot, type ShotResult } from '../../marble/marb
 import {
   hitContactPoint, hitsBetween, planReplay, replayAt, type ReplayGeometry, type ReplayPlan, type ReplayTiming,
 } from '../../marble/replayModel';
+import type { OkShot } from '../../flow/marbleView';
 import type { Synth } from '../../audio/synth';
 import type { MotionClock } from '../clock';
 import type { CabinetView } from './cabinetView';
 import type { LandingEffects } from './landingEffects';
 import type { MarbleBall } from './marbleBalls';
 import type { MarbleCfg } from './marbleDom';
-
-export type OkShot = Extract<SessionShot, { ok: true }>;
 
 interface Flight { sim: ShotResult; plan: ReplayPlan; shot: OkShot; ball: MarbleBall; start: number; prev: number }
 

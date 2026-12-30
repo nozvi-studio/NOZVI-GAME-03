@@ -78,13 +78,13 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'marble.title': 'Marble machine', 'marble.push': 'PUSH', // MEC-010 provisional
   'marble.total.title': 'TOTAL WIN', 'marble.egg.hit': 'EGG HIT!', // MM-R89 / MM-R90
   'marble.noMarbles': 'No marbles - play a run', 'marble.odds.title': 'Odds', 'marble.odds.close': 'Close', // MEC-010 provisional
-  'marble.odds.coins': '{n} coins', 'marble.odds.mystery': 'Mystery skin', // MEC-010 provisional
-  'marble.odds.rarity': 'Mystery skin rarity: Common {common}% · Rare {rare}%', // MEC-010 provisional
-  'marble.odds.pity': 'A skin is guaranteed within {n} marbles.', // MEC-010 provisional
-  'marble.result.coins': '+{n} coins', 'marble.result.skin': 'New skin: {name}', 'marble.result.duplicate': 'Duplicate skin: +{n} coins', // MEC-010 provisional
-  'marble.reveal.title': 'Mystery capsule', 'marble.reveal.equip': 'Equip', // MEC-010 provisional
-  'marble.reveal.owned': 'OWNED', 'marble.reveal.continue': 'Tap anywhere to continue', 'marble.reveal.equipped': 'Equipped', 'marble.reveal.plus': '+{n}', // MEC-010 provisional
-  'marble.reveal.allOwned': 'Every {rarity} skin collected', // MEC-010 provisional
+  'marble.odds.coins': '{n} coins', 'marble.odds.mystery': 'Mystery egg', // MEC-010 provisional
+  'marble.odds.pity': 'An egg is guaranteed within {n} marbles.', // ECO-R25
+  'marble.result.coins': '+{n} coins', 'marble.result.skin': 'New skin: {name}', // MEC-010 provisional
+  'marble.result.shards': '{name}: +{n} shards, {have} of {need}', 'marble.result.wild': '+{n} “?” shards', // ECO-R5
+  'marble.reveal.title': 'Mystery egg', 'marble.reveal.equip': 'Equip', // MEC-010 provisional
+  'marble.reveal.continue': 'Tap anywhere to continue', 'marble.reveal.equipped': 'Equipped', 'marble.reveal.plus': '+{n}', // MEC-010 provisional
+  'marble.reveal.allOwned': 'Every {rarity} skin collected', 'marble.reveal.wildFull': 'Your “?” shards are full', // ECO-R5, R6
   'skin.snake.name': 'Snake', 'skin.snake.perk': 'The classic. Eyes follow the food.', // MEC-011 provisional
   'skin.ginger.name': 'Ginger Cat', 'skin.ginger.perk': 'Orange cat energy. One brain cell.', // MEC-011 provisional
   'skin.pup.name': 'Pup', 'skin.pup.perk': 'Good boy. Will chase every mango.', // MEC-011 provisional
@@ -100,7 +100,7 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'skin.axolotl.name': 'Axolotl', 'skin.axolotl.perk': 'Sparkle bite · Bubble trail', // SKA-W1-R4 provisional
   'skin.otter.name': 'Otter', 'skin.otter.perk': 'Sparkle bite · Water-drop trail', // SKA-W1-R4 provisional
   'skin.envcat.name': 'Red Envelope Cat', 'skin.envcat.perk': 'Coin sparkle · Coin trail', // SKA-W1-R4 provisional
-  'rarity.default': 'Default', 'rarity.common': 'Common', 'rarity.rare': '★ Rare', // MEC-011 provisional
+  'rarity.default': 'Default', 'rarity.common': 'Common', 'rarity.rare': '★ Rare', 'rarity.epic': '★ Epic', // MEC-011 provisional
   // HUD-TOP-R8 provisional: short top-bar messages (<= 20 chars worst case).
   'bar.levelUp': 'Level {n}!', 'bar.shrinks': 'Shrunk to {n}', 'bar.checkpoint': 'Next run: L{level}',
   'bar.challenge.5': 'Rock rain!', 'bar.challenge.10': 'Fence field!', 'bar.challenge.15': 'Thin ice!',

@@ -11,6 +11,7 @@ import { createSession } from '../../../src/session';
 import { loadBalance } from '../../support/balance';
 import { grantMarbles } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
+import { coinPocket } from '../../support/shots';
 
 vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
   ...(await importOriginal<typeof import('../../../src/game/marble/marbleSim')>()),
@@ -57,7 +58,7 @@ function mount(opts: { marbles?: boolean; reduced?: boolean } = {}) {
   const shoot = vi.spyOn(session, 'shoot').mockImplementation(() => {
     log.push('shoot');
     const r = real();
-    return r.ok ? { ...r, reward: { kind: 'coins', amount: 10 } } as typeof r : r;
+    return r.ok ? { ...r, ...coinPocket(10) } as typeof r : r;
   });
   const clock = new FakeClock();
   const cleanup = marbleScreen(root, { bridge, clock }) || (() => {});

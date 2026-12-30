@@ -1,4 +1,4 @@
-// ECO-R3, R4 one paid shot of the marble machine under economy v2. It replaces rollShot of marbleMachine.ts when the screens switch over.
+// ECO-R3, R4 one paid shot of the marble machine: the pocket, and the egg of the Mystery pocket.
 import type { EconomyConfig, EconomyState } from './economyState';
 import { eggWeights, openEgg, type EggResult } from './eggs';
 import { pickWeighted, type MarbleMachineConfig, type MarbleSlot, type ShotRng } from './marbleMachine';

@@ -6,7 +6,7 @@ import { MODEL_CHANGED } from '../../../src/game/dom/screenEvents';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
 import { t } from '../../../src/game/text';
 import {
-  bumperShot, cleanUp, eggNames, fakeShot, mount, ptr, type Reward, visibility,
+  bumperShot, cleanUp, coins, coinsInEgg, eggNames, fakeShot, mount, ptr, skin, visibility,
 } from './marbleMultiShotHarness';
 
 vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
@@ -16,9 +16,6 @@ vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
 beforeEach(() => { vi.mocked(simulateShot).mockImplementation(slot => fakeShot(slot)); });
 afterEach(cleanUp);
 
-const coins = (amount: number, slot = amount === 25 ? 1 : 0): Reward => ({ slot, reward: { kind: 'coins', amount } });
-const skin = (skinId = 'ginger'): Reward => ({ slot: 2, reward: { kind: 'skin', skinId, rarity: 'common' } });
-const duplicate = (amount = 25): Reward => ({ slot: 2, reward: { kind: 'duplicate', rarity: 'common', amount } });
 
 describe('MM-R70 / MM-R73 firing', () => {
   it('MM-R70 ten quick taps fire ten marbles, the marble counter dropping at each press', () => {
@@ -161,7 +158,7 @@ describe('MM-R79 speed', () => {
 
 describe('MM-R74 the answer to every landing', () => {
   it('MM-R74 the counter shows only what has landed, at every step of a mixed series', () => {
-    const m = mount({ script: [coins(10), coins(25), duplicate(25), coins(10)] });
+    const m = mount({ script: [coins(10), coins(25), coinsInEgg(25), coins(10)] });
     const base = m.shownCoins();
     const gap = 600; // longer than the counter's own count-up, shorter than a flight
     for (let i = 0; i < 4; i++) { m.tap(); m.clock.advance(gap); if (i === 0) expect(m.shownCoins()).toBe(base); }
@@ -234,7 +231,7 @@ describe('MM-R74 the answer to every landing', () => {
     }
   });
   it('AUD-R16 the coin and the egg pocket sound different, and a coin in the same moment never hides the egg', () => {
-    const m = mount({ script: [coins(10), { slot: 2, reward: { kind: 'skin', skinId: 'ginger', rarity: 'common' } }] });
+    const m = mount({ script: [coins(10), skin()] });
     m.tap(); m.clock.advance(16); m.tap();
     m.settle();
     expect([m.sounds('marbleWin'), m.sounds('marbleEgg')]).toEqual([1, 1]);
@@ -303,13 +300,13 @@ describe('MM-R76 Mystery', () => {
     // the second marble lands before the first one
     let paths = 0; // the first marble gets a long path
     vi.mocked(simulateShot).mockImplementation(slot => fakeShot(slot, true, paths++ === 0 ? 30 : 10));
-    const m = mount({ script: [skin('pup'), duplicate(25), skin('ginger'), coins(10)] });
+    const m = mount({ script: [skin('pup'), coinsInEgg(25), skin('ginger'), coins(10)] });
     const base = m.shownCoins();
     const focus = vi.spyOn(m.push, 'focus');
     for (let i = 0; i < 4; i++) { m.tap(); m.clock.advance(32); }
     m.settle();
     const names = eggNames(m);
-    expect(names).toEqual([t('skin.pup.name'), 'duplicate', t('skin.ginger.name')]);
+    expect(names).toEqual([t('skin.pup.name'), 'coins', t('skin.ginger.name')]);
     expect(focus).toHaveBeenCalledTimes(1);
     expect(m.q('marble-pocket-mark')).toBeNull();
     expect(m.shownCoins()).toBe(base + 35);
@@ -323,7 +320,7 @@ describe('MM-R76 Mystery', () => {
     one.clock.advance(1200);
     expect(one.q('marble-reveal-count')).toBeNull();
     cleanUp();
-    const m = mount({ script: [skin('pup'), duplicate(25), skin('ginger')] });
+    const m = mount({ script: [skin('pup'), coinsInEgg(25), skin('ginger')] });
     for (let i = 0; i < 3; i++) m.tap();
     m.settle();
     const seen: string[] = [];
@@ -360,7 +357,7 @@ describe('MM-R76 Mystery', () => {
     expect(m.sounds('eggBoom')).toBe(1);
   });
   it('MM-R76 the machine does not show between two eggs', () => {
-    const m = mount({ script: [skin('pup'), duplicate(25), skin('ginger')] });
+    const m = mount({ script: [skin('pup'), coinsInEgg(25), skin('ginger')] });
     for (let i = 0; i < 3; i++) m.tap();
     m.settle();
     const screen = m.root.querySelector('.mm-screen')!;

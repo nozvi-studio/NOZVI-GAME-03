@@ -11,8 +11,8 @@ const TUNE = balance.ui.skinReveal;
 const LAND = FX.landEggDelayMs + FX.landEggMs;
 afterEach(() => { vi.restoreAllMocks(); document.body.replaceChildren(); });
 
-const skin: RevealCard = { kind: 'skin', skinId: 'ginger', rarity: 'common' };
-const dup: RevealCard = { kind: 'duplicate', skinId: 'ginger', rarity: 'common', amount: 25 };
+const skin: RevealCard = { kind: 'skin', skinId: 'ginger', rarity: 'common', colour: 'common' };
+const coins: RevealCard = { kind: 'coins', amount: 25, reason: 'complete', colour: 'common' };
 
 function base() {
   const host = document.createElement('div'); document.body.appendChild(host);
@@ -44,8 +44,8 @@ describe('the skin reveal, details', () => {
     expect(r.host.querySelector<HTMLElement>('.mm-reveal-hero')!.hidden).toBe(true);
     expect(bought().host.querySelector<HTMLElement>('.mm-reveal-hero')!.hidden).toBe(true);
   });
-  it('META3-R49 a duplicate is announced with its name line, the OWNED stamp and the +N', () => {
-    expect(egg(dup).q('')!.getAttribute('aria-describedby')).toBe('mm-reveal-name mm-reveal-owned mm-reveal-plus');
+  it('META3-R49 ECO-R5 coins are announced with their reason and the +N', () => {
+    expect(egg(coins).q('')!.getAttribute('aria-describedby')).toBe('mm-reveal-name mm-reveal-plus');
   });
   it('META3-R41 a bought skin shows the button as already done', () => {
     const classes = bought().q('-equip')!.classList;

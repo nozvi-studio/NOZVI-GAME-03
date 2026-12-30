@@ -1,10 +1,10 @@
 // META3-R41..R45 the order of one reveal: egg or build-up, BOOM, colour, text, then leave. It wires the parts; each part owns its own
 // things.
 import { createBuildUp, type BuildUp } from './buildUp';
-import { createDuplicateCoins, type DuplicateCoins } from './duplicateCoins';
 import { createEggFx, type EggFx } from './eggFx';
 import { createEggTaps, type EggTaps } from './eggTaps';
 import { createLightFollow, type LightFollow } from './lightFollow';
+import { createPrizeCoins, type PrizeCoins } from './prizeCoins';
 import { addFlash, removeCues, removeEgg, splitEgg } from './revealBurst';
 import { bindRevealKeys } from './revealKeys';
 import { applyHud, placeSpot } from './revealLayout';
@@ -19,7 +19,7 @@ import { watchResize, type ResizeWatch } from './resizeWatch';
 interface Reveal {
   o: RevealRun; view: RevealView; state: RevealState; timers: RevealTimers; fx: EggFx | null;
   follow: LightFollow; sounds: RevealSounds; stage: StagePerformance; text: RevealText;
-  coins: DuplicateCoins; egg: EggTaps; buildUp: BuildUp;
+  coins: PrizeCoins; egg: EggTaps; buildUp: BuildUp;
   watch: ResizeWatch | null;
 }
 
@@ -28,21 +28,21 @@ function createFx(o: RevealRun, view: RevealView): EggFx | null {
   if (o.reduced) return null;
   const { overlay, spot, rare } = view;
   const cfg = { ...o.fx, eggTaps: o.eggTaps, eggTapShakeMs: o.eggTapShakeMs, preBoomMs: rare ? o.fx.rarePreBoomMs : o.fx.preBoomMs };
-  const ribbon = o.card.rarity === 'rare'; // the ribbon art reads RARE: no other tier gets it
-  return createEggFx({ overlay, spot, clock: o.clock, cfg, rarity: rare ? 'rare' : 'common', owned: o.card.kind === 'duplicate', ribbon });
+  const ribbon = o.card.colour === 'rare'; // the ribbon art reads RARE: no other tier gets it
+  return createEggFx({ overlay, spot, clock: o.clock, cfg, rarity: rare ? 'rare' : 'common', prize: o.card.kind !== 'skin', ribbon });
 }
 
 // MM-R60 / MM-R63 colour burst: the skin leaves its silhouette with a bounce, the sparkle ring, then name, button and hint (no card).
 function colour(r: Reveal): void {
   const { o, view: { hero }, stage } = r;
   r.state.phase = 'shown';
-  hero?.classList.remove('is-silhouette');
-  hero?.classList.add('is-burst');
+  hero.classList.remove('is-silhouette');
+  hero.classList.add('is-burst');
   r.fx?.burst();
   r.follow.calmLater();
   r.text.sequence(() => { if (o.live && o.card.kind === 'skin') r.timers.later(stage.perform, o.tune.performDelayMs); });
   r.sounds.reveal();
-  if (o.card.kind === 'duplicate') r.coins.start();
+  if (o.card.kind !== 'skin') r.coins.start();
   o.onPop();
 }
 
@@ -59,7 +59,8 @@ function boom(r: Reveal): void {
   r.fx?.boom();
   o.onCue('eggBoom');
   if (!o.bought) splitEgg(o, view, timers);
-  if (hero) { hero.classList.add('is-silhouette'); hero.hidden = false; }
+  hero.classList.add('is-silhouette');
+  hero.hidden = false;
   overlay.focus(); // the egg button is gone: keep keyboard focus (and the Tab trap) inside the dialog
   timers.later(() => colour(r), o.tune.boomPauseMs);
 }
@@ -81,7 +82,7 @@ function showFinal(r: Reveal): void {
   removeCues(view);
   r.state.phase = 'shown';
   r.egg.stop();
-  if (view.hero) view.hero.hidden = false;
+  view.hero.hidden = false;
   blurIn(view);
   view.name.classList.remove('is-pending');
   r.text.showEquip();
@@ -91,7 +92,7 @@ function showFinal(r: Reveal): void {
   if (o.card.kind === 'skin') r.text.showContinue();
   else {
     r.coins.finish();
-    timers.later(() => leave(r, o.fx.dupFadeMs), o.fx.dupAutoCloseMs); // MM-R64 a duplicate still closes itself
+    timers.later(() => leave(r, o.fx.dupFadeMs), o.fx.dupAutoCloseMs); // MM-R64 it still closes itself
   }
   r.follow.calmLater();
 }
@@ -129,7 +130,7 @@ function leave(r: Reveal, ms: number): void {
   r.timers.later(() => close(r), ms);
 }
 
-// MM-R63 tap anywhere closes (a duplicate: a tap skips to the end and closes).
+// MM-R63 tap anywhere closes (shards, "?" or coins: a tap skips to the end and closes).
 function advance(r: Reveal): void {
   const { state } = r;
   if (state.closed || state.leaving) return;
@@ -179,7 +180,7 @@ function createReveal(o: RevealRun): Reveal {
     stage: createStagePerformance(o, view),
     egg: createEggTaps({ o, view, state, timers, fx, follow, onBoom: () => boom(r) }),
     text: createRevealText({ o, view, state, timers, leave: leaveIn }),
-    coins: createDuplicateCoins({ o, view, state, timers, leave: leaveIn }),
+    coins: createPrizeCoins({ o, view, state, timers, leave: leaveIn }),
     buildUp: createBuildUp({ o, view, timers, onDone: () => boomFromBuildUp(r) }),
   };
   view.overlay.addEventListener('click', () => advance(r));

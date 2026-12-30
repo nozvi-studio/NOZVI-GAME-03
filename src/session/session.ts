@@ -1,21 +1,18 @@
 // Pure session: wires save, sim and run log (P1-D1). Imports only the core and meta public entries.
-import { createSim, unlockedSkills, slotCount, unlockTable, rngFrom, seedRng } from '../core/index';
+import { createSim, unlockedSkills, slotCount, unlockTable } from '../core/index';
 import type { Balance, CauseKey, Loadout, Sim, SimEvent, SimSnapshot, TileKind } from '../core/index';
 import {
   load, save as writeSave, validSettings, applyLevelReached, applyRunWon, carryEnergy, nextMilestone, sanitizeLoadout,
   loadLog, nextRun, appendRecord, appendError, flushLog, buySkin as buy, equipSkin as equip, skinPrice, skinRarity,
-  rollShot, oddsTable, rarityOdds, defaultSettings, repairDays, settleRun,
+  defaultSettings, repairDays, settleRun,
 } from '../meta/index';
-import type {
-  KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinState, MarbleState, MarbleMachineConfig, SkinsConfig, ShotResult, ShotRng,
-} from '../meta/index';
-import { createEconomy, economyStateOf, type EconomyCommands } from './economy';
-import { giftModel } from './models';
+import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinState } from '../meta/index';
+import { createEconomy, economyStateOf } from './economy';
+import type { EconomyCommands, SessionShot, ShotSource } from './economy';
+import { giftModel, marbleModel } from './models';
 import type { GiftModel, HomeModel, LoadoutModel, MarbleModel, RunSummary, SkinsModel } from './models';
 import { saveRulesOf } from './saveRules';
 
-/** Resolves one paid shot; `rollShot` unless another source is passed in. */
-export type ShotSource = (state: MarbleState, cfg: MarbleMachineConfig, skins: SkinsConfig, rng: ShotRng) => ShotResult;
 export interface SessionDeps {
   balance: Balance; store: KeyValueStore; newSeed(): number; now(): number;
   /** ECO-R19 day number of the phone's calendar. */
@@ -23,7 +20,7 @@ export interface SessionDeps {
   /** DBG-R3 optional; production passes none. */
   shots?: ShotSource;
 }
-export type SessionShot = ShotResult & { seed: number };
+
 export interface Session {
   homeModel(): HomeModel;
   loadoutModel(): LoadoutModel;
@@ -38,10 +35,12 @@ export interface Session {
   giftModel(): GiftModel;
   /** ECO-R20 the date may have changed: a screen opens, or the app is in front again. */
   refreshDays(): void;
-  /** Economy v2, not used by the game yet. */
+  /** The money commands; `shoot` and `openGiftEgg` below are the same ones. */
   readonly economy: EconomyCommands;
-  /** MM-R13 saves before returning; seed drove the roll and supplies the S3 physics seed. */
+  /** MM-R13 saves before returning. */
   shoot(): SessionShot;
+  /** ECO-R17 opens one waiting egg of the daily gift; saved before it returns. */
+  openGiftEgg: EconomyCommands['openGiftEgg'];
   /** MEC-003-R21 `unranked` may start on a locked level and writes no checkpoint, best level or clear; a retry of it stays unranked. */
   startRun(startLevel: number, entry?: 'home' | 'results', unranked?: boolean): void;
   lastStartLevel(): number | null;
@@ -97,7 +96,7 @@ export function createSession(deps: SessionDeps): Session {
   let lastSfx = data.settings.sfxVolume || defaultSettings().sfxVolume;
 
   const skinState = (): SkinState => ({ coins: data.coins, ownedSkins: data.ownedSkins, equippedSkin: data.equippedSkin });
-  const marbleState = (): MarbleState => ({ ...skinState(), marbles: data.marbles, pity: data.pity });
+
   const persist = (d: SaveDataV2) => { data = d; writeSave(deps.store, data); };
   const record = (rec: RecordBody) => {
     if (!run) return;
@@ -169,7 +168,7 @@ export function createSession(deps: SessionDeps): Session {
   };
 
   const economy = createEconomy({
-    read: () => data, write: persist, newSeed: () => deps.newSeed(), balance: b, today: () => deps.today(),
+    read: () => data, write: persist, newSeed: () => deps.newSeed(), balance: b, today: () => deps.today(), shots: deps.shots,
   });
   const session: Session = {
     homeModel() {
@@ -205,15 +204,9 @@ export function createSession(deps: SessionDeps): Session {
       if (data.settings.musicVolume > 0) lastMusic = data.settings.musicVolume;
       if (data.settings.sfxVolume > 0) lastSfx = data.settings.sfxVolume;
     },
-    marbleModel: () => ({ marbleUnlocked: data.marbleUnlocked, marbles: data.marbles, coins: data.coins, equipped: data.equippedSkin, odds: oddsTable(b.marbleMachine),
-      rarityOdds: rarityOdds(b.marbleMachine), pityLimit: b.marbleMachine.pityLimit }),
-    shoot() { // MEC-010-R13 / MM-R13 the result is saved before the caller animates it
-      const seed = deps.newSeed();
-      const rng = rngFrom(seedRng(seed));
-      const r = (deps.shots ?? rollShot)(marbleState(), b.marbleMachine, b.skins, rng);
-      if (r.ok) persist({ ...data, coins: r.state.coins, ownedSkins: r.state.ownedSkins, marbles: r.state.marbles, pity: r.state.pity });
-      return { ...r, seed };
-    },
+    marbleModel: () => marbleModel(data, b),
+    shoot: () => economy.shoot(), // MEC-010-R13 / MM-R13 the result is saved before the caller animates it
+    openGiftEgg: () => economy.openGiftEgg(),
     giftModel() {
       const today = deps.today();
       return giftModel(repairDays(economyStateOf(data), today), data.settings.dailyGift, today, b);

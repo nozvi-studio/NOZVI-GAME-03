@@ -148,11 +148,10 @@ describe('SKA-R15 SKA-R18 skins.list in the balance', () => {
   it('SKA-W1-R2 the eat-prop window is checked per entry', () => {
     expect(() => loadBalance(j => { entryOf(j, 'tuxedo').rig.clips.eatMs = 100; })).toThrow(/skins\.list\[\d\]\.rig\.eatProp\.(mangoEndMs|burstEndMs)/);
   });
-  it('SKA-R18 skins.prices has epic 2000; marble rarity weights and duplicate coins stay common and rare only', () => {
+  it('SKA-R18 skins.prices has epic 2000', () => {
     const b = loadBalance();
     expect(b.skins.prices).toEqual({ common: 300, rare: 800, epic: 2000 });
-    expect(Object.keys(b.marbleMachine.rarityWeights).sort()).toEqual(['common', 'rare']);
-    expect(Object.keys(b.marbleMachine.duplicateCoins).sort()).toEqual(['common', 'rare']);
+
     expect(() => loadBalance(j => { delete j.skins.prices.epic; })).toThrow(/skins\.prices\.epic/);
   });
   it('SKA-W1-R2 an already parsed fx colour must be an integer 0..0xFFFFFF or null', () => {

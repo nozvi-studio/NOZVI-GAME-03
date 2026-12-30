@@ -351,7 +351,7 @@
 .is-reveal-dimming > .mm-reveal > .mm-rv-scrim { animation: mm-rv-in var(--mm-dim-ms, 600ms) ease-out both; }
 .is-reveal-dimming > .mm-reveal > .mm-reveal-count { animation: mm-rv-in 200ms ease-out var(--mm-dim-ms, 600ms) both; } /* not over the title */
 .is-reveal-dimming .mm-pocket-icon { visibility: hidden; } /* its egg is the one that flies */
-.d4-screen.mm-screen.is-reveal-cover.is-coin-reveal [data-qa="marble-coins"] { visibility: visible; } /* MM-R64 the counter the duplicate's coins fly to */
+.d4-screen.mm-screen.is-reveal-cover.is-coin-reveal [data-qa="marble-coins"] { visibility: visible; } /* MM-R64 the counter the coins fly to */
 .mm-reveal.is-live :is(.mm-rv-scrim, .mm-rv-blur, .mm-reveal-halo, .mm-reveal-portrait, .mm-fx-rays, .mm-fx-leak, .mm-fx-dim) { display: none; } /* META3-R48 the rig is on the canvas under the DOM: MetaBgScene draws the dim, halo and rays behind it; only foreground UI and particles stay in the DOM */
 .mm-reveal.is-released :is(.mm-rv-scrim, .mm-reveal-halo, .mm-reveal-portrait) { animation: none; } /* closing: the DOM layers come back without replaying their entrance */
 .mm-reveal.is-bought.is-blur .mm-rv-blur { transition: none; }
@@ -389,8 +389,8 @@
 .mm-reveal-hero[hidden] { display: grid; visibility: hidden; } /* keeps the slot; invisible until the split */
 .mm-reveal-hero[hidden] > *, .mm-reveal-hero.is-silhouette > :not(.mm-reveal-portrait) { animation: none; } /* the pop and halo animations start when the colour burst shows them */
 .mm-reveal-halo { position: absolute; inset: -25%; width: 150%; height: 150%; z-index: 3; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(150, 200, 255, .85) 0, rgba(110, 160, 255, .4) 42%, rgba(110, 160, 255, 0) 70%); animation: mm-halo-in 500ms ease-out 200ms both; } /* MM-R63 soft single-hue blue halo */
-.mm-reveal-hero.is-owned .mm-reveal-halo { inset: -25%; width: 150%; height: 150%; background: radial-gradient(circle, rgba(255, 226, 130, .55) 0, rgba(255, 200, 70, .25) 45%, rgba(255, 200, 70, 0) 70%); } /* MM-R64 a duplicate gets a soft gold halo only, no rays */
-.mm-reveal-hero.is-owned .mm-reveal-halo-rays { display: none; }
+.mm-reveal-hero.is-prize .mm-reveal-halo { inset: -25%; width: 150%; height: 150%; background: radial-gradient(circle, rgba(255, 226, 130, .55) 0, rgba(255, 200, 70, .25) 45%, rgba(255, 200, 70, 0) 70%); } /* MM-R64 shards, "?" and coins get a soft gold halo only, no rays */
+.mm-reveal-hero.is-prize .mm-reveal-halo-rays { display: none; }
 .mm-reveal-halo.is-gold { inset: -54%; width: 208%; height: 208%; background: radial-gradient(circle, rgba(255, 236, 150, .95) 0, rgba(255, 200, 70, .55) 32%, rgba(255, 170, 30, 0) 62%); } /* MM-R65 gold glow ... */
 .mm-reveal-halo-rays { position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg, rgba(255, 222, 110, .95) 0 5deg, rgba(255, 222, 110, 0) 5deg 22.5deg); -webkit-mask-image: radial-gradient(circle, #000 14%, transparent 70%); mask-image: radial-gradient(circle, #000 14%, transparent 70%); animation: mm-halo-spin var(--mm-halo-ms, 12000ms) linear infinite; } /* ... with 16 gold rays: 360 / 22.5 */
 @keyframes mm-halo-in { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
@@ -401,12 +401,9 @@
 .mm-reveal-hero.is-silhouette .mm-reveal-portrait { filter: brightness(0) drop-shadow(0 0 3px rgba(255, 255, 255, .95)); animation: mm-portrait-sil 200ms ease-out; } /* MM-R60 solid dark silhouette with a thin light rim so its outline reads over the burst (static filter); it pops in fully opaque, never grey */
 @keyframes mm-portrait-sil { from { transform: scale(.7); } to { transform: scale(1); } }
 .mm-reveal-hero.is-silhouette > :not(.mm-reveal-portrait) { visibility: hidden; }
-.mm-reveal-hero.is-owned::after { content: ''; position: absolute; inset: -20%; z-index: 5; pointer-events: none; background: radial-gradient(circle, rgba(8, 4, 20, .6) 52%, rgba(8, 4, 20, 0) 72%); animation: mm-rv-in 400ms ease-out 200ms both; } /* MM-R64 dimmed by a dark overlay layer (no filter) */
-.mm-reveal-hero.is-owned.is-silhouette::after { display: none; }
-.mm-reveal-owned { position: absolute; left: 0; right: 0; top: 66%; z-index: 7; text-align: center; font-family: var(--font-display); font-size: clamp(30px, 5.6cqh, 44px); letter-spacing: 4px; color: #ffd54a; opacity: 1; -webkit-text-stroke: 3px #3b1d00; paint-order: stroke fill; text-shadow: 0 3px 0 #3b1d00, 0 0 14px rgba(0, 0, 0, .8); transform: translateY(-50%) rotate(-10deg); animation: mm-stamp 320ms ease-out 350ms both; pointer-events: none; } /* MM-R64 OWNED stamp: gold fill, 3 px dark stroke, at ~68% of the skin height */
-@keyframes mm-stamp { from { opacity: 0; transform: translateY(-50%) scale(1.8) rotate(-14deg); } to { opacity: 1; transform: translateY(-50%) scale(1) rotate(-10deg); } }
-.mm-reveal-hero.is-melt .mm-reveal-portrait { animation: mm-portrait-melt 500ms ease-in forwards; }
-.mm-reveal-hero.is-melt::after { animation: mm-rv-out 300ms ease-out forwards; } /* the owned skin turns into coins */
+.mm-reveal-prize { position: relative; z-index: 5; } /* ECO-R23 the piece or the coin, where a skin would stand */
+.mm-reveal-hero.is-burst .mm-reveal-prize { animation: mm-portrait-bounce 520ms ease-out; }
+.mm-reveal-hero.is-melt .mm-reveal-prize { animation: mm-portrait-melt 500ms ease-in forwards; } /* the big coin turns into small ones */
 @keyframes mm-portrait-melt { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.55); } }
 .mm-reveal-name { position: relative; z-index: 6; margin: 8px 0 0; text-align: center; font-family: var(--font-display); font-size: clamp(26px, 6.5cqh, 44px); line-height: 1.1; color: #fff; text-shadow: 0 3px 0 rgba(0, 0, 0, .4), 0 0 24px #7aa8ff; pointer-events: none; } /* MM-R63 large glowing text, no card */
 .mm-reveal.is-rare .mm-reveal-name { color: #ffe27a; -webkit-text-stroke: 2px #3a2000; paint-order: stroke fill; text-shadow: 0 3px 0 rgba(0, 0, 0, .4), 0 0 24px #ffb000; } /* MM-R65 gold name with a dark stroke */
@@ -428,7 +425,7 @@
 @keyframes mm-coin-x { from { opacity: 0; transform: translateX(0); } 8% { opacity: 1; } to { opacity: 1; transform: translateX(var(--mm-coin-dx, 30cqw)); } }
 @keyframes mm-coin-y { from { transform: translateY(0) scale(1); } to { transform: translateY(var(--mm-coin-dy, -30cqh)) scale(.5); } }
 .d4-screen.mm-screen.is-revealing > .mm-top { z-index: auto; } /* the top row must not trap its children in a lower stacking context */
-.d4-screen.mm-screen.is-revealing.is-coin-reveal [data-qa="marble-coins"] { position: relative; z-index: 41; } /* META3-R44 only for a duplicate's coin arc does the counter rise above the scrim */
+.d4-screen.mm-screen.is-revealing.is-coin-reveal [data-qa="marble-coins"] { position: relative; z-index: 41; } /* META3-R44 only for the coin arc does the counter rise above the scrim */
 .d4-screen.mm-screen.is-revealing .mm-mascot { visibility: hidden; } /* META3-R42 no mascot during a reveal */
 .mm-currencies .d4-chip.is-pulse { animation: mm-coin-pulse 140ms ease-out; }
 @keyframes mm-coin-pulse { 50% { transform: scale(1.2); } }
@@ -479,6 +476,6 @@
 .mm-push-label.is-long { font-size: 10.5px; padding: 1px 5px; letter-spacing: -0.2px; }
 
 /* I18N-R8 Keep the original Lilita PUSH weight outside fallback locales. */
-:is(:lang(vi), :lang(ja), :lang(ko), :lang(zh-Hans)) :is(.mm-push-label, .mm-reveal-hint, .mm-reveal-continue, .mm-reveal-owned, .mm-reveal-name) {
+:is(:lang(vi), :lang(ja), :lang(ko), :lang(zh-Hans)) :is(.mm-push-label, .mm-reveal-hint, .mm-reveal-continue, .mm-reveal-name) {
   font-weight: var(--font-display-weight);
 }

@@ -1,4 +1,5 @@
-// MM-R64 a duplicate melts into coins that fly to the counter, "+N" above them; the reveal then closes itself. A tap skips to the end.
+// MM-R64 / ECO-R23 what an egg gives instead of a skin: "+N" above its picture, coins fly to their counter; the reveal then closes
+// itself. A tap skips to the end. Shards and "?" have no counter to fly to yet.
 import { el } from '../screens/screenParts';
 import { centreIn } from './revealLayout';
 import type { RevealTimers } from './revealTimers';
@@ -10,11 +11,11 @@ const COIN_TOP_GAP = 40; // ... and this many px above the skin top: they never 
 const SKIN_HALF = 0.465; // the portrait is 93% of the slot: its half-height in slot-widths
 const PLUS_GAP = 80; // MM-R64 the +N floats this many px above the skin top
 
-export interface DuplicateCoins {
+export interface PrizeCoins {
   /** The coin sequence is running (a tap skips it). */
   readonly active: boolean;
   start(): void;
-  /** Final coin value, every flying coin removed; once per reveal. */
+  /** Final value, every flying coin removed; once per reveal. */
   finish(): void;
   /** A tap: timers cleared, counter snapped to the final value, short fade. */
   skip(): void;
@@ -24,7 +25,7 @@ export interface DuplicateCoins {
   dispose(): void;
 }
 
-export interface DuplicateCoinsDeps {
+export interface PrizeCoinsDeps {
   o: RevealRun;
   view: RevealView;
   state: RevealState;
@@ -51,12 +52,14 @@ function coinEl(o: RevealRun, i: number, start: Point, to: Point | null): HTMLEl
   return c;
 }
 
-export function createDuplicateCoins({ o, view, state, timers, leave }: DuplicateCoinsDeps): DuplicateCoins {
+export function createPrizeCoins({ o, view, state, timers, leave }: PrizeCoinsDeps): PrizeCoins {
   const { overlay, spot, hero, plus } = view;
   let active = false;
   let final = false;
   let coins: HTMLElement[] = [];
-  const raise = (): void => { o.host.classList.add('is-coin-reveal'); }; // META3-R44 the counter is above the dim only for the coin arc
+  const isCoins = o.card.kind === 'coins';
+  const raise = (): void => { if (isCoins) o.host.classList.add('is-coin-reveal'); }; // META3-R44 the counter is above the dim only for the coin arc
+  const melt = (): void => { if (isCoins) hero.classList.add('is-melt'); };
   const finish = (): void => {
     if (final) return;
     final = true;
@@ -65,7 +68,7 @@ export function createDuplicateCoins({ o, view, state, timers, leave }: Duplicat
     raise();
     for (const c of coins) c.remove();
     coins = [];
-    hero?.classList.add('is-melt');
+    melt();
     plus?.classList.add('is-in');
     o.onCoins(1, true);
   };
@@ -85,14 +88,15 @@ export function createDuplicateCoins({ o, view, state, timers, leave }: Duplicat
       o.onCoins((i + 1) / n, false);
     }, i * o.fx.dupCoinStaggerMs + o.fx.dupCoinFlyMs);
   };
-  const fly = (): void => { // the owned skin turns into coins
+  const fly = (): void => { // the big coin turns into small ones
     const n = Math.max(1, o.fx.dupCoinCount);
     raise();
-    hero?.classList.add('is-melt');
+    melt();
     plus?.classList.add('is-in');
     plus?.style.setProperty('--mm-plus-ms', `${o.fx.dupPlusMs}ms`);
     const from = centreIn(overlay, spot), to = o.coinTarget?.() ?? null, size = spotSize();
     placePlus();
+    if (!isCoins) return;
     for (let i = 0; i < n; i++) launch(i, n, coinStart(i, n, from, size), to);
     timers.later(() => o.onCoinsArriving?.(), Math.max(0, o.fx.dupCoinFlyMs - o.fx.coinsInLeadMs));
   };

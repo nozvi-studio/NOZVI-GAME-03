@@ -1,4 +1,5 @@
-// MM-R6 the odds sheet: the five pockets, the rarity odds and the pity line.
+// MM-R6 / ECO-R25 the odds sheet: the five pockets, the colours of the egg and the guarantee.
+import { SKIN_TIERS } from '../../../meta';
 import { fmtPercent, oddsSheetRows } from '../../flow/marbleView';
 import { scrim, sheet } from '../overlays/overlayParts';
 import type { DialogRequest } from './dialogSlot';
@@ -38,9 +39,9 @@ export function buildOddsSheet(bridge: Pick<UiBridge, 'session' | 'synth' | 't'>
     const overlay = scrim('is-frost');
     overlay.classList.add('mm-odds');
     const card = oddsCard(m, t);
-    const rarity = paragraph(t('marble.odds.rarity', {
-      common: fmtPercent(m.rarityOdds.common).replace('%', ''), rare: fmtPercent(m.rarityOdds.rare).replace('%', ''),
-    }));
+    const colours = SKIN_TIERS.filter(tier => m.eggOdds[tier] > 0).map(tier => `${t(`rarity.${tier}`)} ${fmtPercent(m.eggOdds[tier])}`);
+    const eggs = paragraph(`${t('marble.odds.mystery')}: ${colours.join(' · ')}`);
+    eggs.dataset.qa = 'marble-odds-eggs';
     const pity = paragraph(t('marble.odds.pity', { n: m.pityLimit }));
     const close = el('button', 'd4-btn d4-btn--green', { type: 'button', 'data-qa': 'marble-odds-close' });
     close.textContent = t('marble.odds.close');
@@ -48,7 +49,7 @@ export function buildOddsSheet(bridge: Pick<UiBridge, 'session' | 'synth' | 't'>
       synth.play('uiTap');
       closeDialog();
     });
-    card.append(rarity, pity, close);
+    card.append(eggs, pity, close);
     overlay.appendChild(card);
     overlay.addEventListener('click', e => { if (e.target === overlay) closeDialog(); });
     overlay.addEventListener('keydown', e => {

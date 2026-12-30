@@ -41,7 +41,7 @@ const RING_MIN = 0.75; // MM-R63 ring radius >= 0.75 slot-widths (>= 140 px on a
 const RING_RANGE = 0.45;
 const BURST_MIX: readonly (readonly Asset[])[] = [STARS, CONFETTI];
 
-export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock: MotionClock; cfg: EggFxCfg; rarity: EggFxRarity; owned?: boolean; ribbon?: boolean }): EggFx {
+export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock: MotionClock; cfg: EggFxCfg; rarity: EggFxRarity; prize?: boolean; ribbon?: boolean }): EggFx {
   const { overlay, spot, clock, cfg } = o;
   const timers = new Set<number>();
   const free: HTMLImageElement[] = [];
@@ -136,7 +136,7 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
   const ring = (count: number, life: number, where: 'back' | 'front' = 'front'): void => spawn(count, [SPARKS], RING_MIN, RING_RANGE, { kind: 'ring', where, life });
   const drop = (qa: string): void => { back?.querySelector(`[data-qa="${qa}"]`)?.remove(); };
   const ribbon = (): void => {
-    if (o.rarity !== 'rare' || o.owned || o.ribbon === false || front?.querySelector('[data-qa="marble-fx-ribbon"]')) return;
+    if (o.rarity !== 'rare' || o.prize || o.ribbon === false || front?.querySelector('[data-qa="marble-fx-ribbon"]')) return;
     const wrap = fxEl('mm-fx-ribbon', 'marble-fx-ribbon', undefined, cfg.nameSlamMs + cfg.nameSlamMs); // the wrapper stays centred; only the art animates
     wrap.appendChild(el('img', 'mm-fx-ribbon-art', { src: marbleAsset('ribbonRare'), alt: '', draggable: 'false' }));
     add('front', wrap, 0); // MM-R65 clear of the skin and below the header band
@@ -185,14 +185,14 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
       else add('front', fxEl('mm-fx-flash', 'marble-fx-flash', undefined, cfg.flashMs), cfg.flashMs);
       wave(0, [WAVE_CORE, WAVE_RING]);
       if (rare) wave(cfg.doubleShockDelayMs, [WAVE_CORE, WAVE_RING]); // MM-R65 double shockwave
-      if (!o.owned) add('back', fxEl(`mm-fx-rays is-spinning is-${o.rarity}`, 'marble-fx-rays', rare ? 'raysGold' : 'raysBlue', cfg.raysMs), 0); // the fan keeps turning behind the skin until the reveal closes (a duplicate: a soft halo only)
-      if (rare && !o.owned) add('back', fxEl('mm-fx-rays is-spinning is-rare is-counter', 'marble-fx-rays', 'raysPurple', cfg.raysMs), 0); // counter-rotating second fan
+      if (!o.prize) add('back', fxEl(`mm-fx-rays is-spinning is-${o.rarity}`, 'marble-fx-rays', rare ? 'raysGold' : 'raysBlue', cfg.raysMs), 0); // the fan keeps turning behind the skin until the reveal closes (shards, "?" or coins: a soft halo only)
+      if (rare && !o.prize) add('back', fxEl('mm-fx-rays is-spinning is-rare is-counter', 'marble-fx-rays', 'raysPurple', cfg.raysMs), 0); // counter-rotating second fan
       spawn(cfg.particleCount, MIX, BOOM_SPREAD_MIN, BOOM_SPREAD_RANGE);
       shake(rare ? cfg.rareBoomShakePx : cfg.boomShakePx * 2, cfg.boomShakeMs);
     },
     anchor(p) { light = p; aim(back); aim(front); },
     burst() {
-      if (o.owned) return; // MM-R64 a duplicate has no sparkle ring, ribbon or confetti: the coins carry it
+      if (o.prize) return; // MM-R64 shards, "?" and coins have no sparkle ring, ribbon or confetti: the number carries it
       ribbon();
       ring(cfg.sparkleCount, cfg.sparkleLifeMs, 'back'); // MM-R63 sparkle ring behind the skin
       if (rare) {

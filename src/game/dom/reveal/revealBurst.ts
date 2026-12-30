@@ -33,5 +33,5 @@ export function splitEgg(o: RevealRun, view: RevealView, timers: RevealTimers): 
 export function removeCues({ hint, spot, hero }: RevealView): void {
   hint.remove();
   spot.querySelector('.mm-reveal-boom')?.remove();
-  hero?.classList.remove('is-silhouette');
+  hero.classList.remove('is-silhouette');
 }

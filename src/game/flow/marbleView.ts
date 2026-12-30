@@ -1,7 +1,6 @@
 // MM-R4 / MM-R6 / MM-R3 marble screen view model. Pure: no Phaser, no DOM.
-import { rngFrom, seedRng } from '../../core';
-import { DEFAULT_SKIN, skinIds, skinRarity, type MarbleSlotKind, type ShotReward, type SkinsConfig, type WonRarity } from '../../meta';
-import type { MarbleModel } from '../../session';
+import type { EggPrize, MarbleSlotKind } from '../../meta';
+import type { MarbleModel, SessionShot } from '../../session';
 
 export type PushState = 'idle' | 'pressed' | 'disabled';
 export interface OddsSheetRow { slot: number; kind: MarbleSlotKind; amount: number; percent: string }
@@ -25,21 +24,23 @@ export const toPct = (v: number, total: number): string => `${Number((v / total 
 
 export type MascotReaction = 'poke' | 'celebrate' | 'denied';
 
-// MM-R5 (owner 2026-12-11) Mystery celebrates; a coin slot pokes, or shakes the head (denied) when it spent the last marble.
-export function shotReaction(reward: ShotReward, marblesLeft: number): MascotReaction {
-  if (reward.kind !== 'coins') return 'celebrate';
+/** A shot that was paid for. */
+export type OkShot = Extract<SessionShot, { ok: true }>;
+/** The coins a shot brought, from its pocket or from its egg. */
+export const coinsOf = (shot: OkShot): number =>
+  shot.pocket === 'coins' ? shot.amount : shot.egg.prize.kind === 'coins' ? shot.egg.prize.amount : 0;
+/** The skin an egg gave: at once, or with the last pack of shards (ECO-R8). */
+export function wonSkin(prize: EggPrize): string | null {
+  if (prize.kind === 'skin') return prize.skinId;
+  return prize.kind === 'shards' && prize.gain.unlocked ? prize.gain.skinId : null;
+}
+
+// MM-R5 (owner 2026-12-11) an egg celebrates; a coin slot pokes, or shakes the head (denied) when it spent the last marble.
+export function shotReaction(pocket: OkShot['pocket'], marblesLeft: number): MascotReaction {
+  if (pocket === 'egg') return 'celebrate';
   return marblesLeft < 1 ? 'denied' : 'poke';
 }
 
 // MM-R21 the marble element is 2r cabinet px at left 0 / top 0; translate % is relative to its own size.
 export const marbleTransform = (x: number, y: number, radius: number): string =>
   `translate(${((x - radius) / (2 * radius)) * 100}%, ${((y - radius) / (2 * radius)) * 100}%)`;
-
-// MM-R41 salt so the cosmetic pick does not reuse the stream that rolled the shot.
-const SHOWCASE_SALT = 0x9e3779b9;
-// MM-R41 the owned skin shown on a duplicate card: catalogue order, rolled rarity, never the default skin; null when none.
-export function duplicateShowcase(ownedSkins: readonly string[], rarity: WonRarity, skins: SkinsConfig, seed: number): string | null {
-  const pool = skinIds(skins).filter(id => id !== DEFAULT_SKIN && skinRarity(skins, id) === rarity && ownedSkins.includes(id));
-  if (pool.length === 0) return null;
-  return pool[rngFrom(seedRng((seed ^ SHOWCASE_SALT) >>> 0)).int(pool.length)] ?? null;
-}

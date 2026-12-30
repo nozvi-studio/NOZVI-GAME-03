@@ -356,9 +356,7 @@
       { "kind": "coins", "amount": 25, "weight": 175 },
       { "kind": "coins", "amount": 10, "weight": 300 }
     ],
-    "weightTotal": 1000, "pityLimit": 40, "shotCost": 1,
-    "rarityWeights": { "common": 70, "rare": 25 },
-    "duplicateCoins": { "common": 25, "rare": 100 }
+    "weightTotal": 1000, "pityLimit": 40, "shotCost": 1
   },
   "economy": {
     "mangoesPerMarble": 2, "welcomeMarbles": 15, "welcomePity": 25,

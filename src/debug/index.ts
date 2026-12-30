@@ -72,7 +72,7 @@ export function startDebug({ store, balance, win }: DebugHost): DebugBuild {
           };
           return [
             save.money(), oddsSection({ ...access, dial, edit: save.edit, onChange: mark, newSeed: () => (Math.random() * 2 ** 31) >>> 0 }),
-            save.skins(), runSection(runDeps), viewSection(runDeps), logSection(() => session()?.exportLog()),
+            save.skins(), save.economy(), runSection(runDeps), viewSection(runDeps), logSection(() => session()?.exportLog()),
           ];
         },
         onOpen: run.freeze,

@@ -48,7 +48,7 @@ export function createStagePerformance(o: RevealRun, view: RevealView): StagePer
   };
   const perform = (): void => {
     const rig = o.live, head = hero;
-    if (!rig || !head || !skin || o.reduced || live) return;
+    if (!rig || !skin || o.reduced || live) return;
     const b = measure(head);
     if (!b) return;
     rig.port.setContext?.('menu'); // SKA-R7 fidgets play in the menu context only (the Marble reveal sets 'reveal')

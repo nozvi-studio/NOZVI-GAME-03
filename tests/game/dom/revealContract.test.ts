@@ -15,11 +15,11 @@ const NAMED = TUNE.namePauseMs + TUNE.buttonPauseMs;
 const INTRO = TUNE.introPauseMs + TUNE.shakePauseMs;
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.replaceChildren(); });
 
-type Kind = 'common' | 'rare' | 'dup' | 'bought';
+type Kind = 'common' | 'rare' | 'coins' | 'bought';
 const CARDS: Record<Exclude<Kind, 'bought'>, RevealCard> = {
-  common: { kind: 'skin', skinId: 'ginger', rarity: 'common' },
-  rare: { kind: 'skin', skinId: 'ginger', rarity: 'rare' },
-  dup: { kind: 'duplicate', skinId: 'ginger', rarity: 'common', amount: 25 },
+  common: { kind: 'skin', skinId: 'ginger', rarity: 'common', colour: 'common' },
+  rare: { kind: 'skin', skinId: 'ginger', rarity: 'rare', colour: 'rare' },
+  coins: { kind: 'coins', amount: 25, reason: 'complete', colour: 'common' },
 };
 
 /** A portrait that can be measured (happy-dom decodes no image and has no canvas). */
@@ -117,7 +117,7 @@ function seen(r: Reveal): string {
   return `${marks} | focus ${focused()} | timers ${r.clock.pending()}`;
 }
 
-const KINDS: readonly Kind[] = ['common', 'rare', 'dup', 'bought'];
+const KINDS: readonly Kind[] = ['common', 'rare', 'coins', 'bought'];
 
 describe('META3-R41 / MM-R40 the order of the outside calls', () => {
   const run = (kind: Kind, o: { reduced?: boolean; live?: boolean }): string => {
@@ -240,7 +240,7 @@ describe('MM-R41 a resize in the middle of a move', () => {
   }
   const host = () => { const h = document.createElement('div'); document.body.appendChild(h); return h; };
   const dupWith = (clock: FakeClock, h: HTMLElement, origin: () => { x: number; y: number }) => openReveal({
-    host: h, card: CARDS.dup, reduced: false, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs,
+    host: h, card: CARDS.coins, reduced: false, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs,
     eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, origin, onSound: () => {}, onCue: () => {}, onPop: () => {}, onCoins: () => {},
     onEquip: () => {}, onClose: () => {},
   });

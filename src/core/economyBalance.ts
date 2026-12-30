@@ -1,10 +1,9 @@
 // src/core/economyBalance.ts — config of the marble machine (MEC-010) and of economy v2 (ECO-R34). Checks only; rules: src/meta.
 import { fail, listOf, type Spec } from './validate';
 
-/** MEC-010 marble machine odds, pity and duplicate conversion. */
+/** MEC-010 marble machine odds and pity; what an egg holds is in the section `economy`. */
 export interface MarbleMachineBalance {
   slots: { kind: 'coins' | 'mystery'; amount: number; weight: number }[]; weightTotal: number; pityLimit: number; shotCost: number;
-  rarityWeights: { common: number; rare: number }; duplicateCoins: { common: number; rare: number };
 }
 type ShardTier = 'rare' | 'epic';
 type EggTier = 'common' | ShardTier;
@@ -30,7 +29,6 @@ const slotKind = (v: unknown, path: string): void => {
 };
 export const MARBLE_MACHINE_SPEC: Spec = {
   slots: listOf({ kind: slotKind, amount: 'int0', weight: 'int+' }), weightTotal: 'int+', pityLimit: 'int+', shotCost: 'int+',
-  rarityWeights: { common: 'int0', rare: 'int0' }, duplicateCoins: { common: 'int0', rare: 'int0' },
 };
 const perShardTier: Spec = { rare: 'int+', epic: 'int+' };
 export const ECONOMY_SPEC: Spec = {
@@ -42,13 +40,12 @@ export const ECONOMY_SPEC: Spec = {
   dailyGift: { steps: listOf({ coins: 'int0', marbles: 'int0' }) },
 };
 
-/** MEC-010-R15 five slots, exactly one Mystery, weights add up to weightTotal, a rolled rarity needs weight. */
+/** MEC-010-R15 five slots, exactly one Mystery, weights add up to weightTotal. */
 export function checkMarbleMachine(mm: MarbleMachineBalance): void {
   if (mm.slots.length !== MARBLE_SLOTS) fail('marbleMachine.slots', `must list ${MARBLE_SLOTS} slots`);
   if (mm.slots.filter(s => s.kind === 'mystery').length !== 1) fail('marbleMachine.slots', 'must contain exactly one mystery slot');
   if (mm.slots.reduce((n, s) => n + s.weight, 0) !== mm.weightTotal)
     fail('marbleMachine.weightTotal', 'must equal the sum of the slot weights');
-  if (mm.rarityWeights.common + mm.rarityWeights.rare <= 0) fail('marbleMachine.rarityWeights', 'need a positive total');
 }
 
 /** ECO-R34 every amount of shards is a whole number of packs, there is a Common to win, and the welcome marbles reach the guarantee. */

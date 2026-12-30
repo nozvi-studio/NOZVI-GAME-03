@@ -115,3 +115,48 @@ describe('ECO-R5 a colour completes in the middle of ten marbles', () => {
     expect(s.ownedSkins).toEqual(['snake', 'pup', 'otter', 'capy']);
   });
 });
+
+describe('MEC-010 the machine over many shots', () => {
+  const live = (seed: number) => rngFrom(seedRng(seed));
+  const run = (seed: number, shots: number, limit = machine.pityLimit, skins: SkinsConfig = b.skins): Paid[] => {
+    const rng = live(seed), out: Paid[] = [];
+    let s: EconomyState = frozenState({ marbles: shots });
+    for (let i = 0; i < shots; i++) {
+      const r = rollEconomyShot(s, { ...machine, pityLimit: limit }, cfg, skins, rng);
+      if (!r.ok) throw new Error('out of marbles');
+      out.push(r);
+      s = r.state;
+    }
+    return out;
+  };
+  it('MEC-010-R10 weights map onto slots in order (300 | 175 | 50 | 175 | 300)', () => {
+    const slots = [0, 299, 300, 474, 475, 524, 525, 699, 700, 999].map(n => shoot(frozenState({ marbles: 1 }), b.skins, n).slot);
+    expect(slots).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
+  });
+  it('MEC-010-R10 the same seed gives the same 200 shots', () => {
+    expect(run(7, 200)).toEqual(run(7, 200));
+    expect(run(7, 200)).not.toEqual(run(8, 200));
+  });
+  it('MEC-010-R10 measured slot frequencies match the published weights (guarantee off)', () => {
+    const shots = 100_000, hits = [0, 0, 0, 0, 0];
+    for (const r of run(12345, shots, Number.MAX_SAFE_INTEGER)) hits[r.slot]!++;
+    hits.forEach((n, i) => expect(Math.abs(n / shots - machine.slots[i]!.weight / machine.weightTotal)).toBeLessThan(0.01));
+  });
+  it('MEC-010-R11 an egg comes at least every pityLimit shots', () => {
+    let since = 0, worst = 0;
+    for (const r of run(99, 50_000)) {
+      since = r.pocket === 'coins' ? since + 1 : 0;
+      worst = Math.max(worst, since);
+    }
+    expect(worst).toBeLessThanOrEqual(machine.pityLimit - 1);
+  });
+  it('SKA-R18 ECO-R4 the shipped machine completes the shop; every skin it gives is in the list', () => {
+    const shots = run(7, 12_000), last = shots.at(-1)!.state;
+    expect(b.skins.list.filter(k => k.tier === 'epic')).toEqual([]);
+    expect([...last.ownedSkins].sort()).toEqual(b.skins.list.map(k => k.id).sort());
+  });
+  it('SKA-R18 ECO-R5 an Epic is never won whole: it comes with its last shards', () => {
+    for (const r of run(11, 6000, machine.pityLimit, withEpic))
+      if (r.pocket === 'egg' && r.egg.prize.kind === 'skin') expect(skinRarity(withEpic, r.egg.prize.skinId)).toBe('common');
+  });
+});

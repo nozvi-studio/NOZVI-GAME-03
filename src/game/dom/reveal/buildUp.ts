@@ -43,7 +43,7 @@ export function createBuildUp({ o, view, timers, onDone }: BuildUpDeps): BuildUp
     shakeRaf = null;
     active = false;
     if (shakeSound) { shakeSound = false; o.onShake?.(false); }
-    if (hero) hero.style.transform = '';
+    hero.style.transform = '';
   };
   const shake = (): void => {
     const from = o.clock.now();
@@ -51,7 +51,7 @@ export function createBuildUp({ o, view, timers, onDone }: BuildUpDeps): BuildUp
     o.onShake?.(true);
     const frame = (): void => {
       const p = buildUpPose(o.clock.now() - from, o.tune);
-      if (hero) hero.style.transform = `translateX(${p.x.toFixed(2)}px) rotate(${p.deg.toFixed(2)}deg)`;
+      hero.style.transform = `translateX(${p.x.toFixed(2)}px) rotate(${p.deg.toFixed(2)}deg)`;
       shakeRaf = o.clock.raf(frame);
     };
     frame();
@@ -63,7 +63,8 @@ export function createBuildUp({ o, view, timers, onDone }: BuildUpDeps): BuildUp
     blurIn(view);
     overlay.focus();
     timers.later(() => {
-      if (hero) { hero.classList.add('is-silhouette'); hero.hidden = false; }
+      hero.classList.add('is-silhouette');
+      hero.hidden = false;
       timers.later(shake, o.tune.shakePauseMs);
     }, o.tune.introPauseMs);
   };
