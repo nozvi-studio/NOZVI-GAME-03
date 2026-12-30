@@ -7,6 +7,8 @@ export { defaultEconomy, sanitizeEconomy, SHARD_TIERS } from './economyState';
 export type { EconomyConfig, EconomyFields, EconomyState, ShardTier } from './economyState';
 export { laterDay, repairDays, settleRun } from './dailyGift';
 export type { Gift } from './dailyGift';
+export { addPack, buyCommon, buyPack, exchangeWild, openSkins, setCollect, targetOf } from './shards';
+export type { ShardGain, ShopRefusal, ShopResult } from './shards';
 export { defaultSettings, validSettings, resolveDisplay } from './settings';
 export type { BoardTheme, DisplayPrefs, Settings } from './settings';
 export { applyLevelReached, applyRunWon, carryEnergy, nextMilestone } from './progression';
