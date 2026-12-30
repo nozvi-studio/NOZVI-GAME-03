@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- balance(economy): egg colours of economy v2 are 70 / 25 / 5 instead of 60 / 30 / 10; egg style A1 and the pearly mystery egg chosen (owner). Not in the game yet.
 - docs(mockup): the egg pocket of the marble machine in three ways, with a mystery egg and the draw of the colour; shard style B2 chosen (owner).
 - docs: STATUS and the docs map after step 1 of economy v2.
 - docs(mockup): three egg styles, three shard styles and ribbons without text for economy v2, on real screens of the game, for the owner's choice.
