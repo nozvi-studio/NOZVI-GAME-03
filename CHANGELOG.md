@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(economy): rules for two mangoes a marble, the daily gift and the phone clock (ECO-R1, R14-R20). The game does not call them yet.
 - feat(save): save version 7 has the fields of economy v2 (shards, chosen skins, "?" shards, daily gift) and repairs damaged ones (ECO-R33). Existing players keep everything; a copy of the version 6 save stays.
 - feat(economy): the save knows a switch for the daily gift, on by default (ECO-R18). It has no row in Settings yet.
 - feat(economy): the numbers of economy v2 are in a new config section `economy` beside the old keys, with checks (ECO-R34). Nothing uses them yet: the game is unchanged.
