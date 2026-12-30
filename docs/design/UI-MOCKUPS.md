@@ -25,7 +25,8 @@ Open over http, not by file path: `npx vite --host --port 5186 --strictPort`, th
 | `stylebook.html` | D4 design-system stylebook | Reference |
 | `jelly-d3-all-skins.html`, `snake-jelly-mock.html`, `tail-concepts.html` | Jelly snake body per skin, tail ideas | Reference |
 | `marble/` | Marble machine study frames | Reference |
-| `economy-v2/eggs-and-icons.html` (+ `img/`) | Economy v2, mockup A: eggs A1-A3, shards B1-B3, ribbons (ECO-R21..R23, R27); drafts by Codex | Waiting for the owner |
+| `economy-v2/eggs-and-icons.html` (+ `img/`) | Economy v2, mockup A: eggs A1-A3, shards B1-B3, ribbons (ECO-R21..R23, R27); drafts by Codex | Shards B2 chosen 2026-12-30; egg style open |
+| `economy-v2/pocket.html` | Economy v2, mockup A2: egg pocket of the machine (P1-P3), mystery egg (M1-M3), the draw of the colour, odds sheet draft (ECO-R4, R21, R25) | Waiting for the owner |
 | `marble-fix/index.html` | Marble machine: bigger cabinet, pocket coins like the counter, the waiting egg flies into its opening (now / proposed) | Approved 2026-12-26, built |
 
 Capture recipe for real-frame mockups: seed a save in `localStorage['mango-snake.save']`, open `/?skipSplash=1`, navigate with `[data-qa=...]` clicks through `tools/qa/shot.mjs`, then `import('/docs/design/mockups/d4/nav-tabs/inject.js').then(m => m.apply('<tab>'))` before `shot:`.

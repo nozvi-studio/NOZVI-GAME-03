@@ -72,7 +72,7 @@ Corrected 2026-12-30 (a Rare and an Epic pack may be bought on the same day, ECO
 ## 4. Screens
 All built in the game on a branch, then the owner looks at them on the phone.
 
-- **ECO-R21 Marble machine.** The Mystery pocket keeps its look. The egg shows its colour as soon as it leaves the pocket. The colour is also written ("Rare egg"), so it does not depend on colour vision.
+- **ECO-R21 Marble machine.** The Mystery pocket gets a new picture that promises no colour, and the hit shows the draw (owner 2026-12-30; look: [mockup](../../design/mockups/d4/economy-v2/pocket.html), not chosen yet). The egg shows its colour as soon as it leaves the pocket. The colour is also written ("Rare egg"), so it does not depend on colour vision.
 - **ECO-R22 Egg look.** The one egg picture is tinted through its mask, as the gold egg is today (MM-R65): green, purple, gold. Gold moves from Rare to Epic. The owner sees a comparison of tints first; new art comes only if the tint is not good enough.
 - **ECO-R23 Reveal.** A new skin: as today. Shards: the silhouette of the skin fills with the colour of its tier (purple or gold; the face stays secret, owner 2026-12-30) from the old to the new amount, "+10", "50 / 80", tap to go on. A pack that completes the skin goes on into the normal skin reveal. "?" and coins: they fly to their counter, like the duplicate coins today.
 - **ECO-R24 Ten marbles.** Eggs open one after the other as now (MM-R76). The total banner adds shards and "?".

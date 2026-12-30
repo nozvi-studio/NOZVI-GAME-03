@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(mockup): the egg pocket of the marble machine in three ways, with a mystery egg and the draw of the colour; shard style B2 chosen (owner).
 - docs: STATUS and the docs map after step 1 of economy v2.
 - docs(mockup): three egg styles, three shard styles and ribbons without text for economy v2, on real screens of the game, for the owner's choice.
 - chore(economy): the simulation plays the real rules of `src/meta` with the shipped numbers; its medians stay within one day of the design.

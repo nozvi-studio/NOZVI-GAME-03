@@ -1233,3 +1233,7 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **`settleRun` repairs the days itself (ECO-R20)**, besides the commands of the session: a run is the most common moment after a corrected phone clock, and a caller that forgets the repair would block the gift for days.
 - **`complete` against `full`:** an egg that pays coins says why (all Commons owned, or no room for "?"), because the reveal shows two different things.
 - **Simulation:** the players are a TypeScript module that Vite loads (`tools/economy/play.ts`), so the tool and its test run the same code as the game. The test fixes no day counts: they belong to tuning and to section 1 of the design.
+
+## 2026-12-30 - Shards are puzzle pieces; the egg pocket changes (owner)
+- **Decision (owner):** shard style B2 (puzzle) of mockup A. The picture in the Mystery pocket has to change: the colour is drawn only after the hit, and today's gold and purple capsule looks like a promise of a Rare or an Epic.
+- Open: egg style (the owner wrote "A"; A1, A2 or A3), look of the pocket (P1 to P3, M1 to M3). Lead and agy advise P1 with M1: a changing egg looks like a game of timing, three eggs look like equal odds.
