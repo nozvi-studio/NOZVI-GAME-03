@@ -142,29 +142,29 @@ describe('order of the outside calls', () => {
 
   it('META3-R41 buy: save, slot, celebrate, redraw, then the reveal takes the stage; closing gives it back', () => {
     const m = mount({ coins: 1 });
-    m.tile('capy').click();
+    m.tile('duck').click();
     m.takeLog();
     m.act().click();
-    expect(m.takeLog()).toEqual(['buy:capy', 'slot:capy', 'play:celebrate', 'nav', 'busy:true', 'slot:none']);
-    expect(activeSkin()).toBe('capy');
+    expect(m.takeLog()).toEqual(['buy:duck', 'slot:duck', 'play:celebrate', 'nav', 'busy:true', 'slot:none']);
+    expect(activeSkin()).toBe('duck');
     expect(hero(m.root).dataset.reaction).toBe('celebrate');
     const parts = ['.d4-chars-top', '.d4-chars-stage', '.d4-chars-identity', '.d4-chars-footer', '.d4-chars-tray'];
     const inert = () => parts.map(p => !!m.root.querySelector<HTMLElement>(p)!.inert);
     expect(inert()).toEqual([true, true, true, true, true]);
     m.clock.advance(10000);
-    expect(m.takeLog().filter(l => l === 'load:capy')).toEqual(['load:capy']);
+    expect(m.takeLog().filter(l => l === 'load:duck')).toEqual(['load:duck']);
     m.q('marble-reveal').click();
     m.clock.advance(m.balance.ui.marble.closeFadeMs);
-    expect(m.takeLog().slice(-2)).toEqual(['slot:capy', 'busy:false']);
+    expect(m.takeLog().slice(-2)).toEqual(['slot:duck', 'busy:false']);
     expect(inert()).toEqual([false, false, false, false, false]);
     expect(document.activeElement).toBe(m.act());
     key('ArrowRight');
-    expect(m.selected()).not.toBe('capy'); // the keys work again
+    expect(m.selected()).not.toBe('duck'); // the keys work again
   });
 
   it('a refused buy changes nothing', () => {
     const m = mount({ coins: 1 });
-    m.tile('capy').click();
+    m.tile('duck').click();
     m.takeLog();
     m.buySpy.mockReturnValue({ ok: false, reason: 'coins' });
     m.act().click();
@@ -175,7 +175,7 @@ describe('order of the outside calls', () => {
 
   it('META3-R31 NEED: sound, the button shakes, the hero and the rig deny', () => {
     const m = mount();
-    m.tile('capy').click();
+    m.tile('duck').click();
     m.takeLog();
     const button = m.act();
     button.animate = undefined as unknown as HTMLElement['animate']; // the clock fallback of the shake
@@ -304,7 +304,7 @@ describe('leaving', () => {
   it('META3-R41 in mid-reveal: the reveal goes, the dock comes back, nothing runs on', () => {
     const listeners = documentKeys();
     const m = mount({ coins: 1 });
-    m.tile('capy').click();
+    m.tile('duck').click();
     m.act().click();
     m.clock.advance(100);
     m.takeLog();
@@ -318,7 +318,7 @@ describe('leaving', () => {
 
   it('the second dispose is silent: the next screen keeps its slot and its backdrop class', () => {
     const m = mount({ coins: 1 });
-    m.tile('capy').click();
+    m.tile('duck').click();
     m.act().click();
     m.cleanup();
     m.takeLog();

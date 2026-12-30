@@ -86,8 +86,8 @@ describe('DBG-R7 the game without the debug build', () => {
     expect(() => m.session.startRun(12)).toThrow(RangeError);
 
     grantCoins(m.session, m.store);
-    const pup = m.session.skinsModel().skins.find(s => !s.owned && s.price <= 500)!.id;
-    expect(m.session.buySkin(pup)).toEqual({ ok: true });
+    const pup = m.session.skinsModel().skins.find(s => !s.owned && s.price !== null)!.id;
+    expect(m.session.buySkin(pup)).toEqual({ ok: true, gain: null });
     expect(m.session.equipSkin(pup)).toBe(true);
     grantMarbles(m.session, m.store, 1);
     const marbles = m.session.marbleModel().marbles;

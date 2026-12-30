@@ -148,12 +148,6 @@ describe('SKA-R15 SKA-R18 skins.list in the balance', () => {
   it('SKA-W1-R2 the eat-prop window is checked per entry', () => {
     expect(() => loadBalance(j => { entryOf(j, 'tuxedo').rig.clips.eatMs = 100; })).toThrow(/skins\.list\[\d\]\.rig\.eatProp\.(mangoEndMs|burstEndMs)/);
   });
-  it('SKA-R18 skins.prices has epic 2000', () => {
-    const b = loadBalance();
-    expect(b.skins.prices).toEqual({ common: 300, rare: 800, epic: 2000 });
-
-    expect(() => loadBalance(j => { delete j.skins.prices.epic; })).toThrow(/skins\.prices\.epic/);
-  });
   it('SKA-W1-R2 an already parsed fx colour must be an integer 0..0xFFFFFF or null', () => {
     const parsed = (colour: unknown) => ({ ...RARE_FIXTURE, fx: { eat: { shape: 'star4', colour }, trail: { shape: 'crumb', colour: null } } });
     for (const ok of [null, 0, 0xFFFFFF]) expect(P(parsed(ok)).fx.eat!.colour).toBe(ok);

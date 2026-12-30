@@ -26,7 +26,6 @@ const machine = json.marbleMachine as MarbleMachineConfig;
 const shipped = json.skins as unknown as SkinsConfig;
 /** The shipped skins without Epics, plus `epics` test-only ones. */
 export const skinsWith = (epics: number): SkinsConfig => ({
-  prices: shipped.prices,
   list: [...shipped.list.filter(s => s.tier !== 'epic'), ...Array.from({ length: epics }, (_, i) => ({ id: `epic${i + 1}`,
     tier: 'epic' as const }))],
 });

@@ -17,10 +17,10 @@ describe('ECO-R34 config of economy v2', () => {
         { coins: 0, marbles: 15 }, { coins: 150, marbles: 0 }, { coins: 0, marbles: 20 }] },
     });
   });
-  it('the old keys keep their values while the game runs on the old rules', () => {
-    const b = loadBalance();
-    expect(b.skins.prices.common).toBe(300);
-
+  it('the keys of the old economy are gone', () => {
+    const b = loadBalance() as unknown as { marbleMachine: object; skins: object };
+    expect(Object.keys(b.marbleMachine).sort()).toEqual(['pityLimit', 'shotCost', 'slots', 'weightTotal']);
+    expect(Object.keys(b.skins)).toEqual(['list']);
   });
   it.each<[string, (j: Json) => void, RegExp]>([
     ['need.rare 85', j => { j.economy.shards.need.rare = 85; }, /economy\.shards\.need\.rare .*packs/],

@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(economy): a Common costs 800 coins; a Rare or Epic is collected with a pack of 10 shards a day for 600 or 1,200 coins and is equipped when the last pack completes it; the dot of the Skin tab follows both (ECO-R8, R11, R12, R26-R28, R32). Skins shows "have / need" in a plain form; choosing a skin to collect and spending "?" shards have no button yet.
 - feat(economy): the marble machine pays by economy v2: green, purple and gold eggs with a skin, shards, "?" shards or coins; duplicates are gone (ECO-R3-R8, R21-R25). The new prizes are shown in a plain form; the odds sheet has the colours of the eggs. The debug panel forces every kind of egg and has buttons for shards, "?", a gift egg and the next day.
 - feat(economy): two mangoes pay a marble and the odd one is kept, the first run of the day brings the daily gift, and a new player starts with 15 marbles close to the guaranteed egg (ECO-R1, R2, R14-R20). A changed date shows when the app comes back. The gift has no picture on a screen yet.
 - feat(ui): one component draws every shard of a skin: the frame of its tier with a part of the avatar in it (ECO-R23). No screen shows it yet.

@@ -8,7 +8,7 @@ import { charactersScreen } from '../../../src/game/dom/screens/charactersScreen
 import type { UiBridge } from '../../../src/game/dom/uiBridge';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
-import { grantCoins } from '../../support/grantCoins';
+import { grantCoins, grantShards, grantSkins } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
 import { readRepoText } from './readText';
 
@@ -86,7 +86,8 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     const setSlot = vi.fn((_slot: { skin: string } | null) => false);
     const { root, session, clock, cleanup } = mountChars({ balance, metaHero: { setSlot, play: vi.fn(), isLive: () => true, load } });
     for (let i = 0; i < 5; i++) grant(session); // META3-R11 only owned skins load a rig: own the three previewed
-    for (const id of ['ginger', 'pup', 'capy']) session.buySkin(id);
+    for (const id of ['ginger', 'pup']) session.buySkin(id);
+    grantSkins(session, stores.get(session)!, 'capy');
     const wait = balance.skinAnim.load.previewDebounceMs;
     for (const id of ['ginger', 'pup', 'capy']) {
       root.querySelector<HTMLButtonElement>(`[data-qa="chars-token-${id}"]`)!.click();
@@ -121,7 +122,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     const { root, session, synth, clock, cleanup } = mountChars();
     grant(session);
     clock.advance(400);
-    expect(session.skinsModel().coins).toBe(500);
+    expect(session.skinsModel().coins).toBe(1000);
 
     const heroBefore = root.querySelector('[data-qa^="hero-"]');
     root.querySelector<HTMLButtonElement>('[data-qa="chars-token-ginger"]')?.click();
@@ -143,7 +144,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
   it('D4-P3-R1 need state plays nope, denies hero, leaves coins unchanged; equip works; Back goes Home', () => {
     const { root, session, synth, clock, cleanup } = mountChars();
     root.querySelector<HTMLButtonElement>('[data-qa="chars-token-capy"]')?.click();
-    expect(root.querySelector('[data-qa="chars-action"]')?.textContent).toContain('Need 800 more');
+    expect(root.querySelector('[data-qa="chars-action"]')?.textContent).toContain('Need 600 more'); // ECO-R12 for a pack of shards
     root.querySelector<HTMLButtonElement>('[data-qa="chars-action"]')?.click();
     expect(synth.play).toHaveBeenCalledWith('nope');
     expect(root.querySelector<HTMLElement>('[data-qa="hero-capy"]')?.dataset.reaction).toBe('denied');
@@ -203,7 +204,7 @@ describe('META3 Skins tab', () => {
     expect(q(root, 'chars-name').textContent).toBe(t('characters.unknown'));
     expect(q(root, 'chars-silhouette').hidden).toBe(false);
     expect(q(root, 'chars-stage').classList.contains('is-locked')).toBe(true);
-    expect(q(root, 'chars-action').textContent).toContain(t('characters.need', { n: 800 }));
+    expect(q(root, 'chars-action').textContent).toContain(t('characters.need', { n: 600 })); // ECO-R12
     expect(root.querySelector('.d4-chars-perk')).toBeNull();
     expect(setSlot.mock.calls.at(-1)![0]).toBeNull();
     click(q(root, 'chars-token-snake'));
@@ -217,7 +218,7 @@ describe('META3 Skins tab', () => {
     const { root, session, cleanup } = mountChars();
     grant(session); grant(session);
     const buy = vi.spyOn(session, 'buySkin');
-    click(q(root, 'chars-token-capy'));
+    click(q(root, 'chars-token-ginger'));
     expect(q(root, 'chars-action').textContent).toContain(t('characters.buy', { n: 800 }));
     click(q(root, 'chars-action'));
     expect(buy).toHaveBeenCalledTimes(1);
@@ -600,13 +601,45 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
   });
 });
 
-describe('META3-R41 buying a skin opens the shared reveal', () => {
+describe('ECO-R27 a pack of shards, plain', () => {
+  afterEach(() => setActiveSkin('snake'));
+  const q = (root: HTMLElement, qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`)!;
+  it('ECO-R12 R27 the button buys the pack: "have / need" follows, no reveal, then "Back tomorrow" buys nothing', () => {
+    const { root, session, synth, cleanup } = mountChars();
+    grant(session); grant(session);
+    q(root, 'chars-token-capy').click();
+    expect(q(root, 'chars-shards').textContent).toBe('0 / 80');
+    expect(q(root, 'chars-action').textContent).toContain(t('characters.buy', { n: 600 }));
+    q(root, 'chars-action').click();
+    expect(session.save()).toMatchObject({ coins: 1400, shards: { capy: 10 }, equippedSkin: 'snake' });
+    expect([q(root, 'chars-shards').textContent, q(root, 'chars-coins').querySelector('.d4-num')]).toEqual(['10 / 80', expect.anything()]);
+    expect(root.querySelector('[data-qa="marble-reveal"]')).toBeNull();
+    const button = q(root, 'chars-action');
+    expect([button.textContent, button.getAttribute('aria-disabled')]).toEqual([t('characters.tomorrow'), 'true']);
+    synth.play.mockClear();
+    button.click();
+    expect(session.save().coins).toBe(1400);
+    expect(synth.play).not.toHaveBeenCalled();
+    cleanup(); root.remove();
+  });
+  it('ECO-R26 a Common has no shards, and neither has an owned skin', () => {
+    const { root, cleanup } = mountChars();
+    for (const id of ['pup', 'snake']) {
+      q(root, `chars-token-${id}`).click();
+      expect(q(root, 'chars-shards').hidden, id).toBe(true);
+    }
+    cleanup(); root.remove();
+  });
+});
+
+describe('META3-R41 ECO-R28 buying a skin opens the shared reveal', () => {
   afterEach(() => setActiveSkin('snake'));
   const q = (root: HTMLElement, qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
   const buy = (id: string, opts: { reduced?: boolean; extra?: Partial<UiBridge> } = {}) => {
     const m = mountChars(opts.extra);
     if (opts.reduced) m.root.classList.add('reduced-motion');
     for (let i = 0; i < 5; i++) grant(m.session);
+    if (id === 'capy') grantShards(m.session, stores.get(m.session)!, id, 70); // ECO-R28 the last pack completes it
     q(m.root, `chars-token-${id}`)!.click();
     q(m.root, 'chars-action')!.click();
     return m;

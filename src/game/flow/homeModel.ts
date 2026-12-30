@@ -1,5 +1,5 @@
 // MEC-008-R4 D4-P3 simplified Home: one PLAY at the highest checkpoint; passive status pill; mascot bubble. Pure.
-import type { HomeModel, SkinsModel } from '../../session';
+import type { HomeModel, SkinModel, SkinsModel } from '../../session';
 
 export interface HomeView {
   playLevel: number;
@@ -41,7 +41,16 @@ export function homeView(m: HomeModel, selected: number = m.defaultStart): HomeV
   };
 }
 
-// D4-P3-R2 affordability dot on the Home Characters button (MEC-011).
+/** ECO-R12 the pack a locked Rare or Epic takes; null for every other skin. */
+export function packOf(m: SkinsModel, s: SkinModel): { price: number; today: boolean } | null {
+  return s.shards !== null && (s.rarity === 'rare' || s.rarity === 'epic') ? m.packs[s.rarity] : null;
+}
+
+// D4-P3-R2 ECO-R32 the dot of the Skin tab: a Common, or a pack of today, can be paid with coins ("?" shards do not light it).
 export function canAffordUnowned(m: SkinsModel): boolean {
-  return m.skins.some(s => !s.owned && m.coins >= s.price);
+  return m.skins.some(s => {
+    if (s.owned) return false;
+    const pack = packOf(m, s);
+    return pack ? !pack.today && m.coins >= pack.price : s.price !== null && m.coins >= s.price;
+  });
 }

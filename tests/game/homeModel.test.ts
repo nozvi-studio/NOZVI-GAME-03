@@ -1,7 +1,10 @@
 // tests/game/homeModel.test.ts — MEC-008-R4 D4-P3 simplified Home (owner ruling 2026-11-23)
 import { describe, expect, it } from 'vitest';
 import { canAffordUnowned, homeView } from '../../src/game/flow/homeModel';
-import type { HomeModel, SkinsModel } from '../../src/session';
+import { createSession, type HomeModel } from '../../src/session';
+import type { SaveDataV2 } from '../../src/meta';
+import { loadBalance } from '../support/balance';
+import { playerStore } from '../support/playerStore';
 
 const base: HomeModel = {
   marbleUnlocked: false, marbles: 0,
@@ -40,17 +43,20 @@ describe('homeModel (D4-P3 simplified Home)', () => {
       .toEqual({ key: 'home.bubble.ready', level: 10 });
   });
 
-  it('D4-P3-R2 canAffordUnowned only when coins cover an unowned skin price', () => {
-    const mk = (coins: number, ownedAll = false): SkinsModel => ({
-      coins,
-      equipped: 'snake',
-      skins: [
-        { id: 'snake', rarity: 'default', price: 0, owned: true },
-        { id: 'ginger', rarity: 'common', price: 300, owned: ownedAll },
-      ],
+  describe('ECO-R32 the dot of the Skin tab', () => {
+    const TODAY = 20_000, RARES = loadBalance().skins.list.filter(k => k.tier === 'rare').map(k => k.id);
+    const COMMONS = loadBalance().skins.list.filter(k => k.tier === 'common').map(k => k.id);
+    const dot = (patch: Partial<SaveDataV2>): boolean => canAffordUnowned(createSession({
+      balance: loadBalance(), store: playerStore(patch), newSeed: () => 1, today: () => TODAY, now: () => 0,
+    }).skinsModel());
+    it('D4-P3-R2 ECO-R32 a Common that can be paid lights it', () => {
+      expect([dot({ coins: 799, ownedSkins: RARES }), dot({ coins: 800, ownedSkins: RARES })]).toEqual([false, true]);
+      expect(dot({ coins: 9999, ownedSkins: [...COMMONS, ...RARES] })).toBe(false);
     });
-    expect(canAffordUnowned(mk(299))).toBe(false);
-    expect(canAffordUnowned(mk(300))).toBe(true);
-    expect(canAffordUnowned(mk(999, true))).toBe(false);
+    it('ECO-R32 a pack lights it until it is bought today; "?" shards never do', () => {
+      expect([dot({ coins: 599, ownedSkins: COMMONS }), dot({ coins: 600, ownedSkins: COMMONS })]).toEqual([false, true]);
+      expect(dot({ coins: 600, ownedSkins: COMMONS, packDay: { rare: TODAY, epic: 0 } })).toBe(false);
+      expect(dot({ wild: 500, ownedSkins: COMMONS })).toBe(false);
+    });
   });
 });

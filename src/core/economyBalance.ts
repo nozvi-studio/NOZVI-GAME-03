@@ -7,7 +7,7 @@ export interface MarbleMachineBalance {
 }
 type ShardTier = 'rare' | 'epic';
 type EggTier = 'common' | ShardTier;
-/** Economy v2. It stands beside the old keys (`marbleMachine`, `skins.prices`) until the screens switch over. */
+/** Economy v2: what a run, an egg and a gift pay, and what skins cost. */
 export interface EconomyBalance {
   mangoesPerMarble: number; welcomeMarbles: number; welcomePity: number;
   eggWeights: Record<EggTier, number>; eggCoins: Record<EggTier, number>; eggWild: Record<ShardTier, number>;

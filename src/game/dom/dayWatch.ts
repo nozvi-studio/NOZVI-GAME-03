@@ -8,11 +8,12 @@ export interface DayWatch {
   changed(): boolean;
 }
 
-export function createDayWatch(session: Pick<Session, 'refreshDays' | 'giftModel'>): DayWatch {
+export function createDayWatch(session: Pick<Session, 'refreshDays' | 'giftModel' | 'skinsModel'>): DayWatch {
   let shown = '';
   const read = (): string => {
     session.refreshDays();
-    return session.giftModel().today;
+    const { rare, epic } = session.skinsModel().packs;
+    return [session.giftModel().today, rare.today, epic.today].join();
   };
   return {
     opened() { shown = read(); },

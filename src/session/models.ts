@@ -1,6 +1,6 @@
 // What the screens read of the session: plain copies, computed from the save on every call.
 import type { Balance, CauseKey, Loadout, SkillId, TileKind } from '../core/index';
-import { eggOdds, giftEggColour, laterDay, oddsTable } from '../meta/index';
+import { eggOdds, giftEggColour, laterDay, oddsTable, SHARD_TIERS, skinRarity, targetOf } from '../meta/index';
 import type { EconomyState, Gift, OddsRow, SaveDataV2, ShardTier, SkinRarity, SkinTier } from '../meta/index';
 
 export interface HomeModel {
@@ -9,7 +9,22 @@ export interface HomeModel {
   nextMilestone: { reach: number; requiresClear: boolean } | null; showLoadout: boolean;
 }
 export interface LoadoutModel { unlocked: SkillId[]; slotCount: 1 | 2; selection: Loadout }
-export interface SkinsModel { coins: number; equipped: string; skins: { id: string; rarity: SkinRarity; price: number; owned: boolean }[] }
+export interface SkinModel {
+  id: string; rarity: SkinRarity; owned: boolean;
+  /** ECO-R11 coins for a Common; null for the starter skin and for tiers that come in packs. */
+  price: number | null;
+  /** ECO-R8 of a locked Rare or Epic. */
+  shards: { have: number; need: number } | null;
+  /** ECO-R9 the next shards of its tier from an egg go to this skin. */
+  collected: boolean;
+}
+export interface SkinsModel {
+  coins: number; equipped: string; skins: SkinModel[];
+  /** ECO-R12 `today`: the pack of today is bought already. */
+  packs: Record<ShardTier, { price: number; today: boolean }>;
+  /** ECO-R13 "?" shards in stock, and what a pack costs in them. */
+  wild: number; wildPrice: Record<ShardTier, number>;
+}
 export interface MarbleModel {
   marbleUnlocked: boolean; marbles: number; coins: number; equipped: string;
   odds: OddsRow[]; pityLimit: number;
@@ -44,6 +59,24 @@ export interface GiftModel {
   eggs: number; eggColour: SkinTier;
   /** What each day before the egg holds. */
   steps: { coins: number; marbles: number }[];
+}
+
+/** `s` has its days repaired (ECO-R20). */
+export function skinsModel(s: EconomyState, today: number, b: Balance): SkinsModel {
+  const { commonPrice, shards: { need, packPrice, wildPrice } } = b.economy;
+  const pack = (tier: ShardTier) => ({ price: packPrice[tier], today: !laterDay(s.packDay[tier], today) });
+  const collected = SHARD_TIERS.map(tier => targetOf(s, b.skins, tier));
+  return {
+    coins: s.coins, equipped: s.equippedSkin,
+    skins: b.skins.list.map(({ id }) => {
+      const rarity = skinRarity(b.skins, id), owned = s.ownedSkins.includes(id), byPacks = rarity === 'rare' || rarity === 'epic';
+      return {
+        id, rarity, owned, price: rarity === 'common' ? commonPrice : null,
+        shards: byPacks && !owned ? { have: s.shards[id] ?? 0, need: need[rarity] } : null, collected: collected.includes(id),
+      };
+    }),
+    packs: { rare: pack('rare'), epic: pack('epic') }, wild: s.wild, wildPrice: { ...wildPrice },
+  };
 }
 
 export function marbleModel(d: SaveDataV2, b: Balance): MarbleModel {

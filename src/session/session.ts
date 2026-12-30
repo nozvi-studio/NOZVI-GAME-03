@@ -3,13 +3,13 @@ import { createSim, unlockedSkills, slotCount, unlockTable } from '../core/index
 import type { Balance, CauseKey, Loadout, Sim, SimEvent, SimSnapshot, TileKind } from '../core/index';
 import {
   load, save as writeSave, validSettings, applyLevelReached, applyRunWon, carryEnergy, nextMilestone, sanitizeLoadout,
-  loadLog, nextRun, appendRecord, appendError, flushLog, buySkin as buy, equipSkin as equip, skinPrice, skinRarity,
+  loadLog, nextRun, appendRecord, appendError, flushLog, equipSkin as equip,
   defaultSettings, repairDays, settleRun,
 } from '../meta/index';
 import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinState } from '../meta/index';
 import { createEconomy, economyStateOf } from './economy';
 import type { EconomyCommands, SessionShot, ShotSource } from './economy';
-import { giftModel, marbleModel } from './models';
+import { giftModel, marbleModel, skinsModel } from './models';
 import type { GiftModel, HomeModel, LoadoutModel, MarbleModel, RunSummary, SkinsModel } from './models';
 import { saveRulesOf } from './saveRules';
 
@@ -27,7 +27,13 @@ export interface Session {
   confirmLoadout(l: Loadout): void;
   /** MEC-011 skins: catalogue with ownership, buy, equip; every change is saved at once (R13). */
   skinsModel(): SkinsModel;
-  buySkin(id: string): { ok: boolean; reason?: 'owned' | 'coins' | 'unknown' };
+  /** ECO-R11 a Common, whole. */
+  buySkin: EconomyCommands['buyCommon'];
+  /** ECO-R12 today's pack of shards for a locked Rare or Epic; ECO-R13 the same for "?" shards. */
+  buyPack: EconomyCommands['buyPack'];
+  exchange: EconomyCommands['exchange'];
+  /** ECO-R9 */
+  setCollect: EconomyCommands['setCollect'];
   equipSkin(id: string): boolean;
   /** DBG-R3 re-reads the save from the store after something outside the session rewrote it. */
   reload(): void;
@@ -186,14 +192,13 @@ export function createSession(deps: SessionDeps): Session {
       return { unlocked: unlockedSkills(b, bestLevel()), slotCount: slotCount(b, bestLevel()), selection: currentLoadout() };
     },
     skinsModel() { // MEC-011-R5
-      return { coins: data.coins, equipped: data.equippedSkin,
-        skins: b.skins.list.map(({ id }) => ({ id, rarity: skinRarity(b.skins, id), price: skinPrice(b.skins, id), owned: data.ownedSkins.includes(id) })) };
+      const today = deps.today();
+      return skinsModel(repairDays(economyStateOf(data), today), today, b);
     },
-    buySkin(id) { // MEC-011-R6, R13
-      const r = buy(skinState(), id, b.skins);
-      if (!r.ok) return { ok: false, reason: r.reason };
-      persist({ ...data, ...r.state }); return { ok: true };
-    },
+    buySkin: id => economy.buyCommon(id), // MEC-011-R6, R13
+    buyPack: id => economy.buyPack(id),
+    exchange: id => economy.exchange(id),
+    setCollect: id => economy.setCollect(id),
     equipSkin(id) { // MEC-011-R7, R13
       const r = equip(skinState(), id);
       if (r.ok && r.state.equippedSkin !== data.equippedSkin) persist({ ...data, ...r.state });

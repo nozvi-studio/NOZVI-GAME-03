@@ -119,6 +119,7 @@ export const de: Record<string, string> = {
   "characters.equip": "AUSRÜSTEN",
   "characters.buy": "{n} KAUFEN",
   "characters.need": "Noch {n} nötig",
+  "characters.tomorrow": "Morgen wieder",
   "characters.soon": "Bald",
   "characters.count": "{owned}/{total}",
   "characters.unknown": "???",

@@ -32,7 +32,14 @@ export function createSkinActions({ bridge, preview, stage, reveal, render, shak
     render();
   };
   const buy = (v: CharactersView): void => {
-    if (!session.buySkin(v.preview).ok) return;
+    const bought = v.action.pack ? session.buyPack(v.preview) : session.buySkin(v.preview);
+    if (!bought.ok) return;
+    if (bought.gain && !bought.gain.unlocked) { // ECO-R12 one pack more, the skin is not complete yet
+      synth.play('uiTap');
+      render();
+      return;
+    }
+    // ECO-R28 a skin, whole or completed by its last pack: it is equipped already
     setActiveSkin(v.preview as SkinId);
     stage.celebrate();
     render();

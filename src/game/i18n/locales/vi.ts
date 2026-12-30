@@ -119,6 +119,7 @@ export const vi: Record<string, string> = {
   "characters.equip": "TRANG BỊ",
   "characters.buy": "MUA {n}",
   "characters.need": "Còn thiếu {n}",
+  "characters.tomorrow": "Mai quay lại",
   "characters.soon": "Sắp có",
   "characters.count": "{owned}/{total}",
   "characters.unknown": "???",

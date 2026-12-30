@@ -72,7 +72,7 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'pause.subtitle': 'Level {n} · {biome}', 'pause.settings': 'Settings',
   'countdown.checkpoint': 'Starting at L{level}', 'countdown.ramp': 'Speed ramps up over {n} mangoes',
   'characters.title': 'CHARACTERS', 'characters.equipped': 'Equipped', 'characters.owned': 'Owned', 'characters.equip': 'EQUIP', // MEC-011 provisional
-  'characters.buy': 'BUY {n}', 'characters.need': 'Need {n} more', 'characters.soon': 'Soon', 'characters.count': '{owned}/{total}', 'characters.unknown': '???', // MEC-011 provisional + META3-R9 / R11
+  'characters.buy': 'BUY {n}', 'characters.need': 'Need {n} more', 'characters.tomorrow': 'Back tomorrow', 'characters.soon': 'Soon', 'characters.count': '{owned}/{total}', 'characters.unknown': '???', // MEC-011 provisional + META3-R9 / R11
   'characters.prev': 'Previous character', 'characters.next': 'Next character', // META3-R29 provisional
   'characters.shelf': 'TAP TO PREVIEW · {n}/{total} OWNED', 'home.characters': 'Characters', // MEC-011 provisional
   'marble.title': 'Marble machine', 'marble.push': 'PUSH', // MEC-010 provisional

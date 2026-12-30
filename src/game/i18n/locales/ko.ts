@@ -119,6 +119,7 @@ export const ko: Record<string, string> = {
   "characters.equip": "장착",
   "characters.buy": "{n} 구매",
   "characters.need": "{n} 더 필요",
+  "characters.tomorrow": "내일 다시",
   "characters.soon": "준비 중",
   "characters.count": "{owned}/{total}",
   "characters.unknown": "???",

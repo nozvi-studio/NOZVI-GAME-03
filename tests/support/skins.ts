@@ -19,8 +19,7 @@ export const entryOf = (j: any, id: string): any => j.skins.list.find((s: { id: 
 /** SKA-R15 a SkinsConfig in the given order; ids not named in tiers are common. */
 export const skinsFixture = (
   order: readonly string[], tiers: Readonly<Record<string, SkinTier>> = {},
-  prices: SkinsConfig['prices'] = { common: 300, rare: 800, epic: 2000 },
-): SkinsConfig => ({ list: order.map(id => ({ id, tier: tiers[id] ?? 'common' })), prices });
+): SkinsConfig => ({ list: order.map(id => ({ id, tier: tiers[id] ?? 'common' })) });
 /** The shipped numbers of economy v2 (config/balance.json economy). */
 export const SHIPPED_ECONOMY: EconomyConfig = json.economy;
 /** The shipped catalogue (config/balance.json skins) as a SkinsConfig. */

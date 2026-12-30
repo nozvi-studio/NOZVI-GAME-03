@@ -161,7 +161,7 @@ describe('NAV-R10 NAV-R11 visibility follows the screen', () => {
     expect(q('nav-coins').textContent).toBe('0');
     grant(session);
     bridge.refreshNav?.();
-    expect(q('nav-coins').textContent).toBe('500');
+    expect(q('nav-coins').textContent).toBe('1000');
     expect(q('nav-skin-dot').hidden).toBe(false);
   });
 });

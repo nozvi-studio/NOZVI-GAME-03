@@ -147,7 +147,7 @@ it('MEC-007 section 9 parseBalance rejects decreasing unlock levels and duplicat
 });
 it('MEC-011-R2 SKA-R15 parseBalance rejects an unknown skin tier and a zero price', () => {
   expect(() => loadBalance(j => j.skins.list[1].tier = 'legendary')).toThrow();
-  expect(() => loadBalance(j => j.skins.prices.common = 0)).toThrow();
+  expect(() => loadBalance(j => j.economy.commonPrice = 0)).toThrow();
 });
 it('MEC-002 section 9 parseBalance rejects rotMinMs > rotBaseMs and goldenRotFactor 0', () => {
   expect(() => loadBalance(j => j.mango.rotMinMs = 8001)).toThrow();

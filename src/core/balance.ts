@@ -84,7 +84,7 @@ export interface Balance {
   };
   loadout: { slots: number; secondSlotLevel: number; order: import('./types').SkillId[] };
   /** SKA-R15 skin profiles (shop order) and SKA-R18 price per tier. */
-  skins: { list: SkinEntry[]; prices: { common: number; rare: number; epic: number } };
+  skins: { list: SkinEntry[] };
   marbleMachine: MarbleMachineBalance;
   economy: EconomyBalance;
   checkpoints: { milestones: { reach: number; start: number; requiresClear?: boolean }[]; carryRatio: number; carryMax: number; rampMangoes: number };
@@ -165,7 +165,7 @@ const SPEC: Spec = {
     mangoRain: { cost: 'int+', durationMs: 'int+', dropsMin: 'int+', dropsMax: 'int+', barCapFraction: 'prob', mangoLifeMs: 'int+', mangoBlinkMs: 'int+', unlockLevel: 'int+' },
   },
   loadout: { slots: 'int+', secondSlotLevel: 'int+', order: namesOf(['slowmo', 'tailSnip', 'shield', 'mangoRain']) },
-  skins: { list: (v, path) => { parseSkinList(v, path); }, prices: { common: 'int+', rare: 'int+', epic: 'int+' } },
+  skins: { list: (v, path) => { parseSkinList(v, path); } },
   marbleMachine: MARBLE_MACHINE_SPEC,
   economy: ECONOMY_SPEC,
   checkpoints: { milestones: listOf((v, path) => {

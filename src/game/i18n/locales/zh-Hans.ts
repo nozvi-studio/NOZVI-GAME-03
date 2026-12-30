@@ -119,6 +119,7 @@ export const zhHans: Record<string, string> = {
   "characters.equip": "装备",
   "characters.buy": "购买 {n}",
   "characters.need": "还差 {n}",
+  "characters.tomorrow": "明天再来",
   "characters.soon": "敬请期待",
   "characters.count": "{owned}/{total}",
   "characters.unknown": "???",
