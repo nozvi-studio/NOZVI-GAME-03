@@ -50,5 +50,6 @@
 - `codex login` had expired on the main machine on 2026-12-29.
 
 ## Last session
+- 2026-12-30 (lead, evening): music makes room (AUD-R20) merged; economy v2 reviewed by Codex and agy, step 1 built and merged, mockup A made. Checks: 4381 tests, typecheck, build, L1 and L15 in Chrome, a version 6 save migrated in the real game. Not pushed.
 - 2026-12-30 (lead, docs only): this file cut down to open work; the economy v2 documents brought in from `docs/daily-check-in`; stale status lines in GDD and the docs map fixed. No game code changed; 4207 tests and typecheck green (four shards at once take 20 s on the 24-core machine: `--shard=1/4` to `4/4`).
 - 2026-12-29 (lead): L21-25 and L26-30 merged and pushed; economy v2 designed. Older: `git log`.

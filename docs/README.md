@@ -60,7 +60,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | ECONOMY-V2 | `docs/specs/features/2026-12-29-economy-v2-design.md` | Egg colours, shards for Rare and Epic, "?" shards, prices, daily gift, save version 7 (ECO-R1..R34) | Approved 2026-12-29 |
 | ECONOMY-V2-HANDOFF | `docs/plans/2026-12-29-economy-v2-handoff.md` | Start here to build economy v2: reading order, rules in short, where the code is, tests, risks | Current |
 | ECONOMY-V2-REVIEW | `docs/plans/2026-12-30-economy-v2-review.md` | Review before the plan: owner questions, corrected simulation, technical points, asset list, mockups, order | Answered 2026-12-30 |
-| ECONOMY-V2-STEP1 | `docs/plans/2026-12-30-economy-v2-step1.md` | Plan of step 1 in 8 tasks: config, save version 7, gift, shards, eggs, session commands, simulation; nothing visible | Built on `feat/economy-rules`, waits for review |
+| ECONOMY-V2-STEP1 | `docs/plans/2026-12-30-economy-v2-step1.md` | Plan of step 1 in 8 tasks: config, save version 7, gift, shards, eggs, session commands, simulation; nothing visible | Built and merged 2026-12-30; delete with step 2 |
 | DAILY-CHECK-IN | `docs/design/economy/2026-12-29-daily-check-in.md` | Research: daily check-in (stamp card without a reset), evidence, simulation, EU proposal of November 2026, order of work | Research (not approved) |
 | RARE-BODY | `docs/design/rare-body/README.md` | Research: body effects of the six Rare skins, rule per tier, technique, order of work | Research, accepted as the foundation 2026-12-26 (mockup next) |
 | APP-ICON | `docs/design/app-icon/README.md` | App icon 7A (ICON-R1..R3): source picture, export script, sizes, how it was chosen; earlier drafts and research | Approved by the owner 2026-12-25; phone check open |

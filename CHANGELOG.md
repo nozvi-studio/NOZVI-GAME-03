@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs: STATUS and the docs map after step 1 of economy v2.
 - docs(mockup): three egg styles, three shard styles and ribbons without text for economy v2, on real screens of the game, for the owner's choice.
 - chore(economy): the simulation plays the real rules of `src/meta` with the shipped numbers; its medians stay within one day of the design.
 - feat(session): commands of economy v2 (shoot, open the egg of day 7, buy, exchange, choose), each saved at once (ECO-R7, R12-R17). No screen uses them yet; the game is unchanged.
