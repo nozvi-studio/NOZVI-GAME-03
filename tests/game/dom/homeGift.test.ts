@@ -7,7 +7,6 @@ import { createUiBridge } from '../../../src/game/dom/bridge';
 import { homeScreen } from '../../../src/game/dom/screens/homeScreen';
 import type { LoopHooks, MetaHeroPort, PhaserPort } from '../../../src/game/dom/uiBridge';
 import { createUiHost } from '../../../src/game/dom/uiHost';
-import { marbleAsset } from '../../../src/game/marble/marbleAssets';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
@@ -16,7 +15,6 @@ import { readRepoText } from './readText';
 const TODAY = 20_000;
 const saved = (store: KeyValueStore): SaveDataV2 => JSON.parse(store.get(SAVE_KEY)!).data;
 const BALANCE = loadBalance(), M = BALANCE.ui.marble;
-const OFF = { settings: { ...defaultSave().settings, dailyGift: false } };
 const ROUND_DONE = { giftStep: 0, giftDay: TODAY };
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() });
 
@@ -80,26 +78,6 @@ describe('ECO-R31 the gift icon on Home', () => {
     s.date.day++;
     s.bridge.refreshDays!();
     expect(s.q('home-gift-dot')).not.toBeNull();
-  });
-  it('ECO-R18 with the switch off there is no icon', () => {
-    const s = setup({ giftStep: 3, ...OFF });
-    s.bridge.open('home');
-    expect(s.q('home-gift')!.hidden).toBe(true);
-    s.startScene.mockClear();
-    s.bridge.goHome('gift');
-    expect(s.q('gift-card')).toBeNull();
-  });
-  it('ECO-R18, R17 with the switch off an earned egg can still be opened, then the icon is gone', () => {
-    const s = setup({ giftStep: 3, giftEggs: 1, ...OFF });
-    s.bridge.open('home');
-    expect(s.q('home-gift')!.querySelector('img')!.getAttribute('src')).toBe(marbleAsset('eggCommonWhole'));
-    expect([s.q('home-gift-dot'), s.q('home-gift-count')]).toEqual([null, null]);
-    s.tap('home-gift');
-    expect(s.root.querySelectorAll('.d4-gift-day')).toHaveLength(1);
-    s.tap('gift-open');
-    s.closeReveal();
-    expect(s.q('home-gift')!.hidden).toBe(true);
-    expect(s.session.save()).toMatchObject({ giftStep: 3, giftEggs: 0 });
   });
 });
 

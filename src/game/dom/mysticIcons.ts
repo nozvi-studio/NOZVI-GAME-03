@@ -152,18 +152,6 @@ const SETTING_ICONS: Record<SettingsToggle | 'sound' | 'info', string> = {
     '<rect x="15.5" y="29.5" width="9" height="5" rx="2" fill="#6BA4AA" stroke="#0A3E44" stroke-width="2.2"/>',
     '</svg>',
   ].join(''),
-  dailyGift: [ // ECO-R18 a small calendar, as on Home
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">',
-    '<defs><linearGradient id="ms-gift-top" x1="0" y1="0" x2="0" y2="1">',
-    '<stop offset="0%" stop-color="#FF9F6B"/><stop offset="100%" stop-color="#F2545B"/></linearGradient></defs>',
-    '<rect x="5" y="8" width="30" height="27" rx="5" fill="#FFF7DC" stroke="#0A3E44" stroke-width="2.4"/>',
-    '<path d="M5 17v-4a5 5 0 0 1 5-5h20a5 5 0 0 1 5 5v4Z" fill="url(#ms-gift-top)" stroke="#0A3E44" stroke-width="2.4" ',
-    'stroke-linejoin="round"/>',
-    '<path d="M13 4.5v6M27 4.5v6" stroke="#0A3E44" stroke-width="3.2" stroke-linecap="round"/>',
-    '<path d="M20 19.6l1.9 3.8 4.2.6-3 3 .7 4.2-3.8-2-3.8 2 .7-4.2-3-3 4.2-.6Z" fill="#FFC928" stroke="#9A4800" stroke-width="1.6" ',
-    'stroke-linejoin="round"/>',
-    '</svg>',
-  ].join(''),
 };
 
 export function mysticSettingIcon(id: SettingsToggle | 'sound' | 'info'): string {

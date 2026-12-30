@@ -28,7 +28,7 @@ describe('ECO-R33 save version 7', () => {
   it('ECO-R33 a version 6 save keeps everything and gets the neutral fields', () => {
     expect(SAVE_VERSION).toBe(7);
     expect(defaultEconomy()).toEqual(NEUTRAL);
-    expect(load(stored(V6, 6), rules)).toEqual({ ...V6, settings: { ...V6.settings, dailyGift: true }, ...NEUTRAL });
+    expect(load(stored(V6, 6), rules)).toEqual({ ...V6, ...NEUTRAL });
   });
   it('ECO-R33 the backup of version 6 is written once', () => {
     const raw = JSON.stringify({ version: 6, data: V6 });

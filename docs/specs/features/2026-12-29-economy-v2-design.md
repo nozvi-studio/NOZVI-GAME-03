@@ -63,7 +63,7 @@ Numbers for the odds 70 / 25 / 5 and the daily gift of ECO-R14 (owner 2026-12-30
 - **ECO-R15** A missed day changes nothing: 4 of 7 stays 4 of 7. No text says that something was lost; no countdown, no notification.
 - **ECO-R16** The egg of day 7 is green while Commons are open. After that it is purple and follows ECO-R5 (so: Rare shards, then gold, then "?"). It never pays the 160 coins.
 - **ECO-R17** The egg waits in the gift card on Home until it is opened there (`giftEggs` in the save; owner 2026-12-30, before: in the marble machine). Its prize is drawn when it is opened and does not touch the 40-marble guarantee. The reveal is the one of the machine, so it has to run outside the Marble screen.
-- **ECO-R18 (lead)** A switch "Daily gift" in Settings, on by default. Off: no gift, no mark on Home, the progress is kept. It prepares for the EU proposal (research, section 4). The switch is in the Settings tab only, not in the Pause sheet. An egg that was earned before stays reachable: while one waits, Home shows the egg alone, without count and dot, and the card holds nothing else.
+- **ECO-R18** Withdrawn (owner 2026-12-30): no switch for the daily gift. Everybody has it.
 
 ### 3.6 Days and the phone clock
 - **ECO-R19** A day is the local calendar date of the phone, stored as a day number. The gift and each pack need a day later than the stored one.
@@ -82,7 +82,7 @@ All built in the game on a branch, then the owner looks at them on the phone.
 - **ECO-R28 Unlock by coins or "?".** The reveal of a bought skin (META3-R41) plays and the skin is equipped, as for a bought skin today.
 - **ECO-R29 "?" stock.** Shown on Skins only while it is above 0, not in the shared coin and marble row.
 - **ECO-R30 Results.** On the run that pays the gift one line "Day 4 of 7: +15 marbles", flying to the counters with the "+marble" flight (RES-MF). On day 7: "Your egg is waiting" with a button to the gift card. The MANGOES and marbles numbers show the new rate.
-- **ECO-R31 Home.** One gift icon as in other games, with "4 / 7" and a red dot while something waits (owner 2026-12-30). A tap opens a card with the seven days, the egg on day 7; nothing opens by itself. Off with the switch of ECO-R18. After the egg of day 7 it says "7 / 7" until the next day. Several eggs open one after the other, each saved before it is shown. Look: [mockup C](../../design/mockups/d4/economy-v2/daily-gift.html), icon "calendar" on the right under the logo (H1). The card has the surface, outline and buttons of the other sheets (Pause, odds), not the colours of the mockup (owner 2026-12-30).
+- **ECO-R31 Home.** One gift icon as in other games, with "4 / 7" and a red dot while something waits (owner 2026-12-30). A tap opens a card with the seven days, the egg on day 7; nothing opens by itself. After the egg of day 7 it says "7 / 7" until the next day. Several eggs open one after the other, each saved before it is shown. Look: [mockup C](../../design/mockups/d4/economy-v2/daily-gift.html), icon "calendar" on the right under the logo (H1). The card has the surface, outline and buttons of the other sheets (Pause, odds), not the colours of the mockup (owner 2026-12-30).
 - **ECO-R32 Red dot of the Skin tab.** Lit when a Common can be bought or a pack can be bought today **(lead)**.
 
 ## 5. Data and code
@@ -100,7 +100,7 @@ All built in the game on a branch, then the owner looks at them on the phone.
 | `giftEggs` | integer | 0 | 0 |
 | `marbles`, `pity` | as now | **15, 25** | unchanged |
 
-**ECO-R33** Skins, coins, marbles and the guarantee count of existing players stay; they get no welcome marbles. Loading repairs bad values: unknown skins are dropped, shards of an owned skin are removed, amounts are rounded down to whole packs and capped below the full amount. The backup and the guard against a newer save stay. `settings.dailyGift` needs no version (missing = on).
+**ECO-R33** Skins, coins, marbles and the guarantee count of existing players stay; they get no welcome marbles. Loading repairs bad values: unknown skins are dropped, shards of an owned skin are removed, amounts are rounded down to whole packs and capped below the full amount. The backup and the guard against a newer save stay.
 
 ### 5.2 Config
 One section `economy` (type and checks: `src/core/economyBalance.ts`; the numbers live in `config/balance.json`): `mangoesPerMarble` (replaces `marbleMachine.marblesPerMango`), `welcomeMarbles`, `welcomePity`, `eggWeights` (replaces `marbleMachine.rarityWeights`; `duplicateCoins` goes), `eggCoins`, `eggWild`, `commonPrice` (replaces `skins.prices`), `shards` (`pack`, `need`, `packPrice`, `wildPrice`, `wildMax`), `dailyGift` (`steps`: coins and marbles per day; the egg comes on the day after the last one). The replaced keys are gone (step 2).
@@ -155,5 +155,5 @@ GDD 7, 8.1 to 8.4 (marble rate, egg colours, prices, "reason to come back", save
 ## 10. Points of the lead, approved with the review
 1. ECO-R6: coins instead of "?" when 500 are reached: purple 200, gold 400.
 2. ECO-R17: the egg of day 7 is opened in the marble machine, not on Results. *(Replaced 2026-12-30: on Home.)*
-3. ECO-R18: a switch for the daily gift in Settings.
+3. ECO-R18: a switch for the daily gift in Settings (withdrawn by the owner 2026-12-30).
 4. ECO-R32: a red dot on the Skin tab when a pack can be bought today.

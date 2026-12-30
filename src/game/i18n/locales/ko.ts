@@ -99,7 +99,7 @@ export const ko: Record<string, string> = {
   "results.d4.victory": "승리!",
   "results.d4.newBest": "최고 기록!",
   "results.d4.gameOver": "게임 오버",
-  // ECO-R18, R30, R31 the daily gift
+  // ECO-R30, R31 the daily gift
   "gift.title": "{n}일 선물",
   "gift.aria": "오늘의 선물, {of}일 중 {n}일",
   "gift.day": "{n}일차",
@@ -113,8 +113,6 @@ export const ko: Record<string, string> = {
   "gift.note.back": "받았어요! 하루 쉬어도 잃는 것은 없어요.",
   "results.gift.day": "{of}일 중 {n}일차",
   "results.gift.egg": "알이 기다리고 있어요",
-  "settings.dailyGift": "오늘의 선물",
-  "settings.dailyGift.sub": "하루 한 번, 한 판 뒤에 선물",
   "results.skills": "스킬",
   "countdown.go": "출발!",
   "death.again": "다시 하기",

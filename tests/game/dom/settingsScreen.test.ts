@@ -116,12 +116,12 @@ describe('D4-P4-R2 Settings DOM screen', () => {
     expect(o.root.querySelector('[data-qa="settings-terms"]')).toBeNull();
     o.cleanup(); o.root.remove();
   });
-  it('AUD-R13 D4-P4-R2 full screen renders 4 switches and has no Back button (NAV-R9)', () => {
+  it('AUD-R13 D4-P4-R2 full screen renders 3 switches and has no Back button (NAV-R9)', () => {
     // NAV-R9 the full screen has no Back; the dock is the way out
     const { root, clock, cleanup } = mountSettings({ returnTo: 'Home' });
     expect(root.querySelector('[data-qa="settings-title"]')?.textContent).toBe('Settings');
     const switches = root.querySelectorAll('[role="switch"]');
-    expect(switches.length).toBe(4);
+    expect(switches.length).toBe(3);
 
     expect(root.querySelector('[data-qa="settings-back"]')).toBeNull();
 
@@ -190,21 +190,6 @@ describe('META3 grouped Settings tab', () => {
     sw.click();
     expect(session.save().settings.showHints).toBe(false);
     cleanup(); root.remove();
-  });
-
-  it('ECO-R18 the switch of the daily gift is saved; it has an icon of its own and is not in the Pause sheet', () => {
-    const { root, store, cleanup } = mountSettings();
-    const sw = root.querySelector<HTMLElement>('[data-qa="settings-group-gameplay"] [data-qa="settings-dailyGift"]')!;
-    expect([sw.getAttribute('role'), sw.getAttribute('aria-label'), sw.getAttribute('aria-checked')]).toEqual(['switch', 'Daily gift', 'true']);
-    expect(root.querySelector('[data-qa="settings-row-dailyGift"] svg')).not.toBeNull();
-    sw.click();
-    expect(load(store).settings.dailyGift).toBe(false);
-    expect(sw.getAttribute('aria-checked')).toBe('false');
-    cleanup(); root.remove();
-    const pause = mountSettings({ overlay: true });
-    expect(pause.root.querySelector('[data-qa="settings-dailyGift"]')).toBeNull();
-    expect(pause.root.querySelectorAll('[role="switch"]').length).toBe(3);
-    pause.cleanup(); pause.root.remove();
   });
 
   it('META3-R16 Contact link is a mailto anchor and the version line is localized', () => {

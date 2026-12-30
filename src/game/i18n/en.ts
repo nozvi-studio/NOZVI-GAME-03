@@ -60,7 +60,7 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'results.home': 'Home',
   'results.d4.victory': 'VICTORY!', 'results.d4.newBest': 'NEW BEST!', 'results.d4.gameOver': 'GAME OVER',
   'results.skills': 'Skills',
-  // ECO-R18, R30, R31 the daily gift
+  // ECO-R30, R31 the daily gift
   'gift.title': '{n}-DAY GIFT',
   'gift.aria': 'Daily gift, {n} of {of}',
   'gift.day': 'Day {n}',
@@ -74,8 +74,6 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'gift.note.back': 'Got it! A missed day loses nothing.',
   'results.gift.day': 'Day {n} of {of}',
   'results.gift.egg': 'Your egg is waiting',
-  'settings.dailyGift': 'Daily gift',
-  'settings.dailyGift.sub': 'One gift a day after a run',
   // RES-V5-R3/R4 Results v0.5 card tiles and checkpoint progress.
   'results.mangoesLabel': 'MANGOES', 'results.cpNext': 'Next checkpoint', 'results.cpUnlocked': 'Checkpoint unlocked! L{level}',
   'results.allClear': 'All {n} levels cleared!', 'results.cpProgress': 'L{level} / L{next}',

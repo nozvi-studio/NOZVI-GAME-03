@@ -80,7 +80,7 @@ export function buildGiftCard(m: GiftModel, t: UiBridge['t'], actions: GiftCardA
   const card = sheet('gift-card');
   card.classList.add('d4-gift-card');
   const title = el('h2', 'd4-gift-title', { id: 'gift-title' });
-  title.textContent = m.on ? t('gift.title', { n: m.of }) : t('gift.egg');
+  title.textContent = t('gift.title', { n: m.of });
   card.setAttribute('aria-labelledby', title.id);
   const close = el('button', 'd4-gift-close', { type: 'button', 'data-qa': 'gift-close', 'aria-label': t('marble.odds.close') });
   close.textContent = '✕';

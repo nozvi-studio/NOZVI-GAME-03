@@ -4,13 +4,11 @@ import balance from '../../config/balance.json';
 export type BoardTheme = 'light' | 'dark';
 export interface Settings {
   musicVolume: number; sfxVolume: number; haptics: boolean; dpad: boolean; showHints: boolean;
-  /** ECO-R18 off = no gift; its progress is kept. */
-  dailyGift: boolean;
   boardTheme: BoardTheme | null; language: string | null;
 }
 export const defaultSettings = (): Settings => ({
   musicVolume: balance.audio.defaults.music, sfxVolume: balance.audio.defaults.sfx, haptics: true, dpad: false, showHints: true,
-  dailyGift: true, boardTheme: null, language: null,
+  boardTheme: null, language: null,
 });
 const bool = (v: unknown, d: boolean): boolean => typeof v === 'boolean' ? v : d;
 const volume = (v: unknown, fallback: number): number => typeof v === 'number' && Number.isFinite(v)
@@ -24,7 +22,6 @@ export function validSettings(raw: unknown): Settings {
   const legacy = r.sound === false && !('musicVolume' in r) && !('sfxVolume' in r);
   return { musicVolume: volume(r.musicVolume, legacy ? 0 : d.musicVolume),
     sfxVolume: volume(r.sfxVolume, legacy ? 0 : d.sfxVolume), haptics: bool(r.haptics, d.haptics), dpad: bool(r.dpad, d.dpad), showHints: bool(r.showHints, d.showHints),
-    dailyGift: bool(r.dailyGift, d.dailyGift),
     language: isLocale(r.language) ? r.language : null,
     boardTheme: r.boardTheme === 'light' || r.boardTheme === 'dark' ? r.boardTheme : null };
 }

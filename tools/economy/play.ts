@@ -98,7 +98,7 @@ export function play(person: Person, skins: SkinsConfig, seed: number): Outcome 
     if (life() >= person.dayChance) continue;
     for (let i = 0; i < person.runsPerDay; i++) {
       run++;
-      s = settleRun(s, mangoesOf(life, person.mangoes), true, day, cfg).state;
+      s = settleRun(s, mangoesOf(life, person.mangoes), day, cfg).state;
       s = spend(openMarbles(s, skins, rng), day, skins);
       note();
     }

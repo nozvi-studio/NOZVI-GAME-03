@@ -99,7 +99,7 @@ export const vi: Record<string, string> = {
   "results.d4.victory": "CHIẾN THẮNG!",
   "results.d4.newBest": "KỶ LỤC MỚI!",
   "results.d4.gameOver": "GAME OVER",
-  // ECO-R18, R30, R31 the daily gift
+  // ECO-R30, R31 the daily gift
   "gift.title": "QUÀ {n} NGÀY",
   "gift.aria": "Quà hằng ngày, {n} trên {of}",
   "gift.day": "Ngày {n}",
@@ -113,8 +113,6 @@ export const vi: Record<string, string> = {
   "gift.note.back": "Đã nhận! Lỡ một ngày cũng không mất gì.",
   "results.gift.day": "Ngày {n} trên {of}",
   "results.gift.egg": "Trứng của bạn đang chờ",
-  "settings.dailyGift": "Quà hằng ngày",
-  "settings.dailyGift.sub": "Mỗi ngày một quà sau 1 ván chơi",
   "results.skills": "Kỹ năng",
   "countdown.go": "ĐI!",
   "death.again": "Chơi lại",

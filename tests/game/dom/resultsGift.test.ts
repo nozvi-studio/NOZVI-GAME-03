@@ -58,11 +58,9 @@ describe('ECO-R30 the daily gift on Results', () => {
     expect(synth.play).toHaveBeenCalledWith('uiTap');
     cleanup();
   });
-  it('ECO-R14, R18 no line for a later run of the day or with the switch off', () => {
-    for (const patch of [{ giftDay: TODAY }, { settings: { ...defaultSave().settings, dailyGift: false } }]) {
-      const { q, cleanup } = mount(patch);
-      expect([q('results-gift'), q('results-gift-egg')]).toEqual([null, null]);
-      cleanup();
-    }
+  it('ECO-R14 no line for a later run of the day', () => {
+    const { q, cleanup } = mount({ giftDay: TODAY });
+    expect([q('results-gift'), q('results-gift-egg')]).toEqual([null, null]);
+    cleanup();
   });
 });

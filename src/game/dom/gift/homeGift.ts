@@ -22,7 +22,7 @@ export interface HomeGiftOpts {
 export interface HomeGift {
   /** The card or an egg holds the screen. */
   readonly isOpen: boolean;
-  /** Shows the card; nothing happens while there is no gift. */
+  /** Shows the card. */
   open(): void;
   /** Safe to call twice. */
   dispose(): void;
@@ -69,7 +69,6 @@ export function createHomeGift({ bridge, clock, screen, place, behind, stage, pl
     if (isOpen()) return;
     const m = session.giftModel();
     icon.update(m);
-    if (icon.el.hidden) return;
     const { overlay, first } = buildGiftCard(m, t, {
       close, openEgg,
       play: () => {

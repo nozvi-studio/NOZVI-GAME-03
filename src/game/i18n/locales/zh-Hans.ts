@@ -99,7 +99,7 @@ export const zhHans: Record<string, string> = {
   "results.d4.victory": "胜利！",
   "results.d4.newBest": "新纪录！",
   "results.d4.gameOver": "游戏结束",
-  // ECO-R18, R30, R31 the daily gift
+  // ECO-R30, R31 the daily gift
   "gift.title": "{n}天礼物",
   "gift.aria": "每日礼物，第{n}天，共{of}天",
   "gift.day": "第{n}天",
@@ -113,8 +113,6 @@ export const zhHans: Record<string, string> = {
   "gift.note.back": "已领取！错过一天也不会失去任何东西。",
   "results.gift.day": "第{n}天，共{of}天",
   "results.gift.egg": "你的蛋在等你",
-  "settings.dailyGift": "每日礼物",
-  "settings.dailyGift.sub": "每天玩一局后获得一份礼物",
   "results.skills": "技能",
   "countdown.go": "出发！",
   "death.again": "再玩一次",

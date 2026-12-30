@@ -14,7 +14,6 @@
   position: absolute; z-index: 2; top: 14px; right: -10px; width: 64px; height: 78px; padding: 0; border: 0; background: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
-.d4-gift-icon[hidden] { display: none; }
 .d4-gift-icon-img { position: absolute; left: 3px; top: 0; width: 58px; height: 58px; object-fit: contain; pointer-events: none; }
 .d4-gift-icon.is-waiting .d4-gift-icon-img { animation: d4-gift-wiggle 1.6s infinite; transform-origin: 50% 90%; }
 .d4-gift-icon:active .d4-gift-icon-img { transform: scale(.92); }

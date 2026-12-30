@@ -1,9 +1,9 @@
-// ECO-R14, R17, R18, R30, R31 the daily gift on Home and on Results: every state as plain data. Pure: no DOM, no Phaser.
+// ECO-R14, R17, R30, R31 the daily gift on Home and on Results: every state as plain data. Pure: no DOM, no Phaser.
 import type { SkinTier } from '../../meta';
 import type { GiftModel, RunSummary } from '../../session';
 
-/** 'calendar' = the seven days; 'egg' = only an egg is left to open (the switch is off). */
-export interface GiftIcon { picture: 'calendar' | 'egg'; progress: { n: number; of: number } | null; dot: boolean }
+/** `n` of `of` gifts came in this round; the dot: something waits. */
+export interface GiftIcon { n: number; of: number; dot: boolean }
 export interface GiftPay { kind: 'coins' | 'marbles'; amount: number }
 /** 'today': the next finished run brings it. 'wait': an egg to open. */
 export type GiftDayState = 'done' | 'today' | 'wait' | 'later';
@@ -20,10 +20,9 @@ const paysOf = ({ coins, marbles }: { coins: number; marbles: number }): GiftPay
 /** After the egg of the last day the model starts again at 0; for the rest of that day the round is shown as finished. */
 const given = (m: GiftModel): number => (m.step === 0 && m.today === 'done' ? m.of : m.step);
 
-// ECO-R31; ECO-R18 off: no gift and no mark, but an egg that was earned can still be reached
-export function giftIcon(m: GiftModel): GiftIcon | null {
-  if (!m.on) return m.eggs > 0 ? { picture: 'egg', progress: null, dot: false } : null;
-  return { picture: 'calendar', progress: { n: given(m), of: m.of }, dot: m.today === 'open' || m.eggs > 0 };
+// ECO-R31
+export function giftIcon(m: GiftModel): GiftIcon {
+  return { n: given(m), of: m.of, dot: m.today === 'open' || m.eggs > 0 };
 }
 
 export function giftCard(m: GiftModel): GiftCard {
@@ -34,7 +33,7 @@ export function giftCard(m: GiftModel): GiftCard {
   };
   const days = m.steps.map((step, i) => ({ day: i + 1, state: stateOf(i + 1), pays: paysOf(step) }));
   return {
-    days: m.on ? days : [],
+    days,
     egg: { day: m.of, state: m.eggs > 0 ? 'wait' : stateOf(m.of), colour: m.eggColour, count: m.eggs },
     action: m.eggs > 0 ? 'open' : m.today === 'open' ? 'play' : 'back',
   };

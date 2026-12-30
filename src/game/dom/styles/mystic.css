@@ -1640,7 +1640,7 @@ body.d4-mystic-band {
   .d4-settings.d4-mystic .d4-settings-noscroll { --set-row-h: 40px; --set-gap: 7px; }
   .d4-settings-noscroll .d4-settings-group-head { padding: 2px 10px; }
 }
-/* META3-R14 the eight rows, that of the daily gift (ECO-R18) included, fit without scrolling in every language, from 360x640 up. */
+/* META3-R14 every row fits without scrolling in every language, from 360x640 up. */
 @media (min-height: 760px) and (max-height: 839px) {
   .d4-settings.d4-mystic .d4-settings-noscroll { --set-row-h: 40px; --set-gap: 4px; --set-frame-pad: 2px; --set-head-icon: 16px; }
   .d4-settings-noscroll .d4-settings-group-head { padding: 1px 10px; }

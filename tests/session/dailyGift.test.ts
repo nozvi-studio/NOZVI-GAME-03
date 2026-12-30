@@ -55,17 +55,10 @@ describe('ECO-R14 the daily gift in a session', () => {
   it('ECO-R16 a waiting egg shows purple once every Common is owned', () => {
     expect(setup({ giftEggs: 1, ownedSkins: COMMONS }).s.giftModel().eggColour).toBe('rare');
   });
-  it('ECO-R18 with the switch off the marbles are paid and the progress stays', () => {
-    const { s, die } = setup({ giftStep: 3 });
-    s.updateSettings({ dailyGift: false });
-    die();
-    expect(s.summary()!.gift).toBeNull();
-    expect(s.giftModel()).toMatchObject({ on: false, step: 3, today: 'open' });
-  });
   it('ECO-R14 ECO-R15 the model tells what the card shows, and follows the date', () => {
     const { s, clock, die } = setup();
     die();
-    expect(s.giftModel()).toEqual({ on: true, step: 1, of: 7, today: 'done', eggs: 0, eggColour: 'common', steps: [
+    expect(s.giftModel()).toEqual({ step: 1, of: 7, today: 'done', eggs: 0, eggColour: 'common', steps: [
       { coins: 50, marbles: 0 }, { coins: 0, marbles: 10 }, { coins: 100, marbles: 0 },
       { coins: 0, marbles: 15 }, { coins: 150, marbles: 0 }, { coins: 0, marbles: 20 }] });
     clock.day += 5;

@@ -4,8 +4,8 @@ import { deepFreeze, frozenState } from '../support/economy';
 import { SHIPPED_ECONOMY as cfg } from '../support/skins';
 
 const TODAY = 20817;
-const settle = (s: EconomyState, mangoes: number, today = TODAY, giftOn = true) => {
-  const r = settleRun(s, mangoes, giftOn, today, cfg);
+const settle = (s: EconomyState, mangoes: number, today = TODAY) => {
+  const r = settleRun(s, mangoes, today, cfg);
   return { ...r, state: deepFreeze(r.state) };
 };
 /** A player who already had today's gift: only the mangoes count. */
@@ -55,13 +55,6 @@ describe('ECO-R14 daily gift', () => {
     const r = settle(frozenState({ giftStep: 3, giftDay: TODAY - 10 }), 0);
     expect(r.gift?.day).toBe(4);
     expect(r.state).toMatchObject({ giftStep: 4, giftDay: TODAY });
-  });
-  it('ECO-R18 switched off: no gift, the progress stays, and it can still come the same day', () => {
-    const s = frozenState({ giftStep: 3, giftDay: TODAY - 1 });
-    const off = settle(s, 4, TODAY, false);
-    expect(off.gift).toBeNull();
-    expect(off.state).toEqual({ ...s, marbles: 2 });
-    expect(settle(off.state, 0).gift?.day).toBe(4);
   });
 });
 
