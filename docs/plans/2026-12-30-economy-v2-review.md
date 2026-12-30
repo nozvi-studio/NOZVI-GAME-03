@@ -1,6 +1,6 @@
 # Economy v2: review before the plan
 
-**Status:** waiting for the owner's answers (section 1). **Date:** 2026-12-30. **Reviewed:** the [design ECO-R1..R34](../specs/features/2026-12-29-economy-v2-design.md) and the [handoff](2026-12-29-economy-v2-handoff.md) at `7f7fa777`.
+**Status:** the owner agreed to all three pieces of advice in section 1 (2026-12-30); the design is changed. **Date:** 2026-12-30. **Reviewed:** the [design ECO-R1..R34](../specs/features/2026-12-29-economy-v2-design.md) and the [handoff](2026-12-29-economy-v2-handoff.md) at `7f7fa777`.
 **By:** Codex (rules, save, code), agy (screens, assets), the lead (checked the main claims in code, pictures and the simulation). Points marked *(not measured)* come from reading CSS, not from a browser.
 The design stays the source of truth. Nothing here changes a rule until the owner agrees; then the design is changed and this file only keeps the plan input.
 
