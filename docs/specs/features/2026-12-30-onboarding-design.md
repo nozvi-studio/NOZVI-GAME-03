@@ -1,6 +1,6 @@
 # Onboarding of new players: design (ONB-R1..R27)
 
-**Status:** intro approved by the owner 2026-12-30; this document and the second mockup wait for the owner. **Branch:** `feat/onboarding`.
+**Status:** approved by the owner 2026-12-30, with the changes of the same day in R17, R18 and R23. **Branch:** `feat/onboarding`.
 **Mockups (playable):** [intro](../../design/mockups/d4/onboarding/intro.html), [guide](../../design/mockups/d4/onboarding/guide.html).
 **Goal:** a new player meets one thing at a time: a story, a friend, one run, one skill, one marble. After the second visit to Home nothing is explained any more.
 
@@ -36,15 +36,17 @@
 
 ## 5. The guide
 - **ONB-R16 One guide for all steps:** the screen dims, a hole of light shows the target, a bubble says one short sentence, the hand taps. Only the target and "Skip" react; Escape does nothing. The target is measured on the real element, so it fits every screen size and language.
-- **ONB-R17 Skill.** On Home the lock of Skill springs open, then the light goes there. On the Skill screen the card of Slow-mo is the target; opened, it shows a small moving picture of the double tap and one sentence. Then the light goes to the house.
-- **ONB-R18 Shop.** The same with Shop and "10 marbles for you!". At the machine PUSH is the target; one marble is shot. When it has landed (an egg is opened first, if it was one), the guide is over: step `done`, and a bar says "A green egg for sure within the first 10 marbles!" until the egg came or the screen is left.
+- **ONB-R17 Skill.** On Home the lock of Skill springs open, then the light goes there. On the Skill screen the slot is still empty and EQUIP of Slow-mo is the target. Once it is equipped, two pages stand in the middle of the screen (owner), each with a small moving picture of a phone: (1) "You have 1 skill": double-tap the left half; (2) "You have 2 skills": double-tap the left or the right half for the skill of that side. "Next", then "Got it"; then the light goes to the house. The empty slot exists only in this step: in a run a free slot is still filled (MEC-007-R4).
+- **ONB-R18 Shop.** The same with Shop and "10 marbles for you!". At the machine PUSH is the target; one marble is shot. When it has landed (an egg is opened first, if it was one), the guide is over: step `done`. No text about the guarantee (owner).
 - **ONB-R19 Skip** stands at the top right in every step of the guide on Home, Skill and the machine. It asks once: "Skip the guide?" with what the player keeps or still has to do. "Go on" is the big button.
 - **ONB-R20 After a skip** at `play`: step `free`; a tap on Shop or Skill shakes it and says "Play 1 run to unlock". After the first run: step `dot`, a red dot on Skill until it is opened, the number of marbles on Shop as always. A skip at `skill` leads to `dot`, at `shop` to `done`.
 - **ONB-R21** The icon of the daily gift appears with `done` or `dot`.
 
 ## 6. The second run
 - **ONB-R22** Every player whose first run is over owns Slow-mo: `skills.slowmo.unlockLevel` 3 becomes 1. Tail Snip and the second slot stay at 6, Shield 11, Mango Rain 16.
-- **ONB-R23** While a skill can be paid for and none was ever cast, a hand double-taps under the board with "Double-tap to slow down!" (the text belongs to the skill in the slot). It shows only while the snake moves, never beside the swipe hint, and is gone for good after the first cast (saved as `skillCast`; existing saves count as cast). It replaces the one-time message "Double-tap = skill" (HUD-SKILL-R7).
+- **ONB-R23** While a skill can be paid for and none was ever cast, the left half under the board lights up, a hand double-taps there and says "Double-tap the left half!" (owner). It shows only while the snake moves, never beside the swipe hint, and is gone for good after the first cast (saved as `skillCast`; existing saves count as cast). It replaces the one-time message "Double-tap = skill" (HUD-SKILL-R7). The rule itself does not change: with one skill the right half works too (HUD-SKILL-R5).
+
+- **ONB-R23b** The description of Slow-mo loses the part about the timers: "The snake slows down for {s} s, so you can still turn".
 
 ## 7. Numbers
 | Key | Now | New |
