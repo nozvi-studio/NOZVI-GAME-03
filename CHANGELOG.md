@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(economy): the save knows a switch for the daily gift, on by default (ECO-R18). It has no row in Settings yet.
 - feat(economy): the numbers of economy v2 are in a new config section `economy` beside the old keys, with checks (ECO-R34). Nothing uses them yet: the game is unchanged.
 - docs(plan): review of economy v2 before its plan: three owner questions, corrected simulation, asset list, order of mockups and tasks.
 - feat(audio): the music makes room: silent while loading, rises slowly, one track leaves before the next begins, nearly gone under the total, a new skin and the big moments of a run, and on Results it waits for the last sound (AUD-R20, owner).
