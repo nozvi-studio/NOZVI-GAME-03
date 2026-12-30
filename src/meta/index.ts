@@ -7,7 +7,7 @@ export { defaultEconomy, sanitizeEconomy, SHARD_TIERS } from './economyState';
 export type { EconomyConfig, EconomyFields, EconomyState, ShardTier } from './economyState';
 export { laterDay, repairDays, settleRun } from './dailyGift';
 export type { Gift } from './dailyGift';
-export { addPack, buyCommon, buyPack, exchangeWild, openSkins, setCollect, targetOf } from './shards';
+export { addPack, buyCommon, buyPack, exchangeWild, openSkins, targetOf } from './shards';
 export type { ShardGain, ShopRefusal, ShopResult } from './shards';
 export { eggOdds, giftEggColour, openEgg, openGiftEgg } from './eggs';
 export type { EggPrize, EggResult, EggSource } from './eggs';

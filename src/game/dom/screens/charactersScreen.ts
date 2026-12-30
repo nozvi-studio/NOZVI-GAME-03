@@ -4,7 +4,6 @@ import { skinHalo } from '../../art/skins';
 import { staggerEnter } from '../animate';
 import { createActionFooter } from '../characters/actionFooter';
 import { bindArrowKeys } from '../characters/arrowKeys';
-import { createCollectTag } from '../characters/collectTag';
 import { createIdentity } from '../characters/identity';
 import { createPreview } from '../characters/preview';
 import { createRevealSlot } from '../characters/revealSlot';
@@ -37,8 +36,7 @@ export const charactersScreen: ScreenRender = (root, { bridge, clock }) => {
     bridge, timers, preview, stage, reveal, shown: () => footer.shown(), render: () => render(), shake: which => footer.shake(which, clock),
   });
   const fill = createShardFill(bridge.balance, clock);
-  const collect = createCollectTag(t, () => actions.collect());
-  stage.el.append(...fill.els, collect.el);
+  stage.el.append(...fill.els);
   const tray = createTray({ bridge, screen, preview, timers, select: id => selection.select(id), equip: id => actions.equipOwned(id) });
   const footer = createActionFooter(t, { onAction: () => actions.act(), onExchange: () => actions.exchange() });
   const selection = createSelection({ synth, preview, screen, stage, tray: () => tray, render: () => render() });
@@ -55,7 +53,6 @@ export const charactersScreen: ScreenRender = (root, { bridge, clock }) => {
     top.showWild(v.wild);
     stage.show(v);
     fill.show(v);
-    collect.show(v);
     identity.show(v);
     tray.show(v);
     footer.show(v);

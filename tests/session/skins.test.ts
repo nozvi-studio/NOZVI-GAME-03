@@ -15,17 +15,16 @@ describe('MEC-011 session skins', () => {
     expect(m.coins).toBe(0); expect(m.equipped).toBe('snake');
     expect(m.skins.map(s => s.id)).toEqual(['snake', 'ginger', 'pup', 'tuxedo', 'capy', 'duck', 'frog', 'panda', 'fox', 'pig', 'hamster', 'mangocat', 'axolotl', 'otter', 'envcat']);
     expect(m.skins.map(s => s.owned)).toEqual([true, ...Array(14).fill(false)]);
-    expect(m.skins.find(s => s.id === 'snake')).toEqual({ id: 'snake', rarity: 'default', owned: true, price: null, shards: null, collected: false });
-    expect(m.skins.find(s => s.id === 'pup')).toEqual({ id: 'pup', rarity: 'common', owned: false, price: 800, shards: null, collected: false });
+    expect(m.skins.find(s => s.id === 'snake')).toEqual({ id: 'snake', rarity: 'default', owned: true, price: null, shards: null });
+    expect(m.skins.find(s => s.id === 'pup')).toEqual({ id: 'pup', rarity: 'common', owned: false, price: 800, shards: null });
     expect(m.skins.find(s => s.id === 'capy')) // ECO-R9 the first Rare collects until the player chooses
-      .toEqual({ id: 'capy', rarity: 'rare', owned: false, price: null, shards: { have: 0, need: 80 }, collected: true });
+      .toEqual({ id: 'capy', rarity: 'rare', owned: false, price: null, shards: { have: 0, need: 80 } });
   });
-  it('ECO-R9 R12 R13 the model has the packs, the "?" shards and the skins that collect', () => {
+  it('ECO-R9 R12 R13 the model has the packs, and the "?" shards', () => {
     const store = playerStore({ wild: 60, shards: { otter: 30 }, collect: { rare: 'otter', epic: null }, packDay: { rare: 20_000, epic: 19_999 } });
     const m = createSession({ balance: loadBalance(), store, newSeed: () => 1, today: () => 20_000, now: () => 0 }).skinsModel();
     expect(m).toMatchObject({ packs: { rare: { price: 600, today: true }, epic: { price: 1200, today: false } }, wild: 60,
       wildPrice: { rare: 50, epic: 100 } });
-    expect(m.skins.filter(s => s.collected).map(s => s.id)).toEqual(['otter']);
     expect(m.skins.find(s => s.id === 'otter')!.shards).toEqual({ have: 30, need: 80 });
   });
   it('ECO-R20 a pack day of a clock set far forward counts as today only', () => {
@@ -41,9 +40,8 @@ describe('MEC-011 session skins', () => {
     const s = createSession({ balance: loadBalance(), store, newSeed: () => 1, today: () => 20_000, now: () => 0 });
     expect(s.buyPack('capy')).toMatchObject({ ok: true, gain: { skinId: 'capy', to: 10 } });
     expect(s.exchange('capy')).toMatchObject({ ok: true, gain: { skinId: 'capy', to: 20 } });
-    expect(s.setCollect('otter')).toEqual({ ok: true, gain: null });
     expect(s.openGiftEgg()).toMatchObject({ ok: true, egg: { colour: 'common' } });
-    expect(stored(store)).toMatchObject({ coins: 0, wild: 0, giftEggs: 0, shards: { capy: 20 }, collect: { rare: 'otter' } });
+    expect(stored(store)).toMatchObject({ coins: 0, wild: 0, giftEggs: 0, shards: { capy: 20 }, collect: { rare: 'capy' } });
   });
   it('MEC-011-R6/R13 ECO-R11 buy pays, owns, equips and saves at once; a second buy and a Rare are refused', () => {
     const { session, store } = make();

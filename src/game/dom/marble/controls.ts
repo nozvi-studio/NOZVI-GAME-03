@@ -6,7 +6,6 @@ import type { MarbleModel } from './marbleDom';
 import type { Mascot } from './mascot';
 import type { EggQueue } from './eggQueue';
 import type { PushButton } from './pushButton';
-import type { RunningBar } from './runningBar';
 import type { SeriesTotal } from './seriesTotal';
 import type { SeriesModel } from './seriesModel';
 import type { ShotPlayer } from './shotPlayer';
@@ -25,7 +24,6 @@ export interface ControlParts {
   player: ShotPlayer;
   series: SeriesModel;
   push: PushButton;
-  bar: RunningBar;
   total: SeriesTotal;
   status: StatusLines;
   topBar: TopBar;
@@ -44,7 +42,7 @@ export interface Controls {
 }
 
 export function createControls(p: ControlParts): Controls {
-  const { bridge, model, player, push, bar, total, status, topBar, mascot } = p;
+  const { bridge, model, player, push, total, status, topBar, mascot } = p;
   const controls: Controls = {
     settling: false,
     // MM-R71 PUSH reads as pressed and disabled only when a press would do nothing: the limit, an egg, a dialog.
@@ -56,7 +54,6 @@ export function createControls(p: ControlParts): Controls {
       const locked = p.series.full || eggs || dialog;
       const state = locked ? 'pressed' : pushState(model.now, pressed);
       push.show(state, locked, player.running);
-      bar.show(player.count); // MM-R73 / MM-R88
       topBar.setMarbles(model.now.marbles);
       if (state !== 'disabled') status.clearNotice(); // MM-R4 an enabled PUSH invalidates the earlier no-marbles feedback
     },

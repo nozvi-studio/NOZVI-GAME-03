@@ -145,8 +145,6 @@ export const ko: Record<string, string> = {
   "characters.packNeed": "조각 {n}개를 사려면 {missing}코인 더 필요",
   "characters.exchange": "“?” 조각 {price}개를 조각 {n}개로 교환",
   "characters.wild": "“?” 조각",
-  "characters.collect": "모으기",
-  "characters.collecting": "모으는 중",
   "characters.shelf": "탭해서 미리보기 · {n}/{total} 보유",
   "home.characters": "캐릭터",
   "marble.title": "구슬 머신",

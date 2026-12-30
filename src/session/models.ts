@@ -1,6 +1,6 @@
 // What the screens read of the session: plain copies, computed from the save on every call.
 import type { Balance, CauseKey, Loadout, SkillId, TileKind } from '../core/index';
-import { eggOdds, giftEggColour, laterDay, oddsTable, SHARD_TIERS, skinRarity, targetOf } from '../meta/index';
+import { eggOdds, giftEggColour, laterDay, oddsTable, skinRarity } from '../meta/index';
 import type { EconomyState, Gift, OddsRow, SaveDataV2, ShardTier, SkinRarity, SkinTier } from '../meta/index';
 
 export interface HomeModel {
@@ -15,8 +15,6 @@ export interface SkinModel {
   price: number | null;
   /** ECO-R8 of a locked Rare or Epic. */
   shards: { have: number; need: number } | null;
-  /** ECO-R9 the next shards of its tier from an egg go to this skin. */
-  collected: boolean;
 }
 export interface SkinsModel {
   coins: number; equipped: string; skins: SkinModel[];
@@ -67,14 +65,13 @@ export interface GiftModel {
 export function skinsModel(s: EconomyState, today: number, b: Balance): SkinsModel {
   const { commonPrice, shards: { pack: packSize, need, packPrice, wildPrice } } = b.economy;
   const pack = (tier: ShardTier) => ({ price: packPrice[tier], today: !laterDay(s.packDay[tier], today) });
-  const collected = SHARD_TIERS.map(tier => targetOf(s, b.skins, tier));
   return {
     coins: s.coins, equipped: s.equippedSkin,
     skins: b.skins.list.map(({ id }) => {
       const rarity = skinRarity(b.skins, id), owned = s.ownedSkins.includes(id), byPacks = rarity === 'rare' || rarity === 'epic';
       return {
         id, rarity, owned, price: rarity === 'common' ? commonPrice : null,
-        shards: byPacks && !owned ? { have: s.shards[id] ?? 0, need: need[rarity] } : null, collected: collected.includes(id),
+        shards: byPacks && !owned ? { have: s.shards[id] ?? 0, need: need[rarity] } : null,
       };
     }),
     packs: { rare: pack('rare'), epic: pack('epic') }, packSize, wild: s.wild, wildPrice: { ...wildPrice },

@@ -35,22 +35,18 @@ function createTile(id: SkinId, rarity: SkinRarity | undefined): HTMLButtonEleme
   const lock = el('span', 'd4-tile-lock', { 'aria-hidden': 'true' }); // META3-R10 muted lock glyph, shown on locked tiles only
   lock.innerHTML = icon('lock', { size: 12 });
   const bar = el('span', 'd4-tile-bar', { 'aria-hidden': 'true' }); // ECO-R27 shards of a locked Rare or Epic
-  const mark = el('span', 'd4-tile-mark', { 'aria-hidden': 'true' }); // ECO-R9 this skin collects
-  mark.innerHTML = icon('check', { size: 11 });
-  btn.append(badge, thumb, lock, bar, mark);
+  btn.append(badge, thumb, lock, bar);
   return btn;
 }
 
-// ECO-R9, R27 the thin bar and the mark; both are said in the label too.
-function showShards(t: UiBridge['t'], btn: HTMLButtonElement, { id, shards, collected }: TokenView): void {
+// ECO-R27 the thin bar; it is said in the label too.
+function showShards(t: UiBridge['t'], btn: HTMLButtonElement, { id, shards }: TokenView): void {
   const started = shards !== null && shards.have > 0;
   const bar = btn.querySelector<HTMLElement>('.d4-tile-bar')!;
   bar.hidden = !started;
   if (started) bar.style.setProperty('--have', `${(shards.have / shards.need) * 100}%`);
-  btn.classList.toggle('is-collected', collected);
   const said = [t(`skin.${id}.name`)];
   if (started) said.push(`${shards.have} / ${shards.need}`);
-  if (collected) said.push(t('characters.collecting'));
   btn.setAttribute('aria-label', said.join(', '));
 }
 

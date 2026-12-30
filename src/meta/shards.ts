@@ -81,10 +81,3 @@ export function exchangeWild(s: EconomyState, id: string, cfg: EconomyConfig, sk
   if (s.wild < price) return refuse('wild');
   return paidPack({ ...s, wild: s.wild - price }, id, cfg, skins);
 }
-
-// ECO-R9, R10 the shards of the other skins stay.
-export function setCollect(s: EconomyState, id: string, skins: SkinsConfig): ShopResult {
-  const tier = shardTierOf(s, id, skins);
-  if (typeof tier === 'object') return tier;
-  return { ok: true, state: s.collect[tier] === id ? s : { ...s, collect: { ...s.collect, [tier]: id } }, gain: null };
-}

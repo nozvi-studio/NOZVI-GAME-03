@@ -60,12 +60,12 @@ describe('ECO-R27 the shadow is the bar', () => {
     expect(m.q('chars-shards').textContent).toBe('10 / 80');
     expect(m.level()).toBeCloseTo(shardLevel('axolotl', 1 / 8), 2);
   });
-  it('ECO-R26 a Common and an owned skin have neither filling, number, choice nor exchange', () => {
+  it('ECO-R26 a Common and an owned skin have neither filling, number nor exchange', () => {
     const m = mount({ save: { wild: 60, ownedSkins: ['snake', 'hamster'] } });
     for (const id of ['pup', 'hamster', 'snake']) {
       m.pick(id);
-      expect([id, m.q('chars-fill').hidden, m.q('chars-shards').hidden, m.q('chars-collect').hidden, m.q('chars-exchange')])
-        .toEqual([id, true, true, true, null]);
+      expect([id, m.q('chars-fill').hidden, m.q('chars-shards').hidden, m.q('chars-exchange')])
+        .toEqual([id, true, true, null]);
     }
   });
   it('another skin shows its level at once; only a purchase rises', () => {
@@ -80,7 +80,7 @@ describe('ECO-R27 the shadow is the bar', () => {
     m.clock.advance(m.balance.ui.chars.shardRiseMs / 4);
     const counted = parseInt(m.q('chars-shards').textContent!, 10);
     expect(counted).toBeGreaterThan(20);
-    m.q('chars-collect').click(); // a render in between does not start the count again
+    m.q('chars-action').click(); // a render in between does not start the count again
     expect(parseInt(m.q('chars-shards').textContent!, 10)).toBe(counted);
     m.settle();
     expect(m.q('chars-shards').textContent).toBe('30 / 80');
@@ -214,34 +214,25 @@ describe('ECO-R13 R29 "?" shards', () => {
 });
 
 describe('ECO-R9 the skin that collects', () => {
-  it('the tag sets the choice; the mark on the tray follows; no swipe begins on it', () => {
+  it('ECO-R9 there is nothing to choose: no button on the stage, no mark on the tray (owner 2026-12-30)', () => {
     const m = mount({ save: { shards: { capy: 40 }, collect: { rare: 'capy', epic: null } } });
-    const mark = (id: string) => m.q(`chars-token-${id}`).classList.contains('is-collected');
-    const tag = m.q('chars-collect');
-    expect([tag.textContent, tag.getAttribute('aria-pressed'), mark('capy')]).toEqual([t('characters.collecting'), 'true', true]);
-    m.pick('otter');
-    expect([tag.textContent, tag.getAttribute('aria-pressed')]).toEqual([t('characters.collect'), 'false']);
-    tag.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 300, clientY: 0 }));
-    tag.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 200, clientY: 0 }));
-    expect(m.q('chars-token-otter').classList.contains('is-selected')).toBe(true);
-    tag.click();
-    expect(m.session.save().collect.rare).toBe('otter');
-    expect([tag.textContent, mark('capy'), mark('otter')]).toEqual([t('characters.collecting'), false, true]);
+    expect(document.querySelector('[data-qa="chars-collect"], .is-collected, .d4-tile-mark')).toBeNull();
+    expect([...m.q('chars-stage').querySelectorAll('button')].map(b => b.textContent).filter(Boolean)).toEqual([]);
   });
-  it('ECO-R12 a pack for coins moves the choice, ECO-R13 an exchange does not', () => {
+  it('ECO-R12 a pack for coins moves the eggs to that skin, ECO-R13 an exchange does not', () => {
     const m = mount({ save: { coins: 600, wild: 50, collect: { rare: 'otter', epic: null } } });
     m.q('chars-exchange').click();
-    expect(m.q('chars-collect').getAttribute('aria-pressed')).toBe('false');
+    expect(m.session.save().collect.rare).toBe('otter');
     m.settle();
     m.q('chars-action').click();
-    expect(m.q('chars-collect').getAttribute('aria-pressed')).toBe('true');
+    expect(m.session.save().collect.rare).toBe('capy');
   });
   it('the tray: a thin bar once there are shards, in the label too', () => {
     const m = mount({ save: { shards: { capy: 40 }, collect: { rare: 'capy', epic: null } } });
     const bar = (id: string) => m.q(`chars-token-${id}`).querySelector<HTMLElement>('.d4-tile-bar')!;
     expect([bar('capy').hidden, bar('otter').hidden, bar('pup').hidden]).toEqual([false, true, true]);
     expect(bar('capy').style.getPropertyValue('--have')).toBe('50%');
-    expect(m.q('chars-token-capy').getAttribute('aria-label')).toBe(`${t('skin.capy.name')}, 40 / 80, ${t('characters.collecting')}`);
+    expect(m.q('chars-token-capy').getAttribute('aria-label')).toBe(`${t('skin.capy.name')}, 40 / 80`);
     expect(m.q('chars-token-otter').getAttribute('aria-label')).toBe(t('skin.otter.name'));
   });
 });

@@ -145,8 +145,6 @@ export const vi: Record<string, string> = {
   "characters.packNeed": "Còn thiếu {missing} xu để mua {n} mảnh",
   "characters.exchange": "Đổi {price} mảnh “?” lấy {n} mảnh",
   "characters.wild": "Mảnh “?”",
-  "characters.collect": "Gom skin này",
-  "characters.collecting": "Đang gom",
   "characters.shelf": "CHẠM ĐỂ XEM THỬ · ĐÃ CÓ {n}/{total}",
   "home.characters": "Nhân vật",
   "marble.title": "Máy bi",

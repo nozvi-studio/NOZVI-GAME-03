@@ -145,8 +145,6 @@ export const de: Record<string, string> = {
   "characters.packNeed": "Noch {missing} Münzen für {n} Splitter nötig",
   "characters.exchange": "{price} „?“-Splitter gegen {n} Splitter tauschen",
   "characters.wild": "„?“-Splitter",
-  "characters.collect": "Sammeln",
-  "characters.collecting": "Wird gesammelt",
   "characters.shelf": "TIPPEN FÜR VORSCHAU · {n}/{total} IM BESITZ",
   "home.characters": "Charaktere",
   "marble.title": "Murmelmaschine",

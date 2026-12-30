@@ -93,7 +93,6 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'characters.packBuy': 'Buy {n} shards for {price} coins', // ECO-R27
   'characters.packNeed': 'Need {missing} more coins for {n} shards', // ECO-R27
   'characters.exchange': 'Exchange {price} “?” shards for {n} shards', 'characters.wild': '“?” shards', // ECO-R13, R29
-  'characters.collect': 'Collect', 'characters.collecting': 'Collecting', // ECO-R9
   'characters.shelf': 'TAP TO PREVIEW · {n}/{total} OWNED', 'home.characters': 'Characters', // MEC-011 provisional
   'marble.title': 'Marble machine', 'marble.push': 'PUSH', // MEC-010 provisional
   'marble.total.title': 'TOTAL WIN', 'marble.egg.hit': 'EGG HIT!', // MM-R89 / MM-R90

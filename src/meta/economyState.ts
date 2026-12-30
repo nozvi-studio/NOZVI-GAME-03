@@ -10,7 +10,7 @@ export interface EconomyFields {
   mangoCarry: number;
   /** ECO-R8 shards per locked Rare or Epic skin; no entry = 0. */
   shards: Readonly<Record<string, number>>;
-  /** ECO-R9 the skins the player chose to collect. */
+  /** ECO-R9 the skins whose shards were bought last: eggs go on with them. */
   collect: Readonly<Record<ShardTier, string | null>>;
   /** ECO-R6 the shared stock of "?" shards. */
   wild: number;

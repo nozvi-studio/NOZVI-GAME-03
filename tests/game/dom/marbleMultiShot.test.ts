@@ -31,18 +31,6 @@ describe('MM-R70 / MM-R73 firing', () => {
     expect(m.lit()).toEqual([]);
     expect(m.all('marble-ball').filter(b => !(b as HTMLImageElement).hidden)).toHaveLength(10);
   });
-  it('MM-R73 one dot per running marble, hidden when none runs, decorative', () => {
-    const m = mount();
-    const row = m.q('marble-dots')!;
-    expect(row.hidden).toBe(true);
-    expect(m.q('marble-run')!.getAttribute('aria-hidden')).toBe('true');
-    expect(row.children).toHaveLength(m.cfg.maxInFlight);
-    const on = () => row.querySelectorAll('.is-on').length;
-    m.tap(); m.tap(); m.tap(); // the second and third path wait for their frame and still count
-    expect([row.hidden, on()]).toEqual([false, 3]);
-    m.settle();
-    expect([row.hidden, on()]).toEqual([true, 0]);
-  });
 });
 
 describe('MM-R71 limit', () => {
@@ -86,12 +74,12 @@ describe('MM-R71 limit', () => {
     m.tap();
     expect(m.shoot).toHaveBeenCalledTimes(4);
   });
-  it('MM-R71 / MM-R88 ten a batch: with marbles down but others running a press only shakes, and the bar only gets shorter', () => {
+  it('MM-R71 / MM-R88 ten a batch: with marbles down but others running a press only shakes, and no marble joins', () => {
     const m = mount();
-    for (let i = 0; i < 10; i++) m.tap();
-    const on = (): number => m.q('marble-dots')!.querySelectorAll('.is-on').length;
+    for (let i = 0; i < 10; i++) { m.tap(); m.clock.advance(16); }
+    const on = m.flying;
     const seen = [on()];
-    for (let i = 0; i < 600 && !m.q('marble-dots')!.hidden; i++) {
+    for (let i = 0; i < 600 && on() > 0; i++) {
       m.clock.advance(16);
       if (on() > 0 && on() !== seen.at(-1)) {
         seen.push(on());
@@ -140,7 +128,7 @@ describe('MM-R79 speed', () => {
     m.tap(); m.tap(); m.tap();
     m.clock.advance(16);
     expect(m.lit()).toEqual([1]);
-    expect(m.q('marble-dots')!.querySelectorAll('.is-on')).toHaveLength(2);
+    expect(m.setNavBusy.mock.calls.at(-1)![0]).toBe(true);
     m.settle();
     expect(m.text('marble-result')).toBe('+45 coins');
   });
@@ -281,7 +269,7 @@ describe('MM-R76 Mystery', () => {
     expect(m.q('marble-reveal')).toBeNull();
     m.tap();
     expect(m.shoot).toHaveBeenCalledTimes(fired);
-    for (let i = 0; i < 200 && !m.q('marble-dots')!.hidden; i++) m.clock.advance(16);
+    for (let i = 0; i < 200 && m.flying() > 0; i++) m.clock.advance(16);
     expect(m.q('marble-reveal')).toBeNull(); // the last answers stay readable for a moment
     expect(m.text('marble-result')).toBe(''); // MM-R40 nothing told before the reveal closes
     m.tap();
@@ -290,14 +278,14 @@ describe('MM-R76 Mystery', () => {
     expect(m.q('marble-reveal')).not.toBeNull();
     expect(m.shoot).toHaveBeenCalledTimes(fired);
   });
-  it('MM-R76 ECO-R21 several eggs wait side by side, each in its own colour, the first to open in the middle', () => {
+  it('MM-R76 ECO-R21 several eggs wait side by side as mysteries, the first to open in the middle; drawn ones keep their colour', () => {
     vi.mocked(simulateShot).mockImplementation(slot => fakeShot(slot, true, slot === 0 ? 400 : 10)); // the coin marble runs on
     const m = mount({ script: [{ slot: 2, ...shardEgg() }, skin('pup'), { slot: 2, ...shardEgg('otter', 50) }, coins(10)] });
     for (let i = 0; i < 4; i++) m.tap();
     for (let i = 0; i < 600 && m.all('marble-waiting-egg').length < 3; i++) m.clock.advance(16);
     const eggs = m.all('marble-waiting-egg');
-    expect(eggs.map(e => /is-tier-(\w+)/.exec(e.className)![1])).toEqual(['rare', 'common', 'rare']);
-    expect(eggs.map(e => e.querySelector('img')!.getAttribute('src')!.split('/').pop())).toEqual(['egg-rare-whole.webp', 'egg-common-whole.webp', 'egg-rare-whole.webp']);
+    expect(eggs.map(e => e.className)).toEqual(Array(3).fill('mm-egg-wait-one'));
+    expect(eggs.map(e => e.querySelector('img')!.getAttribute('src')!.split('/').pop())).toEqual(Array(3).fill('egg-mystery.webp'));
     expect(eggs.map(e => Number.parseFloat(e.style.getPropertyValue('--mm-fan-x')))).toEqual([0, 17, -17].map(x => expect.closeTo(x)));
     m.settle();
     expect(m.all('marble-waiting-egg').map(e => /is-tier-(\w+)/.exec(e.className)![1])).toEqual(['common', 'rare']);
@@ -489,7 +477,7 @@ describe('MM-R76 / NAV-R10 dialog, debug change and Reduce Motion', () => {
     m.clock.advance(16 * 80);
     expect(m.shoot).toHaveBeenCalledTimes(fired);
     expect(m.q('marble-odds-sheet')).not.toBeNull();
-    expect(m.q('marble-dots')!.hidden).toBe(true); // they all landed under the sheet
+    expect(m.flying()).toBe(0); // they all landed under the sheet
     m.eggOpens();
     expect(m.q('marble-odds-sheet')).toBeNull();
     expect(m.q('marble-reveal')).not.toBeNull();
@@ -510,7 +498,7 @@ describe('MM-R76 / NAV-R10 dialog, debug change and Reduce Motion', () => {
     m.tap();
     expect(m.lit()).toEqual([1]);
     expect(m.pluses()).toEqual(['+25']);
-    expect(m.q('marble-dots')!.hidden).toBe(true);
+    expect(m.flying()).toBe(0);
     m.clock.advance(400);
     m.tap();
     expect(m.text('marble-total-value')).toBe('+50');

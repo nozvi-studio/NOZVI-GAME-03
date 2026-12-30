@@ -2,6 +2,11 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(marble): the colours of the eggs are drawn only when no marble runs any more; all eggs of a batch turn together and stop one after the other (ECO-R21, owner).
+- fix(marble): chips, confetti, stars, the light in the cracks and the rays of a breaking egg have the colour of the egg; the hit and the ring are white (ECO-R22, R23, owner).
+- feat(marble): the row of ten marbles under the machine is gone, the running total stays; the limit of ten a batch is unchanged (MM-R88, owner).
+- feat(skins): the "Collect" button and its mark on the tray are gone; shards of eggs go to the skin whose pack was bought last, else to the one with the most shards (ECO-R9, owner).
+- style(home): the card of the daily gift looks like the other sheets (ECO-R31, owner).
 - fix(economy): the Home logo no longer shows behind a skin that the last pack unlocks; pack button and dot follow the date over midnight; the odds sheet shows 100 % green for the first egg and the coins of a full "?" stock (review).
 - docs(plan): list of the mockups and plans to delete when economy v2 is done (owner).
 - feat(skins): the shadow of a locked Rare or Epic shows its name and fills with its shards; a pack for coins, the exchange of "?" shards and the choice of the skin that collects have their buttons; the tray shows progress and the choice; a Common is green on chip and halo (ECO-R9, R12, R13, R26-R29, R32).
