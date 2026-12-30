@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(art): the game ships the green, purple and gold egg with their cracks, the mystery egg, green rays, ribbons without text and the calendar of the daily gift (ECO-R21, R22, R31); the drafts that were not chosen are gone.
 - docs(mockup): an egg that gives shards, on the real reveal of the game: pieces with a part of the avatar fly to a counter; six new icons for the daily gift.
 - balance(economy): the gifts of the seven days take turns: 50 coins, 10 marbles, 100 coins, 15 marbles, 150 coins, 20 marbles, egg (ECO-R14, owner). Not in the game yet.
 - docs(mockup): the 7-day gift is an icon on Home with a card of seven days (owner); its egg is opened there, not at the machine.

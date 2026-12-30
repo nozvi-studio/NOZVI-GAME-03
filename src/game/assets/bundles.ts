@@ -85,7 +85,7 @@ export function bundles(equippedSkin: string): Record<BundleId, readonly AssetEn
       image(SWIPE_HAND_KEY, '/ui/swipe-hand.webp', 9),
     ],
     // ASSET-R11 the ray fans are also drawn on the canvas (META3-R47); the rest is page art.
-    reveal: [...REVEAL_RAY_TEXTURES.map(url => image(url, url, 57)), ...REVEAL_PAGE_ART.map(page)],
+    reveal: [...REVEAL_RAY_TEXTURES.map(url => image(url, url, 54)), ...REVEAL_PAGE_ART.map(page)],
     marble: MARBLE_ONLY_ART.map(page),
   };
 }
