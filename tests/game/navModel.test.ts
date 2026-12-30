@@ -10,6 +10,7 @@ const at = (o: Partial<NavInput>): NavInput => ({ ...base, ...o });
 describe('NAV-R2 NAV-R10 NAV-R11 visibility matrix', () => {
   it.each([
     ['home', {}, true, null, 'play'],
+    ['home with the gift card or its egg (ECO-R31)', { marbleBusy: true }, false, null, 'home'],
     ['marble idle', { screen: 'marble' }, true, 'shop', 'home'],
     ['marble shooting or revealing', { screen: 'marble', marbleBusy: true }, false, null, 'home'],
     ['characters', { screen: 'characters' }, true, 'skin', 'home'],

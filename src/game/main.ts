@@ -10,6 +10,7 @@ import './dom/styles/overlays.css';
 import './dom/styles/mystic.css';
 import './dom/styles/nav.css';
 import './dom/styles/skins.css';
+import './dom/styles/gift.css';
 import { installAudioUnlock } from './audio/synth';
 import { createMetaBgSwitch } from './dom/metaBgSwitch';
 import { startStageSync } from './dom/stageSync';
