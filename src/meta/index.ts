@@ -3,6 +3,8 @@ export { memoryStore } from './storage';
 export type { KeyValueStore } from './storage';
 export { defaultSave, load, save, SAVE_KEY, SAVE_VERSION, MIGRATIONS } from './save';
 export type { Migration, SaveData, SaveDataV2, SaveRules } from './save';
+export { defaultEconomy, sanitizeEconomy, SHARD_TIERS } from './economyState';
+export type { EconomyConfig, EconomyFields, EconomyState, ShardTier } from './economyState';
 export { defaultSettings, validSettings, resolveDisplay } from './settings';
 export type { BoardTheme, DisplayPrefs, Settings } from './settings';
 export { applyLevelReached, applyRunWon, carryEnergy, nextMilestone } from './progression';

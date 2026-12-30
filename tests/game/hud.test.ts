@@ -23,7 +23,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); setDisplaySettings(
 
 const b = loadBalance();
 const FRAME_MS = 50, BAR = b.ui.topBar;
-const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins };
+const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins, economy: b.economy };
 const base = { bestScore: 5, settings: { musicVolume: b.audio.defaults.music, sfxVolume: b.audio.defaults.sfx }, bestLevel: 0, fullClear: false,
   unlockedCheckpoints: [] as number[], carriedEnergy: 0, lastLoadout: [null, null] };
 

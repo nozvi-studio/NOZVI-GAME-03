@@ -13,7 +13,8 @@ export interface SaveAccess {
 export type SaveEdit = (data: SaveDataV2, balance: Balance) => SaveDataV2;
 
 const read = (store: KeyValueStore, b: Balance): SaveDataV2 =>
-  load(store, { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins });
+  load(store, { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax,
+    skins: b.skins, economy: b.economy });
 
 /** Returns the session that now sees the change; null when there is none yet or the write failed. */
 export function editSave({ store, balance, session }: SaveAccess, edit: SaveEdit): Session | null {

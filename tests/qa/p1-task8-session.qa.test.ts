@@ -20,7 +20,7 @@ import { createSim } from '../../src/core';
 import { loadBalance } from '../support/balance';
 
 const b = loadBalance();
-const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins };
+const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins, economy: b.economy };
 
 /**
  * Standard unsteered snake wall death ms:

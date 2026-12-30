@@ -89,7 +89,8 @@ export function processEvents(session: Session, events: SimEvent[]): void {
 // P1-D1 session flow: MEC-008-R1..R7, MEC-007-R1..R13, MEC-003-R19/R20.
 export function createSession(deps: SessionDeps): Session {
   const b = deps.balance;
-  const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins };
+  const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax,
+    skins: b.skins, economy: b.economy };
   let data: SaveDataV2 = load(deps.store, rules);
   let log: RunLog = loadLog(deps.store);
   let run: RunState | null = null;

@@ -1,7 +1,7 @@
 import { createSession } from '../../src/session';
 import { loadBalance } from '../support/balance';
 import { expect, it } from 'vitest';
-import { SHIPPED_SKINS } from '../support/skins';
+import { SHIPPED_ECONOMY, SHIPPED_SKINS } from '../support/skins';
 import { defaultSettings, validSettings, resolveDisplay } from '../../src/meta/settings';
 import { load, memoryStore, SAVE_KEY, SAVE_VERSION } from '../../src/meta';
 it('I18N-R5 I18N-R10 validates saved language ids and round-trips without a save bump', () => {
@@ -17,7 +17,7 @@ it('I18N-R5 I18N-R10 validates saved language ids and round-trips without a save
   expect(load(store).settings.language).toBe('vi');
   session.updateSettings({ language: null });
   expect(load(store).settings.language).toBeNull();
-  expect(SAVE_VERSION).toBe(6);
+  expect(SAVE_VERSION).toBe(7);
 });
 it('AUD-R12 P3-0-R4 defaults follow the OS for theme and motion', () => {
   expect(defaultSettings()).toEqual({ musicVolume: 0.65, sfxVolume: 0.95, haptics: true, dpad: false, showHints: true, dailyGift: true, reducedMotion: null, boardTheme: null, language: null });
@@ -33,10 +33,10 @@ it('AUD-R12 P3-0-R4 resolveDisplay: explicit choice wins, null follows the OS', 
     .toEqual({ theme: 'light', reducedMotion: false });
 });
 it('AUD-R12 P3-0-R4 legacy v2 saves preserve mute and progress without a new save version', () => {
-  expect(SAVE_VERSION).toBe(6);
+  expect(SAVE_VERSION).toBe(7);
   const kv = memoryStore({ [SAVE_KEY]: JSON.stringify({ version: 2, data: { bestScore: 5, settings: { sound: false },
     bestLevel: 7, fullClear: false, unlockedCheckpoints: [6], carriedEnergy: 10, lastLoadout: [null, null] } }) });
-  const s = load(kv, { skillIds: ['slowmo'], maxLevel: 30, carryMax: 50, skins: SHIPPED_SKINS });
+  const s = load(kv, { skillIds: ['slowmo'], maxLevel: 30, carryMax: 50, skins: SHIPPED_SKINS, economy: SHIPPED_ECONOMY });
   expect(s.settings).toEqual({ ...defaultSettings(), musicVolume: 0, sfxVolume: 0 });
   expect(s.bestLevel).toBe(7);
 });
@@ -67,7 +67,7 @@ it('AUD-R12 session compatibility mute and volume edits persist through reload w
   session.updateSettings({ musicVolume: 0.427, sfxVolume: 2 });
   expect(load(store).settings).toMatchObject({ musicVolume: 0.45, sfxVolume: 1 });
   expect(load(store).settings).not.toHaveProperty('sound');
-  expect(SAVE_VERSION).toBe(6);
+  expect(SAVE_VERSION).toBe(7);
 });
 it('ECO-R18 the daily gift is on unless it was switched off', () => {
   expect(defaultSettings().dailyGift).toBe(true);
