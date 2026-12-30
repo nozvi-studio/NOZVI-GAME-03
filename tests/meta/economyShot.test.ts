@@ -41,13 +41,13 @@ describe('ECO-R4 the pockets stay', () => {
     expect(r.pocket).toBe('egg');
     expect(f.calls[0]).toBe('int(100)'); // the first draw is the colour
   });
-  it('ECO-R4 the colour follows the weights: green below 60, purple below 90, gold after', () => {
+  it('ECO-R4 the colour follows the weights: green below 70, purple below 95, gold after', () => {
     const colour = (roll: number, skins: SkinsConfig) => {
       const r = shoot(frozenState({ marbles: 1, ownedSkins: ['snake', 'pup'] }), skins, MYSTERY, roll);
       return r.pocket === 'egg' ? r.egg.rolled : null;
     };
-    expect([0, 59, 60, 89, 90, 99].map(n => colour(n, withEpic))).toEqual(['common', 'common', 'rare', 'rare', 'epic', 'epic']);
-    expect([0, 59, 60, 89].map(n => colour(n, noEpic))).toEqual(['common', 'common', 'rare', 'rare']);
+    expect([0, 69, 70, 94, 95, 99].map(n => colour(n, withEpic))).toEqual(['common', 'common', 'rare', 'rare', 'epic', 'epic']);
+    expect([0, 69, 70, 94].map(n => colour(n, noEpic))).toEqual(['common', 'common', 'rare', 'rare']);
   });
   it.each([['with an Epic', withEpic], ['without an Epic', noEpic]])('ECO-R4 20,000 eggs match the odds sheet %s', (_name, skins) => {
     const rng = rngFrom(seedRng(2026)), odds = eggOdds(skins, cfg), every = { ...machine, pityLimit: 1 }; // each shot an egg
@@ -99,7 +99,7 @@ describe('ECO-R5 a colour completes in the middle of ten marbles', () => {
     ['turns gold while an Epic is open', withEpic, { colour: 'epic', prize: { kind: 'shards', gain: { skinId: 'koi' } } }],
     ['gives "?" without an Epic', noEpic, { colour: 'rare', prize: { kind: 'wild', amount: 10, total: 10 } }],
   ] as const)('ECO-R5 a later purple egg %s', (_name, skins, later) => {
-    const PURPLE = 60;
+    const PURPLE = 70;
     const { rng } = fixed([COIN, COIN, MYSTERY, PURPLE, COIN, COIN, MYSTERY, PURPLE, COIN, COIN, COIN]);
     let s = frozenState({ marbles: 10, ownedSkins: ['snake', 'pup', 'otter'], shards: { capy: 70 } });
     const shots: Paid[] = [];

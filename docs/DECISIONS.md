@@ -1236,4 +1236,5 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 
 ## 2026-12-30 - Shards are puzzle pieces; the egg pocket changes (owner)
 - **Decision (owner):** shard style B2 (puzzle) of mockup A. The picture in the Mystery pocket has to change: the colour is drawn only after the hit, and today's gold and purple capsule looks like a promise of a Rare or an Epic.
-- Open: egg style (the owner wrote "A"; A1, A2 or A3), look of the pocket (P1 to P3, M1 to M3). Lead and agy advise P1 with M1: a changing egg looks like a game of timing, three eggs look like equal odds.
+- **Decision (owner):** egg style A1 (classic); the pocket shows one pearly mystery egg (P1 with M1). Rejected: a changing egg looks like a game of timing, three eggs look like equal odds.
+- **Decision (owner):** egg colours 70 / 25 / 5 instead of 60 / 30 / 10; without an Epic 73.7 / 26.3. A green egg still gives a whole skin, purple and gold 10 shards. Simulated, average player: all 14 on day 18 (was 16), first Epic day 17 (14), all 17 on day 32 (27).

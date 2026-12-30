@@ -9,12 +9,12 @@ Today an average player owns all 14 skins on day 2 and both currencies are usele
 
 | Player | All 14 skins today | All 14 with v2, no Epic yet | First Epic / all 17 once 3 Epics exist |
 |---|---|---|---|
-| Light (1 run, 4 of 7 days) | day 27 | day 128 | 182 / 306 |
-| Weak (4 runs a day) | 4 | 30 | 40 / 67 |
-| Average (6 runs) | 2 | 16 | 14 / 27 |
-| Strong (8 runs) | 1 | 8 | 8 / 13 |
+| Light (1 run, 4 of 7 days) | day 27 | day 132 | 195 / 331 |
+| Weak (4 runs a day) | 4 | 32 | 44 / 75 |
+| Average (6 runs) | 2 | 18 | 17 / 32 |
+| Strong (8 runs) | 1 | 9 | 10 / 16 |
 
-Corrected 2026-12-30 (a Rare and an Epic pack may be bought on the same day, ECO-R12); the owner accepts the faster pace until the playtest. The first skin comes in run 1 in every row. All numbers are for a playtest and live in `config/balance.json`.
+Numbers for the odds 70 / 25 / 5 (owner 2026-12-30). A Rare and an Epic pack may be bought on the same day (ECO-R12); the owner accepts the faster pace until the playtest. The first skin comes in run 1 in every row. All numbers are for a playtest and live in `config/balance.json`.
 
 **Not in scope:** Epic skins themselves, ads, a trade of coins for marbles, a counter for the 40-marble guarantee (owner refused), notifications, Mango Rain and marbles (EC-01, unchanged and still open).
 
@@ -36,7 +36,7 @@ Corrected 2026-12-30 (a Rare and an Epic pack may be bought on the same day, ECO
 - **ECO-R3** While the player owns only the default skin, an egg is always green. With ECO-R2 every new player has a first skin after the welcome marbles.
 
 ### 3.2 Eggs of the marble machine
-- **ECO-R4** Pockets, their odds and the 40-marble guarantee stay. The colour is drawn by weight: green 60, purple 30, gold 10. Colours without any skin in `skins.list` are left out: until the first Epic ships the odds are green 66.7 %, purple 33.3 %.
+- **ECO-R4** Pockets, their odds and the 40-marble guarantee stay. The colour is drawn by weight: green 70, purple 25, gold 5 (owner 2026-12-30; was 60 / 30 / 10). Colours without any skin in `skins.list` are left out: until the first Epic ships the odds are green 73.7 %, purple 26.3 %.
 - **ECO-R5** Prize:
 
 | Egg | Colour is open | Colour is complete |
@@ -72,7 +72,7 @@ Corrected 2026-12-30 (a Rare and an Epic pack may be bought on the same day, ECO
 ## 4. Screens
 All built in the game on a branch, then the owner looks at them on the phone.
 
-- **ECO-R21 Marble machine.** The Mystery pocket gets a new picture that promises no colour, and the hit shows the draw (owner 2026-12-30; look: [mockup](../../design/mockups/d4/economy-v2/pocket.html), not chosen yet). The egg shows its colour as soon as it leaves the pocket. The colour is also written ("Rare egg"), so it does not depend on colour vision.
+- **ECO-R21 Marble machine.** The Mystery pocket gets a new picture that promises no colour, and the hit shows the draw (owner 2026-12-30; look: [mockup](../../design/mockups/d4/economy-v2/pocket.html), one pearly "?" egg, P1 with M1; it runs through the colours and stops on the drawn one). The egg shows its colour as soon as it leaves the pocket. The colour is also written ("Rare egg"), so it does not depend on colour vision.
 - **ECO-R22 Egg look.** The one egg picture is tinted through its mask, as the gold egg is today (MM-R65): green, purple, gold. Gold moves from Rare to Epic. The owner sees a comparison of tints first; new art comes only if the tint is not good enough.
 - **ECO-R23 Reveal.** A new skin: as today. Shards: the silhouette of the skin fills with the colour of its tier (purple or gold; the face stays secret, owner 2026-12-30) from the old to the new amount, "+10", "50 / 80", tap to go on. A pack that completes the skin goes on into the normal skin reveal. "?" and coins: they fly to their counter, like the duplicate coins today.
 - **ECO-R24 Ten marbles.** Eggs open one after the other as now (MM-R76). The total banner adds shards and "?".

@@ -12,7 +12,7 @@
 | Topic | Rule |
 |---|---|
 | Marbles | 2 mangoes = 1 marble, the odd one is kept; a new player gets 15 |
-| Eggs | green 60 / purple 30 / gold 10; gold only when an Epic is in the list; the first egg is green |
+| Eggs | green 70 / purple 25 / gold 5 (owner 2026-12-30); gold only when an Epic is in the list; the first egg is green |
 | Common | whole, from a green egg or for 800 coins; a green egg with nothing to give pays 160 coins |
 | Rare | 80 shards; purple egg 10; 10 for 600 coins, once a day |
 | Epic | 200 shards; gold egg 10; 10 for 1,200 coins, once a day |

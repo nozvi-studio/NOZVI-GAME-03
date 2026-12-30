@@ -35,7 +35,7 @@ button{min-height:40px;padding:0 14px;border:2px solid #35525a;border-radius:12p
 </div>
 <div class="strip"><span>Mystery egg</span><img class="l" src="img/egg-m1.webp" alt="M1"><img class="l" src="img/egg-m2.webp" alt="M2"><img class="l" src="img/egg-m3.webp" alt="M3"><span>in the pocket</span><img src="img/egg-m1.webp" alt="M1 small"><img src="img/egg-m2.webp" alt="M2 small"><img src="img/egg-m3.webp" alt="M3 small"></div>
 <script>
-const T={common:{n:'Common egg',c:'#7dff6a',w:60,d:'A new Common skin. All owned: 160 coins',b:'#4fae0c'},rare:{n:'Rare egg',c:'#d59bff',w:30,d:'10 shards of a Rare skin',b:'#9b3df0'},epic:{n:'Epic egg',c:'#ffd84a',w:10,d:'10 shards of an Epic skin',b:'#f5a300'}};
+const T={common:{n:'Common egg',c:'#7dff6a',w:70,d:'A new Common skin. All owned: 160 coins',b:'#4fae0c'},rare:{n:'Rare egg',c:'#d59bff',w:25,d:'10 shards of a Rare skin',b:'#9b3df0'},epic:{n:'Epic egg',c:'#ffd84a',w:5,d:'10 shards of an Epic skin',b:'#f5a300'}};
 const q=new URLSearchParams(location.search),st={egg:q.get('egg')||'a1',m:q.get('m')||'m1',epics:q.get('epics')||'yes',res:q.get('res')||'odds'};
 const OPT={egg:['Egg style',['a1','A1'],['a2','A2'],['a3','A3']],m:['Mystery egg',['m1','M1'],['m2','M2'],['m3','M3']],epics:['Epic skins exist',['yes','Yes'],['no','Not yet']],res:['Result',['odds','By odds'],['common','Green'],['rare','Purple'],['epic','Gold']]};
 const $=(s,r=document)=>[...r.querySelectorAll(s)],src=t=>`img/egg-${st.egg}-${t}.webp`,tiers=()=>st.epics==='yes'?['common','rare','epic']:['common','rare'];

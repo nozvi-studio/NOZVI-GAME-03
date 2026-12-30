@@ -15,11 +15,11 @@ const packOf = (tier: 'rare' | 'epic', skinId: string) => ({ kind: 'shards', gai
   to: 10 }) });
 
 describe('ECO-R4 odds of the colours', () => {
-  it('ECO-R4 60 / 30 / 10 with an Epic, 66.7 / 33.3 / 0 without', () => {
-    expect(eggOdds(skins, cfg)).toEqual({ common: 60, rare: 30, epic: 10 });
+  it('ECO-R4 70 / 25 / 5 with an Epic, 73.7 / 26.3 / 0 without', () => {
+    expect(eggOdds(skins, cfg)).toEqual({ common: 70, rare: 25, epic: 5 });
     const noEpic = eggOdds(skinsFixture(['snake', 'pup', 'capy'], { capy: 'rare' }), cfg);
-    expect(noEpic.common).toBeCloseTo(66.7, 1);
-    expect(noEpic.rare).toBeCloseTo(33.3, 1);
+    expect(noEpic.common).toBeCloseTo(73.7, 1);
+    expect(noEpic.rare).toBeCloseTo(26.3, 1);
     expect(noEpic.epic).toBe(0);
   });
   it('ECO-R4 the starter skin does not count as a Common to win', () => {
