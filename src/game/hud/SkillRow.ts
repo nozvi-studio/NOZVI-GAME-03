@@ -34,7 +34,6 @@ export class SkillRow {
     this.slots.forEach((s, i) => s.apply(row.cells[i]!));
   }
 
-
   point(slot: 0 | 1): Pt { return this.slots[slot].point(); }
   /** P3a juice adapter: centre of the energy badge (energyBar target). */
   energyPoint(): Pt { return this.strip.point(); }

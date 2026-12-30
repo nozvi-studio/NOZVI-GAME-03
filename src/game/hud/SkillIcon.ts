@@ -53,7 +53,6 @@ export class SkillIcon {
     this.start();
   }
 
-
   /** The cut of the scissors; the other skills show their cast by running. */
   cast(): void {
     if (this.id !== 'tailSnip') return;

@@ -133,11 +133,9 @@ describe('META3-R41 / MM-R40 the order of the outside calls', () => {
     return r.log.join(' ');
   };
   for (const kind of KINDS) {
-    {
-      it(`${kind}, with and without the live rig`, () => {
-        expect({ plain: run(kind, {}), live: run(kind, { live: true }) }).toMatchSnapshot();
-      });
-    }
+    it(`${kind}, with and without the live rig`, () => {
+      expect({ plain: run(kind, {}), live: run(kind, { live: true }) }).toMatchSnapshot();
+    });
   }
 });
 

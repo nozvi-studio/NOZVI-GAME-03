@@ -18,7 +18,6 @@ export interface TrayStrip {
 
 export interface TrayStripOpts {
   t: UiBridge['t'];
-  screen: HTMLElement;
   tiles(): HTMLElement[];
   /** AUD-R18 an arrow was pressed. */
   onPage(): void;
@@ -54,7 +53,7 @@ function centre(scroller: HTMLElement, tile: HTMLElement): void {
   scroller.scrollTo({ left, behavior: 'smooth' });
 }
 
-export function createTrayStrip({ t, screen, tiles, onPage }: TrayStripOpts): TrayStrip {
+export function createTrayStrip({ t, tiles, onPage }: TrayStripOpts): TrayStrip {
   const scroller = el('div', 'd4-chars-scroll', { 'data-qa': 'chars-scroll' }); // META3-R9 only the grid scrolls
   const prev = arrow(t, 'prev');
   const next = arrow(t, 'next');

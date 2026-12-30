@@ -89,10 +89,8 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
     mascot.react(shotReaction(series.best.pocket, model.now.marbles));
     series.close();
   };
-  // Without flight a series has no marble in the air to hold it open: it lasts until the last pocket light goes out.
   const lightsOut = (): void => {
     controls.settling = false;
-    if (!player.running && !eggs.waiting) endSeries();
     controls.refresh(); // NAV-R10 the dock returns once the landing light is out
   };
   // AUD-R16 a coin and an egg sound different, each with its own limit.
@@ -129,7 +127,7 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
       if (eggs.waiting) {
         pockets.draw(); // ECO-R21 only now, so several eggs are drawn together
         eggs.begin(Math.max(leadMs, pockets.showMs()));
-      } else endSeries(); // MM-R78 without flight the last light ends the series
+      } else endSeries();
     }
     controls.refresh();
   };

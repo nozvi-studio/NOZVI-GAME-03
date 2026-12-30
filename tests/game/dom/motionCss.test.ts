@@ -22,4 +22,7 @@ describe('D4-P2-R3 / R4 motion.css', async () => {
     expect(css).toMatch(/d4-portrait-shadow\s+var\(--breath-ms\)/);
   });
 
+  it('D4-P2-R4 contains no hex colours', () => {
+    expect(css.replace(/url\([^)]*\)/gi, 'url()')).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  });
 });

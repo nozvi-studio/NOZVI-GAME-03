@@ -13,13 +13,12 @@ export interface Selection {
 export interface SelectionOpts {
   synth: UiBridge['synth'];
   preview: Preview;
-  screen: HTMLElement;
   stage: Stage;
   tray(): Tray;
   render(): void;
 }
 
-export function createSelection({ synth, preview, screen, stage, tray, render }: SelectionOpts): Selection {
+export function createSelection({ synth, preview, stage, tray, render }: SelectionOpts): Selection {
   const select = (id: SkinId): void => {
     if (preview.skin === id) return;
     preview.set(id);

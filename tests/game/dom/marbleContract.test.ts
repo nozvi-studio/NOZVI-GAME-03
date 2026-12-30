@@ -17,11 +17,13 @@ vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
   ...(await importOriginal<typeof import('../../../src/game/marble/marbleSim')>()),
   simulateShot: vi.fn(),
 }));
-const fakeShot = (slot: number) => ({
-  ok: true, tries: 1, landedSlot: slot,
+const fakeShot = (slot: number, ok = true) => ({
+  ok, tries: 1, landedSlot: ok ? slot : null,
   frames: Array.from({ length: 10 }, (_, i) => ({ x: 725 - i * 10, y: 355 + i * 90 })),
   hits: [{ frame: 2, kind: 'bumper' as const, id: 0 }],
 });
+/** MM-R20 no trajectory is found: the shot lands without a flight. */
+const noFlight = (): void => { vi.mocked(simulateShot).mockImplementation(slot => fakeShot(slot, false) as ReturnType<typeof simulateShot>); };
 beforeEach(() => { vi.mocked(simulateShot).mockImplementation(slot => fakeShot(slot) as ReturnType<typeof simulateShot>); });
 
 const LAND_MS = 1200;
@@ -87,6 +89,16 @@ describe('MM-R13 order of calls', () => {
     clock.advance(loadBalance().ui.marble.landingLightMs);
     expect(log.filter(l => l !== 'react idle')).toEqual(['busy false', 'nav']); // the landing light goes out
   });
+  it('MM-R13 MM-R20 MM-R75 a shot without flight lands inside the press, the dock still hidden', () => {
+    noFlight();
+    const { push, log, clock } = mount();
+    log.length = 0;
+    push.click();
+    expect(log).toEqual(['sound uiTap', 'shoot', 'busy false', 'nav', 'sound marbleWin', 'react poke', 'busy true', 'nav']);
+    log.length = 0;
+    clock.advance(loadBalance().ui.marble.landingLightMs);
+    expect(log.filter(l => l !== 'react idle')).toEqual(['busy false', 'nav']);
+  });
   it('MM-R4 a denied press reads the dock, then shakes the head', () => {
     const { push, log } = mount({ marbles: false });
     log.length = 0;
@@ -122,6 +134,18 @@ describe('MM-R26 the picture after a forced finish', () => {
     expect(cut.q('marble-ball')!.style.transform).not.toBe(rest);
     visibility('visible');
     expect(cut.q('marble-ball')!.style.transform).toBe(rest);
+  });
+  it('MM-R20 a shot without flight takes the marble of the shot before it off the board', () => {
+    const { q, clock } = mount();
+    const ball = q('marble-ball')!;
+    ptr(q('marble-push')!, 'pointerdown');
+    ptr(q('marble-push')!, 'pointerup');
+    for (let i = 0; i < 300 && !ball.classList.contains('is-sinking'); i++) clock.advance(16);
+    expect(ball.hidden).toBe(false); // MM-R87 it sinks into its pocket
+    noFlight();
+    ptr(q('marble-push')!, 'pointerdown');
+    ptr(q('marble-push')!, 'pointerup');
+    expect(ball.hidden).toBe(true);
   });
   it('MM-R42 no spark stays on the board', () => {
     const { push, clock, root } = mount();

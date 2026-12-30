@@ -1,7 +1,7 @@
 // Feedback on the board: effects, skin particles, swipe trail and chevron, and the cues derived from snapshot changes.
 import type Phaser from 'phaser';
 import type { BoardSize, SimEvent, SimSnapshot, Step } from '../../core';
-import { skinAnimMode } from '../art/skinAnimMode';
+import { skinFxCountScale } from '../art/skinAnimMode';
 import { activeSkin, skinEffects } from '../art/skins';
 import { SnakeRig } from '../art/snakeRig';
 import type { GameBalance } from '../config/gameBalance';
@@ -55,7 +55,6 @@ export class BoardFx {
     this.resetSkinFx();
     this.steer.reset();
   }
-
 
   resetSkinFx(): void {
     this.skinFx = this.makeSkinFx(); // MEC-011-R24
@@ -157,9 +156,9 @@ export class BoardFx {
     }
   }
 
-  // MEC-011-R22..R25 / SKA-R10 skin FX follow the fallback matrix (non-WebGL: fewer particles).
+  // MEC-011-R22..R25 / SKA-R10 skin FX (non-WebGL: fewer particles).
   private makeSkinFx(): SkinFxState {
-    const mode = skinAnimMode({ webgl: SnakeRig.isWebGL(this.scene) }, this.balance.skinAnim);
-    return createSkinFx(this.balance.juice.skinFx, skinEffects(activeSkin()), mode.fxCountScale);
+    const scale = skinFxCountScale(SnakeRig.isWebGL(this.scene), this.balance.skinAnim);
+    return createSkinFx(this.balance.juice.skinFx, skinEffects(activeSkin()), scale);
   }
 }

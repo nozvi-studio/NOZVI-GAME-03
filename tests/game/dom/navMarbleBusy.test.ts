@@ -6,11 +6,14 @@ import { createUiBridge } from '../../../src/game/dom/bridge';
 import type { LoopHooks, PhaserPort, ScreenCtx, ScreenId } from '../../../src/game/dom/uiBridge';
 import { createUiHost } from '../../../src/game/dom/uiHost';
 import { marbleScreen } from '../../../src/game/dom/screens/marbleScreen';
+import * as marbleSim from '../../../src/game/marble/marbleSim';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { grantMarbles } from '../../support/grantCoins';
 import { coinPocket, skinEgg, type ShotGives } from '../../support/shots';
+
+vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({ ...(await importOriginal<typeof import('../../../src/game/marble/marbleSim')>()) }));
 
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() });
 
@@ -68,6 +71,20 @@ describe('NAV-R10 real bridge + real Marble screen', () => {
     const real = session.shoot.bind(session);
     vi.spyOn(session, 'shoot').mockImplementationOnce(() => { const r = real(); return r.ok ? { ...r, ...gives } as typeof r : r; });
   };
+
+  it('NAV-R10 MM-R20 a shot without flight: the dock still hides from PUSH until the landing light ends', () => {
+    vi.spyOn(marbleSim, 'simulateShot').mockReturnValue({ ok: false, tries: 1, landedSlot: null, frames: [], hits: [] });
+    const { bridge, clock, q, session } = setup();
+    forceReward(session, coinPocket(10));
+    bridge.open('marble');
+    q('marble-push').click();
+    vi.mocked(marbleSim.simulateShot).mockRestore();
+    expect(q('nav-layer').hidden).toBe(true);
+    clock.advance(100);
+    expect(q('nav-layer').hidden).toBe(true);
+    clock.advance(loadBalance().ui.marble.landingLightMs);
+    expect(q('nav-layer').hidden).toBe(false);
+  });
 
   it('NAV-R10 a Mystery reveal keeps the dock hidden until it is dismissed, then it returns', () => {
     const { bridge, clock, q, session } = setup();

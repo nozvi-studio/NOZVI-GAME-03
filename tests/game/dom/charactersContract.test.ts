@@ -229,22 +229,20 @@ describe('swipe against tap', () => {
 
 describe('motion and layout', () => {
   it('a selection animates the stage and the tile, and centres it smoothly', () => {
-    {
-      const m = mount();
-      const scroller = m.q('chars-scroll');
-      const scrollTo = vi.fn();
-      Object.assign(scroller, { scrollTo });
-      m.tile('ginger').click();
-      expect(m.root.querySelector('.d4-chars-hero-wrap')!.classList.contains('is-swap')).toBe(true);
-      expect(m.tile('ginger').classList.contains('is-pop')).toBe(true);
-      expect(scrollTo.mock.calls.at(-1)![0].behavior).toBe('smooth');
-      Object.defineProperty(scroller, 'clientWidth', { value: 300, configurable: true });
-      Object.defineProperty(scroller, 'scrollWidth', { value: 900, configurable: true });
-      m.tile('snake').getBoundingClientRect = () => ({ left: 0, width: 70 }) as DOMRect;
-      m.q('chars-next').click();
-      expect(scrollTo.mock.calls.at(-1)![0]).toEqual({ left: 210, behavior: 'smooth' }); // one column: its width
-      m.cleanup();
-    }
+    const m = mount();
+    const scroller = m.q('chars-scroll');
+    const scrollTo = vi.fn();
+    Object.assign(scroller, { scrollTo });
+    m.tile('ginger').click();
+    expect(m.root.querySelector('.d4-chars-hero-wrap')!.classList.contains('is-swap')).toBe(true);
+    expect(m.tile('ginger').classList.contains('is-pop')).toBe(true);
+    expect(scrollTo.mock.calls.at(-1)![0].behavior).toBe('smooth');
+    Object.defineProperty(scroller, 'clientWidth', { value: 300, configurable: true });
+    Object.defineProperty(scroller, 'scrollWidth', { value: 900, configurable: true });
+    m.tile('snake').getBoundingClientRect = () => ({ left: 0, width: 70 }) as DOMRect;
+    m.q('chars-next').click();
+    expect(scrollTo.mock.calls.at(-1)![0]).toEqual({ left: 210, behavior: 'smooth' }); // one column: its width
+    m.cleanup();
   });
 
   it('AUD-R18 the arrows under the skins answer with the tap', () => {

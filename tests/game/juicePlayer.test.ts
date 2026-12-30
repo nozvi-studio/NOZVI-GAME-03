@@ -58,13 +58,11 @@ describe('P3a player', () => {
     w.advance(j.death.cardInMs); expect(w.log.card).toHaveLength(1);
   });
   it('P3a-R7 skip arms exactly at cardInMs + skipLockMs', () => {
-    {
-      const m = make({}); m.p.handle({ type: 'died', cause: 'wall', x: 0, y: 0 });
-      const armAt = j.death.cardInMs + j.death.skipLockMs;
-      m.advance(armAt - 1); expect(m.log.skip).toBeNull();
-      m.advance(armAt); expect(m.log.skip).not.toBeNull();
-      expect(m.log.done).toBe(0);
-    }
+    const m = make({}); m.p.handle({ type: 'died', cause: 'wall', x: 0, y: 0 });
+    const armAt = j.death.cardInMs + j.death.skipLockMs;
+    m.advance(armAt - 1); expect(m.log.skip).toBeNull();
+    m.advance(armAt); expect(m.log.skip).not.toBeNull();
+    expect(m.log.done).toBe(0);
   });
   it('P3a-R7 the run-over event right after a death does not start a second timer', () => {
     const m = make(); m.p.handle({ type: 'died', cause: 'wall', x: 0, y: 0 }); const n = m.timers.length;

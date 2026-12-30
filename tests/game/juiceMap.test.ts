@@ -85,12 +85,10 @@ describe('P3a-R7 death', () => {
     expect(c.sounds).toEqual(['die']); expect(c.haptic).toBe(90); expect(c.death).toEqual({ cause: 'fence' });
   });
   it('timeline: card then Results within 1.5 s', () => {
-    {
-      const t = deathTimeline(b);
-      expect(t.totalMs).toBeLessThanOrEqual(1500);
-      expect(t.cardInMs).toBeLessThan(t.totalMs);
-      expect(t.cardInMs + t.skipLockMs).toBeLessThan(t.totalMs);
-    }
+    const t = deathTimeline(b);
+    expect(t.totalMs).toBeLessThanOrEqual(1500);
+    expect(t.cardInMs).toBeLessThan(t.totalMs);
+    expect(t.cardInMs + t.skipLockMs).toBeLessThan(t.totalMs);
   });
 });
 describe('P3a-R9 settings gating', () => {

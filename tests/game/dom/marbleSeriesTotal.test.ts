@@ -416,3 +416,6 @@ describe('MM-R84 the dialog, the notice, the hidden tab and leaving', () => {
   });
 });
 
+it('MM-R86 the label of a finished total fades out', () => {
+  expect(readFileSync('src/game/dom/styles/marbleTotal.css', 'utf8')).toMatch(/\.mm-total\.is-out \{[^}]*opacity: 0/);
+});
