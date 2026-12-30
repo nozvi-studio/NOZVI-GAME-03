@@ -30,7 +30,7 @@ export interface EconomyConfig {
     readonly pack: number; readonly need: Readonly<Record<ShardTier, number>>; readonly packPrice: Readonly<Record<ShardTier, number>>;
     readonly wildPrice: Readonly<Record<ShardTier, number>>; readonly wildMax: number;
   };
-  readonly dailyGift: { readonly marbles: number; readonly coins: number; readonly days: number };
+  readonly dailyGift: { readonly steps: readonly { readonly coins: number; readonly marbles: number }[] };
 }
 /** Everything the rules of economy v2 read and change. */
 export interface EconomyState extends MarbleState, EconomyFields {}
@@ -67,6 +67,6 @@ export function sanitizeEconomy(
   return {
     mangoCarry: step(raw.mangoCarry, cfg.mangoesPerMarble), shards, collect: { rare: choice('rare'), epic: choice('epic') },
     wild: packs(raw.wild, wildMax), packDay: { rare: whole(days.rare), epic: whole(days.epic) },
-    giftStep: step(raw.giftStep, cfg.dailyGift.days), giftDay: whole(raw.giftDay), giftEggs: whole(raw.giftEggs),
+    giftStep: step(raw.giftStep, cfg.dailyGift.steps.length + 1), giftDay: whole(raw.giftDay), giftEggs: whole(raw.giftEggs),
   };
 }

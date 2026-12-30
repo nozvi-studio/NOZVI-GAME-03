@@ -18,11 +18,11 @@ export interface EconomyBalance {
     pack: number; need: Record<ShardTier, number>; packPrice: Record<ShardTier, number>;
     wildPrice: Record<ShardTier, number>; wildMax: number;
   };
-  dailyGift: { marbles: number; coins: number; days: number };
+  /** ECO-R14 the gifts before the egg, one per day; the egg comes on the day after the last one. */
+  dailyGift: { steps: { coins: number; marbles: number }[] };
 }
 
 const MARBLE_SLOTS = 5; // MEC-010-R7 five prize pockets
-const MIN_GIFT_DAYS = 2; // ECO-R14 at least one day of marbles before the day of the egg
 /** The skin everybody owns, so it is no prize. Core and meta do not import each other: a test keeps it equal to DEFAULT_SKIN of src/meta. */
 export const STARTER_SKIN = 'snake';
 
@@ -41,7 +41,7 @@ export const ECONOMY_SPEC: Spec = {
   eggCoins: { common: 'int0', rare: 'int0', epic: 'int0' }, eggWild: perShardTier,
   commonPrice: 'int+',
   shards: { pack: 'int+', need: perShardTier, packPrice: perShardTier, wildPrice: perShardTier, wildMax: 'int+' },
-  dailyGift: { marbles: 'int0', coins: 'int0', days: 'int+' },
+  dailyGift: { steps: listOf({ coins: 'int0', marbles: 'int0' }) },
 };
 
 /** MEC-010-R15 five slots, exactly one Mystery, weights add up to weightTotal, a rolled rarity needs weight. */
@@ -72,5 +72,7 @@ export function checkEconomy(
   // ECO-R2 the shot that finds pityLimit - 1 misses is the guaranteed one, so the welcome shots must fill the rest of the count.
   if (e.welcomePity + Math.floor(e.welcomeMarbles / mm.shotCost) < mm.pityLimit)
     fail('economy.welcomeMarbles', 'must reach the guarantee of the marble machine');
-  if (e.dailyGift.days < MIN_GIFT_DAYS) fail('economy.dailyGift.days', `must be >= ${MIN_GIFT_DAYS}`);
+  e.dailyGift.steps.forEach((s, i) => {
+    if (s.coins + s.marbles === 0) fail(`economy.dailyGift.steps[${i}]`, 'must hold coins or marbles');
+  });
 }

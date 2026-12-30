@@ -9,12 +9,12 @@ Today an average player owns all 14 skins on day 2 and both currencies are usele
 
 | Player | All 14 skins today | All 14 with v2, no Epic yet | First Epic / all 17 once 3 Epics exist |
 |---|---|---|---|
-| Light (1 run, 4 of 7 days) | day 27 | day 132 | 195 / 331 |
-| Weak (4 runs a day) | 4 | 32 | 44 / 75 |
-| Average (6 runs) | 2 | 18 | 17 / 32 |
+| Light (1 run, 4 of 7 days) | day 27 | day 100 | 149 / 256 |
+| Weak (4 runs a day) | 4 | 31 | 40 / 67 |
+| Average (6 runs) | 2 | 18 | 16 / 31 |
 | Strong (8 runs) | 1 | 9 | 10 / 16 |
 
-Numbers for the odds 70 / 25 / 5 (owner 2026-12-30). A Rare and an Epic pack may be bought on the same day (ECO-R12); the owner accepts the faster pace until the playtest. The first skin comes in run 1 in every row. All numbers are for a playtest and live in `config/balance.json`.
+Numbers for the odds 70 / 25 / 5 and the daily gift of ECO-R14 (owner 2026-12-30). A Rare and an Epic pack may be bought on the same day (ECO-R12); the owner accepts the faster pace until the playtest. The first skin comes in run 1 in every row. All numbers are for a playtest and live in `config/balance.json`.
 
 **Not in scope:** Epic skins themselves, ads, a trade of coins for marbles, a counter for the 40-marble guarantee (owner refused), notifications, Mango Rain and marbles (EC-01, unchanged and still open).
 
@@ -59,7 +59,7 @@ Numbers for the odds 70 / 25 / 5 (owner 2026-12-30). A Rare and an Epic pack may
 - **ECO-R13** Exchange: 50 "?" = 10 Rare shards, 100 "?" = 10 Epic shards, for the skin on the stage, without a daily limit. An exchange does not change the chosen skin.
 
 ### 3.5 Daily gift
-- **ECO-R14** The first paying run of a local calendar day gives the gift: days 1 to 6 give 3 marbles + 30 coins, day 7 gives an egg instead. Then it starts again with day 1.
+- **ECO-R14** The first paying run of a local calendar day gives the gift: coins and marbles take turns: 50 coins, 10 marbles, 100 coins, 15 marbles, 150 coins, 20 marbles; day 7 gives an egg (owner 2026-12-30, was 3 marbles + 30 coins a day). Then it starts again with day 1.
 - **ECO-R15** A missed day changes nothing: 4 of 7 stays 4 of 7. No text says that something was lost; no countdown, no notification.
 - **ECO-R16** The egg of day 7 is green while Commons are open. After that it is purple and follows ECO-R5 (so: Rare shards, then gold, then "?"). It never pays the 160 coins.
 - **ECO-R17** The egg waits in the gift card on Home until it is opened there (`giftEggs` in the save; owner 2026-12-30, before: in the marble machine). Its prize is drawn when it is opened and does not touch the 40-marble guarantee. The reveal is the one of the machine, so it has to run outside the Marble screen.
@@ -74,14 +74,14 @@ All built in the game on a branch, then the owner looks at them on the phone.
 
 - **ECO-R21 Marble machine.** The Mystery pocket gets a new picture that promises no colour, and the hit shows the draw (owner 2026-12-30; look: [mockup](../../design/mockups/d4/economy-v2/pocket.html), one pearly "?" egg, P1 with M1; it runs through the colours and stops on the drawn one). The egg shows its colour as soon as it leaves the pocket. The colour is also written ("Rare egg"), so it does not depend on colour vision.
 - **ECO-R22 Egg look.** The one egg picture is tinted through its mask, as the gold egg is today (MM-R65): green, purple, gold. Gold moves from Rare to Epic. The owner sees a comparison of tints first; new art comes only if the tint is not good enough.
-- **ECO-R23 Reveal.** A new skin: as today. Shards: the silhouette of the skin fills with the colour of its tier (purple or gold; the face stays secret, owner 2026-12-30) from the old to the new amount, "+10", "50 / 80", tap to go on. A pack that completes the skin goes on into the normal skin reveal. "?" and coins: they fly to their counter, like the duplicate coins today.
+- **ECO-R23 Reveal.** The egg breaks exactly as today, only in the colour of its tier (owner 2026-12-30). A new skin: as today. Shards: no animal head; a puzzle piece with a part of the avatar of its skin, "+10", and the pieces fly to a counter "50 / 80" that counts up with every landing, like the marbles on Results (RES-MF) and the coins of the machine. A pack that completes the skin goes on into the normal skin reveal. "?" and coins fly to their counter the same way. The piece is one component: frame of the tier + avatar by skin id, so no skin needs art of its own.
 - **ECO-R24 Ten marbles.** Eggs open one after the other as now (MM-R76). The total banner adds shards and "?".
 - **ECO-R25 Odds sheet.** Pockets, the egg colours with their real odds, what each colour gives, "An egg is guaranteed within 40 marbles". This text is always true, which closes EC-02.
 - **ECO-R26 Skins, locked Common.** As today: "BUY 800" or "Need n more".
 - **ECO-R27 Skins, locked Rare or Epic.** The name is shown and the face stays a silhouette (owner 2026-12-30; changes META3-R11 for these two tiers). A bar "50 / 80" under the name and a button "+10 for 600". States: can buy; too few coins ("Need n more"); bought today ("Back tomorrow", quiet, no countdown). With "?" in stock a second small button "50 ? -> 10". A "Collect" mark shows and sets the chosen skin; the tray shows a thin progress bar on such skins.
 - **ECO-R28 Unlock by coins or "?".** The reveal of a bought skin (META3-R41) plays and the skin is equipped, as for a bought skin today.
 - **ECO-R29 "?" stock.** Shown on Skins only while it is above 0, not in the shared coin and marble row.
-- **ECO-R30 Results.** On the run that pays the gift one line "Day 4 of 7: +3 marbles, +30 coins", flying to the counters with the "+marble" flight (RES-MF). On day 7: "Your egg is waiting" with a button to the gift card. The MANGOES and marbles numbers show the new rate.
+- **ECO-R30 Results.** On the run that pays the gift one line "Day 4 of 7: +15 marbles", flying to the counters with the "+marble" flight (RES-MF). On day 7: "Your egg is waiting" with a button to the gift card. The MANGOES and marbles numbers show the new rate.
 - **ECO-R31 Home.** One gift icon as in other games, with "4 / 7" and a red dot while something waits (owner 2026-12-30). A tap opens a card with the seven days, the egg on day 7; nothing opens by itself. Off with the switch of ECO-R18. Look: [mockup C](../../design/mockups/d4/economy-v2/daily-gift.html), not chosen yet.
 - **ECO-R32 Red dot of the Skin tab.** Lit when a Common can be bought or a pack can be bought today **(lead)**.
 
@@ -103,7 +103,7 @@ All built in the game on a branch, then the owner looks at them on the phone.
 **ECO-R33** Skins, coins, marbles and the guarantee count of existing players stay; they get no welcome marbles. Loading repairs bad values: unknown skins are dropped, shards of an owned skin are removed, amounts are rounded down to whole packs and capped below the full amount. The backup and the guard against a newer save stay. `settings.dailyGift` needs no version (missing = on).
 
 ### 5.2 Config
-One section `economy`, beside the old keys until step 2 (type and checks: `src/core/economyBalance.ts`; the numbers live in `config/balance.json`): `mangoesPerMarble` (replaces `marbleMachine.marblesPerMango`), `welcomeMarbles`, `welcomePity`, `eggWeights` (replaces `marbleMachine.rarityWeights`; `duplicateCoins` goes), `eggCoins`, `eggWild`, `commonPrice` (replaces `skins.prices`), `shards` (`pack`, `need`, `packPrice`, `wildPrice`, `wildMax`), `dailyGift` (`marbles`, `coins`, `days`). The replaced keys are deleted in step 2.
+One section `economy`, beside the old keys until step 2 (type and checks: `src/core/economyBalance.ts`; the numbers live in `config/balance.json`): `mangoesPerMarble` (replaces `marbleMachine.marblesPerMango`), `welcomeMarbles`, `welcomePity`, `eggWeights` (replaces `marbleMachine.rarityWeights`; `duplicateCoins` goes), `eggCoins`, `eggWild`, `commonPrice` (replaces `skins.prices`), `shards` (`pack`, `need`, `packPrice`, `wildPrice`, `wildMax`), `dailyGift` (`steps`: coins and marbles per day; the egg comes on the day after the last one). The replaced keys are deleted in step 2.
 **ECO-R34** `parseBalance` refuses a config where a need, an egg amount or `wildMax` is not a whole number of packs, or where the guarantee cannot be reached with the welcome marbles.
 
 ### 5.3 Modules

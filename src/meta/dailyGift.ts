@@ -18,10 +18,11 @@ export type Gift = { day: number; of: number } & ({ kind: 'coins'; marbles: numb
 
 // ECO-R14 the first paying run of a day; ECO-R15 days without a run do not count.
 function giveGift(s: EconomyState, today: number, cfg: EconomyConfig): { state: EconomyState; gift: Gift } {
-  const { marbles, coins, days } = cfg.dailyGift;
-  const day = s.giftStep + 1;
-  if (day >= days)
+  const { steps } = cfg.dailyGift;
+  const day = s.giftStep + 1, days = steps.length + 1, step = steps[s.giftStep];
+  if (!step)
     return { state: { ...s, giftDay: today, giftStep: 0, giftEggs: s.giftEggs + 1 }, gift: { day, of: days, kind: 'egg' } }; // ECO-R17
+  const { marbles, coins } = step;
   return {
     state: { ...s, giftDay: today, giftStep: day, marbles: s.marbles + marbles, coins: s.coins + coins },
     gift: { day, of: days, kind: 'coins', marbles, coins },
