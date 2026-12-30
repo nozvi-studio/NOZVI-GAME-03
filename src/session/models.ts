@@ -86,7 +86,7 @@ export function marbleModel(d: SaveDataV2, b: Balance): MarbleModel {
   return {
     marbleUnlocked: d.marbleUnlocked, marbles: d.marbles, coins: d.coins, equipped: d.equippedSkin,
     odds: oddsTable(machine), pityLimit: machine.pityLimit,
-    eggOdds: eggOdds(b.skins, e), eggCoins: { ...e.eggCoins }, eggWild: { ...e.eggWild }, wild: d.wild,
+    eggOdds: eggOdds(b.skins, e, d), eggCoins: { ...e.eggCoins }, eggWild: { ...e.eggWild }, wild: d.wild,
   };
 }
 

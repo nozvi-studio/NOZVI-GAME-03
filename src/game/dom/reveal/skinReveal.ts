@@ -23,8 +23,9 @@ export function openReveal(o: RevealOpts): RevealHandle {
   const skin = unlockedSkin(o), egg = { ...o, noEgg: false, equipped: false };
   if (!skin) return startReveal(egg);
   // ECO-R23 the pieces first, then the skin on the same dark screen; the caller sees one reveal
+  const { live: _rig, ...pieces } = egg; // the screen gets its rig back after the skin, not between the two
   let now = startReveal({
-    ...egg, more: true,
+    ...pieces, more: true,
     onClose: () => { now = startReveal({ ...o, card: skin, noEgg: true, equipped: false }); },
   });
   return { snapOpen: () => now.snapOpen(), dispose: () => now.dispose() };

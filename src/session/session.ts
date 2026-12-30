@@ -40,7 +40,7 @@ export interface Session {
   marbleModel(): MarbleModel;
   giftModel(): GiftModel;
   /** ECO-R20 the date may have changed: a screen opens, or the app is in front again. */
-  refreshDays(): void;
+  refreshDays(): number;
   /** The money commands; `shoot` and `openGiftEgg` below are the same ones. */
   readonly economy: EconomyCommands;
   /** MM-R13 saves before returning. */

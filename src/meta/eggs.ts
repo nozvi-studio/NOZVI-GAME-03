@@ -2,7 +2,7 @@
 import type { EconomyConfig, EconomyState, ShardTier } from './economyState';
 import type { ShotRng } from './marbleMachine';
 import { addPack, openSkins, targetOf, type ShardGain } from './shards';
-import { DEFAULT_SKIN, SKIN_TIERS, type SkinTier, type SkinsConfig } from './skins';
+import { DEFAULT_SKIN, SKIN_TIERS, type SkinState, type SkinTier, type SkinsConfig } from './skins';
 
 /** `complete` = a green egg with every Common owned (ECO-R5), `full` = no room for the "?" shards (ECO-R6). */
 export type EggPrize = { kind: 'skin'; skinId: string } | { kind: 'shards'; gain: ShardGain }
@@ -18,7 +18,11 @@ export function eggWeights(skins: SkinsConfig, cfg: EconomyConfig): Record<SkinT
   const weight = (tier: SkinTier): number => skins.list.some(k => k.tier === tier && k.id !== DEFAULT_SKIN) ? cfg.eggWeights[tier] : 0;
   return { common: weight('common'), rare: weight('rare'), epic: weight('epic') };
 }
-export function eggOdds(skins: SkinsConfig, cfg: EconomyConfig): Record<SkinTier, number> {
+/** ECO-R3 nothing but the starter skin is owned: every egg of the machine is green. */
+export const onlyStarter = (s: SkinState): boolean => s.ownedSkins.every(id => id === DEFAULT_SKIN);
+/** ECO-R3, R4 the odds this player has now, in percent; without a player those of the catalogue. */
+export function eggOdds(skins: SkinsConfig, cfg: EconomyConfig, s?: SkinState): Record<SkinTier, number> {
+  if (s && onlyStarter(s)) return { common: PERCENT, rare: 0, epic: 0 };
   const w = eggWeights(skins, cfg), total = SKIN_TIERS.reduce((n, tier) => n + w[tier], 0);
   return { common: PERCENT * w.common / total, rare: PERCENT * w.rare / total, epic: PERCENT * w.epic / total };
 }

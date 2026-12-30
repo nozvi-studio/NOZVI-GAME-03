@@ -59,7 +59,7 @@ function mount(opts: { marbles?: number } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
-  const store = playerStore();
+  const store = playerStore({ ownedSkins: ['snake', 'pup'] });
   const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   stores.set(session, store);
   if ((opts.marbles ?? 0) > 0) grantMarbles(session, store);

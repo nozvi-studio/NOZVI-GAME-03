@@ -33,16 +33,22 @@ export const eggColours = (m: MarbleModel): SkinTier[] => SKIN_TIERS.filter(tier
 export interface EggOddsRow {
   tier: SkinTier; share: number; percent: string;
   gives: { key: string; params: Record<string, number> };
+  /** ECO-R6 the coins it pays instead of "?" shards while their stock is full; null while there is room. */
+  full: number | null;
 }
 /** ECO-R25 the colours with their real odds, and what each one gives now or once its skins are complete (ECO-R5). */
-export function eggOddsRows(m: MarbleModel, pack: number): EggOddsRow[] {
+export function eggOddsRows(m: MarbleModel, { pack, wildMax }: { pack: number; wildMax: number }): EggOddsRow[] {
   const colours = eggColours(m);
   const gives = (tier: SkinTier): EggOddsRow['gives'] => {
     if (tier === 'common') return { key: 'marble.odds.gives.common', params: { n: m.eggCoins.common } };
     const variant = tier === 'rare' && colours.includes('epic') ? 'rareUp' : tier;
     return { key: `marble.odds.gives.${variant}`, params: { pack, n: m.eggWild[tier] } };
   };
-  return colours.map(tier => ({ tier, share: m.eggOdds[tier], percent: fmtPercent(m.eggOdds[tier]), gives: gives(tier) }));
+  const full = (tier: SkinTier): number | null =>
+    tier !== 'common' && m.wild + m.eggWild[tier] > wildMax ? m.eggCoins[tier] : null;
+  return colours.map(tier => ({
+    tier, share: m.eggOdds[tier], percent: fmtPercent(m.eggOdds[tier]), gives: gives(tier), full: full(tier),
+  }));
 }
 
 // MM-R3 canvas px -> CSS percent so layers scale with the machine width.

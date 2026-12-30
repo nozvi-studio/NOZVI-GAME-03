@@ -82,6 +82,19 @@ describe('ECO-R20 the date behind the screens', () => {
     expect(q('s-home')).not.toBe(first);
     expect(q('s-home').textContent).toBe('home');
   });
+  it('ECO-R12 R20 a pack bought before midnight can be bought again on the next day: the screen is drawn again', () => {
+    const { bridge, session, q } = setup();
+    let day = 20_000, bought = 0;
+    session.refreshDays = () => day;
+    const real = session.skinsModel();
+    session.skinsModel = () => ({ ...real, packs: { ...real.packs, rare: { ...real.packs.rare, today: bought === day } } });
+    bridge.open('characters');
+    const first = q('s-characters');
+    bought = day; // bought on the open screen, then the app rests until tomorrow
+    day++;
+    bridge.refreshDays!();
+    expect(q('s-characters')).not.toBe(first);
+  });
   it('ECO-R20 during a run nothing is drawn', () => {
     const { root, bridge, session } = setup();
     bridge.close(bridge.open('home'));

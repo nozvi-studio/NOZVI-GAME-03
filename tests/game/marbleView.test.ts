@@ -6,7 +6,7 @@ import { playerStore } from '../support/playerStore';
 import { coinEgg, coinPocket, shardEgg, skinEgg, wildEgg } from '../support/shots';
 
 const model = (marbles: number): MarbleModel => createSession({
-  balance: loadBalance(), store: playerStore({ marbles }), newSeed: () => 1, today: () => 20_000, now: () => 0,
+  balance: loadBalance(), store: playerStore({ marbles, ownedSkins: ['snake', 'pup'] }), newSeed: () => 1, today: () => 20_000, now: () => 0,
 }).marbleModel();
 
 describe('MM-R4 push state', () => {
@@ -27,11 +27,14 @@ describe('MM-R6 odds sheet rows follow the config', () => {
   });
   it('ECO-R25 the colours have their real odds and say what they give; a colour without a skin is left out', () => {
     const m = model(1);
+    const ROOM = { pack: 10, wildMax: 500 };
     expect(eggColours(m)).toEqual(['common', 'rare']);
-    expect(eggOddsRows(m, 10).map(({ tier, percent, gives }) => [tier, percent, gives.key, gives.params])).toEqual([
+    expect(eggOddsRows({ ...m, wild: 490 }, ROOM).map(r => r.full)).toEqual([null, null]); // ECO-R6
+    expect(eggOddsRows({ ...m, wild: 500 }, ROOM).map(r => r.full)).toEqual([null, 200]);
+    expect(eggOddsRows(m, ROOM).map(({ tier, percent, gives }) => [tier, percent, gives.key, gives.params])).toEqual([
       ['common', '73.7%', 'marble.odds.gives.common', { n: 160 }], ['rare', '26.3%', 'marble.odds.gives.rare', { pack: 10, n: 10 }],
     ]);
-    const all = eggOddsRows({ ...m, eggOdds: { common: 70, rare: 25, epic: 5 } }, 10);
+    const all = eggOddsRows({ ...m, eggOdds: { common: 70, rare: 25, epic: 5 } }, ROOM);
     expect(all.map(r => r.gives.key.split('.').at(-1))).toEqual(['common', 'rareUp', 'epic']); // ECO-R5 a complete purple becomes gold
   });
   it('MM-R6 formats percentages without trailing zeros', () => {

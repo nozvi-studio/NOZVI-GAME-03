@@ -245,6 +245,20 @@ describe('ECO-R17 the egg on Home', () => {
     expect(s.metaLogo.setSlot.mock.lastCall![0]).not.toBeNull();
     expect(s.root.querySelector('.d4-hero-img')!.getAttribute('src')).toContain(`/${skin}/`);
   });
+  it('ECO-R17 R8 the logo stays away while the last pack turns into the skin, and comes back after it', () => {
+    const ownedSkins = BALANCE.skins.list.filter(k => k.tier === 'common').map(k => k.id);
+    const s = setup({ ...ROUND_DONE, giftEggs: 1, ownedSkins, shards: { otter: 70 }, collect: { rare: 'otter', epic: null } });
+    s.bridge.open('home');
+    s.tap('home-gift');
+    s.metaLogo.setSlot.mockClear();
+    s.tap('gift-open');
+    s.closeReveal(); // the shards; the skin follows on the same dark screen
+    expect(s.q('marble-reveal-equip')).not.toBeNull();
+    expect(s.metaLogo.setSlot.mock.calls.filter(([slot]) => slot !== null)).toEqual([]);
+    s.closeReveal();
+    expect(s.q('marble-reveal')).toBeNull();
+    expect(s.metaLogo.setSlot.mock.lastCall![0]).not.toBeNull();
+  });
   it('ECO-R6 coins count up in a counter of their own and it goes with the reveal', () => {
     const ownedSkins = BALANCE.skins.list.map(k => k.id);
     const s = setup({ ...ROUND_DONE, giftEggs: 1, ownedSkins, wild: BALANCE.economy.shards.wildMax, coins: 300 });

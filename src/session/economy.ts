@@ -19,7 +19,7 @@ export interface EconomyCommands {
   exchange(id: string): ShopAnswer;
   setCollect(id: string): ShopAnswer;
   /** ECO-R20 repairs days the clock had set forward, and saves them. */
-  refreshDays(): void;
+  refreshDays(): number;
 }
 export interface EconomyIo {
   read(): SaveDataV2; write(d: SaveDataV2): void;
@@ -62,6 +62,9 @@ export function createEconomy(io: EconomyIo): EconomyCommands {
     buyPack: id => shop((s, today) => buyPack(s, id, today, cfg, skins)),
     exchange: id => shop(s => exchangeWild(s, id, cfg, skins)),
     setCollect: id => shop(s => setCollect(s, id, skins)),
-    refreshDays: () => { run(state => ({ ok: true as const, state })); },
+    refreshDays() {
+      run(state => ({ ok: true as const, state }));
+      return io.today();
+    },
   };
 }

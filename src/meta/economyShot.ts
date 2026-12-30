@@ -1,8 +1,8 @@
 // ECO-R3, R4 one paid shot of the marble machine: the pocket, and the egg of the Mystery pocket.
 import type { EconomyConfig, EconomyState } from './economyState';
-import { eggWeights, openEgg, type EggResult } from './eggs';
+import { eggWeights, onlyStarter, openEgg, type EggResult } from './eggs';
 import { pickWeighted, type MarbleMachineConfig, type MarbleSlot, type ShotRng } from './marbleMachine';
-import { DEFAULT_SKIN, SKIN_TIERS, type SkinTier, type SkinsConfig } from './skins';
+import { SKIN_TIERS, type SkinTier, type SkinsConfig } from './skins';
 
 export type EconomyShot = { ok: false; reason: 'marbles' }
   | { ok: true; slot: number; pocket: 'coins'; amount: number; state: EconomyState }
@@ -10,7 +10,7 @@ export type EconomyShot = { ok: false; reason: 'marbles' }
 
 // ECO-R3 a player with only the starter skin gets green, without a draw; ECO-R4 everybody else by weight.
 function drawColour(s: EconomyState, cfg: EconomyConfig, skins: SkinsConfig, rng: ShotRng): SkinTier {
-  if (s.ownedSkins.every(id => id === DEFAULT_SKIN)) return 'common';
+  if (onlyStarter(s)) return 'common';
   const byTier = eggWeights(skins, cfg), weights = SKIN_TIERS.map(tier => byTier[tier]);
   return SKIN_TIERS[pickWeighted(weights, weights.reduce((a, b) => a + b, 0), rng)] as SkinTier;
 }

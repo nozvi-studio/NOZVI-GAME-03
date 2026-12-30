@@ -57,16 +57,22 @@ function meter(rows: readonly EggOddsRow[]): HTMLElement {
   return bar;
 }
 
+/** ECO-R6 a full stock is said as well: then the egg pays coins. */
+function givesText({ gives, full }: EggOddsRow, t: UiBridge['t']): string {
+  const text = t(gives.key, gives.params);
+  return full === null ? text : `${text}. ${t('marble.reveal.wildFull')}: ${t('marble.odds.coins', { n: full })}`;
+}
+
 function oddsList({ session, balance, t }: OddsBridge): HTMLElement {
-  const m = session.marbleModel(), eggs = eggOddsRows(m, balance!.economy.shards.pack);
+  const m = session.marbleModel(), eggs = eggOddsRows(m, balance!.economy.shards);
   const list = el('div', 'mm-odds-list', {
     tabindex: '0', role: 'group', 'aria-label': t('marble.odds.title'), 'data-qa': 'marble-odds-list',
   });
   list.append(
     ...oddsSheetRows(m).map(row => pocketRow(row, m, t)),
     textEl('h3', 'mm-odds-inside', t('marble.odds.inside')), meter(eggs),
-    ...eggs.map(({ tier, percent, gives }) => oddsRow(
-      `marble-odds-egg-${tier}`, image(eggArt(tier, 'whole'), ''), t(`marble.egg.${tier}`), percent, t(gives.key, gives.params),
+    ...eggs.map(row => oddsRow(
+      `marble-odds-egg-${row.tier}`, image(eggArt(row.tier, 'whole'), ''), t(`marble.egg.${row.tier}`), row.percent, givesText(row, t),
     )),
   );
   return list;

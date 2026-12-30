@@ -3,8 +3,8 @@ import { vi } from 'vitest';
 import { marbleScreen } from '../../../src/game/dom/screens/marbleScreen';
 import type { UiBridge } from '../../../src/game/dom/uiBridge';
 import { t } from '../../../src/game/text';
-import { memoryStore } from '../../../src/meta';
 import { coinsOf, type OkShot } from '../../../src/game/flow/marbleView';
+import { playerStore } from '../../support/playerStore';
 import { createSession } from '../../../src/session';
 import { coinEgg, coinPocket, skinEgg, type ShotGives } from '../../support/shots';
 import { loadBalance } from '../../support/balance';
@@ -56,7 +56,7 @@ export function mount(opts: MountOpts = {}) {
   document.body.appendChild(root);
   const balance = loadBalance();
   Object.assign(balance.ui.marble, opts.cfg);
-  const store = memoryStore();
+  const store = playerStore({ ownedSkins: ['snake', 'tuxedo'] });
   const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   grantMarbles(session, store);
   if (opts.leave !== undefined) while (session.marbleModel().marbles > opts.leave) session.shoot();

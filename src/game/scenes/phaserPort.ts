@@ -7,6 +7,7 @@ import type { SkinId } from '../art/skins';
 import { ASSET_LOADER_KEY, menuArtOf, runAssetsOf } from '../assets/gameAssets';
 import { getAudioEngine } from '../audio/engine';
 import { createSynth } from '../audio/synth';
+import { DAY_CHECK_MS } from '../dom/dayWatch';
 import { createUiBridge } from '../dom/bridge';
 import { charactersScreen } from '../dom/screens/charactersScreen';
 import { homeScreen } from '../dom/screens/homeScreen';
@@ -150,6 +151,16 @@ export function bridgeOf(scene: { registry: { get(k: string): unknown; set?(k: s
   });
   scene.registry.set?.('uiBridge', bridge);
   // ECO-R20 for as long as the game: there is one bridge
-  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) bridge.refreshDays?.(); });
+  if (typeof document !== 'undefined') {
+    const checkDay = (): void => {
+      if (!document.hidden) bridge.refreshDays?.();
+    };
+    const timer = window.setInterval(checkDay, DAY_CHECK_MS);
+    document.addEventListener('visibilitychange', checkDay);
+    scene.game?.events?.once?.('destroy', () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', checkDay);
+    });
+  }
   return bridge;
 }

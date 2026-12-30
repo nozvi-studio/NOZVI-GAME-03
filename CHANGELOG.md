@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(economy): the Home logo no longer shows behind a skin that the last pack unlocks; pack button and dot follow the date over midnight; the odds sheet shows 100 % green for the first egg and the coins of a full "?" stock (review).
 - docs(plan): list of the mockups and plans to delete when economy v2 is done (owner).
 - feat(skins): the shadow of a locked Rare or Epic shows its name and fills with its shards; a pack for coins, the exchange of "?" shards and the choice of the skin that collects have their buttons; the tray shows progress and the choice; a Common is green on chip and halo (ECO-R9, R12, R13, R26-R29, R32).
 - feat(home): the daily gift is a calendar on Home with "n / 7" and a dot while something waits; its card shows the seven days, starts a run or opens the waiting eggs with the reveal of the marble machine (ECO-R17, R18, R31).
