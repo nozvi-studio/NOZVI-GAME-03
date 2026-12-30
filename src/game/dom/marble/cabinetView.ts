@@ -63,11 +63,11 @@ function bumperLayers(machine: HTMLElement): HTMLImageElement[] {
 
 const BIG_POCKET_COINS = 3; // a small pile, placed by the stylesheet
 
-// MM-R7 icon-only pockets.
+// MM-R7 icon-only pockets; ECO-R21 the egg promises no colour.
 function pocketLayers(machine: HTMLElement, odds: CabinetOpts['odds']): HTMLElement[] {
   return POCKET_RECTS.map(({ x, y, w, h }, i) => {
     const pocket = el('div', 'mm-layer mm-pocket', { 'data-qa': `marble-pocket-${i}`, 'aria-hidden': 'true' });
-    if (odds[i]?.kind === 'mystery') pocket.appendChild(image('capsule', 'mm-pocket-icon'));
+    if (odds[i]?.kind === 'mystery') pocket.appendChild(image('eggMystery', 'mm-pocket-icon'));
     else {
       const isBig = odds[i]?.amount === Math.max(...odds.map(row => row.amount));
       pocket.append(...Array.from({ length: isBig ? BIG_POCKET_COINS : 1 }, () => coinArt()));

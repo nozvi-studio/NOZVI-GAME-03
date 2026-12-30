@@ -72,7 +72,7 @@ describe('MM-R80 one marble', () => {
       m.openEgg();
       expect(label(m).hidden).toBe(true);
       m.closeReveal();
-      m.clock.advance(m.balance.ui.marble.dupAutoCloseMs + 500);
+      m.clock.advance(m.balance.ui.marble.prizeAutoCloseMs + 500);
       expect(label(m).hidden).toBe(true);
       expect(m.text('marble-result')).not.toBe('');
       cleanUp();
@@ -295,10 +295,10 @@ describe('MM-R85 eggs', () => {
     fire(m, 3);
     landAll(m);
     expect([shown(m), value(m), label(m).classList.contains('is-final')]).toEqual([true, '+20', false]);
-    m.clock.advance(m.cfg.eggLeadMs);
+    m.eggOpens();
     expect([value(m), label(m).classList.contains('is-final')]).toEqual(['+20', false]);
     m.openEgg();
-    m.clock.advance(m.balance.ui.marble.dupAutoCloseMs + m.balance.ui.marble.dupFadeMs);
+    m.clock.advance(m.balance.ui.marble.prizeAutoCloseMs + m.balance.ui.marble.prizeFadeMs);
     expect([value(m), label(m).classList.contains('is-final'), skinsItem(m)]).toEqual(['+45', true, '']);
   });
   it('MM-R85 the running total takes the coins of an egg as soon as its egg is closed, before the next one', () => {
@@ -306,9 +306,9 @@ describe('MM-R85 eggs', () => {
     fire(m, 3);
     landAll(m);
     expect(value(m)).toBe('+10');
-    m.clock.advance(m.cfg.eggLeadMs);
+    m.eggOpens();
     m.openEgg();
-    m.clock.advance(m.balance.ui.marble.dupAutoCloseMs + m.balance.ui.marble.dupFadeMs);
+    m.clock.advance(m.balance.ui.marble.prizeAutoCloseMs + m.balance.ui.marble.prizeFadeMs);
     expect(m.q('marble-reveal')).not.toBeNull();
     expect([value(m), label(m).classList.contains('is-final')]).toEqual(['+35', false]);
   });
@@ -316,9 +316,9 @@ describe('MM-R85 eggs', () => {
     const m = mount({ script: [coins(10), skin('pup'), coinsInEgg(25), skin('ginger'), coins(10)] });
     fire(m, 5);
     landAll(m);
-    m.clock.advance(m.cfg.eggLeadMs);
+    m.eggOpens();
     m.openEgg(); m.closeReveal();
-    m.openEgg(); m.clock.advance(m.balance.ui.marble.dupAutoCloseMs + m.balance.ui.marble.dupFadeMs);
+    m.openEgg(); m.clock.advance(m.balance.ui.marble.prizeAutoCloseMs + m.balance.ui.marble.prizeFadeMs);
     m.openEgg(); m.closeReveal();
     expect(told(m)).toEqual(['+45', '×5']);
     expect([m.text('marble-banner-eggs'), m.text('marble-banner-skins')]).toEqual(['×3', '×2']);
@@ -331,7 +331,7 @@ describe('MM-R85 eggs', () => {
     fire(m, 2);
     landAll(m);
     expect(label(m).hidden).toBe(true); // nothing to total yet
-    m.clock.advance(m.cfg.eggLeadMs);
+    m.eggOpens();
     m.openEgg(); m.closeReveal();
     m.openEgg(); m.closeReveal();
     expect([shown(m), value(m), skinsItem(m)]).toEqual([true, '', '×2']);

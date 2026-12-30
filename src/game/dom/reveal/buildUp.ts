@@ -1,4 +1,5 @@
-// META3-R46 a bought skin's build-up: the dim at once, a pause, the silhouette alone, a pause, shaking faster and harder, then the BOOM.
+// META3-R46 the build-up of a skin that comes without an egg: the dim at once, a pause, the silhouette alone, a pause, shaking
+// faster and harder, then the BOOM.
 import type { RevealTimers } from './revealTimers';
 import type { RevealRun, SkinRevealTuning } from './revealTypes';
 import { blurIn, type RevealView } from './revealView';

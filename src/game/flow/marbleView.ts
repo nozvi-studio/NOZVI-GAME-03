@@ -1,5 +1,5 @@
 // MM-R4 / MM-R6 / MM-R3 marble screen view model. Pure: no Phaser, no DOM.
-import type { EggPrize, MarbleSlotKind } from '../../meta';
+import { SKIN_TIERS, type EggPrize, type MarbleSlotKind, type SkinTier } from '../../meta';
 import type { MarbleModel, SessionShot } from '../../session';
 
 export type PushState = 'idle' | 'pressed' | 'disabled';
@@ -15,9 +15,35 @@ export function pushState(m: MarbleModel, firing: boolean): PushState {
 
 export const fmtPercent = (p: number): string => `${Number(p.toFixed(PERCENT_DECIMALS))}%`;
 
-// MM-R6 rows come from the session's odds table (derived from the same config the roll uses).
-export const oddsSheetRows = (m: MarbleModel): OddsSheetRow[] =>
-  m.odds.map(o => ({ slot: o.slot, kind: o.kind, amount: o.amount, percent: fmtPercent(o.percent) }));
+// MM-R6 rows come from the session's odds table (derived from the same config the roll uses); pockets that pay the same share a row.
+export function oddsSheetRows(m: MarbleModel): OddsSheetRow[] {
+  const rows: (Omit<OddsSheetRow, 'percent'> & { percent: number })[] = [];
+  for (const { slot, kind, amount, percent } of m.odds) {
+    const same = rows.find(row => row.kind === kind && row.amount === amount);
+    if (same) same.percent += percent;
+    else rows.push({ slot, kind, amount, percent });
+  }
+  const last = (row: { kind: MarbleSlotKind }): number => (row.kind === 'coins' ? 0 : 1); // the egg, with its colours under it
+  return rows.sort((a, b) => last(a) - last(b)).map(row => ({ ...row, percent: fmtPercent(row.percent) }));
+}
+
+/** ECO-R4 the colours an egg can have now. */
+export const eggColours = (m: MarbleModel): SkinTier[] => SKIN_TIERS.filter(tier => m.eggOdds[tier] > 0);
+
+export interface EggOddsRow {
+  tier: SkinTier; share: number; percent: string;
+  gives: { key: string; params: Record<string, number> };
+}
+/** ECO-R25 the colours with their real odds, and what each one gives now or once its skins are complete (ECO-R5). */
+export function eggOddsRows(m: MarbleModel, pack: number): EggOddsRow[] {
+  const colours = eggColours(m);
+  const gives = (tier: SkinTier): EggOddsRow['gives'] => {
+    if (tier === 'common') return { key: 'marble.odds.gives.common', params: { n: m.eggCoins.common } };
+    const variant = tier === 'rare' && colours.includes('epic') ? 'rareUp' : tier;
+    return { key: `marble.odds.gives.${variant}`, params: { pack, n: m.eggWild[tier] } };
+  };
+  return colours.map(tier => ({ tier, share: m.eggOdds[tier], percent: fmtPercent(m.eggOdds[tier]), gives: gives(tier) }));
+}
 
 // MM-R3 canvas px -> CSS percent so layers scale with the machine width.
 export const toPct = (v: number, total: number): string => `${Number((v / total * 100).toFixed(3))}%`;

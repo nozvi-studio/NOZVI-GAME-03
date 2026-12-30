@@ -25,7 +25,7 @@ function bindEquip({ o, view, leave }: RevealTextDeps): void {
   const { equipBtn } = view;
   equipBtn?.addEventListener('click', e => {
     e.stopPropagation();
-    if (o.bought) { leave(o.fx.closeFadeMs); return; } // META3-R41 the equipped button closes
+    if (o.equipped) { leave(o.fx.closeFadeMs); return; } // META3-R41 the equipped button closes
     if (equipBtn.dataset.done === '1') return;
     equipBtn.dataset.done = '1';
     equipBtn.classList.add('is-done');
@@ -37,11 +37,11 @@ function bindEquip({ o, view, leave }: RevealTextDeps): void {
 
 export function createRevealText(deps: RevealTextDeps): RevealText {
   const { o, view, state, timers } = deps;
-  const { overlay, rare, name, equipBtn, cont } = view;
+  const { overlay, rich, name, equipBtn, cont } = view;
   const showName = (): void => {
     name.classList.remove('is-pending');
     name.style.setProperty('--mm-slam-ms', `${o.fx.nameSlamMs}ms`);
-    name.classList.add(rare ? 'is-fade' : 'is-slam'); // MM-R65 the Rare name fades in by opacity (no scale slam)
+    name.classList.add(rich ? 'is-fade' : 'is-slam'); // MM-R65 the name of a Rare or Epic fades in by opacity (no scale slam)
   };
   const showEquip = (): void => {
     equipBtn?.classList.remove('is-pending');

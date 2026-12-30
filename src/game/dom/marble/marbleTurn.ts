@@ -119,15 +119,16 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
       landingSound('marbleWin');
       showCoins();
     } else {
-      pockets.wait(shot.slot); // MM-R76 firing stops; the egg waits for the marbles still running
-      push.stop();
+      pockets.wait(shot.slot, { colour: shot.egg.colour, order }, !player.running);
+      push.stop(); // MM-R76 firing stops; the egg waits for the marbles still running
       eggs.add(shot, order);
       landingSound('marbleEgg');
     }
     total.update(series); // MM-R81
     if (!player.running) {
-      // MM-R76 / MM-R89 the last answers and the egg hit stay readable for a moment before the first egg opens
-      if (eggs.waiting) eggs.begin(series.count > 1 ? cfg.eggLeadMs : lastReduced ? 0 : cfg.eggSoloLeadMs);
+      // MM-R76 / MM-R89 the last answers stay readable and the draw of the colour ends (ECO-R21) before the first egg opens
+      const leadMs = series.count > 1 ? cfg.eggLeadMs : lastReduced ? 0 : cfg.eggSoloLeadMs;
+      if (eggs.waiting) eggs.begin(Math.max(leadMs, pockets.showMs()));
       else if (!lastReduced) endSeries(); // MM-R78 without flight the last light ends the series
     }
     controls.refresh();

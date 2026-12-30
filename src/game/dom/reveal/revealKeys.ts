@@ -5,8 +5,8 @@ import type { RevealView } from './revealView';
 export interface RevealKeysDeps {
   view: RevealView;
   state: RevealState;
-  /** The number of shards, "?" or coins is up. */
-  coinsFlying(): boolean;
+  /** Shards, "?" or coins are on their way. */
+  prizeFlying(): boolean;
   /** What a tap anywhere does. */
   advance(): void;
 }
@@ -24,11 +24,11 @@ function cycleFocus({ view, state }: RevealKeysDeps, back: boolean): void {
 
 /** The listener lives on the overlay and goes with it. */
 export function bindRevealKeys(deps: RevealKeysDeps): void {
-  const { view: { overlay }, state, coinsFlying, advance } = deps;
+  const { view: { overlay }, state, prizeFlying, advance } = deps;
   overlay.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       e.stopPropagation();
-      if (state.ready || coinsFlying()) advance(); // the pop and fanfare cannot be skipped by accident
+      if (state.ready || prizeFlying()) advance(); // the pop and fanfare cannot be skipped by accident
     } else if ((e.key === 'Enter' || e.key === ' ') && e.target === overlay) {
       e.preventDefault();
       advance();

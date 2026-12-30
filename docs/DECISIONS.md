@@ -1260,3 +1260,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - A shard is drawn on a canvas in `src/game/assets`, because only that folder may load files (ASSET-R1); the three eggs belong to the `reveal` bundle, because the egg of the daily gift opens on Home.
 - When the app comes back on another day, the open menu screen is drawn again; a screen that is busy with a reveal or a dialog stays, and the next screen has the right day.
 - Debug "Next day" moves the stored days back by one, since the clock of the phone cannot be moved from the game.
+
+## 2026-12-30 - Economy v2: machine and reveal (worker, for the lead to confirm)
+- **Rare keeps the big show, in purple.** The plan moves "the gold path" to Epic; the owner wants the breaking of the egg exactly as today. So white-hot flash, two shockwaves, confetti and times stay for Rare and Epic alike, and only gold itself moved.
+- The drawn egg shrinks to its waiting place before the reveal takes it: the landing beat stays untouched, at the price of about one second more for a single egg.
+- A pack that completes a skin counts in the total of a series as shards and as a skin: the player saw both.
+- Shards do not close by themselves (mockup B2); coins do, as before.

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import balance from '../../../config/balance.json';
 import { type SkinId } from '../../../src/game/art/skins';
 import { buildUpPose, openReveal, openSkinReveal, type RevealCard, type RevealLive } from '../../../src/game/dom/reveal/skinReveal';
+import { REVEAL_TONES } from '../../../src/game/dom/reveal/revealTones';
 import { alphaBounds, revealHeadBox } from '../../../src/game/dom/reveal/revealFit';
 import { metaDrawnRect } from '../../../src/game/art/snakeRigModel';
 import type { MetaHeroPort, MetaHeroSlot } from '../../../src/game/dom/uiBridge';
@@ -20,19 +21,19 @@ afterEach(() => { vi.restoreAllMocks(); document.body.replaceChildren(); });
 function open(card: RevealCard, reduced = false) {
   const host = document.createElement('div'); document.body.appendChild(host);
   const clock = new FakeClock();
-  const onPop = vi.fn(), onEquip = vi.fn(), onClose = vi.fn(), onCue = vi.fn(), onCoins = vi.fn(), onCoinsArriving = vi.fn();
-  const h = openReveal({ host, card, reduced, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue, onPop, onCoins, onCoinsArriving, onEquip, onClose });
+  const onPop = vi.fn(), onEquip = vi.fn(), onClose = vi.fn(), onCue = vi.fn(), onCoins = vi.fn(), onCoinsArriving = vi.fn(), onPiece = vi.fn();
+  const h = openReveal({ host, card, reduced, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue, onPop, onCoins, onCoinsArriving, onPiece, onEquip, onClose });
   const q = (qa: string) => host.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
   const all = (qa: string) => Array.from(host.querySelectorAll<HTMLElement>(`[data-qa="${qa}"]`));
   const overlay = () => q('marble-reveal')!;
   const tap = () => q('marble-reveal-egg-btn')?.click();
-  const rare = card.colour === 'rare';
-  const boomAt = (rare ? FX.rarePreBoomMs + FX.hitStopMs : FX.preBoomMs) + TUNE.boomPauseMs;
+  const rich = card.colour !== 'common';
+  const boomAt = (rich ? FX.rarePreBoomMs + FX.hitStopMs : FX.preBoomMs) + TUNE.boomPauseMs;
   const tapOpen = () => { clock.advance(LAND); for (let i = 0; i < TAPS; i++) { tap(); clock.advance(SHAKE); } clock.advance(boomAt); }; // landing, three taps each after its shake, then pre-BOOM + BOOM + silhouette: the skin pops
   const ready = () => clock.advance(TUNE.namePauseMs + TUNE.buttonPauseMs); // name, Equip and the "Tap anywhere" hint are all in
   const fxNodes = () => host.querySelectorAll('[data-qa^="marble-fx"]');
   const clickAnywhere = () => overlay().click();
-  return { host, clock, onPop, onEquip, onClose, onCue, onCoins, onCoinsArriving, h, q, all, overlay, tap, tapOpen, ready, fxNodes, clickAnywhere };
+  return { host, clock, onPop, onEquip, onClose, onCue, onCoins, onCoinsArriving, onPiece, h, q, all, overlay, tap, tapOpen, ready, fxNodes, clickAnywhere };
 }
 const skin: RevealCard = { kind: 'skin', skinId: 'ginger', rarity: 'common', colour: 'common' };
 const rareSkin: RevealCard = { kind: 'skin', skinId: 'ginger', rarity: 'rare', colour: 'rare' };
@@ -40,7 +41,9 @@ const coins: RevealCard = { kind: 'coins', amount: 25, reason: 'complete', colou
 const shards: RevealCard = {
   kind: 'shards', gain: { tier: 'rare', skinId: 'otter', from: 40, to: 50, need: 80, unlocked: false }, colour: 'rare',
 };
-const wild: RevealCard = { kind: 'wild', amount: 10, total: 30, colour: 'rare' };
+const lastPack: RevealCard = {
+  kind: 'shards', gain: { tier: 'rare', skinId: 'otter', from: 70, to: 80, need: 80, unlocked: true }, colour: 'rare',
+};
 const esc = () => new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
 const tabKey = () => new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
 const keyframes = (css: string): string[] => { // every @keyframes body, braces balanced
@@ -161,7 +164,8 @@ describe('MM-R63 new Common skin, no card', () => {
     expect(r.onPop).toHaveBeenCalledTimes(1);
     const hero = r.overlay().querySelector('.mm-reveal-hero')!;
     expect(hero.classList.contains('is-burst')).toBe(true);
-    expect(r.q('marble-reveal-halo')?.classList.contains('is-blue')).toBe(true);
+    expect(r.q('marble-reveal-halo')?.classList.contains('is-rich')).toBe(false);
+    expect(r.overlay().classList.contains('is-tier-common')).toBe(true); // ECO-R22 green
     r.clock.advance(TUNE.namePauseMs); // one pause after the colour
     expect(r.q('marble-reveal-name')?.classList.contains('is-pending')).toBe(false);
     expect(r.q('marble-reveal-name')?.textContent).toBe(t('skin.ginger.name'));
@@ -220,29 +224,136 @@ describe('MM-R63 new Common skin, no card', () => {
 });
 
 describe('ECO-R23 shards and "?"', () => {
-  it('ECO-R23 a pack shows its piece, "+10" and how far the skin is; no animal, no Equip, no coin flies, and it closes itself', () => {
+  const HOLD = FX.prizeHoldMs, FLY = FX.shardFlyMs, STEP = FX.shardStaggerMs, PIECES = FX.shardMaxPieces;
+  const flight = HOLD + FLY + STEP * (PIECES - 1);
+  const number = (r: ReturnType<typeof open>) => r.q('marble-reveal-counter-value')?.textContent;
+  const live = (r: ReturnType<typeof open>) => r.q('marble-reveal-continue')!.classList.contains('is-in');
+
+  it('ECO-R23 a pack: the piece and "+10" stay, no animal and no Equip; ten pieces fly and the counter counts per landing', () => {
     const r = open(shards);
+    expect(r.q('marble-reveal-counter')!.classList.contains('is-on')).toBe(false); // it does not spoil the egg
     r.tapOpen();
     expect(r.q('marble-reveal-prize')?.querySelector<HTMLElement>('.d4-shard')?.dataset.tier).toBe('rare');
-    expect([r.q('marble-reveal-portrait'), r.q('marble-reveal-equip')]).toEqual([null, null]);
-    expect(r.q('marble-reveal-plus')?.textContent).toBe('+10');
-    r.clock.advance(TUNE.namePauseMs);
-    expect(r.q('marble-reveal-name')?.textContent).toBe('Otter 50 / 80');
-    expect(r.q('marble-reveal-name')?.classList.contains('is-pending')).toBe(false);
-    r.clock.advance(FX.dupHoldMs);
-    expect(r.all('marble-reveal-coin')).toHaveLength(0);
-    expect(r.host.classList.contains('is-coin-reveal')).toBe(false);
-    expect(r.onCoinsArriving).not.toHaveBeenCalled();
-    r.clock.advance(FX.dupAutoCloseMs + FX.dupFadeMs);
+    expect([r.q('marble-reveal-portrait'), r.q('marble-reveal-equip'), r.q('marble-reveal-plus')]).toEqual([null, null, null]);
+    expect(r.q('marble-reveal-amount')?.textContent).toBe('+10');
+    expect(r.q('marble-reveal-counter')!.classList.contains('is-on')).toBe(true);
+    expect(r.q('marble-reveal-counter')!.textContent).toBe('Otter40 / 80');
+    r.clock.advance(HOLD);
+    expect(r.all('marble-reveal-piece')).toHaveLength(1);
+    expect(r.all('marble-reveal-piece')[0]!.className).toBe('d4-mf-x'); // the curve of the Results marbles
+    const seen: (string | null | undefined)[] = [];
+    r.clock.advance(FLY);
+    for (let i = 0; i < PIECES; i++) { seen.push(number(r)); r.clock.advance(STEP); }
+    expect(seen).toEqual(Array.from({ length: 10 }, (_, i) => `${41 + i} / 80`));
+    expect(r.all('marble-reveal-piece')).toHaveLength(0);
+    expect(r.onPiece.mock.calls).toEqual([['fly', 10], ...Array.from({ length: 10 }, (_, i) => ['land', 9 - i])]);
+    expect(live(r)).toBe(true);
+    r.clock.advance(60000);
+    expect(r.onClose).not.toHaveBeenCalled(); // the player closes it
+    r.clickAnywhere();
+    r.clock.advance(FX.closeFadeMs);
     expect(r.onClose).toHaveBeenCalledTimes(1);
     expect(r.clock.pending()).toBe(0);
   });
-  it('ECO-R23 "?" shows its own piece and number', () => {
-    const r = open(wild);
+  it('ECO-R23 "?" counts to the full stock and says what it is for; twenty come as ten pieces of two', () => {
+    const r = open({ kind: 'wild', amount: 20, total: 70, max: 500, colour: 'epic' });
     r.tapOpen();
     expect(r.q('marble-reveal-prize')?.querySelector<HTMLElement>('.d4-shard')?.dataset.tier).toBe('wild');
-    expect(r.q('marble-reveal-plus')?.textContent).toBe('+10');
-    expect(r.q('marble-reveal-name')?.textContent).toBe(t('marble.result.wild', { n: 10 }));
+    expect(r.q('marble-reveal-amount')?.textContent).toBe('+20');
+    expect(number(r)).toBe('50 / 500');
+    expect(r.q('marble-reveal-name')?.textContent).toBe(t('marble.reveal.wildFits'));
+    r.clock.advance(HOLD + FLY);
+    expect(number(r)).toBe('52 / 500');
+    r.clock.advance(flight);
+    expect([number(r), live(r)]).toEqual(['70 / 500', true]);
+  });
+  it('ECO-R23 a tap in the flight counts to the end and lets the number stand; the next tap closes', () => {
+    const r = open(shards);
+    r.tapOpen();
+    r.clock.advance(HOLD + FLY + STEP);
+    r.clickAnywhere();
+    expect([number(r), r.all('marble-reveal-piece').length, live(r)]).toEqual(['50 / 80', 0, true]);
+    r.clock.advance(10000);
+    expect([number(r), r.onClose.mock.calls.length]).toEqual(['50 / 80', 0]);
+    r.clickAnywhere();
+    r.clock.advance(FX.closeFadeMs);
+    expect(r.onClose).toHaveBeenCalledTimes(1);
+    expect(r.clock.pending()).toBe(0);
+  });
+  it('ECO-R8 the last pack goes on into its skin by itself: silhouette, BOOM, name and an Equip that still has to be pressed', () => {
+    const r = open(lastPack);
+    r.tapOpen();
+    r.clock.advance(flight);
+    expect(number(r)).toBe('80 / 80');
+    expect(live(r)).toBe(false);
+    r.clock.advance(FX.unlockHoldMs + FX.closeFadeMs);
+    expect(r.onClose).not.toHaveBeenCalled();
+    expect(r.all('marble-reveal')).toHaveLength(1);
+    expect([r.q('marble-reveal-egg-btn'), r.q('marble-reveal-counter')]).toEqual([null, null]); // no second egg
+    expect(r.host.classList.contains('is-reveal-cover')).toBe(true); // the screen never shows between the two
+    r.clock.advance(BUILD);
+    expect(r.onCue.mock.calls.map(c => c[0])).toEqual(['eggTap1', 'eggTap2', 'eggTap3', 'eggBoom', 'eggBoom']);
+    r.clock.advance(TUNE.boomPauseMs + TUNE.namePauseMs + TUNE.buttonPauseMs);
+    expect(r.q('marble-reveal-name')?.textContent).toBe('Otter');
+    expect(r.q('marble-reveal-equip')?.textContent).toBe(t('marble.reveal.equip'));
+    r.q('marble-reveal-equip')!.click();
+    expect(r.onEquip).toHaveBeenCalledTimes(1);
+    r.clickAnywhere();
+    r.clock.advance(FX.closeFadeMs);
+    expect(r.onClose).toHaveBeenCalledTimes(1);
+    expect(r.host.classList.contains('is-reveal-cover')).toBe(false);
+    expect(r.clock.pending()).toBe(0);
+  });
+  it('ECO-R8 taps bring the skin of the last pack sooner; dispose in either half leaves nothing', () => {
+    const r = open(lastPack);
+    r.tapOpen();
+    r.clickAnywhere(); // skips the flight
+    r.clock.advance(FX.skipFadeMs);
+    r.clickAnywhere(); r.clickAnywhere(); // skips the build-up, then the burst
+    expect(r.q('marble-reveal-continue')!.classList.contains('is-in')).toBe(true);
+    r.h.dispose();
+    expect([r.host.children.length, r.clock.pending(), r.onClose.mock.calls.length]).toEqual([0, 0, 0]);
+    const early = open(lastPack);
+    early.tapOpen();
+    early.clock.advance(HOLD + 100);
+    early.h.dispose(); early.h.dispose();
+    expect([early.host.children.length, early.clock.pending()]).toEqual([0, 0]);
+  });
+  it('ECO-R23 a hidden tab in the flight comes back to the final number', () => {
+    const r = open(shards);
+    r.tapOpen();
+    r.clock.advance(HOLD + 200);
+    r.h.snapOpen();
+    expect([number(r), live(r), r.all('marble-reveal-piece').length]).toEqual(['50 / 80', true, 0]);
+  });
+  it('ECO-R23 MM-R67 Reduce Motion: piece, "+10" and the final number at once; the last pack shows its skin after a tap', () => {
+    const r = open(lastPack, true);
+    expect([number(r), live(r), r.all('marble-reveal-piece').length]).toEqual(['80 / 80', true, 0]);
+    expect(r.onPiece).not.toHaveBeenCalled();
+    r.clickAnywhere();
+    r.clock.advance(FX.closeFadeMs);
+    expect(r.q('marble-reveal-portrait')).not.toBeNull();
+    expect(live(r)).toBe(true);
+    r.clickAnywhere();
+    r.clock.advance(FX.closeFadeMs);
+    expect(r.onClose).toHaveBeenCalledTimes(1);
+  });
+  it('ECO-R23 the dialog tells a screen reader the pack and the new amount', () => {
+    const r = open(shards), ids = r.overlay().getAttribute('aria-describedby')!.split(' ');
+    expect(ids.map(id => r.host.querySelector(`#${id}`)!.textContent)).toEqual([t('marble.result.shards', { name: 'Otter', n: 10, have: 50, need: 80 })]);
+  });
+});
+
+describe('ECO-R17 a screen without a coin counter', () => {
+  it('ECO-R17 the reveal brings its own: the coins fly to it and it counts up to the prize', () => {
+    const r = open({ kind: 'coins', amount: 200, reason: 'full', colour: 'rare' });
+    r.tapOpen();
+    expect(r.q('marble-reveal-counter')!.classList.contains('is-on')).toBe(false);
+    r.clock.advance(FX.prizeHoldMs + FX.prizeCoinFlyMs);
+    expect(r.q('marble-reveal-counter')!.classList.contains('is-on')).toBe(true);
+    expect(r.q('marble-reveal-counter-value')!.textContent).toBe('+25');
+    r.clock.advance(FX.prizeCoinStaggerMs * FX.prizeCoinCount);
+    expect(r.q('marble-reveal-counter-value')!.textContent).toBe('+200');
   });
 });
 
@@ -254,21 +365,21 @@ describe('MM-R64 coins', () => {
     expect(r.overlay().querySelector('.mm-reveal-hero')?.classList.contains('is-prize')).toBe(true);
     expect(r.q('marble-reveal-equip')).toBeNull();
     expect(r.all('marble-reveal-coin')).toHaveLength(0);
-    r.clock.advance(FX.dupHoldMs);
-    expect(r.all('marble-reveal-coin')).toHaveLength(FX.dupCoinCount);
-    expect(FX.dupCoinCount).toBeGreaterThanOrEqual(8); expect(FX.dupCoinCount).toBeLessThanOrEqual(10);
+    r.clock.advance(FX.prizeHoldMs);
+    expect(r.all('marble-reveal-coin')).toHaveLength(FX.prizeCoinCount);
+    expect(FX.prizeCoinCount).toBeGreaterThanOrEqual(8); expect(FX.prizeCoinCount).toBeLessThanOrEqual(10);
     expect(r.overlay().querySelector('.mm-reveal-hero')?.classList.contains('is-melt')).toBe(true);
     expect(r.q('marble-reveal-plus')?.textContent).toBe('+25');
-    r.clock.advance(FX.dupCoinFlyMs);
+    r.clock.advance(FX.prizeCoinFlyMs);
     expect(r.onCoins).toHaveBeenCalledTimes(1);
-    expect(r.onCoins).toHaveBeenLastCalledWith(1 / FX.dupCoinCount, false);
-    r.clock.advance(FX.dupCoinStaggerMs * FX.dupCoinCount);
-    expect(r.onCoins).toHaveBeenCalledTimes(FX.dupCoinCount);
+    expect(r.onCoins).toHaveBeenLastCalledWith(1 / FX.prizeCoinCount, false);
+    r.clock.advance(FX.prizeCoinStaggerMs * FX.prizeCoinCount);
+    expect(r.onCoins).toHaveBeenCalledTimes(FX.prizeCoinCount);
     expect(r.onCoins).toHaveBeenLastCalledWith(1, false);
     expect(r.all('marble-reveal-coin')).toHaveLength(0); // each coin removed on landing
   });
   it('AUD-R16 the coins are announced once, coinsInLeadMs before the first lands; a skip in time is not', () => {
-    const r = open(coins), at = FX.dupHoldMs + FX.dupCoinFlyMs - FX.coinsInLeadMs;
+    const r = open(coins), at = FX.prizeHoldMs + FX.prizeCoinFlyMs - FX.coinsInLeadMs;
     r.tapOpen();
     r.clock.advance(at - 1);
     expect(r.onCoinsArriving).not.toHaveBeenCalled();
@@ -276,28 +387,28 @@ describe('MM-R64 coins', () => {
     expect(r.onCoinsArriving).toHaveBeenCalledTimes(1);
     const skipped = open(coins);
     skipped.tapOpen();
-    skipped.clock.advance(FX.dupHoldMs + 100);
+    skipped.clock.advance(FX.prizeHoldMs + 100);
     skipped.clickAnywhere();
     skipped.clock.advance(10000);
     expect(skipped.onCoinsArriving).not.toHaveBeenCalled();
   });
-  it('MM-R64 the reveal closes itself after dupAutoCloseMs with the final value snapped; no tap needed', () => {
+  it('MM-R64 the reveal closes itself after prizeAutoCloseMs with the final value snapped; no tap needed', () => {
     const r = open(coins);
     r.tapOpen();
     const start = r.clock.now();
-    r.clock.advance(FX.dupAutoCloseMs - 1 - (r.clock.now() - start));
+    r.clock.advance(FX.prizeAutoCloseMs - 1 - (r.clock.now() - start));
     expect(r.onClose).not.toHaveBeenCalled();
     r.clock.advance(1);
     expect(r.onCoins).toHaveBeenLastCalledWith(1, true);
     expect(r.overlay().classList.contains('is-leaving')).toBe(true);
-    r.clock.advance(FX.dupFadeMs);
+    r.clock.advance(FX.prizeFadeMs);
     expect(r.onClose).toHaveBeenCalledTimes(1);
     expect(r.clock.pending()).toBe(0);
   });
   it('MM-R64 a tap skips: timers cleared, coins removed, the counter snaps, a 150 ms fade, closed once', () => {
     const r = open(coins);
     r.tapOpen();
-    r.clock.advance(FX.dupHoldMs + 100);
+    r.clock.advance(FX.prizeHoldMs + 100);
     expect(r.all('marble-reveal-coin').length).toBeGreaterThan(0);
     r.clickAnywhere();
     expect(r.all('marble-reveal-coin')).toHaveLength(0);
@@ -319,7 +430,7 @@ describe('MM-R64 coins', () => {
       openReveal({ host, card: coins, reduced: false, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue: vi.fn(), onPop: vi.fn(), onCoins: vi.fn(), onEquip: vi.fn(), onClose: vi.fn(), coinTarget: () => ({ x: 300, y: 30 }) });
       clock.advance(LAND);
       for (let i = 0; i < TAPS; i++) { host.querySelector<HTMLElement>('[data-qa="marble-reveal-egg-btn"]')?.click(); clock.advance(SHAKE); }
-      clock.advance(FX.preBoomMs + TUNE.boomPauseMs + FX.dupHoldMs);
+      clock.advance(FX.preBoomMs + TUNE.boomPauseMs + FX.prizeHoldMs);
     } finally { HTMLElement.prototype.getBoundingClientRect = orig; }
     const c = host.querySelector<HTMLElement>('[data-qa="marble-reveal-coin"]')!;
     const dx = Number.parseFloat(c.style.getPropertyValue('--mm-coin-dx')), left = Number.parseFloat(c.style.left);
@@ -337,23 +448,27 @@ describe('MM-R55 taps after a long idle and the centred slot', () => {
     r.clock.advance(FX.preBoomMs);
     expect(r.onCue).toHaveBeenLastCalledWith('eggBoom');
   });
-  it('MM-R62 the slot is centred by two equal grid rows and the reveal grid beats .d4-scrim (display:grid on the screen-scoped selector)', () => {
-    expect(CSS).toMatch(/\.d4-screen\.mm-screen > \.mm-reveal \{[^}]*display: grid[^}]*grid-template-rows: auto minmax\(0, 1fr\) auto/);
+  it('MM-R62 the slot is centred by two equal grid rows and the reveal grid beats .d4-scrim (display:grid, on any screen)', () => {
+    expect(CSS).toMatch(/\.d4-screen > \.mm-reveal\.d4-scrim \{[^}]*display: grid[^}]*grid-template-rows: auto minmax\(0, 1fr\) auto/);
     expect(CSS).toMatch(/\.d4-screen\.mm-screen\.is-revealing > \.mm-top \{ z-index: auto; \}/);
   });
 });
 
-describe('MM-R65 Rare = golden egg', () => {
-  it('MM-R65 the Rare egg is gold (static layers through the sprite mask), the halo gold with 16 rays, the name gold and fading in', () => {
-    const r = open(rareSkin);
-    expect(r.overlay().classList.contains('is-rare')).toBe(true);
-    expect(r.q('marble-reveal-egg-btn')?.classList.contains('is-gold')).toBe(true);
-    expect(r.q('marble-reveal-gold')).not.toBeNull();
-    expect(open(skin).q('marble-reveal-gold')).toBeNull();
-    r.tapOpen();
-    expect(r.q('marble-reveal-halo')?.classList.contains('is-gold')).toBe(true);
+describe('MM-R65 the big show of Rare and Epic', () => {
+  it.each(['rare', 'epic'] as const)('MM-R65 ECO-R22 a %s egg has its own pictures, the large halo with 16 rays, and a name that fades in', tier => {
+    const r = open({ kind: 'skin', skinId: 'ginger', rarity: tier, colour: tier });
+    expect(r.overlay().className).toContain(`is-tier-${tier} is-rich`);
+    expect(r.q('marble-reveal-egg')?.getAttribute('src')).toMatch(new RegExp(`egg-${tier}-whole`));
+    r.clock.advance(LAND);
+    for (let i = 0; i < TAPS; i++) { r.tap(); r.clock.advance(SHAKE); }
+    r.clock.advance(FX.rarePreBoomMs + FX.hitStopMs);
+    expect(r.q('marble-reveal-egg-top')?.getAttribute('src')).toMatch(new RegExp(`egg-${tier}-top`));
+    expect(r.q('marble-reveal-egg-bottom')?.getAttribute('src')).toMatch(new RegExp(`egg-${tier}-bottom`));
+    r.clock.advance(TUNE.boomPauseMs);
+    expect(r.q('marble-reveal-halo')?.classList.contains('is-rich')).toBe(true);
     expect(r.q('marble-reveal-halo')?.querySelector('.mm-reveal-halo-rays')).not.toBeNull();
     expect(CSS).toMatch(/repeating-conic-gradient\(from 0deg[^;]*0 5deg[^;]*5deg 22\.5deg\)/); // 360 / 22.5 = 16 rays
+    expect(r.q('marble-fx-ribbon')?.textContent).toBe(tier === 'rare' ? 'Rare' : 'Epic');
     r.clock.advance(TUNE.namePauseMs);
     expect(r.q('marble-reveal-name')?.classList.contains('is-fade')).toBe(true);
     expect(r.q('marble-reveal-name')?.classList.contains('is-slam')).toBe(false);
@@ -419,7 +534,7 @@ describe('MM-R67 Reduce Motion', () => {
     const r = open(coins, true);
     expect(r.onCoins).toHaveBeenCalledWith(1, true);
     expect(r.all('marble-reveal-coin')).toHaveLength(0);
-    r.clock.advance(FX.dupAutoCloseMs + FX.dupFadeMs);
+    r.clock.advance(FX.prizeAutoCloseMs + FX.prizeFadeMs);
     expect(r.onClose).toHaveBeenCalledTimes(1);
   });
   it('MM-R67 the stylesheet drops every animation under Reduce Motion (class and OS setting)', () => {
@@ -461,11 +576,11 @@ describe('MM-R26 / MM-R40 snapOpen and dispose', () => {
     r.h.snapOpen();
     expect(r.onCoins).toHaveBeenLastCalledWith(1, true);
     expect(r.all('marble-reveal-coin')).toHaveLength(0);
-    r.clock.advance(FX.dupAutoCloseMs + FX.dupFadeMs);
+    r.clock.advance(FX.prizeAutoCloseMs + FX.prizeFadeMs);
     expect(r.onClose).toHaveBeenCalledTimes(1);
   });
   it('MM-R61 dispose at any stage leaves no timers and no VFX nodes, and never pops or closes', () => {
-    for (const stage of [0, LAND, LAND + SHAKE / 2, LAND + SHAKE * 3 + FX.preBoomMs / 2, LAND + SHAKE * 3 + FX.preBoomMs + TUNE.boomPauseMs / 2, LAND + SHAKE * 3 + FX.preBoomMs + TUNE.boomPauseMs + FX.dupHoldMs + 100]) {
+    for (const stage of [0, LAND, LAND + SHAKE / 2, LAND + SHAKE * 3 + FX.preBoomMs / 2, LAND + SHAKE * 3 + FX.preBoomMs + TUNE.boomPauseMs / 2, LAND + SHAKE * 3 + FX.preBoomMs + TUNE.boomPauseMs + FX.prizeHoldMs + 100]) {
       const r = open(coins);
       r.clock.advance(Math.min(stage, LAND));
       if (stage > LAND) { r.tap(); r.clock.advance(SHAKE / 2); for (let i = 1; i < TAPS; i++) { r.tap(); } r.clock.advance(stage - LAND - SHAKE / 2); }
@@ -479,7 +594,7 @@ describe('MM-R26 / MM-R40 snapOpen and dispose', () => {
   it('MM-R55 each tap shakes, swaps the crack frame, plays its rising cue; the BOOM cue comes after the pre-BOOM', () => {
     const r = open(skin);
     r.clock.advance(LAND);
-    for (let i = 1; i <= TAPS; i++) { r.tap(); expect(r.onCue).toHaveBeenLastCalledWith(`eggTap${i}`); expect(r.q('marble-reveal-egg')?.getAttribute('src')).toContain(`egg-crack${i}`); r.clock.advance(SHAKE); }
+    for (let i = 1; i <= TAPS; i++) { r.tap(); expect(r.onCue).toHaveBeenLastCalledWith(`eggTap${i}`); expect(r.q('marble-reveal-egg')?.getAttribute('src')).toContain(`egg-common-crack${i}`); r.clock.advance(SHAKE); }
     expect(r.q('marble-reveal-egg-btn')?.classList.contains('is-hot')).toBe(true);
     r.tap(); expect(r.onCue).toHaveBeenLastCalledWith('eggTap3'); // taps while white-hot are ignored
     r.clock.advance(FX.preBoomMs);
@@ -572,7 +687,7 @@ describe('META3-R41..R45 shared skin reveal', () => {
     expect(s1.host.classList.contains('is-coin-reveal')).toBe(false);
     const d = open(coins); d.tapOpen();
     expect(d.host.classList.contains('is-coin-reveal')).toBe(false);
-    d.clock.advance(FX.dupHoldMs);
+    d.clock.advance(FX.prizeHoldMs);
     expect(d.host.classList.contains('is-coin-reveal')).toBe(true);
     d.h.dispose();
     expect(d.host.classList.contains('is-coin-reveal')).toBe(false);
@@ -606,7 +721,7 @@ describe('META3-R41..R45 shared skin reveal', () => {
     r.clock.advance(TUNE.boomPauseMs + TUNE.namePauseMs + TUNE.buttonPauseMs);
     expect(r.q('marble-reveal-name')?.textContent).toBe(t('skin.ginger.name'));
     expect(r.q('marble-reveal')?.classList.contains('is-tier-epic')).toBe(true);
-    expect(r.q('marble-fx-ribbon')).toBeNull(); // the ribbon art reads RARE
+    expect(r.q('marble-fx-ribbon')?.textContent).toBe('Epic'); // ECO-R22 the word is text
     const b = r.q('marble-reveal-equip')!;
     expect(b.textContent).toBe(t('marble.reveal.equipped'));
     b.click(); r.clock.advance(FX.closeFadeMs);
@@ -882,9 +997,14 @@ describe('META3-R41..R45 shared skin reveal', () => {
   });
   it('META3-R47 the DOM halo keeps its approved rules (the path without a live rig)', () => {
     const rule = (sel: string): string => CSS.split('\n').find(l => l.startsWith(sel + ' {'))?.replace(/ \/\*.*/, '') ?? '';
-    expect(rule('.mm-reveal-halo')).toContain('position: absolute; inset: -25%; width: 150%; height: 150%; z-index: 3; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(150, 200, 255, .85) 0, rgba(110, 160, 255, .4) 42%, rgba(110, 160, 255, 0) 70%); animation: mm-halo-in 500ms ease-out 200ms both;');
-    expect(rule('.mm-reveal-halo.is-gold')).toBe('.mm-reveal-halo.is-gold { inset: -54%; width: 208%; height: 208%; background: radial-gradient(circle, rgba(255, 236, 150, .95) 0, rgba(255, 200, 70, .55) 32%, rgba(255, 170, 30, 0) 62%); }');
-    expect(rule('.mm-reveal-halo-rays')).toContain('position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg, rgba(255, 222, 110, .95) 0 5deg, rgba(255, 222, 110, 0) 5deg 22.5deg); -webkit-mask-image: radial-gradient(circle, #000 14%, transparent 70%); mask-image: radial-gradient(circle, #000 14%, transparent 70%); animation: mm-halo-spin var(--mm-halo-ms, 12000ms) linear infinite;');
+    expect(rule('.mm-reveal-halo')).toContain('position: absolute; inset: -25%; width: 150%; height: 150%; z-index: 3; border-radius: 50%; pointer-events: none; background: var(--egg-halo); animation: mm-halo-in 500ms ease-out 200ms both;');
+    expect(rule('.mm-reveal-halo.is-rich')).toBe('.mm-reveal-halo.is-rich { inset: -54%; width: 208%; height: 208%; }');
+    expect(rule('.mm-reveal-halo-rays')).toContain('position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg, rgb(var(--egg-halo-ray) / 95%) 0 5deg, rgb(var(--egg-halo-ray) / 0%) 5deg 22.5deg); -webkit-mask-image: radial-gradient(circle, #000 14%, transparent 70%); mask-image: radial-gradient(circle, #000 14%, transparent 70%); animation: mm-halo-spin var(--mm-halo-ms, 12000ms) linear infinite;');
+    // ECO-R22 the canvas draws the same colours once the rig is live
+    for (const tier of ['common', 'rare', 'epic'] as const) {
+      const css = /--egg-halo: radial-gradient\(circle, (.*?)\);/.exec(rule(`.is-tier-${tier}`))![1];
+      expect(css, tier).toBe(REVEAL_TONES[tier].halo.map(([at, color]) => `${color} ${at === 0 ? '0' : `${Math.round(at * 100)}%`}`).join(', '));
+    }
   });
   it('META3-R48 the rig box and the canvas layers share the portrait art centre, the same for a bought skin and an egg', () => {
     const rect = { left: 10, top: 20, width: 200, height: 200 } as DOMRect;
@@ -928,10 +1048,10 @@ describe('META3-R41..R45 shared skin reveal', () => {
     const r = openBought();
     for (const cls of ['mm-reveal-equip', 'd4-cta']) expect(r.q('marble-reveal-equip')!.classList.contains(cls)).toBe(true);
   });
-  it('META3-R43 the RARE ribbon wrapper stays centred; only its art animates', () => {
+  it('META3-R43 the ribbon wrapper stays centred; only the band in it animates', () => {
     expect(CSS).toMatch(/\.mm-fx-ribbon \{[^}]*left: 50%;[^}]*transform: translateX\(-50%\); \}/);
     expect(CSS).not.toMatch(/\.mm-fx-ribbon \{[^}]*animation/);
-    expect(CSS).toMatch(/\.mm-fx-ribbon-art \{[^}]*animation: mm-fx-ribbon /);
+    expect(CSS).toMatch(/\.mm-fx-ribbon-band \{[^}]*animation: mm-fx-ribbon /);
     expect(CSS).toMatch(/@keyframes mm-fx-ribbon \{ from \{ opacity: 0; transform: translateY\(-30%\) scale\(\.8\); \}/);
     const r = openBought('rare');
     r.clock.advance(TUNE.boomPauseMs);

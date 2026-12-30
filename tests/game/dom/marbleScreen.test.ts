@@ -92,6 +92,8 @@ const tapEggOpen = (r: HTMLElement, clock: FakeClock, b: Fx, rare = false): void
   clock.advance((rare ? m.rarePreBoomMs + m.hitStopMs : m.preBoomMs) + b.ui.skinReveal.boomPauseMs + b.ui.skinReveal.namePauseMs + b.ui.skinReveal.buttonPauseMs); // MM-R59 pre-BOOM + BOOM, MM-R60 silhouette: the skin pops, the fanfare plays, name / Equip / hint arrive
 };
 // MM-R63 tap anywhere closes after the fade.
+/** ECO-R21 longer than the draw of any egg while there are two colours. */
+const EGG_SHOW_MS = 2300;
 const closeReveal = (r: HTMLElement, clock: FakeClock, b: Fx): void => { q(r, 'marble-reveal')?.click(); clock.advance(b.ui.marble.closeFadeMs); };
 const pct = (v: string | undefined) => Number.parseFloat(v ?? 'NaN');
 const reaction = (root: HTMLElement) => q(root, 'marble-mascot-slot')?.querySelector<HTMLElement>('[data-reaction]')?.dataset.reaction;
@@ -107,7 +109,7 @@ describe('SKA-R14 SKA-R2 won rig load and reveal context', () => {
     q(root, 'marble-push')?.click();
     expect(load.mock.calls).toEqual([['ginger']]);   // outcome-first: before the flight lands
     expect(setContext).not.toHaveBeenCalled();
-    clock.advance(LAND_MS + balance.ui.marble.eggSoloLeadMs);
+    clock.advance(LAND_MS + EGG_SHOW_MS);
     expect(setContext.mock.calls).toEqual([['reveal']]);
     tapEggOpen(root, clock, balance);
     closeReveal(root, clock, balance);
@@ -248,13 +250,13 @@ describe('MM-R42 sparks', () => {
 });
 
 describe('MM-R6 odds sheet', () => {
-  it('MM-R6 hidden until i is tapped, then lists the 5 config rows and the pity line, and closes', () => {
+  it('MM-R6 ECO-R25 hidden until i is tapped, then lists the pockets, the egg with its colours and the guarantee, and closes', () => {
     const { root } = mount({ marbles: 1 });
     expect(q(root, 'marble-odds-sheet')).toBeNull();
     q(root, 'marble-info')?.click();
     expect(q(root, 'marble-odds-sheet')).not.toBeNull();
-    expect(q(root, 'marble-odds-row-0')?.textContent).toContain('30%');
-    expect(q(root, 'marble-odds-row-1')?.textContent).toContain('17.5%');
+    expect(q(root, 'marble-odds-row-0')?.textContent).toBe('10 coins60%');
+    expect(q(root, 'marble-odds-row-1')?.textContent).toBe('25 coins35%');
     expect(q(root, 'marble-odds-row-2')?.textContent).toContain('5%');
     expect(q(root, 'marble-odds-sheet')?.textContent).toContain('40 marbles');
     q(root, 'marble-odds-close')?.click();
@@ -328,8 +330,8 @@ describe('MM-R4 / MM-R6 lifecycle', () => {
     q(root, 'marble-info')?.click();
     q(root, 'marble-info')?.click();
     expect(root.querySelectorAll('[data-qa="marble-odds-sheet"]')).toHaveLength(1);
-    expect(q(root, 'marble-odds-sheet')?.textContent).toContain('Common 73.7%');
-    expect(q(root, 'marble-odds-sheet')?.textContent).toContain('Rare 26.3%');
+    expect(q(root, 'marble-odds-sheet')?.textContent).toContain('Common egg73.7%');
+    expect(q(root, 'marble-odds-sheet')?.textContent).toContain('Rare egg26.3%');
     q(root, 'marble-odds-close')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(q(root, 'marble-odds-sheet')).toBeNull();
   });
@@ -422,7 +424,7 @@ describe('MM-R3 art loading and result text', () => {
       return r.ok ? { ...r, ...skinEgg() } : r;
     });
     q(root, 'marble-push')?.click();
-    clock.advance(LAND_MS + balance.ui.marble.eggSoloLeadMs);
+    clock.advance(LAND_MS + EGG_SHOW_MS);
     expect(q(root, 'marble-result')?.textContent).toBe(''); // MM-R40 the status region does not spoil the reveal
     tapEggOpen(root, clock, balance);
     closeReveal(root, clock, balance);
@@ -437,7 +439,7 @@ describe('MM-R40 / MM-R44 stylesheet cascade', () => {
     expect(CSS_TEXT).toMatch(/\.mm-reveal-hero\[hidden\] \{ display: grid; visibility: hidden; \}/);
   });
   it('MM-R40 the reveal covers the screen despite .d4-scrim position:relative (scoped like the odds sheet)', () => {
-    const body = cssRule(/^\.d4-screen\.mm-screen > \.mm-reveal\s*\{/m);
+    const body = cssRule(/^\.d4-screen > \.mm-reveal\.d4-scrim\s*\{/m);
     expect(body).toMatch(/position:\s*absolute/);
     expect(body).toMatch(/inset:\s*0/);
     expect(body).toMatch(/z-index:\s*40/);
@@ -930,9 +932,9 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
     expect(q(ctx.root, 'marble-reveal')).toBeNull();
     expect(q(ctx.root, 'marble-push')?.getAttribute('aria-disabled')).toBe('false');
   });
-  it('MM-R65 META3-R42 a Rare skin: the reveal is golden and no mascot celebrates', () => {
+  it('MM-R65 ECO-R22 META3-R42 a Rare skin: the big show in purple and no mascot celebrates', () => {
     const ctx = landWith(skinEgg('otter', 'rare'));
-    expect(q(ctx.root, 'marble-reveal')?.classList.contains('is-rare')).toBe(true);
+    expect(q(ctx.root, 'marble-reveal')?.className).toMatch(/is-tier-rare is-rich/);
     tapEggOpen(ctx.root, ctx.clock, ctx.balance, true);
     ctx.clock.advance(2000);
     expect(ctx.play.mock.calls.filter(c => c[0] === 'celebrate')).toHaveLength(0);
@@ -965,12 +967,12 @@ describe('MM-R40 / MM-R41 reveal on the screen', () => {
     expect(ctx.root.classList.contains('is-revealing') || ctx.root.querySelector('.mm-screen.is-revealing, .is-revealing') !== null).toBe(true);
     ctx.clock.advance(m.landEggDelayMs + m.landEggMs);
     for (let i = 0; i < m.eggTaps; i++) { q(ctx.root, 'marble-reveal-egg-btn')?.click(); ctx.clock.advance(m.eggTapShakeMs); }
-    ctx.clock.advance(m.preBoomMs + ctx.balance.ui.skinReveal.boomPauseMs + m.dupHoldMs + m.dupCoinFlyMs + 400); // the first coins have landed
+    ctx.clock.advance(m.preBoomMs + ctx.balance.ui.skinReveal.boomPauseMs + m.prizeHoldMs + m.prizeCoinFlyMs + 400); // the first coins have landed
     const mid = Number(chip()?.querySelector('.d4-num')?.textContent);
     expect(mid).toBeGreaterThan(shown);
     expect(mid).toBeLessThanOrEqual(after);
     expect(chip()?.classList.contains('is-pulse')).toBe(true);
-    ctx.clock.advance(m.dupAutoCloseMs + m.dupFadeMs + 1000);
+    ctx.clock.advance(m.prizeAutoCloseMs + m.prizeFadeMs + 1000);
     expect(q(ctx.root, 'marble-reveal')).toBeNull();
     expect(chip()?.querySelector('.d4-num')?.textContent).toBe(String(after));
     expect(chip()?.classList.contains('is-pulse')).toBe(false);
@@ -1035,7 +1037,7 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     setVisibility('hidden');
     ctx.clock.advance(LAND_MS);
     setVisibility('visible');
-    ctx.clock.advance(ctx.balance.ui.marble.eggSoloLeadMs);
+    ctx.clock.advance(EGG_SHOW_MS);
     expect(q(ctx.root, 'marble-reveal')).not.toBeNull();
     expect(q(ctx.root, 'marble-reveal-egg-btn')).not.toBeNull();
     expect(ctx.synth.play).not.toHaveBeenCalledWith('skinGet', expect.any(String));

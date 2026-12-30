@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { oddsSheetRows, pushState, fmtPercent, toPct, shotReaction, marbleTransform, coinsOf, wonSkin, type OkShot } from '../../src/game/flow/marbleView';
+import { eggColours, eggOddsRows, oddsSheetRows, pushState, fmtPercent, toPct, shotReaction, marbleTransform, coinsOf, wonSkin, type OkShot } from '../../src/game/flow/marbleView';
 import { loadBalance } from '../support/balance';
 import { createSession, type MarbleModel } from '../../src/session';
 import { playerStore } from '../support/playerStore';
@@ -19,11 +19,20 @@ describe('MM-R4 push state', () => {
 });
 
 describe('MM-R6 odds sheet rows follow the config', () => {
-  it('MM-R6 rows are GDD 30 / 17.5 / 5 / 17.5 / 30 and sum to 100', () => {
+  it('MM-R6 ECO-R25 pockets that pay the same share a row: 60 / 35 / 5, the egg last', () => {
     const rows = oddsSheetRows(model(1));
-    expect(rows.map(r => r.percent)).toEqual(['30%', '17.5%', '5%', '17.5%', '30%']);
-    expect(rows.map(r => r.kind)).toEqual(['coins', 'coins', 'mystery', 'coins', 'coins']);
-    expect(rows.map(r => r.amount)).toEqual([10, 25, 0, 25, 10]);
+    expect(rows.map(r => r.percent)).toEqual(['60%', '35%', '5%']);
+    expect(rows.map(r => r.kind)).toEqual(['coins', 'coins', 'mystery']);
+    expect(rows.map(r => r.amount)).toEqual([10, 25, 0]);
+  });
+  it('ECO-R25 the colours have their real odds and say what they give; a colour without a skin is left out', () => {
+    const m = model(1);
+    expect(eggColours(m)).toEqual(['common', 'rare']);
+    expect(eggOddsRows(m, 10).map(({ tier, percent, gives }) => [tier, percent, gives.key, gives.params])).toEqual([
+      ['common', '73.7%', 'marble.odds.gives.common', { n: 160 }], ['rare', '26.3%', 'marble.odds.gives.rare', { pack: 10, n: 10 }],
+    ]);
+    const all = eggOddsRows({ ...m, eggOdds: { common: 70, rare: 25, epic: 5 } }, 10);
+    expect(all.map(r => r.gives.key.split('.').at(-1))).toEqual(['common', 'rareUp', 'epic']); // ECO-R5 a complete purple becomes gold
   });
   it('MM-R6 formats percentages without trailing zeros', () => {
     expect(fmtPercent(30)).toBe('30%');

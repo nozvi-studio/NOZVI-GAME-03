@@ -1,17 +1,19 @@
 // MM-R40 / MM-R62..R65 / META3-R44 the reveal's DOM: the modal overlay, the egg, the hero, the name column. It builds; the parts drive it.
-import { marbleAsset } from '../../marble/marbleAssets';
+import type { SkinTier } from '../../../meta';
+import { eggArt, marbleAsset, type EggPart } from '../../marble/marbleAssets';
 import { skinPortraitUrl } from '../heroStage';
 import { scrim } from '../overlays/overlayParts';
 import { ctaButton, el } from '../screens/screenParts';
 import { applyHud } from './revealLayout';
 import { shardPiece } from '../shardPiece';
+import { REVEAL_TONES } from './revealTones';
 import type { RevealCard, RevealRun } from './revealTypes';
 
 const PRIZE_PX = 150; // ECO-R23
 
 export interface RevealView {
   readonly overlay: HTMLElement;
-  readonly rare: boolean; // MM-R65 every tier above Common takes the gold path
+  readonly rich: boolean; // MM-R65 every tier above Common has the big show
   readonly spot: HTMLElement;
   readonly stage: HTMLElement;
   readonly egg: HTMLImageElement;
@@ -21,16 +23,19 @@ export interface RevealView {
   readonly name: HTMLElement;
   readonly equipBtn: HTMLButtonElement | null;
   readonly cont: HTMLButtonElement;
+  /** MM-R64 "+N" above the path of the coins. */
   readonly plus: HTMLElement | null;
+  /** ECO-R23 the large piece or coin. */
+  readonly prize: HTMLElement | null;
 }
 
-export type EggAsset = 'eggWhole' | 'eggTop' | 'eggBottom';
-export const eggPart = (cls: string, asset: EggAsset, qa: string): HTMLImageElement =>
-  el('img', cls, { src: marbleAsset(asset), alt: '', draggable: 'false', 'data-qa': qa });
+export const eggPart = (cls: string, tier: SkinTier, part: EggPart, qa: string): HTMLImageElement =>
+  el('img', cls, { src: marbleAsset(eggArt(tier, part)), alt: '', draggable: 'false', 'data-qa': qa });
 
-function createOverlay(o: RevealRun, rare: boolean): HTMLElement {
+function createOverlay(o: RevealRun, rich: boolean): HTMLElement {
   const overlay = scrim('is-frost');
-  overlay.classList.add('mm-reveal', rare ? 'is-rare' : 'is-common', `is-tier-${o.card.colour}`);
+  overlay.classList.add('mm-reveal', `is-tier-${o.card.colour}`);
+  overlay.classList.toggle('is-rich', rich);
   if (o.reduced) overlay.classList.add('is-reduced');
   Object.assign(overlay.dataset, { qa: 'marble-reveal' });
   overlay.setAttribute('role', 'dialog');
@@ -49,18 +54,12 @@ function createOverlay(o: RevealRun, rare: boolean): HTMLElement {
 }
 
 /** MM-R55 the egg is the tap target (pointer, Enter, Space). */
-function createEgg(o: RevealRun, rare: boolean): { egg: HTMLImageElement; eggBtn: HTMLButtonElement } {
-  const egg = eggPart('mm-reveal-egg', 'eggWhole', 'marble-reveal-egg');
+function createEgg(o: RevealRun): { egg: HTMLImageElement; eggBtn: HTMLButtonElement } {
+  const egg = eggPart('mm-reveal-egg', o.card.colour, 'whole', 'marble-reveal-egg');
   const eggBtn = el('button', 'mm-reveal-egg-btn', {
     type: 'button', 'aria-label': o.t('marble.reveal.tapHint'), 'data-qa': 'marble-reveal-egg-btn',
   });
   eggBtn.appendChild(egg);
-  if (rare) { // MM-R65 static gold material: a gold gradient and a specular highlight through the egg sprite mask (no new art)
-    eggBtn.classList.add('is-gold');
-    eggBtn.style.setProperty('--mm-egg-mask', `url(${marbleAsset('eggWhole')})`);
-    const gold = el('div', 'mm-reveal-gold', { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-gold' });
-    eggBtn.append(gold, el('div', 'mm-reveal-gold-spec', { 'aria-hidden': 'true' }));
-  }
   return { egg, eggBtn };
 }
 
@@ -76,31 +75,40 @@ function prizePicture(card: Exclude<RevealCard, { kind: 'skin' }>): HTMLElement 
 }
 
 /** MM-R52 the skin is the hero where the egg was: a halo behind a large portrait. Without a skin: the picture of the prize. */
-function createHero(o: RevealRun, rare: boolean): HTMLElement {
+function createHero(o: RevealRun, rich: boolean): { hero: HTMLElement; prize: HTMLElement | null } {
   const { card } = o;
   const hero = el('div', 'mm-reveal-hero');
   hero.hidden = true;
-  // MM-R63 soft single-hue blue glow; MM-R65 gold glow with 16 rays
-  const halo = el('div', `mm-reveal-halo is-${rare ? 'gold' : 'blue'}`, { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-halo' });
+  // MM-R63 a soft glow in the colour of the tier; MM-R65 a larger one with 16 rays
+  const halo = el('div', `mm-reveal-halo${rich ? ' is-rich' : ''}`, { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-halo' });
   halo.style.setProperty('--mm-halo-ms', `${o.haloSpinMs}ms`);
-  if (rare) halo.append(el('div', `mm-reveal-halo-rays${o.reduced ? '' : ' is-spinning'}`)); // META3-R47
+  if (rich) halo.append(el('div', `mm-reveal-halo-rays${o.reduced ? '' : ' is-spinning'}`)); // META3-R47
   hero.appendChild(halo);
-  if (card.kind === 'skin')
+  if (card.kind === 'skin') {
     hero.append(el('img', 'mm-reveal-portrait', { src: skinPortraitUrl(card.skinId), alt: '', 'data-qa': 'marble-reveal-portrait' }));
-  else {
-    hero.classList.add('is-prize');
-    const prize = el('div', 'mm-reveal-prize', { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-prize' });
-    prize.appendChild(prizePicture(card));
-    hero.appendChild(prize);
+    return { hero, prize: null };
   }
-  return hero;
+  hero.classList.add('is-prize');
+  const column = el('div', 'mm-reveal-prize', { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-prize' });
+  const prize = prizePicture(card);
+  column.appendChild(prize);
+  if (card.kind !== 'coins') { // the coins have theirs above their path
+    const amount = el('div', 'mm-reveal-amount', { 'data-qa': 'marble-reveal-amount' });
+    amount.textContent = o.t('marble.reveal.plus', { n: card.kind === 'wild' ? card.amount : card.gain.to - card.gain.from });
+    column.appendChild(amount);
+  }
+  hero.appendChild(column);
+  return { hero, prize };
 }
 
-/** What the line under the hero says: the skin, how far its shards are, the "?", or why there are coins. */
+/** What the line under the hero says: the skin, what the "?" are for, or why there are coins. For shards only a screen reader has it. */
 function nameText({ card, t }: RevealRun): string {
   if (card.kind === 'skin') return t(`skin.${card.skinId}.name`);
-  if (card.kind === 'shards') return `${t(`skin.${card.gain.skinId}.name`)} ${card.gain.to} / ${card.gain.need}`;
-  if (card.kind === 'wild') return t('marble.result.wild', { n: card.amount });
+  if (card.kind === 'shards') {
+    const { skinId, from, to, need } = card.gain;
+    return t('marble.result.shards', { name: t(`skin.${skinId}.name`), n: to - from, have: to, need });
+  }
+  if (card.kind === 'wild') return t('marble.reveal.wildFits');
   return card.reason === 'full' ? t('marble.reveal.wildFull') : t('marble.reveal.allOwned', { rarity: t(`rarity.${card.colour}`) });
 }
 
@@ -109,6 +117,8 @@ function createName(o: RevealRun): HTMLElement {
   const name = el('h2', 'mm-reveal-name', { 'data-qa': 'marble-reveal-name' });
   name.textContent = nameText(o);
   name.classList.add('is-pending');
+  if (o.card.kind === 'shards') name.classList.add('d4-sr-only'); // the counter shows it
+  else name.classList.toggle('is-line', o.card.kind !== 'skin');
   name.id = 'mm-reveal-name';
   return name;
 }
@@ -117,19 +127,18 @@ function createName(o: RevealRun): HTMLElement {
 function createEquip(o: RevealRun): HTMLButtonElement | null {
   if (o.card.kind !== 'skin') return null;
   // META3-R50 the shared CTA; META3-R41 a bought skin is already equipped
-  const btn = ctaButton('marble-reveal-equip', o.t(o.bought ? 'marble.reveal.equipped' : 'marble.reveal.equip'), 'green', () => {});
+  const btn = ctaButton('marble-reveal-equip', o.t(o.equipped ? 'marble.reveal.equipped' : 'marble.reveal.equip'), 'green', () => {});
   btn.classList.add('mm-reveal-equip', 'is-pending');
-  if (o.bought) btn.classList.add('is-done', 'is-close');
+  if (o.equipped) btn.classList.add('is-done', 'is-close');
   return btn;
 }
 
 /** MM-R64 bold "+N" floating above the coin path. */
 function createPlus(o: RevealRun): HTMLElement | null {
   const { card } = o;
-  if (card.kind === 'skin') return null;
-  const amount = card.kind === 'shards' ? card.gain.to - card.gain.from : card.amount;
+  if (card.kind !== 'coins') return null;
   const plus = el('p', 'mm-reveal-plus', { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-plus' });
-  plus.textContent = o.t('marble.reveal.plus', { n: amount });
+  plus.textContent = o.t('marble.reveal.plus', { n: card.amount });
   plus.id = 'mm-reveal-plus';
   return plus;
 }
@@ -145,28 +154,28 @@ function createCount({ place }: RevealRun): HTMLElement | null {
 
 /** Builds the reveal and appends it to the host. */
 export function createRevealView(o: RevealRun): RevealView {
-  const rare = o.card.colour !== 'common';
-  const overlay = createOverlay(o, rare);
+  const { rich } = REVEAL_TONES[o.card.colour];
+  const overlay = createOverlay(o, rich);
   // MM-R62 dim over the machine and the pocket labels for the whole reveal
   const dim = el('div', 'mm-rv-scrim', { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-scrim' });
   // MM-R63 static backdrop blur + dim; only its opacity fades (the filter is never animated)
   const blur = el('div', 'mm-rv-blur', { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-blur' });
   const stage = el('div', 'mm-reveal-egg-stage');
-  const { egg, eggBtn } = createEgg(o, rare);
-  if (!o.bought) stage.appendChild(eggBtn);
+  const { egg, eggBtn } = createEgg(o);
+  if (!o.noEgg) stage.appendChild(eggBtn);
   // MM-R62 "Tap the egg!" under the idle egg
   const hint = el('p', 'mm-reveal-hint', { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-hint' });
   hint.textContent = o.t('marble.reveal.tapHint');
   // MM-R63 "Tap anywhere to continue": a real button for keyboard / screen reader users (touch: the whole screen taps)
   const cont = el('button', 'mm-reveal-continue', { type: 'button', 'data-qa': 'marble-reveal-continue' });
   cont.textContent = o.t('marble.reveal.continue');
-  const hero = createHero(o, rare);
+  const { hero, prize } = createHero(o, rich);
   const name = createName(o);
   const equipBtn = createEquip(o);
   // MM-R52 egg and skin share one grid cell: the skin pops where the egg was, removing the halves reflows nothing
   const spot = el('div', 'mm-reveal-spot');
   spot.append(stage);
-  if (!o.bought) spot.append(hint);
+  if (!o.noEgg) spot.append(hint);
   spot.appendChild(hero);
   const plus = createPlus(o);
   const below = el('div', 'mm-reveal-below'); // META3-R44 / R49 one centred column: name, button, hint
@@ -177,11 +186,12 @@ export function createRevealView(o: RevealRun): RevealView {
   if (plus) overlay.appendChild(plus);
   const count = createCount(o);
   if (count) overlay.appendChild(count);
+  overlay.classList.toggle('has-count', count !== null);
   // META3-R49 the outcome is announced with the dialog
   const describedBy = [count, name, plus].filter(n => n !== null).map(n => n.id);
   overlay.setAttribute('aria-describedby', describedBy.join(' '));
   o.host.appendChild(overlay);
-  return { overlay, rare, spot, stage, egg, eggBtn, hint, hero, name, equipBtn, cont, plus };
+  return { overlay, rich, spot, stage, egg, eggBtn, hint, hero, name, equipBtn, cont, plus, prize };
 }
 
 /** MM-R63 the dim scrim covers the landing and the egg; the backdrop blur comes in with the BOOM. */
