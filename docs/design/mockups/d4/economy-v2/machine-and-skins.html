@@ -32,7 +32,7 @@ body.vi{--d:Nun}h1{font-size:22px;margin:16px 0 2px}h2{font-size:19px;margin:30p
 </style>
 <h1>Economy v2 - B: opening an egg, Skins, total</h1>
 <div class="bar top" id="lang"></div>
-<h2>1. Opening an egg</h2><p>Tap the first phone: tap the egg three times. Pick a prize to see each case.</p><div class="bar" id="prize"></div>
+<h2>1. Opening an egg</h2><p>Tap the first phone: tap the egg three times. Pick a prize to see each case. Eggs that give shards: <a style="color:#ffd23c" href="shard-reveal.html">mockup B2</a>, there with the real breaking of the game.</p><div class="bar" id="prize"></div>
 <div class="row">
  <figure><figcaption id="capOpen"></figcaption><div class="ph mach" id="open" style="cursor:pointer"></div></figure>
  <figure><figcaption>Ten marbles in a row<small>As in the game today: the row of ten under the machine gets shorter with every landing, the sum grows beside it.</small></figcaption><div class="ph" id="run" style="background-image:url(img/machine-running.webp)"></div></figure>
@@ -51,8 +51,8 @@ vi:{common:'Trứng Thường',rare:'Trứng Hiếm',epic:'Trứng Sử Thi',tap
 de:{common:'Gewöhnliches Ei',rare:'Seltenes Ei',epic:'Episches Ei',tap:'Tippe aufs Ei!',next:'Tippe, um weiterzumachen',skin:'Neuer Skin!',allC:'Du hast alle gewöhnlichen',full:'"?"-Teile sind voll (500)',wildT:'Passt zu jedem seltenen oder epischen Skin',change:'Anderen Skin unter Skins wählen',push:'SCHIEBEN',openG:'EI ÖFFNEN',gift:'Geschenk von Tag 7',openS:'ÖFFNEN',tot:'GESAMTGEWINN',buy:'KAUFEN',need:'Noch',more:'nötig',tomorrow:'Morgen wieder',collect:'Sammeln',collecting:'Wird gesammelt',R:'Selten',E:'Episch',equip:'Anlegen',machine:'Ein Ei! Tippe darauf',done:'Freigeschaltet!'}};
 const TIER={common:{t:'#7dff6a',f1:'#8ee620',f2:'#2f9e12',rays:'blue'},rare:{t:'#d59bff',f1:'#d59bff',f2:'#7a2be0',rays:'purple',need:80,price:600,wild:50},epic:{t:'#ffd84a',f1:'#ffe45e',f2:'#f08c00',rays:'gold',need:200,price:1200,wild:100}};
 const Y={otter:[.1289,.8711],capy:[.0527,.9473]},q=new URLSearchParams(location.search);
-const st={lang:q.get('lang')||'en',prize:q.get('prize')||'shards',tier:q.get('tier')||'rare',state:q.get('state')||'buy',wild:q.get('wild')||'yes',pick:q.get('pick')||'yes'};
-const PRIZES=[['skin','Green: new skin','common'],['coins','Green: all owned','common'],['shards','Purple: 10 shards','rare'],['last','Purple: last 10','rare'],['epic','Gold: 10 shards','epic'],['wild','All owned: "?"','rare'],['full','"?" full','rare']];
+const st={lang:q.get('lang')||'en',prize:q.get('prize')||'skin',tier:q.get('tier')||'rare',state:q.get('state')||'buy',wild:q.get('wild')||'yes',pick:q.get('pick')||'yes'};
+const PRIZES=[['skin','Green: new skin','common'],['coins','Green: all owned','common'],['wild','All owned: "?"','rare'],['full','"?" full','rare']];
 const el=s=>document.getElementById(s),L=()=>TX[st.lang],img=(s,c,x='')=>`<img src="${s}" class="${c}" ${x} alt="">`,sh=t=>`img/shard-b2-${t}.webp`,COIN='/ui/currency/coin.webp',egg=(t,n)=>`img/egg-a1-${t}${n?'-'+n:''}.webp`;
 const vars=(t,cut)=>{const T=TIER[t];return `--t:${T.t};--f1:${T.f1};--f2:${T.f2};--cut:${cut}%`},cutOf=(id,f)=>(Y[id][1]-f*(Y[id][1]-Y[id][0]))*100;
 const shadow=(id,top)=>`<div class="rim" style="top:${top}px;--pic:url(/skins/${id}/portrait.webp)"><div class="fill"><i></i></div></div>`;

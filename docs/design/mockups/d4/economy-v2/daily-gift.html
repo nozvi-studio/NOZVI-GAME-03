@@ -14,33 +14,36 @@ h1{font-size:22px;margin:16px 0 2px}p{margin:0 0 8px;max-width:900px;color:#a9bc
 .dim{inset:0;background:#04181cb8}.card{left:18px;right:18px;top:150px;padding:44px 14px 16px;border:5px solid #ffe45e;border-radius:26px;background:linear-gradient(#17616a,#0b3a40)}
 .ttl{position:absolute;left:50%;top:-24px;translate:-50% 0;padding:7px 20px 9px;border:3px solid #7a3b00;border-radius:16px;background:linear-gradient(#ffe98a,#ff9f1c);font-size:22px;white-space:nowrap;--k:#7a3b00}.x{position:absolute;right:-8px;top:-18px;width:40px;height:40px;border-radius:50%;background:#ff5a4e;border:3px solid #fff;font:900 20px/32px Nun;text-align:center;color:#fff}
 .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.d{position:relative;height:92px;border-radius:14px;border:3px solid #0b2a2f;background:#0f4b52;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:900 15px Nun}.d small{position:absolute;left:7px;top:3px;font-size:13px;color:#d6efee}.d div{display:flex;align-items:center;gap:4px}.d img{width:21px;height:21px;object-fit:contain}
-.d.on{border-color:#ffe45e;background:#1d7a6b;box-shadow:0 0 12px #ffe45e88}.d.got{opacity:.62}.d.got::after{content:'✓';position:absolute;right:-5px;top:-6px;width:26px;height:26px;border-radius:50%;background:#58cc02;border:2px solid #fff;font:900 16px/21px Nun;text-align:center}
-.d.egg{grid-column:1/4;height:104px;flex-direction:row;gap:14px;background:linear-gradient(90deg,#1d6b3a,#2f9e4a);font-size:17px}.d.egg img{width:64px;height:80px}.d.egg.on img{animation:wig 1.6s infinite}
+.d .pay{width:36px;height:36px;margin-top:10px}.d.on{border-color:#ffe45e;background:#1d7a6b;box-shadow:0 0 12px #ffe45e88}.d.got{opacity:.62}.d.got::after{content:'✓';position:absolute;right:-5px;top:-6px;width:26px;height:26px;border-radius:50%;background:#58cc02;border:2px solid #fff;font:900 16px/21px Nun;text-align:center}
+.d.egg{grid-column:1/4;height:104px;flex-direction:row;gap:14px;background:linear-gradient(90deg,#1d6b3a,#2f9e4a);font-size:17px}.d.egg img{width:74px;height:92px}.d.egg.on img{animation:wig 1.6s infinite}
 .btn{margin:14px auto 0;display:flex;align-items:center;justify-content:center;width:210px;height:50px;border-radius:16px;border:3px solid #14430a;background:linear-gradient(#8ee620,#4fae0c);box-shadow:0 4px 0 #14430a;font-size:20px;--k:#14430a}.btn.gold{border-color:#7a3b00;background:linear-gradient(#ffe45e,#f59f00);box-shadow:0 4px 0 #7a3b00;--k:#7a3b00}.btn.off{border-color:#123c42;background:#1d565c;box-shadow:none;color:#bfe0dd;--k:#123c42;font-size:17px}
 .note{text-align:center;margin-top:9px;font-size:13px;color:#cfe7e6}
 </style>
 <h1>Economy v2 - C: the 7-day gift on Home</h1>
 <p>One icon on Home, as in other games. A tap opens the card; nothing opens by itself. A missed day loses nothing.</p>
 <div class="bar" id="bar"></div>
+<div id="all" style="display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 14px;padding:12px 16px;border-radius:14px;background:#0f5c5c;width:max-content;max-width:100%"></div>
 <div class="row">
 <figure><figcaption>H1. Icon on the right, under the logo<small>Where most games have it; free space, near the thumb.</small></figcaption><div class="ph" id="h1"></div></figure>
 <figure><figcaption>H2. Icon at the top right<small>In line with coins and marbles; farther from PLAY.</small></figcaption><div class="ph" id="h2"></div></figure>
-<figure><figcaption>The card after a tap<small>Six small gifts, the egg on day 7. Change "Day" and "State" above.</small></figcaption><div class="ph" id="card"></div></figure>
+<figure><figcaption>The card after a tap<small>Coins and marbles take turns, the egg on day 7. Change "Day" and "State" above.</small></figcaption><div class="ph" id="card"></div></figure>
 </div>
 <script>
 const TX={en:{t:'7-DAY GIFT',day:'Day',play:'PLAY A RUN',claim:'CLAIM',open:'OPEN EGG',back:'Back tomorrow',n1:'Finish one run to get the gift of today.',n2:'The gift of today is yours!',n3:'Got it! A missed day loses nothing.',egg:'Egg with a new skin!'},
 vi:{t:'QUÀ 7 NGÀY',day:'Ngày',play:'CHƠI 1 VÁN',claim:'NHẬN QUÀ',open:'MỞ TRỨNG',back:'Mai quay lại',n1:'Chơi xong 1 ván để nhận quà hôm nay.',n2:'Quà hôm nay đã sẵn sàng!',n3:'Đã nhận! Lỡ một ngày cũng không mất gì.',egg:'Trứng có skin mới!'},
 de:{t:'7-TAGE-GESCHENK',day:'Tag',play:'RUNDE SPIELEN',claim:'ABHOLEN',open:'EI ÖFFNEN',back:'Morgen wieder',n1:'Beende eine Runde für das heutige Geschenk.',n2:'Dein Geschenk ist bereit!',n3:'Abgeholt! Ein verpasster Tag kostet nichts.',egg:'Ei mit neuem Skin!'}};
-const q=new URLSearchParams(location.search),st={lang:q.get('lang')||'en',icon:q.get('icon')||'g1',day:q.get('day')||'4',state:q.get('state')||'open',way:q.get('way')||'run'};
-const OPT={icon:['Icon',['g1','Box'],['g2','Calendar'],['g3','Nest']],day:['Day',['1','1'],['4','4'],['7','7 (egg)']],state:['State',['open','Gift is open'],['got','Run finished today']],way:['How to get it',['run','Finish a run (rule today)'],['tap','Just tap']],lang:['Language',['en','English'],['vi','Tiếng Việt'],['de','Deutsch']]};
+const q=new URLSearchParams(location.search),st={lang:q.get('lang')||'en',icon:q.get('icon')||'d1',day:q.get('day')||'4',state:q.get('state')||'open',way:q.get('way')||'run'};
+const OPT={icon:['Icon',['d1','Chest'],['d2','Mango'],['d3','Calendar'],['d4','Bag'],['d5','Sunrise'],['d6','Badge'],['g1','Box (old)']],day:['Day',['1','1'],['4','4'],['7','7 (egg)']],state:['State',['open','Gift is open'],['got','Run finished today']],way:['How to get it',['run','Finish a run (rule today)'],['tap','Just tap']],lang:['Language',['en','English'],['vi','Tiếng Việt'],['de','Deutsch']]};
+const PAY=[['coin',50],['marble',10],['coin',100],['marble',15],['coin',150],['marble',20]];
 const el=i=>document.getElementById(i);
 function paint(){const l=TX[st.lang],d=+st.day,got=st.state==='got',tap=st.way==='tap',egg=d===7&&(got||tap),ready=egg||(!got&&tap);document.body.className=st.lang;
  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v));
  const icon=pos=>`<div class="ic ${got&&!egg?'':'wig'}" style="${pos}"><img src="img/gift-${st.icon}.webp" alt="gift">${got&&!egg?'':'<i class="dot"></i>'}<div class="n cap">${got?d:d-1}/7</div></div>`;
  el('h1').innerHTML=icon('right:14px;top:252px');el('h2').innerHTML=icon('right:14px;top:56px');
- const cell=n=>{const done=n<d||(n===d&&got&&!egg),on=n===d&&(!got||egg),c=`d ${done?'got':''} ${on?'on':''}`;return n<7?`<div class="${c}"><small>${l.day} ${n}</small><div style="margin-top:10px"><img src="/ui/currency/marble.webp" alt="">3</div><div><img src="/ui/currency/coin.webp" alt="">30</div></div>`:`<div class="${c} egg"><small>${l.day} 7</small><img src="img/egg-a1-common.webp" alt="egg"><span>${l.egg}</span></div>`};
+ const cell=n=>{const done=n<d||(n===d&&got&&!egg),on=n===d&&(!got||egg),c=`d ${done?'got':''} ${on?'on':''}`;const [k,v]=PAY[n-1]||[];return n<7?`<div class="${c}"><small>${l.day} ${n}</small><img class="pay" src="/ui/currency/${k}.webp" alt=""><b class="cap" style="font-size:19px">${v}</b></div>`:`<div class="${c} egg"><small>${l.day} 7</small><img src="img/egg-a1-common.webp" alt="egg"></div>`};
  el('card').innerHTML=`<div class="dim"></div><div class="card"><div class="cap ttl">${l.t}</div><div class="x">✕</div><div class="g">${[1,2,3,4,5,6,7].map(cell).join('')}</div><div class="cap btn ${egg?'gold':got?'off':''}">${egg?l.open:got?l.back:tap?l.claim:l.play}</div><div class="note">${ready?l.n2:got?l.n3:l.n1}</div></div>`;
 }
 el('bar').innerHTML=Object.entries(OPT).map(([k,[n,...v]])=>`<span>${n} ${v.map(([a,b])=>`<button data-k="${k}" data-v="${a}">${b}</button>`).join('')}</span>`).join('');
+el('all').innerHTML=OPT.icon.slice(1).map(([v,n])=>`<div style="text-align:center"><img src="img/gift-${v}.webp" style="width:96px;height:96px;display:block" alt=""><img src="img/gift-${v}.webp" style="width:58px;height:58px;display:block;margin:4px auto" alt="">${n}</div>`).join('');
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{st[b.dataset.k]=b.dataset.v;paint()});paint();
 </script></html>
