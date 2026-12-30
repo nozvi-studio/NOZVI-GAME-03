@@ -1,0 +1,102 @@
+<!doctype html>
+<!-- Mockup: what a new player is led through after the intro (owner 2026-12-30): first run, Results, Skill, Shop, second run.
+     Backgrounds are pictures of the real game (shot.webp: one shot of the machine, 16 frames); the guide on top is what will be built. Open the file in a browser. QA: __guide.go(step). -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Onboarding: guide demo</title>
+<style>
+  @font-face { font-family: Nunito; src: url('../../../../../public/fonts/nunito-latin-900.woff2') format('woff2'); font-weight: 900; }
+  @font-face { font-family: Nunito; src: url('../../../../../public/fonts/nunito-latin-800.woff2') format('woff2'); font-weight: 700 800; }
+  @font-face { font-family: Nunito; src: url('../../../../../public/fonts/nunito-vietnamese-700-900.woff2') format('woff2'); font-weight: 900; unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  @font-face { font-family: Nunito; src: url('../../../../../public/fonts/nunito-vietnamese-700-900.woff2') format('woff2'); font-weight: 700 800; unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #041b20; overflow: hidden; font-family: Nunito, system-ui, sans-serif; user-select: none; }
+  #note { position: fixed; inset: 0 0 auto; height: 44px; display: grid; place-items: center; color: #bfe9e2; font: 800 14px Nunito; background: #03262c; text-align: center; padding: 0 8px; }
+  #stage { position: absolute; left: 50%; top: 44px; width: 360px; height: 780px; margin-left: -180px; overflow: hidden; background: #06343a; transform-origin: 50% 0; touch-action: manipulation; }
+  #bg, #shot { position: absolute; inset: 0; background-size: 360px 780px; } #shot { top: 50px; bottom: auto; height: 560px; background-size: 5760px 560px; background-image: url(shot.webp); }
+  .lock { position: absolute; background: url(home-first.webp) 0 0 / 360px 780px; border-radius: 12px; transition: opacity .25s, transform .3s cubic-bezier(.3, 1.8, .5, 1); }
+  .lock.is-off { opacity: 0; transform: scale(1.35); }
+  #hole { position: absolute; border-radius: 50%; box-shadow: 0 0 0 3px #c6ff7a, 0 0 22px 6px rgba(170, 255, 90, .55), 0 0 0 1200px rgba(2, 20, 26, .74); transition: all .5s cubic-bezier(.4, 0, .2, 1); animation: glow 1.1s ease-in-out infinite alternate; pointer-events: none; }
+  @keyframes glow { to { box-shadow: 0 0 0 5px #dcffa8, 0 0 30px 10px rgba(170, 255, 90, .7), 0 0 0 1200px rgba(2, 20, 26, .74); } }
+  #hole.is-wide { inset: -400px !important; width: auto !important; height: auto !important; opacity: 0; }
+  #bubble { position: absolute; left: 50%; width: max-content; max-width: 316px; padding: 11px 18px 12px; border: 3px solid #0a3e44; border-radius: 18px; background: #fff; color: #0a3e44; font: 900 18px/1.25 Nunito; text-align: center; transform: translateX(-50%); animation: pop .3s cubic-bezier(.2, 1.7, .4, 1) both; }
+  #bubble small { display: block; margin-top: 3px; font: 800 14px/1.3 Nunito; color: #35676c; }
+  #bubble::after { content: ''; position: absolute; left: calc(50% + var(--tip, 0px)); width: 16px; height: 16px; margin-left: -8px; background: #fff; border: solid #0a3e44; border-width: 0 3px 3px 0; bottom: -11px; transform: rotate(45deg); }
+  #bubble.is-under::after { bottom: auto; top: -11px; transform: rotate(225deg); } #bubble.is-plain::after { display: none; }
+  @keyframes pop { from { opacity: 0; transform: translateX(-50%) scale(.6); } }
+  #hand { position: absolute; width: 50px; height: 62px; background: url(../../../../../public/ui/swipe-hand.webp) center / contain no-repeat; transform-origin: 40% 0; filter: drop-shadow(0 3px 2px rgba(0, 20, 26, .5)); animation: tap .55s ease-in-out infinite alternate; pointer-events: none; }
+  @keyframes tap { from { transform: rotate(var(--r, -35deg)) translateY(10px); } to { transform: rotate(var(--r, -35deg)) translateY(0) scale(.92); } }
+  #hand.is-double { animation: twice 1.5s infinite; }
+  @keyframes twice { 0%, 14%, 28%, 100% { transform: rotate(var(--r)) translateY(12px); } 7%, 21% { transform: rotate(var(--r)) translateY(0) scale(.9); } }
+  .ring { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border: 4px solid #fff; border-radius: 50%; opacity: 0; animation: ring 1.5s infinite; pointer-events: none; } .ring + .ring { animation-delay: .21s; }
+  @keyframes ring { 0%, 5% { opacity: 0; transform: scale(.2); } 8% { opacity: .95; } 30%, 100% { opacity: 0; transform: scale(1.25); } }
+  #how { transition: filter .4s; position: absolute; left: 18px; width: 324px; top: 392px; padding: 14px 16px 16px; border-radius: 20px; background: #fff; border: 3px solid #0a3e44; box-shadow: 0 5px 0 #06282d; color: #0a3e44; text-align: center; font: 900 18px/1.25 Nunito; animation: pop2 .3s cubic-bezier(.2, 1.6, .4, 1) both; } @keyframes pop2 { from { opacity: 0; transform: scale(.7); } }
+  #how small { display: block; font: 800 14px/1.35 Nunito; color: #35676c; margin-top: 4px; }
+  #mini { position: relative; height: 128px; margin: 0 auto 10px; width: 128px; border-radius: 14px; border: 4px solid #2bb594; overflow: hidden; background: conic-gradient(#127a72 25%, #0f6d67 0 50%, #127a72 0 75%, #0f6d67 0) 0 0 / 40px 40px; }
+  #mini img { position: absolute; width: 34px; } #mini .s { animation: slide 3s linear infinite; top: 40px; } #mini i { position: absolute; inset: 0; background: rgba(61, 109, 255, .34); animation: slow 3s infinite; opacity: 0; }
+  @keyframes slide { 0% { left: -30px; } 32% { left: 42px; } 82% { left: 72px; } 100% { left: 130px; } } @keyframes slow { 0%, 31% { opacity: 0; } 35%, 80% { opacity: 1; } 86%, 100% { opacity: 0; } }
+  #mini #hand { width: 38px; height: 47px; left: 56px; top: 74px; --r: -20deg; animation: two 3s infinite; } @keyframes two { 0%, 16% { opacity: 0; transform: rotate(-20deg) translateY(12px); } 20%, 26%, 32%, 44% { opacity: 1; transform: rotate(-20deg) translateY(10px); } 23%, 29% { opacity: 1; transform: rotate(-20deg) translateY(-2px) scale(.9); } 52%, 100% { opacity: 0; } }
+  #promise { position: absolute; left: 22px; right: 22px; top: 632px; height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 18px; background: rgba(3, 34, 39, .92); border: 2.5px solid #8ae24a; color: #fff; font: 900 16px/1.2 Nunito; animation: pop2 .35s cubic-bezier(.2, 1.7, .4, 1) both; } #promise img { height: 44px; }
+  button { font: 900 16px Nunito, sans-serif; border: 0; cursor: pointer; }
+  .cta { min-height: 54px; padding: 0 30px; border-radius: 18px; color: #fff; font-size: 20px; background: linear-gradient(#8ff03a, #56c80a); border: 3px solid #17450a; box-shadow: inset 0 3px 0 #c9ff92, 0 5px 0 #17450a; -webkit-text-stroke: 4px #1e5200; paint-order: stroke; }
+  .quiet { min-height: 46px; border-radius: 16px; color: #0a3e44; background: #e3f4f2; border: 2.5px solid #0c4a52; }
+  #skip { position: absolute; right: 14px; top: 44px; min-height: 44px; padding: 0 18px; border-radius: 22px; color: #eafcf9; background: rgba(3, 32, 37, .86); border: 2px solid rgba(180, 236, 228, .55); font-size: 15px; }
+  #veil, #start { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: rgba(2, 22, 26, .74); color: #dff6f2; text-align: center; font: 700 15px/1.4 Nunito; }
+  .sheet { width: 304px; padding: 24px 20px 22px; border-radius: 26px; background: #fff; border: 3px solid #0a3e44; box-shadow: 0 7px 0 #b9dedb, 0 10px 0 #06282d; color: #0a3e44; } .sheet h2 { margin: 0 0 8px; font: 900 22px Nunito; } .sheet p { margin: 0 0 18px; color: #35676c; } .sheet div { display: grid; gap: 12px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="note"></div>
+<div id="stage">
+  <div id="bg"></div><div id="shot" hidden></div>
+  <div class="lock" id="lockShop" hidden></div><div class="lock" id="lockSkill" hidden></div>
+  <div id="hole" class="is-wide"></div><div id="layer"></div>
+  <button id="skip" hidden>Bỏ qua</button>
+  <div id="veil" hidden><div class="sheet"><h2>Bỏ qua hướng dẫn?</h2><p>Quà vẫn là của bạn: kỹ năng Siêu Chậm và 10 bi.</p><div><button class="cta" id="stay">HƯỚNG DẪN TIẾP</button><button class="quiet" id="leave">Bỏ qua</button></div></div></div>
+  <div id="start"><button class="cta" id="go">XEM PHẦN 2</button><span id="startNote">Bấm vào đúng chỗ sáng để đi tiếp.</span></div>
+</div>
+<script>
+const $ = id => document.getElementById(id), A = '../../../../../public/', stage = $('stage'), layer = $('layer');
+const SFX = { ui: 'ui-tap', unlock: 'unlock', go: 'ui-go', launch: 'marble-launch', coin: 'marble-coin', slow: 'skill-slowmo', nope: 'nope' }, snd = Object.fromEntries(Object.entries(SFX).map(([k, f]) => [k, new Audio(`${A}audio/sfx/${f}.wav`)]));
+let mute = false, timers = []; const play = k => { if (!mute) { const a = snd[k].cloneNode(); a.volume = .5; a.play().catch(() => {}); } }, later = (f, ms) => timers.push(setTimeout(f, ms));
+const TAB = { shop: [11, 703, 68, 66], centre: [146, 703, 68, 66], skill: [214, 703, 68, 66] }, round = ([x, y, w, h]) => ({ x: x + w / 2 - 37, y: y + h / 2 - 37, w: 74, h: 74, r: 37 });
+const node = html => { layer.insertAdjacentHTML('beforeend', html); return layer.lastElementChild; };
+const hole = o => { const e = $('hole'); if (!o) { e.classList.add('is-wide'); return; } e.classList.remove('is-wide'); Object.assign(e.style, { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px', borderRadius: o.r + 'px' }); };
+/** Bubble over (or under) a point of the screen; it stays inside, its tip follows the point. */
+const bubble = (x, y, text, small = '', cls = '') => { const b = node(`<div id="bubble" class="${cls}">${text}${small ? `<small>${small}</small>` : ''}</div>`), w = b.offsetWidth, cx = Math.min(360 - 12 - w / 2, Math.max(12 + w / 2, x)); b.style.left = cx + 'px'; b.style.setProperty('--tip', x - cx + 'px'); b.style.top = (cls.includes('under') ? y + 18 : y - 18 - b.offsetHeight) + 'px'; };
+const hand = (x, y, r = -35, cls = '') => { const h = node(`<div id="hand" class="${cls}"></div>`); h.style.left = x - 20 + 'px'; h.style.top = y + 'px'; h.style.setProperty('--r', r + 'deg'); };
+const lock = (id, tab, on) => { const e = $(id), [x, y, w, h] = tab; e.hidden = !on; e.classList.remove('is-off'); Object.assign(e.style, { left: x + 1 + 'px', top: y - 4 + 'px', width: w - 2 + 'px', height: h + 'px', backgroundPosition: `${-x - 1}px ${-y + 4}px` }); };
+const STEPS = [
+  { bg: 'run-first', note: 'Ván đầu: không nút dừng, không kỹ năng', hit: [0, 0, 360, 780], sound: 'ui' },
+  { bg: 'over-first', note: 'Thua: chỉ còn nút Kết quả', hit: [80, 504, 200, 56], sound: 'ui' },
+  { bg: 'results-first', note: 'Kết quả: chỉ còn một nút, về nhà', hit: [14, 649, 332, 59], sound: 'ui' },
+  { bg: 'home-open', note: 'Về nhà: nút Kỹ năng mở khóa', guide: true, locks: ['shop', 'skill'], hit: TAB.skill, sound: 'ui', at() { later(() => { $('lockSkill').classList.add('is-off'); play('unlock'); }, 350); later(() => { hole(round(TAB.skill)); }, 550); later(() => { bubble(248, 688, 'Bạn có kỹ năng mới!'); hand(272, 722, -50); }, 800); } },
+  { bg: 'skill', note: 'Quà: Siêu Chậm. Chạm vào thẻ để xem', guide: true, locks: ['shop'], hit: [18, 254, 324, 66], sound: 'ui', at() { later(() => hole({ x: 14, y: 250, w: 332, h: 74, r: 22 }), 350); later(() => { bubble(180, 330, 'Quà mới! Chạm để xem', '', 'is-under'); hand(214, 292, -30); }, 800); } },
+  { bg: 'skill-open', note: 'Cách dùng, rồi về nhà', guide: true, locks: ['shop'], hit: TAB.centre, sound: 'ui', at() { node('<div id="how"><div id="mini"><img class="s" src="' + A + 'skins/snake/thumb.webp"><img src="' + A + 'items/mango.webp" style="right:6px;top:44px"><i></i><div id="hand"></div></div>Chạm đúp khi đang chơi<small>Rắn chậm lại 4 giây để bạn kịp rẽ</small></div>'); later(() => { hole(round(TAB.centre)); bubble(180, 688, 'Về nhà nhận quà tiếp!'); hand(204, 722, -50); $('how').style.filter = 'brightness(.62)'; }, 1900); } },
+  { bg: 'home-open', note: 'Nút Shop mở khóa, tặng 10 bi', guide: true, locks: ['shop'], hit: TAB.shop, sound: 'ui', at() { later(() => { $('lockShop').classList.add('is-off'); play('unlock'); }, 350); later(() => hole(round(TAB.shop)), 550); later(() => { bubble(45, 688, '<img src="' + A + 'ui/currency/marble.webp" style="height:24px;vertical-align:-6px"> Tặng bạn 10 bi!'); hand(70, 722, -50); }, 800); } },
+  { bg: 'machine', note: 'Máy bi: bắn thử 1 viên', guide: true, hit: [125, 544, 108, 59], sound: 'launch', at() { later(() => hole({ x: 113, y: 530, w: 132, h: 86, r: 43 }), 350); later(() => { bubble(180, 522, 'Đẩy 1 viên thử nhé!'); hand(204, 580, -35); }, 800); } },
+  { bg: 'machine-after', note: 'Hết hướng dẫn. Chạm để xem ván hai', hit: [0, 0, 360, 780], sound: 'go', at() { const s = $('shot'); s.hidden = false; for (let i = 0; i < 16; i++) later(() => { s.style.backgroundPosition = `${-360 * i}px 0`; }, i * 105); later(() => { s.hidden = true; play('coin'); }, 1700); later(() => node('<div id="promise"><img src="' + A + 'marble/egg-common-whole.webp"><span>Trong 10 viên đầu,<br>chắc chắn có trứng xanh!</span></div>'), 2100); } },
+  { bg: 'run-second', note: 'Ván hai, đang chơi: nhắc tới khi dùng kỹ năng', hit: [0, 0, 360, 780], sound: 'slow', at() { later(() => { node('<div class="ring" style="left:180px;top:596px"></div>'); node('<div class="ring" style="left:180px;top:596px"></div>'); hand(182, 594, -20, 'is-double'); bubble(180, 736, 'Chạm đúp để làm chậm!', '', 'is-plain'); }, 500); } },
+];
+let step = -1, openAt = 0;
+function go(i) {
+  timers.forEach(clearTimeout); timers = []; layer.replaceChildren(); $('shot').hidden = true; step = i; const s = STEPS[i];
+  $('bg').style.backgroundImage = `url(${s.bg}.webp)`; $('note').textContent = `${i + 1}/${STEPS.length}  ${s.note}`; hole(null); openAt = performance.now();
+  lock('lockShop', TAB.shop, s.locks?.includes('shop')); lock('lockSkill', TAB.skill, s.locks?.includes('skill')); $('skip').hidden = !s.guide; $('start').hidden = true; s.at?.();
+}
+function end(text) { timers.forEach(clearTimeout); layer.replaceChildren(); hole(null); $('skip').hidden = true; $('startNote').textContent = text; $('go').textContent = 'XEM LẠI'; $('start').hidden = false; step = -1; }
+stage.addEventListener('pointerdown', e => {
+  if (step < 0 || e.target.closest('button, #veil, #start')) return; const b = stage.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 360, y = (e.clientY - b.top) / b.height * 780, s = STEPS[step], [hx, hy, hw, hh] = s.hit, t = performance.now() - openAt;
+  if (x < hx - 8 || x > hx + hw + 8 || y < hy - 8 || y > hy + hh + 8 || t < (s.bg === 'machine-after' ? 2100 : s.bg === 'skill-open' ? 1900 : s.guide ? 800 : 250)) return;
+  play(s.sound); if (step + 1 < STEPS.length) go(step + 1); else end('Hết phần hướng dẫn.');
+});
+$('go').onclick = () => go(0); $('skip').onclick = () => { play('ui'); $('veil').hidden = false; }; $('stay').onclick = () => { play('ui'); $('veil').hidden = true; }; $('leave').onclick = () => { play('ui'); $('veil').hidden = true; end('Đã bỏ qua: Home bình thường, chỉ có chấm đỏ ở Kỹ năng và số bi ở Shop.'); };
+const fit = () => { stage.style.transform = `scale(${Math.min(innerWidth / 360, (innerHeight - 44) / 780)})`; }; addEventListener('resize', fit); fit();
+$('bg').style.backgroundImage = 'url(run-first.webp)'; $('note').textContent = 'Phần 2: ván đầu, Kỹ năng, máy bi, ván hai';
+window.__guide = { go: i => { mute = true; go(i); }, step: () => step };
+</script>
+</body>
+</html>

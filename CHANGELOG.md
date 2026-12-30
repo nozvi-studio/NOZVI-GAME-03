@@ -2,7 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
-- docs(mockup): playable demo of the start of a new player: intro, first egg, Home with the light on PLAY, skip.
+- docs: design of the onboarding (ONB-R1..R27) and two playable mockups: intro with the first egg, and the guide to Skill and Shop.
 - feat(settings)!: no switch "Daily gift" in Settings any more; everybody has the gift, also who had switched it off (ECO-R18 withdrawn, owner).
 - feat(settings)!: Reduce Motion is gone: the switch in Settings, the setting of the phone behind it, its still pictures, softer flashes and numbers (owner). Everybody sees the full motion; old saves load as before. The rows of Settings are 38 to 40 px high now and all show without scrolling, at 390 x 844 too.
 - feat(marble): the colours of the eggs are drawn only when no marble runs any more; all eggs of a batch turn together and stop one after the other (ECO-R21, owner).
