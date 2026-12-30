@@ -51,7 +51,7 @@
 - `codex login` had expired on the main machine on 2026-12-29.
 
 ## Last session
-- 2026-12-30 (lead, late): Reduce Motion removed on `refactor/remove-reduce-motion` (DECISIONS); suite, typecheck and build green, Home, Settings, machine, run and death checked in Chrome with the setting of the phone on. Not pushed.
+- 2026-12-30 (lead, late): Reduce Motion removed (DECISIONS), reviewed and merged into v0.6; suite, typecheck and build green, Home, Settings, machine, run and death checked in Chrome with the setting of the phone on. Not pushed.
 - 2026-12-30 (lead, night): the owner played economy v2; gift card, marble row, draw after the last landing, "Collect" and the colours of the break changed on `fix/economy-v2-feedback`; independent review, its findings fixed; 4529 tests and typecheck green; merged into v0.6, not pushed.
 - 2026-12-30 (lead, evening): music makes room (AUD-R20) merged; economy v2 reviewed by Codex and agy, step 1 built and merged, mockup A made. Checks: 4381 tests, typecheck, build, L1 and L15 in Chrome, a version 6 save migrated in the real game. Not pushed.
 - 2026-12-30 (lead, docs only): this file cut down to open work; the economy v2 documents brought in from `docs/daily-check-in`; stale status lines in GDD and the docs map fixed. No game code changed; 4207 tests and typecheck green (four shards at once take 20 s on the 24-core machine: `--shard=1/4` to `4/4`).
