@@ -9,12 +9,12 @@ import { DEFAULT_FAMILIES } from '../../src/core/hazards/registry';
 
 const mutate = (fn: (j: any) => void): unknown => { const j = structuredClone(json) as any; fn(j); return j; };
 
-it('MEC-009-R1 marblesPerMango defaults to 1 and validates as a non-negative integer', () => {
-  expect(loadBalance().marbleMachine).toMatchObject({ marblesPerMango: 1 });
-  for (const value of [-1, 0.5, '1', undefined, NaN, Infinity])
-    expect(() => loadBalance(j => { j.marbleMachine.marblesPerMango = value; })).toThrow(/marblesPerMango/);
-  for (const value of [0, 2])
-    expect(() => loadBalance(j => { j.marbleMachine.marblesPerMango = value; })).not.toThrow();
+it('MEC-009-R1 ECO-R1 mangoesPerMarble is 2 and validates as a positive integer', () => {
+  expect(loadBalance().economy).toMatchObject({ mangoesPerMarble: 2 });
+  for (const value of [-1, 0, 0.5, '1', undefined, NaN, Infinity])
+    expect(() => loadBalance(j => { j.economy.mangoesPerMarble = value; })).toThrow(/mangoesPerMarble/);
+  for (const value of [1, 3])
+    expect(() => loadBalance(j => { j.economy.mangoesPerMarble = value; })).not.toThrow();
 });
 
 describe('GDD-7 balance', () => {
@@ -147,7 +147,7 @@ it('MEC-007 section 9 parseBalance rejects decreasing unlock levels and duplicat
 });
 it('MEC-011-R2 SKA-R15 parseBalance rejects an unknown skin tier and a zero price', () => {
   expect(() => loadBalance(j => j.skins.list[1].tier = 'legendary')).toThrow();
-  expect(() => loadBalance(j => j.skins.prices.common = 0)).toThrow();
+  expect(() => loadBalance(j => j.economy.commonPrice = 0)).toThrow();
 });
 it('MEC-002 section 9 parseBalance rejects rotMinMs > rotBaseMs and goldenRotFactor 0', () => {
   expect(() => loadBalance(j => j.mango.rotMinMs = 8001)).toThrow();

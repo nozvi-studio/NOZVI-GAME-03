@@ -3,10 +3,10 @@
 Status: Approved (owner decisions 2026-12-13). Parent: GDD §7 / §8.1, marble spec `docs/specs/features/2026-12-10-marble-machine-design.md` §6 S5, DECISIONS 2026-12-11 (provisional formula).
 
 ## 1. Payout
-- **MEC-009-R1 Formula.** At a paying run end (MEC-009-R2) the player earns `eatenInRun × balance.marbleMachine.marblesPerMango` marbles (`marblesPerMango` = 1, provisional until economy tuning; the GDD §7 target formula and the full-clear bonus stay deferred). `eatenInRun` is the Results EATEN stat: golden and Mango Rain mangoes count 1 each; a checkpoint start counts only this run. 0 eaten pays 0.
-- **MEC-009-R2 Death and win pay; quit and an abandoned run pay nothing (owner 2026-12-13, replaces the earlier quit-pays rule).** Death and win (`clear`) pay the R1 formula. Pause > Quit and an active run abandoned by `startRun` pay 0, but still count as run ends for `marbleUnlocked` and all other existing quit behaviour. A run that never ends (app killed mid-run) pays nothing. Debug runs follow the same rule: death and clear pay, quit and abandonment do not.
-- **MEC-009-R3 One write.** The marbles are added in the same save write as the run end (best score, carried energy), so a crash cannot pay twice or lose the payout. `marbles` never goes negative and is an integer.
-- **MEC-009-R4 Summary and log.** `RunSummary` gains `marblesEarned` (this run) and `marblesTotal` (after payout). The `run_end` log record gains `marbles` (earned this run).
+- **MEC-009-R1 Formula (replaced by ECO-R1, 2026-12-30).** At a paying run end (MEC-009-R2) `economy.mangoesPerMarble` mangoes pay 1 marble; what is left over is saved as `mangoCarry` and counts for the next paying run. The mangoes are `eatenInRun`, the Results EATEN stat: golden and Mango Rain mangoes count 1 each; a checkpoint start counts only this run. The first paying run of a day also brings the daily gift (ECO-R14). Rules: [economy v2](../features/2026-12-29-economy-v2-design.md), code: `src/meta/dailyGift.ts` (`settleRun`).
+- **MEC-009-R2 Death and win pay; quit and an abandoned run pay nothing (owner 2026-12-13, replaces the earlier quit-pays rule).** Death and win (`clear`) pay the R1 formula. Pause > Quit and an active run abandoned by `startRun` pay 0, bring no gift and leave `mangoCarry` as it is, but still count as run ends for `marbleUnlocked` and all other existing quit behaviour. A run that never ends (app killed mid-run) pays nothing. Debug runs follow the same rule: death and clear pay, quit and abandonment do not.
+- **MEC-009-R3 One write.** The marbles, the gift and `mangoCarry` are saved in the same write as the run end (best score, carried energy), so a crash cannot pay twice or lose the payout. `marbles` never goes negative and is an integer.
+- **MEC-009-R4 Summary and log.** `RunSummary` gains `marblesEarned` (the mangoes of this run alone), `marblesTotal` (after payout and gift), `gift` (what the gift was, or null) and `giftEggs` (eggs that wait). The `run_end` log record gains `marbles` (= `marblesEarned`) and, when there was one, `gift`.
 
 ## 2. Unlock (staged)
 - **MEC-009-R5 Unlock flag.** The save gains `marbleUnlocked: boolean`, set true at the first run end of any cause (GDD staged unlock "marble machine after the first run"). Save version 5 -> 6 with the usual `.v5.bak` backup; the 5 -> 6 migration sets `marbleUnlocked = bestScore > 0 || marbles > 0`.
@@ -22,4 +22,4 @@ Status: Approved (owner decisions 2026-12-13). Parent: GDD §7 / §8.1, marble s
 - **MEC-009-R9** Adding marbles by hand and changing the odds exist in the debug build only, inside the DBG panel (DBG-R10, MM-R54).
 
 ## 6. Out of scope
-GDD §7 target formula, full-clear bonus, new sounds for the count-up, first-run tip text changes, the Results arrow animation to the machine.
+Full-clear bonus, new sounds for the count-up, first-run tip text changes, the Results arrow animation to the machine.

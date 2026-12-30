@@ -19,7 +19,7 @@ import { readRepoText } from './readText';
 
 function makeBridge() {
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const bridge: UiBridge = {
     session, balance, synth, t,
@@ -90,7 +90,7 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     // Settings full-screen: clean rows without subtitles or autosave note; toggles update in-place for smooth CSS transitions
     const cleanSettings = settingsScreen(root, { bridge, clock }) || (() => {});
     expect(root.querySelector('.d4-settings.d4-mystic')).not.toBeNull();
-    expect(root.querySelectorAll('.d4-settings-icon svg').length).toBe(7); // AUD-R13 Music + Sound effects + META3-R13 Language each lead with an icon, plus the toggle rows
+    expect(root.querySelectorAll('.d4-settings-icon svg').length).toBe(8); // ECO-R18 the daily gift; AUD-R13 Music + Sound effects + META3-R13 Language each lead with an icon, plus the toggle rows
     expect(root.querySelector('.d4-settings-row-sub')).toBeNull();
     expect(root.querySelector('.d4-settings-note')).toBeNull();
     const hapticsBtn = root.querySelector<HTMLButtonElement>('[data-qa="settings-haptics"]')!;

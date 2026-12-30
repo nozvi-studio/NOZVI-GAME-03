@@ -23,6 +23,17 @@ export function portraitTransform(skin: string, t: HeadTuning, margin = 1): stri
   return `translate(${pct(-((x0 + x1) / 2 - 0.5) * s)}, ${pct(t.feetFrac - 0.5 - (chin - 0.5) * s)}) scale(${s.toFixed(4)})`;
 }
 
+/** META3-R11 the locked shape on the stage, and whatever is drawn over it: centred, then where the head stands. */
+export const silhouetteTransform = (skin: string, t: HeadTuning): string =>
+  `translate(-50%, -50%) ${portraitTransform(skin, t, SILHOUETTE_MARGIN)}`;
+
+/** ECO-R27 where the filling of a locked shape begins, in percent of the silhouette canvas from its top: 0 is the chin, 1 the top of the drawing. */
+export function shardLevel(skin: string, frac: number): number {
+  const box = own(heads as Record<string, number[]>, skin), y0 = box?.[1] ?? 0, y1 = box?.[3] ?? 1;
+  const y = y1 - Math.min(1, Math.max(0, frac)) * (y1 - y0);
+  return ((y + (SILHOUETTE_MARGIN - 1) / 2) / SILHOUETTE_MARGIN) * 100;
+}
+
 /** HEAD-R1 what the resting rig really shows, in skeleton units from its feet origin: its bounds would also count the clear margin of its pictures (2 to 6 %). */
 export function rigHead(skin: string): { x: number; y: number; width: number; height: number; headHeight: number } | null {
   const box = own(heads as Record<string, number[]>, skin), height = own(rigHeights as Record<string, number>, skin);

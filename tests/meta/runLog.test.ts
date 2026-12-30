@@ -12,6 +12,14 @@ it('MEC-009-R4 run_end marbles survive reload and invalid payouts are rejected',
     expect(loadLog(store).entries).toEqual([]);
   }
 });
+it('ECO-R14 run_end keeps the gift of the day, and a damaged one is rejected', () => {
+  const store = memoryStore();
+  const record = { ...end(1), gift: { day: 2, of: 7, kind: 'coins' as const, coins: 0, marbles: 10 } };
+  flushLog(store, appendRecord(emptyLog(), record, 500));
+  expect(loadLog(store).entries).toEqual([record]);
+  store.set(LOG_KEY, JSON.stringify({ ...emptyLog(), entries: [{ ...record, gift: 'yes' }] }));
+  expect(loadLog(store).entries).toEqual([]);
+});
 const end = (runId: number, cause = 'rock'): Extract<LogRecord, { type: 'run_end' }> => ({ type: 'run_end', t: runId, runId, level: 3, score: 8, cause, durationMs: 100, startLevel: 1, levelsCleared: 2, won: cause === 'clear', marbles: 0 });
 it('MEC-003-R18 run log keeps the last 500 entries and cumulative deathCounts', () => {
   const before = emptyLog(); let log = before;

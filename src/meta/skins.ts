@@ -3,13 +3,11 @@
 export const SKIN_TIERS = ['common', 'rare', 'epic'] as const;
 export type SkinTier = (typeof SKIN_TIERS)[number];
 export type SkinRarity = 'default' | SkinTier;
-/** SKA-R15 the catalogue is balance skins.list (id + tier, shop order); price comes from the tier (skins.prices). */
+/** SKA-R15 the catalogue is balance skins.list (id + tier, shop order); what a skin costs: shards.ts. */
 export interface SkinsConfig {
   list: readonly { readonly id: string; readonly tier: SkinTier }[];
-  prices: Readonly<Record<SkinTier, number>>;
 }
 export interface SkinState { coins: number; ownedSkins: string[]; equippedSkin: string }
-export type BuyResult = { ok: true; state: SkinState } | { ok: false; reason: 'owned' | 'coins' | 'unknown' };
 
 export const DEFAULT_SKIN = 'snake';
 // MEC-011-R5 each call owns its array.
@@ -22,19 +20,6 @@ export const skinIds = (cfg: SkinsConfig): string[] => cfg.list.map(s => s.id);
 export function skinRarity(cfg: SkinsConfig, id: string): SkinRarity {
   if (id === DEFAULT_SKIN) return 'default';
   return cfg.list.find(s => s.id === id)?.tier ?? 'common';
-}
-export function skinPrice(cfg: SkinsConfig, id: string): number {
-  const r = skinRarity(cfg, id);
-  return r === 'default' ? 0 : cfg.prices[r];
-}
-
-// MEC-011-R6 buy: known, not owned, enough coins; pays, owns and equips in one step.
-export function buySkin(state: SkinState, id: string, cfg: SkinsConfig): BuyResult {
-  if (!cfg.list.some(s => s.id === id)) return { ok: false, reason: 'unknown' };
-  if (state.ownedSkins.includes(id)) return { ok: false, reason: 'owned' };
-  const price = skinPrice(cfg, id);
-  if (state.coins < price) return { ok: false, reason: 'coins' };
-  return { ok: true, state: { coins: state.coins - price, ownedSkins: [...state.ownedSkins, id], equippedSkin: id } };
 }
 
 // MEC-011-R7 equip: owned skins only; equipping the equipped skin returns the same state.

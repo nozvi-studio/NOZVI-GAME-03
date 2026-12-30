@@ -1,50 +1,51 @@
 // Pure session: wires save, sim and run log (P1-D1). Imports only the core and meta public entries.
-import { createSim, unlockedSkills, slotCount, unlockTable, rngFrom, seedRng } from '../core/index';
-import type { Balance, CauseKey, Loadout, Sim, SimEvent, SimSnapshot, SkillId, TileKind } from '../core/index';
+import { createSim, unlockedSkills, slotCount, unlockTable } from '../core/index';
+import type { Balance, CauseKey, Loadout, Sim, SimEvent, SimSnapshot, TileKind } from '../core/index';
 import {
   load, save as writeSave, validSettings, applyLevelReached, applyRunWon, carryEnergy, nextMilestone, sanitizeLoadout,
-  loadLog, nextRun, appendRecord, appendError, flushLog, buySkin as buy, equipSkin as equip, skinPrice, skinRarity,
-  rollShot, oddsTable, rarityOdds, defaultSettings,
+  loadLog, nextRun, appendRecord, appendError, flushLog, equipSkin as equip,
+  defaultSettings, repairDays, settleRun,
 } from '../meta/index';
-import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinRarity, SkinState, MarbleState, MarbleMachineConfig, SkinsConfig, OddsRow, ShotResult, ShotRng } from '../meta/index';
+import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinState } from '../meta/index';
+import { createEconomy, economyStateOf } from './economy';
+import type { EconomyCommands, SessionShot, ShotSource } from './economy';
+import { giftModel, marbleModel, skinsModel } from './models';
+import type { GiftModel, HomeModel, LoadoutModel, MarbleModel, RunSummary, SkinsModel } from './models';
+import { saveRulesOf } from './saveRules';
 
-/** Resolves one paid shot; `rollShot` unless another source is passed in. */
-export type ShotSource = (state: MarbleState, cfg: MarbleMachineConfig, skins: SkinsConfig, rng: ShotRng) => ShotResult;
 export interface SessionDeps {
   balance: Balance; store: KeyValueStore; newSeed(): number; now(): number;
+  /** ECO-R19 day number of the phone's calendar. */
+  today(): number;
   /** DBG-R3 optional; production passes none. */
   shots?: ShotSource;
 }
-export interface HomeModel {
-  marbleUnlocked: boolean; marbles: number;
-  checkpoints: number[]; defaultStart: number; carriedEnergy: number;
-  nextMilestone: { reach: number; requiresClear: boolean } | null; showLoadout: boolean;
-}
-export interface SkinsModel { coins: number; equipped: string; skins: { id: string; rarity: SkinRarity; price: number; owned: boolean }[] }
-export interface MarbleModel { marbleUnlocked: boolean; marbles: number; coins: number; equipped: string; odds: OddsRow[]; rarityOdds: { common: number; rare: number }; pityLimit: number }
-export type SessionShot = ShotResult & { seed: number };
-export interface LoadoutModel { unlocked: SkillId[]; slotCount: 1 | 2; selection: Loadout }
-export interface RunSummary {
-  won: boolean; cause: CauseKey | 'clear' | 'quit'; level: number; startLevel: number;
-  levelsCleared: number; score: number; bestScore: number; newBest: boolean; carriedEnergy: number;
-  context?: TileKind;
-  /** Mangos eaten this run, the biome reached, checkpoint starts unlocked during this run (ascending), and whether no best score was stored yet. */
-  eaten: number; biome: number; newCheckpoints: number[]; firstRun: boolean;
-  marblesEarned: number; marblesTotal: number; // MEC-009-R4
-}
+
 export interface Session {
   homeModel(): HomeModel;
   loadoutModel(): LoadoutModel;
   confirmLoadout(l: Loadout): void;
   /** MEC-011 skins: catalogue with ownership, buy, equip; every change is saved at once (R13). */
   skinsModel(): SkinsModel;
-  buySkin(id: string): { ok: boolean; reason?: 'owned' | 'coins' | 'unknown' };
+  /** ECO-R11 a Common, whole. */
+  buySkin: EconomyCommands['buyCommon'];
+  /** ECO-R12 today's pack of shards for a locked Rare or Epic; ECO-R13 the same for "?" shards. */
+  buyPack: EconomyCommands['buyPack'];
+  exchange: EconomyCommands['exchange'];
+  /** ECO-R9 */
   equipSkin(id: string): boolean;
   /** DBG-R3 re-reads the save from the store after something outside the session rewrote it. */
   reload(): void;
   marbleModel(): MarbleModel;
-  /** MM-R13 saves before returning; seed drove the roll and supplies the S3 physics seed. */
+  giftModel(): GiftModel;
+  /** ECO-R20 the date may have changed: a screen opens, or the app is in front again. */
+  refreshDays(): number;
+  /** The money commands; `shoot` and `openGiftEgg` below are the same ones. */
+  readonly economy: EconomyCommands;
+  /** MM-R13 saves before returning. */
   shoot(): SessionShot;
+  /** ECO-R17 opens one waiting egg of the daily gift; saved before it returns. */
+  openGiftEgg: EconomyCommands['openGiftEgg'];
   /** MEC-003-R21 `unranked` may start on a locked level and writes no checkpoint, best level or clear; a retry of it stays unranked. */
   startRun(startLevel: number, entry?: 'home' | 'results', unranked?: boolean): void;
   lastStartLevel(): number | null;
@@ -89,7 +90,7 @@ export function processEvents(session: Session, events: SimEvent[]): void {
 // P1-D1 session flow: MEC-008-R1..R7, MEC-007-R1..R13, MEC-003-R19/R20.
 export function createSession(deps: SessionDeps): Session {
   const b = deps.balance;
-  const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins };
+  const rules = saveRulesOf(b);
   let data: SaveDataV2 = load(deps.store, rules);
   let log: RunLog = loadLog(deps.store);
   let run: RunState | null = null;
@@ -100,7 +101,7 @@ export function createSession(deps: SessionDeps): Session {
   let lastSfx = data.settings.sfxVolume || defaultSettings().sfxVolume;
 
   const skinState = (): SkinState => ({ coins: data.coins, ownedSkins: data.ownedSkins, equippedSkin: data.equippedSkin });
-  const marbleState = (): MarbleState => ({ ...skinState(), marbles: data.marbles, pity: data.pity });
+
   const persist = (d: SaveDataV2) => { data = d; writeSave(deps.store, data); };
   const record = (rec: RecordBody) => {
     if (!run) return;
@@ -126,19 +127,22 @@ export function createSession(deps: SessionDeps): Session {
     const carried = carryEnergy(snap.energy, b);
     const newBest = snap.score > data.bestScore;
     const firstRun = data.bestScore === 0;
-    // MEC-009-R1/R2: death and clear pay; quit (including startRun abandonment) pays nothing.
-    const marblesEarned = cause === 'quit' ? 0 : snap.eatenInRun * b.marbleMachine.marblesPerMango;
-    // MEC-009-R3 payout and run-end progression share one save write.
-    persist({ ...endData, carriedEnergy: carried, bestScore: Math.max(data.bestScore, snap.score),
-      marbles: data.marbles + marblesEarned, marbleUnlocked: true }); // MEC-009-R5
+    // MEC-009-R1/R2, ECO-R1, R14: death and clear pay; quit (including startRun abandonment) pays nothing and brings no gift.
+    const before = economyStateOf(data);
+    const { state, marblesEarned, gift } = cause === 'quit' ? { state: before, marblesEarned: 0, gift: null }
+      : settleRun(before, snap.eatenInRun, data.settings.dailyGift, deps.today(), b.economy);
+    // MEC-009-R3 payout, gift and run-end progression share one save write.
+    persist({ ...endData, ...state, carriedEnergy: carried, bestScore: Math.max(data.bestScore, snap.score),
+      marbleUnlocked: true }); // MEC-009-R5
     record({ type: 'run_end', level: snap.level, score: snap.score, cause, durationMs: snap.timeMs,
       startLevel: snap.startLevel, levelsCleared: snap.levelsCleared, won, turns: run.turns, marbles: marblesEarned, // MEC-009-R4
+      ...(gift ? { gift } : {}),
       ...(context === undefined ? {} : { context }) });
     flushLog(deps.store, log);
     run.over = true;
     run.summary = { won, cause, level: snap.level, startLevel: snap.startLevel, levelsCleared: snap.levelsCleared,
       score: snap.score, bestScore: data.bestScore, newBest, carriedEnergy: carried,
-      marblesEarned, marblesTotal: data.marbles, // persist() above reassigned data: this is the post-payout total
+      marblesEarned, marblesTotal: data.marbles, gift, giftEggs: data.giftEggs, // persist() above reassigned data: after the payout
       eaten: snap.eatenInRun, biome: snap.biome, newCheckpoints: [...run.newCps].sort((x, y) => x - y), firstRun,
       ...(context === undefined ? {} : { context }) };
   };
@@ -168,6 +172,9 @@ export function createSession(deps: SessionDeps): Session {
     flushLog(deps.store, log);
   };
 
+  const economy = createEconomy({
+    read: () => data, write: persist, newSeed: () => deps.newSeed(), balance: b, today: () => deps.today(), shots: deps.shots,
+  });
   const session: Session = {
     homeModel() {
       const checkpoints = [...data.unlockedCheckpoints];
@@ -184,14 +191,12 @@ export function createSession(deps: SessionDeps): Session {
       return { unlocked: unlockedSkills(b, bestLevel()), slotCount: slotCount(b, bestLevel()), selection: currentLoadout() };
     },
     skinsModel() { // MEC-011-R5
-      return { coins: data.coins, equipped: data.equippedSkin,
-        skins: b.skins.list.map(({ id }) => ({ id, rarity: skinRarity(b.skins, id), price: skinPrice(b.skins, id), owned: data.ownedSkins.includes(id) })) };
+      const today = deps.today();
+      return skinsModel(repairDays(economyStateOf(data), today), today, b);
     },
-    buySkin(id) { // MEC-011-R6, R13
-      const r = buy(skinState(), id, b.skins);
-      if (!r.ok) return { ok: false, reason: r.reason };
-      persist({ ...data, ...r.state }); return { ok: true };
-    },
+    buySkin: id => economy.buyCommon(id), // MEC-011-R6, R13
+    buyPack: id => economy.buyPack(id),
+    exchange: id => economy.exchange(id),
     equipSkin(id) { // MEC-011-R7, R13
       const r = equip(skinState(), id);
       if (r.ok && r.state.equippedSkin !== data.equippedSkin) persist({ ...data, ...r.state });
@@ -202,15 +207,15 @@ export function createSession(deps: SessionDeps): Session {
       if (data.settings.musicVolume > 0) lastMusic = data.settings.musicVolume;
       if (data.settings.sfxVolume > 0) lastSfx = data.settings.sfxVolume;
     },
-    marbleModel: () => ({ marbleUnlocked: data.marbleUnlocked, marbles: data.marbles, coins: data.coins, equipped: data.equippedSkin, odds: oddsTable(b.marbleMachine),
-      rarityOdds: rarityOdds(b.marbleMachine), pityLimit: b.marbleMachine.pityLimit }),
-    shoot() { // MEC-010-R13 / MM-R13 the result is saved before the caller animates it
-      const seed = deps.newSeed();
-      const rng = rngFrom(seedRng(seed));
-      const r = (deps.shots ?? rollShot)(marbleState(), b.marbleMachine, b.skins, rng);
-      if (r.ok) persist({ ...data, coins: r.state.coins, ownedSkins: r.state.ownedSkins, marbles: r.state.marbles, pity: r.state.pity });
-      return { ...r, seed };
+    marbleModel: () => marbleModel(data, b),
+    shoot: () => economy.shoot(), // MEC-010-R13 / MM-R13 the result is saved before the caller animates it
+    openGiftEgg: () => economy.openGiftEgg(),
+    giftModel() {
+      const today = deps.today();
+      return giftModel(repairDays(economyStateOf(data), today), data.settings.dailyGift, today, b);
     },
+    refreshDays: () => economy.refreshDays(),
+    economy,
     confirmLoadout(l) { persist({ ...data, lastLoadout: [l[0], l[1]] }); }, // MEC-007-R9
     startRun(startLevel, entry = 'home', unranked = false) { // MEC-008-R5, MEC-007-R10, MEC-003-R21
       const free = unranked || (entry === 'results' && lastUnranked && startLevel === lastStart);

@@ -9,9 +9,9 @@ Marbles are paid when a run ends, but nothing on Results shows it: the star only
 The score counts up. Then a few marbles jump out of the MANGOES tile, curve up to the star, and the star bounces as each one lands. "+N" shows under the star for a moment.
 
 ## Rules
-- **RES-MF-R1 When.** Only when the run paid marbles (`marblesEarned > 0`) and the star is on the screen. Once per run: coming back to Results from Skills, Characters, Settings or the machine does not play it again.
+- **RES-MF-R1 When.** Only when the run brought marbles (its own `marblesEarned` plus those of the daily gift, ECO-R30) and the star is on the screen. Once per run: coming back to Results from Skills, Characters, Settings or the machine does not play it again.
 - **RES-MF-R2 Start.** `startDelayMs` after the score count-up has ended, so the eye follows one thing at a time.
-- **RES-MF-R3 Flight.** `min(marblesEarned, maxMarbles)` marbles, one every `staggerMs`, each `flyMs` long on a curved path from the middle of the MANGOES tile to the middle of the star. They start at full size and end at about half.
+- **RES-MF-R3 Flight.** `min(marbles brought, maxMarbles)` marbles, one every `staggerMs`, each `flyMs` long on a curved path from the middle of the MANGOES tile (of the gift line when only the gift brought marbles) to the middle of the star. They start at full size and end at about half.
 - **RES-MF-R4 Landing.** The star pops on every landing. The dot appears with the first landing when the player had no marble before this run; otherwise it is there from the start.
 - **RES-MF-R5 "+N".** N is the real number paid, not the number of marbles drawn. It appears under the star with the first landing, stays `plusMs`, then fades. It covers no button.
 - **RES-MF-R6 Never in the way.** The marbles take no taps, every button works from the first frame, and leaving the screen removes everything at once. A new-best confetti may run at the same time.

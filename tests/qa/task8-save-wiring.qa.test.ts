@@ -57,7 +57,7 @@ function createTestHud(initialBest = 10, soundEnabled = true) {
   });
 
   const b = loadBalance();
-  const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins };
+  const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins, economy: b.economy };
   const store = memoryStore();
   const data = defaultSave();
   data.bestScore = initialBest;
@@ -65,7 +65,7 @@ function createTestHud(initialBest = 10, soundEnabled = true) {
   data.settings.sfxVolume = soundEnabled ? b.audio.defaults.sfx : 0;
   store.set(SAVE_KEY, JSON.stringify({ version: 2, data }));
 
-  const session = createSession({ balance: b, store, newSeed: () => 7, now: () => 0 });
+  const session = createSession({ balance: b, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   session.startRun(1);
 
   const h = sceneHarness();

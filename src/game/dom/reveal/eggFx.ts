@@ -1,26 +1,27 @@
-// MM-R58..R61 / MM-R62 / MM-R65 / MM-R66 transient VFX for the Mystery reveal: landing beat, tap build-up, white-hot pre-BOOM, BOOM, colour burst (sparkle ring, golden Rare path). DOM + CSS only (transform / opacity), one particle pool, no Phaser.
-import { marbleAsset, type MARBLE_ASSETS } from '../../marble/marbleAssets';
+// MM-R58..R61 / MM-R62 / MM-R65 / MM-R66 transient VFX for the Mystery reveal: landing beat, tap build-up, white-hot pre-BOOM, BOOM, colour burst (sparkle ring, the big show of Rare and Epic). DOM + CSS only (transform / opacity), one particle pool, no Phaser.
+import type { SkinTier } from '../../../meta';
+import { BREAK_ART, marbleAsset, type MARBLE_ASSETS } from '../../marble/marbleAssets';
 import type { MotionClock } from '../clock';
 import { el } from '../screens/screenParts';
+import { REVEAL_TONES } from './revealTones';
 
 export interface EggFxCfg {
   tapShakePx: number; boomShakePx: number; chipsPerTap: number; preBoomMs: number; flashMs: number; shockwaveMs: number; raysMs: number;
   particleCount: number; particleLifeMs: number; boomShakeMs: number; nameSlamMs: number; rareParticleBonus: number; eggTaps: number; eggTapShakeMs: number;
   landRaysMs: number; // MM-R62 landing beat
   sparkleCount: number; sparkleLifeMs: number; // MM-R63 sparkle ring
-  whiteHotMs: number; doubleShockDelayMs: number; confettiCount: number; confettiMs: number; rareTapSparks: number; rareBoomShakePx: number; // MM-R65 golden Rare path
+  whiteHotMs: number; doubleShockDelayMs: number; confettiCount: number; confettiMs: number; rareTapSparks: number; rareBoomShakePx: number; // MM-R65 the big show of Rare and Epic
 }
 export type EggFxTuning = Omit<EggFxCfg, 'eggTaps' | 'eggTapShakeMs'>; // the `ui.marble` keys the reveal passes through
-export type EggFxRarity = 'common' | 'rare';
 export interface EggFx {
-  landing(origin: { x: number; y: number } | null): void; // MM-R62 purple rays around the rising egg
+  landing(origin: { x: number; y: number } | null): void; // MM-R62 rays in the colour of the egg around the rising egg
   tap(n: number): void; // MM-R58 one tap: shake (stronger each tap), chips from the crack, ray leak grows, backdrop dims a step
   preBoom(): void; // MM-R59 hard shake while the egg glows white-hot (Rare: full-screen white overlay, MM-R65)
   boom(): void; // MM-R59 flash + shockwave + rarity ray fan + particle burst + strong shake
   anchor(p: { x: number; y: number }): void; // META3-R43 move the rays / glow / rings to the egg (or revealed head) centre, in layer pixels
-  burst(): void; // MM-R60 / MM-R63 colour burst: sparkle ring, RARE ribbon, gold radial burst confetti and extra particles for a rare skin
+  burst(): void; // MM-R60 / MM-R63 colour burst: sparkle ring; for a Rare or Epic skin the ribbon, confetti and extra particles too
   relayout(origin: { x: number; y: number } | null): void; // MM-R41 the screen was resized: re-measure the slot, move the pocket anchor
-  settle(): void; // MM-R26 snapOpen: drop every transient node, keep the RARE ribbon
+  settle(): void; // MM-R26 snapOpen: drop every transient node, keep the ribbon
   dispose(): void; // MM-R61 remove every node and timer
 }
 type Asset = keyof typeof MARBLE_ASSETS;
@@ -32,17 +33,23 @@ const BOOM_SPREAD_MIN = 0.45; // MM-R59 particles fly out 0.45..1.05 slot-widths
 const BOOM_SPREAD_RANGE = 0.6;
 const SIZE_MIN = 0.06; // particle sprite size, slot-widths
 const SIZE_RANGE = 0.08;
-const STARS: readonly Asset[] = ['starParticle'];
-const CONFETTI: readonly Asset[] = ['confetti1', 'confetti2', 'confetti3', 'confetti4'];
-const CHIPS: readonly Asset[] = ['chip1', 'chip2', 'chip3', 'chip4'];
-const MIX: readonly (readonly Asset[])[] = [STARS, CONFETTI, CHIPS];
-const SPARKS: readonly Asset[] = ['spark1', 'spark2', 'sparkle', 'twinkle1']; // MM-R63 ring sparkles
 const RING_MIN = 0.75; // MM-R63 ring radius >= 0.75 slot-widths (>= 140 px on a 360 px phone)
 const RING_RANGE = 0.45;
-const BURST_MIX: readonly (readonly Asset[])[] = [STARS, CONFETTI];
 
-export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock: MotionClock; cfg: EggFxCfg; rarity: EggFxRarity; owned?: boolean; ribbon?: boolean }): EggFx {
+export interface EggFxOpts {
+  overlay: HTMLElement; spot: HTMLElement; clock: MotionClock; cfg: EggFxCfg;
+  /** ECO-R22 the colour of the egg. */
+  tier: SkinTier;
+  /** No skin comes out. */
+  prize?: boolean;
+  /** The name of the tier on the ribbon of a Rare or Epic skin. */
+  ribbonText?: string;
+}
+
+export function createEggFx(o: EggFxOpts): EggFx {
   const { overlay, spot, clock, cfg } = o;
+  const tone = REVEAL_TONES[o.tier], rich = tone.rich;
+  const { chips, confetti, stars } = BREAK_ART[o.tier]; // ECO-R22 all that flies has the colour of the egg
   const timers = new Set<number>();
   const free: HTMLImageElement[] = [];
   let created = 0;
@@ -117,11 +124,11 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
     for (let i = 0; i < count; i++) {
       const img = acquire();
       if (!img) return;
-      const set = mix[i % mix.length] ?? STARS;
+      const set = mix[i % mix.length] ?? stars;
       const angle = o2.kind === 'confetti' ? -Math.PI * ((i + clock.random()) / count) : ((i + clock.random()) / count) * TAU; // confetti bursts up from the skin centre, then falls
       const dist = spread + clock.random() * spreadRange;
       img.className = `mm-fx-particle${o2.kind ? ` is-${o2.kind}` : ''}`;
-      img.src = marbleAsset(set[Math.floor(clock.random() * set.length)] ?? set[0] ?? 'starParticle');
+      img.src = marbleAsset(set[Math.floor(clock.random() * set.length)]!);
       img.style.setProperty('--mm-fx-dx', (Math.cos(angle) * dist).toFixed(3));
       img.style.setProperty('--mm-fx-dy', (Math.sin(angle) * dist).toFixed(3));
       img.style.setProperty('--mm-fx-rot', `${Math.round((clock.random() - 0.5) * 2 * SPIN_MAX)}deg`);
@@ -133,16 +140,19 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
     }
   };
   // MM-R63 sparkle ring: sparks start on a ring >= RING_MIN slot-widths from the skin centre (never over the skin) and drift outward
-  const ring = (count: number, life: number, where: 'back' | 'front' = 'front'): void => spawn(count, [SPARKS], RING_MIN, RING_RANGE, { kind: 'ring', where, life });
+  const ring = (count: number, life: number, where: 'back' | 'front' = 'front'): void => spawn(count, [tone.sparks], RING_MIN, RING_RANGE, { kind: 'ring', where, life });
   const drop = (qa: string): void => { back?.querySelector(`[data-qa="${qa}"]`)?.remove(); };
   const ribbon = (): void => {
-    if (o.rarity !== 'rare' || o.owned || o.ribbon === false || front?.querySelector('[data-qa="marble-fx-ribbon"]')) return;
+    if (!tone.ribbon || o.prize || front?.querySelector('[data-qa="marble-fx-ribbon"]')) return;
     const wrap = fxEl('mm-fx-ribbon', 'marble-fx-ribbon', undefined, cfg.nameSlamMs + cfg.nameSlamMs); // the wrapper stays centred; only the art animates
-    wrap.appendChild(el('img', 'mm-fx-ribbon-art', { src: marbleAsset('ribbonRare'), alt: '', draggable: 'false' }));
+    const band = el('div', 'mm-fx-ribbon-band');
+    const text = el('span', 'mm-fx-ribbon-text');
+    text.textContent = o.ribbonText ?? '';
+    band.append(el('img', 'mm-fx-ribbon-art', { src: marbleAsset(tone.ribbon), alt: '', draggable: 'false' }), text);
+    wrap.appendChild(band);
     add('front', wrap, 0); // MM-R65 clear of the skin and below the header band
   };
   const white = (): HTMLElement | null => front?.querySelector<HTMLElement>('[data-qa="marble-fx-white"]') ?? null;
-  const rare = o.rarity === 'rare';
   const WAVE_RING = ['mm-fx-shockwave', 'marble-fx-shockwave', 'shockwave' as Asset] as const;
   const WAVE_CORE = ['mm-fx-shockcore', 'marble-fx-shockcore', undefined] as const;
   const wave = (delay: number, parts: readonly (readonly [string, string, Asset | undefined])[]): void => {
@@ -156,23 +166,23 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
     relayout(p) { metrics = null; place(); if (p) origin(p); },
     landing(p) {
       origin(p);
-      add('back', fxEl('mm-fx-rays is-land', 'marble-fx-land-rays', 'raysPurple', cfg.landRaysMs), cfg.landRaysMs);
+      add('back', fxEl('mm-fx-rays is-land', 'marble-fx-land-rays', tone.rays, cfg.landRaysMs), cfg.landRaysMs);
     },
     tap(n) {
       const step = Math.min(n, cfg.eggTaps);
       shake(cfg.tapShakePx * step, cfg.eggTapShakeMs);
-      spawn(cfg.chipsPerTap, [CHIPS], 0.15, CHIP_SPREAD);
-      if (rare) ring(cfg.rareTapSparks * step, cfg.eggTapShakeMs + cfg.eggTapShakeMs); // MM-R65 each tap adds sparks (and below, more gold rays)
+      spawn(cfg.chipsPerTap, [chips], 0.15, CHIP_SPREAD);
+      if (rich) ring(cfg.rareTapSparks * step, cfg.eggTapShakeMs + cfg.eggTapShakeMs); // MM-R65 each tap adds sparks (and below, more rays)
       let dim = back?.querySelector<HTMLElement>('[data-qa="marble-fx-dim"]');
       if (!dim) { dim = fxEl('mm-fx-dim', 'marble-fx-dim'); add('back', dim, 0); }
       dim.dataset.step = String(step);
       let leak = back?.querySelector<HTMLElement>('[data-qa="marble-fx-leak"]');
-      if (!leak) { leak = fxEl('mm-fx-leak', 'marble-fx-leak', 'raysGold'); add('back', leak, 0); }
+      if (!leak) { leak = fxEl('mm-fx-leak', 'marble-fx-leak', tone.rays); add('back', leak, 0); }
       leak.dataset.step = String(step);
     },
     preBoom() {
       shake(cfg.boomShakePx, cfg.preBoomMs);
-      if (rare && !white()) { // MM-R65 full-screen white-hot overlay: fades in over whiteHotMs at the end of the pre-BOOM, max .92
+      if (rich && !white()) { // MM-R65 full-screen white-hot overlay: fades in over whiteHotMs at the end of the pre-BOOM, max .92
         const w = fxEl('mm-fx-white', 'marble-fx-white', undefined, cfg.whiteHotMs);
         w.style.setProperty('--mm-fx-delay', `${Math.max(0, cfg.preBoomMs - cfg.whiteHotMs)}ms`);
         add('front', w, 0);
@@ -184,20 +194,20 @@ export function createEggFx(o: { overlay: HTMLElement; spot: HTMLElement; clock:
       if (w) { w.classList.add('is-out'); w.style.setProperty('--mm-fx-ms', `${cfg.flashMs}ms`); later(() => w.remove(), cfg.flashMs); } // the white overlay fades out as the BOOM goes off
       else add('front', fxEl('mm-fx-flash', 'marble-fx-flash', undefined, cfg.flashMs), cfg.flashMs);
       wave(0, [WAVE_CORE, WAVE_RING]);
-      if (rare) wave(cfg.doubleShockDelayMs, [WAVE_CORE, WAVE_RING]); // MM-R65 double shockwave
-      if (!o.owned) add('back', fxEl(`mm-fx-rays is-spinning is-${o.rarity}`, 'marble-fx-rays', rare ? 'raysGold' : 'raysBlue', cfg.raysMs), 0); // the fan keeps turning behind the skin until the reveal closes (a duplicate: a soft halo only)
-      if (rare && !o.owned) add('back', fxEl('mm-fx-rays is-spinning is-rare is-counter', 'marble-fx-rays', 'raysPurple', cfg.raysMs), 0); // counter-rotating second fan
-      spawn(cfg.particleCount, MIX, BOOM_SPREAD_MIN, BOOM_SPREAD_RANGE);
-      shake(rare ? cfg.rareBoomShakePx : cfg.boomShakePx * 2, cfg.boomShakeMs);
+      if (rich) wave(cfg.doubleShockDelayMs, [WAVE_CORE, WAVE_RING]); // MM-R65 double shockwave
+      if (!o.prize) add('back', fxEl(`mm-fx-rays is-spinning is-${o.tier}`, 'marble-fx-rays', tone.rays, cfg.raysMs), 0); // the fan keeps turning behind the skin until the reveal closes (shards, "?" or coins: a soft halo only)
+      if (rich && !o.prize) add('back', fxEl(`mm-fx-rays is-spinning is-${o.tier} is-counter`, 'marble-fx-rays', tone.rays, cfg.raysMs), 0); // counter-rotating second fan
+      spawn(cfg.particleCount, [stars, confetti, chips], BOOM_SPREAD_MIN, BOOM_SPREAD_RANGE);
+      shake(rich ? cfg.rareBoomShakePx : cfg.boomShakePx * 2, cfg.boomShakeMs);
     },
     anchor(p) { light = p; aim(back); aim(front); },
     burst() {
-      if (o.owned) return; // MM-R64 a duplicate has no sparkle ring, ribbon or confetti: the coins carry it
+      if (o.prize) return; // MM-R64 shards, "?" and coins have no sparkle ring, ribbon or confetti: the number carries it
       ribbon();
       ring(cfg.sparkleCount, cfg.sparkleLifeMs, 'back'); // MM-R63 sparkle ring behind the skin
-      if (rare) {
-        spawn(cfg.rareParticleBonus, BURST_MIX, BOOM_SPREAD_MIN, BOOM_SPREAD_RANGE);
-        spawn(cfg.confettiCount, [CONFETTI], 0.5, 0.7, { kind: 'confetti', where: 'back', life: cfg.confettiMs }); // MM-R65 confetti rain behind the skin
+      if (rich) {
+        spawn(cfg.rareParticleBonus, [stars, confetti], BOOM_SPREAD_MIN, BOOM_SPREAD_RANGE);
+        spawn(cfg.confettiCount, [confetti], 0.5, 0.7, { kind: 'confetti', where: 'back', life: cfg.confettiMs }); // MM-R65 confetti rain behind the skin
       }
     },
     settle() {

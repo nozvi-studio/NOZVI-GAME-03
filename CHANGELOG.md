@@ -2,6 +2,42 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(marble): the colours of the eggs are drawn only when no marble runs any more; all eggs of a batch turn together and stop one after the other (ECO-R21, owner).
+- fix(marble): chips, confetti, stars, the light in the cracks and the rays of a breaking egg have the colour of the egg; the hit and the ring are white (ECO-R22, R23, owner).
+- feat(marble): the row of ten marbles under the machine is gone, the running total stays; the limit of ten a batch is unchanged (MM-R88, owner).
+- feat(skins): the "Collect" button and its mark on the tray are gone; shards of eggs go to the skin whose pack was bought last, else to the one with the most shards (ECO-R9, owner).
+- style(home): the card of the daily gift looks like the other sheets (ECO-R31, owner).
+- fix(economy): the Home logo no longer shows behind a skin that the last pack unlocks; pack button and dot follow the date over midnight; the odds sheet shows 100 % green for the first egg and the coins of a full "?" stock (review).
+- docs(plan): list of the mockups and plans to delete when economy v2 is done (owner).
+- feat(skins): the shadow of a locked Rare or Epic shows its name and fills with its shards; a pack for coins, the exchange of "?" shards and the choice of the skin that collects have their buttons; the tray shows progress and the choice; a Common is green on chip and halo (ECO-R9, R12, R13, R26-R29, R32).
+- feat(home): the daily gift is a calendar on Home with "n / 7" and a dot while something waits; its card shows the seven days, starts a run or opens the waiting eggs with the reveal of the marble machine (ECO-R17, R18, R31).
+- feat(results): Results tells what the daily gift brought; its marbles fly to the star together with those of the run, and on day 7 a button leads to the egg on Home (ECO-R30).
+- feat(settings): a switch "Daily gift" in the Settings tab turns the gift off and on again; its progress stays (ECO-R18). Every row of Settings shows without scrolling from 360 x 640 up.
+- feat(marble): the egg pocket shows one mystery egg; on a hit it jumps out, runs through the colours it can have, stops on the drawn one with its name, and several eggs wait side by side in their own colours (ECO-R21). Shards and "?" shards fly to a counter that counts per landing, and the last pack goes on into its skin (ECO-R8, R23). Eggs, halo, rays and ribbon are green, purple or gold; the name on the ribbon is translated (ECO-R22). The total counts Rare, Epic and "?" shards apart (ECO-R24); the odds sheet shows pictures, the colours with their odds and what each gives, and scrolls (ECO-R25). The reveal opens on any screen (ECO-R17). The old egg, capsule, blue rays and the painted RARE ribbon are gone.
+- docs: GDD 7 and 8, MEC-009, MEC-011 and the specs of the marble machine and its reveal describe economy v2 instead of the old rate, prices and duplicates.
+- feat(economy): a Common costs 800 coins; a Rare or Epic is collected with a pack of 10 shards a day for 600 or 1,200 coins and is equipped when the last pack completes it; the dot of the Skin tab follows both (ECO-R8, R11, R12, R26-R28, R32). Skins shows "have / need" in a plain form; choosing a skin to collect and spending "?" shards have no button yet.
+- feat(economy): the marble machine pays by economy v2: green, purple and gold eggs with a skin, shards, "?" shards or coins; duplicates are gone (ECO-R3-R8, R21-R25). The new prizes are shown in a plain form; the odds sheet has the colours of the eggs. The debug panel forces every kind of egg and has buttons for shards, "?", a gift egg and the next day.
+- feat(economy): two mangoes pay a marble and the odd one is kept, the first run of the day brings the daily gift, and a new player starts with 15 marbles close to the guaranteed egg (ECO-R1, R2, R14-R20). A changed date shows when the app comes back. The gift has no picture on a screen yet.
+- feat(ui): one component draws every shard of a skin: the frame of its tier with a part of the avatar in it (ECO-R23). No screen shows it yet.
+- feat(art): the game ships the green, purple and gold egg with their cracks, the mystery egg, green rays, ribbons without text and the calendar of the daily gift (ECO-R21, R22, R31); the drafts that were not chosen are gone.
+- docs(mockup): an egg that gives shards, on the real reveal of the game: pieces with a part of the avatar fly to a counter; six new icons for the daily gift.
+- balance(economy): the gifts of the seven days take turns: 50 coins, 10 marbles, 100 coins, 15 marbles, 150 coins, 20 marbles, egg (ECO-R14, owner). Not in the game yet.
+- docs(mockup): the 7-day gift is an icon on Home with a card of seven days (owner); its egg is opened there, not at the machine.
+- docs(mockup): opening an egg with every prize, the gift egg, Skins with shards and the total of ten marbles, for the owner's choice; masters of the three eggs with cracks, the mystery egg, shards and blank ribbons are in `assets/raw/economy/` (not in the game yet).
+- balance(economy): egg colours of economy v2 are 70 / 25 / 5 instead of 60 / 30 / 10; egg style A1 and the pearly mystery egg chosen (owner). Not in the game yet.
+- docs(mockup): the egg pocket of the marble machine in three ways, with a mystery egg and the draw of the colour; shard style B2 chosen (owner).
+- docs: STATUS and the docs map after step 1 of economy v2.
+- docs(mockup): three egg styles, three shard styles and ribbons without text for economy v2, on real screens of the game, for the owner's choice.
+- chore(economy): the simulation plays the real rules of `src/meta` with the shipped numbers; its medians stay within one day of the design.
+- feat(session): commands of economy v2 (shoot, open the egg of day 7, buy, exchange, choose), each saved at once (ECO-R7, R12-R17). No screen uses them yet; the game is unchanged.
+- feat(economy): rules for green, purple and gold eggs, their prizes, the egg of day 7 and one marble under the new odds (ECO-R3-R7, R16, R17). The machine still pays by the old rules.
+- feat(economy): rules for shards, the pack of the day and the exchange of "?" shards (ECO-R8-R13). The game does not call them yet.
+- feat(economy): rules for two mangoes a marble, the daily gift and the phone clock (ECO-R1, R14-R20). The game does not call them yet.
+- feat(save): save version 7 has the fields of economy v2 (shards, chosen skins, "?" shards, daily gift) and repairs damaged ones (ECO-R33). Existing players keep everything; a copy of the version 6 save stays.
+- feat(economy): the save knows a switch for the daily gift, on by default (ECO-R18). It has no row in Settings yet.
+- feat(economy): the numbers of economy v2 are in a new config section `economy` beside the old keys, with checks (ECO-R34). Nothing uses them yet: the game is unchanged.
+- docs(plan): review of economy v2 before its plan: three owner questions, corrected simulation, asset list, order of mockups and tasks.
+- feat(audio): the music makes room: silent while loading, rises slowly, one track leaves before the next begins, nearly gone under the total, a new skin and the big moments of a run, and on Results it waits for the last sound (AUD-R20, owner).
 - docs(agents): AGENTS.md ruleset 0.4.0: a third shorter; fetch before STATUS, mockup before UI code, code rules in CONTRIBUTING; stale Phase 0, milestone and PR wording removed (owner).
 - docs: STATUS holds open work only and starts with a "fetch first" check; stale mechanic states in the GDD fixed; the docs map has a row for the start of a session.
 - docs(plan): handoff of economy v2 to the team that builds it; `tools/economy/simulate.mjs` repeats the agreed rules for simulated players.

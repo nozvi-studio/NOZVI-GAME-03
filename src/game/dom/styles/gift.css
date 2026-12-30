@@ -1,0 +1,112 @@
+/* ECO-R30 / R31 the daily gift: icon and card on Home, line on Results (mockup docs/design/mockups/d4/economy-v2/daily-gift.html). */
+:root {
+  --gift-line: #FFE45E;
+  --gift-ink: #0B2A2F;
+  --gift-brown: #7A3B00;
+}
+
+.d4-gift-pay { display: inline-flex; align-items: center; gap: 4px; }
+.d4-gift-pay-img { width: 36px; height: 36px; object-fit: contain; }
+
+/* H1: on the right, under the logo; the hero section starts right below the logo */
+.d4-home-hero { position: relative; }
+.d4-gift-icon {
+  position: absolute; z-index: 2; top: 14px; right: -10px; width: 64px; height: 78px; padding: 0; border: 0; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.d4-gift-icon[hidden] { display: none; }
+.d4-gift-icon-img { position: absolute; left: 3px; top: 0; width: 58px; height: 58px; object-fit: contain; pointer-events: none; }
+.d4-gift-icon.is-waiting .d4-gift-icon-img { animation: d4-gift-wiggle 1.6s infinite; transform-origin: 50% 90%; }
+.d4-gift-icon:active .d4-gift-icon-img { transform: scale(.92); }
+.d4-gift-icon:focus-visible { outline: 3px solid var(--gift-line); outline-offset: 2px; border-radius: 14px; }
+.d4-gift-dot { position: absolute; right: 0; top: -3px; width: 17px; height: 17px; box-sizing: border-box; border-radius: 50%; background: var(--nav-dot); border: 3px solid #fff; }
+.d4-gift-count {
+  position: absolute; left: 0; right: 0; top: 52px; font: var(--font-display-weight) 17px/1.2 var(--font-display); color: #fff; text-align: center;
+  white-space: nowrap; -webkit-text-stroke: 4px var(--gift-ink); paint-order: stroke fill;
+}
+@keyframes d4-gift-wiggle {
+  0%, 60%, 100% { transform: none; }
+  68% { transform: rotate(-9deg); }
+  76% { transform: rotate(8deg); }
+  84% { transform: rotate(-5deg); }
+  92% { transform: rotate(3deg); }
+}
+
+/* The card */
+.d4-screen.d4-home > .d4-gift { position: absolute; inset: 0; z-index: 10; box-sizing: border-box; padding: 16px 18px; }
+/* surface, outline and shadow are those of every sheet (.d4-sheet in mystic.css) */
+.d4-gift .d4-gift-card { position: relative; box-sizing: border-box; gap: 0; padding: 14px 14px 20px; color: var(--ui-text-dark); }
+.d4-gift-title {
+  display: grid; place-items: center; box-sizing: border-box; width: 100%; min-height: 44px; margin: 0 0 10px; padding: 0 46px;
+  color: var(--ui-text-dark); text-align: center; font: var(--font-display-weight) 22px/1.15 var(--font-display);
+}
+.d4-gift-close {
+  position: absolute; right: 12px; top: 14px; width: 44px; height: 44px; padding: 0; border: 2.5px solid var(--ui-outline-dark); border-radius: 50%;
+  background: var(--ui-surface-soft); box-shadow: inset 0 -4px 0 var(--ui-surface-shadow); color: var(--ui-text-dark);
+  font: 900 18px/1 var(--font-ui); cursor: pointer; touch-action: manipulation;
+}
+.d4-gift-close:focus-visible, .d4-gift-action:focus-visible { outline: 3px solid var(--ui-outline-dark); outline-offset: 3px; }
+.d4-gift-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.d4-gift-day {
+  position: relative; box-sizing: border-box; height: 92px; border: 2.5px solid var(--ui-surface-shadow); border-radius: 14px;
+  background: var(--ui-surface-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+}
+.d4-gift-day > small { position: absolute; left: 7px; top: 3px; font: 900 13px/1.3 var(--font-ui); color: var(--ui-text-muted); white-space: nowrap; }
+.d4-gift-day > .d4-gift-pay { flex-direction: column; gap: 1px; margin-top: 14px; }
+.d4-gift-day > .d4-gift-pay + .d4-gift-pay { margin-top: 0; }
+.d4-gift-day .d4-num { font: var(--font-display-weight) 19px/1.2 var(--font-display); color: var(--ui-text-dark); }
+.d4-gift-day:is(.is-today, .is-wait) { border-color: var(--d4-green-lip); background: var(--d4-green-tint); }
+.d4-gift-day:is(.is-today, .is-wait) > small { color: var(--ui-text-dark); }
+.d4-gift-day.is-done > :not(.d4-gift-tick) { opacity: .62; }
+.d4-gift-tick {
+  position: absolute; right: -5px; top: -6px; width: 26px; height: 26px; box-sizing: border-box; border: 2px solid var(--ui-surface); border-radius: 50%;
+  background: var(--d4-green-lip);
+}
+.d4-gift-tick::after {
+  content: ''; position: absolute; left: 7px; top: 3px; width: 5px; height: 10px; border: solid var(--ui-surface); border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+/* the egg stands alone in the middle of its cell */
+.d4-gift-day.is-egg { grid-column: 1 / -1; height: 104px; }
+.d4-gift-egg { width: 74px; height: 92px; object-fit: contain; }
+.d4-gift-day.is-wait .d4-gift-egg { animation: d4-gift-wiggle 1.6s infinite; transform-origin: 50% 90%; }
+.d4-gift-day .d4-gift-eggs { position: absolute; right: 12px; bottom: 6px; }
+/* four classes: over the shared CTA of mystic.css */
+.d4-mystic .d4-cta.is-green.d4-gift-action { width: auto; min-width: 210px; max-width: 100%; min-height: 50px; margin-top: 14px; font-size: 20px; }
+.d4-gift-back {
+  box-sizing: border-box; min-width: 210px; min-height: 50px; margin: 14px 0 0; padding: 0 18px; display: grid; place-items: center;
+  border: 2.5px solid var(--ui-surface-shadow); border-radius: 16px; background: var(--ui-surface-soft); color: var(--ui-text-muted);
+  font: var(--font-display-weight) 17px/1.2 var(--font-display);
+}
+.d4-gift-note { margin: 10px 0 0; font: 800 13px/1.35 var(--font-ui); color: var(--ui-text-muted); text-align: center; }
+/* 360 x 640: lower cells keep the whole card on the screen */
+@media (max-height: 700px) {
+  .d4-gift-day { height: 80px; }
+  .d4-gift-day.is-egg { height: 88px; }
+  .d4-gift-day .d4-gift-pay-img { width: 30px; height: 30px; }
+  .d4-gift-egg { width: 62px; height: 77px; }
+}
+
+/* ECO-R30 the line on Results */
+.d4-results-gift {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 36px; box-sizing: border-box; margin: 0; padding: 2px 10px;
+  border: 0; border-radius: 12px; background: #FFF5CC; color: #6B4400; font: 900 14px/1.15 var(--font-ui); text-align: left;
+}
+.d4-results-gift-img { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.d4-results-gift-text { min-width: 0; }
+.d4-results-gift .d4-gift-pay-img { width: 24px; height: 24px; }
+.d4-results-gift .d4-num { font: var(--font-display-weight) 18px/1.1 var(--font-display); }
+.d4-results-gift.is-egg {
+  min-height: 44px; border: 2.5px solid var(--gift-brown); background: linear-gradient(#FFE98A, #FFC21A); box-shadow: 0 3px 0 var(--gift-brown);
+  color: #5A2C00; font-size: 16px; cursor: pointer; touch-action: manipulation;
+}
+.d4-results-gift.is-egg .d4-results-gift-img { width: 30px; height: 36px; }
+.d4-results-gift.is-egg:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--gift-brown); }
+.d4-results-gift.is-egg:focus-visible { outline: 3px solid var(--ui-outline-dark); outline-offset: 2px; }
+.d4-results-gift-arrow { font-size: 24px; line-height: 1; }
+/* RES-V5 at 360 x 640: the line fits also with a two-line title, a checkpoint and the energy toast */
+@media (max-height: 700px) {
+  .d4-results.d4-mystic.has-gift .d4-results-top { gap: 8px; }
+  .d4-results.d4-mystic.has-gift .d4-results-card { gap: 6px; }
+  .d4-results.d4-mystic.has-gift .d4-results-footer { gap: 10px; }
+}

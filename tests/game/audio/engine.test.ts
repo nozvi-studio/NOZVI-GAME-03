@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadBalance } from '../../support/balance';
 import { parseGameBalance } from '../../../src/game/config/gameBalance';
-import { getAudioEngine, observeAudio } from '../../../src/game/audio/engine';
+import { getAudioEngine as realEngine, observeAudio } from '../../../src/game/audio/engine';
+import { roundAudio } from '../../support/mix';
 import { __resetAudioForTests, createSynth, installAudioUnlock } from '../../../src/game/audio/synth';
 
 class Param {
@@ -73,7 +74,14 @@ const context = () => Context.all[0]!;
 const music = (track: 'menu' | 'gameplay' | 'marble') => Media.all.find(m => m.src.endsWith(`/${track}.m4a`))!;
 const trackGain = (track: 'menu' | 'gameplay') => context().media.find(m => m.element === music(track))!.node.connections[0] as Gain;
 const flush = () => vi.advanceTimersByTimeAsync(0);
-const config = () => structuredClone(loadBalance().audio);
+/** Music changes at once here, unless a test sets the times (AUD-R20: musicRoom.test.ts). */
+const config = () => structuredClone({ ...roundAudio(loadBalance().audio), musicOutMs: 0, musicInMs: 0 });
+/** With a config: a new engine on a menu screen. */
+const getAudioEngine = (c?: ReturnType<typeof config>) => {
+  const engine = c ? realEngine(c) : realEngine();
+  if (c) engine.setScreen('menu');
+  return engine;
+};
 const sfxFiles = () => new Set([...Object.values(config().samples), ...Object.values(config().cueSamples)]).size; // each file once
 
 beforeEach(() => {
@@ -417,23 +425,30 @@ describe('AUD-R14 Web Audio adapter', () => {
     expect(debug()!.musicGain).toBe(1);
   });
 
-  it('AUD-R5 crossfades streamed tracks and pauses the outgoing element at the end', async () => {
-    const engine = getAudioEngine(config()); engine.unlock(); await flush();
-    engine.dispatch({ type: 'setVolumes', music: 1, sfx: 1, atMs: 0 });
-    engine.dispatch({ type: 'setScreen', screen: 'game', atMs: 0 });
+  it('AUD-R5 AUD-R20 the outgoing element fades out and pauses, then the incoming one begins', async () => {
+    const engine = getAudioEngine({ ...config(), musicOutMs: 600, musicInMs: 600 }); engine.unlock(); await vi.advanceTimersByTimeAsync(1000);
+    engine.setVolumes(1, 1); engine.setScreen('game');
     await flush();
-    expect(trackGain('menu').gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 0.6);
-    expect(trackGain('gameplay').gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(1, 0.6);
+    expect(trackGain('menu').gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 1.6);
+    expect(trackGain('gameplay').gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(1, 2.2);
     expect(music('menu').paused).toBe(false);
+    expect(music('gameplay').paused).toBe(true);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(music('menu').paused).toBe(true);
     expect(music('gameplay').paused).toBe(false);
     await vi.advanceTimersByTimeAsync(300);
     expect(debug()!.musicGain).toBeCloseTo(0.5);
-    await vi.advanceTimersByTimeAsync(300);
-    expect(music('menu').paused).toBe(true);
     music('gameplay').currentTime = 7;
-    engine.dispatch({ type: 'setScreen', screen: 'game', atMs: 600 });
+    engine.setScreen('game');
     expect(music('gameplay').currentTime).toBe(7);
     expect(music('gameplay').play).toHaveBeenCalledTimes(2);
+  });
+
+  it('AUD-R20 a new engine is silent until a screen asks for music', async () => {
+    const engine = realEngine(config()); engine.unlock(); await flush();
+    expect(engine.status()).toMatchObject({ track: null, playing: false, musicGain: 0 });
+    engine.setScreen('menu'); await flush();
+    expect(engine.status()).toMatchObject({ track: 'menu', playing: true });
   });
 
   it('AUD-R5 repeated menu entries keep the stream position and do not restart playback', async () => {
@@ -496,7 +511,7 @@ describe('AUD-R14 Web Audio adapter', () => {
   });
 
   it('AUD-R8 respects death fade and delayed Results music without polling', async () => {
-    const engine = getAudioEngine(config()); engine.unlock(); await flush();
+    const engine = getAudioEngine({ ...config(), musicInMs: 600 }); engine.unlock(); await flush();
     engine.dispatch({ type: 'setScreen', screen: 'game', atMs: 0 });
     await vi.advanceTimersByTimeAsync(600);
     engine.died();
@@ -518,7 +533,7 @@ describe('AUD-R14 Web Audio adapter', () => {
     await vi.advanceTimersByTimeAsync(50);
     expect(debug()!.musicGain).toBeCloseTo(0.21125);
     engine.play('unlock');
-    expect(bus.gain.linearRampToValueAtTime.mock.lastCall?.[1]).toBeCloseTo(1.15);
+    expect(bus.gain.linearRampToValueAtTime.mock.lastCall?.[1]).toBeCloseTo(1.2); // the second cue began 50 ms later
   });
 
   it.each(['checkpoint', 'unlock', 'marbleSkin', 'biome', 'marbleTotal'] as const)('AUD-R10 %s ducks through the shared synth play path', async cue => {
@@ -529,7 +544,7 @@ describe('AUD-R14 Web Audio adapter', () => {
   });
 
   it('AUD-R10 changing config duckCues changes which played SfxNames duck music', async () => {
-    const c = config(); c.duckCues = ['marbleWin'];
+    const c = config(); c.duckCues = { marbleWin: { fromMs: 0, untilMs: 850 } };
     const engine = getAudioEngine(c); engine.unlock(); await flush();
     createSynth().play('checkpoint');
     await vi.advanceTimersByTimeAsync(50);

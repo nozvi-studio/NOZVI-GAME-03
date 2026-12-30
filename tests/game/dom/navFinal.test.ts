@@ -13,10 +13,10 @@ import { setLocale } from '../../../src/game/i18n';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
-import { resolveMystery, rollShot } from '../../../src/meta';
+import { rollEconomyShot } from '../../../src/meta';
 import { grantMarbles } from '../../support/grantCoins';
 
-vi.mock('../../../src/game/audio/engine', () => ({ getAudioEngine: () => ({ dispatch: vi.fn(), setVolumes: vi.fn() }) }));
+vi.mock('../../../src/game/audio/engine', () => ({ getAudioEngine: () => ({ dispatch: vi.fn(), setVolumes: vi.fn(), setScreen: vi.fn() }) }));
 afterEach(() => { setLocale('en'); document.documentElement.lang = 'en'; });
 
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardActive: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() } as unknown as LoopHooks);
@@ -29,10 +29,9 @@ function setup(opts: { reduced?: boolean } = {}) {
   const balance = loadBalance();
   const store = memoryStore(), next = { newSkin: false };
   // the shot source is injected: the next shot can be made a new skin
-  const shots: ShotSource = (s, cfg, skins, rng) => next.newSkin
-    ? resolveMystery(s, s.marbles - cfg.shotCost, cfg.slots.findIndex(x => x.kind === 'mystery'), cfg, skins, rng, 'skin')
-    : rollShot(s, cfg, skins, rng);
-  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0, shots });
+  const shots: ShotSource = (s, machine, cfg, skins, rng) =>
+    rollEconomyShot(next.newSkin ? { ...s, pity: machine.pityLimit } : s, machine, cfg, skins, rng);
+  const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0, shots });
   grantMarbles(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const startScene = vi.fn();
@@ -115,7 +114,7 @@ describe('NAV-R5 / META3-R42 no mascot during a reveal on the Shop tab', () => {
     vi.spyOn(mascot, 'getBoundingClientRect').mockReturnValue({ left: 200, top: 400, width: 100, height: 100 } as DOMRect);
     ctx.next.newSkin = true;
     ctx.q('marble-push').click();
-    for (let i = 0; i < 400 && !ctx.root.querySelector('[data-qa="marble-reveal"]'); i++) ctx.clock.advance(16);
+    for (let i = 0; i < 700 && !ctx.root.querySelector('[data-qa="marble-reveal"]'); i++) ctx.clock.advance(16);
     return { ...ctx, mascot };
   };
 

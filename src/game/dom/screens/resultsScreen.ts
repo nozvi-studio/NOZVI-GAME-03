@@ -8,6 +8,7 @@ import { icon } from '../icons';
 import { MOTION } from '../motionTokens';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticBoltIcon, mysticButtonIcon, mysticPlayIcon } from '../mysticIcons';
+import { createGiftLine } from '../results/giftLine';
 import { createMarbleFlight } from '../results/marbleFlight';
 import type { ScreenRender } from '../uiBridge';
 import { ctaButton, el, roundIconBtn } from './screenParts';
@@ -15,8 +16,6 @@ import { ctaButton, el, roundIconBtn } from './screenParts';
 // RES-V5-R1..R7 Results DOM screen over resultsView.
 
 export const resultsScreen: ScreenRender = (root, ctx) => {
-  // AUD-R8 start the configured Results delay on mount; the engine cancels it on a new run.
-  getAudioEngine().setScreen('menu');
   const { bridge, clock = systemClock } = ctx;
   const { session, synth, t, balance } = bridge;
   const summary = session.summary();
@@ -95,6 +94,16 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
     makeTile('results-tile-mangoes', t('results.mangoesLabel'), String(summary?.eaten ?? 0)),
   );
   card.append(scoreEl, bestPill, tiles);
+  // ECO-R30 the daily gift; the egg of the last day is opened on Home
+  const giftLine = createGiftLine({
+    gift: summary?.gift ?? null, session, t,
+    onEgg: () => {
+      synth.play('uiTap');
+      bridge.goHome('gift');
+    },
+  });
+  if (giftLine) card.appendChild(giftLine);
+  screen.classList.toggle('has-gift', giftLine !== null);
 
   // RES-V5-R4 checkpoint progress: next / unlocked / all clear; hidden when there is nothing ahead.
   const nextRow = v?.rows.find(r => r.kind === 'next');
@@ -225,7 +234,8 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
     onLand: left => synth.play('marbleStar', undefined, undefined, -left * (flightCfg?.landStepDb ?? 0)), // each a little louder
   });
   // RES-MF-R8 a new best has its phrase first
-  flight.start((reduced || targetScore === 0 ? 0 : MOTION.countUpMs) + (isGold ? flightCfg?.afterBestMs ?? 0 : 0));
+  const lastSoundMs = flight.start((reduced || targetScore === 0 ? 0 : MOTION.countUpMs) + (isGold ? flightCfg?.afterBestMs ?? 0 : 0));
+  getAudioEngine().setScreen('menu', lastSoundMs + (balance?.audio.resultsMusicDelayMs ?? 0)); // AUD-R8 AUD-R20 Results sounds first, then the music
 
   return () => {
     flight.dispose();

@@ -1,4 +1,5 @@
 // The DOM overlays of a run as the HUD asks for them (countdown, Pause, clearing), and the timer that takes "go" off again.
+import { getAudioEngine } from '../audio/engine';
 import type Phaser from 'phaser';
 import type { SimSnapshot } from '../../core';
 import type { GameBalance } from '../config/gameBalance';
@@ -16,6 +17,7 @@ export class RunOverlays {
   /** A countdown digit; a run that has not started yet (`fresh`) may add the checkpoint card. */
   digit(n: number, snapshot: Readonly<SimSnapshot> | null, fresh: boolean): void {
     this.cancelGo();
+    getAudioEngine().setScreen('game'); // AUD-R20 the board is on screen: its music rises (no change once it plays)
     const card = snapshot ? countdownCard(snapshot, fresh, this.balance, t) : null;
     this.overlays.countdown(n, card);
   }
@@ -23,6 +25,7 @@ export class RunOverlays {
   /** MEC-001-R2 "go" stays up for a moment. */
   go(): void {
     this.cancelGo();
+    getAudioEngine().setScreen('game'); // a long frame can skip every number
     this.overlays.countdown('go', null);
     this.goTimer = this.scene.time.delayedCall(MOTION.countdownGoMs, () => this.overlays.countdown(null, null));
   }

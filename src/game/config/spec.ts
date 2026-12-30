@@ -1,5 +1,5 @@
 // src/game/config/spec.ts — declarative shape of the presentation sections; checked by parseGameBalance.
-import { check, fail, isObj, namesOf, RIG_EAT_PROP_KINDS, type Check, type Spec } from '../../core';
+import { check, fail, isObj, RIG_EAT_PROP_KINDS, type Check, type Spec } from '../../core';
 import { AUDIO_DUCK_CUES, AUDIO_SAMPLE_NAMES } from './types';
 
 // AUD-R1 AUD-R14 validate served asset paths without importing the engine's SfxName into core.
@@ -24,6 +24,16 @@ const cueVary: Check = (v, path) => {
   if (!isObj(v)) fail(path, 'must be an object');
   for (const [key, value] of Object.entries(v)) check(value, { semitones: 'num0', dropDb: 'num0' }, `${path}.${key}`);
 };
+// AUD-R20 how long the music stays down under each reward
+const duckCues: Check = (v, path) => {
+  if (!isObj(v)) fail(path, 'must be an object');
+  for (const [key, value] of Object.entries(v)) {
+    if (!AUDIO_DUCK_CUES.some(cue => cue === key)) fail(`${path}.${key}`, 'must be a cue that can lower the music');
+    check(value, { fromMs: 'int0', untilMs: 'int+' }, `${path}.${key}`);
+    const { fromMs, untilMs } = value as { fromMs: number; untilMs: number };
+    if (untilMs <= fromMs) fail(`${path}.${key}.untilMs`, 'must be after fromMs');
+  }
+};
 const burst = { count: 'int0', speed: 'num+', lifeMs: 'int+' } as const;
 export const GAME_SPEC: Spec = {
   audio: {
@@ -39,9 +49,9 @@ export const GAME_SPEC: Spec = {
     masterGain: 'prob',
     cueSamples: cueSamplePaths, cueVary,
     samples: audioPaths(AUDIO_SAMPLE_NAMES, 'sfx', 'wav'), music: audioPaths(['menu', 'gameplay', 'marble'], 'music', 'm4a'),
-    crossfadeMs: 'int+', pauseFadeMs: 'int+', resumeFadeMs: 'int+', deathFadeMs: 'int+', resultsMusicDelayMs: 'int+',
+    musicOutMs: 'int+', musicInMs: 'int+', pauseFadeMs: 'int+', resumeFadeMs: 'int+', deathFadeMs: 'int+', resultsMusicDelayMs: 'int+',
     hiddenFadeMs: 'int+', voiceStealFadeMs: 'int+',
-    duckLevel: 'prob', duckAttackMs: 'int+', duckHoldMs: 'int+', duckReleaseMs: 'int+', duckCues: namesOf(AUDIO_DUCK_CUES),
+    duckLevel: 'prob', duckAttackMs: 'int+', duckReleaseMs: 'int+', duckCues,
     maxVoicesPerSample: 'int+', maxVoices: 'int+', defaults: { music: 'prob', sfx: 'prob' },
   },
   skinAnim: {
@@ -53,7 +63,7 @@ export const GAME_SPEC: Spec = {
   flow: { countdownMs: 'int+', countdownDigits: 'int+', maxFrameDeltaMs: 'int+' },
   ui: {
     board: { resizeMs: 'int+' }, renderScaleMax: 'num+',
-    chars: { swipeMinPx: 'num+' },
+    chars: { swipeMinPx: 'num+', shardRiseMs: 'int+', buyGuardMs: 'int0' },
     skinReveal: { buildUpMs: 'int+', shakeStartHz: 'num+', shakeEndHz: 'num+', shakeStartPx: 'num0', shakeEndPx: 'num+', shakeStartDeg: 'num0', shakeEndDeg: 'num+', performDelayMs: 'int+', voiceDelayMs: 'int+', introPauseMs: 'int+', shakePauseMs: 'int+', boomPauseMs: 'int+', namePauseMs: 'int+', buttonPauseMs: 'int+', backdropColor: 'int0', backdropAlpha: 'prob', portraitAlphaThreshold: 'int+', ribbonTopPx: 'num0', headCenterFrac: 'prob', headWidthFrac: 'prob', headHeightFrac: 'prob', belowPx: 'num0' },
     logoRig: { introS: 'num+', loopS: 'num+', tapS: 'num+', tapMixS: 'num+', unitsW: 'num+' },
     doubleTap: { windowMs: 'int+', tapMaxMs: 'int+', tapMaxMovePx: 'num+', maxGapPx: 'num+', deadZonePx: 'num0', turnGuardMs: 'int0' },
@@ -68,11 +78,16 @@ export const GAME_SPEC: Spec = {
     results: { toastMs: 'int+',
       marbleFlight: { maxMarbles: 'int+', afterBestMs: 'int+', startDelayMs: 'int+', flyMs: 'int+', staggerMs: 'int+', plusMs: 'int+',
         plusFadeMs: 'int+', popMs: 'int+', arcPx: 'num0', landStepDb: 'num0' } },
+    shards: { avatarFromPx: 'int+', picturePx: 'int+', scale: 'prob', alpha: 'prob',
+      avatarSize: 'num+', avatarLeft: 'num', avatarTop: 'num' },
     nav: { toastMs: 'int+' },
     runVeil: { fadeInMs: 'int+', fadeOutMs: 'int+', paintFrames: 'int+', maxMs: 'int+' },
     assets: { parallelVisible: 'int+' }, bootCoverMaxMs: 'int+',
     loading: { logoTop: 'prob', logoWidth: 'prob', barTop: 'prob', barWidth: 'prob', barHeight: 'prob', barBorder: 'prob', barShadow: 'prob', labelGap: 'prob', labelFont: 'prob', mangoSize: 'prob', mangoLift: 'prob', rigBox: 'num+', labelShadow: 'prob', glossInset: 'prob', glossTop: 'prob', glossHeight: 'prob', stripePitch: 'num+', minShowMs: 'int0' },
-    marble: { payoutCountMs: 'int+', landingLightMs: 'int+', toastMs: 'int+', minTapPx: 'int+', springMs: 'int+', laneStartMs: 'int+', laneRunMs: 'int+', hitFlashMs: 'int+', pegTickGapMs: 'int+', settleMs: 'int+', artWaitMs: 'int+', coinBurstFrameMs: 'int+', coinBurstFadeMs: 'int+', pushBounceMs: 'int+', pushRippleMs: 'int+', holdMs: 'int+', maxInFlight: 'int+', holdRepeatMs: 'int+', mergeMs: 'int+', winSoundGapMs: 'int+', plusRiseMs: 'int+', fullShakeMs: 'int+', eggLeadMs: 'int+', eggSoloLeadMs: 'int+', eggHitMs: 'int+', landSinkMs: 'int+', bannerGuardMs: 'int+', bannerCountDelayMs: 'int+', bannerCountMs: 'int+', bannerTotalLeadMs: 'int+', coinsInLeadMs: 'int+', bannerCoinsAtMs: 'int+', sumFromMarbles: 'int+', sumBigFromMarbles: 'int+', sumStayMs: 'int+', sumBigStayMs: 'int+', sumFadeMs: 'int+', sumCoinCount: 'int+', sumCoinFlyMs: 'int+', sumCoinStaggerMs: 'int+', autoFireGapReducedMs: 'int+', revealWobbleMs: 'int+', revealSplitMs: 'int+', haloSpinMs: 'int+', sparkFrameMs: 'int+', sparkPool: 'int+', eggTapShakeMs: 'int+', boomMs: 'int+', eggIdleBobMs: 'int+', eggTaps: 'int+', tapShakePx: 'int+', boomShakePx: 'int+', chipsPerTap: 'int+', preBoomMs: 'int+', flashMs: 'int+', shockwaveMs: 'int+', raysMs: 'int+', particleCount: 'int+', particleLifeMs: 'int+', boomShakeMs: 'int+', nameSlamMs: 'int+', rareParticleBonus: 'int+', landDimMs: 'int+', landRaysMs: 'int+', landEggDelayMs: 'int+', landEggMs: 'int+', blurDelayMs: 'int+', blurMs: 'int+', sparkleCount: 'int+', sparkleLifeMs: 'int+', closeFadeMs: 'int+', rarePreBoomMs: 'int+', hitStopMs: 'int+', whiteHotMs: 'int+', doubleShockDelayMs: 'int+', confettiCount: 'int+', confettiMs: 'int+', rareTapSparks: 'int+', rareBoomShakePx: 'int+', dupHoldMs: 'int+', dupCoinCount: 'int+', dupCoinStaggerMs: 'int+', dupCoinFlyMs: 'int+', dupPlusMs: 'int+', dupAutoCloseMs: 'int+', dupFadeMs: 'int+', skipFadeMs: 'int+' },
+    marble: { payoutCountMs: 'int+', landingLightMs: 'int+', toastMs: 'int+', minTapPx: 'int+', springMs: 'int+', laneStartMs: 'int+', laneRunMs: 'int+', hitFlashMs: 'int+', pegTickGapMs: 'int+', settleMs: 'int+', artWaitMs: 'int+', coinBurstFrameMs: 'int+', coinBurstFadeMs: 'int+', pushBounceMs: 'int+', pushRippleMs: 'int+', holdMs: 'int+', maxInFlight: 'int+', holdRepeatMs: 'int+', mergeMs: 'int+', winSoundGapMs: 'int+', plusRiseMs: 'int+', fullShakeMs: 'int+', eggLeadMs: 'int+', eggSoloLeadMs: 'int+', eggHitMs: 'int+', landSinkMs: 'int+', bannerGuardMs: 'int+', bannerCountDelayMs: 'int+', bannerCountMs: 'int+', bannerTotalLeadMs: 'int+', coinsInLeadMs: 'int+', bannerCoinsAtMs: 'int+', sumFromMarbles: 'int+', sumBigFromMarbles: 'int+', sumStayMs: 'int+', sumBigStayMs: 'int+', sumFadeMs: 'int+', sumCoinCount: 'int+', sumCoinFlyMs: 'int+', sumCoinStaggerMs: 'int+', autoFireGapReducedMs: 'int+', revealWobbleMs: 'int+', revealSplitMs: 'int+', haloSpinMs: 'int+', sparkFrameMs: 'int+', sparkPool: 'int+', eggTapShakeMs: 'int+', boomMs: 'int+', eggIdleBobMs: 'int+', eggTaps: 'int+', tapShakePx: 'int+', boomShakePx: 'int+', chipsPerTap: 'int+', preBoomMs: 'int+', flashMs: 'int+', shockwaveMs: 'int+', raysMs: 'int+', particleCount: 'int+', particleLifeMs: 'int+', boomShakeMs: 'int+', nameSlamMs: 'int+', rareParticleBonus: 'int+', landDimMs: 'int+', landRaysMs: 'int+', landEggDelayMs: 'int+', landEggMs: 'int+', blurDelayMs: 'int+', blurMs: 'int+', sparkleCount: 'int+', sparkleLifeMs: 'int+', closeFadeMs: 'int+', rarePreBoomMs: 'int+', hitStopMs: 'int+', whiteHotMs: 'int+', doubleShockDelayMs: 'int+', confettiCount: 'int+', confettiMs: 'int+', rareTapSparks: 'int+', rareBoomShakePx: 'int+', prizeHoldMs: 'int+', prizeCoinCount: 'int+', prizeCoinStaggerMs: 'int+', prizeCoinFlyMs: 'int+', prizePlusMs: 'int+', prizeAutoCloseMs: 'int+', prizeFadeMs: 'int+', skipFadeMs: 'int+',
+      shardMaxPieces: 'int+', shardStaggerMs: 'int+', shardFlyMs: 'int+', shardArcPx: 'int+', unlockHoldMs: 'int+',
+      drawJumpMs: 'int+', drawStepMs: 'int+', drawStepGrowMs: 'int+', drawTurns: 'int+', drawNameMs: 'int+', drawSettleMs: 'int+',
+      drawEnterMs: 'int+', drawStaggerMs: 'int+' },
     snakeRig: {
       designHeight: 'num+',
       metaHeadFrac: 'prob', metaFeetFrac: 'prob', heads: { home: { heightFrac: 'num+', maxWidthFrac: 'num+', feetFrac: 'prob' }, skins: { heightFrac: 'num+', maxWidthFrac: 'num+', feetFrac: 'prob' } },

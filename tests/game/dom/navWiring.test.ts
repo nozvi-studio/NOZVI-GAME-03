@@ -22,7 +22,7 @@ function setup(opts: { shopOpen?: boolean; marbleUnlocked?: boolean } = {}) {
   const host = createUiHost(root, hooks());
   const balance = loadBalance();
   const store = memoryStore();
-  const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance, store, newSeed: () => 1, today: () => 20_000, now: () => 0 });
   stores.set(session, store);
   if (opts.shopOpen) openShop(session, store);
   if (opts.marbleUnlocked) {
@@ -51,6 +51,56 @@ describe('ASSET-R11 marble art', () => {
     expect(open.warmMarble).not.toHaveBeenCalled();
     open.bridge.open('home');
     expect(open.warmMarble).toHaveBeenCalled();
+  });
+});
+
+describe('ECO-R20 the date behind the screens', () => {
+  it('ECO-R20 a screen that opens repairs days the clock had set forward', () => {
+    const { bridge, session } = setup();
+    const refreshDays = vi.spyOn(session, 'refreshDays');
+    bridge.open('home');
+    expect(refreshDays).toHaveBeenCalledTimes(1);
+  });
+  it('ECO-R20 back in front on another day the screen is drawn again; on the same day or while it is busy it stays', () => {
+    const { bridge, session, q } = setup();
+    const today = (state: 'open' | 'done') => {
+      const real = session.giftModel();
+      session.giftModel = () => ({ ...real, today: state });
+    };
+    today('done');
+    bridge.open('home');
+    const first = q('s-home');
+    bridge.refreshDays!();
+    expect(q('s-home')).toBe(first);
+    today('open');
+    bridge.setNavBusy!(true);
+    bridge.refreshDays!();
+    bridge.setNavBusy!(false);
+
+    expect(q('s-home')).toBe(first);
+    bridge.refreshDays!();
+    expect(q('s-home')).not.toBe(first);
+    expect(q('s-home').textContent).toBe('home');
+  });
+  it('ECO-R12 R20 a pack bought before midnight can be bought again on the next day: the screen is drawn again', () => {
+    const { bridge, session, q } = setup();
+    let day = 20_000, bought = 0;
+    session.refreshDays = () => day;
+    const real = session.skinsModel();
+    session.skinsModel = () => ({ ...real, packs: { ...real.packs, rare: { ...real.packs.rare, today: bought === day } } });
+    bridge.open('characters');
+    const first = q('s-characters');
+    bought = day; // bought on the open screen, then the app rests until tomorrow
+    day++;
+    bridge.refreshDays!();
+    expect(q('s-characters')).not.toBe(first);
+  });
+  it('ECO-R20 during a run nothing is drawn', () => {
+    const { root, bridge, session } = setup();
+    bridge.close(bridge.open('home'));
+    session.giftModel = () => ({ ...session.save(), today: 'done' }) as never;
+    bridge.refreshDays!();
+    expect(root.querySelector('[data-qa="s-home"]')).toBeNull();
   });
 });
 
@@ -124,7 +174,7 @@ describe('NAV-R10 NAV-R11 visibility follows the screen', () => {
     expect(q('nav-coins').textContent).toBe('0');
     grant(session);
     bridge.refreshNav?.();
-    expect(q('nav-coins').textContent).toBe('500');
+    expect(q('nav-coins').textContent).toBe('1000');
     expect(q('nav-skin-dot').hidden).toBe(false);
   });
 });

@@ -22,7 +22,7 @@ function setup(opts: { planRun?: RunPlanner } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
   const hooks = { sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() } as unknown as LoopHooks;
   const host = createUiHost(root, hooks);
   const startScene = vi.fn();

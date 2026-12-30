@@ -1,7 +1,7 @@
 // DBG-R3 the debug build changes the game through its save: the pure meta helpers edit it, then the session reads it again.
 import type { Balance } from '../core';
 import { load, save, type KeyValueStore, type SaveDataV2 } from '../meta';
-import type { Session } from '../session';
+import { saveRulesOf, type Session } from '../session';
 
 export interface SaveAccess {
   store: KeyValueStore;
@@ -12,8 +12,7 @@ export interface SaveAccess {
 
 export type SaveEdit = (data: SaveDataV2, balance: Balance) => SaveDataV2;
 
-const read = (store: KeyValueStore, b: Balance): SaveDataV2 =>
-  load(store, { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins });
+const read = (store: KeyValueStore, b: Balance): SaveDataV2 => load(store, saveRulesOf(b));
 
 /** Returns the session that now sees the change; null when there is none yet or the write failed. */
 export function editSave({ store, balance, session }: SaveAccess, edit: SaveEdit): Session | null {

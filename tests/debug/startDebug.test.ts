@@ -28,7 +28,7 @@ describe('DBG-R6 DBG-R8 startDebug', () => {
     const m = setup('?debug=1');
     expect(JSON.parse(m.store.get(SAVE_KEY)!).data.marbleUnlocked).toBe(true);
     const b = m.balance;
-    expect(load(m.store, { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins }).marbleUnlocked).toBe(true);
+    expect(load(m.store, { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins, economy: b.economy }).marbleUnlocked).toBe(true);
   });
   it('DBG-R3 preBoot hands Boot a shot source and a run planner; motion and the art preview only when asked', () => {
     const m = setup('?debug=1');

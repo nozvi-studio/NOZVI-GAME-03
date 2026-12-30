@@ -61,6 +61,22 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'results.home': 'Home',
   'results.d4.victory': 'VICTORY!', 'results.d4.newBest': 'NEW BEST!', 'results.d4.gameOver': 'GAME OVER',
   'results.skills': 'Skills',
+  // ECO-R18, R30, R31 the daily gift
+  'gift.title': '{n}-DAY GIFT',
+  'gift.aria': 'Daily gift, {n} of {of}',
+  'gift.day': 'Day {n}',
+  'gift.done': 'Received',
+  'gift.egg': 'Gift egg',
+  'gift.play': 'PLAY A RUN',
+  'gift.open': 'OPEN EGG',
+  'gift.back': 'Back tomorrow',
+  'gift.note.play': 'Finish one run to get the gift of today.',
+  'gift.note.open': 'Your egg is waiting!',
+  'gift.note.back': 'Got it! A missed day loses nothing.',
+  'results.gift.day': 'Day {n} of {of}',
+  'results.gift.egg': 'Your egg is waiting',
+  'settings.dailyGift': 'Daily gift',
+  'settings.dailyGift.sub': 'One gift a day after a run',
   // RES-V5-R3/R4 Results v0.5 card tiles and checkpoint progress.
   'results.mangoesLabel': 'MANGOES', 'results.cpNext': 'Next checkpoint', 'results.cpUnlocked': 'Checkpoint unlocked! L{level}',
   'results.allClear': 'All {n} levels cleared!', 'results.cpProgress': 'L{level} / L{next}',
@@ -72,19 +88,29 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'pause.subtitle': 'Level {n} · {biome}', 'pause.settings': 'Settings',
   'countdown.checkpoint': 'Starting at L{level}', 'countdown.ramp': 'Speed ramps up over {n} mangoes',
   'characters.title': 'CHARACTERS', 'characters.equipped': 'Equipped', 'characters.owned': 'Owned', 'characters.equip': 'EQUIP', // MEC-011 provisional
-  'characters.buy': 'BUY {n}', 'characters.need': 'Need {n} more', 'characters.soon': 'Soon', 'characters.count': '{owned}/{total}', 'characters.unknown': '???', // MEC-011 provisional + META3-R9 / R11
+  'characters.buy': 'BUY {n}', 'characters.need': 'Need {n} more', 'characters.tomorrow': 'Back tomorrow', 'characters.soon': 'Soon', 'characters.count': '{owned}/{total}', 'characters.unknown': '???', // MEC-011 provisional + META3-R9 / R11
   'characters.prev': 'Previous character', 'characters.next': 'Next character', // META3-R29 provisional
+  'characters.packBuy': 'Buy {n} shards for {price} coins', // ECO-R27
+  'characters.packNeed': 'Need {missing} more coins for {n} shards', // ECO-R27
+  'characters.exchange': 'Exchange {price} “?” shards for {n} shards', 'characters.wild': '“?” shards', // ECO-R13, R29
   'characters.shelf': 'TAP TO PREVIEW · {n}/{total} OWNED', 'home.characters': 'Characters', // MEC-011 provisional
   'marble.title': 'Marble machine', 'marble.push': 'PUSH', // MEC-010 provisional
   'marble.total.title': 'TOTAL WIN', 'marble.egg.hit': 'EGG HIT!', // MM-R89 / MM-R90
+  'marble.egg.common': 'Common egg', 'marble.egg.rare': 'Rare egg', 'marble.egg.epic': 'Epic egg', // ECO-R21
   'marble.noMarbles': 'No marbles - play a run', 'marble.odds.title': 'Odds', 'marble.odds.close': 'Close', // MEC-010 provisional
-  'marble.odds.coins': '{n} coins', 'marble.odds.mystery': 'Mystery skin', // MEC-010 provisional
-  'marble.odds.rarity': 'Mystery skin rarity: Common {common}% · Rare {rare}%', // MEC-010 provisional
-  'marble.odds.pity': 'A skin is guaranteed within {n} marbles.', // MEC-010 provisional
-  'marble.result.coins': '+{n} coins', 'marble.result.skin': 'New skin: {name}', 'marble.result.duplicate': 'Duplicate skin: +{n} coins', // MEC-010 provisional
-  'marble.reveal.title': 'Mystery capsule', 'marble.reveal.equip': 'Equip', // MEC-010 provisional
-  'marble.reveal.owned': 'OWNED', 'marble.reveal.continue': 'Tap anywhere to continue', 'marble.reveal.equipped': 'Equipped', 'marble.reveal.plus': '+{n}', // MEC-010 provisional
-  'marble.reveal.allOwned': 'Every {rarity} skin collected', // MEC-010 provisional
+  'marble.odds.coins': '{n} coins', 'marble.odds.mystery': 'Mystery egg', // MEC-010 provisional
+  'marble.odds.pity': 'An egg is guaranteed within {n} marbles.', // ECO-R25
+  'marble.odds.inside': 'What is in the mystery egg?', // ECO-R25
+  'marble.odds.gives.common': 'A new Common skin. All owned: {n} coins',
+  'marble.odds.gives.rare': '{pack} shards of a Rare skin. All owned: {n} “?” shards',
+  'marble.odds.gives.rareUp': '{pack} shards of a Rare skin. All owned: an Epic egg or {n} “?” shards',
+  'marble.odds.gives.epic': '{pack} shards of an Epic skin. All owned: {n} “?” shards',
+  'marble.result.coins': '+{n} coins', 'marble.result.skin': 'New skin: {name}', // MEC-010 provisional
+  'marble.result.shards': '{name}: +{n} shards, {have} of {need}', 'marble.result.wild': '+{n} “?” shards', // ECO-R5
+  'marble.reveal.title': 'Mystery egg', 'marble.reveal.equip': 'Equip', // MEC-010 provisional
+  'marble.reveal.continue': 'Tap anywhere to continue', 'marble.reveal.equipped': 'Equipped', 'marble.reveal.plus': '+{n}', // MEC-010 provisional
+  'marble.reveal.allOwned': 'Every {rarity} skin collected', 'marble.reveal.wildFull': 'Your “?” shards are full', // ECO-R5, R6
+  'marble.reveal.wildFits': 'Fits any Rare or Epic skin', // ECO-R23
   'skin.snake.name': 'Snake', 'skin.snake.perk': 'The classic. Eyes follow the food.', // MEC-011 provisional
   'skin.ginger.name': 'Ginger Cat', 'skin.ginger.perk': 'Orange cat energy. One brain cell.', // MEC-011 provisional
   'skin.pup.name': 'Pup', 'skin.pup.perk': 'Good boy. Will chase every mango.', // MEC-011 provisional
@@ -100,7 +126,7 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'skin.axolotl.name': 'Axolotl', 'skin.axolotl.perk': 'Sparkle bite · Bubble trail', // SKA-W1-R4 provisional
   'skin.otter.name': 'Otter', 'skin.otter.perk': 'Sparkle bite · Water-drop trail', // SKA-W1-R4 provisional
   'skin.envcat.name': 'Red Envelope Cat', 'skin.envcat.perk': 'Coin sparkle · Coin trail', // SKA-W1-R4 provisional
-  'rarity.default': 'Default', 'rarity.common': 'Common', 'rarity.rare': '★ Rare', // MEC-011 provisional
+  'rarity.default': 'Default', 'rarity.common': 'Common', 'rarity.rare': '★ Rare', 'rarity.epic': '★ Epic', // MEC-011 provisional
   // HUD-TOP-R8 provisional: short top-bar messages (<= 20 chars worst case).
   'bar.levelUp': 'Level {n}!', 'bar.shrinks': 'Shrunk to {n}', 'bar.checkpoint': 'Next run: L{level}',
   'bar.challenge.5': 'Rock rain!', 'bar.challenge.10': 'Fence field!', 'bar.challenge.15': 'Thin ice!',

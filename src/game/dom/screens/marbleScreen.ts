@@ -1,6 +1,7 @@
 // MM-R1..R8 / MM-R70..R79 marble screen: cabinet art, up to ten marbles at once, odds and equipped mascot. No Phaser.
 // The parts live in ../marble/; this file puts them together and lets them go again.
 import { setActiveSkin } from '../../art/skins';
+import { eggColours } from '../../flow/marbleView';
 import { CANVAS_SIZE } from '../../marble/marbleLayout';
 import { createCabinetView } from '../marble/cabinetView';
 import { createDialogSlot, type DialogSlot } from '../marble/dialogSlot';
@@ -89,7 +90,7 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, series, 
   });
   const button = push.el;
   cabinet.machine.append(push.el);
-  const pockets = createPocketAnswers({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, reduced, t });
+  const pockets = createPocketAnswers({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, reduced, t, colours: () => eggColours(model.now) });
   const effects = createLandingEffects({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, reduced });
   const player = createShotPlayer({ clock, cfg, synth, balls, cabinet, effects, onLanded: shot => turn().land(shot) });
   const mascot = createMascot({ screen, skin: skinOf(model.now.equipped), clock, port: bridge.metaHero });
@@ -103,10 +104,10 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, series, 
     onOpen: () => synth.play('marbleBanner'), onTotal: () => synth.play('marbleTotal'), onArriving: () => synth.play('marbleCoinsIn'),
     onShown: on => bar.totalShown(on), onBanner: () => controls().refresh(),
   });
-  const bar = createRunningBar(cfg.maxInFlight, total.el);
+  const bar = createRunningBar(total.el);
   const status = createStatusLines(clock, cfg, total.setAside);
   status.el.prepend(bar.el); // MM-R88 in the band under the cabinet
-  return { topBar, cabinet, push, bar, pockets, effects, player, mascot, status, total };
+  return { topBar, cabinet, push, pockets, effects, player, mascot, status, total };
 }
 
 type MachineParts = ReturnType<typeof machineParts>;
@@ -158,12 +159,12 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   const parts = machineParts({
     bridge, balance, clock, model, screen, reduced, series, turn: () => turn, controls: () => controls, dialogs: () => dialogs,
   });
-  const { topBar, cabinet, push, bar, pockets, effects, player, mascot, status, total } = parts;
+  const { topBar, cabinet, push, pockets, effects, player, mascot, status, total } = parts;
   const disposeBackdrop = mountScreen(root, screen, parts);
   mascot.bind(skinOf(model.now.equipped));
   const shownCoins = (): number => Math.max(0, session.marbleModel().coins - series.owed);
 
-  controls = createControls({ bridge, model, player, series, push, bar, total, status, topBar, mascot, eggs: () => eggs, dialogs: () => dialogs });
+  controls = createControls({ bridge, model, player, series, push, total, status, topBar, mascot, eggs: () => eggs, dialogs: () => dialogs });
   const reveal = createMysteryReveal({
     bridge, cfg, clock, screen, mascot, reduced, shownCoins,
     behind: [topBar.el, cabinet.stage], pockets: cabinet.pockets, coins: topBar.coins,

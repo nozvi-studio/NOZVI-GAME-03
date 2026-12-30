@@ -7,6 +7,7 @@ export type { SkinTier, SkinMarking, SkinFxSlot, SkinFxSpec, FxShape, SkinSfxSlo
 export { seedRng, rngFrom } from './rng';
 export type { Rng, RngState } from './rng';
 export { boardSize, type BoardSize } from './board';
+export type { EconomyBalance, MarbleMachineBalance } from './economyBalance';
 export type { Balance, Pair, RockShapeKey, FenceShapeKey, FenceKind, MazeLayout } from './balance';
 export type * from './types';
 export { withTerrain } from './fixedTerrain';

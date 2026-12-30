@@ -8,7 +8,7 @@ import { charactersScreen } from '../../../src/game/dom/screens/charactersScreen
 import type { UiBridge } from '../../../src/game/dom/uiBridge';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
-import { grantCoins } from '../../support/grantCoins';
+import { grantCoins, grantShards, grantSkins } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
 import { readRepoText } from './readText';
 
@@ -20,7 +20,7 @@ function mountChars(extra: Partial<UiBridge> = {}) {
   document.body.appendChild(root);
   const balance = loadBalance();
   const store = memoryStore();
-  const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance, store, newSeed: () => 1, today: () => 20_000, now: () => 0 });
   stores.set(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), stop: vi.fn(), buzz: vi.fn() };
   const goHome = vi.fn();
@@ -86,7 +86,8 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     const setSlot = vi.fn((_slot: { skin: string } | null) => false);
     const { root, session, clock, cleanup } = mountChars({ balance, metaHero: { setSlot, play: vi.fn(), isLive: () => true, load } });
     for (let i = 0; i < 5; i++) grant(session); // META3-R11 only owned skins load a rig: own the three previewed
-    for (const id of ['ginger', 'pup', 'capy']) session.buySkin(id);
+    for (const id of ['ginger', 'pup']) session.buySkin(id);
+    grantSkins(session, stores.get(session)!, 'capy');
     const wait = balance.skinAnim.load.previewDebounceMs;
     for (const id of ['ginger', 'pup', 'capy']) {
       root.querySelector<HTMLButtonElement>(`[data-qa="chars-token-${id}"]`)!.click();
@@ -121,7 +122,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
     const { root, session, synth, clock, cleanup } = mountChars();
     grant(session);
     clock.advance(400);
-    expect(session.skinsModel().coins).toBe(500);
+    expect(session.skinsModel().coins).toBe(1000);
 
     const heroBefore = root.querySelector('[data-qa^="hero-"]');
     root.querySelector<HTMLButtonElement>('[data-qa="chars-token-ginger"]')?.click();
@@ -143,7 +144,7 @@ describe('D4-P3-R1 Characters DOM screen', () => {
   it('D4-P3-R1 need state plays nope, denies hero, leaves coins unchanged; equip works; Back goes Home', () => {
     const { root, session, synth, clock, cleanup } = mountChars();
     root.querySelector<HTMLButtonElement>('[data-qa="chars-token-capy"]')?.click();
-    expect(root.querySelector('[data-qa="chars-action"]')?.textContent).toContain('Need 800 more');
+    expect(root.querySelector('[data-qa="chars-action"]')?.textContent).toContain('Need 600 more'); // ECO-R12 for a pack of shards
     root.querySelector<HTMLButtonElement>('[data-qa="chars-action"]')?.click();
     expect(synth.play).toHaveBeenCalledWith('nope');
     expect(root.querySelector<HTMLElement>('[data-qa="hero-capy"]')?.dataset.reaction).toBe('denied');
@@ -200,12 +201,14 @@ describe('META3 Skins tab', () => {
     const { root, cleanup } = mountChars({ metaHero: { setSlot, play: vi.fn(), isLive: () => true, load: vi.fn() } });
     expect(q(root, 'chars-silhouette').hidden).toBe(true);
     click(q(root, 'chars-token-capy'));
-    expect(q(root, 'chars-name').textContent).toBe(t('characters.unknown'));
+    expect(q(root, 'chars-name').textContent).toBe(t('skin.capy.name')); // ECO-R27 a Rare has its name
     expect(q(root, 'chars-silhouette').hidden).toBe(false);
     expect(q(root, 'chars-stage').classList.contains('is-locked')).toBe(true);
-    expect(q(root, 'chars-action').textContent).toContain(t('characters.need', { n: 800 }));
+    expect(q(root, 'chars-action').textContent).toContain(t('characters.need', { n: 600 })); // ECO-R12
     expect(root.querySelector('.d4-chars-perk')).toBeNull();
     expect(setSlot.mock.calls.at(-1)![0]).toBeNull();
+    click(q(root, 'chars-token-pup'));
+    expect([q(root, 'chars-name').textContent, q(root, 'chars-silhouette').hidden]).toEqual([t('characters.unknown'), false]);
     click(q(root, 'chars-token-snake'));
     expect(q(root, 'chars-silhouette').hidden).toBe(true);
     expect(q(root, 'chars-name').textContent).toBe('Snake');
@@ -217,7 +220,7 @@ describe('META3 Skins tab', () => {
     const { root, session, cleanup } = mountChars();
     grant(session); grant(session);
     const buy = vi.spyOn(session, 'buySkin');
-    click(q(root, 'chars-token-capy'));
+    click(q(root, 'chars-token-ginger'));
     expect(q(root, 'chars-action').textContent).toContain(t('characters.buy', { n: 800 }));
     click(q(root, 'chars-action'));
     expect(buy).toHaveBeenCalledTimes(1);
@@ -600,13 +603,14 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
   });
 });
 
-describe('META3-R41 buying a skin opens the shared reveal', () => {
+describe('META3-R41 ECO-R28 buying a skin opens the shared reveal', () => {
   afterEach(() => setActiveSkin('snake'));
   const q = (root: HTMLElement, qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
   const buy = (id: string, opts: { reduced?: boolean; extra?: Partial<UiBridge> } = {}) => {
     const m = mountChars(opts.extra);
     if (opts.reduced) m.root.classList.add('reduced-motion');
     for (let i = 0; i < 5; i++) grant(m.session);
+    if (id === 'capy') grantShards(m.session, stores.get(m.session)!, id, 70); // ECO-R28 the last pack completes it
     q(m.root, `chars-token-${id}`)!.click();
     q(m.root, 'chars-action')!.click();
     return m;

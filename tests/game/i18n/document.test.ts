@@ -18,7 +18,7 @@ it.each([null, undefined, 'invalid', 'en'])('I18N-R5 I18N-R6 boot persists %s as
   vi.resetModules();
   const store = memoryStore();
   const balance = loadBalance();
-  const rules = { skillIds: balance.loadout.order, maxLevel: balance.level.maxLevel, carryMax: balance.checkpoints.carryMax, skins: balance.skins };
+  const rules = { skillIds: balance.loadout.order, maxLevel: balance.level.maxLevel, carryMax: balance.checkpoints.carryMax, skins: balance.skins, economy: balance.economy };
   const data = { ...defaultSave(), bestLevel: 8, coins: 123, marbles: 17, settings: { ...defaultSave().settings, language } };
   store.set(SAVE_KEY, JSON.stringify({ version: SAVE_VERSION, data }));
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['vi-VN']);

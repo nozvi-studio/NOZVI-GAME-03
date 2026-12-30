@@ -30,7 +30,7 @@ function app() {
   root.id = 'ui-root';
   const balance = parseGameBalance(structuredClone(json));
   const store = memoryStore();
-  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0 });
+  const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   const hooks = { sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() } as unknown as LoopHooks;
   const host = createUiHost(root, hooks, { reduceMotion: () => true });
   const started: unknown[] = [];
@@ -86,26 +86,27 @@ describe('DBG-R7 the game without the debug build', () => {
     expect(() => m.session.startRun(12)).toThrow(RangeError);
 
     grantCoins(m.session, m.store);
-    const pup = m.session.skinsModel().skins.find(s => !s.owned && s.price <= 500)!.id;
-    expect(m.session.buySkin(pup)).toEqual({ ok: true });
+    const pup = m.session.skinsModel().skins.find(s => !s.owned && s.price !== null)!.id;
+    expect(m.session.buySkin(pup)).toEqual({ ok: true, gain: null });
     expect(m.session.equipSkin(pup)).toBe(true);
     grantMarbles(m.session, m.store, 1);
+    const marbles = m.session.marbleModel().marbles;
     m.bridge.open('marble');
     m.q('marble-push')!.click();
-    expect(m.session.marbleModel().marbles).toBe(0);
+    expect(m.session.marbleModel().marbles).toBe(marbles - 1);
     expect(m.debugThings()).toEqual([]);
   });
 
   it('DBG-R6 a save and a log written by the debug build load as before', () => {
     const store = memoryStore();
     const balance = parseGameBalance(structuredClone(json));
-    const first = createSession({ balance, store, newSeed: () => 7, now: () => 0 });
+    const first = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
     first.startRun(12, 'home', true);
     first.quit();
     const log = loadLog(store);
     expect(log.entries[0]).toMatchObject({ type: 'run_start', debug: true });
     expect(summarizeLog(log, 600000).runs).toBe(0);
-    const rules = { skillIds: balance.loadout.order, maxLevel: balance.level.maxLevel, carryMax: balance.checkpoints.carryMax, skins: balance.skins };
+    const rules = { skillIds: balance.loadout.order, maxLevel: balance.level.maxLevel, carryMax: balance.checkpoints.carryMax, skins: balance.skins, economy: balance.economy };
     expect(load(store, rules).bestScore).toBe(0);
   });
 });

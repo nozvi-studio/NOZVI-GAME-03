@@ -3,7 +3,7 @@ import type { RigEatPropBalance } from '../../core';
 
 export const AUDIO_SAMPLE_NAMES = ['uiTap', 'eat', 'golden', 'orb', 'tick', 'die'] as const;
 export const AUDIO_DUCK_CUES = ['checkpoint', 'unlock', 'marbleSkin', 'biome', 'marbleWin', 'skinGet', 'victory', 'newBest', 'marbleTotal', 'marbleEgg',
-  'marbleBanner'] as const;
+  'marbleBanner', 'marbleCoinsIn', 'eggTap1', 'eggTap2', 'eggTap3', 'eggBoom', 'skinShake'] as const;
 export type DuckCue = typeof AUDIO_DUCK_CUES[number];
 export interface AudioBalance {
   volumeStep: number;
@@ -15,9 +15,12 @@ export interface AudioBalance {
   cueSamples: Record<string, string>;
   /** AUD-R17 each time up to `semitones` higher or lower and up to `dropDb` quieter. */
   cueVary: Record<string, { semitones: number; dropDb: number }>;
-  crossfadeMs: number; pauseFadeMs: number; resumeFadeMs: number; deathFadeMs: number; resultsMusicDelayMs: number;
+  /** AUD-R20 the old track leaves over `musicOutMs`; only then the new one rises over `musicInMs`. */
+  musicOutMs: number; musicInMs: number; pauseFadeMs: number; resumeFadeMs: number; deathFadeMs: number; /** Silence between the last Results sound and the menu music. */ resultsMusicDelayMs: number;
   hiddenFadeMs: number; voiceStealFadeMs: number;
-  duckLevel: number; duckAttackMs: number; duckHoldMs: number; duckReleaseMs: number; duckCues: DuckCue[];
+  duckLevel: number; duckAttackMs: number; duckReleaseMs: number;
+  /** AUD-R20 while the cue sounds the music stays at `duckLevel`: from / until, counted from the cue's start. */
+  duckCues: Partial<Record<DuckCue, { fromMs: number; untilMs: number }>>;
   maxVoicesPerSample: number; maxVoices: number; defaults: { music: number; sfx: number };
 }
 /** ANIM-HAZ-RIG-R2 Rigby2D clip lengths (ms) for one board hazard rig; landStartMs = first frame where the body is down (ANIM-HAZ-R11). */
@@ -53,6 +56,11 @@ export interface JellyBodyBalance {
   capyGlowBaseFrac: number; capyGlowPulseFrac: number; capyGlowFreq: number; capyGlowPopFrac: number;
 }
 
+/** ECO-R23 the avatar inside a shard: `scale` of the tinted area, the avatar's size and place as shares of that area.
+ * Pieces smaller than `avatarFromPx` stay plain. */
+export interface ShardArtBalance {
+  avatarFromPx: number; picturePx: number; scale: number; alpha: number; avatarSize: number; avatarLeft: number; avatarTop: number;
+}
 /** RUN-LOOK-R8 loops of the skill icons: breathing when ready, one motion per skill while it runs, the cut of the scissors. */
 export interface SkillIconMotion {
   breathMs: number; breathScale: number; handSpinMs: number; rockMs: number; fallMs: number; shieldMs: number; slashMs: number;
@@ -101,7 +109,11 @@ export interface GameTuning {
   ui: {
     board: { resizeMs: number };
     /** D3-R7b most canvas px per logical px. */ renderScaleMax: number;
-    /** META3-R28 Characters carousel swipe threshold (CSS px). */ chars: { swipeMinPx: number };
+    chars: {
+      /** META3-R28 Characters carousel swipe threshold (CSS px). */ swipeMinPx: number;
+      /** ECO-R27 the filling of a locked skin rises and its number counts. */ shardRiseMs: number;
+      /** ECO-R13 a second tap this soon after a purchase buys nothing. */ buyGuardMs: number;
+    };
     /** META3-R46 / R48 / R52 skin reveal build-up, performance and sound timing. */
     skinReveal: { buildUpMs: number; shakeStartHz: number; shakeEndHz: number; shakeStartPx: number; shakeEndPx: number; shakeStartDeg: number; shakeEndDeg: number; performDelayMs: number; voiceDelayMs: number; introPauseMs: number; shakePauseMs: number; boomPauseMs: number; namePauseMs: number; buttonPauseMs: number; backdropColor: number; backdropAlpha: number; portraitAlphaThreshold: number; ribbonTopPx: number; headCenterFrac: number; headWidthFrac: number; headHeightFrac: number; belowPx: number };
     /** LOGO-R6..R8 Home logo rig clip lengths (s), tap mix (s) and skeleton width (units). */ logoRig: { introS: number; loopS: number; tapS: number; tapMixS: number; unitsW: number };
@@ -121,6 +133,7 @@ export interface GameTuning {
       marbleFlight: { maxMarbles: number; startDelayMs: number; afterBestMs: number; flyMs: number; staggerMs: number;
         plusMs: number; plusFadeMs: number;
         popMs: number; arcPx: number; landStepDb: number } };
+    shards: ShardArtBalance;
     /** NAV-R6 locked-Shop toast display time. */
     nav: { toastMs: number };
     runVeil: { fadeInMs: number; fadeOutMs: number; paintFrames: number; maxMs: number };
@@ -131,7 +144,13 @@ export interface GameTuning {
     loading: { logoTop: number; logoWidth: number; barTop: number; barWidth: number; barHeight: number; barBorder: number; barShadow: number; labelGap: number; labelFont: number; mangoSize: number; mangoLift: number; rigBox: number;
       /** LOAD-R9 label shadow (fraction of label font) and bar art (fractions of the fill height). */ labelShadow: number; glossInset: number; glossTop: number; glossHeight: number; stripePitch: number;
       /** LOAD-R10 the loading screen shows for at least this long (owner request 2026-12-19). */ minShowMs: number };
-    marble: { payoutCountMs: number; landingLightMs: number; toastMs: number; minTapPx: number; springMs: number; laneStartMs: number; laneRunMs: number; hitFlashMs: number; pegTickGapMs: number; settleMs: number; artWaitMs: number; coinBurstFrameMs: number; coinBurstFadeMs: number; pushBounceMs: number; pushRippleMs: number; holdMs: number; maxInFlight: number; holdRepeatMs: number; mergeMs: number; winSoundGapMs: number; plusRiseMs: number; fullShakeMs: number; eggLeadMs: number; eggSoloLeadMs: number; eggHitMs: number; landSinkMs: number; bannerGuardMs: number; bannerCountDelayMs: number; bannerCountMs: number; bannerTotalLeadMs: number; coinsInLeadMs: number; bannerCoinsAtMs: number; sumFromMarbles: number; sumBigFromMarbles: number; sumStayMs: number; sumBigStayMs: number; sumFadeMs: number; sumCoinCount: number; sumCoinFlyMs: number; sumCoinStaggerMs: number; autoFireGapReducedMs: number; revealWobbleMs: number; revealSplitMs: number; haloSpinMs: number; sparkFrameMs: number; sparkPool: number; eggTapShakeMs: number; boomMs: number; eggIdleBobMs: number; eggTaps: number; tapShakePx: number; boomShakePx: number; chipsPerTap: number; preBoomMs: number; flashMs: number; shockwaveMs: number; raysMs: number; particleCount: number; particleLifeMs: number; boomShakeMs: number; nameSlamMs: number; rareParticleBonus: number; landDimMs: number; landRaysMs: number; landEggDelayMs: number; landEggMs: number; blurDelayMs: number; blurMs: number; sparkleCount: number; sparkleLifeMs: number; closeFadeMs: number; rarePreBoomMs: number; hitStopMs: number; whiteHotMs: number; doubleShockDelayMs: number; confettiCount: number; confettiMs: number; rareTapSparks: number; rareBoomShakePx: number; dupHoldMs: number; dupCoinCount: number; dupCoinStaggerMs: number; dupCoinFlyMs: number; dupPlusMs: number; dupAutoCloseMs: number; dupFadeMs: number; skipFadeMs: number };
+    marble: { payoutCountMs: number; landingLightMs: number; toastMs: number; minTapPx: number; springMs: number; laneStartMs: number; laneRunMs: number; hitFlashMs: number; pegTickGapMs: number; settleMs: number; artWaitMs: number; coinBurstFrameMs: number; coinBurstFadeMs: number; pushBounceMs: number; pushRippleMs: number; holdMs: number; maxInFlight: number; holdRepeatMs: number; mergeMs: number; winSoundGapMs: number; plusRiseMs: number; fullShakeMs: number; eggLeadMs: number; eggSoloLeadMs: number; eggHitMs: number; landSinkMs: number; bannerGuardMs: number; bannerCountDelayMs: number; bannerCountMs: number; bannerTotalLeadMs: number; coinsInLeadMs: number; bannerCoinsAtMs: number; sumFromMarbles: number; sumBigFromMarbles: number; sumStayMs: number; sumBigStayMs: number; sumFadeMs: number; sumCoinCount: number; sumCoinFlyMs: number; sumCoinStaggerMs: number; autoFireGapReducedMs: number; revealWobbleMs: number; revealSplitMs: number; haloSpinMs: number; sparkFrameMs: number; sparkPool: number; eggTapShakeMs: number; boomMs: number; eggIdleBobMs: number; eggTaps: number; tapShakePx: number; boomShakePx: number; chipsPerTap: number; preBoomMs: number; flashMs: number; shockwaveMs: number; raysMs: number; particleCount: number; particleLifeMs: number; boomShakeMs: number; nameSlamMs: number; rareParticleBonus: number; landDimMs: number; landRaysMs: number; landEggDelayMs: number; landEggMs: number; blurDelayMs: number; blurMs: number; sparkleCount: number; sparkleLifeMs: number; closeFadeMs: number; rarePreBoomMs: number; hitStopMs: number; whiteHotMs: number; doubleShockDelayMs: number; confettiCount: number; confettiMs: number; rareTapSparks: number; rareBoomShakePx: number; prizeHoldMs: number; prizeCoinCount: number; prizeCoinStaggerMs: number; prizeCoinFlyMs: number; prizePlusMs: number; prizeAutoCloseMs: number; prizeFadeMs: number; skipFadeMs: number;
+      /** ECO-R23 the pieces that fly to the counter, and the wait before a completed skin comes out. */
+      shardMaxPieces: number; shardStaggerMs: number; shardFlyMs: number; shardArcPx: number; unlockHoldMs: number;
+      /** ECO-R21 the draw over the egg pocket: the jump, the run through the colours (each step longer), the name, the way back. */
+      drawJumpMs: number; drawStepMs: number; drawStepGrowMs: number; drawTurns: number; drawNameMs: number; drawSettleMs: number;
+      /** ECO-R21 the waiting eggs come forward; how much later each further one stops. */
+      drawEnterMs: number; drawStaggerMs: number };
     /** ANIM-SNAKE-R1 / SKA-W1-R1 shared Rigby2D rigged-head tuning; per-skin clips live in the skins.list entry. */
     snakeRig: SnakeRigShared;
     /** ANIM-HAZ-RIG-R2..R7 Rigby2D rock/fence board hazards (ART-005 §11). */

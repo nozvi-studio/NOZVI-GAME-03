@@ -312,8 +312,7 @@
         "head": { "kind": "stills" },
         "body": { "body": "#E5384B", "bodyB": "#E74859", "head": "#E5384B", "belly": "#FFD84A", "tip": "#FFD84A", "pattern": "#FFD84A", "stripe": "#FFFFFF", "outline": "#4A2E1B", "outlineStorm": "#FFD84A", "wagFreq": 9.5, "wagAmpFrac": 0.111, "tipBelly": true },
         "halo": "var(--d4-red-tint)" }
-    ],
-    "prices": { "common": 300, "rare": 800, "epic": 2000 }
+    ]
   },
   "skinAnim": {
     "fidget": { "minIdleLoops": 2, "maxIdleLoops": 4 },
@@ -330,10 +329,25 @@
       { "kind": "coins", "amount": 10, "weight": 300 }
     ],
     "weightTotal": 1000, "pityLimit": 40, "shotCost": 1,
-    "rarityWeights": { "common": 70, "rare": 25 },
-    "duplicateCoins": { "common": 25, "rare": 100 },
-    "debugMarbles": 50,
-    "marblesPerMango": 1
+    "debugMarbles": 50
+  },
+  "economy": {
+    "mangoesPerMarble": 2, "welcomeMarbles": 15, "welcomePity": 25,
+    "eggWeights": { "common": 70, "rare": 25, "epic": 5 },
+    "eggCoins": { "common": 160, "rare": 200, "epic": 400 },
+    "eggWild": { "rare": 10, "epic": 20 },
+    "commonPrice": 800,
+    "shards": {
+      "pack": 10,
+      "need": { "rare": 80, "epic": 200 },
+      "packPrice": { "rare": 600, "epic": 1200 },
+      "wildPrice": { "rare": 50, "epic": 100 },
+      "wildMax": 500
+    },
+    "dailyGift": { "steps": [
+      { "coins": 50, "marbles": 0 }, { "coins": 0, "marbles": 10 }, { "coins": 100, "marbles": 0 },
+      { "coins": 0, "marbles": 15 }, { "coins": 150, "marbles": 0 }, { "coins": 0, "marbles": 20 }
+    ] }
   },
   "checkpoints": { "milestones": [ {"reach":10,"start":4}, {"reach":15,"start":6}, {"reach":20,"start":8}, {"reach":25,"start":10}, {"reach":30,"start":12,"requiresClear":true} ], "carryRatio": 0.5, "carryMax": 50, "rampMangoes": 5 },
   "log": { "maxEntries": 500, "sessionGapMs": 600000 }

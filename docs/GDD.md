@@ -49,8 +49,8 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 | MEC-007 | Skill loadout: pick 2 of the unlocked skills before a run | Strategy before the run; uncluttered phone controls | P1 | `docs/specs/mechanics/MEC-007-loadout.md` | Implemented (P1) |
 | MEC-008 | Checkpoints: milestone levels unlock a later start level for new runs, speed ramp, partial energy carry-over | No full reset after a death; makes energy farming meaningful | P1 | `docs/specs/mechanics/MEC-008-checkpoints.md` | Implemented (P1) |
 | MEC-009 | Run results & marble reward formula | Every run pays out | P4 | [`MEC-009-marble-payout.md`](specs/mechanics/MEC-009-marble-payout.md) | Approved |
-| MEC-010 | Marble machine (pachinko): pegs, bumpers, prize slots, PUSH, public odds, pity | Juicy reward moment; collection driver | P4 | `docs/specs/features/2026-12-10-marble-machine-design.md` | Implemented; egg colours and shards come with economy v2 |
-| MEC-011 | Skins, coins, duplicates, shop, equip | Long-term goal; self-expression | P4 | `docs/specs/mechanics/MEC-011-skins.md` | Implemented (P4a; duplicates in P4b) |
+| MEC-010 | Marble machine (pachinko): pegs, bumpers, prize slots, PUSH, public odds, guaranteed egg | Juicy reward moment; collection driver | P4 | `docs/specs/features/2026-12-10-marble-machine-design.md`; prizes: `docs/specs/features/2026-12-29-economy-v2-design.md` | Implemented |
+| MEC-011 | Skins, coins, shards, shop, equip | Long-term goal; self-expression | P4 | `docs/specs/mechanics/MEC-011-skins.md` | Implemented |
 | MEC-005 | Wrap zones (edge segments the snake passes through) | Escape routes | — | — | Parked (not in the owner's 2026-11-03 design; see Parking lot) |
 
 ## 3. Controls & input [REQUIRED]
@@ -187,34 +187,37 @@ Starting values; they move to `config/balance.json` in P0 and are tuned there.
 | Energy | orb +15 · every 6 s · max 2 · life 8 s · bar max 100 | |
 | Skill costs | Slow-mo 40 · Tail Snip 30 · Shield 50 · Mango Rain 80 | §6.3 |
 | Checkpoints | reach L10/15/20/25/30 → start at L4/6/8/10/12 · carry 50% energy (max 50) · ramp over 5 mangoes | §6.4 |
-| Marbles | **Provisional (owner 2026-12-11):** mangoes eaten in the run × `marblesPerMango` (1). Target formula, to revisit when tuning: `floor(mangoes / 2) + 2 × levels cleared + 10 × biomes cleared + 30 (full clear)` | §8.1, DECISIONS 2026-12-11 |
+| Marbles | 2 mangoes eaten = 1 marble; the odd one is kept for the next run (ECO-R1). A new player starts with 15 marbles, close to the guaranteed egg (ECO-R2) | §8.1, [economy v2](specs/features/2026-12-29-economy-v2-design.md) |
+| Skin prices | A Common 800 coins; a Rare 80 shards, an Epic 200; one pack of 10 shards per tier and day for 600 / 1,200 coins | §8.3, `economy` in the config |
 
 ## 8. Progression & meta [P4]
 All meta currency is earned by playing. **No real-money purchases** (owner decision, 2026-11-03).
 ### 8.1 Run results (MEC-009)
 - Results screen (implemented): title `GAME OVER` / `NEW BEST!` / `VICTORY!`, outcome bubble (death cause or "New record!"), best chip, stats SCORE · LEVEL · EATEN · BIOME, checkpoint lines ("Next run starts at L_!", "Energy saved", next-checkpoint chip), gold confetti on a new best. Footer: "Play again", "Home", and a "Skills" orb that opens Loadout (shown once a skill is unlocked). Top corners: Characters and Settings.
 - Planned for P4b: marbles earned with a count-up animation and a "Marble machine" button.
-- Marble formula in §7 (rewards progress and mangoes, not survival time, so stalling never pays).
-- Rough target: a level-8 run ≈ 30–40 marbles. Tune so a new player wins their **first skin within the first 2–3 runs**.
+- Marble formula in §7 (rewards mangoes, not survival time, so stalling never pays).
+- Target: a new player wins the **first skin with the welcome marbles, after the first run** (ECO-R2, R3).
+- The first run of a day that ends by death or full clear also brings the daily gift (§8.3).
 
 ### 8.2 Marble machine (MEC-010)
-- A vertical pachinko board in the art style of §10: pegs, 2 round bumpers, a curved guide, and **5 prize slots** at the bottom, e.g. `10 coins · 25 coins · ★ Mystery skin · 25 coins · 10 coins`.
+- A vertical pachinko board in the art style of §10: pegs, 2 round bumpers, a curved guide, and **5 prize slots** at the bottom, e.g. `10 coins · 25 coins · ★ Mystery egg · 25 coins · 10 coins`.
 - **PUSH** button shoots 1 marble (hold for auto-fire; ×10 button after 50 marbles owned). Marble count and coin count always visible.
 - **Outcome is decided first** by a weighted table (seeded RNG), then the physics animation is guided into that slot. This keeps the published odds exact. The motion must still look natural.
-- Starting odds: 10 coins 30% × 2, 25 coins 17.5% × 2, Mystery 5%. Mystery rarity: Common 70%, Rare 25%, Epic 5%.
+- Starting odds: 10 coins 30% × 2, 25 coins 17.5% × 2, Mystery egg 5%.
+- **Egg colours:** green 70, purple 25, gold 5 by weight; a colour without a skin in the game is left out (ECO-R4). Green = a new Common, purple = 10 shards of a Rare, gold = 10 shards of an Epic.
 - **Public odds:** an "i" button shows the full odds table, always in sync with the config (tested).
-- **Pity:** if 40 marbles in a row give no skin, the next marble lands in Mystery.
-- **Duplicates:** a skin you already own converts to coins (Common 25, Rare 100, Epic 200; owner 2026-12-11). Until the first Epic skin ships, the Mystery rarity roll is Common 70 / Rare 25 only (Rare is the top tier for now); Epic 5 returns with the first Epic skin.
+- **Guarantee:** an egg comes within 40 marbles.
+- **Nothing twice:** an egg never gives a skin the player owns. A complete colour pays coins (green) or "?" shards, which can be exchanged for shards of any skin (ECO-R5, R6, R13).
 
 ### 8.3 Skins & coins (MEC-011)
 - **Skin = chibi head icon + body made of same-colored blocks** that grows like the snake (cheap to produce: one head drawing per skin + a color). First batch (owner 2026-11-16, P4a): Snake (default), Ginger Cat, Pup, Tuxedo Cat (Common), Capybara (Rare). Later batches: e.g. Duck, Frog, Panda, Fox, Pig, Axolotl, Hamster, Mango-cat.
 - Rarity shows in presentation, not power (skins never change gameplay): Common = head + color · Rare = + eat effect / trail particles · Epic = + animated head, **its own tail tip** and a patterned body, custom death reaction and sound (owner 2026-12-13; Rare and below keep the plain tail). Every skin of every tier also has one signature call, heard when the player gets it and when they tap it in a menu, never in a run ([skin voices](specs/features/2026-12-22-skin-voices-design.md), SKV, owner 2026-12-22). Every rigged skin has the 6 base clips (Common: simple motion); higher tiers add menu-only fidgets and visuals, never in-run head reaction states: [skin animation tiers spec](specs/features/2026-12-13-skin-anim-tiers-design.md) (SKA, owner 2026-12-13). Skin concepts approved 2026-12-13: [`docs/design/skins-research.md`](design/skins-research.md) (14 concepts, 3 batches).
-- **Coins** buy any skin directly in the shop (Common 300, Rare 800, Epic 2000), so the player always has a deterministic path to the skin they want.
-- Equip from the Characters screen (implemented): preview hero with name + rarity chip and a perk line, coin pill, tile shelf "TAP TO PREVIEW · n/total OWNED" plus a "?" Soon tile; one action button by state: `Equipped` / `EQUIP` / `BUY n` (confetti + celebrate) / `Need n more` (denied reaction). Home's Characters button shows a red dot when an unowned skin is affordable. The equipped skin is shown on Home. Buying a skin equips it at once, with no confirm dialog (MEC-011). Exact rules: `docs/specs/mechanics/MEC-011-skins.md`.
-- **Reason to come back tomorrow:** **OPEN (owner)** — candidates: daily seeded run with a marble bonus, daily free marbles, endless mode after L30, new skin sets per season.
+- **Coins** buy a Common whole, and a pack of shards a day for the Rare or Epic the player wants, so there is always a sure way to every skin. The last pack unlocks the skin. Rules and prices: [economy v2](specs/features/2026-12-29-economy-v2-design.md), section 3.
+- Equip from the Characters screen (implemented): preview hero with name + rarity chip and a perk line, coin pill, tile shelf "TAP TO PREVIEW · n/total OWNED" plus a "?" Soon tile; one action button by state: `Equipped` / `EQUIP` / `BUY n` (confetti + celebrate) / `Need n more` (denied reaction). The dock's Skin tab shows a red dot when a Common or a pack of today can be bought (ECO-R32). The equipped skin is shown on Home. Buying a skin equips it at once, with no confirm dialog (MEC-011). Exact rules: `docs/specs/mechanics/MEC-011-skins.md`.
+- **Reason to come back tomorrow:** the daily gift (ECO-R14..R18): the first run of a day gives coins or marbles in turns, the seventh gift is an egg. A missed day loses nothing; no countdown, no notification; a switch turns it off. Also one pack of shards per tier and day.
 
 ### 8.4 Save data (local)
-Best level, best score, unlocked checkpoints, carried energy, marbles, coins, owned skins, equipped skin, pity counter, unlocked skills, last loadout, settings (sound, haptics, D-pad, reduced motion). Versioned save format with migration.
+Best level, best score, unlocked checkpoints, carried energy, marbles, the odd mango, coins, owned skins, equipped skin, shards per skin, chosen skins, "?" shards, day of the last packs, daily gift (step, day, waiting eggs), guarantee counter, unlocked skills, last loadout, settings (sound, haptics, D-pad, reduced motion, daily gift). Versioned save format with migration.
 
 ## 9. Monetization [P5 — optional]
 - **No real money in the current plan.** Marbles, coins and skins are earned only by playing.

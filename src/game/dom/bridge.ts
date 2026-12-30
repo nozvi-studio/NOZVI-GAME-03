@@ -6,12 +6,13 @@ import { canAffordUnowned, homeView } from '../flow/homeModel';
 import { NAV_HIDDEN, navState, type NavInput, type NavScreen, type NavState } from '../flow/navModel';
 import { SETTINGS_CLOSED } from '../flow/settingsView';
 import { systemClock, type MotionClock } from './clock';
+import { createDayWatch } from './dayWatch';
 import type { NavSlot } from './navDock';
 import { renderCountdown } from './overlays/countdownOverlay';
 import { renderDeathCard } from './overlays/deathCardOverlay';
 import { renderPause } from './overlays/pauseOverlay';
 import { createRunVeil, type RunVeil } from './runVeil';
-import type { OverlayPort, PauseHandlers, PhaserPort, RunPlanner, ScreenCtx, ScreenId, ScreenRender, UiBridge } from './uiBridge';
+import type { HomeCard, OverlayPort, PauseHandlers, PhaserPort, RunPlanner, ScreenCtx, ScreenId, ScreenRender, UiBridge } from './uiBridge';
 import type { UiHost } from './uiHost';
 
 export interface UiBridgeDeps {
@@ -28,7 +29,6 @@ export interface UiBridgeDeps {
   clock?: MotionClock;
 }
 
-// D4-P3-R3 / D4-P4-R4 typed bridge over UiHost: token mounts, overlay port, skin preload before Game.
 export function createUiBridge(deps: UiBridgeDeps): UiBridge {
   let starting = false;
   let pauseToken: symbol | null = null;
@@ -39,7 +39,9 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
   let navFromResults = false;
   let navBusy = false;
   let navPlay: (() => void) | null = null;
+  let homeCard: HomeCard | null = null;
   let navCurrent: NavState = NAV_HIDDEN;
+  const days = createDayWatch(deps.session);
 
   // NAV-R15 recompute the dock from the active screen and the save, then update the one persistent dock in place.
   const applyNav = (): void => {
@@ -143,14 +145,12 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
         : id === 'marble'
           ? () => { if (!navBusy) bridge.goHome(); }
           : id === 'settings'
-            ? () => {
-              const ret = typeof params?.returnTo === 'string' ? params.returnTo : 'Home';
-              deps.port.startScene(ret as 'Home');
-            }
+            ? () => deps.port.startScene((typeof params?.returnTo === 'string' ? params.returnTo : 'Home') as 'Home')
             : undefined;
       navScreen = id;
       navFromResults = id === 'loadout' && params?.fromResults === true;
       navBusy = false;
+      days.opened();
       const token = deps.host.mount({
         id,
         kind: 'screen',
@@ -212,8 +212,9 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
       const lvl = level ?? deps.session.lastStartLevel() ?? homeView(deps.session.homeModel()).playLevel;
       deps.port.startScene('Loadout', { level: lvl, ...(fromResults ? { fromResults: true } : {}) });
     },
-    goHome(): void {
+    goHome(card?: HomeCard): void {
       if (starting) return; // Escape under the veil: the run is on its way
+      homeCard = card ?? null;
       deps.port.startScene('Home');
     },
     goMarble(): void {
@@ -234,11 +235,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
         deps.port.emit?.(SETTINGS_CLOSED);
         onClosed();
       };
-      const ctx: ScreenCtx = {
-        bridge,
-        clock: deps.clock,
-        params: { overlay: true, onClosed: finish },
-      };
+      const ctx: ScreenCtx = { bridge, clock: deps.clock, params: { overlay: true, onClosed: finish } };
       settingsOverlayToken = deps.host.mount({
         id: 'settings',
         kind: 'modal',
@@ -263,10 +260,20 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     deps.host.refresh();
     applyNav();
   };
+  bridge.refreshDays = (): void => {
+    if (!days.changed() || navScreen === null || navBusy) return; // the next screen shows it
+    days.opened();
+    bridge.refresh?.();
+  };
   bridge.setNavBusy = (busy: boolean): void => {
     if (navBusy === busy) return;
     navBusy = busy;
     applyNav();
+  };
+  bridge.takeHomeCard = (): HomeCard | null => { // once: a Home that is drawn again must not open it again
+    const card = homeCard;
+    homeCard = null;
+    return card;
   };
   bridge.setNavPlay = (fn: (() => void) | null): void => { navPlay = fn; };
 

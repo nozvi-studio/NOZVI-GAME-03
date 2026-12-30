@@ -12,7 +12,7 @@ vi.mock('../../../src/game/art/snakeRig', async () => ({ SnakeRig: (await import
 vi.mock('../../../src/game/art/hazardRig', async () => ({ HazardRigLayer: (await import('../../support/sceneFakes')).FakeHazardRig }));
 vi.mock('../../../src/game/art/boardRig', async () => ({ BoardRigLayer: (await import('../../support/sceneFakes')).FakeBoardRig, PICKUP_KINDS: [] }));
 vi.mock('../../../src/game/ui/background', () => ({ screenBackground: vi.fn(() => ({ destroy() {} })) }));
-const audio = vi.hoisted(() => ({ setVolumes: vi.fn(), pause: vi.fn(), resume: vi.fn(), died: vi.fn(), play: vi.fn() }));
+const audio = vi.hoisted(() => ({ setVolumes: vi.fn(), setScreen: vi.fn(), pause: vi.fn(), resume: vi.fn(), died: vi.fn(), play: vi.fn() }));
 vi.mock('../../../src/game/audio/engine', () => ({ getAudioEngine: () => audio }));
 vi.mock('../../../src/game/audio/synth', () => ({ createSynth: () => ({ unlock() {}, setOn() {}, play() {}, buzz() {} }) }));
 const feedback = { press() {}, release() {}, over() {}, out() {}, fire: (a: () => void) => a(), pop() {}, reject() {}, setDisabled() {}, destroy() {} };

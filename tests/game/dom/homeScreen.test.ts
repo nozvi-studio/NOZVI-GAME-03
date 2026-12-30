@@ -18,7 +18,7 @@ function mountHome(opts: { checkpoints?: number[]; coins?: number; marbleUnlocke
   document.body.appendChild(root);
   const balance = loadBalance();
   const store = memoryStore();
-  const session = createSession({ balance, store, newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance, store, newSeed: () => 1, today: () => 20_000, now: () => 0 });
   stores.set(session, store);
   if (opts.coins) { for (let i = 0; i < Math.ceil(opts.coins / 500); i++) grant(session); }
   if (opts.checkpoints?.length) {

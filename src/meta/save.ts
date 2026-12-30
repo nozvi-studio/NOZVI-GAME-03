@@ -2,12 +2,13 @@ import type { KeyValueStore } from './storage';
 import { defaultSettings, validSettings } from './settings';
 import type { Settings } from './settings';
 import { defaultSkinState, sanitizeSkins, type SkinsConfig } from './skins';
+import { defaultEconomy, sanitizeEconomy, type EconomyConfig, type EconomyFields } from './economyState';
 
 export const SAVE_KEY = 'mango-snake.save';
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 /** P0 save callers can still write the original fields during the staged P1 rollout. */
 export interface SaveData { bestScore: number; settings: Settings }
-export interface SaveDataV2 extends SaveData {
+export interface SaveDataV2 extends SaveData, EconomyFields {
   bestLevel: number;
   fullClear: boolean;
   unlockedCheckpoints: number[];
@@ -19,12 +20,17 @@ export interface SaveDataV2 extends SaveData {
   marbles: number; pity: number;
   marbleUnlocked: boolean; // MEC-009-R5
 }
-export interface SaveRules { skillIds: readonly string[]; maxLevel: number; carryMax: number; skins: SkinsConfig }
+export interface SaveRules {
+  skillIds: readonly string[]; maxLevel: number; carryMax: number; skins: SkinsConfig; economy: EconomyConfig;
+  /** ECO-R2 the start of a player without any save. */
+  welcome?: { marbles: number; pity: number };
+}
 export type Migration = (data: unknown) => unknown;
 
 // MEC-008-R12 / MEC-010-R14 each call owns its nested defaults, including zero marbles and pity.
 export const defaultSave = (): SaveDataV2 => ({ bestScore: 0, settings: defaultSettings(),
-  bestLevel: 0, fullClear: false, unlockedCheckpoints: [], carriedEnergy: 0, lastLoadout: [null, null], ...defaultSkinState(), marbles: 0, pity: 0, marbleUnlocked: false });
+  bestLevel: 0, fullClear: false, unlockedCheckpoints: [], carriedEnergy: 0, lastLoadout: [null, null],
+  ...defaultSkinState(), marbles: 0, pity: 0, marbleUnlocked: false, ...defaultEconomy() });
 
 function object(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -38,6 +44,7 @@ export const MIGRATIONS: Record<number, Migration> = {
   4: d => object(d) ? { ...d, marbles: 0, pity: 0 } : null, // MEC-010-R14
   // MEC-009-R5 existing players unlock from a positive score or marble balance.
   5: d => object(d) ? { ...d, marbleUnlocked: (typeof d.bestScore === 'number' && d.bestScore > 0) || (typeof d.marbles === 'number' && d.marbles > 0) } : null,
+  6: d => object(d) ? { ...d, ...defaultEconomy() } : null, // ECO-R33
 };
 
 function bounded(value: unknown, max: number): number {
@@ -62,6 +69,7 @@ function validated(data: Record<string, unknown>, rules?: SaveRules): SaveDataV2
   Object.assign(out, sanitizeSkins(data, rules.skins)); // MEC-011-R12
   out.marbles = bounded(data.marbles, Number.MAX_SAFE_INTEGER); // MEC-010-R14 whole numbers, never negative
   out.pity = bounded(data.pity, Number.MAX_SAFE_INTEGER);
+  Object.assign(out, sanitizeEconomy(data, out.ownedSkins, rules.economy, rules.skins)); // ECO-R33
   // MEC-009-R5 a malformed flag is repaired from progress, like the 5 -> 6 migration.
   out.marbleUnlocked = typeof data.marbleUnlocked === 'boolean' ? data.marbleUnlocked : out.bestScore > 0 || out.marbles > 0;
   return out;
@@ -73,12 +81,12 @@ export function load(store: KeyValueStore, migrations?: Record<number, Migration
 // MEC-008-R12 envelope errors reset everything; invalid fields reset independently.
 export function load(store: KeyValueStore, options?: SaveRules | Record<number, Migration>): SaveDataV2 {
   try {
+    const rules = options && 'skillIds' in options ? options as SaveRules : undefined;
     const raw = store.get(SAVE_KEY);
-    if (raw === null) return defaultSave();
+    if (raw === null) return { ...defaultSave(), ...rules?.welcome }; // ECO-R2 not for a damaged save: its owner has played
     const env: unknown = JSON.parse(raw);
     if (!object(env) || !Number.isInteger(env.version) || (env.version as number) < 0
       || (env.version as number) > SAVE_VERSION || !object(env.data)) return defaultSave();
-    const rules = options && 'skillIds' in options ? options as SaveRules : undefined;
     const migrations = rules ? MIGRATIONS : { ...MIGRATIONS, ...options };
     let version = env.version as number, data: unknown = env.data;
     // MEC-008-R12 keep one raw copy of an older envelope before it is migrated and rewritten.

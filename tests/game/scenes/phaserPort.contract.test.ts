@@ -38,7 +38,7 @@ describe('PhaserPort contract', () => {
     f.port.startScene('Game', { level: 4, source: 'results', unranked: true });
     expect(f.wake).toHaveBeenCalled(); // uiHost may have slept the loop
     expect(f.startRun).toHaveBeenCalledWith(4, 'results', true);
-    expect(h.setScreen.mock.calls).toEqual([['game']]);
+    expect(h.setScreen.mock.calls).toEqual([['loading']]); // AUD-R20 its music rises with the countdown
     expect(h.goTo.mock.calls[0]!.slice(0, 4)).toEqual([f.home, 'Game', undefined, 'start']);
     (h.goTo.mock.calls[0]![4] as { after(): void }).after();
     expect(f.launch).toHaveBeenCalledWith('Hud');
@@ -88,7 +88,7 @@ describe('PhaserPort contract', () => {
 
   it('D4-P3-R3 AUD-R12 bridgeOf builds one bridge per game, with the saved volumes and every screen', () => {
     const balance = loadBalance();
-    const session = createSession({ balance, store: memoryStore(), newSeed: () => 7, now: () => 0 });
+    const session = createSession({ balance, store: memoryStore(), newSeed: () => 7, today: () => 20_000, now: () => 0 });
     const registry = new Map<string, unknown>([['session', session], ['balance', balance]]);
     const scene = { registry: { get: (k: string) => registry.get(k), set: (k: string, v: unknown) => { registry.set(k, v); } }, game: fakeGame().game as never };
     expect(bridgeOf(scene)).toBeNull(); // no UI host yet

@@ -31,7 +31,7 @@ export function createLightFollow({ clock, view, state, timers, fx }: LightFollo
   const { overlay, spot, eggBtn, hero } = view;
   let followRaf: number | null = null;
   const lit = (): HTMLElement => {
-    if (state.phase === 'booming' || state.phase === 'shown') return hero?.querySelector<HTMLElement>('.mm-reveal-portrait') ?? spot;
+    if (state.phase === 'booming' || state.phase === 'shown') return hero.querySelector<HTMLElement>('.mm-reveal-portrait') ?? spot;
     return eggBtn.isConnected ? eggBtn : spot;
   };
   const follow = (): void => {

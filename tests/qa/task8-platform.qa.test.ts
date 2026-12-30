@@ -1,7 +1,7 @@
 // tests/qa/task8-platform.qa.test.ts — black-box QA tests for localStore save adapter
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SHIPPED_SKINS } from '../support/skins';
-import { defaultSave, defaultSettings, load, save, SAVE_KEY, type SaveDataV2, type SaveRules } from '../../src/meta';
+import { SHIPPED_ECONOMY, SHIPPED_SKINS } from '../support/skins';
+import { defaultEconomy, defaultSave, defaultSettings, load, save, SAVE_KEY, type SaveDataV2, type SaveRules } from '../../src/meta';
 import { localStore } from '../../src/game/platform/localStore';
 
 afterEach(() => {
@@ -73,10 +73,10 @@ describe('QA Task 8: Platform LocalStore Adapter (Black-Box)', () => {
     const rules: SaveRules = {
       skillIds: ['slowmo', 'tailSnip', 'shield', 'mangoRain'],
       maxLevel: 30,
-      carryMax: 50, skins: SHIPPED_SKINS,
+      carryMax: 50, skins: SHIPPED_SKINS, economy: SHIPPED_ECONOMY,
     };
     const data: SaveDataV2 = {
-      marbleUnlocked: true,
+      ...defaultEconomy(), marbleUnlocked: true,
       bestScore: 99,
       settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 10,

@@ -1,6 +1,6 @@
 // MM-R2..R8 / MM-R13 / MM-R70..R78 the turns at the machine: what a press does, what a landing does, how a series ends.
 // The order of the calls to sound, mascot, dock and counters is part of the contract (tests/game/dom/marbleContract.test.ts).
-import { pushState, shotReaction } from '../../flow/marbleView';
+import { pushState, shotReaction, wonSkin, type OkShot } from '../../flow/marbleView';
 import type { MotionClock } from '../clock';
 import type { UiBridge } from '../uiBridge';
 import type { CabinetView } from './cabinetView';
@@ -12,9 +12,9 @@ import type { MarbleCfg } from './marbleDom';
 import type { Mascot } from './mascot';
 import type { PocketAnswers } from './pocketAnswers';
 import type { PushButton } from './pushButton';
-import type { SeriesModel, ShotReward } from './seriesModel';
+import type { SeriesModel } from './seriesModel';
 import type { SeriesTotal } from './seriesTotal';
-import type { OkShot, ShotPlayer } from './shotPlayer';
+import type { ShotPlayer } from './shotPlayer';
 import type { StatusLines } from './statusLines';
 import type { TopBar } from './topBar';
 
@@ -51,10 +51,16 @@ export interface MarbleTurn {
 }
 
 // MM-R40 a Mystery result is announced only when the reveal closes, so a screen reader does not spoil it.
-function resultText(reward: ShotReward, t: UiBridge['t']): string {
-  return reward.kind === 'skin'
-    ? t('marble.result.skin', { name: t(`skin.${reward.skinId}.name`) })
-    : t(reward.kind === 'duplicate' ? 'marble.result.duplicate' : 'marble.result.coins', { n: reward.amount });
+function resultText(shot: OkShot, t: UiBridge['t']): string {
+  if (shot.pocket === 'coins') return t('marble.result.coins', { n: shot.amount });
+  const { prize } = shot.egg, skin = wonSkin(prize);
+  if (skin !== null) return t('marble.result.skin', { name: t(`skin.${skin}.name`) });
+  if (prize.kind === 'shards') {
+    const { skinId, from, to, need } = prize.gain;
+    return t('marble.result.shards', { name: t(`skin.${skinId}.name`), n: to - from, have: to, need });
+  }
+  return prize.kind === 'wild' ? t('marble.result.wild', { n: prize.amount })
+    : t('marble.result.coins', { n: prize.kind === 'coins' ? prize.amount : 0 });
 }
 
 // MM-R75 what a screen reader is told at the end: one marble its reward, a series its total.
@@ -82,7 +88,7 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
     if (!series.active || !series.best) return;
     showSeries(p);
     total.finish(series);
-    mascot.react(shotReaction(series.best, model.now.marbles));
+    mascot.react(shotReaction(series.best.pocket, model.now.marbles));
     series.close();
   };
   // Without flight a series has no marble in the air to hold it open: it lasts until the last pocket light goes out.
@@ -106,24 +112,26 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
     model.read();
     effects.light(shot.slot, lightsOut);
     series.land();
-    const reward = shot.reward;
-    if (reward.kind === 'coins') {
-      series.seen(reward);
-      pockets.plus(shot.slot, reward.amount);
+    if (shot.pocket === 'coins') {
+      series.seen(shot);
+      pockets.plus(shot.slot, shot.amount);
       effects.burst(shot.slot);
       landingSound('marbleWin');
       showCoins();
     } else {
-      pockets.wait(shot.slot); // MM-R76 firing stops; the egg waits for the marbles still running
-      push.stop();
+      pockets.wait(shot.slot, { colour: shot.egg.colour, order });
+      push.stop(); // MM-R76 firing stops; the egg waits for the marbles still running
       eggs.add(shot, order);
       landingSound('marbleEgg');
     }
     total.update(series); // MM-R81
     if (!player.running) {
-      // MM-R76 / MM-R89 the last answers and the egg hit stay readable for a moment before the first egg opens
-      if (eggs.waiting) eggs.begin(series.count > 1 ? cfg.eggLeadMs : lastReduced ? 0 : cfg.eggSoloLeadMs);
-      else if (!lastReduced) endSeries(); // MM-R78 without flight the last light ends the series
+      // MM-R76 / MM-R89 the last answers stay readable and the draw of the colour ends (ECO-R21) before the first egg opens
+      const leadMs = series.count > 1 ? cfg.eggLeadMs : lastReduced ? 0 : cfg.eggSoloLeadMs;
+      if (eggs.waiting) {
+        pockets.draw(); // ECO-R21 only now, so several eggs are drawn together
+        eggs.begin(Math.max(leadMs, pockets.showMs()));
+      } else if (!lastReduced) endSeries(); // MM-R78 without flight the last light ends the series
     }
     controls.refresh();
   };
@@ -135,12 +143,13 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
   };
   const commit = (shot: OkShot): void => {
     // SKA-R14 outcome-first: the won skin is known at commit, so its rig starts loading now (the static head stays if it is late).
-    if (shot.reward.kind === 'skin') bridge.metaHero?.load?.(shot.reward.skinId);
+    const won = shot.pocket === 'egg' ? wonSkin(shot.egg.prize) : null;
+    if (won !== null) bridge.metaHero?.load?.(won);
     if (!series.active) {
       status.clearResult();
       total.clear(); // MM-R84 the next press takes a finished total away
     }
-    orders.set(shot, series.accept(shot.reward));
+    orders.set(shot, series.accept(shot));
     push.ripple();
     status.clearNotice();
     lastReduced = p.reduced(); // MM-R45 Reduce Motion: no flight, no simulation, landing at once
@@ -186,7 +195,7 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
       pockets.open(shot.slot);
     },
     eggOpened: shot => {
-      series.seen(shot.reward);
+      series.seen(shot);
       total.update(series); // MM-R85
       model.read();
       showCoins(); // MM-R41 the counter ends at what was paid for the eggs opened so far

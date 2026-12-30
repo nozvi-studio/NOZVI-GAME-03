@@ -7,6 +7,7 @@ import type { AssetEntry } from '../../../src/game/assets/manifest';
 import { headKey, skinExpressions } from '../../../src/game/art/capyRig';
 import { skinRigEntry } from '../../../src/game/art/snakeRigModel';
 import { ICON_TONES, runBackdropKey } from '../../../src/game/hud/hudIcons';
+import { SHARD_FRAME_URL } from '../../../src/game/art/shardFrames';
 import { MARBLE_ASSETS, marbleAsset, REVEAL_RAY_TEXTURES } from '../../../src/game/marble/marbleAssets';
 import { SKIN_IDS } from '../../../src/game/art/skins';
 
@@ -80,7 +81,7 @@ describe('ASSET-R1 bundle contents', () => {
   });
   it('ASSET-R11 every declared marble picture is in exactly one of reveal and marble, and in no earlier bundle', () => {
     const declared = Object.keys(MARBLE_ASSETS).map(k => marbleAsset(k as keyof typeof MARBLE_ASSETS)).sort();
-    expect([...all.reveal, ...all.marble].map(e => e.key).sort()).toEqual(declared);
+    expect([...all.reveal, ...all.marble].map(e => e.key).filter(k => /marble\//.test(k)).sort()).toEqual(declared);
     expect([...all.loading, ...all.home, ...all.heads, ...all.run].filter(e => /marble\//.test(e.key))).toEqual([]);
   });
   it('ASSET-R11 only the ray fans become textures; the rest stays page art', () => {
@@ -88,8 +89,10 @@ describe('ASSET-R1 bundle contents', () => {
   });
   it('ASSET-R11 a bought skin finds all the pictures of its reveal in the reveal bundle', () => {
     const keys = new Set(all.reveal.map(e => e.key));
-    const names = [...readFileSync('src/game/dom/reveal/eggFx.ts', 'utf8').matchAll(/'([a-zA-Z]+\d?)'/g)].map(m => m[1]!).filter(n => n in MARBLE_ASSETS && n !== 'marble'); // the marble lands only in the machine's own reveal (MM-R68)
+    const code = ['eggFx', 'revealTones'].map(f => readFileSync(`src/game/dom/reveal/${f}.ts`, 'utf8')).join('\n');
+    const names = [...code.matchAll(/'([a-zA-Z]+\d?)'/g)].map(m => m[1]!).filter(n => n in MARBLE_ASSETS && n !== 'marble'); // the marble lands only in the machine's own reveal (MM-R68)
     expect(names.length).toBeGreaterThan(10);
+    for (const url of Object.values(SHARD_FRAME_URL)) expect(keys.has(url), url).toBe(true); // ECO-R23
     for (const n of [...names, 'boom']) expect(keys.has(marbleAsset(n as keyof typeof MARBLE_ASSETS)), n).toBe(true);
   });
   it('SKA-R12 Home brings the rig of the equipped skin, and of no other', () => {

@@ -23,7 +23,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); setDisplaySettings(
 
 const b = loadBalance();
 const FRAME_MS = 50, BAR = b.ui.topBar;
-const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins };
+const rules = { skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins, economy: b.economy };
 const base = { bestScore: 5, settings: { musicVolume: b.audio.defaults.music, sfxVolume: b.audio.defaults.sfx }, bestLevel: 0, fullClear: false,
   unlockedCheckpoints: [] as number[], carriedEnergy: 0, lastLoadout: [null, null] };
 
@@ -35,7 +35,7 @@ function setup(saveData: object = {}, opts: { startLevel?: number } = {}) {
     matchMedia: () => ({ matches: false, addEventListener: media.on.bind(media), removeEventListener: media.off.bind(media) }) });
   const store = memoryStore();
   store.set(SAVE_KEY, JSON.stringify({ version: 2, data: { ...base, ...saveData } }));
-  const session = createSession({ balance: b, store, newSeed: () => 7, now: () => 0 });
+  const session = createSession({ balance: b, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   session.startRun(opts.startLevel ?? 1);
   const h = sceneHarness(), g = sceneHarness(), game = new GameScene(), hud = new HudScene();
   Object.assign(game, g.scene, { scene: { isActive: () => false } }); game.balance = b; game.session = session; game.flow = createFlow();

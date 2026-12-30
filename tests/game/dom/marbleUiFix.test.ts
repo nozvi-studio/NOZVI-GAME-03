@@ -72,7 +72,7 @@ describe('MM-R7 one coin picture', () => {
 
 describe('I18N-R8 reveal words', () => {
   it('I18N-R8 translated words use the display face of the locale, so Vietnamese does not mix two fonts', () => {
-    for (const s of ['.mm-reveal-hint, .mm-reveal-continue', '.mm-reveal-owned', '.mm-reveal-name']) {
+    for (const s of ['.mm-reveal-hint, .mm-reveal-continue', '.mm-reveal-name']) {
       expect(rule(marble, s)).toContain('font-family: var(--font-display)');
     }
   });

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { memoryStore } from '../../../src/meta';
 import { createSession, type RunSummary } from '../../../src/session';
+import { getAudioEngine } from '../../../src/game/audio/engine';
 import { createMarbleFlight } from '../../../src/game/dom/results/marbleFlight';
 import { resultsScreen } from '../../../src/game/dom/screens/resultsScreen';
 import type { UiBridge } from '../../../src/game/dom/uiBridge';
@@ -16,11 +17,11 @@ const COUNT_MS = 560; // MOTION.countUpMs
 const LAUNCH = COUNT_MS + CFG.startDelayMs;
 const LAND = LAUNCH + CFG.flyMs;
 
-interface Opts { earned?: number; total?: number; score?: number; reduced?: boolean; unlocked?: boolean; best?: boolean }
+interface Opts { earned?: number; total?: number; score?: number; reduced?: boolean; unlocked?: boolean; best?: boolean; gift?: number }
 
 function setup(opts: Opts = {}) {
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
   const nextRun = (): void => { session.startRun(1, 'home'); session.quit(); };
   nextRun();
   const orig = session.summary.bind(session);
@@ -30,7 +31,8 @@ function setup(opts: Opts = {}) {
     const s = orig();
     if (!s) return null;
     const earned = opts.earned ?? 3;
-    const patched = cache.get(s) ?? { ...s, marblesEarned: earned, marblesTotal: opts.total ?? earned + 10, score: opts.score ?? 50, ...(opts.best && { newBest: true, firstRun: false, bestScore: opts.score ?? 50 }) };
+    const patched = cache.get(s) ?? { ...s, marblesEarned: earned, marblesTotal: opts.total ?? earned + 10, score: opts.score ?? 50,
+      gift: opts.gift ? { day: 4, of: 7, kind: 'coins' as const, marbles: opts.gift, coins: 0 } : null, ...(opts.best && { newBest: true, firstRun: false, bestScore: opts.score ?? 50 }) };
     cache.set(s, patched);
     return patched;
   };
@@ -67,7 +69,7 @@ const click = (b: Element | null): void => { b?.dispatchEvent(new MouseEvent('cl
 // The picture "loads" unless a test says otherwise; elements get a layout at 2x stage scale.
 let pictureWidth = 64;
 const rects: Record<string, [number, number, number, number]> = {
-  'results-tile-mangoes': [400, 600, 200, 100], 'results-marble': [500, 40, 96, 96],
+  'results-gift-marbles': [100, 700, 60, 40], 'results-tile-mangoes': [400, 600, 200, 100], 'results-marble': [500, 40, 96, 96],
 };
 
 describe('RES-MF Results "+marble" flight', () => {
@@ -155,6 +157,29 @@ describe('RES-MF Results "+marble" flight', () => {
     }
     expect(seen).toBe(CFG.maxMarbles);
     expect(marbles(m)).toHaveLength(0);
+    m.leave();
+  });
+
+  it('ECO-R30 the marbles of the daily gift fly with those of the run as one flight', () => {
+    const s = setup({ earned: 1, gift: 15, total: 16 });
+    const m = s.mount();
+    expect(m.q('results-marble-dot')!.hidden).toBe(true); // all of them came with this run
+    s.clock.advance(LAUNCH + CFG.staggerMs * (CFG.maxMarbles - 1));
+    expect(marbles(m)).toHaveLength(CFG.maxMarbles);
+    expect(marbles(m)[0]!.style.left).toBe('250px'); // the MANGOES tile
+    s.clock.advance(CFG.flyMs);
+    expect(m.q('results-marble-plus')!.textContent).toBe('+16');
+    expect(s.pops()).toBe(1);
+    m.leave();
+  });
+
+  it('ECO-R30 a run without marbles of its own: those of the gift fly from its line', () => {
+    const s = setup({ earned: 0, gift: 10 });
+    const m = s.mount();
+    s.clock.advance(LAUNCH);
+    expect([marbles(m)[0]!.style.left, marbles(m)[0]!.style.top]).toEqual(['65px', '360px']);
+    s.clock.advance(CFG.flyMs);
+    expect(m.q('results-marble-plus')!.textContent).toBe('+10');
     m.leave();
   });
 
@@ -413,5 +438,22 @@ describe('RES-MF Results "+marble" flight', () => {
       const props = [...body!.matchAll(/([\w-]+):/g)].map(x => x[1]);
       for (const p of props) expect(['transform', 'opacity', 'animation-timing-function']).toContain(p);
     }
+  });
+});
+
+describe('AUD-R20 the menu music waits for the last Results sound', () => {
+  const gap = loadBalance().audio.resultsMusicDelayMs;
+  const LAST = (CFG.maxMarbles - 1) * CFG.staggerMs;
+  it.each([
+    ['three marbles', { earned: 3 }, LAND + 2 * CFG.staggerMs],
+    ['more marbles than fly', { earned: 40 }, LAND + LAST],
+    ['a new best with marbles', { earned: 40, best: true }, LAND + LAST + CFG.afterBestMs],
+    ['a new best without marbles', { earned: 0, best: true }, COUNT_MS + CFG.afterBestMs],
+    ['nothing but the score', { earned: 0 }, COUNT_MS],
+    ['Reduce Motion', { earned: 3, reduced: true }, CFG.startDelayMs],
+  ] as const)('%s', (_name, opts, lastMs) => {
+    const screen = vi.spyOn(getAudioEngine(), 'setScreen');
+    const s = setup(opts), m = s.mount();
+    try { expect(screen.mock.calls).toEqual([['menu', lastMs + gap]]); } finally { m.leave(); screen.mockRestore(); }
   });
 });

@@ -33,6 +33,7 @@ Menu screens are reached today through round buttons that differ per screen (Hom
 | Screen | Dock shown | Active tab | Centre coin |
 |---|---|---|---|
 | Home | yes | none (PLAY coin is the Home state) | PLAY (green) |
+| Home (gift card or its egg open, ECO-R31) | no | - | - |
 | Marble (idle) | yes | Shop | house |
 | Marble (shooting / revealing) | no | - | - |
 | Characters | yes | Skin | house |

@@ -7,7 +7,7 @@ export interface NavInput {
   /** null: no menu screen is mounted (run, Pause, countdown, Game Over card, in-run Settings overlay). */
   screen: NavScreen | null;
   loadoutMode: LoadoutMode;
-  /** The Marble machine is shooting or revealing (PUSH until the reveal is dismissed), or Characters shows a skin reveal. */
+  /** The Marble machine is shooting or revealing (PUSH until the reveal is dismissed), Characters shows a skin reveal, or Home its gift. */
   marbleBusy: boolean;
   marbleUnlocked: boolean;
   marbles: number;
@@ -48,7 +48,8 @@ export function navState(i: NavInput): NavState {
   const screen = i.screen;
   if (screen === null || screen === 'results') return NAV_HIDDEN;
   if (screen === 'loadout' && i.loadoutMode === 'fromResults') return NAV_HIDDEN;
-  if ((screen === 'marble' || screen === 'characters') && i.marbleBusy) return { ...NAV_HIDDEN, dockScreen: true }; // META3-R41 a skin reveal on Characters hides the dock too
+  // META3-R41 a skin reveal on Characters hides the dock too, and so do the gift card and its eggs on Home (ECO-R31)
+  if ((screen === 'marble' || screen === 'characters' || screen === 'home') && i.marbleBusy) return { ...NAV_HIDDEN, dockScreen: true };
   const shopLocked = !i.marbleUnlocked; // NAV-R6
   return {
     visible: true,

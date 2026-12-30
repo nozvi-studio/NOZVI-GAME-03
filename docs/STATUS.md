@@ -8,17 +8,17 @@
 **When the owner declares the project done:** open [POST-PROJECT-IMPROVEMENTS.md](POST-PROJECT-IMPROVEMENTS.md) and show its pending items.
 
 ## Now: open work
-1. **Economy v2 (design approved 2026-12-29, no game code yet).** Start at the [handoff](plans/2026-12-29-economy-v2-handoff.md); the [design ECO-R1..R34](specs/features/2026-12-29-economy-v2-design.md) wins over older research. Step 1 (rules, save v7, session) is additive. **Next:** a plan for step 1, approved by the owner before code.
+1. **Economy v2 (design approved 2026-12-29).** Start at the [handoff](plans/2026-12-29-economy-v2-handoff.md); the [design ECO-R1..R34](specs/features/2026-12-29-economy-v2-design.md) wins over older research. Step 1 (rules, save v7, `session.economy`) is merged (2026-12-30) and changes nothing for the player. **Reviewed 2026-12-30:** the three questions are answered; asset list and order of mockups are in the [review](plans/2026-12-30-economy-v2-review.md). Step 2 is in ([plan](plans/2026-12-30-economy-v2-step2.md), parts A to E, with the remarks of the owner's first play); **played and approved by the owner, merged into v0.6 2026-12-30.** **Next:** part F of the plan (delete mockups and plans). **Open:** Redmi 12 (reveal with ten flying pieces, Home with the gift icon), Settings rows are 34 px high on small phones, native review of the new texts, a prize that cannot be written to a full storage is lost at restart (as everything today).
 2. **Speed.** Order of work: [TECH-ISSUES section 0](TECH-ISSUES.md), steps 1-3 first (frame and mask, snake body, mango and orb). Last Redmi 12 numbers: L15 57, L20 59 fps. **Owed on the Redmi 12:** L25 (six monsters) and L30, biome change, GPU memory.
 3. **Board art:** Task 8 of the [plan](plans/2026-12-28-board-art.md): the coverage test.
-4. **Sounds** (state of every sound: [docs/sound/README.md](sound/README.md)): obstacles of L16-30 have none; synth tones still play for rot, tail snip and mango rain; voices of panda, pig and mangocat are missing. Branch `feat/music-makes-room` (one commit, AUD-R20, music makes room for loading and rewards) is **not merged**: ask the owner.
+4. **Sounds** (state of every sound: [docs/sound/README.md](sound/README.md)): obstacles of L16-30 have none; synth tones still play for rot, tail snip and mango rain; voices of panda, pig and mangocat are missing. **Owed:** the owner listens to the music that makes room (AUD-R20, merged 2026-12-30) on the phone.
 5. **Resource loading** ([experiments](design/resource-loading/EXPERIMENTS.md) T23-T29): first visits to Skins and Shop lose 0.3-0.46 s on the Redmi; the trial that prepares the tabs behind the loading picture works on the 11T Pro and must run on the Redmi (steps and pass rule in T27). Also owed: loading picture over Home (T23), numbers of the lighter images (T29), effects as AAC (R14).
 6. **Rare skin bodies** ([research](design/rare-body/README.md)): next is a moving mockup of the six Rare bodies.
 7. **Architecture** ([order of work](plans/2026-12-24-architecture-economy-roadmap.md)): the refactor is merged; what is left is the performance track (item 2).
 8. **Later:** Results phrases (research brief ready); SKA wave 2 when its assets exist; P2 exit playtest and fuzz; blueprint S4 (dynamic families) moved to v0.7 (owner).
 
 ## Waiting for the owner
-- Should the dangers of L21-25 take turns, as on L27-30 (HM-R15)? L26 is much easier than L25 (the bot clears 94 against 9 %): change it?
+- Should the dangers of L21-25 take turns, as on L27-30 (HM-R15)? L26 is much easier than L25 (the bot clears 94 against 9 %): no change before a playtest (owner 2026-12-30).
 - A play of the final L21-25 (easier pots on L23-25).
 - New-best phrase on Results: only for a new best (lead's choice) or after every run? Long messages of the run bar (DECISIONS, "RUN-LOOK built").
 - Economy: opt-in ads, coins for marbles, whether Mango Rain pays marbles (EC-01), which Epic comes first. May a Rare have a body pattern? Remove the "Continue" placeholder?
@@ -50,5 +50,7 @@
 - `codex login` had expired on the main machine on 2026-12-29.
 
 ## Last session
+- 2026-12-30 (lead, night): the owner played economy v2; gift card, marble row, draw after the last landing, "Collect" and the colours of the break changed on `fix/economy-v2-feedback`; independent review, its findings fixed; 4529 tests and typecheck green; merged into v0.6, not pushed.
+- 2026-12-30 (lead, evening): music makes room (AUD-R20) merged; economy v2 reviewed by Codex and agy, step 1 built and merged, mockup A made. Checks: 4381 tests, typecheck, build, L1 and L15 in Chrome, a version 6 save migrated in the real game. Not pushed.
 - 2026-12-30 (lead, docs only): this file cut down to open work; the economy v2 documents brought in from `docs/daily-check-in`; stale status lines in GDD and the docs map fixed. No game code changed; 4207 tests and typecheck green (four shards at once take 20 s on the 24-core machine: `--shard=1/4` to `4/4`).
 - 2026-12-29 (lead): L21-25 and L26-30 merged and pushed; economy v2 designed. Older: `git log`.

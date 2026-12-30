@@ -9,11 +9,13 @@ import './dom/styles/marbleTotal.css';
 import './dom/styles/overlays.css';
 import './dom/styles/mystic.css';
 import './dom/styles/nav.css';
+import './dom/styles/skins.css';
+import './dom/styles/gift.css';
 import { installAudioUnlock } from './audio/synth';
 import { createMetaBgSwitch } from './dom/metaBgSwitch';
 import { startStageSync } from './dom/stageSync';
 import type { LoopHooks } from './dom/uiBridge';
-import type { Session } from '../session';
+import { saveRulesOf, type Session } from '../session';
 import { createUiHost } from './dom/uiHost';
 import { frameWidth } from './boot/frame';
 import { BOARD, HEIGHT, RENDER_SCALE, setRenderScale, WIDTH } from './layout';
@@ -44,8 +46,7 @@ import { detectLocale, resolveLocale } from './i18n/detect';
 import { GAME_BOOTED_EVENT } from './boot/bootEvents';
 
 const localeBalance = parseGameBalance(json);
-const localeSaveRules = { skillIds: localeBalance.loadout.order, maxLevel: localeBalance.level.maxLevel,
-  carryMax: localeBalance.checkpoints.carryMax, skins: localeBalance.skins };
+const localeSaveRules = saveRulesOf(localeBalance); // ECO-R2 this may be the first write of the save
 
 // DBG-R2 the one door into src/debug. In the bundle: the dev server and a test build (`vite build --mode debug`, VITE_DEBUG=1).
 // Active: `?debug=1`. The native app of a test build has no address bar, so there the build flag alone turns it on.

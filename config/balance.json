@@ -5,10 +5,16 @@
     "masterGain": 0.9,
     "samples": { "uiTap": "audio/sfx/ui-tap.wav", "eat": "audio/sfx/eat.wav", "golden": "audio/sfx/golden.wav", "orb": "audio/sfx/orb.wav", "tick": "audio/sfx/tick.wav", "die": "audio/sfx/die.wav" },
     "music": { "menu": "audio/music/menu.m4a", "gameplay": "audio/music/gameplay.m4a", "marble": "audio/music/marble.m4a" },
-    "crossfadeMs": 600, "pauseFadeMs": 600, "resumeFadeMs": 300, "deathFadeMs": 250, "resultsMusicDelayMs": 900,
+    "musicOutMs": 500, "musicInMs": 1500, "pauseFadeMs": 600, "resumeFadeMs": 300, "deathFadeMs": 250, "resultsMusicDelayMs": 900,
     "hiddenFadeMs": 10, "voiceStealFadeMs": 10,
-    "duckLevel": 0.5, "duckAttackMs": 50, "duckHoldMs": 800, "duckReleaseMs": 300,
-    "duckCues": ["checkpoint", "unlock", "marbleSkin", "biome", "skinGet", "victory", "newBest", "marbleTotal", "marbleEgg", "marbleBanner"],
+    "duckLevel": 0.08, "duckAttackMs": 120, "duckReleaseMs": 1200,
+    "duckCues": {
+      "biome": { "fromMs": 0, "untilMs": 900 }, "checkpoint": { "fromMs": 450, "untilMs": 2000 }, "unlock": { "fromMs": 400, "untilMs": 1600 },
+      "victory": { "fromMs": 0, "untilMs": 2400 }, "newBest": { "fromMs": 0, "untilMs": 1600 },
+      "marbleBanner": { "fromMs": 0, "untilMs": 1200 }, "marbleTotal": { "fromMs": 0, "untilMs": 1900 }, "marbleCoinsIn": { "fromMs": 0, "untilMs": 1000 },
+      "marbleEgg": { "fromMs": 0, "untilMs": 2600 }, "eggTap1": { "fromMs": 0, "untilMs": 2500 }, "eggTap2": { "fromMs": 0, "untilMs": 2500 }, "eggTap3": { "fromMs": 0, "untilMs": 1500 },
+      "skinShake": { "fromMs": 0, "untilMs": 1900 }, "eggBoom": { "fromMs": 0, "untilMs": 1000 }, "skinGet": { "fromMs": 0, "untilMs": 2000 }, "marbleSkin": { "fromMs": 0, "untilMs": 1000 }
+    },
     "cueVary": { "marblePeg": { "semitones": 1.2, "dropDb": 4 } },
     "cueSamples": {
       "go": "audio/sfx/go.wav",
@@ -145,13 +151,14 @@
   "director": { "firstSpawnMs": 2500, "intervalBaseMs": 5000, "intervalPerLevelMs": 120, "intervalMinMs": 1600, "capBase": 2, "capPerLevels": 3, "capMax": 10, "challengeIntervalFactor": 0.8, "challengeCapBonus": 2, "enabled": false },
   "flow": { "countdownMs": 1500, "countdownDigits": 3, "maxFrameDeltaMs": 100 },
   "ui": {
-    "marble": { "payoutCountMs": 600, "landingLightMs": 900, "toastMs": 1600, "minTapPx": 44, "springMs": 120, "laneStartMs": 200, "laneRunMs": 600, "hitFlashMs": 120, "pegTickGapMs": 60, "settleMs": 180, "artWaitMs": 800, "coinBurstFrameMs": 110, "coinBurstFadeMs": 220, "pushBounceMs": 260, "pushRippleMs": 480, "holdMs": 400, "maxInFlight": 10, "holdRepeatMs": 160, "mergeMs": 250, "winSoundGapMs": 70, "plusRiseMs": 700, "fullShakeMs": 220, "eggLeadMs": 1100, "eggSoloLeadMs": 1000, "eggHitMs": 1000, "landSinkMs": 400, "bannerGuardMs": 400, "bannerCountDelayMs": 170, "bannerCountMs": 650, "bannerTotalLeadMs": 547, "coinsInLeadMs": 250, "bannerCoinsAtMs": 1150, "sumFromMarbles": 2, "sumBigFromMarbles": 5, "sumStayMs": 1000, "sumBigStayMs": 2600, "sumFadeMs": 250, "sumCoinCount": 8, "sumCoinFlyMs": 500, "sumCoinStaggerMs": 60, "autoFireGapReducedMs": 700, "revealWobbleMs": 600, "revealSplitMs": 500, "haloSpinMs": 12000, "sparkFrameMs": 40, "sparkPool": 4, "eggTapShakeMs": 320, "boomMs": 450, "eggIdleBobMs": 1800, "eggTaps": 3, "tapShakePx": 3, "boomShakePx": 10, "chipsPerTap": 3, "preBoomMs": 400, "flashMs": 220, "shockwaveMs": 600, "raysMs": 9000, "particleCount": 24, "particleLifeMs": 900, "boomShakeMs": 420, "nameSlamMs": 380, "rareParticleBonus": 12, "landDimMs": 600, "landRaysMs": 1000, "landEggDelayMs": 150, "landEggMs": 700, "blurDelayMs": 120, "blurMs": 350, "sparkleCount": 14, "sparkleLifeMs": 1000, "closeFadeMs": 250, "rarePreBoomMs": 450, "hitStopMs": 80, "whiteHotMs": 120, "doubleShockDelayMs": 140, "confettiCount": 24, "confettiMs": 1300, "rareTapSparks": 4, "rareBoomShakePx": 14, "dupHoldMs": 700, "dupCoinCount": 8, "dupCoinStaggerMs": 60, "dupCoinFlyMs": 750, "dupPlusMs": 1100, "dupAutoCloseMs": 2300, "dupFadeMs": 350, "skipFadeMs": 150 },
+    "marble": { "payoutCountMs": 600, "landingLightMs": 900, "toastMs": 1600, "minTapPx": 44, "springMs": 120, "laneStartMs": 200, "laneRunMs": 600, "hitFlashMs": 120, "pegTickGapMs": 60, "settleMs": 180, "artWaitMs": 800, "coinBurstFrameMs": 110, "coinBurstFadeMs": 220, "pushBounceMs": 260, "pushRippleMs": 480, "holdMs": 400, "maxInFlight": 10, "holdRepeatMs": 160, "mergeMs": 250, "winSoundGapMs": 70, "plusRiseMs": 700, "fullShakeMs": 220, "eggLeadMs": 1100, "eggSoloLeadMs": 1000, "eggHitMs": 1000, "landSinkMs": 400, "bannerGuardMs": 400, "bannerCountDelayMs": 170, "bannerCountMs": 650, "bannerTotalLeadMs": 547, "coinsInLeadMs": 250, "bannerCoinsAtMs": 1150, "sumFromMarbles": 2, "sumBigFromMarbles": 5, "sumStayMs": 1000, "sumBigStayMs": 2600, "sumFadeMs": 250, "sumCoinCount": 8, "sumCoinFlyMs": 500, "sumCoinStaggerMs": 60, "autoFireGapReducedMs": 700, "revealWobbleMs": 600, "revealSplitMs": 500, "haloSpinMs": 12000, "sparkFrameMs": 40, "sparkPool": 4, "eggTapShakeMs": 320, "boomMs": 450, "eggIdleBobMs": 1800, "eggTaps": 3, "tapShakePx": 3, "boomShakePx": 10, "chipsPerTap": 3, "preBoomMs": 400, "flashMs": 220, "shockwaveMs": 600, "raysMs": 9000, "particleCount": 24, "particleLifeMs": 900, "boomShakeMs": 420, "nameSlamMs": 380, "rareParticleBonus": 12, "landDimMs": 600, "landRaysMs": 1000, "landEggDelayMs": 150, "landEggMs": 700, "blurDelayMs": 120, "blurMs": 350, "sparkleCount": 14, "sparkleLifeMs": 1000, "closeFadeMs": 250, "rarePreBoomMs": 450, "hitStopMs": 80, "whiteHotMs": 120, "doubleShockDelayMs": 140, "confettiCount": 24, "confettiMs": 1300, "rareTapSparks": 4, "rareBoomShakePx": 14, "prizeHoldMs": 700, "prizeCoinCount": 8, "prizeCoinStaggerMs": 60, "prizeCoinFlyMs": 750, "prizePlusMs": 1100, "prizeAutoCloseMs": 2300, "prizeFadeMs": 350, "skipFadeMs": 150,
+      "shardMaxPieces": 10, "shardStaggerMs": 80, "shardFlyMs": 700, "shardArcPx": 58, "unlockHoldMs": 900, "drawJumpMs": 420, "drawStepMs": 70, "drawStepGrowMs": 5, "drawTurns": 2, "drawNameMs": 700, "drawSettleMs": 250, "drawEnterMs": 260, "drawStaggerMs": 420 },
     "skinReveal": { "buildUpMs": 1400, "shakeStartHz": 3, "shakeEndHz": 16, "shakeStartPx": 2, "shakeEndPx": 12, "shakeStartDeg": 2, "shakeEndDeg": 9, "performDelayMs": 700, "voiceDelayMs": 900, "introPauseMs": 200, "shakePauseMs": 200, "boomPauseMs": 250, "namePauseMs": 400, "buttonPauseMs": 400, "backdropColor": 525332, "backdropAlpha": 1, "portraitAlphaThreshold": 24, "ribbonTopPx": 104, "headCenterFrac": 0.46, "headWidthFrac": 0.6, "headHeightFrac": 0.4, "belowPx": 200 },
     "board": { "resizeMs": 400 },
     "renderScaleMax": 2,
-    "chars": { "swipeMinPx": 40 },
+    "chars": { "swipeMinPx": 40, "shardRiseMs": 900, "buyGuardMs": 500 },
     "logoRig": { "introS": 3.0, "loopS": 4.0, "tapS": 1.6, "tapMixS": 0.2, "unitsW": 887 },
-    "bannerMs": 1800, "doubleTap": {"windowMs": 280, "tapMaxMs": 200, "tapMaxMovePx": 12, "maxGapPx": 48, "deadZonePx": 0, "turnGuardMs": 150}, "results": {"toastMs": 2500, "marbleFlight": {"maxMarbles": 5, "startDelayMs": 150, "flyMs": 550, "staggerMs": 80, "plusMs": 1400, "plusFadeMs": 250, "popMs": 180, "arcPx": 36, "landStepDb": 1.5, "afterBestMs": 1100}}, "nav": {"toastMs": 1600}, "runVeil": {"fadeInMs": 140, "fadeOutMs": 220, "paintFrames": 2, "maxMs": 4000}, "assets": {"parallelVisible": 1}, "bootCoverMaxMs": 1500, "loading": {"logoTop": 0.19, "logoWidth": 0.98, "barTop": 0.64, "barWidth": 0.74, "barHeight": 0.0667, "barBorder": 0.0077, "barShadow": 0.0103, "labelGap": 0.0564, "labelFont": 0.0513, "mangoSize": 0.17, "mangoLift": 0.02, "rigBox": 268, "labelShadow": 0.1, "glossInset": 0.333, "glossTop": 0.12, "glossHeight": 0.22, "stripePitch": 1, "minShowMs": 2500}, "topBar": {"fillMs": 450, "msgMs": 1600, "drainMs": 350, "queueMax": 10}, "swipeMinPx": 18, "swipeBoardFactor": 0.05, "fontLoadTimeoutMs": 2000, "minShrink": 0.85,
+    "bannerMs": 1800, "doubleTap": {"windowMs": 280, "tapMaxMs": 200, "tapMaxMovePx": 12, "maxGapPx": 48, "deadZonePx": 0, "turnGuardMs": 150}, "results": {"toastMs": 2500, "marbleFlight": {"maxMarbles": 5, "startDelayMs": 150, "flyMs": 550, "staggerMs": 80, "plusMs": 1400, "plusFadeMs": 250, "popMs": 180, "arcPx": 36, "landStepDb": 1.5, "afterBestMs": 1100}}, "shards": {"avatarFromPx": 32, "picturePx": 320, "scale": 0.9, "alpha": 0.62, "avatarSize": 1.5, "avatarLeft": -0.46, "avatarTop": -0.14}, "nav": {"toastMs": 1600}, "runVeil": {"fadeInMs": 140, "fadeOutMs": 220, "paintFrames": 2, "maxMs": 4000}, "assets": {"parallelVisible": 1}, "bootCoverMaxMs": 1500, "loading": {"logoTop": 0.19, "logoWidth": 0.98, "barTop": 0.64, "barWidth": 0.74, "barHeight": 0.0667, "barBorder": 0.0077, "barShadow": 0.0103, "labelGap": 0.0564, "labelFont": 0.0513, "mangoSize": 0.17, "mangoLift": 0.02, "rigBox": 268, "labelShadow": 0.1, "glossInset": 0.333, "glossTop": 0.12, "glossHeight": 0.22, "stripePitch": 1, "minShowMs": 2500}, "topBar": {"fillMs": 450, "msgMs": 1600, "drainMs": 350, "queueMax": 10}, "swipeMinPx": 18, "swipeBoardFactor": 0.05, "fontLoadTimeoutMs": 2000, "minShrink": 0.85,
     "terrainFadeInMs": 600, "hazardFlickerMs": 1500, "invulnBlinkMs": 120, "invulnLowAlpha": 0.45, "terrainCrumbleMinScale": 0.15
     , "capy": { "breathPeriodMs": 1600, "breathAmp": 0.03, "blinkMs": 120, "blinkMinGapMs": 2000, "blinkMaxGapMs": 4000,
     "eatOpenMs": 80, "eatChewMs": 120, "gulpScaleX": 1.12, "gulpScaleY": 0.9,
@@ -333,8 +340,7 @@
         "head": { "kind": "stills" },
         "body": { "body": "#E5384B", "bodyB": "#E74859", "head": "#E5384B", "belly": "#FFD84A", "tip": "#FFD84A", "pattern": "#FFD84A", "stripe": "#FFFFFF", "outline": "#4A2E1B", "outlineStorm": "#FFD84A", "wagFreq": 9.5, "wagAmpFrac": 0.111, "tipBelly": true },
         "halo": "var(--d4-red-tint)" }
-    ],
-    "prices": { "common": 300, "rare": 800, "epic": 2000 }
+    ]
   },
   "skinAnim": {
     "fidget": { "minIdleLoops": 2, "maxIdleLoops": 4 },
@@ -350,10 +356,25 @@
       { "kind": "coins", "amount": 25, "weight": 175 },
       { "kind": "coins", "amount": 10, "weight": 300 }
     ],
-    "weightTotal": 1000, "pityLimit": 40, "shotCost": 1,
-    "rarityWeights": { "common": 70, "rare": 25 },
-    "duplicateCoins": { "common": 25, "rare": 100 },
-    "marblesPerMango": 1
+    "weightTotal": 1000, "pityLimit": 40, "shotCost": 1
+  },
+  "economy": {
+    "mangoesPerMarble": 2, "welcomeMarbles": 15, "welcomePity": 25,
+    "eggWeights": { "common": 70, "rare": 25, "epic": 5 },
+    "eggCoins": { "common": 160, "rare": 200, "epic": 400 },
+    "eggWild": { "rare": 10, "epic": 20 },
+    "commonPrice": 800,
+    "shards": {
+      "pack": 10,
+      "need": { "rare": 80, "epic": 200 },
+      "packPrice": { "rare": 600, "epic": 1200 },
+      "wildPrice": { "rare": 50, "epic": 100 },
+      "wildMax": 500
+    },
+    "dailyGift": { "steps": [
+      { "coins": 50, "marbles": 0 }, { "coins": 0, "marbles": 10 }, { "coins": 100, "marbles": 0 },
+      { "coins": 0, "marbles": 15 }, { "coins": 150, "marbles": 0 }, { "coins": 0, "marbles": 20 }
+    ] }
   },
   "checkpoints": { "milestones": [ {"reach":10,"start":4}, {"reach":15,"start":6}, {"reach":20,"start":8}, {"reach":25,"start":10}, {"reach":30,"start":12,"requiresClear":true} ], "carryRatio": 0.5, "carryMax": 50, "rampMangoes": 5 },
   "log": { "maxEntries": 500, "sessionGapMs": 600000 }

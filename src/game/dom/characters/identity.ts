@@ -18,7 +18,7 @@ export function createIdentity(t: UiBridge['t']): Identity {
   return {
     el: identity,
     show: v => {
-      name.textContent = v.locked ? t('characters.unknown') : v.name;
+      name.textContent = v.nameHidden ? t('characters.unknown') : v.name;
       rarity.className = rarityChipClass(v.rarity);
       rarity.textContent = t(`rarity.${v.rarity}`);
       rarity.hidden = v.rarity === 'default'; // META3-R26 no "Default" chip

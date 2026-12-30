@@ -1146,6 +1146,11 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Lead: a win reuses the engine event `died` (fade the run music, menu music later on Results) instead of a new one: the end of a run sounds the same way either time, and the mix model stays as it is.
 - Lead: the start sound replaces the tap on every button that starts a run; two sounds on one press were heard as a fault in the marble machine (AUD-R18).
 
+## 2026-12-26 - The music makes room (owner)
+- The owner refused three trial mixes (-5 to -12 dB): the music has to get out of the way. Asked for: silence while loading, a slow rise, silence on Results until its own sounds are over, music nearly gone under the total and a new skin, one track leaving before the machine's begins (AUD-R20).
+- Lead: level 0.08 and a from / until pair per cue instead of one hold time for all; the times follow the files. Checkpoint, biome and skill unlock follow the same rule; frequent sounds (level, mango, orb, coin pocket) do not lower the music, or it would pump.
+- Lead: `loading` is a screen of the mix model without a track, so no other part needs to know about silence. The crossfade is gone.
+
 ## 2026-12-28 - All six biomes are final (owner)
 - **Decision (owner):** the biomes of the game are locked as shown on `docs/design/mockups/d4/biomes/`: order, names, backdrops and floor colours, the map and the build-up of all 30 levels, obstacle families and their timing.
 
@@ -1219,3 +1224,56 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - The owner: the target audience is **13+**, the marble machine stays, and to offset it there are **no in-app purchases** (confirms GDD section 9). The numbers of the joint proposal of 2026-12-26 (half a marble per mango, 15 welcome marbles) are the starting point for a playtest, not final; its Rare price and egg weights are replaced by the shard rules below.
 - Alternatives: children included (Google's policy for children forbids simulated gambling, so the machine would be at risk); 16+ (changes no rule we found and loses players of 13 to 15).
 - Consequence: answer the age rating questions truthfully before a release; Apple may still rate the machine 13+ or 18+. The store listing must not look made for small children. Opt-in ads are not decided here. The daily gift is coins and marbles, every 7th day a green egg; eggs are green / purple / gold for Common / Rare / Epic; no counter for the 40-marble guarantee. A missed day keeps the progress. Commons are won or bought whole; Rare and Epic come in shards for a skin the player picks, coins buy shards, and an egg whose colour is complete becomes the next colour. Prices for the playtest: Common 800 coins, 10 Rare shards 600, 10 Epic shards 1,200, each pack once a day; 80 and 200 shards a skin (lead's proposal, the owner changed only the prices) ([research](design/economy/2026-12-29-daily-check-in.md), sections 4.1 and 9).
+
+## 2026-12-30 - Economy v2 after the review (owner)
+- **Decision (owner):** a locked Rare or Epic shows its name, the face stays a silhouette that fills with purple or gold; the faster pace of the corrected simulation is fine until the playtest; stock and exchange of "?" shards move from step 4 into step 2.
+- **How we work (owner):** the lead splits and hands out the tasks without asking for each plan. The owner hears of everything that touches the GDD and approves looks by eye; when a look is not certain, several mockups.
+
+## 2026-12-30 - Economy v2, step 1: choices while building (lead)
+- **`settleRun` repairs the days itself (ECO-R20)**, besides the commands of the session: a run is the most common moment after a corrected phone clock, and a caller that forgets the repair would block the gift for days.
+- **`complete` against `full`:** an egg that pays coins says why (all Commons owned, or no room for "?"), because the reveal shows two different things.
+- **Simulation:** the players are a TypeScript module that Vite loads (`tools/economy/play.ts`), so the tool and its test run the same code as the game. The test fixes no day counts: they belong to tuning and to section 1 of the design.
+
+## 2026-12-30 - Shards are puzzle pieces; the egg pocket changes (owner)
+- **Decision (owner):** shard style B2 (puzzle) of mockup A. The picture in the Mystery pocket has to change: the colour is drawn only after the hit, and today's gold and purple capsule looks like a promise of a Rare or an Epic.
+- **Decision (owner):** egg style A1 (classic); the pocket shows one pearly mystery egg (P1 with M1). Rejected: a changing egg looks like a game of timing, three eggs look like equal odds.
+- **Decision (owner):** egg colours 70 / 25 / 5 instead of 60 / 30 / 10; without an Epic 73.7 / 26.3. A green egg still gives a whole skin, purple and gold 10 shards. Simulated, average player: all 14 on day 18 (was 16), first Epic day 17 (14), all 17 on day 32 (27).
+
+## 2026-12-30 - The 7-day gift is an icon on Home (owner)
+- **Decision (owner):** the gift gets an icon on the Home screen as in other games, and its egg is opened there, not at the marble machine (G1 and G2 of mockup B are dropped; G2 also stood where the row of ten marbles is).
+- The row of ten marbles under the machine (MM-R88) stays as it is.
+- Open: icon, place, and whether the gift needs a finished run (rule today, ECO-R14) or only a tap.
+
+## 2026-12-30 - Gifts take turns, shards carry the avatar (owner)
+- **Decision (owner):** coins one day, marbles the next: 50, 10, 100, 15, 150, 20, then the egg. In all 300 coins and 45 marbles a week instead of 180 and 18. Simulated: a light player owns all 14 on day 100 (was 132); the others hardly change.
+- **Decision (owner):** the egg breaks as today, only in another colour. Shards show no animal head: a piece with a part of the avatar, "+10" and the total, flying like the marbles on Results.
+- Lead: `dailyGift.steps` in the config is a list, one entry per day; its length gives the day of the egg.
+
+## 2026-12-30 - Economy v2: looks approved, building starts (owner)
+- **Decision (owner):** the mockups are approved. Shard piece V2 (avatar in the colour of the gem), gift icon "calendar" (draft d3). The gift needs a finished run and its icon stands on the right under the logo (H1), as advised.
+- Lead: a locked Rare or Epic on Skins is S2, the filling silhouette with the number on it; the owner agreed to the advice in general, not to this point by name, so it is shown again on the phone. Below 32 px a plain piece is used: the tinted faces look alike there.
+- Lead: a piece is composed once per skin on a canvas and then used as one picture, so ten flying pieces need no blending on the phone.
+
+## 2026-12-30 - Economy v2: the game switches over (lead)
+- The marble machine, runs, prices and Skins use the rules of economy v2 only; the old keys (`marblesPerMango`, `rarityWeights`, `duplicateCoins`, `skins.prices`) and the code behind them are deleted, not kept beside the new ones.
+- The "collect" mark shows the skin the next shards really go to (ECO-R9), also when the player never chose one.
+- A shard is drawn on a canvas in `src/game/assets`, because only that folder may load files (ASSET-R1); the three eggs belong to the `reveal` bundle, because the egg of the daily gift opens on Home.
+- When the app comes back on another day, the open menu screen is drawn again; a screen that is busy with a reveal or a dialog stays, and the next screen has the right day.
+- Debug "Next day" moves the stored days back by one, since the clock of the phone cannot be moved from the game.
+
+## 2026-12-30 - Daily gift on Home, Results and Settings (lead)
+- With the switch off an earned egg stays reachable: Home shows the egg alone, without count and dot, until it is opened (ECO-R17 before ECO-R18).
+- Several waiting eggs open in one chain like at the machine (MM-R76); each is drawn and saved only when its own reveal starts, so closing the app loses nothing.
+- The Settings tab had already started to scroll at 360 x 640; with a ninth row the rows are 34 px there and 36 px at 760 to 839 px, so that everything shows without scrolling (META3-R14).
+
+## 2026-12-30 - Economy v2: machine and reveal (worker, for the lead to confirm)
+- **Rare keeps the big show, in purple.** The plan moves "the gold path" to Epic; the owner wants the breaking of the egg exactly as today. So white-hot flash, two shockwaves, confetti and times stay for Rare and Epic alike, and only gold itself moved.
+- The drawn egg shrinks to its waiting place before the reveal takes it: the landing beat stays untouched, at the price of about one second more for a single egg.
+- A pack that completes a skin counts in the total of a series as shards and as a skin: the player saw both.
+- Shards do not close by themselves (mockup B2); coins do, as before.
+
+## 2026-12-30 - Economy v2 after the owner's first play (lead)
+- **Draw after the last landing.** The result is still saved at the press (ECO-R7); only the show moved. All eggs turn at once and stop one by one instead of one full draw per egg: with three eggs that is about one second more, not six.
+- **No choice of the collecting skin.** The button read as an action but was a state. The rule of the save stays (last pack bought, then most shards), so the save version does not change; `setCollect` is removed.
+- **Pieces of the egg are pictures per colour, not CSS filters:** a filter on 40 moving sprites is expensive on the Redmi 12; the 24 files are small (`tools/art/eggBreak.py`).
+- The second ray fan of a gold egg was purple (MM-R65); it is gold now, so no other colour shows.

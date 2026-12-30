@@ -19,8 +19,8 @@ describe('MEC-010 marbleMachine balance', () => {
   it('MEC-010-R15 rejects weights that do not add up to weightTotal', () => {
     expect(() => loadBalance(j => { j.marbleMachine.slots[0].weight = 299; })).toThrow(/weightTotal/);
   });
-  it('MEC-010-R15 rejects an unknown slot kind and a zero rarity total', () => {
+  it('MEC-010-R15 rejects an unknown slot kind', () => {
     expect(() => loadBalance(j => { j.marbleMachine.slots[0].kind = 'wheel'; })).toThrow(/coins|mystery/);
-    expect(() => loadBalance(j => { j.marbleMachine.rarityWeights = { common: 0, rare: 0 }; })).toThrow(/rarityWeights/);
+
   });
 });

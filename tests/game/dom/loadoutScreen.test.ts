@@ -14,7 +14,7 @@ function mountLoadout(params: Record<string, unknown> = { level: 5 }, metaHero?:
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, now: () => 0 });
+  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
   const orig = session.loadoutModel.bind(session);
   session.loadoutModel = () => ({ ...orig(), slotCount: 2, unlocked: ['slowmo', 'tailSnip'], equipped: ['slowmo'], selection: ['slowmo', null] });
   const confirmSpy = vi.spyOn(session, 'confirmLoadout');

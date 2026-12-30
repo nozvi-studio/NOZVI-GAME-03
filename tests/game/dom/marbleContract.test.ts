@@ -6,11 +6,12 @@ import { MODEL_CHANGED } from '../../../src/game/dom/screenEvents';
 import type { UiBridge } from '../../../src/game/dom/uiBridge';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
 import { t } from '../../../src/game/text';
-import { memoryStore } from '../../../src/meta';
+import { playerStore } from '../../support/playerStore';
 import { createSession } from '../../../src/session';
 import { loadBalance } from '../../support/balance';
 import { grantMarbles } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
+import { coinPocket } from '../../support/shots';
 
 vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
   ...(await importOriginal<typeof import('../../../src/game/marble/marbleSim')>()),
@@ -37,8 +38,8 @@ function mount(opts: { marbles?: boolean; reduced?: boolean } = {}) {
   if (opts.reduced) root.classList.add('reduced-motion');
   document.body.appendChild(root);
   const balance = loadBalance();
-  const store = memoryStore();
-  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0 });
+  const store = playerStore();
+  const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   if (opts.marbles !== false) grantMarbles(session, store);
   const log: string[] = [];
   const note = (name: string) => vi.fn((...a: unknown[]) => { log.push(a.length ? `${name} ${a.map(String).join(' ')}` : name); });
@@ -57,7 +58,7 @@ function mount(opts: { marbles?: boolean; reduced?: boolean } = {}) {
   const shoot = vi.spyOn(session, 'shoot').mockImplementation(() => {
     log.push('shoot');
     const r = real();
-    return r.ok ? { ...r, reward: { kind: 'coins', amount: 10 } } as typeof r : r;
+    return r.ok ? { ...r, ...coinPocket(10) } as typeof r : r;
   });
   const clock = new FakeClock();
   const cleanup = marbleScreen(root, { bridge, clock }) || (() => {});

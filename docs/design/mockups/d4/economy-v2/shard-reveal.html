@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Economy v2 - B2: an egg gives shards</title>
+<!-- Mockup B2 of economy v2 (ECO-R23). The egg runs on the REAL reveal of the game (src/game/dom/reveal); only the pictures and the colours are swapped here. Works on the dev server only. -->
+<link rel="stylesheet" href="/src/game/dom/styles/tokens.css"><link rel="stylesheet" href="/src/game/dom/styles/components.css"><link rel="stylesheet" href="/src/game/dom/styles/motion.css"><link rel="stylesheet" href="/src/game/dom/styles/screens.css"><link rel="stylesheet" href="/src/game/dom/styles/marble.css"><link rel="stylesheet" href="/src/game/dom/styles/marbleTotal.css"><link rel="stylesheet" href="/src/game/dom/styles/overlays.css"><link rel="stylesheet" href="/src/game/dom/styles/mystic.css">
+<style>
+@font-face{font-family:'Lilita One';src:url(/fonts/lilita-one-latin-400.woff2)}@font-face{font-family:Nunito;font-weight:700 800;src:url(/fonts/nunito-latin-800.woff2)}@font-face{font-family:Nunito;font-weight:900;src:url(/fonts/nunito-latin-900.woff2)}
+html,body{height:auto!important;overflow:auto!important;position:static!important}body{margin:0!important;padding:0 20px 40px!important;background:#10191c!important;color:#e8f0f2;font:800 15px/1.35 Nunito,system-ui,sans-serif;user-select:auto}
+h1{font-size:22px;margin:16px 0 2px}h2{font-size:18px;margin:26px 0 8px}p.t{margin:0 0 8px;max-width:900px;color:#a9bcc1}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;padding:8px 0}.bar span{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bar button{min-height:40px;padding:0 13px;border:2px solid #35525a;border-radius:12px;background:#1a2a2f;color:inherit;font:inherit;cursor:pointer}.bar button[aria-pressed=true]{background:#ffd23c;border-color:#ffd23c;color:#3b2600}
+.row{display:flex;flex-wrap:wrap;gap:20px}figure{margin:0;width:360px}figcaption{min-height:62px;margin-bottom:6px}figcaption small{display:block;color:#a9bcc1}
+.ph{position:relative;width:360px;height:780px;overflow:hidden;border-radius:14px;background:url(img/machine-open.webp) center/100% 100%}
+.ph>.d4-screen{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;background:none!important;padding:0!important}
+.cap{font-family:'Lilita One',Nunito;-webkit-text-stroke:var(--w,5px) #1a0d33;paint-order:stroke fill;color:#fff}
+/* one component for every shard: frame of the tier + avatar by skin id */
+.piece{position:relative;display:inline-block;width:var(--s);height:var(--s);flex:none}.piece>*{position:absolute;inset:0;width:100%;height:100%}
+.piece .in{-webkit-mask:var(--f) center/contain no-repeat;mask:var(--f) center/contain no-repeat;overflow:hidden}.piece .in img{position:absolute}
+.v1 .in{transform:scale(.8)}.v1 .in{background:radial-gradient(circle at 35% 30%,#fff,var(--soft))}.v1 .in img{width:150%;left:-46%;top:-14%}.v1 .gl{-webkit-mask:var(--f) center/contain no-repeat;mask:var(--f) center/contain no-repeat;transform:scale(.8);background:linear-gradient(135deg,#ffffff8c 0 24%,#fff0 25% 40%,#ffffff40 41% 47%,#fff0 48%)}
+.v2 .in{mix-blend-mode:luminosity;opacity:.62;transform:scale(.9)}.v2 .in img{width:150%;left:-46%;top:-14%}.v2 .gl{display:none}
+.v3 .in{-webkit-mask:none;mask:none;inset:24% auto auto 14%;left:12%;top:34%;width:56%;height:56%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--soft));border:max(1px,calc(var(--s)*.03)) solid var(--dk)}.v3 .in img{width:104%;left:-2%;top:2%}.v3 .gl{display:none}
+.hold{position:absolute;left:50%;top:96px;translate:-50% 0;z-index:60;display:flex;align-items:center;gap:9px;padding:5px 16px 5px 7px;border-radius:32px;border:3px solid var(--c);background:#0b1f38ee;opacity:0;transition:opacity .25s;white-space:nowrap;pointer-events:none}.hold.on{opacity:1}.hold .cap{font-size:27px;line-height:1}.hold small{display:block;font:800 12px Nunito;color:#cfd8ff}.hold.pop{animation:hp .18s}@keyframes hp{50%{scale:1.13}}
+.mid{position:absolute;left:0;right:0;top:300px;z-index:58;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:0;pointer-events:none}.mid.on{opacity:1;animation:mp .45s cubic-bezier(.2,1.6,.4,1)}@keyframes mp{from{scale:.2}}.mid .cap{font-size:46px;line-height:1;color:var(--c);--w:7px}
+.ph .mm-reveal-coin{z-index:59}.ph .mm-reveal-coin-dot{width:30px;height:30px;left:-15px;top:-15px;border:0;border-radius:0;background:none;box-shadow:none}.ph .mm-reveal-coin-dot .piece{--s:30px}.ph .mm-reveal-plus,.ph .mm-reveal-name{visibility:hidden}
+#fly{position:absolute;inset:0;z-index:59;overflow:hidden;pointer-events:none}#fly .piece{display:block;margin:-18px 0 0 -18px;animation:shr var(--mf-ms) ease-in both}@keyframes shr{0%{scale:.6}25%{scale:1}to{scale:.8}}.go{position:absolute;left:0;right:0;top:640px;text-align:center;z-index:60;color:#cdd7ff;opacity:0;transition:opacity .3s}.go.on{opacity:1}
+.purple .mm-reveal-halo.is-blue,.purple .mm-reveal-egg-btn::before{background:radial-gradient(circle,#c98cffcc,#8a3cf066 45%,#8a3cf000 70%)!important}.gold .mm-reveal-halo.is-blue,.gold .mm-reveal-egg-btn::before{background:radial-gradient(circle,#ffe98acc,#ffb02066 45%,#ffb02000 70%)!important}.green .mm-reveal-halo.is-blue,.green .mm-reveal-egg-btn::before{background:radial-gradient(circle,#c4ff9acc,#58cc0266 45%,#58cc0200 70%)!important}
+.green img[src*="rays-blue"]{filter:hue-rotate(-90deg) saturate(1.3)}.skip{margin-top:8px}
+.tab{display:grid;grid-template-columns:150px repeat(5,auto);gap:10px 18px;align-items:center;width:max-content;padding:14px;border-radius:14px;background:#0f5c5c}
+</style>
+<h1>Economy v2 - B2: an egg gives shards</h1>
+<p class="t">The egg is the real one of the game: same landing, taps, cracks, boom and timing; only the colour follows the tier. Tap the egg three times, or press PLAY.</p>
+<div class="bar" id="bar"></div>
+<div class="row"><figure><figcaption>Tap the egg<small id="say"></small></figcaption><div class="ph" id="ph"><div class="d4-screen mm-screen d4-mystic" id="host"></div><div class="hold" id="hold"></div><div class="mid" id="mid"></div><div id="fly"></div><div class="go" id="go2">Tap anywhere to continue</div></div></figure>
+<div><h2>The piece carries a part of its skin</h2><p class="t" style="max-width:640px">One frame per tier and the avatar the game already has, put together by the id of the skin. No new picture for a new skin.</p><div class="tab" id="tab"></div>
+<h2>Real size on a button (24 px)</h2><div class="tab" id="tiny" style="grid-template-columns:150px repeat(5,auto)"></div></div></div>
+<script type="module">
+import { openReveal } from '/src/game/dom/reveal/skinReveal.ts';
+import { systemClock } from '/src/game/dom/clock.ts';
+const cfg=(await (await fetch('/config/balance.json')).json()).ui;
+const T={green:{c:'#7dff6a',t:'common',rays:'blue'},purple:{c:'#d59bff',t:'rare',soft:'#e9d2ff',dk:'#4c1391',need:80,from:40,rays:'purple'},gold:{c:'#ffd84a',t:'epic',soft:'#fff0b8',dk:'#8a4a00',need:200,from:90,rays:'gold'}};
+const q=new URLSearchParams(location.search),st={egg:q.get('egg')||'purple',piece:q.get('piece')||'v1',skin:q.get('skin')||'otter',end:q.get('end')||'part'};
+const OPT={egg:['Egg',['green','Green: a skin'],['purple','Purple: Rare shards'],['gold','Gold: Epic shards']],piece:['Piece',['v1','V1 Window'],['v2','V2 Gem tint'],['v3','V3 Medallion']],skin:['Skin',['otter','Otter'],['capy','Capybara'],['hamster','Hamster'],['axolotl','Axolotl']],end:['Shards',['part','+10'],['last','Last 10: unlock']]};
+const $=i=>document.getElementById(i),host=$('host'),NAMES={otter:'Otter',capy:'Capybara',hamster:'Hamster',axolotl:'Axolotl'};
+const piece=(tier,skin,size,v=st.piece)=>{const s=`img/shard-b2-${tier}.webp`,k=tier==='rare'?T.purple:T.gold;return `<span class="piece ${v}" style="--s:${size}px;--f:url(${new URL(s,location.href)});--soft:${k.soft};--dk:${k.dk}"><img src="${s}" alt=""><span class="in"><img src="/skins/${skin}/portrait.webp" alt=""></span><span class="gl"></span></span>`};
+const swap=n=>{const k=T[st.egg];n.querySelectorAll?.('img').forEach(i=>{const m=/marble\/egg-(whole|crack[123]|top|bottom)\.webp/.exec(i.src);if(m)i.src=`img/egg-a1-${k.t}${m[1]==='whole'?'':'-'+m[1]}.webp`;else if(/rays-blue/.test(i.src)&&k.rays!=='blue')i.src=`/marble/rays-${k.rays}.webp`});
+ n.querySelectorAll?.('.mm-reveal-coin-dot:empty').forEach(d=>d.innerHTML=piece(k.t,st.skin,30))};
+new MutationObserver(()=>swap(host)).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+const texts={'marble.reveal.tapHint':'Tap the egg!','marble.reveal.continue':'Tap anywhere to continue','marble.reveal.equip':'Equip','marble.reveal.equipped':'Equipped','skin.frog.name':'Frog'};
+let handle=null,timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function counter(n){const k=T[st.egg];$('hold').innerHTML=`${piece(k.t,st.skin,48)}<div><small>${NAMES[st.skin]}</small><div class="cap">${n} / ${k.need}</div></div>`}
+// RES-MF: the same two-element curve and the same numbers as the marbles on Results
+function fly(from){const f=cfg.results.marbleFlight,k=T[st.egg],a={x:180,y:372},b={x:128,y:126};
+ for(let i=0;i<10;i++)later(()=>{const x=document.createElement('span');x.className='d4-mf-x';x.innerHTML=`<span class="d4-mf-y">${piece(k.t,st.skin,36)}</span>`;x.style.cssText=`left:${a.x}px;top:${a.y}px;--mf-dx:${b.x-a.x}px;--mf-bx:${f.arcPx*1.6}px;--mf-dy:${b.y-a.y}px;--mf-ms:${f.flyMs+150}ms`;$('fly').append(x);
+  later(()=>{x.remove();counter(from+i+1);const h=$('hold');h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop');if(i===9)st.end==='last'?later(()=>start('unlock'),900):$('go2').classList.add('on')},f.flyMs+150)},700+i*f.staggerMs)}
+function start(kind='egg'){
+ $('fly').innerHTML='';$('go2').className='go';
+ handle?.dispose();timers.forEach(clearTimeout);timers=[];host.querySelectorAll('.mm-reveal').forEach(e=>e.remove());host.className='d4-screen mm-screen d4-mystic '+st.egg;
+ const k=T[st.egg],shard=k.need&&kind==='egg',from=shard?(st.end==='last'?k.need-10:k.from):0;['hold','mid'].forEach(i=>{$(i).className=i;$(i).style.setProperty('--c',k.c)});
+ if(shard){counter(from);$('mid').innerHTML=piece(k.t,st.skin,150)+'<div class="cap">+10</div>'}
+ $('say').textContent=shard?'The pieces fly up to the counter, which counts with every landing.':'A new skin comes out, as today.';
+ const m=cfg.marble,skin=kind==='unlock'?st.skin:'frog',reveal=kind==='unlock';
+ const card=shard?{kind:'duplicate',skinId:null,rarity:'common',amount:10}:{kind:'skin',skinId:skin,rarity:'common'};
+ texts[`skin.${skin}.name`]=reveal?NAMES[skin]:'Frog';
+ handle=openReveal({host,card,reduced:false,clock:systemClock,t:x=>texts[x]??'',splitMs:m.revealSplitMs,haloSpinMs:m.haloSpinMs,eggTapShakeMs:m.eggTapShakeMs,boomMs:m.boomMs,eggIdleBobMs:m.eggIdleBobMs,eggTaps:m.eggTaps,
+  fx:{...m,dupHoldMs:59000,dupAutoCloseMs:60000},tune:cfg.skinReveal,onCue(){},onSound(){},origin:()=>({x:180,y:460}),coinTarget:()=>({x:128,y:126}),hudBottom:()=>90,
+  onPop(){if(shard){$('mid').classList.add('on');$('hold').classList.add('on');fly(from)}},
+  onCoins(){},
+  onEquip(){},onClose(){later(()=>start(),500)}});
+ if(reveal)handle.snapOpen();
+}
+const auto=()=>{start();[1700,2350,3000].forEach(ms=>later(()=>host.querySelector('.mm-reveal-egg-btn')?.click(),ms))};
+function paint(){document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v));
+ const cols=['otter','capy','hamster','axolotl'],line=(size,v,n)=>`<b>${n}</b>`+cols.map(s=>piece('rare',s,size,v)).join('')+piece('epic','otter',size,v);
+ $('tab').innerHTML=OPT.piece.slice(1).map(([v,n])=>line(92,v,n)).join('');$('tiny').innerHTML=OPT.piece.slice(1).map(([v,n])=>line(24,v,n)).join('')}
+$('bar').innerHTML='<button id="go">PLAY</button>'+Object.entries(OPT).map(([k,[n,...v]])=>`<span>${n} ${v.map(([a,b])=>`<button data-k="${k}" data-v="${a}">${b}</button>`).join('')}</span>`).join('');
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{st[b.dataset.k]=b.dataset.v;paint();auto()});$('go').onclick=auto;paint();q.has('auto')?auto():start();window.ready=true;
+</script></html>

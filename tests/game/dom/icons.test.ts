@@ -54,7 +54,7 @@ describe('META3-R2 dock raster icons', () => {
   it('META3-R2 every dock icon has a shipped WebP', async () => {
     const { existsSync } = await import('node:fs');
     const { NAV_ICON_URL } = await import('../../../src/game/dom/navIcons');
-    expect(Object.keys(NAV_ICON_URL)).toHaveLength(6);
+    expect(Object.keys(NAV_ICON_URL)).toHaveLength(7); // ECO-R31 with the calendar of the daily gift
     for (const [k, url] of Object.entries(NAV_ICON_URL)) {
       expect(url, k).toMatch(new RegExp(`ui/nav/${k}\\.webp$`));
       expect(existsSync(`public/ui/nav/${k}.webp`), k).toBe(true);

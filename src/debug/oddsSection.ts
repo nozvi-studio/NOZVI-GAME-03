@@ -2,12 +2,12 @@
 import { rngFrom, seedRng } from '../core';
 import { fmtPercent } from '../game/flow/marbleView';
 import { el } from '../game/dom/screens/screenParts';
-import type { MarbleMachineConfig, MysteryMode } from '../meta';
+import type { MarbleMachineConfig } from '../meta';
 import { DEBUG_ROLLS } from './config';
 import { simulateOdds, type OddsReport } from './odds';
 import { button, choice, note, row, section, type Choice } from './panelKit';
 import type { SaveAccess, SaveEdit } from './save';
-import type { ShotDial, ShotForce } from './shots';
+import type { EggWish, ShotDial, ShotForce } from './shots';
 
 export interface OddsDeps extends SaveAccess {
   dial: ShotDial;
@@ -18,7 +18,10 @@ export interface OddsDeps extends SaveAccess {
 }
 
 const PERCENT = 100;
-const EGGS: readonly [MysteryMode, string][] = [['normal', 'By the odds'], ['skin', 'New skin'], ['duplicate', 'Duplicate']];
+const EGGS: readonly [EggWish, string][] = [
+  ['normal', 'By the odds'], ['common', 'Green'], ['rare', 'Purple'], ['epic', 'Gold'], ['unlock', 'Completes a skin'], ['wild', '"?" shards'],
+  ['coins', 'Coins'],
+];
 
 /** Weights that give the egg pocket `share` percent and leave the others in their real proportion. */
 export function eggWeights(cfg: MarbleMachineConfig, share: number): number[] {
@@ -31,9 +34,9 @@ const sameForce = (a: ShotForce | null, b: ShotForce): boolean => JSON.stringify
 function reportRows(r: OddsReport): HTMLElement[] {
   const pockets = r.perSlot.map(p =>
     note(`Pocket ${p.slot + 1}: expected ${fmtPercent(p.expected)}, got ${fmtPercent(p.observed)}`, `odds-row-${p.slot}`));
-  const { skin, duplicate, common, rare } = r.mystery;
-  return [...pockets,
-    note(`Eggs: ${skin} new / ${duplicate} duplicate (common ${common}, rare ${rare}); pity ${r.pityFired}`, 'odds-eggs')];
+  const { skin, shards, wild, coins } = r.prizes, { common, rare, epic } = r.colours;
+  return [...pockets, note(`Eggs: ${skin} skins, ${shards} packs, ${wild} "?", ${coins} coins`
+    + ` (green ${common}, purple ${rare}, gold ${epic}); pity ${r.pityFired}`, 'odds-eggs')];
 }
 
 export function oddsSection(d: OddsDeps): HTMLElement {
@@ -84,7 +87,8 @@ export function oddsSection(d: OddsDeps): HTMLElement {
     const session = d.session();
     if (!session) return;
     const rng = rngFrom(seedRng(d.newSeed()));
-    report.replaceChildren(...reportRows(simulateOdds(session.save(), dial.config(cfg), d.balance.skins, DEBUG_ROLLS, rng, dial.roll)));
+    report.replaceChildren(...reportRows(simulateOdds(session.economy.view(), dial.config(cfg), d.balance.economy, d.balance.skins,
+      DEBUG_ROLLS, rng, dial.roll)));
   });
   const out = section('Marble machine odds', state,
     row(pick('odds-real', 'Real odds', () => !dial.changed, () => { dial.weights = null; dial.egg = 'normal'; }),
@@ -96,8 +100,7 @@ export function oddsSection(d: OddsDeps): HTMLElement {
     row(...EGGS.map(([mode, label]) => pick(`egg-${mode}`, label, () => dial.egg === mode, () => { dial.egg = mode; }))),
     note('Next marble only'),
     row(...cfg.slots.map((s, i) => force(`slot-${i}`, s.kind === 'mystery' ? `${i + 1} egg` : `${i + 1}`, { kind: 'slot', slot: i })),
-      force('skin', 'New skin', { kind: 'mystery', outcome: 'skin' }),
-      force('dup', 'Duplicate', { kind: 'mystery', outcome: 'duplicate' })),
+      ...EGGS.slice(1).map(([egg, label]) => force(`egg-${egg}`, label, { kind: 'egg', egg }))),
     row(roll, button('clear-pity', 'Clear pity', () => d.edit(data => ({ ...data, pity: 0 })))),
     report);
   paint();

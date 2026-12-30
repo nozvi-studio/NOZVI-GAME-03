@@ -1,20 +1,16 @@
 // MM-R74 / MM-R76 what each pocket says: "+N" rising for the marbles that land in it, the waiting egg over a Mystery hit (eggHit.ts).
+import type { SkinTier } from '../../../meta';
 import { toPct } from '../../flow/marbleView';
 import { CANVAS_SIZE, POCKET_RECTS } from '../../marble/marbleLayout';
 import type { MotionClock } from '../clock';
 import type { UiBridge } from '../uiBridge';
 import { el } from '../screens/screenParts';
-import { createEggHits } from './eggHit';
+import { createEggHits, type EggHits } from './eggHit';
 import type { MarbleCfg } from './marbleDom';
 
-export interface PocketAnswers {
+export interface PocketAnswers extends EggHits {
   /** One marble paid `amount` in this pocket. */
   plus(slot: number, amount: number): void;
-  /** MM-R76 one more Mystery marble waits in this pocket. */
-  wait(slot: number): void;
-  /** Its egg opens. */
-  open(slot: number): void;
-  dispose(): void;
 }
 
 export interface PocketAnswersOpts {
@@ -24,6 +20,8 @@ export interface PocketAnswersOpts {
   cfg: MarbleCfg;
   reduced(): boolean;
   t: UiBridge['t'];
+  /** ECO-R4 the colours an egg can have now. */
+  colours(): readonly SkinTier[];
 }
 
 interface Plus {

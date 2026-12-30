@@ -2,8 +2,8 @@
 import { activeSkin, isSkinId, setActiveSkin } from '../game/art/skins';
 import { MODEL_CHANGED, SCREEN_MOUNTED, SCREEN_UNMOUNTED, type ScreenEventDetail } from '../game/dom/screenEvents';
 import type { UiBridge } from '../game/dom/uiBridge';
-import { addCoins, defaultSkinState, skinIds } from '../meta';
-import { DEBUG_COINS, DEBUG_MARBLES } from './config';
+import { addCoins, defaultSkinState, skinIds, targetOf } from '../meta';
+import { DEBUG_COINS, DEBUG_MARBLES, DEBUG_WILD } from './config';
 import { button, row, section } from './panelKit';
 import { editSave, type SaveAccess, type SaveEdit } from './save';
 
@@ -18,8 +18,21 @@ export interface SaveTools {
   edit(change: SaveEdit): void;
   money(): HTMLElement;
   skins(): HTMLElement;
+  /** DBG-R10 shards, "?" shards, waiting eggs and the calendar. */
+  economy(): HTMLElement;
   dispose(): void;
 }
+
+/** ECO-R8 the Rare that collects now needs one more pack. */
+const onePackMissing: SaveEdit = (d, b) => {
+  const id = targetOf(d, b.skins, 'rare'), { need, pack } = b.economy.shards;
+  return id === null ? d : { ...d, shards: { ...d.shards, [id]: need.rare - pack } };
+};
+/** ECO-R19 the clock of the phone cannot be moved from here, so the stored days move back: gift and packs are open again. */
+const nextDay: SaveEdit = d => {
+  const before = (day: number): number => Math.max(0, day - 1);
+  return { ...d, giftDay: before(d.giftDay), packDay: { rare: before(d.packDay.rare), epic: before(d.packDay.epic) } };
+};
 
 export function createSaveTools(deps: SaveToolDeps): SaveTools {
   const { root } = deps;
@@ -59,6 +72,12 @@ export function createSaveTools(deps: SaveToolDeps): SaveTools {
         const { ownedSkins, equippedSkin } = defaultSkinState();
         edit(d => ({ ...d, ownedSkins, equippedSkin }));
       }),
+    )),
+    economy: () => section('Shards and gift', row(
+      button('last-pack', 'Next Rare: one pack missing', () => edit(onePackMissing)),
+      button('wild', `+${DEBUG_WILD} "?"`, () => edit((d, b) => ({ ...d, wild: Math.min(b.economy.shards.wildMax, d.wild + DEBUG_WILD) }))),
+      button('gift-egg', '+1 gift egg', () => edit(d => ({ ...d, giftEggs: d.giftEggs + 1 }))),
+      button('next-day', 'Next day', () => edit(nextDay)),
     )),
     dispose: () => { for (const off of offs) off(); },
   };

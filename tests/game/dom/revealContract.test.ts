@@ -15,11 +15,14 @@ const NAMED = TUNE.namePauseMs + TUNE.buttonPauseMs;
 const INTRO = TUNE.introPauseMs + TUNE.shakePauseMs;
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.replaceChildren(); });
 
-type Kind = 'common' | 'rare' | 'dup' | 'bought';
+type Kind = 'common' | 'rare' | 'coins' | 'shards' | 'lastPack' | 'bought';
+const gain = (from: number) => ({ tier: 'rare', skinId: 'otter', from, to: from + 10, need: 80, unlocked: from === 70 }) as const;
 const CARDS: Record<Exclude<Kind, 'bought'>, RevealCard> = {
-  common: { kind: 'skin', skinId: 'ginger', rarity: 'common' },
-  rare: { kind: 'skin', skinId: 'ginger', rarity: 'rare' },
-  dup: { kind: 'duplicate', skinId: 'ginger', rarity: 'common', amount: 25 },
+  common: { kind: 'skin', skinId: 'ginger', rarity: 'common', colour: 'common' },
+  rare: { kind: 'skin', skinId: 'ginger', rarity: 'rare', colour: 'rare' },
+  coins: { kind: 'coins', amount: 25, reason: 'complete', colour: 'common' },
+  shards: { kind: 'shards', gain: gain(40), colour: 'rare' }, // ECO-R23
+  lastPack: { kind: 'shards', gain: gain(70), colour: 'rare' }, // ECO-R8
 };
 
 /** A portrait that can be measured (happy-dom decodes no image and has no canvas). */
@@ -54,7 +57,7 @@ function open(kind: Kind, o: { reduced?: boolean; live?: boolean } = {}) {
     ? openSkinReveal({ ...common, skinId: 'ginger', rarity: 'common', onShake: on => { log.push(`shake:${on}`); } })
     : openReveal({
       ...common, card: CARDS[kind], splitMs: FX.revealSplitMs, eggIdleBobMs: FX.eggIdleBobMs,
-      onPop: () => { log.push('pop'); }, onCoins: (f, snap) => { log.push(`coins:${f.toFixed(1)}${snap ? '!' : ''}`); }, onEquip: () => { log.push('equip'); },
+      onPop: () => { log.push('pop'); }, onCoins: (f, snap) => { log.push(`coins:${f.toFixed(1)}${snap ? '!' : ''}`); }, onEquip: () => { log.push('equip'); }, onPiece: (e, left) => { log.push(`${e}:${left}`); },
     });
   const q = (qa: string) => host.querySelector<HTMLElement>(`[data-qa="marble-reveal${qa}"]`);
   const overlay = () => q('')!;
@@ -64,7 +67,7 @@ function open(kind: Kind, o: { reduced?: boolean; live?: boolean } = {}) {
 }
 type Reveal = ReturnType<typeof open>;
 
-const preBoom = (kind: Kind): number => (kind === 'rare' ? FX.rarePreBoomMs + FX.hitStopMs : FX.preBoomMs);
+const preBoom = (kind: Kind): number => (kind === 'rare' || kind === 'shards' || kind === 'lastPack' ? FX.rarePreBoomMs + FX.hitStopMs : FX.preBoomMs);
 /** Each phase of a flow, as the steps that lead into it. */
 const EGG: Record<string, (r: Reveal, kind: Kind) => void> = {
   landing: () => {},
@@ -117,7 +120,7 @@ function seen(r: Reveal): string {
   return `${marks} | focus ${focused()} | timers ${r.clock.pending()}`;
 }
 
-const KINDS: readonly Kind[] = ['common', 'rare', 'dup', 'bought'];
+const KINDS: readonly Kind[] = ['common', 'rare', 'coins', 'shards', 'lastPack', 'bought'];
 
 describe('META3-R41 / MM-R40 the order of the outside calls', () => {
   const run = (kind: Kind, o: { reduced?: boolean; live?: boolean }): string => {
@@ -240,7 +243,7 @@ describe('MM-R41 a resize in the middle of a move', () => {
   }
   const host = () => { const h = document.createElement('div'); document.body.appendChild(h); return h; };
   const dupWith = (clock: FakeClock, h: HTMLElement, origin: () => { x: number; y: number }) => openReveal({
-    host: h, card: CARDS.dup, reduced: false, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs,
+    host: h, card: CARDS.coins, reduced: false, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs,
     eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, origin, onSound: () => {}, onCue: () => {}, onPop: () => {}, onCoins: () => {},
     onEquip: () => {}, onClose: () => {},
   });
@@ -264,7 +267,7 @@ describe('MM-R41 a resize in the middle of a move', () => {
     dupWith(clock, h, () => ({ x: 180, y: 600 }));
     clock.advance(LAND);
     for (let i = 0; i < TAPS; i++) { h.querySelector<HTMLElement>('[data-qa="marble-reveal-egg-btn"]')!.click(); clock.advance(SHAKE); }
-    clock.advance(FX.preBoomMs + TUNE.boomPauseMs + FX.dupHoldMs);
+    clock.advance(FX.preBoomMs + TUNE.boomPauseMs + FX.prizeHoldMs);
     const plus = h.querySelector<HTMLElement>('[data-qa="marble-reveal-plus"]')!;
     const first = plus.style.top;
     vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) {

@@ -7,6 +7,7 @@ import type { SkinId } from '../art/skins';
 import { ASSET_LOADER_KEY, menuArtOf, runAssetsOf } from '../assets/gameAssets';
 import { getAudioEngine } from '../audio/engine';
 import { createSynth } from '../audio/synth';
+import { DAY_CHECK_MS } from '../dom/dayWatch';
 import { createUiBridge } from '../dom/bridge';
 import { charactersScreen } from '../dom/screens/charactersScreen';
 import { homeScreen } from '../dom/screens/homeScreen';
@@ -87,6 +88,7 @@ export function createPhaserPort(game: Phaser.Game): PhaserPort {
   return {
     prepareRun(done: () => void): void {
       wake(); // the loader needs ticks (uiHost may sleep the loop)
+      getAudioEngine().setScreen('loading'); // AUD-R20 no music behind the veil
       const run = runAssetsOf(game.registry);
       if (run) void run.prepare().catch(reportLater).then(done); // an error must not leave the player behind the veil
       else done();
@@ -99,8 +101,8 @@ export function createPhaserPort(game: Phaser.Game): PhaserPort {
       wake();
       const sc = activeScene();
       if (!sc) return;
-      // AUD-R5 Results selects menu at mount (AUD-R8); all other scene entries select their track here.
-      if (key !== 'Results') getAudioEngine().setScreen(key === 'Game' ? 'game' : key === 'Marble' ? 'marble' : 'menu');
+      // AUD-R5 Results selects menu at mount (AUD-R8), a run starts its music with the countdown (AUD-R20, RunOverlays); the others here.
+      if (key !== 'Results') getAudioEngine().setScreen(key === 'Game' ? 'loading' : key === 'Marble' ? 'marble' : 'menu');
       if (key === 'Game') {
         const d = (data ?? {}) as { level?: number; source?: 'home' | 'results'; unranked?: boolean };
         beginRun(sc, d.level ?? 1, d.source ?? 'home', d.unranked === true);
@@ -148,5 +150,17 @@ export function bridgeOf(scene: { registry: { get(k: string): unknown; set?(k: s
     planRun: scene.registry.get('planRun') as RunPlanner | undefined,
   });
   scene.registry.set?.('uiBridge', bridge);
+  // ECO-R20 for as long as the game: there is one bridge
+  if (typeof document !== 'undefined') {
+    const checkDay = (): void => {
+      if (!document.hidden) bridge.refreshDays?.();
+    };
+    const timer = window.setInterval(checkDay, DAY_CHECK_MS);
+    document.addEventListener('visibilitychange', checkDay);
+    scene.game?.events?.once?.('destroy', () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', checkDay);
+    });
+  }
   return bridge;
 }

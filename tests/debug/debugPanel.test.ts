@@ -127,6 +127,22 @@ describe('DBG-R10 marbles, coins and skins', () => {
 });
 
 describe('DBG-R10 MM-R54 the odds', () => {
+  it('DBG-R10 ECO-R8 R14 R17 R19 shards, "?", a gift egg and the next day', () => {
+    const m = mount();
+    m.session.startRun(1);
+    m.session.quit();
+    m.openPanel();
+    m.click('debug-last-pack');
+    m.click('debug-coins'); m.click('debug-coins');
+    expect(m.session.economy.buyPack('capy')).toMatchObject({ ok: true, gain: { from: 70, unlocked: true } });
+    expect(m.session.economy.buyPack('otter')).toEqual({ ok: false, reason: 'today' });
+    m.click('debug-coins'); m.click('debug-coins');
+    m.click('debug-next-day');
+    expect(m.session.economy.buyPack('otter').ok).toBe(true);
+    m.click('debug-wild');
+    m.click('debug-gift-egg');
+    expect(m.session.save()).toMatchObject({ wild: 100, giftEggs: 1 });
+  });
   const ready = (): Mounted => { const m = mount(); m.mountMarble(); m.openPanel(); m.click('debug-marbles'); return m; };
 
   it('DBG-R10 only eggs / no eggs / real odds hold for every shot; the bubble shows the change', () => {
@@ -193,7 +209,7 @@ describe('DBG-R10 MM-R54 the odds', () => {
   });
   it('MM-R54 a new skin opens the reveal', () => {
     const m = ready();
-    m.click('debug-force-skin');
+    m.click('debug-force-egg-common');
     m.closePanel();
     push(m);
     land(m);
@@ -216,7 +232,7 @@ describe('DBG-R10 MM-R54 the odds', () => {
     m.click('debug-roll');
     expect(DEBUG_ROLLS).toBe(1000);
     expect(m.root.querySelectorAll('[data-qa^="debug-odds-row-"]')).toHaveLength(m.balance.marbleMachine.slots.length);
-    expect(q(m.root, 'debug-odds-eggs')?.textContent).toMatch(/new .* duplicate .* pity/);
+    expect(q(m.root, 'debug-odds-eggs')?.textContent).toMatch(/skins, .* packs, .* coins .*green .*pity/);
     expect(JSON.stringify(m.session.save())).toBe(before);
     m.click('debug-force-slot-0');
     m.session.shoot();

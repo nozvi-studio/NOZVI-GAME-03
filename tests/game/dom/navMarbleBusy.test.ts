@@ -10,6 +10,7 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { grantMarbles } from '../../support/grantCoins';
+import { coinPocket, skinEgg, type ShotGives } from '../../support/shots';
 
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() });
 
@@ -19,7 +20,7 @@ function setup(reduced = false) {
   const host = createUiHost(root, hooks(), { reduceMotion: () => reduced });
   const balance = loadBalance();
   const store = memoryStore();
-  const session = createSession({ balance, store, newSeed: () => 7, now: () => 0 });
+  const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   grantMarbles(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const port: PhaserPort = { prepareRun: d => d(), startScene: vi.fn() };
@@ -36,7 +37,7 @@ function setup(reduced = false) {
 describe('NAV-R10 real bridge + real Marble screen', () => {
   const forceCoins = (session: ReturnType<typeof setup>['session']) => {
     const real = session.shoot.bind(session);
-    vi.spyOn(session, 'shoot').mockImplementationOnce(() => { const r = real(); return r.ok ? { ...r, reward: { kind: 'coins', amount: 10 } } as typeof r : r; });
+    vi.spyOn(session, 'shoot').mockImplementationOnce(() => { const r = real(); return r.ok ? { ...r, ...coinPocket(10) } as typeof r : r; });
   };
 
   it('NAV-R10 the dock hides at PUSH, before the landing, and returns after a coin result', () => {
@@ -63,14 +64,14 @@ describe('NAV-R10 real bridge + real Marble screen', () => {
     expect(q('nav-layer').hidden).toBe(false);
   });
 
-  const forceReward = (session: ReturnType<typeof setup>['session'], reward: object) => {
+  const forceReward = (session: ReturnType<typeof setup>['session'], gives: ShotGives) => {
     const real = session.shoot.bind(session);
-    vi.spyOn(session, 'shoot').mockImplementationOnce(() => { const r = real(); return r.ok ? { ...r, reward } as typeof r : r; });
+    vi.spyOn(session, 'shoot').mockImplementationOnce(() => { const r = real(); return r.ok ? { ...r, ...gives } as typeof r : r; });
   };
 
   it('NAV-R10 Reduce Motion (no flight, the shot lands at once): the dock still hides from PUSH until the landing light ends', () => {
     const { bridge, clock, q, session } = setup(true);
-    forceReward(session, { kind: 'coins', amount: 10 });
+    forceReward(session, coinPocket(10));
     bridge.open('marble');
     q('marble-push').click();
     expect(q('nav-layer').hidden).toBe(true);
@@ -82,7 +83,7 @@ describe('NAV-R10 real bridge + real Marble screen', () => {
 
   it('NAV-R10 a Mystery reveal keeps the dock hidden until it is dismissed, then it returns', () => {
     const { bridge, clock, q, session } = setup(true);
-    forceReward(session, { kind: 'skin', skinId: 'ginger', rarity: 'common' });
+    forceReward(session, skinEgg());
     bridge.open('marble');
     q('marble-push').click();
     const b = loadBalance().ui.marble;

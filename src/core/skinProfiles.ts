@@ -244,7 +244,7 @@ export function parseSkinList(v: unknown, path: string): SkinEntry[] {
     const at = `${path}[${i}]`;
     if (!isObj(raw)) fail(at, 'must be an object');
     for (const k of Object.keys(raw)) {
-      if (!oneOf(PROFILE_KEYS, k)) fail(`${at}.${k}`, k === 'price' ? 'not allowed: price comes from the tier (skins.prices)' : 'unknown field');
+      if (!oneOf(PROFILE_KEYS, k)) fail(`${at}.${k}`, k === 'price' ? 'not allowed: price comes from the tier (economy)' : 'unknown field');
     }
     const { id, tier, rig, marking, fidgets } = raw;
     if (typeof id !== 'string' || !SKIN_ID_PATTERN.test(id)) fail(`${at}.id`, 'must be a lowercase id (a-z, 0-9, starting with a letter)');

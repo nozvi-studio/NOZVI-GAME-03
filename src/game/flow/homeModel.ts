@@ -1,5 +1,5 @@
 // MEC-008-R4 D4-P3 simplified Home: one PLAY at the highest checkpoint; passive status pill; mascot bubble. Pure.
-import type { HomeModel, SkinsModel } from '../../session';
+import type { HomeModel, SkinModel, SkinsModel } from '../../session';
 
 export interface HomeView {
   playLevel: number;
@@ -41,7 +41,26 @@ export function homeView(m: HomeModel, selected: number = m.defaultStart): HomeV
   };
 }
 
-// D4-P3-R2 affordability dot on the Home Characters button (MEC-011).
+export interface CoinOffer {
+  /** `today`: the pack of today is bought (ECO-R27). */
+  kind: 'buy' | 'need' | 'today';
+  /** ECO-R12 the offer is a pack of shards, not the whole skin. */
+  pack: boolean;
+  price: number; missing: number;
+}
+
+/** ECO-R11, R12, R26, R27 what coins do for a locked skin: the button on Skins and the dot of the tab both ask here. */
+export function coinOffer(m: SkinsModel, s: SkinModel): CoinOffer | null {
+  if (s.owned) return null;
+  const pack = s.shards !== null && (s.rarity === 'rare' || s.rarity === 'epic') ? m.packs[s.rarity] : null;
+  const price = pack ? pack.price : s.price;
+  if (price === null) return null;
+  const offer = { pack: pack !== null, price, missing: 0 };
+  if (pack?.today) return { ...offer, kind: 'today' };
+  return m.coins >= price ? { ...offer, kind: 'buy' } : { ...offer, kind: 'need', missing: price - m.coins };
+}
+
+// D4-P3-R2 ECO-R32 the dot of the Skin tab: a Common, or a pack of today, can be paid with coins ("?" shards do not light it).
 export function canAffordUnowned(m: SkinsModel): boolean {
-  return m.skins.some(s => !s.owned && m.coins >= s.price);
+  return m.skins.some(s => coinOffer(m, s)?.kind === 'buy');
 }
