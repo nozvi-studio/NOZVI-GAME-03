@@ -18,7 +18,6 @@ export interface PocketAnswersOpts {
   pockets: readonly HTMLElement[];
   clock: MotionClock;
   cfg: MarbleCfg;
-  reduced(): boolean;
   t: UiBridge['t'];
   /** ECO-R4 the colours an egg can have now. */
   colours(): readonly SkinTier[];

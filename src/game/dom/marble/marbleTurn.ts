@@ -36,7 +36,6 @@ export interface TurnParts {
   mascot: Mascot;
   eggs: EggQueue;
   dialogs: DialogSlot;
-  reduced(): boolean;
 }
 
 export interface MarbleTurn {
@@ -76,7 +75,6 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
   const { session, synth } = bridge;
   const total = p.total;
   let disposed = false;
-  let lastReduced = false; // MM-R45 whether the last accepted shot was fired under Reduce Motion
   const lastSoundMs = { marbleWin: -Infinity, marbleEgg: -Infinity };
 
   // MM-R74 the counter shows what the player has seen land.
@@ -127,11 +125,11 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
     total.update(series); // MM-R81
     if (!player.running) {
       // MM-R76 / MM-R89 the last answers stay readable and the draw of the colour ends (ECO-R21) before the first egg opens
-      const leadMs = series.count > 1 ? cfg.eggLeadMs : lastReduced ? 0 : cfg.eggSoloLeadMs;
+      const leadMs = series.count > 1 ? cfg.eggLeadMs : cfg.eggSoloLeadMs;
       if (eggs.waiting) {
         pockets.draw(); // ECO-R21 only now, so several eggs are drawn together
         eggs.begin(Math.max(leadMs, pockets.showMs()));
-      } else if (!lastReduced) endSeries(); // MM-R78 without flight the last light ends the series
+      } else endSeries(); // MM-R78 without flight the last light ends the series
     }
     controls.refresh();
   };
@@ -152,9 +150,8 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
     orders.set(shot, series.accept(shot));
     push.ripple();
     status.clearNotice();
-    lastReduced = p.reduced(); // MM-R45 Reduce Motion: no flight, no simulation, landing at once
     // MM-R20 replay the rolled slot with its seed; with no trajectory the landing shows at once.
-    if (!lastReduced && player.launch(shot)) {
+    if (player.launch(shot)) {
       controls.refresh();
       return;
     }

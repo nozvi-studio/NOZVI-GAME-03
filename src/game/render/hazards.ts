@@ -45,9 +45,9 @@ export function drawRock(g: Graphics, c: Cell, size: number, look: BoardLook, al
 // P3b1-R5 outline ring, dashes and the "!" / chevron never depend on colour or blink alone; MOT-4-R1/R2/R6 the rhythm now comes from the shared
 // telegraphPulse(remaining, warnMs): it tightens toward the hit, only alpha/scale move, the symbol is always drawn, and the last
 // telegraphUrgentMs steps to the hard colour at full alpha. `ms` is ELAPSED warn ms.
-export function drawWarn(g: Graphics, c: Cell, cell: number, ms: number, warnMs: number, look: BoardLook, kind: 'hazard' | 'rise', jitter: boolean, reduced: boolean, cfg: TelegraphCfg): void {
-  const p = telegraphPulse(warnMs - ms, warnMs, cfg, reduced, SCRATCH);
-  const off = jitter && !reduced ? Math.sin(ms / 28) * cell * 0.04 : 0;
+export function drawWarn(g: Graphics, c: Cell, cell: number, ms: number, warnMs: number, look: BoardLook, kind: 'hazard' | 'rise', jitter: boolean, cfg: TelegraphCfg): void {
+  const p = telegraphPulse(warnMs - ms, warnMs, cfg, SCRATCH);
+  const off = jitter ? Math.sin(ms / 28) * cell * 0.04 : 0;
   const x = c.x * cell + off, y = c.y * cell, ring = cell * WARN.ring, inset = cell * WARN.inset, size = cell - 2 * inset;
   const hazard = kind === 'hazard', a = p.urgent ? 1 : p.alpha, hard = hazard ? look.outline.warn : PART.stone.warnDash, ringColor = hazard ? look.outline.warn : look.edge;
   g.lineStyle(ring, ringColor, 1).strokeRoundedRect(x - ring / 2, y - ring / 2, cell + ring, cell + ring, cell * WARN.radius + ring / 2);
@@ -92,7 +92,7 @@ function drawHedge(g: Graphics, cells: readonly PopCell[], cell: number, look: B
 }
 
 // P3b1-R6 Tile.dc rise-warn / rise-up: grey-blue stone tiles; the warn tile reuses drawWarn('rise') (ring + dashes + chevron).
-export function drawTerrains(g: Graphics, terrains: SimSnapshot['terrains'], cell: number, look: BoardLook, b: GameBalance, reduced: boolean, tel: TelegraphCtx): void {
+export function drawTerrains(g: Graphics, terrains: SimSnapshot['terrains'], cell: number, look: BoardLook, b: GameBalance, tel: TelegraphCtx): void {
   for (const terrain of terrains) {
     const a = Math.min(1, terrain.t / b.ui.terrainFadeInMs) * (terrain.t > terrain.lifeMs
       ? Math.max(0, 1 - (terrain.t - terrain.lifeMs) / b.terrain.fadeOutMs) : 1);
@@ -102,7 +102,7 @@ export function drawTerrains(g: Graphics, terrains: SimSnapshot['terrains'], cel
       if (c.vis === 'warn') {
         const downMs = b.terrain.periodMs - b.terrain.upMs - b.terrain.warnMs;
         const ct = Math.max(0, terrain.t - b.terrain.startDelayMs - c.delay) % b.terrain.periodMs - downMs;
-        drawWarn(g, c, cell, Math.min(b.terrain.warnMs, Math.max(0, ct)), b.terrain.warnMs, look, 'rise', true, reduced, tel.cfg);
+        drawWarn(g, c, cell, Math.min(b.terrain.warnMs, Math.max(0, ct)), b.terrain.warnMs, look, 'rise', true, tel.cfg);
       } else if (c.vis === 'up') {
         const i = cell * TILE.inset, s = cell - 2 * i, bw = cell * TILE.border, r = cell * TILE.stoneRadius;
         boxed(g, x + i, y + i + s * TILE.frontFrom, s, s * (1 - TILE.frontFrom), r, PART.stone.front, HAZARD_EDGES.stone(look), bw, a);
@@ -114,22 +114,22 @@ export function drawTerrains(g: Graphics, terrains: SimSnapshot['terrains'], cel
 
 // P3b1-R4 MEC-004 warnings, landing pop, expiry flicker and crumble stay cosmetic; art follows BiomeBoardsD2.
 // ANIM-HAZ-RIG-R1 `rigged`: rock/fence (warn included) come entirely from the Rigby2D HazardRigLayer (owner 2026-11-30).
-export function drawHazards(g: Graphics, hazards: SimSnapshot['hazards'], cell: number, look: BoardLook, b: GameBalance, reduced: boolean, tel: TelegraphCtx, rigged = false): void {
+export function drawHazards(g: Graphics, hazards: SimSnapshot['hazards'], cell: number, look: BoardLook, b: GameBalance, tel: TelegraphCtx, rigged = false): void {
   for (const h of hazards) {
     if (rigged && (h.type === 'rock' || h.type === 'fence')) continue;
     const crumble = h.state === 'crumble';
     let alpha = 1, crumbleK = 1;
     if (crumble) { alpha = Math.max(0, 1 - h.t / b.hazard.crumbleMs); crumbleK = Math.max(0.15, alpha); }
-    else if (h.lifeMs - h.t < b.ui.hazardFlickerMs && !reduced) alpha = 0.55 + 0.45 * Math.abs(Math.sin(h.t / 90));
+    else if (h.lifeMs - h.t < b.ui.hazardFlickerMs) alpha = 0.55 + 0.45 * Math.abs(Math.sin(h.t / 90));
     const solid: PopCell[] = [], key = hazardKey(h);
     for (const c of h.cells) {
       if (h.state === 'warn' || (h.state === 'solid' && !c.on)) {
         const ms = h.state === 'warn' ? h.t : h.warnMs;
         if (h.type === 'rock') drawRock(g, { x: (c.x + 0.5) * cell, y: (c.y + 0.5) * cell }, cell, look, ROCK.previewAlpha);
-        drawWarn(g, c, cell, ms, h.warnMs, look, 'hazard', false, reduced, tel.cfg);
+        drawWarn(g, c, cell, ms, h.warnMs, look, 'hazard', false, tel.cfg);
         continue;
       }
-      solid.push({ x: c.x, y: c.y, k: (crumble ? crumbleK : reduced ? 1 : Math.min(1, 0.6 + c.ageMs / 250)) * (crumble ? 1 : tel.beat(key)) });
+      solid.push({ x: c.x, y: c.y, k: (crumble ? crumbleK : Math.min(1, 0.6 + c.ageMs / 250)) * (crumble ? 1 : tel.beat(key)) });
     }
     if (h.type === 'rock') for (const c of solid) drawRock(g, { x: (c.x + 0.5) * cell, y: (c.y + 0.5) * cell }, cell * c.k, look, alpha, 'rock', crumble);
     else if (h.type === 'fence') drawFence(g, solid, cell, look, alpha);

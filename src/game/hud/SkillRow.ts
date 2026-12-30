@@ -34,11 +34,6 @@ export class SkillRow {
     this.slots.forEach((s, i) => s.apply(row.cells[i]!));
   }
 
-  /** Reduce Motion can change in Settings during a run. */
-  setReduced(on: boolean): void {
-    this.strip.motionChanged();
-    for (const s of this.slots) s.setReduced(on);
-  }
 
   point(slot: 0 | 1): Pt { return this.slots[slot].point(); }
   /** P3a juice adapter: centre of the energy badge (energyBar target). */

@@ -74,7 +74,7 @@ function mount(opts: { marbles?: number } = {}) {
     metaHero: { setSlot, play, isLive: () => true, load, setContext },
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain: vi.fn(),
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goHome, goMarble: vi.fn(),
-    openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
+    openSettingsOverlay: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
     setNavBusy,
   };
   const clock = new FakeClock();
@@ -599,9 +599,8 @@ describe('MM-R21..R27 replay', () => {
 });
 
 // Lands one shot with a forced reward and returns the burst helpers.
-function landWith(gives: ShotGives, opts: { reduced?: boolean; bump?: (s: ReturnType<typeof mount>['session']) => void; midFlight?: (c: ReturnType<typeof mount>) => void } = {}) {
+function landWith(gives: ShotGives, opts: { bump?: (s: ReturnType<typeof mount>['session']) => void; midFlight?: (c: ReturnType<typeof mount>) => void } = {}) {
   const ctx = mount({ marbles: 1 });
-  if (opts.reduced) ctx.root.classList.add('reduced-motion');
   const real = ctx.session.shoot.bind(ctx.session);
   vi.spyOn(ctx.session, 'shoot').mockImplementationOnce(() => {
     const r = real();
@@ -648,13 +647,6 @@ describe('MM-R8 coin burst', () => {
     const { root, clock } = landWith(skinEgg('ginger'));
     clock.advance(50);
     expect(q(root, 'marble-coin-burst')).toBeNull();
-  });
-  it('MM-R8 Reduced Motion shows frame 3 only, then fades', () => {
-    const { burst, clock, balance } = landWith(coins, { reduced: true });
-    expect(burst()?.src).toMatch(/coin-burst-3\.webp$/);
-    clock.advance(balance.ui.marble.coinBurstFrameMs);
-    expect(burst()?.src).toMatch(/coin-burst-3\.webp$/);
-    expect(burst()?.classList.contains('is-fading')).toBe(true);
   });
   it('MM-R8 dispose mid-burst leaves no pending timers', () => {
     const { clock, cleanup, burst } = landWith(coins);
@@ -729,16 +721,6 @@ describe('MM-R4 PUSH squash, bounce and ripple', () => {
     q(on.root, 'marble-push')?.click();
     expect(on.root.querySelectorAll('[data-qa="marble-push-ripple"]')).toHaveLength(2);
   });
-  it('MM-R4 Reduced Motion: no squash, no bounce, no ripple', () => {
-    const { root } = mount({ marbles: 1 });
-    root.classList.add('reduced-motion');
-    const push = q(root, 'marble-push')!;
-    fire(push, 'pointerdown');
-    fire(push, 'pointerup');
-    expect(push.classList.contains('is-squash') || push.classList.contains('is-bounce')).toBe(false);
-    push.click();
-    expect(root.querySelectorAll('[data-qa="marble-push-ripple"]')).toHaveLength(0);
-  });
   it('MM-R4 dispose mid-bounce and mid-ripple leaves no pending timers', () => {
     const { root, clock, cleanup } = mount({ marbles: 1 });
     const push = q(root, 'marble-push')!;
@@ -753,41 +735,6 @@ describe('MM-R4 PUSH squash, bounce and ripple', () => {
 
 const ptr = (el: HTMLElement | null, type: string) =>
   el?.dispatchEvent(new PointerEvent(type, { pointerId: 1, isPrimary: true, bubbles: true, cancelable: true }));
-describe('MM-R45 Reduce Motion', () => {
-  it('MM-R45 a reduced shot never simulates and lands at once with the pocket light', () => {
-    const ctx = mount({ marbles: 1 });
-    ctx.root.classList.add('reduced-motion');
-    const real = ctx.session.shoot.bind(ctx.session);
-    vi.spyOn(ctx.session, 'shoot').mockImplementation(() => {
-      const r = real();
-      return r.ok ? { ...r, ...coinPocket(10) } : r;
-    });
-    vi.mocked(simulateShot).mockClear();
-    q(ctx.root, 'marble-push')?.click();
-    expect(simulateShot).not.toHaveBeenCalled();
-    expect(ctx.root.querySelectorAll('.mm-pocket.is-lit').length).toBe(1);
-    expect((q(ctx.root, 'marble-ball') as HTMLElement).hidden).toBe(true);
-  });
-  it('MM-R45 auto-fire under Reduce Motion uses the longer gap', () => {
-    const ctx = mount({ marbles: 1 });
-    ctx.root.classList.add('reduced-motion');
-    const real = ctx.session.shoot.bind(ctx.session);
-    vi.spyOn(ctx.session, 'shoot').mockImplementation(() => {
-      const r = real();
-      return r.ok ? { ...r, ...coinPocket(10) } : r;
-    });
-    const m = ctx.balance.ui.marble;
-    const start = ctx.session.marbleModel().marbles;
-    ptr(q(ctx.root, 'marble-push'), 'pointerdown');
-    ctx.clock.advance(m.holdMs);
-    expect(ctx.session.marbleModel().marbles).toBe(start - 1);
-    ctx.clock.advance(m.holdRepeatMs);
-    expect(ctx.session.marbleModel().marbles).toBe(start - 1);
-    ctx.clock.advance(m.autoFireGapReducedMs - m.holdRepeatMs);
-    expect(ctx.session.marbleModel().marbles).toBe(start - 2);
-  });
-});
-
 describe('MM-R44 auto-fire', () => {
   // MM-R70 replaces the MM-R44 wait for the landing: a held PUSH fires a stream.
   it('MM-R70 holding PUSH fires every holdRepeatMs while held', () => {
@@ -1044,11 +991,6 @@ describe('MM-R40 reveal on the screen: interaction safety', () => {
     ctx.clock.advance(5000);
     expect(q(ctx.root, 'marble-reveal-egg-btn')).not.toBeNull(); // MM-R55 it waits for the taps
     tapEggOpen(ctx.root, ctx.clock, ctx.balance);
-    expect(q(ctx.root, 'marble-reveal-egg-btn')).toBeNull();
-    expect(ctx.synth.play).toHaveBeenCalledWith('skinGet', expect.any(String));
-  });
-  it('MM-R45 Reduce Motion shows the card at once, with the fanfare', () => {
-    const ctx = landWith(skinReward, { reduced: true });
     expect(q(ctx.root, 'marble-reveal-egg-btn')).toBeNull();
     expect(ctx.synth.play).toHaveBeenCalledWith('skinGet', expect.any(String));
   });

@@ -258,25 +258,6 @@
   50% { transform: scale(1.035); }
 }
 
-.reduced-motion .mm-push-image { animation: none !important; }
-.reduced-motion .mm-pocket { transition: none; }
-.reduced-motion .mm-push { transition: none; }
-.reduced-motion .mm-push.is-squash { transform: none; }
-.reduced-motion .mm-push.is-bounce { animation: none; }
-.reduced-motion .mm-push-ripple { display: none; }
-.reduced-motion .mm-push:is(.is-full-a, .is-full-b) { animation: none; }
-.reduced-motion .mm-plus { animation: none; transform: translateY(-110%); } /* MM-R78 "+N" shows, nothing moves */
-@media (prefers-reduced-motion: reduce) {
-  .mm-push-image { animation: none !important; }
-  .mm-pocket { transition: none; }
-  .mm-push { transition: none; }
-  .mm-push.is-squash { transform: none; }
-  .mm-push.is-bounce { animation: none; }
-  .mm-push-ripple { display: none; }
-  .mm-push:is(.is-full-a, .is-full-b) { animation: none; }
-  .mm-plus { animation: none; transform: translateY(-110%); }
-}
-
 .mm-feedback { height: var(--mm-feedback-height); display: grid; align-content: start; justify-items: center; gap: var(--sp-1); }
 /* MM-R5 the running bar (marbleTotal.css) and the toast centred under the cabinet. */
 .mm-feedback { justify-self: stretch; box-sizing: border-box; padding-inline: 8px; }
@@ -457,7 +438,6 @@
 .d4-screen.mm-screen.is-revealing .mm-mascot { visibility: hidden; } /* META3-R42 no mascot during a reveal */
 .mm-currencies .d4-chip.is-pulse { animation: mm-coin-pulse 140ms ease-out; }
 @keyframes mm-coin-pulse { 50% { transform: scale(1.2); } }
-.mm-reveal.is-reduced *, .reduced-motion .mm-reveal * { animation: none !important; transition: none !important; } /* MM-R67 crossfades only: the final look shows at once */
 /* MM-R58..R61 egg wow: all VFX are transform / opacity only and clipped to the reveal; sizes follow the slot (--mm-fx-s, set by eggFx.ts) */
 .mm-fx-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } /* no z-index: the nodes below take part in the reveal's layer order */
 .mm-reveal.is-fx-shake > .mm-reveal-spot, .mm-reveal.is-fx-shake > .mm-reveal-below { animation: mm-fx-shake var(--mm-shake-ms, 320ms) linear; } /* MM-R61 shake moves the reveal content only, never the page */
@@ -500,7 +480,6 @@
 @keyframes mm-egg-hot { 0%, 100% { transform: translate(-2%, 0) scale(1.1); } 50% { transform: translate(2%, 1%) scale(1.14); } }
 .mm-reveal-egg-btn.is-hot::before { inset: -30%; opacity: 1; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
 .mm-reveal-egg-btn.is-hot .mm-reveal-egg { filter: brightness(2.4) saturate(.2) drop-shadow(0 0 14px #fff); } /* static, not animated */
-.reduced-motion .mm-fx-layer { display: none; }
 
 /* I18N-R9 long PUSH labels (more than 6 letters) shrink so the pill stays on the button face (layout sweep 2026-12-20). */
 .mm-push-label.is-long { font-size: 10.5px; padding: 1px 5px; letter-spacing: -0.2px; }

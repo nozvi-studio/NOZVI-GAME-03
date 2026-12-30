@@ -49,7 +49,7 @@ export function createRevealText(deps: RevealTextDeps): RevealText {
   };
   const showContinue = (): void => { // META3-R51
     cont.classList.add('is-in');
-    if (!o.reduced) cont.classList.add('is-blink');
+    cont.classList.add('is-blink');
     state.ready = true;
   };
   bindEquip(deps);

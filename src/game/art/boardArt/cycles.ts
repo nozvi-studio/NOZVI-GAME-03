@@ -12,14 +12,14 @@ interface CycleCell { x: number; y: number; vis: 'down' | 'warn' | 'up'; warnLef
 interface CycleKind { rest: BoardArtFrame; warn: BoardArtFrame; up: BoardArtFrame; upSize: number; warnMs: number; prefix: 'g' | 's' }
 
 function cyclePose(c: CycleCell, k: CycleKind, id: number, alpha: number, timeMs: number, ctx: ArtCtx): ArtPose {
-  const { cfg, reduced, tel } = ctx;
+  const { cfg, tel } = ctx;
   if (c.vis === 'down') return artPose(k.rest, c.x, c.y, cfg.restSize, { alpha });
   if (c.vis === 'warn') {
-    const p = telegraphPulse(c.warnLeftMs, k.warnMs, tel.cfg, reduced, SCRATCH);
-    const shake = p.urgent && !reduced ? Math.sin(timeMs / cfg.urgentShakeMs) * cfg.urgentShake : 0;
+    const p = telegraphPulse(c.warnLeftMs, k.warnMs, tel.cfg, SCRATCH);
+    const shake = p.urgent ? Math.sin(timeMs / cfg.urgentShakeMs) * cfg.urgentShake : 0;
     return artPose(k.warn, c.x + shake, c.y, cfg.warnSize * p.scale, { alpha });
   }
-  const beat = reduced ? 1 : tel.beat(cellKey(k.prefix, id, c.x, c.y)), height = k.upSize * (1 - (beat - 1) * SQUASH);
+  const beat = tel.beat(cellKey(k.prefix, id, c.x, c.y)), height = k.upSize * (1 - (beat - 1) * SQUASH);
   // It stands on the lower edge of its cell and grows upwards.
   return artPose(k.up, c.x, c.y + (1 - height) / 2, k.upSize, { scaleX: k.upSize * beat, scaleY: height, alpha });
 }

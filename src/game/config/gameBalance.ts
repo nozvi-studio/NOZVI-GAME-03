@@ -53,15 +53,11 @@ export function parseGameBalance(json: unknown): GameBalance {
   if (d3.burstToScale <= d3.burstFromScale) fail('motion.d3.burstToScale', 'must be > burstFromScale');
   if (d3.burstSparks > d3.burstMaxParticles) fail('motion.d3.burstSparks', 'must be <= burstMaxParticles');
   if (d3.burstSparkEndScale >= 1) fail('motion.d3.burstSparkEndScale', 'must be < 1');
-  // P3a-R7 death sequence <= 1.5 s (GDD §10.4, spec §4) and reduced-motion limits (P3a-R8).
+  // P3a-R7 death sequence <= 1.5 s (GDD §10.4, spec §4).
   const jd = b.juice.death;
   if (jd.totalMs > 1500) fail('juice.death.totalMs', 'must be <= 1500');
-  if (b.juice.reduced.deathTotalMs > 1500) fail('juice.reduced.deathTotalMs', 'must be <= 1500');
   if (jd.cardInMs >= jd.totalMs) fail('juice.death.cardInMs', 'must be < totalMs');
-  if (b.juice.reduced.deathTotalMs <= jd.cardInMs) fail('juice.death.cardInMs', 'must be < reduced.deathTotalMs');
   if (jd.cardInMs + jd.skipLockMs >= jd.totalMs) fail('juice.death.skipLockMs', 'cardInMs + skipLockMs must be < totalMs');
-  if (jd.cardInMs + jd.skipLockMs >= b.juice.reduced.deathTotalMs) fail('juice.death.skipLockMs', 'cardInMs + skipLockMs must be < reduced.deathTotalMs');
-  if (b.juice.reduced.flashAlphaMax > 0.25) fail('juice.reduced.flashAlphaMax', 'must be <= 0.25 (no big flashes)');
   // MOT-3-R2 event feedback stays inside the particle budget and the run-over hold.
   const ev = b.juice.events, pf = b.juice.perf;
   if (ev.winGlowMs > jd.totalMs) fail('juice.events.winGlowMs', 'must be <= juice.death.totalMs');

@@ -96,7 +96,6 @@ export interface EatPropsPose {
 
 export interface SnakeRigFallbackInput {
   readonly isWebGL: boolean;
-  readonly reduced: boolean;
   readonly skin: SkinId;
   readonly rigLoaded: boolean;
 }
@@ -236,9 +235,9 @@ export function rigWorldPoint(
   };
 }
 
-/** ANIM-SNAKE-R7 / ANIM-CAT-R3 Rigby2D head is active only on WebGL, with Reduce Motion off, for a registered rigged skin, when loaded. */
+/** ANIM-SNAKE-R7 / ANIM-CAT-R3 Rigby2D head is active only on WebGL, for a registered rigged skin, when loaded. */
 export function shouldUseSkinRig(input: SnakeRigFallbackInput): boolean {
-  return input.isWebGL && !input.reduced && isRiggedSkin(input.skin) && input.rigLoaded;
+  return input.isWebGL && isRiggedSkin(input.skin) && input.rigLoaded;
 }
 
 

@@ -6,12 +6,11 @@ export interface Settings {
   musicVolume: number; sfxVolume: number; haptics: boolean; dpad: boolean; showHints: boolean;
   /** ECO-R18 off = no gift; its progress is kept. */
   dailyGift: boolean;
-  reducedMotion: boolean | null; boardTheme: BoardTheme | null; language: string | null;
+  boardTheme: BoardTheme | null; language: string | null;
 }
-export interface DisplayPrefs { theme: BoardTheme; reducedMotion: boolean }
 export const defaultSettings = (): Settings => ({
   musicVolume: balance.audio.defaults.music, sfxVolume: balance.audio.defaults.sfx, haptics: true, dpad: false, showHints: true,
-  dailyGift: true, reducedMotion: null, boardTheme: null, language: null,
+  dailyGift: true, boardTheme: null, language: null,
 });
 const bool = (v: unknown, d: boolean): boolean => typeof v === 'boolean' ? v : d;
 const volume = (v: unknown, fallback: number): number => typeof v === 'number' && Number.isFinite(v)
@@ -26,10 +25,6 @@ export function validSettings(raw: unknown): Settings {
   return { musicVolume: volume(r.musicVolume, legacy ? 0 : d.musicVolume),
     sfxVolume: volume(r.sfxVolume, legacy ? 0 : d.sfxVolume), haptics: bool(r.haptics, d.haptics), dpad: bool(r.dpad, d.dpad), showHints: bool(r.showHints, d.showHints),
     dailyGift: bool(r.dailyGift, d.dailyGift),
-    reducedMotion: typeof r.reducedMotion === 'boolean' ? r.reducedMotion : null,
     language: isLocale(r.language) ? r.language : null,
     boardTheme: r.boardTheme === 'light' || r.boardTheme === 'dark' ? r.boardTheme : null };
-}
-export function resolveDisplay(s: Settings, os: { dark: boolean; reducedMotion: boolean }): DisplayPrefs {
-  return { theme: s.boardTheme ?? (os.dark ? 'dark' : 'light'), reducedMotion: s.reducedMotion ?? os.reducedMotion };
 }

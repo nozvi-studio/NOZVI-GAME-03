@@ -8,20 +8,19 @@ import { newPulse, telegraphPulse, type TelegraphCtx } from './telegraph';
 const DASHES = [0, 0.4, 0.8] as const;
 const SCRATCH = newPulse();
 
-// MEC-012 section 8 tiles use distinct details and warning icons, including reduced motion.
+// MEC-012 section 8 tiles use distinct details and warning icons.
 // MOT-4-R3 the warning is drawn on every frame (shared tightening pulse on alpha/scale; no blink-off frame).
-export function drawTiles(g: Phaser.GameObjects.Graphics, tiles: SimSnapshot['tiles'], cellPx: number, tel: TelegraphCtx, reducedMotion = false, look: BoardLook = DEFAULT_LOOK): void {
+export function drawTiles(g: Phaser.GameObjects.Graphics, tiles: SimSnapshot['tiles'], cellPx: number, tel: TelegraphCtx, look: BoardLook = DEFAULT_LOOK): void {
   for (const tile of tiles) {
     const edge = tile.family === 'ice' ? HAZARD_EDGES.ice(look) : HAZARD_EDGES.mud(look);
     const warning = tile.state === 'warn';
-    const p = warning ? telegraphPulse(tile.leftMs, tel.warnMs[tile.family], tel.cfg, reducedMotion, SCRATCH) : null, a = p ? (p.urgent ? 1 : p.alpha) : 1, s = p ? p.scale : 1;
+    const p = warning ? telegraphPulse(tile.leftMs, tel.warnMs[tile.family], tel.cfg, SCRATCH) : null, a = p ? (p.urgent ? 1 : p.alpha) : 1, s = p ? p.scale : 1;
     for (const cell of tile.cells) {
       if (tile.state === 'active' && !cell.on) continue;
       const x = cell.x * cellPx, y = cell.y * cellPx, inset = cellPx * 0.08, size = cellPx - inset * 2;
       if (warning) {
         g.lineStyle(Math.max(1, cellPx * 0.06), edge, a);
-        if (reducedMotion) g.strokeRect(x + inset, y + inset, size, size);
-        else for (const t of DASHES) {
+        for (const t of DASHES) {
           const from = t * size, to = Math.min(1, t + 0.2) * size;
           g.lineBetween(x + inset + from, y + inset, x + inset + to, y + inset);
           g.lineBetween(x + inset + from, y + inset + size, x + inset + to, y + inset + size);

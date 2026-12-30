@@ -147,7 +147,6 @@ export interface UiBridge {
   takeHomeCard?(): HomeCard | null;
   goMarble(): void;
   openSettingsOverlay(onClosed: () => void): void;
-  syncReducedMotion(): void;
   pause(): void;
   resume(): void;
   quitToHome(): void;

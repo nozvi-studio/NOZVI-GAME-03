@@ -6,11 +6,11 @@ import { telegraphCtx } from '../../../src/game/render/telegraph';
 import { loadBalance } from '../../support/balance';
 
 const b = loadBalance(), cfg = b.ui.boardArt, FADE = b.hazard.crumbleMs;
-type Opts = { reduced?: boolean; timeMs?: number; beat?: number };
-const poses = (o: { hazards?: object[]; shrink?: object; bomb?: object[] }, { reduced = false, timeMs = 1000, beat = 1 }: Opts = {}): ArtPose[] =>
+type Opts = { timeMs?: number; beat?: number };
+const poses = (o: { hazards?: object[]; shrink?: object; bomb?: object[] }, { timeMs = 1000, beat = 1 }: Opts = {}): ArtPose[] =>
   boardArtPoses({ timeMs, tiles: [], snipWall: [], headTile: null, snake: [{ x: 9, y: 9 }], hazards: o.hazards ?? [],
     families: { coconut: [], gate: [], spike: [], npc: [], bird: null, bomb: o.bomb ?? [], shrink: o.shrink ?? null } } as unknown as SimSnapshot,
-  { tel: telegraphCtx(b, () => beat), reduced, cfg, crumbleMs: FADE });
+  { tel: telegraphCtx(b, () => beat), cfg, crumbleMs: FADE });
 const hedge = (state: string, t: number, on = state === 'solid', n = 3) =>
   ({ type: 'maze', state, t, warnMs: b.maze.warnMs, lifeMs: 11350, cells: Array.from({ length: n }, (_, i) => ({ x: 7 + i, y: 3, on, ageMs: t })) });
 const RING = Array.from({ length: 25 }, (_, i) => ({ x: i % 5, y: Math.floor(i / 5) })).filter(c => c.x % 4 === 0 || c.y % 4 === 0);
@@ -60,11 +60,10 @@ it.each([[3000, 3, 'bomb_calm'], [2001, 3, 'bomb_calm'], [2000, 2, 'bomb_calm'],
   expect(names(p).filter(f => f === area)).toHaveLength(8);
 });
 it('BOARD-ART-R13 the bomb swells in its last second and never gets smaller than its cell shows', () => {
-  const size = (left: number, timeMs: number, reduced = false) => least(poses({ bomb: [bomb('count', left)] }, { timeMs, reduced }).find(p => p.frame === 'bomb_hot')!);
+  const size = (left: number, timeMs: number) => least(poses({ bomb: [bomb('count', left)] }, { timeMs }).find(p => p.frame === 'bomb_hot')!);
   const last = Array.from({ length: 40 }, (_, i) => size(900, i * 20));
   expect(Math.max(...last)).toBeGreaterThan(cfg.storm.bombSize);
   expect(Math.min(...last)).toBeGreaterThanOrEqual(0.9);
-  expect(new Set(Array.from({ length: 10 }, (_, i) => size(900, i * 20, true))).size).toBe(1);
 });
 it('BOARD-ART-R3 R4 the blast fills exactly the cells of the cross, also in a corner', () => {
   const corner = [{ x: 8, y: 5 }, { x: 9, y: 5 }, { x: 8, y: 6 }];
@@ -77,8 +76,4 @@ it('BOARD-ART-R3 R4 the blast fills exactly the cells of the cross, also in a co
     }
   }
   expect(names(poses({ bomb: [bomb('warn', 500)] }))).toEqual(['bomb_warn']);
-});
-it('BOARD-ART-R6 Reduce Motion: the same picture at any moment of a state', () => {
-  const all = (timeMs: number) => poses({ hazards: [hedge('warn', timeMs), { ...hedge('solid', timeMs), cells: [{ x: 1, y: 1, on: true, ageMs: 0 }] }], shrink: ring('warn', 1500 - timeMs), bomb: [bomb('count', 2900 - timeMs)] }, { reduced: true, timeMs, beat: 1.2 });
-  expect(all(100)).toEqual(all(700));
 });

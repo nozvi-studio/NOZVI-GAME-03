@@ -1,8 +1,7 @@
-// RUN-LOOK-R7 R8 one skill's picture: asleep, awake or running, with its motion. Static with Reduce Motion.
+// RUN-LOOK-R7 R8 one skill's picture: asleep, awake or running, with its motion.
 import type Phaser from 'phaser';
 import type { SkillId } from '../../core';
 import type { SkillIconMotion } from '../config/types';
-import { reduceMotion } from '../render/palette';
 import { d3 } from '../ui/layout';
 import { TOKENS, toInt } from '../uiTokens';
 import type { SkillState } from './hudModel';
@@ -24,7 +23,6 @@ export class SkillIcon {
   private readonly hands: Phaser.GameObjects.Rectangle[];
   private id: SkillId | null = null;
   private state: SkillState | null = null;
-  private reduced = reduceMotion();
   private missing = false;
   private loops: { stop(): unknown }[] = [];
 
@@ -55,16 +53,10 @@ export class SkillIcon {
     this.start();
   }
 
-  setReduced(on: boolean): void {
-    if (on === this.reduced) return;
-    this.reduced = on;
-    this.stop();
-    this.start();
-  }
 
   /** The cut of the scissors; the other skills show their cast by running. */
   cast(): void {
-    if (this.reduced || this.id !== 'tailSnip') return;
+    if (this.id !== 'tailSnip') return;
     this.slash.setAngle(SLASH.angle).setScale(0, 1).setAlpha(1);
     const drawMs = this.cfg.slashMs * SLASH.drawn;
     this.scene.tweens.add({ targets: this.slash, props: { scaleX: { value: 1, duration: drawMs },
@@ -104,7 +96,7 @@ export class SkillIcon {
   }
 
   private start(): void {
-    if (this.reduced || !this.id || !this.state || this.state === 'off') return;
+    if (!this.id || !this.state || this.state === 'off') return;
     this.loops = (this.state === 'ready' ? this.breath(this.cfg.breathMs) : this.running(this.id)).map(t => this.scene.tweens.add(t));
   }
 

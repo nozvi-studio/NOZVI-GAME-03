@@ -42,7 +42,7 @@ export interface Point { x: number; y: number }
 /** ECO-R23 the pieces leave, or one lands and `left` still follow. */
 export type PieceEvent = 'fly' | 'land';
 export interface RevealOpts {
-  host: HTMLElement; card: RevealCard; reduced: boolean; clock: MotionClock; t: UiBridge['t']; splitMs: number; haloSpinMs: number;
+  host: HTMLElement; card: RevealCard; clock: MotionClock; t: UiBridge['t']; splitMs: number; haloSpinMs: number;
   eggTapShakeMs: number; boomMs: number; eggIdleBobMs: number; eggTaps: number;
   fx: RevealFx; onCue(cue: RevealCue): void;
   tune: SkinRevealTuning; onSound(cue: RevealSound, skinId: SkinId): void; live?: RevealLive;
@@ -66,7 +66,7 @@ export interface RevealOpts {
 }
 /** META3-R41 / R46 a bought skin: already owned and equipped; the reveal starts with its silhouette. */
 export interface SkinRevealOpts {
-  host: HTMLElement; skinId: SkinId; rarity: SkinRarity; reduced: boolean; clock: MotionClock; t: UiBridge['t'];
+  host: HTMLElement; skinId: SkinId; rarity: SkinRarity; clock: MotionClock; t: UiBridge['t'];
   haloSpinMs: number; boomMs: number; eggTapShakeMs: number; eggTaps: number; fx: RevealFx;
   onCue(cue: RevealCue): void; onClose(): void;
   tune: SkinRevealTuning; onSound(cue: RevealSound, skinId: SkinId): void; live?: RevealLive;

@@ -56,7 +56,3 @@
   font: 600 26px/1 system-ui, sans-serif;
   cursor: pointer;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  #intro { transition: none; }
-}

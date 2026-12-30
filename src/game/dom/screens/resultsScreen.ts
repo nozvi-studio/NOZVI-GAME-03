@@ -1,7 +1,7 @@
 // D4-P4-R1 / RES-V5-R1..R7 Results DOM screen over resultsView (v0.5 B revised: banner, card, progress, toast). Pure: no Phaser.
 import { getAudioEngine } from '../../audio/engine';
 import { resultsView } from '../../flow/resultsView';
-import { countUp, isReducedMotion, staggerEnter } from '../animate';
+import { countUp, staggerEnter } from '../animate';
 import { systemClock } from '../clock';
 import { burstConfetti } from '../confetti';
 import { icon } from '../icons';
@@ -26,7 +26,6 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   const isWin = v?.titleKey === 'results.youWin';
   const isGold = v?.bestChip.gold === true;
   const screen = el('div', `d4-screen d4-results d4-backdrop-pattern${isWin ? ' is-win' : isGold ? ' is-gold' : ''}`);
-  const reduced = isReducedMotion(root);
 
   // RES-V5-R1 top bar as on Home: Characters, Marble machine star (dot, no number), Settings.
   const navBar = el('div', 'd4-results-nav', { 'data-qa': 'results-nav' });
@@ -130,7 +129,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
     head.append(headTxt, target);
     const track = el('div', 'd4-results-progress-track');
     fillEl = el('div', 'd4-results-progress-fill', { 'data-qa': 'results-progress-fill' });
-    fillEl.style.width = reduced ? `${Math.round(progress.fill * 100)}%` : '0%';
+    fillEl.style.width = '0%';
     track.appendChild(fillEl);
     wrap.append(head, track);
     card.appendChild(wrap);
@@ -143,7 +142,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   let toast: HTMLElement | null = null;
   if (toastParts.length > 0) {
     toast = el('div', 'd4-results-toast', { 'data-qa': 'results-toast', role: 'status' });
-    if (!reduced) toast.classList.add('is-slide');
+    toast.classList.add('is-slide');
   }
 
   // RES-V5-R7 footer: PLAY AGAIN, then Home | Skills as equal cards (Home alone without skills).
@@ -155,7 +154,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   const againBtn = ctaButton('results-again', t('playAgain'), 'green', again);
   againBtn.insertAdjacentHTML('afterbegin', mysticPlayIcon());
   againBtn.classList.add('d4-home-play');
-  if (!reduced) againBtn.classList.add('is-idle');
+  againBtn.classList.add('is-idle');
   const secBtn = (qa: string, iconHtml: string, label: string, onTap: () => void): HTMLButtonElement => {
     const b = el('button', 'd4-btn d4-btn--neutral d4-results-sec-btn', { type: 'button', 'data-qa': qa }) as HTMLButtonElement;
     const ic = el('span', 'd4-results-sec-icon');
@@ -184,9 +183,9 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
   const targetScore = v?.score ?? 0;
   let confettiTimer: number | null = null;
   const cancelCount = countUp(scoreEl, 0, targetScore, MOTION.countUpMs, clock);
-  // RES-V5-R4 the bar fills from 0 after mount (CSS transition); Reduce Motion set it above.
+  // RES-V5-R4 the bar fills from 0 after mount (CSS transition).
   let fillTimer: number | null = null;
-  if (fillEl && progress && !reduced) {
+  if (fillEl && progress) {
     const f = fillEl;
     const pct = `${Math.round(progress.fill * 100)}%`;
     fillTimer = clock.setTimeout(() => {
@@ -201,7 +200,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
       const r = card.getBoundingClientRect();
       confettiDisposers.push(burstConfetti(card, r.width / 2 || 140, 40));
     };
-    if (isReducedMotion(screen) || targetScore === 0) fireGold();
+    if (targetScore === 0) fireGold();
     else confettiTimer = clock.setTimeout(fireGold, MOTION.countUpMs);
   }
   // RES-V5-R6 the toast shows for balance.ui.results.toastMs after the screen appears.
@@ -234,7 +233,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
     onLand: left => synth.play('marbleStar', undefined, undefined, -left * (flightCfg?.landStepDb ?? 0)), // each a little louder
   });
   // RES-MF-R8 a new best has its phrase first
-  const lastSoundMs = flight.start((reduced || targetScore === 0 ? 0 : MOTION.countUpMs) + (isGold ? flightCfg?.afterBestMs ?? 0 : 0));
+  const lastSoundMs = flight.start((targetScore === 0 ? 0 : MOTION.countUpMs) + (isGold ? flightCfg?.afterBestMs ?? 0 : 0));
   getAudioEngine().setScreen('menu', lastSoundMs + (balance?.audio.resultsMusicDelayMs ?? 0)); // AUD-R8 AUD-R20 Results sounds first, then the music
 
   return () => {

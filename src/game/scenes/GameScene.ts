@@ -18,7 +18,7 @@ import { isTurn } from '../juice/derived';
 import type { BoardVisual, JuiceInput } from '../juice/types';
 import { BOARD, cellPx, HEIGHT, WIDTH } from '../layout';
 import { enter, motionFor } from '../motion';
-import { currentPalette, reduceMotion } from '../render/palette';
+import { currentPalette } from '../render/palette';
 import { inBoard } from '../render/steerFxModel';
 import { bridgeOf } from './phaserPort';
 
@@ -147,13 +147,13 @@ export class GameScene extends Phaser.Scene {
 
   /** The board parts, in the order their objects must be made. */
   private createBoard(): void {
-    this.prefs = { palette: currentPalette(), reduced: reduceMotion() };
+    this.prefs = { palette: currentPalette() };
     const cols = this.snapshot()?.board.cols ?? this.balance.board.cols; // GRID-R3 first grid; the view follows the snapshot after this
     // A restarted scene keeps the look it has built.
-    this.view = new BoardView(this, this.prefs, this.balance.ui.board.resizeMs, cols, this.view?.lookStale ?? true);
+    this.view = new BoardView(this, this.balance.ui.board.resizeMs, cols, this.view?.lookStale ?? true);
     this.fx = new BoardFx(this, this.view, this.prefs, this.balance);
     const { container, layers } = this.view;
-    this.head = new HeadView(this, container, layers.snake, this.balance, cellPx(cols), this.prefs.reduced);
+    this.head = new HeadView(this, container, layers.snake, this.balance, cellPx(cols));
     this.rigs = new BoardRigs(this, container, layers, this.balance);
     this.painter = new BoardPainter(motionFor(this), this.balance, this.prefs, this.view, this.fx, this.head, this.rigs,
       BoardArtLayer.create(this, container, layers, this.balance.ui.boardArt.spriteFill));
@@ -192,11 +192,9 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  /** Settings closed: take the palette, Reduce Motion and the skin again. */
+  /** Settings closed: take the palette and the skin again. */
   private restyle(): void {
     this.prefs.palette = currentPalette();
-    this.prefs.reduced = reduceMotion();
-    this.fx.setReduced(this.prefs.reduced);
     this.syncHeadMode();
     this.fx.resetSkinFx();
     this.view.restyle();
@@ -204,8 +202,8 @@ export class GameScene extends Phaser.Scene {
 
   /** Head first, then the hazard and board rigs. */
   private syncHeadMode(): void {
-    this.head.sync(this.prefs.reduced);
-    this.rigs.sync(this.prefs.reduced);
+    this.head.sync();
+    this.rigs.sync();
   }
 
   private handleEvents(events: SimEvent[], snapshot: SimSnapshot, time: number): void {

@@ -75,8 +75,6 @@ export const de: Record<string, string> = {
   "settings.haptics.sub": "Vibriert beim Fressen oder Crashen",
   "settings.dpad": "Bildschirm-Steuerkreuz",
   "settings.dpad.sub": "Pfeile zwischen den Skill-Buttons anzeigen",
-  "settings.motion": "Weniger Bewegung",
-  "settings.motion.sub": "Kein Wackeln, sanftere Blitze",
   "settings.hints": "Hinweise anzeigen",
   "settings.hints.sub": "Zeigt die Fingerführung zu Beginn eines Laufs",
   "settings.group.audio": "AUDIO",

@@ -15,7 +15,7 @@ function setup(loaded: Set<string>) {
   const scene = { add: { image: () => image }, textures: { exists: (k: string) => loaded.has(k) } };
   const board = { addAt: () => undefined, getIndex: () => 0 };
   const balance = loadBalance();
-  const head = new CapyHead(scene as never, board as never, {} as never, balance.ui.capy, 40, true, 0);
+  const head = new CapyHead(scene as never, board as never, {} as never, balance.ui.capy, 40, 0);
   return { head, image, textures, snapshot: createSim(balance, 1).snapshot() };
 }
 

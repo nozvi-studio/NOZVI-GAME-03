@@ -4,7 +4,6 @@ import type { GameBalance } from '../config/gameBalance';
 import { t } from '../i18n';
 import type { Pt } from '../juice/types';
 import { motionFor, type Motion } from '../motion';
-import { reduceMotion } from '../render/palette';
 import { flashAlpha, quotaFlash } from '../ui/barEdgeModel';
 import { d3 } from '../ui/layout';
 import { FONT_UI, TOKENS, toInt } from '../uiTokens';
@@ -108,9 +107,6 @@ export class LevelBar {
     for (const o of [this.mango, this.label]) this.motion.snap(o, scale, ms, () => { this.lastMango = false; }); // re-arm the pulse the bump interrupted
   }
 
-  /** Reduce Motion changed: the next apply starts the pulse again if it may. */
-  motionChanged(): void { this.pulse(false); }
-
   /** MOT-4-R8 the mango pulses while one mango is left. */
   private pulse(on: boolean): void {
     this.lastMango = on;
@@ -122,7 +118,7 @@ export class LevelBar {
     if (quota === this.quotaTarget) return;
     const prev = this.quotaTarget, jump = prev < 0 || quota < prev;
     this.quotaTarget = quota;
-    if (quotaFlash(prev, quota) && !reduceMotion()) { this.flashAt = this.scene.time.now; this.flash.setAlpha(1); }
+    if (quotaFlash(prev, quota)) { this.flashAt = this.scene.time.now; this.flash.setAlpha(1); }
     if (!jump) this.bump(this.cfg.releaseOvershoot, this.cfg.tapUpMs);
     this.motion.ease(this.quota, quota, jump ? 0 : this.cfg.barEaseMs, () => { this.draw(); });
   }

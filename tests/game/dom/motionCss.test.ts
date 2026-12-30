@@ -22,9 +22,4 @@ describe('D4-P2-R3 / R4 motion.css', async () => {
     expect(css).toMatch(/d4-portrait-shadow\s+var\(--breath-ms\)/);
   });
 
-  it('D4-P2-R4 reduced-motion shows final state for .d4-enter and contains no hex colours', () => {
-    expect(css).toMatch(/\.reduced-motion\s+\.d4-enter\s*\{[^}]*opacity:\s*1/s);
-    const stripped = css.replace(/url\([^)]*\)/gi, 'url()');
-    expect(stripped).not.toMatch(/#[0-9a-f]{3,8}\b/i);
-  });
 });

@@ -12,8 +12,8 @@ import { createTrayTiles } from './trayTiles';
 export interface Tray {
   readonly el: HTMLElement;
   show(v: CharactersView): void;
-  /** The newly selected tile pops (unless `calm`) and moves to the middle of the strip. */
-  reveal(id: SkinId, calm: boolean): void;
+  /** The newly selected tile pops and moves to the middle of the strip. */
+  reveal(id: SkinId): void;
   neighbour(id: SkinId, dir: -1 | 1): SkinId | undefined;
   syncAfterLayout(): void;
   dispose(): void;
@@ -57,11 +57,11 @@ export function createTray({ bridge, screen, preview, timers, select, equip }: T
       strip.syncArrows(); // META3-R29 the arrows follow the strip's scroll position, not the selection
       tiles.show(v.tokens);
     },
-    reveal: (id, calm) => {
+    reveal: id => {
       const tile = tiles.get(id);
       if (!tile) return;
-      if (!calm) pop(tile);
-      strip.centre(tile, calm); // keep the selected tile centred in the strip
+      pop(tile);
+      strip.centre(tile); // keep the selected tile centred in the strip
     },
     neighbour: (id, dir) => tiles.neighbour(id, dir),
     syncAfterLayout: () => strip.syncAfterLayout(),

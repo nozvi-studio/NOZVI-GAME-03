@@ -1,5 +1,4 @@
 // META3-R29 / R30 the sideways strip under the tiles: centring the selection, and the two arrows that page it.
-import { isReducedMotion } from '../animate';
 import { icon } from '../icons';
 import { el } from '../screens/screenParts';
 import type { UiBridge } from '../uiBridge';
@@ -13,13 +12,12 @@ export interface TrayStrip {
   /** Once more after the first layout. */
   syncAfterLayout(): void;
   /** Scrolls so the tile is in the middle. */
-  centre(tile: HTMLElement, calm: boolean): void;
+  centre(tile: HTMLElement): void;
   dispose(): void;
 }
 
 export interface TrayStripOpts {
   t: UiBridge['t'];
-  /** Reduce Motion is read from here when an arrow is pressed. */
   screen: HTMLElement;
   tiles(): HTMLElement[];
   /** AUD-R18 an arrow was pressed. */
@@ -40,20 +38,20 @@ function columnWidth(tiles: HTMLElement[]): number {
 }
 
 // META3-R29 (owner 2026-12-21) one page is the visible width minus one column, in whole columns; the selection is untouched.
-function page(scroller: HTMLElement, col: number, dir: -1 | 1, calm: boolean): void {
+function page(scroller: HTMLElement, col: number, dir: -1 | 1): void {
   const max = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
   if (col <= 0 || typeof scroller.scrollTo !== 'function') return;
   const cols = Math.max(1, Math.floor((scroller.clientWidth - col) / col));
   const left = Math.min(max, Math.max(0, scroller.scrollLeft + dir * cols * col));
-  scroller.scrollTo({ left, behavior: calm ? 'auto' : 'smooth' });
+  scroller.scrollTo({ left, behavior: 'smooth' });
 }
 
-function centre(scroller: HTMLElement, tile: HTMLElement, calm: boolean): void {
+function centre(scroller: HTMLElement, tile: HTMLElement): void {
   if (typeof scroller.scrollTo !== 'function') return;
   const tr = tile.getBoundingClientRect();
   const sr = scroller.getBoundingClientRect();
   const left = tr.left - sr.left + scroller.scrollLeft - (scroller.clientWidth - tr.width) / 2;
-  scroller.scrollTo({ left, behavior: calm ? 'auto' : 'smooth' });
+  scroller.scrollTo({ left, behavior: 'smooth' });
 }
 
 export function createTrayStrip({ t, screen, tiles, onPage }: TrayStripOpts): TrayStrip {
@@ -69,7 +67,7 @@ export function createTrayStrip({ t, screen, tiles, onPage }: TrayStripOpts): Tr
     }
   };
   const turn = (dir: -1 | 1): void => {
-    page(scroller, columnWidth(tiles()), dir, isReducedMotion(screen));
+    page(scroller, columnWidth(tiles()), dir);
     syncArrows();
   };
   prev.addEventListener('click', () => { onPage(); turn(-1); });
@@ -80,7 +78,7 @@ export function createTrayStrip({ t, screen, tiles, onPage }: TrayStripOpts): Tr
     syncAfterLayout: () => {
       frame = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(syncArrows) : 0;
     },
-    centre: (tile, calm) => centre(scroller, tile, calm),
+    centre: tile => centre(scroller, tile),
     dispose: () => {
       scroller.removeEventListener('scroll', syncArrows);
       if (frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);

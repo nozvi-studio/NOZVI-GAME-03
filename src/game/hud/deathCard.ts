@@ -6,7 +6,6 @@ import { activeSkin } from '../art/skins';
 import type { GameBalance } from '../config/gameBalance';
 import type { UiBridge } from '../dom/uiBridge';
 import type { DeathCardView, DeathExit } from '../juice/JuicePlayer';
-import { reduceMotion } from '../render/palette';
 import type { DeathHero } from './DeathHero';
 
 export function deathCardView(scene: Phaser.Scene, overlays: UiBridge['overlays'], balance: GameBalance, hero: DeathHero): DeathCardView {
@@ -23,7 +22,6 @@ export function deathCardView(scene: Phaser.Scene, overlays: UiBridge['overlays'
       const skin = activeSkin();
       const live = shouldUseSkinRig({
         isWebGL: SnakeRig.isWebGL(scene),
-        reduced: reduceMotion(),
         skin,
         rigLoaded: SnakeRig.isLoaded(scene, skin),
       });

@@ -34,10 +34,10 @@ it('P3b1-R4 a rock has an outline ring in the board edge colour and a highlight;
   expect(crumbling.count('fillRoundedRect')).toBe(4);           // two debris chips, edge + fill each
 });
 
-it('P3b1-R5 hazard warning keeps ring + dashes + "!" shape, blinking or reduced', () => {
-  for (const reduced of [false, true]) for (const ms of [0, 90, 400]) {
+it('P3b1-R5 hazard warning keeps ring + dashes + "!" shape', () => {
+  for (const ms of [0, 90, 400]) {
     const p = gfx();
-    drawWarn(p.g, { x: 2, y: 3 }, 30, ms, 1000, boardLook(3), 'hazard', false, reduced, TEL.cfg);
+    drawWarn(p.g, { x: 2, y: 3 }, 30, ms, 1000, boardLook(3), 'hazard', false, TEL.cfg);
     expect(p.count('strokeRoundedRect')).toBe(1);                // constant outline ring
     expect(p.count('lineBetween')).toBeGreaterThan(8);           // dashed border
     expect(p.count('fillCircle')).toBe(1);                       // dot of the "!"
@@ -47,27 +47,26 @@ it('P3b1-R5 hazard warning keeps ring + dashes + "!" shape, blinking or reduced'
 
 it('P3b1-R5 rising-ground warning draws the chevron shape, not just a tint', () => {
   const p = gfx();
-  drawWarn(p.g, { x: 2, y: 3 }, 30, 0, 1000, boardLook(3), 'rise', false, true, TEL.cfg);
+  drawWarn(p.g, { x: 2, y: 3 }, 30, 0, 1000, boardLook(3), 'rise', false, TEL.cfg);
   expect(p.count('strokeRoundedRect')).toBe(1);
   expect(p.count('fillCircle')).toBe(0);
   const chevron = p.calls.filter(c => c[0] === 'lineStyle').at(-1)!;
   expect(chevron[1]).toBeCloseTo(30 * 0.13);
 });
 
-it('P3b1-R5 MOT-4 reduced motion never blinks: fill alpha only ramps up with progress, motion mode oscillates', () => {
-  const alphas = (reduced: boolean): number[] => Array.from({ length: 21 }, (_, i) => i * 50).map(ms => {
-    const p = gfx(); drawWarn(p.g, { x: 0, y: 0 }, 30, ms, 1000, boardLook(1), 'hazard', false, reduced, TEL.cfg);
+it('P3b1-R5 MOT-4 the fill alpha of a warning oscillates', () => {
+  const alphas = (): number[] => Array.from({ length: 21 }, (_, i) => i * 50).map(ms => {
+    const p = gfx(); drawWarn(p.g, { x: 0, y: 0 }, 30, ms, 1000, boardLook(1), 'hazard', false, TEL.cfg);
     return p.calls.filter(c => c[0] === 'fillStyle')[0]![2] as number;
   });
   const steps = (a: number[]): number[] => a.slice(1).map((v, i) => v - a[i]!);
-  expect(steps(alphas(true)).every(d => d >= -1e-9)).toBe(true);
-  expect(steps(alphas(false)).some(d => d < -1e-9)).toBe(true);
+  expect(steps(alphas()).some(d => d < -1e-9)).toBe(true);
 });
 
 it('P3b1-R5 a warning rock also previews the rock faintly; a solid rock does not draw a ring', () => {
   const warn = gfx(), solid = gfx(), look = boardLook(1);
-  drawHazards(warn.g, rockHazard('warn', [{ x: 3, y: 4, on: false, ageMs: 0 }]), 30, look, b, false, TEL);
-  drawHazards(solid.g, rockHazard('solid'), 30, look, b, false, TEL);
+  drawHazards(warn.g, rockHazard('warn', [{ x: 3, y: 4, on: false, ageMs: 0 }]), 30, look, b, TEL);
+  drawHazards(solid.g, rockHazard('solid'), 30, look, b, TEL);
   expect(warn.count('strokeRoundedRect')).toBe(1);
   expect(warn.count('fillEllipse')).toBeGreaterThan(0);          // faint rock preview
   expect(solid.count('strokeRoundedRect')).toBe(0);
@@ -76,9 +75,9 @@ it('P3b1-R5 a warning rock also previews the rock faintly; a solid rock does not
 
 it('ANIM-HAZ-RIG-R1 rigged rock/fence draw nothing procedural: the rig warn clip replaces the MOT-4 telegraph (owner 2026-11-30)', () => {
   const warn = gfx(), solid = gfx(), fence = gfx(), look = boardLook(1);
-  drawHazards(warn.g, rockHazard('warn', [{ x: 3, y: 4, on: false, ageMs: 0 }]), 30, look, b, false, TEL, true);
-  drawHazards(solid.g, rockHazard('solid'), 30, look, b, false, TEL, true);
-  drawHazards(fence.g, fenceHazard([{ x: 1, y: 1 }, { x: 2, y: 1 }]), 30, look, b, false, TEL, true);
+  drawHazards(warn.g, rockHazard('warn', [{ x: 3, y: 4, on: false, ageMs: 0 }]), 30, look, b, TEL, true);
+  drawHazards(solid.g, rockHazard('solid'), 30, look, b, TEL, true);
+  drawHazards(fence.g, fenceHazard([{ x: 1, y: 1 }, { x: 2, y: 1 }]), 30, look, b, TEL, true);
   expect(warn.calls).toHaveLength(0);
   expect(solid.calls).toHaveLength(0);
   expect(fence.calls).toHaveLength(0);
@@ -89,9 +88,9 @@ const fenceHazard = (cells: { x: number; y: number }[]): SimSnapshot['hazards'] 
 
 it('P3b1-R6 a lone fence cell is one post; two horizontally joined cells add two rails; rails are drawn before posts', () => {
   const look = boardLook(2);
-  const one = gfx(); drawHazards(one.g, fenceHazard([{ x: 1, y: 1 }]), 30, look, b, false, TEL);
+  const one = gfx(); drawHazards(one.g, fenceHazard([{ x: 1, y: 1 }]), 30, look, b, TEL);
   expect(one.count('fillRoundedRect')).toBe(2);                              // post: edge + fill
-  const two = gfx(); drawHazards(two.g, fenceHazard([{ x: 1, y: 1 }, { x: 2, y: 1 }]), 30, look, b, false, TEL);
+  const two = gfx(); drawHazards(two.g, fenceHazard([{ x: 1, y: 1 }, { x: 2, y: 1 }]), 30, look, b, TEL);
   expect(two.count('fillRoundedRect')).toBe(8);                              // 2 rail boxes + 2 posts, each edge + fill
   const rects = two.calls.filter(c => c[0] === 'fillRoundedRect');
   const first = rects[0]!, last = rects.at(-1)!;
@@ -101,8 +100,8 @@ it('P3b1-R6 a lone fence cell is one post; two horizontally joined cells add two
 
 it('D3-R4 B1 fences use the biome rock outline across all dark-rich Mystic biomes', () => {
   const a = gfx(), z = gfx();
-  drawHazards(a.g, fenceHazard([{ x: 1, y: 1 }]), 30, boardLook(2), b, false, TEL);
-  drawHazards(z.g, fenceHazard([{ x: 1, y: 1 }]), 30, boardLook(6), b, false, TEL);
+  drawHazards(a.g, fenceHazard([{ x: 1, y: 1 }]), 30, boardLook(2), b, TEL);
+  drawHazards(z.g, fenceHazard([{ x: 1, y: 1 }]), 30, boardLook(6), b, TEL);
   expect(a.calls.find(c => c[0] === 'fillStyle')![1]).toBe(boardLook(2).woodEdge);
   expect(z.calls.find(c => c[0] === 'fillStyle')![1]).toBe(boardLook(6).woodEdge);
   expect(boardLook(2).woodEdge).toBe(boardLook(2).outline.rock);
@@ -111,16 +110,16 @@ it('D3-R4 B1 fences use the biome rock outline across all dark-rich Mystic biome
 it('P3b1-R6 a maze hazard draws glow, edge and fill passes over every bar', () => {
   const p = gfx();
   drawHazards(p.g, [{ type: 'maze', state: 'solid', t: 100, warnMs: 2600, lifeMs: 10000,
-    cells: [{ x: 1, y: 1, on: true, ageMs: 400 }, { x: 2, y: 1, on: true, ageMs: 400 }] }], 30, boardLook(6), b, false, TEL);
+    cells: [{ x: 1, y: 1, on: true, ageMs: 400 }, { x: 2, y: 1, on: true, ageMs: 400 }] }], 30, boardLook(6), b, TEL);
   expect(p.count('fillRoundedRect')).toBe(3 * 3);                            // 2 bars + 1 connector, x (glow, edge, fill)
 });
 
 it('P3b1-R6 rising ground: warn tile has ring + chevron, up tile is a two-face stone with a look edge', () => {
   const look = boardLook(3);
   const mk = (vis: 'down' | 'warn' | 'up'): SimSnapshot['terrains'] => [{ t: 5000, lifeMs: 20000, cells: [{ x: 2, y: 2, vis, delay: 0 }] }];
-  const warn = gfx(); drawTerrains(warn.g, mk('warn'), 30, look, b, false, TEL);
+  const warn = gfx(); drawTerrains(warn.g, mk('warn'), 30, look, b, TEL);
   expect(warn.count('strokeRoundedRect')).toBe(1);
-  const up = gfx(); drawTerrains(up.g, mk('up'), 30, look, b, false, TEL);
+  const up = gfx(); drawTerrains(up.g, mk('up'), 30, look, b, TEL);
   expect(up.calls.some(c => c[0] === 'fillStyle' && c[1] === look.edge)).toBe(true);
   expect(up.count('fillRoundedRect')).toBe(1 + 2 * 2);                       // zone mark + (front, top) x (edge, fill)
 });
@@ -141,29 +140,29 @@ describe('P3b1-R4 crumble alpha is applied exactly once', () => {
   });
   it('a crumbling rotten rock is drawn at ROCK.crumbleAlpha', () => {
     const p = gfx(), s = { ...snap(), mango: null, rottenRocks: [{ x: 2, y: 2, state: 'crumble' }] } as unknown as SimSnapshot;
-    drawMango(p.g, s, 30, LIGHT, look, 0, true, 1);
+    drawMango(p.g, s, 30, LIGHT, look, 0, 1);
     expect(ringAlpha(p.calls)).toBeCloseTo(ROCK.crumbleAlpha);
   });
 });
 
 it('MOT-4-R2 the warn symbol (ring, dashes and the "!" bar+dot) is drawn at the dimmest pulse frame', () => {
   const dim = (() => { for (let ms = 0; ms < 1000; ms++) if (telegraphPulse(1000 - ms, 1000, TEL.cfg).alpha < TEL.cfg.telegraphAlphaMin + 0.02) return ms; return 0; })();
-  const p = gfx(); drawWarn(p.g, { x: 2, y: 3 }, 30, dim, 1000, boardLook(1), 'hazard', false, false, TEL.cfg);
+  const p = gfx(); drawWarn(p.g, { x: 2, y: 3 }, 30, dim, 1000, boardLook(1), 'hazard', false, TEL.cfg);
   expect(p.count('strokeRoundedRect')).toBe(1); expect(p.count('lineBetween')).toBeGreaterThan(0);
   expect(p.count('fillCircle')).toBe(1);   // the "!" dot
 });
 it('MOT-4-R6 in the last telegraphUrgentMs the dash colour is the hard warn colour at alpha 1', () => {
-  const p = gfx(); drawWarn(p.g, { x: 0, y: 0 }, 30, 1000 - TEL.cfg.telegraphUrgentMs, 1000, boardLook(1), 'hazard', false, false, TEL.cfg);
+  const p = gfx(); drawWarn(p.g, { x: 0, y: 0 }, 30, 1000 - TEL.cfg.telegraphUrgentMs, 1000, boardLook(1), 'hazard', false, TEL.cfg);
   const dash = p.calls.find(c => c[0] === 'lineStyle' && c[2] === boardLook(1).outline.warn && c[3] === 1);
   expect(dash).toBeTruthy();
 });
 it('D3-R12 warn tile dashes use the warn outline colour', () => {
-  const look = boardLook(2), p = gfx(); drawWarn(p.g, { x: 0, y: 0 }, 30, 100, 1000, look, 'hazard', false, true, TEL.cfg);
+  const look = boardLook(2), p = gfx(); drawWarn(p.g, { x: 0, y: 0 }, 30, 100, 1000, look, 'hazard', false, TEL.cfg);
   expect(p.calls.filter(c => c[0] === 'lineStyle' && c[2] === look.outline.warn).length).toBeGreaterThanOrEqual(2);   // ring + dashes
 });
 it('MOT-4-R5 a live rock is enlarged by the hit beat scale and returns to size at 1', () => {
   const look = boardLook(1), live = rockHazard('solid');
-  const sized = (k: number) => { const q = gfx(); drawHazards(q.g, live, 30, look, b, false, { ...TEL, beat: () => k }); return q.calls.find(c => c[0] === 'fillEllipse')!; };
+  const sized = (k: number) => { const q = gfx(); drawHazards(q.g, live, 30, look, b, { ...TEL, beat: () => k }); return q.calls.find(c => c[0] === 'fillEllipse')!; };
   expect(sized(1.12)[3] as number).toBeGreaterThan(sized(1)[3] as number);
 });
 
@@ -193,8 +192,8 @@ describe('P3b1-R4 rounded boxes stay valid at any crumble scale', () => {
     const b = loadBalance(), at = (state: 'solid' | 'crumble', t: number, ageMs: number): SimSnapshot['hazards'] =>
       [{ type: 'maze', state, t, warnMs: 2600, lifeMs: 11350, cells: [7, 8, 9].map(x => ({ x, y: 3, on: state === 'solid', ageMs })) }];
     for (const cell of [18, 20, 31, 60]) {
-      for (let t = 0; t <= b.hazard.crumbleMs; t += 10) { const p = gfx(); drawHazards(p.g, at('crumble', t, 0), cell, boardLook(6), b, false, TEL); valid(p.calls); }
-      for (let age = 0; age <= 300; age += 10) { const p = gfx(); drawHazards(p.g, at('solid', age, age), cell, boardLook(6), b, false, TEL); valid(p.calls); }
+      for (let t = 0; t <= b.hazard.crumbleMs; t += 10) { const p = gfx(); drawHazards(p.g, at('crumble', t, 0), cell, boardLook(6), b, TEL); valid(p.calls); }
+      for (let age = 0; age <= 300; age += 10) { const p = gfx(); drawHazards(p.g, at('solid', age, age), cell, boardLook(6), b, TEL); valid(p.calls); }
     }
   });
   it('crumbling rock debris chips stay valid at a small rock size', () => {

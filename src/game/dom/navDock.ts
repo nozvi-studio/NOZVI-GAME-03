@@ -28,12 +28,8 @@ export function createNavDock(root: HTMLElement): NavDock {
   let toastTimer: { clock: MotionClock; id: number } | null = null;
   let centreMode: 'play' | 'home' | null = null;
 
-  // META3-R3 Reduce Motion (app setting class on the host root, or the OS media query): no tap-feedback animation classes at all.
-  const reduced = (): boolean => root.classList.contains('reduced-motion')
-    || (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   // restart a one-shot CSS animation class (removed again when it ends)
   const restart = (node: HTMLElement, cls: string): void => {
-    if (reduced()) return;
     node.classList.remove(cls);
     void node.offsetWidth;
     node.classList.add(cls);
@@ -71,7 +67,7 @@ export function createNavDock(root: HTMLElement): NavDock {
       handler?.(slot);
     });
     // META3-R3 press feedback: class while the pointer is down on the slot.
-    btn.addEventListener('pointerdown', () => { if (!reduced()) btn.classList.add('is-pressed'); });
+    btn.addEventListener('pointerdown', () => { btn.classList.add('is-pressed'); });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) btn.addEventListener(ev, () => btn.classList.remove('is-pressed'));
     return { btn, ico, lbl, img };
   };
@@ -150,7 +146,7 @@ export function createNavDock(root: HTMLElement): NavDock {
       // META3-R3 the select pop runs only when the active slot changes (never on a repeat update()); the first update just lands.
       if (lastActive !== undefined && activeSlot !== lastActive && activeSlot !== undefined) restart(slotBtn[activeSlot], 'is-pop');
       lastActive = activeSlot ?? null;
-      centre.btn.classList.toggle('is-breathe', s.centre === 'play' && !reduced()); // META3-R3 PLAY breathe (the only idle loop)
+      centre.btn.classList.toggle('is-breathe', s.centre === 'play'); // META3-R3 PLAY breathe (the only idle loop)
       const capWas = dock.dataset.cap;
       dock.dataset.home = s.centre === 'play' ? '1' : '0';
       if (activeSlot === undefined) {

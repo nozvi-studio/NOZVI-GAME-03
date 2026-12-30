@@ -37,14 +37,9 @@ describe('MOT-4 telegraphPulse', () => {
     expect(telegraphPulse(cfg.telegraphUrgentMs + 1, 1000, cfg).urgent).toBe(false);
     expect(telegraphPulse(0, 1000, cfg).urgent).toBe(true);
   });
-  it('MOT-4 reduced motion: static full alpha and scale 1, but the urgent colour step still applies', () => {
-    const p = telegraphPulse(100, 1000, cfg, true);
-    expect(p.alpha).toBe(1); expect(p.scale).toBe(1); expect(p.phase).toBe(0); expect(p.urgent).toBe(true);
-  });
   it('MOT-4-R4 steadyPulse runs at the start rate regardless of progress (ring fade phase)', () => {
     const p = steadyPulse(1000, cfg);
     expect(p.hz).toBe(cfg.telegraphHzStart); expect(p.phase).toBeCloseTo(cfg.telegraphHzStart, 10); expect(p.urgent).toBe(false);
-    expect(steadyPulse(1000, cfg, true).alpha).toBe(1);
   });
   it('MOT-4-R3 every fairness-covered family warns at least fairness.minWarnMs (the warn is never shortened by motion)', () => {
     for (const family of ['rock', 'fence', 'maze', 'terrain', 'mud', 'ice', 'coconut', 'gate', 'spike', 'npc', 'bomb'] as const)

@@ -14,8 +14,8 @@ const b = loadBalance();
 const COST = 40, LEVEL = 11;
 const skill = (state: SkillState, charge: number): SkillView => ({ slot: 0, id: 'slowmo', cost: COST, state, ring: null, charge, leftMs: 0 });
 const view = (k: SkillView) => skillRowView(LEVEL, Math.round(k.charge * COST), [k, null], b);
-const fixture = (reduced = false) => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: reduced }) });
+const fixture = () => {
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
   const h = sceneHarness();
   const row = new SkillRow(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), () => {}, b);
   return { row, h, adds: h.adds, apply: (k: SkillView) => row.apply(view(k)) };
@@ -32,14 +32,11 @@ it('MOT-4-R11 ready -> off dips alpha for readyDipMs with no scale change', () =
   apply(skill('ready', 1)); apply(skill('off', 0.5));
   expect(adds.some(a => a.duration === b.motion.readyDipMs && !('scaleX' in a))).toBe(true);
 });
-it('MOT-4-R11 the first paint, active and unchanged states do not animate; reduced motion pops nothing', () => {
+it('MOT-4-R11 the first paint, active and unchanged states do not animate', () => {
   const a = fixture();
   a.apply(skill('ready', 1)); expect(a.adds.filter(x => x.repeat !== -1)).toEqual([]);   // first paint: only the breathing loop
   a.apply(skill('active', 1)); expect(a.adds.some(x => x.scaleX === b.motion.releaseOvershoot)).toBe(false);   // ready -> active: no pop
   a.apply(skill('active', 1));
-  const r = fixture(true);
-  r.apply(skill('off', 0.5)); r.apply(skill('ready', 1)); r.apply(skill('off', 0.2));
-  expect(r.adds.length).toBe(0);
 });
 it('MOT-4-R11 HUD-SKILL-R2 each energy half eases over barEaseMs (spend: barSpendMs)', () => {
   const { apply, adds } = fixture();

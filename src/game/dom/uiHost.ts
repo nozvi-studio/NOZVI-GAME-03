@@ -1,6 +1,5 @@
-// D4-P1-R6 DOM overlay host: token-based mount/unmount, modal state, Escape, reduced-motion, Phaser loop/input hooks. Pure: no Phaser.
+// D4-P1-R6 DOM overlay host: token-based mount/unmount, modal state, Escape, Phaser loop/input hooks. Pure: no Phaser.
 import { RIGGED_SKINS } from '../art/snakeRigModel';
-import { reduceMotion as defaultReduceMotion } from '../render/palette';
 import { createNavDock, type NavDock } from './navDock';
 import { SCREEN_MOUNTED, SCREEN_UNMOUNTED, type ScreenEventDetail } from './screenEvents';
 import type { LoopHooks } from './uiBridge';
@@ -21,7 +20,8 @@ export interface UiHost {
   close(token: symbol): boolean;
   isModalOpen(): boolean;
   activeId(): string | null;
-  syncReducedMotion(): void;
+  /** Take the live background and rigs again, after they became ready or failed. */
+  syncScreen(): void;
   /** Render the active screen again in place (same token), after the data behind it changed; modals are left alone. */
   refresh(): void;
   dispose(): void;
@@ -29,7 +29,6 @@ export interface UiHost {
 }
 
 export interface UiHostDeps {
-  reduceMotion?: () => boolean;
   doc?: Document;
   bandLock?: (locked: boolean) => void;
 }
@@ -43,7 +42,6 @@ interface ActiveView {
 
 // D4-P1-R6 creates the DOM overlay host bound to #ui-root and injected Phaser loop/input hooks.
 export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDeps = {}): UiHost {
-  const getReduced = deps.reduceMotion ?? defaultReduceMotion;
   const doc = deps.doc ?? (typeof document !== 'undefined' ? document : undefined);
   const bandLock = deps.bandLock;
   let active: ActiveView | null = null;
@@ -76,8 +74,7 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
   // ANIM-CAT-R6 toggle live background and per-skin Rigby2D hero portrait hiding classes (Phaser-free).
   const applyScreenState = (enter: boolean): void => {
     if (enter) {
-      const reduced = getReduced();
-      const live = !reduced && (hooks.setMetaBg?.(true) ?? false);
+      const live = hooks.setMetaBg?.(true) ?? false;
       const liveRig = live && (hooks.isSnakeRigReady?.() ?? false);
       root.classList.toggle('d4-live-bg', live);
       applyLiveHeroClasses(liveRig);
@@ -86,7 +83,6 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
         hooks.canvasVisible(true);
         hooks.wake();
       } else {
-        if (reduced) hooks.setMetaBg?.(false);
         hooks.sleep();
         hooks.canvasVisible(false);
       }
@@ -100,8 +96,7 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
     }
   };
 
-  const syncReducedMotion = (): void => {
-    root.classList.toggle('reduced-motion', getReduced());
+  const syncScreen = (): void => {
     if (active?.spec.kind === 'screen') applyScreenState(true);
   };
 
@@ -143,14 +138,7 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
     }
   };
 
-  const mq = typeof window !== 'undefined' && window.matchMedia
-    ? window.matchMedia('(prefers-reduced-motion: reduce)')
-    : null;
-  const onMediaChange = (): void => { syncReducedMotion(); };
-
   doc?.addEventListener('keydown', onKeyDown, true);
-  mq?.addEventListener?.('change', onMediaChange);
-  syncReducedMotion();
 
   // SKA-R13 render() binds the hero slot and the live-hero change fires before the view is ready: apply the live classes again.
   const reapplyLive = (spec: MountSpec): void => {
@@ -163,7 +151,6 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
     mount(spec: MountSpec): symbol {
       if (disposed) return Symbol('disposed');
       unmountCurrent();
-      syncReducedMotion();
       const token = Symbol(spec.id);
       const el = (doc ?? root.ownerDocument).createElement('div');
       el.setAttribute('data-ui-active', '');
@@ -197,7 +184,7 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
     activeId(): string | null {
       return active ? active.spec.id : null;
     },
-    syncReducedMotion,
+    syncScreen,
     dock,
     dispose(): void {
       if (disposed) return;
@@ -207,7 +194,6 @@ export function createUiHost(root: HTMLElement, hooks: LoopHooks, deps: UiHostDe
       unmountCurrent();
       dock.dispose();
       doc?.removeEventListener('keydown', onKeyDown, true);
-      mq?.removeEventListener?.('change', onMediaChange);
     },
   };
 }

@@ -75,8 +75,6 @@ export const pt: Record<string, string> = {
   "settings.haptics.sub": "Vibra ao comer ou bater",
   "settings.dpad": "Direcional na tela",
   "settings.dpad.sub": "Mostra setas entre os botões de habilidade",
-  "settings.motion": "Menos movimento",
-  "settings.motion.sub": "Sem tremidas, flashes mais suaves",
   "settings.hints": "Mostrar dicas",
   "settings.hints.sub": "Mostra o guia do dedo no início da partida",
   "settings.group.audio": "ÁUDIO",

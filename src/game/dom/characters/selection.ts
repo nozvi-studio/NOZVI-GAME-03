@@ -1,6 +1,5 @@
 // META3-R28 one selection path for tile taps, swipes, arrows and keys.
 import type { SkinId } from '../../art/skins';
-import { isReducedMotion } from '../animate';
 import type { UiBridge } from '../uiBridge';
 import type { Preview } from './preview';
 import type { Stage } from './stage';
@@ -26,9 +25,8 @@ export function createSelection({ synth, preview, screen, stage, tray, render }:
     preview.set(id);
     synth.play('uiTap');
     stage.focus(preview.view().locked);
-    const calm = isReducedMotion(screen);
-    if (!calm) stage.swap();
-    tray().reveal(id, calm);
+    stage.swap();
+    tray().reveal(id);
     render();
   };
   return {

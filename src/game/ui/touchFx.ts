@@ -1,9 +1,8 @@
 // D3-R23/R24/R28 pooled tap burst (ring + sparks) and denied shake. Thin Phaser layer over interactionModel.
 import type Phaser from 'phaser';
 import { motionCfgFor, motionFor, type MotionTarget } from '../motion';
-import { reduceMotion } from '../render/palette';
 import { TOKENS, toInt } from '../uiTokens';
-import { burstKind, deniedPlan, ringAt, shakeDx, sparkAt, tapPlan } from './interactionModel';
+import { burstKind, ringAt, shakeDx, sparkAt, tapPlan } from './interactionModel';
 import { ui } from './layout';
 import type { SkinTone } from './skin';
 
@@ -27,7 +26,7 @@ export const liveParticles = (scene: Phaser.Scene): number => pools.get(scene)?.
 /** D3-R23 ring (and sparks for primary and skill tones) at x,y in the tone's middle face colour. */
 export function tapBurst(scene: Phaser.Scene, x: number, y: number, tone: SkinTone): void {
   const c = motionCfgFor(scene).d3, p = poolOf(scene);
-  const plan = tapPlan(burstKind(tone), reduceMotion(), p.live, c);
+  const plan = tapPlan(burstKind(tone), p.live, c);
   const color = toInt(TOKENS.d3.tone[tone].face[1]!);
   const ring = take(scene, p, x, y).setRadius(ui(RING_R)).setFillStyle(color, 0).setStrokeStyle(ui(RING_W), color, 1);
   const sparks = Array.from({ length: plan.sparks }, () => take(scene, p, x, y).setRadius(ui(SPARK_R)).setFillStyle(color, 1).setStrokeStyle(0, 0, 0));
@@ -40,10 +39,10 @@ export function tapBurst(scene: Phaser.Scene, x: number, y: number, tone: SkinTo
 
 /** D3-R24 refused tap: shake the visual around its rest x and flash the badge in the danger colour. */
 export function denied(scene: Phaser.Scene, visual: MotionTarget, badge?: { setTint(c: number): unknown; clearTint(): unknown }): void {
-  const c = motionCfgFor(scene).d3, plan = deniedPlan(reduceMotion()), restX = visual.x;
-  if (plan.badgeFlash) badge?.setTint(toInt(TOKENS.d3.tone.danger.face[1]!));
-  motionFor(scene).ease({ v: 0 }, 1, plan.shake ? c.shakeMs : c.badgeFlashMs, (t) => {
-    if (plan.shake) visual.x = restX + ui(1) * shakeDx(t, c);
+  const c = motionCfgFor(scene).d3, restX = visual.x;
+  badge?.setTint(toInt(TOKENS.d3.tone.danger.face[1]!));
+  motionFor(scene).ease({ v: 0 }, 1, c.shakeMs, (t) => {
+    visual.x = restX + ui(1) * shakeDx(t, c);
     if (t >= 1) { visual.x = restX; badge?.clearTint(); }
   });
 }

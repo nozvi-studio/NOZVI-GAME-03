@@ -166,7 +166,7 @@ app = new Phaser.Game({
         },
       });
       const uiHost = createUiHost(root, hooks, { bandLock: on => setBandLock(on, TOKENS.surface.marshDeep) });
-      for (const event of [META_BG_READY_EVENT, META_BG_FAILED_EVENT]) game.events.once(event, () => { metaBg.settled(); uiHost.syncReducedMotion(); });
+      for (const event of [META_BG_READY_EVENT, META_BG_FAILED_EVENT]) game.events.once(event, () => { metaBg.settled(); uiHost.syncScreen(); });
       game.registry.set('uiHost', uiHost);
       debug?.postBoot(game, root);
     },

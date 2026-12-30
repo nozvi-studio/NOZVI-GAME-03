@@ -1,10 +1,9 @@
 // Contract of the Phaser side of the UI port that the planned split (docs/design/code-architecture) must keep.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SKIN_RIG_LOADER_KEY } from '../../../src/game/art/skinRigLoader';
-import { setDisplaySettings } from '../../../src/game/render/palette';
 import { META_BG_READY_EVENT } from '../../../src/game/scenes/MetaBgScene';
 import { bridgeOf, createPhaserPort } from '../../../src/game/scenes/phaserPort';
-import { defaultSettings, memoryStore } from '../../../src/meta';
+import { memoryStore } from '../../../src/meta';
 import { createSession } from '../../../src/session';
 import { loadBalance } from '../../support/balance';
 import { Signals } from '../../support/scene';
@@ -16,7 +15,7 @@ vi.mock('../../../src/game/audio/engine', () => ({ getAudioEngine: () => ({ setS
 vi.mock('../../../src/game/audio/synth', () => ({ createSynth: () => ({ setOn() {} }) }));
 vi.mock('../../../src/game/dom/bridge', () => ({ createUiBridge: h.bridge }));
 
-afterEach(() => { vi.clearAllMocks(); vi.unstubAllGlobals(); setDisplaySettings(null); });
+afterEach(() => { vi.clearAllMocks(); vi.unstubAllGlobals(); });
 
 function fakeGame() {
   const events = new Signals(), wake = vi.fn(), launch = vi.fn(), startRun = vi.fn();
@@ -72,15 +71,9 @@ describe('PhaserPort contract', () => {
     expect(closed).toHaveBeenCalledTimes(1);
   });
 
-  it('SKA-R9 SKA-R13 loading a skin wakes a slept loop, and Reduce Motion loads nothing', () => {
+  it('SKA-R13 loading a skin wakes a slept loop', () => {
     const f = fakeGame(), request = vi.fn(() => true);
     f.registry.set(SKIN_RIG_LOADER_KEY, { request });
-    const media = { matches: false, addEventListener() {}, removeEventListener() {} };
-    vi.stubGlobal('window', { matchMedia: () => media });
-    setDisplaySettings({ ...defaultSettings(), reducedMotion: true });
-    f.port.metaHero!.load!('ginger');
-    expect([request.mock.calls.length, f.wake.mock.calls.length]).toEqual([0, 0]);
-    setDisplaySettings({ ...defaultSettings(), reducedMotion: false });
     f.port.metaHero!.load!('ginger');
     expect(request).toHaveBeenCalledWith('ginger');
     expect(f.wake).toHaveBeenCalledTimes(1);

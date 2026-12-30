@@ -75,8 +75,6 @@ export const zhHans: Record<string, string> = {
   "settings.haptics.sub": "吃到或撞到时震一下",
   "settings.dpad": "屏幕方向键",
   "settings.dpad.sub": "在技能按钮之间显示箭头",
-  "settings.motion": "减少动态效果",
-  "settings.motion.sub": "不晃动，闪光更柔和",
   "settings.hints": "显示提示",
   "settings.hints.sub": "在每局开始时显示手指引导",
   "settings.group.audio": "音频",

@@ -6,7 +6,6 @@ import {
   logoPlacement,
   requestTap,
   startIntro,
-  startLoopStill,
   stepLogo,
   type LogoPlayback,
   type LogoTiming,
@@ -14,7 +13,6 @@ import {
 import { LOGO_RIG } from '../assets/bundles';
 import { isRigLoaded } from '../assets/rigCache';
 import type { MetaLogoSlot } from '../dom/uiBridge';
-import { reduceMotion } from '../render/palette';
 import type { MetaPartHost } from './metaPartHost';
 
 interface LogoRigObject {
@@ -67,7 +65,7 @@ export class MetaLogo {
     }
   }
 
-  /** LOGO-R4 / LOGO-R6 / LOGO-R9 bind or clear the Home logo slot; every bind restarts at `intro` (Reduce Motion: the still loop frame). */
+  /** LOGO-R4 / LOGO-R6 / LOGO-R9 bind or clear the Home logo slot; every bind restarts at `intro`. */
   setSlot(slot: MetaLogoSlot | null): void {
     this.slot = slot;
     if (!slot || !this.rig) {
@@ -78,15 +76,15 @@ export class MetaLogo {
       this.hide();
       return;
     }
-    this.state = reduceMotion() ? startLoopStill() : startIntro();
+    this.state = startIntro();
     this.playClip(0);
     this.sync();
   }
 
-  /** LOGO-R7 a tap while `loop` plays mixes into `tap`; ignored during intro / tap and under Reduce Motion. */
+  /** LOGO-R7 a tap while `loop` plays mixes into `tap`; ignored during intro / tap. */
   tap(): void {
     if (!this.rig || !this.slot || !this.timing || !this.canShow()) return;
-    const next = requestTap(this.state, reduceMotion());
+    const next = requestTap(this.state);
     if (!next) return;
     this.state = next;
     this.playClip(this.timing.tapMixS);
@@ -104,18 +102,9 @@ export class MetaLogo {
       this.hide();
       return;
     }
-    const reduced = reduceMotion();
-    if (reduced) {
-      // LOGO-R8 no intro, no tap: hold the first frame of `loop`. Defensive: under Reduce Motion uiHost turns the meta background off (static image shows); this only runs if the scene is live while reduced.
-      if (this.state.anim !== 'loop' || this.state.time !== 0) {
-        this.state = startLoopStill();
-        this.playClip(0);
-      }
-    } else {
-      const step = stepLogo(this.state, dtMs / 1000, this.timing, false);
-      this.state = step.state;
-      if (step.switched) this.playClip(0); // intro / tap end -> loop (mix 0, loop = true)
-    }
+    const step = stepLogo(this.state, dtMs / 1000, this.timing);
+    this.state = step.state;
+    if (step.switched) this.playClip(0); // intro / tap end -> loop (mix 0, loop = true)
     this.sync();
   }
 

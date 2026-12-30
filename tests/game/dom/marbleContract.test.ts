@@ -33,9 +33,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function mount(opts: { marbles?: boolean; reduced?: boolean } = {}) {
+function mount(opts: { marbles?: boolean; } = {}) {
   const root = document.createElement('div');
-  if (opts.reduced) root.classList.add('reduced-motion');
   document.body.appendChild(root);
   const balance = loadBalance();
   const store = playerStore();
@@ -51,7 +50,7 @@ function mount(opts: { marbles?: boolean; reduced?: boolean } = {}) {
     metaHero: { setSlot, play: note('react'), isLive: () => true, load: note('load'), setContext: note('context') },
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain: vi.fn(),
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goHome: vi.fn(), goMarble: vi.fn(),
-    openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
+    openSettingsOverlay: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
     setNavBusy: note('busy'), refreshNav: note('nav'),
   };
   const real = session.shoot.bind(session);
@@ -88,16 +87,6 @@ describe('MM-R13 order of calls', () => {
     clock.advance(loadBalance().ui.marble.landingLightMs);
     expect(log.filter(l => l !== 'react idle')).toEqual(['busy false', 'nav']); // the landing light goes out
   });
-  // MM-R75 / MM-R78 without flight the series lasts until the pocket light goes out; the mascot answers it then.
-  it('MM-R13 MM-R75 a shot without flight lands inside the press, the dock still hidden', () => {
-    const { push, log, clock } = mount({ reduced: true });
-    log.length = 0;
-    push.click();
-    expect(log).toEqual(['sound uiTap', 'shoot', 'busy false', 'nav', 'sound marbleWin', 'busy true', 'nav']);
-    log.length = 0;
-    clock.advance(loadBalance().ui.marble.landingLightMs);
-    expect(log.filter(l => l !== 'react idle')).toEqual(['react poke', 'busy false', 'nav']);
-  });
   it('MM-R4 a denied press reads the dock, then shakes the head', () => {
     const { push, log } = mount({ marbles: false });
     log.length = 0;
@@ -133,18 +122,6 @@ describe('MM-R26 the picture after a forced finish', () => {
     expect(cut.q('marble-ball')!.style.transform).not.toBe(rest);
     visibility('visible');
     expect(cut.q('marble-ball')!.style.transform).toBe(rest);
-  });
-  it('MM-R45 a shot without flight takes the marble of the shot before it off the board', () => {
-    const { root, q, clock } = mount();
-    const ball = q('marble-ball')!;
-    ptr(q('marble-push')!, 'pointerdown');
-    ptr(q('marble-push')!, 'pointerup');
-    for (let i = 0; i < 300 && !ball.classList.contains('is-sinking'); i++) clock.advance(16);
-    expect(ball.hidden).toBe(false); // MM-R87 it sinks into its pocket
-    root.classList.add('reduced-motion');
-    ptr(q('marble-push')!, 'pointerdown');
-    ptr(q('marble-push')!, 'pointerup');
-    expect(ball.hidden).toBe(true);
   });
   it('MM-R42 no spark stays on the board', () => {
     const { push, clock, root } = mount();

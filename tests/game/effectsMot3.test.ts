@@ -5,7 +5,7 @@ import { turnTilt } from '../../src/game/motion/curves';
 import { DrawObject, sceneHarness } from '../support/scene';
 
 const caps: EffectCaps = { maxParticles: 10, maxFloats: 2, gulpMs: 100, ringMax: 2, sparkleMax: 3, overshoot: 1.7, sparkleRadius: 0.2, sparkleThickness: 0.06 };
-const make = (reduced = false) => new Effects(sceneHarness().scene as never, new DrawObject() as never, 20, reduced, caps);
+const make = () => new Effects(sceneHarness().scene as never, new DrawObject() as never, 20, caps);
 const priv = (fx: Effects) => fx as unknown as { rings: unknown[]; stars: unknown[]; particles: unknown[] };
 
 describe('MOT-3 Effects', () => {
@@ -46,11 +46,6 @@ describe('MOT-3 Effects', () => {
     const fx = make();
     fx.turnTilt(1, 0, 10, 140); fx.update(100); fx.turnTilt(0, 1, 10, 140);
     expect(fx.turnDeg).toBeCloseTo(10, 10); fx.update(140); expect(fx.turnDeg).toBeCloseTo(0, 10);
-  });
-  it('MOT-3-R15 reduced motion: ring, sparkle and tilt are no-ops', () => {
-    const fx = make(true);
-    fx.ringPulse(1, 1, 1, 2, 100); fx.sparkle(1, 1, 1, 100); fx.turnTilt(1, 0, 10, 140);
-    expect(priv(fx).rings.length).toBe(0); expect(priv(fx).stars.length).toBe(0); expect(fx.turnDeg).toBe(0);
   });
   it('MOT-3 reset clears rings, stars and tilt', () => {
     const fx = make();

@@ -1,7 +1,6 @@
 // META3-R41 the shared skin reveal over this screen: what is inert under it, and the way back.
 import type { SkinId } from '../../art/skins';
 import type { SkinRarity } from '../../../meta';
-import { isReducedMotion } from '../animate';
 import type { MotionClock } from '../clock';
 import { openSkinReveal, type RevealHandle } from '../reveal/skinReveal';
 import type { UiBridge } from '../uiBridge';
@@ -40,7 +39,7 @@ export function createRevealSlot({ bridge, timers, screen, covered, stage, onClo
     if (!m) return;
     setRevealing(true);
     reveal = openSkinReveal({
-      host: screen, skinId, rarity, reduced: isReducedMotion(screen), clock: timers, t,
+      host: screen, skinId, rarity, clock: timers, t,
       haloSpinMs: m.haloSpinMs, boomMs: m.boomMs, eggTapShakeMs: m.eggTapShakeMs, eggTaps: m.eggTaps, fx: m,
       tune: balance.ui.skinReveal,
       onCue: cue => synth.play(cue),

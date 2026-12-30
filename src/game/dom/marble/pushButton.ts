@@ -15,7 +15,6 @@ export interface PushButtonOpts {
   label: string;
   clock: MotionClock;
   cfg: MarbleCfg;
-  reduced(): boolean;
   /** The press would fire, so the button may give way under the finger. */
   canSquash(): boolean;
   /** A held button may go on (no dialog and no egg in the way). */
@@ -53,7 +52,7 @@ function buttonElement(label: string): { button: HTMLButtonElement; picture: HTM
   return { button, picture };
 }
 
-// MM-R4 squash on press, bounce on release; none of it under Reduced Motion. Its listeners go on before the gesture's.
+// MM-R4 squash on press, bounce on release. Its listeners go on before the gesture's.
 function squashAndBounce(button: HTMLElement, o: PushButtonOpts): () => void {
   let bounceTimer: number | null = null;
   const stopTimer = (): void => {
@@ -61,7 +60,7 @@ function squashAndBounce(button: HTMLElement, o: PushButtonOpts): () => void {
     bounceTimer = null;
   };
   const down = (): void => {
-    if (!o.reduced() && o.canSquash()) button.classList.add('is-squash');
+    if (o.canSquash()) button.classList.add('is-squash');
     o.onPressChange(true);
   };
   const release = (): void => {
@@ -93,7 +92,6 @@ function ripples(button: HTMLElement, o: PushButtonOpts): { add(): void; dispose
   const timers = new Set<number>();
   return {
     add: () => {
-      if (o.reduced()) return;
       const ring = el('span', 'mm-push-ripple', { 'data-qa': 'marble-push-ripple', 'aria-hidden': 'true' });
       ring.style.setProperty('--mm-ripple-ms', `${o.cfg.pushRippleMs}ms`);
       button.appendChild(ring);
@@ -132,7 +130,7 @@ function fullShake(button: HTMLElement, o: PushButtonOpts): { play(): void; disp
   };
 }
 
-// MM-R70 a held button fires every `holdRepeatMs` (MM-R45 / MM-R78 slower under Reduce Motion); at the limit it stops.
+// MM-R70 a held button fires every `holdRepeatMs`; at the limit it stops.
 function holdStream(o: PushButtonOpts, held: () => boolean, end: () => void): { start(): void; stop(): void } {
   let timer: number | null = null;
   const stop = (): void => {
@@ -151,7 +149,7 @@ function holdStream(o: PushButtonOpts, held: () => boolean, end: () => void): { 
   };
   const start = (): void => {
     stop();
-    timer = o.clock.setTimeout(step, o.reduced() ? o.cfg.autoFireGapReducedMs : o.cfg.holdRepeatMs);
+    timer = o.clock.setTimeout(step, o.cfg.holdRepeatMs);
   };
   return { start, stop };
 }

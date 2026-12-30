@@ -99,7 +99,7 @@ describe('D4-P1-R3 components.css', async () => {
     for (const sel of [
       '#ui-root', '.d4-btn', '.d4-btn--disabled', '.d4-btn--cta', '.d4-icon-btn',
       '.d4-chip', '.d4-card', '.d4-card .d4-card', '.d4-bubble', '.d4-toggle',
-      '.d4-title', '.d4-num', '.d4-backdrop-pattern', '.reduced-motion',
+      '.d4-title', '.d4-num', '.d4-backdrop-pattern',
     ]) {
       expect(raw, sel).toContain(sel);
     }

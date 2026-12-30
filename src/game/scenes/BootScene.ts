@@ -20,7 +20,6 @@ import { bootHoldMs, goTo } from '../motion';
 import { localStore } from '../platform/localStore';
 import { dayNumber } from '../platform/today';
 import { reportLater } from '../platform/reportLater';
-import { reduceMotion, setDisplaySettings } from '../render/palette';
 import { t } from '../text';
 import { UI_FONT_SPECS, waitForFonts } from '../ui/fonts';
 import { DOCK_PAINT_MARK } from '../dom/navDock';
@@ -76,7 +75,7 @@ export class BootScene extends Phaser.Scene {
     }
     const bar = loadingBar(this, L.bar);
     const y = L.bar.y + L.bar.h / 2 - L.mango.lift;
-    const mode = loadingMangoMode(BoardRigLayer.isWebGL(this), reduceMotion(), BoardRigLayer.loadedKinds(this, ['mango']).has('mango'));
+    const mode = loadingMangoMode(BoardRigLayer.isWebGL(this), BoardRigLayer.loadedKinds(this, ['mango']).has('mango'));
     let mango: { setX(x: number): unknown } = { setX: () => undefined };
     if (mode === 'rig') {
       mango = (this.add as unknown as RigbyFactory).rigby(L.bar.x, y, BOARD_RIG_REGISTRY.mango.key, 'idle', true).setScale(L.mango.rigScale);
@@ -104,7 +103,6 @@ export class BootScene extends Phaser.Scene {
     setActiveSkin(session.skinsModel().equipped); // MEC-011-R9
     const save = session.save();
     this.registry.set('save', save);
-    setDisplaySettings(save.settings); // P3-0-R5 (LOAD-R6 reduceMotion() is known from here on)
     this.balance = balance;
     this.minShowMs = balance.ui.loading.minShowMs;
     this.loadBundles(balance).catch((error: unknown) => { reportLater(error); this.leave(balance); }); // files never reject; anything else must not strand the player here

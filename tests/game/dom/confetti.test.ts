@@ -34,15 +34,7 @@ describe('D4-P2-R5 confetti and CelebrationFx seam', () => {
     expect(clock.pending()).toBe(0);
   });
 
-  it('D4-P2-R5 skipped under reduced motion and supports custom CelebrationFx', () => {
-    const clock = new FakeClock();
-    const fx = createSvgConfettiFx(clock);
-    const rm = document.createElement('div');
-    rm.className = 'reduced-motion';
-    fx.burst(rm, 10, 20);
-    expect(rm.children.length).toBe(0);
-    expect(clock.pending()).toBe(0);
-
+  it('D4-P2-R5 supports a custom CelebrationFx', () => {
     const spy = { burst: vi.fn(() => () => {}) };
     setCelebrationFx(spy);
     const box = document.createElement('div');

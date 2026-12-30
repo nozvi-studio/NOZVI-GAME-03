@@ -32,7 +32,7 @@ function app() {
   const store = memoryStore();
   const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   const hooks = { sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() } as unknown as LoopHooks;
-  const host = createUiHost(root, hooks, { reduceMotion: () => true });
+  const host = createUiHost(root, hooks);
   const started: unknown[] = [];
   const port: PhaserPort = {
     prepareRun: done => done(),

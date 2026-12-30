@@ -15,7 +15,7 @@ describe('GRID-R6 zoom-out at a biome change', () => {
   });
 
   it('GRID-R6 rebase moves live effects from old-grid px to new-grid px', () => {
-    const fx = new Effects(sceneHarness().scene as never, new DrawObject() as never, 20, false, caps);
+    const fx = new Effects(sceneHarness().scene as never, new DrawObject() as never, 20, caps);
     fx.ringPulse(4, 4, 0xff0000, 2.2, 320); fx.sparkle(4, 4, 0xffcc00, 420); fx.burst(4, 4, 0xffffff, 1);
     const oldCell = 340 / 11, newCell = 340 / 13;
     fx.setCell(oldCell);

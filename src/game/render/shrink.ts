@@ -12,13 +12,13 @@ const HATCH_STEP = 0.5;
 const DIAGONAL = Math.SQRT1_2;
 
 // MEC-018 §8 greybox ring: warn = blinking outline + inward arrows on the four sides; closed = dark hatched wall; fade = faint blink.
-export function drawShrink(g: Graphics, snap: SimSnapshot, cellPx: number, timeMs: number, tel: TelegraphCtx, reducedMotion: boolean, look: BoardLook = DEFAULT_LOOK): void {
+export function drawShrink(g: Graphics, snap: SimSnapshot, cellPx: number, timeMs: number, tel: TelegraphCtx, look: BoardLook = DEFAULT_LOOK): void {
   const edge = HAZARD_EDGES.shrink(look);
   const ring = snap.families.shrink;
   if (!ring) return;
   const inset = cellPx * 0.08, size = cellPx - inset * 2, line = Math.max(1, cellPx * 0.06);
-  const p = ring.state === 'warn' ? telegraphPulse(ring.leftMs, tel.warnMs.shrink, tel.cfg, reducedMotion, SCRATCH)
-    : ring.state === 'fade' ? steadyPulse(timeMs, tel.cfg, reducedMotion, SCRATCH) : null;            // closed: steady wall
+  const p = ring.state === 'warn' ? telegraphPulse(ring.leftMs, tel.warnMs.shrink, tel.cfg, SCRATCH)
+    : ring.state === 'fade' ? steadyPulse(timeMs, tel.cfg, SCRATCH) : null;            // closed: steady wall
   const a = p ? (p.urgent ? 1 : p.alpha) : 1, k = p ? p.scale : 1, wallK = tel.beat('r');
   const cols = Math.max(...ring.cells.map(c => c.x)), rows = Math.max(...ring.cells.map(c => c.y));
   for (const c of ring.cells) {
@@ -35,7 +35,7 @@ export function drawShrink(g: Graphics, snap: SimSnapshot, cellPx: number, timeM
     }
     g.lineStyle(line, edge, a);
     g.strokeRect(x + inset, y + inset, size, size);
-    if (!reducedMotion) g.lineBetween(x + inset, y + inset, x + inset + size, y + inset + size);
+    g.lineBetween(x + inset, y + inset, x + inset + size, y + inset + size);
   }
   if (ring.state !== 'warn') return;
   // MEC-018 §8 small inward arrows in the four corner cells, pointing diagonally toward the board centre.

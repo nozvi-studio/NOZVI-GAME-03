@@ -8,14 +8,14 @@ export interface RunVeil {
   cover(then: () => void): void;
   /** The run start has been handed to Phaser: from now the fallback timer is armed afresh (before this it never drops the veil). */
   started(): void;
-  /** The run's first frame is ready: fade the veil out (instant under Reduce Motion). Safe to call any time. */
+  /** The run's first frame is ready: fade the veil out. Safe to call any time. */
   release(): void;
   /** Remove the veil at once (error path, leaving the run). */
   drop(): void;
   isUp(): boolean;
 }
 
-export function createRunVeil(root: HTMLElement, clock: MotionClock, cfg: RunVeilCfg, reduced: () => boolean): RunVeil {
+export function createRunVeil(root: HTMLElement, clock: MotionClock, cfg: RunVeilCfg): RunVeil {
   let el: HTMLElement | null = null;
   let timers: number[] = [];
   let rafs: number[] = [];
@@ -62,11 +62,6 @@ export function createRunVeil(root: HTMLElement, clock: MotionClock, cfg: RunVei
       const run = (): void => {
         try { then(); } catch (e) { begun = true; drop(); throw e; }
       };
-      if (reduced()) { // no fade: an instant opaque veil still covers the freeze
-        v.classList.add('is-opaque', 'is-instant');
-        frames(cfg.paintFrames, run);
-        return;
-      }
       rafs.push(clock.raf(() => { // let the transparent veil paint first so the fade-in actually runs
         v.classList.add('is-opaque');
         timers.push(clock.setTimeout(() => frames(cfg.paintFrames, run), cfg.fadeInMs));
@@ -75,7 +70,6 @@ export function createRunVeil(root: HTMLElement, clock: MotionClock, cfg: RunVei
     release(): void {
       const v = el;
       if (!v || v.classList.contains('is-out')) return;
-      if (reduced()) { drop(); return; }
       v.classList.add('is-out'); // drops below the countdown layer so the countdown stays fully visible
       v.classList.remove('is-opaque');
       timers.forEach(id => clock.clearTimeout(id));

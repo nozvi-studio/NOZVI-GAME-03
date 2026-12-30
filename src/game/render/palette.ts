@@ -1,4 +1,3 @@
-import { defaultSettings, resolveDisplay, type Settings } from '../../meta';
 export type Palette = Record<
   'bg' | 'boardA' | 'boardB' | 'snake' | 'belly' | 'food' | 'leaf' | 'rock' | 'rockHi' |
   'danger' | 'warn' | 'gold' | 'wood' | 'woodHi' | 'hedge' | 'hedgeHi' | 'earth' | 'earthSide' |
@@ -11,16 +10,8 @@ export const LIGHT: Palette = {
   hedgeHi: 0x4f8a3c, earth: 0xb98352, earthSide: 0x6f4a2b, ink: 0x22311a, panel: 0xfafcf4,
 };
 
-// GDD-13 follow the prototype's system theme and accessibility preferences.
-const media = (q: string): boolean => typeof window !== 'undefined' && !!window.matchMedia?.(q).matches;
-export const osDisplay = () => ({ dark: false, reducedMotion: media('(prefers-reduced-motion: reduce)') });
-let saved: Settings | null = null;
-/** P3-0-R5 Boot and Settings push the saved settings; null values keep following the OS, resolved on every call. */
-export const setDisplaySettings = (s: Settings | null): void => { saved = s; };
-const display = () => resolveDisplay(saved ?? defaultSettings(), osDisplay());
 /** D3-R3 the UI and the board always render the light look; the saved board theme and the OS scheme are ignored. */
 export const currentPalette = (): Palette => LIGHT;
-export const reduceMotion = (): boolean => display().reducedMotion;
 
 // MEC-006 §8 greybox colors for orbs, skills, slow-mo and shield.
 export const P1_COLORS = { orb: 0x29d3e6, orbLine: 0x0b6b78, slowmo: 0x3d6dff, shield: 0x29d3e6,

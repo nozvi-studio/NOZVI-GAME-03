@@ -14,10 +14,10 @@ import { coinPocket, skinEgg, type ShotGives } from '../../support/shots';
 
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() });
 
-function setup(reduced = false) {
+function setup() {
   const root = document.createElement('div');
   document.body.appendChild(root);
-  const host = createUiHost(root, hooks(), { reduceMotion: () => reduced });
+  const host = createUiHost(root, hooks());
   const balance = loadBalance();
   const store = memoryStore();
   const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
@@ -69,25 +69,13 @@ describe('NAV-R10 real bridge + real Marble screen', () => {
     vi.spyOn(session, 'shoot').mockImplementationOnce(() => { const r = real(); return r.ok ? { ...r, ...gives } as typeof r : r; });
   };
 
-  it('NAV-R10 Reduce Motion (no flight, the shot lands at once): the dock still hides from PUSH until the landing light ends', () => {
-    const { bridge, clock, q, session } = setup(true);
-    forceReward(session, coinPocket(10));
-    bridge.open('marble');
-    q('marble-push').click();
-    expect(q('nav-layer').hidden).toBe(true);
-    clock.advance(100);
-    expect(q('nav-layer').hidden).toBe(true);
-    clock.advance(loadBalance().ui.marble.landingLightMs);
-    expect(q('nav-layer').hidden).toBe(false);
-  });
-
   it('NAV-R10 a Mystery reveal keeps the dock hidden until it is dismissed, then it returns', () => {
-    const { bridge, clock, q, session } = setup(true);
+    const { bridge, clock, q, session } = setup();
     forceReward(session, skinEgg());
     bridge.open('marble');
     q('marble-push').click();
     const b = loadBalance().ui.marble;
-    clock.advance(b.landingLightMs + 100);
+    clock.advance(20000); // the flight, the landing light and the draw of the colour
     expect(document.querySelector('[data-qa="marble-reveal"]')).not.toBeNull();
     expect(q('nav-layer').hidden).toBe(true);
     clock.advance(b.landEggDelayMs + b.landEggMs);

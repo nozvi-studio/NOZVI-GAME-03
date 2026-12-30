@@ -44,14 +44,13 @@ export function dashedRect(g: Graphics, x: number, y: number, w: number, h: numb
     ...dashedSegments(x + w, y + h, x, y + h, dashPx), ...dashedSegments(x, y + h, x, y, dashPx)]) g.lineBetween(ax, ay, bx, by);
 }
 
-// MOT-4-R4 lane warn: fill + arrows pulse with the shared tightening rhythm (remaining = warnMs - t); never hidden, outline kept under reduced motion.
-function drawLane(g: Graphics, path: readonly Cell[], cellPx: number, tel: TelegraphCtx, reducedMotion: boolean, warn: boolean, t: number, warnMs: number, line: number): void {
-  const p = warn ? telegraphPulse(warnMs - t, warnMs, tel.cfg, reducedMotion, SCRATCH) : null, a = p ? (p.urgent ? 1 : p.alpha) : 1, k = p ? p.scale : 1;
+// MOT-4-R4 lane warn: fill + arrows pulse with the shared tightening rhythm (remaining = warnMs - t); never hidden.
+function drawLane(g: Graphics, path: readonly Cell[], cellPx: number, tel: TelegraphCtx, warn: boolean, t: number, warnMs: number, line: number): void {
+  const p = warn ? telegraphPulse(warnMs - t, warnMs, tel.cfg, SCRATCH) : null, a = p ? (p.urgent ? 1 : p.alpha) : 1, k = p ? p.scale : 1;
   const inset = cellPx * 0.08, size = cellPx - inset * 2, dirs = pathDirs(path);
   g.lineStyle(Math.max(1, cellPx * 0.06), line);
   path.forEach((c, i) => {
     g.fillStyle(PART.lane.fill, warn ? 0.45 * a : 0.18).fillRect(c.x * cellPx + inset, c.y * cellPx + inset, size, size);
-    if (warn && reducedMotion) g.strokeRect(c.x * cellPx + inset, c.y * cellPx + inset, size, size);   // solid outline under reduced motion
     const [x1, y1, x2, y2, x3, y3] = arrowTriangle(c, dirs[i]!, cellPx, k);
     g.fillStyle(line, warn ? 0.9 * a : 0.5).fillTriangle(x1, y1, x2, y2, x3, y3);
   });
@@ -76,11 +75,11 @@ function drawNpc(g: Graphics, n: NpcView, cellPx: number, edge: number): void {
 }
 
 // MEC-013 / MEC-015 / MEC-016 section 8 greybox: lanes, rolling coconuts, patrol routes, NPCs and the bird shadow.
-export function drawMovers(g: Graphics, snap: SimSnapshot, cellPx: number, tel: TelegraphCtx, reducedMotion = false, look: BoardLook = DEFAULT_LOOK): void {
+export function drawMovers(g: Graphics, snap: SimSnapshot, cellPx: number, tel: TelegraphCtx, look: BoardLook = DEFAULT_LOOK): void {
   const coconutEdge = HAZARD_EDGES.coconut(look), npcEdge = HAZARD_EDGES.npc(look);
   const { coconut, npc, bird } = snap.families;
   for (const c of coconut) {
-    drawLane(g, c.path, cellPx, tel, reducedMotion, c.state === 'warn', c.t, c.warnMs, coconutEdge);
+    drawLane(g, c.path, cellPx, tel, c.state === 'warn', c.t, c.warnMs, coconutEdge);
     if (c.cell && c.state !== 'warn') {
       const cx = (c.cell.x + 0.5) * cellPx, cy = (c.cell.y + 0.5) * cellPx;
       g.fillStyle(PART.lane.coconut).fillCircle(cx, cy, cellPx * 0.36).fillStyle(PART.lane.coconutHi).fillCircle(cx - cellPx * 0.1, cy - cellPx * 0.1, cellPx * 0.1);
@@ -88,7 +87,7 @@ export function drawMovers(g: Graphics, snap: SimSnapshot, cellPx: number, tel: 
     }
   }
   for (const n of npc) {
-    drawLane(g, n.path, cellPx, tel, reducedMotion, n.state === 'warn', n.t, n.warnMs, npcEdge);
+    drawLane(g, n.path, cellPx, tel, n.state === 'warn', n.t, n.warnMs, npcEdge);
     drawNpc(g, n, cellPx, npcEdge);
   }
   if (bird) {

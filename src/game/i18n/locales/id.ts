@@ -75,8 +75,6 @@ export const id: Record<string, string> = {
   "settings.haptics.sub": "Bergetar saat makan atau menabrak",
   "settings.dpad": "D-pad di layar",
   "settings.dpad.sub": "Tampilkan panah di antara tombol skill",
-  "settings.motion": "Kurangi gerakan",
-  "settings.motion.sub": "Tanpa guncangan, kilatan lebih lembut",
   "settings.hints": "Tampilkan petunjuk",
   "settings.hints.sub": "Tampilkan panduan jari di awal permainan",
   "settings.group.audio": "AUDIO",

@@ -3,11 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SKIN_RIG_LOADER_KEY, SkinRigLoader } from '../../../src/game/art/skinRigLoader';
 import { SKIN_RIG_REGISTRY } from '../../../src/game/art/snakeRigModel';
 import { LOGO_RIG } from '../../../src/game/assets/bundles';
-import { setDisplaySettings } from '../../../src/game/render/palette';
 import {
   META_BG_FAILED_EVENT, META_BG_READY_EVENT, META_HERO_LIVE_EVENT, META_LOGO_LIVE_EVENT, MetaBgScene,
 } from '../../../src/game/scenes/MetaBgScene';
-import { defaultSettings } from '../../../src/meta';
 import { loadBalance } from '../../support/balance';
 import { DrawObject, Signals } from '../../support/scene';
 import { FakeSnakeRig, log, recordingGraphics, resetFakes, rigFlags } from '../../support/sceneFakes';
@@ -20,9 +18,8 @@ vi.mock('../../../src/game/bg/bgLoop', () => ({
 }));
 
 const disposers: (() => void)[] = [];
-afterEach(() => { disposers.splice(0).forEach(d => d()); vi.restoreAllMocks(); vi.unstubAllGlobals(); setDisplaySettings(null); resetFakes(); });
+afterEach(() => { disposers.splice(0).forEach(d => d()); vi.restoreAllMocks(); vi.unstubAllGlobals(); resetFakes(); });
 
-const reduce = (on: boolean): void => setDisplaySettings({ ...defaultSettings(), reducedMotion: on });
 const RECT = { left: 100, top: 100, width: 200, height: 200 };
 const rect = () => RECT;
 
@@ -30,7 +27,6 @@ interface Obj extends DrawObject { depth: number; destroyed: number }
 
 function mount(opts: { webgl?: boolean } = {}) {
   const webgl = opts.webgl ?? true;
-  reduce(false);
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) });
   rigFlags.webgl = webgl;
   rigFlags.snake = true;
@@ -168,28 +164,6 @@ describe('MetaBgScene parts contract', () => {
     expect(m.live()).toHaveLength(made);
     expect(FakeSnakeRig.made.map(r => [r.skin, r.destroyed, r.visible])).toEqual([['snake', false, true], ['ginger', false, false]]);
     expect(m.scene.liveHeroSkins()).toEqual(['snake']);
-  });
-
-  it('SKA-R9 LOGO-R8 Reduce Motion in a live scene: rig and pedestal hidden, backdrop dropped, logo held; off again brings them back', () => {
-    const m = mount();
-    m.scene.create();
-    m.show();
-    m.fired.length = 0;
-    reduce(true);
-    m.scene.update(0, 16);
-    expect(m.rigOf('snake').visible).toBe(false);
-    expect(m.named('pedestal')[0]!.visible).toBe(false);
-    expect([...m.named('dim'), ...m.named('rays'), ...m.named('halo')].map(o => o.destroyed)).toEqual([1, 1, 1]);
-    expect(m.fired).toEqual([META_HERO_LIVE_EVENT]);
-    expect(m.scene.liveHeroSkins()).toEqual([]);
-    expect(m.logoPlayed.at(-1)).toBe('loop');
-    expect(m.scene.setHeroSlot(m.heroSlot())).toBe(false);
-    reduce(false);
-    expect(m.scene.setHeroSlot(m.heroSlot())).toBe(true);
-    expect(m.rigOf('snake').visible).toBe(true);
-    expect(m.named('pedestal')).toHaveLength(1); // the pedestal is kept and shown again
-    expect(m.named('pedestal')[0]!.visible).toBe(true);
-    expect(m.named('dim')).toHaveLength(2); // the backdrop is rebuilt
   });
 
   it('META-BG-R5 on Canvas nothing is created and every call is harmless', () => {

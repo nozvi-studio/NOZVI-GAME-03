@@ -19,9 +19,9 @@ export class BoardRigs {
   constructor(private readonly scene: Phaser.Scene, private readonly board: Phaser.GameObjects.Container,
     private readonly layers: BoardLayers, private readonly balance: GameBalance) {}
 
-  sync(reduced: boolean): void {
-    this.syncHazardRig(reduced);
-    this.syncBoardRig(reduced);
+  sync(): void {
+    this.syncHazardRig();
+    this.syncBoardRig();
   }
 
   reset(): void {
@@ -72,9 +72,9 @@ export class BoardRigs {
     this.boardRig = null;
   }
 
-  // ANIM-HAZ-RIG-R1 Rigby2D rock/fence on WebGL with both rigs loaded and Reduce Motion off; otherwise procedural art.
-  private syncHazardRig(reduced: boolean): void {
-    const want = HazardRigLayer.isWebGL(this.scene) && !reduced && HazardRigLayer.isLoaded(this.scene);
+  // ANIM-HAZ-RIG-R1 Rigby2D rock/fence on WebGL with both rigs loaded; otherwise procedural art.
+  private syncHazardRig(): void {
+    const want = HazardRigLayer.isWebGL(this.scene) && HazardRigLayer.isLoaded(this.scene);
     if (want && !this.hazardRig) this.hazardRig = new HazardRigLayer(this.scene, this.board, this.layers.hazards, this.balance);
     if (!want && this.hazardRig) {
       this.hazardRig.destroy();
@@ -83,16 +83,10 @@ export class BoardRigs {
     this.useHazardRig = want && this.hazardRig !== null;
   }
 
-  // RIG-BOARD-R4 RIG-BOARD-R8 Insert pickups above the skill layer and recreate the layer after Reduce Motion.
-  private syncBoardRig(reduced: boolean): void {
-    const want = BoardRigLayer.isWebGL(this.scene) && !reduced;
-    if (want && !this.boardRig) {
-      const kinds = BoardRigLayer.loadedKinds(this.scene, PICKUP_KINDS);
-      this.boardRig = new BoardRigLayer(this.scene, this.board, { items: this.layers.skills }, this.balance, kinds);
-    }
-    if (!want && this.boardRig) {
-      this.boardRig.destroy();
-      this.boardRig = null;
-    }
+  // RIG-BOARD-R4 RIG-BOARD-R8 Insert pickups above the skill layer.
+  private syncBoardRig(): void {
+    if (this.boardRig || !BoardRigLayer.isWebGL(this.scene)) return;
+    const kinds = BoardRigLayer.loadedKinds(this.scene, PICKUP_KINDS);
+    this.boardRig = new BoardRigLayer(this.scene, this.board, { items: this.layers.skills }, this.balance, kinds);
   }
 }

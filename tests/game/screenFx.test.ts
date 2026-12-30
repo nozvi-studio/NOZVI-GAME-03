@@ -37,9 +37,6 @@ describe('P3a-R7 smooth death vignette', () => {
     for (const im of m.images) { expect(im.key).toBe('juice-vignette'); expect(im.tint).toBe(DANGER); expect(im.alpha).toBe(death.alpha); }
     expect(m.tweens.filter(t => t.alpha === 0).length).toBe(2);
   });
-  it('reduced (no vignette) draws no texture', () => {
-    const m = make(); m.fx.play({ ...death, vignette: false }); expect(m.made).toEqual([]); expect(m.images).toEqual([]);
-  });
   it('has no colour literals (colours come from the palette helper)', () => {
     const src = Object.values(sources)[0]!;
     expect(src.length).toBeGreaterThan(0);

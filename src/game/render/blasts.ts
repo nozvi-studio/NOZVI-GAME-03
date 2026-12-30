@@ -32,16 +32,15 @@ function drawDigit(g: Graphics, digit: number, cx: number, cy: number, cellPx: n
 }
 
 // MEC-017 section 8 greybox bombs: warn like a rock, landed = black circle + digit + dashed area, active = filled area.
-export function drawBlasts(g: Graphics, snap: SimSnapshot, cellPx: number, tel: TelegraphCtx, reducedMotion = false, look: BoardLook = DEFAULT_LOOK): void {
+export function drawBlasts(g: Graphics, snap: SimSnapshot, cellPx: number, tel: TelegraphCtx, look: BoardLook = DEFAULT_LOOK): void {
   const edge = HAZARD_EDGES.bomb(look);
   for (const b of snap.families.bomb) {
     const x = b.x * cellPx, y = b.y * cellPx, cx = x + cellPx / 2, cy = y + cellPx / 2, inset = cellPx * 0.12, size = cellPx - inset * 2;
     if (b.state === 'warn') {
-      const p = telegraphPulse(b.leftMs, tel.warnMs.bomb, tel.cfg, reducedMotion, SCRATCH), a = p.urgent ? 1 : p.alpha;   // MOT-4-R3: never skipped
+      const p = telegraphPulse(b.leftMs, tel.warnMs.bomb, tel.cfg, SCRATCH), a = p.urgent ? 1 : p.alpha;   // MOT-4-R3: never skipped
       g.fillStyle(PART.bomb.warn, 0.55 * a).fillCircle(cx, cy, cellPx * 0.34 * p.scale);
       g.lineStyle(Math.max(1, cellPx * 0.06), edge, a);
-      if (reducedMotion) g.strokeRect(x + inset, y + inset, size, size);       // solid outline under reduced motion
-      else dashedRect(g, x + inset, y + inset, size, size, cellPx * 0.12);
+      dashedRect(g, x + inset, y + inset, size, size, cellPx * 0.12);
       continue;
     }
     if (b.state === 'active') {
@@ -49,7 +48,7 @@ export function drawBlasts(g: Graphics, snap: SimSnapshot, cellPx: number, tel: 
       for (const c of b.area) g.fillRect(c.x * cellPx, c.y * cellPx, cellPx, cellPx);
       continue;
     }
-    const p = telegraphPulse(b.leftMs, tel.warnMs.bombCount, tel.cfg, reducedMotion, SCRATCH);
+    const p = telegraphPulse(b.leftMs, tel.warnMs.bombCount, tel.cfg, SCRATCH);
     g.lineStyle(Math.max(1, cellPx * 0.05), edge, p.urgent ? 1 : p.alpha);
     for (const c of b.area) dashedRect(g, c.x * cellPx + 1, c.y * cellPx + 1, cellPx - 2, cellPx - 2, cellPx * 0.14);
     const bodyR = cellPx * 0.4 * tel.beat(`b:${b.id}`);

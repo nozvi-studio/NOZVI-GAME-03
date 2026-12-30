@@ -4,8 +4,7 @@ import { vi } from 'vitest';
 import type { SimSnapshot } from '../../src/core';
 import { GameScene } from '../../src/game/scenes/GameScene';
 import { HudScene } from '../../src/game/scenes/HudScene';
-import { setDisplaySettings } from '../../src/game/render/palette';
-import { defaultSettings, memoryStore, SAVE_KEY, type SaveDataV2 as SaveData } from '../../src/meta';
+import { memoryStore, SAVE_KEY, type SaveDataV2 as SaveData } from '../../src/meta';
 import { createSession } from '../../src/session';
 import { loadBalance } from './balance';
 import { fakeBridge } from './fakeBridge';
@@ -17,7 +16,6 @@ export const FRAME_MS = 50;
 type Opts = { startLevel?: number; save?: Partial<SaveData> };
 
 export function mountGame(opts: Opts = {}) {
-  setDisplaySettings({ ...defaultSettings(), reducedMotion: false });
   const browser = new Signals(), doc = new Signals(), media = new Signals();
   const document = { hidden: false, addEventListener: doc.on.bind(doc), removeEventListener: doc.off.bind(doc) };
   vi.stubGlobal('document', document);

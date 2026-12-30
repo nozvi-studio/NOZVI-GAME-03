@@ -21,11 +21,11 @@ afterEach(() => { setLocale('en'); document.documentElement.lang = 'en'; });
 
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardActive: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() } as unknown as LoopHooks);
 
-function setup(opts: { reduced?: boolean } = {}) {
+function setup(opts: { } = {}) {
   const root = document.createElement('div');
   root.id = 'ui-root';
   document.body.appendChild(root);
-  const host = createUiHost(root, hooks(), { reduceMotion: () => opts.reduced === true });
+  const host = createUiHost(root, hooks());
   const balance = loadBalance();
   const store = memoryStore(), next = { newSkin: false };
   // the shot source is injected: the next shot can be made a new skin

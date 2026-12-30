@@ -21,7 +21,7 @@ export class BottomGroup {
   private readonly hand: Phaser.GameObjects.Image;
   private readonly cfg: GameBalance['motion'];
   private last: HudView | null = null;
-  private touch = false; private reduced = false; private fingerOn = false;
+  private touch = false; private fingerOn = false;
   private stormKey: boolean | null = null; private hintsOn = true;
 
   constructor(private readonly scene: Phaser.Scene, private l: D3HudLayout) {
@@ -54,8 +54,8 @@ export class BottomGroup {
     this.syncHint(v);
   }
 
-  /** D3-R26 C3: touch only; reduced motion makes the hand static at centre. */
-  setTouch(touch: boolean, reduced: boolean): void { this.touch = touch; this.reduced = reduced; this.syncHint(this.last); }
+  /** D3-R26 C3: touch only. */
+  setTouch(touch: boolean): void { this.touch = touch; this.syncHint(this.last); }
 
   /** META3-R15 Show Hints setting gates the finger guide. */
   setHints(on: boolean): void { this.hintsOn = on; this.syncHint(this.last); }
@@ -64,7 +64,7 @@ export class BottomGroup {
   tick(now: number): void {
     if (!this.fingerOn) return;
     if (!this.hand.visible && this.scene.textures.exists(SWIPE_HAND_KEY)) this.hand.setTexture(SWIPE_HAND_KEY).setVisible(true); // PLAY does not wait for a slow download
-    const p = fingerPose(now, this.reduced, this.cfg.d3);
+    const p = fingerPose(now, this.cfg.d3);
     const k = p.press ? HAND.pressScale : 1, H = D3_RUN.hint, trail = HUD_PART.swipeTrail;
     this.hand.setPosition(d3(p.dx), d3(HAND.y)).setAlpha(p.alpha).setDisplaySize(d3(H.handW * k), d3(H.handH * k));
     this.trail.setVisible(p.trail > 0).setAlpha(p.alpha).setDisplaySize(d3(trail.w * p.trail), d3(trail.h));

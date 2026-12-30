@@ -45,9 +45,9 @@ describe('loading screen v2 layout', () => {
     expect(coverScale(941, 1672, 540, 1200)).toBeCloseTo(1200 / 1672);
   });
 
-  it('LOAD-R6 mango mode: the rig only on WebGL, motion on, rig loaded', () => {
-    for (const webgl of [true, false]) for (const reduced of [true, false]) for (const loaded of [true, false]) {
-      expect(loadingMangoMode(webgl, reduced, loaded)).toBe(webgl && !reduced && loaded ? 'rig' : 'static');
+  it('LOAD-R6 mango mode: the rig only on WebGL, rig loaded', () => {
+    for (const webgl of [true, false]) for (const loaded of [true, false]) {
+      expect(loadingMangoMode(webgl, loaded)).toBe(webgl && loaded ? 'rig' : 'static');
     }
   });
 

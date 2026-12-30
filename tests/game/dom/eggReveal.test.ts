@@ -22,7 +22,7 @@ function onHome(egg: EggResult, ownedSkins = ['snake']) {
   const host = document.body.appendChild(document.createElement('div'));
   host.className = 'd4-screen d4-home';
   const clock = new FakeClock(), onClose = vi.fn(), onEquipped = vi.fn();
-  openEggReveal({ bridge: { session, balance, synth, t } as unknown as UiBridge, host, egg, clock, reduced: false, onEquipped, onClose });
+  openEggReveal({ bridge: { session, balance, synth, t } as unknown as UiBridge, host, egg, clock, onEquipped, onClose });
   const q = (qa: string) => host.querySelector<HTMLElement>(`[data-qa="marble-reveal${qa}"]`);
   const openIt = (): void => {
     clock.advance(m.landEggDelayMs + m.landEggMs);

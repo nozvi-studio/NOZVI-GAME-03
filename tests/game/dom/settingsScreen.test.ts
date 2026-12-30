@@ -32,18 +32,17 @@ function mountSettings(params?: Record<string, unknown>) {
   session.updateSettings({ language: 'en' });
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const goHome = vi.fn();
-  const syncReducedMotion = vi.fn();
   const clock = new FakeClock();
   const bridge: UiBridge = {
     session, balance, synth, t,
     overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain: vi.fn(),
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goMarble: vi.fn(), goHome,
-    openSettingsOverlay: vi.fn(), syncReducedMotion,
+    openSettingsOverlay: vi.fn(),
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
   };
   const cleanup = settingsScreen(root, { bridge, clock, params }) || (() => {});
-  return { root, store, session, synth, goHome, syncReducedMotion, clock, cleanup };
+  return { root, store, session, synth, goHome, clock, cleanup };
 }
 
 describe('D4-P4-R2 Settings DOM screen', () => {
@@ -117,15 +116,12 @@ describe('D4-P4-R2 Settings DOM screen', () => {
     expect(o.root.querySelector('[data-qa="settings-terms"]')).toBeNull();
     o.cleanup(); o.root.remove();
   });
-  it('AUD-R13 D4-P4-R2 full screen renders 5 switches, persists toggles immediately, syncs reducedMotion and has no Back button (NAV-R9)', () => {
+  it('AUD-R13 D4-P4-R2 full screen renders 4 switches and has no Back button (NAV-R9)', () => {
     // NAV-R9 the full screen has no Back; the dock is the way out
-    const { root, syncReducedMotion, clock, cleanup } = mountSettings({ returnTo: 'Home' });
+    const { root, clock, cleanup } = mountSettings({ returnTo: 'Home' });
     expect(root.querySelector('[data-qa="settings-title"]')?.textContent).toBe('Settings');
     const switches = root.querySelectorAll('[role="switch"]');
-    expect(switches.length).toBe(5);
-
-    root.querySelector<HTMLButtonElement>('[data-qa="settings-reducedMotion"]')?.click();
-    expect(syncReducedMotion).toHaveBeenCalledTimes(1);
+    expect(switches.length).toBe(4);
 
     expect(root.querySelector('[data-qa="settings-back"]')).toBeNull();
 
@@ -207,7 +203,7 @@ describe('META3 grouped Settings tab', () => {
     cleanup(); root.remove();
     const pause = mountSettings({ overlay: true });
     expect(pause.root.querySelector('[data-qa="settings-dailyGift"]')).toBeNull();
-    expect(pause.root.querySelectorAll('[role="switch"]').length).toBe(4);
+    expect(pause.root.querySelectorAll('[role="switch"]').length).toBe(3);
     pause.cleanup(); pause.root.remove();
   });
 

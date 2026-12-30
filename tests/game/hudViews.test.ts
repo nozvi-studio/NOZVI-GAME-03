@@ -75,14 +75,12 @@ it('HUD-TOP-R10/R11 no NEW tag on unlock; active skill shows countdown label', (
   expect(h.objects.some(o => o.name.endsWith('-new'))).toBe(false);
   expect(h.find('skill-1-timer').text).toBe('3s');
 });
-it('P3b2-R15 a rejected cast shakes the skill tile and respects reduced motion', () => {
+it('P3b2-R15 a rejected cast shakes the skill tile', () => {
   const h = sceneHarness(); const moves: unknown[] = [];
   h.scene.tweens.add = (v: unknown) => { moves.push(v); return { stop: () => {} }; };
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
   const row = new SkillRow(h.scene as unknown as Phaser.Scene, d3HudLayout(700, false), () => {}, b);
   row.apply(skillRowView(7, 35, hudView(snap(), b, t).skills, b)); moves.length = 0; row.shake(0); expect(moves).toHaveLength(1);
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
-  row.shake(0); expect(moves).toHaveLength(1);
 });
 it('P3b2-R11 SlowmoTint follows the slow-mo state', () => {
   const h = sceneHarness(), tint = new SlowmoTint(h.scene as unknown as Phaser.Scene);
@@ -100,8 +98,8 @@ it('P3b2-R15 HudTop redraws the pause icon only when paused or enabled changes',
 });
 const P = { mode: 'progress' } as const;
 const motionCfg = b.motion;
-const topFixture = (reduced = false) => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: reduced }) });
+const topFixture = () => {
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
   const h = sceneHarness(), top = new HudTop(h.scene as unknown as Phaser.Scene, d3HudLayout(640, false), () => {});
   const hv = (o: Partial<HudSnap>) => hudView(snap(o), b, t);
   // BottomGroup is built lazily so HudTop cases do not depend on it (it is rewired in Task 8).
@@ -119,11 +117,6 @@ it('MOT-4-R7 a rising score ticks up through motion.ease; the first paint and a 
   adds.length = 0; top.apply(hv({ score: 5 }), P, false, true);                       // falling: jump
   expect(top.scoreText()).toBe('5'); expect(adds.some(a => a.duration === motionCfg.hudTickMs)).toBe(false);
 });
-it('MOT-4-R7 under reduced motion the score jumps with no tween', () => {
-  const { top, adds, hv } = topFixture(true);
-  top.apply(hv({ score: 10 }), P, false, true); top.apply(hv({ score: 40 }), P, false, true);
-  expect(top.scoreText()).toBe('40'); expect(adds.length).toBe(0);
-});
 it('HUD-SKILL-R1 D3-R9 BottomGroup keeps only the steer hint: shown from v.wait, hidden without it', () => {
   const { hv, ...fx } = topFixture(); const bottom = fx.bottom;
   bottom.apply(hudView(snap(), b, t, { touch: true }));
@@ -132,9 +125,9 @@ it('HUD-SKILL-R1 D3-R9 BottomGroup keeps only the steer hint: shown from v.wait,
   expect(fx.h.find('steer-hint').visible).toBe(false);
   expect(fx.h.objects.some(o => o.name === 'energy' || o.name === 'next-checkpoint')).toBe(false);   // energy moved to SkillRow
 });
-it('RUN-LOOK-R9 a hand with a trail behind its finger; Reduce Motion: the hand alone, standing still', () => {
+it('RUN-LOOK-R9 a hand with a trail behind its finger', () => {
   const { h, bottom } = topFixture(), D = motionCfg.d3;
-  bottom.setTouch(true, false);
+  bottom.setTouch(true);
   bottom.apply(hudView(snap(), b, t, { touch: true }));
   const group = h.find('steer-track-group'), hand = h.find('first-input-finger'), trail = h.find('swipe-trail');
   expect(group.list).toEqual([trail, hand]);   // no capsule, no chevrons
@@ -152,13 +145,10 @@ it('RUN-LOOK-R9 a hand with a trail behind its finger; Reduce Motion: the hand a
   expect(end(trail)).toBeGreaterThan(half);
   expect(hand.x - start).toBeCloseTo(d3(D.hintTravelPx));
   expect(Math.abs(end(trail) - hand.x)).toBeLessThan(d3(10));   // the trail reaches the finger
-  bottom.setTouch(true, true);
-  bottom.tick(D.hintLoopMs * 0.8);
-  expect(trail.visible).toBe(false); expect(hand.x).toBe(0); expect(hand.alpha).toBe(1);
 });
 it('RUN-LOOK-R9 a hand picture that is not loaded yet stays hidden, and appears once it is there', () => {
   const { h, bottom } = topFixture();
-  bottom.setTouch(true, false);
+  bottom.setTouch(true);
   bottom.apply(hudView(snap(), b, t, { touch: true }));
   const hand = h.find('first-input-finger');
   bottom.tick(300);
@@ -168,33 +158,19 @@ it('RUN-LOOK-R9 a hand picture that is not loaded yet stays hidden, and appears 
   bottom.tick(316);
   expect(hand.visible).toBe(true); expect(hand.texture).toBe(SWIPE_HAND_KEY);
 });
-it('RUN-LOOK-R8 Reduce Motion switched on mid-run stops the pulse of the last mango, off starts it again', () => {
-  const { h, top, adds, hv } = topFixture(), kill = vi.spyOn(h.scene.tweens, 'killTweensOf');
-  const loops = (): number => adds.filter(a => a.repeat === -1).length;
-  top.apply(hv({ progress: 5 }), P, false, true);
-  expect(loops()).toBe(1);
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
-  kill.mockClear(); top.motionChanged();
-  expect(kill).toHaveBeenCalled();
-  top.apply(hv({ progress: 5 }), P, false, true);
-  expect(loops()).toBe(1);
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-  top.motionChanged(); top.apply(hv({ progress: 5 }), P, false, true);
-  expect(loops()).toBe(2);
-});
 it('HUD-TOP-R3 MOT-4-R8 the mango icon pulses while one mango is left and stops after', () => {
   const { top, adds, hv } = topFixture();
   top.apply(hv({ progress: 3 }), P, false, true); adds.length = 0;
   top.apply(hv({ progress: 5 }), P, false, true);
   expect(adds.some(a => (a as { scaleX?: unknown }).scaleX !== undefined)).toBe(true);   // pulse tween on the label icon
 });
-it('HUD-TOP-R3 MOT-4-R8 a level-up reset flashes the bar (overlay alpha 1), none under reduced motion', () => {
-  const run = (reduced: boolean) => {
-    const { h, top, hv } = topFixture(reduced);
+it('HUD-TOP-R3 MOT-4-R8 a level-up reset flashes the bar (overlay alpha 1)', () => {
+  const run = () => {
+    const { h, top, hv } = topFixture();
     top.apply(hv({ progress: 5 }), P, false, true); top.apply(hv({ progress: 0 }), P, false, true);
     return h.objects.filter(o => o.alpha === 1 && o.commands.some(c => c[0] === 'fillRoundedRect')).length;
   };
-  expect(run(false)).toBeGreaterThan(0);
+  expect(run()).toBeGreaterThan(0);
 });
 it('HUD-TOP-R1 an unchanged apply does not redraw the bar', () => {
   const { h, top, hv } = topFixture();

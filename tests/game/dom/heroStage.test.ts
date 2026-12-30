@@ -33,7 +33,7 @@ describe('D4-P3 HeroStage', () => {
     expect(box.children.length).toBe(0);
   });
 
-  it('D4-P3 portrait lookAt eases a clamped lean on .d4-hero-img and jumps under reduced motion', () => {
+  it('D4-P3 portrait lookAt eases a clamped lean on .d4-hero-img', () => {
     const clock = new FakeClock();
     const box = document.createElement('div');
     const hero = createHeroStage(box, { skin: 'ginger', clock });
@@ -47,15 +47,9 @@ describe('D4-P3 HeroStage', () => {
     expect(parseFloat(img.style.getPropertyValue('--lean-r'))).toBeCloseTo(MOTION.portraitTiltDeg, 1);
     hero.destroy();
     expect(clock.pending()).toBe(0);
-
-    const rm = createHeroStage(box, { skin: 'ginger', clock, reduceMotion: () => true });
-    expect(rm.el.classList.contains('is-live')).toBe(false);
-    rm.lookAt(-1000, 0);
-    expect(leanX(rm)).toBeCloseTo(-MOTION.portraitLeanPx, 2);
-    rm.destroy();
   });
 
-  it('D4-P3 portrait reactions toggle classes + data-reaction, reduced motion skips movement', () => {
+  it('D4-P3 portrait reactions toggle classes + data-reaction', () => {
     const clock = new FakeClock();
     const box = document.createElement('div');
     const hero = createHeroStage(box, { skin: 'capy', clock });
@@ -77,13 +71,6 @@ describe('D4-P3 HeroStage', () => {
     hero.el.dispatchEvent(new Event('pointerdown'));
     expect(hero.el.dataset.reaction).toBe('poke');
     hero.destroy();
-    expect(clock.pending()).toBe(0);
-
-    const rm = createHeroStage(box, { skin: 'capy', clock, reduceMotion: () => true });
-    rm.react('celebrate');
-    expect(rm.el.dataset.reaction).toBe('celebrate');
-    expect(rm.el.classList.contains('is-hop')).toBe(false);
-    rm.destroy();
     expect(clock.pending()).toBe(0);
   });
 });

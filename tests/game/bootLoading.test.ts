@@ -4,9 +4,7 @@ import json from '../../config/balance.json';
 import { parseGameBalance } from '../../src/game/config/gameBalance';
 import { loadingLayout, mangoX } from '../../src/game/ui/loadingLayout';
 import { HEIGHT, WIDTH } from '../../src/game/layout';
-import { setDisplaySettings } from '../../src/game/render/palette';
 import { t } from '../../src/game/text';
-import { defaultSettings } from '../../src/meta';
 import { makeBoot } from '../support/boot';
 import { flush } from '../support/fakeAssets';
 import { reportLater } from '../../src/game/platform/reportLater';
@@ -15,7 +13,7 @@ vi.mock('../../src/game/platform/reportLater', () => ({ reportLater: vi.fn() }))
 vi.mock('phaser', () => ({ default: { WEBGL: 2, Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } }, Core: { Events: { POST_RENDER: 'postrender' } } } }));
 vi.mock('../../src/game/dom/bootCover', async () => (await import('../support/fakeBootCover')).fakeBootCover);
 vi.mock('../../src/game/assets/gameAssets', async () => ({ ASSET_LOADER_KEY: 'AssetLoader', installGameAssets: (await import('../support/fakeAssets')).installFakeAssets }));
-afterEach(() => { vi.unstubAllGlobals(); setDisplaySettings(null); });
+afterEach(() => { vi.unstubAllGlobals(); });
 
 const cfg = parseGameBalance(structuredClone(json)).ui.loading;
 const layout = () => loadingLayout(WIDTH, HEIGHT, cfg);
@@ -64,12 +62,6 @@ it('LOAD-R5 mango sits on the fill edge', async () => {
 
 it('LOAD-R6 static mango without a cached rig', async () => {
   const { rigby, h } = await shown({ rigCached: false });
-  expect(rigby).not.toHaveBeenCalled();
-  expect(h.find('item/mango')).toBeDefined();
-});
-
-it('LOAD-R6 static mango when in-game Reduce Motion is on', async () => {
-  const { rigby, h } = await shown({ save: { settings: { ...defaultSettings(), reducedMotion: true } } });
   expect(rigby).not.toHaveBeenCalled();
   expect(h.find('item/mango')).toBeDefined();
 });

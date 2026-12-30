@@ -38,14 +38,14 @@ export function mountDebug(opts: { search?: string } = {}) {
     metaHero: { setSlot: vi.fn(() => true), play, isLive: () => true },
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain: vi.fn(),
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goHome: vi.fn(), goMarble: vi.fn(),
-    openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(), setNavBusy: vi.fn(),
+    openSettingsOverlay: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(), setNavBusy: vi.fn(),
   };
   registry.set('session', session);
   registry.set('uiBridge', bridge);
   const hooks = {
     sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
   } as unknown as LoopHooks;
-  const host = createUiHost(root, hooks, { reduceMotion: () => false });
+  const host = createUiHost(root, hooks);
   build.postBoot(game, root);
   const clock = new FakeClock();
   const mountMarble = () => host.mount({ id: 'marble', kind: 'screen', render: el => marbleScreen(el, { bridge, clock }) });

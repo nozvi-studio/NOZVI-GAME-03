@@ -75,8 +75,6 @@ export const ko: Record<string, string> = {
   "settings.haptics.sub": "먹거나 부딪히면 부르르",
   "settings.dpad": "화면 방향키",
   "settings.dpad.sub": "스킬 버튼 사이에 화살표 표시",
-  "settings.motion": "움직임 줄이기",
-  "settings.motion.sub": "흔들림 없음, 순한 번쩍임",
   "settings.hints": "힌트 표시",
   "settings.hints.sub": "런 시작 시 손가락 안내 표시",
   "settings.group.audio": "오디오",

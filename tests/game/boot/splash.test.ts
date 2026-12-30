@@ -19,7 +19,6 @@ const flush = async (): Promise<void> => { for (let i = 0; i < 6; i++) await Pro
 const env = (over: Partial<BootEnv> = {}): BootEnv & { loadGame: ReturnType<typeof vi.fn> } => ({
   search: '',
   dev: false,
-  reducedMotion: false,
   splashMs: HOLD,
   loadGame: vi.fn(async () => { window.dispatchEvent(new Event(GAME_BOOTED_EVENT)); }),
   afterPaint: async () => {},
@@ -42,9 +41,9 @@ describe('INTRO boot entry', () => {
     expect(main).toContain('GAME_BOOTED_EVENT');
   });
 
-  it.each([false, true])('SPLASH-R2 loads the game behind the picture and leaves when the hold is over (reduced motion %s)', async reducedMotion => {
+  it('SPLASH-R2 loads the game behind the picture and leaves when the hold is over', async () => {
     const intro = mountShell();
-    const e = env({ reducedMotion });
+    const e = env();
     initBoot(e);
     vi.advanceTimersByTime(HOLD / 2);
     await pictureLoaded(intro);

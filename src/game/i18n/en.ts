@@ -49,7 +49,6 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'settings.haptics': 'Haptics', 'settings.haptics.sub': 'Buzz when you eat or crash',
   // I18N-R9 Keep D-pad together when the Settings label wraps.
   'settings.dpad': 'On-screen D‑pad', 'settings.dpad.sub': 'Show arrows between the skill buttons',
-  'settings.motion': 'Reduced motion', 'settings.motion.sub': 'No shaking, softer flashes',
   'settings.hints': 'Show Hints', 'settings.hints.sub': 'Show the finger guide at the start of a run',
   'settings.group.audio': 'AUDIO', 'settings.group.general': 'GENERAL', 'settings.group.gameplay': 'GAMEPLAY', 'settings.group.about': 'ABOUT',
   'settings.version': 'Version {v}', 'settings.contact': 'Contact Us', 'settings.privacy': 'Privacy Policy', 'settings.terms': 'Terms of Service',

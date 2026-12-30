@@ -12,7 +12,6 @@ export type HeroReaction = 'poke' | 'celebrate' | 'denied';
 export interface HeroStageOpts {
   skin: SkinId;
   clock?: MotionClock;
-  reduceMotion?: () => boolean;
   interactive?: boolean;
   label?: string;
   /** HEAD-R2 size and place the head like the live rig of this screen. */
@@ -57,8 +56,6 @@ export function createHeroStage(container: HTMLElement, opts: HeroStageOpts): He
   let lookRafId: number | null = null;
   let curOx = 0, curOy = 0, targetOx = 0, targetOy = 0;
 
-  const isReduced = (): boolean => (opts.reduceMotion ? opts.reduceMotion() : container.closest('.reduced-motion') !== null);
-
   const el = doc.createElement('div');
   el.className = 'd4-hero d4-hero--portrait';
   el.setAttribute('role', 'img');
@@ -79,7 +76,7 @@ export function createHeroStage(container: HTMLElement, opts: HeroStageOpts): He
   const renderSkin = (): void => {
     el.dataset.qa = `hero-${skin}`;
     el.setAttribute('aria-label', opts.label ?? t(`a11y.hero.${skin}`));
-    el.classList.toggle('is-live', !isReduced());
+    el.classList.add('is-live');
     img.setAttribute('src', skinPortraitUrl(skin));
     if (opts.head) portrait.style.transform = portraitTransform(skin, opts.head);
   };
@@ -128,12 +125,6 @@ export function createHeroStage(container: HTMLElement, opts: HeroStageOpts): He
       targetOy = (dy / dist) * mag;
     }
     clearLookRaf();
-    if (isReduced()) {
-      curOx = targetOx;
-      curOy = targetOy;
-      applyLean();
-      return;
-    }
     lookRafId = clock.raf(stepLook);
   };
 
@@ -141,10 +132,8 @@ export function createHeroStage(container: HTMLElement, opts: HeroStageOpts): He
     if (destroyed) return;
     clearReaction();
     el.dataset.reaction = kind;
-    if (!isReduced()) {
-      void el.offsetWidth; // restart the CSS animation on rapid repeats
-      el.classList.add(PORTRAIT_REACT_CLS[kind]);
-    }
+    void el.offsetWidth; // restart the CSS animation on rapid repeats
+    el.classList.add(PORTRAIT_REACT_CLS[kind]);
     reactEndId = clock.setTimeout(() => {
       reactEndId = null;
       clearReaction();

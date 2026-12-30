@@ -180,13 +180,12 @@ describe('ANIM-SNAKE balance config and state machine', () => {
     }
   });
 
-  it('ANIM-SNAKE-R7 fallback activates Rigby2D only for rigged skins on WebGL without Reduce Motion when loaded', () => {
-    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'snake', rigLoaded: true })).toBe(true);
-    expect(shouldUseSkinRig({ isWebGL: false, reduced: false, skin: 'snake', rigLoaded: true })).toBe(false);
-    expect(shouldUseSkinRig({ isWebGL: true, reduced: true, skin: 'snake', rigLoaded: true })).toBe(false);
-    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'capy', rigLoaded: true })).toBe(true);
-    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'dragon' as SkinId, rigLoaded: true })).toBe(false);
-    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'snake', rigLoaded: false })).toBe(false);
+  it('ANIM-SNAKE-R7 fallback activates Rigby2D only for rigged skins on WebGL when loaded', () => {
+    expect(shouldUseSkinRig({ isWebGL: true, skin: 'snake', rigLoaded: true })).toBe(true);
+    expect(shouldUseSkinRig({ isWebGL: false, skin: 'snake', rigLoaded: true })).toBe(false);
+    expect(shouldUseSkinRig({ isWebGL: true, skin: 'capy', rigLoaded: true })).toBe(true);
+    expect(shouldUseSkinRig({ isWebGL: true, skin: 'dragon' as SkinId, rigLoaded: true })).toBe(false);
+    expect(shouldUseSkinRig({ isWebGL: true, skin: 'snake', rigLoaded: false })).toBe(false);
   });
 
   it('ANIM-CAT-R1 ANIM-PUP-R1 ANIM-CAPY-R1 registry lists all 15 skins with rig/<skin> keys and skins/<skin> URLs', () => {
@@ -254,15 +253,14 @@ describe('ANIM-SNAKE balance config and state machine', () => {
     expect(() => loadBalance(j => { entryOf(j, 'tuxedo').rig.clips.eatMs = 100; })).toThrow(/skins\.list\[3\]\.rig\.eatProp\.(mangoEndMs|burstEndMs)/);
   });
 
-  it('ANIM-CAT-R3 shouldUseSkinRig enables ginger and tuxedo when loaded, and rejects pup, capy, reduced motion, and non-WebGL', () => {
+  it('ANIM-CAT-R3 shouldUseSkinRig enables ginger and tuxedo when loaded, and rejects unknown skins and non-WebGL', () => {
     for (const skin of ['snake', 'ginger', 'tuxedo'] as const) {
-      expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin, rigLoaded: true })).toBe(true);
-      expect(shouldUseSkinRig({ isWebGL: false, reduced: false, skin, rigLoaded: true })).toBe(false);
-      expect(shouldUseSkinRig({ isWebGL: true, reduced: true, skin, rigLoaded: true })).toBe(false);
-      expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin, rigLoaded: false })).toBe(false);
+      expect(shouldUseSkinRig({ isWebGL: true, skin, rigLoaded: true })).toBe(true);
+      expect(shouldUseSkinRig({ isWebGL: false, skin, rigLoaded: true })).toBe(false);
+      expect(shouldUseSkinRig({ isWebGL: true, skin, rigLoaded: false })).toBe(false);
     }
-    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'dragon' as SkinId, rigLoaded: true })).toBe(false);
-    expect(shouldUseSkinRig({ isWebGL: true, reduced: false, skin: 'capy', rigLoaded: true })).toBe(true);
+    expect(shouldUseSkinRig({ isWebGL: true, skin: 'dragon' as SkinId, rigLoaded: true })).toBe(false);
+    expect(shouldUseSkinRig({ isWebGL: true, skin: 'capy', rigLoaded: true })).toBe(true);
   });
 });
 

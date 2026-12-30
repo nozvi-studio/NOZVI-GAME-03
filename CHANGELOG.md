@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(settings)!: Reduce Motion is gone: the switch in Settings, the setting of the phone behind it, its still pictures, softer flashes and numbers (owner). Everybody sees the full motion; old saves load as before. The rows of Settings are 38 to 40 px high now and all show without scrolling, at 390 x 844 too.
 - feat(marble): the colours of the eggs are drawn only when no marble runs any more; all eggs of a batch turn together and stop one after the other (ECO-R21, owner).
 - fix(marble): chips, confetti, stars, the light in the cracks and the rays of a breaking egg have the colour of the egg; the hit and the ring are white (ECO-R22, R23, owner).
 - feat(marble): the row of ten marbles under the machine is gone, the running total stays; the limit of ten a batch is unchanged (MM-R88, owner).

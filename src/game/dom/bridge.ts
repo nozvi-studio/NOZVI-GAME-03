@@ -61,7 +61,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
   const veilRoot = deps.root ?? (typeof document !== 'undefined' ? document.getElementById('ui-root') : null);
   const veilCfg = deps.balance?.ui.runVeil;
   const veil: RunVeil | null = veilRoot && veilCfg
-    ? createRunVeil(veilRoot, deps.clock ?? systemClock, veilCfg, () => veilRoot.classList.contains('reduced-motion'))
+    ? createRunVeil(veilRoot, deps.clock ?? systemClock, veilCfg)
     : null;
 
   const ensureCountdownLayer = (): HTMLElement | null => {
@@ -242,9 +242,6 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
         render: el => render(el, ctx),
         onEscape: finish,
       });
-    },
-    syncReducedMotion(): void {
-      deps.host.syncReducedMotion();
     },
     pause(): void {},
     resume(): void {},

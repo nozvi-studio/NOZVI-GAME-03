@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mapJuice, deathTimeline, trimOldest } from '../../src/game/juice/juiceMap';
 import { loadBalance } from '../support/balance';
 const b = loadBalance(), j = b.juice;
-const on = { balance: b, sound: true, haptics: true, reduced: false };
-const red = { ...on, reduced: true };
+const on = { balance: b, sound: true, haptics: true };
 const kinds = (c: { board: { kind: string }[]; screen: { kind: string }[] }) => [...c.board, ...c.screen].map(v => v.kind);
 const ate = (golden: boolean) => ({ type: 'ate', x: 3, y: 4, golden, points: golden ? 5 : 1, progressGain: 1, source: 'mango' } as const);
 
@@ -65,7 +64,7 @@ describe('P3a-R4/R5 level up and biome change', () => {
   });
   it('biome change: palette sweep, longer jingle replaces the arpeggio, 30 ms', () => {
     const c = mapJuice(lvl(true), on);
-    expect(c.board.find(v => v.kind === 'biomeSweep')).toEqual({ kind: 'biomeSweep', biome: 2, alpha: j.biome.sweepAlpha, ms: j.biome.sweepMs, sweep: true });
+    expect(c.board.find(v => v.kind === 'biomeSweep')).toEqual({ kind: 'biomeSweep', biome: 2, alpha: j.biome.sweepAlpha, ms: j.biome.sweepMs });
     expect(c.sounds).toEqual(['biome']); expect(c.haptic).toBe(30);
   });
 });
@@ -82,47 +81,16 @@ describe('P3a-R7 death', () => {
     const c = mapJuice(died, on);
     expect(c.board.map(v => v.kind)).toEqual(['burst', 'shake']);
     expect(c.board[1]).toEqual({ kind: 'shake', amplitudePx: j.death.shakePx, ms: j.death.shakeMs });
-    expect(c.screen).toEqual([{ kind: 'deathFlash', alpha: j.death.flashAlpha, ms: j.death.flashMs, vignette: true }]);
+    expect(c.screen).toEqual([{ kind: 'deathFlash', alpha: j.death.flashAlpha, ms: j.death.flashMs }]);
     expect(c.sounds).toEqual(['die']); expect(c.haptic).toBe(90); expect(c.death).toEqual({ cause: 'fence' });
   });
-  it('timeline: card then Results within 1.5 s in both modes', () => {
-    for (const reduced of [false, true]) {
-      const t = deathTimeline(b, reduced);
+  it('timeline: card then Results within 1.5 s', () => {
+    {
+      const t = deathTimeline(b);
       expect(t.totalMs).toBeLessThanOrEqual(1500);
       expect(t.cardInMs).toBeLessThan(t.totalMs);
       expect(t.cardInMs + t.skipLockMs).toBeLessThan(t.totalMs);
     }
-    expect(deathTimeline(b, true).shakeMs).toBe(0);
-  });
-});
-describe('P3a-R8 reduced motion is applied inside the mapper', () => {
-  it('no shake, no particle bursts, no pops or bumps, no skill flash or icon pop, flashes capped', () => {
-    const events = [ate(false), ate(true), { type: 'orbEaten', x: 1, y: 1, gained: 15 },
-      { type: 'skillUsed', slot: 0, skill: 'slowmo', level: 3, energyBefore: 80, energyAfter: 40 },
-      { type: 'levelUp', level: 7, biome: 2, challenge: false, biomeChanged: true, clearedLevelTimeMs: 1 },
-      { type: 'levelUp', level: 3, biome: 0, challenge: false, biomeChanged: false, clearedLevelTimeMs: 1 },
-      { type: 'checkpointUnlocked', level: 10 },
-      { type: 'died', cause: 'wall', x: 0, y: 0 }, { type: 'rotted', x: 1, y: 1, leftRock: true }, { type: 'dust', x: 1, y: 1 }] as const;
-    for (const e of events) {
-      const c = mapJuice(e, red);
-      const all = [...c.board, ...c.screen];
-      for (const v of all) {
-        expect(['shake', 'burst', 'snakePop', 'gulp', 'sparks', 'barBump', 'iconPop', 'flash']).not.toContain(v.kind);
-        if ('alpha' in v && (v.kind === 'deathFlash' || v.kind === 'levelGlow' || v.kind === 'biomeSweep')) expect(v.alpha).toBeLessThanOrEqual(j.reduced.flashAlphaMax);
-      }
-    }
-    expect(mapJuice(ate(false), red).board.map(v => v.kind)).toEqual(['floatText']); // info stays, motion goes
-    const flag = mapJuice({ type: 'checkpointUnlocked', level: 10 }, red).screen.find(v => v.kind === 'flagPlant');
-    expect(flag && flag.kind === 'flagPlant' ? flag.ms : -1).toBe(0); // planted instantly, no motion
-    const plain = mapJuice({ type: 'levelUp', level: 3, biome: 0, challenge: false, biomeChanged: false, clearedLevelTimeMs: 1 }, red);
-    expect(kinds(plain)).toEqual(['levelGlow']); // no snakePop, no barBump, no sweep
-    expect(plain.board[0]).toMatchObject({ alpha: j.reduced.flashAlphaMax });
-    const death = mapJuice({ type: 'died', cause: 'wall', x: 0, y: 0 }, red);
-    expect(death.screen).toEqual([{ kind: 'deathFlash', alpha: j.reduced.flashAlphaMax, ms: j.reduced.softMs, vignette: false }]);
-    expect(death.sounds).toEqual(['die']); expect(death.haptic).toBe(90); // sound and haptics are not motion
-    expect(mapJuice({ type: 'levelUp', level: 7, biome: 2, challenge: false, biomeChanged: true, clearedLevelTimeMs: 1 }, red).board)
-      .toEqual([{ kind: 'levelGlow', alpha: j.reduced.flashAlphaMax, ms: j.reduced.softMs },
-        { kind: 'biomeSweep', biome: 2, alpha: j.reduced.flashAlphaMax, ms: j.reduced.softMs, sweep: false }]);
   });
 });
 describe('P3a-R9 settings gating', () => {

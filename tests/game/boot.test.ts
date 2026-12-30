@@ -1,14 +1,14 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { activeSkin, setActiveSkin } from '../../src/game/art/skins';
 import { defaultSave, defaultSettings } from '../../src/meta';
-import { currentPalette, LIGHT, setDisplaySettings } from '../../src/game/render/palette';
+import { currentPalette, LIGHT } from '../../src/game/render/palette';
 import { makeBoot } from '../support/boot';
 import { loadBalance } from '../support/balance';
 
 vi.mock('phaser', () => ({ default: { WEBGL: 2, Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } }, Core: { Events: { POST_RENDER: 'postrender' } } } }));
 vi.mock('../../src/game/dom/bootCover', async () => (await import('../support/fakeBootCover')).fakeBootCover);
 vi.mock('../../src/game/assets/gameAssets', async () => ({ ASSET_LOADER_KEY: 'AssetLoader', installGameAssets: (await import('../support/fakeAssets')).installFakeAssets }));
-afterEach(() => { vi.unstubAllGlobals(); setDisplaySettings(null); setActiveSkin('snake'); });
+afterEach(() => { vi.unstubAllGlobals(); setActiveSkin('snake'); });
 
 it('MEC-008-R12 Boot passes balance rules so v2 progress survives loading', () => {
   const data = { ...defaultSave(), bestLevel: 14, carriedEnergy: 18, unlockedCheckpoints: [4], lastLoadout: ['shield', 'slowmo'] };
@@ -25,7 +25,6 @@ it('DBG-R3 Boot leaves for the scene the registry names instead of Home', async 
 });
 it('D3-R3 Boot ignores the saved board theme: the palette stays light', () => {
   const data = { ...defaultSave(), settings: { ...defaultSettings(), boardTheme: 'dark' as const } };
-  setDisplaySettings({ ...defaultSettings(), boardTheme: 'light' });
   makeBoot({ raw: JSON.stringify({ version: 3, data }) }).scene.create();
   expect(currentPalette()).toBe(LIGHT);
 });

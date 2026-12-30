@@ -52,7 +52,7 @@ function makeBridge(metaHero: MetaHeroPort) {
     goLoadout: vi.fn(), goMarble: vi.fn(),
     goHome: vi.fn(),
     openSettingsOverlay: vi.fn(),
-    syncReducedMotion: vi.fn(),
+   
     pause: vi.fn(),
     resume: vi.fn(),
     quitToHome: vi.fn(),
@@ -173,9 +173,8 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
     root.remove();
   });
 
-  it('ANIM-SNAKE-R12 uiHost toggles d4-live-snake-hero with live WebGL rig and clears on Reduce Motion; CSS hides only snake img', async () => {
+  it('ANIM-SNAKE-R12 uiHost toggles d4-live-snake-hero with the live WebGL rig; CSS hides only snake img', async () => {
     const root = document.createElement('div');
-    let reduced = false;
     let snakeReady = true;
     const hooks: LoopHooks = {
       sleep: vi.fn(),
@@ -186,21 +185,16 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
       setMetaBg: active => active,
       isSnakeRigReady: () => snakeReady,
     };
-    const host = createUiHost(root, hooks, { reduceMotion: () => reduced });
+    const host = createUiHost(root, hooks);
     const tok = host.mount({ id: 'home', kind: 'screen', render: () => {} });
     expect(root.classList.contains('d4-live-snake-hero')).toBe(true);
 
-    reduced = true;
-    host.syncReducedMotion();
-    expect(root.classList.contains('d4-live-snake-hero')).toBe(false);
-
-    reduced = false;
     snakeReady = false;
-    host.syncReducedMotion();
+    host.syncScreen();
     expect(root.classList.contains('d4-live-snake-hero')).toBe(false);
 
     snakeReady = true;
-    host.syncReducedMotion();
+    host.syncScreen();
     expect(root.classList.contains('d4-live-snake-hero')).toBe(true);
 
     host.close(tok);
@@ -218,7 +212,6 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
 
   it('ANIM-CAT-R6 uiHost toggles live hero classes for ginger and tuxedo and mystic.css hides their DOM portraits only', async () => {
     const root = document.createElement('div');
-    let reduced = false;
     let ready = true;
     const hooks: LoopHooks = {
       sleep: vi.fn(),
@@ -229,25 +222,19 @@ describe('ANIM-SNAKE-R10..R12 DOM meta screen bindings & fallback', () => {
       setMetaBg: active => active,
       isSnakeRigReady: () => ready,
     };
-    const host = createUiHost(root, hooks, { reduceMotion: () => reduced });
+    const host = createUiHost(root, hooks);
     const tok = host.mount({ id: 'home', kind: 'screen', render: () => {} });
     expect(root.classList.contains('d4-live-snake-hero')).toBe(true);
     expect(root.classList.contains('d4-live-ginger-hero')).toBe(true);
     expect(root.classList.contains('d4-live-tuxedo-hero')).toBe(true);
 
-    reduced = true;
-    host.syncReducedMotion();
-    expect(root.classList.contains('d4-live-ginger-hero')).toBe(false);
-    expect(root.classList.contains('d4-live-tuxedo-hero')).toBe(false);
-
-    reduced = false;
     ready = false;
-    host.syncReducedMotion();
+    host.syncScreen();
     expect(root.classList.contains('d4-live-ginger-hero')).toBe(false);
     expect(root.classList.contains('d4-live-tuxedo-hero')).toBe(false);
 
     ready = true;
-    host.syncReducedMotion();
+    host.syncScreen();
     expect(root.classList.contains('d4-live-ginger-hero')).toBe(true);
     expect(root.classList.contains('d4-live-tuxedo-hero')).toBe(true);
 

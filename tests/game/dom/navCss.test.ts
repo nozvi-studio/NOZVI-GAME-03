@@ -26,11 +26,9 @@ describe('NAV-R1 dock CSS contract', () => {
     expect(css).not.toMatch(/\.d4-nav-cap[^{]*\{[^}]*display: none/);
     expect(css).toMatch(/\.d4-nav-layer\[hidden\] \{ display: block; visibility: hidden/);
   });
-  it('META3-R3 tap feedback is transform-only, token-driven, and switched off by Reduce Motion', () => {
+  it('META3-R3 tap feedback is transform-only and token-driven', () => {
     for (const k of ['pop', 'shake', 'breathe']) expect(css).toMatch(new RegExp(`@keyframes d4-nav-${k}`));
     expect(css).toMatch(/--nav-breathe-ms: 1600ms/);
-    expect(css).toMatch(/\.reduced-motion \.d4-nav-img, \.reduced-motion \.d4-nav-ico, \.reduced-motion \.d4-nav-cap::before \{ animation: none/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{[^@]*animation: none !important/);
     const kf = css.match(/@keyframes d4-nav-\w+ \{(?:[^{}]|\{[^{}]*\})*\}/g)!.join('');
     expect(kf).not.toMatch(/filter|box-shadow/);
   });

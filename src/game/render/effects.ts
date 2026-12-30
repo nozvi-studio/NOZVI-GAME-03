@@ -39,7 +39,6 @@ export class Effects {
   private sweepAlpha = 0;
   private sweepT = 0;
   private sweepMs = 1;
-  private sweepMoving = false;
   private rings: Ring[] = [];
   private stars: Star[] = [];
   /** MOT-3-R12 current head tilt in degrees (signed) and the ease it follows. */
@@ -50,10 +49,8 @@ export class Effects {
   /** MOT-3-R12 0..1 strength of the first-body-segment bulge (the positive part of the tilt ease). */
   get turnBulge(): number { return this.turnAmp === 0 ? 0 : Math.max(0, this.turnDeg / this.turnAmp); }
 
-  constructor(private scene: Phaser.Scene, private board: Phaser.GameObjects.Container, private cell: number,
-    private reduced: boolean, private caps: EffectCaps) {}
+  constructor(private scene: Phaser.Scene, private board: Phaser.GameObjects.Container, private cell: number, private caps: EffectCaps) {}
 
-  setReduced(r: boolean): void { this.reduced = r; }
   /**
    * GRID-R3 cell px used from now on: by new effects at spawn, and by the size terms read at draw time (ring radius/width,
    * sparkle arm/thickness, float rise and stroke). Live effect positions are moved by rebase(); a particle keeps the radius
@@ -77,19 +74,17 @@ export class Effects {
 
   clearTint(fadeMs: number): void { this.tintTarget = 0; this.tintFadeMs = fadeMs; this.tintLeftMs = 0; }
 
-  sweep(color: number, alpha: number, ms: number, moving: boolean): void {
-    this.sweepColor = color; this.sweepAlpha = alpha; this.sweepMs = ms; this.sweepMoving = moving; this.sweepT = 1;
+  sweep(color: number, alpha: number, ms: number): void {
+    this.sweepColor = color; this.sweepAlpha = alpha; this.sweepMs = ms; this.sweepT = 1;
   }
 
   /** MOT-3-R6 expanding ring in board space; capped by caps.ringMax (oldest dropped). */
   ringPulse(gx: number, gy: number, color: number, scale: number, ms: number): void {
-    if (this.reduced) return;
     this.rings.push({ x: (gx + 0.5) * this.cell, y: (gy + 0.5) * this.cell, life: ms, max: ms, scale, color });
     trimOldest(this.rings, this.caps.ringMax);
   }
   /** MOT-3-R13 one 4-point star; at most sparkleMax alive, counted inside maxParticles (burst trims around them). */
   sparkle(gx: number, gy: number, color: number, lifeMs: number): void {
-    if (this.reduced) return;
     this.stars.push({ x: (gx + 0.5) * this.cell, y: (gy + 0.5) * this.cell, life: lifeMs, max: lifeMs, color });
     trimOldest(this.stars, this.caps.sparkleMax);
     trimOldest(this.particles, Math.max(0, this.caps.maxParticles - this.stars.length));
@@ -97,13 +92,11 @@ export class Effects {
   clearSparkles(): void { this.stars = []; }
   /** MOT-3-R12 tilt toward the new direction (right/down clockwise, left/up counter-clockwise); a new turn restarts the ease. */
   turnTilt(dx: number, dy: number, deg: number, ms: number): void {
-    if (this.reduced) return;
     this.turnAmp = deg * (dx !== 0 ? Math.sign(dx) : Math.sign(dy));
     this.turnElapsed = 0; this.turnMs = ms; this.turnDeg = this.turnAmp;
   }
 
   burst(gx: number, gy: number, color: number, n: number, speed = DEFAULT_BURST_SPEED, life = DEFAULT_BURST_LIFE_MS): void {
-    if (this.reduced) return;
     for (let i = 0; i < n; i++) {
       const angle = Math.random() * Math.PI * 2, v = this.cell * speed * (0.5 + Math.random());
       this.particles.push({ x: (gx + 0.5) * this.cell, y: (gy + 0.5) * this.cell,
@@ -167,7 +160,7 @@ export class Effects {
     }
     for (const f of this.floats) {
       const k = 1 - f.life / f.max;
-      f.label.setPosition(f.x, f.y - (this.reduced ? 0 : k * this.cell * 0.9))
+      f.label.setPosition(f.x, f.y - k * this.cell * 0.9)
         .setAlpha(Math.min(1, f.life / f.max * 2)).setColor(cssColor(p.ink)).setStroke(cssColor(p.panel), this.cell * 0.14);
     }
     if (this.levelFlash > 0) {
@@ -176,10 +169,8 @@ export class Effects {
     if (this.tintAlpha > 0) g.fillStyle(this.tintColor, this.tintAlpha).fillRect(0, 0, BOARD.size, BOARD.size);
     if (this.sweepT > 0) {
       const k = 1 - this.sweepT, a = this.sweepAlpha * Math.sin(Math.PI * k);
-      if (this.sweepMoving) {
-        const band = BOARD.size * SWEEP_BAND;
-        g.fillStyle(this.sweepColor, a).fillRect(k * (BOARD.size + band) - band, 0, band, BOARD.size);
-      } else g.fillStyle(this.sweepColor, a).fillRect(0, 0, BOARD.size, BOARD.size);
+      const band = BOARD.size * SWEEP_BAND;
+      g.fillStyle(this.sweepColor, a).fillRect(k * (BOARD.size + band) - band, 0, band, BOARD.size);
     }
   }
 

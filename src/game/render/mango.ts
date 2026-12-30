@@ -18,17 +18,17 @@ function iconPoints(cell: number): IconPoints {
 }
 
 // MEC-002 ANIM-PICKUP-R6 RIG-BOARD-R7 Keep rotten rocks and draw the mango and its arc only on the procedural path.
-export function drawMango(g: Phaser.GameObjects.Graphics, s: SimSnapshot, cell: number, p: Palette, look: BoardLook, time: number, reduced: boolean, grow: number, rigged?: ReadonlySet<string>): void {
+export function drawMango(g: Phaser.GameObjects.Graphics, s: SimSnapshot, cell: number, p: Palette, look: BoardLook, time: number, grow: number, rigged?: ReadonlySet<string>): void {
   // MEC-002 crumbling rotten rocks fade (greybox).
   for (const r of s.rottenRocks) drawRock(g, { x: (r.x + 0.5) * cell, y: (r.y + 0.5) * cell }, cell, look, 1, 'rock', r.state === 'crumble');
   const food = s.mango;
   if (!food) return;
   if (rigged?.has(`pk:${food.golden ? 'golden' : 'mango'}:${food.x},${food.y}`)) return;
-  const scale = reduced ? 1 : grow; // MOT-3-R11 the scene computes `grow` with mangoGrow (balance.motion popInMs/popFromScale/overshoot)
-  const bob = reduced ? 0 : Math.sin(time / 260) * cell * 0.04;
+  // MOT-3-R11 the scene computes `grow` with mangoGrow (balance.motion popInMs/popFromScale/overshoot)
+  const bob = Math.sin(time / 260) * cell * 0.04;
   const x = (food.x + 0.5) * cell, y = (food.y + 0.5) * cell;
   g.fillStyle(PART.mango.halo, MANGO.haloAlpha).fillCircle(x, y, MANGO.halo * cell);   // D3-R12 halo behind the mango
-  g.save().translateCanvas(x, y + bob).scaleCanvas(scale, scale);
+  g.save().translateCanvas(x, y + bob).scaleCanvas(grow, grow);
   const icon = iconPoints(cell), { u } = icon;
   g.fillStyle(PART.mango.leaf).fillPoints(icon.leaf, true, true);
   g.save().translateCanvas(icon.body[0], icon.body[1]).rotateCanvas((MANGO.body.rotDeg * Math.PI) / 180);
@@ -40,7 +40,7 @@ export function drawMango(g: Phaser.GameObjects.Graphics, s: SimSnapshot, cell: 
   g.restore();
   g.restore();
   const fraction = Math.max(0, food.leftMs / food.totalMs);
-  const urgent = fraction < 0.3 && !reduced ? 1 + 0.5 * Math.abs(Math.sin(time / 110)) : 1;
+  const urgent = fraction < 0.3 ? 1 + 0.5 * Math.abs(Math.sin(time / 110)) : 1;
   const width = Math.max(2, cell * 0.08) * urgent;
   const color = fraction < 0.3 ? p.danger : food.golden ? p.gold : p.leaf;
   const start = -Math.PI / 2, end = start + fraction * Math.PI * 2, radius = cell * MANGO.arc;   // just outside the 1.0-cell body outline

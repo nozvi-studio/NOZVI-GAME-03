@@ -75,8 +75,6 @@ export const vi: Record<string, string> = {
   "settings.haptics.sub": "Rung khi ăn hoặc đụng",
   "settings.dpad": "Nút mũi tên trên màn hình",
   "settings.dpad.sub": "Hiện mũi tên giữa các nút kỹ năng",
-  "settings.motion": "Giảm chuyển động",
-  "settings.motion.sub": "Không rung lắc, chớp sáng dịu hơn",
   "settings.hints": "Hiện gợi ý",
   "settings.hints.sub": "Hiện hướng dẫn ngón tay khi bắt đầu lượt chơi",
   "settings.group.audio": "ÂM THANH",

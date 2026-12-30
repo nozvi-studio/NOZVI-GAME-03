@@ -106,7 +106,7 @@ function makePose(overrides: Partial<BoardRigPose> & { key: string }): BoardRigP
   };
 }
 
-describe('QA Lab Rigs Slice 1 — Case 4: Fallback, Reduce Motion & Ripeness Arc (RIG-BOARD-R7/R8, ANIM-PICKUP-R6)', () => {
+describe('QA Lab Rigs Slice 1 — Case 4: Fallback & Ripeness Arc (RIG-BOARD-R7/R8, ANIM-PICKUP-R6)', () => {
   it('ANIM-PICKUP-R6: drawMango draws ripeness arc on procedural path, suppresses mango & arc when rigged, and always keeps rottenRocks', () => {
     const snap = makeSnapshot({
       mango: { x: 4, y: 5, golden: false, leftMs: 2000, totalMs: 8000, ageMs: 6000 },
@@ -118,14 +118,14 @@ describe('QA Lab Rigs Slice 1 — Case 4: Fallback, Reduce Motion & Ripeness Arc
 
     // 1. Procedural / fallback path (empty rigged set): draws mango AND ripeness arc
     const proc = makeMockGraphics();
-    drawMango(proc.graphics, snap, 32, LIGHT, DEFAULT_LOOK, 10000, false, 1, new Set());
+    drawMango(proc.graphics, snap, 32, LIGHT, DEFAULT_LOOK, 10000, 1, new Set());
     const procArcs = proc.calls.filter((c) => c.method === 'arc');
     expect(procArcs.length).toBeGreaterThan(0);
 
     // 2. Rigged path (mangoKey in rigged): suppresses mango AND ripeness arc
     const riggedOnly = makeMockGraphics();
     const snapNoRock = { ...snap, rottenRocks: [] };
-    drawMango(riggedOnly.graphics, snapNoRock, 32, LIGHT, DEFAULT_LOOK, 10000, false, 1, new Set([mangoKey]));
+    drawMango(riggedOnly.graphics, snapNoRock, 32, LIGHT, DEFAULT_LOOK, 10000, 1, new Set([mangoKey]));
     expect(riggedOnly.calls.filter((c) => c.method === 'arc')).toHaveLength(0);
     // No procedural drawing calls for the rigged mango at all
     const drawOps = riggedOnly.calls.filter((c) =>
@@ -135,7 +135,7 @@ describe('QA Lab Rigs Slice 1 — Case 4: Fallback, Reduce Motion & Ripeness Arc
 
     // 3. Rigged mango + rottenRock present: rottenRock is still drawn procedurally, ripeness arc still absent
     const riggedWithRock = makeMockGraphics();
-    drawMango(riggedWithRock.graphics, snap, 32, LIGHT, DEFAULT_LOOK, 10000, false, 1, new Set([mangoKey]));
+    drawMango(riggedWithRock.graphics, snap, 32, LIGHT, DEFAULT_LOOK, 10000, 1, new Set([mangoKey]));
     expect(riggedWithRock.calls.filter((c) => c.method === 'arc')).toHaveLength(0);
     const rockDrawOps = riggedWithRock.calls.filter((c) =>
       ['fillCircle', 'strokeCircle', 'fillEllipse', 'fillRoundedRect', 'fillPath', 'fillPoints'].includes(c.method),
@@ -199,8 +199,8 @@ describe('QA Lab Rigs Slice 1 — Case 4: Fallback, Reduce Motion & Ripeness Arc
     expect(partialRigged.calls.length).toBeLessThan(noneRigged.calls.length);
   });
 
-  it('RIG-BOARD-R8: toggling Reduce Motion off mid-run does not replay appear for items already on the board', () => {
-    // Items already on board for >= appearMs (400ms) when Reduce Motion is turned off
+  it('RIG-BOARD-R8: a rig layer made in mid-run does not replay appear for items already on the board', () => {
+    // Items already on board for >= appearMs (400ms) when the layer is made
     const snap = makeSnapshot({
       mango: { x: 4, y: 5, golden: false, leftMs: 6000, totalMs: 8000, ageMs: 2000 },
       rainMangoes: [{ x: 2, y: 3, leftMs: 6500 }], // ageMs = 8000 - 6500 = 1500
@@ -217,7 +217,7 @@ describe('QA Lab Rigs Slice 1 — Case 4: Fallback, Reduce Motion & Ripeness Arc
     }
   });
 
-  it('RIG-BOARD-R8: BoardRigLayer with empty loaded kinds (Reduce Motion / non-WebGL / missing assets) falls back cleanly for all pickups', () => {
+  it('RIG-BOARD-R8: BoardRigLayer with empty loaded kinds (non-WebGL / missing assets) falls back cleanly for all pickups', () => {
     const fakeScene = {
       renderer: { type: 0 },
       cache: { json: { exists: () => false }, text: { exists: () => false } },

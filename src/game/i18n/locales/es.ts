@@ -75,8 +75,6 @@ export const es: Record<string, string> = {
   "settings.haptics.sub": "Vibra al comer o chocar",
   "settings.dpad": "Cruceta en pantalla",
   "settings.dpad.sub": "Muestra flechas entre los botones de habilidad",
-  "settings.motion": "Menos movimiento",
-  "settings.motion.sub": "Sin sacudidas, destellos suaves",
   "settings.hints": "Mostrar pistas",
   "settings.hints.sub": "Muestra la guía del dedo al empezar una partida",
   "settings.group.audio": "AUDIO",

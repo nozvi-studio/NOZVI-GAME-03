@@ -14,7 +14,7 @@ const stored = (data: unknown, version = SAVE_VERSION) => memoryStore({ [SAVE_KE
 
 /** What version 0.6 wrote: every field of version 6, none of version 7. */
 const V6 = {
-  bestScore: 340, settings: { musicVolume: 0.5, sfxVolume: 0.9, haptics: true, dpad: false, showHints: true, reducedMotion: null,
+  bestScore: 340, settings: { musicVolume: 0.5, sfxVolume: 0.9, haptics: true, dpad: false, showHints: true,
     boardTheme: null, language: 'vi' },
   bestLevel: 12, fullClear: false, unlockedCheckpoints: [4], carriedEnergy: 20, lastLoadout: ['slowmo', null],
   coins: 415, ownedSkins: ['snake', 'pup', 'capy'], equippedSkin: 'capy', marbles: 7, pity: 31, marbleUnlocked: true,

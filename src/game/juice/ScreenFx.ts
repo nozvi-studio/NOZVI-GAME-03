@@ -56,18 +56,12 @@ export class ScreenFx implements ScreenSink {
     const r = this.scene.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, this.color(v.color), v.alpha).setDepth(M.depth);
     this.scene.tweens.add({ targets: r, alpha: 0, duration: v.ms, onComplete: () => r.destroy() });
   }
-  /** P3a-R7: DeathD2 smooth red inset glow plus a solid edge (one cached white texture, tinted danger); reduced motion gets a flat low-alpha wash. Depth is below the death card. */
+  /** P3a-R7: DeathD2 smooth red inset glow plus a solid edge (one cached white texture, tinted danger). Depth is below the death card. */
   private deathFlash(v: Extract<ScreenVisual, { kind: 'deathFlash' }>): void {
     const col = this.color('danger');
-    if (v.vignette) {
-      this.ensureVignette();
-      const im = this.scene.add.image(0, 0, VIGNETTE_KEY).setOrigin(0).setDisplaySize(WIDTH, HEIGHT).setTint(col).setAlpha(v.alpha).setDepth(M.depth);
-      this.scene.tweens.add({ targets: im, alpha: 0, duration: v.ms, onComplete: () => im.destroy() });
-      return;
-    }
-    const g = this.scene.add.graphics().setDepth(M.depth);
-    g.fillStyle(col, v.alpha).fillRect(0, 0, WIDTH, HEIGHT);
-    this.scene.tweens.add({ targets: g, alpha: 0, duration: v.ms, onComplete: () => g.destroy() });
+    this.ensureVignette();
+    const im = this.scene.add.image(0, 0, VIGNETTE_KEY).setOrigin(0).setDisplaySize(WIDTH, HEIGHT).setTint(col).setAlpha(v.alpha).setDepth(M.depth);
+    this.scene.tweens.add({ targets: im, alpha: 0, duration: v.ms, onComplete: () => im.destroy() });
   }
   /** Draws the inset glow once: an even-odd frame whose outer edge lies outside the canvas casts its shadow inward, like a CSS inset box-shadow. */
   private ensureVignette(): void {

@@ -22,9 +22,6 @@ export function shakeDx(t: number, c: MotionD3Balance): number {
 }
 export interface TapPlan { ringMs: number; sparks: number }
 /** D3-R23/R28 what one tap spawns, given the live particle count. */
-export function tapPlan(kind: BurstKind, reduced: boolean, live: number, c: MotionD3Balance): TapPlan {
-  if (reduced) return { ringMs: c.ringFadeMs, sparks: 0 };
+export function tapPlan(kind: BurstKind, live: number, c: MotionD3Balance): TapPlan {
   return { ringMs: c.burstMs, sparks: kind === 'ring' ? 0 : Math.max(0, Math.min(c.burstSparks, c.burstMaxParticles - live)) };
 }
-/** D3-R24/R28 a refused tap. */
-export const deniedPlan = (reduced: boolean): { shake: boolean; badgeFlash: boolean } => ({ shake: !reduced, badgeFlash: true });

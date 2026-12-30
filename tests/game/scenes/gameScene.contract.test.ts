@@ -5,7 +5,6 @@ import { SKIN_RIG_LOADER_KEY, SkinRigLoader } from '../../../src/game/art/skinRi
 import { setActiveSkin } from '../../../src/game/art/skins';
 import { RIGGED_SKINS, SKIN_RIG_REGISTRY } from '../../../src/game/art/snakeRigModel';
 import { cellPx } from '../../../src/game/layout';
-import { setDisplaySettings } from '../../../src/game/render/palette';
 import { screenBackground } from '../../../src/game/ui/background';
 import { mountGame } from '../../support/sceneContract';
 import { FakeSnakeRig, log, resetFakes, rigFlags } from '../../support/sceneFakes';
@@ -16,7 +15,7 @@ vi.mock('../../../src/game/art/hazardRig', async () => ({ HazardRigLayer: (await
 vi.mock('../../../src/game/art/boardRig', async () => ({ BoardRigLayer: (await import('../../support/sceneFakes')).FakeBoardRig, PICKUP_KINDS: [] }));
 vi.mock('../../../src/game/ui/background', () => ({ screenBackground: vi.fn(() => ({ destroy() {} })) }));
 
-afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); setDisplaySettings(null); setActiveSkin('snake'); resetFakes(); });
+afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); setActiveSkin('snake'); resetFakes(); });
 
 /** The real first snapshot with everything drawable taken off the board. */
 function emptyBoard(s: SimSnapshot): SimSnapshot {

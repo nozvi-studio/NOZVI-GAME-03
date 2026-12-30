@@ -39,29 +39,27 @@ it('MEC-017 §8 dashedSegments splits an edge into dashes', () => {
   expect(segs[0]).toEqual([0, 0, 10, 0]);
 });
 
-it('MEC-013 §8 coconut warning pulses with arrows; reduced motion keeps a solid outline; rolling is a circle', () => {
+it('MEC-013 §8 coconut warning pulses with arrows; rolling is a circle', () => {
   const warn = snap({ coconut: [{ id: 1, path, cell: null, state: 'warn', t: 0, warnMs: 1000 }] });
-  let r = graphics(); drawMovers(r.g, warn, 20, TEL, false);
+  let r = graphics(); drawMovers(r.g, warn, 20, TEL);
   expect(r.calls).toContain('fillTriangle');
-  r = graphics(); drawMovers(r.g, warn, 20, TEL, true);
-  expect(r.calls).toContain('strokeRect'); expect(r.calls).toContain('fillTriangle');
   const move = snap({ coconut: [{ id: 1, path, cell: { x: 2, y: 1 }, state: 'move', t: 5, warnMs: 1000 }] });
-  r = graphics(); drawMovers(r.g, move, 20, TEL, false);
+  r = graphics(); drawMovers(r.g, move, 20, TEL);
   expect(r.calls).toContain('fillCircle');
 });
 it('MEC-015 §8 cat is a square with ears and chicken a circle with a beak', () => {
   const npc = (variant: 'cat' | 'chicken') => snap({ npc: [{ id: 1, variant, path, cell: { x: 2, y: 1 }, state: 'move', t: 0, warnMs: 0, dir: { x: 1, y: 0 } }] });
-  let r = graphics(); drawMovers(r.g, npc('cat'), 20, TEL, false);
+  let r = graphics(); drawMovers(r.g, npc('cat'), 20, TEL);
   expect(r.calls.filter(c => c === 'fillTriangle').length).toBeGreaterThanOrEqual(2);
   expect(r.calls).toContain('fillRect');
-  r = graphics(); drawMovers(r.g, npc('chicken'), 20, TEL, false);
+  r = graphics(); drawMovers(r.g, npc('chicken'), 20, TEL);
   expect(r.calls).toContain('fillCircle'); expect(r.calls).toContain('fillTriangle');
 });
 it('MEC-015 §8 chicken beak follows NpcView.dir, backward on a return leg', () => {
   const beakX = (dir: Dir) => {
     const xs: number[] = [];
     const g: unknown = new Proxy({}, { get: (_o, name: string) => (...a: number[]): unknown => { if (name === 'fillTriangle') xs.push(a[0]!); return g; } });
-    drawMovers(g as Phaser.GameObjects.Graphics, snap({ npc: [{ id: 1, variant: 'chicken', path, cell: { x: 2, y: 1 }, state: 'move', t: 0, warnMs: 0, dir }] }), 20, TEL, false);
+    drawMovers(g as Phaser.GameObjects.Graphics, snap({ npc: [{ id: 1, variant: 'chicken', path, cell: { x: 2, y: 1 }, state: 'move', t: 0, warnMs: 0, dir }] }), 20, TEL);
     return xs[xs.length - 1]!;
   };
   expect(beakX({ x: 1, y: 0 })).toBeGreaterThan(55);
@@ -69,36 +67,34 @@ it('MEC-015 §8 chicken beak follows NpcView.dir, backward on a return leg', () 
 });
 it('MEC-016 §8 bird draws a shadow ellipse on the target mango', () => {
   const r = graphics();
-  drawMovers(r.g, snap({ bird: { x: 4, y: 4, leftMs: 300, shadowMs: 600 } }), 20, TEL, false);
+  drawMovers(r.g, snap({ bird: { x: 4, y: 4, leftMs: 300, shadowMs: 600 } }), 20, TEL);
   expect(r.calls).toContain('fillEllipse');
 });
 it('MEC-014 §8 gate open is dashed, warn pulses with a lock, closed is solid; spikes show dots and triangles', () => {
   const gate = (vis: 'down' | 'warn' | 'up') => snap({ gate: [{ id: 1, t: 0, lifeMs: 9000, state: 'live',
     fence: [{ x: 1, y: 1, on: true, ageMs: 0 }], gate: [{ x: 2, y: 1, delay: 0, vis, warnLeftMs: 0 }] }] });
-  let r = graphics(); drawCycles(r.g, gate('down'), 20, TEL, false);
+  let r = graphics(); drawCycles(r.g, gate('down'), 20, TEL);
   expect(r.calls).toContain('lineBetween');
-  r = graphics(); drawCycles(r.g, gate('warn'), 20, TEL, false);
+  r = graphics(); drawCycles(r.g, gate('warn'), 20, TEL);
   expect(r.calls.filter(c => c === 'fillRect').length).toBeGreaterThan(1);
-  r = graphics(); drawCycles(r.g, gate('up'), 20, TEL, false);
+  r = graphics(); drawCycles(r.g, gate('up'), 20, TEL);
   expect(r.calls.filter(c => c === 'fillRect').length).toBeGreaterThan(1);
   const spike = (vis: 'down' | 'warn' | 'up') => snap({ spike: [{ id: 1, t: 0, lifeMs: 9000, ending: false, cells: [{ x: 1, y: 1, delay: 0, vis, warnLeftMs: 0 }] }] });
-  r = graphics(); drawCycles(r.g, spike('down'), 20, TEL, false);
+  r = graphics(); drawCycles(r.g, spike('down'), 20, TEL);
   expect(r.calls).toContain('fillCircle'); expect(r.calls).not.toContain('fillTriangle');
-  r = graphics(); drawCycles(r.g, spike('warn'), 20, TEL, false);
+  r = graphics(); drawCycles(r.g, spike('warn'), 20, TEL);
   expect(r.calls).toContain('fillCircle'); expect(r.calls).toContain('strokeTriangle');   // warn keeps the down dots as the dim phase
-  r = graphics(); drawCycles(r.g, spike('warn'), 20, TEL, true);
-  expect(r.calls).toContain('strokeTriangle');
-  r = graphics(); drawCycles(r.g, spike('up'), 20, TEL, false);
+  r = graphics(); drawCycles(r.g, spike('up'), 20, TEL);
   expect(r.calls).toContain('fillTriangle');
 });
 it('MEC-017 §8 bomb: warn pulses, count shows circle, digit and dashed outline, active fills the area', () => {
   const area = [{ x: 4, y: 4 }, { x: 5, y: 4 }];
   const bomb = (state: 'warn' | 'count' | 'active', leftMs: number) => snap({ bomb: [{ id: 1, x: 4, y: 4, state, leftMs, area }] });
-  let r = graphics(); drawBlasts(r.g, bomb('warn', 500), 20, TEL, true);
-  expect(r.calls).toContain('strokeRect');
-  r = graphics(); drawBlasts(r.g, bomb('count', 2500), 20, TEL, false);
+  let r = graphics(); drawBlasts(r.g, bomb('warn', 500), 20, TEL);
+  expect(r.calls).toContain('lineBetween');
+  r = graphics(); drawBlasts(r.g, bomb('count', 2500), 20, TEL);
   expect(r.calls).toContain('fillCircle'); expect(r.calls).toContain('lineBetween');
-  r = graphics(); drawBlasts(r.g, bomb('active', 90), 20, TEL, false);
+  r = graphics(); drawBlasts(r.g, bomb('active', 90), 20, TEL);
   expect(r.calls.filter(c => c === 'fillRect')).toHaveLength(2);
 });
 
@@ -108,22 +104,21 @@ it('MEC-013..017 §8 banners, death texts and the stolen-mango toast resolve', (
   expect(t('bar.tip.stolen')).toBe('Bird stole a mango!');
 });
 
-it('MEC-018 §8 drawShrink pulses the warn outline, hatches closed cells, and keeps a solid outline in reduced motion', () => {
+it('MEC-018 §8 drawShrink pulses the warn outline, and hatches closed cells', () => {
   const view = (state: 'warn' | 'closed' | 'fade') => ({ families: { shrink: { state, leftMs: 100,
     cells: [{ x: 0, y: 0, on: state === 'closed' }, { x: 1, y: 0, on: false }] } } }) as unknown as SimSnapshot;
-  const none = graphics(); drawShrink(none.g, { families: { shrink: null } } as unknown as SimSnapshot, 20, 0, TEL, false);
+  const none = graphics(); drawShrink(none.g, { families: { shrink: null } } as unknown as SimSnapshot, 20, 0, TEL);
   expect(none.calls).toEqual([]);
-  const on = graphics(); drawShrink(on.g, view('warn'), 20, 0, TEL, false);
+  const on = graphics(); drawShrink(on.g, view('warn'), 20, 0, TEL);
   expect(on.calls).toContain('lineBetween'); expect(on.calls).toContain('fillTriangle');
-  const still = graphics(); drawShrink(still.g, view('warn'), 20, 250, TEL, true);
-  expect(still.calls).toContain('strokeRect');
-  const closed = graphics(); drawShrink(closed.g, view('closed'), 20, 250, TEL, false);
+  expect(on.calls).toContain('strokeRect');
+  const closed = graphics(); drawShrink(closed.g, view('closed'), 20, 250, TEL);
   expect(closed.calls).toContain('fillRect'); expect(closed.calls).toContain('lineBetween');
 });
 
 it('MOT-4-R4 a warning lane keeps its arrows on every pulse frame and tightens toward the hit', () => {
   const lane = (t: number) => ({ families: { coconut: [{ id: 1, path: [{ x: 0, y: 0 }, { x: 1, y: 0 }], cell: null, state: 'warn', t, warnMs: 1000 }], npc: [], bird: null } }) as unknown as SimSnapshot;
-  for (let t = 0; t <= 1000; t += 50) { const q = gfx(); drawMovers(q.g, lane(t), 20, TEL, false); expect(q.count('fillTriangle')).toBe(2); }
+  for (let t = 0; t <= 1000; t += 50) { const q = gfx(); drawMovers(q.g, lane(t), 20, TEL); expect(q.count('fillTriangle')).toBe(2); }
 });
 it('MOT-4 arrowTriangle scale shrinks and grows the arrow about its centre and defaults to 1', () => {
   const a = arrowTriangle({ x: 1, y: 1 }, { x: 1, y: 0 }, 20), b2 = arrowTriangle({ x: 1, y: 1 }, { x: 1, y: 0 }, 20, 2);

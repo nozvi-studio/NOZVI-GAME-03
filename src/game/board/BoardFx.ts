@@ -30,7 +30,7 @@ export class BoardFx {
   constructor(private readonly scene: Phaser.Scene, private readonly view: BoardView,
     private readonly prefs: BoardPrefs, private readonly balance: GameBalance) {
     const cell = cellPx(view.cols), juice = balance.juice;
-    this.effects = new Effects(scene, view.container, cell, prefs.reduced, {
+    this.effects = new Effects(scene, view.container, cell, {
       maxParticles: juice.perf.maxParticles,
       maxFloats: juice.perf.maxFloats,
       gulpMs: juice.gulpMs,
@@ -41,7 +41,7 @@ export class BoardFx {
       sparkleThickness: juice.events.sparkleThickness,
     });
     this.skinFx = this.makeSkinFx(); // MEC-011-R22..R25
-    this.steer = new SteerFx(scene, view.container, cell, balance.motion.d3, balance.motion.overshoot, prefs.reduced);
+    this.steer = new SteerFx(scene, view.container, cell, balance.motion.d3, balance.motion.overshoot);
     this.onSteer = d => this.steer.chevron(d.dx, d.dy, scene.time.now); // D3-R25
     scene.events.on('steer', this.onSteer);
   }
@@ -56,10 +56,6 @@ export class BoardFx {
     this.steer.reset();
   }
 
-  setReduced(reduced: boolean): void {
-    this.effects.setReduced(reduced);
-    this.steer.setReduced(reduced);
-  }
 
   resetSkinFx(): void {
     this.skinFx = this.makeSkinFx(); // MEC-011-R24
@@ -98,8 +94,8 @@ export class BoardFx {
 
   /** MOT-3-R13 golden sparkle driver. Render-side only. */
   goldenSparkle(s: SimSnapshot, dt: number, playing: boolean): void {
-    const e = this.balance.juice.events, live = !this.prefs.reduced && playing;
-    const pt = sparkleStep(this.sparkle, dt, e.sparkleEveryMs, live && s.mango?.golden === true, s.mango, e.sparkleRingRadius);
+    const e = this.balance.juice.events, golden = playing && s.mango?.golden === true;
+    const pt = sparkleStep(this.sparkle, dt, e.sparkleEveryMs, golden, s.mango, e.sparkleRingRadius);
     if (pt) this.play([{ kind: 'sparkle', x: pt.x, y: pt.y, color: 'gold', lifeMs: e.sparkleLifeMs }], s.board);
   }
 
@@ -146,7 +142,7 @@ export class BoardFx {
           this.effects.clearTint(v.fadeMs);
           break;
         case 'biomeSweep':
-          this.effects.sweep(boardLook(v.biome).groundA, v.alpha, v.ms, v.sweep);
+          this.effects.sweep(boardLook(v.biome).groundA, v.alpha, v.ms);
           break;
         case 'ringPulse':
           this.effects.ringPulse(v.x, v.y, colorOf(v.color, p), v.scale, v.ms);
@@ -161,9 +157,9 @@ export class BoardFx {
     }
   }
 
-  // MEC-011-R22..R25 / SKA-R9 / SKA-R10 skin FX follow the fallback matrix (Reduce Motion: none; non-WebGL: fewer particles).
+  // MEC-011-R22..R25 / SKA-R10 skin FX follow the fallback matrix (non-WebGL: fewer particles).
   private makeSkinFx(): SkinFxState {
-    const mode = skinAnimMode({ reduced: this.prefs.reduced, webgl: SnakeRig.isWebGL(this.scene) }, this.balance.skinAnim);
-    return createSkinFx(this.balance.juice.skinFx, skinEffects(activeSkin()), !mode.fx, mode.fxCountScale);
+    const mode = skinAnimMode({ webgl: SnakeRig.isWebGL(this.scene) }, this.balance.skinAnim);
+    return createSkinFx(this.balance.juice.skinFx, skinEffects(activeSkin()), mode.fxCountScale);
   }
 }

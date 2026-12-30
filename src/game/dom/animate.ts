@@ -2,10 +2,6 @@
 import { systemClock, type MotionClock } from './clock';
 import { MOTION } from './motionTokens';
 
-export function isReducedMotion(el: Element): boolean {
-  return el.closest('.reduced-motion') !== null;
-}
-
 // D4-P2-R4 staggered entrance
 export function staggerEnter(
   container: HTMLElement,
@@ -15,14 +11,6 @@ export function staggerEnter(
   const items = opts.selector
     ? Array.from(container.querySelectorAll<HTMLElement>(opts.selector))
     : Array.from(container.children).filter((c): c is HTMLElement => c instanceof HTMLElement);
-
-  if (isReducedMotion(container)) {
-    for (const item of items) {
-      item.style.setProperty('--d4-delay', '0ms');
-      item.classList.add('d4-enter', 'is-in');
-    }
-    return () => {};
-  }
 
   items.forEach((item, i) => {
     item.classList.remove('is-in');
@@ -52,7 +40,7 @@ export function countUp(
   clock: MotionClock = systemClock,
   format: (n: number) => string = n => String(n),
 ): () => void {
-  if (ms <= 0 || from === to || isReducedMotion(el)) {
+  if (ms <= 0 || from === to) {
     el.textContent = format(Math.round(to));
     return () => {};
   }
@@ -82,7 +70,6 @@ export function countUp(
 
 // D4-P2-R4 denied shake
 export function shakeDenied(el: HTMLElement, clock: MotionClock = systemClock): void {
-  if (isReducedMotion(el)) return;
   if (typeof el.animate === 'function') {
     el.animate(
       MOTION.shakePx.map(px => ({ transform: `translateX(${px}px)` })),

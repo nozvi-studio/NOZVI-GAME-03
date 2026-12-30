@@ -30,7 +30,6 @@ export interface MysteryRevealOpts {
   pockets: readonly HTMLElement[];
   coins: ReturnType<typeof coinPill>;
   mascot: Mascot;
-  reduced(): boolean;
   /** MM-R74 the coins the counter may show now: an unopened egg's coins are not in it. */
   shownCoins(): number;
 }
@@ -105,7 +104,7 @@ export function createMysteryReveal(o: MysteryRevealOpts): MysteryReveal {
     for (const node of behind) node.inert = true;
     screen.classList.add('is-revealing'); // MM-R62 the coin counter stays readable above the reveal scrim
     handle = openEggReveal({
-      bridge, host: screen, egg: shot.egg, clock, reduced: o.reduced(), ...screenHooks(o, shot),
+      bridge, host: screen, egg: shot.egg, clock, ...screenHooks(o, shot),
       // MM-R76 the first egg takes all its taps, each further one the last tap only
       place, tapsDone: place.index > 1 ? cfg.eggTaps - 1 : 0, more: place.index < place.total,
       restoreRig: () => mascot.bind(skinOf(bridge.session.marbleModel().equipped)), // META3-R48

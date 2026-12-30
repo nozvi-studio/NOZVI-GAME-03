@@ -6,7 +6,7 @@ import type { BoardVisual, JuiceInput, ScreenVisual } from '../../src/game/juice
 import { loadBalance } from '../support/balance';
 
 const b = loadBalance();
-const on = { balance: b, sound: true, haptics: true, reduced: false };
+const on = { balance: b, sound: true, haptics: true };
 const g11: BoardSize = { cols: 11, rows: 11 }, g13: BoardSize = { cols: 13, rows: 13 };
 const ate = { type: 'ate', x: 3, y: 4, golden: false, points: 1, progressGain: 1, source: 'mango' } as const;
 const resized = { type: 'boardResized', cols: 13, rows: 13, offset: 1 } as const;
@@ -31,7 +31,7 @@ describe('GRID-R3 juice coordinates keep the grid they were emitted on', () => {
     const deps: JuiceDeps = {
       balance: b, synth: { play: () => {}, buzz: () => {} },
       board: { playBoardFx: (_l, grid) => { boards.push(grid); } }, screen: { play: v => { screens.push(v); } },
-      settings: () => ({ sound: true, haptics: true }), reduced: () => false,
+      settings: () => ({ sound: true, haptics: true }),
       makeCard: () => ({ show: () => {}, armSkip: () => {}, destroy: () => {} }),
       later: () => ({ remove: () => {} }), onDone: () => {}, grid: () => g13,
     };

@@ -43,7 +43,7 @@ function createLabel(fadeMs: number) {
 }
 
 export function createSeriesTotal(o: SeriesTotalOpts): SeriesTotal {
-  const { clock, cfg, reduced, t } = o;
+  const { clock, cfg, t } = o;
   const label = createLabel(cfg.sumFadeMs);
   const { root } = label;
   const banner = createSeriesBanner({ ...o, onClosed: () => { clear(); o.onBanner(); } });
@@ -96,7 +96,7 @@ export function createSeriesTotal(o: SeriesTotalOpts): SeriesTotal {
     update: s => {
       if (finished || s.landed < cfg.sumFromMarbles || s.shown <= 0) return;
       draw(s.shown, null);
-      if (!reduced()) bump();
+      bump();
     },
     finish: s => {
       if (s.count < cfg.sumFromMarbles) return clear(); // MM-R80

@@ -2,7 +2,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SimEvent, SimSnapshot } from '../../../src/core';
 import { setActiveSkin } from '../../../src/game/art/skins';
-import { setDisplaySettings } from '../../../src/game/render/palette';
 import { FRAME_MS, mountPair } from '../../support/sceneContract';
 import type { Signals } from '../../support/scene';
 import { FakeSnakeRig, log, resetFakes, rigFlags } from '../../support/sceneFakes';
@@ -18,7 +17,7 @@ vi.mock('../../../src/game/audio/synth', () => ({ createSynth: () => ({ unlock()
 const feedback = { press() {}, release() {}, over() {}, out() {}, fire: (a: () => void) => a(), pop() {}, reject() {}, setDisabled() {}, destroy() {} };
 vi.mock('../../../src/game/ui/feedback', () => ({ attachFeedback: () => feedback, feedbackOf: () => feedback }));
 
-afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); setDisplaySettings(null); setActiveSkin('snake'); resetFakes(); });
+afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); setActiveSkin('snake'); resetFakes(); });
 
 type Pair = ReturnType<typeof mountPair>;
 const steps = (p: Pair, ms: number): void => { for (let k = 0; k < ms; k += FRAME_MS) p.step(); };

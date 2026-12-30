@@ -8,11 +8,11 @@ const SCRATCH = newPulse();
 const picture = (x: number, y: number): 'ice_a' | 'ice_b' => ((x * 7 + y * 13) % 5 < 3 ? 'ice_a' : 'ice_b');
 
 export function tilePoses(s: SimSnapshot, ctx: ArtCtx): ArtPose[] {
-  const { cfg, reduced, tel } = ctx, out: ArtPose[] = [];
+  const { cfg, tel } = ctx, out: ArtPose[] = [];
   for (const tile of s.tiles) {
     if (tile.family !== 'ice') continue;
     if (tile.state === 'warn') {
-      const p = telegraphPulse(tile.leftMs, tel.warnMs.ice, tel.cfg, reduced, SCRATCH), alpha = p.urgent ? 1 : p.alpha;
+      const p = telegraphPulse(tile.leftMs, tel.warnMs.ice, tel.cfg, SCRATCH), alpha = p.urgent ? 1 : p.alpha;
       for (const c of tile.cells) out.push(artPose('ice_warn', c.x, c.y, cfg.iceSize * p.scale, { alpha, layer: 'ground' }));
       continue;
     }

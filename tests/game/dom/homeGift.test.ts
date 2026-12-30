@@ -20,14 +20,14 @@ const OFF = { settings: { ...defaultSave().settings, dailyGift: false } };
 const ROUND_DONE = { giftStep: 0, giftDay: TODAY };
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() });
 
-function setup(patch: Partial<SaveDataV2> = {}, reduced = true) {
+function setup(patch: Partial<SaveDataV2> = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const store = memoryStore(), date = { day: TODAY }, clock = new FakeClock();
   save(store, { ...defaultSave(), giftDay: TODAY - 1, ...patch });
   const session = createSession({ balance: BALANCE, store, newSeed: () => 1, today: () => date.day, now: () => 0 });
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
-  const host = createUiHost(root, hooks(), { reduceMotion: () => reduced });
+  const host = createUiHost(root, hooks());
   const metaHero: MetaHeroPort = { setSlot: vi.fn(() => false), play: vi.fn(), isLive: () => false, setContext: vi.fn() };
   const metaLogo = { setSlot: vi.fn(), tap: vi.fn() };
   const startScene = vi.fn((key: string) => { if (key === 'Home') bridge.open('home'); });
@@ -38,13 +38,23 @@ function setup(patch: Partial<SaveDataV2> = {}, reduced = true) {
   const tap = (qa: string) => q(qa)!.click();
   const key = (name: string, extra: KeyboardEventInit = {}) =>
     document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...extra }));
-  /** Reduce Motion shows the prize at once; a tap anywhere closes it. */
+  /** The egg lands and takes its taps; then its prize stands. */
+  const openEgg = (stands = () => !!q('marble-reveal-continue')?.classList.contains('is-in')) => {
+    clock.advance(M.landEggDelayMs + M.landEggMs);
+    for (let i = 0; i < M.eggTaps && q('marble-reveal-egg-btn'); i++) {
+      tap('marble-reveal-egg-btn');
+      clock.advance(M.eggTapShakeMs);
+    }
+    for (let ms = 0; ms < 6000 && !stands(); ms += 50) clock.advance(50);
+  };
+  /** A tap anywhere closes the prize. */
   const closeReveal = () => {
-    tap('marble-reveal');
+    if (q('marble-reveal-egg-btn')) openEgg();
+    q('marble-reveal')?.click();
     clock.advance(M.prizeAutoCloseMs + M.prizeFadeMs + M.closeFadeMs);
   };
   const cues = () => synth.play.mock.calls.map(c => c[0]);
-  return { root, store, session, date, clock, bridge, host, startScene, metaHero, metaLogo, synth, q, tap, key, closeReveal, cues };
+  return { root, store, session, date, clock, bridge, host, startScene, metaHero, metaLogo, synth, q, tap, key, openEgg, closeReveal, cues };
 }
 const dockShown = (s: ReturnType<typeof setup>) => !s.q('nav-layer')!.hidden;
 
@@ -212,8 +222,8 @@ describe('ECO-R17 the egg on Home', () => {
     expect(s.q('home-gift-dot')).not.toBeNull();
     expect(s.q('marble-reveal')).toBeNull();
   });
-  it('MM-R55 with motion the egg waits for its taps; Enter on the prize never starts a run', () => {
-    const s = setup({ ...ROUND_DONE, giftEggs: 1 }, false);
+  it('MM-R55 the egg waits for its taps; Enter on the prize never starts a run', () => {
+    const s = setup({ ...ROUND_DONE, giftEggs: 1 });
     s.bridge.open('home');
     s.tap('home-gift');
     s.tap('gift-open');
@@ -237,6 +247,7 @@ describe('ECO-R17 the egg on Home', () => {
     s.metaLogo.setSlot.mockClear();
     s.tap('gift-open');
     expect(s.metaLogo.setSlot.mock.calls).toEqual([[null]]);
+    s.openEgg();
     s.tap('marble-reveal-equip');
     const skin = s.session.save().ownedSkins.at(-1)!;
     expect([s.session.save().equippedSkin, activeSkin()]).toEqual([skin, skin]);
@@ -267,7 +278,9 @@ describe('ECO-R17 the egg on Home', () => {
     s.tap('gift-open');
     const coins = s.session.save().coins;
     expect(coins).toBeGreaterThan(300);
-    expect(s.q('marble-reveal-counter-value')!.textContent).toBe(`+${coins - 300}`);
+    const counted = () => s.q('marble-reveal-counter-value')!.textContent === `+${coins - 300}`;
+    s.openEgg(counted);
+    expect(counted()).toBe(true);
     s.closeReveal();
     expect(s.q('marble-reveal-counter')).toBeNull();
     expect(s.q('nav-coins')!.textContent).toBe(String(coins));
