@@ -304,8 +304,10 @@
 .mm-odds button { min-width: var(--mm-min-tap); min-height: var(--mm-min-tap); }
 
 /* MM-R40 / MM-R62..R68 reveal v2. Layer order (MM-R66): scrim 0 < blur 1 < rays 2 < halo / shockwave 3 < sparkles + confetti behind 4 < skin / egg 5 < name / ribbon 6 < sparkles front 7 < UI (Equip, hint) 8 < flash 9; the coin counter (z 41) stays above the whole reveal. Every animation is transform / opacity; the only filters are the static backdrop blur and the static gold tint. */
+.d4-screen.d4-home > .mm-reveal,
 .d4-screen.d4-chars > .mm-reveal,
 .d4-screen.mm-screen > .mm-reveal { position: absolute; inset: 0; z-index: 40; overflow: hidden; box-sizing: border-box; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; } /* MM-R40 beats .d4-scrim position:relative, like the odds sheet; overflow-y is the MM-R41 safety net on very short screens; the scrim / blur layers below replace the frost */
+.d4-screen.d4-home > .mm-reveal,
 .d4-screen.d4-chars > .mm-reveal,
 .d4-screen.mm-screen > .mm-reveal { container-type: size; --mm-top: calc(var(--mm-hud, 96px) + 8px); display: grid; align-content: stretch; justify-items: center; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: var(--mm-top) 8px max(72px, env(safe-area-inset-bottom)); } /* a grid so Equip and the hint are always inside the frame: ribbon gap, the slot (egg, then skin) in the free middle, then name / Equip / hint; the top padding clears the HUD row, the bottom padding keeps >= 72 px */
 .mm-reveal-spot { grid-row: 2; }
@@ -357,7 +359,7 @@
 .mm-reveal.is-bought.is-blur .mm-rv-blur { transition: none; }
 .mm-reveal.is-bought .mm-reveal-hero.is-silhouette .mm-reveal-portrait { animation: mm-rv-in 200ms ease-out both; } /* the silhouette fades in */
 /* MM-R66 the endless ray / halo spins pause once the final state has been visible ~3 s; the layers are contained */
-.d4-screen.d4-chars > .mm-reveal, .d4-screen.mm-screen > .mm-reveal, .mm-rv-scrim, .mm-rv-blur { contain: layout paint; }
+.d4-screen.d4-home > .mm-reveal, .d4-screen.d4-chars > .mm-reveal, .d4-screen.mm-screen > .mm-reveal, .mm-rv-scrim, .mm-rv-blur { contain: layout paint; }
 @keyframes mm-hint-in { from { opacity: .6; } to { opacity: 1; } }
 @keyframes mm-hint-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 @keyframes mm-egg-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }

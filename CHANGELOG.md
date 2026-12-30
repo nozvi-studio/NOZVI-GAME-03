@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(home): the daily gift is a calendar on Home with "n / 7" and a dot while something waits; its card shows the seven days, starts a run or opens the waiting eggs with the reveal of the marble machine (ECO-R17, R18, R31).
 - feat(results): Results tells what the daily gift brought; its marbles fly to the star together with those of the run, and on day 7 a button leads to the egg on Home (ECO-R30).
 - feat(settings): a switch "Daily gift" in the Settings tab turns the gift off and on again; its progress stays (ECO-R18). Every row of Settings shows without scrolling from 360 x 640 up.
 - docs: GDD 7 and 8, MEC-009, MEC-011 and the specs of the marble machine and its reveal describe economy v2 instead of the old rate, prices and duplicates.

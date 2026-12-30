@@ -1260,3 +1260,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - A shard is drawn on a canvas in `src/game/assets`, because only that folder may load files (ASSET-R1); the three eggs belong to the `reveal` bundle, because the egg of the daily gift opens on Home.
 - When the app comes back on another day, the open menu screen is drawn again; a screen that is busy with a reveal or a dialog stays, and the next screen has the right day.
 - Debug "Next day" moves the stored days back by one, since the clock of the phone cannot be moved from the game.
+
+## 2026-12-30 - Daily gift on Home, Results and Settings (lead)
+- With the switch off an earned egg stays reachable: Home shows the egg alone, without count and dot, until it is opened (ECO-R17 before ECO-R18).
+- Several waiting eggs open in one chain like at the machine (MM-R76); each is drawn and saved only when its own reveal starts, so closing the app loses nothing.
+- The Settings tab had already started to scroll at 360 x 640; with a ninth row the rows are 34 px there and 36 px at 760 to 839 px, so that everything shows without scrolling (META3-R14).

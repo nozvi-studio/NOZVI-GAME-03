@@ -1,8 +1,9 @@
 // D4-P3-R2 NAV-R4 simplified Home: logo + hero; PLAY and the meta buttons moved to the bottom dock. Pure: no Phaser.
-import { activeSkin } from '../../art/skins';
+import { activeSkin, type SkinId } from '../../art/skins';
 import { homeView } from '../../flow/homeModel';
 import { staggerEnter } from '../animate';
 import { systemClock } from '../clock';
+import { createHomeGift } from '../gift/homeGift';
 import { createHeroStage } from '../heroStage';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import type { ScreenRender } from '../uiBridge';
@@ -38,7 +39,7 @@ export const homeScreen: ScreenRender = (root, ctx) => {
   const heroSection = el('section', 'd4-home-hero');
   const stageRow = el('div', 'd4-home-stage-row');
   const heroWrap = el('div', 'd4-home-hero-wrap');
-  const skin = activeSkin();
+  let skin = activeSkin();
   const head = bridge.balance?.ui.snakeRig.heads.home; // HEAD-R1
   const hero = createHeroStage(heroWrap, { skin, clock, head });
   // ANIM-SNAKE-R11 sync Home hero slot to MetaBgScene snake rig (idle loop, tap -> poke).
@@ -55,21 +56,38 @@ export const homeScreen: ScreenRender = (root, ctx) => {
   screen.append(top, wordmark, heroSection);
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
-  bridge.metaHero?.setSlot({ skin, readRect: () => hero.el.getBoundingClientRect(), fit: head });
-  bridge.metaLogo?.setSlot({ readRect: () => logoSlot.getBoundingClientRect() }); // LOGO-R4 / LOGO-R9
+  const bindStage = (): void => {
+    bridge.metaHero?.setSlot({ skin, readRect: () => hero.el.getBoundingClientRect(), fit: head });
+    bridge.metaLogo?.setSlot({ readRect: () => logoSlot.getBoundingClientRect() }); // LOGO-R4 / LOGO-R9
+  };
+  bindStage();
+
+  const gift = createHomeGift({ // ECO-R31
+    bridge, clock, screen, place: heroSection, behind: [top, wordmark, heroSection], play,
+    stage: {
+      cover: () => bridge.metaLogo?.setSlot(null),
+      restore: bindStage,
+      setSkin: (next: SkinId) => {
+        skin = next;
+        hero.setSkin(next);
+      },
+    },
+  });
 
   // Enter / Space starts a run only when focus is not on a button (prevents double-fire)
   const onKeyDown = (e: KeyboardEvent): void => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
-    if (document.activeElement instanceof HTMLButtonElement) return;
+    if (gift.isOpen || document.activeElement instanceof HTMLButtonElement) return;
     e.preventDefault();
     play();
   };
   document.addEventListener('keydown', onKeyDown);
 
   const cancelStagger = staggerEnter(screen, { clock });
+  if (bridge.takeHomeCard?.() === 'gift') gift.open(); // ECO-R30 asked for on Results
 
   return () => {
+    gift.dispose();
     bridge.setNavPlay?.(null);
     cancelStagger();
     document.removeEventListener('keydown', onKeyDown);
