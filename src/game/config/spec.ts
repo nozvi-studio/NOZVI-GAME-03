@@ -63,7 +63,7 @@ export const GAME_SPEC: Spec = {
   flow: { countdownMs: 'int+', countdownDigits: 'int+', maxFrameDeltaMs: 'int+' },
   ui: {
     board: { resizeMs: 'int+' }, renderScaleMax: 'num+',
-    chars: { swipeMinPx: 'num+' },
+    chars: { swipeMinPx: 'num+', shardRiseMs: 'int+', buyGuardMs: 'int0' },
     skinReveal: { buildUpMs: 'int+', shakeStartHz: 'num+', shakeEndHz: 'num+', shakeStartPx: 'num0', shakeEndPx: 'num+', shakeStartDeg: 'num0', shakeEndDeg: 'num+', performDelayMs: 'int+', voiceDelayMs: 'int+', introPauseMs: 'int+', shakePauseMs: 'int+', boomPauseMs: 'int+', namePauseMs: 'int+', buttonPauseMs: 'int+', backdropColor: 'int0', backdropAlpha: 'prob', portraitAlphaThreshold: 'int+', ribbonTopPx: 'num0', headCenterFrac: 'prob', headWidthFrac: 'prob', headHeightFrac: 'prob', belowPx: 'num0' },
     logoRig: { introS: 'num+', loopS: 'num+', tapS: 'num+', tapMixS: 'num+', unitsW: 'num+' },
     doubleTap: { windowMs: 'int+', tapMaxMs: 'int+', tapMaxMovePx: 'num+', maxGapPx: 'num+', deadZonePx: 'num0', turnGuardMs: 'int0' },

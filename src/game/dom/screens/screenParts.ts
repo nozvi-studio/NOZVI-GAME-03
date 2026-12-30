@@ -74,6 +74,8 @@ export function coinPill(qa: string, value: number): { el: HTMLElement; set(n: n
   };
 }
 
-// MEC-011 rarity chip classes shared by the Characters screen and the marble reveal.
-const RARITY_CLS: Record<string, string> = { default: 'd4-chip', common: 'd4-chip d4-chip--sky', rare: 'd4-chip d4-chip--purple' };
+// MEC-011 rarity chip classes of the Characters screen: the colours of the tray and the eggs (ECO-R22).
+const RARITY_CLS: Record<string, string> = {
+  default: 'd4-chip', common: 'd4-chip d4-chip--green', rare: 'd4-chip d4-chip--purple', epic: 'd4-chip d4-chip--gold',
+};
 export const rarityChipClass = (rarity: string): string => RARITY_CLS[rarity] ?? 'd4-chip';

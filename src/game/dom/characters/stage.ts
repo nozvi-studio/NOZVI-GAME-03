@@ -1,8 +1,8 @@
 // MEC-011-R14 the showcase stage: halo, hero on its pedestal, the silhouette of a locked skin and the live rig's slot behind them.
 import { cssColorToInt, PEDESTAL_TINT_FALLBACK } from '../../art/cssColor';
-import { SILHOUETTE_MARGIN, portraitTransform } from '../../art/headFit';
+import { silhouetteTransform } from '../../art/headFit';
 import { skinAssetUrl } from '../../art/skinAssets';
-import { skinHalo } from '../../art/skins';
+import { skinHalo, type SkinId } from '../../art/skins';
 import type { CharactersView } from '../../flow/charactersView';
 import { systemClock, type MotionClock } from '../clock';
 import { createHeroStage, type HeroReaction, type HeroStage } from '../heroStage';
@@ -37,6 +37,10 @@ export interface StageOpts {
   onSwipe(dir: -1 | 1): void;
 }
 
+/** ECO-R27 a Common stands on green, as its tile on the tray; the other tiers keep the halo of the skin. */
+const COMMON_HALO = 'var(--d4-green-tint)';
+const haloOf = ({ rarity }: CharactersView, id: SkinId): string => rarity === 'rare' || rarity === 'epic' ? skinHalo(id) : COMMON_HALO;
+
 interface Parts { stage: HTMLElement; heroWrap: HTMLElement; silhouette: HTMLImageElement }
 
 function buildStage(tuning: RigTuning | undefined): Parts {
@@ -57,13 +61,12 @@ function buildStage(tuning: RigTuning | undefined): Parts {
 }
 
 function showSkin({ stage, silhouette }: Parts, v: CharactersView, preview: Preview, tuning: RigTuning | undefined): void {
-  stage.style.setProperty('--halo', skinHalo(preview.skin));
+  stage.style.setProperty('--halo', haloOf(v, preview.skin));
   stage.classList.toggle('is-locked', v.locked);
   silhouette.hidden = !v.locked;
   if (!v.locked) return;
   silhouette.src = skinAssetUrl(preview.skin, 'silhouette'); // HEAD-R3 ready-made shape and glow, same size rule as the live head
-  if (!tuning) return;
-  silhouette.style.transform = `translate(-50%, -50%) ${portraitTransform(preview.skin, tuning.heads.skins, SILHOUETTE_MARGIN)}`;
+  if (tuning) silhouette.style.transform = silhouetteTransform(preview.skin, tuning.heads.skins);
 }
 
 // SKV-R2 the hero's answer to a tap; SKV-R3 a locked skin keeps its voice secret.

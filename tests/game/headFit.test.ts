@@ -1,6 +1,6 @@
 // HEAD-R1..R4 head size and place on Home and Skins; the live rig, the portrait and the locked shape are the same size.
 import { describe, expect, it } from 'vitest';
-import { SILHOUETTE_MARGIN, headScale, portraitTransform, rigHead } from '../../src/game/art/headFit';
+import { SILHOUETTE_MARGIN, headScale, portraitTransform, rigHead, shardLevel } from '../../src/game/art/headFit';
 import { metaHeroPlacement } from '../../src/game/art/snakeRigModel';
 import { skinAssetPath } from '../../src/game/art/skinAssets';
 import { SKIN_IDS } from '../../src/game/art/skins';
@@ -55,6 +55,27 @@ describe('HEAD-R1 HEAD-R2 head size and place', () => {
   });
 });
 
+describe('ECO-R27 the shape of a locked skin fills with its shards', () => {
+  const shown = (id: string, frac: number) => (shardLevel(id, frac) / 100) * SILHOUETTE_MARGIN - (SILHOUETTE_MARGIN - 1) / 2; // back to the portrait
+  it.each(SKIN_IDS)('%s: empty at the chin, full at the top of the drawing, never beside it', id => {
+    const [, y0, , chin] = boxOf(id) as [number, number, number, number];
+    expect([shown(id, 0), shown(id, 1)]).toEqual([expect.closeTo(chin, 6), expect.closeTo(y0, 6)]);
+    expect([shardLevel(id, -1), shardLevel(id, 2)]).toEqual([shardLevel(id, 0), shardLevel(id, 1)]);
+  });
+  it('the first pack shows on the flattest head too', () => {
+    const chin = boxOf('axolotl')[3]!;
+    expect(chin - shown('axolotl', 10 / 80)).toBeCloseTo((0.7305 - 0.2695) / 8, 6);
+  });
+  it('the filling has the box of the silhouette, and its stencil is the portrait without the margin', async () => {
+    const width = `width: calc(var(--chars-hero-w) * ${SILHOUETTE_MARGIN})`;
+    expect((await readRepoText('src/game/dom/styles/screens.css')).split('.d4-chars-silhouette {')[1]!.split('}')[0]).toContain(width);
+    const fill = (await readRepoText('src/game/dom/styles/skins.css')).split('.d4-chars-fill {')[1]!.split('}')[0]!;
+    expect(fill).toContain(width);
+    expect(fill).toContain(`mask: var(--fill-shape) center / ${100 / SILHOUETTE_MARGIN}% no-repeat`);
+  });
+  it('an unknown skin fills the whole picture', () => expect([shardLevel('nobody', 0), shardLevel('nobody', 1)]).toEqual([90, 10]));
+});
+
 describe('HEAD-R3 ready-made pictures', () => {
   it.each(SKIN_IDS)('%s has a tile, a locked tile and a silhouette', async id => {
     for (const f of ['thumb', 'thumbLocked', 'silhouette'] as const) expect([f, await repoFileExists(`public/${skinAssetPath(id, f)}`)]).toEqual([f, true]);
@@ -64,9 +85,9 @@ describe('HEAD-R3 ready-made pictures', () => {
     expect(await readRepoText('tools/skins/heads.py')).toContain(`SIL_MARGIN, SIL_CSS = 480, ${SILHOUETTE_MARGIN},`);
   });
   it('HEAD-R4 the Skins tray and the locked preview use no CSS filter', async () => {
-    for (const f of ['mystic', 'nav', 'screens']) {
+    for (const f of ['mystic', 'nav', 'screens', 'skins']) {
       const css = (await readRepoText(`src/game/dom/styles/${f}.css`)).replace(/\/\*[\s\S]*?\*\//g, '');
-      for (const rule of css.match(/[^{}]*(?:d4-tile|d4-chars-silhouette)[^{}]*\{[^{}]*\}/g) ?? []) expect(rule).not.toMatch(/filter:\s*(?!none)/);
+      for (const rule of css.match(/[^{}]*(?:d4-tile|d4-chars-silhouette|d4-chars-fill)[^{}]*\{[^{}]*\}/g) ?? []) expect(rule).not.toMatch(/filter:\s*(?!none)/);
     }
   });
 });

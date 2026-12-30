@@ -1,0 +1,78 @@
+/* ECO-R9, R12, R13, R27, R29 a locked Rare or Epic on Skins: the filling shadow, both pack buttons, the choice, the tray and the "?" stock.
+   Loaded after nav.css. Look: docs/design/mockups/d4/economy-v2/machine-and-skins.html, S2. */
+.d4-chars {
+  --shard-ink: #0B2A2F; /* outline of numbers and bars */
+  --wild-top: #9FE4FF; --wild-bot: #8A6CF0; --wild-ink: #24305F;
+}
+.d4-chars [data-tier="rare"], .d4-chars .is-tier-rare { --shard-top: #D59BFF; --shard-bot: #7A2BE0; }
+.d4-chars [data-tier="epic"], .d4-chars .is-tier-epic { --shard-top: #FFE45E; --shard-bot: #F08C00; }
+
+/* The box and place of .d4-chars-silhouette; the portrait is only the stencil, so the face stays secret. */
+.d4-chars-fill {
+  position: absolute; left: 50%; top: 50%; z-index: 1; width: calc(var(--chars-hero-w) * 1.25); aspect-ratio: 1; pointer-events: none;
+  transform: translate(-50%, -50%);
+  -webkit-mask: var(--fill-shape) center / 80% no-repeat; mask: var(--fill-shape) center / 80% no-repeat; /* 1 / SILHOUETTE_MARGIN */
+}
+.d4-chars-fill > i { position: absolute; inset: 0; background: linear-gradient(var(--shard-top), var(--shard-bot)); clip-path: inset(var(--fill-top) 0 0 0); }
+.d4-chars-fill > i::before { content: ''; position: absolute; left: 0; right: 0; top: var(--fill-top); height: 4px; background: #fff; }
+.d4-chars-fill.is-rising > i { transition: clip-path var(--rise-ms) cubic-bezier(.3, 1.2, .5, 1); }
+.d4-chars-fill.is-rising > i::before { transition: top var(--rise-ms) cubic-bezier(.3, 1.2, .5, 1); }
+
+.d4-chars-shards {
+  position: absolute; left: 0; right: 0; top: 55%; z-index: 2; transform: translateY(-50%); pointer-events: none;
+  display: flex; align-items: center; justify-content: center; white-space: pre;
+  font: var(--font-display-weight) clamp(24px, calc(var(--chars-hero-w) * .155), 34px)/1.2 var(--font-display); /* smaller on a low stage */
+  font-variant-numeric: tabular-nums;
+  color: #fff; -webkit-text-stroke: 6px #1A0D33; paint-order: stroke fill;
+}
+.d4-chars-shards-piece { display: flex; width: 1.06em; height: 1.06em; margin-right: 5px; }
+.d4-chars-shards-piece > .d4-shard { width: 100% !important; height: 100% !important; } /* follows the number */
+
+.d4-chars-collect {
+  position: absolute; right: 0; top: clamp(0px, calc(6cqh - 8px), 8px); z-index: 3; display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 11px;
+  border: 2px solid #2B6A70; border-radius: 15px; background: rgba(8, 48, 55, .88); color: #CFE7E6;
+  font: 800 13px var(--font-ui); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.d4-chars-collect::after { content: ''; position: absolute; inset: -9px; } /* 44 px hit area, from inside the border */
+.d4-chars-collect > svg { display: none; }
+.d4-chars-collect[aria-pressed="true"] { border-color: var(--shard-top); color: #fff; }
+.d4-chars-collect[aria-pressed="true"] > svg { display: block; }
+.d4-chars-fill[hidden], .d4-chars-shards[hidden], .d4-chars-collect[hidden], .d4-chars-wild[hidden], .d4-tile-bar[hidden] { display: none; }
+
+/* ECO-R29 on the line of the shared pills, which ends at the top of the title row */
+.d4-chars-top { position: relative; }
+.d4-chars-wild {
+  position: absolute; right: -2px; bottom: 100%; display: inline-flex; align-items: center; gap: 5px; height: var(--nav-pill-h); padding: 0 10px 0 3px;
+  border: 2px solid var(--nav-pill-ring); border-radius: calc(var(--nav-pill-h) / 2); background: var(--nav-pill-bg);
+  font: 900 var(--nav-pill-font) var(--font-ui); color: #fff;
+}
+
+/* The chip of the tiers */
+.d4-chars.d4-mystic .d4-chars-id-row .d4-chip { margin-top: 0; }
+.d4-chars.d4-mystic .d4-chip--green {
+  background: linear-gradient(180deg, #8EE620 0%, #4FAE0C 100%); border-color: #2F6E00; color: var(--ui-text-light); box-shadow: inset 0 -2px 0 #2F6E00;
+  text-shadow: 0 1px 0 #2F6E00;
+}
+
+/* ECO-R27 both buttons share the row; the coin button takes what the exchange leaves. */
+#ui-root .d4-chars.d4-mystic .d4-chars-footer { gap: 8px; }
+#ui-root .d4-chars.d4-mystic .d4-chars-footer .d4-cta.is-pack {
+  flex: 0 1 var(--nav-cta-w); width: auto; min-width: 0; margin-inline: 0; padding: 0 6px; gap: 4px; border-radius: 15px;
+  font-size: 17px; letter-spacing: 0; text-transform: none; white-space: nowrap;
+}
+#ui-root .d4-chars.d4-mystic .d4-chars-footer .d4-cta.is-pack::after { content: none; }
+#ui-root .d4-chars.d4-mystic .d4-chars-footer .d4-cta[data-qa="chars-exchange"] { flex: 0 0 auto; padding: 0 8px; font-size: 16px; gap: 3px; }
+.d4-chars-pack-need { font-size: 13px; }
+.d4-chars.d4-mystic .d4-chars-footer .d4-cta.is-wild {
+  --cta-primary-outline: var(--wild-ink); --cta-primary-shadow: #5A45B8;
+  background: linear-gradient(180deg, var(--wild-top), var(--wild-bot));
+}
+
+/* The tray: thin bar and the mark of the skin that collects */
+.d4-tile-bar { position: absolute; left: 6px; right: 6px; bottom: 5px; height: 5px; overflow: hidden; border-radius: 3px; background: var(--shard-ink); }
+.d4-tile-bar::before { content: ''; display: block; width: var(--have); height: 100%; border-radius: inherit; background: var(--shard-top); }
+.d4-tile-mark { display: none; }
+.d4-tile.is-collected .d4-tile-mark {
+  position: absolute; left: 3px; top: 3px; display: grid; place-items: center; width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%;
+  background: var(--shard-bot); color: #fff;
+}

@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(skins): the shadow of a locked Rare or Epic shows its name and fills with its shards; a pack for coins, the exchange of "?" shards and the choice of the skin that collects have their buttons; the tray shows progress and the choice; a Common is green on chip and halo (ECO-R9, R12, R13, R26-R29, R32).
 - docs: GDD 7 and 8, MEC-009, MEC-011 and the specs of the marble machine and its reveal describe economy v2 instead of the old rate, prices and duplicates.
 - feat(economy): a Common costs 800 coins; a Rare or Epic is collected with a pack of 10 shards a day for 600 or 1,200 coins and is equipped when the last pack completes it; the dot of the Skin tab follows both (ECO-R8, R11, R12, R26-R28, R32). Skins shows "have / need" in a plain form; choosing a skin to collect and spending "?" shards have no button yet.
 - feat(economy): the marble machine pays by economy v2: green, purple and gold eggs with a skin, shards, "?" shards or coins; duplicates are gone (ECO-R3-R8, R21-R25). The new prizes are shown in a plain form; the odds sheet has the colours of the eggs. The debug panel forces every kind of egg and has buttons for shards, "?", a gift egg and the next day.
