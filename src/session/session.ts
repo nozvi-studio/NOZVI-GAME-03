@@ -130,7 +130,7 @@ export function createSession(deps: SessionDeps): Session {
     // MEC-009-R1/R2, ECO-R1, R14: death and clear pay; quit (including startRun abandonment) pays nothing and brings no gift.
     const before = economyStateOf(data);
     const { state, marblesEarned, gift } = cause === 'quit' ? { state: before, marblesEarned: 0, gift: null }
-      : settleRun(before, snap.eatenInRun, data.settings.dailyGift, deps.today(), b.economy);
+      : settleRun(before, snap.eatenInRun, deps.today(), b.economy);
     // MEC-009-R3 payout, gift and run-end progression share one save write.
     persist({ ...endData, ...state, carriedEnergy: carried, bestScore: Math.max(data.bestScore, snap.score),
       marbleUnlocked: true }); // MEC-009-R5
@@ -212,7 +212,7 @@ export function createSession(deps: SessionDeps): Session {
     openGiftEgg: () => economy.openGiftEgg(),
     giftModel() {
       const today = deps.today();
-      return giftModel(repairDays(economyStateOf(data), today), data.settings.dailyGift, today, b);
+      return giftModel(repairDays(economyStateOf(data), today), today, b);
     },
     refreshDays: () => economy.refreshDays(),
     economy,

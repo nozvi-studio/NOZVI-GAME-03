@@ -47,8 +47,6 @@ export interface RunSummary {
   gift: Gift | null; giftEggs: number;
 }
 export interface GiftModel {
-  /** ECO-R18 the switch in Settings. */
-  on: boolean;
   /** Gifts already given in this round, 0 to `of` - 1. After the egg of day 7 it is 0 again, with `today` = 'done'. */
   step: number;
   /** Days of a round; the last one is the egg. */
@@ -88,10 +86,10 @@ export function marbleModel(d: SaveDataV2, b: Balance): MarbleModel {
 }
 
 /** `s` has its days repaired (ECO-R20). */
-export function giftModel(s: EconomyState, on: boolean, today: number, b: Balance): GiftModel {
+export function giftModel(s: EconomyState, today: number, b: Balance): GiftModel {
   const { steps } = b.economy.dailyGift;
   return {
-    on, step: s.giftStep, of: steps.length + 1, today: laterDay(s.giftDay, today) ? 'open' : 'done',
+    step: s.giftStep, of: steps.length + 1, today: laterDay(s.giftDay, today) ? 'open' : 'done',
     eggs: s.giftEggs, eggColour: giftEggColour(s, b.skins), steps: steps.map(({ coins, marbles }) => ({ coins, marbles })),
   };
 }

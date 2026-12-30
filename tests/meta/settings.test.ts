@@ -20,11 +20,11 @@ it('I18N-R5 I18N-R10 validates saved language ids and round-trips without a save
   expect(SAVE_VERSION).toBe(7);
 });
 it('AUD-R12 P3-0-R4 defaults', () => {
-  expect(defaultSettings()).toEqual({ musicVolume: 0.65, sfxVolume: 0.95, haptics: true, dpad: false, showHints: true, dailyGift: true, boardTheme: null, language: null });
+  expect(defaultSettings()).toEqual({ musicVolume: 0.65, sfxVolume: 0.95, haptics: true, dpad: false, showHints: true, boardTheme: null, language: null });
 });
 it('AUD-R12 P3-0-R4 invalid fields fall back one by one', () => {
   expect(validSettings({ sound: false, haptics: 'x', dpad: true, boardTheme: 'neon' }))
-    .toEqual({ musicVolume: 0, sfxVolume: 0, haptics: true, dpad: true, showHints: true, dailyGift: true, boardTheme: null, language: null });
+    .toEqual({ musicVolume: 0, sfxVolume: 0, haptics: true, dpad: true, showHints: true, boardTheme: null, language: null });
   expect(validSettings(null)).toEqual(defaultSettings());
 });
 it('P3-0-R4 the switch of an old save for less motion is dropped without a new save version', () => {
@@ -68,11 +68,8 @@ it('AUD-R12 session compatibility mute and volume edits persist through reload w
   expect(load(store).settings).not.toHaveProperty('sound');
   expect(SAVE_VERSION).toBe(7);
 });
-it('ECO-R18 the daily gift is on unless it was switched off', () => {
-  expect(defaultSettings().dailyGift).toBe(true);
-  expect(validSettings({ haptics: false }).dailyGift).toBe(true);
-  expect(validSettings({ dailyGift: false }).dailyGift).toBe(false);
-  expect(validSettings({ dailyGift: 'no' }).dailyGift).toBe(true);
+it('ECO-R18 a save with the gift switched off gets the gift again: the switch is gone', () => {
+  expect(validSettings({ ...defaultSettings(), dailyGift: false })).toEqual(defaultSettings());
 });
 it('META3-R15 showHints defaults on and survives old saves without a version bump', () => {
   expect(defaultSettings().showHints).toBe(true);

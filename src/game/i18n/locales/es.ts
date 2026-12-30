@@ -99,7 +99,7 @@ export const es: Record<string, string> = {
   "results.d4.victory": "¡VICTORIA!",
   "results.d4.newBest": "¡NUEVO RÉCORD!",
   "results.d4.gameOver": "FIN DEL JUEGO",
-  // ECO-R18, R30, R31 the daily gift
+  // ECO-R30, R31 the daily gift
   "gift.title": "REGALO DE {n} DÍAS",
   "gift.aria": "Regalo diario, {n} de {of}",
   "gift.day": "Día {n}",
@@ -113,8 +113,6 @@ export const es: Record<string, string> = {
   "gift.note.back": "¡Recibido! Si faltas un día, no pierdes nada.",
   "results.gift.day": "Día {n} de {of}",
   "results.gift.egg": "Tu huevo te espera",
-  "settings.dailyGift": "Regalo diario",
-  "settings.dailyGift.sub": "Un regalo al día tras una partida",
   "results.skills": "Habilidades",
   "countdown.go": "¡YA!",
   "death.again": "Otra vez",

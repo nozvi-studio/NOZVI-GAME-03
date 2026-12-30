@@ -99,7 +99,7 @@ export const ja: Record<string, string> = {
   "results.d4.victory": "勝利!",
   "results.d4.newBest": "ベスト更新!",
   "results.d4.gameOver": "ゲームオーバー",
-  // ECO-R18, R30, R31 the daily gift
+  // ECO-R30, R31 the daily gift
   "gift.title": "{n}日間プレゼント",
   "gift.aria": "デイリープレゼント {of}日中{n}日",
   "gift.day": "{n}日目",
@@ -113,8 +113,6 @@ export const ja: Record<string, string> = {
   "gift.note.back": "受け取ったよ! 1日休んでも何も減らないよ。",
   "results.gift.day": "{of}日中{n}日目",
   "results.gift.egg": "タマゴが待っているよ",
-  "settings.dailyGift": "デイリープレゼント",
-  "settings.dailyGift.sub": "1日1回、プレイ後にプレゼント",
   "results.skills": "スキル",
   "countdown.go": "GO!",
   "death.again": "もう一度",

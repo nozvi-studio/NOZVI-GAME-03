@@ -29,13 +29,13 @@ function giveGift(s: EconomyState, today: number, cfg: EconomyConfig): { state: 
   };
 }
 
-/** ECO-R1, R14, R18 settles one paying run. `marblesEarned` are the marbles of the mangoes alone, without those of the gift. */
+/** ECO-R1, R14 settles one paying run. `marblesEarned` are the marbles of the mangoes alone, without those of the gift. */
 export function settleRun(
-  s: EconomyState, mangoes: number, giftOn: boolean, today: number, cfg: EconomyConfig,
+  s: EconomyState, mangoes: number, today: number, cfg: EconomyConfig,
 ): { state: EconomyState; marblesEarned: number; gift: Gift | null } {
   const total = s.mangoCarry + mangoes;
   const marblesEarned = Math.floor(total / cfg.mangoesPerMarble);
   const paid: EconomyState = { ...repairDays(s, today), marbles: s.marbles + marblesEarned, mangoCarry: total % cfg.mangoesPerMarble };
-  if (!giftOn || !laterDay(paid.giftDay, today)) return { state: paid, marblesEarned, gift: null };
+  if (!laterDay(paid.giftDay, today)) return { state: paid, marblesEarned, gift: null };
   return { marblesEarned, ...giveGift(paid, today, cfg) };
 }

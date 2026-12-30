@@ -1285,3 +1285,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Save:** the old field is dropped by the settings sanitizer when a save loads; the save version stays 7.
 - `resolveDisplay`, `osDisplay` and `setDisplaySettings` went too: since D3-R3 the look is always light, so Reduce Motion was their only use. `boardTheme` stays in the save, unused.
 - `uiHost.syncReducedMotion` also switched the live background on once it was ready; that half lives on as `syncScreen`.
+
+## 2026-12-30 - No switch for the daily gift (owner)
+- The switch of ECO-R18 is gone with its saved field, its icon and the state "only an egg is left". A save that had it off gets the gift again; the save version stays 7.
+- It was made for the EU proposal of November 2026 (research, section 4). If that becomes law, a switch may have to come back.
+- The rows of Settings keep their height (the owner likes the screen as it is); the free room stays at the bottom.

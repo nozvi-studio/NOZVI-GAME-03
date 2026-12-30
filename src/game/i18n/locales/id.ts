@@ -99,7 +99,7 @@ export const id: Record<string, string> = {
   "results.d4.victory": "MENANG!",
   "results.d4.newBest": "REKOR BARU!",
   "results.d4.gameOver": "GAME OVER",
-  // ECO-R18, R30, R31 the daily gift
+  // ECO-R30, R31 the daily gift
   "gift.title": "HADIAH {n} HARI",
   "gift.aria": "Hadiah harian, {n} dari {of}",
   "gift.day": "Hari {n}",
@@ -113,8 +113,6 @@ export const id: Record<string, string> = {
   "gift.note.back": "Diterima! Lewat sehari tidak rugi apa pun.",
   "results.gift.day": "Hari {n} dari {of}",
   "results.gift.egg": "Telurmu menunggu",
-  "settings.dailyGift": "Hadiah harian",
-  "settings.dailyGift.sub": "Satu hadiah sehari setelah 1 ronde",
   "results.skills": "Skill",
   "countdown.go": "GAS!",
   "death.again": "Main lagi",

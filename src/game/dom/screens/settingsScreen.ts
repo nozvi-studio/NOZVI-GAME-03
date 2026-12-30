@@ -141,10 +141,10 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
       card.appendChild(row);
     };
     const rowById = new Map(v.rows.map(r => [r.id as string, r]));
-    if (entry.overlay) { // META3-R17 the Pause overlay keeps the flat list (Show Hints last), without the daily gift (ECO-R18)
+    if (entry.overlay) { // META3-R17 the Pause overlay keeps the flat list (Show Hints last)
       for (const r of v.volumes) volume(r, card);
       language(card);
-      for (const r of v.rows) if (!r.tabOnly) toggleRow(r, card);
+      for (const r of v.rows) toggleRow(r, card);
       return;
     }
     // META3-R13 grouped tab: AUDIO, GENERAL, GAMEPLAY, ABOUT.

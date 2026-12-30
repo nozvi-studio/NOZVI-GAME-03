@@ -4,7 +4,7 @@ import type { GiftModel, RunSummary } from '../../src/session';
 
 const steps = [[50, 0], [0, 10], [100, 0], [0, 15], [150, 0], [0, 20]].map(([coins, marbles]) => ({ coins: coins!, marbles: marbles! }));
 const model = (o: Partial<GiftModel> = {}): GiftModel =>
-  ({ on: true, step: 0, of: 7, today: 'open', eggs: 0, eggColour: 'common', steps, ...o });
+  ({ step: 0, of: 7, today: 'open', eggs: 0, eggColour: 'common', steps, ...o });
 const states = (o: Partial<GiftModel>): string => {
   const c = giftCard(model(o));
   return [...c.days.map(d => d.state), c.egg.state].join(' ');
@@ -12,19 +12,14 @@ const states = (o: Partial<GiftModel>): string => {
 
 describe('ECO-R31 the gift icon on Home', () => {
   it('ECO-R31 tells how many gifts came in this round, with a dot while the gift of today is open', () => {
-    expect(giftIcon(model())).toEqual({ picture: 'calendar', progress: { n: 0, of: 7 }, dot: true });
-    expect(giftIcon(model({ step: 3 }))).toEqual({ picture: 'calendar', progress: { n: 3, of: 7 }, dot: true });
-    expect(giftIcon(model({ step: 4, today: 'done' }))).toEqual({ picture: 'calendar', progress: { n: 4, of: 7 }, dot: false });
+    expect(giftIcon(model())).toEqual({ n: 0, of: 7, dot: true });
+    expect(giftIcon(model({ step: 3 }))).toEqual({ n: 3, of: 7, dot: true });
+    expect(giftIcon(model({ step: 4, today: 'done' }))).toEqual({ n: 4, of: 7, dot: false });
   });
   it('ECO-R17 a finished round is 7 / 7 until the next day, with a dot as long as an egg waits', () => {
-    expect(giftIcon(model({ today: 'done', eggs: 1 }))).toEqual({ picture: 'calendar', progress: { n: 7, of: 7 }, dot: true });
-    expect(giftIcon(model({ today: 'done' }))).toEqual({ picture: 'calendar', progress: { n: 7, of: 7 }, dot: false });
-    expect(giftIcon(model({ step: 2, today: 'done', eggs: 1 }))?.dot).toBe(true);
-  });
-  it('ECO-R18 with the switch off there is no icon; only an egg that was earned stays, without a mark', () => {
-    expect(giftIcon(model({ on: false }))).toBeNull();
-    expect(giftIcon(model({ on: false, step: 3 }))).toBeNull();
-    expect(giftIcon(model({ on: false, step: 3, eggs: 1 }))).toEqual({ picture: 'egg', progress: null, dot: false });
+    expect(giftIcon(model({ today: 'done', eggs: 1 }))).toEqual({ n: 7, of: 7, dot: true });
+    expect(giftIcon(model({ today: 'done' }))).toEqual({ n: 7, of: 7, dot: false });
+    expect(giftIcon(model({ step: 2, today: 'done', eggs: 1 })).dot).toBe(true);
   });
 });
 
@@ -55,9 +50,6 @@ describe('ECO-R31 the card of seven days', () => {
     expect([action({ eggs: 1 }), action({ eggs: 1, today: 'done' })]).toEqual(['open', 'open']);
     expect([action({}), action({ step: 6 })]).toEqual(['play', 'play']);
     expect([action({ step: 4, today: 'done' }), action({ today: 'done' })]).toEqual(['back', 'back']);
-  });
-  it('ECO-R18 with the switch off the card holds only the egg', () => {
-    expect(giftCard(model({ on: false, step: 3, eggs: 1 }))).toMatchObject({ days: [], egg: { state: 'wait' }, action: 'open' });
   });
 });
 
