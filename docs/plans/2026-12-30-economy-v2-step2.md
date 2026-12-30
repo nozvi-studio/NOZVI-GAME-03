@@ -55,3 +55,16 @@
 - Settings: switch "Daily gift" in the Settings tab only, not in the pause; off hides icon and line.
 ## Part E: together (lead)
 Merge B, C, D into `feat/economy-v2`; independent review by Codex; agy on frames; browser: new player, old save, ten marbles, gift over a changed date, German and Vietnamese at both sizes; `frameCheck.mjs`; simulation; then the owner on the phone.
+
+## Part F: clean up (owner 2026-12-30: delete every spare mockup when the task is done)
+Start only after the owner has approved the game on the phone. The approved look must first stand in the specs in words and numbers (design sections 3 and 4, the marble machine, reveal, Skins, Home, Results specs), so that nothing needs a mockup any more.
+
+**Delete (all made by this task):**
+- [ ] `docs/design/mockups/d4/economy-v2/`: `eggs-and-icons.html`, `pocket.html`, `machine-and-skins.html`, `shard-reveal.html`, `daily-gift.html` and `img/` (57 files, 1.4 MB).
+- [ ] The plans that are done: `2026-12-29-economy-v2-handoff.md`, `2026-12-30-economy-v2-review.md`, `-step1.md`, `-step2.md` in `docs/plans/`. Open points move to STATUS first.
+- [ ] `tmp/economy-art/` on the 24-core machine (drafts; the chosen masters are in `assets/raw/`), and `assets/raw/economy/` if anything is left in it.
+- [ ] The worktrees `wt-economy-*` beside the main clone (remove the `node_modules` junction first, never its target), the merged branches of this task, the dev server on port 5187.
+
+**Then repair what points at them:** `docs/design/UI-MOCKUPS.md` (five rows), `docs/README.md` (rows ECONOMY-V2-*), `docs/STATUS.md`, `docs/DECISIONS.md` (name the commit instead: `git show <commit>:<path>`), the design ECO-R1..R34, and any comment in `src`, `tests`, `tools`. Check: `git grep -nE "mockups/d4/economy-v2|economy-v2-(handoff|review|step)"` finds nothing.
+
+**Older mockups are not part of this list.** They belong to finished tasks (about 5 MB in `docs/design/mockups/`), some are named in `src` and `tests`. Show the owner the list with sizes and ask before deleting any.
