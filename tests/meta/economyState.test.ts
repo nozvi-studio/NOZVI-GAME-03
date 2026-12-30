@@ -106,6 +106,12 @@ describe('ECO-R33 repair', () => {
   });
 });
 
+describe('ECO-R33 counts too big to count with', () => {
+  it('ECO-R33 a gift count that cannot go down by one is repaired', () => {
+    expect(load(stored({ ...defaultSave(), giftEggs: 1e30 }), rules).giftEggs).toBe(Number.MAX_SAFE_INTEGER);
+  });
+});
+
 describe('ECO-R2 welcome marbles', () => {
   const welcome = { marbles: 15, pity: 25 };
   it('ECO-R2 a store without a save starts with them, if the caller asks', () => {

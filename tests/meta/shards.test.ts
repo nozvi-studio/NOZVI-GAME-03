@@ -15,6 +15,10 @@ const done = (r: ShopResult) => {
 const refused = (reason: string) => ({ ok: false, reason }); // toEqual: a refusal carries no state
 
 describe('ECO-R8 packs', () => {
+  it('ECO-R8 a skin id that every object knows starts at 0 shards', () => {
+    const odd = { ...skins, list: [{ id: 'constructor', tier: 'rare' as const }] };
+    expect(addPack(frozenState(), 'constructor', cfg, odd).gain).toMatchObject({ from: 0, to: 10 });
+  });
   it.each([['capy', 70, 80], ['koi', 190, 200]] as const)('ECO-R8 %s: the pack after %i of %i unlocks', (id, from, need) => {
     const s = frozenState({ shards: { [id]: from, otter: 20 } });
     const r = addPack(s, id, cfg, skins);

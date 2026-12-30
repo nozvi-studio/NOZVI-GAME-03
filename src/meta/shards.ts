@@ -13,7 +13,7 @@ export const openSkins = (s: SkinState, skins: SkinsConfig, tier: SkinTier): str
   skins.list.filter(k => k.tier === tier && k.id !== DEFAULT_SKIN && !s.ownedSkins.includes(k.id)).map(k => k.id);
 
 const tierOf = (skins: SkinsConfig, id: string): SkinTier | null => skins.list.find(k => k.id === id)?.tier ?? null;
-const shardsOf = (s: EconomyState, id: string): number => s.shards[id] ?? 0;
+const shardsOf = (s: EconomyState, id: string): number => Object.hasOwn(s.shards, id) ? s.shards[id] ?? 0 : 0;
 const refuse = (reason: ShopRefusal): { ok: false; reason: ShopRefusal } => ({ ok: false, reason });
 const equipped = (s: EconomyState, id: string): EconomyState => ({ ...s, equippedSkin: id });
 

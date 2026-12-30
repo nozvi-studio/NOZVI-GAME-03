@@ -24,6 +24,22 @@ function setup(patch: Partial<SaveDataV2> = {}, today = true) {
 }
 
 describe('economy commands', () => {
+  it('ECO-R7 a caller that changes what it was given changes neither the session nor the save', () => {
+    const { s, writes } = setup({ marbles: 2, pity: 39, giftEggs: 1, coins: 5000 });
+    const spoil = (state: unknown): void => {
+      const open = state as { ownedSkins: string[]; shards: Record<string, number>; collect: { rare: string | null } };
+      open.ownedSkins.push('axolotl');
+      open.shards.otter = 70;
+      open.collect.rare = 'otter';
+    };
+    const shot = s.economy.shoot(), gift = s.economy.openGiftEgg();
+    if (!shot.ok || !gift.ok) throw new Error('refused');
+    const before = structuredClone(s.save()), written = writes.length;
+    [shot.state, gift.state, s.economy.view()].forEach(spoil);
+    expect(s.save()).toEqual(before);
+    expect(s.economy.view().ownedSkins).not.toContain('axolotl');
+    expect(writes).toHaveLength(written);
+  });
   it('ECO-R7 a shot is saved with one write before it is returned', () => {
     const { s, reopen, writes, store } = setup({ marbles: 2, pity: 39, ownedSkins: ALL_COMMONS });
     const r = s.economy.shoot();

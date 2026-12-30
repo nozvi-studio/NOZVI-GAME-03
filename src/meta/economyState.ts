@@ -43,7 +43,8 @@ export const defaultEconomy = (): EconomyFields => ({
 
 const record = (v: unknown): Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v) ? v as Record<string, unknown> : {};
-const whole = (v: unknown): number => typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
+const whole = (v: unknown): number =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Math.floor(v))) : 0;
 /** A step of a cycle: outside of 0..size - 1 it starts again. */
 const step = (v: unknown, size: number): number => whole(v) < size ? whole(v) : 0;
 

@@ -39,14 +39,14 @@ export function createEconomy(io: EconomyIo): EconomyCommands {
     const result = rule(repaired, today);
     const next = result.ok ? result.state : repaired;
     if (next !== before) io.write({ ...data, ...next });
-    return result;
+    return structuredClone(result); // the caller gets a copy: only commands change the save
   }
   const shop = (rule: (s: EconomyState, today: number) => ShopResult): ShopAnswer => {
     const r = run(rule);
     return r.ok ? { ok: true, gain: r.gain } : r;
   };
   return {
-    view: () => stateOf(io.read()),
+    view: () => structuredClone(stateOf(io.read())),
     shoot() {
       const seed = io.newSeed();
       return { ...run(s => rollEconomyShot(s, marbleMachine, cfg, skins, rngFrom(seedRng(seed)))), seed };

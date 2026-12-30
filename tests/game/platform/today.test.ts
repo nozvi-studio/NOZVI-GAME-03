@@ -20,9 +20,11 @@ describe('ECO-R19 day number', () => {
     for (let i = 0; i < 800; i++) expect(dayNumber(new Date(2026, 0, 1 + i, i % 24))).toBe(first + i);
   });
   it('ECO-R19 the short and the long day of summer time count as one day each', () => {
-    const spring = ['2026-03-28T22:59:00Z', '2026-03-28T23:01:00Z', '2026-03-29T21:59:00Z', '2026-03-29T22:01:00Z'].map(s => dayNumber(berlin(s)));
+    const spring = ['2026-03-28T22:59:00Z', '2026-03-28T23:01:00Z', '2026-03-29T21:59:00Z', '2026-03-29T22:01:00Z']
+      .map(s => dayNumber(berlin(s)));
     expect(spring.map(n => n - spring[0]!)).toEqual([0, 1, 1, 2]);
-    const autumn = ['2026-10-24T21:59:00Z', '2026-10-24T22:01:00Z', '2026-10-25T22:59:00Z', '2026-10-25T23:01:00Z'].map(s => dayNumber(berlin(s)));
+    const autumn = ['2026-10-24T21:59:00Z', '2026-10-24T22:01:00Z', '2026-10-25T22:59:00Z', '2026-10-25T23:01:00Z']
+      .map(s => dayNumber(berlin(s)));
     expect(autumn.map(n => n - autumn[0]!)).toEqual([0, 1, 1, 2]);
   });
 });

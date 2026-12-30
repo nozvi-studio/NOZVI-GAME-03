@@ -6,8 +6,9 @@ const PLAYERS = 40;
 describe('economy simulation on the real rules', () => {
   // The days themselves are a matter of tuning (section 1 of the design; `node tools/economy/simulate.mjs`), so no number is fixed here.
   it.each([0, 3])('ECO-R1..R16 everybody owns all skins in the end, players who play more sooner (%i Epics)', epics => {
-    const days = PEOPLE.map(person => quantile(playMany(person, skinsWith(epics), PLAYERS), 'all'));
-    expect(Math.max(...days)).toBeLessThan(MAX_DAYS);
+    const lives = PEOPLE.map(person => playMany(person, skinsWith(epics), PLAYERS));
+    for (const r of lives.flat()) expect(r.all ?? MAX_DAYS).toBeLessThan(MAX_DAYS);
+    const days = lives.map(rows => quantile(rows, 'all'));
     expect(days).toEqual([...days].sort((a, b) => b - a));
     expect(new Set(days).size).toBe(PEOPLE.length);
   });

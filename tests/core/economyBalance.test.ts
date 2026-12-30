@@ -11,7 +11,8 @@ describe('ECO-R34 config of economy v2', () => {
       mangoesPerMarble: 2, welcomeMarbles: 15, welcomePity: 25,
       eggWeights: { common: 60, rare: 30, epic: 10 }, eggCoins: { common: 160, rare: 200, epic: 400 }, eggWild: { rare: 10, epic: 20 },
       commonPrice: 800,
-      shards: { pack: 10, need: { rare: 80, epic: 200 }, packPrice: { rare: 600, epic: 1200 }, wildPrice: { rare: 50, epic: 100 }, wildMax: 500 },
+      shards: { pack: 10, need: { rare: 80, epic: 200 }, packPrice: { rare: 600, epic: 1200 },
+        wildPrice: { rare: 50, epic: 100 }, wildMax: 500 },
       dailyGift: { marbles: 3, coins: 30, days: 7 },
     });
   });
