@@ -26,9 +26,7 @@ interface Reveal {
 /** ECO-R22 the name of the tier; its star is for the chips, the ribbon has stars of its own. */
 const ribbonText = ({ t, card }: RevealRun): string => t(`rarity.${card.colour}`).replace('★ ', '');
 
-// MM-R61 Reduce Motion creates none of the VFX
 function createFx(o: RevealRun, view: RevealView): EggFx | null {
-  if (o.reduced) return null;
   const { overlay, spot, rich } = view;
   const cfg = { ...o.fx, eggTaps: o.eggTaps, eggTapShakeMs: o.eggTapShakeMs, preBoomMs: rich ? o.fx.rarePreBoomMs : o.fx.preBoomMs };
   const { colour, kind } = o.card;
@@ -192,10 +190,7 @@ function createReveal(o: RevealRun): Reveal {
 export function startReveal(o: RevealRun): RevealHandle {
   const r = createReveal(o);
   r.stage.cover();
-  if (o.reduced) { // MM-R67 no beam, shake, particles or bounce: the skin, static halo, name, Equip and hint show at once
-    showFinal(r);
-    o.onPop?.();
-  } else if (o.noEgg) r.buildUp.start(); // META3-R41 no egg, no landing, no taps
+  if (o.noEgg) r.buildUp.start(); // META3-R41 no egg, no landing, no taps
   else r.egg.land(); // MM-R62 the egg idles after the beat and waits for taps; nothing auto-opens
   r.watch = watchResize(r.view.overlay, () => r.state.closed, () => relayout(r));
   return { snapOpen: () => snapOpen(r), dispose: () => dispose(r) };

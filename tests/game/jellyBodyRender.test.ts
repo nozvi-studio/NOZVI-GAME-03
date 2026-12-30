@@ -30,7 +30,7 @@ describe('BODY-JELLY-R8/R9 capsule renderer', () => {
       const look = boardLook(1, skin);
       const state = createJellyBodyState();
       const { g, calls } = gfx();
-      drawSnake(g, snap, 36, look, 0, 1.6, false, 0, { state, cfg, timeMs: 500, reduced: false, manaReady: false });
+      drawSnake(g, snap, 36, look, 0, 1.6, false, 0, { state, cfg, timeMs: 500, manaReady: false });
 
       const fills = calls.filter(c => c[0] === 'fillStyle').map(c => c[1]);
       expect(fills).toContain(look.outline.snake);
@@ -55,38 +55,28 @@ describe('BODY-JELLY-R8/R9 capsule renderer', () => {
 
     // Mid-wave: golden glow present
     const mid = gfx();
-    drawSnake(mid.g, snap, 36, look, 0, 1.6, false, 0, { state, cfg, timeMs: 1250, reduced: false, manaReady: false });
+    drawSnake(mid.g, snap, 36, look, 0, 1.6, false, 0, { state, cfg, timeMs: 1250, manaReady: false });
     expect(mid.calls.some(c => c[0] === 'fillStyle' && c[1] === 0xffe66d)).toBe(true);
 
     // Arrival: tip pop strokeCircle present
     const durSec = Math.min(cfg.gulpMaxDurSec, cfg.gulpBaseDurSec + 8 * cfg.gulpPerCellSec);
     const pop = gfx();
-    drawSnake(pop.g, snap, 36, look, 0, 1.6, false, 0, { state, cfg, timeMs: 1000 + durSec * 1000 + 80, reduced: false, manaReady: false });
+    drawSnake(pop.g, snap, 36, look, 0, 1.6, false, 0, { state, cfg, timeMs: 1000 + durSec * 1000 + 80, manaReady: false });
     expect(pop.calls.some(c => c[0] === 'strokeCircle')).toBe(true);
   });
 
-  it('BODY-JELLY-R7/R8 manaReady draws cyan sheen when motion is enabled, suppressed in Reduce Motion', () => {
+  it('BODY-JELLY-R7/R8 manaReady draws the cyan sheen', () => {
     const snap = makeSnap(8);
     const look = boardLook(1, 'snake');
     const sOn = createJellyBodyState();
     const on = gfx();
-    drawSnake(on.g, snap, 36, look, 0, 1.6, false, 0, { state: sOn, cfg, timeMs: 500, reduced: false, manaReady: true });
+    drawSnake(on.g, snap, 36, look, 0, 1.6, false, 0, { state: sOn, cfg, timeMs: 500, manaReady: true });
     expect(on.calls.some(c => c[0] === 'fillStyle' && c[1] === 0x00e5ff)).toBe(true);
 
     const sOff = createJellyBodyState();
     const off = gfx();
-    drawSnake(off.g, snap, 36, look, 0, 1.6, false, 0, { state: sOff, cfg, timeMs: 500, reduced: true, manaReady: true });
+    drawSnake(off.g, snap, 36, look, 0, 1.6, false, 0, { state: sOff, cfg, timeMs: 500, manaReady: false });
     expect(off.calls.some(c => c[0] === 'fillStyle' && c[1] === 0x00e5ff)).toBe(false);
-  });
-
-  it('BODY-JELLY-R8 capybara soft tip glow is suppressed under Reduce Motion', () => {
-    const snap = makeSnap(8);
-    const look = boardLook(1, 'capy');
-    const a = gfx();
-    drawSnake(a.g, snap, 36, look, 0, 1.6, false, 0, { state: createJellyBodyState(), cfg, timeMs: 400, reduced: false, manaReady: false });
-    const b = gfx();
-    drawSnake(b.g, snap, 36, look, 0, 1.6, false, 0, { state: createJellyBodyState(), cfg, timeMs: 400, reduced: true, manaReady: false });
-    expect(a.count('fillCircle')).toBeGreaterThan(b.count('fillCircle'));
   });
 });
 
@@ -96,7 +86,7 @@ describe('SKA-W1-R12 patches marking', () => {
     const render = (skin: string): { ellipses: number; patches: number } => {
       const look = boardLook(1, skin);
       const { g, calls } = gfx();
-      drawSnake(g, snap, 36, look, 0, 1.6, false, 0, { state: createJellyBodyState(), cfg, timeMs: 500, reduced: false, manaReady: false });
+      drawSnake(g, snap, 36, look, 0, 1.6, false, 0, { state: createJellyBodyState(), cfg, timeMs: 500, manaReady: false });
       const patches = calls.filter((c, i) => c[0] === 'fillStyle' && c[1] === look.snake.pattern && c[2] === cfg.patchAlpha && calls[i + 1]![0] === 'fillEllipse').length;
       return { ellipses: calls.filter(c => c[0] === 'fillEllipse').length, patches };
     };

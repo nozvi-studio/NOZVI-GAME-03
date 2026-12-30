@@ -4,14 +4,13 @@ import { bootHoldMs, cameraPort, createTransition, runEntrance, transitionFor, t
 import type { MotionTarget } from '../../src/game/motion/motionCore';
 
 const m = json.motion;
-const SOFT = json.juice.reduced.softMs;
 
-function fakeDeps(over: Partial<{ reduced: boolean; off: boolean; camera: boolean }> = {}) {
+function fakeDeps(over: Partial<{ off: boolean; camera: boolean }> = {}) {
   const log: string[] = [];
   let kind: NavKind | undefined;
   let finishFade: (() => void) | null = null;
   const d: TransitionDeps = {
-    cfg: m, softMs: SOFT, reduced: () => over.reduced === true, off: over.off === true,
+    cfg: m, off: over.off === true,
     camera: over.camera === false ? null : { fadeOut: (ms, done) => { log.push(`out:${ms}`); finishFade = done; }, fadeIn: ms => log.push(`in:${ms}`) },
     lockInput: () => log.push('lock'), start: (key, data) => log.push(`start:${key}:${JSON.stringify(data ?? null)}`),
     navKind: { get: () => kind, set: k => { kind = k; } },
@@ -29,14 +28,11 @@ const recMotion = () => {
 
 describe('MOT-2 transitionPlan', () => {
   it('MOT-2-R2 direction rule: forward from the right, back from the left, quit from below, start fade only', () => {
-    const slides = (['forward', 'back', 'quit', 'start'] as NavKind[]).map(k => transitionPlan(k, m, SOFT, false, false).slide);
+    const slides = (['forward', 'back', 'quit', 'start'] as NavKind[]).map(k => transitionPlan(k, m, false).slide);
     expect(slides).toEqual(['right', 'left', 'down', null]);
-    expect(transitionPlan('forward', m, SOFT, false, false)).toMatchObject({ fadeMs: m.fadeMs, stagger: true, off: false });
+    expect(transitionPlan('forward', m, false)).toMatchObject({ fadeMs: m.fadeMs, off: false });
   });
-  it('MOT-2-R2 a scene change is at most 2 * fadeMs = 360 ms', () => { expect(2 * transitionPlan('forward', m, SOFT, false, false).fadeMs).toBeLessThanOrEqual(360); });
-  it('MOT-2-R7 a reduced fade lasts softMs with no slide and no stagger', () => {
-    expect(transitionPlan('forward', m, SOFT, true, false)).toEqual({ fadeMs: SOFT, slide: null, stagger: false, off: false });
-  });
+  it('MOT-2-R2 a scene change is at most 2 * fadeMs = 360 ms', () => { expect(2 * transitionPlan('forward', m, false).fadeMs).toBeLessThanOrEqual(360); });
   it('MOT-2-R7 Boot holds only what is left of fadeMs after the fonts wait', () => {
     expect(bootHoldMs(0, m.fadeMs)).toBe(m.fadeMs); expect(bootHoldMs(50, m.fadeMs)).toBe(m.fadeMs - 50);
     expect(bootHoldMs(900, m.fadeMs)).toBe(0);
@@ -66,11 +62,6 @@ describe('MOT-2 createTransition.goTo', () => {
     finish();
     expect(log.slice(-3)).toEqual(['before', 'start:Game:null', 'after']);
   });
-  it('MOT-2-R5 reduced motion uses one softMs fade out and in', () => {
-    const { d, log, finish } = fakeDeps({ reduced: true }); const tr = createTransition(d);
-    tr.goTo('Home', undefined, 'back'); finish(); tr.enter();
-    expect(log).toContain(`out:${SOFT}`); expect(log).toContain(`in:${SOFT}`);
-  });
   it('MOT-2-R13 motion=off and a missing camera start at once without any fade', () => {
     for (const over of [{ off: true }, { camera: false }]) {
       const { d, log } = fakeDeps(over); createTransition(d).goTo('Home', { returnTo: 'Home' }, 'back');
@@ -90,7 +81,7 @@ describe('MOT-2 createTransition.goTo', () => {
 });
 
 describe('MOT-2-R5 runEntrance', () => {
-  const plan = transitionPlan('forward', m, SOFT, false, false);
+  const plan = transitionPlan('forward', m, false);
   it('MOT-2-R5 staggers by present items only and resolves nav to the plan direction', () => {
     const mo = recMotion();
     const targets = { a: target(), c: target(), d: target() };
@@ -105,15 +96,12 @@ describe('MOT-2-R5 runEntrance', () => {
   });
   it('MOT-2-R2 a nav slide with no direction (start) degrades to a fade from alpha 0', () => {
     const mo = recMotion(); const t = target();
-    runEntrance(mo, transitionPlan('start', m, SOFT, false, false), [{ id: 'a', motion: 'slide', from: 'nav' }, { id: 'b', motion: 'fade' }], { a: t, b: t });
+    runEntrance(mo, transitionPlan('start', m, false), [{ id: 'a', motion: 'slide', from: 'nav' }, { id: 'b', motion: 'fade' }], { a: t, b: t });
     expect(mo.calls).toEqual(['fade', 'fade']); expect(t.calls).toEqual(['alpha:0', 'alpha:0']);
   });
-  it('MOT-2-R5 reduced motion gives every item index 0 (no stagger); motion=off animates nothing', () => {
-    const mo = recMotion();
-    runEntrance(mo, transitionPlan('forward', m, SOFT, true, false), [{ id: 'a', motion: 'pop' }, { id: 'b', motion: 'pop' }], { a: target(), b: target() });
-    expect(mo.calls).toEqual(['pop:0', 'pop:0']);
+  it('MOT-2-R5 motion=off animates nothing', () => {
     const off = recMotion();
-    expect(runEntrance(off, transitionPlan('forward', m, SOFT, false, true), [{ id: 'a', motion: 'pop' }], { a: target() })).toBe(0);
+    expect(runEntrance(off, transitionPlan('forward', m, true), [{ id: 'a', motion: 'pop' }], { a: target() })).toBe(0);
     expect(off.calls).toEqual([]);
   });
 });

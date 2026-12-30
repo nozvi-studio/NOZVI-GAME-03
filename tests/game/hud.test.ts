@@ -6,7 +6,6 @@ import { GameScene } from '../../src/game/scenes/GameScene';
 import { HudScene } from '../../src/game/scenes/HudScene';
 import { bindKeyboard } from '../../src/game/input/keyboard';
 import { loadBalance } from '../support/balance';
-import { setDisplaySettings } from '../../src/game/render/palette';
 import { fakeBridge } from '../support/fakeBridge';
 import { sceneHarness, Signals } from '../support/scene';
 
@@ -19,7 +18,7 @@ const sound = vi.hoisted(() => ({ unlock: vi.fn(), setOn: vi.fn(), play: vi.fn()
 const stubFb = { press() {}, release() {}, over() {}, out() {}, fire: (a: () => void) => a(), pop() {}, reject() {}, setDisabled() {}, destroy() {} };
 vi.mock('../../src/game/ui/feedback', () => ({ attachFeedback: () => stubFb, feedbackOf: () => stubFb }));
 vi.mock('../../src/game/audio/synth', () => ({ createSynth: () => sound }));
-afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); setDisplaySettings(null); });
+afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
 const b = loadBalance();
 const FRAME_MS = 50, BAR = b.ui.topBar;

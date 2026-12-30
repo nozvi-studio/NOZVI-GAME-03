@@ -7,13 +7,13 @@ import { loadBalance } from '../../support/balance';
 
 const b = loadBalance(), cfg = b.ui.boardArt.patrol, TEL = telegraphCtx(b);
 const PATH = [{ x: 4, y: 4 }, { x: 5, y: 4 }, { x: 6, y: 4 }];
-type Opts = { t?: number; at?: number | null; timeMs?: number; reduced?: boolean; head?: { x: number; y: number }; state?: string; id?: number };
+type Opts = { t?: number; at?: number | null; timeMs?: number; head?: { x: number; y: number }; state?: string; id?: number };
 const poses = (variant: 'cat' | 'chicken', o: Opts = {}): ArtPose[] => {
   const at = o.at === undefined ? 1 : o.at;
   const npc = [{ id: o.id ?? 0, variant, path: PATH, cell: at === null ? null : PATH[at], state: o.state ?? 'move', t: o.t ?? 5000, warnMs: 1500, dir: { x: 1, y: 0 } }];
   return boardArtPoses({ timeMs: o.timeMs ?? 1000, tiles: [], hazards: [], snipWall: [], headTile: null, snake: [o.head ?? { x: 9, y: 4 }],
     families: { coconut: [], gate: [], spike: [], npc, bird: null, bomb: [], shrink: null } } as unknown as SimSnapshot,
-  { tel: TEL, reduced: o.reduced ?? false, cfg: b.ui.boardArt, crumbleMs: b.hazard.crumbleMs });
+  { tel: TEL, cfg: b.ui.boardArt, crumbleMs: b.hazard.crumbleMs });
 };
 const body = (p: ArtPose[]) => p.filter(q => q.layer === 'danger'), names = (p: ArtPose[]) => body(p).map(q => q.frame);
 const find = (p: ArtPose[], frame: string) => p.find(q => q.frame === frame)!;
@@ -62,14 +62,4 @@ it('BOARD-ART-R13 the jelly blinks at times given by the snapshot, not all at on
   const [one, two] = [shut(1001), shut(1002)];
   expect(one.filter(Boolean)).toHaveLength(cfg.blinkMs);
   expect(one.some((v, i) => v && two[i])).toBe(false);
-});
-it('BOARD-ART-R6 Reduce Motion: one still picture per state, wherever the snake is', () => {
-  for (const v of ['cat', 'chicken'] as const) {
-    const still = body(poses(v, { reduced: true }));
-    for (const o of [{ t: 40 }, { timeMs: 0 }, { head: { x: 0, y: 0 } }]) expect(body(poses(v, { reduced: true, ...o }))).toEqual(still);
-    expect(still[0]).toMatchObject({ scaleX: cfg.size, scaleY: cfg.size });
-    expect(still[0]!.dy).toBeCloseTo(0);
-  }
-  const warn = (t: number) => poses('cat', { reduced: true, state: 'warn', at: null, t });
-  expect(warn(100)).toEqual(warn(700));
 });

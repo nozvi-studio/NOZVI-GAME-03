@@ -4,7 +4,7 @@ import type { MotionBalance } from '../config/gameBalance';
 import type { Motion, MotionTarget } from '../motion/motionCore';
 import { hasHover, type FeedbackKind } from './feedbackModel';
 
-export interface FeedbackDeps { motion: Motion; half: Motion; cfg: MotionBalance; reduced: () => boolean; delay: (ms: number, fn: () => void) => void }
+export interface FeedbackDeps { motion: Motion; half: Motion; cfg: MotionBalance; delay: (ms: number, fn: () => void) => void }
 export interface FeedbackOpts { navigates?: boolean; dipPx?: number }
 export interface Feedback {
   press(): void; release(): void; over(): void; out(): void;
@@ -12,7 +12,7 @@ export interface Feedback {
   fire(action: () => void): void;
   /** One overshoot to rest (selection change, MOT-1-R10). */
   pop(): void;
-  /** Refused action: shake, or a flat alpha dip under reduced motion (MOT-1-R11). */
+  /** Refused action: shake (MOT-1-R11). */
   reject(): void;
   setDisabled(on: boolean): void;
   /** The source object was destroyed: no further motion (see plan decision 3). */
@@ -23,10 +23,10 @@ export function createFeedback(d: FeedbackDeps, visuals: readonly MotionTarget[]
   const m = kind === 'card' ? d.half : d.motion;
   const baseY = visuals.map(v => v.y), baseA = visuals.map(v => v.alpha);
   let pressed = false, hovering = false, disabled = false, latched = false, dead = false;
-  // MOT-1-R5 the face and label sink by dipPx (shelf static); skipped under reduced motion.
+  // MOT-1-R5 the face and label sink by dipPx (shelf static).
   const dip = (on: boolean): void => {
     const dy = opts.dipPx ?? 0;
-    if (dy === 0 || d.reduced()) return;
+    if (dy === 0) return;
     visuals.forEach((v, i) => v.setPosition(v.x, baseY[i]! + (on ? dy : 0)));
   };
   return {
@@ -56,8 +56,7 @@ export function createFeedback(d: FeedbackDeps, visuals: readonly MotionTarget[]
       if (!opts.navigates) { action(); return; }
       if (latched) return;
       latched = true;
-      const ms = d.reduced() ? 0 : d.cfg.tapUpMs;
-      if (ms === 0) action(); else d.delay(ms, action);
+      d.delay(d.cfg.tapUpMs, action);
     },
     pop() {
       if (dead) return;
@@ -65,7 +64,6 @@ export function createFeedback(d: FeedbackDeps, visuals: readonly MotionTarget[]
     },
     reject() {
       if (dead) return;
-      if (d.reduced()) { for (const v of visuals) m.pressDown(v); d.delay(d.cfg.tapDownMs, () => { for (const v of visuals) m.release(v); }); return; }
       for (const v of visuals) m.shake(v);
     },
     setDisabled(on) {

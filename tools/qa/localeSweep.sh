@@ -15,7 +15,7 @@ RESULT='new Promise(r=>{const t=Date.now();const f=()=>{const c=document.querySe
 
 for L in "${LOCALES[@]}"; do
   D="$OUT/$L"; mkdir -p "$D"
-  SAVE="{\"version\":6,\"data\":{\"bestScore\":240,\"bestLevel\":12,\"unlockedCheckpoints\":[6,11],\"carriedEnergy\":30,\"lastLoadout\":[\"slowmo\",\"tailSnip\"],\"coins\":1250,\"ownedSkins\":[\"snake\",\"ginger\",\"capy\"],\"equippedSkin\":\"snake\",\"marbles\":46,\"marbleUnlocked\":true,\"settings\":{\"musicVolume\":0,\"sfxVolume\":0,\"haptics\":true,\"dpad\":false,\"reducedMotion\":true,\"boardTheme\":null,\"language\":\"$L\"}}}"
+  SAVE="{\"version\":6,\"data\":{\"bestScore\":240,\"bestLevel\":12,\"unlockedCheckpoints\":[6,11],\"carriedEnergy\":30,\"lastLoadout\":[\"slowmo\",\"tailSnip\"],\"coins\":1250,\"ownedSkins\":[\"snake\",\"ginger\",\"capy\"],\"equippedSkin\":\"snake\",\"marbles\":46,\"marbleUnlocked\":true,\"settings\":{\"musicVolume\":0,\"sfxVolume\":0,\"haptics\":true,\"dpad\":false,\"boardTheme\":null,\"language\":\"$L\"}}}"
   CL() { echo "eval:document.querySelector('[data-qa=$1]')?.click(); 1"; }
   node tools/qa/shot.mjs "size:$W,$H,2" "go:$BASE" wait:1500 "eval:localStorage.setItem('mango-snake.save', JSON.stringify($SAVE)); 1" "go:$BASE" wait:9000 \
     "shot:$D/home.png" "eval:$OVER" \

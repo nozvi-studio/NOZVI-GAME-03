@@ -4,16 +4,16 @@ import { memoryStore } from '../../../src/meta';
 import { createSession, type RunSummary } from '../../../src/session';
 import { setActiveSkin } from '../../../src/game/art/skins';
 import { setCelebrationFx } from '../../../src/game/dom/confetti';
+import { MOTION } from '../../../src/game/dom/motionTokens';
 import { resultsScreen } from '../../../src/game/dom/screens/resultsScreen';
 import type { UiBridge } from '../../../src/game/dom/uiBridge';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 
-function mountResults(opts: { withRun?: boolean; unlockSkills?: boolean; earned?: number; reduced?: boolean; allRows?: boolean; unlocked?: boolean; payoutMs?: number; over?: Partial<RunSummary>; milestone?: { reach: number; requiresClear: boolean } | null } = {}) {
+function mountResults(opts: { withRun?: boolean; unlockSkills?: boolean; earned?: number; allRows?: boolean; unlocked?: boolean; payoutMs?: number; over?: Partial<RunSummary>; milestone?: { reach: number; requiresClear: boolean } | null } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
-  if (opts.reduced) root.classList.add('reduced-motion');
   const balance = loadBalance();
   const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
   if (opts.withRun !== false) {
@@ -45,7 +45,7 @@ function mountResults(opts: { withRun?: boolean; unlockSkills?: boolean; earned?
     overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain,
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout, goHome, goMarble,
-    openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(),
+    openSettingsOverlay: vi.fn(),
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
   };
   const cleanup = resultsScreen(root, { bridge, clock }) || (() => {});
@@ -111,7 +111,7 @@ describe('RES-V5 Results screen "B revised"', () => {
       expect(title.textContent).toBe(t('results.d4.gameOver'));
       expect(title.classList.contains('d4-sr-only')).toBe(false);
     } finally { over.cleanup(); over.root.remove(); }
-    const best = mountResults({ reduced: true, over: { newBest: true, firstRun: false, score: 50, bestScore: 50 } });
+    const best = mountResults({ over: { newBest: true, firstRun: false, score: 50, bestScore: 50 } });
     try {
       expect(qa(best.root, 'results-title')!.textContent).toBe(t('results.d4.newBest'));
       expect(best.root.querySelector('.d4-results')!.classList.contains('is-gold')).toBe(true);
@@ -179,12 +179,6 @@ describe('RES-V5 Results screen "B revised"', () => {
     finally { cleanup(); root.remove(); }
   });
 
-  it('RES-V5-R4 Reduce Motion shows the bar filled at once', () => {
-    const { root, cleanup } = mountResults({ reduced: true, milestone: { reach: 10, requiresClear: false }, over: { level: 7 } });
-    try { expect(qa(root, 'results-progress-fill')!.style.width).toBe('70%'); }
-    finally { cleanup(); root.remove(); }
-  });
-
   it('RES-V5-R6 toast holds energy only and sits above PLAY AGAIN', () => {
     const { root, clock, cleanup } = mountResults({ allRows: true });
     try {
@@ -224,13 +218,10 @@ describe('RES-V5 Results screen "B revised"', () => {
     } finally { cleanup(); root.remove(); }
   });
 
-  it('RES-V5-R6 no toast without carried energy; reduced motion drops the slide', () => {
+  it('RES-V5-R6 no toast without carried energy', () => {
     const plain = mountResults({ over: { newCheckpoints: [5] } });
     try { expect(qa(plain.root, 'results-toast')).toBeNull(); }
     finally { plain.cleanup(); plain.root.remove(); }
-    const red = mountResults({ allRows: true, reduced: true });
-    try { expect(qa(red.root, 'results-toast')!.classList.contains('is-slide')).toBe(false); }
-    finally { red.cleanup(); red.root.remove(); }
   });
 
   it('RES-V5-R7 footer: PLAY AGAIN then Home | Skills row; Home alone when no skill', () => {
@@ -264,8 +255,9 @@ describe('RES-V5 Results screen "B revised"', () => {
   it('RES-V5-R3 new-best path: gold Best pill and the confetti layer lands inside the card', () => {
     const bursts: HTMLElement[] = [];
     setCelebrationFx({ burst: c => { bursts.push(c); return () => {}; } });
-    const { root, cleanup, synth } = mountResults({ reduced: true, over: { newBest: true, firstRun: false, score: 50, bestScore: 50 } });
+    const { root, cleanup, synth, clock } = mountResults({ over: { newBest: true, firstRun: false, score: 50, bestScore: 50 } });
     try {
+      clock.advance(MOTION.countUpMs + 100); // the gold comes when the score has counted up
       expect(synth.play).toHaveBeenCalledWith('newBest'); // AUD-R15
       expect(qa(root, 'results-best')!.classList.contains('is-gold')).toBe(true);
       expect(bursts).toHaveLength(1);

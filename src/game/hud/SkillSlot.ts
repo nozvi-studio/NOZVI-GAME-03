@@ -85,7 +85,6 @@ export class SkillSlot {
     else this.paintLocked(cell.unlockLevel);
   }
 
-  setReduced(on: boolean): void { this.icon.setReduced(on); }
   shake(): void { denied(this.scene, this.visual); }
 
   /** RUN-LOOK-R8 press and pop; the scissors also cut. */
@@ -100,7 +99,7 @@ export class SkillSlot {
     this.state = next;
     if (edge === 'pop') this.motion.release(this.visual);
     if (edge !== 'dip') return;
-    this.dip.v = this.cfg.reducedPressAlpha;
+    this.dip.v = this.cfg.readyDipAlpha;
     this.visual.setAlpha(this.dip.v);
     this.motion.ease(this.dip, 1, this.cfg.readyDipMs, v => { this.visual.setAlpha(v); });
   }

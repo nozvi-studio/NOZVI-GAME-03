@@ -301,15 +301,6 @@
 .d4-shard { display: inline-block; flex: none; vertical-align: middle; }
 .d4-shard > img { display: block; width: 100%; height: 100%; }
 
-/* Reduced Motion Override */
-.reduced-motion,
-.reduced-motion *,
-.reduced-motion *::before,
-.reduced-motion *::after {
-  transition: none !important;
-  animation: none !important;
-}
-
 /* I18N-R8 CJK labels need more vertical room than Latin display faces. */
 :is(:lang(ja), :lang(ko), :lang(zh-Hans)) :is(.d4-btn, .d4-title, .d4-pause-title, .d4-results-title, .mm-push-label) {
   line-height: var(--font-line-height);

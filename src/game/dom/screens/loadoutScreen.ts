@@ -2,7 +2,7 @@
 import type { SkillId } from '../../../core';
 import { initEdit, tapCard, tapSlot, type LoadoutEditState } from '../../flow/loadoutEdit';
 import { loadoutView } from '../../flow/loadoutView';
-import { isReducedMotion, shakeDenied, staggerEnter } from '../animate';
+import { shakeDenied, staggerEnter } from '../animate';
 import { icon } from '../icons';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticButtonIcon, mysticPageTitleSvg, mysticPlayIcon } from '../mysticIcons';
@@ -65,7 +65,7 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
     const goBtn = ctaButton('loadout-play', t('home.playBig'), 'green', go);
     goBtn.insertAdjacentHTML('afterbegin', mysticPlayIcon());
     goBtn.classList.add('d4-home-play', 'd4-loadout-play');
-    if (!isReducedMotion(root)) goBtn.classList.add('is-idle');
+    goBtn.classList.add('is-idle');
     footer = el('footer', 'd4-loadout-footer');
     footer.appendChild(goBtn);
   }

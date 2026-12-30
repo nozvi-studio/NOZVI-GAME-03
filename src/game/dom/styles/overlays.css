@@ -343,5 +343,4 @@
   transition: opacity var(--run-veil-in) ease-out;
 }
 .d4-run-veil.is-opaque { opacity: 1; }
-.d4-run-veil.is-instant { transition: none; }
 .d4-run-veil.is-out { z-index: 0; opacity: 0; pointer-events: none; transition: opacity var(--run-veil-out) ease-in; } /* below .d4-countdown-layer (z-index 1) */

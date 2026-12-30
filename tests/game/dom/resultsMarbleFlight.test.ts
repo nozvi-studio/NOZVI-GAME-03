@@ -17,7 +17,7 @@ const COUNT_MS = 560; // MOTION.countUpMs
 const LAUNCH = COUNT_MS + CFG.startDelayMs;
 const LAND = LAUNCH + CFG.flyMs;
 
-interface Opts { earned?: number; total?: number; score?: number; reduced?: boolean; unlocked?: boolean; best?: boolean; gift?: number }
+interface Opts { earned?: number; total?: number; score?: number; unlocked?: boolean; best?: boolean; gift?: number }
 
 function setup(opts: Opts = {}) {
   const balance = loadBalance();
@@ -46,12 +46,11 @@ function setup(opts: Opts = {}) {
     overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(),
       deathCard: vi.fn(), hideAll: vi.fn() },
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), goLoadout: vi.fn(),
-    openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
+    openSettingsOverlay: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
   };
   const mount = () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
-    if (opts.reduced) root.classList.add('reduced-motion');
     const cleanup = resultsScreen(root, { bridge, clock }) || (() => {});
     const q = (id: string): HTMLElement | null => root.querySelector<HTMLElement>(`[data-qa="${id}"]`);
     const all = (id: string): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(`[data-qa="${id}"]`)];
@@ -267,14 +266,6 @@ describe('RES-MF Results "+marble" flight', () => {
     expect(levels).toEqual([4, 3, 2, 1, 0].map(left => -left * CFG.landStepDb));
     m.leave();
   });
-  it('RES-MF-R7 RES-MF-R8 Reduce Motion: one landing sound, no pop', () => {
-    const s = setup({ earned: 5, reduced: true });
-    const m = s.mount();
-    s.clock.advance(5000);
-    expect([s.pops(), s.ticks()]).toEqual([0, 1]);
-    m.leave();
-  });
-
   it('RES-MF-R1 nothing happens with 0 marbles', () => {
     const s = setup({ earned: 0 });
     const m = s.mount();
@@ -367,24 +358,6 @@ describe('RES-MF Results "+marble" flight', () => {
     expect(clear).not.toHaveBeenCalled();
   });
 
-  it('RES-MF-R7 Reduce Motion: no marble, no pop; "+N" fades in at the star and out again, dot with it', () => {
-    const s = setup({ reduced: true, earned: 3, total: 3 });
-    const m = s.mount();
-    const dot = m.q('results-marble-dot')!;
-    s.clock.advance(CFG.startDelayMs - 1);
-    expect(m.q('results-marble-plus')).toBeNull();
-    s.clock.advance(1);
-    expect(marbles(m)).toHaveLength(0);
-    expect(popped(m.q('results-marble')!)).toBe(false);
-    expect(m.q('results-marble-plus')!.textContent).toBe('+3');
-    expect(dot.hidden).toBe(false);
-    expect(s.ticks()).toBe(1);
-    s.clock.advance(CFG.plusMs + CFG.plusFadeMs);
-    expect(m.q('results-marble-plus')).toBeNull();
-    expect(popped(m.q('results-marble')!)).toBe(false);
-    m.leave();
-  });
-
   it('RES-MF a picture that never loads: no broken image, only the pop, "+N" and the sound', () => {
     pictureWidth = 0;
     const s = setup({ earned: 3, total: 3 });
@@ -420,12 +393,6 @@ describe('RES-MF Results "+marble" flight', () => {
     m.leave();
   });
 
-  it('RES-MF-R7 CSS: "+N" still fades under Reduce Motion, where components.css switches every animation off', async () => {
-    const css = await readRepoText('src/game/dom/styles/mystic.css');
-    expect(css).toMatch(/\.reduced-motion \.d4-mf-plus \{ animation: d4-mf-plus-in [^;]*!important; \}/);
-    expect(css).toMatch(/\.reduced-motion \.d4-mf-plus\.is-out \{ animation: d4-mf-plus-out [^;]*!important; \}/);
-  });
-
   it('RES-MF-R6 CSS: the layer takes no taps, lies above the screen and moves only transform and opacity', async () => {
     const css = await readRepoText('src/game/dom/styles/mystic.css');
     const rule = /\.d4-results\.d4-mystic > \.d4-mf-layer \{([^}]*)\}/.exec(css)?.[1] ?? '';
@@ -450,7 +417,6 @@ describe('AUD-R20 the menu music waits for the last Results sound', () => {
     ['a new best with marbles', { earned: 40, best: true }, LAND + LAST + CFG.afterBestMs],
     ['a new best without marbles', { earned: 0, best: true }, COUNT_MS + CFG.afterBestMs],
     ['nothing but the score', { earned: 0 }, COUNT_MS],
-    ['Reduce Motion', { earned: 3, reduced: true }, CFG.startDelayMs],
   ] as const)('%s', (_name, opts, lastMs) => {
     const screen = vi.spyOn(getAudioEngine(), 'setScreen');
     const s = setup(opts), m = s.mount();

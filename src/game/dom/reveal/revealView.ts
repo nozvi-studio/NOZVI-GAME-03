@@ -36,7 +36,6 @@ function createOverlay(o: RevealRun, rich: boolean): HTMLElement {
   const overlay = scrim('is-frost');
   overlay.classList.add('mm-reveal', `is-tier-${o.card.colour}`);
   overlay.classList.toggle('is-rich', rich);
-  if (o.reduced) overlay.classList.add('is-reduced');
   Object.assign(overlay.dataset, { qa: 'marble-reveal' });
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
@@ -82,7 +81,7 @@ function createHero(o: RevealRun, rich: boolean): { hero: HTMLElement; prize: HT
   // MM-R63 a soft glow in the colour of the tier; MM-R65 a larger one with 16 rays
   const halo = el('div', `mm-reveal-halo${rich ? ' is-rich' : ''}`, { 'aria-hidden': 'true', 'data-qa': 'marble-reveal-halo' });
   halo.style.setProperty('--mm-halo-ms', `${o.haloSpinMs}ms`);
-  if (rich) halo.append(el('div', `mm-reveal-halo-rays${o.reduced ? '' : ' is-spinning'}`)); // META3-R47
+  if (rich) halo.append(el('div', 'mm-reveal-halo-rays is-spinning')); // META3-R47
   hero.appendChild(halo);
   if (card.kind === 'skin') {
     hero.append(el('img', 'mm-reveal-portrait', { src: skinPortraitUrl(card.skinId), alt: '', 'data-qa': 'marble-reveal-portrait' }));

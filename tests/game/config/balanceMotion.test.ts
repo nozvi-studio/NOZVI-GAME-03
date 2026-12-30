@@ -7,7 +7,7 @@ describe('MOT-0 balance.motion', () => {
   it('MOT-0 config exposes every balance.motion key', () => {
     const m = loadBalance().motion;
     expect(m.tapDownMs).toBe(80); expect(m.pressScale).toBe(0.94); expect(m.releaseOvershoot).toBe(1.06);
-    expect(m.maxTweens).toBe(40); expect(m.reducedPressAlpha).toBe(0.85);
+    expect(m.maxTweens).toBe(40); expect(m.readyDipAlpha).toBe(0.85);
   });
   it('MOT-0 rejects releaseOvershoot <= 1 and pressScale >= 1', () => {
     expect(() => loadBalance(withMotion({ releaseOvershoot: 1 }))).toThrow(/motion\.releaseOvershoot/);

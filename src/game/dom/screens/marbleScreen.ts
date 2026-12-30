@@ -63,7 +63,6 @@ interface MachineOpts {
   clock: MotionClock;
   model: ModelView;
   screen: HTMLElement;
-  reduced(): boolean;
   /** The parts below are made after the machine; none of these runs while it is being built. */
   turn(): MarbleTurn;
   controls(): Controls;
@@ -72,7 +71,7 @@ interface MachineOpts {
 }
 
 // The cabinet with its marbles, PUSH and effects, the player that runs the shots, and what stands around them.
-function machineParts({ bridge, balance, clock, model, screen, reduced, series, turn, controls, dialogs }: MachineOpts) {
+function machineParts({ bridge, balance, clock, model, screen, series, turn, controls, dialogs }: MachineOpts) {
   const { session, synth, t } = bridge;
   const cfg = balance.ui.marble;
   const topBar = createTopBar(t, model.now.coins);
@@ -80,7 +79,7 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, series, 
   const balls = createMarbleBalls(cfg.maxInFlight, clock, cfg.landSinkMs);
   for (const ball of balls) cabinet.addBelowStar(ball.el);
   const push = createPushButton({
-    label: t('marble.push'), clock, cfg, reduced,
+    label: t('marble.push'), clock, cfg,
     canSquash: () => button.getAttribute('aria-disabled') !== 'true',
     canRepeat: () => !dialogs().isOpen,
     atLimit: () => series.full,
@@ -90,8 +89,8 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, series, 
   });
   const button = push.el;
   cabinet.machine.append(push.el);
-  const pockets = createPocketAnswers({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, reduced, t, colours: () => eggColours(model.now) });
-  const effects = createLandingEffects({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, reduced });
+  const pockets = createPocketAnswers({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, t, colours: () => eggColours(model.now) });
+  const effects = createLandingEffects({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg });
   const player = createShotPlayer({ clock, cfg, synth, balls, cabinet, effects, onLanded: shot => turn().land(shot) });
   const mascot = createMascot({ screen, skin: skinOf(model.now.equipped), clock, port: bridge.metaHero });
   // NAV-R3 while the dock is up its coin pill stands where the screen's counter was
@@ -100,7 +99,7 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, series, 
     return pill ? [topBar.coins.el, pill] : [topBar.coins.el];
   };
   const total = createSeriesTotal({
-    screen, counters, clock, cfg, reduced, t,
+    screen, counters, clock, cfg, t,
     onOpen: () => synth.play('marbleBanner'), onTotal: () => synth.play('marbleTotal'), onArriving: () => synth.play('marbleCoinsIn'),
     onShown: on => bar.totalShown(on), onBanner: () => controls().refresh(),
   });
@@ -150,14 +149,13 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   let current = session.marbleModel();
   const model: ModelView = { get now() { return current; }, read: () => (current = session.marbleModel()) };
   const screen = screenElement(cfg);
-  const reduced = (): boolean => screen.closest('.reduced-motion') !== null;
   const series = createSeriesModel(cfg.maxInFlight);
   let turn: MarbleTurn;
   let controls: Controls;
   let dialogs: DialogSlot;
   let eggs: EggQueue;
   const parts = machineParts({
-    bridge, balance, clock, model, screen, reduced, series, turn: () => turn, controls: () => controls, dialogs: () => dialogs,
+    bridge, balance, clock, model, screen, series, turn: () => turn, controls: () => controls, dialogs: () => dialogs,
   });
   const { topBar, cabinet, push, pockets, effects, player, mascot, status, total } = parts;
   const disposeBackdrop = mountScreen(root, screen, parts);
@@ -166,7 +164,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
 
   controls = createControls({ bridge, model, player, series, push, total, status, topBar, mascot, eggs: () => eggs, dialogs: () => dialogs });
   const reveal = createMysteryReveal({
-    bridge, cfg, clock, screen, mascot, reduced, shownCoins,
+    bridge, cfg, clock, screen, mascot, shownCoins,
     behind: [topBar.el, cabinet.stage], pockets: cabinet.pockets, coins: topBar.coins,
   });
   eggs = createEggQueue({
@@ -177,7 +175,6 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   });
   turn = createMarbleTurn({
     bridge, cfg, clock, model, series, controls, player, cabinet, effects, pockets, push, status, total, topBar, mascot, eggs, dialogs,
-    reduced,
   });
   controls.refresh();
 

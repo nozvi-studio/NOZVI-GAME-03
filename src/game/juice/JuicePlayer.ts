@@ -16,7 +16,6 @@ export interface JuiceDeps {
   balance: GameBalance; synth: Pick<Synth, 'play' | 'buzz'>;
   board: BoardFxSink; screen: ScreenSink;
   settings: () => { sound: boolean; haptics: boolean };
-  reduced: () => boolean;
   /** MOT-3-R8 snake head in cell coords, read only when a run is won (HudScene backs it with the Game snapshot). */
   headCell?: () => Pt | null;
   makeCard: () => DeathCardView;
@@ -44,7 +43,7 @@ export class JuicePlayer {
    */
   handleBatch(list: readonly JuiceInput[]): void {
     if (this.done) return;
-    const s = this.d.settings(), reduced = this.d.reduced();
+    const s = this.d.settings();
     let haptic: number | number[] | null = null, dying: CauseKey | null = null;
     const screens: ScreenVisual[] = [];
     const grids = inputGrids(list, this.d.grid?.() ?? this.d.balance.board); // GRID-R3 old-grid events keep their grid
@@ -53,7 +52,7 @@ export class JuicePlayer {
       if ((ev.type === 'died' || ev.type === 'runWon') && !this.dying && dying === null) getAudioEngine().died();
       const board = grids[i]!;
       const head = ev.type === 'runWon' ? this.d.headCell?.() ?? null : null; // only a win needs the head
-      const cue = mapJuice(ev, { balance: this.d.balance, sound: s.sound, haptics: s.haptics, reduced, shieldSlot: this.shieldSlot, head, board });
+      const cue = mapJuice(ev, { balance: this.d.balance, sound: s.sound, haptics: s.haptics, shieldSlot: this.shieldSlot, head, board });
       if (ev.type === 'skillUsed' && ev.skill === 'shield') this.shieldSlot = ev.slot; // MOT-3-R6 remembered for the later break
       for (const n of cue.sounds) this.d.synth.play(n);
       if (cue.haptic !== null) haptic = cue.haptic;
@@ -69,12 +68,12 @@ export class JuicePlayer {
   /** P3a-R7: the HUD's run-over hook. Deaths are already scheduled by handle(); a win just waits the same total. */
   runOver(_won: boolean): void {
     if (this.dying || this.done) return;
-    this.timers.push(this.d.later(deathTimeline(this.d.balance, this.d.reduced()).totalMs, () => this.finish()));
+    this.timers.push(this.d.later(deathTimeline(this.d.balance).totalMs, () => this.finish()));
   }
 
   private startDeath(cause: CauseKey): void {
     this.dying = true;
-    const tl = deathTimeline(this.d.balance, this.d.reduced());
+    const tl = deathTimeline(this.d.balance);
     const hold = Math.max(0, this.d.deathHoldMs?.(cause) ?? 0);
     this.timers.push(this.d.later(tl.cardInMs + hold, () => {
       this.card = this.d.makeCard(); this.card.show();

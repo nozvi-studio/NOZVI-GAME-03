@@ -6,7 +6,7 @@ import { MODEL_CHANGED } from '../../../src/game/dom/screenEvents';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
 import { t } from '../../../src/game/text';
 import {
-  bumperShot, cleanUp, coins, coinsInEgg, eggNames, fakeShot, mount, ptr, skin, visibility,
+  bumperShot, cleanUp, coins, coinsInEgg, eggNames, fakeShot, mount, skin, visibility,
 } from './marbleMultiShotHarness';
 import { shardEgg, skinEgg, wildEgg, type ShotGives } from '../../support/shots';
 
@@ -466,7 +466,7 @@ describe('MM-R77 leaving and the hidden tab', () => {
   });
 });
 
-describe('MM-R76 / NAV-R10 dialog, debug change and Reduce Motion', () => {
+describe('MM-R76 / NAV-R10 dialog and debug change', () => {
   it('MM-R76 a dialog opened in mid-stream ends the hold, lets the marbles land and closes before the first egg', () => {
     const m = mount({ script: [coins(10), skin(), coins(10), coins(10)] });
     m.hold();
@@ -491,45 +491,5 @@ describe('MM-R76 / NAV-R10 dialog, debug change and Reduce Motion', () => {
     expect(m.shownCoins()).toBe(base);
     m.settle();
     expect(m.shownCoins()).toBe(base + 35);
-  });
-  it('MM-R86 Reduce Motion: each press answers at once; the sum runs on and the mascot answers once', () => {
-    const m = mount({ reduced: true, script: [coins(25), coins(25), coins(10)] });
-    m.play.mockClear();
-    m.tap();
-    expect(m.lit()).toEqual([1]);
-    expect(m.pluses()).toEqual(['+25']);
-    expect(m.flying()).toBe(0);
-    m.clock.advance(400);
-    m.tap();
-    expect(m.text('marble-total-value')).toBe('+50');
-    m.clock.advance(400);
-    m.tap();
-    expect(m.text('marble-total-value')).toBe('+60');
-    expect(m.text('marble-result')).toBe(''); // MM-R80 one text per series, at its end
-    expect(m.play).not.toHaveBeenCalled();
-    m.clock.advance(m.cfg.landingLightMs);
-    expect(m.play.mock.calls.filter(c => c[0] !== 'idle')).toEqual([['poke']]);
-    expect(m.text('marble-result')).toBe('+60 coins');
-  });
-  it('MM-R78 Reduce Motion hold fires at the slow pace and counts one series', () => {
-    const m = mount({ reduced: true, script: [coins(10), coins(10), coins(10)] });
-    m.hold();
-    expect(m.shoot).toHaveBeenCalledTimes(1);
-    m.clock.advance(m.cfg.autoFireGapReducedMs - 1);
-    expect(m.shoot).toHaveBeenCalledTimes(1);
-    m.clock.advance(1);
-    expect(m.shoot).toHaveBeenCalledTimes(2);
-    expect(m.text('marble-total-value')).toBe('+20');
-    m.release();
-    ptr(m.push, 'pointerup');
-  });
-  it('MM-R78 Reduce Motion: a Mystery stops the hold and its egg follows the earlier answers', () => {
-    const m = mount({ reduced: true, script: [coins(10), skin()] });
-    m.hold();
-    m.clock.advance(m.cfg.autoFireGapReducedMs);
-    expect(m.q('marble-pocket-mark')).not.toBeNull();
-    m.clock.advance(m.cfg.autoFireGapReducedMs * 3);
-    expect(m.shoot).toHaveBeenCalledTimes(2);
-    expect(m.q('marble-reveal')).not.toBeNull();
   });
 });

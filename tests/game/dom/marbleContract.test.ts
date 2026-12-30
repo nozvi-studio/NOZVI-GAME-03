@@ -17,11 +17,13 @@ vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
   ...(await importOriginal<typeof import('../../../src/game/marble/marbleSim')>()),
   simulateShot: vi.fn(),
 }));
-const fakeShot = (slot: number) => ({
-  ok: true, tries: 1, landedSlot: slot,
+const fakeShot = (slot: number, ok = true) => ({
+  ok, tries: 1, landedSlot: ok ? slot : null,
   frames: Array.from({ length: 10 }, (_, i) => ({ x: 725 - i * 10, y: 355 + i * 90 })),
   hits: [{ frame: 2, kind: 'bumper' as const, id: 0 }],
 });
+/** MM-R20 no trajectory is found: the shot lands without a flight. */
+const noFlight = (): void => { vi.mocked(simulateShot).mockImplementation(slot => fakeShot(slot, false) as ReturnType<typeof simulateShot>); };
 beforeEach(() => { vi.mocked(simulateShot).mockImplementation(slot => fakeShot(slot) as ReturnType<typeof simulateShot>); });
 
 const LAND_MS = 1200;
@@ -33,9 +35,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function mount(opts: { marbles?: boolean; reduced?: boolean } = {}) {
+function mount(opts: { marbles?: boolean; } = {}) {
   const root = document.createElement('div');
-  if (opts.reduced) root.classList.add('reduced-motion');
   document.body.appendChild(root);
   const balance = loadBalance();
   const store = playerStore();
@@ -51,7 +52,7 @@ function mount(opts: { marbles?: boolean; reduced?: boolean } = {}) {
     metaHero: { setSlot, play: note('react'), isLive: () => true, load: note('load'), setContext: note('context') },
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain: vi.fn(),
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goHome: vi.fn(), goMarble: vi.fn(),
-    openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
+    openSettingsOverlay: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
     setNavBusy: note('busy'), refreshNav: note('nav'),
   };
   const real = session.shoot.bind(session);
@@ -88,15 +89,15 @@ describe('MM-R13 order of calls', () => {
     clock.advance(loadBalance().ui.marble.landingLightMs);
     expect(log.filter(l => l !== 'react idle')).toEqual(['busy false', 'nav']); // the landing light goes out
   });
-  // MM-R75 / MM-R78 without flight the series lasts until the pocket light goes out; the mascot answers it then.
-  it('MM-R13 MM-R75 a shot without flight lands inside the press, the dock still hidden', () => {
-    const { push, log, clock } = mount({ reduced: true });
+  it('MM-R13 MM-R20 MM-R75 a shot without flight lands inside the press, the dock still hidden', () => {
+    noFlight();
+    const { push, log, clock } = mount();
     log.length = 0;
     push.click();
-    expect(log).toEqual(['sound uiTap', 'shoot', 'busy false', 'nav', 'sound marbleWin', 'busy true', 'nav']);
+    expect(log).toEqual(['sound uiTap', 'shoot', 'busy false', 'nav', 'sound marbleWin', 'react poke', 'busy true', 'nav']);
     log.length = 0;
     clock.advance(loadBalance().ui.marble.landingLightMs);
-    expect(log.filter(l => l !== 'react idle')).toEqual(['react poke', 'busy false', 'nav']);
+    expect(log.filter(l => l !== 'react idle')).toEqual(['busy false', 'nav']);
   });
   it('MM-R4 a denied press reads the dock, then shakes the head', () => {
     const { push, log } = mount({ marbles: false });
@@ -134,14 +135,14 @@ describe('MM-R26 the picture after a forced finish', () => {
     visibility('visible');
     expect(cut.q('marble-ball')!.style.transform).toBe(rest);
   });
-  it('MM-R45 a shot without flight takes the marble of the shot before it off the board', () => {
-    const { root, q, clock } = mount();
+  it('MM-R20 a shot without flight takes the marble of the shot before it off the board', () => {
+    const { q, clock } = mount();
     const ball = q('marble-ball')!;
     ptr(q('marble-push')!, 'pointerdown');
     ptr(q('marble-push')!, 'pointerup');
     for (let i = 0; i < 300 && !ball.classList.contains('is-sinking'); i++) clock.advance(16);
     expect(ball.hidden).toBe(false); // MM-R87 it sinks into its pocket
-    root.classList.add('reduced-motion');
+    noFlight();
     ptr(q('marble-push')!, 'pointerdown');
     ptr(q('marble-push')!, 'pointerup');
     expect(ball.hidden).toBe(true);

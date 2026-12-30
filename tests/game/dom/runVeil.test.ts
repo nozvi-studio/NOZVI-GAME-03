@@ -13,11 +13,11 @@ import { FakeClock } from './fakeClock';
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() });
 const cfg = loadBalance().ui.runVeil;
 
-function unit(reduced = false) {
+function unit() {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const clock = new FakeClock();
-  const veil = createRunVeil(root, clock, cfg, () => reduced);
+  const veil = createRunVeil(root, clock, cfg);
   const el = () => root.querySelector<HTMLElement>('[data-qa="run-veil"]');
   return { root, clock, veil, el };
 }
@@ -66,16 +66,6 @@ describe('META3-R4 TI-54 run veil unit', () => {
     expect(el()).toBeNull();
   });
 
-  it('META3-R4 Reduce Motion: instant opaque veil, no fade, instant removal', () => {
-    const { clock, veil, el } = unit(true);
-    const then = vi.fn();
-    veil.cover(then);
-    expect(el()!.classList.contains('is-instant')).toBe(true);
-    clock.advance(40);
-    expect(then).toHaveBeenCalledTimes(1); // no fade-in wait
-    veil.release();
-    expect(el()).toBeNull();
-  });
 });
 
 function bridgeSetup(prepare?: PhaserPort['prepareRun']) {

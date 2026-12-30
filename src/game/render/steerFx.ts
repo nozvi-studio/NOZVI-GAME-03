@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { MotionD3Balance } from '../config/gameBalance';
 import type { Step } from '../../core';
 import { TOKENS, toInt } from '../uiTokens';
-import { chevronPose, pruneTrail, pushTrail, segAlpha, trailOn, type TrailPt } from './steerFxModel';
+import { chevronPose, pruneTrail, pushTrail, segAlpha, type TrailPt } from './steerFxModel';
 
 // Chevron drawing proportions (fractions of one cell), same convention as `M` in dpad.ts.
 const CHEV = { ahead: 0.9, half: 0.32, stroke: 0.14, tip: 0.6, minStroke: 2 } as const;
@@ -15,15 +15,14 @@ export class SteerFx {
   private chevAt = -1;
   private dir = { x: 0, y: 0 };
   constructor(scene: Phaser.Scene, board: Phaser.GameObjects.Container, private cell: number,
-    private readonly c: MotionD3Balance, private readonly overshoot: number, private reduced: boolean) {
+    private readonly c: MotionD3Balance, private readonly overshoot: number) {
     this.trail = scene.add.graphics().setName('steer-trail').setDepth(10);
     this.chev = scene.add.graphics().setName('steer-chevron');
     board.add(this.chev);
   }
   /** GRID-R3 chevron size follows the current grid. */
   setCell(px: number): void { this.cell = px; }
-  setReduced(r: boolean): void { this.reduced = r; if (r) { this.buf.length = 0; this.trail.clear(); } }
-  point(x: number, y: number, now: number): void { if (trailOn(this.reduced)) pushTrail(this.buf, { x, y, t: now }, this.c.trailMs); }
+  point(x: number, y: number, now: number): void { pushTrail(this.buf, { x, y, t: now }, this.c.trailMs); }
   endTrail(): void { /* points age out in update(); nothing to do */ }
   chevron(dx: Step, dy: Step, now: number): void { this.dir = { x: dx, y: dy }; this.chevAt = now; }
   reset(): void { this.buf.length = 0; this.chevAt = -1; this.trail.clear(); this.chev.clear(); }
@@ -38,7 +37,7 @@ export class SteerFx {
       }
     }
     if (this.chevAt < 0) return;
-    const pose = chevronPose(now - this.chevAt, this.reduced, this.c, this.overshoot);
+    const pose = chevronPose(now - this.chevAt, this.c, this.overshoot);
     this.chev.clear();
     if (!pose || !headBoard) { if (!pose) this.chevAt = -1; return; }
     const d = this.dir, p = { x: -d.y, y: d.x }, k = this.cell * CHEV.half * pose.scale;

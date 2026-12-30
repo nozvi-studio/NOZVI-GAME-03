@@ -58,7 +58,7 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 - **Skills:** 2 skill pods welded to a segmented centre-out energy conduit above the board (left = slot 1, right = slot 2). Cast by tapping a pod or by double-tapping the left/right half of the play area (the board + the area below it; HUD-SKILL-R4; ignored while the row is hidden at L1; same gating as a pod tap). Each pod shows its icon and an energy-cost pill (bright pale cyan = affordable, dark recessed teal = not). A skill that is not affordable gives a short "nope" shake + sound when tapped.
 - **Keyboard (desktop web):** arrows / WASD to steer; `J` / `K` (also `Q` / `E`) for skill slots 1 / 2; `P` / `Esc` / `Space` pause; `M` toggles sound; on Home, `Enter` / `Space` starts a run. The game auto-pauses when the window loses focus or the tab is hidden.
 - **Launch to first input:** ≤ 5 s on a mid-range phone. The Home centre PLAY coin starts a run directly with the last saved loadout (no loadout step; the loadout is edited from the Skill tab, §10.3) → 3-2-1-GO countdown → the snake waits for the first direction input (MEC-001-R2).
-- **Accessibility:** reduced-motion setting disables shake and big flashes; warnings never rely on color alone (blink + icon + shape).
+- **Accessibility:** warnings never rely on color alone (blink + icon + shape).
 
 ## 3b. First-time user experience (first 60 s) [REQUIRED]
 - **Second 0–5:** Home shows the animated hero (default skin) and the centre PLAY coin of the bottom dock (bottom navigation, owner 2026-12-20, supersedes the 2026-11-23 "Home = PLAY only" ruling).
@@ -217,7 +217,7 @@ All meta currency is earned by playing. **No real-money purchases** (owner decis
 - **Reason to come back tomorrow:** the daily gift (ECO-R14..R18): the first run of a day gives coins or marbles in turns, the seventh gift is an egg. A missed day loses nothing; no countdown, no notification; a switch turns it off. Also one pack of shards per tier and day.
 
 ### 8.4 Save data (local)
-Best level, best score, unlocked checkpoints, carried energy, marbles, the odd mango, coins, owned skins, equipped skin, shards per skin, chosen skins, "?" shards, day of the last packs, daily gift (step, day, waiting eggs), guarantee counter, unlocked skills, last loadout, settings (sound, haptics, D-pad, reduced motion, daily gift). Versioned save format with migration.
+Best level, best score, unlocked checkpoints, carried energy, marbles, the odd mango, coins, owned skins, equipped skin, shards per skin, chosen skins, "?" shards, day of the last packs, daily gift (step, day, waiting eggs), guarantee counter, unlocked skills, last loadout, settings (sound, haptics, D-pad, hints, daily gift). Versioned save format with migration.
 
 ## 9. Monetization [P5 — optional]
 - **No real money in the current plan.** Marbles, coins and skins are earned only by playing.
@@ -249,10 +249,10 @@ Implemented flow (D4 hybrid UI, DECISIONS 2026-11-23: meta screens and overlays 
 - **Bottom navigation (NAV-R1..R16, `docs/specs/features/2026-12-20-bottom-nav-design.md`):** a persistent dock on the menu screens: Shop (Marble machine, locked until the first run ends) · Skin (Characters) · centre coin (PLAY on Home, house elsewhere) · Skill (Loadout, no PLAY) · Settings. Hidden in a run, overlays, Results and while the Marble machine shoots.
 - **Home:** logo, animated hero (tap = poke reaction), the shared coins + marbles row; PLAY is the dock centre coin (no top-right buttons, no PLAY bar).
 - **Loadout:** "LOADOUT" title, SLOT 1 / SLOT 2 orbs, 2×2 skill cards (Slow-mo, Tail Snip, Shield, Mango Rain) with energy-cost pills; locked cards show a lock and `L{n}`; footer PLAY.
-- **Game HUD (HUD-TOP-R1..R13, HUD-SKILL-R1..R8):** one top row = pause button (left), merged level/progress bar (centre: "LV n" cap, mango progress, "Max" at the cap; it also plays the timed bar messages for level-up, biome, challenge, shrink, checkpoint, tips, hazard intros), fixed score (right). Below it the Direction A Unified Conduit Pill skill row (hidden at L1): two skill pods welded to a segmented centre-out energy conduit and anchored centre medallion, above the board (sizes: HUD-TOP-R13 and `d3HudLayout`). Bottom = Direction A stacked swipe-rail steer hint ("Swipe to steer!", static hand on Reduce Motion) only. There is no banner band, status chip, NEW tag, pills or tooltip; ramp info is on the Countdown card, next checkpoint in Pause.
+- **Game HUD (HUD-TOP-R1..R13, HUD-SKILL-R1..R8):** one top row = pause button (left), merged level/progress bar (centre: "LV n" cap, mango progress, "Max" at the cap; it also plays the timed bar messages for level-up, biome, challenge, shrink, checkpoint, tips, hazard intros), fixed score (right). Below it the Direction A Unified Conduit Pill skill row (hidden at L1): two skill pods welded to a segmented centre-out energy conduit and anchored centre medallion, above the board (sizes: HUD-TOP-R13 and `d3HudLayout`). Bottom = Direction A stacked swipe-rail steer hint ("Swipe to steer!") only. There is no banner band, status chip, NEW tag, pills or tooltip; ramp info is on the Countdown card, next checkpoint in Pause.
 - **Overlays on the board:** countdown (3-2-1-GO, optional "Starting at L_" card), Pause ("Paused", "Level n · biome", checkpoint chip), Game Over card (§4).
-- **Settings** (full screen, or a sheet from Pause): Sound, Haptics, On-screen D-pad, Reduced motion (follows the OS until set); "Changes save automatically".
-- **Animated hero:** a persistent `MetaBgScene` draws the Aqua Marsh background loop and a Rigby2D rig aligned to the DOM hero slot; falls back to a static portrait on Reduced motion, non-WebGL, or unrigged skins. Reactions: idle, poke, celebrate, denied, hurt.
+- **Settings** (full screen, or a sheet from Pause): Sound, Haptics, On-screen D-pad, Show Hints, Daily gift; "Changes save automatically".
+- **Animated hero:** a persistent `MetaBgScene` draws the Aqua Marsh background loop and a Rigby2D rig aligned to the DOM hero slot; falls back to a static portrait on non-WebGL or unrigged skins. Reactions: idle, poke, celebrate, denied, hurt.
 - **Not built yet:** Marble machine screen (P4b, blocked on slot odds, §8.2); Continue/revive on the Game Over card.
 
 ### 10.4 Feedback & juice [REQUIRED for P3]

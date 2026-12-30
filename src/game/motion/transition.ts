@@ -2,7 +2,6 @@
 // Spec: docs/specs/features/2026-11-10-motion-2-menu-flow-design.md sections 2-3.
 import type Phaser from 'phaser';
 import type { GameBalance } from '../config/gameBalance';
-import { reduceMotion } from '../render/palette';
 import { TOKENS, toInt } from '../uiTokens';
 import type { Motion, MotionTarget } from './motionCore';
 import { motionFor } from './motion';
@@ -10,7 +9,7 @@ import { motionFor } from './motion';
 export type Dir = 'left' | 'right' | 'up' | 'down';
 export interface EntranceStep { id: string; motion: 'pop' | 'slide' | 'fade'; from?: Dir | 'nav' }
 export type NavKind = 'forward' | 'back' | 'start' | 'quit';
-export interface TransitionPlan { fadeMs: number; slide: Dir | null; stagger: boolean; off: boolean }
+export interface TransitionPlan { fadeMs: number; slide: Dir | null; off: boolean }
 export interface GoHooks {
   before?(): void;
   after?(): void;
@@ -18,7 +17,7 @@ export interface GoHooks {
   covered?: boolean;
 }
 export interface TransitionDeps {
-  cfg: { fadeMs: number }; softMs: number; reduced(): boolean; off: boolean;
+  cfg: { fadeMs: number }; off: boolean;
   camera: { fadeOut(ms: number, done: () => void): void; fadeIn(ms: number): void } | null;
   lockInput(): void; start(key: string, data?: object): void;
   navKind: { get(): NavKind | undefined; set(k: NavKind | undefined): void };
@@ -27,16 +26,16 @@ export interface Transition { goTo(key: string, data: object | undefined, kind: 
 
 const SLIDE: Record<NavKind, Dir | null> = { forward: 'right', back: 'left', start: null, quit: 'down' };
 
-/** MOT-2-R2/R5 fade length and slide direction for one navigation; reduced = one softMs fade, no slide, no stagger. */
-export function transitionPlan(kind: NavKind, cfg: { fadeMs: number }, softMs: number, reduced: boolean, off: boolean): TransitionPlan {
-  return reduced ? { fadeMs: softMs, slide: null, stagger: false, off } : { fadeMs: cfg.fadeMs, slide: SLIDE[kind], stagger: true, off };
+/** MOT-2-R2/R5 fade length and slide direction for one navigation. */
+export function transitionPlan(kind: NavKind, cfg: { fadeMs: number }, off: boolean): TransitionPlan {
+  return { fadeMs: cfg.fadeMs, slide: SLIDE[kind], off };
 }
 /** MOT-2-R7 Boot holds the 100% frame for what is left of fadeMs after the fonts wait; slow fonts add no extra wait. */
 export const bootHoldMs = (waitedMs: number, fadeMs: number): number => Math.max(0, fadeMs - Math.max(0, waitedMs));
 
 export function createTransition(d: TransitionDeps): Transition {
   let pending = false;
-  const planFor = (kind: NavKind): TransitionPlan => transitionPlan(kind, d.cfg, d.softMs, d.reduced(), d.off);
+  const planFor = (kind: NavKind): TransitionPlan => transitionPlan(kind, d.cfg, d.off);
   return {
     goTo(key, data, kind, hooks) {
       if (pending) return false; // R3 a double tap never double starts
@@ -64,7 +63,7 @@ export function runEntrance(m: Pick<Motion, 'popIn' | 'slideIn' | 'fadeIn'>, pla
   for (const s of steps) {
     const found = targets[s.id];
     if (!found) continue;
-    const idx = plan.stagger ? slot : 0; slot++;
+    const idx = slot++;
     const dir = s.from === 'nav' ? plan.slide : s.from ?? null;
     for (const t of Array.isArray(found) ? found : [found]) {
       if (s.motion === 'pop') m.popIn(t, idx);
@@ -104,7 +103,7 @@ export function transitionFor(scene: Phaser.Scene): Transition {
   const rgb = [(FADE_COLOR >> 16) & 255, (FADE_COLOR >> 8) & 255, FADE_COLOR & 255] as const;
   const isDomMeta = DOM_META_SCENES.has(scene.scene?.key ?? '');
   const tr = createTransition({
-    cfg: b?.motion ?? { fadeMs: 0 }, softMs: b?.juice.reduced.softMs ?? 0, reduced: reduceMotion,
+    cfg: b?.motion ?? { fadeMs: 0 },
     off: !b || scene.registry.get('motionOff') === true, // MOT-2-R13 DBG-R3 every motion jumps to its rest state
     camera: b && scene.cameras && !isDomMeta ? cameraPort(() => scene.cameras?.main, rgb) : null, // never cache the camera object (see cameraPort)
     lockInput: () => { if (scene.input) scene.input.enabled = false; },

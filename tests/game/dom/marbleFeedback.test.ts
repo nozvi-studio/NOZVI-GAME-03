@@ -241,13 +241,6 @@ describe('MM-R89 the egg hit', () => {
     expect(m.q('marble-reveal')).not.toBeNull();
     expect(m.q('marble-pocket-mark')).toBeNull();
   });
-  it('MM-R89 ECO-R21 Reduce Motion: the egg in its colour and its name at once, no draw, rays or stars', () => {
-    const m = mount({ reduced: true, script: [coins(10), skin()] });
-    fire(m, 2);
-    expect(m.q('marble-pocket-mark')).not.toBeNull();
-    expect(m.text('marble-egg-words')).toBe(t('marble.egg.common'));
-    expect(m.q('marble-egg-fx')!.querySelectorAll('img')).toHaveLength(0);
-  });
   it('MM-R89 leaving in mid-effect leaves no timer', () => {
     const m = series([skin(), skin('pup')]);
     m.cleanup();
@@ -361,13 +354,5 @@ describe('MM-R90 the total banner', () => {
     m.clock.advance(m.cfg.sumFadeMs);
     expect(banner(m).hidden).toBe(true);
     expect(m.clock.pending()).toBe(0);
-  });
-  it('MM-R91 Reduce Motion: the final number at once and no flying coins', () => {
-    const m = mount({ reduced: true, script: tens(5) });
-    fire(m, 5);
-    m.clock.advance(m.cfg.landingLightMs + 100);
-    expect(m.text('marble-banner-value')).toBe('+50');
-    m.clock.advance(m.cfg.bannerCoinsAtMs + 100);
-    expect(m.all('marble-total-coin')).toHaveLength(0);
   });
 });

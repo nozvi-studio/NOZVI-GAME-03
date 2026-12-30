@@ -1277,3 +1277,11 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **No choice of the collecting skin.** The button read as an action but was a state. The rule of the save stays (last pack bought, then most shards), so the save version does not change; `setCollect` is removed.
 - **Pieces of the egg are pictures per colour, not CSS filters:** a filter on 40 moving sprites is expensive on the Redmi 12; the 24 files are small (`tools/art/eggBreak.py`).
 - The second ray fan of a gold egg was purple (MM-R65); it is gold now, so no other colour shows.
+
+## 2026-12-30 - Reduce Motion removed (owner)
+- **Decision:** the whole feature goes, not only its switch: the setting, `prefers-reduced-motion` of the phone, every branch, CSS rule, number and text. Normal motion is unchanged; the still pictures for a phone without WebGL stay.
+- **Void rules:** GDD 3 (accessibility), P3a-R8, D3-R28, MOT-0-R6 and the "reduced" halves of MOT-1 to MOT-4, SKA-R9, LOGO-R8, BODY-JELLY-R8, BOARD-ART-R6 (still pictures), ANIM-HAZ fallback for it, LOAD-R6 (its first case), RES-MF-R7, MM-R45, MM-R67, MM-R78 and MM-R86 (their Reduce Motion part), and any other line about it in older documents.
+- **Cost, accepted by the owner:** a player who turned animations off on the phone now gets shake and flashes, and nobody can turn them off.
+- **Save:** the old field is dropped by the settings sanitizer when a save loads; the save version stays 7.
+- `resolveDisplay`, `osDisplay` and `setDisplaySettings` went too: since D3-R3 the look is always light, so Reduce Motion was their only use. `boardTheme` stays in the save, unused.
+- `uiHost.syncReducedMotion` also switched the live background on once it was ready; that half lives on as `syncScreen`.

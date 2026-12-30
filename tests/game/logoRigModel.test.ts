@@ -4,7 +4,6 @@ import {
   logoPlacement,
   requestTap,
   startIntro,
-  startLoopStill,
   stepLogo,
   type LogoTiming,
 } from '../../src/game/art/logoRigModel';
@@ -14,50 +13,42 @@ const T: LogoTiming = { introS: 3, loopS: 4, tapS: 1.6, tapMixS: 0.2 };
 describe('LOGO-R6 playback model', () => {
   it('LOGO-R6 intro starts at 0 and hands over to loop at the exact end with the remainder', () => {
     expect(startIntro()).toEqual({ anim: 'intro', time: 0 });
-    const exact = stepLogo(startIntro(), 3, T, false);
+    const exact = stepLogo(startIntro(), 3, T);
     expect(exact.switched).toBe(true);
     expect(exact.state).toEqual({ anim: 'loop', time: 0 });
-    const r = stepLogo(startIntro(), 3.1, T, false);
+    const r = stepLogo(startIntro(), 3.1, T);
     expect(r.switched).toBe(true);
     expect(r.state.anim).toBe('loop');
     expect(r.state.time).toBeCloseTo(0.1, 6);
-    const mid = stepLogo(startIntro(), 1, T, false);
+    const mid = stepLogo(startIntro(), 1, T);
     expect(mid.switched).toBe(false);
     expect(mid.state).toEqual({ anim: 'intro', time: 1 });
   });
 
   it('LOGO-R6 loop wraps at loopS', () => {
-    const r = stepLogo({ anim: 'loop', time: 3.9 }, 0.35, T, false);
+    const r = stepLogo({ anim: 'loop', time: 3.9 }, 0.35, T);
     expect(r.state.anim).toBe('loop');
     expect(r.state.time).toBeCloseTo(0.25, 6);
     expect(r.switched).toBe(false);
   });
 
-  it('LOGO-R7 tap is accepted only from loop and never when reduced', () => {
-    expect(requestTap(startIntro(), false)).toBeNull();
-    expect(requestTap({ anim: 'tap', time: 0.3 }, false)).toBeNull();
-    expect(requestTap({ anim: 'loop', time: 1.2 }, true)).toBeNull();
-    expect(requestTap({ anim: 'loop', time: 1.2 }, false)).toEqual({ anim: 'tap', time: 0 });
+  it('LOGO-R7 tap is accepted only from loop', () => {
+    expect(requestTap(startIntro())).toBeNull();
+    expect(requestTap({ anim: 'tap', time: 0.3 })).toBeNull();
+    expect(requestTap({ anim: 'loop', time: 1.2 })).toEqual({ anim: 'tap', time: 0 });
   });
 
   it('LOGO-R7 tap ends into loop t = 0 plus the remainder', () => {
-    const r = stepLogo({ anim: 'tap', time: 0 }, 1.65, T, false);
+    const r = stepLogo({ anim: 'tap', time: 0 }, 1.65, T);
     expect(r.switched).toBe(true);
     expect(r.state.anim).toBe('loop');
     expect(r.state.time).toBeCloseTo(0.05, 6);
   });
 
-  it('LOGO-R8 reduced motion: loop still at t = 0, never advances', () => {
-    expect(startLoopStill()).toEqual({ anim: 'loop', time: 0 });
-    const r = stepLogo(startLoopStill(), 10, T, true);
-    expect(r.state).toEqual({ anim: 'loop', time: 0 });
-    expect(r.switched).toBe(false);
-  });
-
   it('LOGO-R6 non-positive dt does not move the state', () => {
     const s = { anim: 'loop' as const, time: 1 };
-    expect(stepLogo(s, 0, T, false)).toEqual({ state: s, switched: false });
-    expect(stepLogo(s, -1, T, false).state).toEqual(s);
+    expect(stepLogo(s, 0, T)).toEqual({ state: s, switched: false });
+    expect(stepLogo(s, -1, T).state).toEqual(s);
   });
 });
 
@@ -113,7 +104,7 @@ describe('LOGO-R6 ui.logoRig balance', () => {
 describe('LOGO-R6 non-finite dt', () => {
   it('LOGO-R6 a non-finite dt does not advance or corrupt time', () => {
     for (const dt of [NaN, Infinity, -Infinity]) {
-      const r = stepLogo({ anim: 'loop', time: 1.5 }, dt, T, false);
+      const r = stepLogo({ anim: 'loop', time: 1.5 }, dt, T);
       expect(r.state).toEqual({ anim: 'loop', time: 1.5 });
       expect(r.switched).toBe(false);
     }

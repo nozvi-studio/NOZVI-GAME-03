@@ -6,9 +6,9 @@ import { telegraphCtx, telegraphPulse, type TelegraphCtx } from '../../../src/ga
 import { loadBalance } from '../../support/balance';
 
 const b = loadBalance(), cfg = b.ui.boardArt, TEL = telegraphCtx(b);
-const poses = (families: object, o: { timeMs?: number; reduced?: boolean; tel?: TelegraphCtx } = {}): ArtPose[] => boardArtPoses(
+const poses = (families: object, o: { timeMs?: number; tel?: TelegraphCtx } = {}): ArtPose[] => boardArtPoses(
   { timeMs: o.timeMs ?? 500, tiles: [], hazards: [], snipWall: [], headTile: null, snake: [], families: { coconut: [], gate: [], spike: [], npc: [], bird: null, bomb: [], shrink: null, ...families } } as unknown as SimSnapshot,
-  { tel: o.tel ?? TEL, reduced: o.reduced ?? false, cfg, crumbleMs: b.hazard.crumbleMs });
+  { tel: o.tel ?? TEL, cfg, crumbleMs: b.hazard.crumbleMs });
 const cell = (vis: string, warnLeftMs = 0) => ({ x: 3, y: 4, delay: 0, vis, warnLeftMs });
 const spike = (vis: string, left = 0, ending = false) => ({ spike: [{ id: 1, t: 0, lifeMs: 9000, ending, cells: [cell(vis, left)] }] });
 const gate = (vis: string, left = 0, state = 'live') => ({ gate: [{ id: 2, t: 0, lifeMs: 9000, state, fence: [], gate: [cell(vis, left)] }] });
@@ -36,15 +36,6 @@ it('BOARD-ART-R5 the warning follows the shared pulse', () => {
   const p = telegraphPulse(600, b.spike.warnMs, b.motion), a = only(poses(spike('warn', 600)));
   expect(a.scaleX).toBeCloseTo(cfg.warnSize * p.scale);
   expect(a.x).toBe(3);
-});
-it('BOARD-ART-R6 Reduce Motion: still, full alpha, one picture per state', () => {
-  for (const timeMs of [0, 60, 777]) {
-    const w = only(poses(spike('warn', 100), { timeMs, reduced: true }));
-    expect(w).toMatchObject({ x: 3, y: 4, scaleX: cfg.warnSize, scaleY: cfg.warnSize, rotation: 0, alpha: 1 });
-    const roll = poses(coconut('move', 1), { timeMs, reduced: true });
-    expect(roll.filter(p => p.layer === 'danger').map(p => p.frame)).toEqual(['coconut_shell', 'coconut_face']);
-    expect(roll.find(p => p.frame === 'coconut_shell')!.rotation).toBe(0);
-  }
 });
 it('BOARD-ART-R4 the coconut sits on its cell, and is absent while it warns', () => {
   expect(poses(coconut('warn', 0)).some(p => p.frame.startsWith('coconut'))).toBe(false);

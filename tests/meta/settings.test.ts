@@ -2,7 +2,7 @@ import { createSession } from '../../src/session';
 import { loadBalance } from '../support/balance';
 import { expect, it } from 'vitest';
 import { SHIPPED_ECONOMY, SHIPPED_SKINS } from '../support/skins';
-import { defaultSettings, validSettings, resolveDisplay } from '../../src/meta/settings';
+import { defaultSettings, validSettings } from '../../src/meta/settings';
 import { load, memoryStore, SAVE_KEY, SAVE_VERSION } from '../../src/meta';
 it('I18N-R5 I18N-R10 validates saved language ids and round-trips without a save bump', () => {
   for (const language of ['en', 'es', 'pt', 'fr', 'de', 'ja', 'ko', 'zh-Hans', 'id', 'vi']) {
@@ -19,18 +19,17 @@ it('I18N-R5 I18N-R10 validates saved language ids and round-trips without a save
   expect(load(store).settings.language).toBeNull();
   expect(SAVE_VERSION).toBe(7);
 });
-it('AUD-R12 P3-0-R4 defaults follow the OS for theme and motion', () => {
-  expect(defaultSettings()).toEqual({ musicVolume: 0.65, sfxVolume: 0.95, haptics: true, dpad: false, showHints: true, dailyGift: true, reducedMotion: null, boardTheme: null, language: null });
+it('AUD-R12 P3-0-R4 defaults', () => {
+  expect(defaultSettings()).toEqual({ musicVolume: 0.65, sfxVolume: 0.95, haptics: true, dpad: false, showHints: true, dailyGift: true, boardTheme: null, language: null });
 });
 it('AUD-R12 P3-0-R4 invalid fields fall back one by one', () => {
-  expect(validSettings({ sound: false, haptics: 'x', dpad: true, reducedMotion: true, boardTheme: 'neon' }))
-    .toEqual({ musicVolume: 0, sfxVolume: 0, haptics: true, dpad: true, showHints: true, dailyGift: true, reducedMotion: true, boardTheme: null, language: null });
+  expect(validSettings({ sound: false, haptics: 'x', dpad: true, boardTheme: 'neon' }))
+    .toEqual({ musicVolume: 0, sfxVolume: 0, haptics: true, dpad: true, showHints: true, dailyGift: true, boardTheme: null, language: null });
   expect(validSettings(null)).toEqual(defaultSettings());
 });
-it('AUD-R12 P3-0-R4 resolveDisplay: explicit choice wins, null follows the OS', () => {
-  expect(resolveDisplay(defaultSettings(), { dark: true, reducedMotion: true })).toEqual({ theme: 'dark', reducedMotion: true });
-  expect(resolveDisplay({ ...defaultSettings(), boardTheme: 'light', reducedMotion: false }, { dark: true, reducedMotion: true }))
-    .toEqual({ theme: 'light', reducedMotion: false });
+it('P3-0-R4 the switch of an old save for less motion is dropped without a new save version', () => {
+  const old = { ...defaultSettings(), haptics: false, reducedMotion: true };
+  expect(validSettings(old)).toEqual({ ...defaultSettings(), haptics: false });
 });
 it('AUD-R12 P3-0-R4 legacy v2 saves preserve mute and progress without a new save version', () => {
   expect(SAVE_VERSION).toBe(7);

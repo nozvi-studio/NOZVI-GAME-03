@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { setDisplaySettings } from '../../src/game/render/palette';
 import { META_BG_FAILED_EVENT, META_BG_READY_EVENT, META_LOGO_LIVE_EVENT, MetaBgScene } from '../../src/game/scenes/MetaBgScene';
 import { createPhaserPort } from '../../src/game/scenes/phaserPort';
-import { defaultSettings } from '../../src/meta';
 import { loadBalance } from '../support/balance';
 import { DrawObject, Signals } from '../support/scene';
 
@@ -21,7 +19,6 @@ vi.mock('phaser', () => ({
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  setDisplaySettings(null);
 });
 
 class FakeRigObject extends DrawObject {
@@ -48,9 +45,8 @@ class FakeRigObject extends DrawObject {
   get time() { return this.state.tracks[0]?.time ?? -1; }
 }
 
-function makeLogoHarness(opts: { webgl?: boolean; logoLoaded?: boolean; bgLoaded?: boolean; reduced?: boolean } = {}) {
-  const { webgl = true, logoLoaded = true, bgLoaded = true, reduced = false } = opts;
-  setDisplaySettings({ ...defaultSettings(), reducedMotion: reduced });
+function makeLogoHarness(opts: { webgl?: boolean; logoLoaded?: boolean; bgLoaded?: boolean; } = {}) {
+  const { webgl = true, logoLoaded = true, bgLoaded = true } = opts;
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) });
   const balance = loadBalance();
   const gameEvents = new Signals();
@@ -242,20 +238,6 @@ describe('LOGO-R4..R9 MetaBgScene logo overlay', () => {
     rect.top += 100;
     scene.update(0, 16);
     expect(logoRig()!.y).toBeCloseTo((220 + 100 + 45 - 20) * 1.5);
-  });
-
-  it('LOGO-R8 Reduce Motion: no intro, the loop first frame held, taps ignored', () => {
-    const { scene, logoRig } = makeLogoHarness({ reduced: true });
-    scene.create();
-    scene.setLogoSlot(slot());
-    const rig = logoRig()!;
-    expect(rig.last).toEqual({ name: 'loop', loop: true, mix: 0 });
-    expect(scene.isLogoLive()).toBe(true);
-    const n = rig.played.length;
-    for (let i = 0; i < 40; i++) scene.update(0, 50);
-    expect(rig.time).toBe(0);
-    scene.tapLogo();
-    expect(rig.played.length).toBe(n);
   });
 
   it('LOGO-R5 rig not loaded or non-WebGL: never live, nothing drawn', () => {

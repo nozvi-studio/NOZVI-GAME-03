@@ -1,7 +1,6 @@
 // ECO-R17 opens the waiting eggs of the daily gift on Home, one after the other, with the reveal of the marble machine. Each egg is
 // saved before it is shown: closing the app in the middle loses no prize and leaves the other eggs unopened. No Phaser.
 import type { SkinId } from '../../art/skins';
-import { isReducedMotion } from '../animate';
 import type { MotionClock } from '../clock';
 import { openEggReveal } from '../reveal/eggReveal';
 import type { Point, RevealHandle } from '../reveal/skinReveal';
@@ -45,7 +44,7 @@ export function createGiftEggs({ bridge, clock, screen, stage, onDone }: GiftEgg
     if (!opened.ok) return false;
     stage.cover();
     handle = openEggReveal({
-      bridge, host: screen, egg: opened.egg, clock, reduced: isReducedMotion(screen),
+      bridge, host: screen, egg: opened.egg, clock,
       ...(from && { origin: () => from }),
       place: { index, total }, tapsDone: index > 1 ? balance.ui.marble.eggTaps - 1 : 0, more: index < total, // MM-R76
       restoreRig: () => stage.restore(),

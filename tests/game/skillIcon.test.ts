@@ -20,8 +20,8 @@ afterEach(() => vi.unstubAllGlobals());
 const b = loadBalance();
 const COST: Record<SkillId, number> = { slowmo: 40, tailSnip: 30, shield: 50, mangoRain: 80 };
 
-function fixture(id: SkillId = 'slowmo', reduced = false) {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: reduced }) });
+function fixture(id: SkillId = 'slowmo') {
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
   const h = sceneHarness(), stopped: Record<string, unknown>[] = [];
   h.scene.tweens.add = (v: Record<string, unknown>) => { h.adds.push(v); return { stop: () => { stopped.push(v); } }; };
   for (const p of Object.keys(SKILL_PARTS) as SkillPart[]) for (const off of [false, true]) h.scene.textures.createCanvas(skillPartKey(p, off));
@@ -30,10 +30,11 @@ function fixture(id: SkillId = 'slowmo', reduced = false) {
     const k: SkillView = { slot: 0, id, cost: COST[id], state, ring: null, charge: Math.min(1, energy / COST[id]), leftMs: 0, ...o };
     row.apply(skillRowView(11, energy, [k, null], b));
   };
+  const settle = (): void => { for (const a of h.adds) if ('v' in a) (a.onComplete as () => void)(); };
   const seen = (p: HudPart): boolean => h.find('skill-0-visual').list.some(o => o.visible && o.texture === hudPartKey(p));
   const loops = () => h.adds.filter(a => a.repeat === -1 && !stopped.includes(a));
   const art = (): string[] => h.find('skill-0-icon').list.filter(o => o.visible && o.texture).map(o => o.texture);
-  return { h, row, show, seen, loops, art };
+  return { h, row, show, settle, seen, loops, art };
 }
 const length = (h: ReturnType<typeof sceneHarness>, side: 'left' | 'right'): number => {
   const mid = d3(180), of = (o: DrawObject): boolean => (side === 'left' ? o.x < mid : o.x > mid);
@@ -42,16 +43,16 @@ const length = (h: ReturnType<typeof sceneHarness>, side: 'left' | 'right'): num
 
 describe('RUN-LOOK-R5 energy rail', () => {
   it('each half grows from the centre to its own cost and is empty at zero', () => {
-    const { h, show } = fixture('slowmo', true);
+    const { h, show, settle } = fixture('slowmo');
     show('off', 0);
     expect(length(h, 'left')).toBe(0);
-    show('off', 20);
+    show('off', 20); settle();
     expect(length(h, 'left')).toBeCloseTo(10 + 70 * 0.5);
-    show('ready', 60);
+    show('ready', 60); settle();
     expect(length(h, 'left')).toBeCloseTo(80);
   });
   it('with one skill the other half stays empty at full energy', () => {
-    const { h, show } = fixture('slowmo', true);
+    const { h, show } = fixture('slowmo');
     show('ready', 100);
     expect(length(h, 'left')).toBeCloseTo(80);
     expect(length(h, 'right')).toBe(0);
@@ -61,7 +62,7 @@ describe('RUN-LOOK-R5 energy rail', () => {
 describe('RUN-LOOK-R7 two states', () => {
   it.each([['slowmo', ['slowmoBody']], ['tailSnip', ['scissors']], ['shield', ['shield']], ['mangoRain', ['mangoBig', 'mangoSmall', 'mangoSmall']]] as const)(
     '%s sleeps in a dark socket and wakes up in colour on a lit disc', (id, parts) => {
-      const { show, seen, art } = fixture(id, true);
+      const { show, seen, art } = fixture(id);
       show('off', 10);
       expect([seen('socketOff'), seen('socket'), seen('socketLit'), seen('socketGlow')]).toEqual([true, false, false, false]);
       expect(art().sort()).toEqual(parts.map(p => skillPartKey(p, true)).sort());
@@ -76,14 +77,14 @@ describe('RUN-LOOK-R7 two states', () => {
     expect(contrastRatio(toInt(F.timer), toInt(F.timerBg))).toBeGreaterThanOrEqual(4.5);
   });
   it('a picture that did not load leaves an empty socket, never a broken one', () => {
-    const { h, row } = fixture('shield', true);
+    const { h, row } = fixture('shield');
     h.scene.textures.exists = () => false;
     row.apply(skillRowView(11, 100, [{ slot: 0, id: 'shield', cost: 50, state: 'ready', ring: null, charge: 1, leftMs: 0 }, null], b));
     expect(h.find('skill-0-icon').list.filter(o => o.visible && o.texture)).toEqual([]);
     expect(h.find('skill-0-cost').text).toBe('50');
   });
   it('a picture that arrives late shows up while the skill stays in the same state', () => {
-    const { h, show, art } = fixture('shield', true), exists = h.scene.textures.exists;
+    const { h, show, art } = fixture('shield'), exists = h.scene.textures.exists;
     h.scene.textures.exists = () => false;
     show('ready', 100);
     expect(art()).toEqual([]);
@@ -145,39 +146,6 @@ describe('RUN-LOOK-R8 motion', () => {
     other.show('ready', 60);
     other.row.cast(0);
     expect(other.h.adds.filter(a => a.targets === other.h.find('skill-0-slash'))).toHaveLength(0);
-  });
-  it('Reduce Motion: no loops and no slash, the states still change', () => {
-    const { h, row, show, seen, loops } = fixture('tailSnip', true);
-    show('ready', 60);
-    row.cast(0);
-    expect(loops()).toHaveLength(0);
-    expect(h.adds.filter(a => a.targets === h.find('skill-0-slash'))).toHaveLength(0);
-    expect(seen('socketLit')).toBe(true);
-  });
-  it('Reduce Motion switched on while a skill runs stops its loops at once and keeps the countdown', () => {
-    const { h, row, show, loops } = fixture('mangoRain');
-    show('active', 5, { ring: 0.5, leftMs: 3000 });
-    expect(loops().length).toBeGreaterThan(0);
-    vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
-    row.setReduced(true);
-    expect(loops()).toHaveLength(0);
-    show('active', 5, { ring: 0.3, leftMs: 1500 });
-    expect(loops()).toHaveLength(0);
-    expect(h.find('skill-0-timer').text).toBe('2s');
-    row.setReduced(false);
-    expect(loops().length).toBeGreaterThan(0);
-  });
-  it('Reduce Motion switched on mid-run also stops the low-energy pulse of the bolt', () => {
-    const { h, row } = fixture(), kill = vi.spyOn(h.scene.tweens, 'killTweensOf'), bolt = h.find('energy-bolt');
-    const low = (): void => row.apply(skillRowView(11, 10, [null, null], b), 0.1);
-    const pulses = (): number => h.adds.filter(a => a.targets === bolt && a.repeat === -1).length;
-    low();
-    expect(pulses()).toBe(1);
-    vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
-    kill.mockClear(); row.setReduced(true);
-    expect(kill).toHaveBeenCalledWith(bolt);
-    low();
-    expect(pulses()).toBe(1);
   });
   it('place() moves a running slot with its ring and icon', () => {
     const { h, row, show } = fixture();

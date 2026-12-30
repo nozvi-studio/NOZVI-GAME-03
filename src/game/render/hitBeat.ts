@@ -1,4 +1,4 @@
-// MOT-4-R5 hit beat: one scale snap on the warn -> live snapshot edge, played through motion.snap (kill-by-target, budget, reduced motion).
+// MOT-4-R5 hit beat: one scale snap on the warn -> live snapshot edge, played through motion.snap (kill-by-target, budget).
 import type { SimSnapshot } from '../../core';
 import type { MotionBalance } from '../config/gameBalance';
 import type { Motion, MotionTarget } from '../motion/motionCore';

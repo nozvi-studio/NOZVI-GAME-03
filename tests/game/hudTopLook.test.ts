@@ -19,8 +19,9 @@ const PROGRESS: BarMode = { mode: 'progress' };
 const message = (text: string): BarMode => ({ mode: 'message', msg: { text, icon: 'up', tone: 'gold' } });
 
 function fixture(hm = 640) {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) }); // reduced motion: values jump, no tweens
-  const h = sceneHarness(), top = new HudTop(h.scene as unknown as Phaser.Scene, d3HudLayout(hm, false), () => {});
+  const h = sceneHarness();
+  h.scene.tweens.add = (v: Record<string, unknown>) => { if (v.repeat !== -1) (v.onComplete as (() => void) | undefined)?.(); return { stop: () => {} }; }; // values jump
+  const top = new HudTop(h.scene as unknown as Phaser.Scene, d3HudLayout(hm, false), () => {});
   const show = (o: Partial<HudSnap> = {}, bar: BarMode = PROGRESS): void => {
     const s = { level: 7, biome: 2, challenge: false, progress: 3, need: 6, score: 44, energy: 35, energyMax: 100, rampActive: false, rampMangoesLeft: 0,
       startLevel: 1, skills: [null, null], ...o } as unknown as HudSnap;

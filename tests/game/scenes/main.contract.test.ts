@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GAME_BOOTED_EVENT } from '../../../src/game/boot/bootEvents';
 import { Signals } from '../../support/scene';
 
-const h = vi.hoisted(() => ({ booted: [] as unknown[], hooks: null as unknown as Record<string, (...a: never[]) => unknown>, syncReducedMotion: vi.fn(), setLocale: vi.fn(),
+const h = vi.hoisted(() => ({ booted: [] as unknown[], hooks: null as unknown as Record<string, (...a: never[]) => unknown>, syncScreen: vi.fn(), setLocale: vi.fn(),
   debug: { preBoot: vi.fn(), postBoot: vi.fn() } }));
 vi.mock('../../../src/debug/index', () => ({ startDebug: () => h.debug }));
 vi.mock('phaser', async () => {
@@ -17,7 +17,7 @@ vi.mock('../../../src/game/audio/synth', () => ({ installAudioUnlock: vi.fn(), c
 vi.mock('../../../src/game/viewport', async original => ({ ...await original<object>(), initViewport: vi.fn() }));
 vi.mock('../../../src/game/dom/stageSync', () => ({ startStageSync: vi.fn() }));
 vi.mock('../../../src/game/dom/uiHost', () => ({
-  createUiHost: (_root: unknown, hooks: Record<string, (...a: never[]) => unknown>) => { h.hooks = hooks; return { syncReducedMotion: h.syncReducedMotion }; },
+  createUiHost: (_root: unknown, hooks: Record<string, (...a: never[]) => unknown>) => { h.hooks = hooks; return { syncScreen: h.syncScreen }; },
 }));
 vi.mock('../../../src/game/platform/crashLog', () => ({ installCrashLog: vi.fn() }));
 vi.mock('../../../src/game/platform/localStore', () => ({ localStore: () => ({ get: () => null, set: () => {} }) }));
@@ -91,7 +91,7 @@ describe('main.ts wiring', { timeout: 30_000 }, () => {
     (hooks.sleep as () => void)();
     expect(f.game.loop.sleep).not.toHaveBeenCalled();
     f.game.events.emit('meta-bg-ready');
-    expect(h.syncReducedMotion).toHaveBeenCalledTimes(1);
+    expect(h.syncScreen).toHaveBeenCalledTimes(1);
     (hooks.sleep as () => void)();
     expect(f.game.loop.sleep).toHaveBeenCalledTimes(1);
   });

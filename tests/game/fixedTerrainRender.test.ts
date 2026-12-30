@@ -8,15 +8,11 @@ import type { SimSnapshot } from '../../src/core';
 
 const cfg = { invulnBlinkMs: 120, invulnLowAlpha: 0.45 };
 describe('MEC-019-R7 invulnerable blink', () => {
-  it('is opaque when not invulnerable', () => { expect(invulnAlpha(null, 500, false, cfg)).toBe(1); });
+  it('is opaque when not invulnerable', () => { expect(invulnAlpha(null, 500, cfg)).toBe(1); });
   it('alternates every blink period', () => {
-    expect(invulnAlpha({ leftMs: 900 }, 0, false, cfg)).toBe(1);
-    expect(invulnAlpha({ leftMs: 900 }, 120, false, cfg)).toBe(0.45);
-    expect(invulnAlpha({ leftMs: 900 }, 240, false, cfg)).toBe(1);
-  });
-  it('reduced motion uses a steady low alpha', () => {
-    expect(invulnAlpha({ leftMs: 900 }, 0, true, cfg)).toBe(0.45);
-    expect(invulnAlpha({ leftMs: 900 }, 120, true, cfg)).toBe(0.45);
+    expect(invulnAlpha({ leftMs: 900 }, 0, cfg)).toBe(1);
+    expect(invulnAlpha({ leftMs: 900 }, 120, cfg)).toBe(0.45);
+    expect(invulnAlpha({ leftMs: 900 }, 240, cfg)).toBe(1);
   });
 });
 
@@ -25,7 +21,7 @@ describe('MEC-019-R9 drawFixedTerrain', () => {
     const p = gfx();
     const cells = (['I', 'M'] as const).flatMap(kind => (['warn', 'solid', 'crumble'] as const)
       .map((state, x) => ({ x, y: 2, kind, state, leftMs: 100 })));
-    drawFixedTerrain(p.g, { name: 'Tiles', cells }, 30, boardLook(3), loadBalance(), false, TEL);
+    drawFixedTerrain(p.g, { name: 'Tiles', cells }, 30, boardLook(3), loadBalance(), TEL);
     expect(p.calls).toEqual([]);
   });
 
@@ -40,14 +36,14 @@ describe('MEC-019-R9 drawFixedTerrain', () => {
       { x: 7, y: 7, kind: 'R', state: 'warn', leftMs: 500 },
       { x: 9, y: 9, kind: 'R', state: 'crumble', leftMs: 100 },
     ] as const;
-    expect(() => drawFixedTerrain(p.g, view(cells), 30, look, b, false, TEL)).not.toThrow();
+    expect(() => drawFixedTerrain(p.g, view(cells), 30, look, b, TEL)).not.toThrow();
     expect(p.count('fillEllipse')).toBeGreaterThan(0);
     expect(p.count('fillRoundedRect')).toBeGreaterThan(0);
     expect(p.count('strokeRoundedRect')).toBeGreaterThan(0);
   });
   it('records nothing for an empty cell list', () => {
     const p = gfx();
-    drawFixedTerrain(p.g, view([]), 30, look, b, false, TEL);
+    drawFixedTerrain(p.g, view([]), 30, look, b, TEL);
     expect(p.calls.length).toBe(0);
   });
 });

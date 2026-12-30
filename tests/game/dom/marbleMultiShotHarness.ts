@@ -45,14 +45,12 @@ export interface MountOpts {
   /** Rewards in shot order; a shot beyond the list keeps the real roll. */
   script?: Reward[];
   cfg?: Partial<Balance['ui']['marble']>;
-  reduced?: boolean;
   /** Marbles left on the save. */
   leave?: number;
 }
 
 export function mount(opts: MountOpts = {}) {
   const root = document.createElement('div');
-  if (opts.reduced) root.classList.add('reduced-motion');
   document.body.appendChild(root);
   const balance = loadBalance();
   Object.assign(balance.ui.marble, opts.cfg);
@@ -86,7 +84,7 @@ export function mount(opts: MountOpts = {}) {
     metaHero: { setSlot: vi.fn(() => true), play, isLive: () => true, load: vi.fn(), setContext: vi.fn() },
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain: vi.fn(),
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goHome: vi.fn(), goMarble: vi.fn(),
-    openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
+    openSettingsOverlay: vi.fn(), pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
     setNavBusy,
   };
   const clock = new FakeClock();

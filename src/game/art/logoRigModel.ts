@@ -1,5 +1,5 @@
 // Pure Home logo rig playback + placement (no Phaser imports). Ported from the Rigby lab study model.
-// LOGO-R6 intro once then loop forever; LOGO-R7 tap plays `tap` then restarts loop at t=0; LOGO-R8 reduced motion = still loop frame 0.
+// LOGO-R6 intro once then loop forever; LOGO-R7 tap plays `tap` then restarts loop at t=0.
 import type { DomRectLike } from './snakeRigModel';
 
 export type LogoAnim = 'intro' | 'loop' | 'tap';
@@ -33,21 +33,16 @@ export function startIntro(): LogoPlayback {
   return { anim: 'intro', time: 0 };
 }
 
-/** LOGO-R8 reduced motion: the loop's first frame, held. */
-export function startLoopStill(): LogoPlayback {
-  return { anim: 'loop', time: 0 };
-}
-
-/** LOGO-R7 a tap is accepted only while `loop` plays and never under reduced motion. */
-export function requestTap(s: LogoPlayback, reduced: boolean): LogoPlayback | null {
-  if (reduced || s.anim !== 'loop') return null;
+/** LOGO-R7 a tap is accepted only while `loop` plays. */
+export function requestTap(s: LogoPlayback): LogoPlayback | null {
+  if (s.anim !== 'loop') return null;
   return { anim: 'tap', time: 0 };
 }
 
 /** LOGO-R6 advance by dt seconds; intro/tap hand over to loop at exactly their end (loop time = remainder). */
-export function stepLogo(s: LogoPlayback, dt: number, timing: LogoTiming, reduced: boolean): LogoStep {
+export function stepLogo(s: LogoPlayback, dt: number, timing: LogoTiming): LogoStep {
   const d = Number.isFinite(dt) ? Math.max(0, dt) : 0;
-  if (reduced || d === 0) return { state: s, switched: false };
+  if (d === 0) return { state: s, switched: false };
   const t = s.time + d;
   if (s.anim === 'loop') return { state: { anim: 'loop', time: t % timing.loopS }, switched: false };
   const end = s.anim === 'intro' ? timing.introS : timing.tapS;

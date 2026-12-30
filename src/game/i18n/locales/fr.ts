@@ -75,8 +75,6 @@ export const fr: Record<string, string> = {
   "settings.haptics.sub": "Vibre quand tu manges ou heurtes un obstacle",
   "settings.dpad": "Croix directionnelle",
   "settings.dpad.sub": "Affiche des flèches entre les boutons de compétence",
-  "settings.motion": "Mouvement réduit",
-  "settings.motion.sub": "Sans secousses, flashs adoucis",
   "settings.hints": "Afficher les astuces",
   "settings.hints.sub": "Affiche le guide du doigt au début d'une partie",
   "settings.group.audio": "AUDIO",

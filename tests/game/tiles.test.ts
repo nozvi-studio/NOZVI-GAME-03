@@ -32,16 +32,16 @@ it('MEC-012-R2 / P3b1-R7 mud renderer draws a plain rounded fill (no wood ring),
 
 it('P3b1-R7 warn states take their edge colour from the board look (mud wood edge, ice edge)', () => {
   const look = boardLook(2);
-  const mud = gfx(); drawTiles(mud.g, tile('warn'), 20, TEL, false, look);
+  const mud = gfx(); drawTiles(mud.g, tile('warn'), 20, TEL, look);
   expect(mud.calls.find(c => c[0] === 'lineStyle')![2]).toBe(look.woodEdge);
-  const ice = gfx(); drawTiles(ice.g, [{ ...tile('warn')[0]!, family: 'ice' }], 20, TEL, false, look);
+  const ice = gfx(); drawTiles(ice.g, [{ ...tile('warn')[0]!, family: 'ice' }], 20, TEL, look);
   expect(ice.calls.find(c => c[0] === 'lineStyle')![2]).toBe(look.edge);
 });
 
 it('P3b1-R7 active and fading ice draw a ring in the board edge colour', () => {
   for (const state of ['active', 'fade'] as const) {
     const look = boardLook(2), p = gfx();
-    drawTiles(p.g, [{ ...tile(state)[0]!, family: 'ice' }], 20, TEL, false, look);
+    drawTiles(p.g, [{ ...tile(state)[0]!, family: 'ice' }], 20, TEL, look);
     const i = p.names().indexOf('strokeRoundedRect');
     expect(i).toBeGreaterThan(-1);
     expect(p.calls[i - 1]![0]).toBe('lineStyle');
@@ -53,12 +53,6 @@ it('MEC-012-R2 mud warning shows dashed edges and a drop icon', () => {
   const { g, calls } = graphics();
   drawTiles(g, tile('warn', false), 20, TEL);
   expect(calls).toContain('lineBetween'); expect(calls).toContain('fillTriangle');
-});
-
-it('MEC-012-R2 reduced motion mud warning stays visible with a solid outline', () => {
-  const { g, calls } = graphics();
-  drawTiles(g, tile('warn', false), 20, TEL, true);
-  expect(calls).toContain('strokeRect'); expect(calls).not.toContain('lineBetween');
 });
 
 it('MEC-012-R11 mud introduction and death context strings resolve', () => {

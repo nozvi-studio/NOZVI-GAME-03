@@ -81,13 +81,12 @@ export function evalGulpWave(
   bodyLenCells: number,
   cell: number,
   cfg: JellyBodyBalance,
-  reduced: boolean,
   out: GulpSample,
 ): void {
   out.boost = 0;
   out.goldenGlow = 0;
   out.tipPop = 0;
-  if (reduced || gulps.length === 0) return;
+  if (gulps.length === 0) return;
 
   const durSec = Math.min(cfg.gulpMaxDurSec, cfg.gulpBaseDurSec + bodyLenCells * cfg.gulpPerCellSec);
   const boostMax = cfg.gulpBoostFrac * cell;
@@ -121,10 +120,9 @@ export function evalManaSheen(
   t: number,
   timeSec: number,
   manaReady: boolean,
-  reduced: boolean,
   cfg: JellyBodyBalance,
 ): number {
-  if (!manaReady || reduced) return 0;
+  if (!manaReady) return 0;
   const manaWave = (timeSec * cfg.manaSpeed) % cfg.manaPeriod;
   const dist = Math.abs(t - manaWave);
   if (dist >= cfg.manaHalfWidth) return 0;
@@ -187,7 +185,6 @@ export function computeJellyBeads(
   timeMs: number,
   skin: SkinId,
   cfg: JellyBodyBalance,
-  reduced: boolean,
   manaReady: boolean,
 ): number {
   if (spineCount <= 0) { state.count = 0; return 0; }
@@ -246,8 +243,8 @@ export function computeJellyBeads(
     let x = P_CUR.x;
     let y = P_CUR.y;
 
-    // BODY-JELLY-R5 per-skin tail wag (disabled in Reduce Motion)
-    if (!reduced && t > cfg.wagStartT) {
+    // BODY-JELLY-R5 per-skin tail wag
+    if (t > cfg.wagStartT) {
       const k = (t - cfg.wagStartT) / wagSpan;
       const nx = -dy / len;
       const ny = dx / len;
@@ -263,17 +260,15 @@ export function computeJellyBeads(
       r = baseR * (1 - cfg.taperAmount * k * k);
     }
 
-    // BODY-JELLY-R4 bouncy gummy squash & stretch (disabled in Reduce Motion)
+    // BODY-JELLY-R4 bouncy gummy squash & stretch
     let stretchX = cfg.baseStretchX;
     let stretchY = cfg.baseStretchY;
-    if (!reduced) {
-      const wave = Math.sin(timeSec * cfg.bounceFreq - b * cfg.bouncePhase);
-      stretchX += wave * cfg.bounceAmpX;
-      stretchY -= wave * cfg.bounceAmpY;
-    }
+    const wave = Math.sin(timeSec * cfg.bounceFreq - b * cfg.bouncePhase);
+    stretchX += wave * cfg.bounceAmpX;
+    stretchY -= wave * cfg.bounceAmpY;
 
     // BODY-JELLY-R6 full head->tail gulp wave
-    evalGulpWave(state.gulps, t, timeMs, bodyLenCells, cell, cfg, reduced, GULP_OUT);
+    evalGulpWave(state.gulps, t, timeMs, bodyLenCells, cell, cfg, GULP_OUT);
     if (GULP_OUT.boost > 0) r += GULP_OUT.boost;
 
     bd.b = b;
@@ -286,7 +281,7 @@ export function computeJellyBeads(
     bd.stretchY = stretchY;
     bd.goldenGlow = GULP_OUT.goldenGlow;
     bd.tipPop = GULP_OUT.tipPop;
-    bd.manaGlow = evalManaSheen(t, timeSec, manaReady, reduced, cfg);
+    bd.manaGlow = evalManaSheen(t, timeSec, manaReady, cfg);
     bd.isTip = t > cfg.tipStartT;
   }
 

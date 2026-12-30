@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { burstKind, deniedPlan, ringAt, shakeDx, sparkAt, tapPlan } from '../../src/game/ui/interactionModel';
+import { burstKind, ringAt, shakeDx, sparkAt, tapPlan } from '../../src/game/ui/interactionModel';
 import { loadBalance } from '../support/balance';
 
 const c = loadBalance().motion.d3;
@@ -27,13 +27,8 @@ it('D3-R24 the shake starts and ends at rest and never exceeds shakePx', () => {
   expect(Math.abs(shakeDx(1 / (4 * c.shakeCycles), c))).toBeGreaterThan(c.shakePx * 0.8);
 });
 it('D3-R23 the particle cap limits sparks; a ring-only tap has none', () => {
-  expect(tapPlan('full', false, 0, c)).toEqual({ ringMs: c.burstMs, sparks: c.burstSparks });
-  expect(tapPlan('full', false, c.burstMaxParticles - 2, c).sparks).toBe(2);
-  expect(tapPlan('full', false, c.burstMaxParticles + 5, c).sparks).toBe(0);
-  expect(tapPlan('ring', false, 0, c).sparks).toBe(0);
-});
-it('D3-R28 reduced motion: a short ring fade, no sparks, no shake, the badge still flashes', () => {
-  expect(tapPlan('full', true, 0, c)).toEqual({ ringMs: c.ringFadeMs, sparks: 0 });
-  expect(deniedPlan(true)).toEqual({ shake: false, badgeFlash: true });
-  expect(deniedPlan(false)).toEqual({ shake: true, badgeFlash: true });
+  expect(tapPlan('full', 0, c)).toEqual({ ringMs: c.burstMs, sparks: c.burstSparks });
+  expect(tapPlan('full', c.burstMaxParticles - 2, c).sparks).toBe(2);
+  expect(tapPlan('full', c.burstMaxParticles + 5, c).sparks).toBe(0);
+  expect(tapPlan('ring', 0, c).sparks).toBe(0);
 });

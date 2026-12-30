@@ -26,7 +26,7 @@ function makeBridge() {
     overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain: vi.fn(),
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goMarble: vi.fn(), goHome: vi.fn(),
-    openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(),
+    openSettingsOverlay: vi.fn(),
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
   };
   return bridge;
@@ -45,7 +45,7 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
       mysticSettingIcon('sound'),
       mysticSettingIcon('haptics'),
       mysticSettingIcon('dpad'),
-      mysticSettingIcon('reducedMotion'),
+      mysticSettingIcon('showHints'),
     ];
     const host = document.createElement('div');
     for (const markup of samples) {
@@ -90,7 +90,7 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     // Settings full-screen: clean rows without subtitles or autosave note; toggles update in-place for smooth CSS transitions
     const cleanSettings = settingsScreen(root, { bridge, clock }) || (() => {});
     expect(root.querySelector('.d4-settings.d4-mystic')).not.toBeNull();
-    expect(root.querySelectorAll('.d4-settings-icon svg').length).toBe(8); // ECO-R18 the daily gift; AUD-R13 Music + Sound effects + META3-R13 Language each lead with an icon, plus the toggle rows
+    expect(root.querySelectorAll('.d4-settings-icon svg').length).toBe(7); // ECO-R18 the daily gift; AUD-R13 Music + Sound effects + META3-R13 Language each lead with an icon, plus the toggle rows
     expect(root.querySelector('.d4-settings-row-sub')).toBeNull();
     expect(root.querySelector('.d4-settings-note')).toBeNull();
     const hapticsBtn = root.querySelector<HTMLButtonElement>('[data-qa="settings-haptics"]')!;
@@ -142,12 +142,10 @@ describe('Mystic Art Direction — Home, Settings & Characters', () => {
     root.remove();
   });
 
-  it('mystic.css is imported in main.ts and includes responsive stage scaling, containment & reduced-motion guards', async () => {
+  it('mystic.css is imported in main.ts and includes responsive stage scaling, & containment', async () => {
     const css = await readRepoText('src/game/dom/styles/mystic.css');
     expect(main).toContain("import './dom/styles/mystic.css'");
     expect(css).toContain('transform: scale(var(--stage-scale, 1))');
     expect(css).toContain('contain: layout style paint');
-    expect(css).toContain('prefers-reduced-motion: reduce');
-    expect(css).toContain('.reduced-motion .d4-firefly');
   });
 });

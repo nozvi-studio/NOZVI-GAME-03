@@ -19,7 +19,7 @@ function base() {
   const clock = new FakeClock();
   const onClose = vi.fn(), onCue = vi.fn();
   const opts = {
-    host, reduced: false, clock, t, haloSpinMs: FX.haloSpinMs, boomMs: FX.boomMs, eggTapShakeMs: FX.eggTapShakeMs, eggTaps: FX.eggTaps,
+    host, clock, t, haloSpinMs: FX.haloSpinMs, boomMs: FX.boomMs, eggTapShakeMs: FX.eggTapShakeMs, eggTaps: FX.eggTaps,
     fx: FX, tune: TUNE, onSound: () => {}, onCue, onClose,
   };
   const q = (qa: string) => host.querySelector<HTMLElement>(`[data-qa="marble-reveal${qa}"]`);

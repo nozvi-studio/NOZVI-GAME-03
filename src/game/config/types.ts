@@ -29,7 +29,7 @@ export interface HazardRigClips { warnMs: number; landStartMs: number; landMs: n
 /** D3-R23 touch feedback numbers. */
 export interface MotionD3Balance {
   burstMs: number; burstFromScale: number; burstToScale: number; burstSparks: number; burstSparkPx: number; burstSparkEndScale: number;
-  burstMaxParticles: number; ringFadeMs: number; shakeMs: number; shakeCycles: number; shakePx: number; badgeFlashMs: number;
+  burstMaxParticles: number; shakeMs: number; shakeCycles: number; shakePx: number;
   sweepMs: number; sweepEveryPulses: number; trailMs: number; trailPx: number; trailAlpha: number; chevronMs: number; edgePx: number; edgeAlpha: number; sweepBand: number; sweepAlpha: number;
   hintLoopMs: number; hintTravelPx: number; flashMs: number;
 }
@@ -49,7 +49,7 @@ export interface JellyBodyBalance {
   spotOffsetScale: number; spotRxFrac: number; spotRyFrac: number; spotRotRad: number; spotAlpha: number;
   patchRxFrac: number; patchRyFrac: number; patchOffsetScale: number; patchAlpha: number;
   spineDotMinFrac: number; spineDotScale: number; spineDotFreq: number; spineDotPhase: number;
-  spineDotMinAlpha: number; spineDotAmpAlpha: number; spineDotReducedAlpha: number;
+  spineDotMinAlpha: number; spineDotAmpAlpha: number;
   manaSpeed: number; manaPeriod: number; manaHalfWidth: number; manaAlpha: number; manaScaleX: number; manaScaleY: number;
   goldenGlowAlpha: number; goldenGlowScaleX: number; goldenGlowScaleY: number;
   glossMinRadiusFrac: number; glossOffsetX: number; glossOffsetY: number; glossRx: number; glossRy: number; glossRotRad: number; glossAlpha: number;
@@ -67,7 +67,7 @@ export interface SkillIconMotion {
 }
 /** MOT-0 motion tokens (all tuned by feel; see docs/specs/features/2026-11-10-motion-0-foundation-design.md section 4). */
 export interface MotionBalance {
-  tapDownMs: number; tapUpMs: number; pressScale: number; releaseOvershoot: number; hoverScale: number; reducedPressAlpha: number;
+  tapDownMs: number; tapUpMs: number; pressScale: number; releaseOvershoot: number; hoverScale: number; readyDipAlpha: number;
   popInMs: number; popFromScale: number; slideInMs: number; slidePx: number; fadeMs: number; staggerMs: number; staggerCapMs: number;
   countUpMs: number; pulsePeriodMs: number; pulseAmp: number; overshoot: number; maxTweens: number;
   toggleSlideMs: number; disabledAlpha: number;
@@ -144,7 +144,7 @@ export interface GameTuning {
     loading: { logoTop: number; logoWidth: number; barTop: number; barWidth: number; barHeight: number; barBorder: number; barShadow: number; labelGap: number; labelFont: number; mangoSize: number; mangoLift: number; rigBox: number;
       /** LOAD-R9 label shadow (fraction of label font) and bar art (fractions of the fill height). */ labelShadow: number; glossInset: number; glossTop: number; glossHeight: number; stripePitch: number;
       /** LOAD-R10 the loading screen shows for at least this long (owner request 2026-12-19). */ minShowMs: number };
-    marble: { payoutCountMs: number; landingLightMs: number; toastMs: number; minTapPx: number; springMs: number; laneStartMs: number; laneRunMs: number; hitFlashMs: number; pegTickGapMs: number; settleMs: number; artWaitMs: number; coinBurstFrameMs: number; coinBurstFadeMs: number; pushBounceMs: number; pushRippleMs: number; holdMs: number; maxInFlight: number; holdRepeatMs: number; mergeMs: number; winSoundGapMs: number; plusRiseMs: number; fullShakeMs: number; eggLeadMs: number; eggSoloLeadMs: number; eggHitMs: number; landSinkMs: number; bannerGuardMs: number; bannerCountDelayMs: number; bannerCountMs: number; bannerTotalLeadMs: number; coinsInLeadMs: number; bannerCoinsAtMs: number; sumFromMarbles: number; sumBigFromMarbles: number; sumStayMs: number; sumBigStayMs: number; sumFadeMs: number; sumCoinCount: number; sumCoinFlyMs: number; sumCoinStaggerMs: number; autoFireGapReducedMs: number; revealWobbleMs: number; revealSplitMs: number; haloSpinMs: number; sparkFrameMs: number; sparkPool: number; eggTapShakeMs: number; boomMs: number; eggIdleBobMs: number; eggTaps: number; tapShakePx: number; boomShakePx: number; chipsPerTap: number; preBoomMs: number; flashMs: number; shockwaveMs: number; raysMs: number; particleCount: number; particleLifeMs: number; boomShakeMs: number; nameSlamMs: number; rareParticleBonus: number; landDimMs: number; landRaysMs: number; landEggDelayMs: number; landEggMs: number; blurDelayMs: number; blurMs: number; sparkleCount: number; sparkleLifeMs: number; closeFadeMs: number; rarePreBoomMs: number; hitStopMs: number; whiteHotMs: number; doubleShockDelayMs: number; confettiCount: number; confettiMs: number; rareTapSparks: number; rareBoomShakePx: number; prizeHoldMs: number; prizeCoinCount: number; prizeCoinStaggerMs: number; prizeCoinFlyMs: number; prizePlusMs: number; prizeAutoCloseMs: number; prizeFadeMs: number; skipFadeMs: number;
+    marble: { payoutCountMs: number; landingLightMs: number; toastMs: number; minTapPx: number; springMs: number; laneStartMs: number; laneRunMs: number; hitFlashMs: number; pegTickGapMs: number; settleMs: number; artWaitMs: number; coinBurstFrameMs: number; coinBurstFadeMs: number; pushBounceMs: number; pushRippleMs: number; holdMs: number; maxInFlight: number; holdRepeatMs: number; mergeMs: number; winSoundGapMs: number; plusRiseMs: number; fullShakeMs: number; eggLeadMs: number; eggSoloLeadMs: number; eggHitMs: number; landSinkMs: number; bannerGuardMs: number; bannerCountDelayMs: number; bannerCountMs: number; bannerTotalLeadMs: number; coinsInLeadMs: number; bannerCoinsAtMs: number; sumFromMarbles: number; sumBigFromMarbles: number; sumStayMs: number; sumBigStayMs: number; sumFadeMs: number; sumCoinCount: number; sumCoinFlyMs: number; sumCoinStaggerMs: number; revealWobbleMs: number; revealSplitMs: number; haloSpinMs: number; sparkFrameMs: number; sparkPool: number; eggTapShakeMs: number; boomMs: number; eggIdleBobMs: number; eggTaps: number; tapShakePx: number; boomShakePx: number; chipsPerTap: number; preBoomMs: number; flashMs: number; shockwaveMs: number; raysMs: number; particleCount: number; particleLifeMs: number; boomShakeMs: number; nameSlamMs: number; rareParticleBonus: number; landDimMs: number; landRaysMs: number; landEggDelayMs: number; landEggMs: number; blurDelayMs: number; blurMs: number; sparkleCount: number; sparkleLifeMs: number; closeFadeMs: number; rarePreBoomMs: number; hitStopMs: number; whiteHotMs: number; doubleShockDelayMs: number; confettiCount: number; confettiMs: number; rareTapSparks: number; rareBoomShakePx: number; prizeHoldMs: number; prizeCoinCount: number; prizeCoinStaggerMs: number; prizeCoinFlyMs: number; prizePlusMs: number; prizeAutoCloseMs: number; prizeFadeMs: number; skipFadeMs: number;
       /** ECO-R23 the pieces that fly to the counter, and the wait before a completed skin comes out. */
       shardMaxPieces: number; shardStaggerMs: number; shardFlyMs: number; shardArcPx: number; unlockHoldMs: number;
       /** ECO-R21 the draw over the egg pocket: the jump, the run through the colours (each step longer), the name, the way back. */
@@ -196,7 +196,6 @@ export interface GameTuning {
     banner: { inMs: number; slidePx: number; scaleFrom: number };
     death: { shakePx: number; shakeMs: number; flashAlpha: number; flashMs: number; cardInMs: number; totalMs: number; skipLockMs: number; continueMs: number };
     haptics: { eatMs: number; orbMs: number; castMs: number; level: number[]; biomeMs: number; checkpointMs: number; deathMs: number; /** DPAD-R4 slide-turn tick. */ dpadSlideMs: number };
-    reduced: { flashAlphaMax: number; softMs: number; deathTotalMs: number };
     perf: { maxParticles: number; maxFloats: number; maxSparks: number };
     events: {
       shieldBreakBurst: number; shieldBurstLifeMs: number; ringScale: number; ringMs: number; ringMax: number;

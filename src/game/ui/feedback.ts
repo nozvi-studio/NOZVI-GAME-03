@@ -3,7 +3,6 @@ import type Phaser from 'phaser';
 import type { GameBalance } from '../config/gameBalance';
 import { motionFor } from '../motion';
 import { createMotion, type Motion, type MotionTarget, type TweenHost } from '../motion/motionCore';
-import { reduceMotion } from '../render/palette';
 import { createFeedback, type Feedback, type FeedbackOpts } from './feedbackCore';
 import { halfMotionCfg, type FeedbackKind } from './feedbackModel';
 import { ui } from './layout';
@@ -17,8 +16,7 @@ function halfMotionFor(scene: Phaser.Scene): Motion {
   const cached = halves.get(scene);
   if (cached) return cached;
   const b = scene.registry.get('balance') as GameBalance;
-  const made = createMotion({ tweens: scene.tweens as unknown as TweenHost, cfg: halfMotionCfg(b.motion), softMs: b.juice.reduced.softMs,
-    reduced: reduceMotion, finePointer: !scene.sys.game.device.input.touch, ui, shake: { ampPx: b.ui.hud.rejectShakeAmpPx, ms: b.ui.hud.rejectShakeMs } });
+  const made = createMotion({ tweens: scene.tweens as unknown as TweenHost, cfg: halfMotionCfg(b.motion), finePointer: !scene.sys.game.device.input.touch, ui, shake: { ampPx: b.ui.hud.rejectShakeAmpPx, ms: b.ui.hud.rejectShakeMs } });
   halves.set(scene, made);
   scene.events.once('shutdown', () => { made.dispose(); halves.delete(scene); });
   return made;
@@ -32,7 +30,7 @@ export const feedbackOf = (source: object): Feedback | undefined => registered.g
 export function attachFeedback(scene: Phaser.Scene, visual: MotionTarget | MotionTarget[], kind: FeedbackKind, opts: AttachOpts): Feedback {
   const visuals = (Array.isArray(visual) ? visual : [visual]) as MotionTarget[];
   const b = scene.registry.get('balance') as GameBalance;
-  const fb = createFeedback({ motion: motionFor(scene), half: halfMotionFor(scene), cfg: b.motion, reduced: reduceMotion,
+  const fb = createFeedback({ motion: motionFor(scene), half: halfMotionFor(scene), cfg: b.motion,
     delay: (ms, fn) => { scene.time.delayedCall(ms, fn); } }, visuals, kind, { navigates: opts.navigates, dipPx: opts.dipPx });
   opts.source.on('pointerover', () => fb.over());
   opts.source.on('pointerout', () => fb.out());

@@ -1,5 +1,4 @@
 // D4-P2-R5 zero-dependency celebration particles behind a CelebrationFx seam. Pure: no Phaser.
-import { isReducedMotion } from './animate';
 import { systemClock, type MotionClock } from './clock';
 import { MOTION } from './motionTokens';
 
@@ -28,7 +27,6 @@ const SHAPE_SVG: Record<Shape, string> = {
 export function createSvgConfettiFx(clock: MotionClock = systemClock): CelebrationFx {
   return {
     burst(container: HTMLElement, originX: number, originY: number, palette: readonly string[] = CONFETTI_PALETTE): () => void {
-      if (isReducedMotion(container)) return () => {};
       const doc = container.ownerDocument;
       const layer = doc.createElement('div');
       layer.className = 'd4-confetti-layer';

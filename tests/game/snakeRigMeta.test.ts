@@ -3,11 +3,9 @@ import { fitScale, metaDrawnRect, metaHeroPlacement, metaPedestalPlacement, reso
 import { SnakeRig } from '../../src/game/art/snakeRig';
 import { SKIN_RIG_LOADER_KEY, SkinRigLoader, skinRigLoaderOf } from '../../src/game/art/skinRigLoader';
 import { setActiveSkin } from '../../src/game/art/skins';
-import { setDisplaySettings } from '../../src/game/render/palette';
 import { META_BG_KEY, META_BG_READY_EVENT, META_HERO_LIVE_EVENT, MetaBgScene } from '../../src/game/scenes/MetaBgScene';
 import { createPhaserPort } from '../../src/game/scenes/phaserPort';
 import { RigLoaderScene } from '../../src/game/scenes/RigLoaderScene';
-import { defaultSettings } from '../../src/meta';
 import { loadBalance } from '../support/balance';
 import { DrawObject, Signals } from '../support/scene';
 
@@ -30,7 +28,6 @@ afterEach(() => {
   setActiveSkin('snake');
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  setDisplaySettings(null);
 });
 
 class FakeRigObject extends DrawObject {
@@ -67,9 +64,8 @@ class FakeGraphics extends DrawObject {
   destroy(): void { this.destroyed = true; }
 }
 
-function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readonly string[]; reduced?: boolean } = {}) {
-  const { webgl = true, rigLoaded = true, reduced = false } = opts;
-  setDisplaySettings({ ...defaultSettings(), reducedMotion: reduced });
+function makeMetaBgHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readonly string[]; } = {}) {
+  const { webgl = true, rigLoaded = true } = opts;
   vi.stubGlobal('window', {
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
   });
@@ -289,10 +285,6 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
     expect(g.visible).toBe(false);
     scene.setHeroSlot({ skin: 'snake', readRect: () => slotRect, readPedestalTint: () => tint });
     expect(g.visible).toBe(true);
-    // Reduce Motion: hidden on the next update
-    setDisplaySettings({ ...defaultSettings(), reducedMotion: true });
-    scene.update(0, 16);
-    expect(g.visible).toBe(false);
     (scene as unknown as { onShutdown: () => void }).onShutdown(); // direct call: the fake BgLoop has no scene to unhook
     expect(g.destroyed).toBe(true);
   });
@@ -372,7 +364,7 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
     expect(images.every(i => i.destroyed)).toBe(true);
   });
 
-  it('ANIM-SNAKE-R9 MetaBgScene renders snake rig on unzoomed hero camera, aligns to DOM rect, plays poke/celebrate/denied -> idle, and hides for non-snake or Reduce Motion', () => {
+  it('ANIM-SNAKE-R9 MetaBgScene renders snake rig on unzoomed hero camera, aligns to DOM rect, plays poke/celebrate/denied -> idle, and hides for non-snake', () => {
     const { scene, balance, rigObjs, mainIgnored, heroIgnored, registryMap } = makeMetaBgHarness();
     scene.create();
 
@@ -418,12 +410,9 @@ describe('ANIM-SNAKE-R8..R10 meta snake rig placement, MetaBgScene overlay, and 
     expect(scene.setHeroSlot({ skin: 'capy', readRect: () => slotRect })).toBe(false);
     expect(snakeObj.visible).toBe(false);
 
-    // Switch back to snake, then enable Reduce Motion -> hides rig on update
+    // Switch back to snake, then shows it again
     expect(scene.setHeroSlot({ skin: 'snake', readRect: () => slotRect })).toBe(true);
     expect(snakeObj.visible).toBe(true);
-    setDisplaySettings({ ...defaultSettings(), reducedMotion: true });
-    scene.update(0, 16);
-    expect(snakeObj.visible).toBe(false);
   });
 
   it('ANIM-SNAKE-R10 createPhaserPort buffers pending metaHero slot until META_BG_READY_EVENT', () => {
@@ -519,7 +508,7 @@ describe('SKA-R2 SKA-R11..R14 MetaBgScene on-demand hero rigs', () => {
     port.metaHero!.setContext!('reveal');
     expect(setHeroContext).toHaveBeenCalledWith('reveal');
   });
-  it('SKA-R9 metaHero.load never wakes the slept loop under Reduce Motion or when no load can run', () => {
+  it('SKA-R13 metaHero.load wakes the slept loop only when the load runs', () => {
     let accepted = false;
     const request = vi.fn(() => accepted);
     const wake = vi.fn();
@@ -533,10 +522,8 @@ describe('SKA-R2 SKA-R11..R14 MetaBgScene on-demand hero rigs', () => {
     port.metaHero!.load!('ginger');                 // no live scene: the loader refuses
     expect(wake).not.toHaveBeenCalled();
     accepted = true;
-    setDisplaySettings({ ...defaultSettings(), reducedMotion: true });
     port.metaHero!.load!('ginger');
-    expect(request).toHaveBeenCalledTimes(1);       // Reduce Motion: no rig load at all
-    expect(wake).not.toHaveBeenCalled();
+    expect(wake).toHaveBeenCalledTimes(1);
   });
   it('SKA-R12 SKA-R12b F10 equipping an unloaded skin then navigating (MetaBgScene sleep -> wake) never drops its load: the hero swaps in', () => {
     const { scene, sceneEvents, rigObjs, finish, rigLoad } = makeMetaBgHarness({ rigLoaded: ['rig/snake'] });

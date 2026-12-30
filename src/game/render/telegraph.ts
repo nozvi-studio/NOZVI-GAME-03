@@ -9,13 +9,12 @@ export const newPulse = (): Pulse => ({ phase: 0, hz: 0, alpha: 1, scale: 1, pro
 
 const wave = (phase: number): number => 0.5 + 0.5 * Math.cos(2 * Math.PI * phase);
 
-/** MOT-4-R1 pulse for one warning. `out` is reused by draw code (allocation-free); reduced motion = static alpha 1 / scale 1 (urgent still set). */
-export function telegraphPulse(remainingMs: number, warnMs: number, cfg: TelegraphCfg, reduced = false, out: Pulse = newPulse()): Pulse {
+/** MOT-4-R1 pulse for one warning. `out` is reused by draw code (allocation-free). */
+export function telegraphPulse(remainingMs: number, warnMs: number, cfg: TelegraphCfg, out: Pulse = newPulse()): Pulse {
   const left = Math.min(Math.max(0, remainingMs), Math.max(0, warnMs));
   const progress = warnMs > 0 ? clamp01(1 - left / warnMs) : 1;
   const hz = lerp(cfg.telegraphHzStart, cfg.telegraphHzEnd, cubicOut(progress));
   out.progress = progress; out.hz = hz; out.urgent = left <= cfg.telegraphUrgentMs;
-  if (reduced) { out.phase = 0; out.alpha = 1; out.scale = 1; return out; }
   // Closed form: elapsed seconds times the mean of the start rate and the current rate (hz never decreases, so phase never decreases).
   const phase = ((warnMs - left) / 1000) * (cfg.telegraphHzStart + hz) / 2, w = wave(phase);
   out.phase = phase; out.alpha = lerp(cfg.telegraphAlphaMin, 1, w); out.scale = 1 + cfg.telegraphScaleAmp * (2 * w - 1);
@@ -23,9 +22,8 @@ export function telegraphPulse(remainingMs: number, warnMs: number, cfg: Telegra
 }
 
 /** MOT-4-R4 ring fade phase: a fixed-rate pulse on wall time (no warn to run out). */
-export function steadyPulse(timeMs: number, cfg: TelegraphCfg, reduced = false, out: Pulse = newPulse()): Pulse {
+export function steadyPulse(timeMs: number, cfg: TelegraphCfg, out: Pulse = newPulse()): Pulse {
   out.progress = 0; out.hz = cfg.telegraphHzStart; out.urgent = false;
-  if (reduced) { out.phase = 0; out.alpha = 1; out.scale = 1; return out; }
   const phase = (timeMs / 1000) * cfg.telegraphHzStart, w = wave(phase);
   out.phase = phase; out.alpha = lerp(cfg.telegraphAlphaMin, 1, w); out.scale = 1 + cfg.telegraphScaleAmp * (2 * w - 1);
   return out;
@@ -35,7 +33,7 @@ export function steadyPulse(timeMs: number, cfg: TelegraphCfg, reduced = false, 
 export interface TelegraphCtx {
   cfg: TelegraphCfg;
   warnMs: { mud: number; ice: number; gate: number; spike: number; bomb: number; bombCount: number; shrink: number };
-  /** Current hit-beat / digit-pop scale for a beat key (1 when none is playing or under reduced motion). */
+  /** Current hit-beat / digit-pop scale for a beat key (1 when none is playing). */
   beat(key: string): number;
 }
 export const telegraphCtx = (b: GameBalance, beat: (key: string) => number = () => 1): TelegraphCtx => ({

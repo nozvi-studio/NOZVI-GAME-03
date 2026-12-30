@@ -3,9 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SKIN_RIG_LOADER_KEY, SkinRigLoader } from '../../../src/game/art/skinRigLoader';
 import { RIGGED_SKINS, SKIN_RIG_REGISTRY } from '../../../src/game/art/snakeRigModel';
 import { LOGO_RIG } from '../../../src/game/assets/bundles';
-import { setDisplaySettings } from '../../../src/game/render/palette';
 import { META_BG_FAILED_EVENT, META_BG_READY_EVENT, META_LOGO_LIVE_EVENT, MetaBgScene } from '../../../src/game/scenes/MetaBgScene';
-import { defaultSettings } from '../../../src/meta';
 import { loadBalance } from '../../support/balance';
 import { DrawObject, Signals } from '../../support/scene';
 import { FakeSnakeRig, log, recordingGraphics, resetFakes, rigFlags } from '../../support/sceneFakes';
@@ -17,10 +15,9 @@ vi.mock('../../../src/game/bg/bgLoop', () => ({
 }));
 
 const disposers: (() => void)[] = [];
-afterEach(() => { disposers.splice(0).forEach(d => d()); vi.unstubAllGlobals(); setDisplaySettings(null); resetFakes(); });
+afterEach(() => { disposers.splice(0).forEach(d => d()); vi.unstubAllGlobals(); resetFakes(); });
 
 function mount(webgl = true) {
-  setDisplaySettings({ ...defaultSettings(), reducedMotion: false });
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) });
   rigFlags.webgl = webgl;
   rigFlags.snake = true;

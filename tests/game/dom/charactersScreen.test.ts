@@ -30,7 +30,7 @@ function mountChars(extra: Partial<UiBridge> = {}) {
     overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain: vi.fn(),
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goMarble: vi.fn(), goHome,
-    openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(),
+    openSettingsOverlay: vi.fn(),
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
     balance,
     ...extra,
@@ -606,9 +606,8 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
 describe('META3-R41 ECO-R28 buying a skin opens the shared reveal', () => {
   afterEach(() => setActiveSkin('snake'));
   const q = (root: HTMLElement, qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
-  const buy = (id: string, opts: { reduced?: boolean; extra?: Partial<UiBridge> } = {}) => {
+  const buy = (id: string, opts: { extra?: Partial<UiBridge> } = {}) => {
     const m = mountChars(opts.extra);
-    if (opts.reduced) m.root.classList.add('reduced-motion');
     for (let i = 0; i < 5; i++) grant(m.session);
     if (id === 'capy') grantShards(m.session, stores.get(m.session)!, id, 70); // ECO-R28 the last pack completes it
     q(m.root, `chars-token-${id}`)!.click();
@@ -651,14 +650,6 @@ describe('META3-R41 ECO-R28 buying a skin opens the shared reveal', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     expect(q(m.root, 'chars-token-ginger')!.getAttribute('aria-pressed')).toBe('true');
     m.cleanup(); m.root.remove();
-  });
-
-  it('Reduce Motion shows the final state with no VFX', () => {
-    const m = buy('ginger', { reduced: true });
-    expect(m.root.querySelector('[data-qa^="marble-fx"]')).toBeNull();
-    expect(q(m.root, 'marble-reveal-continue')!.classList.contains('is-in')).toBe(true);
-    m.cleanup(); m.root.remove();
-    expect(m.clock.pending()).toBe(0);
   });
 
   it('disposing mid-reveal cleans up', () => {

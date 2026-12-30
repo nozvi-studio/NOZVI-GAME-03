@@ -21,7 +21,7 @@ function drawLock(g: Graphics, cx: number, cy: number, cellPx: number, k = 1, al
 }
 
 // MEC-014 §8 gate greybox: fence posts, then the gate bar open (dashed), warning (pulsing + lock) or closed (solid).
-function drawGates(g: Graphics, gates: SimSnapshot['families']['gate'], cellPx: number, tel: TelegraphCtx, reducedMotion: boolean, edge: number): void {
+function drawGates(g: Graphics, gates: SimSnapshot['families']['gate'], cellPx: number, tel: TelegraphCtx, edge: number): void {
   for (const gate of gates) {
     const alpha = gate.state === 'crumble' ? CRUMBLE_ALPHA : 1, inset = cellPx * 0.18, post = cellPx - inset * 2;
     for (const f of gate.fence) {
@@ -36,9 +36,8 @@ function drawGates(g: Graphics, gates: SimSnapshot['families']['gate'], cellPx: 
         g.lineStyle(Math.max(1, cellPx * 0.06), edge, alpha);
         for (let at = 0; at < cellPx; at += cellPx * 0.4) g.lineBetween(x + at, y + cellPx / 2, x + Math.min(cellPx, at + cellPx * 0.2), y + cellPx / 2);
       } else if (c.vis === 'warn') {
-        const p = telegraphPulse(c.warnLeftMs, tel.warnMs.gate, tel.cfg, reducedMotion, SCRATCH), a = alpha * (p.urgent ? 1 : p.alpha);
+        const p = telegraphPulse(c.warnLeftMs, tel.warnMs.gate, tel.cfg, SCRATCH), a = alpha * (p.urgent ? 1 : p.alpha);
         g.fillStyle(PART.gate.warn, a).fillRect(x, by, cellPx, bh);                                  // MOT-4-R3: drawn on every frame
-        if (reducedMotion) g.lineStyle(Math.max(1, cellPx * 0.06), edge).strokeRect(x + 1, by - 1, cellPx - 2, bh + 2);
         drawLock(g, x + cellPx / 2, y + cellPx * 0.7, cellPx, p.scale, a);
       } else {
         const hh = bh * tel.beat(cellKey('g', gate.id, c.x, c.y));                                // MOT-4-R5 closing beat, about the bar centre
@@ -50,7 +49,7 @@ function drawGates(g: Graphics, gates: SimSnapshot['families']['gate'], cellPx: 
 }
 
 // MEC-014 §8 spike greybox: down = small dots, warning = pulsing triangles over the dots, up = solid triangles.
-function drawSpikes(g: Graphics, groups: SimSnapshot['families']['spike'], cellPx: number, tel: TelegraphCtx, reducedMotion: boolean, edge: number): void {
+function drawSpikes(g: Graphics, groups: SimSnapshot['families']['spike'], cellPx: number, tel: TelegraphCtx, edge: number): void {
   for (const group of groups) {
     const alpha = group.ending ? CRUMBLE_ALPHA : 1;
     for (const c of group.cells) {
@@ -60,7 +59,7 @@ function drawSpikes(g: Graphics, groups: SimSnapshot['families']['spike'], cellP
         for (const [dx, dy] of [[0.3, 0.7], [0.5, 0.35], [0.7, 0.7]] as const) g.fillCircle(x + cellPx * dx, y + cellPx * dy, cellPx * 0.05);
         if (!warn) continue;
       }
-      const p = warn ? telegraphPulse(c.warnLeftMs, tel.warnMs.spike, tel.cfg, reducedMotion, SCRATCH) : null;
+      const p = warn ? telegraphPulse(c.warnLeftMs, tel.warnMs.spike, tel.cfg, SCRATCH) : null;
       const a = p ? alpha * (p.urgent ? 1 : p.alpha) : alpha, k = p ? p.scale : tel.beat(cellKey('s', group.id, c.x, c.y));
       const m = cellPx * 0.12, step = (cellPx - m * 2) / 3, cx = x + cellPx / 2, cy = y + cellPx / 2;
       const sc = (v: number, o: number): number => o + (v - o) * k;     // scale about the cell centre
@@ -77,7 +76,7 @@ function drawSpikes(g: Graphics, groups: SimSnapshot['families']['spike'], cellP
 }
 
 // MEC-014 section 8 greybox gates and spikes.
-export function drawCycles(g: Graphics, snap: SimSnapshot, cellPx: number, tel: TelegraphCtx, reducedMotion = false, look: BoardLook = DEFAULT_LOOK): void {
-  drawGates(g, snap.families.gate, cellPx, tel, reducedMotion, HAZARD_EDGES.gate(look));
-  drawSpikes(g, snap.families.spike, cellPx, tel, reducedMotion, HAZARD_EDGES.spike(look));
+export function drawCycles(g: Graphics, snap: SimSnapshot, cellPx: number, tel: TelegraphCtx, look: BoardLook = DEFAULT_LOOK): void {
+  drawGates(g, snap.families.gate, cellPx, tel, HAZARD_EDGES.gate(look));
+  drawSpikes(g, snap.families.spike, cellPx, tel, HAZARD_EDGES.spike(look));
 }

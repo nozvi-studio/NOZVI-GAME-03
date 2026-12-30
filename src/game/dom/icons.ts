@@ -2,7 +2,7 @@
 export const ICON_NAMES = [
   'back', 'settings', 'characters', 'coin', 'lock', 'check', 'star', 'trophy',
   'flag', 'bolt', 'play', 'pause', 'home', 'sound', 'haptics', 'dpad',
-  'motion', 'mango', 'clock', 'scissors', 'shield', 'rain',
+  'mango', 'clock', 'scissors', 'shield', 'rain',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -28,7 +28,6 @@ const PATHS: Record<IconName, string> = {
   sound: '<path d="M4.5 9.5h4l5-4v13l-5-4h-4v-5Z" fill="currentColor" fill-opacity="0.22"/><path d="M16.8 8.8a4.5 4.5 0 0 1 0 6.4M19.4 6.5a7.8 7.8 0 0 1 0 11"/>',
   haptics: '<rect x="8.5" y="4.5" width="7" height="15" rx="2" fill="currentColor" fill-opacity="0.2"/><path d="M4.5 8.5v7M19.5 8.5v7"/>',
   dpad: '<path d="M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5V4Z" fill="currentColor" fill-opacity="0.2"/>',
-  motion: '<circle cx="15" cy="12" r="5.5" fill="currentColor" fill-opacity="0.2"/><path d="M3 8h5M2 12h4M3 16h5"/>',
   mango: '<path d="M12.5 5.5c4.5 0 7.5 3.6 7.5 8 0 4.8-3.6 7.5-7.8 7.5-4.3 0-7.2-3.2-7.2-7.2 0-4.8 3.2-8.3 7.5-8.3Z" style="fill:var(--d4-gold-face);stroke:var(--d4-gold-lip)"/><path d="M13 5c1.5-2.2 3.8-2.8 5.8-2.2-.8 2-2.6 3.1-5.8 2.2Z" style="fill:var(--d4-green-face);stroke:var(--d4-green-lip)"/>',
   clock: '<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.18"/><path d="M12 7.5V12l3.2 2"/>',
   scissors: '<circle cx="7" cy="7.5" r="2.8" fill="currentColor" fill-opacity="0.18"/><circle cx="7" cy="16.5" r="2.8" fill="currentColor" fill-opacity="0.18"/><path d="M9.4 9.2L19 16.5M9.4 14.8L19 7.5"/>',

@@ -6,7 +6,6 @@ import type { GameBalance } from '../config/gameBalance';
 import type { FlowStatus } from '../flow/runFlow';
 import { createDpad, type DpadKeys, type DpadRect } from '../input/dpad';
 import type { JuiceHud } from '../juice/types';
-import { reduceMotion } from '../render/palette';
 import { t } from '../text';
 import { d3, d3Height } from '../ui/layout';
 import { BottomGroup } from './BottomGroup';
@@ -59,11 +58,9 @@ export class RunHud {
     this.tint = new SlowmoTint(scene);
   }
 
-  /** Also called when Settings closes: Reduce Motion may have changed. */
+  /** Also called when Settings closes. */
   setHints(showHints: boolean): void {
-    this.top.motionChanged();
-    this.row.setReduced(reduceMotion());
-    this.bottom.setTouch(this.deps.touch, reduceMotion());
+    this.bottom.setTouch(this.deps.touch);
     this.bottom.setHints(showHints);
   }
 

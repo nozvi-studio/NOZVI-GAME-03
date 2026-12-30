@@ -75,8 +75,6 @@ export const ja: Record<string, string> = {
   "settings.haptics.sub": "食べた時やぶつかった時にブルッ",
   "settings.dpad": "画面の十字キー",
   "settings.dpad.sub": "スキルボタンの間に矢印を表示",
-  "settings.motion": "動きを控えめに",
-  "settings.motion.sub": "ゆれなし、フラッシュやさしめ",
   "settings.hints": "ヒントを表示",
   "settings.hints.sub": "ラン開始時に指のガイドを表示",
   "settings.group.audio": "サウンド",

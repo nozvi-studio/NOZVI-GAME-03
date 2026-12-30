@@ -37,9 +37,9 @@ export const charactersScreen: ScreenRender = (root, { bridge, clock }) => {
   });
   const fill = createShardFill(bridge.balance, clock);
   stage.el.append(...fill.els);
-  const tray = createTray({ bridge, screen, preview, timers, select: id => selection.select(id), equip: id => actions.equipOwned(id) });
+  const tray = createTray({ bridge, preview, timers, select: id => selection.select(id), equip: id => actions.equipOwned(id) });
   const footer = createActionFooter(t, { onAction: () => actions.act(), onExchange: () => actions.exchange() });
-  const selection = createSelection({ synth, preview, screen, stage, tray: () => tray, render: () => render() });
+  const selection = createSelection({ synth, preview, stage, tray: () => tray, render: () => render() });
 
   // META3-R7 the action sits under the preview, the strip last
   const sections = [top.el, stage.el, identity.el, footer.el, tray.el];

@@ -9,13 +9,13 @@ import type { TelegraphCtx } from './telegraph';
 type Graphics = Phaser.GameObjects.Graphics;
 
 // BP-R7 I/M cells draw through the ground tiles renderer in every state.
-export function drawFixedTerrain(g: Graphics, view: SimSnapshot['fixedTerrain'], cell: number, look: BoardLook, b: GameBalance, reduced: boolean, tel: TelegraphCtx, rigged = false): void {
+export function drawFixedTerrain(g: Graphics, view: SimSnapshot['fixedTerrain'], cell: number, look: BoardLook, b: GameBalance, tel: TelegraphCtx, rigged = false): void {
   if (rigged) return; // ANIM-HAZ-RIG-R6 the Rigby2D HazardRigLayer draws every R/F cell, warn included
   const fences: { x: number; y: number; k: number }[] = [];
   for (const c of view.cells) {
     if (c.kind === 'I' || c.kind === 'M') continue;
     if (c.state === 'warn') {
-      drawWarn(g, c, cell, b.fixedTerrain.warnMs - c.leftMs, b.fixedTerrain.warnMs, look, 'hazard', false, reduced, tel.cfg);
+      drawWarn(g, c, cell, b.fixedTerrain.warnMs - c.leftMs, b.fixedTerrain.warnMs, look, 'hazard', false, tel.cfg);
       continue;
     }
     const crumble = c.state === 'crumble', a = crumble ? Math.max(0, c.leftMs / b.hazard.crumbleMs) : 1;
@@ -26,9 +26,8 @@ export function drawFixedTerrain(g: Graphics, view: SimSnapshot['fixedTerrain'],
   if (fences.length) drawFence(g, fences, cell, look, 1);
 }
 
-// MEC-019-R7 the invulnerable snake blinks; reduced motion shows a steady lower alpha.
-export function invulnAlpha(invuln: { leftMs: number } | null, timeMs: number, reduced: boolean, cfg: { invulnBlinkMs: number; invulnLowAlpha: number }): number {
+// MEC-019-R7 the invulnerable snake blinks.
+export function invulnAlpha(invuln: { leftMs: number } | null, timeMs: number, cfg: { invulnBlinkMs: number; invulnLowAlpha: number }): number {
   if (!invuln) return 1;
-  if (reduced) return cfg.invulnLowAlpha;
   return Math.floor(timeMs / cfg.invulnBlinkMs) % 2 === 1 ? cfg.invulnLowAlpha : 1;
 }

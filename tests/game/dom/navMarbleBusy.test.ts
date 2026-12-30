@@ -6,18 +6,21 @@ import { createUiBridge } from '../../../src/game/dom/bridge';
 import type { LoopHooks, PhaserPort, ScreenCtx, ScreenId } from '../../../src/game/dom/uiBridge';
 import { createUiHost } from '../../../src/game/dom/uiHost';
 import { marbleScreen } from '../../../src/game/dom/screens/marbleScreen';
+import * as marbleSim from '../../../src/game/marble/marbleSim';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { grantMarbles } from '../../support/grantCoins';
 import { coinPocket, skinEgg, type ShotGives } from '../../support/shots';
 
+vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({ ...(await importOriginal<typeof import('../../../src/game/marble/marbleSim')>()) }));
+
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() });
 
-function setup(reduced = false) {
+function setup() {
   const root = document.createElement('div');
   document.body.appendChild(root);
-  const host = createUiHost(root, hooks(), { reduceMotion: () => reduced });
+  const host = createUiHost(root, hooks());
   const balance = loadBalance();
   const store = memoryStore();
   const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
@@ -69,11 +72,13 @@ describe('NAV-R10 real bridge + real Marble screen', () => {
     vi.spyOn(session, 'shoot').mockImplementationOnce(() => { const r = real(); return r.ok ? { ...r, ...gives } as typeof r : r; });
   };
 
-  it('NAV-R10 Reduce Motion (no flight, the shot lands at once): the dock still hides from PUSH until the landing light ends', () => {
-    const { bridge, clock, q, session } = setup(true);
+  it('NAV-R10 MM-R20 a shot without flight: the dock still hides from PUSH until the landing light ends', () => {
+    vi.spyOn(marbleSim, 'simulateShot').mockReturnValue({ ok: false, tries: 1, landedSlot: null, frames: [], hits: [] });
+    const { bridge, clock, q, session } = setup();
     forceReward(session, coinPocket(10));
     bridge.open('marble');
     q('marble-push').click();
+    vi.mocked(marbleSim.simulateShot).mockRestore();
     expect(q('nav-layer').hidden).toBe(true);
     clock.advance(100);
     expect(q('nav-layer').hidden).toBe(true);
@@ -82,12 +87,12 @@ describe('NAV-R10 real bridge + real Marble screen', () => {
   });
 
   it('NAV-R10 a Mystery reveal keeps the dock hidden until it is dismissed, then it returns', () => {
-    const { bridge, clock, q, session } = setup(true);
+    const { bridge, clock, q, session } = setup();
     forceReward(session, skinEgg());
     bridge.open('marble');
     q('marble-push').click();
     const b = loadBalance().ui.marble;
-    clock.advance(b.landingLightMs + 100);
+    clock.advance(20000); // the flight, the landing light and the draw of the colour
     expect(document.querySelector('[data-qa="marble-reveal"]')).not.toBeNull();
     expect(q('nav-layer').hidden).toBe(true);
     clock.advance(b.landEggDelayMs + b.landEggMs);

@@ -18,9 +18,9 @@ afterEach(() => {
   document.body.className = '';
 });
 
-interface Options { save?: Partial<SaveDataV2>; skin?: string; reduced?: boolean; model?: (m: SkinsModel) => SkinsModel }
+interface Options { save?: Partial<SaveDataV2>; skin?: string; model?: (m: SkinsModel) => SkinsModel }
 
-function mount({ save = {}, skin = 'capy', reduced = false, model }: Options = {}) {
+function mount({ save = {}, skin = 'capy', model }: Options = {}) {
   let day = 20_000;
   const balance = loadBalance(), clock = new FakeClock();
   const session = createSession({ balance, store: playerStore(save), newSeed: () => 1, today: () => day, now: () => 0 });
@@ -30,7 +30,6 @@ function mount({ save = {}, skin = 'capy', reduced = false, model }: Options = {
   }
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), stop: vi.fn(), buzz: vi.fn() };
   const root = document.createElement('div');
-  if (reduced) root.classList.add('reduced-motion');
   document.body.appendChild(root);
   const bridge = { session, synth, t, balance, overlays: { isModalOpen: () => false } } as unknown as UiBridge;
   const cleanup = charactersScreen(root, { bridge, clock }) as () => void;
@@ -99,11 +98,6 @@ describe('ECO-R27 the shadow is the bar', () => {
     m.cleanup();
     expect(m.clock.pending()).toBe(0);
     m.cleanup();
-  });
-  it('Reduce Motion: the new number and level stand at once', () => {
-    const m = mount({ reduced: true, save: { coins: 600, shards: { capy: 40 } } });
-    m.q('chars-action').click();
-    expect(m.q('chars-shards').textContent).toBe('50 / 80');
   });
 });
 

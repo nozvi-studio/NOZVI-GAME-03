@@ -9,7 +9,7 @@ import { colorOf } from '../juice/colors';
 import { JuicePlayer, type BoardFxSink, type DeathExit } from '../juice/JuicePlayer';
 import { ScreenFx } from '../juice/ScreenFx';
 import type { JuiceHud } from '../juice/types';
-import { currentPalette, reduceMotion } from '../render/palette';
+import { currentPalette } from '../render/palette';
 import { deathCardView } from './deathCard';
 import type { DeathHero } from './DeathHero';
 
@@ -44,7 +44,6 @@ export function createRunJuice(scene: Phaser.Scene, deps: RunJuiceDeps): JuicePl
       const s = session.save().settings;
       return { sound: s.sfxVolume > 0, haptics: s.haptics };
     },
-    reduced: reduceMotion,
     headCell: () => { // MOT-3-R8
       const head = board.snapshot()?.snake[0];
       return head ? { x: head.x, y: head.y } : null;

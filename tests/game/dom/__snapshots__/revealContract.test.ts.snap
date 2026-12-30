@@ -1,23 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`META3-R41 / MM-R40 the order of the outside calls > bought with Reduce Motion, with and without the live rig 1`] = `
-{
-  "live": "slot:null skinGet skinVoice restore close",
-  "plain": "skinGet skinVoice close",
-}
-`;
-
 exports[`META3-R41 / MM-R40 the order of the outside calls > bought, with and without the live rig 1`] = `
 {
   "live": "slot:null shake:true shake:false eggBoom skinGet skinVoice context:menu slot:rig play:fidget_1 restore close",
   "plain": "shake:true shake:false eggBoom skinGet skinVoice close",
-}
-`;
-
-exports[`META3-R41 / MM-R40 the order of the outside calls > coins with Reduce Motion, with and without the live rig 1`] = `
-{
-  "live": "coins:1.0! pop restore close",
-  "plain": "coins:1.0! pop close",
 }
 `;
 
@@ -28,24 +14,10 @@ exports[`META3-R41 / MM-R40 the order of the outside calls > coins, with and wit
 }
 `;
 
-exports[`META3-R41 / MM-R40 the order of the outside calls > common with Reduce Motion, with and without the live rig 1`] = `
-{
-  "live": "skinGet pop skinVoice equip restore close",
-  "plain": "skinGet pop skinVoice equip close",
-}
-`;
-
 exports[`META3-R41 / MM-R40 the order of the outside calls > common, with and without the live rig 1`] = `
 {
   "live": "eggTap1 eggTap2 eggTap3 eggBoom skinGet pop skinVoice context:menu slot:rig play:fidget_1 equip restore close",
   "plain": "eggTap1 eggTap2 eggTap3 eggBoom skinGet pop skinVoice equip close",
-}
-`;
-
-exports[`META3-R41 / MM-R40 the order of the outside calls > lastPack with Reduce Motion, with and without the live rig 1`] = `
-{
-  "live": "pop slot:null skinGet pop skinVoice",
-  "plain": "pop skinGet pop skinVoice",
 }
 `;
 
@@ -56,24 +28,10 @@ exports[`META3-R41 / MM-R40 the order of the outside calls > lastPack, with and 
 }
 `;
 
-exports[`META3-R41 / MM-R40 the order of the outside calls > rare with Reduce Motion, with and without the live rig 1`] = `
-{
-  "live": "skinGet pop skinVoice equip restore close",
-  "plain": "skinGet pop skinVoice equip close",
-}
-`;
-
 exports[`META3-R41 / MM-R40 the order of the outside calls > rare, with and without the live rig 1`] = `
 {
   "live": "eggTap1 eggTap2 eggTap3 eggBoom skinGet pop skinVoice context:menu slot:rig play:fidget_1 equip restore close",
   "plain": "eggTap1 eggTap2 eggTap3 eggBoom skinGet pop skinVoice equip close",
-}
-`;
-
-exports[`META3-R41 / MM-R40 the order of the outside calls > shards with Reduce Motion, with and without the live rig 1`] = `
-{
-  "live": "pop restore close",
-  "plain": "pop close",
 }
 `;
 

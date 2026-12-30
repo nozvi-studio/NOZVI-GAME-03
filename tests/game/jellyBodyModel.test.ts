@@ -50,11 +50,11 @@ describe('BODY-JELLY-R1..R8 pure jelly body model', () => {
   it('BODY-JELLY-R3 resamples spine into max(minBeads, round(len * beadsPerCell)) with quadratic tail taper', () => {
     const state = createJellyBodyState();
     const shortSpine = straightSpine(3);
-    const shortCount = computeJellyBeads(state, shortSpine, shortSpine.length, CELL, 0, 'snake', cfg, true, false);
+    const shortCount = computeJellyBeads(state, shortSpine, shortSpine.length, CELL, 0, 'snake', cfg, false);
     expect(shortCount).toBe(cfg.minBeads);
 
     const longSpine = straightSpine(10);
-    const longCount = computeJellyBeads(state, longSpine, longSpine.length, CELL, 0, 'snake', cfg, true, false);
+    const longCount = computeJellyBeads(state, longSpine, longSpine.length, CELL, 0, 'snake', cfg, false);
     expect(longCount).toBe(Math.round(10 * cfg.beadsPerCell));
 
     const headBead = state.beads[0]!;
@@ -71,7 +71,7 @@ describe('BODY-JELLY-R1..R8 pure jelly body model', () => {
   it('BODY-JELLY-R4 bouncy gummy squash-and-stretch oscillates stretchX and stretchY inversely over time', () => {
     const state = createJellyBodyState();
     const spine = straightSpine(8);
-    const count = computeJellyBeads(state, spine, spine.length, CELL, 250, 'snake', cfg, false, false);
+    const count = computeJellyBeads(state, spine, spine.length, CELL, 250, 'snake', cfg, false);
     const b0 = state.beads[0]!;
     const wave = Math.sin(0.25 * cfg.bounceFreq);
     expect(b0.stretchX).toBeCloseTo(cfg.baseStretchX + wave * cfg.bounceAmpX, 5);
@@ -85,8 +85,8 @@ describe('BODY-JELLY-R1..R8 pure jelly body model', () => {
     const sSnake = createJellyBodyState();
     const sPup = createJellyBodyState();
     // Pick a time where sin(timeSec * freq - 1 * wagPhase) is non-zero for both
-    const nSnake = computeJellyBeads(sSnake, spine, spine.length, CELL, 400, 'snake', cfg, false, false);
-    const nPup = computeJellyBeads(sPup, spine, spine.length, CELL, 400, 'pup', cfg, false, false);
+    const nSnake = computeJellyBeads(sSnake, spine, spine.length, CELL, 400, 'snake', cfg, false);
+    const nPup = computeJellyBeads(sPup, spine, spine.length, CELL, 400, 'pup', cfg, false);
     expect(nSnake).toBe(nPup);
     // Head and mid-body (t <= wagStartT) have zero lateral offset
     expect(sSnake.beads[0]!.y).toBeCloseTo(baseY, 5);
@@ -108,60 +108,40 @@ describe('BODY-JELLY-R1..R8 pure jelly body model', () => {
 
     const out = { boost: 0, goldenGlow: 0, tipPop: 0 };
     // At halfway through duration, wave is at t = 0.5
-    evalGulpWave(state.gulps, 0.5, 1000 + durSec * 500, bodyLen, CELL, cfg, false, out);
+    evalGulpWave(state.gulps, 0.5, 1000 + durSec * 500, bodyLen, CELL, cfg, out);
     expect(out.boost).toBeCloseTo(cfg.gulpBoostFrac * CELL, 4);
     expect(out.goldenGlow).toBeCloseTo(1, 4);
     expect(out.tipPop).toBe(0);
 
     // Far from wave (t = 0) at halfway -> no boost
-    evalGulpWave(state.gulps, 0, 1000 + durSec * 500, bodyLen, CELL, cfg, false, out);
+    evalGulpWave(state.gulps, 0, 1000 + durSec * 500, bodyLen, CELL, cfg, out);
     expect(out.boost).toBe(0);
     expect(out.goldenGlow).toBe(0);
 
     // Just after arrival -> tipPop active
-    evalGulpWave(state.gulps, 1, 1000 + durSec * 1000 + cfg.tipPopDurSec * 500, bodyLen, CELL, cfg, false, out);
+    evalGulpWave(state.gulps, 1, 1000 + durSec * 1000 + cfg.tipPopDurSec * 500, bodyLen, CELL, cfg, out);
     expect(out.tipPop).toBeCloseTo(0.5, 3);
 
     // Normal eat sets goldenGlow = 0
     resetJellyBodyState(state);
     triggerGulp(state, 2000, false, cfg);
-    evalGulpWave(state.gulps, 0.5, 2000 + durSec * 500, bodyLen, CELL, cfg, false, out);
+    evalGulpWave(state.gulps, 0.5, 2000 + durSec * 500, bodyLen, CELL, cfg, out);
     expect(out.boost).toBeGreaterThan(0);
     expect(out.goldenGlow).toBe(0);
   });
 
   it('BODY-JELLY-R7 mana sheen sweeps head->tail when manaReady is true and is 0 when false', () => {
     const tPos = (1.0 * cfg.manaSpeed) % cfg.manaPeriod;
-    expect(evalManaSheen(tPos, 1.0, true, false, cfg)).toBeCloseTo(cfg.manaAlpha, 4);
-    expect(evalManaSheen(tPos, 1.0, false, false, cfg)).toBe(0);
-    expect(evalManaSheen(tPos, 1.0, true, true, cfg)).toBe(0);
-  });
-
-  it('BODY-JELLY-R8 reduce motion disables bounce, tail wag, gulp swell/glow/pop, and mana sheen', () => {
-    const state = createJellyBodyState();
-    const spine = straightSpine(9);
-    const baseY = 3.5 * CELL;
-    triggerGulp(state, 0, true, cfg);
-    const count = computeJellyBeads(state, spine, spine.length, CELL, 300, 'pup', cfg, true, true);
-    for (let i = 0; i < count; i++) {
-      const bd = state.beads[i]!;
-      expect(bd.y).toBeCloseTo(baseY, 5);
-      expect(bd.stretchX).toBe(cfg.baseStretchX);
-      expect(bd.stretchY).toBe(cfg.baseStretchY);
-      expect(bd.goldenGlow).toBe(0);
-      expect(bd.tipPop).toBe(0);
-      expect(bd.manaGlow).toBe(0);
-    }
-    // Head radius has no gulp boost
-    expect(state.beads[0]!.r).toBeCloseTo(CELL * cfg.baseRadiusFrac, 4);
+    expect(evalManaSheen(tPos, 1.0, true, cfg)).toBeCloseTo(cfg.manaAlpha, 4);
+    expect(evalManaSheen(tPos, 1.0, false, cfg)).toBe(0);
   });
 
   it('BODY-JELLY-R3 reuses bead objects across frames without reallocating', () => {
     const state = createJellyBodyState();
     const spine = straightSpine(8);
-    computeJellyBeads(state, spine, spine.length, CELL, 0, 'snake', cfg, false, false);
+    computeJellyBeads(state, spine, spine.length, CELL, 0, 'snake', cfg, false);
     const firstRef = state.beads[0];
-    computeJellyBeads(state, spine, spine.length, CELL, 100, 'snake', cfg, false, false);
+    computeJellyBeads(state, spine, spine.length, CELL, 100, 'snake', cfg, false);
     expect(state.beads[0]).toBe(firstRef);
   });
 });

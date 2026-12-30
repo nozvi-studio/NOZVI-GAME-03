@@ -2,7 +2,6 @@
 import type Phaser from 'phaser';
 import type { GameBalance } from '../config/gameBalance';
 import { motionFor, type Motion } from '../motion';
-import { reduceMotion } from '../render/palette';
 import { d3 } from '../ui/layout';
 import { FONT_TITLE, TOKENS, toInt } from '../uiTokens';
 import { D3_RUN, type R } from './d3HudLayout';
@@ -59,7 +58,7 @@ export class BarMessage {
     if (!msg) return;
     this.paint(msg);
     // HUD-TOP-R6 a gold message bounces once when it appears.
-    if (entered && msg.tone === 'gold' && !reduceMotion()) this.motion.snap(this.text, this.cfg.releaseOvershoot, this.cfg.tapUpMs);
+    if (entered && msg.tone === 'gold') this.motion.snap(this.text, this.cfg.releaseOvershoot, this.cfg.tapUpMs);
   }
 
   private paint(msg: BarMsg): void {

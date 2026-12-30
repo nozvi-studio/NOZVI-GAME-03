@@ -286,14 +286,4 @@ describe('META3-R3 tap feedback', () => {
     q('nav-shop').click();
     expect(q('nav-shop').querySelector('.d4-nav-ico')!.classList.contains('is-shake')).toBe(true);
   });
-  it('META3-R3 Reduce Motion: no pop, press, breathe or shake classes', () => {
-    const { root, dock, q } = mount();
-    root.classList.add('reduced-motion');
-    dock.update(state({ screen: 'home', marbleUnlocked: false }), t);
-    dock.update(state({ screen: 'characters', marbleUnlocked: false }), t);
-    down(q('nav-skill'), 'pointerdown');
-    q('nav-shop').click();
-    dock.update(state({ screen: 'home' }), t);
-    expect(root.querySelectorAll('.is-pop, .is-pressed, .is-breathe, .is-shake').length).toBe(0);
-  });
 });

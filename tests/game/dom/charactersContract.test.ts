@@ -19,9 +19,9 @@ afterEach(() => {
   document.body.className = '';
 });
 
-interface Options { coins?: number; reduced?: boolean; owned?: string[] }
+interface Options { coins?: number; owned?: string[] }
 
-function mount({ coins = 0, reduced = false, owned = [] }: Options = {}) {
+function mount({ coins = 0, owned = [] }: Options = {}) {
   const log: string[] = [];
   const frames = new Map<number, FrameRequestCallback>();
   let frame = 0;
@@ -50,7 +50,6 @@ function mount({ coins = 0, reduced = false, owned = [] }: Options = {}) {
   };
   const clock = new FakeClock();
   const root = document.createElement('div');
-  if (reduced) root.classList.add('reduced-motion');
   document.body.appendChild(root);
   let modal = false;
   const bridge = {
@@ -229,23 +228,21 @@ describe('swipe against tap', () => {
 });
 
 describe('motion and layout', () => {
-  it('a selection animates the stage and the tile, and centres it smoothly; Reduce Motion does neither', () => {
-    for (const reduced of [false, true]) {
-      const m = mount({ reduced });
-      const scroller = m.q('chars-scroll');
-      const scrollTo = vi.fn();
-      Object.assign(scroller, { scrollTo });
-      m.tile('ginger').click();
-      expect(m.root.querySelector('.d4-chars-hero-wrap')!.classList.contains('is-swap')).toBe(!reduced);
-      expect(m.tile('ginger').classList.contains('is-pop')).toBe(!reduced);
-      expect(scrollTo.mock.calls.at(-1)![0].behavior).toBe(reduced ? 'auto' : 'smooth');
-      Object.defineProperty(scroller, 'clientWidth', { value: 300, configurable: true });
-      Object.defineProperty(scroller, 'scrollWidth', { value: 900, configurable: true });
-      m.tile('snake').getBoundingClientRect = () => ({ left: 0, width: 70 }) as DOMRect;
-      m.q('chars-next').click();
-      expect(scrollTo.mock.calls.at(-1)![0]).toEqual({ left: 210, behavior: reduced ? 'auto' : 'smooth' }); // one column: its width
-      m.cleanup();
-    }
+  it('a selection animates the stage and the tile, and centres it smoothly', () => {
+    const m = mount();
+    const scroller = m.q('chars-scroll');
+    const scrollTo = vi.fn();
+    Object.assign(scroller, { scrollTo });
+    m.tile('ginger').click();
+    expect(m.root.querySelector('.d4-chars-hero-wrap')!.classList.contains('is-swap')).toBe(true);
+    expect(m.tile('ginger').classList.contains('is-pop')).toBe(true);
+    expect(scrollTo.mock.calls.at(-1)![0].behavior).toBe('smooth');
+    Object.defineProperty(scroller, 'clientWidth', { value: 300, configurable: true });
+    Object.defineProperty(scroller, 'scrollWidth', { value: 900, configurable: true });
+    m.tile('snake').getBoundingClientRect = () => ({ left: 0, width: 70 }) as DOMRect;
+    m.q('chars-next').click();
+    expect(scrollTo.mock.calls.at(-1)![0]).toEqual({ left: 210, behavior: 'smooth' }); // one column: its width
+    m.cleanup();
   });
 
   it('AUD-R18 the arrows under the skins answer with the tap', () => {

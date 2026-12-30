@@ -5,7 +5,6 @@ import { SKIN_IDS, activeSkin, isStillsSkin, type SkinId } from '../../game/art/
 import { boardHeads } from '../../game/art/boardHeads';
 import { capyDie, capyEat, capyPose, createCapyAnim, type CapyAnimState } from '../../game/art/capyPose';
 import { HEIGHT, WIDTH } from '../../game/layout';
-import { reduceMotion } from '../../game/render/palette';
 import { button, label } from './greyWidgets';
 import { PREVIEW } from './artPreviewLayout';
 import { card, chip, pillButton, progressBar, titleText } from '../../game/ui/widgets';
@@ -55,7 +54,6 @@ export class ArtPreviewScene extends Phaser.Scene {
   // ART-001 every expression at 24 and 40 px on light and dark backgrounds, plus a live 256 px head and body poses.
   create(): void {
     const cfg = (this.registry.get('balance') as GameBalance).ui.capy;
-    const reduced = reduceMotion();
     const P = PREVIEW;
     this.add.rectangle(0, 0, WIDTH, HEIGHT, P.page).setOrigin(0);
     this.skinTitle(P);
@@ -100,7 +98,7 @@ export class ArtPreviewScene extends Phaser.Scene {
     acts.forEach(([text, fn], i) => button(this, P.btnXs[i], P.btnY, P.btnW, P.btnH, text, `preview-${text.toLowerCase()}`, fn, P.btnSize));
     this.widgetRow();
     const onUpdate = (now: number): void => {
-      const { state, pose } = capyPose(this.state, now, cfg, reduced, Math.random);
+      const { state, pose } = capyPose(this.state, now, cfg, Math.random);
       this.state = state;
       this.live.setTexture(headKey(this.skin, pose.expression, 'large')).setScale(base * (CAPY_SIZES.large / (this.live.width || CAPY_SIZES.large)) * pose.scaleX, base * (CAPY_SIZES.large / (this.live.width || CAPY_SIZES.large)) * pose.scaleY)
         .setAngle(pose.rotationDeg).setY(P.liveY + pose.dy * (P.bigSize / 48));

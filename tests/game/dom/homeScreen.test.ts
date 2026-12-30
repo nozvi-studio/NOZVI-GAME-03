@@ -39,7 +39,7 @@ function mountHome(opts: { checkpoints?: number[]; coins?: number; marbleUnlocke
     overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
     open: () => Symbol('x'), close: () => true, startRun, playAgain: vi.fn(),
     goSettings, goCharacters, goLoadout: vi.fn(), goMarble, goHome: vi.fn(),
-    openSettingsOverlay: vi.fn(), syncReducedMotion: vi.fn(),
+    openSettingsOverlay: vi.fn(),
     pause: vi.fn(), resume: vi.fn(), quitToHome: vi.fn(),
     setNavPlay,
     ...(opts.metaLogo ? { metaLogo: opts.metaLogo } : {}),

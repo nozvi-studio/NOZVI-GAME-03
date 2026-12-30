@@ -5,10 +5,8 @@ import { SnakeRig } from '../../src/game/art/snakeRig';
 import { SNAKE_BURST_KEY, SNAKE_MANGO_KEY } from '../../src/game/art/snakeRigModel';
 import { RIGGED_SKINS, SKIN_RIG_REGISTRY } from '../../src/game/art/snakeRigModel';
 import { SKIN_RIG_LOADER_KEY, type SkinRigLoader } from '../../src/game/art/skinRigLoader';
-import { setDisplaySettings } from '../../src/game/render/palette';
 import { GameScene } from '../../src/game/scenes/GameScene';
 import type { BoardPainter } from '../../src/game/board/BoardPainter';
-import { defaultSettings } from '../../src/meta';
 import { loadBalance } from '../support/balance';
 import { DrawObject, sceneHarness, Signals } from '../support/scene';
 
@@ -28,7 +26,6 @@ const harnessRegistries: Map<string, unknown>[] = [];
 afterEach(() => {
   for (const r of harnessRegistries.splice(0)) (r.get(SKIN_RIG_LOADER_KEY) as SkinRigLoader | undefined)?.dispose();
   vi.unstubAllGlobals();
-  setDisplaySettings(null);
   setActiveSkin('snake');
 });
 
@@ -63,10 +60,9 @@ const fakeSnap = (balance: ReturnType<typeof loadBalance>, dx: -1 | 0 | 1, dy: -
   dir: { x: dx, y: dy },
 });
 
-function makeGameHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readonly string[]; reduced?: boolean; skin?: SkinId } = {}) {
-  const { webgl = true, rigLoaded = true, reduced = false, skin = 'snake' } = opts;
+function makeGameHarness(opts: { webgl?: boolean; rigLoaded?: boolean | readonly string[]; skin?: SkinId } = {}) {
+  const { webgl = true, rigLoaded = true, skin = 'snake' } = opts;
   setActiveSkin(skin);
-  setDisplaySettings({ ...defaultSettings(), reducedMotion: reduced });
   vi.stubGlobal('window', {
     addEventListener() {},
     removeEventListener() {},
@@ -200,7 +196,7 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
 
   it('ANIM-CAT-R5 GameScene ANIM-PUP-R3 ANIM-CAPY-R3 activates ginger, tuxedo, pup and capy rigs with per-skin durations', () => {
     for (const [skin, expectedEatMs, expectedDeadSec] of [['ginger', 1000, 1.4], ['tuxedo', 1200, 1.8], ['pup', 1000, 1.5], ['capy', 1300, 1.6]] as const) {
-      const { game, h, rigObjs, balance } = makeGameHarness({ webgl: true, rigLoaded: true, reduced: false, skin });
+      const { game, h, rigObjs, balance } = makeGameHarness({ webgl: true, rigLoaded: true, skin });
       game.create();
       expect(rigObjs).toHaveLength(1);
       const rig = rigObjs[0]!;
@@ -228,7 +224,7 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
   });
 
   it('ANIM-SNAKE-R6/R7 GameScene activates SnakeRig for snake skin on WebGL, hides CapyHead, follows heading, and triggers eat/dead', () => {
-    const { game, h, rigObjs, balance } = makeGameHarness({ webgl: true, rigLoaded: true, reduced: false, skin: 'snake' });
+    const { game, h, rigObjs, balance } = makeGameHarness({ webgl: true, rigLoaded: true, skin: 'snake' });
     game.create();
     expect(rigObjs).toHaveLength(1);
     const rig = rigObjs[0]!;
@@ -267,7 +263,7 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     expect(rig.state.tracks[0]?.time).toBeCloseTo(1.35);
   });
 
-  it('ANIM-SNAKE-R7 falls back to CapyHead on non-WebGL, Reduce Motion, or unloaded rig, and toggles live on settings-closed', () => {
+  it('ANIM-SNAKE-R7 falls back to CapyHead on non-WebGL or an unloaded rig', () => {
     const nonWebgl = makeGameHarness({ webgl: false, rigLoaded: true, skin: 'snake' });
     nonWebgl.game.create();
     expect(nonWebgl.rigObjs).toHaveLength(0);
@@ -278,14 +274,9 @@ describe('ANIM-SNAKE SnakeRig Phaser wrapper & GameScene wiring', () => {
     expect(otherSkin.rigObjs).toHaveLength(0);
     expect(otherSkin.h.find('capy-head').visible).toBe(true);
 
-    const live = makeGameHarness({ webgl: true, rigLoaded: true, reduced: false, skin: 'snake' });
+    const live = makeGameHarness({ webgl: true, rigLoaded: true, skin: 'snake' });
     live.game.create();
     expect(live.rigObjs[0]!.visible).toBe(true);
     expect(live.h.find('capy-head').visible).toBe(false);
-
-    setDisplaySettings({ ...defaultSettings(), reducedMotion: true });
-    live.events.emit('settings-closed');
-    expect(live.rigObjs[0]!.visible).toBe(false);
-    expect(live.h.find('capy-head').visible).toBe(true);
   });
 });

@@ -16,7 +16,6 @@ export interface SeriesBanner {
 }
 
 export interface SeriesBannerOpts extends CoinFlightOpts {
-  reduced(): boolean;
   t: UiBridge['t'];
   /** AUD-R16 the banner opens and starts to count. */
   onOpen(): void;
@@ -62,7 +61,7 @@ function build(t: UiBridge['t']) {
 }
 
 export function createSeriesBanner(o: SeriesBannerOpts): SeriesBanner {
-  const { screen, clock, cfg, reduced, t } = o;
+  const { screen, clock, cfg, t } = o;
   const view = build(t);
   const { root } = view;
   screen.appendChild(root);
@@ -112,9 +111,9 @@ export function createSeriesBanner(o: SeriesBannerOpts): SeriesBanner {
       view.prizes.show(s);
       root.hidden = false;
       screen.classList.add('is-banner');
-      const still = reduced(), total = s.shown;
-      view.value.textContent = plus(still ? total : 0);
-      const counts = !still && total > 0;
+      const total = s.shown;
+      view.value.textContent = plus(0);
+      const counts = total > 0;
       if (counts) {
         o.onOpen();
         after(cfg.bannerCountDelayMs, () => { stopCount = countUp(view.value, 0, total, cfg.bannerCountMs, clock, plus); });

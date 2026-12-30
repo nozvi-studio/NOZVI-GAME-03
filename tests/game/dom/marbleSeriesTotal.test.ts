@@ -416,41 +416,6 @@ describe('MM-R84 the dialog, the notice, the hidden tab and leaving', () => {
   });
 });
 
-describe('MM-R86 Reduce Motion', () => {
-  it('MM-R86 one tap: the pocket answers, no label', () => {
-    withLayout();
-    const m = mount({ reduced: true, script: [coins(25)] });
-    m.tap();
-    m.clock.advance(m.cfg.landingLightMs + 100);
-    expect([label(m).hidden, flying(m)]).toEqual([true, 0]);
-    expect(m.text('marble-result')).toBe('+25 coins');
-  });
-  it('MM-R86 taps within the light time: the number changes in place, then the banner, which fades', () => {
-    withLayout();
-    const m = mount({ reduced: true, script: tens(6) });
-    for (let i = 0; i < 6; i++) {
-      m.tap();
-      m.clock.advance(300);
-      if (i >= 1) expect(value(m)).toBe(`+${(i + 1) * 10}`);
-      expect([bumps(m), flying(m), m.text('marble-result')]).toEqual([[], 0, '']);
-    }
-    m.clock.advance(m.cfg.landingLightMs);
-    expect([open(m), m.text('marble-banner-value'), m.text('marble-banner-marbles')]).toEqual([true, '+60', '×6']); // no count-up
-    expect(m.text('marble-result')).toBe('+60 coins');
-    m.clock.advance(m.cfg.sumBigStayMs + m.cfg.sumFadeMs);
-    expect(open(m)).toBe(false);
-  });
-  it('MM-R86 a hold is one series with one banner', () => {
-    const m = mount({ reduced: true, script: tens(5), leave: 5 });
-    m.hold();
-    m.clock.advance(m.cfg.autoFireGapReducedMs * 4);
-    expect([value(m), open(m)]).toEqual(['+50', false]);
-    m.clock.advance(m.cfg.landingLightMs);
-    expect([open(m), m.text('marble-banner-value')]).toEqual([true, '+50']);
-  });
-  it('MM-R86 the CSS keeps a Reduce Motion label still and leaves it its fade', () => {
-    const css = readFileSync('src/game/dom/styles/marbleTotal.css', 'utf8');
-    expect(css).toMatch(/\.reduced-motion :is\([^)]*\.mm-total,[^)]*\.mm-banner,[^{]*\{ animation: none/);
-    expect(css).toMatch(/\.mm-total\.is-out \{[^}]*opacity: 0/);
-  });
+it('MM-R86 the label of a finished total fades out', () => {
+  expect(readFileSync('src/game/dom/styles/marbleTotal.css', 'utf8')).toMatch(/\.mm-total\.is-out \{[^}]*opacity: 0/);
 });

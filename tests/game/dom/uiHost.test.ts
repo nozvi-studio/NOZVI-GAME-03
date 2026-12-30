@@ -90,17 +90,6 @@ describe('D4-P1-R6 uiHost', () => {
     host.dispose();
   });
 
-  it('D4-P1-R6 reduced-motion class follows reduceMotion()', () => {
-    const root = document.createElement('div');
-    let reduced = true;
-    const host = createUiHost(root, makeHooks(), { reduceMotion: () => reduced });
-    expect(root.classList.contains('reduced-motion')).toBe(true);
-    reduced = false;
-    host.syncReducedMotion();
-    expect(root.classList.contains('reduced-motion')).toBe(false);
-    host.dispose();
-  });
-
   it('D4-P1-R6 replacing a view runs the previous cleanup and dispose removes listeners', () => {
     const root = document.createElement('div');
     const cleanup = vi.fn();
@@ -115,12 +104,12 @@ describe('D4-P1-R6 uiHost', () => {
     expect(onEscape).not.toHaveBeenCalled();
   });
 
-  it('META-BG-R1/R5 live meta background keeps canvas visible & awake and toggles cleanly on reduced motion', () => {
+  it('META-BG-R1/R5 live meta background keeps canvas visible & awake and falls back to the static picture without it', () => {
     const root = document.createElement('div');
-    let reduced = false;
-    const setMetaBg = vi.fn((active: boolean) => active);
+    let ready = true;
+    const setMetaBg = vi.fn((active: boolean) => active && ready);
     const hooks: LoopHooks = { ...makeHooks(), setMetaBg };
-    const host = createUiHost(root, hooks, { reduceMotion: () => reduced });
+    const host = createUiHost(root, hooks);
     const tok = host.mount({ id: 'home', kind: 'screen', render: () => {} });
 
     expect(setMetaBg).toHaveBeenCalledWith(true);
@@ -129,15 +118,14 @@ describe('D4-P1-R6 uiHost', () => {
     expect(hooks.wake).toHaveBeenCalledTimes(1);
     expect(hooks.sleep).not.toHaveBeenCalled();
 
-    reduced = true;
-    host.syncReducedMotion();
-    expect(setMetaBg).toHaveBeenLastCalledWith(false);
+    ready = false;
+    host.syncScreen();
     expect(root.classList.contains('d4-live-bg')).toBe(false);
     expect(hooks.sleep).toHaveBeenCalledTimes(1);
     expect(hooks.canvasVisible).toHaveBeenLastCalledWith(false);
 
-    reduced = false;
-    host.syncReducedMotion();
+    ready = true;
+    host.syncScreen();
     expect(root.classList.contains('d4-live-bg')).toBe(true);
     expect(hooks.canvasVisible).toHaveBeenLastCalledWith(true);
 
@@ -155,7 +143,7 @@ describe('D4-P1-R6 uiHost', () => {
       sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
       setMetaBg: () => true, isSnakeRigReady: () => true, liveHeroSkins: () => live,
       onLiveHeroChange: fn => { notify = fn; return () => { notify = () => {}; }; },
-    }, { reduceMotion: () => false });
+    });
     host.mount({ id: 'chars', kind: 'screen', render: () => {} });
     expect(root.classList.contains('d4-live-bg')).toBe(true);
     expect(root.classList.contains('d4-live-snake-hero')).toBe(false);   // static portrait visible while nothing is live
@@ -175,7 +163,7 @@ describe('D4-P1-R6 uiHost', () => {
       sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
       setMetaBg: () => true, isSnakeRigReady: () => true, liveHeroSkins: () => live,
       onLiveHeroChange: fn => { notify = fn; return () => { notify = () => {}; }; },
-    }, { reduceMotion: () => false });
+    });
     // MetaBgScene.setHeroSlot runs inside the screen's render and emits META_HERO_LIVE_EVENT synchronously.
     host.mount({ id: 'chars', kind: 'screen', render: () => { live = ['snake']; notify(); } });
     expect(root.classList.contains('d4-live-snake-hero')).toBe(true);
@@ -193,7 +181,7 @@ describe('D4-P1-R6 uiHost', () => {
       sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
       setMetaBg: () => true, isSnakeRigReady: () => true, liveHeroSkins: () => live,
       onLiveHeroChange: fn => { notify = fn; return () => { notify = () => {}; }; },
-    }, { reduceMotion: () => false });
+    });
     host.mount({
       id: 'chars', kind: 'screen',
       render: el => { el.innerHTML = '<div class="d4-hero" data-qa="hero-mangocat"></div><div class="d4-hero" data-qa="hero-duck"></div>'; },
@@ -226,7 +214,7 @@ describe('D4-P1-R6 uiHost', () => {
       sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
       setMetaBg: () => true, isSnakeRigReady: () => true, liveHeroSkins: () => [],
       isLogoLive: () => logoLive, onLogoLiveChange: fn => { notify = fn; return () => { notify = () => {}; }; },
-    }, { reduceMotion: () => false });
+    });
     host.mount({ id: 'home', kind: 'screen', render: () => {} });
     expect(root.classList.contains('d4-live-logo')).toBe(false); // static image visible while the rig is not live
     logoLive = true; notify();
@@ -239,12 +227,12 @@ describe('D4-P1-R6 uiHost', () => {
     host.dispose();
   });
 
-  it('LOGO-R5 reduced motion or no live background: the static logo stays visible', () => {
+  it('LOGO-R5 no live background: the static logo stays visible', () => {
     const root = document.createElement('div');
     const host = createUiHost(root, {
       sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn(),
-      setMetaBg: () => true, isSnakeRigReady: () => true, isLogoLive: () => true, onLogoLiveChange: () => () => {},
-    }, { reduceMotion: () => true });
+      setMetaBg: () => false, isSnakeRigReady: () => true, isLogoLive: () => true, onLogoLiveChange: () => () => {},
+    });
     host.mount({ id: 'home', kind: 'screen', render: () => {} });
     expect(root.classList.contains('d4-live-logo')).toBe(false);
     host.dispose();

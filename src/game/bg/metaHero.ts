@@ -15,7 +15,6 @@ import {
 } from '../art/snakeRigModel';
 import { rigHead } from '../art/headFit';
 import type { MetaHeroAnim, MetaHeroSlot } from '../dom/uiBridge';
-import { reduceMotion } from '../render/palette';
 import type { HeroBackdrop } from './heroBackdrop';
 import type { HeroPedestal } from './heroPedestal';
 import type { MetaPartHost } from './metaPartHost';
@@ -226,7 +225,6 @@ export class MetaHero {
     if (this.context === 'reveal' && this.revealReady && !this.revealReady.has(slot.skin)) return false;
     return shouldUseSkinRig({
       isWebGL: SnakeRig.isWebGL(this.host.scene),
-      reduced: reduceMotion(),
       skin: slot.skin,
       rigLoaded: SnakeRig.isLoaded(this.host.scene, slot.skin),
     });

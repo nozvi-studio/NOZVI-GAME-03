@@ -126,14 +126,3 @@
   pointer-events: none;
   overflow: visible;
 }
-
-.reduced-motion .d4-hero--portrait .d4-hero-img,
-.reduced-motion .d4-hero--portrait .d4-hero-shadow {
-  animation: none !important;
-}
-
-.reduced-motion .d4-enter {
-  opacity: 1;
-  transform: none;
-  transition: none !important;
-}

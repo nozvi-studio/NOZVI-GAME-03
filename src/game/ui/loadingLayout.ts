@@ -46,6 +46,6 @@ export function shownProgress(real: number, elapsedMs: number, minShowMs: number
 }
 
 /** LOAD-R6 the live rig only with WebGL, motion allowed and the rig in cache; otherwise the static mango. */
-export function loadingMangoMode(webgl: boolean, reducedMotion: boolean, rigLoaded: boolean): 'rig' | 'static' {
-  return webgl && !reducedMotion && rigLoaded ? 'rig' : 'static';
+export function loadingMangoMode(webgl: boolean, rigLoaded: boolean): 'rig' | 'static' {
+  return webgl && rigLoaded ? 'rig' : 'static';
 }

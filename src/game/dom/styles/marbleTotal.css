@@ -89,10 +89,3 @@
 .mm-total-coin-face { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; animation: mm-coin-y var(--mm-coin-ms, 500ms) cubic-bezier(.15, .6, .4, 1) var(--mm-coin-delay, 0ms) both; }
 /* the dock's coin pill, when it has taken the counter over */
 .d4-nav-pill.is-pulse { animation: mm-coin-pulse 140ms ease-out; }
-/* MM-R86 / MM-R91 everything stands still; only the fades stay. */
-.reduced-motion :is(.mm-total, .mm-egg-wait-art, .mm-egg-words, .mm-banner, .mm-banner > *, .mm-banner-items) { animation: none; }
-.reduced-motion .mm-total-coins { display: none; }
-@media (prefers-reduced-motion: reduce) {
-  .mm-total, .mm-egg-wait-art, .mm-egg-words, .mm-banner, .mm-banner > *, .mm-banner-items { animation: none; }
-  .mm-total-coins { display: none; }
-}

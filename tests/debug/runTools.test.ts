@@ -4,7 +4,6 @@ import { attachFpsReadout, createRunTools, type BoardScene } from '../../src/deb
 import type { SimSnapshot } from '../../src/core';
 import { nextKeyLevel } from '../../src/core';
 import { setActiveSkin } from '../../src/game/art/skins';
-import { setDisplaySettings } from '../../src/game/render/palette';
 import { mountGame, mountPair } from '../support/sceneContract';
 import { resetFakes, rigFlags } from '../support/sceneFakes';
 
@@ -18,7 +17,7 @@ vi.mock('../../src/game/audio/synth', () => ({ createSynth: () => ({ unlock: vi.
 const feedback = { press() {}, release() {}, over() {}, out() {}, fire: (a: () => void) => a(), pop() {}, reject() {}, setDisabled() {}, destroy() {} };
 vi.mock('../../src/game/ui/feedback', () => ({ attachFeedback: () => feedback, feedbackOf: () => feedback }));
 
-afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); setDisplaySettings(null); setActiveSkin('snake'); resetFakes(); });
+afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); setActiveSkin('snake'); resetFakes(); });
 
 /** The running pair and the tools; `scene` stands for Phaser's scene manager. */
 function pair(opts: Parameters<typeof mountPair>[0] = {}) {

@@ -1,4 +1,4 @@
-// D3-R26/R28 RUN-LOOK-R9 swipe hint pose: the hand appears, glides from -travel/2 to +travel/2, holds, fades and starts again. Static under Reduce Motion.
+// D3-R26/R28 RUN-LOOK-R9 swipe hint pose: the hand appears, glides from -travel/2 to +travel/2, holds, fades and starts again.
 import type { MotionD3Balance } from '../config/gameBalance';
 import { clamp01, cubicOut } from '../motion/curves';
 const PH = { inEnd: 0.06, pressEnd: 0.16, travelEnd: 0.76, holdEnd: 0.92, outEnd: 0.97 } as const;
@@ -6,8 +6,7 @@ const PH = { inEnd: 0.06, pressEnd: 0.16, travelEnd: 0.76, holdEnd: 0.92, outEnd
 /** `trail` is the share of the way that is covered (0..1). */
 export interface FingerPose { dx: number; alpha: number; press: boolean; trail: number }
 
-export function fingerPose(t: number, reduced: boolean, c: Pick<MotionD3Balance, 'hintLoopMs' | 'hintTravelPx'>): FingerPose {
-  if (reduced) return { dx: 0, alpha: 1, press: false, trail: 0 };
+export function fingerPose(t: number, c: Pick<MotionD3Balance, 'hintLoopMs' | 'hintTravelPx'>): FingerPose {
   const half = c.hintTravelPx / 2;
   const u = (((t % c.hintLoopMs) + c.hintLoopMs) % c.hintLoopMs) / c.hintLoopMs;
   if (u < PH.inEnd) return { dx: -half, alpha: clamp01(u / PH.inEnd), press: false, trail: 0 };

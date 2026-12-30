@@ -23,7 +23,6 @@ export interface LandingEffectsOpts {
   pockets: readonly HTMLElement[];
   clock: MotionClock;
   cfg: MarbleCfg;
-  reduced(): boolean;
 }
 
 // MM-R42 spark pool: pre-created images moved by transform only; the oldest is recycled.
@@ -87,12 +86,12 @@ function pocketLight(
   };
 }
 
-// MM-R8 coin burst above one pocket: frames 1..3 (frame 3 only under Reduced Motion), then fade and remove.
-function pocketBurst({ machine, clock, cfg, reduced }: LandingEffectsOpts, slot: number): (() => void) | null {
+// MM-R8 coin burst above one pocket: frames 1..3, then fade and remove.
+function pocketBurst({ machine, clock, cfg }: LandingEffectsOpts, slot: number): (() => void) | null {
   const pocket = POCKET_RECTS[slot];
   if (!pocket) return null;
   let timer: number | null = null;
-  const frames = reduced() ? (['coinBurst3'] as const) : (['coinBurst1', 'coinBurst2', 'coinBurst3'] as const);
+  const frames = ['coinBurst1', 'coinBurst2', 'coinBurst3'] as const;
   const img = image(frames[0], 'mm-layer mm-coin-burst');
   img.dataset.qa = 'marble-coin-burst';
   const { width, height } = CANVAS_SIZE;

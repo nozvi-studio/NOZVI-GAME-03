@@ -10,7 +10,7 @@ import { BoardPlacement, resizeView, shakeSteps } from '../render/resizeView';
 import { screenBackground } from '../ui/background';
 
 /** The player's look settings, shared by the board parts; the scene rewrites them when Settings closes. */
-export interface BoardPrefs { palette: Palette; reduced: boolean }
+export interface BoardPrefs { palette: Palette }
 
 export type BoardLayers = Record<'ground' | 'skinFx' | 'terrain' | 'hazards' | 'mango' | 'skills' | 'snake' | 'overlay' | 'effects', Phaser.GameObjects.Graphics>;
 
@@ -37,7 +37,7 @@ export class BoardView {
   private destroyed = false;
 
   /** `lookStale`: the next sync rebuilds the look even if the biome has not changed. */
-  constructor(private readonly scene: Phaser.Scene, private readonly prefs: BoardPrefs, private readonly resizeMs: number,
+  constructor(private readonly scene: Phaser.Scene, private readonly resizeMs: number,
     public cols: number, public lookStale: boolean) {
     const cell = cellPx(cols);
     this.setBackground(this.look.biome);
@@ -167,14 +167,10 @@ export class BoardView {
     follower.recell(cell);
   }
 
-  /** GRID-R6 tween the board container from the old cell size to the new one (the sim does not wait); Reduce Motion snaps. */
+  /** GRID-R6 tween the board container from the old cell size to the new one (the sim does not wait). */
   private zoomBoard(from: number, to: number): void {
     this.zoomTween?.stop();
     this.zoomTween = null;
-    if (this.prefs.reduced) {
-      this.applyZoom(1, 0);
-      return;
-    }
     const state = { t: 0 };
     const set = (t: number): void => {
       const v = resizeView(BOARD.size, from, to, t);

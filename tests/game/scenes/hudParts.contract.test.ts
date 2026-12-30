@@ -4,7 +4,6 @@ import { setRenderScale } from '../../../src/game/layout';
 import type { SimEvent, SimSnapshot } from '../../../src/core';
 import { setActiveSkin } from '../../../src/game/art/skins';
 import { d3HudLayout } from '../../../src/game/hud/d3HudLayout';
-import { setDisplaySettings } from '../../../src/game/render/palette';
 import { d3, d3Height } from '../../../src/game/ui/layout';
 import { FRAME_MS, mountPair } from '../../support/sceneContract';
 import type { DrawObject } from '../../support/scene';
@@ -24,7 +23,7 @@ vi.mock('../../../src/game/audio/synth', () => ({ createSynth: () => synth }));
 const feedback = { press() {}, release() {}, over() {}, out() {}, fire: (a: () => void) => a(), pop() {}, reject() {}, setDisabled() {}, destroy() {} };
 vi.mock('../../../src/game/ui/feedback', () => ({ attachFeedback: () => feedback, feedbackOf: () => feedback }));
 
-afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); setDisplaySettings(null); setActiveSkin('snake'); resetFakes(); });
+afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); setActiveSkin('snake'); resetFakes(); });
 
 type Pair = ReturnType<typeof mountPair>;
 const emit = (p: Pair, ...events: SimEvent[]): void => { p.game.events.emit('sim-events', events); };

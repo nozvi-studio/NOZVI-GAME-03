@@ -3,9 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SimEvent, SimSnapshot } from '../../../src/core';
 import { setActiveSkin } from '../../../src/game/art/skins';
 import { BOARD, cellPx } from '../../../src/game/layout';
-import { setDisplaySettings } from '../../../src/game/render/palette';
 import { screenBackground } from '../../../src/game/ui/background';
-import { defaultSettings } from '../../../src/meta';
 import { mountGame } from '../../support/sceneContract';
 import type { DrawObject } from '../../support/scene';
 import { FakeBoardRig, FakeHazardRig, FakeSnakeRig, log, resetFakes, rigFlags } from '../../support/sceneFakes';
@@ -16,10 +14,9 @@ vi.mock('../../../src/game/art/hazardRig', async () => ({ HazardRigLayer: (await
 vi.mock('../../../src/game/art/boardRig', async () => ({ BoardRigLayer: (await import('../../support/sceneFakes')).FakeBoardRig, PICKUP_KINDS: [] }));
 vi.mock('../../../src/game/ui/background', () => ({ screenBackground: vi.fn(() => ({ destroy() {} })) }));
 
-afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); setDisplaySettings(null); setActiveSkin('snake'); resetFakes(); });
+afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); setActiveSkin('snake'); resetFakes(); });
 
 type Game = ReturnType<typeof mountGame>;
-const reducedMotion = (on: boolean): void => setDisplaySettings({ ...defaultSettings(), reducedMotion: on });
 
 /** A started scene on a scripted session: `set` changes what it sees, `send` queues the events of the next frame. */
 function scripted(opts: Parameters<typeof mountGame>[0] = {}, before: (g: Game) => void = () => {}) {
@@ -69,15 +66,6 @@ describe('GameScene board view', () => {
     expect([g.h.find('board-clip').x, g.h.find('board-border').x]).toEqual([BOARD.x, BOARD.x]);
     tween.onComplete();
     expect([g.board().scale, g.board().x, g.board().y]).toEqual([1, BOARD.x, BOARD.y]);
-  });
-
-  it('GRID-R6 Reduce Motion snaps to the new grid without a zoom', () => {
-    const g = scripted({}, () => reducedMotion(true));
-    g.update();
-    const tweens = g.h.adds.length;
-    g.grow();
-    g.update();
-    expect([g.h.adds.length, g.board().scale, g.board().x, g.board().y]).toEqual([tweens, 1, BOARD.x, BOARD.y]);
   });
 
   it('GRID-R3 a grid change resizes the head, the chevron and the live effects, which ride with their board spot', () => {
@@ -268,59 +256,25 @@ describe('GameScene rigs and head', () => {
     expect([body.alpha, head.alpha, g.h.find('snake-fade').visible]).toEqual([1, 1, false]);
   });
 
-  it('SKA-R11 settings-closed applies Reduce Motion and the skin: rigs go and come back, live effects are dropped, the board is redrawn', () => {
+  it('SKA-R11 settings-closed drops live skin effects and redraws the board', () => {
     rigFlags.webgl = rigFlags.snake = rigFlags.hazard = rigFlags.board = true;
     setActiveSkin('otter');
     const g = scripted();
     g.play();
     g.send({ type: 'ate', x: 3, y: 3, golden: false, points: 1 });
     g.update();
-    expect(g.layers().skinFx.commands.length).toBeGreaterThan(0);
+    const sparks = g.layers().skinFx.commands.length;
+    expect(sparks).toBeGreaterThan(0);
     const border = g.h.find('board-border').commands;
     vi.mocked(screenBackground).mockClear();
-    log.length = 0;
-    reducedMotion(true);
     g.h.scene.game.events.emit('settings-closed');
-    expect(log).toEqual(expect.arrayContaining(['hazard.destroy', 'board.destroy']));
     expect(screenBackground).toHaveBeenCalledTimes(1);
     expect(g.h.find('board-border').commands).not.toBe(border);
     const redrawn = g.h.find('board-border').commands;
     g.update();
     expect(screenBackground).toHaveBeenCalledTimes(2); // the ground texture and frame are rebuilt on the next draw
     expect(g.h.find('board-border').commands).not.toBe(redrawn);
-    expect(g.layers().skinFx.commands).toEqual([]);
-    g.game.playBoardFx([{ kind: 'burst', x: 2, y: 2, color: 'food', count: 3, speed: 0.001, lifeMs: 500 }]);
-    g.update();
-    expect(g.layers().effects.commands).toEqual([]);
-    g.game.events.emit('steer', { dx: 0, dy: -1 });
-    g.game.trailPoint(BOARD.x + 10, BOARD.y + 10); g.game.trailPoint(BOARD.x + 60, BOARD.y + 10);
-    g.update();
-    expect(g.h.find('steer-trail').commands).toEqual([]);
-    reducedMotion(false);
-    log.length = 0;
-    g.h.scene.game.events.emit('settings-closed');
-    g.update();
-    expect(log).toEqual(expect.arrayContaining(['hazard.sync', 'board.sync', 'snake.update']));
-    g.game.playBoardFx([{ kind: 'burst', x: 2, y: 2, color: 'food', count: 3, speed: 0.001, lifeMs: 500 }]);
-    g.update();
-    expect(g.layers().effects.commands.length).toBeGreaterThan(0);
-  });
-});
-
-describe('GameScene static head', () => {
-  it('TI-58 Reduce Motion switched during a pause stops and restarts the breathing of the static head in the same run', () => {
-    const g = scripted();
-    g.play();
-    const head = g.h.find('capy-head');
-    /** Head heights over one breath. */
-    const heights = (): number => new Set(Array.from({ length: 8 }, () => { g.update(200); return head.scaleY.toFixed(4); })).size;
-    expect(heights()).toBeGreaterThan(1);
-    reducedMotion(true);
-    g.h.scene.game.events.emit('settings-closed');
-    expect(heights()).toBe(1);
-    reducedMotion(false);
-    g.h.scene.game.events.emit('settings-closed');
-    expect(heights()).toBeGreaterThan(1);
+    expect(g.layers().skinFx.commands.length).toBeLessThan(sparks); // only a fresh leaf of the trail
   });
 });
 
@@ -389,9 +343,9 @@ describe('GameScene cues and effects', () => {
     expect(drawn()).not.toBe(grown);
   });
 
-  it('MOT-3-R13 a golden mango sparkles while playing, and not when paused, under Reduce Motion or for a plain mango', () => {
-    const stars = (golden: boolean, reduced = false, paused = false): number => {
-      const g = scripted({}, () => reducedMotion(reduced));
+  it('MOT-3-R13 a golden mango sparkles while playing, and not when paused or for a plain mango', () => {
+    const stars = (golden: boolean, paused = false): number => {
+      const g = scripted();
       g.play();
       g.set({ mango: mango(5, 2, golden) });
       if (paused) g.game.flowKey('Space');
@@ -400,7 +354,7 @@ describe('GameScene cues and effects', () => {
       return count;
     };
     expect(stars(true)).toBeGreaterThan(0);
-    expect([stars(false), stars(true, true), stars(true, false, true)]).toEqual([0, 0, 0]);
+    expect([stars(false), stars(true, true)]).toEqual([0, 0]);
   });
 
   it('MOT-3-R11 an eat or a rot clears the live sparkles', () => {

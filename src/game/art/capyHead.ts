@@ -16,7 +16,7 @@ export class CapyHead {
   private loaded = true;
 
   constructor(private readonly scene: Phaser.Scene, board: Phaser.GameObjects.Container, afterLayer: Phaser.GameObjects.GameObject,
-    private readonly cfg: CapyAnimConfig, cell: number, private reduced: boolean, now: number) {
+    private readonly cfg: CapyAnimConfig, cell: number, now: number) {
     this.image = scene.add.image(0, 0, headKey(activeSkin(), 'idle', 'board')).setOrigin(0.5).setName('capy-head');
     this.show('idle');
     board.addAt(this.image, board.getIndex(afterLayer) + 1);
@@ -27,7 +27,6 @@ export class CapyHead {
   /** GRID-R3 head scale follows the current grid. */
   setCell(px: number): void { this.base = (px * this.cfg.headCellScale) / CAPY_SIZES.board; }
 
-  setReduced(on: boolean): void { this.reduced = on; } // TI-58 Reduce Motion can change during a pause
   setAlpha(a: number): void { this.image.setAlpha(a); } // MEC-019-R7 back to opaque after a faded frame (SnakeFade)
   setVisible(v: boolean): void { this.shown = v; this.image.setVisible(v && this.loaded); } // ANIM-SNAKE-R7 hidden when Rigby2D snake head is active
 
@@ -44,13 +43,13 @@ export class CapyHead {
   reset(now: number): void { this.state = createCapyAnim(now, this.cfg, rnd, activeSkin()); }
 
   update(s: SimSnapshot, now: number, cell: number, tiltDeg = 0): void {
-    const { state, pose } = capyPose(this.state, now, this.cfg, this.reduced, rnd);
+    const { state, pose } = capyPose(this.state, now, this.cfg, rnd);
     this.state = state;
     const pt = snakeHeadPoint(s, cell);
     this.show(pose.expression);
     const k = CAPY_SIZES.board / (this.image.width || CAPY_SIZES.board); // SKA-W1-R13 a 512 px still draws at the same on-screen size as a 96 px svg head
     this.image.setPosition(pt.x, pt.y + pose.dy)
       .setScale(this.base * k * pose.scaleX, this.base * k * pose.scaleY)
-      .setAngle(pose.rotationDeg + tiltDeg); // MOT-3-R12 turn tilt (0 when reduced: Effects never sets it)
+      .setAngle(pose.rotationDeg + tiltDeg); // MOT-3-R12 turn tilt
   }
 }

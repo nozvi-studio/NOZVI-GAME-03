@@ -2,10 +2,8 @@ import tuning from '../../../../config/balance.json';
 import { APP_INFO } from '../../config/appInfo';
 import type { SettingsGroupId, VolumeSetting } from '../../flow/settingsView';
 // D4-P4-R2 Settings DOM screen over settingsView/togglePatch (full-screen and overlay sheet). Pure: no Phaser.
-import { resolveDisplay } from '../../../meta';
 import { applySettings, settingsExit, settingsView, togglePatch, type SettingsEntry, type SettingsToggle } from '../../flow/settingsView';
-import { osDisplay } from '../../render/palette';
-import { isReducedMotion, staggerEnter } from '../animate';
+import { staggerEnter } from '../animate';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticButtonIcon, mysticGroupIcon, mysticMailIcon, mysticPageTitleSvg, mysticRowIcon, mysticSettingIcon } from '../mysticIcons';
 import { scrim, sheet, toggle } from '../overlays/overlayParts';
@@ -39,9 +37,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
   // Build rows once and update switch states in-place so CSS slide/bounce transitions run smoothly.
   const switches = new Map<SettingsToggle, ReturnType<typeof toggle>>();
   const syncSwitches = (): void => {
-    const s = session.save().settings;
-    const d = resolveDisplay(s, osDisplay());
-    const v = settingsView(s, d);
+    const v = settingsView(session.save().settings);
     for (const r of v.rows) switches.get(r.id)?.set(r.on);
   };
 
@@ -49,8 +45,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
   const buildRows = (card: HTMLElement): void => {
     for (const p of pickers.splice(0)) p.dispose();
     const s = session.save().settings;
-    const d = resolveDisplay(s, osDisplay());
-    const v = settingsView(s, d);
+    const v = settingsView(s);
     // AUD-R13 create native sliders once; input only mutates values and labels under the pointer.
     const volume = (r: (typeof v.volumes)[number], card: HTMLElement): void => {
       const row = el('div', 'd4-settings-row d4-settings-volume');
@@ -74,7 +69,7 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
         slider.style.setProperty('--fill', `${Math.round(value * 100)}%`); // META3-R13 the track's green fill
       };
       const saveVolume = (): void => {
-        applySettings(session, { [r.id]: slider.valueAsNumber }, osDisplay(), setVolumes);
+        applySettings(session, { [r.id]: slider.valueAsNumber }, setVolumes);
         synth.setOn(true);
         syncVolume(r.id);
       };
@@ -133,19 +128,13 @@ export const settingsScreen: ScreenRender = (root, ctx) => {
       title.textContent = t(r.titleKey);
       copy.append(title);
       const sw = toggle(`settings-${r.id}`, t(r.titleKey), r.on, () => {
-        const curS = session.save().settings;
-        const curD = resolveDisplay(curS, osDisplay());
-        const patch = togglePatch(curS, curD, r.id);
-        applySettings(session, patch, osDisplay(), setVolumes);
+        applySettings(session, togglePatch(session.save().settings, r.id), setVolumes);
         synth.setOn(true);
         synth.play('uiTap');
-        if (r.id === 'reducedMotion') bridge.syncReducedMotion();
         syncSwitches();
-        if (!isReducedMotion(card)) {
-          sw.el.classList.remove('is-pop');
-          void sw.el.offsetWidth;
-          sw.el.classList.add('is-pop');
-        }
+        sw.el.classList.remove('is-pop');
+        void sw.el.offsetWidth;
+        sw.el.classList.add('is-pop');
       });
       switches.set(r.id, sw);
       row.append(iconWrap, copy, sw.el);

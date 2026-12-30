@@ -2,7 +2,6 @@
 import type { RunSummary } from '../../../session';
 import type { GameBalance } from '../../config/gameBalance';
 import { flyingMarbles } from '../../flow/giftView';
-import { isReducedMotion } from '../animate';
 import type { MotionClock } from '../clock';
 import { flyOnCurve } from '../curveFlight';
 import { image } from '../marble/marbleDom';
@@ -91,7 +90,6 @@ export function createMarbleFlight({ screen, summary, cfg, clock, onLaunch, onLa
     // measured once, here; nothing reads the layout while the marbles fly
     const from = centreIn(screen, tile);
     starAt = centreIn(screen, star);
-    if (isReducedMotion(screen)) { land(into, false); return; } // RES-MF-R7
     if (!from || !starAt || !(picture.complete && picture.naturalWidth > 0)) { land(into, true); return; } // no picture: never a broken one
     onLaunch();
     flyOnCurve({
@@ -104,7 +102,7 @@ export function createMarbleFlight({ screen, summary, cfg, clock, onLaunch, onLa
     start(countMs) { // RES-MF-R2
       const at = countMs + cfg.startDelayMs;
       later(launch, at);
-      return at + (isReducedMotion(screen) ? 0 : cfg.flyMs + (Math.min(count, cfg.maxMarbles) - 1) * cfg.staggerMs);
+      return at + cfg.flyMs + (Math.min(count, cfg.maxMarbles) - 1) * cfg.staggerMs;
     },
     dispose() {
       for (const id of timers) clock.clearTimeout(id);

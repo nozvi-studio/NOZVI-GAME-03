@@ -12,8 +12,8 @@ import { createTrayTiles } from './trayTiles';
 export interface Tray {
   readonly el: HTMLElement;
   show(v: CharactersView): void;
-  /** The newly selected tile pops (unless `calm`) and moves to the middle of the strip. */
-  reveal(id: SkinId, calm: boolean): void;
+  /** The newly selected tile pops and moves to the middle of the strip. */
+  reveal(id: SkinId): void;
   neighbour(id: SkinId, dir: -1 | 1): SkinId | undefined;
   syncAfterLayout(): void;
   dispose(): void;
@@ -21,7 +21,6 @@ export interface Tray {
 
 export interface TrayOpts {
   bridge: UiBridge;
-  screen: HTMLElement;
   preview: Preview;
   timers: MotionClock;
   select(id: SkinId): void;
@@ -34,7 +33,7 @@ function pop(tile: HTMLElement): void {
   tile.classList.add('is-pop');
 }
 
-export function createTray({ bridge, screen, preview, timers, select, equip }: TrayOpts): Tray {
+export function createTray({ bridge, preview, timers, select, equip }: TrayOpts): Tray {
   const { t, session } = bridge;
   const tray = el('section', 'd4-chars-tray', { 'data-qa': 'chars-tray' });
   const count = el('span', 'd4-chars-count', { 'data-qa': 'chars-count' }); // META3-R35 small, absolutely placed in the top-right corner
@@ -46,7 +45,7 @@ export function createTray({ bridge, screen, preview, timers, select, equip }: T
     tokens: preview.view().tokens,
     bind: createDoubleTap({ tuning: bridge.balance?.ui.doubleTap, now: () => timers.now(), select, equip }),
   });
-  const strip = createTrayStrip({ t, screen, tiles: () => tiles.all(), onPage: () => bridge.synth.play('uiTap') });
+  const strip = createTrayStrip({ t, tiles: () => tiles.all(), onPage: () => bridge.synth.play('uiTap') });
   tiles.mount(grid);
   strip.scroller.appendChild(grid);
   tray.append(strip.scroller, count, strip.prev, strip.next); // META3-R32 the arrows sit on the frame's edges, between the rows
@@ -57,11 +56,11 @@ export function createTray({ bridge, screen, preview, timers, select, equip }: T
       strip.syncArrows(); // META3-R29 the arrows follow the strip's scroll position, not the selection
       tiles.show(v.tokens);
     },
-    reveal: (id, calm) => {
+    reveal: id => {
       const tile = tiles.get(id);
       if (!tile) return;
-      if (!calm) pop(tile);
-      strip.centre(tile, calm); // keep the selected tile centred in the strip
+      pop(tile);
+      strip.centre(tile); // keep the selected tile centred in the strip
     },
     neighbour: (id, dir) => tiles.neighbour(id, dir),
     syncAfterLayout: () => strip.syncAfterLayout(),

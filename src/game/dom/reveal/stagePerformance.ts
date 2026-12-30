@@ -48,7 +48,7 @@ export function createStagePerformance(o: RevealRun, view: RevealView): StagePer
   };
   const perform = (): void => {
     const rig = o.live, head = hero;
-    if (!rig || !skin || o.reduced || live) return;
+    if (!rig || !skin || live) return;
     const b = measure(head);
     if (!b) return;
     rig.port.setContext?.('menu'); // SKA-R7 fidgets play in the menu context only (the Marble reveal sets 'reveal')
@@ -80,7 +80,7 @@ export function createStagePerformance(o: RevealRun, view: RevealView): StagePer
         o.live.port.setSlot(null);
       }
       // MM-R62 the first egg flies up while the screen dims; a further egg finds it dark already
-      if (!o.noEgg && !o.reduced && !o.host.classList.contains('is-reveal-cover')) {
+      if (!o.noEgg && !o.host.classList.contains('is-reveal-cover')) {
         o.host.style.setProperty('--mm-dim-ms', `${o.fx.landDimMs}ms`);
         o.host.classList.add('is-reveal-dimming');
       }

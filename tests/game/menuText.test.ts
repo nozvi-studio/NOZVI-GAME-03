@@ -7,8 +7,6 @@ it('I18N-R9 P3b3-R2 menu strings use mockup copy', () => {
   expect(t('settings.haptics.sub')).toBe('Buzz when you eat or crash');
   expect(t('settings.dpad')).toBe('On-screen D‑pad');
   expect(t('settings.dpad.sub')).toBe('Show arrows between the skill buttons');
-  expect(t('settings.motion')).toBe('Reduced motion');
-  expect(t('settings.motion.sub')).toBe('No shaking, softer flashes');
   expect(t('settings.autosave')).toBe('Changes save automatically');
   expect(t('loadout.title')).toBe('Pick 2 skills');
   expect(t('loadout.titleOne')).toBe('Pick a skill');

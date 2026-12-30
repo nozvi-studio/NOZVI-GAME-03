@@ -5,10 +5,8 @@ import { cellPx } from '../../src/game/layout';
 import { JuicePlayer } from '../../src/game/juice/JuicePlayer';
 import { toGrid } from '../../src/game/juice/juiceMap';
 import type { BoardVisual, JuiceInput } from '../../src/game/juice/types';
-import { setDisplaySettings } from '../../src/game/render/palette';
 import type { SkinFxState } from '../../src/game/render/skinFxModel';
 import { GameScene } from '../../src/game/scenes/GameScene';
-import { defaultSettings } from '../../src/meta';
 import raw from '../../config/balance.json';
 import { loadBalance } from '../support/balance';
 import { DrawObject, sceneHarness, Signals } from '../support/scene';
@@ -16,14 +14,13 @@ import { DrawObject, sceneHarness, Signals } from '../support/scene';
 vi.mock('../../src/game/ui/background', () => ({ screenBackground: vi.fn(() => ({ destroy() {} })) }));
 vi.mock('phaser', () => ({ default: { Scene: class {}, Scenes: { Events: { SHUTDOWN: 'shutdown' } }, Core: { Events: { BLUR: 'blur', HIDDEN: 'hidden' } },
   Math: { Easing: { Cubic: { Out: (t: number) => t } } } } }));
-afterEach(() => { vi.unstubAllGlobals(); setDisplaySettings(null); });
+afterEach(() => { vi.unstubAllGlobals(); });
 
 type Pt = { x: number; y: number };
 interface FxView { particles: Pt[]; floats: Pt[]; reset(): void }
 
 /** A real GameScene on the boundary doubles, fed by a scripted session, with a JuicePlayer on its sim-events / derived-juice. */
 function mount(first: SimSnapshot) {
-  setDisplaySettings({ ...defaultSettings(), reducedMotion: false });
   vi.stubGlobal('window', { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) });
   const h = sceneHarness(), game = new GameScene(), balance = loadBalance();
   let snap = first, pending: SimEvent[] = [];
@@ -43,7 +40,7 @@ function mount(first: SimSnapshot) {
   (game.flow as { status: string }).status = 'playing';
   const juice = new JuicePlayer({
     balance, synth: { play: () => {}, buzz: () => {} }, board: game, screen: { play: () => {} },
-    settings: () => ({ sound: false, haptics: false }), reduced: () => false,
+    settings: () => ({ sound: false, haptics: false }),
     makeCard: () => ({ show: () => {}, armSkip: () => {}, destroy: () => {} }), later: () => ({ remove: () => {} }), onDone: () => {},
     grid: () => game.snapshot()!.board,
   });

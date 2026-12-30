@@ -12,7 +12,7 @@ export type BoardVisual =
   | { kind: 'shake'; amplitudePx: number; ms: number }
   | { kind: 'tint'; color: ColorId; alpha: number; fadeMs: number; ms: number }
   | { kind: 'tintEnd'; fadeMs: number }
-  | { kind: 'biomeSweep'; biome: number; alpha: number; ms: number; sweep: boolean }
+  | { kind: 'biomeSweep'; biome: number; alpha: number; ms: number }
   | { kind: 'ringPulse'; x: number; y: number; color: ColorId; scale: number; ms: number }
   | { kind: 'sparkle'; x: number; y: number; color: ColorId; lifeMs: number }
   | { kind: 'turnTilt'; dx: number; dy: number; deg: number; ms: number };
@@ -26,13 +26,13 @@ export type ScreenVisual =
   | { kind: 'iconPop'; slot: 0 | 1; color: ColorId; scale: number; ms: number }
   | { kind: 'flash'; color: ColorId; alpha: number; ms: number }
   | { kind: 'flagPlant'; level: number; ms: number }
-  | { kind: 'deathFlash'; alpha: number; ms: number; vignette: boolean };
+  | { kind: 'deathFlash'; alpha: number; ms: number };
 export interface JuiceCue {
   board: BoardVisual[]; screen: ScreenVisual[]; sounds: SfxName[]; haptic: number | number[] | null;
   death: { cause: CauseKey } | null;
 }
 export interface JuiceCtx {
-  balance: GameBalance; sound: boolean; haptics: boolean; reduced: boolean;
+  balance: GameBalance; sound: boolean; haptics: boolean;
   /** MOT-3-R6 slot of the last shield cast (JuicePlayer remembers it); null/undefined = unknown. */
   shieldSlot?: 0 | 1 | null;
   /** MOT-3-R8 snake head in cell coords for a run-won burst; null/undefined = skip the head burst. */

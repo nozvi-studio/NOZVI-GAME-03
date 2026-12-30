@@ -18,16 +18,15 @@ export class HeadView {
 
   /** `layer` is the snake's body layer: the capy face sits right above it. */
   constructor(private readonly scene: Phaser.Scene, private readonly board: Phaser.GameObjects.Container,
-    private readonly layer: Phaser.GameObjects.Graphics, private readonly balance: GameBalance, cell: number, reduced: boolean) {
-    this.capy = new CapyHead(scene, board, layer, balance.ui.capy, cell, reduced, scene.time.now);
+    private readonly layer: Phaser.GameObjects.Graphics, private readonly balance: GameBalance, cell: number) {
+    this.capy = new CapyHead(scene, board, layer, balance.ui.capy, cell, scene.time.now);
   }
 
-  // ANIM-SNAKE-R7 / ANIM-CAT-R5 switch between Rigby2D head (snake/ginger/tuxedo) and CapyHead fallback based on WebGL, Reduce Motion, skin, and asset readiness.
-  sync(reduced: boolean): void {
+  // ANIM-SNAKE-R7 / ANIM-CAT-R5 switch between Rigby2D head (snake/ginger/tuxedo) and CapyHead fallback based on WebGL, skin, and asset readiness.
+  sync(): void {
     const skin = activeSkin();
     const wantRig = shouldUseSkinRig({
       isWebGL: SnakeRig.isWebGL(this.scene),
-      reduced,
       skin,
       rigLoaded: SnakeRig.isLoaded(this.scene, skin),
     });
@@ -44,7 +43,6 @@ export class HeadView {
       }
     }
     this.useSnakeRig = wantRig && this.snakeRig !== null;
-    this.capy.setReduced(reduced);
     this.snakeRig?.setVisible(this.useSnakeRig);
     this.capy.setVisible(!this.useSnakeRig);
   }

@@ -7,7 +7,7 @@ import { CANVAS_SIZE, POCKET_RECTS } from '../../marble/marbleLayout';
 import { el } from '../screens/screenParts';
 import { drawEgg } from './eggDraw';
 import { startEggRow, type EggRow } from './eggRow';
-import { hitWords, nameWords } from './eggWords';
+import { hitWords } from './eggWords';
 import { image } from './marbleDom';
 import type { PocketAnswersOpts } from './pocketAnswers';
 
@@ -136,30 +136,6 @@ function hitShow({ machine, clock, cfg, t }: PocketAnswersOpts) {
   };
 }
 
-// Reduce Motion: only the name of the colour, for a while.
-function stillWords({ machine, clock, cfg, t }: PocketAnswersOpts) {
-  let node: HTMLElement | null = null;
-  let timer: number | null = null;
-  const clear = (): void => {
-    if (timer !== null) clock.clearTimeout(timer);
-    timer = null;
-    node?.remove();
-    node = null;
-  };
-  return {
-    clear,
-    show: (slot: number, colour: SkinTier): void => {
-      clear();
-      const box = atPocket(el('div', 'mm-egg-words-box'), slot);
-      box.appendChild(nameWords(colour, t));
-      node = el('div', 'mm-egg-fx', { 'aria-hidden': 'true', 'data-qa': 'marble-egg-fx' });
-      node.appendChild(box);
-      machine.appendChild(node);
-      timer = clock.setTimeout(clear, cfg.eggHitMs);
-    },
-  };
-}
-
 // The eggs that wait over each pocket: a mystery until their colour is drawn.
 function waitingEggs({ machine, pockets }: PocketAnswersOpts) {
   const marks = pockets.map(() => ({ el: null as HTMLElement | null, eggs: [] as HitEgg[] }));
@@ -195,7 +171,7 @@ function waitingEggs({ machine, pockets }: PocketAnswersOpts) {
 }
 
 export function createEggHits(o: PocketAnswersOpts): EggHits {
-  const show = hitShow(o), shade = eggShade(o), still = stillWords(o), waiting = waitingEggs(o), { away, drawn, paint } = waiting;
+  const show = hitShow(o), shade = eggShade(o), waiting = waitingEggs(o), { away, drawn, paint } = waiting;
   let row: EggRow | null = null;
   let rowNode: HTMLElement | null = null;
   const endRow = (): void => {
@@ -213,11 +189,6 @@ export function createEggHits(o: PocketAnswersOpts): EggHits {
       endRow();
       paint();
     };
-    if (o.reduced()) {
-      known();
-      still.show(first.slot, first.egg.colour);
-      return;
-    }
     const jumpMs = show.jumpLeftMs();
     if (jumpMs !== null) shade.show();
     row = startEggRow({
@@ -243,10 +214,6 @@ export function createEggHits(o: PocketAnswersOpts): EggHits {
       show.end(); // the egg before takes its place
       eggs.push(egg);
       eggs.sort((a, b) => a.order - b.order);
-      if (o.reduced()) {
-        paint();
-        return;
-      }
       away.add(egg);
       paint();
       show.play(slot, fanX(eggs.indexOf(egg)), eggs.length, () => {
@@ -270,7 +237,6 @@ export function createEggHits(o: PocketAnswersOpts): EggHits {
     dispose: () => {
       show.clear();
       endRow();
-      still.clear();
       shade.clear();
     },
   };

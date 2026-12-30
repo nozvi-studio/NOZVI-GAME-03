@@ -15,7 +15,6 @@ export interface EggRevealOpts extends ScreenHooks {
   host: HTMLElement;
   egg: EggResult;
   clock: MotionClock;
-  reduced: boolean;
   /** META3-R48 puts the screen's own rig back. Without it the skin stays a picture. */
   restoreRig?(): void;
   /** The player put the new skin on; it is saved and active. */
@@ -30,7 +29,7 @@ export function eggCard({ colour, prize }: EggResult, wildMax: number): RevealCa
 }
 
 export function openEggReveal(o: EggRevealOpts): RevealHandle {
-  const { bridge, host, egg, clock, reduced, restoreRig, onEquipped, onClose, ...hooks } = o;
+  const { bridge, host, egg, clock, restoreRig, onEquipped, onClose, ...hooks } = o;
   const { session, synth, t, metaHero } = bridge, balance = bridge.balance!;
   const m = balance.ui.marble, card = eggCard(egg, balance.economy.shards.wildMax);
   const wonId = card.kind === 'skin' ? card.skinId : card.kind === 'shards' && card.gain.unlocked ? card.gain.skinId : null;
@@ -43,7 +42,7 @@ export function openEggReveal(o: EggRevealOpts): RevealHandle {
   if (wonId !== null) metaHero?.load?.(wonId); // SKA-R14
   metaHero?.setContext?.('reveal'); // SKA-R2 / SKA-R14 poke and denied ignored; no rig swap mid-reveal
   return openReveal({
-    host, card, reduced, clock, t, splitMs: m.revealSplitMs, haloSpinMs: m.haloSpinMs, eggTapShakeMs: m.eggTapShakeMs, boomMs: m.boomMs,
+    host, card, clock, t, splitMs: m.revealSplitMs, haloSpinMs: m.haloSpinMs, eggTapShakeMs: m.eggTapShakeMs, boomMs: m.boomMs,
     eggIdleBobMs: m.eggIdleBobMs, eggTaps: m.eggTaps, fx: m, tune: balance.ui.skinReveal, ...hooks,
     onCue: cue => synth.play(cue),
     onSound: (cue, id) => synth.play(cue, cue === 'skinGet' ? card.colour : id), // META3-R46 / R52, SKV-R4 one sting per tier

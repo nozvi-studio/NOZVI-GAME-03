@@ -31,7 +31,6 @@ export interface JellyDrawOptions {
   state: JellyBodyState;
   cfg: JellyBodyBalance;
   timeMs: number;
-  reduced: boolean;
   manaReady: boolean;
 }
 
@@ -77,14 +76,13 @@ export function drawSnake(
   const state = jelly ? jelly.state : FALLBACK_STATE;
   const cfg = jelly ? jelly.cfg : FALLBACK_CFG;
   const timeMs = jelly ? jelly.timeMs : 0;
-  const reduced = jelly ? jelly.reduced : true;
   const manaReady = jelly ? jelly.manaReady : false;
 
   const spineCount = writeSpine(state, s, cell);
   const headPt = state.spine[0]!;
   const skinId = look.snake.skin;
   const skinSpec = skinBody(skinId);
-  const count = computeJellyBeads(state, state.spine, spineCount, cell, timeMs, skinId, cfg, reduced, manaReady);
+  const count = computeJellyBeads(state, state.spine, spineCount, cell, timeMs, skinId, cfg, manaReady);
 
   const w = snakeWidths(cell, faceCells);
   const headR = w.head * (1 + SNAKE.gulp * gulp);
@@ -92,8 +90,8 @@ export function drawSnake(
   const tip = count > 0 ? beads[count - 1]! : null;
   const timeSec = timeMs / 1000;
 
-  // Capybara rare soft tip glow (behind outline, disabled in Reduce Motion)
-  if (skinSpec.rare && !reduced && tip) {
+  // Capybara rare soft tip glow (behind outline)
+  if (skinSpec.rare && tip) {
     const glowR = (cfg.capyGlowBaseFrac + Math.sin(timeSec * cfg.capyGlowFreq) * cfg.capyGlowPulseFrac + tip.tipPop * cfg.capyGlowPopFrac) * cell;
     g.fillStyle(look.snake.pattern, 0.16).fillCircle(tip.x, tip.y, glowR);
     g.fillStyle(look.snake.pattern, 0.28).fillCircle(tip.x, tip.y, glowR * 0.62);
@@ -155,9 +153,7 @@ export function drawSnake(
         const py = bd.r * cfg.patchOffsetScale * (bd.b % 4 === 1 ? 1 : -1);
         g.fillStyle(look.snake.pattern, cfg.patchAlpha).fillEllipse(0, py, patchW, patchH);
       } else if (skinSpec.marking === 'spineDots' && bd.b % 2 === 1) {
-        const alpha = reduced
-          ? cfg.spineDotReducedAlpha
-          : cfg.spineDotMinAlpha + cfg.spineDotAmpAlpha * (0.5 + 0.5 * Math.sin(timeSec * cfg.spineDotFreq - bd.t * cfg.spineDotPhase));
+        const alpha = cfg.spineDotMinAlpha + cfg.spineDotAmpAlpha * (0.5 + 0.5 * Math.sin(timeSec * cfg.spineDotFreq - bd.t * cfg.spineDotPhase));
         g.fillStyle(look.snake.pattern, alpha).fillCircle(0, 0, Math.max(spineDotMinR, bd.r * cfg.spineDotScale));
       }
     }
@@ -187,7 +183,7 @@ export function drawSnake(
   }
 
   // 3. Tip pop ring on gulp arrival
-  if (!reduced && tip && tip.tipPop > 0.01) {
+  if (tip && tip.tipPop > 0.01) {
     const ringColor = skinSpec.rare ? RARE_POP_COLOR : GOLDEN_COLOR;
     const ringR = (cfg.tipPopStartFrac + (1 - tip.tipPop) * cfg.tipPopGrowFrac) * cell;
     g.lineStyle(cfg.tipPopLineFrac * cell, ringColor, tip.tipPop).strokeCircle(tip.x, tip.y, ringR);

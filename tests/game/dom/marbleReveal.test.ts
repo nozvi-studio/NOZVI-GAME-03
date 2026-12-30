@@ -18,11 +18,11 @@ const SHAKE = FX.eggTapShakeMs, TAPS = FX.eggTaps;
 const LAND = FX.landEggDelayMs + FX.landEggMs; // MM-R62 the landing beat before the egg idles
 const CSS = readFileSync('src/game/dom/styles/marble.css', 'utf8').replace(/\r\n/g, '\n');
 afterEach(() => { vi.restoreAllMocks(); document.body.replaceChildren(); });
-function open(card: RevealCard, reduced = false) {
+function open(card: RevealCard) {
   const host = document.createElement('div'); document.body.appendChild(host);
   const clock = new FakeClock();
   const onPop = vi.fn(), onEquip = vi.fn(), onClose = vi.fn(), onCue = vi.fn(), onCoins = vi.fn(), onCoinsArriving = vi.fn(), onPiece = vi.fn();
-  const h = openReveal({ host, card, reduced, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue, onPop, onCoins, onCoinsArriving, onPiece, onEquip, onClose });
+  const h = openReveal({ host, card, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue, onPop, onCoins, onCoinsArriving, onPiece, onEquip, onClose });
   const q = (qa: string) => host.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
   const all = (qa: string) => Array.from(host.querySelectorAll<HTMLElement>(`[data-qa="${qa}"]`));
   const overlay = () => q('marble-reveal')!;
@@ -141,7 +141,7 @@ describe('MM-R62 mystery landing beat', () => {
     const origRect = HTMLElement.prototype.getBoundingClientRect;
     HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) { return (this.classList.contains('mm-reveal-spot') ? rect(100, 100, 200)() : rect(0, 0, 360)()) as DOMRect; };
     try {
-      openReveal({ host, card: skin, reduced: false, clock: new FakeClock(), t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue: vi.fn(), onPop: vi.fn(), onCoins: vi.fn(), onEquip: vi.fn(), onClose: vi.fn(), origin: () => ({ x: 180, y: 600 }) });
+      openReveal({ host, card: skin, clock: new FakeClock(), t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue: vi.fn(), onPop: vi.fn(), onCoins: vi.fn(), onEquip: vi.fn(), onClose: vi.fn(), origin: () => ({ x: 180, y: 600 }) });
     } finally { HTMLElement.prototype.getBoundingClientRect = origRect; }
     const stage = host.querySelector<HTMLElement>('.mm-reveal-egg-stage')!;
     expect(stage.style.getPropertyValue('--mm-arc-dx')).toBe('-20px'); // 180 - (100 + 100)
@@ -326,18 +326,6 @@ describe('ECO-R23 shards and "?"', () => {
     r.h.snapOpen();
     expect([number(r), live(r), r.all('marble-reveal-piece').length]).toEqual(['50 / 80', true, 0]);
   });
-  it('ECO-R23 MM-R67 Reduce Motion: piece, "+10" and the final number at once; the last pack shows its skin after a tap', () => {
-    const r = open(lastPack, true);
-    expect([number(r), live(r), r.all('marble-reveal-piece').length]).toEqual(['80 / 80', true, 0]);
-    expect(r.onPiece).not.toHaveBeenCalled();
-    r.clickAnywhere();
-    r.clock.advance(FX.closeFadeMs);
-    expect(r.q('marble-reveal-portrait')).not.toBeNull();
-    expect(live(r)).toBe(true);
-    r.clickAnywhere();
-    r.clock.advance(FX.closeFadeMs);
-    expect(r.onClose).toHaveBeenCalledTimes(1);
-  });
   it('ECO-R23 the dialog tells a screen reader the pack and the new amount', () => {
     const r = open(shards), ids = r.overlay().getAttribute('aria-describedby')!.split(' ');
     expect(ids.map(id => r.host.querySelector(`#${id}`)!.textContent)).toEqual([t('marble.result.shards', { name: 'Otter', n: 10, have: 50, need: 80 })]);
@@ -427,7 +415,7 @@ describe('MM-R64 coins', () => {
     HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) { const w = this.classList.contains('mm-reveal-spot') ? 200 : 360; const l = this.classList.contains('mm-reveal-spot') ? 80 : 0; return { left: l, top: l ? 150 : 0, width: w, height: w, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect; };
     const clock = new FakeClock();
     try {
-      openReveal({ host, card: coins, reduced: false, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue: vi.fn(), onPop: vi.fn(), onCoins: vi.fn(), onEquip: vi.fn(), onClose: vi.fn(), coinTarget: () => ({ x: 300, y: 30 }) });
+      openReveal({ host, card: coins, clock, t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue: vi.fn(), onPop: vi.fn(), onCoins: vi.fn(), onEquip: vi.fn(), onClose: vi.fn(), coinTarget: () => ({ x: 300, y: 30 }) });
       clock.advance(LAND);
       for (let i = 0; i < TAPS; i++) { host.querySelector<HTMLElement>('[data-qa="marble-reveal-egg-btn"]')?.click(); clock.advance(SHAKE); }
       clock.advance(FX.preBoomMs + TUNE.boomPauseMs + FX.prizeHoldMs);
@@ -521,35 +509,6 @@ describe('MM-R66 / MM-R68 layer order and carried minors', () => {
   });
 });
 
-describe('MM-R67 Reduce Motion', () => {
-  it('MM-R67 no VFX nodes, no egg, no beat: skin, static halo, name, Equip and the hint show at once; one pop', () => {
-    const r = open(skin, true);
-    expect(r.fxNodes()).toHaveLength(0);
-    expect(r.q('marble-reveal-egg-btn')).toBeNull();
-    expect(r.q('marble-reveal-hint')).toBeNull();
-    expect(r.overlay().classList.contains('is-reduced')).toBe(true);
-    expect(r.q('marble-reveal-halo')).not.toBeNull();
-    expect(r.q('marble-reveal-name')?.classList.contains('is-pending')).toBe(false);
-    expect(r.q('marble-reveal-equip')?.classList.contains('is-pending')).toBe(false);
-    expect(r.q('marble-reveal-continue')?.classList.contains('is-in')).toBe(true);
-    expect(r.onPop).toHaveBeenCalledTimes(1);
-    expect(r.onCue).not.toHaveBeenCalled();
-    r.clickAnywhere(); r.clock.advance(FX.closeFadeMs);
-    expect(r.onClose).toHaveBeenCalledTimes(1);
-  });
-  it('MM-R67 reduced coins: the coin count snaps at once, nothing flies, the reveal still closes itself', () => {
-    const r = open(coins, true);
-    expect(r.onCoins).toHaveBeenCalledWith(1, true);
-    expect(r.all('marble-reveal-coin')).toHaveLength(0);
-    r.clock.advance(FX.prizeAutoCloseMs + FX.prizeFadeMs);
-    expect(r.onClose).toHaveBeenCalledTimes(1);
-  });
-  it('MM-R67 the stylesheet drops every animation under Reduce Motion (class and OS setting)', () => {
-    expect(CSS).toMatch(/\.mm-reveal\.is-reduced \*, \.reduced-motion \.mm-reveal \* \{ animation: none !important/);
-    expect(CSS).toMatch(/\.reduced-motion \.mm-fx-layer \{ display: none; \}/);
-  });
-});
-
 describe('MM-R26 / MM-R40 snapOpen and dispose', () => {
   it('MM-R26 snapOpen while the egg idles keeps waiting; mid-landing it jumps to the idle egg with no VFX', () => {
     const r = open(skin);
@@ -613,7 +572,7 @@ describe('MM-R41 / MM-R63 / MM-R65 / MM-R66 review fixes', () => {
   it('MM-R41 a resize after open re-reads the HUD; the observer is removed on dispose', async () => {
     const host = document.createElement('div'); document.body.appendChild(host);
     let hud = 100;
-    const h = openReveal({ host, card: skin, reduced: false, clock: new FakeClock(), t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue: vi.fn(), onPop: vi.fn(), onCoins: vi.fn(), onEquip: vi.fn(), onClose: vi.fn(),
+    const h = openReveal({ host, card: skin, clock: new FakeClock(), t, splitMs: FX.revealSplitMs, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: FX.eggIdleBobMs, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), onCue: vi.fn(), onPop: vi.fn(), onCoins: vi.fn(), onEquip: vi.fn(), onClose: vi.fn(),
       hudBottom: () => hud });
     const ov = host.querySelector<HTMLElement>('[data-qa="marble-reveal"]')!;
     expect(ov.style.getPropertyValue('--mm-hud')).toBe('100px');
@@ -660,16 +619,16 @@ describe('MM-R41 / MM-R63 / MM-R65 / MM-R66 review fixes', () => {
 
 describe('META3-R41..R45 shared skin reveal', () => {
   const rect = (l: number, tp: number, w: number): DOMRect => ({ left: l, top: tp, width: w, height: w, right: l + w, bottom: tp + w, x: l, y: tp, toJSON: () => ({}) }) as DOMRect;
-  function openBought(rarity: 'common' | 'rare' | 'epic' = 'common', reduced = false) { // lands on the BOOM unless `reduced`
-    const r = openSilhouette(rarity, reduced);
-    if (!reduced) r.clock.advance(BUILD);
+  function openBought(rarity: 'common' | 'rare' | 'epic' = 'common') { // lands on the BOOM
+    const r = openSilhouette(rarity);
+    r.clock.advance(BUILD);
     return r;
   }
-  function openSilhouette(rarity: 'common' | 'rare' | 'epic' = 'common', reduced = false, live?: RevealLive, skinId: SkinId = 'ginger') {
+  function openSilhouette(rarity: 'common' | 'rare' | 'epic' = 'common', live?: RevealLive, skinId: SkinId = 'ginger') {
     const host = document.createElement('div'); document.body.appendChild(host);
     const clock = new FakeClock();
     const onCue = vi.fn(), onClose = vi.fn(), onSound = vi.fn(), onShake = vi.fn();
-    const h = openSkinReveal({ onShake, host, skinId, rarity, reduced, clock, t, haloSpinMs: FX.haloSpinMs, boomMs: FX.boomMs, eggTapShakeMs: SHAKE, eggTaps: TAPS, fx: FX, tune: TUNE, onSound, live, onCue, onClose });
+    const h = openSkinReveal({ onShake, host, skinId, rarity, clock, t, haloSpinMs: FX.haloSpinMs, boomMs: FX.boomMs, eggTapShakeMs: SHAKE, eggTaps: TAPS, fx: FX, tune: TUNE, onSound, live, onCue, onClose });
     const q = (qa: string) => host.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
     const hero = () => host.querySelector<HTMLElement>('.mm-reveal-hero')!;
     return { host, clock, onCue, onClose, onSound, onShake, h, q, hero };
@@ -793,9 +752,6 @@ describe('META3-R41..R45 shared skin reveal', () => {
       early.clock.advance(start - 50); end(early); early.clock.advance(TUNE.buildUpMs);
       expect(early.onShake).not.toHaveBeenCalled(); // left before the shake: no sound at all
     }
-    const still = openSilhouette('common', true);
-    still.clock.advance(5000);
-    expect(still.onShake).not.toHaveBeenCalled(); // Reduce Motion has no build-up
   });
   it('META3-R46 the silhouette alone shakes faster and harder, then BOOMs at buildUpMs', () => {
     const r = openSilhouette();
@@ -830,7 +786,7 @@ describe('META3-R41..R45 shared skin reveal', () => {
   });
   it('META3-R48 after performDelayMs the rig is bound to the portrait box with a canvas backdrop and plays fidget_1; close restores the slot', () => {
     const f = fakeLive();
-    const r = openSilhouette('common', false, f.live);
+    const r = openSilhouette('common', f.live);
     expect(f.slots).toEqual([null]); // the screen's own rig is off during the build-up
     expect(r.host.classList.contains('is-reveal-cover')).toBe(true);
     r.clock.advance(PERFORM - 1);
@@ -857,10 +813,10 @@ describe('META3-R41..R45 shared skin reveal', () => {
   });
   it('META3-R48 a skin without fidgets idles; a rig that is not ready keeps the portrait; dispose unbinds without restoring', () => {
     const idle = fakeLive([]);
-    openSilhouette('common', false, idle.live).clock.advance(PERFORM);
+    openSilhouette('common', idle.live).clock.advance(PERFORM);
     expect(idle.port.play).toHaveBeenCalledWith('idle');
     const cold = fakeLive([], false);
-    const r = openSilhouette('common', false, cold.live);
+    const r = openSilhouette('common', cold.live);
     r.clock.advance(PERFORM);
     expect(cold.port.play).not.toHaveBeenCalled();
     expect(cold.slots.at(-1)).toBeNull();
@@ -873,7 +829,7 @@ describe('META3-R41..R45 shared skin reveal', () => {
   it('META3-R48 a portrait that cannot be measured keeps the portrait: no swap to a rig of a different size', () => {
     const f = fakeLive();
     measurable(null);
-    const r = openSilhouette('common', false, f.live);
+    const r = openSilhouette('common', f.live);
     r.clock.advance(PERFORM);
     expect(f.slots.filter(s => s !== null)).toEqual([]);
     expect(f.port.play).not.toHaveBeenCalled();
@@ -881,7 +837,7 @@ describe('META3-R41..R45 shared skin reveal', () => {
   });
   it('META3-R48 the rig box is the portrait opaque rect and the fitted rig matches it within 3%, centred under the light', () => {
     const f = fakeLive();
-    const r = openSilhouette('common', false, f.live);
+    const r = openSilhouette('common', f.live);
     const head = { left: 78, top: 284, width: 236, height: 236 } as DOMRect;
     vi.spyOn(r.hero(), 'getBoundingClientRect').mockReturnValue(head);
     r.clock.advance(PERFORM);
@@ -938,7 +894,7 @@ describe('META3-R41..R45 shared skin reveal', () => {
   });
   it('META3-R46 the pauses: the dim at once, then silhouette, shake, BOOM, colour, name, button + hint, fidget', () => {
     const f = fakeLive();
-    const r = openSilhouette('common', false, f.live);
+    const r = openSilhouette('common', f.live);
     const overlay = r.q('marble-reveal')!;
     const step = (ms: number, done: () => boolean, label: string): void => { // nothing 1 ms early, then it happens
       r.clock.advance(ms - 1); expect(done(), label).toBe(false);
@@ -977,7 +933,7 @@ describe('META3-R41..R45 shared skin reveal', () => {
   });
   it('META3-R48 the DOM dim and the canvas dim are one balance colour and alpha, and the screen is hidden for the whole reveal', () => {
     const f = fakeLive();
-    const r = openSilhouette('rare', false, f.live);
+    const r = openSilhouette('rare', f.live);
     const c = TUNE.backdropColor;
     expect(r.q('marble-reveal')!.style.getPropertyValue('--mm-rv-dim')).toBe(`rgba(${(c >> 16) & 255}, ${(c >> 8) & 255}, ${c & 255}, ${TUNE.backdropAlpha})`);
     expect(CSS).toMatch(/\.mm-rv-scrim \{[^}]*background: var\(--mm-rv-dim\)/);
@@ -995,7 +951,7 @@ describe('META3-R41..R45 shared skin reveal', () => {
     const width = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(w);
     const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(h);
     try {
-      const tops = [openSilhouette('rare', false, fakeLive().live), open(rareSkin)].map(r => r.q('marble-reveal')!.style.getPropertyValue('--mm-ribbon-top'));
+      const tops = [openSilhouette('rare', fakeLive().live), open(rareSkin)].map(r => r.q('marble-reveal')!.style.getPropertyValue('--mm-ribbon-top'));
       expect(tops).toEqual([`${TUNE.ribbonTopPx}px`, `${TUNE.ribbonTopPx}px`]);
       expect(CSS).toMatch(/\.mm-fx-ribbon \{[^}]*top: var\(--mm-ribbon-top, 104px\)/);
     } finally {
@@ -1018,7 +974,7 @@ describe('META3-R41..R45 shared skin reveal', () => {
     const inImg = 200 * 0.93; // the measured art: x 7..121, y 14..114 of 128
     const box = { left: 10 + 7 + inImg * (7 / 128), top: 20 + 7 + inImg * (14 / 128), width: inImg * (114 / 128), height: inImg * (100 / 128) };
     const bought = fakeLive();
-    const r = openSilhouette('rare', false, bought.live);
+    const r = openSilhouette('rare', bought.live);
     vi.spyOn(r.hero(), 'getBoundingClientRect').mockReturnValue(rect);
     r.clock.advance(PERFORM);
     const slot = bought.slots.at(-1)!;
@@ -1033,7 +989,7 @@ describe('META3-R41..R45 shared skin reveal', () => {
     const egg = fakeLive();
     const host = document.createElement('div'); document.body.appendChild(host);
     const clock = new FakeClock();
-    const h = openReveal({ host, card: skin, reduced: false, clock, t, splitMs: 500, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: 1800, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), live: egg.live, onCue: vi.fn(), onPop: vi.fn(), onCoins: vi.fn(), onEquip: vi.fn(), onClose: vi.fn() });
+    const h = openReveal({ host, card: skin, clock, t, splitMs: 500, haloSpinMs: FX.haloSpinMs, eggTapShakeMs: SHAKE, boomMs: FX.boomMs, eggIdleBobMs: 1800, eggTaps: TAPS, fx: FX, tune: TUNE, onSound: vi.fn(), live: egg.live, onCue: vi.fn(), onPop: vi.fn(), onCoins: vi.fn(), onEquip: vi.fn(), onClose: vi.fn() });
     vi.spyOn(host.querySelector<HTMLElement>('.mm-reveal-hero')!, 'getBoundingClientRect').mockReturnValue(rect);
     h.snapOpen(); // still landing: the egg idles
     host.querySelector<HTMLElement>('[data-qa="marble-reveal-egg-btn"]')!.click();
@@ -1095,23 +1051,5 @@ describe('META3-R41..R45 shared skin reveal', () => {
     d.clock.advance(BUILD + TUNE.boomPauseMs);
     d.h.dispose(); d.clock.advance(5000);
     expect(d.onSound.mock.calls).toEqual([['skinGet', 'ginger']]);
-  });
-  it('META3-R46 META3-R48 META3-R51 Reduce Motion: no shake, no rig, static rays and hint', () => {
-    const f = fakeLive();
-    const r = openSilhouette('rare', true, f.live);
-    r.clock.advance(PERFORM);
-    expect(r.hero().style.transform).toBe('');
-    expect(f.port.play).not.toHaveBeenCalled();
-    expect(f.slots.filter(s => s !== null)).toEqual([]);
-    expect(r.host.querySelector('.is-spinning')).toBeNull();
-    expect(r.q('marble-reveal-continue')!.classList.contains('is-blink')).toBe(false);
-    expect(r.onSound).toHaveBeenCalledWith('skinGet', 'ginger');
-  });
-  it('META3-R41 Reduce Motion: the final state at once, no VFX', () => {
-    const r = openBought('common', true);
-    expect(r.host.querySelectorAll('[data-qa^="marble-fx"]')).toHaveLength(0);
-    expect(r.q('marble-reveal-continue')?.classList.contains('is-in')).toBe(true);
-    r.q('marble-reveal')!.click(); r.clock.advance(FX.closeFadeMs);
-    expect(r.onClose).toHaveBeenCalledTimes(1);
   });
 });

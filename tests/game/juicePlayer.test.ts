@@ -3,14 +3,14 @@ import { JuicePlayer, type JuiceDeps } from '../../src/game/juice/JuicePlayer';
 import type { BoardVisual, ScreenVisual } from '../../src/game/juice/types';
 import { loadBalance } from '../support/balance';
 const b = loadBalance(), j = b.juice;
-function make(over: Partial<JuiceDeps> = {}, reduced = false) {
+function make(over: Partial<JuiceDeps> = {}) {
   const timers: { ms: number; at: number; fn: () => void; removed: boolean }[] = [];
   let now = 0; // cumulative clock: later(ms) fires at now + ms, like Phaser's time.delayedCall
   const log = { play: [] as string[], buzz: [] as unknown[], board: [] as string[], screen: [] as string[], card: [] as string[], done: 0, skip: null as null | ((exit?: 'again' | 'results') => void) };
   const deps: JuiceDeps = {
     balance: b, synth: { play: n => { log.play.push(n); }, buzz: p => { log.buzz.push(p); } },
     board: { playBoardFx: l => log.board.push(...l.map(v => v.kind)) }, screen: { play: v => { log.screen.push(v.kind); } },
-    settings: () => ({ sound: true, haptics: true }), reduced: () => reduced,
+    settings: () => ({ sound: true, haptics: true }),
     makeCard: () => ({ show: () => { log.card.push('shown'); }, armSkip: cb => { log.skip = cb; }, destroy: () => { log.card.push('destroyed'); } }),
     later: (ms, fn) => { const t = { ms, at: now + ms, fn, removed: false }; timers.push(t); return { remove: () => { t.removed = true; } }; },
     onDone: () => { log.done++; }, ...over };
@@ -57,14 +57,12 @@ describe('P3a player', () => {
     const w = make({ deathHoldMs: hold }); w.p.handle({ type: 'died', cause: 'wall', x: 0, y: 0 });
     w.advance(j.death.cardInMs); expect(w.log.card).toHaveLength(1);
   });
-  it('P3a-R7 skip arms exactly at cardInMs + skipLockMs (normal and reduced)', () => {
-    for (const reduced of [false, true]) {
-      const m = make({}, reduced); m.p.handle({ type: 'died', cause: 'wall', x: 0, y: 0 });
-      const armAt = j.death.cardInMs + j.death.skipLockMs;
-      m.advance(armAt - 1); expect(m.log.skip, `reduced=${reduced} early`).toBeNull();
-      m.advance(armAt); expect(m.log.skip, `reduced=${reduced} armed`).not.toBeNull();
-      expect(m.log.done).toBe(0);
-    }
+  it('P3a-R7 skip arms exactly at cardInMs + skipLockMs', () => {
+    const m = make({}); m.p.handle({ type: 'died', cause: 'wall', x: 0, y: 0 });
+    const armAt = j.death.cardInMs + j.death.skipLockMs;
+    m.advance(armAt - 1); expect(m.log.skip).toBeNull();
+    m.advance(armAt); expect(m.log.skip).not.toBeNull();
+    expect(m.log.done).toBe(0);
   });
   it('P3a-R7 the run-over event right after a death does not start a second timer', () => {
     const m = make(); m.p.handle({ type: 'died', cause: 'wall', x: 0, y: 0 }); const n = m.timers.length;
@@ -83,10 +81,6 @@ describe('P3a player', () => {
       m.advance(j.death.cardInMs + j.death.skipLockMs);
       m.log.skip?.(exit); m.log.skip?.(exit); expect(exits).toEqual([exit]);
     }
-  });
-  it('P3a-R8 reduced motion: no shake, card still waits for a tap', () => {
-    const m = make({}, true); m.p.handle({ type: 'died', cause: 'wall', x: 0, y: 0 });
-    expect(m.log.board).not.toContain('shake'); m.advance(60_000); expect(m.log.done).toBe(0);
   });
   it('a win (no death) goes to Results after the total time without a card', () => {
     const m = make(); m.p.runOver(true); expect(m.timers.map(t => t.ms)).toEqual([j.death.totalMs]);

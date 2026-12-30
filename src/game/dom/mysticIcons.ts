@@ -152,15 +152,6 @@ const SETTING_ICONS: Record<SettingsToggle | 'sound' | 'info', string> = {
     '<rect x="15.5" y="29.5" width="9" height="5" rx="2" fill="#6BA4AA" stroke="#0A3E44" stroke-width="2.2"/>',
     '</svg>',
   ].join(''),
-  reducedMotion: [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">',
-    '<path d="M14 9l1.8 4.7L20.5 15.5l-4.7 1.8L14 22l-1.8-4.7-4.7-1.8 4.7-1.8Z" fill="#FFD43B" stroke="#9A4800" stroke-width="1.8" stroke-linejoin="round"/>',
-    '<path d="M22.5 5.5l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1Z" fill="#FFE066" stroke="#9A4800" stroke-width="1.4" stroke-linejoin="round"/>',
-    '<path d="M7.5 19.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z" fill="#FFB800" stroke="#9A4800" stroke-width="1.4" stroke-linejoin="round"/>',
-    '<path d="M9 32L32 9" stroke="#0A3E44" stroke-width="3.2" stroke-linecap="round"/>',
-    '<path d="M23.5 23.5l8 8M31.5 23.5l-8 8" stroke="#0A3E44" stroke-width="3.6" stroke-linecap="round"/>',
-    '</svg>',
-  ].join(''),
   dailyGift: [ // ECO-R18 a small calendar, as on Home
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" class="d4-mystic-svg" aria-hidden="true">',
     '<defs><linearGradient id="ms-gift-top" x1="0" y1="0" x2="0" y2="1">',

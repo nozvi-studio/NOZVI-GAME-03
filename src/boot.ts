@@ -12,7 +12,6 @@ const BOOTED_FALLBACK_MS = 6000;
 export interface BootEnv {
   search: string;
   dev: boolean;
-  reducedMotion: boolean;
   /** How long the picture stays once it is there. */
   splashMs: number;
   loadGame(): Promise<void>;
@@ -62,7 +61,7 @@ export function initBoot(env: BootEnv): void {
   const hideIntro = async (): Promise<void> => {
     if (!introEl || introEl.style.display === 'none') return;
     introEl.classList.add('intro-exit');
-    if (!env.reducedMotion) await new Promise<void>(r => { window.setTimeout(r, EXIT_FADE_MS); });
+    await new Promise<void>(r => { window.setTimeout(r, EXIT_FADE_MS); });
     introEl.style.display = 'none';
     window.removeEventListener('resize', updateFrame);
   };
@@ -116,7 +115,6 @@ if (typeof document !== 'undefined' && !import.meta.env.VITEST) {
     initBoot({
       search: window.location.search,
       dev: import.meta.env.DEV,
-      reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       splashMs: APP_INFO.splashMs,
       loadGame: async () => { await import('./game/main'); },
       afterPaint,
