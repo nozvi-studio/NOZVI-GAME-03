@@ -1248,3 +1248,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Decision (owner):** coins one day, marbles the next: 50, 10, 100, 15, 150, 20, then the egg. In all 300 coins and 45 marbles a week instead of 180 and 18. Simulated: a light player owns all 14 on day 100 (was 132); the others hardly change.
 - **Decision (owner):** the egg breaks as today, only in another colour. Shards show no animal head: a piece with a part of the avatar, "+10" and the total, flying like the marbles on Results.
 - Lead: `dailyGift.steps` in the config is a list, one entry per day; its length gives the day of the egg.
+
+## 2026-12-30 - Economy v2: looks approved, building starts (owner)
+- **Decision (owner):** the mockups are approved. Shard piece V2 (avatar in the colour of the gem), gift icon "calendar" (draft d3). The gift needs a finished run and its icon stands on the right under the logo (H1), as advised.
+- Lead: a locked Rare or Epic on Skins is S2, the filling silhouette with the number on it; the owner agreed to the advice in general, not to this point by name, so it is shown again on the phone. Below 32 px a plain piece is used: the tinted faces look alike there.
+- Lead: a piece is composed once per skin on a canvas and then used as one picture, so ten flying pieces need no blending on the phone.

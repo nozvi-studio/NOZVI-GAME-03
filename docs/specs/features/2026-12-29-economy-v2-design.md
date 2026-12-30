@@ -74,7 +74,7 @@ All built in the game on a branch, then the owner looks at them on the phone.
 
 - **ECO-R21 Marble machine.** The Mystery pocket gets a new picture that promises no colour, and the hit shows the draw (owner 2026-12-30; look: [mockup](../../design/mockups/d4/economy-v2/pocket.html), one pearly "?" egg, P1 with M1; it runs through the colours and stops on the drawn one). The egg shows its colour as soon as it leaves the pocket. The colour is also written ("Rare egg"), so it does not depend on colour vision.
 - **ECO-R22 Egg look.** The one egg picture is tinted through its mask, as the gold egg is today (MM-R65): green, purple, gold. Gold moves from Rare to Epic. The owner sees a comparison of tints first; new art comes only if the tint is not good enough.
-- **ECO-R23 Reveal.** The egg breaks exactly as today, only in the colour of its tier (owner 2026-12-30). A new skin: as today. Shards: no animal head; a puzzle piece with a part of the avatar of its skin, "+10", and the pieces fly to a counter "50 / 80" that counts up with every landing, like the marbles on Results (RES-MF) and the coins of the machine. A pack that completes the skin goes on into the normal skin reveal. "?" and coins fly to their counter the same way. The piece is one component: frame of the tier + avatar by skin id, so no skin needs art of its own.
+- **ECO-R23 Reveal.** The egg breaks exactly as today, only in the colour of its tier (owner 2026-12-30). A new skin: as today. Shards: no animal head; a puzzle piece with a part of the avatar of its skin, "+10", and the pieces fly to a counter "50 / 80" that counts up with every landing, like the marbles on Results (RES-MF) and the coins of the machine. A pack that completes the skin goes on into the normal skin reveal. "?" and coins fly to their counter the same way. The piece is one component: frame of the tier + avatar by skin id, so no skin needs art of its own. Look: [mockup B2](../../design/mockups/d4/economy-v2/shard-reveal.html), piece V2; below 32 px a plain piece.
 - **ECO-R24 Ten marbles.** Eggs open one after the other as now (MM-R76). The total banner adds shards and "?".
 - **ECO-R25 Odds sheet.** Pockets, the egg colours with their real odds, what each colour gives, "An egg is guaranteed within 40 marbles". This text is always true, which closes EC-02.
 - **ECO-R26 Skins, locked Common.** As today: "BUY 800" or "Need n more".
@@ -82,7 +82,7 @@ All built in the game on a branch, then the owner looks at them on the phone.
 - **ECO-R28 Unlock by coins or "?".** The reveal of a bought skin (META3-R41) plays and the skin is equipped, as for a bought skin today.
 - **ECO-R29 "?" stock.** Shown on Skins only while it is above 0, not in the shared coin and marble row.
 - **ECO-R30 Results.** On the run that pays the gift one line "Day 4 of 7: +15 marbles", flying to the counters with the "+marble" flight (RES-MF). On day 7: "Your egg is waiting" with a button to the gift card. The MANGOES and marbles numbers show the new rate.
-- **ECO-R31 Home.** One gift icon as in other games, with "4 / 7" and a red dot while something waits (owner 2026-12-30). A tap opens a card with the seven days, the egg on day 7; nothing opens by itself. Off with the switch of ECO-R18. Look: [mockup C](../../design/mockups/d4/economy-v2/daily-gift.html), not chosen yet.
+- **ECO-R31 Home.** One gift icon as in other games, with "4 / 7" and a red dot while something waits (owner 2026-12-30). A tap opens a card with the seven days, the egg on day 7; nothing opens by itself. Off with the switch of ECO-R18. Look: [mockup C](../../design/mockups/d4/economy-v2/daily-gift.html), icon "calendar" on the right under the logo (H1).
 - **ECO-R32 Red dot of the Skin tab.** Lit when a Common can be bought or a pack can be bought today **(lead)**.
 
 ## 5. Data and code
@@ -143,10 +143,9 @@ One section `economy`, beside the old keys until step 2 (type and checks: `src/c
 - Phone: reveal with shards on the Redmi 12, at least the frame rate of today's reveal.
 
 ## 8. Order of building
-1. **Rules, save, session.** Beside the old rules, nothing changes for the player yet, so it can be merged early.
-2. **Machine and Skins screens, with stock and exchange of "?" shards (owner 2026-12-30).** The switch from the old rules to the new ones happens here, because the old screens cannot show shards.
-3. **Daily gift:** Results, Home, Settings.
-4. Playtest with 5 to 10 people: mangoes per run, runs per day, first skin, "What made you open it today?". Then tune.
+1. **Rules, save, session.** Built 2026-12-30, not used by the game.
+2. **Everything the player sees, on one branch** ([plan](../../plans/2026-12-30-economy-v2-step2.md)): the game switches to the new rules together with machine, reveal, Skins, "?" shards, daily gift, Results, Home and Settings.
+3. Playtest with 5 to 10 people: mangoes per run, runs per day, first skin, "What made you open it today?". Then tune.
 
 Epic parts are built and tested with a test-only skin list; they appear by themselves when the first Epic enters `skins.list`.
 
