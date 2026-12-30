@@ -4,7 +4,7 @@ import balance from '../../config/balance.json';
 export type BoardTheme = 'light' | 'dark';
 export interface Settings {
   musicVolume: number; sfxVolume: number; haptics: boolean; dpad: boolean; showHints: boolean;
-  /** ECO-R18 off = no gift; its progress is kept. No row on the Settings screen yet. */
+  /** ECO-R18 off = no gift; its progress is kept. */
   dailyGift: boolean;
   reducedMotion: boolean | null; boardTheme: BoardTheme | null; language: string | null;
 }

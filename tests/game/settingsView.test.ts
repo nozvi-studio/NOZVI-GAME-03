@@ -13,6 +13,7 @@ it('AUD-R13 P3b3-R6 rows list haptics, dpad and reduced motion with mockup keys'
     ['dpad', 'settings.dpad', 'settings.dpad.sub', false, 'settings.off'],
     ['reducedMotion', 'settings.motion', 'settings.motion.sub', false, 'settings.off'],
     ['showHints', 'settings.hints', 'settings.hints.sub', true, 'settings.on'],
+    ['dailyGift', 'settings.dailyGift', 'settings.dailyGift.sub', true, 'settings.on'],
   ]);
 });
 it('AUD-R13 P3b3-R6 reduced motion shows the resolved (OS-following) value', () => {
@@ -44,7 +45,7 @@ it('AUD-R13 P3b3-R7 applySettings saves immediately; D3-R3 the palette stays lig
   expect(currentPalette()).toBe(LIGHT);
 });
 it('AUD-R13 D3-R3 settings rows contain no theme row', () => {
-  expect(settingsView(defaultSettings(), disp).rows.map(r => r.id)).toEqual(['haptics', 'dpad', 'reducedMotion', 'showHints']);
+  expect(settingsView(defaultSettings(), disp).rows.map(r => r.id)).toEqual(['haptics', 'dpad', 'reducedMotion', 'showHints', 'dailyGift']);
 });
 
 it('AUD-R13 volume rows expose separate labels and current values', () => {
@@ -56,10 +57,14 @@ it('AUD-R13 volume rows expose separate labels and current values', () => {
 it('META3-R13 groups in order with Show Hints in gameplay', () => {
   const v = settingsView(defaultSettings(), { theme: 'light', reducedMotion: false });
   expect(v.groups.map(g => g.id)).toEqual(['audio', 'general', 'gameplay', 'about']);
-  expect(v.groups.map(g => g.rows)).toEqual([['musicVolume', 'sfxVolume'], ['language', 'reducedMotion'], ['haptics', 'dpad', 'showHints'], ['legal', 'version', 'contact']]);
+  expect(v.groups.map(g => g.rows)).toEqual([['musicVolume', 'sfxVolume'], ['language', 'reducedMotion'], ['haptics', 'dpad', 'showHints', 'dailyGift'], ['legal', 'version', 'contact']]);
   expect(v.rows.find(r => r.id === 'showHints')!.on).toBe(true);
 });
 
+it('ECO-R18 only the daily gift stays out of the Pause sheet; its switch flips the setting', () => {
+  expect(settingsView(defaultSettings(), disp).rows.filter(r => r.tabOnly).map(r => r.id)).toEqual(['dailyGift']);
+  expect(togglePatch(defaultSettings(), disp, 'dailyGift')).toEqual({ dailyGift: false });
+});
 it('META3-R21 about group lists legal first', () => {
   const v = settingsView(defaultSettings(), { theme: 'light', reducedMotion: false });
   expect(v.groups.find(g => g.id === 'about')!.rows).toEqual(['legal', 'version', 'contact']);
