@@ -7,11 +7,14 @@ import {
   rollShot, oddsTable, rarityOdds, defaultSettings,
 } from '../meta/index';
 import type { KeyValueStore, LogRecord, RunLog, SaveDataV2, Settings, SkinRarity, SkinState, MarbleState, MarbleMachineConfig, SkinsConfig, OddsRow, ShotResult, ShotRng } from '../meta/index';
+import { createEconomy, type EconomyCommands } from './economy';
 
 /** Resolves one paid shot; `rollShot` unless another source is passed in. */
 export type ShotSource = (state: MarbleState, cfg: MarbleMachineConfig, skins: SkinsConfig, rng: ShotRng) => ShotResult;
 export interface SessionDeps {
   balance: Balance; store: KeyValueStore; newSeed(): number; now(): number;
+  /** ECO-R19 day number of the phone's calendar. Only `economy` needs it; required once the screens use those commands. */
+  today?(): number;
   /** DBG-R3 optional; production passes none. */
   shots?: ShotSource;
 }
@@ -43,6 +46,8 @@ export interface Session {
   /** DBG-R3 re-reads the save from the store after something outside the session rewrote it. */
   reload(): void;
   marbleModel(): MarbleModel;
+  /** Economy v2, not used by the game yet. */
+  readonly economy: EconomyCommands;
   /** MM-R13 saves before returning; seed drove the roll and supplies the S3 physics seed. */
   shoot(): SessionShot;
   /** MEC-003-R21 `unranked` may start on a locked level and writes no checkpoint, best level or clear; a retry of it stays unranked. */
@@ -212,6 +217,13 @@ export function createSession(deps: SessionDeps): Session {
       if (r.ok) persist({ ...data, coins: r.state.coins, ownedSkins: r.state.ownedSkins, marbles: r.state.marbles, pity: r.state.pity });
       return { ...r, seed };
     },
+    economy: createEconomy({
+      read: () => data, write: persist, newSeed: () => deps.newSeed(), balance: b,
+      today() {
+        if (!deps.today) throw new Error('session: today() is missing');
+        return deps.today();
+      },
+    }),
     confirmLoadout(l) { persist({ ...data, lastLoadout: [l[0], l[1]] }); }, // MEC-007-R9
     startRun(startLevel, entry = 'home', unranked = false) { // MEC-008-R5, MEC-007-R10, MEC-003-R21
       const free = unranked || (entry === 'results' && lastUnranked && startLevel === lastStart);
