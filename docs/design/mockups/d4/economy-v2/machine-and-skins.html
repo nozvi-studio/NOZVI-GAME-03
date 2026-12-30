@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Economy v2 - B: opening, gift egg, Skins, total</title>
-<!-- Mockup B of economy v2 (ECO-R17, R21..R29). Frames are real screens of the game; chosen art: eggs A1, mystery egg M1, shards B2. Texts are placeholders in three languages. -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Economy v2 - B: opening, Skins, total</title>
+<!-- Mockup B of economy v2 (ECO-R21..R29; the gift of day 7 is in daily-gift.html). Frames are real screens of the game; chosen art: eggs A1, mystery egg M1, shards B2. Texts are placeholders in three languages. -->
 <style>
 @font-face{font-family:Lilita;src:url(/fonts/lilita-one-latin-400.woff2)}@font-face{font-family:Nun;font-weight:800;src:url(/fonts/nunito-latin-800.woff2)}@font-face{font-family:Nun;font-weight:900;src:url(/fonts/nunito-latin-900.woff2)}@font-face{font-family:Nun;font-weight:800;src:url(/fonts/nunito-vietnamese-700-900.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0309,U+1EA0-1EF9,U+20AB}@font-face{font-family:Nun;font-weight:900;src:url(/fonts/nunito-vietnamese-700-900.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0309,U+1EA0-1EF9,U+20AB}
 *{box-sizing:border-box}body{margin:0;padding:0 20px 40px;background:#10191c;color:#e8f0f2;font:800 15px/1.35 Nun,system-ui,sans-serif;--d:Lilita}
@@ -30,13 +30,12 @@ body.vi{--d:Nun}h1{font-size:22px;margin:16px 0 2px}h2{font-size:19px;margin:30p
 .banner .t{position:absolute;top:-28px;padding:7px 18px 9px;border:3px solid #7a3b00;border-radius:16px;background:linear-gradient(#ffe98a,#ff9f1c);font-size:21px;white-space:nowrap;--k:#7a3b00}.items{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 16px}.items span{display:flex;align-items:center;gap:5px;font:900 20px Lilita}.items img{width:28px;height:30px;object-fit:contain}
 @keyframes bob{50%{transform:translateY(-6px)}}@keyframes hit{40%{transform:scale(1.08,.92) rotate(-3deg)}}@keyframes spin{to{transform:rotate(1turn)}}@keyframes up{to{transform:translate(-26px,-110px) rotate(-26deg);opacity:0}}@keyframes dn{to{transform:translate(14px,90px) rotate(16deg);opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.3)}}@keyframes boom{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.4)}}@keyframes pulse{50%{box-shadow:0 0 0 6px #ffd84a55}}.pulse{animation:pulse 1.3s infinite}
 </style>
-<h1>Economy v2 - B: opening an egg, the gift egg, Skins, total</h1>
+<h1>Economy v2 - B: opening an egg, Skins, total</h1>
 <div class="bar top" id="lang"></div>
 <h2>1. Opening an egg</h2><p>Tap the first phone: tap the egg three times. Pick a prize to see each case.</p><div class="bar" id="prize"></div>
 <div class="row">
  <figure><figcaption id="capOpen"></figcaption><div class="ph mach" id="open" style="cursor:pointer"></div></figure>
- <figure><figcaption>G1. The gift egg of day 7 - on the PUSH button<small>The button turns gold and opens the egg, also without marbles. Then PUSH comes back.</small></figcaption><div class="ph mach" id="g1"></div></figure>
- <figure><figcaption>G2. The gift egg of day 7 - a sign under the machine<small>PUSH stays; the egg waits in its own place until it is tapped. Shown without marbles and with two eggs.</small></figcaption><div class="ph mach" id="g2"></div></figure>
+ <figure><figcaption>Ten marbles in a row<small>As in the game today: the row of ten under the machine gets shorter with every landing, the sum grows beside it.</small></figcaption><div class="ph" id="run" style="background-image:url(img/machine-running.webp)"></div></figure>
  <figure><figcaption>Total of ten marbles<small>Rare, Epic and "?" shards are counted apart; the row wraps.</small></figcaption><div class="ph mach" id="total"></div></figure>
 </div>
 <h2>2. Skins: a locked Rare or Epic</h2><div class="bar" id="skin"></div>
@@ -75,8 +74,7 @@ function opening(){
  o.innerHTML=`<div class="dark"></div>${body}${boom}${next}`;
 }
 function still(){const l=L();
- el('g1').innerHTML=`${img('img/egg-m1.webp','slot')}<div style="left:123px;top:543px;width:114px;height:62px;border-radius:50%/52%;background:linear-gradient(#ffe45e,#f59f00);border:3px solid #7a3b00" class="pulse"></div>${img(egg('common'),'bob','style="left:160px;top:532px;width:40px;height:50px;filter:drop-shadow(0 0 8px #7dff6a)"')}<div class="cap mid" style="top:577px;font-size:${st.lang==='en'?16:14}px;--k:#7a3b00;--w:4px">${l.openG}</div><div class="mid" style="top:640px"><span class="tag" style="display:inline-flex">${l.gift}</span></div>`;
- el('g2').innerHTML=`<div class="pill" style="left:98px;top:55px;min-width:60px">${img('/ui/currency/marble.webp','i')}0</div>${img('img/egg-m1.webp','slot')}<div class="pulse" style="left:34px;right:34px;top:634px;height:60px;border-radius:18px;border:3px solid #ffd84a;background:#083037f2;display:flex;align-items:center;gap:10px;padding:0 10px">${img(egg('common'),'bob','style="width:38px;height:48px"')}<div style="flex:1;font-size:16px">${l.gift} ×2</div><div class="btn gold" style="height:38px;padding:0 14px;font-size:15px">${l.openS}</div></div>`;
+ el('run').innerHTML=img('img/egg-m1.webp','slot');
  el('total').innerHTML=`<div style="inset:0;background:#041a20a3"></div><img src="/marble/rays-gold.webp" style="left:-20px;top:130px;width:400px;opacity:.5" alt=""><div class="banner"><div class="cap t">${l.tot}</div><div class="cap" style="font-size:46px;color:#ffe45e;--w:7px;--k:#4a2500;display:flex;align-items:center;gap:6px"><img src="${COIN}" style="width:44px" alt="">295</div><div class="items"><span>${img('/marble/marble.webp','')}×10</span><span>${img('/skins/frog/thumb.webp','')}×1</span><span>${img(sh('rare'),'')}+20</span><span>${img(sh('epic'),'')}+10</span><span>${img(sh('wild'),'')}+10</span></div></div>`;
  ['s1','s2','s3'].forEach(id=>skinScreen(id,id==='s2'?2:1));
 }

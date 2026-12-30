@@ -1238,3 +1238,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Decision (owner):** shard style B2 (puzzle) of mockup A. The picture in the Mystery pocket has to change: the colour is drawn only after the hit, and today's gold and purple capsule looks like a promise of a Rare or an Epic.
 - **Decision (owner):** egg style A1 (classic); the pocket shows one pearly mystery egg (P1 with M1). Rejected: a changing egg looks like a game of timing, three eggs look like equal odds.
 - **Decision (owner):** egg colours 70 / 25 / 5 instead of 60 / 30 / 10; without an Epic 73.7 / 26.3. A green egg still gives a whole skin, purple and gold 10 shards. Simulated, average player: all 14 on day 18 (was 16), first Epic day 17 (14), all 17 on day 32 (27).
+
+## 2026-12-30 - The 7-day gift is an icon on Home (owner)
+- **Decision (owner):** the gift gets an icon on the Home screen as in other games, and its egg is opened there, not at the marble machine (G1 and G2 of mockup B are dropped; G2 also stood where the row of ten marbles is).
+- The row of ten marbles under the machine (MM-R88) stays as it is.
+- Open: icon, place, and whether the gift needs a finished run (rule today, ECO-R14) or only a tap.

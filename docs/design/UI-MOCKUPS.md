@@ -27,7 +27,8 @@ Open over http, not by file path: `npx vite --host --port 5186 --strictPort`, th
 | `marble/` | Marble machine study frames | Reference |
 | `economy-v2/eggs-and-icons.html` (+ `img/`) | Economy v2, mockup A: eggs A1-A3, shards B1-B3, ribbons (ECO-R21..R23, R27); drafts by Codex | **Eggs A1, shards B2 chosen 2026-12-30** |
 | `economy-v2/pocket.html` | Economy v2, mockup A2: egg pocket of the machine (P1-P3), mystery egg (M1-M3), the draw of the colour, odds sheet draft (ECO-R4, R21, R25) | **P1 with M1 chosen 2026-12-30** |
-| `economy-v2/machine-and-skins.html` | Economy v2, mockup B: opening an egg with every prize (playable), gift egg G1 / G2, total of ten, Skins S1 / S2 in all states, three languages (ECO-R17, R21..R29) | Waiting for the owner |
+| `economy-v2/machine-and-skins.html` | Economy v2, mockup B: opening an egg with every prize (playable), row of ten marbles, total, Skins S1 / S2 in all states, three languages (ECO-R21..R29) | Waiting for the owner |
+| `economy-v2/daily-gift.html` | Economy v2, mockup C: gift icon on Home (three icons, two places) and the card of seven days (ECO-R14..R17, R31) | Waiting for the owner |
 | `marble-fix/index.html` | Marble machine: bigger cabinet, pocket coins like the counter, the waiting egg flies into its opening (now / proposed) | Approved 2026-12-26, built |
 
 Capture recipe for real-frame mockups: seed a save in `localStorage['mango-snake.save']`, open `/?skipSplash=1`, navigate with `[data-qa=...]` clicks through `tools/qa/shot.mjs`, then `import('/docs/design/mockups/d4/nav-tabs/inject.js').then(m => m.apply('<tab>'))` before `shot:`.
