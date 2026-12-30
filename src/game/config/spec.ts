@@ -78,6 +78,8 @@ export const GAME_SPEC: Spec = {
     results: { toastMs: 'int+',
       marbleFlight: { maxMarbles: 'int+', afterBestMs: 'int+', startDelayMs: 'int+', flyMs: 'int+', staggerMs: 'int+', plusMs: 'int+',
         plusFadeMs: 'int+', popMs: 'int+', arcPx: 'num0', landStepDb: 'num0' } },
+    shards: { avatarFromPx: 'int+', picturePx: 'int+', scale: 'prob', alpha: 'prob',
+      avatarSize: 'num+', avatarLeft: 'num', avatarTop: 'num' },
     nav: { toastMs: 'int+' },
     runVeil: { fadeInMs: 'int+', fadeOutMs: 'int+', paintFrames: 'int+', maxMs: 'int+' },
     assets: { parallelVisible: 'int+' }, bootCoverMaxMs: 'int+',

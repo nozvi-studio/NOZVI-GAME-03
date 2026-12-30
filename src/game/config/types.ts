@@ -56,6 +56,11 @@ export interface JellyBodyBalance {
   capyGlowBaseFrac: number; capyGlowPulseFrac: number; capyGlowFreq: number; capyGlowPopFrac: number;
 }
 
+/** ECO-R23 the avatar inside a shard: `scale` of the tinted area, the avatar's size and place as shares of that area.
+ * Pieces smaller than `avatarFromPx` stay plain. */
+export interface ShardArtBalance {
+  avatarFromPx: number; picturePx: number; scale: number; alpha: number; avatarSize: number; avatarLeft: number; avatarTop: number;
+}
 /** RUN-LOOK-R8 loops of the skill icons: breathing when ready, one motion per skill while it runs, the cut of the scissors. */
 export interface SkillIconMotion {
   breathMs: number; breathScale: number; handSpinMs: number; rockMs: number; fallMs: number; shieldMs: number; slashMs: number;
@@ -124,6 +129,7 @@ export interface GameTuning {
       marbleFlight: { maxMarbles: number; startDelayMs: number; afterBestMs: number; flyMs: number; staggerMs: number;
         plusMs: number; plusFadeMs: number;
         popMs: number; arcPx: number; landStepDb: number } };
+    shards: ShardArtBalance;
     /** NAV-R6 locked-Shop toast display time. */
     nav: { toastMs: number };
     runVeil: { fadeInMs: number; fadeOutMs: number; paintFrames: number; maxMs: number };
