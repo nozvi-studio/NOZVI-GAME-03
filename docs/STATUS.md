@@ -8,7 +8,7 @@
 **When the owner declares the project done:** open [POST-PROJECT-IMPROVEMENTS.md](POST-PROJECT-IMPROVEMENTS.md) and show its pending items.
 
 ## Now: open work
-1. **Economy v2 (design approved 2026-12-29, no game code yet).** Start at the [handoff](plans/2026-12-29-economy-v2-handoff.md); the [design ECO-R1..R34](specs/features/2026-12-29-economy-v2-design.md) wins over older research. Step 1 (rules, save v7, session) is additive. **Next:** a plan for step 1, approved by the owner before code.
+1. **Economy v2 (design approved 2026-12-29, no game code yet).** Start at the [handoff](plans/2026-12-29-economy-v2-handoff.md); the [design ECO-R1..R34](specs/features/2026-12-29-economy-v2-design.md) wins over older research. Step 1 (rules, save v7, session) is additive. **Reviewed 2026-12-30:** three questions for the owner and the asset list are in the [review](plans/2026-12-30-economy-v2-review.md). **Next:** a plan for step 1, approved by the owner before code.
 2. **Speed.** Order of work: [TECH-ISSUES section 0](TECH-ISSUES.md), steps 1-3 first (frame and mask, snake body, mango and orb). Last Redmi 12 numbers: L15 57, L20 59 fps. **Owed on the Redmi 12:** L25 (six monsters) and L30, biome change, GPU memory.
 3. **Board art:** Task 8 of the [plan](plans/2026-12-28-board-art.md): the coverage test.
 4. **Sounds** (state of every sound: [docs/sound/README.md](sound/README.md)): obstacles of L16-30 have none; synth tones still play for rot, tail snip and mango rain; voices of panda, pig and mangocat are missing. **Owed:** the owner listens to the music that makes room (AUD-R20, merged 2026-12-30) on the phone.
