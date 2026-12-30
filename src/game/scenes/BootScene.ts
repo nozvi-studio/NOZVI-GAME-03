@@ -23,6 +23,7 @@ import { reduceMotion, setDisplaySettings } from '../render/palette';
 import { t } from '../text';
 import { UI_FONT_SPECS, waitForFonts } from '../ui/fonts';
 import { DOCK_PAINT_MARK } from '../dom/navDock';
+import { getAudioEngine } from '../audio/engine';
 import { createBootCover, firstPaintOf } from '../dom/bootCover';
 import { systemClock } from '../dom/clock';
 import { loadingBar } from '../ui/loadingBar';
@@ -136,7 +137,7 @@ export class BootScene extends Phaser.Scene {
       const hold = bootHoldMs(performance.now() - waitStart, balance.motion.fadeMs);
       const start = (): void => {
         if (next === 'Home') this.openHome(balance);
-        else goTo(this, next, undefined, 'start');
+        else { getAudioEngine().setScreen(next === 'Marble' ? 'marble' : 'menu'); goTo(this, next, undefined, 'start'); }
       };
       if (hold > 0) this.time.delayedCall(hold, start); else start();
     }); // P3-0-R6
@@ -149,7 +150,10 @@ export class BootScene extends Phaser.Scene {
       cover.show(game.canvas);
       goTo(this, 'Home', undefined, 'start', { covered: true, after: () => {
         scene.pause(META_BG_KEY); // the logo's entrance waits for its audience
-        cover.release(firstPaintOf(DOCK_PAINT_MARK), () => { scene.resume(META_BG_KEY); });
+        cover.release(firstPaintOf(DOCK_PAINT_MARK), () => {
+          scene.resume(META_BG_KEY);
+          getAudioEngine().setScreen('menu'); // AUD-R20 silent until Home shows
+        });
       } });
     });
   }

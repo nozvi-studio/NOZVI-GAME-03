@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { memoryStore } from '../../../src/meta';
 import { createSession, type RunSummary } from '../../../src/session';
+import { getAudioEngine } from '../../../src/game/audio/engine';
 import { createMarbleFlight } from '../../../src/game/dom/results/marbleFlight';
 import { resultsScreen } from '../../../src/game/dom/screens/resultsScreen';
 import type { UiBridge } from '../../../src/game/dom/uiBridge';
@@ -413,5 +414,22 @@ describe('RES-MF Results "+marble" flight', () => {
       const props = [...body!.matchAll(/([\w-]+):/g)].map(x => x[1]);
       for (const p of props) expect(['transform', 'opacity', 'animation-timing-function']).toContain(p);
     }
+  });
+});
+
+describe('AUD-R20 the menu music waits for the last Results sound', () => {
+  const gap = loadBalance().audio.resultsMusicDelayMs;
+  const LAST = (CFG.maxMarbles - 1) * CFG.staggerMs;
+  it.each([
+    ['three marbles', { earned: 3 }, LAND + 2 * CFG.staggerMs],
+    ['more marbles than fly', { earned: 40 }, LAND + LAST],
+    ['a new best with marbles', { earned: 40, best: true }, LAND + LAST + CFG.afterBestMs],
+    ['a new best without marbles', { earned: 0, best: true }, COUNT_MS + CFG.afterBestMs],
+    ['nothing but the score', { earned: 0 }, COUNT_MS],
+    ['Reduce Motion', { earned: 3, reduced: true }, CFG.startDelayMs],
+  ] as const)('%s', (_name, opts, lastMs) => {
+    const screen = vi.spyOn(getAudioEngine(), 'setScreen');
+    const s = setup(opts), m = s.mount();
+    try { expect(screen.mock.calls).toEqual([['menu', lastMs + gap]]); } finally { m.leave(); screen.mockRestore(); }
   });
 });

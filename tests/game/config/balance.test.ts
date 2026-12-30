@@ -31,8 +31,8 @@ it('AUD-R1 AUD-R9 validates audio paths and default volumes', () => {
 });
 
 it('AUD-R14 rejects invalid audio tuning, cues and voice limits', () => {
-  for (const key of ['crossfadeMs', 'pauseFadeMs', 'resumeFadeMs', 'deathFadeMs', 'resultsMusicDelayMs',
-    'hiddenFadeMs', 'voiceStealFadeMs', 'duckAttackMs', 'duckHoldMs', 'duckReleaseMs', 'maxVoices', 'maxVoicesPerSample']) {
+  for (const key of ['musicOutMs', 'musicInMs', 'pauseFadeMs', 'resumeFadeMs', 'deathFadeMs', 'resultsMusicDelayMs',
+    'hiddenFadeMs', 'voiceStealFadeMs', 'duckAttackMs', 'duckReleaseMs', 'maxVoices', 'maxVoicesPerSample']) {
     for (const value of [-1, NaN, Infinity, '50', undefined]) {
       expect(() => loadBalance(j => { j.audio[key] = value; })).toThrow(new RegExp(`audio.${key}`));
     }
@@ -42,7 +42,9 @@ it('AUD-R14 rejects invalid audio tuning, cues and voice limits', () => {
     expect(() => loadBalance(j => { j.audio.defaults.music = value; })).toThrow(/audio.defaults.music/);
     expect(() => loadBalance(j => { j.audio.defaults.sfx = value; })).toThrow(/audio.defaults.sfx/);
   }
-  expect(() => loadBalance(j => { j.audio.duckCues = ['eat']; })).toThrow(/audio.duckCues/);
+  expect(() => loadBalance(j => { j.audio.duckCues.eat = { fromMs: 0, untilMs: 9 }; })).toThrow(/audio.duckCues.eat/);
+  expect(() => loadBalance(j => { j.audio.duckCues.biome.untilMs = 0; })).toThrow(/audio.duckCues.biome/);
+  expect(() => loadBalance(j => { j.audio.duckCues.unlock.fromMs = 5000; })).toThrow(/audio.duckCues.unlock.untilMs/);
   expect(() => loadBalance(j => { j.audio.maxVoices = 2; })).toThrow(/audio.maxVoices/);
 });
 

@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(audio): the music makes room: silent while loading, rises slowly, one track leaves before the next begins, nearly gone under the total, a new skin and the big moments of a run, and on Results it waits for the last sound (AUD-R20, owner).
 - docs(agents): AGENTS.md ruleset 0.4.0: a third shorter; fetch before STATUS, mockup before UI code, code rules in CONTRIBUTING; stale Phase 0, milestone and PR wording removed (owner).
 - docs: STATUS holds open work only and starts with a "fetch first" check; stale mechanic states in the GDD fixed; the docs map has a row for the start of a session.
 - docs(plan): handoff of economy v2 to the team that builds it; `tools/economy/simulate.mjs` repeats the agreed rules for simulated players.

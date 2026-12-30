@@ -1,5 +1,5 @@
 // src/game/config/spec.ts — declarative shape of the presentation sections; checked by parseGameBalance.
-import { check, fail, isObj, namesOf, RIG_EAT_PROP_KINDS, type Check, type Spec } from '../../core';
+import { check, fail, isObj, RIG_EAT_PROP_KINDS, type Check, type Spec } from '../../core';
 import { AUDIO_DUCK_CUES, AUDIO_SAMPLE_NAMES } from './types';
 
 // AUD-R1 AUD-R14 validate served asset paths without importing the engine's SfxName into core.
@@ -24,6 +24,16 @@ const cueVary: Check = (v, path) => {
   if (!isObj(v)) fail(path, 'must be an object');
   for (const [key, value] of Object.entries(v)) check(value, { semitones: 'num0', dropDb: 'num0' }, `${path}.${key}`);
 };
+// AUD-R20 how long the music stays down under each reward
+const duckCues: Check = (v, path) => {
+  if (!isObj(v)) fail(path, 'must be an object');
+  for (const [key, value] of Object.entries(v)) {
+    if (!AUDIO_DUCK_CUES.some(cue => cue === key)) fail(`${path}.${key}`, 'must be a cue that can lower the music');
+    check(value, { fromMs: 'int0', untilMs: 'int+' }, `${path}.${key}`);
+    const { fromMs, untilMs } = value as { fromMs: number; untilMs: number };
+    if (untilMs <= fromMs) fail(`${path}.${key}.untilMs`, 'must be after fromMs');
+  }
+};
 const burst = { count: 'int0', speed: 'num+', lifeMs: 'int+' } as const;
 export const GAME_SPEC: Spec = {
   audio: {
@@ -39,9 +49,9 @@ export const GAME_SPEC: Spec = {
     masterGain: 'prob',
     cueSamples: cueSamplePaths, cueVary,
     samples: audioPaths(AUDIO_SAMPLE_NAMES, 'sfx', 'wav'), music: audioPaths(['menu', 'gameplay', 'marble'], 'music', 'm4a'),
-    crossfadeMs: 'int+', pauseFadeMs: 'int+', resumeFadeMs: 'int+', deathFadeMs: 'int+', resultsMusicDelayMs: 'int+',
+    musicOutMs: 'int+', musicInMs: 'int+', pauseFadeMs: 'int+', resumeFadeMs: 'int+', deathFadeMs: 'int+', resultsMusicDelayMs: 'int+',
     hiddenFadeMs: 'int+', voiceStealFadeMs: 'int+',
-    duckLevel: 'prob', duckAttackMs: 'int+', duckHoldMs: 'int+', duckReleaseMs: 'int+', duckCues: namesOf(AUDIO_DUCK_CUES),
+    duckLevel: 'prob', duckAttackMs: 'int+', duckReleaseMs: 'int+', duckCues,
     maxVoicesPerSample: 'int+', maxVoices: 'int+', defaults: { music: 'prob', sfx: 'prob' },
   },
   skinAnim: {

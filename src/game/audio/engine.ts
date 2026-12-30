@@ -13,7 +13,8 @@ export interface AudioEngine {
   dispatch(event: MixEvent): void;
   /** AUD-R12 apply saved slider values on the engine clock. */
   setVolumes(music: number, sfx: number): void;
-  setScreen(screen: MusicScreen): void;
+  /** `delayMs`: AUD-R8 silence before the music of this screen begins. */
+  setScreen(screen: MusicScreen, delayMs?: number): void;
   pause(): void;
   resume(): void;
   hidden(): void;
@@ -182,7 +183,8 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
         element.pause();
       }
       else audioContext();
-      preload(); sync();
+      preload();
+      if (first) dispatch({ type: 'unlocked', atMs: now() }); else sync();
     },
     dispatch,
     status() {
@@ -192,7 +194,7 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
     },
     setVolumes(music, sfx) { dispatch({ type: 'setVolumes', music, sfx, atMs: now() }); },
     // AUD-R5..R8 callers send lifecycle intent; the engine owns timestamps and configured fades.
-    setScreen(screen) { dispatch({ type: 'setScreen', screen, atMs: now() }); },
+    setScreen(screen, delayMs) { dispatch({ type: 'setScreen', screen, delayMs, atMs: now() }); },
     pause() { dispatch({ type: 'pause', atMs: now() }); },
     resume() { dispatch({ type: 'resume', atMs: now() }); },
     hidden() { dispatch({ type: 'hidden', atMs: now() }); },
@@ -215,7 +217,7 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
         return;
       }
       // AUD-R10 ordinary cues leave music automation untouched.
-      if (config.duckCues.some(cue => cue === name)) dispatch({ type: 'duck', cue: name, atMs: now() });
+      if (name in config.duckCues) dispatch({ type: 'duck', cue: name, atMs: now() });
       const sample = file ?? (config.samples as Partial<Record<SfxName, string>>)[name] ?? name;
       if (name === 'skinVoice') engine.stop(name); // SKV-R7 one animal at a time
       const admission = canStart(sample, [...voices.values()], config);

@@ -5,10 +5,16 @@
     "masterGain": 0.9,
     "samples": { "uiTap": "audio/sfx/ui-tap.wav", "eat": "audio/sfx/eat.wav", "golden": "audio/sfx/golden.wav", "orb": "audio/sfx/orb.wav", "tick": "audio/sfx/tick.wav", "die": "audio/sfx/die.wav" },
     "music": { "menu": "audio/music/menu.m4a", "gameplay": "audio/music/gameplay.m4a", "marble": "audio/music/marble.m4a" },
-    "crossfadeMs": 600, "pauseFadeMs": 600, "resumeFadeMs": 300, "deathFadeMs": 250, "resultsMusicDelayMs": 900,
+    "musicOutMs": 500, "musicInMs": 1500, "pauseFadeMs": 600, "resumeFadeMs": 300, "deathFadeMs": 250, "resultsMusicDelayMs": 900,
     "hiddenFadeMs": 10, "voiceStealFadeMs": 10,
-    "duckLevel": 0.5, "duckAttackMs": 50, "duckHoldMs": 800, "duckReleaseMs": 300,
-    "duckCues": ["checkpoint", "unlock", "marbleSkin", "biome", "skinGet", "victory", "newBest", "marbleTotal", "marbleEgg", "marbleBanner"],
+    "duckLevel": 0.08, "duckAttackMs": 120, "duckReleaseMs": 1200,
+    "duckCues": {
+      "biome": { "fromMs": 0, "untilMs": 900 }, "checkpoint": { "fromMs": 450, "untilMs": 2000 }, "unlock": { "fromMs": 400, "untilMs": 1600 },
+      "victory": { "fromMs": 0, "untilMs": 2400 }, "newBest": { "fromMs": 0, "untilMs": 1600 },
+      "marbleBanner": { "fromMs": 0, "untilMs": 1200 }, "marbleTotal": { "fromMs": 0, "untilMs": 1900 }, "marbleCoinsIn": { "fromMs": 0, "untilMs": 1000 },
+      "marbleEgg": { "fromMs": 0, "untilMs": 2600 }, "eggTap1": { "fromMs": 0, "untilMs": 2500 }, "eggTap2": { "fromMs": 0, "untilMs": 2500 }, "eggTap3": { "fromMs": 0, "untilMs": 1500 },
+      "skinShake": { "fromMs": 0, "untilMs": 1900 }, "eggBoom": { "fromMs": 0, "untilMs": 1000 }, "skinGet": { "fromMs": 0, "untilMs": 2000 }, "marbleSkin": { "fromMs": 0, "untilMs": 1000 }
+    },
     "cueVary": { "marblePeg": { "semitones": 1.2, "dropDb": 4 } },
     "cueSamples": {
       "go": "audio/sfx/go.wav",

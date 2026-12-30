@@ -26,13 +26,13 @@ export interface MarbleFlightDeps {
 }
 
 export interface MarbleFlight {
-  /** `countMs`: how long the score still counts up (0: the final score already shows). */
-  start(countMs: number): void;
+  /** `countMs`: how long the score still counts up (0: the final score already shows). Returns when the last marble lands. */
+  start(countMs: number): number;
   /** Safe to call twice. */
   dispose(): void;
 }
 
-const NONE: MarbleFlight = { start() {}, dispose() {} };
+const NONE: MarbleFlight = { start: countMs => countMs, dispose() {} };
 
 export function createMarbleFlight({ screen, summary, cfg, clock, onLaunch, onLand }: MarbleFlightDeps): MarbleFlight {
   const part = (qa: string): HTMLElement | null => screen.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
@@ -115,7 +115,11 @@ export function createMarbleFlight({ screen, summary, cfg, clock, onLaunch, onLa
   };
 
   return {
-    start(countMs) { later(launch, countMs + cfg.startDelayMs); }, // RES-MF-R2
+    start(countMs) { // RES-MF-R2
+      const at = countMs + cfg.startDelayMs;
+      later(launch, at);
+      return at + (isReducedMotion(screen) ? 0 : cfg.flyMs + (Math.min(summary.marblesEarned, cfg.maxMarbles) - 1) * cfg.staggerMs);
+    },
     dispose() {
       for (const id of timers) clock.clearTimeout(id);
       timers.clear();

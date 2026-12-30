@@ -67,7 +67,7 @@ Both approved music tracks define Mango Snake's **Tropical Acoustic Cartoon** so
 3. **Short over gameplay, blooming over menus:** Keep frequent gameplay SFX dry and non-melodic (50–160 ms), and cap frequent gameplay milestones (`Golden mango`, `Level up`) at **2 crisp beats** so they never fight chord changes. Reserve longer melodic tails (350–1000 ms) for menu/Results/reward moments over the sparser `Glowing Marsh Menu`.
 4. **Mix and ducking targets (v1 integration):**
    - Keep music roughly **6–9 dB below SFX** by default (starting balance: music ~35–45%, SFX ~80–100%).
-   - Duck music by ~50% for ~0.8 s during peak reward cues (`New Best`, `Skin Reveal`, `Checkpoint`, `Victory`).
+   - During reward cues the music nearly disappears for as long as the sound lasts (AUD-R10, AUD-R20; the first setting, half as loud for 0.8 s, was not heard as making room).
    - Stop or quickly fade gameplay music on death so `Collision` -> `Run Lost` plays cleanly.
 
 ### v1 production and iteration workflow

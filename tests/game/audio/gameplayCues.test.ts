@@ -49,13 +49,13 @@ describe('AUD-R15 gameplay cue files', () => {
   it('AUD-R16 the egg pocket, the rarest, stands above a coin and lets the music step back', async () => {
     const top = async (cue: string) => Math.max(...await peaks(audio.cueSamples[cue]!));
     expect(await top('marbleEgg')).toBeGreaterThan(await top('marbleWin'));
-    expect(audio.duckCues).toContain('marbleEgg');
+    expect(audio.duckCues.marbleEgg).toBeDefined();
   });
   it('AUD-R16 a coin landing leaves the music alone, the total ducks it', () => {
-    expect(audio.duckCues).toContain('marbleTotal');
-    expect(audio.duckCues).not.toContain('marbleWin');
+    expect(audio.duckCues.marbleTotal).toBeDefined();
+    expect(audio.duckCues.marbleWin).toBeUndefined();
   });
   it('AUD-R15 the big moments duck the music', () => {
-    expect(audio.duckCues).toEqual(expect.arrayContaining(['victory', 'newBest', 'biome', 'checkpoint']));
+    expect(Object.keys(audio.duckCues)).toEqual(expect.arrayContaining(['victory', 'newBest', 'biome', 'checkpoint']));
   });
 });
