@@ -45,7 +45,7 @@ import { GAME_BOOTED_EVENT } from './boot/bootEvents';
 
 const localeBalance = parseGameBalance(json);
 const localeSaveRules = { skillIds: localeBalance.loadout.order, maxLevel: localeBalance.level.maxLevel,
-  carryMax: localeBalance.checkpoints.carryMax, skins: localeBalance.skins };
+  carryMax: localeBalance.checkpoints.carryMax, skins: localeBalance.skins, economy: localeBalance.economy };
 
 // DBG-R2 the one door into src/debug. In the bundle: the dev server and a test build (`vite build --mode debug`, VITE_DEBUG=1).
 // Active: `?debug=1`. The native app of a test build has no address bar, so there the build flag alone turns it on.

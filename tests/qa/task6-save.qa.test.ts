@@ -1,7 +1,8 @@
 // tests/qa/task6-save.qa.test.ts — independent black-box QA tests for Task 6
 import { describe, expect, it } from 'vitest';
-import { SHIPPED_SKINS } from '../support/skins';
+import { SHIPPED_ECONOMY, SHIPPED_SKINS } from '../support/skins';
 import {
+  defaultEconomy,
   defaultSave,
   load,
   memoryStore,
@@ -28,7 +29,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const def = defaultSave();
     expect(def).toEqual({
       bestScore: 0,
-      marbleUnlocked: false,
+      ...defaultEconomy(), marbleUnlocked: false,
       settings: { ...defaultSettings() },
       bestLevel: 0,
       fullClear: false,
@@ -68,11 +69,11 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const rules: SaveRules = {
       skillIds: ['slowmo', 'tailSnip', 'shield', 'mangoRain'],
       maxLevel: 30,
-      carryMax: 50, skins: SHIPPED_SKINS,
+      carryMax: 50, skins: SHIPPED_SKINS, economy: SHIPPED_ECONOMY,
     };
     const data: SaveDataV2 = {
       bestScore: 42,
-      marbleUnlocked: true,
+      ...defaultEconomy(), marbleUnlocked: true,
       settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 15,
       fullClear: false,
@@ -95,7 +96,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     };
     save(store, data);
     expect(SAVE_KEY).toBe('mango-snake.save');
-    expect(SAVE_VERSION).toBe(6);
+    expect(SAVE_VERSION).toBe(7);
     const raw = store.get(SAVE_KEY);
     expect(raw).not.toBeNull();
     const parsed = JSON.parse(raw!);
@@ -213,7 +214,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const rules: SaveRules = {
       skillIds: ['slowmo', 'tailSnip', 'shield', 'mangoRain'],
       maxLevel: 30,
-      carryMax: 50, skins: SHIPPED_SKINS,
+      carryMax: 50, skins: SHIPPED_SKINS, economy: SHIPPED_ECONOMY,
     };
     // Invalid bestScore resets to default 0 while valid settings are preserved
     const invalidScores = ['100', -5, 12.34, NaN, undefined];
@@ -266,7 +267,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     });
     expect(load(storeCorrupt, rules)).toEqual({
       bestScore: 88,
-      marbleUnlocked: true,
+      ...defaultEconomy(), marbleUnlocked: true,
       settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 14,
       fullClear: false,

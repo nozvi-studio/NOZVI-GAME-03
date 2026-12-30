@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultSave, defaultSettings, load, memoryStore, save, SAVE_KEY, SAVE_VERSION } from '../../src/meta';
 import type { KeyValueStore } from '../../src/meta';
 import { loadBalance } from '../support/balance';
-const rules = { skillIds: ['slowmo', 'tailSnip', 'shield', 'mangoRain'], maxLevel: 30, carryMax: 50, skins: loadBalance().skins };
+const rules = { skillIds: ['slowmo', 'tailSnip', 'shield', 'mangoRain'], maxLevel: 30, carryMax: 50, skins: loadBalance().skins, economy: loadBalance().economy };
 const from = (data: unknown, version = SAVE_VERSION) => load(memoryStore({ [SAVE_KEY]: JSON.stringify({ version, data }) }), rules);
 it('MEC-008-R12 v2 round trip writes the versioned envelope', () => {
   const st = memoryStore(); const data = { ...defaultSave(), bestScore: 42, settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 } };
@@ -83,7 +83,7 @@ it('MEC-011-R12 load repairs skin fields', () => {
 describe('MEC-010 save v5', () => {
   it('MEC-010-R14 a fresh save has marbles 0 and pity 0 at the current version', () => {
     const d = defaultSave();
-    expect(d.marbles).toBe(0); expect(d.pity).toBe(0); expect(SAVE_VERSION).toBe(6);
+    expect(d.marbles).toBe(0); expect(d.pity).toBe(0); expect(SAVE_VERSION).toBe(7);
   });
   it('MEC-010-R14 a v4 envelope migrates with marbles 0, pity 0, keeps coins and skins, and leaves a .v4.bak', () => {
     const store = memoryStore();
@@ -104,8 +104,8 @@ describe('MEC-010 save v5', () => {
   });
 });
 
-it('MEC-009-R5 fresh saves start locked at version 6', () => {
-  expect(SAVE_VERSION).toBe(6);
+it('MEC-009-R5 fresh saves start locked at version 7', () => {
+  expect(SAVE_VERSION).toBe(7);
   expect(load(memoryStore(), rules)).toMatchObject({ marbleUnlocked: false });
 });
 
@@ -136,7 +136,7 @@ it('MEC-009-R5 current saves preserve a boolean unlock and repair malformed flag
 it('SKA-W1-R7 a v6 save with owned capy and equipped pup loads unchanged with the shipped skins.list (no version bump)', () => {
   const stored = JSON.stringify({ version: 6, data: { ...defaultSave(), ownedSkins: ['snake', 'capy', 'pup'], equippedSkin: 'pup' } });
   const out = load(memoryStore({ [SAVE_KEY]: stored }), rules);
-  expect(SAVE_VERSION).toBe(6);
+  expect(SAVE_VERSION).toBe(7);
   expect(out.ownedSkins).toEqual(expect.arrayContaining(['snake', 'capy', 'pup']));
   expect(out.ownedSkins).toHaveLength(3);
   expect(out.equippedSkin).toBe('pup');

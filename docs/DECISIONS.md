@@ -1228,3 +1228,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 ## 2026-12-30 - Economy v2 after the review (owner)
 - **Decision (owner):** a locked Rare or Epic shows its name, the face stays a silhouette that fills with purple or gold; the faster pace of the corrected simulation is fine until the playtest; stock and exchange of "?" shards move from step 4 into step 2.
 - **How we work (owner):** the lead splits and hands out the tasks without asking for each plan. The owner hears of everything that touches the GDD and approves looks by eye; when a look is not certain, several mockups.
+
+## 2026-12-30 - Economy v2, step 1: choices while building (lead)
+- **`settleRun` repairs the days itself (ECO-R20)**, besides the commands of the session: a run is the most common moment after a corrected phone clock, and a caller that forgets the repair would block the gift for days.
+- **`complete` against `full`:** an egg that pays coins says why (all Commons owned, or no room for "?"), because the reveal shows two different things.
+- **Simulation:** the players are a TypeScript module that Vite loads (`tools/economy/play.ts`), so the tool and its test run the same code as the game. The test fixes no day counts: they belong to tuning and to section 1 of the design.

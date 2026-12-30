@@ -3,6 +3,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: Se
 
 ## [Unreleased]
 - docs(mockup): three egg styles, three shard styles and ribbons without text for economy v2, on real screens of the game, for the owner's choice.
+- chore(economy): the simulation plays the real rules of `src/meta` with the shipped numbers; its medians stay within one day of the design.
+- feat(session): commands of economy v2 (shoot, open the egg of day 7, buy, exchange, choose), each saved at once (ECO-R7, R12-R17). No screen uses them yet; the game is unchanged.
+- feat(economy): rules for green, purple and gold eggs, their prizes, the egg of day 7 and one marble under the new odds (ECO-R3-R7, R16, R17). The machine still pays by the old rules.
+- feat(economy): rules for shards, the pack of the day and the exchange of "?" shards (ECO-R8-R13). The game does not call them yet.
+- feat(economy): rules for two mangoes a marble, the daily gift and the phone clock (ECO-R1, R14-R20). The game does not call them yet.
+- feat(save): save version 7 has the fields of economy v2 (shards, chosen skins, "?" shards, daily gift) and repairs damaged ones (ECO-R33). Existing players keep everything; a copy of the version 6 save stays.
+- feat(economy): the save knows a switch for the daily gift, on by default (ECO-R18). It has no row in Settings yet.
+- feat(economy): the numbers of economy v2 are in a new config section `economy` beside the old keys, with checks (ECO-R34). Nothing uses them yet: the game is unchanged.
 - docs(plan): review of economy v2 before its plan: three owner questions, corrected simulation, asset list, order of mockups and tasks.
 - feat(audio): the music makes room: silent while loading, rises slowly, one track leaves before the next begins, nearly gone under the total, a new skin and the big moments of a run, and on Results it waits for the last sound (AUD-R20, owner).
 - docs(agents): AGENTS.md ruleset 0.4.0: a third shorter; fetch before STATUS, mockup before UI code, code rules in CONTRIBUTING; stale Phase 0, milestone and PR wording removed (owner).

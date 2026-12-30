@@ -103,7 +103,7 @@ All built in the game on a branch, then the owner looks at them on the phone.
 **ECO-R33** Skins, coins, marbles and the guarantee count of existing players stay; they get no welcome marbles. Loading repairs bad values: unknown skins are dropped, shards of an owned skin are removed, amounts are rounded down to whole packs and capped below the full amount. The backup and the guard against a newer save stay. `settings.dailyGift` needs no version (missing = on).
 
 ### 5.2 Config
-`marbleMachine`: `mangoesPerMarble` 2 (replaces `marblesPerMango`), `welcomeMarbles` 15, `welcomePity` 25, `eggWeights` {common 60, rare 30, epic 10} (replaces `rarityWeights`; `duplicateCoins` goes), `eggCoins` {common 160, rare 200, epic 400}, `eggWild` {rare 10, epic 20}. `skins`: `prices.common` 800, `shards` {pack 10, need {rare 80, epic 200}, packPrice {600, 1200}, wildPrice {50, 100}, wildMax 500}. `dailyGift`: `marbles` 3, `coins` 30, `days` 7.
+One section `economy`, beside the old keys until step 2 (type and checks: `src/core/economyBalance.ts`; the numbers live in `config/balance.json`): `mangoesPerMarble` (replaces `marbleMachine.marblesPerMango`), `welcomeMarbles`, `welcomePity`, `eggWeights` (replaces `marbleMachine.rarityWeights`; `duplicateCoins` goes), `eggCoins`, `eggWild`, `commonPrice` (replaces `skins.prices`), `shards` (`pack`, `need`, `packPrice`, `wildPrice`, `wildMax`), `dailyGift` (`marbles`, `coins`, `days`). The replaced keys are deleted in step 2.
 **ECO-R34** `parseBalance` refuses a config where a need, an egg amount or `wildMax` is not a whole number of packs, or where the guarantee cannot be reached with the welcome marbles.
 
 ### 5.3 Modules
@@ -120,7 +120,7 @@ All built in the game on a branch, then the owner looks at them on the phone.
 | Results, Home, Settings, `flow/navModel.ts` | ECO-R30..R32, R18 |
 | `src/debug/` | Odds and forced egg follow the colours; buttons for shards, "?", and "next day" |
 | `src/game/i18n/` | New texts in 10 languages; nine provisional until a native review |
-| `tools/economy/simulate.mjs` | Exists as a model of its own; change it to call the real `src/meta` code |
+| `tools/economy/` | Simulated players on the real `src/meta` code |
 
 **Blast radius (GitNexus, 2026-12-29):** `validated` CRITICAL (every start of the game), `createSession` HIGH (5 direct callers), `resolveMystery` LOW (3), `rollShot`, `buySkin`, `charactersView` LOW (1 each). The graph does not see `session.ts` using `rollShot` as a default value, nor users of the reward type. By search, 20 files name the reward, the egg weights or the prices: the plan must list all of them.
 

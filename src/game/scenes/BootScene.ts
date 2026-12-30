@@ -18,6 +18,7 @@ import { HEIGHT, WIDTH } from '../layout';
 import { setBandColor } from '../viewport';
 import { bootHoldMs, goTo } from '../motion';
 import { localStore } from '../platform/localStore';
+import { dayNumber } from '../platform/today';
 import { reportLater } from '../platform/reportLater';
 import { reduceMotion, setDisplaySettings } from '../render/palette';
 import { t } from '../text';
@@ -97,7 +98,7 @@ export class BootScene extends Phaser.Scene {
     this.registry.set('store', store);
     // MEC-008-R12 the session loads the save with balance rules; the seed only picks a run (core RNG does the rest).
     const session = createSession({ balance, store,
-      newSeed: () => (Math.random() * 2 ** 31) >>> 0, now: () => Date.now(),
+      newSeed: () => (Math.random() * 2 ** 31) >>> 0, now: () => Date.now(), today: () => dayNumber(new Date()),
       shots: this.registry.get('shotSource') as ShotSource | undefined }); // DBG-R3
     this.registry.set('session', session);
     setActiveSkin(session.skinsModel().equipped); // MEC-011-R9

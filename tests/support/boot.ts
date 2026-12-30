@@ -1,7 +1,7 @@
 // BootScene with a fake asset store. The test file must mock 'phaser' and '../../src/game/assets/gameAssets' (see bootLoading.test.ts).
 import { vi } from 'vitest';
 import { BootScene } from '../../src/game/scenes/BootScene';
-import { defaultSave, defaultSettings, SAVE_KEY, type SaveData } from '../../src/meta';
+import { defaultSave, defaultSettings, SAVE_KEY, SAVE_VERSION, type SaveData } from '../../src/meta';
 import { bootCoverSteps } from './fakeBootCover';
 import { flush, newFakeAssets } from './fakeAssets';
 import { DrawObject, Signals, sceneHarness } from './scene';
@@ -10,7 +10,7 @@ export interface BootOptions { save?: Partial<SaveData>; raw?: string; rigCached
 
 export function makeBoot(opts: BootOptions = {}) {
   const assets = newFakeAssets();
-  const raw = opts.raw ?? JSON.stringify({ version: 6, data: { ...defaultSave(), settings: defaultSettings(), ...opts.save } });
+  const raw = opts.raw ?? JSON.stringify({ version: SAVE_VERSION, data: { ...defaultSave(), settings: defaultSettings(), ...opts.save } });
   vi.stubGlobal('window', { localStorage: { getItem: (k: string) => k === SAVE_KEY ? raw : null } });
   const h = sceneHarness();
   const rigs: DrawObject[] = [], started: string[] = [], svgs: string[] = [];

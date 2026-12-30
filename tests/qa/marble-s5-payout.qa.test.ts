@@ -332,16 +332,16 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
     expect(sum2.marblesTotal).toBe(0);
   });
 
-  it('MEC-009-R5: v5 save migrates to v6 with marbleUnlocked per R5 and creates .v5.bak backup', () => {
+  it('MEC-009-R5: v5 save migrates to v7 with marbleUnlocked per R5 and creates .v5.bak backup', () => {
     const balance = loadBalance();
     const rules = {
       skillIds: Object.keys(balance.skills),
       maxLevel: balance.level.maxLevel,
       carryMax: balance.checkpoints.carryMax,
-      skins: balance.skins,
+      skins: balance.skins, economy: balance.economy,
     };
 
-    expect(SAVE_VERSION).toBe(6);
+    expect(SAVE_VERSION).toBe(7);
 
     const cases = [
       { label: 'bestScore > 0, marbles 0', bestScore: 120, marbles: 0, expectedUnlocked: true },
@@ -379,10 +379,10 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
       const backup = store.get(`${SAVE_KEY}.v5.bak`);
       expect(backup, `${c.label} backup`).toBe(v5Payload);
 
-      // Saving writes v6 with the migrated marbleUnlocked value
+      // Saving writes v7 with the migrated marbleUnlocked value
       save(store, loaded);
       const migratedRaw = JSON.parse(store.get(SAVE_KEY)!);
-      expect(migratedRaw.version, c.label).toBe(6);
+      expect(migratedRaw.version, c.label).toBe(7);
       expect(migratedRaw.data.marbleUnlocked, c.label).toBe(c.expectedUnlocked);
     }
   });
@@ -393,7 +393,7 @@ describe('MEC-009 Marble payout & unlock (Black-box QA)', () => {
       skillIds: Object.keys(balance.skills),
       maxLevel: balance.level.maxLevel,
       carryMax: balance.checkpoints.carryMax,
-      skins: balance.skins,
+      skins: balance.skins, economy: balance.economy,
     };
     const store = memoryStore();
     const initial = load(store, rules);

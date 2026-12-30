@@ -105,7 +105,7 @@ describe('DBG-R7 the game without the debug build', () => {
     const log = loadLog(store);
     expect(log.entries[0]).toMatchObject({ type: 'run_start', debug: true });
     expect(summarizeLog(log, 600000).runs).toBe(0);
-    const rules = { skillIds: balance.loadout.order, maxLevel: balance.level.maxLevel, carryMax: balance.checkpoints.carryMax, skins: balance.skins };
+    const rules = { skillIds: balance.loadout.order, maxLevel: balance.level.maxLevel, carryMax: balance.checkpoints.carryMax, skins: balance.skins, economy: balance.economy };
     expect(load(store, rules).bestScore).toBe(0);
   });
 });

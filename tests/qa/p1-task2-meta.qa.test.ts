@@ -1,11 +1,12 @@
 // tests/qa/p1-task2-meta.qa.test.ts — independent black-box QA tests for P1 Task 2 meta modules
 import { describe, expect, it } from 'vitest';
-import { SHIPPED_SKINS } from '../support/skins';
+import { SHIPPED_ECONOMY, SHIPPED_SKINS } from '../support/skins';
 import {
   appendRecord,
   applyLevelReached,
   applyRunWon,
   carryEnergy,
+  defaultEconomy,
   defaultSave,
   emptyLog,
   flushLog,
@@ -61,7 +62,7 @@ const UNLOCK_TABLE: UnlockTable<SkillId> = {
 const SAVE_RULES: SaveRules = {
   skillIds: ['slowmo', 'tailSnip', 'shield', 'mangoRain'],
   maxLevel: 30,
-  carryMax: 50, skins: SHIPPED_SKINS,
+  carryMax: 50, skins: SHIPPED_SKINS, economy: SHIPPED_ECONOMY,
 };
 
 describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
@@ -73,7 +74,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     const def = defaultSave();
     expect(def).toEqual({
       bestScore: 0,
-      marbleUnlocked: false,
+      ...defaultEconomy(), marbleUnlocked: false,
       settings: { ...defaultSettings() },
       bestLevel: 0,
       fullClear: false,
@@ -88,7 +89,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     const migrated = MIGRATIONS[1](v1Data);
     expect(migrated).toEqual({
       bestScore: 120,
-      marbleUnlocked: false,
+      ...defaultEconomy(), marbleUnlocked: false,
       settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 0,
       fullClear: false,
@@ -115,7 +116,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     const loaded = load(store, SAVE_RULES);
     expect(loaded).toEqual({
       bestScore: 250,
-      marbleUnlocked: true,
+      ...defaultEconomy(), marbleUnlocked: true,
       settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 0,
       fullClear: false,
@@ -251,7 +252,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
   it('QA-P1T2-12 MEC-008-R12 save writes envelope with version 2 and returns false on store.set throwing', () => {
     const store = memoryStore();
     const saveState: SaveDataV2 = {
-      marbleUnlocked: true,
+      ...defaultEconomy(), marbleUnlocked: true,
       bestScore: 99,
       settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 15,
