@@ -28,7 +28,7 @@ Wish: a clear total after ten marbles that never bothers a player who fires one.
 - **MM-R82 From `sumBigFromMarbles` (5) marbles.** *(Label and growth replaced by the banner, MM-R90.)* The label grows a step with each landing up to a limit and bounces lightly. When the last marble is down it pops once and becomes the final line: the total, and the marble picture with "x10" (pictures instead of words, so nothing has to be translated).
 - **MM-R83 Coins to the counter.** Only for the big final line: a few coins fly from the label to the coin counter, which pulses. The counter already holds the coins (MM-R74), so its number does not change.
 - **MM-R84 Never in the way.** The label takes no taps and covers neither PUSH nor a pocket. It stays `sumStayMs` (small) or `sumBigStayMs` (big) after the last landing, then fades. The next press removes a finished total at once, with its flying coins. A held stream is one series (at most ten marbles, MM-R71) and gets one final line.
-- **MM-R85 Eggs.** The running total stays while marbles land; the final line comes after the last egg. It includes duplicate coins, and new skins as the skin picture with "x1". Without any coins it shows the skins alone.
+- **MM-R85 Eggs.** The running total stays while marbles land; the final line comes after the last egg. It includes the coins of eggs, and new skins as the skin picture with "x1". Without any coins it shows the skins alone.
 - **MM-R86 Reduce Motion.** The number changes in place: no growing, bounce, pop or flying coins; it fades.
 
 Starting values (`balance.ui.marble`): `sumFromMarbles` 2, `sumBigFromMarbles` 5, `sumStayMs` 1000, `sumBigStayMs` 2600, `sumCoinCount` 8, `sumCoinFlyMs` 500.

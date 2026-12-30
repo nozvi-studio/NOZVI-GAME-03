@@ -1253,3 +1253,10 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Decision (owner):** the mockups are approved. Shard piece V2 (avatar in the colour of the gem), gift icon "calendar" (draft d3). The gift needs a finished run and its icon stands on the right under the logo (H1), as advised.
 - Lead: a locked Rare or Epic on Skins is S2, the filling silhouette with the number on it; the owner agreed to the advice in general, not to this point by name, so it is shown again on the phone. Below 32 px a plain piece is used: the tinted faces look alike there.
 - Lead: a piece is composed once per skin on a canvas and then used as one picture, so ten flying pieces need no blending on the phone.
+
+## 2026-12-30 - Economy v2: the game switches over (lead)
+- The marble machine, runs, prices and Skins use the rules of economy v2 only; the old keys (`marblesPerMango`, `rarityWeights`, `duplicateCoins`, `skins.prices`) and the code behind them are deleted, not kept beside the new ones.
+- The "collect" mark shows the skin the next shards really go to (ECO-R9), also when the player never chose one.
+- A shard is drawn on a canvas in `src/game/assets`, because only that folder may load files (ASSET-R1); the three eggs belong to the `reveal` bundle, because the egg of the daily gift opens on Home.
+- When the app comes back on another day, the open menu screen is drawn again; a screen that is busy with a reveal or a dialog stays, and the next screen has the right day.
+- Debug "Next day" moves the stored days back by one, since the clock of the phone cannot be moved from the game.

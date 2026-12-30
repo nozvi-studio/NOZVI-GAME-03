@@ -4,45 +4,45 @@
 
 ## 1. Skin catalogue (P4a batch)
 
-| Id | Name (`text.ts`) | Rarity | Price (`balance.skins`) | Body / head / outline / storm outline (`SKIN_BODY`) | Effects (`skinEffects`, from profile `fx`) |
+| Id | Name (`text.ts`) | Rarity | Price (`balance.economy`) | Body / head / outline / storm outline (`SKIN_BODY`) | Effects (`skinEffects`, from profile `fx`) |
 |---|---|---|---|---|---|
 | `snake` | Mango Snake | `default` (listed as `tier: common`, Common rules) | 0 (always owned) | `TOKENS.d3.snake` / `TOKENS.d3.outline.snake` / `TOKENS.d3.outlineStorm.snake` | none |
-| `ginger` | Ginger Cat | `common` | 300 | `#F6A04D` / `#FFB866` / `#7A3E12` / `#FFE2BF` | none |
-| `pup` | Pup | `common` | 300 | `#E9C48F` / `#F4D9AE` / `#6B4423` / `#FFF3DC` | none |
-| `tuxedo` | Tuxedo Cat | `common` | 300 | `#4A5266` / `#59627A` / `#1B1F2A` / `#E8ECF5` | none |
-| `capy` | Capybara | `rare` | 800 | `#C79A6B` / `#D6AB7C` / `#4A2E1B` / `#F1DCC0` | `eat: true`, `trail: true` |
-| `duck` | Duck | `common` | 300 | `#FFD84A` / `#FFD84A` / `#4A2E1B` / `#FFF0A8` | none |
-| `frog` | Frog | `common` | 300 | `#6CCB4F` / `#6CCB4F` / `#4A2E1B` / `#FFE9A8` | none |
-| `panda` | Panda | `common` | 300 | `#F5F5F0` / `#F5F5F0` / `#4A2E1B` / `#FFFFFF` | none (marking `patches`) |
-| `fox` | Fox | `common` | 300 | `#F28A3C` / `#F28A3C` / `#4A2E1B` / `#FFF1DC` | none |
-| `pig` | Pig | `common` | 300 | `#FFB3C1` / `#FFB3C1` / `#4A2E1B` / `#FFD9E0` | none |
-| `hamster` | Hamster | `rare` | 800 | `#F6D9A8` / `#F6D9A8` / `#4A2E1B` / `#FFF1DC` | `eat: star4:#FF9BA8`, `trail: crumb:#E8B26A` |
-| `mangocat` | Mango-cat | `rare` | 800 | `#FFB347` / `#FFB347` / `#4A2E1B` / `#FFE3B8` | `eat: star4:#FFB347`, `trail: leaf:#5BAA3C` |
-| `axolotl` | Axolotl | `rare` | 800 | `#FFA6C9` / `#FFA6C9` / `#4A2E1B` / `#FFD9E8` | `eat: star4:#7FD6E8`, `trail: bubble:#7FD6E8`; 3 fidgets |
-| `otter` | Otter | `rare` | 800 | `#8A5A3A` / `#8A5A3A` / `#4A2E1B` / `#EBCFAC` | `eat: star4:#5EC8F2`, `trail: drop:#5EC8F2` |
-| `envcat` | Red Envelope Cat | `rare` | 800 | `#E5384B` / `#E5384B` / `#4A2E1B` / `#FFD84A` | `eat: coin:#FFD84A`, `trail: coin:#FFD84A` |
+| `ginger` | Ginger Cat | `common` | 800 coins | `#F6A04D` / `#FFB866` / `#7A3E12` / `#FFE2BF` | none |
+| `pup` | Pup | `common` | 800 coins | `#E9C48F` / `#F4D9AE` / `#6B4423` / `#FFF3DC` | none |
+| `tuxedo` | Tuxedo Cat | `common` | 800 coins | `#4A5266` / `#59627A` / `#1B1F2A` / `#E8ECF5` | none |
+| `capy` | Capybara | `rare` | 80 shards | `#C79A6B` / `#D6AB7C` / `#4A2E1B` / `#F1DCC0` | `eat: true`, `trail: true` |
+| `duck` | Duck | `common` | 800 coins | `#FFD84A` / `#FFD84A` / `#4A2E1B` / `#FFF0A8` | none |
+| `frog` | Frog | `common` | 800 coins | `#6CCB4F` / `#6CCB4F` / `#4A2E1B` / `#FFE9A8` | none |
+| `panda` | Panda | `common` | 800 coins | `#F5F5F0` / `#F5F5F0` / `#4A2E1B` / `#FFFFFF` | none (marking `patches`) |
+| `fox` | Fox | `common` | 800 coins | `#F28A3C` / `#F28A3C` / `#4A2E1B` / `#FFF1DC` | none |
+| `pig` | Pig | `common` | 800 coins | `#FFB3C1` / `#FFB3C1` / `#4A2E1B` / `#FFD9E0` | none |
+| `hamster` | Hamster | `rare` | 80 shards | `#F6D9A8` / `#F6D9A8` / `#4A2E1B` / `#FFF1DC` | `eat: star4:#FF9BA8`, `trail: crumb:#E8B26A` |
+| `mangocat` | Mango-cat | `rare` | 80 shards | `#FFB347` / `#FFB347` / `#4A2E1B` / `#FFE3B8` | `eat: star4:#FFB347`, `trail: leaf:#5BAA3C` |
+| `axolotl` | Axolotl | `rare` | 80 shards | `#FFA6C9` / `#FFA6C9` / `#4A2E1B` / `#FFD9E8` | `eat: star4:#7FD6E8`, `trail: bubble:#7FD6E8`; 3 fidgets |
+| `otter` | Otter | `rare` | 80 shards | `#8A5A3A` / `#8A5A3A` / `#4A2E1B` / `#EBCFAC` | `eat: star4:#5EC8F2`, `trail: drop:#5EC8F2` |
+| `envcat` | Red Envelope Cat | `rare` | 80 shards | `#E5384B` / `#E5384B` / `#4A2E1B` / `#FFD84A` | `eat: coin:#FFD84A`, `trail: coin:#FFD84A` |
 
 ## 2. Rules
 
 | Rule | Text | Code / test |
 |---|---|---|
 | **MEC-011-R1** | A skin is an id, display name, one-line perk text, rarity (`default`, `common`, `rare`, `epic`), price, head drawn on the shared rig (ART-001 anchors, ART-003 steps), body colour and outline colour. Skins never change gameplay, hit boxes or head size (`ui.capy.headCellScale`, D3-R12). | `src/game/art/skins.ts` (`SKIN_IDS`, `SKIN_PALETTES`, `SKIN_BODY`), `tests/game/skins.test.ts` |
-| **MEC-011-R2** | Each skin's profile (id, tier, rig, marking, fx, sfx, fidgets) lives in `config/balance.json` `skins.list` in shop order; prices per tier in `skins.prices` (`common` 300, `rare` 800, `epic` 2000), never per skin; names and perk lines live in the i18n catalogues. No number in code. | `src/core/skinProfiles.ts` (`parseSkinList`, `skinTierProblems`), `src/core/balance.ts` (`SPEC.skins`), `src/meta/skins.ts` (`skinRarity`, `skinPrice`, `skinIds`), `tests/core/skinProfiles.test.ts`, `tests/meta/skins.test.ts`, `tests/core/balance.test.ts` |
+| **MEC-011-R2** | Each skin's profile (id, tier, rig, marking, fx, sfx, fidgets) lives in `config/balance.json` `skins.list` in shop order; prices per tier in `economy` (a Common whole for `commonPrice`; Rare and Epic in packs of shards, ECO-R8, R11, R12), never per skin; names and perk lines live in the i18n catalogues. No number in code. | `src/core/skinProfiles.ts` (`parseSkinList`, `skinTierProblems`), `src/core/balance.ts` (`SPEC.skins`), `src/meta/skins.ts` (`skinRarity`, `skinIds`), `tests/core/skinProfiles.test.ts`, `tests/meta/skins.test.ts`, `tests/core/balance.test.ts` |
 | **MEC-011-R3** | Each new head (`ginger`, `pup`, `tuxedo`) follows ART-003: fixed layers, shared eye and mouth variants, expression set A (`idle`, `idle_blink`, `eat_open`, `eat_chew`, `dead`) and the 12 shared capy expressions. Owner approves each head on `?debug=1&artPreview=1`. | `src/game/art/capyRig.ts` (`earsAndHead`, `petMuzzleAndNose`), `tests/game/skins.test.ts`, `tests/game/capyRig.test.ts` |
 | **MEC-011-R4** | In the run, snake body and outline use the equipped skin's colours. Outline passes the board contrast rule (D3-R2) on all 6 biomes; each skin defines `outlineStorm` for the dark storm biome. | `src/game/render/biomePalette.ts` (`boardLook`), `src/game/art/skins.ts` (`SKIN_BODY`), `tests/game/biomePalette.test.ts`, `tests/game/boardContrast.test.ts` |
 | **MEC-011-R5** | State: `coins` (integer >= 0), `ownedSkins` (always contains `snake`), `equippedSkin` (an owned id). Default state: 0 coins, `['snake']`, `'snake'`. | `src/meta/skins.ts` (`defaultSkinState`), `src/session/session.ts` (`skinsModel`), `tests/meta/skins.test.ts`, `tests/session/skins.test.ts` |
-| **MEC-011-R6** | `buySkin(state, id, cfg)`: allowed only when `id` exists, is not owned and `coins >= price`. Subtracts price, adds skin and equips it in one step; otherwise state is unchanged with reason `owned` / `coins` / `unknown`. | `src/meta/skins.ts` (`buySkin`), `src/session/session.ts` (`buySkin`), `tests/meta/skins.test.ts`, `tests/session/skins.test.ts`, `tests/game/charactersScene.test.ts` |
+| **MEC-011-R6** | `buyCommon`: only a Common that is in the list, not owned and paid for. Subtracts the price, adds the skin and equips it in one step; otherwise the state is unchanged with a reason (`unknown`, `tier`, `owned`, `coins`). Rare and Epic skins: `buyPack` and `exchangeWild` ([economy v2](../features/2026-12-29-economy-v2-design.md) ECO-R12, R13); the last pack unlocks and equips the skin (ECO-R28). | `src/meta/shards.ts`, `src/session/economy.ts`, `tests/meta/shards.test.ts`, `tests/session/skins.test.ts`, `tests/session/economy.test.ts` |
 | **MEC-011-R7** | `equipSkin(state, id)`: allowed only for an owned id. Equipping the already-equipped skin is a no-op. | `src/meta/skins.ts` (`equipSkin`), `src/session/session.ts` (`equipSkin`), `tests/meta/skins.test.ts`, `tests/session/skins.test.ts`, `tests/game/charactersScene.test.ts` |
 | **MEC-011-R8** | No confirm dialog on buy: coins are earned only by play and there is no real money (GDD §9). | `src/game/scenes/CharactersScene.ts` (`act`), `tests/game/charactersScene.test.ts` |
 | **MEC-011-R9** | The equipped skin is applied at boot and on buy/equip (`setActiveSkin`), and read when a run starts. Changing it never affects a run in progress (Characters is unreachable from a run). | `src/game/art/skins.ts` (`activeSkin`, `setActiveSkin`), `src/game/scenes/BootScene.ts`, `src/game/scenes/GameScene.ts`, `tests/game/boot.test.ts` |
 | **MEC-011-R10** | Debug only (DBG-R1..R4, R10): the panel of the debug bubble (`src/debug/`, dev server with `?debug=1`) adds coins (`DEBUG_COINS` in `src/debug/config.ts`), unlocks every skin or resets to the default one. Real code has no path that adds coins outside the Marble machine. | `src/debug/`, `src/session/session.ts` (`reload`), `tests/debug/`, `tests/session/skins.test.ts` |
-| **MEC-011-R11** | Save version 4 adds `coins`, `ownedSkins`, `equippedSkin`. Migration 3 to 4 sets 0 coins, `['snake']`, `'snake'`. Existing newer-save guard and one-time backup rules stay. | `src/meta/save.ts` (`SAVE_VERSION = 4`, `MIGRATIONS[3]`), `tests/meta/save.test.ts` |
+| **MEC-011-R11** | Save version 4 adds `coins`, `ownedSkins`, `equippedSkin`. Migration 3 to 4 sets 0 coins, `['snake']`, `'snake'`. Existing newer-save guard and one-time backup rules stay. Version 7 adds the fields of economy v2 (ECO-R33). | `src/meta/save.ts` (`SAVE_VERSION = 4`, `MIGRATIONS[3]`), `tests/meta/save.test.ts` |
 | **MEC-011-R12** | Load sanitises: unknown skin ids are dropped, `snake` is always owned (first, `skins.list` order), unowned `equippedSkin` falls back to `snake`, `coins` is clamped to integer >= 0. | `src/meta/skins.ts` (`sanitizeSkins`), `src/meta/save.ts` (`validated`), `tests/meta/skins.test.ts`, `tests/meta/save.test.ts` |
-| **MEC-011-R13** | Every buy and equip persists to storage immediately. | `src/session/session.ts` (`buySkin`, `equipSkin`), `tests/session/skins.test.ts` |
+| **MEC-011-R13** | Every buy, exchange, choice and equip persists to storage immediately. | `src/session/session.ts` (`buySkin`, `buyPack`, `exchange`, `setCollect`, `equipSkin`), `tests/session/skins.test.ts` |
 | **MEC-011-R14** | Characters top row: Back, title, coin chip. Stage: previewed skin (head on short tube body in skin colour) on podium, name ribbon, rarity chip, perk line. Shelf panel: one row of round tokens + one disabled "Soon" token. One action button in the lower 45%. (amended 2026-12-20, NAV-R7, see bottom-nav spec) Characters has no Back; the coin chip is the shared dock pill row. | `src/game/flow/charactersView.ts`, `src/game/flow/charactersLayout.ts`, `src/game/scenes/CharactersScene.ts`, `tests/game/charactersView.test.ts`, `tests/game/charactersLayout.test.ts` |
 | **MEC-011-R15** | Tapping a token previews that skin on the stage without changing the save. On entry the equipped skin is previewed. | `src/game/flow/charactersView.ts`, `src/game/scenes/CharactersScene.ts` (`select`), `tests/game/charactersView.test.ts`, `tests/game/charactersScene.test.ts` |
-| **MEC-011-R16** | Token states: equipped (check badge, "Equipped"), owned ("Owned"), locked (lock badge, price). Previewed token shows the selection ring (D3-R21) and lift. | `src/game/flow/charactersView.ts`, `src/game/scenes/CharactersScene.ts`, `tests/game/charactersView.test.ts` |
-| **MEC-011-R17** | Action button by previewed state: equipped → "Equipped" (`off`); owned → "EQUIP" (`primary`); locked & affordable → "BUY {n}" (`primary`); locked & unaffordable → "Need {n} more" (`off`), tap plays denied shake + nope and changes nothing. | `src/game/flow/charactersView.ts`, `src/game/scenes/CharactersScene.ts` (`act`, `denied`), `tests/game/charactersView.test.ts`, `tests/game/charactersScene.test.ts` |
+| **MEC-011-R16** | Token states: equipped (check badge, "Equipped"), owned ("Owned"), locked (lock badge, price). Previewed token shows the selection ring (D3-R21) and lift. A locked Rare or Epic also has its shards, "have / need" (ECO-R27). | `src/game/flow/charactersView.ts`, `src/game/scenes/CharactersScene.ts`, `tests/game/charactersView.test.ts` |
+| **MEC-011-R17** | Action button by previewed state: equipped → "Equipped" (`off`); owned → "EQUIP" (`primary`); locked & affordable → "BUY {n}" (`primary`); locked & unaffordable → "Need {n} more" (`off`), tap plays denied shake + nope and changes nothing. On a locked Rare or Epic price and missing coins are those of a pack of shards; after the pack of today: "Back tomorrow", which does nothing (ECO-R27). | `src/game/flow/charactersView.ts`, `src/game/scenes/CharactersScene.ts` (`act`, `denied`), `tests/game/charactersView.test.ts`, `tests/game/charactersScene.test.ts` |
 | **MEC-011-R18** | After a buy: coin chip updates, token switches to equipped, stage plays celebration (hero pop, tap burst, fanfare). Reduced motion: fade only. | `src/game/scenes/CharactersScene.ts` (`celebrate`), `tests/game/charactersScene.test.ts` |
 | **MEC-011-R19** | Stage character idles (head bob/tilt tween when motion is on). Reduced motion: still pose. | `src/game/scenes/CharactersScene.ts` (`build`) |
 | **MEC-011-R20** | Entry via Characters round icon button (`face` icon) on Home, left of Settings. Home hero tube and head use the equipped skin. Back returns to Home. (amended 2026-12-20, NAV-R7, see bottom-nav spec) The entry is the dock Skin tab (red dot when a skin is affordable); the round icon button and Back are gone, the dock house coin returns Home. | `src/game/scenes/HomeScene.ts`, `src/game/ui/menuLayout.ts` (`homeRects`), `src/game/ui/icons.ts` (`face`), `tests/game/menuLayout.test.ts`, `tests/game/icons.test.ts`, `tests/game/navGuard.test.ts`, `tests/game/charactersScene.test.ts` |
@@ -61,7 +61,7 @@ Source: `docs/specs/features/2026-12-13-skin-anim-tiers-design.md` section 6.4. 
 | **SKA-R15** | The skin list is data. No hardcoded skin-id union: `SKIN_IDS` / `SkinId`, `RIGGED_SKINS` / `RiggedSkinId` / `SKIN_RIG_REGISTRY` derive from `skins.list` (`rig: true` -> `public/skins/<id>/<id>.*`, paths built only by `skinAssets.ts`); `SKIN_PALETTES`, `SKIN_BODY` and the effect flags are lookups keyed by string id (`skinPalette`, `skinBody`, `skinEffects`; unknown ids fall back to `snake`). Per skin: `{ id, tier, rig, marking, fx: { eat?, trail?, death?, eatPop?, unlock? }, tailTip?: { sizeCells, swayDeg, swayHz, flickDeg, flickMs, droopDeg, droopMs }, sfx: { eat?, death? }, fidgets: 0 \| 1 \| 2 }`; no price field (price comes from the tier). Head palettes and body colours stay in code tables keyed by id. `src/meta` keeps its own `SkinTier` (it imports only itself); a test keeps it equal to the core list. | `src/core/skinProfiles.ts` (`parseSkinList`), `src/core/balance.ts`, `src/meta/skins.ts` (`SkinTier`, `skinIds`), `src/game/art/skins.ts` (`SKIN_PROFILES`, `skinProfile`, `skinPalette`, `skinBody`, `skinEffects`), `src/game/art/snakeRigModel.ts` (`RIGGED_SKINS`, `rigEntryFor`, `SKIN_RIG_REGISTRY`), `tests/core/skinProfiles.test.ts`, `tests/meta/skins.test.ts`, `tests/game/skins.test.ts`, `tests/game/snakeRigModel.test.ts`, `tests/game/skinProfiles.test.ts` |
 | **SKA-R16** | Tier rules (spec section 5 ladder), enforced by `parseBalance` (a bad profile stops boot) and tested on the real config: Common has no fx, tail tip, Epic marking, own sfx or fidgets; Rare has `fx.eat`, `fx.trail`, at least 1 fidget (SKA-W1-R8), and no tail tip, Epic marking, own sfx, `fx.death`, `fx.eatPop` or `fx.unlock`; Epic has all five fx, `tailTip`, an Epic marking, both sfx and at least 2 fidgets, at most 3 for any tier (SKA-W1-R8, R9: `fidget_3`). Every rigged skin's JSON has the 6 base clips plus its fidgets (capy's `fidget_1` check is enabled in S3). | `src/core/skinProfiles.ts` (`skinTierProblems`, `TIER_MIN_FIDGETS`), `tests/core/skinProfiles.test.ts`, `tests/game/skinProfiles.test.ts` |
 | **SKA-R17** | No state or clip is named `hurt` (it means the KO face in `heroStage`). | `src/game/art/snakeRigModel.ts` (`SNAKE_RIG_ANIMS`), `tests/game/skinProfiles.test.ts` |
-| **SKA-R18** | `skins.prices.epic` = 2000. `marbleMachine.rarityWeights` and `duplicateCoins` stay `common` / `rare` only. The marble machine never awards an Epic skin, the debug force "Mystery: new skin" included. | `config/balance.json`, `src/meta/marbleMachine.ts` (`unownedOf`), `tests/core/skinProfiles.test.ts`, `tests/meta/marbleMachine.test.ts` |
+| **SKA-R18** | *Replaced by ECO-R5, R11 (2026-12-30):* an Epic is never won or bought whole; gold eggs and packs give its shards. | `src/meta/eggs.ts`, `src/meta/shards.ts`, `tests/meta/economyShot.test.ts` |
 
 ## 2c. Skin animation state, fallbacks and loading (SKA S2)
 
@@ -99,7 +99,7 @@ Source: `docs/specs/features/2026-12-20-ska-port-wave1-design.md` (incl. its fin
 ## 3. Balance keys & tokens
 
 - `config/balance.json`:
-  - `skins`: `{ list: [ {id, tier, marking, fx, sfx, fidgets, tailTip?, rig, head, body, halo} x15 ], prices: { common: 300, rare: 800, epic: 2000 } }`
+  - `skins`: `{ list: [ {id, tier, marking, fx, sfx, fidgets, tailTip?, rig, head, body, halo} x15 ] }`; what they cost: section `economy`
   - `skinAnim`: `{ fidget: { minIdleLoops: 2, maxIdleLoops: 4 }, load: { lruExtra: 2, previewDebounceMs: 150 }, fx: { maxBurst: 16, nonWebglCountScale: 0.5 }, eatPop: { ms: 220 } }` (SKA section 7; `maxBurst` / `eatPop` are read from S4); per skin `ui.snakeRig.skins.<id>.fidget1Ms` / `fidget2Ms` (optional)
   - `juice.skinFx`: `{ eat: { count: 6, lifeMs: 420, spreadCells: 0.9, sizeCells: 0.22 }, trail: { everyMs: 140, lifeMs: 700, max: 10, sizeCells: 0.2, driftCells: 0.25 } }`
 - `src/game/uiTokens.ts`:
@@ -109,5 +109,5 @@ Source: `docs/specs/features/2026-12-20-ska-port-wave1-design.md` (incl. its fin
 
 - Earning marbles after a run (MEC-009)
 - Marble machine and wheel (MEC-010)
-- Duplicate skin to coin conversion, pity counter, Epic skins in the marble machine (SKA-R18: shop-only), scrollable shelf for > 6 tokens
+- Scrollable shelf for > 6 tokens
 - Remaining per-tier animation (themed Rare FX, Epic tail tip / pattern / death burst / SFX) is designed in `docs/specs/features/2026-12-13-skin-anim-tiers-design.md` (SKA-R1..R23); its rules move into this spec when implemented (S1: SKA-R15..R18 in section 2b; S2: SKA-R1..R14 in section 2c).
