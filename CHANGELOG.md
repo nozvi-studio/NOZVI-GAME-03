@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(mockup): three egg styles, three shard styles and ribbons without text for economy v2, on real screens of the game, for the owner's choice.
 - docs(plan): review of economy v2 before its plan: three owner questions, corrected simulation, asset list, order of mockups and tasks.
 - feat(audio): the music makes room: silent while loading, rises slowly, one track leaves before the next begins, nearly gone under the total, a new skin and the big moments of a run, and on Results it waits for the last sound (AUD-R20, owner).
 - docs(agents): AGENTS.md ruleset 0.4.0: a third shorter; fetch before STATUS, mockup before UI code, code rules in CONTRIBUTING; stale Phase 0, milestone and PR wording removed (owner).
