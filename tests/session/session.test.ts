@@ -35,10 +35,9 @@ describe('session', () => {
     expect(setup({ bestLevel: 20, unlockedCheckpoints: [4, 8] }).s.homeModel()).toMatchObject({ checkpoints: [4, 8], defaultStart: 8 });
     expect(setup().s.homeModel()).toMatchObject({ checkpoints: [], defaultStart: 1, carriedEnergy: 0 });
   });
-  it('MEC-007-R1 loadout screen skipped when no skill is unlocked (best level 1-2)', () => {
-    expect(setup({ bestLevel: 0 }).s.homeModel().showLoadout).toBe(false);
-    expect(setup({ bestLevel: 2 }).s.homeModel().showLoadout).toBe(false);
-    expect(setup({ bestLevel: 3 }).s.homeModel().showLoadout).toBe(true);
+  it('MEC-007-R1 ONB-R22 no loadout before the first run is over, then always', () => {
+    expect(setup({ onboarding: 'play' }).s.homeModel().showLoadout).toBe(false);
+    expect(setup({ bestLevel: 1 }).s.homeModel().showLoadout).toBe(true);
   });
   it('MEC-007-R3 loadout model opens with the sanitized last loadout', () => {
     expect(setup({ bestLevel: 12, lastLoadout: ['shield', 'shield'] }).s.loadoutModel())
@@ -69,7 +68,7 @@ describe('session', () => {
     expect(s.snapshot().skills.map(k => k.id)).toEqual(['tailSnip', 'shield']);
     const z = setup({ bestLevel: 0 });
     expect(() => z.s.startRun(1)).not.toThrow();
-    expect(z.s.snapshot().skills.map(k => k.id)).toEqual([null, null]);
+    expect(z.s.snapshot().skills.map(k => k.id)).toEqual(['slowmo', null]); // ONB-R22
   });
   it('MEC-007-R13 mid-run unlock does not change lastLoadout', () => {
     const { s, store } = setup({ bestLevel: 2 });
@@ -118,7 +117,7 @@ describe('session', () => {
     expect(s.summary()).toMatchObject({ won: true, cause: 'clear' });
   });
   it('MEC-003-R19 run_end record has level score cause durationMs startLevel levelsCleared won', () => {
-    const { s, store } = setup();
+    const { s, store } = setup({ bestLevel: 1 });
     s.startRun(1); s.frame(WALL_DEATH_MS);
     expect(loadLog(store).entries.at(-1)).toEqual({ type: 'run_end', t: expect.any(Number), runId: 1, level: 1,
       score: s.snapshot().score, cause: 'wall', durationMs: WALL_DEATH_MS, startLevel: 1, levelsCleared: 0, won: false, turns: 0, marbles: 0,

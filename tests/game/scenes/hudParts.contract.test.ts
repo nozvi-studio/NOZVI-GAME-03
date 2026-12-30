@@ -55,7 +55,7 @@ function scripted(p: Pair, patch: Partial<SimSnapshot>): void {
 describe('HudScene layout', () => {
   it('D3-R9 R4 switching the D-pad during a pause re-places the views as a fresh run would', () => {
     const fresh = mountPair({ save: { settings: { dpad: true } as never } });
-    const toggled = mountPair();
+    const toggled = mountPair({ save: {} });
     fresh.step();
     toggled.step();
     const without = places(toggled);
@@ -221,10 +221,10 @@ describe('HudScene sound, haptics and settings', () => {
     const after = run(() => [levelUp(4), unlock]);
     expect(after.sounds).toEqual(['level', 'checkpoint', 'unlock']);
     expect(after.buzz).toHaveLength(1);
-    expect(after.messages).toEqual(['Level 4!', 'Next run: L4', 'Energy carries over', 'Slow-mo unlocked!', 'Double-tap = skill']);
+    expect(after.messages).toEqual(['Level 4!', 'Next run: L4', 'Energy carries over', 'Slow-mo unlocked!']);
     const before = run(() => [unlock, levelUp(4)]);
     expect(before.sounds).toEqual(['unlock', 'level', 'checkpoint']);
-    expect(before.messages).toEqual(['Level 4!', 'Next run: L4', 'Energy carries over', 'Double-tap = skill']); // the unlock line is replaced
+    expect(before.messages).toEqual(['Level 4!', 'Next run: L4', 'Energy carries over']); // the unlock line is replaced
     const ate: SimEvent = { type: 'ate', x: 1, y: 1, points: 1, golden: false, progressGain: 1, source: 'mango' };
     const orb: SimEvent = { type: 'orbEaten', x: 1, y: 1, gained: 15 };
     expect(run(() => [ate, orb]).buzz).not.toEqual(run(() => [orb, ate]).buzz); // the last haptic wins
@@ -266,10 +266,10 @@ describe('HudScene bar messages', () => {
     expect(texts[0]).not.toEqual(texts[1]);
   });
 
-  it('MEC-006 an orb tip is not shown to a player past level 1, and an eat keeps it sticky', () => {
+  it('MEC-006 ONB-R23 an orb tip is not shown to a player who has cast a skill, and an eat keeps it sticky', () => {
     const orb: SimEvent = { type: 'orbSpawned', x: 1, y: 1 };
-    expect(first([orb], { save: { bestLevel: 2 } })).toEqual([]);
-    expect(first([orb], { save: { bestLevel: 1 } })).toHaveLength(1);
+    expect(first([orb], { save: { skillCast: true } })).toEqual([]);
+    expect(first([orb], { save: { skillCast: false } })).toHaveLength(1);
   });
 
   it('MEC-001-R4 a shrink that did not shrink drops the pending chip', () => {

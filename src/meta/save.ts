@@ -1,3 +1,4 @@
+import { validStep, type OnboardingStep } from './onboarding';
 import type { KeyValueStore } from './storage';
 import { defaultSettings, validSettings } from './settings';
 import type { Settings } from './settings';
@@ -19,18 +20,20 @@ export interface SaveDataV2 extends SaveData, EconomyFields {
   /** MEC-010-R14 */
   marbles: number; pity: number;
   marbleUnlocked: boolean; // MEC-009-R5
+  /** ONB-R1, R23 where a new player stands, and whether a skill was ever cast. */
+  onboarding: OnboardingStep; skillCast: boolean;
 }
 export interface SaveRules {
   skillIds: readonly string[]; maxLevel: number; carryMax: number; skins: SkinsConfig; economy: EconomyConfig;
-  /** ECO-R2 the start of a player without any save. */
-  welcome?: { marbles: number; pity: number };
+  /** ONB-R2 the start of a player without any save. */
+  welcome?: Pick<SaveDataV2, 'onboarding' | 'skillCast'>;
 }
 export type Migration = (data: unknown) => unknown;
 
 // MEC-008-R12 / MEC-010-R14 each call owns its nested defaults, including zero marbles and pity.
 export const defaultSave = (): SaveDataV2 => ({ bestScore: 0, settings: defaultSettings(),
   bestLevel: 0, fullClear: false, unlockedCheckpoints: [], carriedEnergy: 0, lastLoadout: [null, null],
-  ...defaultSkinState(), marbles: 0, pity: 0, marbleUnlocked: false, ...defaultEconomy() });
+  ...defaultSkinState(), marbles: 0, pity: 0, marbleUnlocked: false, onboarding: 'done', skillCast: true, ...defaultEconomy() });
 
 function object(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -72,6 +75,8 @@ function validated(data: Record<string, unknown>, rules?: SaveRules): SaveDataV2
   Object.assign(out, sanitizeEconomy(data, out.ownedSkins, rules.economy, rules.skins)); // ECO-R33
   // MEC-009-R5 a malformed flag is repaired from progress, like the 5 -> 6 migration.
   out.marbleUnlocked = typeof data.marbleUnlocked === 'boolean' ? data.marbleUnlocked : out.bestScore > 0 || out.marbles > 0;
+  out.onboarding = validStep(data.onboarding); // ONB-R2
+  if (typeof data.skillCast === 'boolean') out.skillCast = data.skillCast;
   return out;
 }
 
@@ -83,7 +88,7 @@ export function load(store: KeyValueStore, options?: SaveRules | Record<number, 
   try {
     const rules = options && 'skillIds' in options ? options as SaveRules : undefined;
     const raw = store.get(SAVE_KEY);
-    if (raw === null) return { ...defaultSave(), ...rules?.welcome }; // ECO-R2 not for a damaged save: its owner has played
+    if (raw === null) return { ...defaultSave(), ...rules?.welcome }; // ONB-R2 not for a damaged save: its owner has played
     const env: unknown = JSON.parse(raw);
     if (!object(env) || !Number.isInteger(env.version) || (env.version as number) < 0
       || (env.version as number) > SAVE_VERSION || !object(env.data)) return defaultSave();

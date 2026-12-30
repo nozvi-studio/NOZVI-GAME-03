@@ -28,7 +28,7 @@ describe('ECO-R33 save version 7', () => {
   it('ECO-R33 a version 6 save keeps everything and gets the neutral fields', () => {
     expect(SAVE_VERSION).toBe(7);
     expect(defaultEconomy()).toEqual(NEUTRAL);
-    expect(load(stored(V6, 6), rules)).toEqual({ ...V6, ...NEUTRAL });
+    expect(load(stored(V6, 6), rules)).toEqual({ ...V6, ...NEUTRAL, onboarding: 'done', skillCast: true });
   });
   it('ECO-R33 the backup of version 6 is written once', () => {
     const raw = JSON.stringify({ version: 6, data: V6 });
@@ -109,18 +109,5 @@ describe('ECO-R33 repair', () => {
 describe('ECO-R33 counts too big to count with', () => {
   it('ECO-R33 a gift count that cannot go down by one is repaired', () => {
     expect(load(stored({ ...defaultSave(), giftEggs: 1e30 }), rules).giftEggs).toBe(Number.MAX_SAFE_INTEGER);
-  });
-});
-
-describe('ECO-R2 welcome marbles', () => {
-  const welcome = { marbles: 15, pity: 25 };
-  it('ECO-R2 a store without a save starts with them, if the caller asks', () => {
-    expect(load(memoryStore(), { ...rules, welcome })).toEqual({ ...defaultSave(), marbles: 15, pity: 25 });
-    expect(load(memoryStore(), rules)).toMatchObject({ marbles: 0, pity: 0 });
-  });
-  it('ECO-R2 a damaged save and an existing player get none', () => {
-    expect(load(memoryStore({ [SAVE_KEY]: '{' }), { ...rules, welcome })).toMatchObject({ marbles: 0, pity: 0 });
-    expect(load(stored({ ...V6, marbles: 0, pity: 0 }), { ...rules, welcome })).toMatchObject({ marbles: 0, pity: 0 });
-    expect(load(stored({ ...V6, marbles: 0, pity: 0 }, 6), { ...rules, welcome })).toMatchObject({ marbles: 0, pity: 0 });
   });
 });

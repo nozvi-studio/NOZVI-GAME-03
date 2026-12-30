@@ -54,7 +54,7 @@
 | `economy.welcomeMarbles` | 15 | 10 |
 | `economy.welcomePity` | 25 | 30 |
 | `skills.slowmo.unlockLevel` | 3 | 1 |
-| `onboarding.giftEnergy` | - | 40 (one Slow-mo) |
+| `economy.welcomeEnergy` | - | 40 (one Slow-mo) |
 
 - **ONB-R24** Guarantee: with count 30 of 40 the 10th shot is an egg at the latest; with only the snake owned an egg is always green (ECO-R3), and a green egg is then always a new Common. The check of ECO-R34 (30 + 10 reaches 40) holds. Changes ECO-R2: 10 instead of 15, given at the end of the first run instead of at the start.
 

@@ -63,6 +63,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | ECONOMY-V2-STEP1 | `docs/plans/2026-12-30-economy-v2-step1.md` | Plan of step 1 in 8 tasks: config, save version 7, gift, shards, eggs, session commands, simulation; nothing visible | Built and merged 2026-12-30; delete with step 2 |
 | ECONOMY-V2-STEP2 | `docs/plans/2026-12-30-economy-v2-step2.md` | Plan of step 2: switch to the new rules, machine and reveal, Skins, daily gift; who builds what | In work |
 | ONBOARDING | `docs/specs/features/2026-12-30-onboarding-design.md`, mockups `docs/design/mockups/d4/onboarding/` | Start of a new player: intro, first egg, first run without skills and pause, guide to Skill and Shop, skip, second run (ONB-R1..R27) | Approved 2026-12-30 |
+| ONBOARDING-PLAN | `docs/plans/2026-12-30-onboarding.md` | Plan of the onboarding in 8 tasks | In work |
 | DAILY-CHECK-IN | `docs/design/economy/2026-12-29-daily-check-in.md` | Research: daily check-in (stamp card without a reset), evidence, simulation, EU proposal of November 2026, order of work | Research (not approved) |
 | RARE-BODY | `docs/design/rare-body/README.md` | Research: body effects of the six Rare skins, rule per tier, technique, order of work | Research, accepted as the foundation 2026-12-26 (mockup next) |
 | APP-ICON | `docs/design/app-icon/README.md` | App icon 7A (ICON-R1..R3): source picture, export script, sizes, how it was chosen; earlier drafts and research | Approved by the owner 2026-12-25; phone check open |

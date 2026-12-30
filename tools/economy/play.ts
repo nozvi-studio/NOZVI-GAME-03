@@ -4,7 +4,7 @@
 // and nobody has a favourite skin.
 import json from '../../config/balance.json';
 import {
-  buyCommon, buyPack, defaultEconomy, defaultSkinState, openGiftEgg, openSkins, rollEconomyShot, settleRun, SHARD_TIERS, targetOf,
+  buyCommon, buyPack, defaultEconomy, defaultSkinState, openGiftEgg, openSkins, rollEconomyShot, payRun, settleRun, SHARD_TIERS, targetOf,
 } from '../../src/meta';
 import type { EconomyConfig, EconomyState, MarbleMachineConfig, ShotRng, SkinsConfig, SkinTier } from '../../src/meta';
 
@@ -77,7 +77,7 @@ export function play(person: Person, skins: SkinsConfig, seed: number): Outcome 
   const at: Partial<Outcome> = {};
   const size = (tier: SkinTier): number => openSkins(defaultSkinState(), skins, tier).length;
   const total = { common: size('common'), rare: size('rare'), epic: size('epic') };
-  let s: EconomyState = { ...defaultSkinState(), ...defaultEconomy(), marbles: cfg.welcomeMarbles, pity: cfg.welcomePity };
+  let s: EconomyState = { ...defaultSkinState(), ...defaultEconomy(), marbles: 0, pity: 0 };
   let day = 0, run = 0, owned = s.ownedSkins.length, lastNew = 0, longestWait = 0;
   const note = (): void => {
     const have = (tier: SkinTier): number => total[tier] - openSkins(s, skins, tier).length;
@@ -98,7 +98,11 @@ export function play(person: Person, skins: SkinsConfig, seed: number): Outcome 
     if (life() >= person.dayChance) continue;
     for (let i = 0; i < person.runsPerDay; i++) {
       run++;
-      s = settleRun(s, mangoesOf(life, person.mangoes), day, cfg).state;
+      const mangoes = mangoesOf(life, person.mangoes);
+      if (run === 1) { // ONB-R15
+        s = payRun(s, mangoes, day, cfg).state;
+        s = { ...s, marbles: s.marbles + cfg.welcomeMarbles, pity: cfg.welcomePity };
+      } else s = settleRun(s, mangoes, day, cfg).state;
       s = spend(openMarbles(s, skins, rng), day, skins);
       note();
     }

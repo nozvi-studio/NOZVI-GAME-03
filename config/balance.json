@@ -257,7 +257,7 @@
   },
   "energy": { "max": 100, "orbGain": 15, "goldenGain": 10, "orbSpawnIntervalMs": 6000, "orbMax": 2, "orbLifeMs": 8000, "orbBlinkMs": 2000, "orbFromLevel": 2 },
   "skills": {
-    "slowmo": { "cost": 40, "durationMs": 4000, "tickFactor": 1.6, "unlockLevel": 3 },
+    "slowmo": { "cost": 40, "durationMs": 4000, "tickFactor": 1.6, "unlockLevel": 1 },
     "tailSnip": { "cost": 30, "minLength": 3, "wallLifeMs": 3000, "unlockLevel": 6 },
     "shield": { "cost": 50, "durationMs": 5000, "bonkPauseTicks": 3, "unlockLevel": 11, "invulnMs": 2000, "terrainBreach": { "w": 3, "len": 4 } },
     "mangoRain": { "cost": 80, "durationMs": 6000, "dropsMin": 6, "dropsMax": 10, "barCapFraction": 0.5, "mangoLifeMs": 8000, "mangoBlinkMs": 2000, "unlockLevel": 16 } },
@@ -358,7 +358,7 @@
     "weightTotal": 1000, "pityLimit": 40, "shotCost": 1
   },
   "economy": {
-    "mangoesPerMarble": 2, "welcomeMarbles": 15, "welcomePity": 25,
+    "mangoesPerMarble": 2, "welcomeMarbles": 10, "welcomePity": 30, "welcomeEnergy": 40,
     "eggWeights": { "common": 70, "rare": 25, "epic": 5 },
     "eggCoins": { "common": 160, "rare": 200, "epic": 400 },
     "eggWild": { "rare": 10, "epic": 20 },

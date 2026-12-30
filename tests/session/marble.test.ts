@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSession } from '../../src/session';
+import { processEvents } from '../../src/session/session';
 import { memoryStore, SAVE_KEY, type KeyValueStore } from '../../src/meta';
 import { playerStore } from '../support/playerStore';
 import { loadBalance } from '../support/balance';
@@ -10,13 +11,13 @@ const make = (seed = 1) => { const store = playerStore(), balance = loadBalance(
 const stored = (store: KeyValueStore) => JSON.parse(store.get(SAVE_KEY)!).data;
 
 describe('ECO-R2 R3 the first start', () => {
-  it('ECO-R2 R3 R25 an empty store: 15 marbles, 25 of 40, the machine closed until the first run, and only green eggs', () => {
+  it('ECO-R2 R3 R25 an empty store: no marbles and a closed machine until the first run is over, then 10 marbles, 30 of 40 and only green eggs', () => {
     const session = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
-    expect(session.marbleModel()).toMatchObject({ marbles: 15, marbleUnlocked: false, eggOdds: { common: 100, rare: 0, epic: 0 } });
-    expect(session.save().pity).toBe(25);
+    expect(session.marbleModel()).toMatchObject({ marbles: 0, marbleUnlocked: false });
     session.startRun(1);
-    session.quit();
-    expect(session.marbleModel()).toMatchObject({ marbles: 15, marbleUnlocked: true });
+    processEvents(session, [{ type: 'died', cause: 'wall', x: 0, y: 0 }]);
+    expect(session.marbleModel()).toMatchObject({ marbles: 10, marbleUnlocked: true, eggOdds: { common: 100, rare: 0, epic: 0 } });
+    expect(session.save().pity).toBe(30);
   });
   it('ECO-R4 R25 with a first skin the eggs have their real odds', () => {
     const store = playerStore({ ownedSkins: ['snake', 'pup'] });

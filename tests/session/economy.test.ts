@@ -116,9 +116,9 @@ describe('economy commands', () => {
 });
 
 describe('a new player', () => {
-  it('ECO-R2 starts with the welcome marbles close to the guarantee', () => {
+  it('ECO-R2 ONB-R15 starts with nothing: the welcome marbles come with the end of the first run', () => {
     const s = createSession({ balance: loadBalance(), store: memoryStore(), newSeed: () => 1, now: () => 0, today: () => TODAY });
-    expect(s.save()).toEqual({ ...defaultSave(), marbles: 15, pity: 25 });
+    expect(s.save()).toEqual({ ...defaultSave(), onboarding: 'intro', skillCast: false });
   });
   it('ECO-R33 an existing player gets no welcome marbles', () => {
     expect(setup().s.save()).toMatchObject({ marbles: 0, pity: 0 });

@@ -20,7 +20,7 @@ it('P3b3-R8 skill descriptions come from balance values', () => {
 it('P3b3-R8 cards carry cost and unlock level from balance; locked cards have no description', () => {
   const v = loadoutView(model(6, ['slowmo', 'tailSnip']), b, { level: 4, carried: 0 });
   expect(v.cards.map(c => [c.id, c.locked, c.cost, c.unlockLevel, c.slot])).toEqual([
-    ['slowmo', false, b.skills.slowmo.cost, 3, 0], ['tailSnip', false, b.skills.tailSnip.cost, 6, 1],
+    ['slowmo', false, b.skills.slowmo.cost, 1, 0], ['tailSnip', false, b.skills.tailSnip.cost, 6, 1],
     ['shield', true, b.skills.shield.cost, 11, null], ['mangoRain', true, b.skills.mangoRain.cost, 16, null]]);
   expect(v.cards[2]!.desc).toBeNull();
   expect(v.cards[0]!.desc).not.toBeNull();

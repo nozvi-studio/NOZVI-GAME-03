@@ -14,14 +14,11 @@ export class BarFeed {
   private shrunkTo: number | null = null;
   private checkpointCount: number;
   private orbTipShown = false;
-  private doubleTapTipShown: boolean;
 
-  /** `checkpoints`: the save's unlocked checkpoints, read again on every level up. */
+  /** `checkpoints`: the save's unlocked checkpoints, read again on every level up. `newToSkills`: none was ever cast (ONB-R23). */
   constructor(private readonly balance: GameBalance, private readonly checkpoints: () => readonly number[],
-    private readonly bestLevelAtStart: number) {
+    private readonly newToSkills: boolean) {
     this.checkpointCount = checkpoints().length;
-    // HUD-SKILL-R7 tip once per player
-    this.doubleTapTipShown = bestLevelAtStart >= balance.skills[balance.loadout.order[0]!].unlockLevel;
   }
 
   mode(): BarMode {
@@ -89,7 +86,7 @@ export class BarFeed {
   }
 
   private orbSpawned(): void {
-    if (this.orbTipShown || this.bestLevelAtStart >= 2) return;
+    if (this.orbTipShown || !this.newToSkills) return;
     this.orbTipShown = true;
     this.sayTip(tipMsg('orb', t));
   }
@@ -100,9 +97,6 @@ export class BarFeed {
       return;
     }
     this.sayMsg(skillNewMsg(e.skill, t));
-    if (this.doubleTapTipShown) return;
-    this.doubleTapTipShown = true; // HUD-SKILL-R7
-    this.sayTip(tipMsg('doubleTap', t));
   }
 
   private levelUp(e: Extract<SimEvent, { type: 'levelUp' }>, batch: JuiceInput[]): void {

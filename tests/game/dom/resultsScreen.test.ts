@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
+import { playerStore } from '../../support/playerStore';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { memoryStore } from '../../../src/meta';
 import { createSession, type RunSummary } from '../../../src/session';
 import { setActiveSkin } from '../../../src/game/art/skins';
 import { setCelebrationFx } from '../../../src/game/dom/confetti';
@@ -11,15 +11,16 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 
-function mountResults(opts: { withRun?: boolean; unlockSkills?: boolean; earned?: number; allRows?: boolean; unlocked?: boolean; payoutMs?: number; over?: Partial<RunSummary>; milestone?: { reach: number; requiresClear: boolean } | null } = {}) {
+function mountResults(opts: { withRun?: boolean; unlockSkills?: boolean; noSkills?: boolean; earned?: number; allRows?: boolean; unlocked?: boolean; payoutMs?: number; over?: Partial<RunSummary>; milestone?: { reach: number; requiresClear: boolean } | null } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
+  const session = createSession({ balance, store: playerStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
   if (opts.withRun !== false) {
     session.startRun(1, 'home');
     session.quit();
   }
+  if (opts.noSkills) session.loadoutModel = () => ({ unlocked: [], slotCount: 1, selection: [null, null] });
   if (opts.unlockSkills) {
     const orig = session.loadoutModel.bind(session);
     session.loadoutModel = () => ({ ...orig(), slotCount: 1, unlocked: ['slowmo'] });
@@ -235,7 +236,7 @@ describe('RES-V5 Results screen "B revised"', () => {
       expect(withSkill.goLoadout).toHaveBeenCalledTimes(1);
       expect(withSkill.goLoadout).toHaveBeenCalledWith(undefined, true); // NAV-R11
     } finally { withSkill.cleanup(); withSkill.root.remove(); }
-    const noSkill = mountResults();
+    const noSkill = mountResults({ noSkills: true });
     try {
       expect([...qa(noSkill.root, 'results-sub-actions')!.children].map(c => c.getAttribute('data-qa'))).toEqual(['results-home']);
     } finally { noSkill.cleanup(); noSkill.root.remove(); }

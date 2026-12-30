@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(onboarding): rules without a screen yet: a new player's first run has no skills, orbs or energy; its end brings 10 marbles (count 30 of 40), 40 energy and Slow-mo, but no gift of the day (ONB-R1..R4, R9, R14, R15, R22, R24). Runs of everybody else are the same, all 120 golden runs pass.
 - docs: design of the onboarding (ONB-R1..R27) and two playable mockups: intro with the first egg, and the guide to Skill and Shop.
 - feat(settings)!: no switch "Daily gift" in Settings any more; everybody has the gift, also who had switched it off (ECO-R18 withdrawn, owner).
 - feat(settings)!: Reduce Motion is gone: the switch in Settings, the setting of the phone behind it, its still pictures, softer flashes and numbers (owner). Everybody sees the full motion; old saves load as before. The rows of Settings are 38 to 40 px high now and all show without scrolling, at 390 x 844 too.

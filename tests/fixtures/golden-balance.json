@@ -331,7 +331,7 @@
     "debugMarbles": 50
   },
   "economy": {
-    "mangoesPerMarble": 2, "welcomeMarbles": 15, "welcomePity": 25,
+    "mangoesPerMarble": 2, "welcomeMarbles": 15, "welcomePity": 25, "welcomeEnergy": 40,
     "eggWeights": { "common": 70, "rare": 25, "epic": 5 },
     "eggCoins": { "common": 160, "rare": 200, "epic": 400 },
     "eggWild": { "rare": 10, "epic": 20 },
