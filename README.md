@@ -1,8 +1,8 @@
 # Mango Snake (working title)
 
-> One-line pitch: Steer a growing snake to eat mangoes and climb levels while the board keeps dropping rocks, fences, rising ground and hedge mazes on you — and spend stamina on silly skills to escape.
+> One-line pitch: Steer a growing snake to eat mangoes and climb levels while the board keeps dropping rocks, fences, rising ground and hedge mazes on you — and spend energy on silly skills to escape.
 
-**Genre:** Casual · arcade **Platform:** web (prototype); release platform not decided yet **Status:** see [docs/STATUS.md](docs/STATUS.md)
+**Genre:** Casual · arcade **Platform:** Android app (Capacitor); web build for development **Status:** see [docs/STATUS.md](docs/STATUS.md)
 
 ## Quick start
 ```bash
@@ -23,7 +23,7 @@ npm run android:sync          # build for Android, then `gradlew assembleDebug` 
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Why we chose X over Y | AI / Human |
 | [docs/README.md](docs/README.md) | Docs map: index + what to read per task | AI when docs change |
 | [docs/CODEMAP.md](docs/CODEMAP.md) | Code map: where code lives | AI when structure changes |
-| `docs/specs/`, `docs/integrations/`, `docs/ARCHITECTURE.md` | Detailed specs, created only when needed | AI / Human |
+| `docs/specs/`, `docs/ARCHITECTURE.md` | Detailed specs, created only when needed | AI / Human |
 
 ## AI setup (required)
 Built with an AI agent + Superpowers ([obra/superpowers](https://github.com/obra/superpowers), MIT). In Claude Code:

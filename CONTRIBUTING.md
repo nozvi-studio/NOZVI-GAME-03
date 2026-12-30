@@ -27,7 +27,7 @@ Local `main` is the old Ant Trail project: never use it. There are no intermedia
 Check the current branch and the worktree with `git status --short --branch`. Create the task branch from the active version branch; no confirmation is needed for this standard flow. Keep existing worktree changes out of the task commit.
 
 ```bash
-version_branch='version/v0.4'   # exact name from docs/STATUS.md
+version_branch='version/vX.Y'   # exact name from docs/STATUS.md
 git switch -c fix/empty-search "$version_branch"
 ```
 

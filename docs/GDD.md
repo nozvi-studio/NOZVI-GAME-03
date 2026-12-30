@@ -15,7 +15,7 @@
   - Classic Snake — take: instant readability, one-thumb control. Avoid: static board, no personality, no reason to return.
   - Casual mobile games with a pachinko / marble-drop reward screen (e.g. the owner's reference screenshot, 2026-11-03) — take: the *feel* of a chunky, glowing reward machine and visible odds. Avoid: copying any specific game's layout, icons or art; real-money gacha.
   - Further references: **OPEN (owner)**, optional.
-- **Target player (hypothesis, to validate in playtests):** casual mobile players who already know Snake; short sessions (3–10 min), phone in portrait, often sound off; enjoy collecting cosmetics.
+- **Target player (hypothesis, to validate in playtests; age 13+, owner 2026-12-29):** casual mobile players who already know Snake; short sessions (3–10 min), phone in portrait, often sound off; enjoy collecting cosmetics.
 
 ## 2. Core loop [REQUIRED]
 ### 2.1 In-run loop (every 5–30 s)
@@ -38,18 +38,18 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 | MEC-002 | Mangoes: rot timer, golden mango, rotten mango → temporary obstacle | Time pressure, risk/reward | P0, P1, P2 | `docs/specs/mechanics/MEC-002-mango.md` | Implemented (P1) |
 | MEC-003 | Level & biome progression: 30 levels, 6 biomes × 5 levels, quotas, speed curve, level up | Short-term goal, escalation, sense of travel | P1 | `docs/specs/mechanics/MEC-003-levels-biomes.md` | Implemented (P1) |
 | MEC-012 | Ground tiles: mud (slows the head) and ice (slide until off) patches from L7 and L13 | Readable terrain variety without lethal cost | P2a | `docs/specs/mechanics/MEC-012-ground-tiles.md` | Implemented (P2a) |
-| MEC-013 | Rolling coconuts: a telegraphed lane, then a coconut rolls across it (L16) | Reading lanes | P2b | `docs/specs/mechanics/MEC-013-rolling-coconuts.md` | Proposed |
-| MEC-014 | Gates that open/close on a rhythm (L17) and spike traps on a global beat (L18) | Pathing + timing | P2b | `docs/specs/mechanics/MEC-014-gates-spikes.md` | Proposed |
+| MEC-013 | Rolling coconuts: a telegraphed lane, then a coconut rolls across it (L16) | Reading lanes | P2b | `docs/specs/mechanics/MEC-013-rolling-coconuts.md` | Implemented (fixed lanes in the maps, HARD-MAPS) |
+| MEC-014 | Gates that open/close on a rhythm (L17) and spike traps on a global beat (L18) | Pathing + timing | P2b | `docs/specs/mechanics/MEC-014-gates-spikes.md` | Implemented (fixed places in the maps, HARD-MAPS) |
 | MEC-015 | Two patrol monsters on a visible back-and-forth route (L21): the one-eyed jelly (slow) and the peeking pot (fast) | Timing | P2b | `docs/specs/mechanics/MEC-015-patrol-npcs.md` | Implemented (authored maps) |
-| MEC-016 | Mango-thief bird: shadow on the mango, steals it if not eaten in time (L22) | Time pressure, never lethal | P2b | `docs/specs/mechanics/MEC-016-mango-thief-bird.md` | Proposed |
-| MEC-017 | Timed bombs: countdown, then a plus-shaped blast for one tick (L23) | Area avoidance | P2b | `docs/specs/mechanics/MEC-017-timed-bombs.md` | Proposed |
+| MEC-016 | Mango-thief bird: shadow on the mango, steals it if not eaten in time (L22) | Time pressure, never lethal | P2b | `docs/specs/mechanics/MEC-016-mango-thief-bird.md` | In the code, not used by any map (random director off) |
+| MEC-017 | Timed bombs: countdown, then a plus-shaped blast for one tick (L23) | Area avoidance | P2b | `docs/specs/mechanics/MEC-017-timed-bombs.md` | Implemented (fixed places in the maps, HARD-MAPS) |
 | MEC-019 | Fixed terrain: hand-drawn rock and fence maps per level segment, Shield breach, short invulnerability | Pathing | P3 | `docs/specs/mechanics/MEC-019-terrain.md` | Implemented |
-| MEC-004 | Obstacle families + director + fairness rules (warn → solid → crumble, never on snake, always a path) | Escalating, readable danger | P0 (port), P2 (new families) | to write (template 03) | Partly implemented (rocks, fences, rising ground, mazes) |
+| MEC-004 | Obstacle families + director + fairness rules (warn → solid → crumble, never on snake, always a path) | Escalating, readable danger | P0 (port), P2 (new families) | `docs/specs/mechanics/MEC-004-obstacles-director-fairness.md` | Implemented; the random director is off, maps are authored |
 | MEC-006 | Energy orbs, energy bar, 4 skills with energy cost and side effects | Clever escapes and farming at a cost | P1 | `docs/specs/mechanics/MEC-006-energy-skills.md` | Implemented (P1) |
 | MEC-007 | Skill loadout: pick 2 of the unlocked skills before a run | Strategy before the run; uncluttered phone controls | P1 | `docs/specs/mechanics/MEC-007-loadout.md` | Implemented (P1) |
 | MEC-008 | Checkpoints: milestone levels unlock a later start level for new runs, speed ramp, partial energy carry-over | No full reset after a death; makes energy farming meaningful | P1 | `docs/specs/mechanics/MEC-008-checkpoints.md` | Implemented (P1) |
 | MEC-009 | Run results & marble reward formula | Every run pays out | P4 | [`MEC-009-marble-payout.md`](specs/mechanics/MEC-009-marble-payout.md) | Approved |
-| MEC-010 | Marble machine (pachinko): pegs, bumpers, prize slots, PUSH, public odds, pity | Juicy reward moment; collection driver | P4 | to write | Proposed |
+| MEC-010 | Marble machine (pachinko): pegs, bumpers, prize slots, PUSH, public odds, pity | Juicy reward moment; collection driver | P4 | `docs/specs/features/2026-12-10-marble-machine-design.md` | Implemented; egg colours and shards come with economy v2 |
 | MEC-011 | Skins, coins, duplicates, shop, equip | Long-term goal; self-expression | P4 | `docs/specs/mechanics/MEC-011-skins.md` | Implemented (P4a; duplicates in P4b) |
 | MEC-005 | Wrap zones (edge segments the snake passes through) | Escape routes | — | — | Parked (not in the owner's 2026-11-03 design; see Parking lot) |
 

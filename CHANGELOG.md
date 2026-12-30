@@ -2,6 +2,11 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- docs(agents): AGENTS.md ruleset 0.4.0: a third shorter; fetch before STATUS, mockup before UI code, code rules in CONTRIBUTING; stale Phase 0, milestone and PR wording removed (owner).
+- docs: STATUS holds open work only and starts with a "fetch first" check; stale mechanic states in the GDD fixed; the docs map has a row for the start of a session.
+- docs(plan): handoff of economy v2 to the team that builds it; `tools/economy/simulate.mjs` repeats the agreed rules for simulated players.
+- docs(spec): design of economy v2: green, purple and gold eggs, shards for Rare and Epic skins, a daily gift (ECO-R1..R34, approved).
+- docs(economy): research on a daily check-in: a stamp card that never resets, simulated on the real machine rules; the economy rules come first.
 - balance(maps): the dangers of levels 27-30 take turns (spikes, storm, one-eyed jellies, bombs) instead of all at once; the hedge doors go on (HM-R15).
 - feat(tools): `frameCheck.mjs` also reports memory after a clean-up, board sprites and textures.
 - feat(board-art): hedges, the storm ring, bombs and their blast are pictures: open frames warn, full cubes kill, the bomb panics in its last second (BOARD-ART-R1, R3, R14). Level 30 needs less than half the work per frame.

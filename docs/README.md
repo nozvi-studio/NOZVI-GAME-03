@@ -1,5 +1,5 @@
 # Docs map (read this instead of scanning docs/)
-Updated: 2026-12-24
+Updated: 2026-12-30
 
 ## 1. Document index
 Only files listed here exist. Status: Draft / Approved / Deprecated.
@@ -57,6 +57,9 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 | RESOURCE-LOADING | `docs/design/resource-loading/README.md` | Research: Redmi 12 boot / Home / PLAY baseline, findings on asset loading, Phaser and React research, direction to design next | Research (not approved) |
 | ECONOMY | `docs/design/economy/README.md` | Research: coins, marbles, skins, exchange, shop, rewarded ads; simulations, proposed tuning P1, policy points, EC-01/02 | Research, approved by the owner 2026-12-24 (ads wait for the target age) |
 | SHOP-SHARDS | `docs/design/economy/2026-12-26-shop-and-shards.md` | Research: higher skin prices, marble trade, ads, Epic shards; joint proposal of the lead, Codex and agy with simulated times | Research, accepted as the foundation 2026-12-26 (numbers open) |
+| ECONOMY-V2 | `docs/specs/features/2026-12-29-economy-v2-design.md` | Egg colours, shards for Rare and Epic, "?" shards, prices, daily gift, save version 7 (ECO-R1..R34) | Approved 2026-12-29 |
+| ECONOMY-V2-HANDOFF | `docs/plans/2026-12-29-economy-v2-handoff.md` | Start here to build economy v2: reading order, rules in short, where the code is, tests, risks | Current |
+| DAILY-CHECK-IN | `docs/design/economy/2026-12-29-daily-check-in.md` | Research: daily check-in (stamp card without a reset), evidence, simulation, EU proposal of November 2026, order of work | Research (not approved) |
 | RARE-BODY | `docs/design/rare-body/README.md` | Research: body effects of the six Rare skins, rule per tier, technique, order of work | Research, accepted as the foundation 2026-12-26 (mockup next) |
 | APP-ICON | `docs/design/app-icon/README.md` | App icon 7A (ICON-R1..R3): source picture, export script, sizes, how it was chosen; earlier drafts and research | Approved by the owner 2026-12-25; phone check open |
 | ART-001 | `docs/specs/art/ART-001-character-coordinate-system.md` | Character anchors, look rules, action list, asset folders and production routes (capy reference) | Draft |
@@ -90,6 +93,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 Read the "First" column; open "Then" only if the task needs it. Never read every file.
 | Task | First | Then (only if needed) |
 |---|---|---|
+| **Start of any session** | `git fetch --all --prune` + `git status -sb`; pull if behind, **then** STATUS | `git branch -a --no-merged HEAD` for newer documents on a branch |
 | New gameplay feature | GDD (relevant § only), STATUS | MEC spec, CODEMAP module row, related tests |
 | Gameplay bug | MEC spec (or GDD §) for that behavior | CODEMAP module row → that module's files + tests |
 | Balance / tuning | GDD §7, balance config | MEC spec §9 |
