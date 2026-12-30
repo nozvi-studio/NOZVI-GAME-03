@@ -1,5 +1,5 @@
 # Docs map (read this instead of scanning docs/)
-Updated: 2026-12-24
+Updated: 2026-12-30
 
 ## 1. Document index
 Only files listed here exist. Status: Draft / Approved / Deprecated.
@@ -93,6 +93,7 @@ Only files listed here exist. Status: Draft / Approved / Deprecated.
 Read the "First" column; open "Then" only if the task needs it. Never read every file.
 | Task | First | Then (only if needed) |
 |---|---|---|
+| **Start of any session** | `git fetch --all --prune` + `git status -sb`; pull if behind, **then** STATUS | `git branch -a --no-merged HEAD` for newer documents on a branch |
 | New gameplay feature | GDD (relevant § only), STATUS | MEC spec, CODEMAP module row, related tests |
 | Gameplay bug | MEC spec (or GDD §) for that behavior | CODEMAP module row → that module's files + tests |
 | Balance / tuning | GDD §7, balance config | MEC spec §9 |
