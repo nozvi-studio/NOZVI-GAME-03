@@ -13,7 +13,15 @@ export interface SeriesTally {
   readonly skins: number;
   /** MM-R90 eggs opened, whatever they held. */
   readonly eggs: number;
+  /** ECO-R24 shards from opened eggs, by tier, and "?" shards. A pack that completed a skin counts here and as a skin. */
+  readonly rare: number;
+  readonly epic: number;
+  readonly wild: number;
 }
+
+/** What the tally says now; the model goes on. */
+export const copyTally = ({ count, landed, shown, skins, eggs, rare, epic, wild }: SeriesTally): SeriesTally =>
+  ({ count, landed, shown, skins, eggs, rare, epic, wild });
 
 export interface SeriesModel extends SeriesTally {
   /** A marble was fired and the series is not closed yet. */
@@ -45,6 +53,7 @@ export function createSeriesModel(limit: number): SeriesModel {
   let shown = 0;
   let skins = 0;
   let eggs = 0;
+  const pieces = { rare: 0, epic: 0, wild: 0 };
   let best: OkShot | null = null;
   let last: OkShot | null = null;
   return {
@@ -55,6 +64,9 @@ export function createSeriesModel(limit: number): SeriesModel {
     get shown() { return shown; },
     get skins() { return skins; },
     get eggs() { return eggs; },
+    get rare() { return pieces.rare; },
+    get epic() { return pieces.epic; },
+    get wild() { return pieces.wild; },
     get coins() { return coins; },
     get owed() { return owed; },
     get best() { return best; },
@@ -71,8 +83,11 @@ export function createSeriesModel(limit: number): SeriesModel {
       owed = Math.max(0, owed - coinsOf(shot));
       shown += coinsOf(shot);
       if (shot.pocket !== 'egg') return;
+      const { prize } = shot.egg;
       eggs++;
-      if (wonSkin(shot.egg.prize) !== null) skins++;
+      if (wonSkin(prize) !== null) skins++;
+      if (prize.kind === 'shards') pieces[prize.gain.tier] += prize.gain.to - prize.gain.from;
+      if (prize.kind === 'wild') pieces.wild += prize.amount;
     },
     close() {
       count = 0;
@@ -81,6 +96,7 @@ export function createSeriesModel(limit: number): SeriesModel {
       shown = 0;
       skins = 0;
       eggs = 0;
+      pieces.rare = pieces.epic = pieces.wild = 0;
       best = null;
       last = null;
     },

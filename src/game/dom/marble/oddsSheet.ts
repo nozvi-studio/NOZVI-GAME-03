@@ -1,55 +1,94 @@
-// MM-R6 / ECO-R25 the odds sheet: the five pockets, the colours of the egg and the guarantee.
-import { SKIN_TIERS } from '../../../meta';
-import { fmtPercent, oddsSheetRows } from '../../flow/marbleView';
+// MM-R6 / ECO-R25 the odds sheet: the pockets, the guarantee, and what is in the mystery egg with its real odds. The list scrolls, the
+// button stays in sight.
+import { eggOddsRows, oddsSheetRows, type EggOddsRow, type OddsSheetRow } from '../../flow/marbleView';
+import { eggArt } from '../../marble/marbleAssets';
 import { scrim, sheet } from '../overlays/overlayParts';
 import type { DialogRequest } from './dialogSlot';
 import { el } from '../screens/screenParts';
 import type { UiBridge } from '../uiBridge';
-import type { MarbleModel } from './marbleDom';
+import { coinArt, image, type MarbleModel } from './marbleDom';
 
-function paragraph(text: string): HTMLParagraphElement {
-  const p = el('p');
-  p.textContent = text;
-  return p;
-}
+type OddsBridge = Pick<UiBridge, 'session' | 'synth' | 't' | 'balance'>;
+const PILE = 3; // MM-R7 the big coin pocket shows three
 
-function oddsCard(m: MarbleModel, t: UiBridge['t']): HTMLElement {
-  const card = sheet('marble-odds-sheet');
-  card.classList.add('d4-mystic-sheet');
-  card.setAttribute('aria-label', t('marble.odds.title'));
-  const title = el('h2');
-  title.textContent = t('marble.odds.title');
-  card.appendChild(title);
-  for (const row of oddsSheetRows(m)) {
-    const line = el('div', 'mm-odds-row', { 'data-qa': `marble-odds-row-${row.slot}` });
-    const label = el('span');
-    label.textContent = row.kind === 'coins' ? t('marble.odds.coins', { n: row.amount }) : t('marble.odds.mystery');
-    const percent = el('span', 'd4-num');
-    percent.textContent = row.percent;
-    line.append(label, percent);
-    card.appendChild(line);
+const textEl = (tag: 'span' | 'p' | 'h3', cls: string, text: string): HTMLElement => {
+  const node = el(tag, cls);
+  node.textContent = text;
+  return node;
+};
+
+/** Picture, name and percent; a smaller line under the name. */
+function oddsRow(qa: string, picture: HTMLElement, name: string, percent: string, line?: string): HTMLElement {
+  const row = el('div', 'mm-odds-row', { 'data-qa': qa });
+  const art = el('span', 'mm-odds-art', { 'aria-hidden': 'true' });
+  art.appendChild(picture);
+  row.append(art, textEl('span', 'mm-odds-name', name), textEl('span', 'mm-odds-percent d4-num', percent));
+  if (line) {
+    row.classList.add('has-line');
+    row.appendChild(textEl('span', 'mm-odds-line', line));
   }
-  return card;
+  return row;
 }
 
-export function buildOddsSheet(bridge: Pick<UiBridge, 'session' | 'synth' | 't'>): DialogRequest['build'] {
-  const { session, synth, t } = bridge;
+function coinPicture(big: boolean): HTMLElement {
+  if (!big) return coinArt();
+  const pile = el('span', 'mm-odds-pile');
+  pile.append(...Array.from({ length: PILE }, () => coinArt()));
+  return pile;
+}
+
+function pocketRow(row: OddsSheetRow, m: MarbleModel, t: UiBridge['t']): HTMLElement {
+  const qa = `marble-odds-row-${row.slot}`;
+  if (row.kind !== 'coins') {
+    return oddsRow(qa, image('eggMystery', ''), t('marble.odds.mystery'), row.percent, t('marble.odds.pity', { n: m.pityLimit }));
+  }
+  const big = row.amount === Math.max(...m.odds.map(o => o.amount));
+  return oddsRow(qa, coinPicture(big), t('marble.odds.coins', { n: row.amount }), row.percent);
+}
+
+/** One bar cut by the odds of the colours; the rows under it say the same in numbers. */
+function meter(rows: readonly EggOddsRow[]): HTMLElement {
+  const bar = el('div', 'mm-odds-meter', { 'aria-hidden': 'true', 'data-qa': 'marble-odds-meter' });
+  for (const { tier, share } of rows) {
+    const part = el('i', `is-tier-${tier}`);
+    part.style.flexGrow = String(share);
+    bar.appendChild(part);
+  }
+  return bar;
+}
+
+function oddsList({ session, balance, t }: OddsBridge): HTMLElement {
+  const m = session.marbleModel(), eggs = eggOddsRows(m, balance!.economy.shards.pack);
+  const list = el('div', 'mm-odds-list', {
+    tabindex: '0', role: 'group', 'aria-label': t('marble.odds.title'), 'data-qa': 'marble-odds-list',
+  });
+  list.append(
+    ...oddsSheetRows(m).map(row => pocketRow(row, m, t)),
+    textEl('h3', 'mm-odds-inside', t('marble.odds.inside')), meter(eggs),
+    ...eggs.map(({ tier, percent, gives }) => oddsRow(
+      `marble-odds-egg-${tier}`, image(eggArt(tier, 'whole'), ''), t(`marble.egg.${tier}`), percent, t(gives.key, gives.params),
+    )),
+  );
+  return list;
+}
+
+export function buildOddsSheet(bridge: OddsBridge): DialogRequest['build'] {
+  const { synth, t } = bridge;
   return closeDialog => {
-    const m = session.marbleModel();
     const overlay = scrim('is-frost');
     overlay.classList.add('mm-odds');
-    const card = oddsCard(m, t);
-    const colours = SKIN_TIERS.filter(tier => m.eggOdds[tier] > 0).map(tier => `${t(`rarity.${tier}`)} ${fmtPercent(m.eggOdds[tier])}`);
-    const eggs = paragraph(`${t('marble.odds.mystery')}: ${colours.join(' · ')}`);
-    eggs.dataset.qa = 'marble-odds-eggs';
-    const pity = paragraph(t('marble.odds.pity', { n: m.pityLimit }));
+    const card = sheet('marble-odds-sheet'), list = oddsList(bridge);
+    card.classList.add('d4-mystic-sheet');
+    card.setAttribute('aria-label', t('marble.odds.title'));
+    const title = el('h2');
+    title.textContent = t('marble.odds.title');
     const close = el('button', 'd4-btn d4-btn--green', { type: 'button', 'data-qa': 'marble-odds-close' });
     close.textContent = t('marble.odds.close');
     close.addEventListener('click', () => {
       synth.play('uiTap');
       closeDialog();
     });
-    card.append(eggs, pity, close);
+    card.append(title, list, close);
     overlay.appendChild(card);
     overlay.addEventListener('click', e => { if (e.target === overlay) closeDialog(); });
     overlay.addEventListener('keydown', e => {
@@ -57,9 +96,9 @@ export function buildOddsSheet(bridge: Pick<UiBridge, 'session' | 'synth' | 't'>
         e.stopPropagation();
         closeDialog();
       }
-      if (e.key === 'Tab') {
+      if (e.key === 'Tab') { // the list is a stop, so the arrow keys can scroll it
         e.preventDefault();
-        close.focus();
+        (document.activeElement === close ? list : close).focus();
       }
     });
     return { overlay, first: close };

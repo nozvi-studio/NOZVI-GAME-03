@@ -97,14 +97,21 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'characters.shelf': 'TAP TO PREVIEW · {n}/{total} OWNED', 'home.characters': 'Characters', // MEC-011 provisional
   'marble.title': 'Marble machine', 'marble.push': 'PUSH', // MEC-010 provisional
   'marble.total.title': 'TOTAL WIN', 'marble.egg.hit': 'EGG HIT!', // MM-R89 / MM-R90
+  'marble.egg.common': 'Common egg', 'marble.egg.rare': 'Rare egg', 'marble.egg.epic': 'Epic egg', // ECO-R21
   'marble.noMarbles': 'No marbles - play a run', 'marble.odds.title': 'Odds', 'marble.odds.close': 'Close', // MEC-010 provisional
   'marble.odds.coins': '{n} coins', 'marble.odds.mystery': 'Mystery egg', // MEC-010 provisional
   'marble.odds.pity': 'An egg is guaranteed within {n} marbles.', // ECO-R25
+  'marble.odds.inside': 'What is in the mystery egg?', // ECO-R25
+  'marble.odds.gives.common': 'A new Common skin. All owned: {n} coins',
+  'marble.odds.gives.rare': '{pack} shards of a Rare skin. All owned: {n} “?” shards',
+  'marble.odds.gives.rareUp': '{pack} shards of a Rare skin. All owned: an Epic egg or {n} “?” shards',
+  'marble.odds.gives.epic': '{pack} shards of an Epic skin. All owned: {n} “?” shards',
   'marble.result.coins': '+{n} coins', 'marble.result.skin': 'New skin: {name}', // MEC-010 provisional
   'marble.result.shards': '{name}: +{n} shards, {have} of {need}', 'marble.result.wild': '+{n} “?” shards', // ECO-R5
   'marble.reveal.title': 'Mystery egg', 'marble.reveal.equip': 'Equip', // MEC-010 provisional
   'marble.reveal.continue': 'Tap anywhere to continue', 'marble.reveal.equipped': 'Equipped', 'marble.reveal.plus': '+{n}', // MEC-010 provisional
   'marble.reveal.allOwned': 'Every {rarity} skin collected', 'marble.reveal.wildFull': 'Your “?” shards are full', // ECO-R5, R6
+  'marble.reveal.wildFits': 'Fits any Rare or Epic skin', // ECO-R23
   'skin.snake.name': 'Snake', 'skin.snake.perk': 'The classic. Eyes follow the food.', // MEC-011 provisional
   'skin.ginger.name': 'Ginger Cat', 'skin.ginger.perk': 'Orange cat energy. One brain cell.', // MEC-011 provisional
   'skin.pup.name': 'Pup', 'skin.pup.perk': 'Good boy. Will chase every mango.', // MEC-011 provisional

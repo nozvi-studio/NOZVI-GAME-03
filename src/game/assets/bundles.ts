@@ -4,6 +4,7 @@ import { BOARD_RIG_REGISTRY } from '../art/boardRigModel';
 import { HAZARD_RIG_REGISTRY } from '../art/hazardRigModel';
 import { SNAKE_BURST_KEY, SNAKE_BURST_URL, SNAKE_MANGO_KEY, SNAKE_MANGO_URL, skinRigEntry } from '../art/snakeRigModel';
 import { boardHeads } from '../art/boardHeads';
+import { SHARD_FRAME_URL } from '../art/shardFrames';
 import { svgDataUrl } from '../art/capyRig';
 import { BG_AQUA_MARSH_KEY, HUD_ICON_PX, ICON_TONES, hudIconKey, hudIconSvg, runBackdropKey, SWIPE_HAND_KEY, type IconName } from '../hud/hudIcons';
 import { HUD_PART, HUD_PART_SCALE, hudPartKey, hudPartSvg, type HudPart } from '../hud/hudArt';
@@ -84,8 +85,8 @@ export function bundles(equippedSkin: string): Record<BundleId, readonly AssetEn
       ...skillParts(),
       image(SWIPE_HAND_KEY, '/ui/swipe-hand.webp', 9),
     ],
-    // ASSET-R11 the ray fans are also drawn on the canvas (META3-R47); the rest is page art.
-    reveal: [...REVEAL_RAY_TEXTURES.map(url => image(url, url, 54)), ...REVEAL_PAGE_ART.map(page)],
+    // ASSET-R11 the ray fans are also drawn on the canvas (META3-R47); the rest is page art, the frames of the shards too (ECO-R23).
+    reveal: [...REVEAL_RAY_TEXTURES.map(url => image(url, url, 54)), ...[...REVEAL_PAGE_ART, ...Object.values(SHARD_FRAME_URL)].map(page)],
     marble: MARBLE_ONLY_ART.map(page),
   };
 }

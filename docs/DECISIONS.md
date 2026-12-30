@@ -1265,3 +1265,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - With the switch off an earned egg stays reachable: Home shows the egg alone, without count and dot, until it is opened (ECO-R17 before ECO-R18).
 - Several waiting eggs open in one chain like at the machine (MM-R76); each is drawn and saved only when its own reveal starts, so closing the app loses nothing.
 - The Settings tab had already started to scroll at 360 x 640; with a ninth row the rows are 34 px there and 36 px at 760 to 839 px, so that everything shows without scrolling (META3-R14).
+
+## 2026-12-30 - Economy v2: machine and reveal (worker, for the lead to confirm)
+- **Rare keeps the big show, in purple.** The plan moves "the gold path" to Epic; the owner wants the breaking of the egg exactly as today. So white-hot flash, two shockwaves, confetti and times stay for Rare and Epic alike, and only gold itself moved.
+- The drawn egg shrinks to its waiting place before the reveal takes it: the landing beat stays untouched, at the price of about one second more for a single egg.
+- A pack that completes a skin counts in the total of a series as shards and as a skin: the player saw both.
+- Shards do not close by themselves (mockup B2); coins do, as before.

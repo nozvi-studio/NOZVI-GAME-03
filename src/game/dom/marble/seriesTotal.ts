@@ -1,9 +1,9 @@
 // MM-R80..R91 the total of a series: a running number in the bar under the machine; a big series ends with the banner.
-import { NAV_ICON_URL } from '../navIcons';
 import { el } from '../screens/screenParts';
 import { coinArt } from './marbleDom';
-import type { SeriesTally } from './seriesModel';
+import { copyTally, type SeriesTally } from './seriesModel';
 import { createSeriesBanner, type SeriesBannerOpts } from './seriesBanner';
+import { createSeriesPrizes } from './seriesPrizes';
 
 export interface SeriesTotal {
   /** The number in the running bar. */
@@ -36,13 +36,10 @@ function createLabel(fadeMs: number) {
   sum.appendChild(coinArt(18));
   const value = el('span', 'd4-num');
   sum.appendChild(value);
-  // pictures instead of words, so nothing has to be translated
-  const skins = el('span', 'mm-total-skins', { 'data-qa': 'marble-total-skins' });
-  const number = el('span', 'd4-num');
-  skins.append(el('img', 'mm-total-picture', { src: NAV_ICON_URL.skins, alt: '', draggable: 'false' }), number);
-  root.append(sum, skins);
+  const prizes = createSeriesPrizes('marble-total', 'mm-total-prize', 'mm-total-picture');
+  root.append(sum, ...prizes.els);
   root.hidden = true;
-  return { root, sum, value, skins, number };
+  return { root, sum, value, prizes };
 }
 
 export function createSeriesTotal(o: SeriesTotalOpts): SeriesTotal {
@@ -55,11 +52,10 @@ export function createSeriesTotal(o: SeriesTotalOpts): SeriesTotal {
   let waiting: SeriesTally | null = null; // the final line that the notice holds back
   let aside = false;
   const tell = (): void => o.onShown(!root.hidden && !aside);
-  const draw = (coins: number, skins: number): void => {
+  const draw = (coins: number, prizes: SeriesTally | null): void => {
     label.sum.hidden = coins <= 0;
     label.value.textContent = coins > 0 ? t('marble.reveal.plus', { n: coins }) : '';
-    label.skins.hidden = skins <= 0;
-    label.number.textContent = `×${skins}`;
+    label.prizes.show(prizes);
     root.hidden = false;
     tell();
   };
@@ -86,7 +82,7 @@ export function createSeriesTotal(o: SeriesTotalOpts): SeriesTotal {
       banner.open(s);
       return;
     }
-    draw(s.shown, s.skins);
+    draw(s.shown, s);
     root.classList.add('is-final');
     // MM-R84 it stays for a moment after the last landing, then fades
     timer = clock.setTimeout(() => {
@@ -99,14 +95,13 @@ export function createSeriesTotal(o: SeriesTotalOpts): SeriesTotal {
     get bannerOpen() { return banner.isOpen; },
     update: s => {
       if (finished || s.landed < cfg.sumFromMarbles || s.shown <= 0) return;
-      draw(s.shown, 0);
+      draw(s.shown, null);
       if (!reduced()) bump();
     },
     finish: s => {
       if (s.count < cfg.sumFromMarbles) return clear(); // MM-R80
       finished = true;
-      // a copy: the series closes right after this
-      if (aside) waiting = { count: s.count, landed: s.landed, shown: s.shown, skins: s.skins, eggs: s.eggs };
+      if (aside) waiting = copyTally(s); // the series closes right after this
       else present(s);
     },
     setAside: on => {

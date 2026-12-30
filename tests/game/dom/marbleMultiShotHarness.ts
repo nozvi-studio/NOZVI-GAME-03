@@ -97,6 +97,11 @@ export function mount(opts: MountOpts = {}) {
   const push = q('marble-push')!;
   const m = balance.ui.marble;
   const text = (qa: string): string => q(qa)?.textContent ?? '';
+  /** ECO-R21 until the draw of the last hit is over and the first egg opens; without an egg only the lead passes. */
+  const eggOpens = (): void => {
+    clock.advance(m.eggLeadMs);
+    for (let i = 0; i < 400 && (q('marble-egg-fx') ?? q('marble-pocket-mark')) && !q('marble-reveal'); i++) clock.advance(16);
+  };
   return {
     root, session, balance, cfg: m, clock, synth, play, shoot, setNavBusy, q, all, push, text, cleanup: screenCleanup,
     marbles: () => realModel().marbles,
@@ -107,11 +112,12 @@ export function mount(opts: MountOpts = {}) {
     /** Until no marble runs and, after that, long enough for every egg beat. */
     settle: () => {
       for (let i = 0; i < 400 && (!q('marble-dots')!.hidden); i++) clock.advance(16);
-      clock.advance(m.eggLeadMs);
+      eggOpens();
     },
     lit: () => [0, 1, 2, 3, 4].filter(i => q(`marble-pocket-${i}`)!.classList.contains('is-lit')),
     pluses: () => all('marble-plus').filter(p => !p.hidden).map(p => p.textContent ?? ''),
     sounds: (name: string) => synth.play.mock.calls.filter(c => c[0] === name).length,
+    eggOpens,
     /** MM-R55 / MM-R59 taps the open egg through to the shown skin. */
     openEgg: () => {
       clock.advance(m.landEggDelayMs + m.landEggMs);
@@ -122,7 +128,13 @@ export function mount(opts: MountOpts = {}) {
       const r = balance.ui.skinReveal;
       clock.advance(m.rarePreBoomMs + m.hitStopMs + r.boomPauseMs + r.namePauseMs + r.buttonPauseMs);
     },
-    closeReveal: () => { q('marble-reveal')?.click(); clock.advance(m.closeFadeMs); },
+    /** Taps until this egg is over; shards count to the end first, and a completed skin comes after them (ECO-R23). */
+    closeReveal: () => {
+      for (let i = 0; i < 8 && q('marble-reveal') && !q('marble-reveal-egg-btn'); i++) {
+        q('marble-reveal')!.click();
+        clock.advance(m.closeFadeMs);
+      }
+    },
   };
 }
 
@@ -136,7 +148,7 @@ export function eggNames(m: Mounted): string[] {
     const name = m.text('marble-reveal-name');
     const closesItself = m.q('marble-reveal-plus') !== null;
     names.push(closesItself ? 'coins' : name);
-    if (closesItself) m.clock.advance(m.balance.ui.marble.dupAutoCloseMs + m.balance.ui.marble.dupFadeMs);
+    if (closesItself) m.clock.advance(m.balance.ui.marble.prizeAutoCloseMs + m.balance.ui.marble.prizeFadeMs);
     else m.closeReveal();
   }
   return names;

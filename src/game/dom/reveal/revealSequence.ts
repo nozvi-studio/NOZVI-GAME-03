@@ -4,7 +4,7 @@ import { createBuildUp, type BuildUp } from './buildUp';
 import { createEggFx, type EggFx } from './eggFx';
 import { createEggTaps, type EggTaps } from './eggTaps';
 import { createLightFollow, type LightFollow } from './lightFollow';
-import { createPrizeCoins, type PrizeCoins } from './prizeCoins';
+import { createPrizeShow, type PrizeShow } from './prizeShow';
 import { addFlash, removeCues, removeEgg, splitEgg } from './revealBurst';
 import { bindRevealKeys } from './revealKeys';
 import { applyHud, placeSpot } from './revealLayout';
@@ -19,17 +19,20 @@ import { watchResize, type ResizeWatch } from './resizeWatch';
 interface Reveal {
   o: RevealRun; view: RevealView; state: RevealState; timers: RevealTimers; fx: EggFx | null;
   follow: LightFollow; sounds: RevealSounds; stage: StagePerformance; text: RevealText;
-  coins: PrizeCoins; egg: EggTaps; buildUp: BuildUp;
+  prize: PrizeShow; egg: EggTaps; buildUp: BuildUp;
   watch: ResizeWatch | null;
 }
+
+/** ECO-R22 the name of the tier; its star is for the chips, the ribbon has stars of its own. */
+const ribbonText = ({ t, card }: RevealRun): string => t(`rarity.${card.colour}`).replace('★ ', '');
 
 // MM-R61 Reduce Motion creates none of the VFX
 function createFx(o: RevealRun, view: RevealView): EggFx | null {
   if (o.reduced) return null;
-  const { overlay, spot, rare } = view;
-  const cfg = { ...o.fx, eggTaps: o.eggTaps, eggTapShakeMs: o.eggTapShakeMs, preBoomMs: rare ? o.fx.rarePreBoomMs : o.fx.preBoomMs };
-  const ribbon = o.card.colour === 'rare'; // the ribbon art reads RARE: no other tier gets it
-  return createEggFx({ overlay, spot, clock: o.clock, cfg, rarity: rare ? 'rare' : 'common', prize: o.card.kind !== 'skin', ribbon });
+  const { overlay, spot, rich } = view;
+  const cfg = { ...o.fx, eggTaps: o.eggTaps, eggTapShakeMs: o.eggTapShakeMs, preBoomMs: rich ? o.fx.rarePreBoomMs : o.fx.preBoomMs };
+  const { colour, kind } = o.card;
+  return createEggFx({ overlay, spot, clock: o.clock, cfg, tier: colour, prize: kind !== 'skin', ribbonText: ribbonText(o) });
 }
 
 // MM-R60 / MM-R63 colour burst: the skin leaves its silhouette with a bounce, the sparkle ring, then name, button and hint (no card).
@@ -42,8 +45,8 @@ function colour(r: Reveal): void {
   r.follow.calmLater();
   r.text.sequence(() => { if (o.live && o.card.kind === 'skin') r.timers.later(stage.perform, o.tune.performDelayMs); });
   r.sounds.reveal();
-  if (o.card.kind !== 'skin') r.coins.start();
-  o.onPop();
+  r.prize.start();
+  o.onPop?.();
 }
 
 // MM-R55 / MM-R59 BOOM: flash + the eggFx burst, the halves fly apart, the skin shows as a dark silhouette for boomPauseMs (MM-R60).
@@ -58,7 +61,7 @@ function boom(r: Reveal): void {
   addFlash(o, view, timers);
   r.fx?.boom();
   o.onCue('eggBoom');
-  if (!o.bought) splitEgg(o, view, timers);
+  if (!o.noEgg) splitEgg(o, view, timers);
   hero.classList.add('is-silhouette');
   hero.hidden = false;
   overlay.focus(); // the egg button is gone: keep keyboard focus (and the Tab trap) inside the dialog
@@ -71,7 +74,7 @@ function boomFromBuildUp(r: Reveal): void {
   r.follow.start();
 }
 
-// MM-R26 / MM-R63 jump to the final state: skin, name, Equip and hint on screen, no VFX left (the RARE ribbon stays), coins settled.
+// MM-R26 / MM-R63 jump to the final state: skin, name, Equip and hint on screen, no VFX left (the ribbon stays), the prize counted.
 function showFinal(r: Reveal): void {
   const { o, view, timers, stage } = r;
   timers.clear();
@@ -90,10 +93,7 @@ function showFinal(r: Reveal): void {
   r.sounds.reveal();
   if (o.live && o.card.kind === 'skin' && !stage.live) timers.later(stage.perform, o.tune.performDelayMs);
   if (o.card.kind === 'skin') r.text.showContinue();
-  else {
-    r.coins.finish();
-    timers.later(() => leave(r, o.fx.dupFadeMs), o.fx.dupAutoCloseMs); // MM-R64 it still closes itself
-  }
+  else r.prize.settle();
   r.follow.calmLater();
 }
 
@@ -104,7 +104,7 @@ function dispose(r: Reveal): void {
   r.follow.stop();
   r.watch?.stop();
   r.fx?.dispose();
-  r.coins.dispose();
+  r.prize.dispose();
   r.view.overlay.remove();
 }
 
@@ -130,14 +130,14 @@ function leave(r: Reveal, ms: number): void {
   r.timers.later(() => close(r), ms);
 }
 
-// MM-R63 tap anywhere closes (shards, "?" or coins: a tap skips to the end and closes).
+// MM-R63 tap anywhere closes (shards, "?" or coins that fly: a tap skips the flight).
 function advance(r: Reveal): void {
   const { state } = r;
   if (state.closed || state.leaving) return;
-  if (r.coins.active) r.coins.skip();
+  if (r.prize.active) r.prize.skip();
   else if (r.buildUp.active) { r.timers.clear(); r.buildUp.stop(); boomFromBuildUp(r); } // META3-R46 a tap skips the build-up to the BOOM
   else if (state.ready) leave(r, r.o.fx.closeFadeMs);
-  else if (r.o.bought) showFinal(r); // META3-R41 a tap skips a bought skin's burst to the final state
+  else if (r.o.noEgg) showFinal(r); // META3-R41 a tap skips the burst of a skin without an egg to the final state
 }
 
 function snapOpen(r: Reveal): void {
@@ -163,7 +163,7 @@ function relayout(r: Reveal): void {
   if (r.state.phase === 'landing') r.egg.relayout(at);
   r.fx?.relayout(at);
   r.follow.follow();
-  r.coins.relayout();
+  r.prize.relayout();
 }
 
 function createReveal(o: RevealRun): Reveal {
@@ -174,17 +174,18 @@ function createReveal(o: RevealRun): Reveal {
   const timers = createRevealTimers(o.clock);
   const follow = createLightFollow({ clock: o.clock, view, state, timers, fx });
   const leaveIn = (ms: number): void => leave(r, ms);
+  const text = createRevealText({ o, view, state, timers, leave: leaveIn });
   const r: Reveal = {
     o, view, state, timers, fx, follow, watch: null,
     sounds: createRevealSounds(o, timers),
     stage: createStagePerformance(o, view),
     egg: createEggTaps({ o, view, state, timers, fx, follow, onBoom: () => boom(r) }),
-    text: createRevealText({ o, view, state, timers, leave: leaveIn }),
-    coins: createPrizeCoins({ o, view, state, timers, leave: leaveIn }),
+    text,
+    prize: createPrizeShow({ o, view, state, timers, text, leave: leaveIn, showFinal: () => showFinal(r) }),
     buildUp: createBuildUp({ o, view, timers, onDone: () => boomFromBuildUp(r) }),
   };
   view.overlay.addEventListener('click', () => advance(r));
-  bindRevealKeys({ view, state, coinsFlying: () => r.coins.active, advance: () => advance(r) });
+  bindRevealKeys({ view, state, prizeFlying: () => r.prize.active, advance: () => advance(r) });
   return r;
 }
 
@@ -193,8 +194,8 @@ export function startReveal(o: RevealRun): RevealHandle {
   r.stage.cover();
   if (o.reduced) { // MM-R67 no beam, shake, particles or bounce: the skin, static halo, name, Equip and hint show at once
     showFinal(r);
-    o.onPop();
-  } else if (o.bought) r.buildUp.start(); // META3-R41 no egg, no landing, no taps
+    o.onPop?.();
+  } else if (o.noEgg) r.buildUp.start(); // META3-R41 no egg, no landing, no taps
   else r.egg.land(); // MM-R62 the egg idles after the beat and waits for taps; nothing auto-opens
   r.watch = watchResize(r.view.overlay, () => r.state.closed, () => relayout(r));
   return { snapOpen: () => snapOpen(r), dispose: () => dispose(r) };

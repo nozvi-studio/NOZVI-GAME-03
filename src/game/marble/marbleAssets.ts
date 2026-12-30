@@ -6,10 +6,10 @@ export const MARBLE_ASSETS = {
   peg: 'peg.webp', pegLit: 'peg-lit.webp', rail: 'rail.webp',
   bumperMango: 'bumper-mango.webp', bumperMangoHit: 'bumper-mango-hit.webp',
   bumperCoconut: 'bumper-coconut.webp', bumperCoconutHit: 'bumper-coconut-hit.webp',
-  capsule: 'capsule.webp', marble: 'marble.webp', star: 'star.webp',
+  marble: 'marble.webp', star: 'star.webp',
   plungerKnob: 'plunger-knob.webp', plungerSpring: 'plunger-spring.webp', plungerSpringCompressed: 'plunger-spring-compressed.webp',
   coinBurst1: 'coin-burst-1.webp', coinBurst2: 'coin-burst-2.webp', coinBurst3: 'coin-burst-3.webp',
-  eggWhole: 'egg-whole.webp', eggCrack1: 'egg-crack1.webp', eggCrack2: 'egg-crack2.webp', eggCrack3: 'egg-crack3.webp', boom: 'boom.webp', twinkle1: 'twinkle-1.webp', eggTop: 'egg-top.webp', eggBottom: 'egg-bottom.webp',
+  boom: 'boom.webp', twinkle1: 'twinkle-1.webp',
   // ECO-R21, R22 the mystery egg promises no colour; the three others are the colours it can become
   eggMystery: 'egg-mystery.webp',
   eggCommonWhole: 'egg-common-whole.webp', eggCommonCrack1: 'egg-common-crack1.webp', eggCommonCrack2: 'egg-common-crack2.webp',
@@ -21,7 +21,7 @@ export const MARBLE_ASSETS = {
   raysGreen: 'rays-green.webp',
   ribbonRareBlank: 'ribbon-rare-blank.webp', ribbonEpicBlank: 'ribbon-epic-blank.webp', // the name of the tier is written over the ribbon
   spark1: 'spark-1.webp', spark2: 'spark-2.webp', spark3: 'spark-3.webp', spark4: 'spark-4.webp', sparkle: 'sparkle.webp',
-  raysGold: 'rays-gold.webp', raysBlue: 'rays-blue.webp', raysPurple: 'rays-purple.webp', shockwave: 'shockwave.webp', ribbonRare: 'ribbon-rare.webp', starParticle: 'star-particle.webp', // MM-R58..R61 egg wow VFX
+  raysGold: 'rays-gold.webp', raysPurple: 'rays-purple.webp', shockwave: 'shockwave.webp', starParticle: 'star-particle.webp', // MM-R58..R61 egg wow VFX
   chip1: 'chip-1.webp', chip2: 'chip-2.webp', chip3: 'chip-3.webp', chip4: 'chip-4.webp', confetti1: 'confetti-1.webp', confetti2: 'confetti-2.webp', confetti3: 'confetti-3.webp', confetti4: 'confetti-4.webp',
 } as const;
 
@@ -30,7 +30,7 @@ export const marbleAsset = (name: keyof typeof MARBLE_ASSETS): string =>
 
 /** META3-R47 the reveal's ray fans are also drawn on the canvas (revealBackdrop.ts); their texture key is the URL. */
 export const REVEAL_RAY_TEXTURES: readonly string[] = [
-  marbleAsset('raysBlue'), marbleAsset('raysGreen'), marbleAsset('raysGold'), marbleAsset('raysPurple'),
+  marbleAsset('raysGreen'), marbleAsset('raysGold'), marbleAsset('raysPurple'),
 ];
 
 export type MarbleArt = keyof typeof MARBLE_ASSETS;
@@ -44,7 +44,7 @@ export const eggArt = (tier: SkinTier, part: EggPart): MarbleArt => `egg${capita
  * The eggs are here and not with the machine: the egg of the daily gift opens on Home (ECO-R17). */
 const REVEAL_ART: readonly MarbleArt[] = [
   ...SKIN_TIERS.flatMap(tier => EGG_PARTS.map(part => eggArt(tier, part))),
-  'boom', 'shockwave', 'ribbonRare', 'ribbonRareBlank', 'ribbonEpicBlank', 'starParticle', 'twinkle1', 'spark1', 'spark2', 'sparkle',
+  'boom', 'shockwave', 'ribbonRareBlank', 'ribbonEpicBlank', 'starParticle', 'twinkle1', 'spark1', 'spark2', 'sparkle',
   'chip1', 'chip2', 'chip3', 'chip4', 'confetti1', 'confetti2', 'confetti3', 'confetti4',
 ];
 export const REVEAL_PAGE_ART: readonly string[] = REVEAL_ART.map(marbleAsset);

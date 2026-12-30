@@ -1,6 +1,7 @@
 // MM-R1..R8 / MM-R70..R79 marble screen: cabinet art, up to ten marbles at once, odds and equipped mascot. No Phaser.
 // The parts live in ../marble/; this file puts them together and lets them go again.
 import { setActiveSkin } from '../../art/skins';
+import { eggColours } from '../../flow/marbleView';
 import { CANVAS_SIZE } from '../../marble/marbleLayout';
 import { createCabinetView } from '../marble/cabinetView';
 import { createDialogSlot, type DialogSlot } from '../marble/dialogSlot';
@@ -89,7 +90,7 @@ function machineParts({ bridge, balance, clock, model, screen, reduced, series, 
   });
   const button = push.el;
   cabinet.machine.append(push.el);
-  const pockets = createPocketAnswers({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, reduced, t });
+  const pockets = createPocketAnswers({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, reduced, t, colours: () => eggColours(model.now) });
   const effects = createLandingEffects({ machine: cabinet.machine, pockets: cabinet.pockets, clock, cfg, reduced });
   const player = createShotPlayer({ clock, cfg, synth, balls, cabinet, effects, onLanded: shot => turn().land(shot) });
   const mascot = createMascot({ screen, skin: skinOf(model.now.equipped), clock, port: bridge.metaHero });

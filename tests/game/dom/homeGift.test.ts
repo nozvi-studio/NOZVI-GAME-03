@@ -41,7 +41,7 @@ function setup(patch: Partial<SaveDataV2> = {}, reduced = true) {
   /** Reduce Motion shows the prize at once; a tap anywhere closes it. */
   const closeReveal = () => {
     tap('marble-reveal');
-    clock.advance(M.dupAutoCloseMs + M.dupFadeMs + M.closeFadeMs);
+    clock.advance(M.prizeAutoCloseMs + M.prizeFadeMs + M.closeFadeMs);
   };
   const cues = () => synth.play.mock.calls.map(c => c[0]);
   return { root, store, session, date, clock, bridge, host, startScene, metaHero, metaLogo, synth, q, tap, key, closeReveal, cues };
@@ -253,9 +253,9 @@ describe('ECO-R17 the egg on Home', () => {
     s.tap('gift-open');
     const coins = s.session.save().coins;
     expect(coins).toBeGreaterThan(300);
-    expect(s.q('gift-coins')!.textContent).toBe(String(coins));
+    expect(s.q('marble-reveal-counter-value')!.textContent).toBe(`+${coins - 300}`);
     s.closeReveal();
-    expect(s.q('gift-coins')).toBeNull();
+    expect(s.q('marble-reveal-counter')).toBeNull();
     expect(s.q('nav-coins')!.textContent).toBe(String(coins));
   });
   it('ECO-R30 Results leads to Home with the card open, once', () => {
@@ -273,8 +273,8 @@ describe('ECO-R17 the egg on Home', () => {
   });
 });
 
-it('ECO-R17 the stylesheet places the reveal on Home as on Skins', async () => {
+it('ECO-R17 the stylesheet places the reveal on every screen in the same way', async () => {
   const css = await readRepoText('src/game/dom/styles/marble.css');
-  const count = (screen: string): number => css.split(`.d4-screen.${screen} > .mm-reveal`).length;
-  expect(count('d4-home')).toBe(count('d4-chars'));
+  expect(css).toContain('.d4-screen > .mm-reveal.d4-scrim { position: absolute;');
+  expect(css).not.toMatch(/\.d4-screen\.(d4-home|d4-chars|mm-screen) > \.mm-reveal \{/);
 });

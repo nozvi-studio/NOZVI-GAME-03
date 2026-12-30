@@ -1,19 +1,20 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
-import { createEggFx, type EggFxCfg, type EggFxRarity } from '../../../src/game/dom/reveal/eggFx';
+import { createEggFx, type EggFxCfg } from '../../../src/game/dom/reveal/eggFx';
+import type { SkinTier } from '../../../src/meta';
 import balance from '../../../config/balance.json';
 import { FakeClock } from './fakeClock';
 
 const CFG: EggFxCfg = { ...balance.ui.marble }; // the real tuning (all the ui.marble keys)
 const POOL = CFG.particleCount + CFG.rareParticleBonus + CFG.chipsPerTap * CFG.eggTaps + CFG.sparkleCount + CFG.confettiCount + CFG.rareTapSparks * (CFG.eggTaps * (CFG.eggTaps + 1)) / 2; // MM-R61 24 for the shipped tuning, not 36
 afterEach(() => document.body.replaceChildren());
-function setup(rarity: EggFxRarity = 'common') {
+function setup(tier: SkinTier = 'common') {
   const overlay = document.createElement('div');
   const spot = document.createElement('div');
   overlay.appendChild(spot);
   document.body.appendChild(overlay);
   const clock = new FakeClock();
-  const fx = createEggFx({ overlay, spot, clock, cfg: CFG, rarity });
+  const fx = createEggFx({ overlay, spot, clock, cfg: CFG, tier, ribbonText: `name of ${tier}` });
   const all = (qa: string) => Array.from(overlay.querySelectorAll<HTMLElement>(`[data-qa="${qa}"]`));
   return { overlay, spot, clock, fx, all };
 }
@@ -79,13 +80,13 @@ describe('MM-R59 pre-BOOM and BOOM', () => {
     clock.advance(1);
     expect(overlay.classList.contains('is-fx-shake')).toBe(false);
   });
-  it('MM-R59 BOOM creates a flash, a shockwave, a blue ray fan and the particle burst, then removes the transient ones after their life', () => {
+  it('MM-R59 BOOM creates a flash, a shockwave, a green ray fan and the particle burst, then removes the transient ones after their life', () => {
     const { overlay, clock, fx, all } = setup('common');
     fx.boom();
     expect(all('marble-fx-flash')).toHaveLength(1);
     expect(all('marble-fx-shockwave')).toHaveLength(1);
     expect(all('marble-fx-shockcore')).toHaveLength(1); // MM-R68 a bright radial flash at the ring centre
-    expect((all('marble-fx-rays')[0] as HTMLImageElement).src).toMatch(/rays-blue\.webp$/);
+    expect((all('marble-fx-rays')[0] as HTMLImageElement).src).toMatch(/rays-green\.webp$/);
     expect(all('marble-fx-rays')[0]?.classList.contains('is-common')).toBe(true);
     expect(all('marble-fx-particle')).toHaveLength(CFG.particleCount);
     expect(overlay.style.getPropertyValue('--mm-shake-px')).toBe(`${CFG.boomShakePx * 2}px`);
@@ -99,15 +100,15 @@ describe('MM-R59 pre-BOOM and BOOM', () => {
     expect(all('marble-fx-rays')).toHaveLength(1); // the fan keeps turning behind the skin
     expect(clock.pending()).toBe(0);
   });
-  it('MM-R65 a rare BOOM: a double shockwave, gold + counter-rotating purple rays, a harder shake, and the white overlay fades out instead of the flash', () => {
-    const { overlay, clock, fx, all } = setup('rare');
+  it.each([['rare', ['rays-purple.webp', 'rays-purple.webp']], ['epic', ['rays-gold.webp', 'rays-purple.webp']]] as const)('MM-R65 ECO-R22 the BOOM of a %s egg: a double shockwave, two fans in its colour that turn against each other, a harder shake, and the white overlay fades out instead of the flash', (tier, fans) => {
+    const { overlay, clock, fx, all } = setup(tier);
     fx.preBoom();
     expect(all('marble-fx-white')).toHaveLength(1);
     fx.boom();
     expect(all('marble-fx-shockwave')).toHaveLength(2);
     expect(all('marble-fx-shockwave').map(n => n.style.getPropertyValue('--mm-fx-delay'))).toEqual(['0ms', `${CFG.doubleShockDelayMs}ms`]);
     const rays = all('marble-fx-rays') as HTMLImageElement[];
-    expect(rays.map(n => n.src.split('/').pop())).toEqual(['rays-gold.webp', 'rays-purple.webp']);
+    expect(rays.map(n => n.src.split('/').pop())).toEqual(fans);
     expect(rays[1]?.classList.contains('is-counter')).toBe(true);
     expect(all('marble-fx-flash')).toHaveLength(0);
     expect(all('marble-fx-white')[0]?.classList.contains('is-out')).toBe(true);
@@ -118,7 +119,7 @@ describe('MM-R59 pre-BOOM and BOOM', () => {
 });
 
 describe('MM-R60 reveal burst', () => {
-  it('MM-R60 a rare burst adds the RARE ribbon and rareParticleBonus more particles; a common one adds nothing', () => {
+  it('MM-R60 a rare burst adds the ribbon with the name of its tier and rareParticleBonus more particles; a common one adds nothing', () => {
     const r = setup('rare');
     r.fx.boom(); r.fx.burst();
     expect(r.all('marble-fx-ribbon')).toHaveLength(1);
@@ -126,6 +127,11 @@ describe('MM-R60 reveal burst', () => {
     expect(r.all('marble-fx-particle').filter(n => n.classList.contains('is-confetti'))).toHaveLength(CFG.confettiCount);
     r.fx.burst();
     expect(r.all('marble-fx-ribbon')).toHaveLength(1);
+    expect(r.all('marble-fx-ribbon')[0]!.textContent).toBe('name of rare');
+    expect(r.all('marble-fx-ribbon')[0]!.querySelector('img')!.src).toMatch(/ribbon-rare-blank\.webp$/);
+    const e = setup('epic');
+    e.fx.burst();
+    expect(e.all('marble-fx-ribbon')[0]!.querySelector('img')!.src).toMatch(/ribbon-epic-blank\.webp$/);
     const c = setup('common');
     c.fx.boom(); c.fx.burst();
     expect(c.all('marble-fx-ribbon')).toHaveLength(0);
@@ -147,7 +153,7 @@ describe('MM-R60 reveal burst', () => {
 });
 
 describe('MM-R62 landing beat and MM-R63 sparkle ring', () => {
-  it('MM-R62 landing: purple rays around the rising egg, removed after their life', () => {
+  it('MM-R62 landing: rays around the rising egg, removed after their life', () => {
     const { overlay, clock, fx, all } = setup();
     fx.landing({ x: 120, y: 500 });
     expect(all('marble-fx-land-rays')).toHaveLength(1);

@@ -1,8 +1,8 @@
 // MM-R40 / MM-R41 the egg of a landed shot as a modal over the screen; its coins wait for it.
-import { setActiveSkin } from '../../art/skins';
-import { wonSkin, type OkShot } from '../../flow/marbleView';
+import type { OkShot } from '../../flow/marbleView';
 import type { MotionClock } from '../clock';
-import { openReveal, type RevealCard, type RevealHandle } from '../reveal/skinReveal';
+import { openEggReveal, type EggRevealOpts } from '../reveal/eggReveal';
+import type { RevealHandle } from '../reveal/skinReveal';
 import type { coinPill } from '../screens/screenParts';
 import type { UiBridge } from '../uiBridge';
 import { skinOf, type Mascot } from './mascot';
@@ -35,13 +35,15 @@ export interface MysteryRevealOpts {
   shownCoins(): number;
 }
 
-type CoinHooks = Pick<Parameters<typeof openReveal>[0], 'origin' | 'coinTarget' | 'hudBottom' | 'onCoins' | 'onCoinsArriving'>;
+type CoinHooks = Pick<EggRevealOpts, 'origin' | 'originWidthPx' | 'coinTarget' | 'hudBottom' | 'onCoins' | 'onCoinsArriving'>;
+
+type EggShot = Extract<OkShot, { pocket: 'egg' }>;
 
 const shownCount = (pill: HTMLElement, fallback: number): number => Number(pill.querySelector('.d4-num')?.textContent ?? fallback);
 
 // Where the reveal starts and ends on the screen, and the coin counter it fills.
-function screenHooks(o: MysteryRevealOpts, shot: OkShot, card: RevealCard): CoinHooks {
-  const { screen, pockets, coins, clock } = o, { synth } = o.bridge;
+function screenHooks(o: MysteryRevealOpts, shot: EggShot): CoinHooks {
+  const { screen, pockets, coins, clock } = o, { synth } = o.bridge, { prize } = shot.egg;
   // MM-R64 the counter holds its old value until the coins land (MM-R41 / MM-R43); MM-R76 it counts up egg by egg
   const held = o.shownCoins();
   let heard = false; // AUD-R16 the coins have their sound
@@ -57,6 +59,7 @@ function screenHooks(o: MysteryRevealOpts, shot: OkShot, card: RevealCard): Coin
       const p = pockets[shot.slot], at = p ? centre(p) : null;
       return at && { x: at.x, y: at.y - WAITING_EGG.rise };
     },
+    originWidthPx: WAITING_EGG.width,
     coinTarget: () => centre(coins.el), // MM-R64
     hudBottom: () => {
       const r = coins.el.getBoundingClientRect(), b = screen.getBoundingClientRect();
@@ -70,7 +73,7 @@ function screenHooks(o: MysteryRevealOpts, shot: OkShot, card: RevealCard): Coin
     onCoins: (fraction, snap) => {
       // the count-up starts from what the counter shows now, never from the previous target
       const shownNow = shownCount(coins.el, held);
-      const amount = card.kind === 'coins' ? card.amount : 0;
+      const amount = prize.kind === 'coins' ? prize.amount : 0;
       const target = held + (snap ? amount : Math.round(amount * fraction));
       if (snap) {
         if (!heard && amount > 0) synth.play('marbleWin'); // skipped, or no flight: one coin sound for all of them
@@ -87,51 +90,26 @@ function screenHooks(o: MysteryRevealOpts, shot: OkShot, card: RevealCard): Coin
   };
 }
 
-// ECO-R5, R8 shards that complete their skin are shown as the skin.
-function cardFor(shot: OkShot): RevealCard | null {
-  if (shot.pocket !== 'egg') return null;
-  const { colour, prize } = shot.egg, skinId = wonSkin(prize);
-  if (skinId !== null) return { kind: 'skin', skinId, rarity: colour, colour };
-  return prize.kind === 'skin' ? null : { ...prize, colour };
-}
-
 export function createMysteryReveal(o: MysteryRevealOpts): MysteryReveal {
   const { bridge, cfg, clock, screen, behind, coins, mascot } = o;
-  const { session, synth, t } = bridge;
-  const balance = bridge.balance!;
   let handle: RevealHandle | null = null;
   const closed = (onClosed: () => void): void => {
-    bridge.metaHero?.setContext?.('menu');
     handle = null;
     for (const node of behind) node.inert = false;
     screen.classList.remove('is-revealing');
     coins.el.classList.remove('is-pulse');
     onClosed();
   };
-  const equip = (card: RevealCard): void => {
-    if (card.kind !== 'skin' || !session.equipSkin(card.skinId)) return;
-    setActiveSkin(card.skinId);
-    mascot.setPortrait(card.skinId); // META3-R48 the live slot follows on close (the reveal holds it until then)
-    synth.play('uiTap');
-  };
   const open = (shot: OkShot, place: EggPlace, onClosed: () => void): void => {
-    const card = cardFor(shot);
-    if (!card) return;
+    if (shot.pocket !== 'egg') return;
     for (const node of behind) node.inert = true;
     screen.classList.add('is-revealing'); // MM-R62 the coin counter stays readable above the reveal scrim
-    const hooks = screenHooks(o, shot, card);
-    bridge.metaHero?.setContext?.('reveal'); // SKA-R2 / SKA-R14 poke and denied ignored; no rig swap mid-reveal
-    handle = openReveal({
-      host: screen, card, reduced: o.reduced(), clock, t, splitMs: cfg.revealSplitMs, haloSpinMs: cfg.haloSpinMs,
-      eggTapShakeMs: cfg.eggTapShakeMs, boomMs: cfg.boomMs, eggIdleBobMs: cfg.eggIdleBobMs, eggTaps: cfg.eggTaps,
-      fx: cfg, tune: balance.ui.skinReveal, ...hooks,
+    handle = openEggReveal({
+      bridge, host: screen, egg: shot.egg, clock, reduced: o.reduced(), ...screenHooks(o, shot),
       // MM-R76 the first egg takes all its taps, each further one the last tap only
       place, tapsDone: place.index > 1 ? cfg.eggTaps - 1 : 0, more: place.index < place.total,
-      onCue: cue => synth.play(cue),
-      onSound: (cue, id) => synth.play(cue, cue === 'skinGet' ? card.colour : id), // META3-R46 / R52, SKV-R4 one sting per tier
-      live: bridge.metaHero && { port: bridge.metaHero, restore: () => mascot.bind(skinOf(session.marbleModel().equipped)) }, // META3-R48
-      onPop: () => {}, // the boom is enough: a new skin has its sting, coins have their sound (AUD-R16)
-      onEquip: () => equip(card),
+      restoreRig: () => mascot.bind(skinOf(bridge.session.marbleModel().equipped)), // META3-R48
+      onEquipped: id => mascot.setPortrait(id), // META3-R48 the live slot follows on close (the reveal holds it until then)
       onClose: () => closed(onClosed),
     });
   };

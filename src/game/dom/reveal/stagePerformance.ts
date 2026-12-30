@@ -35,7 +35,7 @@ function lightRect(head: HTMLElement, art: Frac): Box {
 }
 
 export function createStagePerformance(o: RevealRun, view: RevealView): StagePerformance {
-  const { overlay, hero, rare } = view;
+  const { overlay, hero } = view;
   const skin = o.card.kind === 'skin' ? o.card.skinId : null;
   let slotTaken = false; // the meta hero slot is not the screen's own
   let live = false;
@@ -54,7 +54,7 @@ export function createStagePerformance(o: RevealRun, view: RevealView): StagePer
     rig.port.setContext?.('menu'); // SKA-R7 fidgets play in the menu context only (the Marble reveal sets 'reveal')
     slotTaken = true;
     const readRect = (): Box => portraitRect(head, b);
-    const layers = revealLayers(rare, o.fx.raysMs, o.haloSpinMs, o.clock.now() - boomAt);
+    const layers = revealLayers(o.card.colour, o.fx.raysMs, o.haloSpinMs, o.clock.now() - boomAt);
     const backdrop = { dimColor: o.tune.backdropColor, dimAlpha: o.tune.backdropAlpha, readRect: (): Box => lightRect(head, b), layers };
     if (!rig.port.setSlot({ skin, readRect, fit: 'box', backdrop })) { rig.port.setSlot(null); return; }
     live = true;
@@ -66,7 +66,7 @@ export function createStagePerformance(o: RevealRun, view: RevealView): StagePer
     live = false;
     overlay.classList.remove('is-live');
     o.host.classList.remove('is-reveal-dimming');
-    if (!o.more) o.host.classList.remove('is-reveal-cover'); // MM-R76 the machine never shows between two eggs
+    if (!o.more || !restore) o.host.classList.remove('is-reveal-cover'); // MM-R76 the screen never shows between two eggs
     if (!o.live) return;
     if (restore) o.live.restore();
     else if (slotTaken) o.live.port.setSlot(null);
@@ -75,12 +75,12 @@ export function createStagePerformance(o: RevealRun, view: RevealView): StagePer
   return {
     get live() { return live; },
     cover() {
-      if (o.bought && o.live) {
+      if (o.noEgg && o.live) {
         slotTaken = true;
         o.live.port.setSlot(null);
       }
       // MM-R62 the first egg flies up while the screen dims; a further egg finds it dark already
-      if (!o.bought && !o.reduced && !o.host.classList.contains('is-reveal-cover')) {
+      if (!o.noEgg && !o.reduced && !o.host.classList.contains('is-reveal-cover')) {
         o.host.style.setProperty('--mm-dim-ms', `${o.fx.landDimMs}ms`);
         o.host.classList.add('is-reveal-dimming');
       }

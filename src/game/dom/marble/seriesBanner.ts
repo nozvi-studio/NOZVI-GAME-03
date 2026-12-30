@@ -1,12 +1,12 @@
 // MM-R90 / MM-R91 the total of a big series as a banner in the middle of the screen: it closes by itself, a tap closes it sooner.
 import { marbleAsset } from '../../marble/marbleAssets';
 import { countUp } from '../animate';
-import { NAV_ICON_URL } from '../navIcons';
 import { el } from '../screens/screenParts';
 import type { UiBridge } from '../uiBridge';
 import { createCoinFlight, type CoinFlightOpts } from './coinFlight';
 import { coinArt } from './marbleDom';
 import type { SeriesTally } from './seriesModel';
+import { createSeriesPrizes } from './seriesPrizes';
 
 export interface SeriesBanner {
   readonly isOpen: boolean;
@@ -50,15 +50,15 @@ function build(t: UiBridge['t']) {
   const value = el('span', 'd4-num', { 'data-qa': 'marble-banner-value' });
   sum.appendChild(value);
   const marbles = item('marble-banner-marbles', marbleAsset('marble'));
-  const eggs = item('marble-banner-eggs', marbleAsset('eggWhole'));
-  const skins = item('marble-banner-skins', NAV_ICON_URL.skins);
+  const eggs = item('marble-banner-eggs', marbleAsset('eggMystery'));
+  const prizes = createSeriesPrizes('marble-banner', 'mm-banner-item', 'mm-banner-picture'); // ECO-R24
   const items = el('div', 'mm-banner-items');
-  items.append(marbles.el, eggs.el, skins.el);
+  items.append(marbles.el, eggs.el, ...prizes.els);
   box.append(title, sum, items);
   const rays = el('img', 'mm-banner-rays', { src: marbleAsset('raysGold'), alt: '', draggable: 'false' });
   root.append(rays, box);
   root.hidden = true;
-  return { root, sum, value, marbles, eggs, skins };
+  return { root, sum, value, marbles, eggs, prizes };
 }
 
 export function createSeriesBanner(o: SeriesBannerOpts): SeriesBanner {
@@ -109,7 +109,7 @@ export function createSeriesBanner(o: SeriesBannerOpts): SeriesBanner {
       view.sum.hidden = s.shown <= 0;
       showItem(view.marbles, s.count);
       showItem(view.eggs, s.eggs);
-      showItem(view.skins, s.skins);
+      view.prizes.show(s);
       root.hidden = false;
       screen.classList.add('is-banner');
       const still = reduced(), total = s.shown;

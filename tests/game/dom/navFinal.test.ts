@@ -114,7 +114,7 @@ describe('NAV-R5 / META3-R42 no mascot during a reveal on the Shop tab', () => {
     vi.spyOn(mascot, 'getBoundingClientRect').mockReturnValue({ left: 200, top: 400, width: 100, height: 100 } as DOMRect);
     ctx.next.newSkin = true;
     ctx.q('marble-push').click();
-    for (let i = 0; i < 400 && !ctx.root.querySelector('[data-qa="marble-reveal"]'); i++) ctx.clock.advance(16);
+    for (let i = 0; i < 700 && !ctx.root.querySelector('[data-qa="marble-reveal"]'); i++) ctx.clock.advance(16);
     return { ...ctx, mascot };
   };
 

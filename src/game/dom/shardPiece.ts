@@ -1,17 +1,12 @@
 // ECO-R23 the one component for a shard: the frame of its tier with a part of the avatar of its skin. No skin needs a picture of its own.
 import balance from '../../../config/balance.json';
-import type { ShardTier } from '../../meta';
+import { SHARD_FRAME_URL, type ShardKind } from '../art/shardFrames';
 import type { SkinId } from '../art/skins';
 import { skinPortraitUrl } from './heroStage';
 import { el } from './screens/screenParts';
 import { composeShard } from '../assets/shardCanvas';
 
-/** `wild` is the "?" shard: it belongs to no skin and has its own picture. */
-export type ShardKind = ShardTier | 'wild';
-/** The plain pieces, also in place of a picture that is not ready. */
-export const SHARD_FRAME_URL: Readonly<Record<ShardKind, string>> = {
-  rare: '/ui/currency/shard-rare.webp', epic: '/ui/currency/shard-epic.webp', wild: '/ui/currency/shard-wild.webp',
-};
+export { SHARD_FRAME_URL, type ShardKind }; // the plain pieces, also in place of a picture that is not ready
 const ART = balance.ui.shards;
 
 interface Picture { url: string | null; loading: Promise<string> }

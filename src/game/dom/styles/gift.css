@@ -88,10 +88,6 @@
   .d4-gift-egg { width: 62px; height: 77px; }
 }
 
-/* MM-R64 the counter the coins of an egg fly to: Home has none above the reveal */
-.d4-home > .d4-gift-coins { position: absolute; z-index: 41; top: var(--nav-pill-top); right: 18px; visibility: hidden; }
-.d4-home.is-coin-reveal > .d4-gift-coins { visibility: visible; }
-
 /* ECO-R30 the line on Results */
 .d4-results-gift {
   display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 36px; box-sizing: border-box; margin: 0; padding: 2px 10px;
