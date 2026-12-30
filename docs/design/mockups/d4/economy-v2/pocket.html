@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Economy v2 - A2: the egg pocket of the marble machine</title>
+<!-- Mockup for ECO-R4, R21, R25. The frame is a real screen of the game; eggs are drafts by Codex. Texts are placeholders. -->
+<style>
+@font-face{font-family:Lilita;src:url(/fonts/lilita-one-latin-400.woff2)}@font-face{font-family:Nun;font-weight:800;src:url(/fonts/nunito-latin-800.woff2)}
+*{box-sizing:border-box}body{margin:0;padding:0 20px 40px;background:#10191c;color:#e8f0f2;font:800 15px/1.4 Nun,system-ui,sans-serif}
+h1{font-size:22px;margin:16px 0 2px}p{margin:0 0 8px;max-width:860px;color:#a9bcc1}
+.bar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 0;background:#10191cf2}.bar span{display:flex;gap:6px;align-items:center}
+button{min-height:40px;padding:0 14px;border:2px solid #35525a;border-radius:12px;background:#1a2a2f;color:inherit;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#ffd23c;border-color:#ffd23c;color:#3b2600}
+.row{display:flex;flex-wrap:wrap;gap:20px}figure{margin:0;width:360px}figcaption{min-height:64px;margin-bottom:6px}figcaption small{display:block;color:#a9bcc1}
+.ph{position:relative;height:780px;overflow:hidden;border-radius:14px;background:url(img/machine-open.webp) center/100% 100%}.ph>*{position:absolute}
+.slot{left:162px;top:489px;width:33px;height:36px}.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.fan img{width:20px;height:26px;inset:auto}.fan img:nth-child(1){left:-1px;top:8px;transform:rotate(-12deg)}.fan img:nth-child(3){right:-1px;top:8px;transform:rotate(12deg)}.fan img:nth-child(2){left:6px;top:1px;z-index:1}
+.ring{left:161px;top:488px;width:35px;height:38px;border:2px solid var(--c,#fff);border-radius:7px;box-shadow:0 0 12px var(--c,#fff);opacity:0}
+.ball{left:169px;top:440px;width:18px;height:18px;opacity:0}
+.egg{left:130px;top:350px;width:100px;height:125px;opacity:0;transform-origin:50% 100%}
+.glow{left:80px;top:310px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--c,#fff),transparent 68%);opacity:0}
+.shade{inset:0;background:radial-gradient(circle at 50% 53%,#080414e0,#080414b0 45%,#08041466 80%);opacity:0}
+.three{position:relative;width:36px;height:34px;grid-row:span 2}.three img{position:absolute;width:20px;height:20px}.three img:nth-child(1){left:8px;top:0}.three img:nth-child(2){left:0;top:13px}.three img:nth-child(3){left:16px;top:13px}
+.o img[src*="egg-m"]{filter:drop-shadow(0 0 1px #0b3a40) drop-shadow(0 2px 2px #0b3a4055)}
+.word{left:0;right:0;top:296px;text-align:center;font:28px Lilita;color:var(--c,#fff);-webkit-text-stroke:6px #1a0d33;paint-order:stroke fill;opacity:0}
+.sheet{left:22px;right:22px;top:120px;padding:14px 16px 18px;border-radius:22px;border:4px solid #0b3a40;background:#f7fbfa;color:#12343a}.dim{inset:0;background:#04181cb8}
+.sheet h3{margin:0 0 8px;text-align:center;font:26px Lilita}.o{display:grid;grid-template-columns:40px 1fr auto;gap:2px 10px;align-items:center;padding:7px 0;border-top:2px solid #dbe9e8}.o img{width:36px;height:42px;object-fit:contain;grid-row:span 2}.o b{font:20px Lilita}.o small{grid-column:2/4;color:#4c6a70}
+.meter{display:flex;height:16px;margin:10px 0 6px;border-radius:9px;overflow:hidden;border:2px solid #0b3a40}
+.strip{display:flex;gap:16px;align-items:center;margin:14px 0;padding:12px;border-radius:12px;background:#f3dcb8;color:#3b2600;width:max-content}.strip img{width:34px;height:42px;object-fit:contain}.strip img.l{width:96px;height:120px}
+</style>
+<h1>Economy v2 - A2: the egg pocket</h1>
+<p>The colour is drawn when the marble lands, by the odds. So the pocket shows an egg that favours no colour, and the hit shows the draw. Press PLAY or let it run.</p>
+<div class="bar" id="bar"></div>
+<div class="row">
+<figure><figcaption>P1. One mystery egg<small>Always the same picture. On a hit it jumps out, runs through the colours and stops on the prize.</small></figcaption><div class="ph" data-p="1"><div class="slot"><img data-m></div></div></figure>
+<figure><figcaption>P2. The egg changes colour by itself<small>Green, purple, gold in turn, as long as its odds. On a hit it speeds up and stops.</small></figcaption><div class="ph" data-p="2"><div class="slot"><img data-turn></div></div></figure>
+<figure><figcaption>P3. All eggs at once<small>Shows what can be won. On a hit one of them comes out.</small></figcaption><div class="ph" data-p="3"><div class="slot fan" data-fan></div></div></figure>
+<figure><figcaption>Odds sheet ("i" button)<small>Says the same odds in numbers. First draft, the layout comes in mockup B.</small></figcaption><div class="ph"><div class="dim"></div><div class="sheet" id="sheet"></div></div></figure>
+</div>
+<div class="strip"><span>Mystery egg</span><img class="l" src="img/egg-m1.webp" alt="M1"><img class="l" src="img/egg-m2.webp" alt="M2"><img class="l" src="img/egg-m3.webp" alt="M3"><span>in the pocket</span><img src="img/egg-m1.webp" alt="M1 small"><img src="img/egg-m2.webp" alt="M2 small"><img src="img/egg-m3.webp" alt="M3 small"></div>
+<script>
+const T={common:{n:'Common egg',c:'#7dff6a',w:60,d:'A new Common skin. All owned: 160 coins',b:'#4fae0c'},rare:{n:'Rare egg',c:'#d59bff',w:30,d:'10 shards of a Rare skin',b:'#9b3df0'},epic:{n:'Epic egg',c:'#ffd84a',w:10,d:'10 shards of an Epic skin',b:'#f5a300'}};
+const q=new URLSearchParams(location.search),st={egg:q.get('egg')||'a1',m:q.get('m')||'m1',epics:q.get('epics')||'yes',res:q.get('res')||'odds'};
+const OPT={egg:['Egg style',['a1','A1'],['a2','A2'],['a3','A3']],m:['Mystery egg',['m1','M1'],['m2','M2'],['m3','M3']],epics:['Epic skins exist',['yes','Yes'],['no','Not yet']],res:['Result',['odds','By odds'],['common','Green'],['rare','Purple'],['epic','Gold']]};
+const $=(s,r=document)=>[...r.querySelectorAll(s)],src=t=>`img/egg-${st.egg}-${t}.webp`,tiers=()=>st.epics==='yes'?['common','rare','epic']:['common','rare'];
+const sum=()=>tiers().reduce((n,t)=>n+T[t].w,0),pct=t=>{const v=100*T[t].w/sum();return (Number.isInteger(v)?v:v.toFixed(1))+'%'};
+const draw=()=>{if(st.res!=='odds'&&tiers().includes(st.res))return st.res;let r=Math.random()*sum();return tiers().find(t=>(r-=T[t].w)<0)};
+const FX='<div class="shade"></div><div class="ring"></div><div class="glow"></div><img class="ball" src="/marble/marble.webp" alt=""><img class="egg" alt=""><div class="word"></div>';
+$('[data-p]').forEach(p=>p.insertAdjacentHTML('beforeend',FX));
+const show=(e,on,kf,o)=>e.animate(kf,{fill:'forwards',easing:'ease-out',...o});
+let run=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function hit(p,t,id){
+ const g=s=>p.querySelector(s),egg=g('.egg'),kind=p.dataset.p,list=tiers();$('.shade,.slot,.ring,.glow,.ball,.egg,.word',p).forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
+ p.style.setProperty('--c','#fff');g('.word').textContent='';egg.src=kind==='1'?`img/egg-${st.m}.webp`:src(list[0]);
+ show(g('.ball'),1,[{opacity:1,transform:'translateY(-90px)'},{opacity:1,transform:'translateY(48px)',offset:.9},{opacity:0,transform:'translateY(50px)'}],{duration:520,easing:'ease-in'});await wait(520);if(id!==run)return;
+ show(g('.slot'),1,[{opacity:1},{opacity:0}],{duration:90});show(g('.shade'),1,[{opacity:0},{opacity:1}],{duration:260});show(g('.ring'),1,[{opacity:0},{opacity:1}],{duration:120});show(g('.glow'),1,[{opacity:0},{opacity:.75}],{duration:260});
+ show(egg,1,[{opacity:1,transform:'translateY(48px) scale(.3)'},{opacity:1,transform:'translateY(-12px) scale(1.12)',offset:.7},{opacity:1,transform:'none'}],{duration:420});await wait(420);
+ const n=list.length*2+list.indexOf(t);for(let i=0;i<=n;i++){if(id!==run)return;const k=list[i%list.length];egg.src=src(k);p.style.setProperty('--c',T[k].c);
+  show(egg,1,[{opacity:1,transform:'scale(1.07,.95)'},{opacity:1,transform:'none'}],{duration:90});await wait(70+i*i*5)}
+ g('.word').textContent=T[t].n;show(g('.word'),1,[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.15)',offset:.7},{opacity:1,transform:'none'}],{duration:320});
+ show(egg,1,[{opacity:1,transform:'scale(1)'},{opacity:1,transform:'scale(1.25)',offset:.4},{opacity:1,transform:'scale(1)'}],{duration:360});
+}
+function play(){run++;const t=draw();$('[data-p]').forEach(p=>hit(p,t,run))}
+function paint(){
+ $('#bar button[data-k]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v));$('[data-m]').forEach(e=>e.src=`img/egg-${st.m}.webp`);
+ $('[data-fan]')[0].innerHTML=(tiers().length===3?['common','epic','rare']:['common','rare']).map(t=>`<img src="${src(t)}" alt="">`).join('');
+ document.getElementById('sheet').innerHTML=`<h3>Odds</h3><div class="o"><img src="/ui/currency/coin.webp" alt=""><b>10 coins</b><b>60%</b></div><div class="o"><span class="three"><img src="/ui/currency/coin.webp" alt=""><img src="/ui/currency/coin.webp" alt=""><img src="/ui/currency/coin.webp" alt=""></span><b>25 coins</b><b>35%</b></div><div class="o"><img src="img/egg-${st.m}.webp" alt=""><b>Mystery egg</b><b>5%</b><small>An egg is guaranteed within 40 marbles.</small></div><div style="margin-top:10px">What is in the mystery egg?</div><div class="meter">${tiers().map(t=>`<i style="flex:${T[t].w};background:${T[t].b}"></i>`).join('')}</div>`+tiers().map(t=>`<div class="o"><img src="${src(t)}" alt=""><b>${T[t].n}</b><b>${pct(t)}</b><small>${T[t].d}</small></div>`).join('');
+}
+document.getElementById('bar').innerHTML='<button id="go">PLAY</button>'+Object.entries(OPT).map(([k,[n,...v]])=>`<span>${n} ${v.map(([a,b])=>`<button data-k="${k}" data-v="${a}">${b}</button>`).join('')}</span>`).join('');
+$('#bar button[data-k]').forEach(b=>b.onclick=()=>{st[b.dataset.k]=b.dataset.v;paint();play()});document.getElementById('go').onclick=play;
+let clock=0;setInterval(()=>{clock=(clock+100)%4000;let r=clock/4000*sum();const t=tiers().find(k=>(r-=T[k].w)<0);$('[data-turn]').forEach(e=>{if(e.dataset.t!==t+st.egg){e.dataset.t=t+st.egg;e.src=src(t)}})},100);
+paint();if(!q.has('still')){play();setInterval(play,5200)}
+</script></html>
