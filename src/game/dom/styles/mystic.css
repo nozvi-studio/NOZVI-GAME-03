@@ -620,13 +620,6 @@ body.d4-mystic-band {
   border-width: 2px;
 }
 
-.d4-chars.d4-mystic .d4-chip--sky {
-  background: linear-gradient(180deg, #5CEEFF 0%, var(--mystic-cyan-mid) 100%);
-  border-color: var(--mystic-cyan-lip);
-  color: var(--ui-outline-deep);
-  box-shadow: inset 0 -2px 0 var(--mystic-cyan-lip);
-}
-
 .d4-chars.d4-mystic .d4-chip--purple {
   background: linear-gradient(180deg, #D59BFF 0%, var(--mystic-purple-mid) 100%);
   border-color: var(--mystic-purple-lip);

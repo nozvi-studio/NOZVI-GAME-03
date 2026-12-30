@@ -22,6 +22,8 @@ export interface SkinsModel {
   coins: number; equipped: string; skins: SkinModel[];
   /** ECO-R12 `today`: the pack of today is bought already. */
   packs: Record<ShardTier, { price: number; today: boolean }>;
+  /** ECO-R8 shards in one pack. */
+  packSize: number;
   /** ECO-R13 "?" shards in stock, and what a pack costs in them. */
   wild: number; wildPrice: Record<ShardTier, number>;
 }
@@ -63,7 +65,7 @@ export interface GiftModel {
 
 /** `s` has its days repaired (ECO-R20). */
 export function skinsModel(s: EconomyState, today: number, b: Balance): SkinsModel {
-  const { commonPrice, shards: { need, packPrice, wildPrice } } = b.economy;
+  const { commonPrice, shards: { pack: packSize, need, packPrice, wildPrice } } = b.economy;
   const pack = (tier: ShardTier) => ({ price: packPrice[tier], today: !laterDay(s.packDay[tier], today) });
   const collected = SHARD_TIERS.map(tier => targetOf(s, b.skins, tier));
   return {
@@ -75,7 +77,7 @@ export function skinsModel(s: EconomyState, today: number, b: Balance): SkinsMod
         shards: byPacks && !owned ? { have: s.shards[id] ?? 0, need: need[rarity] } : null, collected: collected.includes(id),
       };
     }),
-    packs: { rare: pack('rare'), epic: pack('epic') }, wild: s.wild, wildPrice: { ...wildPrice },
+    packs: { rare: pack('rare'), epic: pack('epic') }, packSize, wild: s.wild, wildPrice: { ...wildPrice },
   };
 }
 

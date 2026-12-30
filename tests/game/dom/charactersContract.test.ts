@@ -155,7 +155,7 @@ describe('order of the outside calls', () => {
     expect(m.takeLog().filter(l => l === 'load:duck')).toEqual(['load:duck']);
     m.q('marble-reveal').click();
     m.clock.advance(m.balance.ui.marble.closeFadeMs);
-    expect(m.takeLog().slice(-2)).toEqual(['slot:duck', 'busy:false']);
+    expect(m.takeLog().slice(-3)).toEqual(['slot:duck', 'busy:false', 'nav']); // ECO-R19 then the model is read again
     expect(inert()).toEqual([false, false, false, false, false]);
     expect(document.activeElement).toBe(m.act());
     key('ArrowRight');

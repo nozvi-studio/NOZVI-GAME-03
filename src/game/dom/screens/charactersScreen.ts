@@ -4,10 +4,12 @@ import { skinHalo } from '../../art/skins';
 import { staggerEnter } from '../animate';
 import { createActionFooter } from '../characters/actionFooter';
 import { bindArrowKeys } from '../characters/arrowKeys';
+import { createCollectTag } from '../characters/collectTag';
 import { createIdentity } from '../characters/identity';
 import { createPreview } from '../characters/preview';
 import { createRevealSlot } from '../characters/revealSlot';
 import { createSelection } from '../characters/selection';
+import { createShardFill } from '../characters/shardFill';
 import { createSkinActions } from '../characters/skinActions';
 import { createStage } from '../characters/stage';
 import { createTopBar } from '../characters/topBar';
@@ -30,10 +32,15 @@ export const charactersScreen: ScreenRender = (root, { bridge, clock }) => {
   const top = createTopBar(t, session.skinsModel().coins, clock);
   const stage = createStage({ bridge, clock, preview, onSwipe: dir => selection.step(dir) });
   const identity = createIdentity(t);
-  const reveal = createRevealSlot({ bridge, timers, screen, stage, covered: () => sections, onClosed: () => footer.focus() });
-  const actions = createSkinActions({ bridge, preview, stage, reveal, render: () => render(), shake: () => footer.shake(clock) });
+  const reveal = createRevealSlot({ bridge, timers, screen, stage, covered: () => sections, onClosed: () => afterReveal() });
+  const actions = createSkinActions({
+    bridge, timers, preview, stage, reveal, shown: () => footer.shown(), render: () => render(), shake: which => footer.shake(which, clock),
+  });
+  const fill = createShardFill(bridge.balance, clock);
+  const collect = createCollectTag(t, () => actions.collect());
+  stage.el.append(...fill.els, collect.el);
   const tray = createTray({ bridge, screen, preview, timers, select: id => selection.select(id), equip: id => actions.equipOwned(id) });
-  const footer = createActionFooter(t, () => actions.act());
+  const footer = createActionFooter(t, { onAction: () => actions.act(), onExchange: () => actions.exchange() });
   const selection = createSelection({ synth, preview, screen, stage, tray: () => tray, render: () => render() });
 
   // META3-R7 the action sits under the preview, the strip last
@@ -45,11 +52,18 @@ export const charactersScreen: ScreenRender = (root, { bridge, clock }) => {
   const render = (): void => {
     const v = preview.view();
     top.showCoins(v.coins);
+    top.showWild(v.wild);
     stage.show(v);
+    fill.show(v);
+    collect.show(v);
     identity.show(v);
     tray.show(v);
     footer.show(v);
     bridge.refreshNav?.(); // NAV-R3 / NAV-R7 the shared pills and the Skin dot follow buys
+  };
+  const afterReveal = (): void => {
+    render(); // ECO-R19 the date may have changed under the reveal
+    footer.focus();
   };
   const unbindKeys = bindArrowKeys(() => reveal.isOpen || bridge.overlays.isModalOpen(), selection.step);
 
@@ -66,6 +80,7 @@ export const charactersScreen: ScreenRender = (root, { bridge, clock }) => {
     tray.dispose();
     cancelStagger();
     top.dispose();
+    fill.dispose();
     stage.dispose();
     reveal.dispose();
     disposeBackdrop();

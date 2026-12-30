@@ -201,12 +201,14 @@ describe('META3 Skins tab', () => {
     const { root, cleanup } = mountChars({ metaHero: { setSlot, play: vi.fn(), isLive: () => true, load: vi.fn() } });
     expect(q(root, 'chars-silhouette').hidden).toBe(true);
     click(q(root, 'chars-token-capy'));
-    expect(q(root, 'chars-name').textContent).toBe(t('characters.unknown'));
+    expect(q(root, 'chars-name').textContent).toBe(t('skin.capy.name')); // ECO-R27 a Rare has its name
     expect(q(root, 'chars-silhouette').hidden).toBe(false);
     expect(q(root, 'chars-stage').classList.contains('is-locked')).toBe(true);
     expect(q(root, 'chars-action').textContent).toContain(t('characters.need', { n: 600 })); // ECO-R12
     expect(root.querySelector('.d4-chars-perk')).toBeNull();
     expect(setSlot.mock.calls.at(-1)![0]).toBeNull();
+    click(q(root, 'chars-token-pup'));
+    expect([q(root, 'chars-name').textContent, q(root, 'chars-silhouette').hidden]).toEqual([t('characters.unknown'), false]);
     click(q(root, 'chars-token-snake'));
     expect(q(root, 'chars-silhouette').hidden).toBe(true);
     expect(q(root, 'chars-name').textContent).toBe('Snake');
@@ -597,37 +599,6 @@ describe('META3-R28..R31 Characters carousel (trial)', () => {
     expect(a.querySelector('.d4-chars-buy-coin')).not.toBeNull();
     expect(a.querySelector('svg')).toBeNull();
     expect(a.getAttribute('aria-disabled')).toBe('true');
-    cleanup(); root.remove();
-  });
-});
-
-describe('ECO-R27 a pack of shards, plain', () => {
-  afterEach(() => setActiveSkin('snake'));
-  const q = (root: HTMLElement, qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`)!;
-  it('ECO-R12 R27 the button buys the pack: "have / need" follows, no reveal, then "Back tomorrow" buys nothing', () => {
-    const { root, session, synth, cleanup } = mountChars();
-    grant(session); grant(session);
-    q(root, 'chars-token-capy').click();
-    expect(q(root, 'chars-shards').textContent).toBe('0 / 80');
-    expect(q(root, 'chars-action').textContent).toContain(t('characters.buy', { n: 600 }));
-    q(root, 'chars-action').click();
-    expect(session.save()).toMatchObject({ coins: 1400, shards: { capy: 10 }, equippedSkin: 'snake' });
-    expect([q(root, 'chars-shards').textContent, q(root, 'chars-coins').querySelector('.d4-num')]).toEqual(['10 / 80', expect.anything()]);
-    expect(root.querySelector('[data-qa="marble-reveal"]')).toBeNull();
-    const button = q(root, 'chars-action');
-    expect([button.textContent, button.getAttribute('aria-disabled')]).toEqual([t('characters.tomorrow'), 'true']);
-    synth.play.mockClear();
-    button.click();
-    expect(session.save().coins).toBe(1400);
-    expect(synth.play).not.toHaveBeenCalled();
-    cleanup(); root.remove();
-  });
-  it('ECO-R26 a Common has no shards, and neither has an owned skin', () => {
-    const { root, cleanup } = mountChars();
-    for (const id of ['pup', 'snake']) {
-      q(root, `chars-token-${id}`).click();
-      expect(q(root, 'chars-shards').hidden, id).toBe(true);
-    }
     cleanup(); root.remove();
   });
 });

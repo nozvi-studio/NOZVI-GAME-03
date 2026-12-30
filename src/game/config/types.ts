@@ -109,7 +109,11 @@ export interface GameTuning {
   ui: {
     board: { resizeMs: number };
     /** D3-R7b most canvas px per logical px. */ renderScaleMax: number;
-    /** META3-R28 Characters carousel swipe threshold (CSS px). */ chars: { swipeMinPx: number };
+    chars: {
+      /** META3-R28 Characters carousel swipe threshold (CSS px). */ swipeMinPx: number;
+      /** ECO-R27 the filling of a locked skin rises and its number counts. */ shardRiseMs: number;
+      /** ECO-R13 a second tap this soon after a purchase buys nothing. */ buyGuardMs: number;
+    };
     /** META3-R46 / R48 / R52 skin reveal build-up, performance and sound timing. */
     skinReveal: { buildUpMs: number; shakeStartHz: number; shakeEndHz: number; shakeStartPx: number; shakeEndPx: number; shakeStartDeg: number; shakeEndDeg: number; performDelayMs: number; voiceDelayMs: number; introPauseMs: number; shakePauseMs: number; boomPauseMs: number; namePauseMs: number; buttonPauseMs: number; backdropColor: number; backdropAlpha: number; portraitAlphaThreshold: number; ribbonTopPx: number; headCenterFrac: number; headWidthFrac: number; headHeightFrac: number; belowPx: number };
     /** LOGO-R6..R8 Home logo rig clip lengths (s), tap mix (s) and skeleton width (units). */ logoRig: { introS: number; loopS: number; tapS: number; tapMixS: number; unitsW: number };

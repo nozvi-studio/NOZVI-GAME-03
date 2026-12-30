@@ -37,6 +37,38 @@ describe('MEC-011 characters view', () => {
     const v = charactersView(model(0, ['snake', 'capy'], 'snake'), 'capy');
     expect(v).toMatchObject({ shards: null, action: { kind: 'equip', pack: false } });
   });
+  it('ECO-R27 META3-R11 a locked Rare keeps its name, a locked Common does not', () => {
+    const m = model(0, ['snake', 'ginger'], 'snake');
+    expect(['capy', 'pup', 'ginger'].map(id => charactersView(m, id).nameHidden)).toEqual([false, true, false]);
+  });
+  it('ECO-R8 R9 the shards of the stage: tier, pack and whether eggs collect for this skin', () => {
+    const m = model(0, ['snake'], 'snake', { shards: { capy: 40 }, collect: { rare: 'otter', epic: null } });
+    expect(charactersView(m, 'capy').shards).toEqual({ tier: 'rare', have: 40, need: 80, pack: 10, collected: false });
+    expect(charactersView(m, 'otter').shards).toEqual({ tier: 'rare', have: 0, need: 80, pack: 10, collected: true });
+  });
+  it('ECO-R13 R29 the exchange: none without "?" shards or for another skin, dimmed below the price, whatever the coin button says', () => {
+    const at = (wild: number, id = 'capy', patch: Partial<SaveDataV2> = {}) => charactersView(model(0, ['snake'], 'snake', { wild, ...patch }), id);
+    expect([at(0).exchange, at(40).exchange, at(50).exchange]).toEqual([null, { price: 50, ready: false }, { price: 50, ready: true }]);
+    expect(at(60, 'pup').exchange).toBeNull();
+    expect(at(60, 'snake').exchange).toBeNull();
+    const today = at(60, 'capy', { packDay: { rare: TODAY, epic: 0 } });
+    expect([today.action.kind, today.exchange?.ready, today.wild]).toEqual(['today', true, 60]);
+  });
+  it('ECO-R27 the tray: progress of locked skins with shards, and the mark of the collected one', () => {
+    const v = charactersView(model(0, ['snake', 'hamster'], 'snake', { shards: { capy: 40 }, collect: { rare: 'otter', epic: null } }), 'snake');
+    const token = (id: string) => v.tokens.find(x => x.id === id)!;
+    expect(token('capy')).toMatchObject({ shards: { tier: 'rare', have: 40, need: 80 }, collected: false });
+    expect(token('otter')).toMatchObject({ shards: { have: 0 }, collected: true });
+    expect([token('hamster').shards, token('pup').shards]).toEqual([null, null]);
+    expect(v.tokens.filter(x => x.collected).map(x => x.id)).toEqual(['otter']);
+  });
+  it('ECO-R12 R13 an Epic has the numbers of its own tier', () => {
+    const base = model(1300, ['snake'], 'snake', { wild: 60 });
+    const m: SkinsModel = { ...base, skins: base.skins.map(k => k.id === 'capy' ? { ...k, rarity: 'epic', shards: { have: 120, need: 200 } } : k) };
+    expect(charactersView(m, 'capy')).toMatchObject({
+      action: { kind: 'buy', pack: true, price: 1200 }, exchange: { price: 100, ready: false }, shards: { tier: 'epic', have: 120, need: 200 },
+    });
+  });
   it('META3-R11 a locked preview is flagged; owned count over total', () => {
     const m = model(500, ['snake', 'ginger'], 'snake');
     expect(charactersView(m, 'capy')).toMatchObject({ locked: true, ownedCount: 2, total: 15 });
