@@ -19,7 +19,7 @@ export type ShotResult = { ok: true; slot: number; reward: ShotReward; state: Ma
 /** The only randomness the rules need; the core `Rng` satisfies it. */
 export interface ShotRng { int(n: number): number }
 
-function pickWeighted(weights: readonly number[], total: number, rng: ShotRng): number {
+export function pickWeighted(weights: readonly number[], total: number, rng: ShotRng): number {
   let r = rng.int(total);
   for (let i = 0; i < weights.length; i++) { r -= weights[i] as number; if (r < 0) return i; }
   return weights.length - 1;

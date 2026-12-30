@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(economy): rules for green, purple and gold eggs, their prizes, the egg of day 7 and one marble under the new odds (ECO-R3-R7, R16, R17). The machine still pays by the old rules.
 - feat(economy): rules for shards, the pack of the day and the exchange of "?" shards (ECO-R8-R13). The game does not call them yet.
 - feat(economy): rules for two mangoes a marble, the daily gift and the phone clock (ECO-R1, R14-R20). The game does not call them yet.
 - feat(save): save version 7 has the fields of economy v2 (shards, chosen skins, "?" shards, daily gift) and repairs damaged ones (ECO-R33). Existing players keep everything; a copy of the version 6 save stays.
