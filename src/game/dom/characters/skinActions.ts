@@ -1,5 +1,5 @@
-// MEC-011-R15..R21, ECO-R9, R12, R13 what the player does to a skin: equip it, buy it or a pack of its shards, exchange "?" shards, collect
-// for it, or learn that something is short.
+// MEC-011-R15..R21, ECO-R12, R13 what the player does to a skin: equip it, buy it or a pack of its shards, exchange "?" shards, or learn
+// that something is short.
 import { setActiveSkin, type SkinId } from '../../art/skins';
 import type { CharactersView } from '../../flow/charactersView';
 import type { ShopAnswer } from '../../../session';
@@ -15,8 +15,6 @@ export interface SkinActions {
   act(): void;
   /** ECO-R13 */
   exchange(): void;
-  /** ECO-R9 */
-  collect(): void;
   /** Double tap / double click: equips an owned skin; a locked or equipped one is left alone. */
   equipOwned(id: SkinId): void;
 }
@@ -85,11 +83,6 @@ export function createSkinActions({ bridge, timers, preview, stage, reveal, show
       if (!v.exchange || isQuiet()) return;
       if (v.exchange.ready) bought(v, session.exchange(v.preview));
       else deny('exchange');
-    },
-    collect: () => {
-      if (!session.setCollect(preview.skin).ok) return;
-      synth.play('uiTap');
-      render();
     },
     equipOwned: id => { // META3-R37 the same path as the EQUIP button, no purchase
       const v = preview.view(id);

@@ -51,7 +51,7 @@ export function revealLayers(tier: SkinTier, raysMs: number, haloSpinMs: number,
   if (!tone.rich) return [fan(tone.rays, 1), halo(HALO_SIZE)];
   return [
     fan(tone.rays, 1),
-    fan(tone.counterRays, -1),
+    fan(tone.rays, -1),
     halo(RICH_HALO_SIZE),
     { key: `reveal-halo-rays-${tier}`, sizeFrac: RICH_HALO_SIZE, rpm: 60000 / haloSpinMs, alpha: 1, paint: paintConic(tone.haloRays) },
   ];

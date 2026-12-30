@@ -1,5 +1,5 @@
 // MM-R52 / MM-R59 what the BOOM does to the DOM: the flash, the egg's halves, and clearing all of it for the final state.
-import { marbleAsset } from '../../marble/marbleAssets';
+import { BREAK_ART, marbleAsset } from '../../marble/marbleAssets';
 import { el } from '../screens/screenParts';
 import type { RevealTimers } from './revealTimers';
 import type { RevealRun } from './revealTypes';
@@ -7,7 +7,7 @@ import { eggPart, type RevealView } from './revealView';
 
 export function addFlash(o: RevealRun, view: RevealView, timers: RevealTimers): void {
   const flash = el('img', 'mm-reveal-boom', {
-    src: marbleAsset('boom'), alt: '', draggable: 'false', 'aria-hidden': 'true', 'data-qa': 'marble-reveal-boom',
+    src: marbleAsset(BREAK_ART[o.card.colour].boom), alt: '', draggable: 'false', 'aria-hidden': 'true', 'data-qa': 'marble-reveal-boom',
   });
   flash.style.setProperty('--mm-boom-ms', `${o.boomMs}ms`);
   view.spot.appendChild(flash);

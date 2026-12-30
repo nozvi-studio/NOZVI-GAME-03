@@ -57,14 +57,11 @@ describe('economy commands', () => {
     expect(reopen().save()).toEqual({ ...defaultSave(), coins: 100, bestScore: 88, marbles: 5, marbleUnlocked: false,
       shards: { capy: 10 }, collect: { rare: 'capy', epic: null }, packDay: { rare: TODAY, epic: 0 } });
   });
-  it('ECO-R11 R9 a Common and a choice are saved with one write each', () => {
+  it('ECO-R11 a Common is saved with one write', () => {
     const { s, writes } = setup({ coins: 800 });
     expect(s.economy.buyCommon('pup')).toEqual({ ok: true, gain: null });
     expect(s.save()).toMatchObject({ coins: 0, ownedSkins: ['snake', 'pup'], equippedSkin: 'pup' });
-    expect(s.economy.setCollect('otter')).toEqual({ ok: true, gain: null });
-    expect(writes).toHaveLength(2);
-    s.economy.setCollect('otter'); // nothing changed
-    expect(writes).toHaveLength(2);
+    expect(writes).toHaveLength(1);
   });
   it('a refusal writes nothing', () => {
     const { s, writes } = setup();
@@ -73,7 +70,6 @@ describe('economy commands', () => {
     expect(s.economy.buyCommon('pup')).toEqual({ ok: false, reason: 'coins' });
     expect(s.economy.buyPack('capy')).toEqual({ ok: false, reason: 'coins' });
     expect(s.economy.exchange('capy')).toEqual({ ok: false, reason: 'wild' });
-    expect(s.economy.setCollect('pup')).toEqual({ ok: false, reason: 'tier' });
     expect(writes).toHaveLength(0);
   });
   it('ECO-R13 a double tap on the exchange spends the "?" once', () => {

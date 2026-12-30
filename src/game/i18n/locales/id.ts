@@ -145,8 +145,6 @@ export const id: Record<string, string> = {
   "characters.packNeed": "Butuh {missing} koin lagi untuk {n} kepingan",
   "characters.exchange": "Tukar {price} kepingan “?” dengan {n} kepingan",
   "characters.wild": "Kepingan “?”",
-  "characters.collect": "Kumpulkan",
-  "characters.collecting": "Dikumpulkan",
   "characters.shelf": "KETUK UNTUK LIHAT · {n}/{total} DIMILIKI",
   "home.characters": "Karakter",
   "marble.title": "Mesin kelereng",

@@ -95,15 +95,17 @@ export function mount(opts: MountOpts = {}) {
   const q = (qa: string) => root.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
   const all = (qa: string) => [...root.querySelectorAll<HTMLElement>(`[data-qa="${qa}"]`)];
   const push = q('marble-push')!;
+  /** Marbles in the air: a landed one sinks into its pocket (MM-R87). */
+  const flying = (): number => all('marble-ball').filter(b => !b.hidden && !b.classList.contains('is-sinking')).length;
   const m = balance.ui.marble;
   const text = (qa: string): string => q(qa)?.textContent ?? '';
   /** ECO-R21 until the draw of the last hit is over and the first egg opens; without an egg only the lead passes. */
   const eggOpens = (): void => {
     clock.advance(m.eggLeadMs);
-    for (let i = 0; i < 400 && (q('marble-egg-fx') ?? q('marble-pocket-mark')) && !q('marble-reveal'); i++) clock.advance(16);
+    for (let i = 0; i < 400 && (q('marble-egg-fx') ?? q('marble-egg-row') ?? q('marble-pocket-mark')) && !q('marble-reveal'); i++) clock.advance(16);
   };
   return {
-    root, session, balance, cfg: m, clock, synth, play, shoot, setNavBusy, q, all, push, text, cleanup: screenCleanup,
+    root, session, balance, cfg: m, clock, synth, play, shoot, setNavBusy, q, all, push, text, flying, cleanup: screenCleanup,
     marbles: () => realModel().marbles,
     shownCoins: () => Number(q('marble-coins')?.querySelector('.d4-num')?.textContent),
     tap: () => push.click(),
@@ -111,7 +113,7 @@ export function mount(opts: MountOpts = {}) {
     release: () => ptr(push, 'pointerup'),
     /** Until no marble runs and, after that, long enough for every egg beat. */
     settle: () => {
-      for (let i = 0; i < 400 && (!q('marble-dots')!.hidden); i++) clock.advance(16);
+      for (let i = 0; i < 400 && flying() > 0; i++) clock.advance(16);
       eggOpens();
     },
     lit: () => [0, 1, 2, 3, 4].filter(i => q(`marble-pocket-${i}`)!.classList.contains('is-lit')),

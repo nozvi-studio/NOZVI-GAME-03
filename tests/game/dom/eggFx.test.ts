@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createEggFx, type EggFxCfg } from '../../../src/game/dom/reveal/eggFx';
 import type { SkinTier } from '../../../src/meta';
@@ -100,7 +101,7 @@ describe('MM-R59 pre-BOOM and BOOM', () => {
     expect(all('marble-fx-rays')).toHaveLength(1); // the fan keeps turning behind the skin
     expect(clock.pending()).toBe(0);
   });
-  it.each([['rare', ['rays-purple.webp', 'rays-purple.webp']], ['epic', ['rays-gold.webp', 'rays-purple.webp']]] as const)('MM-R65 ECO-R22 the BOOM of a %s egg: a double shockwave, two fans in its colour that turn against each other, a harder shake, and the white overlay fades out instead of the flash', (tier, fans) => {
+  it.each([['rare', ['rays-purple.webp', 'rays-purple.webp']], ['epic', ['rays-gold.webp', 'rays-gold.webp']]] as const)('MM-R65 ECO-R22 the BOOM of a %s egg: a double shockwave, two fans in its colour that turn against each other, a harder shake, and the white overlay fades out instead of the flash', (tier, fans) => {
     const { overlay, clock, fx, all } = setup(tier);
     fx.preBoom();
     expect(all('marble-fx-white')).toHaveLength(1);
@@ -116,6 +117,31 @@ describe('MM-R59 pre-BOOM and BOOM', () => {
     clock.advance(CFG.boomShakeMs);
     expect(all('marble-fx-white')).toHaveLength(0);
   });
+});
+
+describe('ECO-R22 the break has the colour of the egg', () => {
+  const RAYS = { common: 'rays-green.webp', rare: 'rays-purple.webp', epic: 'rays-gold.webp' } as const;
+  it.each(['common', 'rare', 'epic'] as const)('ECO-R22 a %s egg: chips, stars, confetti and every ray, from the first tap to the burst', tier => {
+    const { fx, all, overlay } = setup(tier);
+    const seen = new Set<string>();
+    const look = () => { for (const img of overlay.querySelectorAll('img')) seen.add(img.src.split('/').pop()!); };
+    fx.landing(null); look();
+    for (let n = 1; n <= CFG.eggTaps; n++) fx.tap(n);
+    expect((all('marble-fx-leak')[0] as HTMLImageElement).src).toContain(RAYS[tier]);
+    look();
+    fx.boom(); look();
+    fx.burst(); look();
+    const neutral = tier === 'epic' ? ['sparkle', 'twinkle-1', 'spark-1', 'spark-2', 'shockwave', 'ribbon-epic-blank'] : ['sparkle', 'twinkle-white', 'shockwave', `ribbon-${tier}-blank`];
+    const coloured = [...seen].filter(f => !neutral.includes(f.replace('.webp', '')) && f !== RAYS[tier]);
+    expect([...new Set(coloured.map(file => file.replace(/(-\d)?\.webp$/, '')))].sort()).toEqual([`chip-${tier}`, `confetti-${tier}`, `star-${tier}`]);
+  });
+});
+
+it('ECO-R22 the bright core of the BOOM takes the glow of the egg', () => {
+  const css = readFileSync('src/game/dom/styles/marble.css', 'utf8');
+  const core = /\n\.mm-fx-shockcore \{([^}]*)\}/.exec(css)![1]!;
+  expect(core).toContain('var(--egg-glow)');
+  expect(core).not.toMatch(/rgba\(255, (?!255)/);
 });
 
 describe('MM-R60 reveal burst', () => {

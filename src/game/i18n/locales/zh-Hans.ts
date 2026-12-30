@@ -145,8 +145,6 @@ export const zhHans: Record<string, string> = {
   "characters.packNeed": "还差 {missing} 金币可购买 {n} 个碎片",
   "characters.exchange": "用 {price} 个“?”碎片兑换 {n} 个碎片",
   "characters.wild": "“?”碎片",
-  "characters.collect": "收集",
-  "characters.collecting": "收集中",
   "characters.shelf": "点击预览 · 已拥有 {n}/{total}",
   "home.characters": "角色",
   "marble.title": "弹珠机",

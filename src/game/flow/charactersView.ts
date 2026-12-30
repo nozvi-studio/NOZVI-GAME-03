@@ -10,16 +10,16 @@ export interface CharactersAction extends Omit<CoinOffer, 'kind'> {
 export interface ShardsView { tier: ShardTier; have: number; need: number }
 export interface TokenView {
   id: string; state: TokenState; selected: boolean;
-  /** ECO-R27 the thin bar, and the mark of the skin that collects. */
-  shards: ShardsView | null; collected: boolean;
+  /** ECO-R27 the thin bar. */
+  shards: ShardsView | null;
 }
 export interface CharactersView {
   locked: boolean; ownedCount: number; total: number;
   coins: number; preview: string; name: string; rarity: SkinRarity; perk: string;
   /** META3-R11, ECO-R27 a locked Common has no name yet; a locked Rare or Epic has one. */
   nameHidden: boolean;
-  /** ECO-R8, R9 of a locked Rare or Epic; `pack`: the shards one purchase adds. */
-  shards: (ShardsView & { pack: number; collected: boolean }) | null;
+  /** ECO-R8 of a locked Rare or Epic; `pack`: the shards one purchase adds. */
+  shards: (ShardsView & { pack: number }) | null;
   /** ECO-R13 a pack for "?" shards; null while there are none, or when the skin takes no shards. */
   exchange: { price: number; ready: boolean } | null;
   /** ECO-R29 the stock of "?" shards. */
@@ -47,7 +47,7 @@ function exchangeOf(m: SkinsModel, shards: ShardsView | null): CharactersView['e
 
 function tokenOf(m: SkinsModel, s: SkinModel, selected: string): TokenView {
   const state = s.id === m.equipped ? 'equipped' : s.owned ? 'owned' : 'locked';
-  return { id: s.id, selected: s.id === selected, state, shards: shardsOf(s), collected: s.collected };
+  return { id: s.id, selected: s.id === selected, state, shards: shardsOf(s) };
 }
 
 // MEC-011-R14..R17 + META3-R11 everything the Characters screen shows, from the session model and the previewed id.
@@ -58,7 +58,7 @@ export function charactersView(m: SkinsModel, preview: string): CharactersView {
     locked: !cur.owned, ownedCount: m.skins.filter(s => s.owned).length, total: m.skins.length,
     coins: m.coins, preview: cur.id, name: t(`skin.${cur.id}.name`), rarity: cur.rarity, perk: t(`skin.${cur.id}.perk`),
     nameHidden: !cur.owned && shards === null,
-    shards: shards && { ...shards, pack: m.packSize, collected: cur.collected },
+    shards: shards && { ...shards, pack: m.packSize },
     exchange: exchangeOf(m, shards), wild: m.wild,
     tokens: m.skins.map(s => tokenOf(m, s, cur.id)),
     action: actionOf(m, cur),

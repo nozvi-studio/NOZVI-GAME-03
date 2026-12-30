@@ -41,10 +41,10 @@ describe('MEC-011 characters view', () => {
     const m = model(0, ['snake', 'ginger'], 'snake');
     expect(['capy', 'pup', 'ginger'].map(id => charactersView(m, id).nameHidden)).toEqual([false, true, false]);
   });
-  it('ECO-R8 R9 the shards of the stage: tier, pack and whether eggs collect for this skin', () => {
+  it('ECO-R8 R9 the shards of the stage: tier and pack', () => {
     const m = model(0, ['snake'], 'snake', { shards: { capy: 40 }, collect: { rare: 'otter', epic: null } });
-    expect(charactersView(m, 'capy').shards).toEqual({ tier: 'rare', have: 40, need: 80, pack: 10, collected: false });
-    expect(charactersView(m, 'otter').shards).toEqual({ tier: 'rare', have: 0, need: 80, pack: 10, collected: true });
+    expect(charactersView(m, 'capy').shards).toEqual({ tier: 'rare', have: 40, need: 80, pack: 10 });
+    expect(charactersView(m, 'otter').shards).toEqual({ tier: 'rare', have: 0, need: 80, pack: 10 });
   });
   it('ECO-R13 R29 the exchange: none without "?" shards or for another skin, dimmed below the price, whatever the coin button says', () => {
     const at = (wild: number, id = 'capy', patch: Partial<SaveDataV2> = {}) => charactersView(model(0, ['snake'], 'snake', { wild, ...patch }), id);
@@ -54,13 +54,12 @@ describe('MEC-011 characters view', () => {
     const today = at(60, 'capy', { packDay: { rare: TODAY, epic: 0 } });
     expect([today.action.kind, today.exchange?.ready, today.wild]).toEqual(['today', true, 60]);
   });
-  it('ECO-R27 the tray: progress of locked skins with shards, and the mark of the collected one', () => {
+  it('ECO-R27 the tray: progress of locked skins with shards', () => {
     const v = charactersView(model(0, ['snake', 'hamster'], 'snake', { shards: { capy: 40 }, collect: { rare: 'otter', epic: null } }), 'snake');
     const token = (id: string) => v.tokens.find(x => x.id === id)!;
-    expect(token('capy')).toMatchObject({ shards: { tier: 'rare', have: 40, need: 80 }, collected: false });
-    expect(token('otter')).toMatchObject({ shards: { have: 0 }, collected: true });
+    expect(token('capy')).toMatchObject({ shards: { tier: 'rare', have: 40, need: 80 } });
+    expect(token('otter')).toMatchObject({ shards: { have: 0 } });
     expect([token('hamster').shards, token('pup').shards]).toEqual([null, null]);
-    expect(v.tokens.filter(x => x.collected).map(x => x.id)).toEqual(['otter']);
   });
   it('ECO-R12 R13 an Epic has the numbers of its own tier', () => {
     const base = model(1300, ['snake'], 'snake', { wild: 60 });

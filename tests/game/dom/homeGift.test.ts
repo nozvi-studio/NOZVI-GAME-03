@@ -292,3 +292,14 @@ it('ECO-R17 the stylesheet places the reveal on every screen in the same way', a
   expect(css).toContain('.d4-screen > .mm-reveal.d4-scrim { position: absolute;');
   expect(css).not.toMatch(/\.d4-screen\.(d4-home|d4-chars|mm-screen) > \.mm-reveal \{/);
 });
+
+it('ECO-R31 the card has the look of Pause and the odds sheet: their surface and outline, the title inside, no colours of its own', async () => {
+  const css = await readRepoText('src/game/dom/styles/gift.css');
+  const rule = (selector: string): string => css.split(`\n${selector} {`)[1]!.split('}')[0]!;
+  expect(rule('.d4-gift .d4-gift-card')).not.toMatch(/(background|border|box-shadow):/); // .d4-sheet of mystic.css
+  expect(rule('.d4-gift-title')).toContain('color: var(--ui-text-dark)');
+  expect(rule('.d4-gift-title')).not.toMatch(/(position|background|text-stroke):/);
+  expect(rule('.d4-gift-close')).not.toContain('#');
+  const card = css.slice(css.indexOf('/* The card */'), css.indexOf('/* ECO-R30 the line on Results */'));
+  expect(card.match(/#[0-9A-Fa-f]{3,8}\b/g) ?? []).toEqual([]);
+});

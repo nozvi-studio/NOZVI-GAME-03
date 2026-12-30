@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addPack, buyCommon, buyPack, exchangeWild, openSkins, setCollect, targetOf, type EconomyState,
+import { addPack, buyCommon, buyPack, exchangeWild, openSkins, targetOf, type EconomyState,
   type ShopResult } from '../../src/meta';
 import { deepFreeze, frozenState } from '../support/economy';
 import { SHIPPED_ECONOMY as cfg, skinsFixture } from '../support/skins';
@@ -58,20 +58,6 @@ describe('ECO-R9 target', () => {
   it('ECO-R9 an owned or wrong choice is ignored', () => {
     expect(targetOf(frozenState({ ownedSkins: ['snake', 'capy'], collect: { rare: 'capy', epic: null } }), skins, 'rare')).toBe('otter');
     expect(targetOf(frozenState({ collect: { rare: 'koi', epic: null } }), skins, 'rare')).toBe('capy');
-  });
-  it('ECO-R9 R10 a new choice keeps the shards of the other skins', () => {
-    const s = frozenState({ shards: { capy: 40, koi: 30 }, collect: { rare: 'capy', epic: null } });
-    expect(done(setCollect(s, 'otter', skins)).state).toEqual({ ...s, collect: { rare: 'otter', epic: null } });
-    expect(done(setCollect(s, 'koi', skins)).state.collect).toEqual({ rare: 'capy', epic: 'koi' });
-  });
-  it('ECO-R9 choosing the same skin again changes nothing', () => {
-    const s = frozenState({ collect: { rare: 'capy', epic: null } });
-    expect(done(setCollect(s, 'capy', skins)).state).toBe(s);
-  });
-  it('ECO-R9 what cannot be chosen', () => {
-    expect(setCollect(frozenState(), 'ghost', skins)).toEqual(refused('unknown'));
-    expect(setCollect(frozenState(), 'pup', skins)).toEqual(refused('tier'));
-    expect(setCollect(frozenState({ ownedSkins: ['snake', 'capy'] }), 'capy', skins)).toEqual(refused('owned'));
   });
 });
 

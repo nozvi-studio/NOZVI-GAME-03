@@ -5,7 +5,7 @@ import { drawSteps } from '../../../src/game/dom/marble/eggDraw';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
 import { t } from '../../../src/game/text';
 import { eggOf, shardEgg, skinEgg, wildEgg, type ShotGives } from '../../support/shots';
-import { cleanUp, coins, coinsInEgg, eggNames, fakeShot, mount, skin, type MountOpts, type Mounted, type Reward } from './marbleMultiShotHarness';
+import { cleanUp, coins, coinsInEgg, eggNames, fakeShot, mount, skin, visibility, type MountOpts, type Mounted, type Reward } from './marbleMultiShotHarness';
 
 vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
   ...(await importOriginal<typeof import('../../../src/game/marble/marbleSim')>()),
@@ -17,7 +17,7 @@ afterEach(cleanUp);
 const tens = (n: number): Reward[] => Array.from({ length: n }, () => coins(10));
 const balls = (m: Mounted) => m.all('marble-ball').filter(b => !b.hidden);
 const landAll = (m: Mounted): void => {
-  for (let i = 0; i < 600 && !m.q('marble-dots')!.hidden; i++) m.clock.advance(16);
+  for (let i = 0; i < 600 && m.flying() > 0; i++) m.clock.advance(16);
 };
 const fire = (m: Mounted, n: number): void => { for (let i = 0; i < n; i++) { m.tap(); m.clock.advance(16); } };
 function series(script: Reward[], opts: MountOpts = {}): Mounted {
@@ -52,35 +52,30 @@ describe('MM-R87 a landed marble goes', () => {
 });
 
 describe('MM-R88 the running bar', () => {
-  it('MM-R88 it stands under the machine, not on it, with one marble per marble that runs', () => {
+  it('MM-R88 it shows neither the marbles that run nor the limit; it stands under the machine once there is a total', () => {
     const m = mount({ script: tens(3) });
     const bar = m.q('marble-run')!;
-    expect(bar.hidden).toBe(true);
     fire(m, 3);
-    expect(bar.hidden).toBe(false);
+    expect(bar.hidden).toBe(true);
+    expect(m.q('marble-dots')).toBeNull();
+    for (let i = 0; i < 600 && bar.hidden; i++) m.clock.advance(16);
     expect(bar.closest('.mm-machine')).toBeNull();
-    expect(bar.contains(m.q('marble-dots'))).toBe(true);
-    expect(bar.contains(m.q('marble-total'))).toBe(true);
-    expect(bar.querySelectorAll('.mm-dot.is-on')).toHaveLength(3);
+    expect([...bar.children]).toEqual([m.q('marble-total')]);
+    expect(m.text('marble-total-value')).toBe('+20');
   });
-  it('MM-R88 after a small series it holds the total alone, then goes with it', () => {
+  it('MM-R88 after a small series it holds the total, then goes with it', () => {
     const m = series(tens(3));
-    expect([m.q('marble-run')!.hidden, m.q('marble-dots')!.hidden, m.q('marble-total')!.hidden]).toEqual([false, true, false]);
+    expect([m.q('marble-run')!.hidden, m.q('marble-total')!.hidden]).toEqual([false, false]);
     m.clock.advance(m.cfg.sumStayMs + m.cfg.sumFadeMs);
     expect(m.q('marble-run')!.hidden).toBe(true);
   });
-  it('MM-R88 from the second marble the place of the total is kept, so the bar does not jump when it comes', () => {
-    const m = mount({ script: tens(3) });
-    const kept = () => m.q('marble-run')!.classList.contains('is-series');
+  it('MM-R88 one marble: no bar at any time', () => {
+    const m = mount({ script: [coins(10)] });
     m.tap();
-    expect(kept()).toBe(false);
-    m.tap();
-    expect(kept()).toBe(true);
-    landAll(m);
-    expect(kept()).toBe(false);
-  });
-  it('MM-R88 one marble: the bar goes with it', () => {
-    expect(series([coins(10)]).q('marble-run')!.hidden).toBe(true);
+    for (let i = 0; i < 100; i++) {
+      expect(m.q('marble-run')!.hidden).toBe(true);
+      m.clock.advance(16);
+    }
   });
 });
 
@@ -97,6 +92,67 @@ describe('ECO-R21 the draw of the colour', () => {
     expect(two.map(s => s.ms)).toEqual([70, 75, 90, 115, 150, 195]); // the numbers of mockup pocket.html
     expect(drawSteps(['common', 'rare', 'epic'], 'epic', cfg)).toHaveLength(9);
     expect(drawSteps(['common', 'rare'], 'epic', cfg).at(-1)!.tier).toBe('epic'); // the result was saved: it always wins
+  });
+  it('ECO-R21 each further egg turns quickly for drawStaggerMs more, then slows down like the first', () => {
+    const ms = (steps: { ms: number }[]) => steps.reduce((n, s) => n + s.ms, 0);
+    for (const colours of [['common'], ['common', 'rare'], ['common', 'rare', 'epic']] as const) {
+      const [first, second, third] = [0, 1, 2].map(place => drawSteps(colours, 'common', cfg, place)) as [ReturnType<typeof drawSteps>, ReturnType<typeof drawSteps>, ReturnType<typeof drawSteps>];
+      expect(second.slice(-first.length)).toEqual(first);
+      expect(second.at(-1)!.tier).toBe('common');
+      const more = [ms(second) - ms(first), ms(third) - ms(second)];
+      for (const gap of more) expect(Math.abs(gap - cfg.drawStaggerMs)).toBeLessThanOrEqual(cfg.drawStepMs * colours.length);
+    }
+  });
+  it('ECO-R21 no colour is drawn or shown while another marble runs', () => {
+    vi.mocked(simulateShot).mockImplementation(slot => fakeShot(slot, true, slot === 0 ? 400 : 10)); // the coin marble runs on
+    const m = mount({ script: [{ slot: 2, ...shardEgg() }, coins(10)] });
+    fire(m, 2);
+    const seen = new Set<string>();
+    let frames = 0;
+    for (let i = 0; i < 600 && m.flying() > 0; i++) {
+      for (const img of m.root.querySelectorAll('.mm-machine [data-qa="marble-egg-draw"], .mm-machine .mm-egg-wait-art')) seen.add(img.getAttribute('src')!.split('/').pop()!);
+      expect(m.root.querySelector('.mm-egg-wait-one[class*="is-tier-"], .mm-egg-draw[class*="is-tier-"], .mm-egg-words.is-name')).toBeNull();
+      if (m.q('marble-waiting-egg')) frames++;
+      m.clock.advance(16);
+    }
+    expect(frames).toBeGreaterThan(50); // it waits as a mystery, longer than its hit shows
+    expect([...seen]).toEqual(['egg-mystery.webp']);
+    m.eggOpens();
+    expect(m.q('marble-reveal')!.classList.contains('is-tier-rare')).toBe(true);
+  });
+  it('ECO-R21 several eggs turn together and stop one after the other in the order of the shots, each with its name', () => {
+    const m = series([{ slot: 2, ...shardEgg() }, skin('pup'), { slot: 2, ...shardEgg('otter', 50) }]);
+    for (let i = 0; i < 400 && m.all('marble-egg-draw').length < 3; i++) m.clock.advance(8);
+    expect(m.q('marble-waiting-egg')).toBeNull(); // they left their waiting place for the row
+    const eggs = m.all('marble-egg-draw').map(img => img.closest<HTMLElement>('.mm-egg-draw')!), stops: string[] = [];
+    const names = new Set<string>();
+    for (let i = 0; i < 1000 && stops.length < 3; i++) {
+      m.clock.advance(8);
+      eggs.forEach((egg, at) => {
+        if (egg.classList.contains('is-drawn') && !stops.some(s => s.startsWith(`${at}`))) stops.push(`${at} ${/is-tier-(\w+)/.exec(egg.className)![1]}`);
+      });
+      if (stops.length > 0) names.add(m.text('marble-egg-words'));
+    }
+    expect(stops).toEqual(['0 rare', '1 common', '2 rare']);
+    expect([...names]).toEqual([t('marble.egg.rare'), t('marble.egg.common')]);
+    expect(m.q('marble-reveal')).toBeNull(); // the first one opens after the last has stopped
+    m.eggOpens();
+    expect(m.all('marble-waiting-egg').map(e => /is-tier-(\w+)/.exec(e.className)![1])).toEqual(['common', 'rare']);
+    expect(eggNames(m)).toHaveLength(3);
+  });
+  it('ECO-R21 ten eggs stand in two rows that do not touch each other and fit the machine', () => {
+    const m = series(Array.from({ length: 10 }, () => ({ slot: 2, ...shardEgg() })));
+    for (let i = 0; i < 400 && m.all('marble-egg-draw').length < 10; i++) m.clock.advance(8);
+    const boxes = [...m.root.querySelectorAll<HTMLElement>('.mm-egg-draw')].map(n => ({
+      x: Number.parseFloat(n.style.getPropertyValue('--mm-row-x')), y: Number.parseFloat(n.style.getPropertyValue('--mm-row-y')),
+      s: Number.parseFloat(n.style.getPropertyValue('--mm-row-s')),
+    }));
+    expect(new Set(boxes.map(b => b.y)).size).toBe(2);
+    for (const b of boxes) expect(Math.abs(b.x) + 50 * b.s).toBeLessThanOrEqual(150);
+    const row = boxes.filter(b => b.y === boxes[0]!.y).map(b => b.x).sort((p, q) => p - q);
+    const [low, high] = [Math.max(...boxes.map(b => b.y)), Math.min(...boxes.map(b => b.y))];
+    expect(low - high).toBeGreaterThanOrEqual(125 * boxes[0]!.s);
+    for (let i = 1; i < row.length; i++) expect(row[i]! - row[i - 1]!).toBeGreaterThanOrEqual(100 * boxes[0]!.s - 0.01);
   });
   it('ECO-R21 a purple egg: mystery, the colours in turn, then purple with its name; one marble alone darkens the machine', () => {
     const m = series([{ slot: 2, ...shardEgg() }]), seen: string[] = [];
@@ -116,6 +172,27 @@ describe('ECO-R21 the draw of the colour', () => {
     m.clock.advance(cfg.landDimMs);
     expect(m.q('marble-egg-shade')).toBeNull();
   });
+  it('ECO-R21 leaving at every moment of a row of three leaves no timer', () => {
+    for (let at = 0; at <= 3600; at += 300) {
+      const m = series([skin(), skin('pup'), { slot: 2, ...shardEgg() }]);
+      m.clock.advance(at);
+      m.cleanup();
+      expect(m.clock.pending(), `${at}`).toBe(0);
+    }
+  });
+  it('MM-R77 ECO-R21 coming back to the app lands three eggs at once: one row, every egg opens', () => {
+    const m = mount({ script: [skin(), skin('pup'), { slot: 2, ...shardEgg() }, coins(10)] });
+    for (let i = 0; i < 4; i++) m.tap();
+    visibility('hidden');
+    m.clock.advance(3000);
+    visibility('visible');
+    m.clock.advance(cfg.eggHitMs + cfg.drawEnterMs);
+    expect(m.all('marble-egg-row')).toHaveLength(1);
+    expect(m.all('marble-egg-draw')).toHaveLength(3);
+    m.eggOpens();
+    expect(m.q('marble-egg-row')).toBeNull();
+    expect(eggNames(m)).toHaveLength(3);
+  });
   it('ECO-R21 leaving at every moment of the draw leaves no timer', () => {
     for (const at of [0, 300, 700, 1200, 1700]) {
       const m = series([skin()]);
@@ -134,11 +211,13 @@ describe('MM-R89 the egg hit', () => {
     m.clock.advance(300);
     m.tap();
     for (let i = 0; i < 200 && !m.q('marble-egg-fx'); i++) m.clock.advance(16);
-    expect(m.q('marble-dots')!.hidden).toBe(false);
+    expect(m.flying()).toBe(1);
     expect(art(m)).toBe('egg-mystery.webp'); // ECO-R21 it promises no colour
     expect(m.q('marble-egg-shade')).toBeNull(); // the running marble stays in sight
     expect(m.text('marble-egg-words')).toBe(t('marble.egg.hit'));
-    m.clock.advance(showMs(m));
+    const pictures = [...m.q('marble-egg-fx')!.querySelectorAll('img')].map(i => i.getAttribute('src')!.split('/').pop());
+    expect([...new Set(pictures)].sort()).toEqual(['egg-mystery.webp', 'rays-white.webp', 'shockwave.webp', 'twinkle-white.webp']);
+    m.clock.advance(m.cfg.eggHitMs);
     expect(m.q('marble-egg-fx')).toBeNull();
     expect(m.all('marble-waiting-egg')).toHaveLength(1);
   });

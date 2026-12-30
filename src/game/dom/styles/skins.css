@@ -28,16 +28,7 @@
 .d4-chars-shards-piece { display: flex; width: 1.06em; height: 1.06em; margin-right: 5px; }
 .d4-chars-shards-piece > .d4-shard { width: 100% !important; height: 100% !important; } /* follows the number */
 
-.d4-chars-collect {
-  position: absolute; right: 0; top: clamp(0px, calc(6cqh - 8px), 8px); z-index: 3; display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 11px;
-  border: 2px solid #2B6A70; border-radius: 15px; background: rgba(8, 48, 55, .88); color: #CFE7E6;
-  font: 800 13px var(--font-ui); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.d4-chars-collect::after { content: ''; position: absolute; inset: -9px; } /* 44 px hit area, from inside the border */
-.d4-chars-collect > svg { display: none; }
-.d4-chars-collect[aria-pressed="true"] { border-color: var(--shard-top); color: #fff; }
-.d4-chars-collect[aria-pressed="true"] > svg { display: block; }
-.d4-chars-fill[hidden], .d4-chars-shards[hidden], .d4-chars-collect[hidden], .d4-chars-wild[hidden], .d4-tile-bar[hidden] { display: none; }
+.d4-chars-fill[hidden], .d4-chars-shards[hidden], .d4-chars-wild[hidden], .d4-tile-bar[hidden] { display: none; }
 
 /* ECO-R29 on the line of the shared pills, which ends at the top of the title row */
 .d4-chars-top { position: relative; }
@@ -68,11 +59,6 @@
   background: linear-gradient(180deg, var(--wild-top), var(--wild-bot));
 }
 
-/* The tray: thin bar and the mark of the skin that collects */
+/* The tray: the thin bar of a skin with shards */
 .d4-tile-bar { position: absolute; left: 6px; right: 6px; bottom: 5px; height: 5px; overflow: hidden; border-radius: 3px; background: var(--shard-ink); }
 .d4-tile-bar::before { content: ''; display: block; width: var(--have); height: 100%; border-radius: inherit; background: var(--shard-top); }
-.d4-tile-mark { display: none; }
-.d4-tile.is-collected .d4-tile-mark {
-  position: absolute; left: 3px; top: 3px; display: grid; place-items: center; width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%;
-  background: var(--shard-bot); color: #fff;
-}

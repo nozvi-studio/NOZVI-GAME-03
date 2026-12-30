@@ -148,7 +148,9 @@ export interface GameTuning {
       /** ECO-R23 the pieces that fly to the counter, and the wait before a completed skin comes out. */
       shardMaxPieces: number; shardStaggerMs: number; shardFlyMs: number; shardArcPx: number; unlockHoldMs: number;
       /** ECO-R21 the draw over the egg pocket: the jump, the run through the colours (each step longer), the name, the way back. */
-      drawJumpMs: number; drawStepMs: number; drawStepGrowMs: number; drawTurns: number; drawNameMs: number; drawSettleMs: number };
+      drawJumpMs: number; drawStepMs: number; drawStepGrowMs: number; drawTurns: number; drawNameMs: number; drawSettleMs: number;
+      /** ECO-R21 the waiting eggs come forward; how much later each further one stops. */
+      drawEnterMs: number; drawStaggerMs: number };
     /** ANIM-SNAKE-R1 / SKA-W1-R1 shared Rigby2D rigged-head tuning; per-skin clips live in the skins.list entry. */
     snakeRig: SnakeRigShared;
     /** ANIM-HAZ-RIG-R2..R7 Rigby2D rock/fence board hazards (ART-005 §11). */

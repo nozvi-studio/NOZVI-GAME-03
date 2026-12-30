@@ -145,8 +145,6 @@ export const ja: Record<string, string> = {
   "characters.packNeed": "かけら{n}個まであと{missing}コイン必要",
   "characters.exchange": "「?」のかけら{price}個をかけら{n}個と交換",
   "characters.wild": "「?」のかけら",
-  "characters.collect": "集める",
-  "characters.collecting": "収集中",
   "characters.shelf": "タップで確認 · {n}/{total} 所持",
   "home.characters": "キャラ",
   "marble.title": "ビー玉マシン",

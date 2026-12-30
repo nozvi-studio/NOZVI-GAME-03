@@ -1,7 +1,7 @@
 // The commands that change money, shards and skins, over the save: ECO-R7, R9, R11..R13, R17, R20. The session forwards them.
 import { rngFrom, seedRng, type Balance } from '../core/index';
 import {
-  buyCommon, buyPack, exchangeWild, openGiftEgg, repairDays, rollEconomyShot, setCollect,
+  buyCommon, buyPack, exchangeWild, openGiftEgg, repairDays, rollEconomyShot,
 } from '../meta/index';
 import type { EconomyShot, EconomyState, SaveDataV2, ShardGain, ShopRefusal, ShopResult } from '../meta/index';
 
@@ -17,7 +17,6 @@ export interface EconomyCommands {
   buyCommon(id: string): ShopAnswer;
   buyPack(id: string): ShopAnswer;
   exchange(id: string): ShopAnswer;
-  setCollect(id: string): ShopAnswer;
   /** ECO-R20 repairs days the clock had set forward, and saves them. */
   refreshDays(): number;
 }
@@ -61,7 +60,6 @@ export function createEconomy(io: EconomyIo): EconomyCommands {
     buyCommon: id => shop(s => buyCommon(s, id, cfg, skins)),
     buyPack: id => shop((s, today) => buyPack(s, id, today, cfg, skins)),
     exchange: id => shop(s => exchangeWild(s, id, cfg, skins)),
-    setCollect: id => shop(s => setCollect(s, id, skins)),
     refreshDays() {
       run(state => ({ ok: true as const, state }));
       return io.today();

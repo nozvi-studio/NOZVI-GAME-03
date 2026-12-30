@@ -33,7 +33,6 @@ export interface Session {
   buyPack: EconomyCommands['buyPack'];
   exchange: EconomyCommands['exchange'];
   /** ECO-R9 */
-  setCollect: EconomyCommands['setCollect'];
   equipSkin(id: string): boolean;
   /** DBG-R3 re-reads the save from the store after something outside the session rewrote it. */
   reload(): void;
@@ -198,7 +197,6 @@ export function createSession(deps: SessionDeps): Session {
     buySkin: id => economy.buyCommon(id), // MEC-011-R6, R13
     buyPack: id => economy.buyPack(id),
     exchange: id => economy.exchange(id),
-    setCollect: id => economy.setCollect(id),
     equipSkin(id) { // MEC-011-R7, R13
       const r = equip(skinState(), id);
       if (r.ok && r.state.equippedSkin !== data.equippedSkin) persist({ ...data, ...r.state });

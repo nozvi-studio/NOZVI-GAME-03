@@ -145,8 +145,6 @@ export const es: Record<string, string> = {
   "characters.packNeed": "Faltan {missing} monedas para {n} fragmentos",
   "characters.exchange": "Cambiar {price} fragmentos «?» por {n} fragmentos",
   "characters.wild": "Fragmentos «?»",
-  "characters.collect": "Reunir",
-  "characters.collecting": "Reuniendo",
   "characters.shelf": "TOCA PARA VER · {n}/{total} TUYOS",
   "home.characters": "Personajes",
   "marble.title": "Máquina de canicas",

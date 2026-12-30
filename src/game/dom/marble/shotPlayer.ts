@@ -31,8 +31,6 @@ export interface ShotPlayerOpts {
 
 export interface ShotPlayer {
   readonly running: boolean;
-  /** MM-R73 marbles fired and not landed. */
-  readonly count: number;
   /** Starts the replay of a shot; false when there is no trajectory, so the caller lands it at once. */
   launch(shot: OkShot): boolean;
   /** Takes the marbles that rest on the board off it. */
@@ -148,7 +146,6 @@ export function createShotPlayer(o: ShotPlayerOpts): ShotPlayer {
   };
   return {
     get running() { return flights.length + waiting.length > 0; },
-    get count() { return flights.length + waiting.length; },
     launch: shot => {
       if (solved && raf !== null) waiting.push(shot);
       else if (!start(shot)) return false;

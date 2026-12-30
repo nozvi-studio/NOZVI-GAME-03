@@ -37,7 +37,7 @@ const counter = (m: Mounted) => m.q('marble-coins')!;
 
 /** Until no marble is left in the air; no time passes after the last landing but the frame it landed in. */
 const landAll = (m: Mounted): void => {
-  for (let i = 0; i < 600 && !m.q('marble-dots')!.hidden; i++) m.clock.advance(16);
+  for (let i = 0; i < 600 && m.flying() > 0; i++) m.clock.advance(16);
 };
 /** Fires `n` marbles, one per `gapMs`. */
 const fire = (m: Mounted, n: number, gapMs = 16): void => {
@@ -98,10 +98,10 @@ describe('MM-R81 the running total', () => {
     const m = mount({ script: [coins(25), coins(10), coins(25), coins(10)] });
     fire(m, 4, 320);
     const seen = new Set<string>();
-    for (let i = 0; i < 200 && !m.q('marble-dots')!.hidden; i++) {
+    for (let i = 0; i < 200 && m.flying() > 0; i++) {
       m.clock.advance(16);
       if (shown(m)) seen.add(value(m));
-      expect(m.text('marble-result') === '' || m.q('marble-dots')!.hidden).toBe(true); // no text per landing
+      expect(m.text('marble-result') === '' || m.flying() === 0).toBe(true); // no text per landing
     }
     expect([...seen]).toEqual(['+35', '+60', '+70']);
     expect(label(m).closest('[aria-hidden="true"]')).not.toBeNull();
@@ -133,9 +133,9 @@ describe('MM-R82 the big total', () => {
     const m = mount({ script: tens(4) });
     fire(m, 4, 200);
     const names: string[] = [];
-    for (let i = 0; i < 300 && !m.q('marble-dots')!.hidden; i++) {
+    for (let i = 0; i < 300 && m.flying() > 0; i++) {
       m.clock.advance(16);
-      if (!m.q('marble-dots')!.hidden && bumps(m)[0] && names.at(-1) !== bumps(m)[0]) names.push(bumps(m)[0]!);
+      if (m.flying() > 0 && bumps(m)[0] && names.at(-1) !== bumps(m)[0]) names.push(bumps(m)[0]!);
     }
     expect(names).toEqual(['is-bump-a', 'is-bump-b']); // second and third landing; two names, so it starts again
   });
@@ -144,12 +144,12 @@ describe('MM-R82 the big total', () => {
     m.play.mockClear();
     m.hold();
     let finals = 0, was = false;
-    for (let i = 0; i < 600 && (m.shoot.mock.calls.length < 10 || !m.q('marble-dots')!.hidden); i++) {
+    for (let i = 0; i < 600 && (m.shoot.mock.calls.length < 10 || m.flying() > 0); i++) {
       m.clock.advance(16);
       const now = open(m);
       if (now && !was) finals++;
       was = now;
-      expect(m.text('marble-result') === '' || m.q('marble-dots')!.hidden).toBe(true);
+      expect(m.text('marble-result') === '' || m.flying() === 0).toBe(true);
     }
     m.release();
     expect(finals).toBe(1);
