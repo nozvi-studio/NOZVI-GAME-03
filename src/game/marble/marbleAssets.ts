@@ -9,7 +9,7 @@ export const MARBLE_ASSETS = {
   marble: 'marble.webp', star: 'star.webp',
   plungerKnob: 'plunger-knob.webp', plungerSpring: 'plunger-spring.webp', plungerSpringCompressed: 'plunger-spring-compressed.webp',
   coinBurst1: 'coin-burst-1.webp', coinBurst2: 'coin-burst-2.webp', coinBurst3: 'coin-burst-3.webp',
-  boom: 'boom.webp', twinkle1: 'twinkle-1.webp',
+  boom: 'boom.webp', boomCommon: 'boom-common.webp', boomRare: 'boom-rare.webp', twinkle1: 'twinkle-1.webp', twinkleWhite: 'twinkle-white.webp',
   // ECO-R21, R22 the mystery egg promises no colour; the three others are the colours it can become
   eggMystery: 'egg-mystery.webp',
   eggCommonWhole: 'egg-common-whole.webp', eggCommonCrack1: 'egg-common-crack1.webp', eggCommonCrack2: 'egg-common-crack2.webp',
@@ -48,19 +48,28 @@ export type EggPart = (typeof EGG_PARTS)[number];
 export const eggArt = (tier: SkinTier, part: EggPart): MarbleArt => `egg${capital(tier)}${capital(part)}`;
 
 /** ECO-R22 the pieces of a breaking egg by the tier of the egg. */
-export const BREAK_ART: Readonly<Record<SkinTier, { chips: readonly MarbleArt[]; confetti: readonly MarbleArt[]; stars: readonly MarbleArt[] }>> = {
+export const BREAK_ART: Readonly<Record<SkinTier, {
+  boom: MarbleArt; chips: readonly MarbleArt[]; confetti: readonly MarbleArt[]; stars: readonly MarbleArt[];
+}>> = {
   common: {
+    boom: 'boomCommon',
     chips: ['chipCommon1', 'chipCommon2', 'chipCommon3', 'chipCommon4'], confetti: ['confettiCommon1', 'confettiCommon2'], stars: ['starCommon'],
   },
-  rare: { chips: ['chipRare1', 'chipRare2', 'chipRare3', 'chipRare4'], confetti: ['confettiRare1', 'confettiRare2'], stars: ['starRare'] },
-  epic: { chips: ['chipEpic1', 'chipEpic2', 'chipEpic3', 'chipEpic4'], confetti: ['confettiEpic1', 'confettiEpic2'], stars: ['starEpic'] },
+  rare: {
+    boom: 'boomRare',
+    chips: ['chipRare1', 'chipRare2', 'chipRare3', 'chipRare4'], confetti: ['confettiRare1', 'confettiRare2'], stars: ['starRare'],
+  },
+  epic: {
+    boom: 'boom',
+    chips: ['chipEpic1', 'chipEpic2', 'chipEpic3', 'chipEpic4'], confetti: ['confettiEpic1', 'confettiEpic2'], stars: ['starEpic'],
+  },
 };
 
 /** ASSET-R11 what a reveal shows on the page too (skinReveal.ts, eggFx.ts); its rays are REVEAL_RAY_TEXTURES.
  * The eggs are here and not with the machine: the egg of the daily gift opens on Home (ECO-R17). */
 const REVEAL_ART: readonly MarbleArt[] = [
   ...SKIN_TIERS.flatMap(tier => EGG_PARTS.map(part => eggArt(tier, part))),
-  'boom', 'shockwave', 'ribbonRareBlank', 'ribbonEpicBlank', 'twinkle1', 'spark1', 'spark2', 'sparkle',
+  'shockwave', 'ribbonRareBlank', 'ribbonEpicBlank', 'twinkle1', 'twinkleWhite', 'spark1', 'spark2', 'sparkle',
   ...SKIN_TIERS.flatMap(tier => Object.values(BREAK_ART[tier]).flat()),
 ];
 export const REVEAL_PAGE_ART: readonly string[] = REVEAL_ART.map(marbleAsset);

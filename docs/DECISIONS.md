@@ -1275,5 +1275,5 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 ## 2026-12-30 - Economy v2 after the owner's first play (lead)
 - **Draw after the last landing.** The result is still saved at the press (ECO-R7); only the show moved. All eggs turn at once and stop one by one instead of one full draw per egg: with three eggs that is about one second more, not six.
 - **No choice of the collecting skin.** The button read as an action but was a state. The rule of the save stays (last pack bought, then most shards), so the save version does not change; `setCollect` is removed.
-- **Pieces of the egg are pictures per colour, not CSS filters:** a filter on 40 moving sprites is expensive on the Redmi 12; the 21 files are small (`tools/art/eggBreak.py`).
+- **Pieces of the egg are pictures per colour, not CSS filters:** a filter on 40 moving sprites is expensive on the Redmi 12; the 24 files are small (`tools/art/eggBreak.py`).
 - The second ray fan of a gold egg was purple (MM-R65); it is gold now, so no other colour shows.

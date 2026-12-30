@@ -17,7 +17,7 @@ describe('MEC-011 session skins', () => {
     expect(m.skins.map(s => s.owned)).toEqual([true, ...Array(14).fill(false)]);
     expect(m.skins.find(s => s.id === 'snake')).toEqual({ id: 'snake', rarity: 'default', owned: true, price: null, shards: null });
     expect(m.skins.find(s => s.id === 'pup')).toEqual({ id: 'pup', rarity: 'common', owned: false, price: 800, shards: null });
-    expect(m.skins.find(s => s.id === 'capy')) // ECO-R9 the first Rare collects until the player chooses
+    expect(m.skins.find(s => s.id === 'capy'))
       .toEqual({ id: 'capy', rarity: 'rare', owned: false, price: null, shards: { have: 0, need: 80 } });
   });
   it('ECO-R9 R12 R13 the model has the packs, and the "?" shards', () => {

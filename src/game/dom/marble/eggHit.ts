@@ -32,7 +32,7 @@ const FAN_STEP_PX = 17;
 
 function starRing(): HTMLElement[] {
   return Array.from({ length: STARS }, (_, i) => {
-    const star = image('twinkle1', 'mm-egg-star');
+    const star = image('twinkleWhite', 'mm-egg-star');
     const angle = (i * 2 * Math.PI) / STARS + 0.2, reach = STAR_REACH_PX[i % STAR_REACH_PX.length]!;
     star.style.setProperty('--mm-star-x', `${(Math.cos(angle) * reach).toFixed(1)}px`);
     star.style.setProperty('--mm-star-y', `${(Math.sin(angle) * reach).toFixed(1)}px`);

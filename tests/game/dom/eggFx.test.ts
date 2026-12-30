@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createEggFx, type EggFxCfg } from '../../../src/game/dom/reveal/eggFx';
 import type { SkinTier } from '../../../src/meta';
@@ -130,10 +131,17 @@ describe('ECO-R22 the break has the colour of the egg', () => {
     look();
     fx.boom(); look();
     fx.burst(); look();
-    const neutral = tier === 'epic' ? ['sparkle', 'twinkle-1', 'spark-1', 'spark-2', 'shockwave', 'ribbon-epic-blank'] : ['sparkle', 'twinkle-1', 'shockwave', `ribbon-${tier}-blank`];
+    const neutral = tier === 'epic' ? ['sparkle', 'twinkle-1', 'spark-1', 'spark-2', 'shockwave', 'ribbon-epic-blank'] : ['sparkle', 'twinkle-white', 'shockwave', `ribbon-${tier}-blank`];
     const coloured = [...seen].filter(f => !neutral.includes(f.replace('.webp', '')) && f !== RAYS[tier]);
     expect([...new Set(coloured.map(file => file.replace(/(-\d)?\.webp$/, '')))].sort()).toEqual([`chip-${tier}`, `confetti-${tier}`, `star-${tier}`]);
   });
+});
+
+it('ECO-R22 the bright core of the BOOM takes the glow of the egg', () => {
+  const css = readFileSync('src/game/dom/styles/marble.css', 'utf8');
+  const core = /\n\.mm-fx-shockcore \{([^}]*)\}/.exec(css)![1]!;
+  expect(core).toContain('var(--egg-glow)');
+  expect(core).not.toMatch(/rgba\(255, (?!255)/);
 });
 
 describe('MM-R60 reveal burst', () => {

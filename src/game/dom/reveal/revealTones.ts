@@ -22,12 +22,12 @@ const raysOf = (rgb: string): readonly GlowStop[] => [[0, `rgba(${rgb}, .95)`], 
 
 export const REVEAL_TONES: Readonly<Record<SkinTier, RevealTone>> = {
   common: {
-    rich: false, rays: 'raysGreen', sparks: ['sparkle', 'twinkle1'], ribbon: null,
+    rich: false, rays: 'raysGreen', sparks: ['sparkle', 'twinkleWhite'], ribbon: null,
     halo: [[0, 'rgba(196, 255, 154, .85)'], [0.42, 'rgba(88, 204, 2, .4)'], [0.7, 'rgba(88, 204, 2, 0)']],
     haloRays: raysOf('196, 255, 154'),
   },
   rare: {
-    rich: true, rays: 'raysPurple', sparks: ['sparkle', 'twinkle1'], ribbon: 'ribbonRareBlank',
+    rich: true, rays: 'raysPurple', sparks: ['sparkle', 'twinkleWhite'], ribbon: 'ribbonRareBlank',
     halo: [[0, 'rgba(232, 204, 255, .95)'], [0.32, 'rgba(178, 104, 255, .55)'], [0.62, 'rgba(138, 60, 240, 0)']],
     haloRays: raysOf('214, 160, 255'),
   },

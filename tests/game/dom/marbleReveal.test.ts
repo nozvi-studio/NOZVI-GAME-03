@@ -491,6 +491,13 @@ describe('MM-R65 the big show of Rare and Epic', () => {
 
 describe('MM-R66 / MM-R68 layer order and carried minors', () => {
   const z = (sel: RegExp): number => Number(new RegExp(`${sel.source}[^}]*?z-index:\\s*(\\d+)`).exec(CSS)?.[1] ?? NaN);
+  it.each([['common', 'boom-common.webp'], ['rare', 'boom-rare.webp'], ['epic', 'boom.webp']] as const)('ECO-R22 the flash of a %s egg has its colour', (tier, file) => {
+    const r = open({ kind: 'skin', skinId: 'ginger', rarity: tier, colour: tier });
+    r.clock.advance(LAND);
+    for (let i = 0; i < TAPS; i++) { r.tap(); r.clock.advance(SHAKE); }
+    r.clock.advance(tier === 'common' ? FX.preBoomMs : FX.rarePreBoomMs + FX.hitStopMs);
+    expect(r.q('marble-reveal-boom')?.getAttribute('src')).toContain(`/${file}`);
+  });
   it('MM-R66 z-index order: scrim < blur < rays < halo / shockwave < sparkles behind < skin < name / ribbon < sparkles front < UI < flash', () => {
     const order = [z(/\.mm-rv-scrim \{/), z(/\.mm-rv-blur \{/), z(/\.mm-fx-rays \{/), z(/\.mm-reveal-halo \{/), z(/\.mm-fx-shockwave, \.mm-fx-shockcore \{/), z(/\.mm-fx-particle\.is-ring \{/), z(/\.mm-reveal-portrait \{/), z(/\.mm-reveal-name \{/), z(/\.mm-fx-particle \{/), z(/\.mm-reveal-equip \{/), z(/\.mm-fx-flash \{/)];
     expect(order.every(Number.isFinite)).toBe(true);

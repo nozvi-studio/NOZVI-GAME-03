@@ -5,7 +5,7 @@ import { drawSteps } from '../../../src/game/dom/marble/eggDraw';
 import { simulateShot } from '../../../src/game/marble/marbleSim';
 import { t } from '../../../src/game/text';
 import { eggOf, shardEgg, skinEgg, wildEgg, type ShotGives } from '../../support/shots';
-import { cleanUp, coins, coinsInEgg, eggNames, fakeShot, mount, skin, type MountOpts, type Mounted, type Reward } from './marbleMultiShotHarness';
+import { cleanUp, coins, coinsInEgg, eggNames, fakeShot, mount, skin, visibility, type MountOpts, type Mounted, type Reward } from './marbleMultiShotHarness';
 
 vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
   ...(await importOriginal<typeof import('../../../src/game/marble/marbleSim')>()),
@@ -150,6 +150,8 @@ describe('ECO-R21 the draw of the colour', () => {
     expect(new Set(boxes.map(b => b.y)).size).toBe(2);
     for (const b of boxes) expect(Math.abs(b.x) + 50 * b.s).toBeLessThanOrEqual(150);
     const row = boxes.filter(b => b.y === boxes[0]!.y).map(b => b.x).sort((p, q) => p - q);
+    const [low, high] = [Math.max(...boxes.map(b => b.y)), Math.min(...boxes.map(b => b.y))];
+    expect(low - high).toBeGreaterThanOrEqual(125 * boxes[0]!.s);
     for (let i = 1; i < row.length; i++) expect(row[i]! - row[i - 1]!).toBeGreaterThanOrEqual(100 * boxes[0]!.s - 0.01);
   });
   it('ECO-R21 a purple egg: mystery, the colours in turn, then purple with its name; one marble alone darkens the machine', () => {
@@ -169,6 +171,27 @@ describe('ECO-R21 the draw of the colour', () => {
     expect(m.q('marble-egg-shade')).not.toBeNull(); // no bright flash before the reveal is dark
     m.clock.advance(cfg.landDimMs);
     expect(m.q('marble-egg-shade')).toBeNull();
+  });
+  it('ECO-R21 leaving at every moment of a row of three leaves no timer', () => {
+    for (let at = 0; at <= 3600; at += 300) {
+      const m = series([skin(), skin('pup'), { slot: 2, ...shardEgg() }]);
+      m.clock.advance(at);
+      m.cleanup();
+      expect(m.clock.pending(), `${at}`).toBe(0);
+    }
+  });
+  it('MM-R77 ECO-R21 coming back to the app lands three eggs at once: one row, every egg opens', () => {
+    const m = mount({ script: [skin(), skin('pup'), { slot: 2, ...shardEgg() }, coins(10)] });
+    for (let i = 0; i < 4; i++) m.tap();
+    visibility('hidden');
+    m.clock.advance(3000);
+    visibility('visible');
+    m.clock.advance(cfg.eggHitMs + cfg.drawEnterMs);
+    expect(m.all('marble-egg-row')).toHaveLength(1);
+    expect(m.all('marble-egg-draw')).toHaveLength(3);
+    m.eggOpens();
+    expect(m.q('marble-egg-row')).toBeNull();
+    expect(eggNames(m)).toHaveLength(3);
   });
   it('ECO-R21 leaving at every moment of the draw leaves no timer', () => {
     for (const at of [0, 300, 700, 1200, 1700]) {
@@ -192,7 +215,8 @@ describe('MM-R89 the egg hit', () => {
     expect(art(m)).toBe('egg-mystery.webp'); // ECO-R21 it promises no colour
     expect(m.q('marble-egg-shade')).toBeNull(); // the running marble stays in sight
     expect(m.text('marble-egg-words')).toBe(t('marble.egg.hit'));
-    expect([...m.q('marble-egg-fx')!.querySelectorAll('img')].map(i => i.getAttribute('src')!).filter(src => /purple|gold/.test(src))).toEqual([]);
+    const pictures = [...m.q('marble-egg-fx')!.querySelectorAll('img')].map(i => i.getAttribute('src')!.split('/').pop());
+    expect([...new Set(pictures)].sort()).toEqual(['egg-mystery.webp', 'rays-white.webp', 'shockwave.webp', 'twinkle-white.webp']);
     m.clock.advance(m.cfg.eggHitMs);
     expect(m.q('marble-egg-fx')).toBeNull();
     expect(m.all('marble-waiting-egg')).toHaveLength(1);
