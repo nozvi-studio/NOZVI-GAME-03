@@ -122,6 +122,9 @@ export interface ScreenCtx {
 /** May change the level a run starts at and whether it counts for progress; `from` is the screen on which PLAY was pressed. */
 export type RunPlanner = (request: { level: number; from: ScreenId | null }) => { level: number; unranked: boolean };
 
+/** ECO-R30 a card that Home shows as soon as it is there, because the player asked for it on another screen. */
+export type HomeCard = 'gift';
+
 export type ScreenRender = (el: HTMLElement, ctx: ScreenCtx) => void | (() => void);
 
 export interface UiBridge {
@@ -139,7 +142,9 @@ export interface UiBridge {
   goSettings(): void;
   goCharacters(): void;
   goLoadout(level?: number, fromResults?: boolean): void;
-  goHome(): void;
+  goHome(card?: HomeCard): void;
+  /** ECO-R30 the card asked for with `goHome`; the second call gives null. */
+  takeHomeCard?(): HomeCard | null;
   goMarble(): void;
   openSettingsOverlay(onClosed: () => void): void;
   syncReducedMotion(): void;
@@ -152,7 +157,7 @@ export interface UiBridge {
   refresh?(): void;
   /** ECO-R20 the app is in front again: a changed date is saved, and shown unless the screen is busy (`setNavBusy`: a dialog or a reveal). */
   refreshDays?(): void;
-  /** NAV-R10 the Marble machine is shooting or revealing: hide the dock and ignore Esc until it reports false. */
+  /** NAV-R10 a dialog or a reveal is up, or the Marble machine shoots: hide the dock and ignore Esc until it reports false. */
   setNavBusy?(busy: boolean): void;
   /** NAV-R2 Home registers its PLAY action for the centre coin (null on unmount). */
   setNavPlay?(fn: (() => void) | null): void;

@@ -1,6 +1,7 @@
 // RES-MF-R1..R8 a few marbles fly from the MANGOES tile to the star on Results, the star pops, "+N" shows under it. Pure: no Phaser.
 import type { RunSummary } from '../../../session';
 import type { GameBalance } from '../../config/gameBalance';
+import { flyingMarbles } from '../../flow/giftView';
 import { isReducedMotion } from '../animate';
 import type { MotionClock } from '../clock';
 import { image } from '../marble/marbleDom';
@@ -36,8 +37,11 @@ const NONE: MarbleFlight = { start: countMs => countMs, dispose() {} };
 
 export function createMarbleFlight({ screen, summary, cfg, clock, onLaunch, onLand }: MarbleFlightDeps): MarbleFlight {
   const part = (qa: string): HTMLElement | null => screen.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
-  const tile = part('results-tile-mangoes'), star = part('results-marble'), dot = part('results-marble-dot');
-  if (!summary || !cfg || !tile || !star || !(summary.marblesEarned > 0) || played.has(summary)) return NONE; // RES-MF-R1
+  const count = summary ? flyingMarbles(summary) : 0; // ECO-R30 with the marbles of the daily gift
+  // a run without marbles of its own: they leave the gift line
+  const tile = (summary?.marblesEarned ? null : part('results-gift-marbles')) ?? part('results-tile-mangoes');
+  const star = part('results-marble'), dot = part('results-marble-dot');
+  if (!summary || !cfg || !tile || !star || !(count > 0) || played.has(summary)) return NONE; // RES-MF-R1
 
   const timers = new Set<number>();
   const later = (run: () => void, ms: number): void => {
@@ -45,7 +49,7 @@ export function createMarbleFlight({ screen, summary, cfg, clock, onLaunch, onLa
     timers.add(id);
   };
   const picture = image('marble', 'd4-mf-marble'); // made now, so the picture has until the launch to arrive
-  if (dot && summary.marblesTotal - summary.marblesEarned <= 0) dot.hidden = true; // RES-MF-R4
+  if (dot && summary.marblesTotal - count <= 0) dot.hidden = true; // RES-MF-R4
 
   let layer: HTMLElement | null = null;
   let starAt: Point | null = null;
@@ -53,7 +57,7 @@ export function createMarbleFlight({ screen, summary, cfg, clock, onLaunch, onLa
 
   const showPlus = (into: HTMLElement): void => { // RES-MF-R5
     const plus = el('span', 'd4-mf-plus', { 'data-qa': 'results-marble-plus' });
-    plus.textContent = `+${summary.marblesEarned}`;
+    plus.textContent = `+${count}`;
     if (starAt) {
       plus.style.left = `${starAt.x}px`;
       plus.style.top = `${starAt.y + star.offsetHeight / 2}px`;
@@ -103,22 +107,22 @@ export function createMarbleFlight({ screen, summary, cfg, clock, onLaunch, onLa
     if (isReducedMotion(screen)) { land(into, false); return; } // RES-MF-R7
     if (!from || !starAt || !(picture.complete && picture.naturalWidth > 0)) { land(into, true); return; } // no picture: never a broken one
     const to = starAt;
-    const count = Math.min(summary.marblesEarned, cfg.maxMarbles);
+    const shown = Math.min(count, cfg.maxMarbles);
     const fly = (left: number): void => {
       const node = marble(from, to);
       into.appendChild(node);
       later(() => { node.remove(); land(into, true, left); }, cfg.flyMs);
     };
     onLaunch();
-    fly(count - 1);
-    for (let i = 1; i < count; i++) later(() => fly(count - 1 - i), i * cfg.staggerMs);
+    fly(shown - 1);
+    for (let i = 1; i < shown; i++) later(() => fly(shown - 1 - i), i * cfg.staggerMs);
   };
 
   return {
     start(countMs) { // RES-MF-R2
       const at = countMs + cfg.startDelayMs;
       later(launch, at);
-      return at + (isReducedMotion(screen) ? 0 : cfg.flyMs + (Math.min(summary.marblesEarned, cfg.maxMarbles) - 1) * cfg.staggerMs);
+      return at + (isReducedMotion(screen) ? 0 : cfg.flyMs + (Math.min(count, cfg.maxMarbles) - 1) * cfg.staggerMs);
     },
     dispose() {
       for (const id of timers) clock.clearTimeout(id);

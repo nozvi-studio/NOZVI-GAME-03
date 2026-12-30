@@ -8,6 +8,7 @@ import { icon } from '../icons';
 import { MOTION } from '../motionTokens';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticBoltIcon, mysticButtonIcon, mysticPlayIcon } from '../mysticIcons';
+import { createGiftLine } from '../results/giftLine';
 import { createMarbleFlight } from '../results/marbleFlight';
 import type { ScreenRender } from '../uiBridge';
 import { ctaButton, el, roundIconBtn } from './screenParts';
@@ -93,6 +94,16 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
     makeTile('results-tile-mangoes', t('results.mangoesLabel'), String(summary?.eaten ?? 0)),
   );
   card.append(scoreEl, bestPill, tiles);
+  // ECO-R30 the daily gift; the egg of the last day is opened on Home
+  const giftLine = createGiftLine({
+    gift: summary?.gift ?? null, session, t,
+    onEgg: () => {
+      synth.play('uiTap');
+      bridge.goHome('gift');
+    },
+  });
+  if (giftLine) card.appendChild(giftLine);
+  screen.classList.toggle('has-gift', giftLine !== null);
 
   // RES-V5-R4 checkpoint progress: next / unlocked / all clear; hidden when there is nothing ahead.
   const nextRow = v?.rows.find(r => r.kind === 'next');
