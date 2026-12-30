@@ -20,30 +20,31 @@ describe('ECO-R1 two mangoes a marble', () => {
   });
   it('ECO-R1 a run without mangoes keeps the carry and still brings the gift', () => {
     const r = settle(frozenState({ mangoCarry: 1 }), 0);
-    expect([r.marblesEarned, r.state.mangoCarry, r.state.marbles, r.gift?.day]).toEqual([0, 1, cfg.dailyGift.marbles, 1]);
+    expect([r.marblesEarned, r.state.mangoCarry, r.state.marbles, r.gift?.day]).toEqual([0, 1, 0, 1]);
+    expect(r.state.coins).toBe(50);
   });
 });
 
 describe('ECO-R14 daily gift', () => {
-  it('ECO-R14 six days of marbles and coins, an egg on day 7, then day 1 again', () => {
+  it('ECO-R14 coins and marbles take turns for six days, an egg on day 7, then day 1 again', () => {
     let s = frozenState();
-    const gifts: (Gift | null)[] = [];
+    const gifts: (Gift | null)[] = [], paid: number[][] = [];
     for (let i = 0; i < 8; i++) {
       const before = s, r = settle(s, 0, TODAY + i);
       s = r.state;
       gifts.push(r.gift);
-      const egg = i === 6;
-      expect([s.marbles - before.marbles, s.coins - before.coins, s.giftEggs - before.giftEggs]).toEqual(egg ? [0, 0, 1] : [3, 30, 0]);
-      if (egg) expect(s.giftStep).toBe(0);
+      paid.push([s.coins - before.coins, s.marbles - before.marbles, s.giftEggs - before.giftEggs]);
+      if (i === 6) expect(s.giftStep).toBe(0);
     }
+    expect(paid).toEqual([[50, 0, 0], [0, 10, 0], [100, 0, 0], [0, 15, 0], [150, 0, 0], [0, 20, 0], [0, 0, 1], [50, 0, 0]]);
     expect(gifts.map(g => [g?.day, g?.of, g?.kind])).toEqual([
       [1, 7, 'coins'], [2, 7, 'coins'], [3, 7, 'coins'], [4, 7, 'coins'], [5, 7, 'coins'], [6, 7, 'coins'], [7, 7, 'egg'], [1, 7,
         'coins']]);
-    expect(gifts[0]).toEqual({ day: 1, of: 7, kind: 'coins', marbles: 3, coins: 30 });
+    expect(gifts[0]).toEqual({ day: 1, of: 7, kind: 'coins', marbles: 0, coins: 50 });
   });
   it('ECO-R14 the marbles of the run do not include those of the gift', () => {
-    const r = settle(frozenState(), 10);
-    expect([r.marblesEarned, r.state.marbles]).toEqual([5, 8]);
+    const r = settle(frozenState({ giftStep: 1 }), 10);
+    expect([r.marblesEarned, r.state.marbles]).toEqual([5, 15]);
   });
   it('ECO-R14 the second run of a day brings none', () => {
     const first = settle(frozenState(), 0), second = settle(first.state, 0);

@@ -348,7 +348,10 @@
       "wildPrice": { "rare": 50, "epic": 100 },
       "wildMax": 500
     },
-    "dailyGift": { "marbles": 3, "coins": 30, "days": 7 }
+    "dailyGift": { "steps": [
+      { "coins": 50, "marbles": 0 }, { "coins": 0, "marbles": 10 }, { "coins": 100, "marbles": 0 },
+      { "coins": 0, "marbles": 15 }, { "coins": 150, "marbles": 0 }, { "coins": 0, "marbles": 20 }
+    ] }
   },
   "checkpoints": { "milestones": [ {"reach":10,"start":4}, {"reach":15,"start":6}, {"reach":20,"start":8}, {"reach":25,"start":10}, {"reach":30,"start":12,"requiresClear":true} ], "carryRatio": 0.5, "carryMax": 50, "rampMangoes": 5 },
   "log": { "maxEntries": 500, "sessionGapMs": 600000 }

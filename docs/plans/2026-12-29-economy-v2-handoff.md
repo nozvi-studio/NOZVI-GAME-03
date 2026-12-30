@@ -17,7 +17,7 @@
 | Rare | 80 shards; purple egg 10; 10 for 600 coins, once a day |
 | Epic | 200 shards; gold egg 10; 10 for 1,200 coins, once a day |
 | All owned | purple 10 "?", gold 20 "?"; 50 "?" = 10 Rare shards, 100 "?" = 10 Epic shards; at most 500, then coins (200 / 400) |
-| Daily gift | with the first finished run of the day: 3 marbles + 30 coins; day 7 an egg (green, or purple when all Commons are owned); a missed day loses nothing |
+| Daily gift | with the first finished run of the day: 50 coins, 10 marbles, 100, 15, 150, 20 in turn; day 7 an egg (green, or purple when all Commons are owned); a missed day loses nothing |
 
 **Decided by the owner, do not reopen:** 13+; no in-app purchases; the marble machine stays; no counter for the 40-marble guarantee; prices; no reset of the 7 days.
 **Not decided:** ads, a trade of coins for marbles, whether Mango Rain pays marbles (EC-01), which Epic comes first. Ask the owner; do not build them.

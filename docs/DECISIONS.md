@@ -1243,3 +1243,8 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - **Decision (owner):** the gift gets an icon on the Home screen as in other games, and its egg is opened there, not at the marble machine (G1 and G2 of mockup B are dropped; G2 also stood where the row of ten marbles is).
 - The row of ten marbles under the machine (MM-R88) stays as it is.
 - Open: icon, place, and whether the gift needs a finished run (rule today, ECO-R14) or only a tap.
+
+## 2026-12-30 - Gifts take turns, shards carry the avatar (owner)
+- **Decision (owner):** coins one day, marbles the next: 50, 10, 100, 15, 150, 20, then the egg. In all 300 coins and 45 marbles a week instead of 180 and 18. Simulated: a light player owns all 14 on day 100 (was 132); the others hardly change.
+- **Decision (owner):** the egg breaks as today, only in another colour. Shards show no animal head: a piece with a part of the avatar, "+10" and the total, flying like the marbles on Results.
+- Lead: `dailyGift.steps` in the config is a list, one entry per day; its length gives the day of the egg.

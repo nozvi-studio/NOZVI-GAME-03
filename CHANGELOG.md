@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- balance(economy): the gifts of the seven days take turns: 50 coins, 10 marbles, 100 coins, 15 marbles, 150 coins, 20 marbles, egg (ECO-R14, owner). Not in the game yet.
 - docs(mockup): the 7-day gift is an icon on Home with a card of seven days (owner); its egg is opened there, not at the machine.
 - docs(mockup): opening an egg with every prize, the gift egg, Skins with shards and the total of ten marbles, for the owner's choice; masters of the three eggs with cracks, the mystery egg, shards and blank ribbons are in `assets/raw/economy/` (not in the game yet).
 - balance(economy): egg colours of economy v2 are 70 / 25 / 5 instead of 60 / 30 / 10; egg style A1 and the pearly mystery egg chosen (owner). Not in the game yet.

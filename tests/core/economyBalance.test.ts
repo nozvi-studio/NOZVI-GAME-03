@@ -13,7 +13,8 @@ describe('ECO-R34 config of economy v2', () => {
       commonPrice: 800,
       shards: { pack: 10, need: { rare: 80, epic: 200 }, packPrice: { rare: 600, epic: 1200 },
         wildPrice: { rare: 50, epic: 100 }, wildMax: 500 },
-      dailyGift: { marbles: 3, coins: 30, days: 7 },
+      dailyGift: { steps: [{ coins: 50, marbles: 0 }, { coins: 0, marbles: 10 }, { coins: 100, marbles: 0 },
+        { coins: 0, marbles: 15 }, { coins: 150, marbles: 0 }, { coins: 0, marbles: 20 }] },
     });
   });
   it('the old keys keep their values while the game runs on the old rules', () => {
@@ -35,7 +36,8 @@ describe('ECO-R34 config of economy v2', () => {
     ['snake as the only Common', j => {
       j.skins.list = j.skins.list.filter((s: { id: string; tier: string }) => s.id === 'snake' || s.tier !== 'common');
     }, /skins\.list .*Common/],
-    ['dailyGift.days 1', j => { j.economy.dailyGift.days = 1; }, /economy\.dailyGift\.days/],
+    ['no gift before the egg', j => { j.economy.dailyGift.steps = []; }, /economy\.dailyGift\.steps/],
+    ['an empty gift', j => { j.economy.dailyGift.steps[2] = { coins: 0, marbles: 0 }; }, /economy\.dailyGift\.steps\[2\]/],
     ['no economy section', j => { delete j.economy; }, /economy/],
   ])('ECO-R34 refuses %s', (_name, patch, message) => {
     expect(() => loadBalance(patch)).toThrow(message);
