@@ -11,10 +11,10 @@ Today an average player owns all 14 skins on day 2 and both currencies are usele
 |---|---|---|---|
 | Light (1 run, 4 of 7 days) | day 27 | day 128 | 182 / 306 |
 | Weak (4 runs a day) | 4 | 30 | 40 / 67 |
-| Average (6 runs) | 2 | 16 | 20 / 31 |
-| Strong (8 runs) | 1 | 8 | 9 / 14 |
+| Average (6 runs) | 2 | 16 | 14 / 27 |
+| Strong (8 runs) | 1 | 8 | 8 / 13 |
 
-The first skin comes in run 1 in every row. All numbers are for a playtest and live in `config/balance.json`.
+Corrected 2026-12-30 (a Rare and an Epic pack may be bought on the same day, ECO-R12); the owner accepts the faster pace until the playtest. The first skin comes in run 1 in every row. All numbers are for a playtest and live in `config/balance.json`.
 
 **Not in scope:** Epic skins themselves, ads, a trade of coins for marbles, a counter for the 40-marble guarantee (owner refused), notifications, Mango Rain and marbles (EC-01, unchanged and still open).
 
@@ -56,7 +56,7 @@ The first skin comes in run 1 in every row. All numbers are for a playtest and l
 ### 3.4 Coins
 - **ECO-R11** A Common costs 800 coins, whole. Rare and Epic skins cannot be bought whole.
 - **ECO-R12** 10 Rare shards cost 600 coins, 10 Epic shards 1,200. **Each kind once per calendar day.** They go to the skin on the stage, which also becomes the chosen one.
-- **ECO-R13** Exchange: 50 "?" = 10 Rare shards, 100 "?" = 10 Epic shards, for the skin on the stage, without a daily limit.
+- **ECO-R13** Exchange: 50 "?" = 10 Rare shards, 100 "?" = 10 Epic shards, for the skin on the stage, without a daily limit. An exchange does not change the chosen skin.
 
 ### 3.5 Daily gift
 - **ECO-R14** The first paying run of a local calendar day gives the gift: days 1 to 6 give 3 marbles + 30 coins, day 7 gives an egg instead. Then it starts again with day 1.
@@ -74,11 +74,11 @@ All built in the game on a branch, then the owner looks at them on the phone.
 
 - **ECO-R21 Marble machine.** The Mystery pocket keeps its look. The egg shows its colour as soon as it leaves the pocket. The colour is also written ("Rare egg"), so it does not depend on colour vision.
 - **ECO-R22 Egg look.** The one egg picture is tinted through its mask, as the gold egg is today (MM-R65): green, purple, gold. Gold moves from Rare to Epic. The owner sees a comparison of tints first; new art comes only if the tint is not good enough.
-- **ECO-R23 Reveal.** A new skin: as today. Shards: the silhouette of the skin fills from the old to the new amount, "+10", "50 / 80", tap to go on. A pack that completes the skin goes on into the normal skin reveal. "?" and coins: they fly to their counter, like the duplicate coins today.
+- **ECO-R23 Reveal.** A new skin: as today. Shards: the silhouette of the skin fills with the colour of its tier (purple or gold; the face stays secret, owner 2026-12-30) from the old to the new amount, "+10", "50 / 80", tap to go on. A pack that completes the skin goes on into the normal skin reveal. "?" and coins: they fly to their counter, like the duplicate coins today.
 - **ECO-R24 Ten marbles.** Eggs open one after the other as now (MM-R76). The total banner adds shards and "?".
 - **ECO-R25 Odds sheet.** Pockets, the egg colours with their real odds, what each colour gives, "An egg is guaranteed within 40 marbles". This text is always true, which closes EC-02.
 - **ECO-R26 Skins, locked Common.** As today: "BUY 800" or "Need n more".
-- **ECO-R27 Skins, locked Rare or Epic.** A bar "50 / 80" under the name and a button "+10 for 600". States: can buy; too few coins ("Need n more"); bought today ("Back tomorrow", quiet, no countdown). With "?" in stock a second small button "50 ? -> 10". A "Collect" mark shows and sets the chosen skin; the tray shows a thin progress bar on such skins.
+- **ECO-R27 Skins, locked Rare or Epic.** The name is shown and the face stays a silhouette (owner 2026-12-30; changes META3-R11 for these two tiers). A bar "50 / 80" under the name and a button "+10 for 600". States: can buy; too few coins ("Need n more"); bought today ("Back tomorrow", quiet, no countdown). With "?" in stock a second small button "50 ? -> 10". A "Collect" mark shows and sets the chosen skin; the tray shows a thin progress bar on such skins.
 - **ECO-R28 Unlock by coins or "?".** The reveal of a bought skin (META3-R41) plays and the skin is equipped, as for a bought skin today.
 - **ECO-R29 "?" stock.** Shown on Skins only while it is above 0, not in the shared coin and marble row.
 - **ECO-R30 Results.** On the run that pays the gift one line "Day 4 of 7: +3 marbles, +30 coins", flying to the counters with the "+marble" flight (RES-MF). On day 7: "Your egg is waiting" with a button to the machine. The MANGOES and marbles numbers show the new rate.
@@ -144,10 +144,9 @@ All built in the game on a branch, then the owner looks at them on the phone.
 
 ## 8. Order of building
 1. **Rules, save, session.** Beside the old rules, nothing changes for the player yet, so it can be merged early.
-2. **Machine and Skins screens.** The switch from the old rules to the new ones happens here, because the old screens cannot show shards.
+2. **Machine and Skins screens, with stock and exchange of "?" shards (owner 2026-12-30).** The switch from the old rules to the new ones happens here, because the old screens cannot show shards.
 3. **Daily gift:** Results, Home, Settings.
-4. **"?" shards:** exchange button and stock. The machine pays them from step 2.
-5. Playtest with 5 to 10 people: mangoes per run, runs per day, first skin, "What made you open it today?". Then tune.
+4. Playtest with 5 to 10 people: mangoes per run, runs per day, first skin, "What made you open it today?". Then tune.
 
 Epic parts are built and tested with a test-only skin list; they appear by themselves when the first Epic enters `skins.list`.
 
