@@ -8,6 +8,7 @@ import { t } from '../../../src/game/text';
 import {
   bumperShot, cleanUp, coins, coinsInEgg, eggNames, fakeShot, mount, ptr, skin, visibility,
 } from './marbleMultiShotHarness';
+import { shardEgg, skinEgg, wildEgg, type ShotGives } from '../../support/shots';
 
 vi.mock('../../../src/game/marble/marbleSim', async importOriginal => ({
   ...(await importOriginal<typeof import('../../../src/game/marble/marbleSim')>()),
@@ -313,6 +314,37 @@ describe('MM-R76 Mystery', () => {
     expect(m.text('marble-result')).toBe('+35 coins');
     expect(m.push.getAttribute('aria-disabled')).toBe('false');
     expect(m.play.mock.calls.filter(c => c[0] === 'celebrate')).toHaveLength(1);
+  });
+  it('ECO-R24 eggs of all colours open in order: shards, the pack that completes a skin, "?" and coins; only coins move the counter', () => {
+    const egg = (gives: ShotGives) => ({ slot: 2, ...gives });
+    const m = mount({ script: [egg(shardEgg('capy')), egg(skinEgg('otter', 'rare')), egg(wildEgg()), coinsInEgg(160)] });
+    const base = m.shownCoins(), counts: number[] = [], names: string[] = [];
+    for (let i = 0; i < 4; i++) m.tap();
+    m.settle();
+    for (let i = 0; i < 4; i++) {
+      expect(m.text('marble-reveal-count')).toBe(`${i + 1} / 4`);
+      m.openEgg();
+      names.push(m.text('marble-reveal-name'));
+      counts.push(m.shownCoins() - base);
+      if (m.q('marble-reveal-plus')) m.clock.advance(m.cfg.dupAutoCloseMs + m.cfg.dupFadeMs);
+      else m.closeReveal();
+    }
+    const [capy, otter] = [t('skin.capy.name'), t('skin.otter.name')];
+    expect(names).toEqual([`${capy} 50 / 80`, otter, t('marble.result.wild', { n: 10 }), t('marble.reveal.allOwned', { rarity: t('rarity.common') })]);
+    expect(counts.slice(0, 3)).toEqual([0, 0, 0]);
+    expect(m.q('marble-reveal')).toBeNull();
+    expect(m.shownCoins()).toBe(base + 160);
+  });
+  it.each([
+    ['shards', shardEgg('capy'), () => t('marble.result.shards', { name: t('skin.capy.name'), n: 10, have: 50, need: 80 })],
+    ['the last shards', skinEgg('otter', 'rare'), () => t('marble.result.skin', { name: t('skin.otter.name') })],
+    ['"?" shards', wildEgg(), () => t('marble.result.wild', { n: 10 })],
+  ])('ECO-R5 MM-R75 a screen reader is told what one egg held: %s', (_name, gives, line) => {
+    const m = mount({ script: [{ slot: 2, ...gives }] });
+    m.tap();
+    m.settle();
+    eggNames(m);
+    expect(m.text('marble-result')).toBe(line());
   });
   it('MM-R76 "1 / 3" stands above each egg, and only when there is more than one', () => {
     const one = mount({ script: [skin()] });

@@ -12,7 +12,7 @@ const LONG_FILES: Readonly<Record<string, number>> = {
   'src/core/balance.ts': 309,
 };
 /** Lines above MAX_COLUMNS in all of src. */
-const LONG_LINES = 668;
+const LONG_LINES = 661;
 /** Files named camelCase although they hold one class. */
 const CLASS_IN_CAMEL_CASE: readonly string[] = [
   'src/game/art/capyHead.ts', 'src/game/art/skinRigLoader.ts', 'src/game/art/snakeRig.ts', 'src/game/bg/bgLoop.ts', 'src/game/bg/heroBackdrop.ts',
