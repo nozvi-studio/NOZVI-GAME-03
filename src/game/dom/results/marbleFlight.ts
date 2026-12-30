@@ -3,6 +3,7 @@ import type { RunSummary } from '../../../session';
 import type { GameBalance } from '../../config/gameBalance';
 import { isReducedMotion } from '../animate';
 import type { MotionClock } from '../clock';
+import { flyOnCurve } from '../curveFlight';
 import { image } from '../marble/marbleDom';
 import { centreIn } from '../reveal/revealLayout';
 import type { Point } from '../reveal/revealTypes';
@@ -78,20 +79,6 @@ export function createMarbleFlight({ screen, summary, cfg, clock, onLaunch, onLa
     if (dot) dot.hidden = false;
     showPlus(into);
   };
-  // RES-MF-R3 one element moves sideways (it bulges, then comes back), the one inside it upwards: together a curve
-  const marble = (from: Point, to: Point): HTMLElement => {
-    const x = el('span', 'd4-mf-x', { 'data-qa': 'results-marble-fly' });
-    const y = el('span', 'd4-mf-y');
-    y.appendChild(picture.cloneNode());
-    x.appendChild(y);
-    x.style.left = `${from.x}px`;
-    x.style.top = `${from.y}px`;
-    x.style.setProperty('--mf-dx', `${to.x - from.x}px`);
-    x.style.setProperty('--mf-bx', `${Math.max(0, to.x - from.x) + cfg.arcPx}px`);
-    x.style.setProperty('--mf-dy', `${to.y - from.y}px`);
-    x.style.setProperty('--mf-ms', `${cfg.flyMs}ms`);
-    return x;
-  };
   const launch = (): void => {
     played.add(summary);
     const into = el('div', 'd4-mf-layer', { 'aria-hidden': 'true' });
@@ -102,16 +89,11 @@ export function createMarbleFlight({ screen, summary, cfg, clock, onLaunch, onLa
     starAt = centreIn(screen, star);
     if (isReducedMotion(screen)) { land(into, false); return; } // RES-MF-R7
     if (!from || !starAt || !(picture.complete && picture.naturalWidth > 0)) { land(into, true); return; } // no picture: never a broken one
-    const to = starAt;
-    const count = Math.min(summary.marblesEarned, cfg.maxMarbles);
-    const fly = (left: number): void => {
-      const node = marble(from, to);
-      into.appendChild(node);
-      later(() => { node.remove(); land(into, true, left); }, cfg.flyMs);
-    };
     onLaunch();
-    fly(count - 1);
-    for (let i = 1; i < count; i++) later(() => fly(count - 1 - i), i * cfg.staggerMs);
+    flyOnCurve({
+      ...cfg, into, from, to: starAt, count: Math.min(summary.marblesEarned, cfg.maxMarbles), qa: 'results-marble-fly',
+      picture: () => picture.cloneNode(), later, onLand: left => land(into, true, left),
+    });
   };
 
   return {
