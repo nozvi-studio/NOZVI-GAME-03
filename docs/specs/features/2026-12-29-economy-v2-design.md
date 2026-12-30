@@ -62,7 +62,7 @@ Numbers for the odds 70 / 25 / 5 (owner 2026-12-30). A Rare and an Epic pack may
 - **ECO-R14** The first paying run of a local calendar day gives the gift: days 1 to 6 give 3 marbles + 30 coins, day 7 gives an egg instead. Then it starts again with day 1.
 - **ECO-R15** A missed day changes nothing: 4 of 7 stays 4 of 7. No text says that something was lost; no countdown, no notification.
 - **ECO-R16** The egg of day 7 is green while Commons are open. After that it is purple and follows ECO-R5 (so: Rare shards, then gold, then "?"). It never pays the 160 coins.
-- **ECO-R17** The egg waits in the marble machine until it is opened there (`giftEggs` in the save). Its prize is drawn when it is opened and does not touch the 40-marble guarantee. **(lead)** The machine already has the waiting egg and the whole reveal; opening it on Results would need a second copy of both.
+- **ECO-R17** The egg waits in the gift card on Home until it is opened there (`giftEggs` in the save; owner 2026-12-30, before: in the marble machine). Its prize is drawn when it is opened and does not touch the 40-marble guarantee. The reveal is the one of the machine, so it has to run outside the Marble screen.
 - **ECO-R18 (lead)** A switch "Daily gift" in Settings, on by default. Off: no gift, no mark on Home, the progress is kept. It prepares for the EU proposal (research, section 4).
 
 ### 3.6 Days and the phone clock
@@ -81,8 +81,8 @@ All built in the game on a branch, then the owner looks at them on the phone.
 - **ECO-R27 Skins, locked Rare or Epic.** The name is shown and the face stays a silhouette (owner 2026-12-30; changes META3-R11 for these two tiers). A bar "50 / 80" under the name and a button "+10 for 600". States: can buy; too few coins ("Need n more"); bought today ("Back tomorrow", quiet, no countdown). With "?" in stock a second small button "50 ? -> 10". A "Collect" mark shows and sets the chosen skin; the tray shows a thin progress bar on such skins.
 - **ECO-R28 Unlock by coins or "?".** The reveal of a bought skin (META3-R41) plays and the skin is equipped, as for a bought skin today.
 - **ECO-R29 "?" stock.** Shown on Skins only while it is above 0, not in the shared coin and marble row.
-- **ECO-R30 Results.** On the run that pays the gift one line "Day 4 of 7: +3 marbles, +30 coins", flying to the counters with the "+marble" flight (RES-MF). On day 7: "Your egg is waiting" with a button to the machine. The MANGOES and marbles numbers show the new rate.
-- **ECO-R31 Home.** A small mark "4 / 7"; while today's gift is open it says "Play a run for today's gift". Nothing covers the screen.
+- **ECO-R30 Results.** On the run that pays the gift one line "Day 4 of 7: +3 marbles, +30 coins", flying to the counters with the "+marble" flight (RES-MF). On day 7: "Your egg is waiting" with a button to the gift card. The MANGOES and marbles numbers show the new rate.
+- **ECO-R31 Home.** One gift icon as in other games, with "4 / 7" and a red dot while something waits (owner 2026-12-30). A tap opens a card with the seven days, the egg on day 7; nothing opens by itself. Off with the switch of ECO-R18. Look: [mockup C](../../design/mockups/d4/economy-v2/daily-gift.html), not chosen yet.
 - **ECO-R32 Red dot of the Skin tab.** Lit when a Common can be bought or a pack can be bought today **(lead)**.
 
 ## 5. Data and code
@@ -155,6 +155,6 @@ GDD 7, 8.1 to 8.4 (marble rate, egg colours, prices, "reason to come back", save
 
 ## 10. Points of the lead, approved with the review
 1. ECO-R6: coins instead of "?" when 500 are reached: purple 200, gold 400.
-2. ECO-R17: the egg of day 7 is opened in the marble machine, not on Results.
+2. ECO-R17: the egg of day 7 is opened in the marble machine, not on Results. *(Replaced 2026-12-30: on Home.)*
 3. ECO-R18: a switch for the daily gift in Settings.
 4. ECO-R32: a red dot on the Skin tab when a pack can be bought today.
