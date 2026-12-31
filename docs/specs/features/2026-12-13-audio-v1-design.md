@@ -1,4 +1,4 @@
-# Audio v1: music, sample SFX, mix and settings (AUD-R1..R18)
+# Audio v1: music, sample SFX, mix and settings (AUD-R1..R21)
 
 Status: Approved scope (owner 2026-12-13: "wire whatever audio exists into the game, add sound settings, test pauses / quieter / louder thoroughly"; Music + SFX sliders; Run Lost = candidate #4). Technical rules below are lead rulings. Sources: `docs/sound/README.md` (mix rules), `docs/sound/sound-effects/README.md` (inventory).
 
@@ -37,6 +37,10 @@ Status: Approved scope (owner 2026-12-13: "wire whatever audio exists into the g
   - **Music rises slowly:** every track comes in over `audio.musicInMs` (1500). Only Resume and the return from the background are faster (`resumeFadeMs`).
   - **One track at a time:** the old track leaves over `audio.musicOutMs` (500), only then the new one begins (menu, run, machine).
   - **Rewards:** the music is nearly gone during checkpoint, biome, skill unlock, the egg pocket, the whole total (banner, chord, coins to the counter) and a new skin (taps or shake, burst, sting, the animal's call). A level, a mango, an orb and a coin pocket leave it alone: they are too frequent.
+- **AUD-R21 Bomb, storm ring, hedge (owner's picks by ear 2026-12-31).** Built with `tools/audio/bakeObstacles.py`. Each has a warning and the thing itself: `bombTick:3`, `:2`, `:1` (a toy clock, 2, 3 and 5 ticks) with the digit the bomb shows, `bombBlast` (a balloon pops); `stormWarn` (knocks run round, faster and louder), `stormClose`; `hedgeWarn` (two soft pops, twice), `hedgeUp` (six pops rising; it replaces `land`, which a phone hardly plays, for this family).
+  - **A warning belongs to its picture** (`src/game/hud/ObstacleSounds.ts`): it starts with the phase and ends with it, so it stops when a Shield defuses the bomb, on a pause, at the end of the run and when the run is left. After a pause it does not begin again. During the countdown and before the first move nothing is heard; a hedge that warns from the start sounds with the first move.
+  - Blast and rising hedge follow the events of the rules (`bombBlast`, `landed` of `maze`), so a hedge that waits for the snake sounds when it is up.
+  - The music does not step back: these are dangers, not rewards. A file is never longer than its warning.
 - **AUD-R17 Small differences.** `audio.cueVary[cue]`: each time up to `semitones` higher or lower and up to `dropDb` quieter; used for `marblePeg` (about 60 sounds in 8 s with ten marbles). `play(..., gainDb)`: a caller may play a cue more quietly than its file.
 
 ## 5. Settings (AUD-R12..R13)

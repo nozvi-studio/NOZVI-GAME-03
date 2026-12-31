@@ -1299,3 +1299,9 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Lead (2026-12-31): the guide decides by the element, not by its place, what may react: a filter on the page root refuses presses, keys and scrolling for everything but the lit element. A covering layer with a hole would let neighbours through and break with every re-draw.
 - Lead (2026-12-31): the sound engine asks the platform whether it may play before a touch instead of asking which platform it is; a browser that says no gets one tap before the intro. Only a new player's start uses it, everybody else is as before.
 - The orb tip now goes to players who never cast a skill; before, it was lost for everybody who reached level 2 before the first orb came.
+
+## 2026-12-31 - Sounds of bomb, storm ring and hedge (owner and lead)
+- Owner: bomb 2, storm 1, hedge 1, picked on a listening page with the music and the timing of the game.
+- Lead: these three first, because they are rare (2 to 8 a minute each) and deadly. Gates, spikes and patrols beat up to 123 times a minute on L25; a sound for each beat would be noise.
+- Lead: warnings are read from the snapshot, not from new events, so the rules and the golden runs stay as they are, and a warning can end when its picture ends.
+- Lead: eight WAV files, 0.7 MB, loaded with the others at the first touch; AAC for all effects is a point of the resource loading track.

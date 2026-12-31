@@ -45,6 +45,8 @@
       "eggTap3": "audio/sfx/egg-tap-3.wav",
       "eggBoom": "audio/sfx/egg-boom.wav",
       "skinShake": "audio/sfx/skin-shake.wav",
+      "bombTick:3": "audio/sfx/bomb-tick-3.wav", "bombTick:2": "audio/sfx/bomb-tick-2.wav", "bombTick:1": "audio/sfx/bomb-tick-1.wav", "bombBlast": "audio/sfx/bomb-blast.wav",
+      "stormWarn": "audio/sfx/storm-warn.wav", "stormClose": "audio/sfx/storm-close.wav", "hedgeWarn": "audio/sfx/hedge-warn.wav", "hedgeUp": "audio/sfx/hedge-up.wav",
       "skinGet:common": "audio/sfx/skin-get-common.wav",
       "skinGet:rare": "audio/sfx/skin-get-rare.wav",
       "skinGet:epic": "audio/sfx/skin-get-epic.wav",

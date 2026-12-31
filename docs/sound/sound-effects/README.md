@@ -3,7 +3,7 @@
 This library follows the music sonic reference, anti-clash rules, and v1 iteration workflow in [docs/sound/README.md](../README.md).
 
 ## Current inventory
-What is in the game and what is missing: [audio README, "Current state"](../README.md#current-state-2026-12-26). Unused takes: `gameplay/endgame/1..3` (losing phrases, rejected) and `gameplay/Woodblock.wav`. The prompts below for sounds that are in the game stay as a record.
+What is in the game and what is missing: [audio README, "Current state"](../README.md#current-state-2026-12-31). Unused takes: `gameplay/endgame/1..3` (losing phrases, rejected) and `gameplay/Woodblock.wav`. The prompts below for sounds that are in the game stay as a record.
 
 ## Approved synthesized UI tap
 

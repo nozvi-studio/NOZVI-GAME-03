@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(audio): bomb, storm ring and hedge are heard on levels 26-30 (AUD-R21, owner's picks): the bomb ticks faster with 3, 2, 1 and pops, knocks run round the board before the ring closes, the hedge blocks pop up. A warning ends with a pause, a defused bomb and the end of the run. The rules and the maps are unchanged.
 - fix(onboarding): the intro has sound. The sound engine opened only at the first touch, so everything before it was silent, in the app too; for a new player it now opens at the start where the platform allows it, and in a browser the egg waits for one tap. More effects fill the story; no music under intro and egg (ONB-R5, owner).
 - fix(onboarding): from the review: a guide that breaks while it starts no longer blocks the screen; the first run says nothing about energy at its first checkpoint; the double-tap hint is built only for players who never cast a skill; a held PUSH fires one marble also when it lands at once.
 - feat(debug): "Start as a new player" in the debug panel; `?debug=1&level=N` skips the intro and the guide; `shot.mjs` starts as a player who has played, `new:1` as a new one (ONB-R27).
