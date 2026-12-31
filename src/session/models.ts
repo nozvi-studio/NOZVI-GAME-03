@@ -46,7 +46,7 @@ export interface RunSummary {
   /** ECO-R14, R17 the gift this run brought, and the eggs that wait now. */
   gift: Gift | null; giftEggs: number;
 }
-export interface OnboardingModel { step: OnboardingStep; /** ONB-R4 it is still to play. */ firstRun: boolean; skillCast: boolean }
+export interface OnboardingModel { step: OnboardingStep; /** ONB-R4 it is still to play. */ firstRun: boolean }
 export interface GiftModel {
   /** Gifts already given in this round, 0 to `of` - 1. After the egg of day 7 it is 0 again, with `today` = 'done'. */
   step: number;

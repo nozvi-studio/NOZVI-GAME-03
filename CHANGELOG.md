@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(onboarding): from the review: a guide that breaks while it starts no longer blocks the screen; the first run says nothing about energy at its first checkpoint; the double-tap hint is built only for players who never cast a skill; a held PUSH fires one marble also when it lands at once.
 - feat(debug): "Start as a new player" in the debug panel; `?debug=1&level=N` skips the intro and the guide; `shot.mjs` starts as a player who has played, `new:1` as a new one (ONB-R27).
 - style(onboarding): "Tap anywhere to continue" of the first run stands under the board (ONB-R11, owner).
 - docs: GDD 3b, MEC-007 and ECO-R2 describe the new start.

@@ -32,6 +32,13 @@ vi.mock('../../../../src/game/dom/onboarding/doubleTapPages', () => ({
   createDoubleTapPages: (opts: PagesOpts) => { made.pages.push(opts); return { el: document.createElement('section'), focus: vi.fn() }; },
 }));
 
+const path = vi.hoisted(() => ({ none: false }));
+vi.mock('../../../../src/game/marble/marbleSim', async importOriginal => {
+  const real = await importOriginal<typeof import('../../../../src/game/marble/marbleSim')>();
+  const simulateShot: typeof real.simulateShot = (...args) => (path.none ? { ...real.simulateShot(...args), ok: false } : real.simulateShot(...args));
+  return { ...real, simulateShot };
+});
+
 const BALANCE = loadBalance();
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() });
 const layer = (): FakeLayer => made.layers.at(-1) as FakeLayer;
@@ -55,7 +62,7 @@ function setup(patch: Partial<SaveDataV2>, seed = 1) {
   return { root, session, clock, synth, bridge, startScene, q, open, step: () => session.onboarding().step };
 }
 
-beforeEach(() => { made.layers.length = 0; made.pages.length = 0; });
+beforeEach(() => { path.none = false; made.layers.length = 0; made.pages.length = 0; });
 afterEach(() => { document.body.innerHTML = ''; });
 
 describe('ONB-R8 R16 Home before the first run', () => {
@@ -183,7 +190,8 @@ describe('ONB-R18 Shop', () => {
     }
     expect(s.step()).toBe('done');
   });
-  it('ONB-R18 a held PUSH fires one marble only', async () => {
+  it.each([[false], [true]])('ONB-R18 a held PUSH fires one marble only; it lands at once: %s', async none => {
+    path.none = none;
     const s = setup({ onboarding: 'shop' });
     await s.open('marble');
     s.q('marble-push')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, isPrimary: true }));

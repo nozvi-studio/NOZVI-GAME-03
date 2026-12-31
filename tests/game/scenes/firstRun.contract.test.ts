@@ -86,6 +86,19 @@ describe('ONB-R9 R12 what the first run shows', () => {
     p.step();
     expect(named(p, 'skill-row')!.visible).toBe(false);
   });
+  it.each([[true, false], [false, true]])('ONB-R9 new player %s: the first checkpoint says "Energy carries over": %s', (newPlayer, said) => {
+    const p = mountPair({ newPlayer }); // it waits for the first swipe, so nothing ends the run
+    const save = p.session.save();
+    vi.spyOn(p.session, 'save').mockReturnValue({ ...save, unlockedCheckpoints: [4] });
+    p.game.events.emit('sim-events', [{ type: 'levelUp', level: 10, biome: 2, biomeChanged: false, challenge: false, clearedLevelTimeMs: 1000 }]);
+    const seen = new Set<string>();
+    for (let k = 0; k < 400; k++) {
+      p.step();
+      seen.add(p.message());
+    }
+    expect([...seen].some(m => m.includes('L4'))).toBe(true);
+    expect(seen.has('Energy carries over')).toBe(said);
+  });
   it.each([[true, true], [false, false]])('ONB-R12 new player %s: Game Over offers only Results: %s', (newPlayer, only) => {
     const p = mountPair({ newPlayer });
     p.play();

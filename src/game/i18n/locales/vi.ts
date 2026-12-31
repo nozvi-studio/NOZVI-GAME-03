@@ -226,7 +226,7 @@ export const vi: Record<string, string> = {
   "guide.push": "Đẩy 1 viên thử nhé!",
   "guide.skip": "Bỏ qua",
   "guide.skipTitle": "Bỏ qua hướng dẫn?",
-  "guide.skipPlay": "Chơi xong 1 ván là Shop và Kỹ năng sẽ mở.",
+  "guide.skipPlay": "Chơi xong 1 ván là Cửa hàng và Kỹ năng sẽ mở.",
   "guide.skipGifts": "Quà vẫn là của bạn: kỹ năng Siêu Chậm và {n} bi.",
   "guide.stay": "Hướng dẫn tiếp",
   "guide.oneTitle": "Có 1 kỹ năng",

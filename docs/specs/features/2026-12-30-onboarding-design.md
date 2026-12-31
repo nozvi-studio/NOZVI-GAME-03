@@ -30,7 +30,7 @@
 - **ONB-R10** No pause button; the level bar moves to its place. P, Space and Escape do nothing while the run plays.
 - **ONB-R11** A call, a hidden tab or a lost focus still pauses. Coming back shows only "Tap to continue" (under the board, so that it hides neither snake nor obstacles; owner 2026-12-31), then the countdown; no menu, no way to Home.
 - **ONB-R12** Game Over has one button, "Result", from the start; no "Play again", no countdown.
-- **ONB-R13** Results has one button, "Continue", to Home; no top row, no Skills, no gift line. Escape and the back key do the same.
+- **ONB-R13** Results has one button, "Continue", to Home; no top row, no Skills, no gift line. Escape does the same; the back key of Android has no handler anywhere in the game yet.
 - **ONB-R14** The first run is over when it ends by death or full clear. A run that is broken off (app killed) is played again as the first one.
 - **ONB-R15 What it brings,** in one write of the save: its own marbles (ECO-R1), 10 welcome marbles with the guarantee count at 30 of 40, 40 energy for the next run, the step `skill` (from `play`) or `dot` (from `free`), `marbleUnlocked`. It brings no daily gift; the second run of the same day does.
 
@@ -44,7 +44,7 @@
 
 ## 6. The second run
 - **ONB-R22** Every player whose first run is over owns Slow-mo: `skills.slowmo.unlockLevel` 3 becomes 1. Tail Snip and the second slot stay at 6, Shield 11, Mango Rain 16.
-- **ONB-R23** While a skill can be paid for and none was ever cast, the left half under the board lights up, a hand double-taps there and says "Double-tap the left half!" (owner). It shows only while the snake moves, never beside the swipe hint, and is gone for good after the first cast (saved as `skillCast`; existing saves count as cast). It replaces the one-time message "Double-tap = skill" (HUD-SKILL-R7). The rule itself does not change: with one skill the right half works too (HUD-SKILL-R5).
+- **ONB-R23** While a skill can be paid for and none was ever cast, the left half under the board lights up, a hand double-taps there and says "Double-tap the left half!" (owner). It shows only while the snake moves, never beside the swipe hint, not with the D-pad on (its keys cover that half), not with Show Hints off and not without a touch screen, and is gone for good after the first cast (saved as `skillCast`; existing saves count as cast). It replaces the one-time message "Double-tap = skill" (HUD-SKILL-R7). The rule itself does not change: with one skill the right half works too (HUD-SKILL-R5).
 
 - **ONB-R23b** The description of Slow-mo loses the part about the timers: "The snake slows down for {s} s, so you can still turn".
 

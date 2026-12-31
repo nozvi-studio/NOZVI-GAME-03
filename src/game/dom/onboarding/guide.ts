@@ -88,7 +88,12 @@ export function startGuide({ place, root, bridge, clock }: GuideOpts): GuideHand
     },
     marble: () => layer.light({ ...PUSH, target: find('marble-push'), text: t('guide.push') }),
   };
-  start[place]();
+  try {
+    start[place]();
+  } catch (error) { // ONB-R26 the layer would go on refusing every tap
+    dispose();
+    throw error;
+  }
 
   return {
     on: true,

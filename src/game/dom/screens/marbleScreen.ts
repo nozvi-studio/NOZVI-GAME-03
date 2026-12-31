@@ -180,7 +180,10 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   });
   turn = createMarbleTurn({
     bridge, cfg, clock, model, series, controls, player, cabinet, effects, pockets, push, status, total, topBar, mascot, eggs, dialogs,
-    onShot: guide.shot, onSeriesOver: guide.landed,
+    onShot: guide.shot, onSeriesOver: () => {
+      if (guide.on) push.stop(); // a marble without a trajectory lands under the finger that still holds PUSH
+      guide.landed();
+    },
   });
   controls.refresh();
 

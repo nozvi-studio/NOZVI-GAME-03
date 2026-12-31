@@ -15,9 +15,10 @@ export class BarFeed {
   private checkpointCount: number;
   private orbTipShown = false;
 
-  /** `checkpoints`: the save's unlocked checkpoints, read again on every level up. `newToSkills`: none was ever cast (ONB-R23). */
+  /** `checkpoints`: the save's unlocked checkpoints, read again on every level up. `newToSkills`: none was ever cast (ONB-R23).
+   * `noEnergy`: the run has none, so nothing is said about it (ONB-R9). */
   constructor(private readonly balance: GameBalance, private readonly checkpoints: () => readonly number[],
-    private readonly newToSkills: boolean) {
+    private readonly newToSkills: boolean, private readonly noEnergy = false) {
     this.checkpointCount = checkpoints().length;
   }
 
@@ -102,7 +103,7 @@ export class BarFeed {
   private levelUp(e: Extract<SimEvent, { type: 'levelUp' }>, batch: JuiceInput[]): void {
     const cps = this.checkpoints();
     let newCheckpoint: number | null = null;
-    const firstCheckpoint = this.checkpointCount === 0;
+    const firstCheckpoint = this.checkpointCount === 0 && !this.noEnergy; // the tip is about energy
     if (cps.length > this.checkpointCount) { // MEC-008 §8 checkpoint bar message, plus the sticky first-unlock tip
       newCheckpoint = Math.max(...cps);
       this.checkpointCount = cps.length;

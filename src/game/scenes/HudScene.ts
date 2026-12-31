@@ -56,7 +56,8 @@ export class HudScene extends Phaser.Scene {
     const save = this.session.save();
     this.leaving = false;
     this.lastTime = 0;
-    this.feed = new BarFeed(this.balance, () => this.session.save().unlockedCheckpoints, !save.skillCast);
+    this.feed = new BarFeed(this.balance, () => this.session.save().unlockedCheckpoints, !save.skillCast,
+      isFirstRun(this.gameScene.snapshot()));
     this.synth = createSynth();
     this.synth.unlock();
     this.input.setGlobalTopOnly(true);

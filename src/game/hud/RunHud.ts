@@ -49,7 +49,8 @@ export class RunHud {
   private readonly row: SkillRow;
   private readonly pad: ReturnType<typeof createDpad>;
   private readonly tint: SlowmoTint;
-  private readonly castHint: CastHint;
+  /** ONB-R23 only for a player who never cast a skill. */
+  private readonly castHint: CastHint | null;
   private skillCast: boolean;
   private showHints = true;
   private lastRow: SkillRowView | null = null;
@@ -63,7 +64,7 @@ export class RunHud {
     this.bottom = new BottomGroup(scene, layout);
     this.row = new SkillRow(scene, layout, slot => deps.onSkill(slot), balance, slot => deps.onSkillDenied(slot));
     this.skillCast = deps.skillCast;
-    this.castHint = new CastHint(scene, layout);
+    this.castHint = deps.skillCast ? null : new CastHint(scene, layout);
     this.setHints(settings.showHints);
     this.dpadOn = settings.dpad;
     this.pad = createDpad(scene, dpadKeys(), (d, slide) => deps.onTurn(d, slide));
@@ -75,7 +76,7 @@ export class RunHud {
     this.bottom.setTouch(this.deps.touch);
     this.bottom.setHints(showHints);
     this.showHints = showHints;
-    this.castHint.relabel();
+    this.castHint?.relabel();
   }
 
   setDpad(on: boolean): void {
@@ -97,7 +98,7 @@ export class RunHud {
     this.lastRow = skillRowView(s.level, s.energy, v.skills, balance, isFirstRun(s)); // ONB-R9
     this.row.apply(this.lastRow, v.energy.fill);
     this.tint.set(s.slowmo !== null);
-    this.castHint.show(castHintShown(this.skillCast, status, this.lastRow, touch, this.showHints, this.dpadOn)); // ONB-R23
+    this.castHint?.show(castHintShown(this.skillCast, status, this.lastRow, touch, this.showHints, this.dpadOn)); // ONB-R23
     const heading = `${s.heading.x},${s.heading.y}`;
     if (heading === this.heading) return;
     this.pad.setHeading(s.heading);
@@ -108,13 +109,13 @@ export class RunHud {
     this.bottom.tick(time);
     this.top.tick(time);
     this.row.tick(time);
-    this.castHint.tick(time);
+    this.castHint?.tick(time);
   }
 
   /** D3-R23 burst; ONB-R23 the hint is gone for good with the first cast. */
   cast(slot: 0 | 1): void {
     this.skillCast = true;
-    this.castHint.show(false);
+    this.castHint?.show(false);
     this.row.cast(slot);
   }
 

@@ -19,7 +19,7 @@ function player(patch: Partial<SaveDataV2> | null = null, seed = () => 1) {
 describe('ONB-R14 R15 the first run', () => {
   it('ONB-R9 starts without a skill and without energy', () => {
     const { s } = player();
-    expect(s.onboarding()).toEqual({ step: 'intro', firstRun: true, skillCast: false });
+    expect(s.onboarding()).toEqual({ step: 'intro', firstRun: true });
     expect(s.loadoutModel()).toEqual({ unlocked: [], slotCount: 1, selection: [null, null] });
     s.startRun(1);
     expect(s.snapshot()).toMatchObject({ skillsOff: true, energy: 0 });

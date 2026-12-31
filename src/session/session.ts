@@ -270,7 +270,7 @@ export function createSession(deps: SessionDeps): Session {
       if (!run) throw new Error('snapshot: no run');
       return run.sim.snapshot();
     },
-    onboarding: () => ({ step: data.onboarding, firstRun: firstRunOpen(data.onboarding), skillCast: data.skillCast }),
+    onboarding: () => ({ step: data.onboarding, firstRun: firstRunOpen(data.onboarding) }),
     advanceOnboarding() { persist({ ...data, onboarding: nextStep(data.onboarding) }); },
     skipOnboarding() { persist({ ...data, onboarding: skippedStep(data.onboarding) }); },
     pause: provisional,

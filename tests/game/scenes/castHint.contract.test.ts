@@ -22,7 +22,8 @@ type Pair = ReturnType<typeof mountPair>;
 const store = (patch: { skillCast?: boolean; carriedEnergy?: number } = {}): KeyValueStore =>
   playerStore({ onboarding: 'done', skillCast: false, carriedEnergy: 40, ...patch });
 const run = (s: KeyValueStore): Pair => mountPair({ store: s, touch: true });
-const hint = (p: Pair): boolean => p.hudH.find('cast-hint').visible;
+const made = (p: Pair) => p.hudH.objects.find(o => o.name === 'cast-hint');
+const hint = (p: Pair): boolean => made(p)?.visible ?? false;
 /** Countdown, first input, one frame of a moving snake. */
 const move = (p: Pair): void => { p.play(); p.step(); };
 const cast = (p: Pair): void => { p.game.events.emit('skill-doubletap', 0); p.step(); };
@@ -48,7 +49,10 @@ describe('ONB-R23 the hint in a run', () => {
   it('ONB-R23 never for a player who has cast a skill', () => {
     const p = run(store({ skillCast: true }));
     move(p);
-    expect(hint(p)).toBe(false);
+    expect(made(p)).toBeUndefined(); // it is not even built
+    p.session.updateSettings({ showHints: false });
+    p.h.scene.game.events.emit('settings-closed');
+    p.step();
   });
   it('ONB-R23 gone in the frame of the first cast, and in the next run too', () => {
     const s = store(), p = run(s);
