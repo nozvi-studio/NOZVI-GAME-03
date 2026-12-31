@@ -17,13 +17,13 @@ beforeEach(() => {
   sounds = new ObstacleSounds({
     play: (name, variant) => { heard.push(variant ? `${name}:${variant}` : name); },
     stop: name => { heard.push(`-${name}`); },
-  });
+  }, balance.audio.nearCells);
 });
 const take = (): string[] => heard.splice(0);
 interface Board { bombs?: Pick<BombView, 'id' | 'state' | 'leftMs'>[]; storm?: ShrinkView['state']; hedges?: string[] }
 function show({ bombs = [], storm, hedges = [] }: Board, status: 'playing' | 'paused' | 'countdown' | 'waiting' | 'over' = 'playing'): string[] {
   const shrink = storm ? { state: storm, leftMs: 1, cells: [] } : null;
-  sounds.update({ families: { bomb: bombs, shrink }, hazards: hedges.map(state => ({ type: 'maze', state })) } as unknown as SimSnapshot, status);
+  sounds.update({ snake: [{ x: 0, y: 0 }], families: { bomb: bombs, shrink, gate: [], spike: [], coconut: [] }, hazards: hedges.map(state => ({ type: 'maze', state })) } as unknown as SimSnapshot, status);
   return take();
 }
 const bomb = (leftMs: number, id = 1) => ({ id, state: 'count' as const, leftMs });

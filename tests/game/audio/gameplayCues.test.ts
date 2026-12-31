@@ -61,6 +61,10 @@ describe('AUD-R15 gameplay cue files', () => {
     expect(audio.cueSamples[cue]).toBe(`audio/sfx/${file}.wav`);
     expect((await peaks(audio.cueSamples[cue]!)).findIndex(x => x > 0.05)).toBeLessThanOrEqual(3);
   });
+  it.each(Object.entries({ gateShut: 'gate-shut', spikeUp: 'spike-up', coconutRoll: 'coconut-roll' }))('AUD-R22 %s has its own file that starts at once', async (cue, file) => {
+    expect(audio.cueSamples[cue]).toBe(`audio/sfx/${file}.wav`);
+    expect((await peaks(audio.cueSamples[cue]!)).findIndex(x => x > 0.05)).toBeLessThanOrEqual(3);
+  });
   it('AUD-R21 a warning is over before what it warns of, and the danger leaves the music alone', async () => {
     const { shrink, maze } = loadBalance(), long = async (cue: string) => (await peaks(audio.cueSamples[cue]!)).length * 10;
     expect(await long('stormWarn')).toBeLessThanOrEqual(shrink.warnMs);

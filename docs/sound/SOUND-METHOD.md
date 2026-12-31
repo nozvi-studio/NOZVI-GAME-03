@@ -42,6 +42,7 @@ Limits of this comparison: agent-audio was tried on the egg pocket and on celebr
 | Bomb, 3-2-1 and blast | page version 2 | toy clock, 2, 3, 5 ticks a second, then a balloon pops | wooden knocks (the lead's first choice); three kalimba notes |
 | Storm ring | page version 1 | knocks run round, faster and louder, then all close | wobbling jelly (the lead's first choice); two calling notes |
 | Hedge | page version 1 | cork "pup-pup", then six pops rising | jelly wobble; knocking on a door |
+| Gate, spikes, coconut | page versions 2, 1, 1, within 3 cells | lock snap; one small pop; rolling over wood | the page played back a recorded run, so the owner could judge how often and how near, not only the sound |
 
 The banner and coin runs were wired as the lead's choice and approved with the machine in the game. The owner's pick for `unlock` was not the version the blind test ranked first: scores sort out weak versions, they do not choose.
 
@@ -94,6 +95,6 @@ Same measure, music files: menu -20.0, run -19.8, machine -17.7 (before the slid
 - Owner's ear: the four cues in the game; everything on a real phone; `orb` (1.3 s) and `golden` (2.2 s) are far longer than the 0.1-0.2 s planned: keep or shorten?
 - Not listened to yet: on a win that is also a new best, the tail of `victory` may lie under `newBest` on Results.
 - Missing sounds: the table in the [README](README.md). Suggested next: `rot`, `skillSnip`, `skillRain`.
-- Gate, spike, coconut: see the README. Look at the picture first: the hedge is a jelly block with a face, not leaves.
+- Look at the picture first: the hedge is a jelly block with a face, not leaves.
 
 Trial files (versions, scenes, research, review reports) are on the owner's machine only, in `audio-lab/` next to the project folder; start with its `REPORT.md`. Nothing in the game depends on them.

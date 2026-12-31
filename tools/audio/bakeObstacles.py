@@ -1,4 +1,5 @@
-"""AUD-R21 build the sounds of bomb, storm ring and hedge (owner's picks by ear, 2026-12-31: bomb 2, storm 1, hedge 1).
+"""AUD-R21 AUD-R22 build the sounds of the timed obstacles (owner's picks by ear, 2026-12-31: bomb 2, storm 1, hedge 1,
+gate 2, spikes 1, coconut 1).
 
 Usage, from the repo root: python tools/audio/bakeObstacles.py
 Needs numpy and scipy. Every layer comes from an approved take, but the soft blob and the puff of the blast, which are
@@ -15,7 +16,8 @@ CRACK = read('docs/sound/sound-effects/skins/eggCrack_v1.wav').mean(1)[int(0.295
 NOISE_SEED, NOISE_SKIP = 7, 21600  # the noise of the approved version starts here
 # levelled by ear and phone (loudness.py), soft limit
 DRIVE = {'bomb-tick-3': 0.49228, 'bomb-tick-2': 0.59349, 'bomb-tick-1': 0.659, 'bomb-blast': 0.94561,
-         'storm-warn': 0.3808, 'storm-close': 0.98022, 'hedge-warn': 0.263, 'hedge-up': 0.3941}
+         'storm-warn': 0.3808, 'storm-close': 0.98022, 'hedge-warn': 0.263, 'hedge-up': 0.3941,
+         'gate-shut': 0.42635, 'spike-up': 0.57484, 'coconut-roll': 0.48337}
 
 
 def blob(start_hz, end_hz, sec):
@@ -76,9 +78,27 @@ def hedge_up():
     return build(0.5, [(THUMP, 0, -6)] + [(shift(CORK, step), i * 0.042, -4 + i * 0.8) for i, step in enumerate((-8, -5, -1, 2, 4, 7))])
 
 
+def gate_shut():
+    """A lock snaps shut."""
+    return build(0.2, [(shift(CLICK, 3), 0, -2), (shift(CORK, 3), 0.05, 0), (shift(PEG, -9), 0.05, -6)])
+
+
+def spike_up():
+    return build(0.18, [(shift(CORK, 5), 0, 0), (shift(PEG, -4), 0.02, -6)])
+
+
+def coconut_roll():
+    """It rolls over wood, one knock for each cell of its way (90 ms), and goes away."""
+    layers = []
+    for i in range(13):
+        layers += [(shift(BLOCK, 5 + (0, 2, 1, 3)[i % 4]), i * 0.088, -1 - i * 0.85), (shift(CORK, -9), i * 0.088, -9 - i * 0.85)]
+    return build(1.3, layers)
+
+
 CUES = {
     'bomb-tick-3': lambda: bomb_tick(2, 0.5, 0.7), 'bomb-tick-2': lambda: bomb_tick(3, 0.333, 0.86), 'bomb-tick-1': lambda: bomb_tick(5, 0.2, 0.95),
     'bomb-blast': bomb_blast, 'storm-warn': storm_warn, 'storm-close': storm_close, 'hedge-warn': hedge_warn, 'hedge-up': hedge_up,
+    'gate-shut': gate_shut, 'spike-up': spike_up, 'coconut-roll': coconut_roll,
 }
 
 if __name__ == '__main__':

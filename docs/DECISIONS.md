@@ -1305,3 +1305,4 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - Lead: these three first, because they are rare (2 to 8 a minute each) and deadly. Gates, spikes and patrols beat up to 123 times a minute on L25; a sound for each beat would be noise.
 - Lead: warnings are read from the snapshot, not from new events, so the rules and the golden runs stay as they are, and a warning can end when its picture ends.
 - Lead: eight WAV files, 0.7 MB, loaded with the others at the first touch; AAC for all effects is a point of the resource loading track.
+- Owner (second round): gate 2, spikes 1, coconut 1, heard within 3 cells of the head. In a recorded 30 s of level 20 that is 22 sounds instead of 36; 2 cells gave 15. Patrol monsters stay silent (lead).

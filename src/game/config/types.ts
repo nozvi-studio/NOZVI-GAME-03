@@ -21,6 +21,8 @@ export interface AudioBalance {
   duckLevel: number; duckAttackMs: number; duckReleaseMs: number;
   /** AUD-R20 while the cue sounds the music stays at `duckLevel`: from / until, counted from the cue's start. */
   duckCues: Partial<Record<DuckCue, { fromMs: number; untilMs: number }>>;
+  /** AUD-R22 gate, spikes and coconut are heard up to this many cells from the head. */
+  nearCells: number;
   maxVoicesPerSample: number; maxVoices: number; defaults: { music: number; sfx: number };
 }
 /** ANIM-HAZ-RIG-R2 Rigby2D clip lengths (ms) for one board hazard rig; landStartMs = first frame where the body is down (ANIM-HAZ-R11). */
