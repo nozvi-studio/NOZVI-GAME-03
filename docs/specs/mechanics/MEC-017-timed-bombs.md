@@ -43,6 +43,7 @@ Descriptor: `{key: 'bomb', cause: 'bomb', capClass: 'small', maxActiveKey: 'bomb
 - Modules `src/core/hazards/blocks/areaBlast.ts` (`plusArea`, `stepBlast`), `src/core/hazards/bomb.ts`.
 
 ## 8. Feedback (greybox)
+- Sounds: `bombTick` with every digit, `bombBlast` (AUD-R21).
 - Warn like rock; landed = black circle + countdown digit `ceil(leftMs / 1000)`; area outline dashed; active = filled area for the tick. Text keys `banner.new.bomb`, `death.bomb` (OQ-B6, provisional, owner review at end of P2).
 
 ## 9. Tuning

@@ -11,6 +11,7 @@ import { flowPause, flowResume, flowTogglePause, type FlowEffect } from '../flow
 import { SETTINGS_CLOSED } from '../flow/settingsView';
 import { BarFeed } from '../hud/BarFeed';
 import { DeathHero } from '../hud/DeathHero';
+import { ObstacleSounds } from '../hud/ObstacleSounds';
 import { listenPlayerAway } from '../hud/playerAway';
 import { readBatch } from '../hud/runBatch';
 import { RunHud } from '../hud/RunHud';
@@ -34,6 +35,7 @@ export class HudScene extends Phaser.Scene {
   private hud!: RunHud;
   private skills!: SkillControls;
   private feed!: BarFeed;
+  private obstacles!: ObstacleSounds;
   private overlays!: RunOverlays;
   private deathHero!: DeathHero;
   private juice!: JuicePlayer;
@@ -60,6 +62,7 @@ export class HudScene extends Phaser.Scene {
       isFirstRun(this.gameScene.snapshot()));
     this.synth = createSynth();
     this.synth.unlock();
+    this.obstacles = new ObstacleSounds({ play: (n, v) => this.synth.play(n, v), stop: n => this.synth.stop?.(n) });
     this.input.setGlobalTopOnly(true);
     this.overlays = new RunOverlays(this, bridge.overlays, this.balance);
     this.deathHero = new DeathHero(this, this.balance);
@@ -136,20 +139,13 @@ export class HudScene extends Phaser.Scene {
     };
     const onKey = (e: KeyboardEvent): void => this.skills.key(e); // MEC-007-R14/R15
     const keys = this.input.keyboard;
-    this.gameScene.events.on('flow', flow);
-    this.gameScene.events.on('sim-events', events);
-    this.gameScene.events.on('derived-juice', derived);
-    this.gameScene.events.on('run-over', over);
-    this.gameScene.events.on('toggle-sound', toggle);
+    const heard = Object.entries({ flow, 'sim-events': events, 'derived-juice': derived, 'run-over': over, 'toggle-sound': toggle });
+    for (const [name, fn] of heard) this.gameScene.events.on(name, fn);
     this.game.events.on(SETTINGS_CLOSED, reread);
     keys?.on('keydown', onKey);
     const stopAway = listenPlayerAway(pause, () => this.session.hidden());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.gameScene.events.off('flow', flow);
-      this.gameScene.events.off('sim-events', events);
-      this.gameScene.events.off('derived-juice', derived);
-      this.gameScene.events.off('run-over', over);
-      this.gameScene.events.off('toggle-sound', toggle);
+      for (const [name, fn] of heard) this.gameScene.events.off(name, fn);
       this.game.events.off(SETTINGS_CLOSED, reread);
       keys?.off('keydown', onKey);
       stopAway();
@@ -161,6 +157,7 @@ export class HudScene extends Phaser.Scene {
     this.overTimer?.remove();
     this.overlays.cancelGo();
     this.juice.destroy();
+    this.obstacles.destroy();
     this.feed.clear();
     this.deathHero.destroy();
     this.overlays.hideAll();
@@ -295,5 +292,6 @@ export class HudScene extends Phaser.Scene {
     const s = this.gameScene.snapshot();
     if (!s) return;
     this.hud.refresh(s, this.gameScene.flow.status, this.feed.mode());
+    this.obstacles.update(s, this.gameScene.flow.status);
   }
 }

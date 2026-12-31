@@ -66,7 +66,7 @@ Save fields: none.
 ## 8. Feedback (greybox)
 - Warn: the ring cells flash (dashed outline blink, not color only) with a small inward arrow in the corners; closed: solid dark-red wall with a diagonal hatch; fade: crumble like a rock. Reduced motion: no blink, static dashed outline.
 - Text keys: `banner.new.shrink` "The board shrinks! The edge closes for a while.", `death.shrink` "You hit the closed edge." (MEC-004 §8).
-- Sounds: reuse P0 `land` when the ring closes; no new assets.
+- Sounds: `stormWarn` and `stormClose` (AUD-R21).
 
 ## 9. Tuning
 | Key | Value | Source |

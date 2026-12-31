@@ -318,13 +318,14 @@ describe('AUD-R14 Web Audio adapter', () => {
 
   it.each(['fetch', 'decode'] as const)('AUD-R4 %s failure falls back and reports it once', async failure => {
     if (failure === 'fetch') vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404 })));
+    const failures: string[] = []; // all of them: there are more sound files than the 50 events of the log
+    observeAudio((type, detail) => { if (type === 'sample-failed') failures.push((detail as { path: string }).path); });
     const engine = getAudioEngine(config()); engine.unlock();
     if (failure === 'decode') context().decodeAudioData.mockRejectedValue(new Error('bad WAV'));
     await flush();
     engine.unlock(); engine.play('eat'); engine.play('eat');
     expect(context().createOscillator).toHaveBeenCalledTimes(2);
     expect(context().createBufferSource).not.toHaveBeenCalled();
-    const failures = events.filter(e => e.type === 'sample-failed').map(e => (e.detail as { path: string }).path);
     expect(failures.filter(path => path.includes('audio/sfx/eat.wav'))).toHaveLength(1);
     expect(fetch).toHaveBeenCalledTimes(sfxFiles());
   });

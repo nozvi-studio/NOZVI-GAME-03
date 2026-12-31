@@ -5,6 +5,7 @@ export type SfxName = 'eat' | 'golden' | 'level' | 'land' | 'rot' | 'tick' | 'go
   | 'marbleBanner' | 'marbleCoinsIn' | 'marbleTotal' | 'marbleFly' | 'marbleStar'
   | 'eggTap1' | 'eggTap2' | 'eggTap3' | 'eggBoom'
   | 'victory' | 'newBest'
+  | 'bombTick' | 'bombBlast' | 'stormWarn' | 'stormClose' | 'hedgeWarn' | 'hedgeUp'
   | 'skinShake' | 'skinGet' | 'skinVoice';
 export type Tone = [freq: number, dur: number, type: OscillatorType, vol: number, slideTo?: number, delay?: number];
 // Prototype L254–262, including the original per-tone delays and envelope values.
@@ -35,6 +36,10 @@ export const SFX_TONES: Record<SfxName, Tone[]> = {
   // AUD-R15 AUD-R19 tones only until the files are loaded: the win borrows `biome`, a new best borrows `unlock`.
   victory: [392, 523, 659, 784, 1046, 1318].map((f, i): Tone => [f, .16, 'triangle', .07, 0, i * .1]),
   newBest: UNLOCK_TONES,
+  // AUD-R21 only until the files are loaded.
+  bombTick: [[900, .04, 'triangle', .06]], bombBlast: [[300, .2, 'triangle', .12, 80]],
+  stormWarn: [[260, .1, 'triangle', .05], [260, .1, 'triangle', .07, 0, .5]], stormClose: [[200, .16, 'triangle', .1, 90]],
+  hedgeWarn: [[420, .06, 'sine', .05]], hedgeUp: [[420, .12, 'sine', .09, 880]],
   // MM-R27 marble machine replay cues (GDD §10).
   marbleLaunch: [[180, .12, 'triangle', .1, 520], [520, .08, 'sine', .06, 900, .1]],
   marblePeg: [[1500, .035, 'sine', .05, 1200]],

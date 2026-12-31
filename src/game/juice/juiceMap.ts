@@ -97,7 +97,8 @@ export function mapJuice(ev: JuiceInput, ctx: JuiceCtx): JuiceCue {
       cue.sounds = ['die']; cue.haptic = j.haptics.deathMs; cue.death = { cause: ev.cause }; break;
     case 'rotted': burst(ev.x, ev.y, 'rock', 'rot'); cue.sounds = ['rot']; break;
     case 'dust': burst(ev.x, ev.y, 'rock', 'dust'); break;
-    case 'landed': cue.sounds = ['land']; break;
+    case 'landed': cue.sounds = [ev.hazardType === 'maze' ? 'hedgeUp' : 'land']; break; // AUD-R21
+    case 'bombBlast': cue.sounds = ['bombBlast']; break;                              // AUD-R21
     case 'rampEnded': // MOT-3-R10 "GO" cue
       screen({ kind: 'flash', color: 'food', alpha: e.goFlashAlpha, ms: e.goFlashMs });
       board({ kind: 'snakePop', ms: j.level.popMs });

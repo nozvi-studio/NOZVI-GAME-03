@@ -55,6 +55,19 @@ describe('AUD-R15 gameplay cue files', () => {
     expect(audio.duckCues.marbleTotal).toBeDefined();
     expect(audio.duckCues.marbleWin).toBeUndefined();
   });
+  it.each(Object.entries({ 'bombTick:3': 'bomb-tick-3', 'bombTick:2': 'bomb-tick-2', 'bombTick:1': 'bomb-tick-1', bombBlast: 'bomb-blast',
+    stormWarn: 'storm-warn', stormClose: 'storm-close', hedgeWarn: 'hedge-warn', hedgeUp: 'hedge-up',
+  }))('AUD-R21 %s has its own file that starts at once', async (cue, file) => {
+    expect(audio.cueSamples[cue]).toBe(`audio/sfx/${file}.wav`);
+    expect((await peaks(audio.cueSamples[cue]!)).findIndex(x => x > 0.05)).toBeLessThanOrEqual(3);
+  });
+  it('AUD-R21 a warning is over before what it warns of, and the danger leaves the music alone', async () => {
+    const { shrink, maze } = loadBalance(), long = async (cue: string) => (await peaks(audio.cueSamples[cue]!)).length * 10;
+    expect(await long('stormWarn')).toBeLessThanOrEqual(shrink.warnMs);
+    expect(await long('hedgeWarn')).toBeLessThanOrEqual(maze.warnMs);
+    for (const n of [1, 2, 3]) expect(await long(`bombTick:${n}`)).toBeLessThanOrEqual(1000);
+    expect(Object.keys(audio.duckCues).filter(c => /^(bomb|storm|hedge)/.test(c))).toEqual([]);
+  });
   it('AUD-R15 the big moments duck the music', () => {
     expect(Object.keys(audio.duckCues)).toEqual(expect.arrayContaining(['victory', 'newBest', 'biome', 'checkpoint']));
   });
