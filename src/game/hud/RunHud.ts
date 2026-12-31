@@ -10,6 +10,8 @@ import type { JuiceHud } from '../juice/types';
 import { t } from '../text';
 import { d3, d3Height } from '../ui/layout';
 import { BottomGroup } from './BottomGroup';
+import { CastHint } from './CastHint';
+import { castHintShown } from './castHintModel';
 import { d3HudLayout } from './d3HudLayout';
 import { hudView } from './hudModel';
 import { HudTop } from './HudTop';
@@ -23,6 +25,8 @@ export interface RunHudDeps {
   /** Geometry of the pad is always computed; its visibility follows the D-pad setting. */
   settings: { dpad: boolean; showHints: boolean };
   touch: boolean;
+  /** ONB-R23 the save says a skill was cast before. */
+  skillCast: boolean;
   /** ONB-R10 no pause button. */
   firstRun: boolean;
   /** AUD-R18 the pause button was pressed. */
@@ -45,6 +49,9 @@ export class RunHud {
   private readonly row: SkillRow;
   private readonly pad: ReturnType<typeof createDpad>;
   private readonly tint: SlowmoTint;
+  private readonly castHint: CastHint;
+  private skillCast: boolean;
+  private showHints = true;
   private lastRow: SkillRowView | null = null;
   private heading = '';
   private dpadOn: boolean;
@@ -55,6 +62,8 @@ export class RunHud {
     this.top = new HudTop(scene, layout, deps.firstRun ? null : () => { deps.onTap(); deps.onPause(); });
     this.bottom = new BottomGroup(scene, layout);
     this.row = new SkillRow(scene, layout, slot => deps.onSkill(slot), balance, slot => deps.onSkillDenied(slot));
+    this.skillCast = deps.skillCast;
+    this.castHint = new CastHint(scene, layout);
     this.setHints(settings.showHints);
     this.dpadOn = settings.dpad;
     this.pad = createDpad(scene, dpadKeys(), (d, slide) => deps.onTurn(d, slide));
@@ -65,6 +74,8 @@ export class RunHud {
   setHints(showHints: boolean): void {
     this.bottom.setTouch(this.deps.touch);
     this.bottom.setHints(showHints);
+    this.showHints = showHints;
+    this.castHint.relabel();
   }
 
   setDpad(on: boolean): void {
@@ -86,6 +97,7 @@ export class RunHud {
     this.lastRow = skillRowView(s.level, s.energy, v.skills, balance, isFirstRun(s)); // ONB-R9
     this.row.apply(this.lastRow, v.energy.fill);
     this.tint.set(s.slowmo !== null);
+    this.castHint.show(castHintShown(this.skillCast, status, this.lastRow, touch, this.showHints, this.dpadOn)); // ONB-R23
     const heading = `${s.heading.x},${s.heading.y}`;
     if (heading === this.heading) return;
     this.pad.setHeading(s.heading);
@@ -96,10 +108,13 @@ export class RunHud {
     this.bottom.tick(time);
     this.top.tick(time);
     this.row.tick(time);
+    this.castHint.tick(time);
   }
 
-  /** D3-R23 burst */
+  /** D3-R23 burst; ONB-R23 the hint is gone for good with the first cast. */
   cast(slot: 0 | 1): void {
+    this.skillCast = true;
+    this.castHint.show(false);
     this.row.cast(slot);
   }
 

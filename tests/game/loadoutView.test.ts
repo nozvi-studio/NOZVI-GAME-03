@@ -8,7 +8,7 @@ const model = (bestLevel: number, selection: [string | null, string | null]) => 
   unlocked: b.loadout.order.filter(id => b.skills[id].unlockLevel <= bestLevel), slotCount: bestLevel < b.loadout.secondSlotLevel ? 1 : 2, selection: selection as never });
 
 it('P3b3-R8 skill descriptions come from balance values', () => {
-  expect(t(skillDesc('slowmo', b).key, skillDesc('slowmo', b).vars)).toBe('Slower snake 4 s · timers keep real time');
+  expect(t(skillDesc('slowmo', b).key, skillDesc('slowmo', b).vars)).toBe('The snake slows down for 4 s, so you can still turn');
   expect(t(skillDesc('tailSnip', b).key, skillDesc('tailSnip', b).vars)).toBe('Cut back half · rock wall for 3 s');
   const tweaked = structuredClone(b) as any; tweaked.skills.slowmo.durationMs = 7000; tweaked.skills.tailSnip.wallLifeMs = 2500;
   expect(t(skillDesc('slowmo', tweaked).key, skillDesc('slowmo', tweaked).vars)).toContain('7 s');

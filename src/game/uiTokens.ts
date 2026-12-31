@@ -116,6 +116,7 @@ export const TOKENS = {
       fillMid: '#FFC800', msgGoldLip: '#C87800', msgCyanLip: '#7ADCF0', msgCyanBorder: '#18E8FF',
     },
     steer: { textStroke: '#0B3B46' },
+    castHint: { half: '#5AB4FF' }, // ONB-R23 the lit half of the screen
   },
 } as const;
 export type D3Tone = keyof typeof TOKENS.d3.tone;

@@ -34,7 +34,7 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   ...Object.fromEntries(Object.entries(CAUSE_TEXT).map(([k, v]) => [`cause.${k}`, v])),
   'cause.quit': 'Quit', 'cause.clear': 'You cleared level 30!',
   'loadout.titleOne': 'Pick a skill', 'loadout.unlocksAt': 'Unlocks at L{level}',
-  'skill.slowmo.desc': 'Slower snake {s} s · timers keep real time',
+  'skill.slowmo.desc': 'The snake slows down for {s} s, so you can still turn', // ONB-R23b
   'skill.tailSnip.desc': 'Cut back half · rock wall for {s} s',
   'skill.shield.desc': 'Breaks the next obstacle you hit · lasts {s} s', // provisional
   'skill.mangoRain.desc': '{min} to {max} extra mangoes over {s} s', // provisional
@@ -128,7 +128,9 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'bar.challenge.5': 'Rock rain!', 'bar.challenge.10': 'Fence field!', 'bar.challenge.15': 'Thin ice!',
   'bar.challenge.20': 'Avalanche!', 'bar.challenge.25': 'Pet chaos!', 'bar.challenge.30': 'Final storm!',
   'bar.incoming.fence': 'Fence incoming', 'bar.incoming.maze': 'Maze incoming', 'bar.incoming.terrain': 'Ground shaking!',
-  'bar.tip.orb': 'Orb = skill fuel!', 'bar.tip.doubleTap': 'Double-tap = skill', 'bar.tip.slotNew': '2nd skill slot!',
+  'hud.castHint': 'Double-tap the left half!', // ONB-R23
+  'onboarding.friend': 'Your first friend!', // ONB-R6
+  'bar.tip.orb': 'Orb = skill fuel!', 'bar.tip.slotNew': '2nd skill slot!',
   'bar.tip.stolen': 'Bird stole a mango!', 'bar.tip.skillNext': 'New skill next run', 'bar.tip.checkpoint': 'Energy carries over',
   'bar.skillNew': '{skill} unlocked!', 'bar.terrain': 'Map: {name}',
   'bar.reject.energy': 'Need {cost} energy', 'bar.reject.active': 'Already on!', 'bar.reject.noTarget': 'Too short to snip',

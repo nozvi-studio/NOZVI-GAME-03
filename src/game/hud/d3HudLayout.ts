@@ -15,6 +15,14 @@ export const D3_RUN = {
   hint: { x: 100, w: 160, h: 20, font: 16, stroke: 4, trackW: 142, trackH: 78, trackGap: 8, handW: 60, handH: 75 },
   // DPAD-R1/R2 key size scales with the space under the board (minKey..maxKey); dx / midDy are fractions of the key; block = reserved minimum height; dead = dead-zone radius / key.
   dpad: { minKey: 50, maxKey: 68, dx: 1.08, midDy: 0.92, block: 142, dead: 0.35 },
+  // ONB-R23 cast hint. `side`, `tap` and `bubble` (its bottom) are heights below the board:
+  // `short` at 640, `tall` (the mockup) from 780 on.
+  castHint: {
+    tapX: 92, handX: 2, handY: -2, tilt: 20, lift: 12, pivotX: 0.4, ringD: 64, ringMax: 1.25,
+    bubbleX: 120, bubbleMaxW: 316, edge: 12, bubbleRight: 348,
+    short: { side: 6, tap: 42, handW: 45, handH: 56, bubble: 156, bubbleH: 44 },
+    tall: { side: 12, tap: 74, handW: 50, handH: 62, bubble: 208, bubbleH: 52 },
+  },
 } as const;
 
 // D4-P5-R1/R2 flat Duolingo Modern in-run metrics (360-wide board px).
@@ -82,5 +90,33 @@ export function hintPlacement(
   return {
     track: t,
     hint: { cx: l.hint.x + l.hint.w / 2, cy: l.hint.y + l.hint.h / 2 },
+  };
+}
+
+/** `hand` is the point its picture hangs from and its size; `handBox` and `ring` are all they ever cover. */
+export interface CastHintPlace {
+  side: R; tap: { x: number; y: number }; ring: R; handBox: R;
+  hand: { x: number; y: number; w: number; h: number }; bubble: { cx: number; y: number; h: number };
+}
+type CastSize = keyof typeof D3_RUN.castHint.short;
+
+// ONB-R23 the lit left half under the board; rings, hand and bubble keep the mockup's order and move together on a short canvas.
+export function castHintPlacement(l: D3HudLayout): CastHintPlace {
+  const C = D3_RUN.castHint, hm = l.playArea.y + l.playArea.h, be = l.board.y + l.board.h;
+  const t = Math.max(0, Math.min(1, tallness(hm)));
+  const at = (k: CastSize): number => Math.round(C.short[k] + (C.tall[k] - C.short[k]) * t);
+  const tap = { x: C.tapX, y: be + at('tap') }, hand = { x: tap.x + C.handX, y: tap.y + C.handY, w: at('handW'), h: at('handH') };
+  const sin = Math.sin(C.tilt * Math.PI / 180), cos = Math.cos(C.tilt * Math.PI / 180);
+  const left = -C.pivotX * hand.w, right = (1 - C.pivotX) * hand.w, d = C.ringD * C.ringMax;
+  return {
+    side: { x: 0, y: be + at('side'), w: W / 2, h: hm - be - at('side') },
+    tap,
+    ring: { x: tap.x - d / 2, y: tap.y - d / 2, w: d, h: d },
+    hand,
+    handBox: { // tilted to the left, pressed down or lifted
+      x: hand.x + left * cos, y: hand.y - right * sin,
+      w: (right - left) * cos + (hand.h + C.lift) * sin, h: (right - left) * sin + (hand.h + C.lift) * cos,
+    },
+    bubble: { cx: C.bubbleX, y: be + at('bubble') - at('bubbleH'), h: at('bubbleH') },
   };
 }

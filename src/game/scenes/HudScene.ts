@@ -63,7 +63,7 @@ export class HudScene extends Phaser.Scene {
     this.overlays = new RunOverlays(this, bridge.overlays, this.balance);
     this.deathHero = new DeathHero(this, this.balance);
     this.skills = this.createSkillControls();
-    this.hud = this.createRunHud(save.settings);
+    this.hud = this.createRunHud(save);
     this.listenForDoubleTap();
     this.juice = this.createJuice();
     this.applySettings();
@@ -73,10 +73,10 @@ export class HudScene extends Phaser.Scene {
     enter(this, [], {}); // MOT-2-R11 camera fade-in, same as Game; also re-arms goTo on this reused scene instance
   }
 
-  private createRunHud(settings: { dpad: boolean; showHints: boolean }): RunHud {
+  private createRunHud({ settings, skillCast }: { settings: { dpad: boolean; showHints: boolean }; skillCast: boolean }): RunHud {
     return new RunHud(this, {
       balance: this.balance,
-      settings,
+      settings, skillCast,
       touch: !!this.sys.game?.device?.input?.touch,
       firstRun: isFirstRun(this.gameScene.snapshot()),
       onTap: () => this.synth.play('uiTap'), // AUD-R18
