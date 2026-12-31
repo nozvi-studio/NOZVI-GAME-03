@@ -51,7 +51,7 @@
 - `codex login` had expired on the main machine on 2026-12-29.
 
 ## Last session
-- 2026-12-31 (lead): onboarding merged into v0.6 (owner; 4662 tests and typecheck green); sounds of bomb, storm ring and hedge (AUD-R21) picked by the owner, built, reviewed (Opus, findings fixed) and merged too (owner's OK). Both pushed. Then gate, spikes and coconut near the head (AUD-R22) on `feat/near-sounds`. Not measured on the Redmi 12.
+- 2026-12-31 (lead): onboarding merged into v0.6 (owner; 4662 tests and typecheck green); sounds of bomb, storm ring and hedge (AUD-R21) picked by the owner, built, reviewed (Opus, findings fixed) and merged too (owner's OK). Both pushed. Then gate, spikes and coconut near the head (AUD-R22), reviewed and merged with the owner's OK. Not measured on the Redmi 12.
 - 2026-12-31 (lead, seven subagents): onboarding tasks 4 to 7 built on `feat/onboarding`, played in headless Chrome at three sizes beside the mockups. **Owner to look at:** "Tap anywhere to continue", which had no mockup. Not on a phone.
 - 2026-12-31 (lead): onboarding designed with the owner, two playable mockups approved, tasks 1-3 of 8 built on `feat/onboarding`; the switch of the daily gift removed (v0.6). Suite (4454 tests) and typecheck green, 120 golden runs unchanged. `version/v0.6` and `feat/onboarding` pushed (owner). Not checked on a phone: Settings after the two removed rows.
 - 2026-12-30 (lead, late): Reduce Motion removed (DECISIONS), reviewed and merged into v0.6; suite, typecheck and build green, Home, Settings, machine, run and death checked in Chrome with the setting of the phone on.
