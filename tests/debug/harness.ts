@@ -2,6 +2,7 @@
 import { vi } from 'vitest';
 import type { UiBridge, LoopHooks } from '../../src/game/dom/uiBridge';
 import { startDebug } from '../../src/debug';
+import type { KeyValueStore } from '../../src/meta';
 import { marbleScreen } from '../../src/game/dom/screens/marbleScreen';
 import { createUiHost } from '../../src/game/dom/uiHost';
 import { t } from '../../src/game/text';
@@ -12,11 +13,11 @@ import { loadBalance } from '../support/balance';
 
 export const q = (r: HTMLElement, qa: string) => r.querySelector<HTMLElement>(`[data-qa="${qa}"]`);
 
-export function mountDebug(opts: { search?: string } = {}) {
+export function mountDebug(opts: { search?: string; store?: KeyValueStore } = {}) {
   const root = document.createElement('div');
   root.id = 'ui-root';
   document.body.appendChild(root);
-  const balance = loadBalance(), store = playerStore(), registry = new Map<string, unknown>();
+  const balance = loadBalance(), store = opts.store ?? playerStore(), registry = new Map<string, unknown>();
   const location = { search: opts.search ?? '?debug=1' };
   const active = new Set<string>(), paused = new Set<string>();
   const scene = {

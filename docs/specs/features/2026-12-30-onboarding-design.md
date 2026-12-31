@@ -28,7 +28,7 @@
 ## 4. The first run
 - **ONB-R9** No skill, no orb, no energy, no skill row and no message about them, also when level 3 or 6 is reached. Golden mangoes give no energy.
 - **ONB-R10** No pause button; the level bar moves to its place. P, Space and Escape do nothing while the run plays.
-- **ONB-R11** A call, a hidden tab or a lost focus still pauses. Coming back shows only "Tap to continue" over the board, then the countdown; no menu, no way to Home.
+- **ONB-R11** A call, a hidden tab or a lost focus still pauses. Coming back shows only "Tap to continue" (under the board, so that it hides neither snake nor obstacles; owner 2026-12-31), then the countdown; no menu, no way to Home.
 - **ONB-R12** Game Over has one button, "Result", from the start; no "Play again", no countdown.
 - **ONB-R13** Results has one button, "Continue", to Home; no top row, no Skills, no gift line. Escape and the back key do the same.
 - **ONB-R14** The first run is over when it ends by death or full clear. A run that is broken off (app killed) is played again as the first one.

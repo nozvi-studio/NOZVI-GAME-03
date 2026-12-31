@@ -57,4 +57,4 @@ Files: `BottomGroup.ts` or new `hud/CastHint.ts`, `BarFeed.ts` (its message `dou
 - [x] Tests: only while moving, only with enough energy, gone after the first cast and after a restart.
 
 ### 8. Debug, tools, texts, check (R26, R27)
-- [ ] Button "Start as a new player"; tools seed `done`; ten languages; docs (GDD 3b, MEC-007, ECO-R2, CODEMAP); suite, typecheck, build, `frameCheck.mjs`; browser way at three sizes in German, Japanese, Vietnamese; independent review; then the owner on the phone.
+- [ ] (button, tools and docs done 2026-12-31) Button "Start as a new player"; tools seed `done`; ten languages; docs (GDD 3b, MEC-007, ECO-R2, CODEMAP); suite, typecheck, build, `frameCheck.mjs`; browser way at three sizes in German, Japanese, Vietnamese; independent review; then the owner on the phone.

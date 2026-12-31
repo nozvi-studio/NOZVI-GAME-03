@@ -162,14 +162,14 @@
   color: var(--d4-ink-muted);
 }
 
-/* ONB-R11 "Tap to continue": one button over the whole board, which stays visible. */
+/* ONB-R11 "Tap to continue": one button over everything; the words are centred in the free room under the board. */
 .d4-resume {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   height: 100%;
-  padding: var(--sp-4);
+  padding: calc(var(--resume-top, 0px) + var(--sp-2)) var(--sp-4) var(--sp-4);
   border: 0;
   outline: none;
   background: rgba(3, 14, 17, 0.45);

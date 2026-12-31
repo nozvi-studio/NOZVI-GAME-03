@@ -185,3 +185,13 @@ describe('ONB-R11 back in the first run', () => {
     expect(s.q('resume-tap')).toBeNull();
   });
 });
+
+describe('ONB-R11 where the words stand', () => {
+  it.each([[640, 474], [780, 508]])('ONB-R11 on a screen %i px high they stand under the board, which ends at %i', (height, boardEnd) => {
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(height);
+    const s = setup();
+    s.bridge.overlays.showResume(vi.fn());
+    expect(s.q('resume-tap')!.style.getPropertyValue('--resume-top')).toBe(`${boardEnd}px`);
+    vi.restoreAllMocks();
+  });
+});

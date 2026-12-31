@@ -32,7 +32,7 @@ Numbers for the odds 70 / 25 / 5 and the daily gift of ECO-R14 (owner 2026-12-30
 
 ### 3.1 Marbles
 - **ECO-R1** 2 mangoes = 1 marble. The odd mango is kept for the next paying run (`mangoCarry`, 0 or 1). Replaces the rate of MEC-009-R1; quitting still pays nothing and keeps the carry as it was.
-- **ECO-R2** A new save starts with 15 marbles and the guarantee count at 25 of 40, so the first egg comes at the latest with the 15th marble.
+- **ECO-R2** The end of the first run brings 10 marbles and sets the guarantee count to 30 of 40, so the first egg comes at the latest with the 10th marble. (Changed 2026-12-30 by ONB-R15, R24; before: 15 marbles at the start, count 25.)
 - **ECO-R3** While the player owns only the default skin, an egg is always green. With ECO-R2 every new player has a first skin after the welcome marbles.
 
 ### 3.2 Eggs of the marble machine

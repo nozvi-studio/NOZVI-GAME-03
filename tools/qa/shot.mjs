@@ -1,5 +1,5 @@
 // tools/qa/shot.mjs — headless Chrome driver over DevTools (no dependency). See docs/PLAYTEST.md "How to capture".
-// Steps: size wait until:<ms>,<js> go tap swipe down move up key shot eval media | log:<file> | burst:<prefix>,<n>,<gapMs>. Console output is logged next to the shots.
+// Steps: size wait until:<ms>,<js> go tap swipe down move up key shot eval media | log:<file> | new:1 (start as a new player) | burst:<prefix>,<n>,<gapMs>. Console output is logged next to the shots.
 import { spawn } from 'node:child_process';
 import { appendFileSync, existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -62,10 +62,16 @@ try {
     ws.send(JSON.stringify({ id: i, method, params }));
   });
   await send('Runtime.enable'); await send('Log.enable');
+  // ONB-R27 an empty browser is a new player and would meet the intro: give it a save of somebody who has played. `new:1` as a step leaves it empty.
+  if (!process.argv.includes('new:1')) {
+    await send('Page.enable');
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.getItem('mango-snake.save') ?? localStorage.setItem('mango-snake.save', '{"version":7,"data":{}}'); } catch {}` });
+  }
   const touch = (type, pts) => send('Input.dispatchTouchEvent', { type, touchPoints: pts });
   for (const step of process.argv.slice(2)) {
     const cut = step.indexOf(':'), k = step.slice(0, cut), v = step.slice(cut + 1);
     const nums = () => v.split(',').map(Number);
+    if (k === 'new') continue;
     if (k === 'size') {
       const [width, height, dpr = 2] = nums();
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile: true });

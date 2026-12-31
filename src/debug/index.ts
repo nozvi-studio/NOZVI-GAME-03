@@ -12,9 +12,9 @@ import { logSection } from './logSection';
 import { oddsSection } from './oddsSection';
 import { installPseudoLocale } from './pseudoLocale';
 import { runPlanner } from './runPlan';
-import { runSection, viewSection, type RunDeps } from './runSection';
+import { runSection, viewSection, withQuery, type RunDeps } from './runSection';
 import { attachFpsReadout, createRunTools, type BoardScene } from './runTools';
-import { unlockShop } from './save';
+import { skipOnboarding, unlockShop } from './save';
 import { createSaveTools } from './saveSection';
 import { createSettings } from './settings';
 import { createShotDial } from './shots';
@@ -40,6 +40,7 @@ export function startDebug({ store, balance, win }: DebugHost): DebugBuild {
   const search = win.location.search;
   const dial = createShotDial();
   const settings = createSettings(store, search, balance.level.maxLevel);
+  if (settings.startLevel !== null) skipOnboarding(store, balance);
   unlockShop(store, balance);
   if (isPseudoLocale(search)) installPseudoLocale();
   installAudioHandle(win);
@@ -61,18 +62,23 @@ export function startDebug({ store, balance, win }: DebugHost): DebugBuild {
       const access = { store, balance, session };
       const run = createRunTools(game, balance, session);
       const mark = (): void => bubble.mark(dial.changed || dial.force !== null);
-      const save = createSaveTools({ ...access, root, bridge, onMarbleLeft: () => { dial.force = null; mark(); } });
+      const reload = (query: string): void => { win.location.search = query; };
+      const save = createSaveTools({
+        ...access, root, bridge,
+        onMarbleLeft: () => { dial.force = null; mark(); },
+        restart: () => reload(withQuery(search, 'level', null)),
+      });
       // DBG-R10 every tool is in here; nothing else of the debug build stands on a screen but the FPS line
       const bubble = installBubble({
         root,
         sections: close => {
           mark();
           const runDeps: RunDeps = {
-            settings, run, close, search, maxLevel: balance.level.maxLevel, reload: query => { win.location.search = query; },
+            settings, run, close, search, maxLevel: balance.level.maxLevel, reload,
           };
           return [
             save.money(), oddsSection({ ...access, dial, edit: save.edit, onChange: mark, newSeed: () => (Math.random() * 2 ** 31) >>> 0 }),
-            save.skins(), save.economy(), runSection(runDeps), viewSection(runDeps), logSection(() => session()?.exportLog()),
+            save.skins(), save.economy(), save.player(), runSection(runDeps), viewSection(runDeps), logSection(() => session()?.exportLog()),
           ];
         },
         onOpen: run.freeze,
