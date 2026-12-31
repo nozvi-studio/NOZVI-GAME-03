@@ -21,6 +21,8 @@ export interface RevealView {
   readonly hint: HTMLElement;
   readonly hero: HTMLElement;
   readonly name: HTMLElement;
+  /** ONB-R6 the line under the name. */
+  readonly caption: HTMLElement | null;
   readonly equipBtn: HTMLButtonElement | null;
   readonly cont: HTMLButtonElement;
   /** MM-R64 "+N" above the path of the coins. */
@@ -124,12 +126,22 @@ function createName(o: RevealRun): HTMLElement {
 
 /** MM-R63 a small pill under the name: equips without closing, secondary to the whole-screen tap. */
 function createEquip(o: RevealRun): HTMLButtonElement | null {
-  if (o.card.kind !== 'skin') return null;
+  if (o.card.kind !== 'skin' || o.caption !== undefined) return null; // ONB-R6
   // META3-R50 the shared CTA; META3-R41 a bought skin is already equipped
   const btn = ctaButton('marble-reveal-equip', o.t(o.equipped ? 'marble.reveal.equipped' : 'marble.reveal.equip'), 'green', () => {});
   btn.classList.add('mm-reveal-equip', 'is-pending');
   if (o.equipped) btn.classList.add('is-done', 'is-close');
   return btn;
+}
+
+/** ONB-R6 one line under the name; it arrives with it. */
+function createCaption(o: RevealRun): HTMLElement | null {
+  if (o.caption === undefined) return null;
+  const line = el('p', 'mm-reveal-caption', { 'data-qa': 'marble-reveal-caption' });
+  line.textContent = o.caption;
+  line.classList.add('is-pending');
+  line.id = 'mm-reveal-caption';
+  return line;
 }
 
 /** MM-R64 bold "+N" floating above the coin path. */
@@ -171,6 +183,7 @@ export function createRevealView(o: RevealRun): RevealView {
   const { hero, prize } = createHero(o, rich);
   const name = createName(o);
   const equipBtn = createEquip(o);
+  const caption = createCaption(o);
   // MM-R52 egg and skin share one grid cell: the skin pops where the egg was, removing the halves reflows nothing
   const spot = el('div', 'mm-reveal-spot');
   spot.append(stage);
@@ -179,6 +192,7 @@ export function createRevealView(o: RevealRun): RevealView {
   const plus = createPlus(o);
   const below = el('div', 'mm-reveal-below'); // META3-R44 / R49 one centred column: name, button, hint
   below.append(name);
+  if (caption) below.appendChild(caption);
   if (equipBtn) below.appendChild(equipBtn);
   below.appendChild(cont);
   overlay.append(dim, blur, spot, below);
@@ -187,10 +201,10 @@ export function createRevealView(o: RevealRun): RevealView {
   if (count) overlay.appendChild(count);
   overlay.classList.toggle('has-count', count !== null);
   // META3-R49 the outcome is announced with the dialog
-  const describedBy = [count, name, plus].filter(n => n !== null).map(n => n.id);
+  const describedBy = [count, name, caption, plus].filter(n => n !== null).map(n => n.id);
   overlay.setAttribute('aria-describedby', describedBy.join(' '));
   o.host.appendChild(overlay);
-  return { overlay, rich, spot, stage, egg, eggBtn, hint, hero, name, equipBtn, cont, plus, prize };
+  return { overlay, rich, spot, stage, egg, eggBtn, hint, hero, name, caption, equipBtn, cont, plus, prize };
 }
 
 /** MM-R63 the dim scrim covers the landing and the egg; the backdrop blur comes in with the BOOM. */

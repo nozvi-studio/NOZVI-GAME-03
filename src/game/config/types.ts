@@ -31,7 +31,7 @@ export interface MotionD3Balance {
   burstMs: number; burstFromScale: number; burstToScale: number; burstSparks: number; burstSparkPx: number; burstSparkEndScale: number;
   burstMaxParticles: number; shakeMs: number; shakeCycles: number; shakePx: number;
   sweepMs: number; sweepEveryPulses: number; trailMs: number; trailPx: number; trailAlpha: number; chevronMs: number; edgePx: number; edgeAlpha: number; sweepBand: number; sweepAlpha: number;
-  hintLoopMs: number; hintTravelPx: number; flashMs: number;
+  hintLoopMs: number; castHintLoopMs: number; hintTravelPx: number; flashMs: number;
 }
 
 

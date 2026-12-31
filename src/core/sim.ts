@@ -43,7 +43,7 @@ export function initialState(b: Balance, seed: number, options: SimOptions = {})
   const bestLevel = options.bestLevel === undefined ? 1 : options.bestLevel;
   if (!Number.isInteger(bestLevel) || bestLevel < 1 || bestLevel > b.level.maxLevel) throw new RangeError('bestLevel must be an integer 1..' + b.level.maxLevel);
   const loadout = options.loadout === undefined ? [null, null] as const : options.loadout;
-  const unlocked = unlockedSkills(b, bestLevel);
+  const skillsOff = options.skillsOff === true, unlocked = skillsOff ? [] : unlockedSkills(b, bestLevel); // ONB-R9
   if (!Array.isArray(loadout) || loadout.length !== 2
     || [loadout[0], loadout[1]].some(id => id !== null && !unlocked.includes(id))
     || (loadout[0] !== null && loadout[0] === loadout[1])
@@ -53,7 +53,7 @@ export function initialState(b: Balance, seed: number, options: SimOptions = {})
   const board = boardSize(b, level), o = startOffset(b, board);   // GRID-R2/R4
   const snake = b.snake.start.map(([x, y]) => ({ x: x + o, y: y + o }));
   const state: SimState = {
-    board, snake, dir: toDir(b.snake.startDir), queue: [],
+    ...(skillsOff && { skillsOff: true as const }), board, snake, dir: toDir(b.snake.startDir), queue: [],
     headFrom: { ...snake[0]! }, tailFrom: { ...snake[snake.length - 1]! },
     acc: 0, tickMs: levelTickMs(b, 1), mango: null,
     families: { rock: [], fence: [], maze: [], terrain: [], rottenRock: [], snipWall: [], mud: { patches: [], nextId: 1 }, ice: { patches: [], nextId: 1 }, coconut: { rolls: [], nextId: 1 }, gate: { gates: [], nextId: 1 }, spike: { groups: [], nextId: 1 }, npc: { npcs: [], nextId: 1 }, bird: { target: null }, bomb: { bombs: [], nextId: 1 }, shrink: { active: null, cooldownMs: 0 }, fixedTerrain: { templateId: null, variant: 0, cells: [] } }, nextHazardSeq: 0,
@@ -107,7 +107,7 @@ function snapshotOf(s: SimState, b: Balance): SimSnapshot {
   // MEC-004-R17 projects only snapshot-owned data: per-ms fuzz must not clone pending events/internal state.
   const authored = pieceViews(s, b);
   return {
-    board: { ...s.board },
+    board: { ...s.board }, ...(s.skillsOff && { skillsOff: true as const }),
     families: { coconut: [...coconutSnapshot(s), ...authored.coconut], gate: [...gateSnapshot(s, b), ...authored.gate],
       spike: [...spikeSnapshot(s, b), ...authored.spike],
       npc: [...npcSnapshot(s), ...authored.npc], bird: birdSnapshot(s, b), bomb: [...bombSnapshot(s), ...authored.bomb],

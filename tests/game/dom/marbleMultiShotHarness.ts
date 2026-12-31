@@ -80,7 +80,7 @@ export function mount(opts: MountOpts = {}) {
   const setNavBusy = vi.fn();
   const bridge: UiBridge = {
     session, balance, synth, t,
-    overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
+    overlays: { isModalOpen: () => false, showPause: vi.fn(), showResume: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
     metaHero: { setSlot: vi.fn(() => true), play, isLive: () => true, load: vi.fn(), setContext: vi.fn() },
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain: vi.fn(),
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goHome: vi.fn(), goMarble: vi.fn(),

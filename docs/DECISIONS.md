@@ -1290,3 +1290,12 @@ Owner feedback: after Shield broke an obstacle, rubble appeared in the cell ahea
 - The switch of ECO-R18 is gone with its saved field, its icon and the state "only an egg is left". A save that had it off gets the gift again; the save version stays 7.
 - It was made for the EU proposal of November 2026 (research, section 4). If that becomes law, a switch may have to come back.
 - The rows of Settings keep their height (the owner likes the screen as it is); the free room stays at the bottom.
+
+## 2026-12-30 - Onboarding (owner and lead)
+- Owner: the egg is the hero of the intro; first run without skills and pause; Slow-mo for finishing it; 10 marbles with a sure green skin; two pages for the double tap; no text about the guarantee at the machine.
+- Lead: one step in the save instead of several flags; a missing step means `done`, so nobody who plays today sees it, and the save version stays 7.
+- Lead: `skillsOff` exists in state and snapshot only while it is on; so the golden runs prove that all other runs did not change.
+- Lead: Slow-mo is open from level 1; what keeps it away from a new player is the first run, not a level. The 10 marbles come at the end of the first run, not at the start, so they are a gift one sees.
+- Lead (2026-12-31): the guide decides by the element, not by its place, what may react: a filter on the page root refuses presses, keys and scrolling for everything but the lit element. A covering layer with a hole would let neighbours through and break with every re-draw.
+- Lead (2026-12-31): the sound engine asks the platform whether it may play before a touch instead of asking which platform it is; a browser that says no gets one tap before the intro. Only a new player's start uses it, everybody else is as before.
+- The orb tip now goes to players who never cast a skill; before, it was lost for everybody who reached level 2 before the first orb came.

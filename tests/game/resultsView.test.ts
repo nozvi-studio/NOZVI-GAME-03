@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { resultsView } from '../../src/game/flow/resultsView';
-import { t } from '../../src/game/text';
 import type { RunSummary } from '../../src/session';
 const base: RunSummary = { won: false, cause: 'fence', level: 8, startLevel: 1, levelsCleared: 7, score: 44, bestScore: 61, newBest: false,
   carriedEnergy: 0, eaten: 35, marblesEarned: 0, marblesTotal: 35, biome: 2, newCheckpoints: [], firstRun: false, gift: null, giftEggs: 0 };
@@ -57,14 +56,13 @@ describe('D3-R18 results rows', () => {
     expect(v.rows.map(r => r.kind)).toEqual(['checkpoint', 'energy', 'next']);
     expect(v.rows[0]).toEqual({ kind: 'checkpoint', level: 10 });
   });
-  it('D3-R18 first run keeps only next and adds the tip (U5-R6)', () => {
-    const v = resultsView(summary({ firstRun: true, carriedEnergy: 0, newCheckpoints: [] }), { reach: 10, requiresClear: false }, 6);
+  it('ONB-R13 the first run says nothing about energy: only next is left', () => {
+    const v = resultsView(summary({ firstRun: true, carriedEnergy: 40, newCheckpoints: [] }), { reach: 10, requiresClear: false }, 6);
     expect(v.rows.map(r => r.kind)).toEqual(['next']);
-    expect(v.firstRunTip).toBe(t('results.firstRunTip'));
   });
-  it('D3-R18 no milestone and nothing saved gives no rows and no tip', () => {
+  it('D3-R18 no milestone and nothing saved gives no rows', () => {
     const v = resultsView(summary({ carriedEnergy: 0, newCheckpoints: [] }), null, 6);
-    expect(v.rows).toEqual([]); expect(v.firstRunTip).toBeNull();
+    expect(v.rows).toEqual([]);
   });
   it('U5-R3 ribbon text follows won', () => {
     expect(resultsView(summary({ won: true }), null, 6).ribbon).toBe('results.youWin');
@@ -81,8 +79,7 @@ it('MEC-009-R7 puts positive payout before checkpoint, energy and progress', () 
   ]);
 });
 
-it('MEC-009-R7 drops a zero payout without losing the first-run tip', () => {
+it('MEC-009-R7 drops a zero payout', () => {
   const v = resultsView({ ...base, firstRun: true }, next, 6);
   expect(v.rows.map(r => r.kind)).toEqual(['next']);
-  expect(v.firstRunTip).toBeTruthy();
 });

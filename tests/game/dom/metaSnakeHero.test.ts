@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { memoryStore } from '../../../src/meta';
 import { createSession } from '../../../src/session';
 import { setActiveSkin } from '../../../src/game/art/skins';
 import { setCelebrationFx } from '../../../src/game/dom/confetti';
@@ -15,8 +14,9 @@ import { loadBalance } from '../../support/balance';
 import { grantCoins } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
 import { readRepoText } from './readText';
+import { playerStore } from '../../support/playerStore';
 
-const stores = new WeakMap<object, ReturnType<typeof memoryStore>>();
+const stores = new WeakMap<object, ReturnType<typeof playerStore>>();
 const grant = (session: Parameters<typeof grantCoins>[0]): void => grantCoins(session, stores.get(session)!);
 
 function makeMetaHeroSpy() {
@@ -32,7 +32,7 @@ function makeMetaHeroSpy() {
 
 function makeBridge(metaHero: MetaHeroPort) {
   const balance = loadBalance();
-  const store = memoryStore();
+  const store = playerStore();
   const session = createSession({ balance, store, newSeed: () => 1, today: () => 20_000, now: () => 0 });
   stores.set(session, store);
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
@@ -41,7 +41,7 @@ function makeBridge(metaHero: MetaHeroPort) {
     balance,
     synth,
     t,
-    overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
+    overlays: { isModalOpen: () => false, showPause: vi.fn(), showResume: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
     metaHero,
     open: () => Symbol('x'),
     close: () => true,

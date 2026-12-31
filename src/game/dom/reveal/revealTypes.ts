@@ -54,6 +54,8 @@ export interface RevealOpts {
   place?: { index: number; total: number };
   /** MM-R76 taps counted before the first one: a further egg opens with a single tap. */
   tapsDone?: number;
+  /** ONB-R6 the skin is owned and worn already: this line stands under its name instead of the Equip button. */
+  caption?: string;
   /** MM-R76 another egg follows: the screen behind stays covered and the dim stays. */
   more?: boolean;
   // MM-R64 the counter value for `fraction` of the coins; snap = final, no count-up

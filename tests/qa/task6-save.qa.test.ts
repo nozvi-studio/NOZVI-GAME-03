@@ -29,7 +29,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     const def = defaultSave();
     expect(def).toEqual({
       bestScore: 0,
-      ...defaultEconomy(), marbleUnlocked: false,
+      ...defaultEconomy(), onboarding: 'done', skillCast: true, marbleUnlocked: false,
       settings: { ...defaultSettings() },
       bestLevel: 0,
       fullClear: false,
@@ -73,7 +73,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     };
     const data: SaveDataV2 = {
       bestScore: 42,
-      ...defaultEconomy(), marbleUnlocked: true,
+      ...defaultEconomy(), onboarding: 'done', skillCast: true, marbleUnlocked: true,
       settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 15,
       fullClear: false,
@@ -267,7 +267,7 @@ describe('QA Task 6: Save Skeleton (Black-Box)', () => {
     });
     expect(load(storeCorrupt, rules)).toEqual({
       bestScore: 88,
-      ...defaultEconomy(), marbleUnlocked: true,
+      ...defaultEconomy(), onboarding: 'done', skillCast: true, marbleUnlocked: true,
       settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 14,
       fullClear: false,

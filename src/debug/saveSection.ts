@@ -5,13 +5,15 @@ import type { UiBridge } from '../game/dom/uiBridge';
 import { addCoins, defaultSkinState, skinIds, targetOf } from '../meta';
 import { DEBUG_COINS, DEBUG_MARBLES, DEBUG_WILD } from './config';
 import { button, row, section } from './panelKit';
-import { editSave, type SaveAccess, type SaveEdit } from './save';
+import { asNewPlayer, editSave, type SaveAccess, type SaveEdit } from './save';
 
 export interface SaveToolDeps extends SaveAccess {
   root: HTMLElement;
   bridge(): UiBridge | undefined;
   /** The Marble screen went away: a forced shot does not outlive it (MM-R54). */
   onMarbleLeft(): void;
+  /** Loads the game again from its loading picture, without a start level. */
+  restart(): void;
 }
 
 export interface SaveTools {
@@ -20,6 +22,8 @@ export interface SaveTools {
   skins(): HTMLElement;
   /** DBG-R10 shards, "?" shards, waiting eggs and the calendar. */
   economy(): HTMLElement;
+  /** ONB-R27 */
+  player(): HTMLElement;
   dispose(): void;
 }
 
@@ -78,6 +82,9 @@ export function createSaveTools(deps: SaveToolDeps): SaveTools {
       button('wild', `+${DEBUG_WILD} "?"`, () => edit((d, b) => ({ ...d, wild: Math.min(b.economy.shards.wildMax, d.wild + DEBUG_WILD) }))),
       button('gift-egg', '+1 gift egg', () => edit(d => ({ ...d, giftEggs: d.giftEggs + 1 }))),
       button('next-day', 'Next day', () => edit(nextDay)),
+    )),
+    player: () => section('Player (the game reloads)', row(
+      button('new-player', 'Start as a new player', () => { if (editSave(deps, asNewPlayer)) deps.restart(); }),
     )),
     dispose: () => { for (const off of offs) off(); },
   };

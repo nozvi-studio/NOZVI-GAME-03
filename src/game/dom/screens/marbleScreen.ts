@@ -27,6 +27,7 @@ import { mountMysticBackdrop } from '../mysticBackdrop';
 import { MODEL_CHANGED } from '../screenEvents';
 import type { ScreenRender, UiBridge } from '../uiBridge';
 import type { MotionClock } from '../clock';
+import { mountGuide } from './guideMount';
 import { el } from './screenParts';
 
 function screenElement(cfg: MarbleCfg): HTMLElement {
@@ -67,11 +68,13 @@ interface MachineOpts {
   turn(): MarbleTurn;
   controls(): Controls;
   dialogs(): DialogSlot;
+  /** ONB-R18 the guide lets one marble go, held or not. */
+  oneOnly(): boolean;
   series: SeriesModel;
 }
 
 // The cabinet with its marbles, PUSH and effects, the player that runs the shots, and what stands around them.
-function machineParts({ bridge, balance, clock, model, screen, series, turn, controls, dialogs }: MachineOpts) {
+function machineParts({ bridge, balance, clock, model, screen, series, turn, controls, dialogs, oneOnly }: MachineOpts) {
   const { session, synth, t } = bridge;
   const cfg = balance.ui.marble;
   const topBar = createTopBar(t, model.now.coins);
@@ -81,7 +84,7 @@ function machineParts({ bridge, balance, clock, model, screen, series, turn, con
   const push = createPushButton({
     label: t('marble.push'), clock, cfg,
     canSquash: () => button.getAttribute('aria-disabled') !== 'true',
-    canRepeat: () => !dialogs().isOpen,
+    canRepeat: () => !dialogs().isOpen && !oneOnly(),
     atLimit: () => series.full,
     affordable: () => session.marbleModel().marbles >= balance.marbleMachine.shotCost,
     onFire: repeat => turn().fire(repeat),
@@ -154,8 +157,10 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   let controls: Controls;
   let dialogs: DialogSlot;
   let eggs: EggQueue;
+  const guide = mountGuide('marble', root, ctx);
   const parts = machineParts({
     bridge, balance, clock, model, screen, series, turn: () => turn, controls: () => controls, dialogs: () => dialogs,
+    oneOnly: () => guide.on,
   });
   const { topBar, cabinet, push, pockets, effects, player, mascot, status, total } = parts;
   const disposeBackdrop = mountScreen(root, screen, parts);
@@ -175,6 +180,10 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   });
   turn = createMarbleTurn({
     bridge, cfg, clock, model, series, controls, player, cabinet, effects, pockets, push, status, total, topBar, mascot, eggs, dialogs,
+    onShot: guide.shot, onSeriesOver: () => {
+      if (guide.on) push.stop(); // a marble without a trajectory lands under the finger that still holds PUSH
+      guide.landed();
+    },
   });
   controls.refresh();
 
@@ -197,6 +206,7 @@ export const marbleScreen: ScreenRender = (root, ctx) => {
   return () => {
     if (disposed) return;
     disposed = true;
+    guide.dispose();
     turn.dispose();
     root.removeEventListener(MODEL_CHANGED, reloadModel);
     topBar.info.removeEventListener('click', openOdds);

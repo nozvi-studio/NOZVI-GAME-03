@@ -4,5 +4,5 @@ import type { SaveRules } from '../meta/index';
 
 export const saveRulesOf = (b: Balance): SaveRules => ({
   skillIds: b.loadout.order, maxLevel: b.level.maxLevel, carryMax: b.checkpoints.carryMax, skins: b.skins, economy: b.economy,
-  welcome: { marbles: b.economy.welcomeMarbles, pity: b.economy.welcomePity }, // ECO-R2
+  welcome: { onboarding: 'intro', skillCast: false }, // ONB-R2
 });

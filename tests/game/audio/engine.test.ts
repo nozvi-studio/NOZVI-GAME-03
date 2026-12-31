@@ -100,6 +100,42 @@ afterEach(() => {
   vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs();
 });
 
+describe('AUD-R4 ONB-R5 sound without a touch', () => {
+  it('AUD-R4 where the platform allows it (the app) the engine opens, loads its files and plays before any touch', async () => {
+    const engine = getAudioEngine(config());
+    await expect(engine.openFreely()).resolves.toBe('on');
+    await flush();
+    expect(fetch).toHaveBeenCalled();
+    engine.play('eat');
+    expect(debug()).toMatchObject({ playing: true, voices: 1 });
+    await expect(engine.openFreely()).resolves.toBe('on');
+    expect(Context.all).toHaveLength(1);
+  });
+  it('AUD-R4 a browser that waits for a touch says so, stays silent and loads nothing; the touch opens it as always', async () => {
+    vi.stubGlobal('AudioContext', class extends Context { override state = 'suspended'; override resume = vi.fn(() => new Promise<void>(() => {})); });
+    const engine = getAudioEngine(config()), answer = engine.openFreely();
+    await vi.advanceTimersByTimeAsync(1000);
+    await expect(answer).resolves.toBe('blocked');
+    engine.play('eat');
+    expect(fetch).not.toHaveBeenCalled();
+    expect(debug().voices).toBe(0);
+    context().state = 'running';
+    engine.unlock();
+    await flush();
+    expect(debug().playing).toBe(true);
+  });
+  it('AUD-R4 a context that needs a moment to start still counts as allowed', async () => {
+    vi.stubGlobal('AudioContext', class extends Context { override state = 'suspended'; override resume = vi.fn(async () => { await new Promise(r => setTimeout(r, 120)); this.state = 'running'; }); });
+    const answer = getAudioEngine(config()).openFreely();
+    await vi.advanceTimersByTimeAsync(400);
+    await expect(answer).resolves.toBe('on');
+  });
+  it('AUD-R2 without Web Audio there is nothing to wait for', async () => {
+    vi.stubGlobal('AudioContext', undefined);
+    await expect(getAudioEngine(config()).openFreely()).resolves.toBe('none');
+  });
+});
+
 describe('AUD-R14 Web Audio adapter', () => {
   it('AUD-R2 AUD-R4 keeps pre-gesture intent free of context and media side effects', async () => {
     const engine = getAudioEngine(config());

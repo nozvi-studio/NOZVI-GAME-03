@@ -8,11 +8,9 @@ import { SETTINGS_CLOSED } from '../flow/settingsView';
 import { systemClock, type MotionClock } from './clock';
 import { createDayWatch } from './dayWatch';
 import type { NavSlot } from './navDock';
-import { renderCountdown } from './overlays/countdownOverlay';
-import { renderDeathCard } from './overlays/deathCardOverlay';
-import { renderPause } from './overlays/pauseOverlay';
+import { createOverlayPort } from './overlays/overlayPort';
 import { createRunVeil, type RunVeil } from './runVeil';
-import type { HomeCard, OverlayPort, PauseHandlers, PhaserPort, RunPlanner, ScreenCtx, ScreenId, ScreenRender, UiBridge } from './uiBridge';
+import type { HomeCard, PhaserPort, RunPlanner, ScreenCtx, ScreenId, ScreenRender, UiBridge } from './uiBridge';
 import type { UiHost } from './uiHost';
 
 export interface UiBridgeDeps {
@@ -31,10 +29,7 @@ export interface UiBridgeDeps {
 
 export function createUiBridge(deps: UiBridgeDeps): UiBridge {
   let starting = false;
-  let pauseToken: symbol | null = null;
-  let deathToken: symbol | null = null;
   let settingsOverlayToken: symbol | null = null;
-  let countdownLayer: HTMLElement | null = null;
   let navScreen: NavScreen | null = null;
   let navFromResults = false;
   let navBusy = false;
@@ -47,10 +42,12 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
   const applyNav = (): void => {
     const home = deps.session.homeModel();
     const skins = deps.session.skinsModel();
+    const onboarding = deps.session.onboarding();
     const input: NavInput = {
       screen: navScreen, loadoutMode: navFromResults ? 'fromResults' : 'tab', marbleBusy: navBusy,
       marbleUnlocked: home.marbleUnlocked, marbles: home.marbles, coins: skins.coins,
       skinAffordable: canAffordUnowned(skins),
+      firstRunOpen: onboarding.firstRun, skillNew: onboarding.step === 'dot', guideAtSkill: onboarding.step === 'skill', // ONB-R8 ONB-R17 ONB-R20
     };
     navCurrent = navState(input);
     deps.host.dock.update(navCurrent, deps.t);
@@ -64,68 +61,13 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     ? createRunVeil(veilRoot, deps.clock ?? systemClock, veilCfg)
     : null;
 
-  const ensureCountdownLayer = (): HTMLElement | null => {
-    if (countdownLayer && countdownLayer.isConnected) return countdownLayer;
-    const hostRoot = deps.root ?? (typeof document !== 'undefined' ? document.getElementById('ui-root') : null);
-    if (!hostRoot) return null;
-    const layer = hostRoot.ownerDocument.createElement('div');
-    layer.className = 'd4-countdown-layer';
-    layer.setAttribute('aria-hidden', 'true');
-    hostRoot.appendChild(layer);
-    countdownLayer = layer;
-    return layer;
-  };
-
-  // D4-P4-R4 overlay port: modal tokens over the live GameScene canvas; countdown stays passive.
-  const overlays: OverlayPort = {
-    isModalOpen(): boolean {
-      return deps.host.isModalOpen();
-    },
-    showPause(v, h: PauseHandlers): void {
-      if (pauseToken && deps.host.activeId() === 'pause') return;
-      pauseToken = deps.host.mount({
-        id: 'pause',
-        kind: 'modal',
-        render: el => renderPause(el, v, h, () => deps.synth.play('uiTap')),
-        onEscape: () => h.onResume(),
-      });
-    },
-    hidePause(): void {
-      if (!pauseToken) return;
-      deps.host.close(pauseToken);
-      pauseToken = null;
-    },
-    countdown(n, card): void {
-      if (n !== null) veil?.release(); // META3-R4 the run is on screen: the countdown starts as the veil fades under it
-      if (n === null && !countdownLayer) return;
-      const layer = ensureCountdownLayer();
-      if (!layer) return;
-      renderCountdown(layer, n, card);
-    },
-    deathCard(opts, hero): void {
-      deathToken = deps.host.mount({
-        id: 'death',
-        kind: 'modal',
-        render: el => renderDeathCard(el, { ...opts, onChoice: c => {
-          if (deathToken) {
-            deps.host.close(deathToken);
-            deathToken = null;
-          }
-          deps.synth.play(c === 'again' ? 'uiGo' : 'uiTap'); // AUD-R18 AUD-R19
-          opts.onChoice(c);
-        } }, deps.clock, hero),
-      });
-    },
-    hideAll(): void { // META3-R4 teardown never touches the start veil (an old Hud shutting down must not cancel a pending start)
-      if (pauseToken) { deps.host.close(pauseToken); pauseToken = null; }
-      if (deathToken) { deps.host.close(deathToken); deathToken = null; }
+  // D4-P4-R4 the in-run Settings overlay is the bridge's; hideAll of the port closes it too.
+  const overlays = createOverlayPort({
+    host: deps.host, root: deps.root, synth: deps.synth, clock: deps.clock, veil,
+    onHideAll: () => {
       if (settingsOverlayToken) { deps.host.close(settingsOverlayToken); settingsOverlayToken = null; }
-      if (countdownLayer) {
-        countdownLayer.remove();
-        countdownLayer = null;
-      }
     },
-  };
+  });
 
   const bridge: UiBridge = {
     session: deps.session,
@@ -151,6 +93,8 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
       navFromResults = id === 'loadout' && params?.fromResults === true;
       navBusy = false;
       days.opened();
+      // ONB-R20 opening Skill ends the dot for good; in the guide (`skill`) the guide leads on.
+      if (id === 'loadout' && deps.session.onboarding().step === 'dot') deps.session.advanceOnboarding();
       const token = deps.host.mount({
         id,
         kind: 'screen',
@@ -272,11 +216,15 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     homeCard = null;
     return card;
   };
+  bridge.holdNavLock = (slot, on): void => {
+    deps.host.dock.holdLock(slot, on);
+    if (!on) applyNav();
+  };
   bridge.setNavPlay = (fn: (() => void) | null): void => { navPlay = fn; };
 
-  // NAV-R2 NAV-R6 NAV-R15 dock taps: lock toast, no-op on the active tab, otherwise the existing go* / startRun.
+  // NAV-R2 NAV-R6 NAV-R15 ONB-R20 dock taps: lock toast, no-op on the active tab, otherwise the existing go* / startRun.
   deps.host.dock.onTap((slot: NavSlot): void => {
-    if (slot === 'shop' && navCurrent.shopLocked) {
+    if ((slot === 'shop' && navCurrent.shopLocked) || (slot === 'skill' && navCurrent.skillLocked)) {
       deps.synth.play('nope');
       deps.host.dock.toast(deps.t('nav.shopLocked'), deps.balance?.ui.nav.toastMs, deps.clock);
       return;

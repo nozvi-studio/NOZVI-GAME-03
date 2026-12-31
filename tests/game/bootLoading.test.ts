@@ -146,3 +146,26 @@ it('TI-24 the loading files are let go when the scene ends, not before', async (
   events.emit('shutdown');
   expect(assets.dropped).toEqual(['loading']);
 });
+
+it('ONB-R26 a new player: the onboarding art comes after Home, inside the loading time, and the bar covers it', async () => {
+  const { scene, assets, started, h, tick } = makeBoot({ save: { onboarding: 'intro' } });
+  scene.create();
+  await assets.land('loading', 'home');
+  expect(assets.asked).toEqual(['loading', 'home', 'onboarding']);
+  assets.value = 1;
+  tick(60_000);
+  await flush(); h.flush();
+  expect(started).toEqual([]);
+  expect(assets.covered).toEqual(['loading', 'home', 'onboarding']);
+  await assets.land('onboarding');
+  tick(16);
+  await flush(); h.flush();
+  expect(started).toEqual(['Home']);
+});
+
+it.each(['egg', 'play', 'done'] as const)('ONB-R26 the onboarding art at step %s', async step => {
+  const { scene, assets } = makeBoot({ save: { onboarding: step } });
+  scene.create();
+  await assets.land('loading', 'home');
+  expect(assets.asked.includes('onboarding')).toBe(step === 'egg');
+});

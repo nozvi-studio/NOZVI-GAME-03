@@ -7,6 +7,7 @@ import type { Cell, SimState, StepCtx } from './types';
 
 // MEC-006-R2 gains stop at the cap; return only the energy actually gained.
 export function addEnergy(s: SimState, b: Balance, amount: number): number {
+  if (s.skillsOff) return 0; // ONB-R9
   const before = s.energy;
   s.energy = Math.min(b.energy.max, s.energy + amount);
   return s.energy - before;
@@ -26,7 +27,7 @@ export function goodCells(s: SimState, b: Balance): Cell[] {
 
 // MEC-006-R4/R5/R7 age existing orbs before the periodic spawn attempt.
 export function orbTick(s: SimState, b: Balance, ctx: StepCtx): void {
-  if (s.level < b.energy.orbFromLevel) return;
+  if (s.skillsOff || s.level < b.energy.orbFromLevel) return;
   s.orbs = s.orbs.filter(o => {
     o.ageMs += 1;
     if (o.ageMs < b.energy.orbLifeMs) return true;

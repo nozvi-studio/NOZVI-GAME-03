@@ -5,11 +5,13 @@ import { getAudioEngine } from '../audio/engine';
 import { createSynth, type Synth } from '../audio/synth';
 import type { GameBalance } from '../config/gameBalance';
 import type { UiBridge } from '../dom/uiBridge';
+import { isFirstRun } from '../flow/firstRun';
 import { homeView } from '../flow/homeModel';
 import { flowPause, flowResume, flowTogglePause, type FlowEffect } from '../flow/runFlow';
 import { SETTINGS_CLOSED } from '../flow/settingsView';
 import { BarFeed } from '../hud/BarFeed';
 import { DeathHero } from '../hud/DeathHero';
+import { listenPlayerAway } from '../hud/playerAway';
 import { readBatch } from '../hud/runBatch';
 import { RunHud } from '../hud/RunHud';
 import { createRunJuice } from '../hud/runJuice';
@@ -54,14 +56,15 @@ export class HudScene extends Phaser.Scene {
     const save = this.session.save();
     this.leaving = false;
     this.lastTime = 0;
-    this.feed = new BarFeed(this.balance, () => this.session.save().unlockedCheckpoints, save.bestLevel);
+    this.feed = new BarFeed(this.balance, () => this.session.save().unlockedCheckpoints, !save.skillCast,
+      isFirstRun(this.gameScene.snapshot()));
     this.synth = createSynth();
     this.synth.unlock();
     this.input.setGlobalTopOnly(true);
     this.overlays = new RunOverlays(this, bridge.overlays, this.balance);
     this.deathHero = new DeathHero(this, this.balance);
     this.skills = this.createSkillControls();
-    this.hud = this.createRunHud(save.settings);
+    this.hud = this.createRunHud(save);
     this.listenForDoubleTap();
     this.juice = this.createJuice();
     this.applySettings();
@@ -71,11 +74,12 @@ export class HudScene extends Phaser.Scene {
     enter(this, [], {}); // MOT-2-R11 camera fade-in, same as Game; also re-arms goTo on this reused scene instance
   }
 
-  private createRunHud(settings: { dpad: boolean; showHints: boolean }): RunHud {
+  private createRunHud({ settings, skillCast }: { settings: { dpad: boolean; showHints: boolean }; skillCast: boolean }): RunHud {
     return new RunHud(this, {
       balance: this.balance,
-      settings,
+      settings, skillCast,
       touch: !!this.sys.game?.device?.input?.touch,
+      firstRun: isFirstRun(this.gameScene.snapshot()),
       onTap: () => this.synth.play('uiTap'), // AUD-R18
       onPause: () => this.gameScene.apply(flowTogglePause(this.gameScene.flow, this.balance)),
       onSkill: slot => this.skills.use(slot),
@@ -125,11 +129,6 @@ export class HudScene extends Phaser.Scene {
     const over = (s: SimSnapshot): void => this.onOver(s);
     const toggle = (): void => this.toggleSound();
     const pause = (): void => this.gameScene.apply(flowPause(this.gameScene.flow));
-    const hidden = (): void => {
-      if (!document.hidden) return;
-      pause();
-      this.session.hidden();
-    };
     const reread = (): void => { // handoff 3: settings changed in the overlay
       // AUD-R5 AUD-R6 Settings is part of pause; volume updates preserve the track and playback position.
       this.applySettings();
@@ -144,8 +143,7 @@ export class HudScene extends Phaser.Scene {
     this.gameScene.events.on('toggle-sound', toggle);
     this.game.events.on(SETTINGS_CLOSED, reread);
     keys?.on('keydown', onKey);
-    window.addEventListener('blur', pause);
-    document.addEventListener('visibilitychange', hidden);
+    const stopAway = listenPlayerAway(pause, () => this.session.hidden());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.gameScene.events.off('flow', flow);
       this.gameScene.events.off('sim-events', events);
@@ -154,8 +152,7 @@ export class HudScene extends Phaser.Scene {
       this.gameScene.events.off('toggle-sound', toggle);
       this.game.events.off(SETTINGS_CLOSED, reread);
       keys?.off('keydown', onKey);
-      window.removeEventListener('blur', pause);
-      document.removeEventListener('visibilitychange', hidden);
+      stopAway();
       this.destroyParts();
     });
   }
@@ -221,11 +218,13 @@ export class HudScene extends Phaser.Scene {
   private showPause(): void {
     const s = this.gameScene.snapshot();
     if (!s) return;
+    const onResume = (): void => {
+      this.applySettings();
+      this.gameScene.apply(flowResume(this.gameScene.flow, this.balance));
+    };
+    if (isFirstRun(s)) return this.overlays.showResume(onResume); // ONB-R11
     this.overlays.showPause({ level: s.level, biome: s.biome, hint: homeView(this.session.homeModel()).hint }, {
-      onResume: () => {
-        this.applySettings();
-        this.gameScene.apply(flowResume(this.gameScene.flow, this.balance));
-      },
+      onResume,
       onSettings: () => {
         // AUD-R5 keep gameplay paused through the Settings overlay and its close callback.
         this.bridge.openSettingsOverlay(() => {

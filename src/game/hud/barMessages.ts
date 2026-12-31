@@ -24,7 +24,7 @@ export function levelUpSteps(e: LevelUpEvent, ctx: { shrunkTo: number | null; ne
   return out;
 }
 export const incomingMsg = (family: 'fence' | 'maze' | 'terrain', t: T): BarMsg => m(t(`bar.incoming.${family}`), 'warn', 'warn');
-export const tipMsg = (key: 'orb' | 'doubleTap' | 'slotNew' | 'stolen' | 'skillNext' | 'checkpoint', t: T): BarMsg =>
+export const tipMsg = (key: 'orb' | 'slotNew' | 'stolen' | 'skillNext' | 'checkpoint', t: T): BarMsg =>
   m(t(`bar.tip.${key}`), key === 'stolen' ? 'warn' : key === 'checkpoint' ? 'flag' : 'bolt', key === 'stolen' ? 'warn' : key === 'checkpoint' ? 'mint' : 'cyan');
 export const skillNewMsg = (skill: SkillId, t: T): BarMsg => m(t('bar.skillNew', { skill: t(`skill.${skill}.name`) }), 'star', 'cyan');
 export const rejectMsg = (reason: 'energy' | 'active' | 'noTarget', cost: number, t: T): BarMsg => m(t(`bar.reject.${reason}`, { cost }), 'bolt', 'warn');

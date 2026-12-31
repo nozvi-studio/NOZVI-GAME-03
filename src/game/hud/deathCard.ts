@@ -8,7 +8,8 @@ import type { UiBridge } from '../dom/uiBridge';
 import type { DeathCardView, DeathExit } from '../juice/JuicePlayer';
 import type { DeathHero } from './DeathHero';
 
-export function deathCardView(scene: Phaser.Scene, overlays: UiBridge['overlays'], balance: GameBalance, hero: DeathHero): DeathCardView {
+export function deathCardView(scene: Phaser.Scene, overlays: UiBridge['overlays'], balance: GameBalance, hero: DeathHero,
+  onlyResults: boolean): DeathCardView {
   const { skipLockMs: lockMs, continueMs } = balance.juice.death;
   let skipFn: ((exit?: DeathExit) => void) | null = null;
   // A choice made during the skip lock waits here until the player arms the skip.
@@ -26,7 +27,7 @@ export function deathCardView(scene: Phaser.Scene, overlays: UiBridge['overlays'
         rigLoaded: SnakeRig.isLoaded(scene, skin),
       });
       const onSlot = live && isRiggedSkin(skin) ? (readRect: Parameters<DeathHero['show']>[0]) => hero.show(readRect, skin) : undefined;
-      overlays.deathCard({ lockMs, continueMs, onChoice }, { skin, live, onSlot });
+      overlays.deathCard({ lockMs, continueMs, onlyResults, onChoice }, { skin, live, onSlot });
     },
     armSkip(onSkip: (exit?: DeathExit) => void): void {
       skipFn = onSkip;

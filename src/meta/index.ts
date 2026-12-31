@@ -5,7 +5,7 @@ export { defaultSave, load, save, SAVE_KEY, SAVE_VERSION, MIGRATIONS } from './s
 export type { Migration, SaveData, SaveDataV2, SaveRules } from './save';
 export { defaultEconomy, sanitizeEconomy, SHARD_TIERS } from './economyState';
 export type { EconomyConfig, EconomyFields, EconomyState, ShardTier } from './economyState';
-export { laterDay, repairDays, settleRun } from './dailyGift';
+export { laterDay, payRun, repairDays, settleRun } from './dailyGift';
 export type { Gift } from './dailyGift';
 export { addPack, buyCommon, buyPack, exchangeWild, openSkins, targetOf } from './shards';
 export type { ShardGain, ShopRefusal, ShopResult } from './shards';
@@ -17,6 +17,8 @@ export { defaultSettings, validSettings } from './settings';
 export type { BoardTheme, Settings } from './settings';
 export { applyLevelReached, applyRunWon, carryEnergy, nextMilestone } from './progression';
 export type { Milestone, CheckpointsConfig, ProgressionConfig } from './progression';
+export { firstRunOpen, giftShown, nextStep, ONBOARDING_STEPS, skippedStep, stepAfterFirstRun, validStep } from './onboarding';
+export type { OnboardingStep } from './onboarding';
 export { sanitizeLoadout } from './loadout';
 export type { UnlockTable } from './loadout';
 export { emptyLog, loadLog, nextRun, appendRecord, flushLog, LOG_KEY , recordError, appendError, ERROR_STACK_MAX } from './runLog';

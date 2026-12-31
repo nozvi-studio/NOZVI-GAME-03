@@ -1,4 +1,5 @@
 // ECO-R17, R18, R31 the daily gift on Home: the icon, its card and the eggs. Nothing opens by itself. Pure: no Phaser.
+import { giftShown } from '../../../meta';
 import type { MotionClock } from '../clock';
 import { centreIn } from '../reveal/revealLayout';
 import type { UiBridge } from '../uiBridge';
@@ -82,7 +83,7 @@ export function createHomeGift({ bridge, clock, screen, place, behind, stage, pl
     first.focus();
   }
   icon.update(session.giftModel());
-  place.appendChild(icon.el);
+  if (giftShown(session.onboarding().step)) place.appendChild(icon.el); // ONB-R21
   return {
     get isOpen() { return isOpen(); },
     open,

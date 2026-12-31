@@ -22,7 +22,7 @@ export function unlockTable(b: Balance): { order: readonly SkillId[]; unlockLeve
 
 // MEC-007-R12 bestLevel stays the saved options value throughout the run.
 export function applyMidRunUnlocks(s: SimState, b: Balance, ctx: StepCtx): void {
-  if (s.level <= s.bestLevel) return;
+  if (s.skillsOff || s.level <= s.bestLevel) return;
   if (s.level === b.loadout.secondSlotLevel) ctx.emit({ type: 'slotUnlocked', slot: 1 });
   for (const id of b.loadout.order) {
     if (b.skills[id].unlockLevel !== s.level) continue;

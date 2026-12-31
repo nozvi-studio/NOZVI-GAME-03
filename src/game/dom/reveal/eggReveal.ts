@@ -7,7 +7,7 @@ import { openReveal, type PieceEvent, type RevealCard, type RevealHandle, type R
 
 /** What only the screen knows; without them the egg comes from below and coins get a counter of their own. */
 type ScreenHooks = Partial<Pick<RevealOpts,
-  'origin' | 'originWidthPx' | 'coinTarget' | 'hudBottom' | 'onCoins' | 'onCoinsArriving' | 'place' | 'tapsDone' | 'more'>>;
+  'origin' | 'originWidthPx' | 'coinTarget' | 'hudBottom' | 'onCoins' | 'onCoinsArriving' | 'place' | 'tapsDone' | 'more' | 'caption'>>;
 
 export interface EggRevealOpts extends ScreenHooks {
   bridge: UiBridge;

@@ -1,6 +1,7 @@
 # MEC-007 — Skill loadout
 
 > Status: Approved (lead, delegated by owner 2026-11-03) · Phase: P1 · Date: 2026-11-03
+> **Amended 2026-12-30 by the [onboarding](../features/2026-12-30-onboarding-design.md) (ONB-R9, R17, R22):** Slow-mo has unlock level 1 instead of 3; what keeps it from a new player is the first run, which has no skills at all. It comes with the end of that run, whatever level was reached. During the guide its slot is empty until EQUIP. Edge cases 1 to 3 below describe the time before.
 
 ## 1. Purpose & links
 - GDD: §2.2 (session loop: pick 2 skills), §3 (skill buttons, keys, "Play → loadout → countdown", 1-tap confirm), §3b (first run skips the loadout; staged unlocks), §4 (restart cost), §6.2 (2 skills per run), §6.4 (unlocks depend on best level ever reached), §8.4 (save: unlocked skills, last loadout), §10.3 (Loadout screen), §12 (`run_start` carries the loadout).
@@ -9,12 +10,12 @@
 ## 2. Player-facing summary
 - Before a run, the player picks which unlocked skills go into the 2 skill slots (slot 1 = left tile, slot 2 = right tile).
 - The screen remembers the last choice, so one tap on "Go!" starts the run.
-- New players skip the screen until their first skill unlocks (reaching level 3). Until level 6 is reached there is only one slot.
+- New players skip the screen until their first run is over. Until level 6 is reached there is only one slot.
 - A skill unlocked during a run drops straight into an empty slot, so it can be tried at once.
 - In a run: tap the left/right tile, double-tap the left/right half of the board, or press `J`/`Q` (slot 1) and `K`/`E` (slot 2).
 
 ## 3. State & data
-- Unlock table (balance): `skills.<id>.unlockLevel` — Slow-mo 3, Tail Snip 6, Shield 11, Mango Rain 16. Order of the table (`loadout.order`) = `slowmo, tailSnip, shield, mangoRain`.
+- Unlock table (balance): `skills.<id>.unlockLevel` — Slow-mo 1, Tail Snip 6, Shield 11, Mango Rain 16. Order of the table (`loadout.order`) = `slowmo, tailSnip, shield, mangoRain`.
 - `unlockedSkills(balance, bestLevel)` = skills with `unlockLevel ≤ bestLevel`, in `loadout.order`. `slotCount(balance, bestLevel)` = 1 if `bestLevel < loadout.secondSlotLevel` (6), else 2. Both are pure functions in `src/core/skills.ts`, exported from `src/core/index.ts`. Rules below write them without the `balance` argument for brevity.
 - Loadout value: `[SkillId | null, SkillId | null]`. Index 0 = slot 1, index 1 = slot 2.
 - Save field (inside the MEC-008 save v2 envelope): `lastLoadout: [SkillId | null, SkillId | null]`, default `[null, null]`. "Unlocked skills" (GDD §8.4) is not stored; it is derived from the saved best level (MEC-008), so the two can never disagree.

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createBootCover, firstPaintOf } from '../../../src/game/dom/bootCover';
+import { bootUncovered, createBootCover, firstPaintOf } from '../../../src/game/dom/bootCover';
 
 const flush = (): Promise<void> => new Promise(r => setTimeout(r, 0));
 function setup() {
@@ -41,5 +41,23 @@ describe('ASSET-R7 the loading picture covers Home while it is built', () => {
     void firstPaintOf('home').then(settled);
     await flush();
     expect(settled).not.toHaveBeenCalled();
+  });
+});
+
+describe('ONB-R5 nothing plays under the loading picture', () => {
+  it('ONB-R5 is over at once without a cover, else when the cover starts to dissolve', async () => {
+    const early = vi.fn(), late = vi.fn();
+    void bootUncovered().then(early);
+    await flush();
+    expect(early).toHaveBeenCalled();
+    const { cover, fire } = setup();
+    cover.show(document.createElement('canvas'));
+    void bootUncovered().then(late);
+    cover.release(new Promise(() => undefined), vi.fn());
+    await flush();
+    expect(late).not.toHaveBeenCalled();
+    fire(1500);
+    await flush();
+    expect(late).toHaveBeenCalled();
   });
 });

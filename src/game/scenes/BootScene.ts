@@ -23,6 +23,7 @@ import { reportLater } from '../platform/reportLater';
 import { t } from '../text';
 import { UI_FONT_SPECS, waitForFonts } from '../ui/fonts';
 import { DOCK_PAINT_MARK } from '../dom/navDock';
+import { isStartStep } from '../dom/screens/startScreen';
 import { getAudioEngine } from '../audio/engine';
 import { createBootCover, firstPaintOf } from '../dom/bootCover';
 import { systemClock } from '../dom/clock';
@@ -46,6 +47,8 @@ export class BootScene extends Phaser.Scene {
   private realDone = false;
   private minShowMs = 0;
   private balance?: GameBalance;
+  private covered = COVERED;
+  private newPlayer = false; // ONB-R26
   constructor() { super({ key: 'Boot', active: true }); }
   private setProgress = (p: number): void => { this.view?.(bootView(p)); };
   // LOAD-R10 the bar runs at the slower of the real load and the minimum show time; Boot leaves when both are done.
@@ -53,7 +56,7 @@ export class BootScene extends Phaser.Scene {
   update(time: number): void {
     if (!this.view || !this.balance || !this.assets) return;
     this.shownAt ??= time;
-    const shown = shownProgress(this.assets.progress(COVERED), time - this.shownAt, this.minShowMs);
+    const shown = shownProgress(this.assets.progress(this.covered), time - this.shownAt, this.minShowMs);
     this.setProgress(shown);
     if (this.realDone && shown >= 1) this.leave(this.balance);
   }
@@ -100,6 +103,9 @@ export class BootScene extends Phaser.Scene {
       newSeed: () => (Math.random() * 2 ** 31) >>> 0, now: () => Date.now(), today: () => dayNumber(new Date()),
       shots: this.registry.get('shotSource') as ShotSource | undefined }); // DBG-R3
     this.registry.set('session', session);
+    this.newPlayer = isStartStep(session.onboarding().step);
+    if (this.newPlayer) void getAudioEngine().openFreely(); // ONB-R5 the intro has sound: its files load behind the loading picture
+    this.covered = this.newPlayer ? [...COVERED, 'onboarding'] : COVERED;
     setActiveSkin(session.skinsModel().equipped); // MEC-011-R9
     const save = session.save();
     this.registry.set('save', save);
@@ -119,6 +125,7 @@ export class BootScene extends Phaser.Scene {
     await loading.ready;
     this.buildView(balance.ui.loading);
     await assets.ensure('home');
+    if (this.newPlayer) await assets.ensure('onboarding'); // ONB-R26 inside the loading time
     run.background(); // ASSET-R9 what is left of the minimum show time; Boot does not wait for it
     void menu.background(); // ASSET-R11 the reveal's art comes after it
     skinRigLoaderOf(this); // SKA-R12 one rig loader per game: it adopts the equipped rig that came with `home`
@@ -151,7 +158,7 @@ export class BootScene extends Phaser.Scene {
         scene.pause(META_BG_KEY); // the logo's entrance waits for its audience
         cover.release(firstPaintOf(DOCK_PAINT_MARK), () => {
           scene.resume(META_BG_KEY);
-          getAudioEngine().setScreen('menu'); // AUD-R20 silent until Home shows
+          if (!this.newPlayer) getAudioEngine().setScreen('menu'); // AUD-R20 silent until Home shows; the start screen says when that is
         });
       } });
     });

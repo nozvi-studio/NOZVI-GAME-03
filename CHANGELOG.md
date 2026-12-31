@@ -2,6 +2,17 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- fix(onboarding): the intro has sound. The sound engine opened only at the first touch, so everything before it was silent, in the app too; for a new player it now opens at the start where the platform allows it, and in a browser the egg waits for one tap. More effects fill the story; no music under intro and egg (ONB-R5, owner).
+- fix(onboarding): from the review: a guide that breaks while it starts no longer blocks the screen; the first run says nothing about energy at its first checkpoint; the double-tap hint is built only for players who never cast a skill; a held PUSH fires one marble also when it lands at once.
+- feat(debug): "Start as a new player" in the debug panel; `?debug=1&level=N` skips the intro and the guide; `shot.mjs` starts as a player who has played, `new:1` as a new one (ONB-R27).
+- style(onboarding): "Tap anywhere to continue" of the first run stands under the board (ONB-R11, owner).
+- docs: GDD 3b, MEC-007 and ECO-R2 describe the new start.
+- feat(onboarding): the guide of a new player (ONB-R8, R16 to R20). A light, a bubble and a hand lead to PLAY; after the first run the lock of Skill springs open, Slow-mo is equipped, two pages show the double tap, then the lock of Shop opens and one marble is shot. Only the lit button reacts; "Skip" asks once and keeps the gifts. A closed app goes on where it was. Texts in ten languages, provisional.
+- feat(onboarding): a new player starts with the intro of the egg that chases a mango (8 s, a tap skips it), taps the egg three times and meets the snake, "Your first friend!"; then Home (ONB-R3, R5 to R7, R26). Everybody else goes to Home as before and downloads none of it.
+- feat(onboarding): until a skill is cast for the first time, the left half under the board lights up and a hand double-taps there whenever the skill is paid for (ONB-R23). The text of Slow-mo says what it is good for (ONB-R23b); new texts in ten languages, provisional.
+- feat(onboarding): the first run on screen (ONB-R8 to R13, R20, R21). Shop and Skill are locked and say what opens them; no skill row and no pause button, the pause keys do nothing; after a call or a hidden tab there is only "Tap anywhere to continue"; Game Over has one button, Results one button to Home. The icon of the daily gift comes after the start, and a red dot on Skill after a skip until it is opened. Later runs are the same as before.
+- feat(onboarding): rules without a screen yet: a new player's first run has no skills, orbs or energy; its end brings 10 marbles (count 30 of 40), 40 energy and Slow-mo, but no gift of the day (ONB-R1..R4, R9, R14, R15, R22, R24). Runs of everybody else are the same, all 120 golden runs pass.
+- docs: design of the onboarding (ONB-R1..R27) and two playable mockups: intro with the first egg, and the guide to Skill and Shop.
 - feat(settings)!: no switch "Daily gift" in Settings any more; everybody has the gift, also who had switched it off (ECO-R18 withdrawn, owner).
 - feat(settings)!: Reduce Motion is gone: the switch in Settings, the setting of the phone behind it, its still pictures, softer flashes and numbers (owner). Everybody sees the full motion; old saves load as before. The rows of Settings are 38 to 40 px high now and all show without scrolling, at 390 x 844 too.
 - feat(marble): the colours of the eggs are drawn only when no marble runs any more; all eggs of a batch turn together and stop one after the other (ECO-R21, owner).

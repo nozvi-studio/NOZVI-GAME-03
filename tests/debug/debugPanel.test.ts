@@ -7,9 +7,10 @@ import { eggWeights } from '../../src/debug/oddsSection';
 import { withQuery } from '../../src/debug/runSection';
 import { activeSkin, setActiveSkin } from '../../src/game/art/skins';
 import { simulateShot } from '../../src/game/marble/marbleSim';
-import { SAVE_KEY } from '../../src/meta';
+import { memoryStore, SAVE_KEY, type KeyValueStore } from '../../src/meta';
 import type { RunPlanner } from '../../src/game/dom/uiBridge';
 import { loadBalance } from '../support/balance';
+import { playerStore } from '../support/playerStore';
 import { mountDebug, q } from './harness';
 
 vi.mock('phaser', async () => (await import('../support/sceneFakes')).phaserStub());
@@ -28,8 +29,8 @@ const cleanups: (() => void)[] = [];
 afterEach(() => { for (const c of cleanups.splice(0)) c(); document.body.replaceChildren(); setActiveSkin('snake'); vi.clearAllMocks(); });
 
 type Mounted = ReturnType<typeof mountDebug>;
-function mount(search?: string): Mounted {
-  const m = mountDebug({ search });
+function mount(search?: string, store?: KeyValueStore): Mounted {
+  const m = mountDebug({ search, store });
   cleanups.push(() => m.host.dispose());
   return m;
 }
@@ -142,6 +143,22 @@ describe('DBG-R10 MM-R54 the odds', () => {
     m.click('debug-wild');
     m.click('debug-gift-egg');
     expect(m.session.save()).toMatchObject({ wild: 100, giftEggs: 1 });
+  });
+  it('ONB-R27 "Start as a new player" empties the save but for the settings, and loads the game again without a start level', () => {
+    const m = mount('?debug=1&level=12&res=1', memoryStore());
+    expect(m.session.onboarding().step).toBe('done'); // a start level means: no intro
+    m.session.updateSettings({ musicVolume: 0.25 });
+    m.openPanel();
+    m.click('debug-marbles');
+    m.click('debug-new-player');
+    expect(m.session.save()).toMatchObject({ onboarding: 'intro', skillCast: false, marbles: 0, coins: 0, bestScore: 0, settings: { musicVolume: 0.25 } });
+    expect(m.location.search).toBe('?debug=1&res=1');
+  });
+  it('ONB-R27 without a start level the debug build leaves a new player alone', () => {
+    expect(mount('?debug=1', memoryStore()).session.onboarding().step).toBe('intro');
+  });
+  it('ONB-R27 a start level does not touch somebody who has played', () => {
+    expect(mount('?debug=1&level=3', playerStore({ onboarding: 'dot', marbles: 3 })).session.save()).toMatchObject({ onboarding: 'dot', marbles: 3 });
   });
   const ready = (): Mounted => { const m = mount(); m.mountMarble(); m.openPanel(); m.click('debug-marbles'); return m; };
 

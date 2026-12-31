@@ -74,7 +74,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     const def = defaultSave();
     expect(def).toEqual({
       bestScore: 0,
-      ...defaultEconomy(), marbleUnlocked: false,
+      ...defaultEconomy(), onboarding: 'done', skillCast: true, marbleUnlocked: false,
       settings: { ...defaultSettings() },
       bestLevel: 0,
       fullClear: false,
@@ -89,7 +89,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     const migrated = MIGRATIONS[1](v1Data);
     expect(migrated).toEqual({
       bestScore: 120,
-      ...defaultEconomy(), marbleUnlocked: false,
+      ...defaultEconomy(), onboarding: 'done', skillCast: true, marbleUnlocked: false,
       settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 0,
       fullClear: false,
@@ -116,7 +116,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
     const loaded = load(store, SAVE_RULES);
     expect(loaded).toEqual({
       bestScore: 250,
-      ...defaultEconomy(), marbleUnlocked: true,
+      ...defaultEconomy(), onboarding: 'done', skillCast: true, marbleUnlocked: true,
       settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 0,
       fullClear: false,
@@ -252,7 +252,7 @@ describe('QA P1 Task 2: Meta Modules (Black-Box)', () => {
   it('QA-P1T2-12 MEC-008-R12 save writes envelope with version 2 and returns false on store.set throwing', () => {
     const store = memoryStore();
     const saveState: SaveDataV2 = {
-      ...defaultEconomy(), marbleUnlocked: true,
+      ...defaultEconomy(), onboarding: 'done', skillCast: true, marbleUnlocked: true,
       bestScore: 99,
       settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 15,

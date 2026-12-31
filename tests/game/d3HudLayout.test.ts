@@ -70,3 +70,11 @@ it('D3-R8 tap targets (pause, skill tiles, D-pad keys) are at least 48 px', () =
     for (const r of [l.pause, l.skills[0], l.skills[1], ...(l.dpad ? [l.dpad.up, l.dpad.left, l.dpad.right, l.dpad.down] : [])]) { expect(r.w).toBeGreaterThanOrEqual(48); expect(r.h).toBeGreaterThanOrEqual(48); }
   }
 });
+it('ONB-R10 without a pause button the level bar stands in the middle between the edge and the score; nothing else moves', () => {
+  for (const hm of HM) for (const dpad of [false, true]) {
+    const l = d3HudLayout(hm, dpad), alone = d3HudLayout(hm, dpad, false);
+    expect(alone.levelBar).toEqual({ ...l.levelBar, x: 38 });
+    expect(alone.levelBar.x + alone.levelBar.w).toBeLessThan(alone.score.x);
+    expect({ ...alone, levelBar: l.levelBar }).toEqual(l);
+  }
+});

@@ -25,6 +25,8 @@ Open over http, not by file path: `npx vite --host --port 5186 --strictPort`, th
 | `stylebook.html` | D4 design-system stylebook | Reference |
 | `jelly-d3-all-skins.html`, `snake-jelly-mock.html`, `tail-concepts.html` | Jelly snake body per skin, tail ideas | Reference |
 | `marble/` | Marble machine study frames | Reference |
+| `onboarding/intro.html` (+ `home-first.webp`) | Start of a new player, playable with sound: wordless intro with the egg as hero, three taps, the snake, Home with the light on PLAY, skip with one question | **Approved 2026-12-30** |
+| `onboarding/guide.html` (+ pictures of the real game) | What follows: first run, Game Over and Results with one button, Skill, Shop with 10 marbles, second run; click through | **Approved 2026-12-30** |
 | `economy-v2/eggs-and-icons.html` (+ `img/`) | Economy v2, mockup A: eggs A1-A3, shards B1-B3, ribbons (ECO-R21..R23, R27); drafts by Codex | **Eggs A1, shards B2 chosen 2026-12-30** |
 | `economy-v2/pocket.html` | Economy v2, mockup A2: egg pocket of the machine (P1-P3), mystery egg (M1-M3), the draw of the colour, odds sheet draft (ECO-R4, R21, R25) | **P1 with M1 chosen 2026-12-30** |
 | `economy-v2/machine-and-skins.html` | Economy v2, mockup B: opening an egg with every prize (playable), row of ten marbles, total, Skins S1 / S2 in all states, three languages (ECO-R21..R29) | **Approved 2026-12-30** (Skins S2) |

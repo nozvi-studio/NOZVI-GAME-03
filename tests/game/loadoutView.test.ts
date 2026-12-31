@@ -8,7 +8,7 @@ const model = (bestLevel: number, selection: [string | null, string | null]) => 
   unlocked: b.loadout.order.filter(id => b.skills[id].unlockLevel <= bestLevel), slotCount: bestLevel < b.loadout.secondSlotLevel ? 1 : 2, selection: selection as never });
 
 it('P3b3-R8 skill descriptions come from balance values', () => {
-  expect(t(skillDesc('slowmo', b).key, skillDesc('slowmo', b).vars)).toBe('Slower snake 4 s · timers keep real time');
+  expect(t(skillDesc('slowmo', b).key, skillDesc('slowmo', b).vars)).toBe('The snake slows down for 4 s, so you can still turn');
   expect(t(skillDesc('tailSnip', b).key, skillDesc('tailSnip', b).vars)).toBe('Cut back half · rock wall for 3 s');
   const tweaked = structuredClone(b) as any; tweaked.skills.slowmo.durationMs = 7000; tweaked.skills.tailSnip.wallLifeMs = 2500;
   expect(t(skillDesc('slowmo', tweaked).key, skillDesc('slowmo', tweaked).vars)).toContain('7 s');
@@ -20,7 +20,7 @@ it('P3b3-R8 skill descriptions come from balance values', () => {
 it('P3b3-R8 cards carry cost and unlock level from balance; locked cards have no description', () => {
   const v = loadoutView(model(6, ['slowmo', 'tailSnip']), b, { level: 4, carried: 0 });
   expect(v.cards.map(c => [c.id, c.locked, c.cost, c.unlockLevel, c.slot])).toEqual([
-    ['slowmo', false, b.skills.slowmo.cost, 3, 0], ['tailSnip', false, b.skills.tailSnip.cost, 6, 1],
+    ['slowmo', false, b.skills.slowmo.cost, 1, 0], ['tailSnip', false, b.skills.tailSnip.cost, 6, 1],
     ['shield', true, b.skills.shield.cost, 11, null], ['mangoRain', true, b.skills.mangoRain.cost, 16, null]]);
   expect(v.cards[2]!.desc).toBeNull();
   expect(v.cards[0]!.desc).not.toBeNull();

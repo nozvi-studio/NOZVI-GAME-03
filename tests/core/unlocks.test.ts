@@ -5,8 +5,8 @@ import { loadBalance } from '../support/balance';
 
 const b = loadBalance();
 const snake: [number, number][] = [[2, 0], [1, 0], [0, 0], [0, 1]];
-const clear = (startLevel: number, bestLevel: number, loadout: Loadout, progress: number, golden = false) => {
-  const sim = simFromAscii(b, [golden ? '...G' : '...M'], { snake, quiet: true,
+const clear = (startLevel: number, bestLevel: number, loadout: Loadout, progress: number, golden = false, balance = b) => {
+  const sim = simFromAscii(balance, [golden ? '...G' : '...M'], { snake, quiet: true,
     options: { startLevel, bestLevel, loadout }, extraState: { progress } });
   sim.advance(140); return sim;
 };
@@ -31,8 +31,8 @@ describe('MEC-007 loadout and unlocks', () => {
     expect(sim.snapshot().skills[0]?.id).toBe('slowmo');
     expect(createSim(b, 1, { bestLevel: 30, loadout: ['shield', 'mangoRain'] }).snapshot().skills.map(s => s.id)).toEqual(['shield', 'mangoRain']);
   });
-  it('MEC-007-R12 reaching level 3 first time fills slot 0 with slowmo', () => {
-    const sim = clear(2, 2, [null, null], 3);
+  it('MEC-007-R12 a skill that opens at level 3 fills the free slot 0', () => {
+    const sim = clear(2, 2, [null, null], 3, false, loadBalance(j => { j.skills.slowmo.unlockLevel = 3; }));
     expect(sim.drainEvents().slice(-3)).toEqual([
       expect.objectContaining({ type: 'levelUp', level: 3 }), { type: 'rampEnded', level: 3 },
       { type: 'skillUnlocked', skill: 'slowmo', slot: 0 },
@@ -66,11 +66,11 @@ describe('MEC-007 loadout and unlocks', () => {
   });
   it('MEC-007 unlockedSkills and slotCount table for best levels 1 through 30', () => {
     for (let level = 1; level <= 30; level++) {
-      const expected = level < 3 ? [] : level < 6 ? ['slowmo'] : level < 11 ? ['slowmo', 'tailSnip']
+      const expected = level < 6 ? ['slowmo'] : level < 11 ? ['slowmo', 'tailSnip']
         : level < 16 ? ['slowmo', 'tailSnip', 'shield'] : ['slowmo', 'tailSnip', 'shield', 'mangoRain'];
       expect(unlockedSkills(b, level)).toEqual(expected); expect(slotCount(b, level)).toBe(level < 6 ? 1 : 2);
     }
     expect(unlockTable(b)).toEqual({ order: ['slowmo', 'tailSnip', 'shield', 'mangoRain'],
-      unlockLevel: { slowmo: 3, tailSnip: 6, shield: 11, mangoRain: 16 }, secondSlotLevel: 6 });
+      unlockLevel: { slowmo: 1, tailSnip: 6, shield: 11, mangoRain: 16 }, secondSlotLevel: 6 });
   });
 });

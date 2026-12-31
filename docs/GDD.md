@@ -61,11 +61,12 @@ Each row gets its own spec before its phase is implemented. Status: Implemented 
 - **Accessibility:** warnings never rely on color alone (blink + icon + shape).
 
 ## 3b. First-time user experience (first 60 s) [REQUIRED]
-- **Second 0–5:** Home shows the animated hero (default skin) and the centre PLAY coin of the bottom dock (bottom navigation, owner 2026-12-20, supersedes the 2026-11-23 "Home = PLAY only" ruling).
+- **The start (owner 2026-12-30, [onboarding](specs/features/2026-12-30-onboarding-design.md)):** loading picture, an intro without words (8 s, a tap skips it), the first egg with the snake, then Home with a light on PLAY. Shop and Skill are locked until one run is over.
 - **Teaching steering:** Level 1 = rocks only, quota 4 mangoes; the first mango spawns within reach and never next to the head.
 - **First success:** first mango within ~5 s; level 1 cleared within ~30 s; the level-up shrink is shown by the top bar sequence (fill, "Level N!", challenge, biome, shrink, checkpoint, first-checkpoint tip, hazard intro, drain; HUD-TOP-R6).
-- **First failure and retry:** crash → shake → Game Over card (Results names the cause) → "Play again" (1 tap) or Results. The first Results screen shows a one-line tip ("Fill the bar with mangoes to level up…"). Pointing to the marble machine is deferred to P4b (no machine screen yet).
-- **Staged unlocks (first time only):** energy orbs appear from level 2 · first skill (Slow-mo) unlocks on reaching level 3 with a bar message (`Double-tap = skill`) · second slot + Tail Snip on reaching level 6 · Shield on level 11 · Mango Rain on level 16 · marble machine after the first run · checkpoint explained the first time it unlocks.
+- **First run:** no skills, orbs, energy or pause button. Crash → Game Over with one button → Results with one button → Home. There the guide opens Skill (Slow-mo, how to double-tap) and then Shop (10 marbles, one shot). "Skip" ends the guide and keeps the gifts.
+- **Second run:** starts with the energy for one Slow-mo; the left half lights up until the first skill is cast. From now on a crash offers "Play again" (1 tap) or Results.
+- **Staged unlocks:** Slow-mo after the first run · energy orbs from level 2 · second slot + Tail Snip on reaching level 6 · Shield on level 11 · Mango Rain on level 16 · marble machine and daily gift after the first run · checkpoint explained the first time it unlocks.
 
 ## 4. Win / lose & session [REQUIRED]
 - **Fail (death):** head hits the board edge, the snake's own body, or any solid obstacle (unless a skill prevents it, §6.3).
@@ -187,7 +188,7 @@ Starting values; they move to `config/balance.json` in P0 and are tuned there.
 | Energy | orb +15 · every 6 s · max 2 · life 8 s · bar max 100 | |
 | Skill costs | Slow-mo 40 · Tail Snip 30 · Shield 50 · Mango Rain 80 | §6.3 |
 | Checkpoints | reach L10/15/20/25/30 → start at L4/6/8/10/12 · carry 50% energy (max 50) · ramp over 5 mangoes | §6.4 |
-| Marbles | 2 mangoes eaten = 1 marble; the odd one is kept for the next run (ECO-R1). A new player starts with 15 marbles, close to the guaranteed egg (ECO-R2) | §8.1, [economy v2](specs/features/2026-12-29-economy-v2-design.md) |
+| Marbles | 2 mangoes eaten = 1 marble; the odd one is kept for the next run (ECO-R1). The first run brings a new player 10 marbles, with a guaranteed egg among them (ECO-R2, ONB-R24) | §8.1, [economy v2](specs/features/2026-12-29-economy-v2-design.md) |
 | Skin prices | A Common 800 coins; a Rare 80 shards, an Epic 200; one pack of 10 shards per tier and day for 600 / 1,200 coins | §8.3, `economy` in the config |
 
 ## 8. Progression & meta [P4]

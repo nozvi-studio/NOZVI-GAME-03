@@ -9,7 +9,7 @@ type ShardTier = 'rare' | 'epic';
 type EggTier = 'common' | ShardTier;
 /** Economy v2: what a run, an egg and a gift pay, and what skins cost. */
 export interface EconomyBalance {
-  mangoesPerMarble: number; welcomeMarbles: number; welcomePity: number;
+  mangoesPerMarble: number; welcomeMarbles: number; welcomePity: number; /** ONB-R15 for the second run. */ welcomeEnergy: number;
   eggWeights: Record<EggTier, number>; eggCoins: Record<EggTier, number>; eggWild: Record<ShardTier, number>;
   commonPrice: number;
   shards: {
@@ -32,7 +32,7 @@ export const MARBLE_MACHINE_SPEC: Spec = {
 };
 const perShardTier: Spec = { rare: 'int+', epic: 'int+' };
 export const ECONOMY_SPEC: Spec = {
-  mangoesPerMarble: 'int+', welcomeMarbles: 'int0', welcomePity: 'int0',
+  mangoesPerMarble: 'int+', welcomeMarbles: 'int0', welcomePity: 'int0', welcomeEnergy: 'int+',
   eggWeights: { common: 'int+', rare: 'int0', epic: 'int0' }, // a Common always exists (checkEconomy), so some colour can always be drawn
   eggCoins: { common: 'int0', rare: 'int0', epic: 'int0' }, eggWild: perShardTier,
   commonPrice: 'int+',
@@ -51,6 +51,7 @@ export function checkMarbleMachine(mm: MarbleMachineBalance): void {
 /** ECO-R34 every amount of shards is a whole number of packs, there is a Common to win, and the welcome marbles reach the guarantee. */
 export function checkEconomy(
   e: EconomyBalance, mm: { pityLimit: number; shotCost: number }, list: readonly { id: string; tier: string }[],
+  energy: { cast: number; carryMax: number },
 ): void {
   const { pack, need, wildPrice, wildMax } = e.shards;
   const packs = (path: string, n: number): void => {
@@ -67,6 +68,9 @@ export function checkEconomy(
   // ECO-R2 the shot that finds pityLimit - 1 misses is the guaranteed one, so the welcome shots must fill the rest of the count.
   if (e.welcomePity + Math.floor(e.welcomeMarbles / mm.shotCost) < mm.pityLimit)
     fail('economy.welcomeMarbles', 'must reach the guarantee of the marble machine');
+  // ONB-R15 one cast of the first skill, and no more than a save may carry.
+  if (e.welcomeEnergy < energy.cast || e.welcomeEnergy > energy.carryMax)
+    fail('economy.welcomeEnergy', 'must pay for the first skill and be <= checkpoints.carryMax');
   e.dailyGift.steps.forEach((s, i) => {
     if (s.coins + s.marbles === 0) fail(`economy.dailyGift.steps[${i}]`, 'must hold coins or marbles');
   });

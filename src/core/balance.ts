@@ -201,7 +201,7 @@ export function parseBalance(json: unknown, capFamilies: readonly HazardFamily[]
   if (b.terrain.upMs + b.terrain.warnMs >= b.terrain.periodMs) fail('terrain.periodMs', 'must be > upMs + warnMs');
   if (b.skills.shield.terrainBreach.w % 2 === 0) fail('skills.shield.terrainBreach.w', 'must be odd');
   checkMarbleMachine(b.marbleMachine);
-  checkEconomy(b.economy, b.marbleMachine, b.skins.list);
+  checkEconomy(b.economy, b.marbleMachine, b.skins.list, { cast: b.skills.slowmo.cost, carryMax: b.checkpoints.carryMax });
   // BP-R14 one solid budget per biome
   if (b.fixedTerrain.maxFractionByBiome.length !== Math.ceil(b.level.maxLevel / b.level.perBiome))
     fail('fixedTerrain.maxFractionByBiome', 'must list one fraction per biome');

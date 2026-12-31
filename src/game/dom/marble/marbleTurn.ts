@@ -36,6 +36,10 @@ export interface TurnParts {
   mascot: Mascot;
   eggs: EggQueue;
   dialogs: DialogSlot;
+  /** ONB-R18 a marble was paid for and runs. */
+  onShot?(): void;
+  /** ONB-R18 every marble has landed and every egg is opened. */
+  onSeriesOver?(): void;
 }
 
 export interface MarbleTurn {
@@ -88,6 +92,7 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
     total.finish(series);
     mascot.react(shotReaction(series.best.pocket, model.now.marbles));
     series.close();
+    p.onSeriesOver?.();
   };
   const lightsOut = (): void => {
     controls.settling = false;
@@ -179,6 +184,7 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
       controls.deny();
       return;
     }
+    p.onShot?.(); // before the marble lands: without a trajectory it does so at once
     commit(shot);
   };
   return {
@@ -201,6 +207,7 @@ export function createMarbleTurn(p: TurnParts): MarbleTurn {
       if (series.count === 1) {
         showSeries(p);
         series.close();
+        p.onSeriesOver?.();
       } else endSeries();
       controls.refresh();
       push.el.focus({ preventScroll: true, focusVisible: false } as FocusOptions); // no keyboard ring on PUSH after a pointer close

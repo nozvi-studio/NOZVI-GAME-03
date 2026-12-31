@@ -8,7 +8,7 @@ type Json = { economy: any; marbleMachine: any; skins: any };
 describe('ECO-R34 config of economy v2', () => {
   it('ECO-R34 the shipped config holds the agreed numbers', () => {
     expect(loadBalance().economy).toEqual({
-      mangoesPerMarble: 2, welcomeMarbles: 15, welcomePity: 25,
+      mangoesPerMarble: 2, welcomeMarbles: 10, welcomePity: 30, welcomeEnergy: 40,
       eggWeights: { common: 70, rare: 25, epic: 5 }, eggCoins: { common: 160, rare: 200, epic: 400 }, eggWild: { rare: 10, epic: 20 },
       commonPrice: 800,
       shards: { pack: 10, need: { rare: 80, epic: 200 }, packPrice: { rare: 600, epic: 1200 },
@@ -30,7 +30,9 @@ describe('ECO-R34 config of economy v2', () => {
     ['wildPrice.rare 55', j => { j.economy.shards.wildPrice.rare = 55; }, /economy\.shards\.wildPrice\.rare .*packs/],
     ['pack 0', j => { j.economy.shards.pack = 0; }, /economy\.shards\.pack/],
     ['welcomePity 40', j => { j.economy.welcomePity = 40; }, /economy\.welcomePity/],
-    ['welcomeMarbles 14', j => { j.economy.welcomeMarbles = 14; }, /economy\.welcomeMarbles/],
+    ['welcomeMarbles 9', j => { j.economy.welcomeMarbles = 9; }, /economy\.welcomeMarbles/],
+    ['welcomeEnergy below a cast', j => { j.economy.welcomeEnergy = 39; }, /economy\.welcomeEnergy/],
+    ['welcomeEnergy over the carry', j => { j.economy.welcomeEnergy = 51; }, /economy\.welcomeEnergy/],
     ['shotCost 2', j => { j.marbleMachine.shotCost = 2; }, /economy\.welcomeMarbles/],
     ['eggWeights.common 0', j => { j.economy.eggWeights.common = 0; }, /economy\.eggWeights\.common/],
     ['snake as the only Common', j => {

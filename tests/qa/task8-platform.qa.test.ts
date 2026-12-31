@@ -76,7 +76,7 @@ describe('QA Task 8: Platform LocalStore Adapter (Black-Box)', () => {
       carryMax: 50, skins: SHIPPED_SKINS, economy: SHIPPED_ECONOMY,
     };
     const data: SaveDataV2 = {
-      ...defaultEconomy(), marbleUnlocked: true,
+      ...defaultEconomy(), onboarding: 'done', skillCast: true, marbleUnlocked: true,
       bestScore: 99,
       settings: { ...defaultSettings(), musicVolume: 0, sfxVolume: 0 },
       bestLevel: 10,

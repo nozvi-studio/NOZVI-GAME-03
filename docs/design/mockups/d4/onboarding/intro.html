@@ -1,0 +1,205 @@
+<!doctype html>
+<!-- Mockup: the start of a new player (owner 2026-12-30). Intro with the egg as hero -> three taps -> snake -> Home with the light on PLAY -> skip.
+     Every picture is one the game ships. Open the file in a browser. Not game code. QA: __demo.at('intro', seconds). -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Onboarding: intro demo</title>
+<style>
+  @font-face { font-family: Nunito; src: url('../../../../../public/fonts/nunito-latin-900.woff2') format('woff2'); font-weight: 900; }
+  @font-face { font-family: Nunito; src: url('../../../../../public/fonts/nunito-latin-800.woff2') format('woff2'); font-weight: 700 800; }
+  @font-face { font-family: Nunito; src: url('../../../../../public/fonts/nunito-vietnamese-700-900.woff2') format('woff2'); font-weight: 900;
+    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  @font-face { font-family: Nunito; src: url('../../../../../public/fonts/nunito-vietnamese-700-900.woff2') format('woff2'); font-weight: 700 800;
+    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #041b20; overflow: hidden; font-family: Nunito, system-ui, sans-serif; user-select: none; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 360px; height: 780px; margin: -390px 0 0 -180px; overflow: hidden; background: #06343a; touch-action: manipulation; }
+  canvas { position: absolute; inset: 0; width: 360px; height: 780px; }
+  button { font: 900 16px Nunito, sans-serif; border: 0; cursor: pointer; }
+  [hidden] { display: none !important; }
+  .cta { min-height: 54px; padding: 0 30px; border-radius: 18px; color: #fff; font-size: 20px; letter-spacing: .3px; background: linear-gradient(#8ff03a, #56c80a); border: 3px solid #17450a; box-shadow: inset 0 3px 0 #c9ff92, 0 5px 0 #17450a; -webkit-text-stroke: 4px #1e5200; paint-order: stroke; }
+  .cta:active, .quiet:active { transform: translateY(3px); }
+  .quiet { min-height: 46px; padding: 0 22px; border-radius: 16px; color: #0a3e44; background: #e3f4f2; border: 2.5px solid #0c4a52; }
+  #start { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: rgba(4, 27, 32, .82); color: #dff6f2; text-align: center; font-weight: 700; font-size: 14px; }
+  #skip { position: absolute; right: 14px; top: 44px; min-height: 44px; padding: 0 18px; border-radius: 22px; color: #eafcf9; background: rgba(3, 32, 37, .86); border: 2px solid rgba(180, 236, 228, .55); font-size: 15px; }
+  #hint { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center; color: #bfe9e2; font: 800 13px Nunito; opacity: .75; pointer-events: none; }
+  #veil { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(2, 22, 26, .62); }
+  .sheet { width: 304px; padding: 24px 20px 22px; border-radius: 26px; background: #fff; border: 3px solid #0a3e44; box-shadow: 0 7px 0 #b9dedb, 0 10px 0 #06282d; text-align: center; color: #0a3e44; animation: in .22s cubic-bezier(.2, 1.5, .4, 1); }
+  .sheet h2 { margin: 0 0 8px; font: 900 22px/1.15 Nunito; }
+  .sheet p { margin: 0 0 18px; font: 700 15px/1.4 Nunito; color: #35676c; }
+  .sheet div { display: grid; gap: 12px; }
+  @keyframes in { from { opacity: 0; transform: scale(.86); } }
+  #toast { position: absolute; left: 50%; bottom: 96px; padding: 10px 18px; border-radius: 16px; background: #032025; border: 2px solid #63d9c8; color: #fff; font: 800 15px Nunito; transform: translateX(-50%); white-space: nowrap; }
+  .shake { animation: shake .3s; }
+  @keyframes shake { 25% { margin-left: -5px; } 50% { margin-left: 5px; } 75% { margin-left: -3px; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="720" height="1560"></canvas>
+  <div id="hint" hidden>Chạm để xem nhanh</div>
+  <button id="skip" hidden>Bỏ qua</button>
+  <div id="toast" hidden></div>
+  <div id="veil" hidden><div class="sheet" role="dialog" aria-modal="true"><h2>Bỏ qua hướng dẫn?</h2><p>Chơi xong 1 ván là Shop và Kỹ năng sẽ mở.</p>
+    <div><button class="cta" id="stay">HƯỚNG DẪN TIẾP</button><button class="quiet" id="leave">Bỏ qua</button></div></div></div>
+  <div id="start"><button class="cta" id="go">XEM DEMO</button><span id="startNote">Có tiếng. Khoảng 9 giây, rồi bạn đập trứng.</span></div>
+</div>
+<script>
+const A = '../../../../../public/', W = 360, H = 780, BASE = 502;
+const PICS = { bg: 'bg/aqua-marsh.webp', whole: 'marble/egg-common-whole.webp', crack1: 'marble/egg-common-crack1.webp', crack2: 'marble/egg-common-crack2.webp', crack3: 'marble/egg-common-crack3.webp',
+  top: 'marble/egg-common-top.webp', bottom: 'marble/egg-common-bottom.webp', mango: 'items/mango.webp', burst: 'items/eat_burst.webp', rays: 'marble/rays-green.webp', boom: 'marble/boom-common.webp',
+  snake: 'skins/snake/portrait.webp', hand: 'ui/swipe-hand.webp', fence: 'rigs/fence/fence.webp', rock: 'rigs/rock/rock.webp', star: 'marble/star-common.webp', chip1: 'marble/chip-common-1.webp', chip2: 'marble/chip-common-2.webp',
+  chip3: 'marble/chip-common-3.webp', chip4: 'marble/chip-common-4.webp', conf1: 'marble/confetti-common-1.webp', conf2: 'marble/confetti-common-2.webp' };
+const SFX = { land: 'land', golden: 'golden', boing: 'marble-bumper', eat: 'eat', tap1: 'egg-tap-1', tap2: 'egg-tap-2', tap3: 'egg-tap-3', boom: 'egg-boom', get: 'skin-get-common', voice: 'voice-snake', ui: 'ui-tap', go: 'ui-go', nope: 'nope' };
+const $ = id => document.getElementById(id), g = $('c').getContext('2d'), img = {}, snd = {};
+const load = (k, src) => new Promise(r => { const i = img[k] = new Image(); i.onload = i.onerror = r; i.src = src; });
+const ready = Promise.all([...Object.entries(PICS).map(([k, p]) => load(k, A + p)), load('home', 'home-first.webp'), document.fonts.load('900 20px Nunito', 'aRắớ'), document.fonts.load('800 20px Nunito', 'aạ')]);
+for (const [k, f] of Object.entries(SFX)) { snd[k] = new Audio(`${A}audio/sfx/${f}.wav`); snd[k].volume = .5; }
+let mute = false; const play = k => { if (mute) return; const a = snd[k].cloneNode(); a.volume = .5; a.play().catch(() => {}); };
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), seg = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k;
+const outQ = k => 1 - (1 - k) ** 2, inQ = k => k * k, io = k => k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2, back = k => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2, arc = k => 4 * k * (1 - k);
+const pic = (k, x, y, w, h, o = {}) => { g.save(); g.translate(x, y); g.rotate(o.r ?? 0); g.scale(o.sx ?? 1, o.sy ?? 1); g.globalAlpha *= o.a ?? 1; const s = o.src;
+  if (s) g.drawImage(img[k], ...s, -w / 2, -h / 2, w, h); else g.drawImage(img[k], -w / 2, -h / 2, w, h); g.restore(); };
+const oval = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+
+/** The marsh; `s` = how far the camera has gone. */
+function world(s, glow = 0) {
+  g.drawImage(img.bg, -60 - (s * .06) % 50, -20, 480, 860);
+  const hills = (k, y, amp, len, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 6) g.lineTo(x, y - amp * Math.sin((x + s * k) / len) - amp * .5 * Math.sin((x + s * k) / len * 2.3)); g.lineTo(W, H); g.fill(); };
+  hills(.35, BASE - 48, 16, 70, '#0b5a58'); hills(.6, BASE - 13, 9, 46, '#0c6a60');
+  const gr = g.createLinearGradient(0, BASE - 6, 0, H); gr.addColorStop(0, '#2fae6a'); gr.addColorStop(.06, '#1c8c5c'); gr.addColorStop(.4, '#0d5a50'); gr.addColorStop(1, '#06343a'); g.fillStyle = gr; g.fillRect(0, BASE - 6, W, H);
+  g.fillStyle = '#5fe08a'; g.fillRect(0, BASE - 6, W, 4);
+  for (let i = 0; i < 9; i++) { const x = ((i * 67 - s) % 603 + 603) % 603 - 80, tall = 10 + (i * 7) % 11; g.strokeStyle = i % 2 ? '#46c97a' : '#38b36c'; g.lineWidth = 4; g.lineCap = 'round';
+    for (const d of [-7, 0, 7]) { g.beginPath(); g.moveTo(x + d * .5, BASE - 3); g.quadraticCurveTo(x + d * .7, BASE - tall * .6, x + d * 1.5, BASE - tall - (d ? 0 : 6)); g.stroke(); } }
+  for (let i = 0; i < 7; i++) { const x = ((i * 91 - s * 1) % 637 + 637) % 637 - 90; oval(x, BASE + 38 + (i * 53) % 90, 13 + i % 3 * 6, 4, 'rgba(3, 40, 44, .28)'); }
+  if (glow) { const r = g.createRadialGradient(W / 2, 400, 20, W / 2, 400, 330); r.addColorStop(0, `rgba(120, 255, 150, ${.5 * glow})`); r.addColorStop(1, 'rgba(4, 40, 46, 0)'); g.fillStyle = `rgba(3, 34, 40, ${.55 * glow})`; g.fillRect(0, 0, W, H); g.fillStyle = r; g.fillRect(0, 0, W, H); }
+}
+
+/** The egg stands on (x, y). `lid` in shares of its height, `look` -1..1, `eyes` 0 closed .. 1 open. */
+function egg(x, y, h, { sx = 1, sy = 1, r = 0, lid = 0, lidR = 0, look = [1, 0], eyes = 1, crack = 0, shadow = 1, lift = 0 } = {}) {
+  oval(x, y + 1, h * .3 * (1 - lift * .4), h * .045 * (1 - lift * .4), `rgba(2, 34, 36, ${.4 * shadow})`);
+  g.save(); g.translate(x, y - lift * h); g.rotate(r); g.scale(sx, sy); const F = h / .769, w = F * .8, top = -F * .884; // the picture has a margin around the egg
+  const at = k => g.drawImage(img[k], -w / 2, top, w, F);
+  if (lid <= .004) at(crack ? 'crack' + crack : 'whole');
+  else {
+    const rim = top + F * .362; g.fillStyle = '#0c2b3e'; g.beginPath(); g.ellipse(0, rim, w * .335, F * .03 + lid * F * .8, 0, Math.PI, 0); g.fill();
+    at('bottom'); oval(0, rim, w * .325, F * .036, '#0c2b3e');
+    const ey = rim + F * .012 - Math.min(lid, .3) * F * .36, er = Math.min(F * .062, lid * F * .5);
+    for (const d of [-1, 1]) { const ex = d * w * .155; if (eyes < .2) { g.strokeStyle = '#fff'; g.lineWidth = h * .018; g.lineCap = 'round'; g.beginPath(); g.moveTo(ex - er * .8, ey); g.lineTo(ex + er * .8, ey); g.stroke(); continue; }
+      oval(ex, ey, er, er * eyes, '#fff'); oval(ex + look[0] * er * .3, ey + look[1] * er * .3, er * .66, er * .7 * eyes, '#2b2a72'); oval(ex + look[0] * er * .3 - er * .2, ey + look[1] * er * .3 - er * .26 * eyes, er * .24, er * .24 * eyes, '#fff'); oval(ex + look[0] * er * .3 + er * .22, ey + look[1] * er * .3 + er * .2 * eyes, er * .12, er * .12, '#fff'); }
+    g.save(); g.translate(w * .3, top + F * .44 - lid * F); g.rotate(lidR); g.drawImage(img.top, -w * .8, -F * .44, w, F); g.restore();
+  }
+  g.restore();
+}
+const FACE = { angry: [75, 124, 65, 54], x: [77, 247, 65, 54], wince: [361, 187, 65, 54] }, PUFF = { shock: [775, 193, 90, 78], dazed: [583, 193, 90, 78] };
+function block(x, y, sq = 1, face = 'angry') { oval(x, BASE + 1, 34, 6, 'rgba(2, 34, 36, .35)'); g.save(); g.translate(x, y); g.scale(1 / Math.sqrt(sq), sq); g.drawImage(img.fence, 6, 6, 84, 112, -30, -80, 60, 80); g.drawImage(img.fence, ...FACE[face], -25, -57, 50, 42); g.restore(); }
+function puff(x, roll, face = 'shock') { const y = BASE - 42, q = g.createRadialGradient(x, y, 20, x, y, 78); q.addColorStop(0, 'rgba(232, 214, 255, .5)'); q.addColorStop(1, 'rgba(232, 214, 255, 0)'); g.fillStyle = q; g.fillRect(x - 80, y - 80, 160, 160); oval(x, BASE + 1, 36, 6, 'rgba(2, 34, 36, .35)'); pic('rock', x, y, 92, 93, { r: roll, src: [575, 6, 138, 140] }); pic('rock', x, y, 61, 53, { src: PUFF[face], r: Math.sin(roll) * .2 }); }
+const mango = (x, y, s = 1, r = 0, sq = 1) => { oval(x, BASE + 1, 26 * s, 5 * s, 'rgba(2, 34, 36, .3)'); const q = g.createRadialGradient(x, y - 28, 4, x, y - 28, 62 * s); q.addColorStop(0, 'rgba(255, 222, 110, .6)'); q.addColorStop(1, 'rgba(255, 222, 110, 0)'); g.fillStyle = q; g.fillRect(x - 70, y - 98, 140, 140); pic('mango', x, y - 29 * s, 84 * s, 63 * s, { r, sx: 1 / sq, sy: sq }); };
+const dust = (x, k) => { if (k <= 0 || k >= 1) return; for (const d of [-1, 1]) for (const n of [0, 1, 2]) oval(x + d * (24 + n * 9 + 34 * outQ(k)), BASE - 5 - n * 5 - 9 * k, (9 - n * 2) * (1 - k * .6), (8 - n * 2) * (1 - k * .6), `rgba(226, 246, 226, ${.75 * (1 - k)})`); };
+const words = (s, x, y, size, fill, line, lw = 6) => { g.font = `900 ${size}px Nunito`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = lw; g.strokeStyle = line; g.strokeText(s, x, y); g.fillStyle = fill; g.fillText(s, x, y); };
+
+// ---- the intro, a pure function of time
+const T = { run: 2.75, stop: 6.15, bite: 6.95, big: 7.75, end: 8 }, SPEED = 250;
+const CUES = [[.95, 'golden'], [1.5, 'voice'], [2.3, 'boing'], [3.5, 'land'], [3.68, 'boing'], [5.08, 'boing'], [6.45, 'boing'], [T.bite + .12, 'eat']];
+const gone = t => SPEED * (t < T.run ? 0 : t < T.run + .4 ? .5 * (t - T.run) ** 2 / .4 : Math.min(t, T.stop - .5) - T.run - .2 + (t > T.stop - .5 ? .5 * (1 - (1 - seg(t, T.stop - .5, T.stop)) ** 2) * .5 : 0));
+/** Hop height in shares, and squash at the ground. */
+const hop = (t, len) => { const k = (t % len) / len; return { y: arc(k), sq: 1 - .16 * Math.max(0, 1 - arc(k) * 4) + .07 * arc(k) }; };
+function intro(t) {
+  const s = gone(t), quake = [3.5].reduce((n, c) => n + (t > c && t < c + .28 ? (1 - (t - c) / .28) * 7 : 0), 0);
+  g.save(); g.translate(Math.sin(t * 90) * quake, Math.cos(t * 77) * quake * .7);
+  const zoom = lerp(lerp(1.3, 1.22, io(seg(t, 0, 1))), 1, io(seg(t, T.bite + .2, T.big))); g.translate(168, 520); g.scale(zoom, zoom); g.translate(-168, -520);
+  world(s, seg(t, T.bite, T.big));
+  if (t < 2.75) { // 1: the mango drops, the egg peeks
+    const f = seg(t, .45, .95), b1 = seg(t, .95, 1.3), away = seg(t, 2.3, 2.85), ex = seg(t, 1.8, 2.3);
+    if (t > .45) mango(lerp(262, 420, away), BASE - (f < 1 ? (1 - inQ(f)) * 560 : 34 * arc(b1)) - 60 * arc(away), 1, .12 * Math.sin(t * 5) + away * .8, f >= 1 && b1 < 1 ? 1 - .2 * (1 - b1) * Math.cos(b1 * 9) : 1);
+    const lid = .25 * back(seg(t, 1.12, 1.42)), blink = t > 1.62 && t < 1.72 ? .1 : 1, h2 = hop((t - 1.8), .25);
+    egg(112, BASE, 158, { sx: 1 + .015 * Math.sin(t * 4), sy: ex > 0 && ex < 1 ? h2.sq : 1 - .015 * Math.sin(t * 4), r: t > .95 && t < 1.15 ? .05 * Math.sin(t * 60) : 0, lid: Math.max(0, lid), lidR: -.1 * clamp(lid * 8), look: [1, t < 1.62 ? -.2 : .1], eyes: blink, lift: ex > 0 && ex < 1 ? h2.y * .14 : 0 });
+    const ex2 = back(seg(t, 1.45, 1.65)); if (t > 1.45 && t < 2.35) { g.save(); g.translate(166, BASE - 198); g.scale(ex2, ex2); words('!', 0, 0, 58, '#ffd83d', '#0a3e44', 10); g.restore(); }
+  } else if (t < T.stop + .3) { // 2: the chase
+    const m = hop(t + .1, .44), mx = lerp(420, 290, outQ(seg(t, T.run, T.run + .6)));
+    mango(mx, BASE - 30 * m.y, 1, .2 * Math.sin(t * 9), m.sq);
+    const fall1 = seg(t, 3.22, 3.5), b1x = 254 - (gone(t) - gone(3.5)); if (t > 3.22 && b1x > -50) block(fall1 < 1 ? 254 : b1x, BASE - (1 - inQ(fall1)) * 620, fall1 < 1 ? 1.12 : 1 - .24 * Math.max(0, 1 - seg(t, 3.5, 3.72)), t > 4.03 ? 'wince' : 'angry');
+    dust(b1x, seg(t, 3.5, 3.95));
+    const px = 110 + (5.36 - t) * 420; if (px < 420 && px > -60) puff(px, -(t - 4) * 7, t > 5.3 ? 'dazed' : 'shock');
+    const j1 = seg(t, 3.66, 4.42), j2 = seg(t, 5.06, 5.66), big = j1 > 0 && j1 < 1 ? j1 : j2 > 0 && j2 < 1 ? j2 : 0, n = hop(t - T.run, .27), scare = t > 3.5 && t < 3.66;
+    egg(112, BASE, 158, { lift: big ? arc(big) * .92 : scare ? 0 : n.y * .13, sy: big ? 1 + .1 * Math.sin(big * 6.3) : scare ? .84 : n.sq, sx: big ? 1 - .06 * Math.sin(big * 6.3) : scare ? 1.12 : 2 - n.sq, r: big ? lerp(-.24, .22, big) : .07, lid: big ? .25 + .11 * arc(big) : scare ? .28 : .24 + .02 * n.y, lidR: big ? -.13 : -.1, look: big ? [.5, 1] : scare ? [1, -1] : [1, 0] });
+  } else { // 3: the bite, then the egg comes to the middle
+    const j = seg(t, T.stop + .28, T.bite), c = seg(t, T.bite, T.bite + .5), grow = io(seg(t, T.bite + .2, T.big)), x = lerp(lerp(112, 218, io(j)), 180, grow), h = lerp(158, 300, grow);
+    const chew = c > 0 && c < 1 ? 1 - .3 * Math.exp(-c * 5) * Math.cos(c * 20) : 1, mk = seg(t, T.bite - .24, T.bite);
+    const eggAt = () => egg(x, lerp(BASE, 552, grow), h, { lift: j < 1 ? arc(j * .92) * .72 : 0, r: j < 1 ? lerp(-.2, .2, j) : .05 * Math.sin(t * 34) * seg(t, T.big - .1, T.big) * (1 - .7 * seg(t, T.end - .2, T.end)), sy: j < 1 ? 1.05 : chew, sx: j < 1 ? .97 : 2 - chew, lid: j < 1 ? lerp(.25, .5, outQ(clamp(j * 1.6))) : .5 * (1 - inQ(seg(t, T.bite, T.bite + .16))), lidR: -.5 * outQ(clamp(j * 1.6)) * (1 - seg(t, T.bite, T.bite + .16)), look: [1, .5] });
+    if (mk <= 0) mango(258, BASE, 1, .08 * Math.sin(t * 30));
+    eggAt();
+    if (mk > 0 && mk < 1) pic('mango', lerp(258, x, mk), lerp(BASE - 29, BASE - 158 * .78 - arc(j * .92) * .72 * 158, outQ(mk)), 84 * (1 - .55 * mk), 63 * (1 - .55 * mk), { r: mk * 2 });
+    if (c > .2 && c < .9) pic('burst', x, BASE - 140, 219 * (.6 + .7 * outQ(c)), 172 * (.6 + .7 * outQ(c)), { a: 1 - (c - .2) / .7 });
+  }
+  g.restore();
+  g.fillStyle = `rgba(4, 27, 32, ${1 - seg(t, 0, .35)})`; g.fillRect(0, 0, W, H);
+}
+
+// ---- the taps, the snake, Home
+const hand = (x, y, t, s = 1, r = -.3) => { const k = .5 + .5 * Math.sin(t * 6); g.save(); g.translate(x, y); g.rotate(r); g.scale(1 - .1 * k, 1 - .1 * k); g.drawImage(img.hand, -24 * s, 4 * k, 62 * s, 76 * s); g.restore(); if (k < .4) { g.strokeStyle = `rgba(255, 255, 255, ${.8 - k * 2})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 12 + k * 40, 0, 7); g.stroke(); } };
+const BITS = Array.from({ length: 26 }, (_, i) => ({ k: ['chip1', 'chip2', 'chip3', 'chip4', 'conf1', 'conf2', 'star'][i % 7], a: i * 2.4, v: 190 + (i * 71) % 210, s: 15 + (i * 13) % 16, r: i % 2 ? 7 : -6 }));
+function taps(t, n, since) {
+  world(gone(9), 1); const r = 1 + .04 * Math.sin(t * 2.4); g.save(); g.globalAlpha = .4 + .2 * n; pic('rays', 180, 400, 420 * r, 420 * r, { r: t * .25 }); g.restore();
+  const k = since < .4 ? 1 - since / .4 : 0; g.save(); g.translate(Math.sin(since * 80) * 7 * k, 0);
+  egg(180, 552, 300, { crack: n, r: n ? .09 * k * Math.sin(since * 50) : .025 * Math.sin(t * 5), sy: 1 - .09 * k + .012 * Math.sin(t * 3), sx: 1 + .07 * k }); g.restore();
+  if (t > .25 && since > .7) hand(196, 470, t, 1.15);
+  if (n === 0 && t > .05) words('Chạm vào trứng!', 180, 196, 28, '#fff', '#0a3e44', 8);
+}
+function reveal(t) {
+  world(gone(9), 1); const p = back(seg(t, .1, .55));
+  g.save(); g.globalAlpha = seg(t, .1, .4); pic('rays', 180, 400, 520, 520, { r: t * .3 }); g.restore();
+  for (const b of BITS) { const x = 180 + Math.cos(b.a) * b.v * outQ(clamp(t / .9)), y = 400 + Math.sin(b.a) * b.v * .8 * outQ(clamp(t / .9)) + 210 * t * t; if (t < 1.5) pic(b.k, x, y, b.s, b.s, { r: b.r * t, a: 1 - seg(t, .8, 1.5) }); }
+  if (t < .9) { pic('top', 180 + 60 * t, 402 - 520 * t + 600 * t * t, 312, 390, { r: 2.6 * t, a: 1 - seg(t, .5, .9) }); pic('bottom', 180, 402 + 260 * t, 312, 390, { a: 1 - seg(t, .1, .4) }); }
+  const bob = Math.sin(t * 3) * 3 * seg(t, .6, 1); pic('snake', 180, 400 + bob, 236, 236, { sx: p * (1 + .05 * Math.exp(-t * 3) * Math.sin(t * 20)), sy: p });
+  if (t < .5) pic('boom', 180, 400, 300 + 460 * t, 300 + 460 * t, { a: 1 - seg(t, .2, .5) });
+  g.fillStyle = `rgba(240, 255, 226, ${.95 * (1 - seg(t, 0, .22))})`; g.fillRect(0, 0, W, H);
+  const n = back(seg(t, .75, 1.05)); if (n > 0) { g.save(); g.translate(180, 590); g.scale(n, n); words('RẮN', 0, 0, 48, '#fff', '#0a3e44', 11); g.restore(); g.globalAlpha = seg(t, 1.1, 1.4); words('Người bạn đầu tiên của bạn!', 180, 626, 18, '#d8ffe0', '#0a3e44', 6); g.globalAlpha = .87 + .13 * Math.sin(t * 4); if (t > 1.4) words('Chạm để tiếp tục', 180, 698, 18, '#fff', '#0a3e44', 5); g.globalAlpha = 1; }
+}
+const PLAY = { x: 180, y: 735 };
+function home(t, guide) {
+  g.drawImage(img.home, 0, 0, W, H);
+  const f = seg(t, 0, .45); if (f < 1) { g.save(); g.globalAlpha = 1 - f; world(gone(9), 1); g.restore(); const k = io(f); g.globalAlpha = 1 - seg(t, .3, .45); pic('snake', 180, lerp(400, 445, k), lerp(236, 187, k), lerp(236, 187, k)); g.globalAlpha = 1; }
+  if (!guide) return;
+  const d = io(seg(t, .6, 1.4)); if (d <= 0) return; const r = lerp(560, 41, d) + 1.5 * Math.sin(t * 5) * seg(t, 1.4, 1.7);
+  g.fillStyle = `rgba(2, 20, 26, ${.76 * d})`; g.beginPath(); g.rect(0, 0, W, H); g.moveTo(PLAY.x + r, PLAY.y); g.arc(PLAY.x, PLAY.y, r, 0, 7, true); g.fill();
+  if (t > 1.35) { g.strokeStyle = `rgba(190, 255, 120, ${.75 + .25 * Math.sin(t * 5)})`; g.lineWidth = 3; g.beginPath(); g.arc(PLAY.x, PLAY.y, r + 1.5, 0, 7); g.stroke(); }
+  const b = back(seg(t, 1.35, 1.65)); if (b > 0) { g.save(); g.translate(180, 632); g.scale(b, b); g.fillStyle = '#fff'; g.strokeStyle = '#0a3e44'; g.lineWidth = 3; g.beginPath(); g.roundRect(-118, -27, 236, 50, 18); g.moveTo(-10, 23); g.lineTo(0, 36); g.lineTo(10, 23); g.fill(); g.stroke(); g.fillRect(-9, 19, 18, 5); g.fillStyle = '#0a3e44'; g.font = '900 19px Nunito'; g.textAlign = 'center'; g.fillText('Chơi ván đầu tiên nào!', 0, 5); g.restore(); }
+  if (t > 1.6) hand(209, 722, t, .74, -.7);
+}
+
+// ---- the player's side
+let phase = 'wait', t0 = 0, n = 0, tapAt = -9, cue = 0, guide = true, frozen = null;
+const now = () => performance.now() / 1000, enter = p => { phase = p; t0 = now(); $('hint').hidden = p !== 'intro'; $('skip').hidden = true; };
+function begin() { $('start').hidden = true; n = 0; tapAt = -9; cue = 0; guide = true; enter('intro'); }
+function toast(s) { const e = $('toast'); e.textContent = s; e.hidden = false; e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); clearTimeout(toast.id); toast.id = setTimeout(() => { e.hidden = true; }, 1600); }
+function finish(note) { phase = 'wait'; $('skip').hidden = true; $('toast').hidden = true; $('startNote').textContent = note; $('go').textContent = 'XEM LẠI'; $('start').hidden = false; }
+$('stage').addEventListener('pointerdown', e => {
+  if (e.target.closest('button, #veil, #start')) return; const box = $('stage').getBoundingClientRect(), x = (e.clientX - box.left) / box.width * W, y = (e.clientY - box.top) / box.height * H, t = now() - t0;
+  if (phase === 'intro') enter('taps');
+  else if (phase === 'taps' && t > .25 && now() - tapAt > .22) { n++; tapAt = now(); if (n <= 3) play('tap' + n); if (n === 3) setTimeout(() => { enter('reveal'); play('boom'); setTimeout(() => play('get'), 350); setTimeout(() => play('voice'), 900); }, 480); }
+  else if (phase === 'reveal' && t > 1.2) { play('ui'); enter('home'); }
+  else if (phase === 'home') { const tab = y > 700 ? Math.floor((x - 11) / 67.6) : -1;
+    if (tab === 2 && (t > 1.35 || !guide)) { play('go'); finish('Từ đây là ván đầu: không kỹ năng, không nút dừng.'); }
+    else if (!guide && (tab === 0 || tab === 3)) { play('nope'); toast('Chơi 1 ván để mở'); } }
+});
+$('go').onclick = begin; $('skip').onclick = () => { play('ui'); $('veil').hidden = false; };
+$('stay').onclick = () => { play('ui'); $('veil').hidden = true; }; $('leave').onclick = () => { play('ui'); $('veil').hidden = true; guide = false; $('skip').hidden = true; toast('Thử chạm vào Shop hoặc Kỹ năng'); };
+
+function draw() {
+  g.setTransform(2, 0, 0, 2, 0, 0); g.globalAlpha = 1; const t = frozen ? frozen.t : now() - t0, p = frozen ? frozen.p : phase;
+  if (p === 'intro') { while (!frozen && cue < CUES.length && CUES[cue][0] <= t) play(CUES[cue++][1]); if (!frozen && t >= T.end) { enter('taps'); taps(0, 0, 9); } else intro(t); }
+  else if (p === 'taps') taps(t, Math.min(3, frozen?.n ?? n), frozen ? .9 : now() - tapAt);
+  else if (p === 'reveal') reveal(t);
+  else if (p === 'home') { home(t, guide); if (!frozen) $('skip').hidden = !(guide && t > 1.35); }
+  else world(0);
+}
+const fit = () => { const k = Math.min(innerWidth / W, innerHeight / H); $('stage').style.transform = `scale(${k})`; }; addEventListener('resize', fit); fit();
+window.__demo = { at(p, t, k = 0) { mute = true; $('start').hidden = true; frozen = { p, t, n: k }; draw(); return p + t; }, play() { frozen = null; begin(); }, phase: () => phase };
+ready.then(() => { document.body.dataset.ready = '1'; (function loop() { draw(); requestAnimationFrame(loop); })(); });
+</script>
+</body>
+</html>

@@ -22,7 +22,7 @@ it('HUD-SKILL-R6 L1 hides the row; from orbFromLevel the row shows two locked so
   expect(skillRowView(1, 0, [null, null], b).visible).toBe(false);
   const v = skillRowView(b.energy.orbFromLevel, 15, [null, null], b);
   expect(v.visible).toBe(true);
-  expect(v.cells).toEqual([{ kind: 'locked', unlockLevel: b.skills[b.loadout.order[0]!].unlockLevel }, { kind: 'locked', unlockLevel: b.loadout.secondSlotLevel }]);
+  expect(v.cells).toEqual([{ kind: 'locked', unlockLevel: null }, { kind: 'locked', unlockLevel: b.loadout.secondSlotLevel }]);
 });
 it('HUD-SKILL-R5 an empty slot already past its unlock level shows no level label', () => {
   expect(skillRowView(12, 0, [sk(0, 'slowmo', 40), null], b).cells[1]).toEqual({ kind: 'locked', unlockLevel: null });
@@ -39,4 +39,7 @@ it('HUD-TOP-R10 skill unlock cell carries no NEW tag flag', () => {
   const v = skillRowView(6, 0, [sk(0, 'slowmo', 40), sk(1, 'tailSnip', 30)], b);
   expect(v.cells[1]).toEqual({ kind: 'skill', view: sk(1, 'tailSnip', 30) });
   expect('isNew' in v.cells[1]).toBe(false);
+});
+it('ONB-R9 a run without skills never shows the row, whatever the level', () => {
+  for (const level of [1, b.energy.orbFromLevel, 6, 12]) expect(skillRowView(level, 0, [null, null], b, true).visible).toBe(false);
 });

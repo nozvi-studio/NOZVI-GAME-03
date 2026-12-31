@@ -23,6 +23,8 @@ export interface DeathCardOptions {
   readonly lockMs: number;
   /** GAMEOVER-R3 countdown on the Continue button; at 0 it turns into "See results". */
   readonly continueMs: number;
+  /** ONB-R12 the first run: one button, "Result", from the start and without a countdown. */
+  readonly onlyResults?: boolean;
   readonly onChoice: (c: DeathChoice) => void;
 }
 
@@ -51,8 +53,9 @@ export function renderDeathCard(
     slot.appendChild(el('img', 'd4-death-hero-img', { src: skinPortraitUrl(hero.skin), alt: '', draggable: 'false' }));
   }
 
-  // GAMEOVER-R3..R5 two buttons at the bottom
+  // GAMEOVER-R3..R5 two buttons at the bottom; ONB-R12 the first run has only the second
   const actions = el('div', 'd4-death-actions', { 'data-qa': 'death-actions' });
+  const only = opts.onlyResults === true;
   const again = el('button', 'd4-btn d4-btn--green d4-btn--cta d4-cta is-green d4-death-btn is-again', { type: 'button', 'data-qa': 'death-again' });
   const againLabel = el('span', 'd4-death-btn-label');
   againLabel.textContent = t('death.again');
@@ -62,7 +65,8 @@ export function renderDeathCard(
   const contLabel = el('span', 'd4-death-btn-label');
   const contCount = el('span', 'd4-death-count', { 'data-qa': 'death-count' });
   cont.append(contLabel, contCount);
-  actions.append(again, cont);
+  if (!only) actions.appendChild(again);
+  actions.appendChild(cont);
 
   backdrop.append(title, slot, actions);
   root.appendChild(backdrop);
@@ -71,7 +75,7 @@ export function renderDeathCard(
   let unlocked = opts.lockMs <= 0;
   let fired = false;
   let expired = false;
-  let remainingMs = Math.max(0, opts.continueMs);
+  let remainingMs = only ? 0 : Math.max(0, opts.continueMs); // ONB-R12 no countdown
   let lockId: number | null = null;
   let tickId: number | null = null;
 

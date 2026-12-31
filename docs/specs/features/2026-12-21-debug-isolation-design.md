@@ -28,6 +28,7 @@ Debug code is woven into real modules:
   - marbles and coins (`DEBUG_MARBLES`, `DEBUG_COINS` per tap; the panel stays open);
   - marble machine odds: one slider per pocket, presets (real / no eggs / 50 % / only eggs), what an egg holds (by the odds / one colour / the last pack of a skin / "?" shards / coins), the next marble only (MM-R54), a trial of `DEBUG_ROLLS` rolls with these odds, clear pity. Changed odds hold for every shot until "Real odds" or a reload, and are never saved; with changed pocket weights nothing is guaranteed, so "no eggs" means none. The bubble turns orange while the odds or the next marble are not the real ones;
   - skins (unlock all, reset); the start level of a run from Home (starts with `&level=N`); level jumps in a run; the FPS line (off at first, remembered);
+  - "Start as a new player": a fresh save but for the settings, and the game loads again (ONB-R27). A start level in the query (`&level=N`) skips intro and guide of a new player;
   - views that load the game again: sharpness (`res`), motion off, pseudo text, art preview; the log export.
   - A run stands still while the panel is open and goes on when it closes. A modal hides the bubble, never an open panel.
 

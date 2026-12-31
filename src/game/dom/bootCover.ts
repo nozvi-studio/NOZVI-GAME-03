@@ -16,6 +16,12 @@ export interface BootCover {
   release(painted: Promise<unknown>, done: () => void): void;
 }
 
+let uncovered: Promise<void> = Promise.resolve();
+let lift = (): void => undefined;
+
+/** ONB-R5 settles when the cover starts to dissolve; at once when none was shown. */
+export const bootUncovered = (): Promise<void> => uncovered;
+
 export function createBootCover(clock: MotionClock, cfg: BootCoverCfg): BootCover {
   let el: HTMLElement | null = null;
   return {
@@ -33,12 +39,14 @@ export function createBootCover(clock: MotionClock, cfg: BootCoverCfg): BootCove
       el.style.setProperty('--boot-cover-out', `${cfg.fadeMs}ms`);
       el.appendChild(copy);
       doc.body.appendChild(el);
+      uncovered = new Promise(over => { lift = over; });
     },
     release(painted, done) {
       const limit = new Promise<void>(over => { clock.setTimeout(over, cfg.maxMs); });
       const out = (): void => {
         el?.classList.add('is-out');
         done();
+        lift();
         clock.setTimeout(() => { el?.remove(); el = null; }, cfg.fadeMs);
       };
       void Promise.race([painted, limit]).then(out, out);

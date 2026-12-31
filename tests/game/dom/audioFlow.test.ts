@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { memoryStore } from '../../../src/meta';
+import { playerStore } from '../../support/playerStore';
 import { createSession } from '../../../src/session';
 import { createFlow, flowStart, flowTick, type FlowEffect } from '../../../src/game/flow/runFlow';
 import { createSynth, installAudioUnlock } from '../../../src/game/audio/synth';
@@ -41,7 +41,7 @@ afterEach(() => { cleanups.splice(0).forEach(fn => fn()); f.calls.length = 0; f.
 
 function setup() {
   const balance = loadBalance(), clock = new FakeClock();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 7, today: () => 20_000, now: () => 0 });
+  const session = createSession({ balance, store: playerStore(), newSeed: () => 7, today: () => 20_000, now: () => 0 });
   const root = document.createElement('div'); document.body.appendChild(root);
   const host = createUiHost(root, { sleep() {}, wake() {}, inputEnabled() {}, keyboardCapture() {}, canvasVisible() {} });
   const h = sceneHarness(), hud = new HudScene();

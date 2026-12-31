@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { createLangPicker } from '../../../src/game/dom/screens/langPicker';
 import { describe, expect, it, vi } from 'vitest';
-import { memoryStore } from '../../../src/meta';
 import { createSession } from '../../../src/session';
 import { createUiBridge } from '../../../src/game/dom/bridge';
 import type { LoopHooks, PhaserPort, ScreenId } from '../../../src/game/dom/uiBridge';
@@ -9,11 +8,12 @@ import { createUiHost } from '../../../src/game/dom/uiHost';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { grantCoins, openShop } from '../../support/grantCoins';
+import { playerStore } from '../../support/playerStore';
 import { FakeClock } from './fakeClock';
 
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() });
 
-const stores = new WeakMap<object, ReturnType<typeof memoryStore>>();
+const stores = new WeakMap<object, ReturnType<typeof playerStore>>();
 const grant = (session: Parameters<typeof grantCoins>[0]): void => grantCoins(session, stores.get(session)!);
 
 function setup(opts: { shopOpen?: boolean; marbleUnlocked?: boolean } = {}) {
@@ -21,7 +21,7 @@ function setup(opts: { shopOpen?: boolean; marbleUnlocked?: boolean } = {}) {
   document.body.appendChild(root);
   const host = createUiHost(root, hooks());
   const balance = loadBalance();
-  const store = memoryStore();
+  const store = playerStore(); // ONB-R4 an empty store is a new player, with Shop and Skill locked
   const session = createSession({ balance, store, newSeed: () => 1, today: () => 20_000, now: () => 0 });
   stores.set(session, store);
   if (opts.shopOpen) openShop(session, store);

@@ -745,6 +745,7 @@ body.d4-mystic-band {
   width: 100%;
   flex: 0 0 auto;
 }
+.d4-results-nav.is-empty { height: var(--hit-min); } /* ONB-R13 the first run has no buttons here */
 
 .d4-results-marble-star { position: relative; color: #0A7EA8; }
 .d4-results-marble-star svg path { fill: #FFD43B; fill-opacity: 1; }

@@ -11,7 +11,7 @@ it('I18N-R9 P3b3-R2 menu strings use mockup copy', () => {
   expect(t('loadout.title')).toBe('Pick 2 skills');
   expect(t('loadout.titleOne')).toBe('Pick a skill');
   expect(t('loadout.unlocksAt', { level: 11 })).toBe('Unlocks at L11');
-  expect(t('skill.slowmo.desc', { s: 4 })).toBe('Slower snake 4 s · timers keep real time');
+  expect(t('skill.slowmo.desc', { s: 4 })).toBe('The snake slows down for 4 s, so you can still turn');
   expect(t('skill.tailSnip.desc', { s: 3 })).toBe('Cut back half · rock wall for 3 s');
   expect(t('results.biomeOf', { b: 2, n: 6 })).toBe('2/6');
   expect(t('results.nextCp', { level: 15 })).toBe('L15');

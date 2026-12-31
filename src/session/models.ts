@@ -1,7 +1,7 @@
 // What the screens read of the session: plain copies, computed from the save on every call.
 import type { Balance, CauseKey, Loadout, SkillId, TileKind } from '../core/index';
 import { eggOdds, giftEggColour, laterDay, oddsTable, skinRarity } from '../meta/index';
-import type { EconomyState, Gift, OddsRow, SaveDataV2, ShardTier, SkinRarity, SkinTier } from '../meta/index';
+import type { EconomyState, Gift, OddsRow, OnboardingStep, SaveDataV2, ShardTier, SkinRarity, SkinTier } from '../meta/index';
 
 export interface HomeModel {
   marbleUnlocked: boolean; marbles: number;
@@ -39,13 +39,14 @@ export interface RunSummary {
   context?: TileKind;
   /** Mangos eaten this run, the biome reached, checkpoint starts unlocked during this run (ascending). */
   eaten: number; biome: number; newCheckpoints: number[];
-  /** No best score was stored yet. */
+  /** ONB-R14 this was the first run of a new player. */
   firstRun: boolean;
   /** MEC-009-R4 the marbles of the mangoes alone; the total is after everything, the gift included. */
   marblesEarned: number; marblesTotal: number;
   /** ECO-R14, R17 the gift this run brought, and the eggs that wait now. */
   gift: Gift | null; giftEggs: number;
 }
+export interface OnboardingModel { step: OnboardingStep; /** ONB-R4 it is still to play. */ firstRun: boolean }
 export interface GiftModel {
   /** Gifts already given in this round, 0 to `of` - 1. After the egg of day 7 it is 0 again, with `today` = 'done'. */
   step: number;

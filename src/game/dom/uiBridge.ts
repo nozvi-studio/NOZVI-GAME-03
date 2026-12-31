@@ -106,6 +106,9 @@ export interface PauseHandlers {
 export interface OverlayPort {
   isModalOpen(): boolean;
   showPause(v: PauseView, h: PauseHandlers): void;
+  /** ONB-R11 the first run has no pause menu: only "Tap to continue" over the board. */
+  showResume(onResume: () => void): void;
+  /** Closes the pause menu or "Tap to continue". */
   hidePause(): void;
   countdown(n: number | 'go' | null, card: { title: string; subtitle: string } | null): void;
   /** GAMEOVER-R1..R5 Game Over overlay. */
@@ -158,6 +161,8 @@ export interface UiBridge {
   refreshDays?(): void;
   /** NAV-R10 a dialog or a reveal is up, or the Marble machine shoots: hide the dock and ignore Esc until it reports false. */
   setNavBusy?(busy: boolean): void;
+  /** ONB-R17 R18 keeps the lock on a tab of the dock (before it is drawn), or lets it spring open now. */
+  holdNavLock?(slot: 'shop' | 'skill', on: boolean): void;
   /** NAV-R2 Home registers its PLAY action for the centre coin (null on unmount). */
   setNavPlay?(fn: (() => void) | null): void;
 }

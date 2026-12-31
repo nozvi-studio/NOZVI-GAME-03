@@ -38,15 +38,12 @@ describe('QA P1 Task 6: Skill Framework, Slow-mo, Tail Snip & Loadout (MEC-006, 
   // --------------------------------------------------------------------------
 
   it('QA-P1T6-01 MEC-007 unlockedSkills and slotCount progression across all 30 levels', () => {
-    // MEC-007 §3: slowmo at 3, tailSnip at 6, shield at 11, mangoRain at 16; slotCount 1 before 6, else 2
+    // MEC-007 §3: slowmo at 1 (ONB-R22), tailSnip at 6, shield at 11, mangoRain at 16; slotCount 1 before 6, else 2
     for (let level = 1; level <= 30; level++) {
       const skills = unlockedSkills(b, level);
       const slots = slotCount(b, level);
 
-      if (level < 3) {
-        expect(skills).toEqual([]);
-        expect(slots).toBe(1);
-      } else if (level < 6) {
+      if (level < 6) {
         expect(skills).toEqual(['slowmo']);
         expect(slots).toBe(1);
       } else if (level < 11) {
@@ -610,34 +607,6 @@ describe('QA P1 Task 6: Skill Framework, Slow-mo, Tail Snip & Loadout (MEC-006, 
   // --------------------------------------------------------------------------
   // Group 5: Mid-Run Skill Unlocks & Lifecycle (MEC-007-R12)
   // --------------------------------------------------------------------------
-
-  it('QA-P1T6-31 MEC-007-R12 Reaching level 3 for the first time unlocks slowmo into slot 0', () => {
-    const s = buildState(b, {
-      level: 2,
-      progress: 3, // quota(2) = 4; eating 1 normal mango completes L2
-      snake: [[8, 8], [7, 8], [6, 8]],
-      dir: [1, 0],
-      mango: [9, 8],
-      golden: false,
-      spawnInMs: QUIET,
-    });
-    s.loadout = [null, null];
-    s.bestLevel = 2; // reaching 3 is a first-time unlock
-    const sim = restoreSim(b, s);
-
-    sim.advance(140);
-    const events = sim.drainEvents();
-
-    expect(events).toContainEqual(
-      expect.objectContaining({ type: 'levelUp', level: 3 })
-    );
-    expect(events).toContainEqual({
-      type: 'skillUnlocked',
-      skill: 'slowmo',
-      slot: 0,
-    });
-    expect(sim.snapshot().skills[0]?.id).toBe('slowmo');
-  });
 
   it('QA-P1T6-32 MEC-007-R12 Reaching level 6 for the first time emits slotUnlocked then unlocks tailSnip into slot 1', () => {
     const s = buildState(b, {

@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { memoryStore } from '../../../src/meta';
 import { createSession } from '../../../src/session';
 import { setActiveSkin } from '../../../src/game/art/skins';
 import { homeScreen } from '../../../src/game/dom/screens/homeScreen';
@@ -9,15 +8,16 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { grantCoins } from '../../support/grantCoins';
 import { FakeClock } from './fakeClock';
+import { playerStore } from '../../support/playerStore';
 
-const stores = new WeakMap<object, ReturnType<typeof memoryStore>>();
+const stores = new WeakMap<object, ReturnType<typeof playerStore>>();
 const grant = (session: Parameters<typeof grantCoins>[0]): void => grantCoins(session, stores.get(session)!);
 
 function mountHome(opts: { checkpoints?: number[]; coins?: number; marbleUnlocked?: boolean; marbles?: number; metaLogo?: UiBridge['metaLogo'] } = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
   const balance = loadBalance();
-  const store = memoryStore();
+  const store = playerStore();
   const session = createSession({ balance, store, newSeed: () => 1, today: () => 20_000, now: () => 0 });
   stores.set(session, store);
   if (opts.coins) { for (let i = 0; i < Math.ceil(opts.coins / 500); i++) grant(session); }
@@ -36,7 +36,7 @@ function mountHome(opts: { checkpoints?: number[]; coins?: number; marbleUnlocke
   const clock = new FakeClock();
   const bridge: UiBridge = {
     session, synth, t,
-    overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
+    overlays: { isModalOpen: () => false, showPause: vi.fn(), showResume: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
     open: () => Symbol('x'), close: () => true, startRun, playAgain: vi.fn(),
     goSettings, goCharacters, goLoadout: vi.fn(), goMarble, goHome: vi.fn(),
     openSettingsOverlay: vi.fn(),

@@ -4,16 +4,18 @@ import { vi } from 'vitest';
 import type { SimSnapshot } from '../../src/core';
 import { GameScene } from '../../src/game/scenes/GameScene';
 import { HudScene } from '../../src/game/scenes/HudScene';
-import { memoryStore, SAVE_KEY, type SaveDataV2 as SaveData } from '../../src/meta';
+import { memoryStore, SAVE_KEY, type KeyValueStore, type SaveDataV2 as SaveData } from '../../src/meta';
 import { createSession } from '../../src/session';
 import { loadBalance } from './balance';
 import { fakeBridge } from './fakeBridge';
+import { playerStore } from './playerStore';
 import { DrawObject, sceneHarness, Signals } from './scene';
 import { recordingGraphics } from './sceneFakes';
 
 export const FRAME_MS = 50;
 
-type Opts = { startLevel?: number; save?: Partial<SaveData> };
+/** `newPlayer`: the first run is still to play (ONB-R4). `store`: a save to go on from. `touch`: a touch device (mountPair). */
+type Opts = { startLevel?: number; save?: Partial<SaveData>; newPlayer?: boolean; store?: KeyValueStore; touch?: boolean };
 
 export function mountGame(opts: Opts = {}) {
   const browser = new Signals(), doc = new Signals(), media = new Signals();
@@ -22,7 +24,7 @@ export function mountGame(opts: Opts = {}) {
   vi.stubGlobal('window', { addEventListener: browser.on.bind(browser), removeEventListener: browser.off.bind(browser),
     matchMedia: () => ({ matches: false, addEventListener: media.on.bind(media), removeEventListener: media.off.bind(media) }) });
   const balance = loadBalance();
-  const store = memoryStore();
+  const store = opts.store ?? (opts.newPlayer ? memoryStore() : playerStore());
   if (opts.save) store.set(SAVE_KEY, JSON.stringify({ version: 2, data: opts.save }));
   const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   session.startRun(opts.startLevel ?? 1);
@@ -73,6 +75,7 @@ export function mountGame(opts: Opts = {}) {
 export function mountPair(opts: Opts = {}) {
   const g = mountGame(opts);
   const h = sceneHarness(), hud = new HudScene();
+  h.scene.sys.game.device.input.touch = opts.touch ?? false;
   const started: string[] = [], startData: unknown[] = [], stopped: string[] = [];
   const { ui, bridge } = fakeBridge(event => g.h.scene.game.events.emit(event));
   h.registry.set('uiBridge', bridge); h.registry.set('session', g.session); h.registry.set('balance', g.balance);

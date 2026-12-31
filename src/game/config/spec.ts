@@ -176,6 +176,6 @@ export const GAME_SPEC: Spec = {
     d3: { burstMs: 'int+', burstFromScale: 'num+', burstToScale: 'num+', burstSparks: 'int0', burstSparkPx: 'num+', burstSparkEndScale: 'prob',
       burstMaxParticles: 'int+', shakeMs: 'int+', shakeCycles: 'int+', shakePx: 'num+',
       sweepMs: 'int+', sweepEveryPulses: 'int+', trailMs: 'int+', trailPx: 'num+', trailAlpha: 'prob', chevronMs: 'int+', edgePx: 'num+', edgeAlpha: 'prob', sweepBand: 'prob', sweepAlpha: 'prob',
-      hintLoopMs: 'int+', hintTravelPx: 'num+', flashMs: 'int+' },
+      hintLoopMs: 'int+', castHintLoopMs: 'int+', hintTravelPx: 'num+', flashMs: 'int+' },
   },
 };

@@ -76,9 +76,9 @@ describe('ECO-R2 R3 the first egg', () => {
       expect(skinRarity(b.skins, first.egg.prize.skinId)).toBe('common');
     }
   });
-  it('ECO-R2 14 misses, then the 15th marble is the egg', () => {
+  it('ECO-R2 9 misses, then the 10th marble is the egg', () => {
     let s = welcome;
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 9; i++) {
       const r = shoot(s, b.skins, COIN);
       expect(r.pocket).toBe('coins');
       s = r.state;
