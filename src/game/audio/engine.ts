@@ -3,8 +3,16 @@ import type { AudioBalance } from '../config/gameBalance';
 import { canStart, createMixState, mixOutput, reduceMix, TRACKS, type LiveVoice, type MixEvent, type MusicScreen, type Ramp, type Track } from './mixModel';
 import { audioContext, startSynthVoice, SFX_TONES, type SfxName } from './synthVoice';
 
+/** `blocked`: a browser that allows sound only after a touch; `none`: no Web Audio at all. */
+export type SoundState = 'on' | 'blocked' | 'none';
+/** A context that may start does so well within this time. */
+const START_WAIT_MS = 400;
+const START_POLL_MS = 40;
+
 export interface AudioEngine {
   unlock(): void;
+  /** AUD-R4 ONB-R5 opens the engine before any touch where the platform allows it, as the Android app does. */
+  openFreely(): Promise<SoundState>;
   /** `fallback` plays instead when the cue has no tones and no decoded file (SKV-R11). `gainDb`: AUD-R17 quieter than the file. */
   play(name: SfxName, variant?: string, fallback?: SfxName, gainDb?: number): void;
   /** SKV-R15 fades out every playing voice of one cue. */
@@ -185,6 +193,17 @@ export function getAudioEngine(config: AudioBalance = balance.audio as AudioBala
       else audioContext();
       preload();
       if (first) dispatch({ type: 'unlocked', atMs: now() }); else sync();
+    },
+    async openFreely() {
+      if (unlocked) return 'on';
+      const context = audioContext(); // asks it to run
+      if (!context) return 'none';
+      for (let ms = 0; context.state !== 'running' && ms < START_WAIT_MS; ms += START_POLL_MS) {
+        await new Promise(r => setTimeout(r, START_POLL_MS));
+      }
+      if (context.state !== 'running') return 'blocked';
+      if (!disposed) engine.unlock();
+      return 'on';
     },
     dispatch,
     status() {

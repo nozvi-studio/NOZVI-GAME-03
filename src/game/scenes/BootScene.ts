@@ -104,6 +104,7 @@ export class BootScene extends Phaser.Scene {
       shots: this.registry.get('shotSource') as ShotSource | undefined }); // DBG-R3
     this.registry.set('session', session);
     this.newPlayer = isStartStep(session.onboarding().step);
+    if (this.newPlayer) void getAudioEngine().openFreely(); // ONB-R5 the intro has sound: its files load behind the loading picture
     this.covered = this.newPlayer ? [...COVERED, 'onboarding'] : COVERED;
     setActiveSkin(session.skinsModel().equipped); // MEC-011-R9
     const save = session.save();
@@ -157,7 +158,7 @@ export class BootScene extends Phaser.Scene {
         scene.pause(META_BG_KEY); // the logo's entrance waits for its audience
         cover.release(firstPaintOf(DOCK_PAINT_MARK), () => {
           scene.resume(META_BG_KEY);
-          getAudioEngine().setScreen('menu'); // AUD-R20 silent until Home shows
+          if (!this.newPlayer) getAudioEngine().setScreen('menu'); // AUD-R20 silent until Home shows; the start screen says when that is
         });
       } });
     });

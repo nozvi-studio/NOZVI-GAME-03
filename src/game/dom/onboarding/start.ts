@@ -17,7 +17,7 @@ export interface StartOpts {
 
 /** Returns its dispose. */
 export function mountStart({ screen, bridge, clock, onDone }: StartOpts): () => void {
-  const { session, synth } = bridge;
+  const { session, synth, t } = bridge;
   const atEgg = session.onboarding().step === 'egg'; // ONB-R3 the app was closed at the egg
   let stage: IntroStage | null = null;
   let egg: RevealHandle | null = null;
@@ -42,6 +42,7 @@ export function mountStart({ screen, bridge, clock, onDone }: StartOpts): () => 
   };
   stage = createIntroStage({
     host: screen, synth, still: atEgg, uncovered: bootUncovered(),
+    sound: () => synth.openFreely?.() ?? Promise.resolve('none'), startLabel: t('marble.reveal.continue'),
     onDone: () => guard(() => {
       session.advanceOnboarding(); // ONB-R3 saved before the egg shows
       showEgg();

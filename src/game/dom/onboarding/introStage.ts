@@ -1,6 +1,7 @@
 // ONB-R5 the canvas of the intro: loads the pictures, runs the clock, plays the cues and reports done once. No Phaser.
 import { INTRO_ART } from '../../assets/introArt';
 import { loadImages } from '../../assets/loadImages';
+import type { SoundState } from '../../audio/engine';
 import type { Synth } from '../../audio/synth';
 import { reportLater } from '../../platform/reportLater';
 import { watchResize, type ResizeWatch } from '../reveal/resizeWatch';
@@ -11,6 +12,8 @@ import { INTRO_CUES, INTRO_S, INTRO_SIZE } from './introTime';
 /** A longer gap between two frames is a hidden tab or a stall: it must not skip the story. */
 const MAX_FRAME_MS = 50;
 const MAX_PIXEL_RATIO = 2;
+/** What stands on the canvas while the story waits for a touch: the closed egg, after the black of the start (seconds). */
+const GATE_T = 0.4;
 const SKIP_KEYS: readonly string[] = ['Enter', ' ', 'Escape'];
 
 export interface IntroStageOpts {
@@ -21,6 +24,9 @@ export interface IntroStageOpts {
   still?: boolean;
   /** The story starts when this settles (the loading picture is gone). */
   uncovered?: Promise<unknown>;
+  /** Whether sound can play now. Where it needs a touch first, the story waits for one, so that it is not told in silence. */
+  sound?(): Promise<SoundState>;
+  startLabel?: string;
   raf?(frame: (at: number) => void): number;
   caf?(id: number): void;
   image?(): HTMLImageElement;
@@ -54,6 +60,7 @@ export function createIntroStage(o: IntroStageOpts): IntroStage {
   let empty = false;
   let disposed = false;
   let watch: ResizeWatch | null = null;
+  let gate: HTMLButtonElement | null = null;
 
   const halt = (): void => {
     if (frame) caf(frame);
@@ -90,6 +97,10 @@ export function createIntroStage(o: IntroStageOpts): IntroStage {
   /** The egg flies from where it stands at the end, so a skip shows that picture. */
   const skip = (): void => {
     if (done || disposed) return;
+    if (gate) { // it has not begun yet
+      gate.click();
+      return;
+    }
     t = INTRO_S;
     draw();
     finish();
@@ -99,17 +110,41 @@ export function createIntroStage(o: IntroStageOpts): IntroStage {
     t = Math.min(INTRO_S, t + (last === null ? 0 : Math.min(at - last, MAX_FRAME_MS)) / 1000);
     last = at;
     while (cue < INTRO_CUES.length && INTRO_CUES[cue]!.at <= t) {
-      const { sound, variant } = INTRO_CUES[cue++]!;
-      o.synth.play(sound, variant);
+      const { sound, variant, gainDb } = INTRO_CUES[cue++]!;
+      o.synth.play(sound, variant, undefined, gainDb);
     }
     draw();
     if (t >= INTRO_S) finish();
     else if (!done) frame = raf(tick);
   };
   const onKey = (e: KeyboardEvent): void => {
-    if (!SKIP_KEYS.includes(e.key)) return;
+    if (gate || !SKIP_KEYS.includes(e.key)) return;
     e.preventDefault(); // or the same key presses the egg that takes the focus next
     skip();
+  };
+
+  const begin = (): void => { if (!done && !disposed) frame = raf(tick); };
+  /** The touch opens the sound (audio/synth.ts listens on the window) and starts the story. */
+  const showGate = (): void => {
+    if (done || disposed) return;
+    t = GATE_T;
+    draw();
+    gate = el('button', 'd4-intro-gate', { type: 'button', 'data-qa': 'intro-start' });
+    const label = el('span');
+    label.textContent = o.startLabel ?? '';
+    gate.appendChild(label);
+    gate.addEventListener('click', () => {
+      gate?.remove();
+      gate = null;
+      begin();
+    });
+    o.host.appendChild(gate);
+    gate.focus({ preventScroll: true });
+  };
+  const start = async (): Promise<void> => {
+    await o.uncovered;
+    if (await o.sound?.() === 'blocked') showGate();
+    else begin();
   };
 
   const ready = (loaded: IntroPictures): void => {
@@ -117,7 +152,7 @@ export function createIntroStage(o: IntroStageOpts): IntroStage {
     pictures = loaded;
     draw();
     if (o.still) return;
-    void (o.uncovered ?? Promise.resolve()).then(() => { if (!done && !disposed) frame = raf(tick); });
+    void start();
   };
   const failed = (): void => { if (!o.still) finish(); };
   if (!o.still) {
@@ -144,6 +179,8 @@ export function createIntroStage(o: IntroStageOpts): IntroStage {
       halt();
       stopLoading();
       watch?.stop();
+      gate?.remove();
+      gate = null;
       canvas.removeEventListener('click', skip);
       document.removeEventListener('keydown', onKey);
       canvas.remove();

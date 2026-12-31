@@ -8,7 +8,7 @@ import { FakeImage, fakeContext, fakeFrames } from './harness';
 vi.mock('../../../../src/game/dom/onboarding/introDraw', () => ({ drawIntro: vi.fn(), drawMarsh: vi.fn() }));
 vi.mock('../../../../src/game/dom/onboarding/introTime', () => ({
   INTRO_SIZE: { w: 360, h: 780 }, INTRO_S: 1, INTRO_EGG: { x: 180, y: 552, h: 300 },
-  INTRO_CUES: [{ at: 0, sound: 'uiTap' }, { at: 0.1, sound: 'eggTap1', variant: 'a' }, { at: 0.9, sound: 'eggBoom' }],
+  INTRO_CUES: [{ at: 0, sound: 'uiTap' }, { at: 0.1, sound: 'eggTap1', variant: 'a', gainDb: -4 }, { at: 0.9, sound: 'eggBoom' }],
 }));
 
 vi.mock('../../../../src/game/platform/reportLater', () => ({ reportLater: vi.fn() })); // it throws again later, for the crash log
@@ -44,12 +44,42 @@ describe('ONB-R5 the intro stage', () => {
     await load();
     expect(drawn()).toEqual([0]);
     run(3000);
-    expect(synth.play.mock.calls).toEqual([['uiTap', undefined], ['eggTap1', 'a'], ['eggBoom', undefined]]);
+    expect(synth.play.mock.calls).toEqual([['uiTap', undefined, undefined, undefined], ['eggTap1', 'a', undefined, -4], ['eggBoom', undefined, undefined, undefined]]);
     expect(onDone).toHaveBeenCalledTimes(1);
     expect(drawn().at(-1)).toBe(1);
     expect(frames.pending).toBe(0);
     tap(host);
     expect(onDone).toHaveBeenCalledTimes(1);
+  });
+  const gate = (host: HTMLElement) => host.querySelector<HTMLElement>('[data-qa="intro-start"]');
+  it.each([['on'], ['none']] as const)('ONB-R5 with the sound %s the story starts by itself', async sound => {
+    const { host, load, frames } = await stage({ sound: async () => sound });
+    await load();
+    expect([gate(host), frames.pending]).toEqual([null, 1]);
+  });
+  it('ONB-R5 where sound needs a touch, the egg waits for one; that touch starts the story and does not skip it', async () => {
+    const { host, load, frames, run, onDone, synth } = await stage({ sound: async () => 'blocked', startLabel: 'Tap!' });
+    await load();
+    expect([gate(host)!.textContent, frames.pending]).toEqual(['Tap!', 0]);
+    expect(drawn().at(-1)).toBeGreaterThan(0); // the egg stands there, not the black of the first moment
+    key('Escape');
+    expect(onDone).not.toHaveBeenCalled();
+    tap(host); // beside the words, on the picture itself
+    expect([gate(host), frames.pending]).toEqual([null, 1]);
+    expect(onDone).not.toHaveBeenCalled();
+    run(300);
+    expect(synth.play).toHaveBeenCalledWith('eggTap1', 'a', undefined, -4);
+    tap(host);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+  it('ONB-R5 a stage that goes while it asks for the sound shows no gate', async () => {
+    let say = (_: 'blocked') => {};
+    const { host, load, s } = await stage({ sound: () => new Promise(r => { say = r; }) });
+    await load();
+    s.dispose();
+    say('blocked');
+    await flush();
+    expect(gate(host)).toBeNull();
   });
   it.each([
     ['the first picture', 0, false], ['the picture a tap jumps to', 1, true],

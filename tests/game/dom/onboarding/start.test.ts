@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { __resetAudioForTests } from '../../../../src/game/audio/synth';
+import { getAudioEngine } from '../../../../src/game/audio/engine';
 import { setActiveSkin } from '../../../../src/game/art/skins';
 import { drawIntro, drawMarsh } from '../../../../src/game/dom/onboarding/introDraw';
 import { flush } from '../../../support/fakeAssets';
@@ -15,6 +17,7 @@ let frames = fakeFrames();
 beforeEach(() => {
   frames = fakeFrames();
   FakeImage.made = [];
+  __resetAudioForTests();
   vi.mocked(drawIntro).mockClear();
   vi.mocked(drawMarsh).mockClear();
   stubCanvas();
@@ -57,7 +60,8 @@ describe('ONB-R5..R7 the start of a new player', () => {
     await flush();
     expect(s.q('marble-reveal')).toBeNull();
     run(2000);
-    expect(s.synth.play).toHaveBeenCalledWith('eggTap1', undefined);
+    expect(s.synth.play).toHaveBeenCalledWith('eggTap1', undefined, undefined, undefined);
+    expect(getAudioEngine().status().track).toBeNull(); // owner 2026-12-31: no music under intro and egg
     expect([s.step(), s.stored()]).toEqual(['egg', 'egg']);
     expect(s.q('marble-reveal')).not.toBeNull();
     expect(drawMarsh).toHaveBeenCalled(); // one egg on screen, not two
@@ -69,8 +73,10 @@ describe('ONB-R5..R7 the start of a new player', () => {
     expect(caption.textContent).toBe('Your first friend!');
     expect(caption.classList.contains('is-pending')).toBe(false);
     expect(s.step()).toBe('egg');
+    expect(getAudioEngine().status().track).toBeNull();
     s.closeReveal();
     expect([s.step(), s.stored()]).toEqual(['play', 'play']);
+    expect(getAudioEngine().status().track).toBe('menu');
     expect(s.session.save()).toEqual({ ...before, onboarding: 'play' });
     expect(s.q('marble-reveal')).toBeNull();
     expect(s.q('intro-stage')).toBeNull();

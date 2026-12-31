@@ -1,4 +1,5 @@
 // ONB-R7 what stands in place of Home for a new player: only the marsh, then the intro and the egg from their own folder. No Phaser.
+import { getAudioEngine } from '../../audio/engine';
 import { reportLater } from '../../platform/reportLater';
 import { systemClock } from '../clock';
 import { mountMysticBackdrop } from '../mysticBackdrop';
@@ -28,6 +29,7 @@ export const startScreen: ScreenRender = (root, { bridge, clock = systemClock })
   const finish = (): void => {
     if (gone) return;
     while (isStartStep(session.onboarding().step)) session.advanceOnboarding();
+    getAudioEngine().setScreen('menu'); // no music under intro and egg (owner 2026-12-31)
     bridge.refresh?.();
   };
   void import('../onboarding/start') // ONB-R26 only a new player downloads it

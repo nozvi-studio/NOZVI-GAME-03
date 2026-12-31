@@ -7,17 +7,32 @@ import { biteScene, chaseScene, meetScene } from './introScenes';
 export { INTRO_EGG, INTRO_S, INTRO_SIZE } from './introBase';
 export { createIntroFrame, type IntroFrame } from './introFrame';
 
-export interface IntroCue { readonly at: number; readonly sound: SfxName; readonly variant?: string }
-/** In the order of time. */
+/** `gainDb`: quieter than the file, for what only fills the story. */
+export interface IntroCue { readonly at: number; readonly sound: SfxName; readonly variant?: string; readonly gainDb?: number }
+/** A small hop of the egg, a landing after a jump. */
+const hop = (at: number): IntroCue => ({ at, sound: 'tick', gainDb: -7 });
+const thud = (at: number): IntroCue => ({ at, sound: 'land', gainDb: -6 });
+/** In the order of time. No music plays under them (owner 2026-12-31); all are sounds the owner approved elsewhere in the game. */
 export const INTRO_CUES: readonly IntroCue[] = [
+  { at: .45, sound: 'marbleFly', gainDb: -5 }, // the mango falls
   { at: .95, sound: 'golden' },
+  thud(.95),
+  { at: 1.16, sound: 'eggTap1', gainDb: -5 }, // the lid lifts
   { at: 1.5, sound: 'skinVoice', variant: 'snake' },
+  hop(1.8), hop(2.05),
   { at: 2.3, sound: 'marbleBumper' },
+  hop(2.75), hop(3.02),
+  { at: 3.24, sound: 'marbleFly', gainDb: -3 }, // the block falls
+  hop(3.29),
   { at: 3.5, sound: 'land' },
   { at: 3.68, sound: 'marbleBumper' },
+  thud(4.42), hop(4.64), hop(4.91),
   { at: 5.08, sound: 'marbleBumper' },
+  thud(5.66), hop(5.72), hop(5.99), hop(6.26),
   { at: 6.45, sound: 'marbleBumper' },
+  { at: TIMES.bite, sound: 'eggTap2', gainDb: -5 }, // the jaws shut
   { at: TIMES.bite + .12, sound: 'eat' },
+  { at: 7.3, sound: 'skinShake', gainDb: -5 }, // it grows and trembles
 ];
 
 /** The ground shakes when the block lands: seconds and px. */

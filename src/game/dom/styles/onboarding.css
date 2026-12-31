@@ -3,6 +3,16 @@
 .d4-start-bg { object-fit: cover; }
 .d4-intro-stage { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .d4-intro-stage.is-behind { pointer-events: none; }
+/* ONB-R5 only in a browser: its sound needs a touch, so the story waits for one */
+.d4-screen > .d4-intro-gate {
+  position: absolute; inset: 0; display: grid; align-items: end; justify-items: center; padding: 0 var(--sp-4) 12%;
+  border: 0; outline: none; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.d4-intro-gate span {
+  font: var(--font-display-weight) 26px/1.2 var(--font-display); color: var(--d4-card); text-align: center; text-wrap: balance;
+  -webkit-text-stroke: 6px var(--ui-outline-dark); paint-order: stroke; animation: d4-gate-pulse 1.4s ease-in-out infinite alternate;
+}
+@keyframes d4-gate-pulse { to { opacity: .6; } }
 
 /* ONB-R6 the reveal of the marble machine on the marsh instead of in the dark. firstEgg.ts measures --first-egg-w (width of the egg's
    picture) and --first-egg-dy (from the reveal's place to the egg of the intro). */

@@ -82,9 +82,18 @@ describe('ONB-R5 intro poses', () => {
     }
     expect(found).toEqual([]);
   });
+  it('ONB-R5 no part of the story is silent, and nothing but the main sounds is at full level (owner 2026-12-31)', () => {
+    const times = [0.45, ...INTRO_CUES.map(c => c.at), INTRO_S];
+    expect(Math.max(...times.slice(1).map((t, i) => t - times[i]!))).toBeLessThan(0.75);
+    for (const c of INTRO_CUES) expect(c.gainDb ?? 0).toBeLessThanOrEqual(0);
+  });
+  it('ONB-R5 a hop sounds when the egg is on the ground', () => {
+    for (const { at: when } of INTRO_CUES.filter(c => c.sound === 'tick')) expect(at(when).egg.lift, String(when)).toBeLessThan(0.02);
+  });
   it('ONB-R5 the cues are in order, inside the intro, with the sounds of the game', () => {
-    expect(INTRO_CUES.map(c => c.sound)).toEqual(['golden', 'skinVoice', 'marbleBumper', 'land', 'marbleBumper', 'marbleBumper', 'marbleBumper', 'eat']);
-    expect(INTRO_CUES[1]!.variant).toBe('snake');
+    expect(INTRO_CUES.filter(c => c.gainDb === undefined).map(c => c.sound)) // the loud ones tell the story
+      .toEqual(['golden', 'skinVoice', 'marbleBumper', 'land', 'marbleBumper', 'marbleBumper', 'marbleBumper', 'eat']);
+    expect(INTRO_CUES.find(c => c.sound === 'skinVoice')!.variant).toBe('snake');
     const times = INTRO_CUES.map(c => c.at);
     expect(times).toEqual([...times].sort((a, b) => a - b));
     expect(times[0]).toBeGreaterThanOrEqual(0);
