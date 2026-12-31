@@ -26,7 +26,7 @@ Paths: game files in `public/audio/`, raw takes in `docs/sound/`. Which file a c
 | Results: marbles leave, marble reaches the star | `marbleFly`, `marbleStar` | same | same |
 | Results: new best | `newBest` | same | same |
 | Run won; skill unlocked; a run starts (PLAY, Play again, Go); refused | `victory`, `unlock`, `uiGo`: `ui-go`, `nope` | built from the ukulele, kalimba, vibraphone and cork takes in `sound-effects/marble/`, `ui-click.wav` and `gameplay/Woodblock.wav` | Picked by ear 2026-12-26 on a listening page; in the game: open |
-| Bomb counts 3, 2, 1 and blows up; storm ring warns and closes; hedge warns and rises (levels 26-30) | `bombTick:3..1`: `bomb-tick-3..1`, `bombBlast`, `stormWarn`, `stormClose`, `hedgeWarn`, `hedgeUp` | built from the woodblock, cork, peg, click and egg crack takes | Picked by ear 2026-12-31 on a listening page (bomb 2, storm 1, hedge 1); in the game: open |
+| Bomb counts 3, 2, 1 and blows up; storm ring warns and closes; hedge warns and rises (levels 26-30) | `bombTick:3..1`: `bomb-tick-3..1`, `bombBlast`, `stormWarn`, `stormClose`, `hedgeWarn`, `hedgeUp` | built from the woodblock, cork, peg, click and egg crack takes | Picked by ear 2026-12-31 on a listening page (bomb 2, storm 1, hedge 1); merged with the owner's OK the same day |
 
 ### Missing
 | Sound | Cue | Today | Next step |
@@ -34,7 +34,7 @@ Paths: game files in `public/audio/`, raw takes in `docs/sound/`. Which file a c
 | Voices: panda, pig, mangocat; new otter | `skinVoice:<id>` | UI tap; the otter plays a wrong file | [Skin voice prompts](sound-effects/skins/README.md) |
 | Mango rots, Tail Snip, Mango Rain | `rot`, `skillSnip`, `skillRain` | tones | [Prompts](sound-effects/README.md) |
 | Shield runs out | none | silent | A soft sign that the protection ends |
-| Gate, spike, coconut (levels 16-25, 29-30) | none | silent | Up to 75 beats a minute (L20): the lead proposes quiet sounds only near the head; the owner decides after playing with the first three |
+| Gate, spike, coconut (levels 16-25, 29-30) | none | silent | Up to 75 beats a minute (L20): the lead proposes quiet sounds only near the head; the owner decides |
 | Patrol monsters (levels 21-25, 29-30) | none | silent | Up to 98 rounds a minute (L25): proposed to stay silent |
 
 `marbleSkin` has tones but nothing plays it any more. **Not needed:** a sound for buying a skin (shake, boom, new skin, voice) and for a collision (inside `die`).

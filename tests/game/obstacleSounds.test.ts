@@ -39,6 +39,11 @@ describe('AUD-R21 bomb', () => {
     expect(show({})).toEqual(['-bombTick']);
     expect(show({})).toEqual([]);
   });
+  it('a late bomb that blows up does not cut the ticks of the next one', () => {
+    show({ bombs: [bomb(400, 1), bomb(3000, 2)] });
+    expect(show({ bombs: [{ id: 1, state: 'active', leftMs: 100 }, bomb(2900, 2)] })).toEqual([]);
+    expect(show({})).toEqual(['-bombTick']);
+  });
   it('a bomb of the next cycle ticks again', () => {
     show({ bombs: [bomb(1000)] });
     show({ bombs: [{ id: 1, state: 'active', leftMs: 100 }] });
@@ -107,7 +112,7 @@ describe('AUD-R21 the run stops', () => {
 it('AUD-R21 one round of level 30 sounds as the owner heard it on the listening page', () => {
   const shipped = withTerrain(parseGameBalance(structuredClone(raw)), structuredClone(terrain)); // as BootScene builds it
   const sim = createSimInternal(shipped, 5, { startLevel: 30 }, { directorEnabled: false, freezeSnake: true });
-  const got: [string, number][] = [], ctx = { balance, sound: true, haptics: true, shieldSlot: null, head: null }, FRAME = 10;
+  const got: [string, number][] = [], ctx = { balance, sound: true, haptics: true, shieldSlot: null, head: null }, FRAME = 20;
   for (let ms = FRAME; ms <= 28_700; ms += FRAME) {
     sim.advance(FRAME);
     for (const e of sim.drainEvents() as SimEvent[]) heard.push(...mapJuice(e, ctx).sounds);

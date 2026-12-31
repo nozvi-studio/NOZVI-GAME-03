@@ -46,10 +46,9 @@ export class ObstacleSounds {
   }
 
   private bombs(bombs: readonly BombView[]): void {
-    for (const id of this.digits.keys()) {
-      if (countingBomb(bombs, id)) continue;
-      this.digits.delete(id);
-      this.cues.stop('bombTick'); // defused by a Shield, or it blew up
+    if (this.digits.size > 0) {
+      for (const id of this.digits.keys()) if (!countingBomb(bombs, id)) this.digits.delete(id); // defused by a Shield, or it blew up
+      if (this.digits.size === 0) this.cues.stop('bombTick'); // not while another one still counts
     }
     for (const b of bombs) {
       if (b.state !== 'count') continue;
