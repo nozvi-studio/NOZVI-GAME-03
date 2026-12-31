@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  defaultSave, firstRunOpen, load, memoryStore, nextStep, ONBOARDING_STEPS, save, SAVE_KEY, SAVE_VERSION, skippedStep, stepAfterFirstRun, validStep,
+  defaultSave, firstRunOpen, giftShown, load, memoryStore, nextStep, ONBOARDING_STEPS, save, SAVE_KEY, SAVE_VERSION, skippedStep, stepAfterFirstRun, validStep,
   type OnboardingStep,
 } from '../../src/meta';
 import { saveRulesOf } from '../../src/session/saveRules';
@@ -18,6 +18,9 @@ describe('ONB-R1 the steps', () => {
   });
   it('ONB-R4 the first run is open until it was played', () => {
     expect(ONBOARDING_STEPS.filter(firstRunOpen)).toEqual(['intro', 'egg', 'play', 'free']);
+  });
+  it('ONB-R21 the icon of the daily gift appears with done or dot', () => {
+    expect(ONBOARDING_STEPS.filter(giftShown)).toEqual(['dot', 'done']);
   });
   it('ONB-R15 after the first run the guide goes on, after a skip only a dot is left', () => {
     expect([stepAfterFirstRun('play'), stepAfterFirstRun('free'), stepAfterFirstRun('intro')]).toEqual(['skill', 'dot', 'dot']);

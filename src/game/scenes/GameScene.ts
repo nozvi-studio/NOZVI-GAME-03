@@ -11,6 +11,7 @@ import { BoardArtLayer } from '../art/BoardArtLayer';
 import { BoardView, type BoardPrefs, type GridFollower } from '../board/BoardView';
 import { HeadView } from '../board/HeadView';
 import { clockStep, createClock } from '../flow/clock';
+import { isFirstRun } from '../flow/firstRun';
 import { createFlow, flowKey, flowOver, flowPause, flowStart, flowTick, flowTurn, type FlowEffect, type FlowState } from '../flow/runFlow';
 import { bindKeyboard } from '../input/keyboard';
 import { bindSwipe } from '../input/swipe';
@@ -97,6 +98,7 @@ export class GameScene extends Phaser.Scene {
   // P1: keys only pause/resume; a run never starts from ready/over here.
   flowKey(code: 'Space' | 'KeyP' | 'Escape'): void {
     if (this.flow.status === 'ready' || this.flow.status === 'over') return;
+    if (isFirstRun(this.snapshot())) return; // ONB-R10
     this.apply(flowKey(this.flow, this.balance, code));
   }
 

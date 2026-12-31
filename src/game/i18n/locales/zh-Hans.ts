@@ -94,7 +94,6 @@ export const zhHans: Record<string, string> = {
   "results.nextCpClear": "通关 L{level}",
   "results.gameOver": "游戏结束",
   "results.youWin": "你赢了！",
-  "results.firstRunTip": "吃芒果填满进度条就能升级。每一关都有新障碍。",
   "results.home": "首页",
   "results.d4.victory": "胜利！",
   "results.d4.newBest": "新纪录！",

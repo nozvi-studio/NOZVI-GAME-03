@@ -94,7 +94,6 @@ export const vi: Record<string, string> = {
   "results.nextCpClear": "Qua Lv{level}",
   "results.gameOver": "GAME OVER",
   "results.youWin": "BẠN THẮNG!",
-  "results.firstRunTip": "Ăn xoài cho đầy thanh để lên màn. Mỗi màn có thêm vật cản mới.",
   "results.home": "Trang chủ",
   "results.d4.victory": "CHIẾN THẮNG!",
   "results.d4.newBest": "KỶ LỤC MỚI!",

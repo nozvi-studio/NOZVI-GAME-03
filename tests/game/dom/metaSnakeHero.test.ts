@@ -41,7 +41,7 @@ function makeBridge(metaHero: MetaHeroPort) {
     balance,
     synth,
     t,
-    overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
+    overlays: { isModalOpen: () => false, showPause: vi.fn(), showResume: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
     metaHero,
     open: () => Symbol('x'),
     close: () => true,

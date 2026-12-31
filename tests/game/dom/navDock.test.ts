@@ -7,7 +7,7 @@ import { FakeClock } from './fakeClock';
 
 const base: NavInput = {
   screen: 'home', loadoutMode: 'tab', marbleBusy: false, marbleUnlocked: true,
-  marbles: 46, coins: 1250, skinAffordable: true,
+  marbles: 46, coins: 1250, skinAffordable: true, firstRunOpen: false, skillNew: false,
 };
 const state = (o: Partial<NavInput> = {}) => navState({ ...base, ...o });
 const mount = () => {

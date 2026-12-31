@@ -40,3 +40,6 @@ it('HUD-TOP-R10 skill unlock cell carries no NEW tag flag', () => {
   expect(v.cells[1]).toEqual({ kind: 'skill', view: sk(1, 'tailSnip', 30) });
   expect('isNew' in v.cells[1]).toBe(false);
 });
+it('ONB-R9 a run without skills never shows the row, whatever the level', () => {
+  for (const level of [1, b.energy.orbFromLevel, 6, 12]) expect(skillRowView(level, 0, [null, null], b, true).visible).toBe(false);
+});

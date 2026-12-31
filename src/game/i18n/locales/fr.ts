@@ -94,7 +94,6 @@ export const fr: Record<string, string> = {
   "results.nextCpClear": "Finis N{level}",
   "results.gameOver": "GAME OVER",
   "results.youWin": "VICTOIRE !",
-  "results.firstRunTip": "Remplis la barre de mangues pour monter de niveau. Chaque niveau apporte de nouveaux obstacles.",
   "results.home": "Accueil",
   "results.d4.victory": "VICTOIRE !",
   "results.d4.newBest": "NOUVEAU RECORD !",

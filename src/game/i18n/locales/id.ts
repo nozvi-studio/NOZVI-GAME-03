@@ -94,7 +94,6 @@ export const id: Record<string, string> = {
   "results.nextCpClear": "Selesaikan L{level}",
   "results.gameOver": "GAME OVER",
   "results.youWin": "KAMU MENANG!",
-  "results.firstRunTip": "Isi bar dengan mangga untuk naik level. Setiap level membawa rintangan baru.",
   "results.home": "Beranda",
   "results.d4.victory": "MENANG!",
   "results.d4.newBest": "REKOR BARU!",

@@ -1,4 +1,4 @@
-// NAV-R15 pure bottom-dock model: which screens show the dock, the active tab, the centre coin, the Shop lock / badge and the Skin dot. No DOM, no Phaser.
+// NAV-R15 pure bottom-dock model: which screens show the dock, the active tab, the centre coin, the Shop and Skill locks, the badge and the dots. No DOM, no Phaser.
 export type NavScreen = 'home' | 'characters' | 'loadout' | 'results' | 'settings' | 'marble';
 export type NavTab = 'shop' | 'skin' | 'skill' | 'settings';
 export type LoadoutMode = 'tab' | 'fromResults';
@@ -13,6 +13,10 @@ export interface NavInput {
   marbles: number;
   coins: number;
   skinAffordable: boolean;
+  /** ONB-R4 the first run is still to play. */
+  firstRunOpen: boolean;
+  /** ONB-R20 Skill was not opened since a skip. */
+  skillNew: boolean;
 }
 
 export interface NavState {
@@ -25,12 +29,14 @@ export interface NavState {
   shopLocked: boolean;
   shopBadge: string | null;
   skinDot: boolean;
+  skillLocked: boolean;
+  skillDot: boolean;
   coins: number;
   marbles: number;
 }
 
 export const NAV_HIDDEN: NavState = {
-  visible: false, dockScreen: false, activeTab: null, centre: 'home', shopLocked: false, shopBadge: null, skinDot: false, coins: 0, marbles: 0,
+  visible: false, dockScreen: false, activeTab: null, centre: 'home', shopLocked: false, shopBadge: null, skinDot: false, skillLocked: false, skillDot: false, coins: 0, marbles: 0,
 };
 
 const TAB_OF: Partial<Record<NavScreen, NavTab>> = { marble: 'shop', characters: 'skin', loadout: 'skill', settings: 'settings' };
@@ -50,7 +56,7 @@ export function navState(i: NavInput): NavState {
   if (screen === 'loadout' && i.loadoutMode === 'fromResults') return NAV_HIDDEN;
   // META3-R41 a skin reveal on Characters hides the dock too, and so do the gift card and its eggs on Home (ECO-R31)
   if ((screen === 'marble' || screen === 'characters' || screen === 'home') && i.marbleBusy) return { ...NAV_HIDDEN, dockScreen: true };
-  const shopLocked = !i.marbleUnlocked; // NAV-R6
+  const shopLocked = !i.marbleUnlocked || i.firstRunOpen; // NAV-R6, ONB-R8
   return {
     visible: true,
     dockScreen: true,
@@ -59,6 +65,8 @@ export function navState(i: NavInput): NavState {
     shopLocked,
     shopBadge: shopLocked ? null : marbleBadge(i.marbles),
     skinDot: i.skinAffordable, // NAV-R7 same rule as the old Home dot (canAffordUnowned), evaluated by the caller
+    skillLocked: i.firstRunOpen, // ONB-R8 ONB-R20
+    skillDot: i.skillNew && !i.firstRunOpen, // ONB-R20
     coins: i.coins,
     marbles: i.marbles,
   };

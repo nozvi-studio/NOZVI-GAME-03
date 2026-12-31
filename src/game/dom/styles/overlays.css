@@ -162,6 +162,33 @@
   color: var(--d4-ink-muted);
 }
 
+/* ONB-R11 "Tap to continue": one button over the whole board, which stays visible. */
+.d4-resume {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--sp-4);
+  border: 0;
+  outline: none;
+  background: rgba(3, 14, 17, 0.45);
+  cursor: pointer;
+}
+.d4-resume-label {
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 30px;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: white;
+  -webkit-text-stroke: 5px var(--ui-outline-dark);
+  paint-order: stroke fill;
+}
+
 /* DeathCard Overlay */
 .d4-death-scrim {
   cursor: pointer;
@@ -272,6 +299,7 @@
 .d4-death-actions {
   display: flex;
   flex-direction: row;
+  justify-content: center;
   gap: var(--sp-3);
   width: min(340px, 100%);
 }
@@ -284,6 +312,8 @@
   font-size: 20px;
   border-radius: 18px;
 }
+/* ONB-R12 a lone button does not stretch over the row. */
+.d4-mystic .d4-cta.is-green.d4-death-btn:only-child { flex: 0 1 200px; }
 /* I18N-R9 a label that is still too long wraps to two lines instead of being clipped (layout sweep 2026-12-20). */
 .d4-mystic .d4-cta.is-green.d4-death-btn .d4-death-btn-label { white-space: normal; line-height: 1.05; text-align: center; }
 .d4-death-btn .d4-mystic-play-svg {

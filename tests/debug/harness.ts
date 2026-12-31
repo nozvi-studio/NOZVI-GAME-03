@@ -34,7 +34,7 @@ export function mountDebug(opts: { search?: string } = {}) {
   const play = vi.fn(), refresh = vi.fn(), refreshNav = vi.fn();
   const bridge: UiBridge = {
     session, balance, synth, t, refresh, refreshNav,
-    overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
+    overlays: { isModalOpen: () => false, showPause: vi.fn(), showResume: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
     metaHero: { setSlot: vi.fn(() => true), play, isLive: () => true },
     open: () => Symbol('x'), close: () => true, startRun: vi.fn(), playAgain: vi.fn(),
     goSettings: vi.fn(), goCharacters: vi.fn(), goLoadout: vi.fn(), goHome: vi.fn(), goMarble: vi.fn(),

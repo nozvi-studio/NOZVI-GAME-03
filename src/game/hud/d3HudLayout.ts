@@ -6,7 +6,7 @@ export const D3_RUN = {
   pause: { x: 10, y: 4, d: 52 },
   // Offsets inside the rect: badge at its left end, then the pill with the fill lane in its glass.
   levelBar: {
-    x: 65, y: 5, w: 187, h: 50, pillX: 9, pillY: 10, pillH: 32, laneX: 27, laneY: 16, capLabelFont: 9.5, capFont: 21, capFontWide: 19,
+    x: 65, aloneX: 38, y: 5, w: 187, h: 50, pillX: 9, pillY: 10, pillH: 32, laneX: 27, laneY: 16, capLabelFont: 9.5, capFont: 21, capFontWide: 19,
     labelRight: 178, maxCenter: 114, quotaFont: 15.5, mangoW: 19, mangoH: 23, mangoGap: 3, font: 16, padX: 6, msgIcon: 16, msgGap: 5, msgMinFont: 14,
   },
   score: { right: 6, y: 12, w: 95, h: 38, pillX: 13, pillY: 3, starX: -2, starY: -2.5, font: 17.5, textX: 64, laneW: 54 },
@@ -43,7 +43,8 @@ export function boardRect(hm: number): { x: number; y: number; size: number } {
   return { x: (W - size) / 2, y, size };
 }
 // HUD-TOP-R1/R13 + HUD-SKILL-R1 every in-run rect for a canvas `hm` board px tall, D-pad on or off.
-export function d3HudLayout(hm: number, dpad: boolean): D3HudLayout {
+// ONB-R10 without a pause button only the level bar moves, into its place; the `pause` rect is then unused.
+export function d3HudLayout(hm: number, dpad: boolean, pauseButton = true): D3HudLayout {
   const D = D3_RUN, T = topOff(hm), b = boardRect(hm), be = b.y + b.size, K = D.skillRow;
   const rowY = rowTop(hm), barX = K.side + K.tileW, barW = W - 2 * barX;
   // DPAD-R1/R2 the cross is centred in the space between the board and the bottom pad; keys grow with that space.
@@ -57,7 +58,7 @@ export function d3HudLayout(hm: number, dpad: boolean): D3HudLayout {
   return {
     board: { x: b.x, y: b.y, w: b.size, h: b.size },
     pause: { x: D.pause.x, y: T + D.pause.y, w: D.pause.d, h: D.pause.d },
-    levelBar: { x: D.levelBar.x, y: T + D.levelBar.y, w: D.levelBar.w, h: D.levelBar.h },
+    levelBar: { x: pauseButton ? D.levelBar.x : D.levelBar.aloneX, y: T + D.levelBar.y, w: D.levelBar.w, h: D.levelBar.h },
     score: { x: W - D.score.right - D.score.w, y: T + D.score.y, w: D.score.w, h: D.score.h },
     skillRow: { x: K.side, y: rowY, w: W - 2 * K.side, h: K.h },
     skills: [{ x: K.side, y: rowY, w: K.tileW, h: K.tile }, { x: W - K.side - K.tileW, y: rowY, w: K.tileW, h: K.tile }],

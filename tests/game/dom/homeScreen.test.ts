@@ -36,7 +36,7 @@ function mountHome(opts: { checkpoints?: number[]; coins?: number; marbleUnlocke
   const clock = new FakeClock();
   const bridge: UiBridge = {
     session, synth, t,
-    overlays: { isModalOpen: () => false, showPause: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
+    overlays: { isModalOpen: () => false, showPause: vi.fn(), showResume: vi.fn(), hidePause: vi.fn(), countdown: vi.fn(), deathCard: vi.fn(), hideAll: vi.fn() },
     open: () => Symbol('x'), close: () => true, startRun, playAgain: vi.fn(),
     goSettings, goCharacters, goLoadout: vi.fn(), goMarble, goHome: vi.fn(),
     openSettingsOverlay: vi.fn(),

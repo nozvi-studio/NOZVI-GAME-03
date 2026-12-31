@@ -36,7 +36,9 @@ Gives: `session.onboarding(): { step, firstRun, skillCast }`, `advanceOnboarding
 
 ### 4. The first run on screen (R8, R10-R13, R20, R21)
 Files: `navModel.ts` (`skillLocked`, `skillDot`), `navDock.ts`, `bridge.ts`, `homeScreen.ts`, `homeGift.ts`, `resultsScreen.ts`, `resultsView.ts` (dead `firstRunTip` goes), `deathCardOverlay.ts`, `HudScene.ts`, `HudTop.ts`, `d3HudLayout.ts`, `skillRowModel.ts`; new `overlays/resumeOverlay.ts`.
-- [ ] Tests with real clicks: both locks, toast, dot; one button on Game Over and Results; no pause button, keys silent; hidden tab -> "Tap to continue" -> countdown.
+- [x] Tests with real clicks: both locks, toast, dot; one button on Game Over and Results; no pause button, keys silent; hidden tab -> "Tap to continue" -> countdown.
+
+Built: the run tells that it is the first one (`isFirstRun(snapshot)`), because the saved step moves on before the Game Over card; `overlays/overlayPort.ts` split off `bridge.ts`; all texts were there already. For task 6: `skill` and `shop` show no lock yet, the guide draws them.
 
 ### 5. Intro and egg (R5-R7)
 Files: new `src/game/dom/onboarding/` `introTime.ts` (pure: time -> poses), `introDraw.ts`, `introStage.ts`, `firstEgg.ts` (shared reveal, card without EQUIP); assets bundle `onboarding`.

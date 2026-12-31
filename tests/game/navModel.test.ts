@@ -3,7 +3,7 @@ import { marbleBadge, NAV_HIDDEN, navState, type NavInput } from '../../src/game
 
 const base: NavInput = {
   screen: 'home', loadoutMode: 'tab', marbleBusy: false, marbleUnlocked: true,
-  marbles: 0, coins: 0, skinAffordable: false,
+  marbles: 0, coins: 0, skinAffordable: false, firstRunOpen: false, skillNew: false,
 };
 const at = (o: Partial<NavInput>): NavInput => ({ ...base, ...o });
 
@@ -55,6 +55,20 @@ describe('NAV-R5 NAV-R6 Shop badge and lock', () => {
 
   it('NAV-R6 an unlocked save is never locked', () => {
     expect(navState(at({ marbleUnlocked: true })).shopLocked).toBe(false);
+  });
+});
+
+describe('ONB-R8 ONB-R20 before the first run is over', () => {
+  it('ONB-R8 Shop and Skill are locked, whatever the save says about the machine', () => {
+    for (const marbleUnlocked of [false, true]) {
+      expect(navState(at({ firstRunOpen: true, marbleUnlocked, marbles: 3 }))).toMatchObject({ shopLocked: true, shopBadge: null, skillLocked: true });
+    }
+    expect(navState(at({}))).toMatchObject({ shopLocked: false, skillLocked: false });
+  });
+  it('ONB-R20 the dot on Skill shows while Skill is new, never beside its lock', () => {
+    expect(navState(at({ skillNew: true })).skillDot).toBe(true);
+    expect(navState(at({ skillNew: false })).skillDot).toBe(false);
+    expect(navState(at({ skillNew: true, firstRunOpen: true })).skillDot).toBe(false);
   });
 });
 

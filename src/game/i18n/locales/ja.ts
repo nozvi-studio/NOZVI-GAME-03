@@ -94,7 +94,6 @@ export const ja: Record<string, string> = {
   "results.nextCpClear": "Lv{level}クリア",
   "results.gameOver": "ゲームオーバー",
   "results.youWin": "クリア!",
-  "results.firstRunTip": "マンゴーでバーをいっぱいにするとレベルアップ。レベルごとに新しい障害物が出るよ。",
   "results.home": "ホーム",
   "results.d4.victory": "勝利!",
   "results.d4.newBest": "ベスト更新!",

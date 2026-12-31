@@ -45,6 +45,11 @@ export class RunOverlays {
     this.overlays.showPause(pauseView(at, t), press);
   }
 
+  /** ONB-R11 */
+  showResume(onResume: () => void): void {
+    this.overlays.showResume(onResume);
+  }
+
   hideAll(): void {
     this.overlays.hideAll();
   }

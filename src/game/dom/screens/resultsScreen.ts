@@ -25,32 +25,36 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
 
   const isWin = v?.titleKey === 'results.youWin';
   const isGold = v?.bestChip.gold === true;
+  const first = summary?.firstRun === true; // ONB-R13 one button, nothing else to do
   const screen = el('div', `d4-screen d4-results d4-backdrop-pattern${isWin ? ' is-win' : isGold ? ' is-gold' : ''}`);
 
   // RES-V5-R1 top bar as on Home: Characters, Marble machine star (dot, no number), Settings.
-  const navBar = el('div', 'd4-results-nav', { 'data-qa': 'results-nav' });
-  const charsBtn = roundIconBtn('characters', 'results-characters', t('home.characters'), () => {
-    synth.play('uiTap');
-    bridge.goCharacters();
-  });
-  charsBtn.innerHTML = mysticButtonIcon('crown');
-  const settingsBtn = roundIconBtn('settings', 'results-settings', t('home.settings'), () => {
-    synth.play('uiTap');
-    bridge.goSettings();
-  });
-  settingsBtn.innerHTML = mysticButtonIcon('settings');
-  navBar.appendChild(charsBtn);
-  if (home.marbleUnlocked) {
-    const total = summary?.marblesTotal ?? home.marbles;
-    const marbleBtn = roundIconBtn('star', 'results-marble', t(total === 1 ? 'home.marbleAria.one' : 'home.marbleAria', { n: total }), () => {
+  const createNav = (): HTMLElement => {
+    const navBar = el('div', 'd4-results-nav', { 'data-qa': 'results-nav' });
+    const charsBtn = roundIconBtn('characters', 'results-characters', t('home.characters'), () => {
       synth.play('uiTap');
-      bridge.goMarble();
+      bridge.goCharacters();
     });
-    marbleBtn.classList.add('d4-results-marble-star');
-    if (total > 0) marbleBtn.appendChild(el('span', 'd4-results-marble-dot', { 'data-qa': 'results-marble-dot', 'aria-hidden': 'true' }));
-    navBar.appendChild(marbleBtn);
-  }
-  navBar.appendChild(settingsBtn);
+    charsBtn.innerHTML = mysticButtonIcon('crown');
+    const settingsBtn = roundIconBtn('settings', 'results-settings', t('home.settings'), () => {
+      synth.play('uiTap');
+      bridge.goSettings();
+    });
+    settingsBtn.innerHTML = mysticButtonIcon('settings');
+    navBar.appendChild(charsBtn);
+    if (home.marbleUnlocked) {
+      const total = summary?.marblesTotal ?? home.marbles;
+      const marbleBtn = roundIconBtn('star', 'results-marble', t(total === 1 ? 'home.marbleAria.one' : 'home.marbleAria', { n: total }), () => {
+        synth.play('uiTap');
+        bridge.goMarble();
+      });
+      marbleBtn.classList.add('d4-results-marble-star');
+      if (total > 0) marbleBtn.appendChild(el('span', 'd4-results-marble-dot', { 'data-qa': 'results-marble-dot', 'aria-hidden': 'true' }));
+      navBar.appendChild(marbleBtn);
+    }
+    navBar.appendChild(settingsBtn);
+    return navBar;
+  };
 
   // RES-V5-R2 visible title banner + reason pill (gold rays on new best / victory come from CSS).
   const top = el('div', 'd4-results-top');
@@ -145,16 +149,19 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
     toast.classList.add('is-slide');
   }
 
-  // RES-V5-R7 footer: PLAY AGAIN, then Home | Skills as equal cards (Home alone without skills).
+  // RES-V5-R7 footer: PLAY AGAIN, then Home | Skills as equal cards (Home alone without skills). ONB-R13 first run: Continue only.
   const footer = el('footer', 'd4-results-footer');
-  const again = (): void => {
-    synth.play('uiGo'); // AUD-R19
-    bridge.playAgain();
+  const primary = (): void => {
+    synth.play(first ? 'uiTap' : 'uiGo'); // AUD-R19
+    if (first) bridge.goHome();
+    else bridge.playAgain();
   };
-  const againBtn = ctaButton('results-again', t('playAgain'), 'green', again);
-  againBtn.insertAdjacentHTML('afterbegin', mysticPlayIcon());
-  againBtn.classList.add('d4-home-play');
-  againBtn.classList.add('is-idle');
+  const primaryBtn = first
+    ? ctaButton('results-continue', t('death.continue'), 'green', primary)
+    : ctaButton('results-again', t('playAgain'), 'green', primary);
+  if (!first) primaryBtn.insertAdjacentHTML('afterbegin', mysticPlayIcon());
+  primaryBtn.classList.add('d4-home-play');
+  primaryBtn.classList.add('is-idle');
   const secBtn = (qa: string, iconHtml: string, label: string, onTap: () => void): HTMLButtonElement => {
     const b = el('button', 'd4-btn d4-btn--neutral d4-results-sec-btn', { type: 'button', 'data-qa': qa }) as HTMLButtonElement;
     const ic = el('span', 'd4-results-sec-icon');
@@ -174,10 +181,12 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
     subRow.appendChild(skillsBtn);
   }
   if (toast) footer.appendChild(toast);
-  footer.append(againBtn, subRow);
+  footer.appendChild(primaryBtn);
+  if (!first) footer.appendChild(subRow);
 
   top.append(banner, card);
-  screen.append(navBar, top, footer);
+  screen.appendChild(first ? el('div', 'd4-results-nav is-empty') : createNav()); // ONB-R13 the card stays where it always stands
+  screen.append(top, footer);
   const disposeBackdrop = mountMysticBackdrop(screen);
   root.appendChild(screen);
   const targetScore = v?.score ?? 0;
@@ -221,7 +230,7 @@ export const resultsScreen: ScreenRender = (root, ctx) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     if (document.activeElement instanceof HTMLButtonElement) return;
     e.preventDefault();
-    again();
+    primary();
   };
   document.addEventListener('keydown', onKeyDown);
   const cancelStagger = staggerEnter(screen, { clock });

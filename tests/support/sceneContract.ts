@@ -8,12 +8,14 @@ import { memoryStore, SAVE_KEY, type SaveDataV2 as SaveData } from '../../src/me
 import { createSession } from '../../src/session';
 import { loadBalance } from './balance';
 import { fakeBridge } from './fakeBridge';
+import { playerStore } from './playerStore';
 import { DrawObject, sceneHarness, Signals } from './scene';
 import { recordingGraphics } from './sceneFakes';
 
 export const FRAME_MS = 50;
 
-type Opts = { startLevel?: number; save?: Partial<SaveData> };
+/** `newPlayer`: the first run is still to play (ONB-R4). */
+type Opts = { startLevel?: number; save?: Partial<SaveData>; newPlayer?: boolean };
 
 export function mountGame(opts: Opts = {}) {
   const browser = new Signals(), doc = new Signals(), media = new Signals();
@@ -22,7 +24,7 @@ export function mountGame(opts: Opts = {}) {
   vi.stubGlobal('window', { addEventListener: browser.on.bind(browser), removeEventListener: browser.off.bind(browser),
     matchMedia: () => ({ matches: false, addEventListener: media.on.bind(media), removeEventListener: media.off.bind(media) }) });
   const balance = loadBalance();
-  const store = memoryStore();
+  const store = opts.newPlayer ? memoryStore() : playerStore();
   if (opts.save) store.set(SAVE_KEY, JSON.stringify({ version: 2, data: opts.save }));
   const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   session.startRun(opts.startLevel ?? 1);

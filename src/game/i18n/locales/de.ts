@@ -94,7 +94,6 @@ export const de: Record<string, string> = {
   "results.nextCpClear": "Schaffe L{level}",
   "results.gameOver": "GAME OVER",
   "results.youWin": "GEWONNEN!",
-  "results.firstRunTip": "Füll die Leiste mit Mangos, um aufzusteigen. Jedes Level bringt neue Hindernisse.",
   "results.home": "Start",
   "results.d4.victory": "SIEG!",
   "results.d4.newBest": "NEUER BESTWERT!",

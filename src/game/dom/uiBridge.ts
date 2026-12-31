@@ -106,6 +106,9 @@ export interface PauseHandlers {
 export interface OverlayPort {
   isModalOpen(): boolean;
   showPause(v: PauseView, h: PauseHandlers): void;
+  /** ONB-R11 the first run has no pause menu: only "Tap to continue" over the board. */
+  showResume(onResume: () => void): void;
+  /** Closes the pause menu or "Tap to continue". */
   hidePause(): void;
   countdown(n: number | 'go' | null, card: { title: string; subtitle: string } | null): void;
   /** GAMEOVER-R1..R5 Game Over overlay. */

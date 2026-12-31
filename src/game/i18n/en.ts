@@ -56,7 +56,6 @@ export const TEXT_TABLE: Readonly<Record<string, string>> = {
   'results.levelLabel': 'LEVEL', 'results.eatenLabel': 'EATEN', 'results.biomeLabel': 'BIOME',
   'results.biomeOf': '{b}/{n}', 'results.nextCp': 'L{level}', 'results.nextCpClear': 'Clear L{level}', 'results.gameOver': 'GAME OVER',
   'results.youWin': 'YOU WIN!', // provisional
-  'results.firstRunTip': 'Fill the bar with mangoes to level up. Each level brings new obstacles.',
   'results.home': 'Home',
   'results.d4.victory': 'VICTORY!', 'results.d4.newBest': 'NEW BEST!', 'results.d4.gameOver': 'GAME OVER',
   'results.skills': 'Skills',

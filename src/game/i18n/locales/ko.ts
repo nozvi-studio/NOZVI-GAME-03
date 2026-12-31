@@ -94,7 +94,6 @@ export const ko: Record<string, string> = {
   "results.nextCpClear": "L{level} 클리어",
   "results.gameOver": "게임 오버",
   "results.youWin": "승리!",
-  "results.firstRunTip": "망고로 바를 채우면 레벨업! 레벨마다 새 장애물이 나와요.",
   "results.home": "홈",
   "results.d4.victory": "승리!",
   "results.d4.newBest": "최고 기록!",

@@ -17,7 +17,7 @@ export { defaultSettings, validSettings } from './settings';
 export type { BoardTheme, Settings } from './settings';
 export { applyLevelReached, applyRunWon, carryEnergy, nextMilestone } from './progression';
 export type { Milestone, CheckpointsConfig, ProgressionConfig } from './progression';
-export { firstRunOpen, nextStep, ONBOARDING_STEPS, skippedStep, stepAfterFirstRun, validStep } from './onboarding';
+export { firstRunOpen, giftShown, nextStep, ONBOARDING_STEPS, skippedStep, stepAfterFirstRun, validStep } from './onboarding';
 export type { OnboardingStep } from './onboarding';
 export { sanitizeLoadout } from './loadout';
 export type { UnlockTable } from './loadout';

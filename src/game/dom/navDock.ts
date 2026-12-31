@@ -63,7 +63,7 @@ export function createNavDock(root: HTMLElement): NavDock {
     const lbl = el('span', 'd4-nav-lbl');
     btn.append(ico, lbl);
     btn.addEventListener('click', () => {
-      if (slot === 'shop' && btn.classList.contains('is-locked')) restart(ico, 'is-shake'); // META3-R3 locked Shop shakes
+      if (btn.classList.contains('is-locked')) restart(ico, 'is-shake'); // META3-R3 ONB-R20 a locked tab shakes
       handler?.(slot);
     });
     // META3-R3 press feedback: class while the pointer is down on the slot.
@@ -71,18 +71,30 @@ export function createNavDock(root: HTMLElement): NavDock {
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) btn.addEventListener(ev, () => btn.classList.remove('is-pressed'));
     return { btn, ico, lbl, img };
   };
+  // ONB-R8 ONB-R20 the lock chip and the red dot a tab can carry.
+  const lockChip = (ico: HTMLElement, qa: string): HTMLElement => {
+    const lock = el('span', 'd4-nav-lock', { 'data-qa': qa, 'aria-hidden': 'true' });
+    lock.innerHTML = icon('lock', { size: 16 });
+    lock.hidden = true;
+    ico.appendChild(lock);
+    return lock;
+  };
+  const redDot = (ico: HTMLElement, qa: string): HTMLElement => {
+    const dot = el('span', 'd4-nav-dot', { 'data-qa': qa, 'aria-hidden': 'true' });
+    dot.hidden = true;
+    ico.appendChild(dot);
+    return dot;
+  };
   const shop = tab('shop', 'shop');
   const shopBadge = el('span', 'd4-nav-badge', { 'data-qa': 'nav-shop-badge', 'aria-hidden': 'true' });
-  const shopLock = el('span', 'd4-nav-lock', { 'data-qa': 'nav-shop-lock', 'aria-hidden': 'true' });
-  shopLock.innerHTML = icon('lock', { size: 16 });
   shopBadge.hidden = true;
-  shopLock.hidden = true;
-  shop.ico.append(shopBadge, shopLock);
+  shop.ico.appendChild(shopBadge);
+  const shopLock = lockChip(shop.ico, 'nav-shop-lock');
   const skin = tab('skin', 'skins');
-  const skinDot = el('span', 'd4-nav-dot', { 'data-qa': 'nav-skin-dot', 'aria-hidden': 'true' });
-  skinDot.hidden = true;
-  skin.ico.appendChild(skinDot);
+  const skinDot = redDot(skin.ico, 'nav-skin-dot');
   const skill = tab('skill', 'skills');
+  const skillLock = lockChip(skill.ico, 'nav-skill-lock');
+  const skillDot = redDot(skill.ico, 'nav-skill-dot');
   const settings = tab('settings', 'settings');
   const centre = tab('centre', 'home');
   centre.btn.classList.add('is-home-slot');
@@ -96,6 +108,13 @@ export function createNavDock(root: HTMLElement): NavDock {
   root.appendChild(layer);
 
   const setText = (node: HTMLElement, text: string): void => { if (node.textContent !== text) node.textContent = text; };
+  // NAV-R6 ONB-R20 a locked tab says in its name what opens it.
+  const setLock = (btn: HTMLElement, chip: HTMLElement, locked: boolean, label: string): void => {
+    btn.classList.toggle('is-locked', locked);
+    if (locked) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled');
+    btn.setAttribute('aria-label', label);
+    chip.hidden = !locked;
+  };
   const clearToast = (): void => {
     if (toastTimer) toastTimer.clock.clearTimeout(toastTimer.id);
     toastTimer = null;
@@ -116,10 +135,11 @@ export function createNavDock(root: HTMLElement): NavDock {
       setText(skill.lbl, t('nav.skill'));
       setText(settings.lbl, t('nav.settings'));
       const marbleAria = s.marbles === 1 ? t('nav.shopAria.one') : t('nav.shopAria', { n: s.marbles });
-      shop.btn.classList.toggle('is-locked', s.shopLocked);
-      if (s.shopLocked) shop.btn.setAttribute('aria-disabled', 'true'); else shop.btn.removeAttribute('aria-disabled');
-      shop.btn.setAttribute('aria-label', s.shopLocked ? `${t('nav.shop')}, ${t('nav.shopLocked')}` : s.shopBadge === null ? t('nav.shop') : marbleAria);
-      shopLock.hidden = !s.shopLocked;
+      const locked = (name: string): string => `${name}, ${t('nav.shopLocked')}`;
+      const shopAria = s.shopBadge === null ? t('nav.shop') : marbleAria;
+      setLock(shop.btn, shopLock, s.shopLocked, s.shopLocked ? locked(t('nav.shop')) : shopAria);
+      setLock(skill.btn, skillLock, s.skillLocked, s.skillLocked ? locked(t('nav.skill')) : t('nav.skill'));
+      skillDot.hidden = !s.skillDot;
       shopBadge.hidden = s.shopBadge === null;
       setText(shopBadge, s.shopBadge ?? '');
       skinDot.hidden = !s.skinDot;
@@ -128,7 +148,7 @@ export function createNavDock(root: HTMLElement): NavDock {
       };
       for (const [slot, t2] of [['shop', shop], ['skin', skin], ['skill', skill], ['settings', settings]] as const) {
         t2.btn.classList.toggle('is-on', active[slot]);
-        if (slot !== 'shop') t2.btn.setAttribute('aria-label', t2.lbl.textContent ?? ''); // Shop's aria-label carries badge / lock text
+        if (slot === 'skin' || slot === 'settings') t2.btn.setAttribute('aria-label', t2.lbl.textContent ?? ''); // the others: setLock
         if (active[slot]) t2.btn.setAttribute('aria-current', 'page'); else t2.btn.removeAttribute('aria-current');
       }
       // NAV-R16 swap the centre icon only when the mode changes (no per-update DOM churn).

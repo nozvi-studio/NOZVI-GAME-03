@@ -5,6 +5,7 @@ import type { Session } from '../../session';
 import type { Synth } from '../audio/synth';
 import type { GameBalance } from '../config/gameBalance';
 import type { UiBridge } from '../dom/uiBridge';
+import { isFirstRun } from '../flow/firstRun';
 import { colorOf } from '../juice/colors';
 import { JuicePlayer, type BoardFxSink, type DeathExit } from '../juice/JuicePlayer';
 import { ScreenFx } from '../juice/ScreenFx';
@@ -50,7 +51,7 @@ export function createRunJuice(scene: Phaser.Scene, deps: RunJuiceDeps): JuicePl
     },
     deathHoldMs: () => board.hazardDeathHoldMs(), // ANIM-HAZ-RIG-R8
     grid, // GRID-R3 current grid; JuicePlayer undoes a boardResized for older events
-    makeCard: () => deathCardView(scene, deps.overlays, balance, deps.hero),
+    makeCard: () => deathCardView(scene, deps.overlays, balance, deps.hero, isFirstRun(board.snapshot())), // ONB-R12
     later: (ms, fn) => scene.time.delayedCall(ms, fn),
     onDone: exit => deps.leave(exit),
   });

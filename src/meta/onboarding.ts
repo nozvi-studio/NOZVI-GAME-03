@@ -9,6 +9,8 @@ const SKIPPED: Partial<Record<OnboardingStep, OnboardingStep>> = { intro: 'free'
 export const nextStep = (step: OnboardingStep): OnboardingStep => NEXT[step] ?? step;
 export const skippedStep = (step: OnboardingStep): OnboardingStep => SKIPPED[step] ?? step;
 export const firstRunOpen = (step: OnboardingStep): boolean => step === 'intro' || step === 'egg' || step === 'play' || step === 'free';
+/** ONB-R21 the icon of the daily gift appears with `done` or `dot`. */
+export const giftShown = (step: OnboardingStep): boolean => step === 'dot' || step === 'done';
 /** ONB-R15 the guide goes on only for a player who followed it. */
 export const stepAfterFirstRun = (step: OnboardingStep): OnboardingStep => (step === 'play' ? 'skill' : 'dot');
 /** ONB-R2 a save without a known step belongs to somebody who has played. */

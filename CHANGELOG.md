@@ -2,6 +2,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: SemVer (0.x until first public release).
 
 ## [Unreleased]
+- feat(onboarding): the first run on screen (ONB-R8 to R13, R20, R21). Shop and Skill are locked and say what opens them; no skill row and no pause button, the pause keys do nothing; after a call or a hidden tab there is only "Tap anywhere to continue"; Game Over has one button, Results one button to Home. The icon of the daily gift comes after the start, and a red dot on Skill after a skip until it is opened. Later runs are the same as before.
 - feat(onboarding): rules without a screen yet: a new player's first run has no skills, orbs or energy; its end brings 10 marbles (count 30 of 40), 40 energy and Slow-mo, but no gift of the day (ONB-R1..R4, R9, R14, R15, R22, R24). Runs of everybody else are the same, all 120 golden runs pass.
 - docs: design of the onboarding (ONB-R1..R27) and two playable mockups: intro with the first egg, and the guide to Skill and Shop.
 - feat(settings)!: no switch "Daily gift" in Settings any more; everybody has the gift, also who had switched it off (ECO-R18 withdrawn, owner).
