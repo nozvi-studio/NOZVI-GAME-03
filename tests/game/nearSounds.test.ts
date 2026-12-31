@@ -53,6 +53,9 @@ describe('AUD-R22 coconut', () => {
       .toEqual([[], ['coconutRoll'], []]);
     expect(show({ coconuts: [{ id: 1, state: 'move', row: 7 }, { id: 2, state: 'move', col: 9 }] })).toEqual([]); // four columns away
   });
+  it('coming near the lane while it rolls is silent: the start decides', () => {
+    expect([show({ head: [5, 5], coconuts: [{ id: 1, state: 'move', row: 9 }] }), show({ head: [5, 7], coconuts: [{ id: 1, state: 'move', row: 9 }] })]).toEqual([[], []]);
+  });
   it('the rolling ends with the coconut, and not while another one still rolls', () => {
     show({ coconuts: [{ id: 1, state: 'move', row: 4 }, { id: 2, state: 'move', col: 6 }] });
     expect(show({ coconuts: [{ id: 2, state: 'move', col: 6 }] })).toEqual([]);
