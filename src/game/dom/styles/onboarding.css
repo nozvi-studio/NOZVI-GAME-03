@@ -1,0 +1,31 @@
+/* ONB-R5..R7 the start of a new player: the marsh, the canvas of the intro, the first egg. */
+.d4-screen > .d4-start-bg, .d4-screen > .d4-intro-stage { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.d4-start-bg { object-fit: cover; }
+.d4-intro-stage { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.d4-intro-stage.is-behind { pointer-events: none; }
+
+/* ONB-R6 the reveal of the marble machine on the marsh instead of in the dark. firstEgg.ts measures --first-egg-w (width of the egg's
+   picture) and --first-egg-dy (from the reveal's place to the egg of the intro). */
+.d4-start.is-reveal-cover > .d4-intro-stage { visibility: visible; }
+.d4-start > .mm-reveal :is(.mm-rv-scrim, .mm-rv-blur, .mm-fx-dim) { display: none; }
+.d4-start > .mm-reveal:focus { outline: none; } /* the dialog fills the screen */
+.d4-start .mm-reveal-spot { grid-template: 100% / 100%; min-width: 0; z-index: 3; translate: 0 var(--first-egg-dy, 0px); } /* the egg is larger than its place and must not widen it; `translate` makes a layer of its own, which stays over the rays */
+.d4-start .mm-reveal-egg-stage { width: var(--first-egg-w, 66%); }
+.d4-start .mm-reveal-egg-stage.is-arc { animation: none; } /* it stands there already */
+.d4-start .mm-reveal-egg-stage.is-arc::before { inset: -14%; opacity: .3; animation: none; } /* the marsh has the light of the intro */
+.d4-start .mm-reveal-hint {
+  top: auto; bottom: calc(50% + var(--first-egg-w, 200px) * .62); left: -30%; right: -30%;
+  font-size: calc(var(--first-egg-w, 200px) * .09); letter-spacing: 0; color: var(--d4-card);
+  -webkit-text-stroke: 8px var(--ui-outline-dark); text-shadow: none;
+}
+/* the tapping hand; it goes with the first tap, as the words do */
+.d4-start .mm-reveal-egg-btn.is-idle::after {
+  content: ''; position: absolute; left: 50%; top: 58%; width: 22%; aspect-ratio: 62 / 76; pointer-events: none;
+  background: url('/ui/swipe-hand.webp') center / contain no-repeat; transform-origin: 40% 0; animation: d4-first-tap 520ms ease-in-out infinite alternate;
+}
+@keyframes d4-first-tap { from { transform: rotate(-17deg) translateY(12%); } to { transform: rotate(-17deg) scale(.9); } }
+.mm-reveal-caption {
+  position: relative; z-index: 6; margin: 0; max-width: 300px; text-align: center; text-wrap: balance; pointer-events: none;
+  font: 800 17px/1.3 var(--font-ui); color: var(--d4-card); text-shadow: 0 2px 3px rgb(0 0 0 / 90%);
+}
+.mm-reveal-caption.is-pending { visibility: hidden; }

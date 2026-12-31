@@ -37,11 +37,12 @@ function bindEquip({ o, view, leave }: RevealTextDeps): void {
 
 export function createRevealText(deps: RevealTextDeps): RevealText {
   const { o, view, state, timers } = deps;
-  const { overlay, rich, name, equipBtn, cont } = view;
+  const { overlay, rich, name, caption, equipBtn, cont } = view;
   const showName = (): void => {
     name.classList.remove('is-pending');
     name.style.setProperty('--mm-slam-ms', `${o.fx.nameSlamMs}ms`);
     name.classList.add(rich ? 'is-fade' : 'is-slam'); // MM-R65 the name of a Rare or Epic fades in by opacity (no scale slam)
+    caption?.classList.remove('is-pending'); // ONB-R6
   };
   const showEquip = (): void => {
     equipBtn?.classList.remove('is-pending');

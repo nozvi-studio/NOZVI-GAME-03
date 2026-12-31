@@ -42,7 +42,9 @@ Built: the run tells that it is the first one (`isFirstRun(snapshot)`), because 
 
 ### 5. Intro and egg (R5-R7)
 Files: new `src/game/dom/onboarding/` `introTime.ts` (pure: time -> poses), `introDraw.ts`, `introStage.ts`, `firstEgg.ts` (shared reveal, card without EQUIP); assets bundle `onboarding`.
-- [ ] Tests: poses at the key times of the mockup, tap -> egg, missing picture -> egg, step saved before it shows, dispose leaves no frame loop. Browser frames beside the mockup.
+- [x] Tests: poses at the key times of the mockup, tap -> egg, missing picture -> egg, step saved before it shows, dispose leaves no frame loop. Browser frames beside the mockup.
+
+Built: `startScreen.ts` stands in for Home while the step is `intro` or `egg`. The egg is the shared reveal, dressed by `onboarding.css`: it stays as large and where the intro left it, on the marsh (as the mockup; the dark look of the machine was wrong here). 51 moments of the intro compared with the mockup: no pixel differs.
 
 ### 6. The guide (R16-R19)
 Files: new `onboarding/guide.ts` (light, bubble, hand, skip), `steps.ts`, `doubleTapPages.ts`; mounts in `homeScreen.ts`, `loadoutScreen.ts`, `marbleScreen.ts`; `styles/onboarding.css`.
@@ -50,7 +52,7 @@ Files: new `onboarding/guide.ts` (light, bubble, hand, skip), `steps.ts`, `doubl
 
 ### 7. The second run (R23, R23b)
 Files: `BottomGroup.ts` or new `hud/CastHint.ts`, `BarFeed.ts` (its message `doubleTap` went with task 3; the text key is left to reuse), texts.
-- [ ] Tests: only while moving, only with enough energy, gone after the first cast and after a restart.
+- [x] Tests: only while moving, only with enough energy, gone after the first cast and after a restart.
 
 ### 8. Debug, tools, texts, check (R26, R27)
 - [ ] Button "Start as a new player"; tools seed `done`; ten languages; docs (GDD 3b, MEC-007, ECO-R2, CODEMAP); suite, typecheck, build, `frameCheck.mjs`; browser way at three sizes in German, Japanese, Vietnamese; independent review; then the owner on the phone.

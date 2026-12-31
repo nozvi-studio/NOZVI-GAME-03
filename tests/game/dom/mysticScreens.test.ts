@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 import main from '../../../src/game/main.ts?raw';
-import { memoryStore } from '../../../src/meta';
 import { createSession } from '../../../src/session';
 import { icon } from '../../../src/game/dom/icons';
 import { mountMysticBackdrop } from '../../../src/game/dom/mysticBackdrop';
@@ -16,10 +15,11 @@ import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
 import { readRepoText } from './readText';
+import { playerStore } from '../../support/playerStore';
 
 function makeBridge() {
   const balance = loadBalance();
-  const session = createSession({ balance, store: memoryStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
+  const session = createSession({ balance, store: playerStore(), newSeed: () => 1, today: () => 20_000, now: () => 0 });
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const bridge: UiBridge = {
     session, balance, synth, t,

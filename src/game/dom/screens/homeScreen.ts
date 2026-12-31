@@ -8,6 +8,7 @@ import { createHeroStage } from '../heroStage';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import type { ScreenRender } from '../uiBridge';
 import { el } from './screenParts';
+import { isStartStep, startScreen } from './startScreen';
 
 /** LOGO-R3 derived Home / Loading logo (static fallback of the rig). */
 const HOME_LOGO_URL = '/ui/logo/logo.webp';
@@ -16,6 +17,7 @@ const HOME_LOGO_URL = '/ui/logo/logo.webp';
 export const homeScreen: ScreenRender = (root, ctx) => {
   const { bridge, clock = systemClock } = ctx;
   const { session, synth, t } = bridge;
+  if (isStartStep(session.onboarding().step)) return startScreen(root, ctx); // ONB-R7
   const m = session.homeModel();
   const v = homeView(m);
 

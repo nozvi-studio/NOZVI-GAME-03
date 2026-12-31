@@ -86,6 +86,7 @@ function showFinal(r: Reveal): void {
   view.hero.hidden = false;
   blurIn(view);
   view.name.classList.remove('is-pending');
+  view.caption?.classList.remove('is-pending');
   r.text.showEquip();
   r.follow.follow();
   r.sounds.reveal();

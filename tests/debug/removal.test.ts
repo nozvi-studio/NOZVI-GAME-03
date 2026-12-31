@@ -13,23 +13,23 @@ import { createUiHost } from '../../src/game/dom/uiHost';
 import { parseGameBalance } from '../../src/game/config/gameBalance';
 import { resolveLocale } from '../../src/game/i18n/detect';
 import { t } from '../../src/game/text';
-import { load, loadLog, memoryStore, SAVE_KEY, summarizeLog } from '../../src/meta';
+import { load, loadLog, memoryStore, SAVE_KEY, summarizeLog, type KeyValueStore } from '../../src/meta';
 import { createSession } from '../../src/session';
 import json from '../../config/balance.json';
 import { FakeClock } from '../game/dom/fakeClock';
 import { grantCoins, grantMarbles } from '../support/grantCoins';
+import { playerStore } from '../support/playerStore';
 
 // an empty module: whatever imported it would find nothing
 vi.mock('../../src/debug/index', () => ({}));
 vi.mock('../../src/game/audio/engine', () => ({ getAudioEngine: () => ({ dispatch: vi.fn(), setVolumes: vi.fn(), setScreen: vi.fn() }) }));
 afterEach(() => { window.history.replaceState({}, '', '/'); document.body.replaceChildren(); });
 
-function app() {
+function app(store: KeyValueStore = memoryStore()) {
   window.history.replaceState({}, '', '/?debug=1&level=12&lang=xx&motion=off&artPreview=1');
   const root = document.body.appendChild(document.createElement('div'));
   root.id = 'ui-root';
   const balance = parseGameBalance(structuredClone(json));
-  const store = memoryStore();
   const session = createSession({ balance, store, newSeed: () => 7, today: () => 20_000, now: () => 0 });
   const hooks = { sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() } as unknown as LoopHooks;
   const host = createUiHost(root, hooks);
@@ -72,7 +72,7 @@ describe('DBG-R7 the game without the debug build', () => {
   });
 
   it('DBG-R7 a run from Home starts at level 1, counts and ends; then a skin is bought, equipped and a marble shot', () => {
-    const m = app();
+    const m = app(playerStore()); // ONB-R7 a new player has no PLAY yet
     m.bridge.open('home');
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));

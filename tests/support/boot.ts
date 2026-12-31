@@ -1,12 +1,12 @@
 // BootScene with a fake asset store. The test file must mock 'phaser' and '../../src/game/assets/gameAssets' (see bootLoading.test.ts).
 import { vi } from 'vitest';
 import { BootScene } from '../../src/game/scenes/BootScene';
-import { defaultSave, defaultSettings, SAVE_KEY, SAVE_VERSION, type SaveData } from '../../src/meta';
+import { defaultSave, defaultSettings, SAVE_KEY, SAVE_VERSION, type SaveDataV2 } from '../../src/meta';
 import { bootCoverSteps } from './fakeBootCover';
 import { flush, newFakeAssets } from './fakeAssets';
 import { DrawObject, Signals, sceneHarness } from './scene';
 
-export interface BootOptions { save?: Partial<SaveData>; raw?: string; rigCached?: boolean; missing?: string[]; heads?: boolean }
+export interface BootOptions { save?: Partial<SaveDataV2>; raw?: string; rigCached?: boolean; missing?: string[]; heads?: boolean }
 
 export function makeBoot(opts: BootOptions = {}) {
   const assets = newFakeAssets();

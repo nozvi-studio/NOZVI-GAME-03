@@ -8,7 +8,9 @@ import { headKey, skinExpressions } from '../../../src/game/art/capyRig';
 import { skinRigEntry } from '../../../src/game/art/snakeRigModel';
 import { ICON_TONES, runBackdropKey } from '../../../src/game/hud/hudIcons';
 import { SHARD_FRAME_URL } from '../../../src/game/art/shardFrames';
-import { MARBLE_ASSETS, marbleAsset, REVEAL_RAY_TEXTURES } from '../../../src/game/marble/marbleAssets';
+import { BREAK_ART, EGG_PARTS, eggArt, MARBLE_ASSETS, marbleAsset, REVEAL_RAY_TEXTURES } from '../../../src/game/marble/marbleAssets';
+import { INTRO_ART } from '../../../src/game/assets/introArt';
+import { REVEAL_TONES } from '../../../src/game/dom/reveal/revealTones';
 import { SKIN_IDS } from '../../../src/game/art/skins';
 
 const all = bundles('snake');
@@ -94,6 +96,25 @@ describe('ASSET-R1 bundle contents', () => {
     expect(names.length).toBeGreaterThan(10);
     for (const url of Object.values(SHARD_FRAME_URL)) expect(keys.has(url), url).toBe(true); // ECO-R23
     for (const n of [...names, 'boom']) expect(keys.has(marbleAsset(n as keyof typeof MARBLE_ASSETS)), n).toBe(true);
+  });
+  it('ONB-R26 the onboarding bundle: the pictures of the intro and a common egg, each with its real weight', () => {
+    const list = all.onboarding;
+    for (const url of Object.values(INTRO_ART)) expect(list.flatMap(paths), url).toContain(pub(url));
+    const keys = new Set(list.map(e => e.key));
+    for (const part of EGG_PARTS) expect(keys.has(marbleAsset(eggArt('common', part))), part).toBe(true);
+    for (const n of [...Object.values(BREAK_ART.common).flat(), 'shockwave', ...REVEAL_TONES.common.sparks, REVEAL_TONES.common.rays]) {
+      expect(keys.has(marbleAsset(n as keyof typeof MARBLE_ASSETS)), n as string).toBe(true);
+    }
+    expect([...keys].filter(k => /egg-(rare|epic)|-(rare|epic)|ribbon|rays-(gold|purple)/.test(k))).toEqual([]);
+    expect(keys.has('/skins/snake/portrait.webp')).toBe(true);
+    for (const e of list) {
+      const kb = Math.ceil(paths(e).reduce((sum, p) => sum + statSync(p).size, 0) / 1024);
+      expect(Math.abs(kb - e.kb), `${e.key}: ${kb} KB on disk, ${e.kb} listed`).toBeLessThanOrEqual(Math.max(1, kb * 0.1));
+    }
+  });
+  it('ASSET-R2 a file that reveal uploads as a texture is a texture here too', () => {
+    const kinds = new Map(all.onboarding.map(e => [e.key, e.kind]));
+    for (const e of [...all.home, ...all.run, ...all.reveal].filter(e => kinds.has(e.key))) expect(kinds.get(e.key), e.key).toBe(e.kind);
   });
   it('SKA-R12 Home brings the rig of the equipped skin, and of no other', () => {
     for (const skin of SKIN_IDS) {
