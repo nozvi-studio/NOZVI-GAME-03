@@ -7,6 +7,7 @@ import { icon } from '../icons';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import { mysticButtonIcon, mysticPageTitleSvg, mysticPlayIcon } from '../mysticIcons';
 import type { ScreenRender } from '../uiBridge';
+import { mountGuide } from './guideMount';
 import { ctaButton, el, roundIconBtn } from './screenParts';
 
 const SKILL_ART: Record<SkillId, string> = {
@@ -195,6 +196,7 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
           if (!fromResults) session.confirmLoadout(edit.selection); // NAV-R8 tab mode saves every change; the next PLAY from Home uses it
           synth.play('uiTap');
           render();
+          guide.equipped(); // ONB-R17
         });
         row.appendChild(equip);
       }
@@ -211,8 +213,10 @@ export const loadoutScreen: ScreenRender = (root, ctx) => {
 
   render();
   const cancelStagger = staggerEnter(screen, { clock });
+  const guide = mountGuide('loadout', root, ctx);
 
   return () => {
+    guide.dispose();
     cancelStagger();
     disposeBackdrop();
     screen.remove();

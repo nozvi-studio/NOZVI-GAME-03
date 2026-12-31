@@ -7,6 +7,7 @@ import { createHomeGift } from '../gift/homeGift';
 import { createHeroStage } from '../heroStage';
 import { mountMysticBackdrop } from '../mysticBackdrop';
 import type { ScreenRender } from '../uiBridge';
+import { mountGuide } from './guideMount';
 import { el } from './screenParts';
 import { isStartStep, startScreen } from './startScreen';
 
@@ -87,8 +88,10 @@ export const homeScreen: ScreenRender = (root, ctx) => {
 
   const cancelStagger = staggerEnter(screen, { clock });
   if (bridge.takeHomeCard?.() === 'gift') gift.open(); // ECO-R30 asked for on Results
+  const guide = mountGuide('home', root, ctx); // ONB-R8 ONB-R16
 
   return () => {
+    guide.dispose();
     gift.dispose();
     bridge.setNavPlay?.(null);
     cancelStagger();

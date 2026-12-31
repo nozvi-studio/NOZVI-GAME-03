@@ -48,7 +48,9 @@ Built: `startScreen.ts` stands in for Home while the step is `intro` or `egg`. T
 
 ### 6. The guide (R16-R19)
 Files: new `onboarding/guide.ts` (light, bubble, hand, skip), `steps.ts`, `doubleTapPages.ts`; mounts in `homeScreen.ts`, `loadoutScreen.ts`, `marbleScreen.ts`; `styles/onboarding.css`.
-- [ ] Tests: only the target reacts, Escape silent, skip and "Go on", two pages then home, one shot then done, an egg as the first shot, reload at each step.
+- [x] Tests: only the target reacts, Escape silent, skip and "Go on", two pages then home, one shot then done, an egg as the first shot, reload at each step.
+
+Built: the step `shop` is saved with "Got it", so a closed app goes on with Shop. A skip on the Skill screen leaves no dot (Skill was opened). Without a marble left the guide ends by itself.
 
 ### 7. The second run (R23, R23b)
 Files: `BottomGroup.ts` or new `hud/CastHint.ts`, `BarFeed.ts` (its message `doubleTap` went with task 3; the text key is left to reuse), texts.

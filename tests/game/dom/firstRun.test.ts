@@ -8,7 +8,7 @@ import { createUiBridge } from '../../../src/game/dom/bridge';
 import { homeScreen } from '../../../src/game/dom/screens/homeScreen';
 import { resultsScreen } from '../../../src/game/dom/screens/resultsScreen';
 import type { LoopHooks, PhaserPort } from '../../../src/game/dom/uiBridge';
-import { createUiHost } from '../../../src/game/dom/uiHost';
+import { createUiHost, type UiHost } from '../../../src/game/dom/uiHost';
 import { t } from '../../../src/game/text';
 import { loadBalance } from '../../support/balance';
 import { FakeClock } from './fakeClock';
@@ -16,6 +16,7 @@ import { FakeClock } from './fakeClock';
 const BALANCE = loadBalance(), TODAY = 20_000;
 const hooks = (): LoopHooks => ({ sleep: vi.fn(), wake: vi.fn(), inputEnabled: vi.fn(), keyboardCapture: vi.fn(), canvasVisible: vi.fn() });
 
+const hosts: UiHost[] = [];
 function setup(patch: Partial<SaveDataV2> = {}) {
   const root = document.createElement('div');
   document.body.appendChild(root);
@@ -24,6 +25,7 @@ function setup(patch: Partial<SaveDataV2> = {}) {
   const session = createSession({ balance: BALANCE, store, newSeed: () => 1, today: () => TODAY, now: () => 0 });
   const synth = { unlock: vi.fn(), setOn: vi.fn(), play: vi.fn(), buzz: vi.fn() };
   const host = createUiHost(root, hooks());
+  hosts.push(host);
   const startScene = vi.fn();
   const port: PhaserPort = { prepareRun: d => d(), startScene };
   const loadout = (el: HTMLElement): void => { el.innerHTML = '<p>loadout</p>'; };
@@ -38,7 +40,10 @@ function setup(patch: Partial<SaveDataV2> = {}) {
   return { root, session, clock, synth, host, startScene, bridge, q, key, endRun, shaken };
 }
 
-afterEach(() => { document.body.innerHTML = ''; });
+afterEach(() => {
+  for (const host of hosts.splice(0)) host.dispose(); // a screen that stays open keeps its guide, which holds the keys
+  document.body.innerHTML = '';
+});
 
 describe('ONB-R8 R20 the locks on Home', () => {
   it.each([['nav-shop'], ['nav-skill']])('ONB-R20 a tap on %s shakes it and says what opens it; it leads nowhere', qa => {

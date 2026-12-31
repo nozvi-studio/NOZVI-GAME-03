@@ -161,6 +161,8 @@ export interface UiBridge {
   refreshDays?(): void;
   /** NAV-R10 a dialog or a reveal is up, or the Marble machine shoots: hide the dock and ignore Esc until it reports false. */
   setNavBusy?(busy: boolean): void;
+  /** ONB-R17 R18 keeps the lock on a tab of the dock (before it is drawn), or lets it spring open now. */
+  holdNavLock?(slot: 'shop' | 'skill', on: boolean): void;
   /** NAV-R2 Home registers its PLAY action for the centre coin (null on unmount). */
   setNavPlay?(fn: (() => void) | null): void;
 }

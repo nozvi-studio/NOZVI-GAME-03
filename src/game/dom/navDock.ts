@@ -8,6 +8,8 @@ import { el } from './screens/screenParts';
 /** ASSET-R7 element timing name of the PLAY label: the last part of Home to be drawn (see bootCover.ts). */
 export const DOCK_PAINT_MARK = 'dock-play';
 
+/** The tabs that can be locked. */
+export type LockSlot = 'shop' | 'skill';
 export type NavSlot = 'shop' | 'skin' | 'centre' | 'skill' | 'settings';
 export type NavText = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -15,6 +17,8 @@ export interface NavDock {
   readonly el: HTMLElement;
   update(s: NavState, t: NavText): void;
   onTap(h: ((slot: NavSlot) => void) | null): void;
+  /** ONB-R17 R18 the tab stays locked from the next update on; let go, its lock springs open with the next update. */
+  holdLock(slot: LockSlot, on: boolean): void;
   /** Shows a status line above the dock; ms undefined keeps it until the next update() or toast(). */
   toast(message: string, ms?: number, clock?: MotionClock): void;
   dispose(): void;
@@ -35,6 +39,8 @@ export function createNavDock(root: HTMLElement): NavDock {
     node.classList.add(cls);
     node.addEventListener('animationend', () => node.classList.remove(cls), { once: true });
   };
+  const held = new Set<LockSlot>();
+  const opening = new Set<LockSlot>();
   let lastActive: NavSlot | null | undefined; // undefined: no update yet
   const slotBtn: Record<NavSlot, HTMLElement> = {} as Record<NavSlot, HTMLElement>;
 
@@ -76,6 +82,10 @@ export function createNavDock(root: HTMLElement): NavDock {
     const lock = el('span', 'd4-nav-lock', { 'data-qa': qa, 'aria-hidden': 'true' });
     lock.innerHTML = icon('lock', { size: 16 });
     lock.hidden = true;
+    lock.addEventListener('animationend', () => {
+      lock.classList.remove('is-opening');
+      lock.hidden = true;
+    });
     ico.appendChild(lock);
     return lock;
   };
@@ -109,11 +119,14 @@ export function createNavDock(root: HTMLElement): NavDock {
 
   const setText = (node: HTMLElement, text: string): void => { if (node.textContent !== text) node.textContent = text; };
   // NAV-R6 ONB-R20 a locked tab says in its name what opens it.
-  const setLock = (btn: HTMLElement, chip: HTMLElement, locked: boolean, label: string): void => {
+  const setLock = (slot: LockSlot, chip: HTMLElement, locked: boolean, label: string): void => {
+    const btn = slotBtn[slot];
     btn.classList.toggle('is-locked', locked);
     if (locked) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled');
     btn.setAttribute('aria-label', label);
-    chip.hidden = !locked;
+    if (locked) chip.classList.remove('is-opening');
+    else if (opening.delete(slot)) chip.classList.add('is-opening'); // it goes when its animation ends
+    chip.hidden = !locked && !chip.classList.contains('is-opening');
   };
   const clearToast = (): void => {
     if (toastTimer) toastTimer.clock.clearTimeout(toastTimer.id);
@@ -137,10 +150,11 @@ export function createNavDock(root: HTMLElement): NavDock {
       const marbleAria = s.marbles === 1 ? t('nav.shopAria.one') : t('nav.shopAria', { n: s.marbles });
       const locked = (name: string): string => `${name}, ${t('nav.shopLocked')}`;
       const shopAria = s.shopBadge === null ? t('nav.shop') : marbleAria;
-      setLock(shop.btn, shopLock, s.shopLocked, s.shopLocked ? locked(t('nav.shop')) : shopAria);
-      setLock(skill.btn, skillLock, s.skillLocked, s.skillLocked ? locked(t('nav.skill')) : t('nav.skill'));
+      const shopShut = s.shopLocked || held.has('shop'), skillShut = s.skillLocked || held.has('skill');
+      setLock('shop', shopLock, shopShut, shopShut ? locked(t('nav.shop')) : shopAria);
+      setLock('skill', skillLock, skillShut, skillShut ? locked(t('nav.skill')) : t('nav.skill'));
       skillDot.hidden = !s.skillDot;
-      shopBadge.hidden = s.shopBadge === null;
+      shopBadge.hidden = s.shopBadge === null || shopShut;
       setText(shopBadge, s.shopBadge ?? '');
       skinDot.hidden = !s.skinDot;
       const active: Record<NavSlot, boolean> = {
@@ -187,6 +201,10 @@ export function createNavDock(root: HTMLElement): NavDock {
       setText(marblesNum, String(s.marbles));
     },
     onTap(h): void { handler = h; },
+    holdLock(slot, on): void {
+      if (on) held.add(slot);
+      else if (held.delete(slot)) opening.add(slot);
+    },
     // NAV-R6 the locked-Shop line; self-clears after `ms` on the injected clock.
     toast(message: string, ms?: number, clock?: MotionClock): void {
       clearToast();

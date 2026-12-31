@@ -3,7 +3,7 @@ import { marbleBadge, NAV_HIDDEN, navState, type NavInput } from '../../src/game
 
 const base: NavInput = {
   screen: 'home', loadoutMode: 'tab', marbleBusy: false, marbleUnlocked: true,
-  marbles: 0, coins: 0, skinAffordable: false, firstRunOpen: false, skillNew: false,
+  marbles: 0, coins: 0, skinAffordable: false, firstRunOpen: false, skillNew: false, guideAtSkill: false,
 };
 const at = (o: Partial<NavInput>): NavInput => ({ ...base, ...o });
 
@@ -64,6 +64,9 @@ describe('ONB-R8 ONB-R20 before the first run is over', () => {
       expect(navState(at({ firstRunOpen: true, marbleUnlocked, marbles: 3 }))).toMatchObject({ shopLocked: true, shopBadge: null, skillLocked: true });
     }
     expect(navState(at({}))).toMatchObject({ shopLocked: false, skillLocked: false });
+  });
+  it('ONB-R17 while the guide leads to Skill, Shop is still locked and Skill is open', () => {
+    expect(navState(at({ guideAtSkill: true, marbles: 10 }))).toMatchObject({ shopLocked: true, shopBadge: null, skillLocked: false });
   });
   it('ONB-R20 the dot on Skill shows while Skill is new, never beside its lock', () => {
     expect(navState(at({ skillNew: true })).skillDot).toBe(true);

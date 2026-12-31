@@ -125,6 +125,8 @@
 .d4-nav-badge[hidden], .d4-nav-dot[hidden], .d4-nav-lock[hidden] { display: none; }
 .d4-nav-lock { position: absolute; top: -6px; right: -10px; width: 22px; height: 22px; box-sizing: border-box; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 2.5px solid var(--nav-ink); color: var(--nav-ink); } /* NAV-R6 lock chip: the badge's slot (the badge is hidden while locked) */
 .d4-nav-lock svg { width: 12px; height: 12px; }
+.d4-nav-lock.is-opening { animation: d4-nav-unlock 300ms cubic-bezier(.3, 1.8, .5, 1) both; } /* ONB-R17 R18 the lock springs open */
+@keyframes d4-nav-unlock { to { opacity: 0; transform: scale(1.35); } }
 
 .d4-nav-pills { position: absolute; top: var(--nav-pill-top); left: 14px; display: flex; gap: 8px; pointer-events: none; }
 .d4-nav-pill {

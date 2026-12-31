@@ -7,7 +7,7 @@ import { FakeClock } from './fakeClock';
 
 const base: NavInput = {
   screen: 'home', loadoutMode: 'tab', marbleBusy: false, marbleUnlocked: true,
-  marbles: 46, coins: 1250, skinAffordable: true, firstRunOpen: false, skillNew: false,
+  marbles: 46, coins: 1250, skinAffordable: true, firstRunOpen: false, skillNew: false, guideAtSkill: false,
 };
 const state = (o: Partial<NavInput> = {}) => navState({ ...base, ...o });
 const mount = () => {
@@ -140,6 +140,29 @@ describe('NAV-R5 NAV-R6 NAV-R7 badges, lock, dot', () => {
     expect(q('nav-skin-dot').hidden).toBe(false);
     dock.update(state({ skinAffordable: false }), t);
     expect(q('nav-skin-dot').hidden).toBe(true);
+  });
+});
+
+describe('ONB-R17 R18 a lock that springs open', () => {
+  it.each(['shop', 'skill'] as const)('ONB-R17 %s stays locked while held, then its chip opens and goes', slot => {
+    const { dock, q } = mount();
+    dock.holdLock(slot, true);
+    dock.update(state(), t);
+    const btn = q(`nav-${slot}`), chip = q(`nav-${slot}-lock`);
+    expect([btn.classList.contains('is-locked'), chip.hidden]).toEqual([true, false]);
+    dock.holdLock(slot, false);
+    dock.update(state(), t);
+    expect([btn.classList.contains('is-locked'), chip.hidden, chip.classList.contains('is-opening')]).toEqual([false, false, true]);
+    dock.update(state(), t);
+    expect(chip.hidden).toBe(false);
+    chip.dispatchEvent(new Event('animationend'));
+    expect([chip.hidden, chip.classList.contains('is-opening')]).toEqual([true, false]);
+  });
+  it('ONB-R17 a lock that was never held goes at once', () => {
+    const { dock, q } = mount();
+    dock.holdLock('shop', false);
+    dock.update(state(), t);
+    expect(q('nav-shop-lock').hidden).toBe(true);
   });
 });
 

@@ -47,7 +47,7 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
       screen: navScreen, loadoutMode: navFromResults ? 'fromResults' : 'tab', marbleBusy: navBusy,
       marbleUnlocked: home.marbleUnlocked, marbles: home.marbles, coins: skins.coins,
       skinAffordable: canAffordUnowned(skins),
-      firstRunOpen: onboarding.firstRun, skillNew: onboarding.step === 'dot', // ONB-R8 ONB-R20
+      firstRunOpen: onboarding.firstRun, skillNew: onboarding.step === 'dot', guideAtSkill: onboarding.step === 'skill', // ONB-R8 ONB-R17 ONB-R20
     };
     navCurrent = navState(input);
     deps.host.dock.update(navCurrent, deps.t);
@@ -215,6 +215,10 @@ export function createUiBridge(deps: UiBridgeDeps): UiBridge {
     const card = homeCard;
     homeCard = null;
     return card;
+  };
+  bridge.holdNavLock = (slot, on): void => {
+    deps.host.dock.holdLock(slot, on);
+    if (!on) applyNav();
   };
   bridge.setNavPlay = (fn: (() => void) | null): void => { navPlay = fn; };
 

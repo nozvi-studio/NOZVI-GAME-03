@@ -17,6 +17,8 @@ export interface NavInput {
   firstRunOpen: boolean;
   /** ONB-R20 Skill was not opened since a skip. */
   skillNew: boolean;
+  /** ONB-R17 the guide leads to Skill; Shop comes after it. */
+  guideAtSkill: boolean;
 }
 
 export interface NavState {
@@ -56,7 +58,7 @@ export function navState(i: NavInput): NavState {
   if (screen === 'loadout' && i.loadoutMode === 'fromResults') return NAV_HIDDEN;
   // META3-R41 a skin reveal on Characters hides the dock too, and so do the gift card and its eggs on Home (ECO-R31)
   if ((screen === 'marble' || screen === 'characters' || screen === 'home') && i.marbleBusy) return { ...NAV_HIDDEN, dockScreen: true };
-  const shopLocked = !i.marbleUnlocked || i.firstRunOpen; // NAV-R6, ONB-R8
+  const shopLocked = !i.marbleUnlocked || i.firstRunOpen || i.guideAtSkill; // NAV-R6, ONB-R8, ONB-R17
   return {
     visible: true,
     dockScreen: true,
