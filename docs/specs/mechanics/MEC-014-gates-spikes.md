@@ -57,6 +57,7 @@ Save fields: none.
 - Modules: `src/core/hazards/blocks/cycleCells.ts` (`cyclePhase`, `stepCycleCell`), `src/core/hazards/gate.ts`, `src/core/hazards/spike.ts`; `terrain.ts` uses the block.
 
 ## 8. Feedback (greybox)
+- Sounds: `gateShut`, `spikeUp` when they come up near the head (AUD-R22).
 - Gate: fence cells as P0 fence; open = dashed bar, warn = blinking bar + lock icon, closed = solid bar. Spike: down = small dots, warn = blinking triangles, up = solid triangles. Reduced motion: no blink, solid outline. Text keys `banner.new.gate`, `banner.new.spike`, `death.gate`, `death.spike` (OQ-B6, provisional, owner review at end of P2).
 
 ## 9. Tuning

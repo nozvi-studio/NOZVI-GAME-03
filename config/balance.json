@@ -47,6 +47,7 @@
       "skinShake": "audio/sfx/skin-shake.wav",
       "bombTick:3": "audio/sfx/bomb-tick-3.wav", "bombTick:2": "audio/sfx/bomb-tick-2.wav", "bombTick:1": "audio/sfx/bomb-tick-1.wav", "bombBlast": "audio/sfx/bomb-blast.wav",
       "stormWarn": "audio/sfx/storm-warn.wav", "stormClose": "audio/sfx/storm-close.wav", "hedgeWarn": "audio/sfx/hedge-warn.wav", "hedgeUp": "audio/sfx/hedge-up.wav",
+      "gateShut": "audio/sfx/gate-shut.wav", "spikeUp": "audio/sfx/spike-up.wav", "coconutRoll": "audio/sfx/coconut-roll.wav",
       "skinGet:common": "audio/sfx/skin-get-common.wav",
       "skinGet:rare": "audio/sfx/skin-get-rare.wav",
       "skinGet:epic": "audio/sfx/skin-get-epic.wav",
@@ -63,7 +64,7 @@
       "skinVoice:tuxedo": "audio/sfx/voice-tuxedo.wav",
       "skinVoice:otter": "audio/sfx/voice-otter.wav"
     },
-    "maxVoicesPerSample": 3, "maxVoices": 12, "defaults": { "music": 0.65, "sfx": 0.95 }
+    "nearCells": 3, "maxVoicesPerSample": 3, "maxVoices": 12, "defaults": { "music": 0.65, "sfx": 0.95 }
   },
   "board": { "cols": 17, "rows": 17, "sizeByBiome": [11, 13, 13, 15, 15, 17] },
   "snake": { "start": [[8,8],[7,8],[6,8],[5,8]], "startDir": [1,0], "maxQueuedTurns": 3 },

@@ -62,7 +62,7 @@ export class HudScene extends Phaser.Scene {
       isFirstRun(this.gameScene.snapshot()));
     this.synth = createSynth();
     this.synth.unlock();
-    this.obstacles = new ObstacleSounds({ play: (n, v) => this.synth.play(n, v), stop: n => this.synth.stop?.(n) });
+    this.obstacles = new ObstacleSounds({ play: (n, v) => this.synth.play(n, v), stop: n => this.synth.stop?.(n) }, this.balance.audio.nearCells);
     this.input.setGlobalTopOnly(true);
     this.overlays = new RunOverlays(this, bridge.overlays, this.balance);
     this.deathHero = new DeathHero(this, this.balance);

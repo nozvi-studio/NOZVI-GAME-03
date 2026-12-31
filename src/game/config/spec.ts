@@ -15,7 +15,7 @@ const audioPaths = (keys: readonly string[], folder: string, extension: string):
 const cueSamplePaths: Check = (v, path) => {
   if (!isObj(v)) fail(path, 'must be an object');
   for (const [key, value] of Object.entries(v)) {
-    if (!/^(go|land|level|biome|checkpoint|skillShield|shieldBreak|skillSlowmo|victory|unlock|uiGo|nope|newBest|marble(Banner|CoinsIn|Launch|Peg|Bumper|Win|Egg|Total|Fly|Star)|eggTap[123]|eggBoom|skinShake|bombTick:[123]|bombBlast|storm(Warn|Close)|hedge(Warn|Up)|skinGet(:(common|rare|epic))?|skinVoice:[a-zA-Z0-9_-]+)$/.test(key)) fail(`${path}.${key}`, 'must be a gameplay cue (AUD-R15, R19), a marble cue (AUD-R16), "eggTap1..3", "eggBoom", "skinShake", an obstacle cue (AUD-R21), "skinGet", "skinGet:<tier>" or "skinVoice:<skin id>"');
+    if (!/^(go|land|level|biome|checkpoint|skillShield|shieldBreak|skillSlowmo|victory|unlock|uiGo|nope|newBest|marble(Banner|CoinsIn|Launch|Peg|Bumper|Win|Egg|Total|Fly|Star)|eggTap[123]|eggBoom|skinShake|bombTick:[123]|bombBlast|storm(Warn|Close)|hedge(Warn|Up)|gateShut|spikeUp|coconutRoll|skinGet(:(common|rare|epic))?|skinVoice:[a-zA-Z0-9_-]+)$/.test(key)) fail(`${path}.${key}`, 'must be a gameplay cue (AUD-R15, R19), a marble cue (AUD-R16), "eggTap1..3", "eggBoom", "skinShake", an obstacle cue (AUD-R21, R22), "skinGet", "skinGet:<tier>" or "skinVoice:<skin id>"');
     if (typeof value !== 'string' || !/^audio\/sfx\/[a-zA-Z0-9_-]+\.wav$/.test(value)) fail(`${path}.${key}`, 'must be a served audio asset path');
   }
 };
@@ -52,7 +52,7 @@ export const GAME_SPEC: Spec = {
     musicOutMs: 'int+', musicInMs: 'int+', pauseFadeMs: 'int+', resumeFadeMs: 'int+', deathFadeMs: 'int+', resultsMusicDelayMs: 'int+',
     hiddenFadeMs: 'int+', voiceStealFadeMs: 'int+',
     duckLevel: 'prob', duckAttackMs: 'int+', duckReleaseMs: 'int+', duckCues,
-    maxVoicesPerSample: 'int+', maxVoices: 'int+', defaults: { music: 'prob', sfx: 'prob' },
+    nearCells: 'int+', maxVoicesPerSample: 'int+', maxVoices: 'int+', defaults: { music: 'prob', sfx: 'prob' },
   },
   skinAnim: {
     fidget: { minIdleLoops: 'int+', maxIdleLoops: 'int+' },

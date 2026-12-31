@@ -4,6 +4,7 @@ import type { BombView, ShrinkView, SimSnapshot } from '../../core';
 import type { SfxName } from '../audio/synthVoice';
 import type { FlowStatus } from '../flow/runFlow';
 import { bombDigit } from '../render/blasts';
+import { NearSounds } from './NearSounds';
 
 export interface CuePlayer { play(name: SfxName, variant?: string): void; stop(name: SfxName): void }
 const WARNINGS = ['bombTick', 'stormWarn', 'hedgeWarn'] as const;
@@ -20,7 +21,10 @@ export class ObstacleSounds {
   private hedges = 0;
   /** A warning was started since the last hush. */
   private warned = false;
-  constructor(private readonly cues: CuePlayer) {}
+  private readonly nearby: NearSounds;
+  constructor(private readonly cues: CuePlayer, nearCells: number) {
+    this.nearby = new NearSounds(cues, nearCells);
+  }
 
   /** Every frame; the same picture twice is heard once. */
   update(s: Readonly<SimSnapshot>, status: FlowStatus): void {
@@ -29,12 +33,14 @@ export class ObstacleSounds {
     this.bombs(s.families.bomb);
     this.ring(s.families.shrink?.state ?? null);
     this.blocks(s);
+    this.nearby.update(s);
   }
 
   destroy(): void { this.hush(); }
 
   /** The files last up to 2 s: a pause or the end of the run must not leave one behind. */
   private hush(): void {
+    this.nearby.hush();
     if (!this.warned) return;
     this.warned = false;
     for (const name of WARNINGS) this.cues.stop(name);

@@ -55,6 +55,7 @@ Save fields: none.
 - Snapshot: `families.coconut = {id, path, cell, state, t, warnMs}[]`.
 
 ## 8. Feedback (greybox)
+- Sounds: `coconutRoll` when a coconut starts to roll near the head (AUD-R22).
 - Warning: lane highlight with arrows in roll direction, blinking 250 ms (reduced motion: solid outline). Rolling: brown circle. Text keys `banner.new.coconut`, `death.coconut` (strings provisional, OQ-B6, owner review at end of P2).
 
 ## 9. Tuning
